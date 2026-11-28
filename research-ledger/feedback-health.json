@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-11-28T18:49:44.133840+00:00",
+  "asOf": "2026-11-28T19:31:36.280738+00:00",
   "pipeline": {
     "stage1Events": 252,
     "stage2Games": 252,
     "legacyMultisportGames": 547,
     "legacyFootballGames": 232,
-    "stage5Snapshots": 9229,
+    "stage5Snapshots": 9456,
     "unifiedEventHistory": 1390,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 163,
@@ -16,58 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 213,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "soccer-spain:401882796",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-italy:401875081",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-germany:401884719",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-germany:401884721",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-germany:401884722",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-germany:401884723",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-england:401879226",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-england:401879227",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-spain:401882790",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-france:401876394",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
