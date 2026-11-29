@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-11-29T21:08:48.224442+00:00",
+  "asOf": "2026-11-29T22:08:08.420147+00:00",
   "pipeline": {
     "stage1Events": 232,
     "stage2Games": 232,
@@ -10,15 +10,20 @@
     "unifiedEventHistory": 1431,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 174,
-    "ESPNFinalOutcomes": 129,
-    "stage3Scored": 129,
-    "stage4Scored": 129
+    "ESPNFinalOutcomes": 130,
+    "stage3Scored": 130,
+    "stage4Scored": 130
   },
   "verification": {
     "sameProviderGamesCompared": 192,
     "sameProviderDisagreements": [
       {
         "gameKey": "nfl:401873084",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nfl:401873085",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       },
@@ -33,12 +38,37 @@
         "reason": "collection disagreement or different polling times"
       },
       {
+        "gameKey": "nfl:401873089",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
         "gameKey": "nfl:401873090",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       },
       {
         "gameKey": "soccer-germany:401884727",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892823",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "soccer-france:401876389",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "soccer-italy:401874994",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "soccer-spain:401882788",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }
