@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-11-29T23:06:23.844464+00:00",
+  "asOf": "2026-11-29T23:51:36.648554+00:00",
   "pipeline": {
     "stage1Events": 232,
     "stage2Games": 232,
@@ -10,9 +10,9 @@
     "unifiedEventHistory": 1431,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 174,
-    "ESPNFinalOutcomes": 130,
-    "stage3Scored": 130,
-    "stage4Scored": 130
+    "ESPNFinalOutcomes": 133,
+    "stage3Scored": 133,
+    "stage4Scored": 133
   },
   "verification": {
     "sameProviderGamesCompared": 192,
@@ -69,6 +69,21 @@
       },
       {
         "gameKey": "soccer-spain:401882788",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910054",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910051",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910052",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }
