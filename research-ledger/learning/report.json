@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T01:53:43.600109+00:00",
-  "scoredPredictions": 115,
+  "generatedAt": "2026-11-29T02:41:53.885654+00:00",
+  "scoredPredictions": 119,
   "bySport": {
     "nba": {
       "n": 57,
@@ -52,8 +52,8 @@
       "activeAdjustment": null
     },
     "nhl": {
-      "n": 58,
-      "trainCount": 28,
+      "n": 62,
+      "trainCount": 32,
       "holdoutCount": 30,
       "actualArchivedShadow": {
         "n": 0,
@@ -61,9 +61,9 @@
         "shadow": null
       },
       "originalBrier": {
-        "n": 58,
-        "brier": 0.271013,
-        "logLoss": 0.736467,
+        "n": 62,
+        "brier": 0.266977,
+        "logLoss": 0.728211,
         "calibrationBins": [
           {
             "range": [
@@ -79,18 +79,18 @@
               0.4,
               0.6
             ],
-            "n": 38,
-            "meanPrediction": 0.5182,
-            "observedRate": 0.5526
+            "n": 41,
+            "meanPrediction": 0.5199,
+            "observedRate": 0.5366
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 18,
-            "meanPrediction": 0.6342,
-            "observedRate": 0.3333
+            "n": 19,
+            "meanPrediction": 0.6343,
+            "observedRate": 0.3684
           }
         ]
       },

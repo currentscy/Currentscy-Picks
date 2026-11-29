@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T01:53:43.639481+00:00",
+  "generatedAt": "2026-11-29T02:41:53.918685+00:00",
   "totalForecastsWithFixtures": 166,
-  "scored": 106,
+  "scored": 110,
   "games": [
     {
       "gameKey": "nhl:401892842",
@@ -691,8 +691,15 @@
       "homeWinProbability": 0.5849709063374297,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "1",
+        "awayScore": "4",
+        "homeWon": false,
+        "verifiedAt": "2026-11-29T02:41:47.650349+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261128&limit=300",
+        "brier": 0.342191
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892816",
@@ -706,8 +713,15 @@
       "homeWinProbability": 0.5979896820999211,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "3",
+        "awayScore": "2",
+        "homeWon": true,
+        "verifiedAt": "2026-11-29T02:41:47.650349+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261128&limit=300",
+        "brier": 0.161612
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892815",
@@ -751,8 +765,15 @@
       "homeWinProbability": 0.6357361429220295,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "2",
+        "awayScore": "1",
+        "homeWon": true,
+        "verifiedAt": "2026-11-29T02:41:47.650349+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261128&limit=300",
+        "brier": 0.132688
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892812",
@@ -766,8 +787,15 @@
       "homeWinProbability": 0.44423627078243755,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "2",
+        "awayScore": "3",
+        "homeWon": false,
+        "verifiedAt": "2026-11-29T02:41:47.650349+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261128&limit=300",
+        "brier": 0.197346
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892811",
