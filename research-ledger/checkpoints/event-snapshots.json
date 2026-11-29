@@ -154533,5 +154533,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "92a074bd20217565df14bc75ad9f7289c556e0d49308cc961ac35452a225778f",
+    "capturedAt": "2026-11-29T12:40:35.002393+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401875031",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-11-29T11:30Z",
+      "status": "STATUS_SECOND_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "118",
+          "name": "Udinese",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "109",
+          "name": "Fiorentina",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261129&limit=300",
+      "observedAt": "2026-11-29T12:40:26.516731+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "213f512250013051fd436e119e375ecd66f6d545f045241186d612d29bf33fd1",
+    "capturedAt": "2026-11-29T12:40:35.002393+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401879229",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-11-29T12:00Z",
+      "status": "STATUS_FIRST_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "368",
+          "name": "Everton",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "364",
+          "name": "Liverpool",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261129&limit=300",
+      "observedAt": "2026-11-29T12:40:26.516731+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
