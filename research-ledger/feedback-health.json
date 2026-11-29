@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-11-29T13:43:19.253468+00:00",
+  "asOf": "2026-11-29T13:53:34.782875+00:00",
   "pipeline": {
     "stage1Events": 232,
     "stage2Games": 232,
@@ -16,7 +16,13 @@
   },
   "verification": {
     "sameProviderGamesCompared": 192,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "soccer-england:401879229",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
