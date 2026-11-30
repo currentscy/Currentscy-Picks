@@ -161593,5 +161593,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "fb2819a8a48258acb644788ac504f1268437fda9c18bd5a73e5f5ebbe51c1d6d",
+    "capturedAt": "2026-11-30T23:43:41.257528+00:00",
+    "observation": {
+      "eventKey": "ncaa-basketball:401920687",
+      "sport": "ncaa-basketball",
+      "scheduledStart": "2026-11-30T23:30Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "41",
+          "name": "UConn Huskies",
+          "homeAway": "home",
+          "score": "20",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2520",
+          "name": "Rider Broncs",
+          "homeAway": "away",
+          "score": "7",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261130&limit=300",
+      "observedAt": "2026-11-30T23:43:31.531624+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "c9a65fbbf85843075ad5321998112c1f47a1fee04b2d299820472e2e90b175e3",
+    "capturedAt": "2026-11-30T23:43:41.257528+00:00",
+    "observation": {
+      "eventKey": "soccer-mls:401933716",
+      "sport": "soccer-mls",
+      "scheduledStart": "2026-12-03T01:00Z",
+      "status": "STATUS_CANCELED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "185",
+          "name": "FC Dallas",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "9723",
+          "name": "Portland Timbers",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
+      "observedAt": "2026-11-30T23:43:31.531624+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
