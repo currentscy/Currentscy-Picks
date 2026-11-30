@@ -161173,5 +161173,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "0e336a3a41c2a8a220340d54e69d9baa6823bdc5ee54849bdae94089a96e54bd",
+    "capturedAt": "2026-11-30T19:40:32.668427+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401875095",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-11-30T17:30Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "113",
+          "name": "Lecce",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "105",
+          "name": "Atalanta",
+          "homeAway": "away",
+          "score": "2",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261130&limit=300",
+      "observedAt": "2026-11-30T19:40:25.487506+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "6e9fecf64234982eee1c2f6d0118f3b47a1ecf8fc323c61463390fb2f1936b5a",
+    "capturedAt": "2026-11-30T19:40:32.668427+00:00",
+    "observation": {
+      "eventKey": "nhl:401892825",
+      "sport": "nhl",
+      "scheduledStart": "2026-11-30T18:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "27",
+          "name": "Nashville Predators",
+          "homeAway": "home",
+          "score": "2",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "14",
+          "name": "Ottawa Senators",
+          "homeAway": "away",
+          "score": "2",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
+      "observedAt": "2026-11-30T19:40:25.487506+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "f23758bcd05474e41e5e9dc16cb1e18727edf3b77d70470ec67d159fa5f913a1",
+    "capturedAt": "2026-11-30T19:40:32.668427+00:00",
+    "observation": {
+      "eventKey": "soccer-mls:401933735",
+      "sport": "soccer-mls",
+      "scheduledStart": "2026-12-03T01:30Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "21812",
+          "name": "St. Louis CITY SC",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "18966",
+          "name": "LAFC",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
+      "observedAt": "2026-11-30T19:40:25.487506+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
