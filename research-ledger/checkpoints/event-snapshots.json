@@ -160798,5 +160798,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "cbacd34eb03dbddd8d1ced7397e45b97c4bbd852a9f874b65b52317c186b31a5",
+    "capturedAt": "2026-11-30T05:38:01.863535+00:00",
+    "observation": {
+      "eventKey": "nfl:401873086",
+      "sport": "nfl",
+      "scheduledStart": "2026-11-30T01:20Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "5",
+          "name": "Cleveland Browns",
+          "homeAway": "home",
+          "score": "13",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "13",
+          "name": "Las Vegas Raiders",
+          "homeAway": "away",
+          "score": "16",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261129&limit=300",
+      "observedAt": "2026-11-30T05:37:52.018548+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "cbdd7471f79f35befe723035224ec552d5ab479a4eff99b00f78040565520492",
+    "capturedAt": "2026-11-30T05:38:01.863535+00:00",
+    "observation": {
+      "eventKey": "nba:401910060",
+      "sport": "nba",
+      "scheduledStart": "2026-11-30T02:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "23",
+          "name": "Sacramento Kings",
+          "homeAway": "home",
+          "score": "98",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "16",
+          "name": "Minnesota Timberwolves",
+          "homeAway": "away",
+          "score": "116",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261129&limit=300",
+      "observedAt": "2026-11-30T05:37:52.018548+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "ad72fb90db304dd8b75c9f7617c378596323fb1a3dab4f4986a3c6929b3b3259",
+    "capturedAt": "2026-11-30T05:38:01.863535+00:00",
+    "observation": {
+      "eventKey": "soccer-mexico:401932000",
+      "sport": "soccer-mexico",
+      "scheduledStart": "2026-11-30T03:00Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "218",
+          "name": "Cruz Azul",
+          "homeAway": "home",
+          "score": "2",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "228",
+          "name": "Le\u00f3n",
+          "homeAway": "away",
+          "score": "2",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261129&limit=300",
+      "observedAt": "2026-11-30T05:37:52.018548+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
