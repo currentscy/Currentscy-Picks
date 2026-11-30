@@ -1,22 +1,22 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-11-29T23:51:36.554615+00:00",
+  "generatedAt": "2026-11-30T00:34:34.712406+00:00",
   "total": {
-    "scored": 133,
+    "scored": 134,
     "paired": 0,
     "baseline": {
-      "n": 133,
-      "brier": 0.239152,
-      "logLoss": 0.670066,
+      "n": 134,
+      "brier": 0.240159,
+      "logLoss": 0.672122,
       "calibrationBins": [
         {
           "range": [
             0.2,
             0.4
           ],
-          "n": 9,
-          "meanPrediction": 0.3438,
-          "observedRate": 0.4444
+          "n": 10,
+          "meanPrediction": 0.3482,
+          "observedRate": 0.5
         },
         {
           "range": [
@@ -45,21 +45,21 @@
   },
   "bySport": {
     "nba": {
-      "scored": 63,
+      "scored": 64,
       "paired": 0,
       "baseline": {
-        "n": 63,
-        "brier": 0.213522,
-        "logLoss": 0.61627,
+        "n": 64,
+        "brier": 0.21603,
+        "logLoss": 0.621417,
         "calibrationBins": [
           {
             "range": [
               0.2,
               0.4
             ],
-            "n": 6,
-            "meanPrediction": 0.3342,
-            "observedRate": 0.3333
+            "n": 7,
+            "meanPrediction": 0.3419,
+            "observedRate": 0.4286
           },
           {
             "range": [
@@ -131,21 +131,21 @@
   },
   "byKickoffMonth": {
     "2026-11": {
-      "scored": 133,
+      "scored": 134,
       "paired": 0,
       "baseline": {
-        "n": 133,
-        "brier": 0.239152,
-        "logLoss": 0.670066,
+        "n": 134,
+        "brier": 0.240159,
+        "logLoss": 0.672122,
         "calibrationBins": [
           {
             "range": [
               0.2,
               0.4
             ],
-            "n": 9,
-            "meanPrediction": 0.3438,
-            "observedRate": 0.4444
+            "n": 10,
+            "meanPrediction": 0.3482,
+            "observedRate": 0.5
           },
           {
             "range": [
@@ -173,7 +173,7 @@
       "pairedLogLossDelta": null
     }
   },
-  "pendingOutcomes": 41,
+  "pendingOutcomes": 40,
   "rejected": [],
   "diagnostics": {
     "candidateCoverage": 0,

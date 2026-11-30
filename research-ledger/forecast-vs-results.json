@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-29T23:51:37.210999+00:00",
+  "generatedAt": "2026-11-30T00:34:35.291137+00:00",
   "totalForecastsWithFixtures": 174,
-  "scored": 124,
+  "scored": 125,
   "games": [
     {
       "gameKey": "nhl:401892842",
@@ -616,8 +616,15 @@
       "homeWinProbability": 0.38841786698329056,
       "modelVersion": "nba-record-home-v1",
       "captureMethod": "GitHub Actions server-side using exact NBA website shared model",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "112",
+        "awayScore": "105",
+        "homeWon": true,
+        "verifiedAt": "2026-11-30T00:34:21.125Z",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261129&limit=100",
+        "brier": 0.374033
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nba:401910052",
