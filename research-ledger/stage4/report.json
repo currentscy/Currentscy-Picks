@@ -1,13 +1,13 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-01T05:03:33.194830+00:00",
+  "generatedAt": "2026-12-01T07:20:00.749555+00:00",
   "total": {
-    "scored": 152,
+    "scored": 154,
     "paired": 0,
     "baseline": {
-      "n": 152,
-      "brier": 0.241463,
-      "logLoss": 0.675024,
+      "n": 154,
+      "brier": 0.241622,
+      "logLoss": 0.675357,
       "calibrationBins": [
         {
           "range": [
@@ -23,9 +23,9 @@
             0.4,
             0.6
           ],
-          "n": 92,
-          "meanPrediction": 0.5141,
-          "observedRate": 0.4674
+          "n": 94,
+          "meanPrediction": 0.5131,
+          "observedRate": 0.4681
         },
         {
           "range": [
@@ -45,12 +45,12 @@
   },
   "bySport": {
     "nba": {
-      "scored": 76,
+      "scored": 77,
       "paired": 0,
       "baseline": {
-        "n": 76,
-        "brier": 0.221693,
-        "logLoss": 0.633695,
+        "n": 77,
+        "brier": 0.221651,
+        "logLoss": 0.633647,
         "calibrationBins": [
           {
             "range": [
@@ -66,9 +66,9 @@
               0.4,
               0.6
             ],
-            "n": 41,
-            "meanPrediction": 0.507,
-            "observedRate": 0.4146
+            "n": 42,
+            "meanPrediction": 0.506,
+            "observedRate": 0.4048
           },
           {
             "range": [
@@ -87,12 +87,12 @@
       "pairedLogLossDelta": null
     },
     "nhl": {
-      "scored": 76,
+      "scored": 77,
       "paired": 0,
       "baseline": {
-        "n": 76,
-        "brier": 0.261234,
-        "logLoss": 0.716354,
+        "n": 77,
+        "brier": 0.261594,
+        "logLoss": 0.717067,
         "calibrationBins": [
           {
             "range": [
@@ -108,9 +108,9 @@
               0.4,
               0.6
             ],
-            "n": 51,
-            "meanPrediction": 0.5199,
-            "observedRate": 0.5098
+            "n": 52,
+            "meanPrediction": 0.5188,
+            "observedRate": 0.5192
           },
           {
             "range": [
@@ -173,12 +173,12 @@
       "pairedLogLossDelta": null
     },
     "2026-12": {
-      "scored": 10,
+      "scored": 12,
       "paired": 0,
       "baseline": {
-        "n": 10,
-        "brier": 0.276809,
-        "logLoss": 0.75362,
+        "n": 12,
+        "brier": 0.272963,
+        "logLoss": 0.744789,
         "calibrationBins": [
           {
             "range": [
@@ -194,9 +194,9 @@
               0.4,
               0.6
             ],
-            "n": 9,
-            "meanPrediction": 0.5063,
-            "observedRate": 0.4444
+            "n": 11,
+            "meanPrediction": 0.4988,
+            "observedRate": 0.4545
           }
         ]
       },
@@ -206,7 +206,7 @@
       "pairedLogLossDelta": null
     }
   },
-  "pendingOutcomes": 49,
+  "pendingOutcomes": 47,
   "rejected": [],
   "diagnostics": {
     "candidateCoverage": 0,

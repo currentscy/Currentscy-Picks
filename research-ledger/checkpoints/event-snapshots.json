@@ -163523,5 +163523,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "a379095f0117b210f09a0cc653ca68335b877a75ac7f5fc0acf6e416248ee807",
+    "capturedAt": "2026-12-01T07:20:00.925286+00:00",
+    "observation": {
+      "eventKey": "nhl:401892830",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-01T02:30Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "129764",
+          "name": "Utah Mammoth",
+          "homeAway": "home",
+          "score": "1",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "10",
+          "name": "Montreal Canadiens",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
+      "observedAt": "2026-12-01T07:19:49.362960+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "2c929b8319ddfb2ac1375fcd45dcfb961e7995782d9eef080af2f6a734458e48",
+    "capturedAt": "2026-12-01T07:20:00.925286+00:00",
+    "observation": {
+      "eventKey": "nba:401910067",
+      "sport": "nba",
+      "scheduledStart": "2026-12-01T03:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "23",
+          "name": "Sacramento Kings",
+          "homeAway": "home",
+          "score": "105",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "3",
+          "name": "New Orleans Pelicans",
+          "homeAway": "away",
+          "score": "113",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
+      "observedAt": "2026-12-01T07:19:49.362960+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
