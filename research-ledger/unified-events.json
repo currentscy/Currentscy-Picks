@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-11-30T19:42:55.759655+00:00",
+  "updatedAt": "2026-12-01T02:44:17.284729+00:00",
   "events": [
     {
       "eventKey": "nba:401909088",
@@ -2692,6 +2692,84 @@
       "firstObservedAt": "2026-11-24T19:37:54.006106+00:00",
       "lastObservedAt": "2026-11-28T19:31:24.758232+00:00",
       "observationCount": 17
+    },
+    {
+      "eventKey": "nba:401909450",
+      "sourceEventId": "401909450",
+      "sport": "nba",
+      "scheduledStart": "2026-12-05T00:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "1",
+          "name": "Atlanta Hawks",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "20",
+          "name": "Philadelphia 76ers",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "nba:401909451",
+      "sourceEventId": "401909451",
+      "sport": "nba",
+      "scheduledStart": "2026-12-05T02:30Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "6",
+          "name": "Dallas Mavericks",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "24",
+          "name": "San Antonio Spurs",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
     },
     {
       "eventKey": "nba:401909834",
@@ -11551,27 +11629,27 @@
       "sourceEventId": "401910061",
       "sport": "nba",
       "scheduledStart": "2026-12-01T00:00Z",
-      "status": "STATUS_SCHEDULED",
-      "completed": false,
+      "status": "STATUS_FINAL",
+      "completed": true,
       "teams": [
         {
           "sourceTeamId": "30",
           "name": "Charlotte Hornets",
           "homeAway": "home",
-          "score": "0",
-          "winner": null
+          "score": "115",
+          "winner": true
         },
         {
           "sourceTeamId": "27",
           "name": "Washington Wizards",
           "homeAway": "away",
-          "score": "0",
-          "winner": null
+          "score": "103",
+          "winner": false
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11582,35 +11660,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nba:401910062",
       "sourceEventId": "401910062",
       "sport": "nba",
       "scheduledStart": "2026-12-01T00:00Z",
-      "status": "STATUS_SCHEDULED",
-      "completed": false,
+      "status": "STATUS_FINAL",
+      "completed": true,
       "teams": [
         {
           "sourceTeamId": "8",
           "name": "Detroit Pistons",
           "homeAway": "home",
-          "score": "0",
-          "winner": null
+          "score": "112",
+          "winner": true
         },
         {
           "sourceTeamId": "7",
           "name": "Denver Nuggets",
           "homeAway": "away",
-          "score": "0",
-          "winner": null
+          "score": "99",
+          "winner": false
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11621,35 +11699,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nba:401910063",
       "sourceEventId": "401910063",
       "sport": "nba",
       "scheduledStart": "2026-12-01T00:30Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
           "sourceTeamId": "17",
           "name": "Brooklyn Nets",
           "homeAway": "home",
-          "score": "0",
+          "score": "98",
           "winner": null
         },
         {
           "sourceTeamId": "25",
           "name": "Oklahoma City Thunder",
           "homeAway": "away",
-          "score": "0",
+          "score": "106",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11660,35 +11738,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nba:401910064",
       "sourceEventId": "401910064",
       "sport": "nba",
       "scheduledStart": "2026-12-01T00:30Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
           "sourceTeamId": "10",
           "name": "Houston Rockets",
           "homeAway": "home",
-          "score": "0",
+          "score": "96",
           "winner": null
         },
         {
           "sourceTeamId": "13",
           "name": "Los Angeles Lakers",
           "homeAway": "away",
-          "score": "0",
+          "score": "83",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11699,35 +11777,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nba:401910065",
       "sourceEventId": "401910065",
       "sport": "nba",
       "scheduledStart": "2026-12-01T01:00Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
           "sourceTeamId": "6",
           "name": "Dallas Mavericks",
           "homeAway": "home",
-          "score": "0",
+          "score": "56",
           "winner": null
         },
         {
           "sourceTeamId": "2",
           "name": "Boston Celtics",
           "homeAway": "away",
-          "score": "0",
+          "score": "80",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11738,35 +11816,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nba:401910066",
       "sourceEventId": "401910066",
       "sport": "nba",
       "scheduledStart": "2026-12-01T01:00Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_END_PERIOD",
       "completed": false,
       "teams": [
         {
           "sourceTeamId": "15",
           "name": "Milwaukee Bucks",
           "homeAway": "home",
-          "score": "0",
+          "score": "102",
           "winner": null
         },
         {
           "sourceTeamId": "24",
           "name": "San Antonio Spurs",
           "homeAway": "away",
-          "score": "0",
+          "score": "82",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11777,8 +11855,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nba:401910067",
@@ -11805,7 +11883,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11816,8 +11894,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nba:401910068",
@@ -11844,7 +11922,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11855,8 +11933,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910069",
@@ -11883,7 +11961,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11894,8 +11972,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910070",
@@ -11922,7 +12000,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11933,8 +12011,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910071",
@@ -11961,7 +12039,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -11972,8 +12050,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910072",
@@ -12000,7 +12078,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12011,8 +12089,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910073",
@@ -12039,7 +12117,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12050,8 +12128,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910074",
@@ -12078,7 +12156,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12089,8 +12167,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910075",
@@ -12117,7 +12195,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12128,8 +12206,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nba:401910076",
@@ -12156,7 +12234,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12167,8 +12245,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910077",
@@ -12195,7 +12273,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12206,8 +12284,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910078",
@@ -12234,7 +12312,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12245,8 +12323,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910079",
@@ -12273,7 +12351,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12284,8 +12362,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910080",
@@ -12312,7 +12390,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12323,8 +12401,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910081",
@@ -12351,7 +12429,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12362,8 +12440,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910082",
@@ -12390,7 +12468,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12401,8 +12479,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910083",
@@ -12429,7 +12507,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12440,8 +12518,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910084",
@@ -12468,7 +12546,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12479,8 +12557,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910085",
@@ -12507,7 +12585,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12518,8 +12596,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910086",
@@ -12546,7 +12624,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12557,8 +12635,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nba:401910087",
@@ -12585,7 +12663,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12596,8 +12674,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nba:401910088",
@@ -12624,7 +12702,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12635,8 +12713,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nba:401910089",
@@ -12663,7 +12741,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12674,8 +12752,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "ncaa-basketball:401906762",
@@ -12741,7 +12819,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12752,8 +12830,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "ncaa-basketball:401906774",
@@ -12819,7 +12897,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12830,8 +12908,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401906853",
@@ -12897,7 +12975,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12908,8 +12986,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401906869",
@@ -12975,7 +13053,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -12986,8 +13064,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401909568",
@@ -13029,6 +13107,45 @@
       "observationCount": 9
     },
     {
+      "eventKey": "ncaa-basketball:401909569",
+      "sourceEventId": "401909569",
+      "sport": "ncaa-basketball",
+      "scheduledStart": "2026-12-05T00:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "150",
+          "name": "Duke Blue Devils",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "108",
+          "name": "Harvard Crimson",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
       "eventKey": "ncaa-basketball:401909710",
       "sourceEventId": "401909710",
       "sport": "ncaa-basketball",
@@ -13053,7 +13170,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -13064,8 +13181,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 1
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 2
     },
     {
       "eventKey": "ncaa-basketball:401909731",
@@ -13092,7 +13209,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -13103,8 +13220,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401909743",
@@ -13170,7 +13287,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -13181,8 +13298,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401909788",
@@ -13287,7 +13404,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -13298,8 +13415,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401909800",
@@ -13887,6 +14004,45 @@
       "observationCount": 17
     },
     {
+      "eventKey": "ncaa-basketball:401913532",
+      "sourceEventId": "401913532",
+      "sport": "ncaa-basketball",
+      "scheduledStart": "2026-12-05T00:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "356",
+          "name": "Illinois Fighting Illini",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "41",
+          "name": "UConn Huskies",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
       "eventKey": "ncaa-basketball:401915941",
       "sourceEventId": "401915941",
       "sport": "ncaa-basketball",
@@ -14067,7 +14223,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -14078,8 +14234,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "ncaa-basketball:401916308",
@@ -14457,7 +14613,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -14468,8 +14624,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "ncaa-basketball:401917954",
@@ -15042,7 +15198,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -15053,8 +15209,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 1
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 2
     },
     {
       "eventKey": "ncaa-basketball:401920415",
@@ -15198,7 +15354,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -15209,8 +15365,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "ncaa-basketball:401920436",
@@ -15744,7 +15900,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -15755,35 +15911,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401920687",
       "sourceEventId": "401920687",
       "sport": "ncaa-basketball",
       "scheduledStart": "2026-11-30T23:30Z",
-      "status": "STATUS_SCHEDULED",
-      "completed": false,
+      "status": "STATUS_FINAL",
+      "completed": true,
       "teams": [
         {
           "sourceTeamId": "41",
           "name": "UConn Huskies",
           "homeAway": "home",
-          "score": "0",
-          "winner": null
+          "score": "103",
+          "winner": true
         },
         {
           "sourceTeamId": "2520",
           "name": "Rider Broncs",
           "homeAway": "away",
-          "score": "0",
-          "winner": null
+          "score": "49",
+          "winner": false
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -15794,8 +15950,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "ncaa-basketball:401920728",
@@ -16524,7 +16680,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -16535,8 +16691,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "ncaa-basketball:401921669",
@@ -16992,7 +17148,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -17003,8 +17159,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401921875",
@@ -17031,7 +17187,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -17042,8 +17198,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "ncaa-basketball:401921877",
@@ -17070,7 +17226,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -17081,8 +17237,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "ncaa-basketball:401921878",
@@ -17109,7 +17265,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -17120,8 +17276,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "ncaa-basketball:401921879",
@@ -17148,7 +17304,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -17159,8 +17315,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "ncaa-basketball:401922024",
@@ -24573,6 +24729,162 @@
       "observationCount": 1
     },
     {
+      "eventKey": "ncaa-football:401869533",
+      "sourceEventId": "401869533",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-05T01:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "254",
+          "name": "Utah Utes",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2641",
+          "name": "Texas Tech Red Raiders",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "ncaa-football:401869535",
+      "sourceEventId": "401869535",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-04T23:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "2335",
+          "name": "Liberty Flames",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "55",
+          "name": "Jacksonville State Gamecocks",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "ncaa-football:401869542",
+      "sourceEventId": "401869542",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-05T01:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "68",
+          "name": "Boise State Broncos",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "21",
+          "name": "San Diego State Aztecs",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "ncaa-football:401869546",
+      "sourceEventId": "401869546",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-05T00:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "290",
+          "name": "Georgia Southern Eagles",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2348",
+          "name": "Louisiana Tech Bulldogs",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
       "eventKey": "ncaa-football:401869844",
       "sourceEventId": "401869844",
       "sport": "ncaa-football",
@@ -25546,6 +25858,45 @@
       "firstObservedAt": "2026-11-25T01:57:31.770778+00:00",
       "lastObservedAt": "2026-11-29T19:33:29.032281+00:00",
       "observationCount": 20
+    },
+    {
+      "eventKey": "ncaa-football:401874049",
+      "sourceEventId": "401874049",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-05T02:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "167",
+          "name": "New Mexico Lobos",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2449",
+          "name": "North Dakota State Bison",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
     },
     {
       "eventKey": "nfl:401873066",
@@ -26644,27 +26995,27 @@
       "sourceEventId": "401873094",
       "sport": "nfl",
       "scheduledStart": "2026-12-01T01:15Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
           "sourceTeamId": "27",
           "name": "Tampa Bay Buccaneers",
           "homeAway": "home",
-          "score": "0",
+          "score": "7",
           "winner": null
         },
         {
           "sourceTeamId": "29",
           "name": "Carolina Panthers",
           "homeAway": "away",
-          "score": "0",
+          "score": "17",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -26675,8 +27026,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nfl:401873096",
@@ -26703,7 +27054,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -26714,8 +27065,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nfl:401873301",
@@ -39163,27 +39514,27 @@
       "sourceEventId": "401892825",
       "sport": "nhl",
       "scheduledStart": "2026-11-30T18:00Z",
-      "status": "STATUS_IN_PROGRESS",
-      "completed": false,
+      "status": "STATUS_FINAL",
+      "completed": true,
       "teams": [
         {
           "sourceTeamId": "27",
           "name": "Nashville Predators",
           "homeAway": "home",
           "score": "2",
-          "winner": null
+          "winner": false
         },
         {
           "sourceTeamId": "14",
           "name": "Ottawa Senators",
           "homeAway": "away",
-          "score": "2",
-          "winner": null
+          "score": "3",
+          "winner": true
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39194,15 +39545,15 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nhl:401892826",
       "sourceEventId": "401892826",
       "sport": "nhl",
       "scheduledStart": "2026-12-01T00:00Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
@@ -39216,13 +39567,13 @@
           "sourceTeamId": "7",
           "name": "Carolina Hurricanes",
           "homeAway": "away",
-          "score": "0",
+          "score": "5",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39233,35 +39584,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nhl:401892827",
       "sourceEventId": "401892827",
       "sport": "nhl",
       "scheduledStart": "2026-12-01T00:00Z",
-      "status": "STATUS_SCHEDULED",
-      "completed": false,
+      "status": "STATUS_FINAL",
+      "completed": true,
       "teams": [
         {
           "sourceTeamId": "16",
           "name": "Pittsburgh Penguins",
           "homeAway": "home",
-          "score": "0",
-          "winner": null
+          "score": "3",
+          "winner": false
         },
         {
           "sourceTeamId": "29",
           "name": "Columbus Blue Jackets",
           "homeAway": "away",
-          "score": "0",
-          "winner": null
+          "score": "5",
+          "winner": true
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39272,35 +39623,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nhl:401892828",
       "sourceEventId": "401892828",
       "sport": "nhl",
       "scheduledStart": "2026-12-01T00:30Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
           "sourceTeamId": "21",
           "name": "Toronto Maple Leafs",
           "homeAway": "home",
-          "score": "0",
+          "score": "3",
           "winner": null
         },
         {
           "sourceTeamId": "15",
           "name": "Philadelphia Flyers",
           "homeAway": "away",
-          "score": "0",
+          "score": "2",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39311,35 +39662,35 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nhl:401892829",
       "sourceEventId": "401892829",
       "sport": "nhl",
       "scheduledStart": "2026-12-01T00:30Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
           "sourceTeamId": "28",
           "name": "Winnipeg Jets",
           "homeAway": "home",
-          "score": "0",
+          "score": "2",
           "winner": null
         },
         {
           "sourceTeamId": "4",
           "name": "Chicago Blackhawks",
           "homeAway": "away",
-          "score": "0",
+          "score": "3",
           "winner": null
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39350,15 +39701,15 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nhl:401892830",
       "sourceEventId": "401892830",
       "sport": "nhl",
       "scheduledStart": "2026-12-01T02:30Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_IN_PROGRESS",
       "completed": false,
       "teams": [
         {
@@ -39378,7 +39729,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39389,8 +39740,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "nhl:401892831",
@@ -39417,7 +39768,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39428,8 +39779,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892832",
@@ -39456,7 +39807,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39467,8 +39818,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892833",
@@ -39495,7 +39846,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39506,8 +39857,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892834",
@@ -39534,7 +39885,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39545,8 +39896,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892835",
@@ -39573,7 +39924,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39584,8 +39935,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892836",
@@ -39612,7 +39963,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39623,8 +39974,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892837",
@@ -39651,7 +40002,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39662,8 +40013,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892838",
@@ -39690,7 +40041,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39701,8 +40052,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892839",
@@ -39729,7 +40080,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39740,8 +40091,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "nhl:401892840",
@@ -39768,7 +40119,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39779,8 +40130,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nhl:401892841",
@@ -39807,7 +40158,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39818,8 +40169,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nhl:401892842",
@@ -39846,7 +40197,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39857,8 +40208,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "nhl:401892843",
@@ -39885,7 +40236,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39896,8 +40247,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892844",
@@ -39924,7 +40275,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39935,8 +40286,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892845",
@@ -39963,7 +40314,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -39974,8 +40325,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892846",
@@ -40002,7 +40353,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40013,8 +40364,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892847",
@@ -40041,7 +40392,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40052,8 +40403,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892848",
@@ -40080,7 +40431,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40091,8 +40442,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892849",
@@ -40119,7 +40470,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40130,8 +40481,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892850",
@@ -40158,7 +40509,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40169,8 +40520,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892851",
@@ -40197,7 +40548,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40208,8 +40559,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892852",
@@ -40236,7 +40587,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40247,8 +40598,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892853",
@@ -40275,7 +40626,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40286,8 +40637,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "nhl:401892854",
@@ -40314,7 +40665,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40325,8 +40676,164 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
+    },
+    {
+      "eventKey": "nhl:401892855",
+      "sourceEventId": "401892855",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-05T00:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "12",
+          "name": "New York Islanders",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "18",
+          "name": "San Jose Sharks",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "nhl:401892856",
+      "sourceEventId": "401892856",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-05T01:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "19",
+          "name": "St. Louis Blues",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "4",
+          "name": "Chicago Blackhawks",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "nhl:401892857",
+      "sourceEventId": "401892857",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-05T02:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "22",
+          "name": "Vancouver Canucks",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2",
+          "name": "Buffalo Sabres",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "nhl:401892858",
+      "sourceEventId": "401892858",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-05T03:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "25",
+          "name": "Anaheim Ducks",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "124292",
+          "name": "Seattle Kraken",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
     },
     {
       "eventKey": "soccer-england:401878749",
@@ -40353,7 +40860,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40364,8 +40871,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T08:17:15.692305+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 3
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 4
     },
     {
       "eventKey": "soccer-england:401878750",
@@ -40392,7 +40899,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40403,8 +40910,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401878751",
@@ -40431,7 +40938,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40442,8 +40949,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401878752",
@@ -40899,7 +41406,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40910,8 +41417,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401879218",
@@ -40938,7 +41445,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40949,8 +41456,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401879219",
@@ -40977,7 +41484,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -40988,8 +41495,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401879220",
@@ -41016,7 +41523,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -41027,8 +41534,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401879221",
@@ -41055,7 +41562,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261201&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -41066,8 +41573,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:45.746676+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 11
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 12
     },
     {
       "eventKey": "soccer-england:401879222",
@@ -41094,7 +41601,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -41105,8 +41612,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401879223",
@@ -41133,7 +41640,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -41144,8 +41651,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-england:401879224",
@@ -42003,6 +42510,45 @@
       },
       "firstObservedAt": "2026-11-20T23:36:27.580059+00:00",
       "lastObservedAt": "2026-11-20T23:36:27.580059+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "soccer-france:401876378",
+      "sourceEventId": "401876378",
+      "sport": "soccer-france",
+      "scheduledStart": "2026-12-04T19:45Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "179",
+          "name": "Toulouse",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "160",
+          "name": "Paris Saint-Germain",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
       "observationCount": 1
     },
     {
@@ -43368,6 +43914,45 @@
       },
       "firstObservedAt": "2026-11-20T23:36:27.580059+00:00",
       "lastObservedAt": "2026-11-20T23:36:27.580059+00:00",
+      "observationCount": 1
+    },
+    {
+      "eventKey": "soccer-germany:401884718",
+      "sourceEventId": "401884718",
+      "sport": "soccer-germany",
+      "scheduledStart": "2026-12-04T19:30Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "132",
+          "name": "Bayern Munich",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "3307",
+          "name": "SC Paderborn 07",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
       "observationCount": 1
     },
     {
@@ -45750,6 +46335,45 @@
       "observationCount": 1
     },
     {
+      "eventKey": "soccer-italy:401874984",
+      "sourceEventId": "401874984",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-12-04T19:45Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "107",
+          "name": "Bologna",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "104",
+          "name": "AS Roma",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
+    },
+    {
       "eventKey": "soccer-italy:401874988",
       "sourceEventId": "401874988",
       "sport": "soccer-italy",
@@ -46144,8 +46768,8 @@
       "sourceEventId": "401875019",
       "sport": "soccer-italy",
       "scheduledStart": "2026-11-30T19:45Z",
-      "status": "STATUS_SCHEDULED",
-      "completed": false,
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
       "teams": [
         {
           "sourceTeamId": "2925",
@@ -46158,13 +46782,13 @@
           "sourceTeamId": "103",
           "name": "AC Milan",
           "homeAway": "away",
-          "score": "0",
-          "winner": false
+          "score": "1",
+          "winner": true
         }
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -46175,8 +46799,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "soccer-italy:401875031",
@@ -46398,7 +47022,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -46409,8 +47033,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "soccer-mexico:401876904",
@@ -47664,7 +48288,7 @@
       "eventKey": "soccer-mexico:401931984",
       "sourceEventId": "401931984",
       "sport": "soccer-mexico",
-      "scheduledStart": "2026-12-02T20:00Z",
+      "scheduledStart": "2026-12-03T02:00Z",
       "status": "STATUS_SCHEDULED",
       "completed": false,
       "teams": [
@@ -47685,7 +48309,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -47696,8 +48320,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 1
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 2
     },
     {
       "eventKey": "soccer-mexico:401931986",
@@ -47898,7 +48522,7 @@
       "eventKey": "soccer-mexico:401931999",
       "sourceEventId": "401931999",
       "sport": "soccer-mexico",
-      "scheduledStart": "2026-12-02T20:00Z",
+      "scheduledStart": "2026-12-04T03:00Z",
       "status": "STATUS_SCHEDULED",
       "completed": false,
       "teams": [
@@ -47918,8 +48542,8 @@
         }
       ],
       "source": "ESPN unofficial site scoreboard",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261203&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -47930,8 +48554,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 1
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 2
     },
     {
       "eventKey": "soccer-mexico:401932000",
@@ -48075,7 +48699,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48086,15 +48710,15 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933716",
       "sourceEventId": "401933716",
       "sport": "soccer-mls",
       "scheduledStart": "2026-12-03T01:00Z",
-      "status": "STATUS_SCHEDULED",
+      "status": "STATUS_CANCELED",
       "completed": false,
       "teams": [
         {
@@ -48114,7 +48738,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48125,8 +48749,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933717",
@@ -48153,7 +48777,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48164,8 +48788,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933718",
@@ -48192,7 +48816,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48203,8 +48827,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933719",
@@ -48231,7 +48855,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48242,8 +48866,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933720",
@@ -48270,7 +48894,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48281,8 +48905,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933721",
@@ -48816,7 +49440,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48827,8 +49451,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933736",
@@ -48855,7 +49479,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -48866,8 +49490,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-mls:401933737",
@@ -50961,7 +51585,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -50972,8 +51596,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
     },
     {
       "eventKey": "soccer-spain:401882700",
@@ -51000,7 +51624,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -51011,8 +51635,47 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-29T01:53:24.878280+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 7
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 8
+    },
+    {
+      "eventKey": "soccer-spain:401882786",
+      "sourceEventId": "401882786",
+      "sport": "soccer-spain",
+      "scheduledStart": "2026-12-04T20:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "96",
+          "name": "Alav\u00e9s",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "88",
+          "name": "Espanyol",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "source": "ESPN unofficial site scoreboard",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
+      "verifiedInjuries": null,
+      "verifiedLineups": null,
+      "playerStatistics": null,
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      },
+      "firstObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 1
     },
     {
       "eventKey": "soccer-spain:401882787",
@@ -51214,8 +51877,8 @@
       "sourceEventId": "401882792",
       "sport": "soccer-spain",
       "scheduledStart": "2026-11-30T20:00Z",
-      "status": "STATUS_SCHEDULED",
-      "completed": false,
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
       "teams": [
         {
           "sourceTeamId": "88",
@@ -51234,7 +51897,7 @@
       ],
       "source": "ESPN unofficial site scoreboard",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261130&limit=300",
-      "observedAt": "2026-11-30T19:42:47.360164+00:00",
+      "observedAt": "2026-12-01T02:44:09.528202+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -51245,8 +51908,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-27T01:57:22.326300+00:00",
-      "lastObservedAt": "2026-11-30T19:42:47.360164+00:00",
-      "observationCount": 15
+      "lastObservedAt": "2026-12-01T02:44:09.528202+00:00",
+      "observationCount": 16
     },
     {
       "eventKey": "soccer-spain:401882793",
@@ -56039,8 +56702,8 @@
       "completed": false,
       "teams": [],
       "source": "ESPN unofficial site scoreboard",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:54.268080+00:00",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261203&limit=300",
+      "observedAt": "2026-12-01T02:44:16.010290+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -56051,8 +56714,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:55.485859+00:00",
-      "lastObservedAt": "2026-11-30T19:42:54.268080+00:00",
-      "observationCount": 21
+      "lastObservedAt": "2026-12-01T02:44:16.010290+00:00",
+      "observationCount": 25
     },
     {
       "eventKey": "tennis-wta:801-2026",
@@ -56063,8 +56726,8 @@
       "completed": true,
       "teams": [],
       "source": "ESPN unofficial site scoreboard",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261202&limit=300",
-      "observedAt": "2026-11-30T19:42:54.268080+00:00",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261203&limit=300",
+      "observedAt": "2026-12-01T02:44:16.010290+00:00",
       "verifiedInjuries": null,
       "verifiedLineups": null,
       "playerStatistics": null,
@@ -56075,8 +56738,8 @@
         "playerStatisticsVerified": false
       },
       "firstObservedAt": "2026-11-28T01:54:55.485859+00:00",
-      "lastObservedAt": "2026-11-30T19:42:54.268080+00:00",
-      "observationCount": 21
+      "lastObservedAt": "2026-12-01T02:44:16.010290+00:00",
+      "observationCount": 25
     },
     {
       "eventKey": "tennis-wta:867-2026",
