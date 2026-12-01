@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-01T07:20:00.822365+00:00",
+  "asOf": "2026-12-01T09:08:24.430970+00:00",
   "pipeline": {
     "stage1Events": 123,
     "stage2Games": 123,
     "legacyMultisportGames": 612,
     "legacyFootballGames": 243,
-    "stage5Snapshots": 10917,
+    "stage5Snapshots": 11040,
     "unifiedEventHistory": 1470,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 201,
@@ -16,58 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 91,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "nhl:401892826",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910063",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910064",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892828",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892829",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910065",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910066",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nfl:401873094",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892830",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910067",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
