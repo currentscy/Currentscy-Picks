@@ -4918,5 +4918,61 @@
     "shadowModelVersion": null,
     "shadowTrainingGames": 0,
     "shadowTrainedThrough": null
+  },
+  {
+    "predictionId": "nba-home-win:401909450:nba-record-home-v1",
+    "gameKey": "nba:401909450",
+    "market": "home-win",
+    "entityId": "1",
+    "modelVersion": "nba-record-home-v1",
+    "predictedAt": "2026-12-02T09:36:38.103Z",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=100",
+    "baselineProbability": 0.49233147011302386,
+    "homeTeamId": "1",
+    "awayTeamId": "20",
+    "homeRecord": {
+      "w": 13,
+      "l": 7,
+      "pct": 0.65
+    },
+    "awayRecord": {
+      "w": 17,
+      "l": 5,
+      "pct": 0.7727272727272727
+    },
+    "captureMethod": "GitHub Actions server-side using exact NBA website shared model",
+    "candidateProbability": null,
+    "shadowProbability": null,
+    "shadowModelVersion": null,
+    "shadowTrainingGames": 0,
+    "shadowTrainedThrough": null
+  },
+  {
+    "predictionId": "nba-home-win:401909451:nba-record-home-v1",
+    "gameKey": "nba:401909451",
+    "market": "home-win",
+    "entityId": "6",
+    "modelVersion": "nba-record-home-v1",
+    "predictedAt": "2026-12-02T09:36:38.103Z",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=100",
+    "baselineProbability": 0.4699365177111802,
+    "homeTeamId": "6",
+    "awayTeamId": "24",
+    "homeRecord": {
+      "w": 12,
+      "l": 8,
+      "pct": 0.6
+    },
+    "awayRecord": {
+      "w": 17,
+      "l": 5,
+      "pct": 0.7727272727272727
+    },
+    "captureMethod": "GitHub Actions server-side using exact NBA website shared model",
+    "candidateProbability": null,
+    "shadowProbability": null,
+    "shadowModelVersion": null,
+    "shadowTrainingGames": 0,
+    "shadowTrainedThrough": null
   }
 ]
