@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-02T02:58:29.676971+00:00",
+  "asOf": "2026-12-02T04:48:55.604302+00:00",
   "pipeline": {
     "stage1Events": 162,
     "stage2Games": 162,
@@ -10,13 +10,49 @@
     "unifiedEventHistory": 1527,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 216,
-    "ESPNFinalOutcomes": 159,
-    "stage3Scored": 159,
-    "stage4Scored": 159
+    "ESPNFinalOutcomes": 166,
+    "stage3Scored": 166,
+    "stage4Scored": 166
   },
   "verification": {
     "sameProviderGamesCompared": 118,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "nba:401910070",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892832",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910071",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892835",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892836",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910072",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910073",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,

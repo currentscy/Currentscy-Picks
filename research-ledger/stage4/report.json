@@ -1,13 +1,13 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-02T02:58:29.567155+00:00",
+  "generatedAt": "2026-12-02T04:48:55.513949+00:00",
   "total": {
-    "scored": 159,
+    "scored": 166,
     "paired": 0,
     "baseline": {
-      "n": 159,
-      "brier": 0.241889,
-      "logLoss": 0.675938,
+      "n": 166,
+      "brier": 0.241247,
+      "logLoss": 0.674614,
       "calibrationBins": [
         {
           "range": [
@@ -23,18 +23,18 @@
             0.4,
             0.6
           ],
-          "n": 97,
-          "meanPrediction": 0.5136,
-          "observedRate": 0.4639
+          "n": 100,
+          "meanPrediction": 0.513,
+          "observedRate": 0.47
         },
         {
           "range": [
             0.6,
             0.8
           ],
-          "n": 50,
-          "meanPrediction": 0.6574,
-          "observedRate": 0.66
+          "n": 54,
+          "meanPrediction": 0.658,
+          "observedRate": 0.6667
         }
       ]
     },
@@ -45,12 +45,12 @@
   },
   "bySport": {
     "nba": {
-      "scored": 79,
+      "scored": 83,
       "paired": 0,
       "baseline": {
-        "n": 79,
-        "brier": 0.223484,
-        "logLoss": 0.637468,
+        "n": 83,
+        "brier": 0.225586,
+        "logLoss": 0.641812,
         "calibrationBins": [
           {
             "range": [
@@ -66,18 +66,18 @@
               0.4,
               0.6
             ],
-            "n": 43,
-            "meanPrediction": 0.5074,
-            "observedRate": 0.4186
+            "n": 45,
+            "meanPrediction": 0.5064,
+            "observedRate": 0.4444
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 27,
-            "meanPrediction": 0.6762,
-            "observedRate": 0.8148
+            "n": 29,
+            "meanPrediction": 0.6769,
+            "observedRate": 0.7931
           }
         ]
       },
@@ -87,12 +87,12 @@
       "pairedLogLossDelta": null
     },
     "nhl": {
-      "scored": 80,
+      "scored": 83,
       "paired": 0,
       "baseline": {
-        "n": 80,
-        "brier": 0.260064,
-        "logLoss": 0.713926,
+        "n": 83,
+        "brier": 0.256907,
+        "logLoss": 0.707416,
         "calibrationBins": [
           {
             "range": [
@@ -108,18 +108,18 @@
               0.4,
               0.6
             ],
-            "n": 54,
-            "meanPrediction": 0.5185,
-            "observedRate": 0.5
+            "n": 55,
+            "meanPrediction": 0.5184,
+            "observedRate": 0.4909
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 23,
-            "meanPrediction": 0.6353,
-            "observedRate": 0.4783
+            "n": 25,
+            "meanPrediction": 0.6361,
+            "observedRate": 0.52
           }
         ]
       },
@@ -173,12 +173,12 @@
       "pairedLogLossDelta": null
     },
     "2026-12": {
-      "scored": 17,
+      "scored": 24,
       "paired": 0,
       "baseline": {
-        "n": 17,
-        "brier": 0.266237,
-        "logLoss": 0.729799,
+        "n": 24,
+        "brier": 0.254694,
+        "logLoss": 0.704935,
         "calibrationBins": [
           {
             "range": [
@@ -194,18 +194,18 @@
               0.4,
               0.6
             ],
-            "n": 14,
-            "meanPrediction": 0.505,
-            "observedRate": 0.4286
+            "n": 17,
+            "meanPrediction": 0.5034,
+            "observedRate": 0.4706
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 2,
-            "meanPrediction": 0.6271,
-            "observedRate": 0.5
+            "n": 6,
+            "meanPrediction": 0.6528,
+            "observedRate": 0.6667
           }
         ]
       },
@@ -215,7 +215,7 @@
       "pairedLogLossDelta": null
     }
   },
-  "pendingOutcomes": 57,
+  "pendingOutcomes": 50,
   "rejected": [],
   "diagnostics": {
     "candidateCoverage": 0,
