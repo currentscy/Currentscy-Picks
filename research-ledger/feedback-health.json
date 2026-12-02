@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-02T18:30:48.612939+00:00",
+  "asOf": "2026-12-02T20:38:01.726104+00:00",
   "pipeline": {
     "stage1Events": 157,
     "stage2Games": 162,
@@ -16,7 +16,13 @@
   },
   "verification": {
     "sameProviderGamesCompared": 118,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "soccer-spain:401882698",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
