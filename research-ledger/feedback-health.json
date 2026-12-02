@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-02T20:38:01.726104+00:00",
+  "asOf": "2026-12-02T20:40:35.219702+00:00",
   "pipeline": {
     "stage1Events": 157,
-    "stage2Games": 162,
+    "stage2Games": 157,
     "legacyMultisportGames": 616,
     "legacyFootballGames": 243,
-    "stage5Snapshots": 11756,
+    "stage5Snapshots": 11904,
     "unifiedEventHistory": 1527,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 218,
@@ -16,13 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 118,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "soccer-spain:401882698",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
