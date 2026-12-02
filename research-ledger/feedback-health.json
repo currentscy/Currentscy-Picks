@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-02T00:12:05.452481+00:00",
+  "asOf": "2026-12-02T02:41:08.937470+00:00",
   "pipeline": {
     "stage1Events": 162,
     "stage2Games": 123,
@@ -10,15 +10,40 @@
     "unifiedEventHistory": 1470,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 204,
-    "ESPNFinalOutcomes": 154,
-    "stage3Scored": 154,
-    "stage4Scored": 154
+    "ESPNFinalOutcomes": 159,
+    "stage3Scored": 159,
+    "stage4Scored": 159
   },
   "verification": {
     "sameProviderGamesCompared": 118,
     "sameProviderDisagreements": [
       {
         "gameKey": "soccer-england:401879221",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910068",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910069",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892831",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892833",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892834",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }

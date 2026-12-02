@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-02T00:12:06.003770+00:00",
-  "scoredPredictions": 154,
+  "generatedAt": "2026-12-02T02:41:09.512620+00:00",
+  "scoredPredictions": 159,
   "bySport": {
     "nba": {
-      "n": 77,
-      "trainCount": 47,
+      "n": 79,
+      "trainCount": 49,
       "holdoutCount": 30,
       "actualArchivedShadow": {
         "n": 0,
@@ -13,9 +13,9 @@
         "shadow": null
       },
       "originalBrier": {
-        "n": 77,
-        "brier": 0.221651,
-        "logLoss": 0.633647,
+        "n": 79,
+        "brier": 0.223484,
+        "logLoss": 0.637468,
         "calibrationBins": [
           {
             "range": [
@@ -31,18 +31,18 @@
               0.4,
               0.6
             ],
-            "n": 42,
-            "meanPrediction": 0.506,
-            "observedRate": 0.4048
+            "n": 43,
+            "meanPrediction": 0.5074,
+            "observedRate": 0.4186
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 26,
-            "meanPrediction": 0.678,
-            "observedRate": 0.8462
+            "n": 27,
+            "meanPrediction": 0.6762,
+            "observedRate": 0.8148
           }
         ]
       },
@@ -52,8 +52,8 @@
       "activeAdjustment": null
     },
     "nhl": {
-      "n": 77,
-      "trainCount": 47,
+      "n": 80,
+      "trainCount": 50,
       "holdoutCount": 30,
       "actualArchivedShadow": {
         "n": 0,
@@ -61,9 +61,9 @@
         "shadow": null
       },
       "originalBrier": {
-        "n": 77,
-        "brier": 0.261594,
-        "logLoss": 0.717067,
+        "n": 80,
+        "brier": 0.260064,
+        "logLoss": 0.713926,
         "calibrationBins": [
           {
             "range": [
@@ -79,18 +79,18 @@
               0.4,
               0.6
             ],
-            "n": 52,
-            "meanPrediction": 0.5188,
-            "observedRate": 0.5192
+            "n": 54,
+            "meanPrediction": 0.5185,
+            "observedRate": 0.5
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 22,
-            "meanPrediction": 0.6358,
-            "observedRate": 0.4545
+            "n": 23,
+            "meanPrediction": 0.6353,
+            "observedRate": 0.4783
           }
         ]
       },
