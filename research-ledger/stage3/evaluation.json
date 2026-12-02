@@ -1,19 +1,19 @@
 {
   "schemaVersion": 3,
-  "generatedAt": "2026-12-02T04:48:55.480825+00:00",
+  "generatedAt": "2026-12-02T06:56:32.148041+00:00",
   "summary": {
     "gamesAvailable": 1527,
     "validPregamePredictions": 216,
-    "scoredBaselinePredictions": 166,
+    "scoredBaselinePredictions": 171,
     "scoredCandidatePredictions": 0,
     "pairedSample": 0,
-    "unscoredPredictions": 50,
+    "unscoredPredictions": 45,
     "rejectedRecords": 0
   },
   "baseline": {
-    "n": 166,
-    "brier": 0.241247,
-    "logLoss": 0.674614,
+    "n": 171,
+    "brier": 0.242391,
+    "logLoss": 0.677159,
     "calibrationBins": [
       {
         "range": [
@@ -29,18 +29,18 @@
           0.4,
           0.6
         ],
-        "n": 100,
-        "meanPrediction": 0.513,
-        "observedRate": 0.47
+        "n": 104,
+        "meanPrediction": 0.5125,
+        "observedRate": 0.4615
       },
       {
         "range": [
           0.6,
           0.8
         ],
-        "n": 54,
-        "meanPrediction": 0.658,
-        "observedRate": 0.6667
+        "n": 55,
+        "meanPrediction": 0.6591,
+        "observedRate": 0.6545
       }
     ]
   },
