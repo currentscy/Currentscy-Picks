@@ -4,10 +4,28 @@
   "modelType": "pregame-record-logistic-shadow",
   "trainingDataSource": "immutable pregame forecast records and verified outcomes",
   "result": {
-    "status": "insufficient_verified_training_data",
-    "eligibleRows": 88,
-    "minimumRows": 90,
-    "productionModelChanged": false
+    "status": "shadow_evaluated",
+    "trainingRows": 64,
+    "holdoutRows": 32,
+    "holdoutBaseline": {
+      "count": 32,
+      "brier": 0.259262,
+      "logLoss": 0.713509
+    },
+    "holdoutCandidate": {
+      "count": 32,
+      "brier": 0.250445,
+      "logLoss": 0.694126
+    },
+    "improvesBoth": true,
+    "candidateWeights": [
+      0.2517375781044288,
+      0.9319668281488023,
+      0.03251075734889079
+    ],
+    "productionModelChanged": false,
+    "releaseApproved": false,
+    "note": "No deployment; no player-specific inputs; review data provenance before release."
   },
   "liveModelActivated": false,
   "websitePredictionsModified": false
