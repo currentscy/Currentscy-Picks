@@ -173088,5 +173088,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "7b08092e89ba54332f288beeb656c0014e2d711231618396bcf841166cc6d7cd",
+    "capturedAt": "2026-12-03T21:30:59.249235+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401878749",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-12-03T20:00Z",
+      "status": "STATUS_SECOND_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "367",
+          "name": "Tottenham Hotspur",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "370",
+          "name": "Fulham",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203&limit=300",
+      "observedAt": "2026-12-03T21:30:47.657219+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "6545582196c31db680134a3011ab31cfffaea1ba26ca2ddef2d94617e82cdd9f",
+    "capturedAt": "2026-12-03T21:30:59.249235+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401878749",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-12-03T20:00Z",
+      "status": "STATUS_FIRST_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "367",
+          "name": "Tottenham Hotspur",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "370",
+          "name": "Fulham",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203&limit=300",
+      "observedAt": "2026-12-03T20:40:14.997265+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "09b4bd06619a101b4ee6b82460a9d3380c0b215dc1f968210719e855cbb8cfb7",
+    "capturedAt": "2026-12-03T21:30:59.249235+00:00",
+    "observation": {
+      "eventKey": "ufc:401938020",
+      "sport": "ufc",
+      "scheduledStart": "2026-12-05T18:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "4285679",
+          "name": "Israel Adesanya",
+          "homeAway": null,
+          "score": null,
+          "winner": false
+        },
+        {
+          "sourceTeamId": "4300149",
+          "name": "Roman Kopylov",
+          "homeAway": null,
+          "score": null,
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates=20261205&limit=300",
+      "observedAt": "2026-12-03T20:40:23.765736+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
