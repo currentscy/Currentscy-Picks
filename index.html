@@ -5,92 +5,41 @@
 @media(max-width:600px){.shell{padding:4px}.frame{padding:8px 10px;min-height:0;border-radius:18px}header{min-height:56px;margin-bottom:9px;padding:2px 0 9px}.official-logo{width:clamp(75px,20vw,105px);max-height:58px}.brand{font-size:clamp(11px,3vw,15px)}.beta{font-size:8px;padding:5px 7px}.build-meta{gap:4px}.build-number{font-size:9px}.heading{padding:13px 8px 14px;margin-bottom:10px;border-radius:16px}.heading h1{font-size:clamp(23px,6vw,31px);margin:2px 0 7px}.heading p{font-size:clamp(10px,2.7vw,13px)}.goldline{margin:10px auto 0}.sports{gap:8px 9px}.sport{min-height:66px;padding:7px 8px;gap:7px;border-radius:16px}.sport strong{font-size:clamp(11px,3.2vw,15px)}.sport small{font-size:clamp(9px,2.5vw,12px);margin-top:3px}.league-mark,.league-fallback{width:30px;height:30px;flex:0 0 30px}.league-fallback{font-size:17px}.sport .chev{font-size:18px}.panel{margin-top:10px;padding:11px}.panel h2{font-size:17px;margin:0 0 8px}.quick{gap:6px}.quick button{font-size:11px;padding:7px 3px}.note{font-size:10px;margin:8px 0}}
 @media(max-width:600px) and (max-height:760px){.heading{padding:9px 7px}.sport{min-height:57px}.sports{gap:6px}.panel{margin-top:7px;padding:8px}header{min-height:49px}.official-logo{max-height:49px}}
 .nav{gap:5px;padding:3px 0 6px;scroll-snap-type:x proximity}.nav button{display:inline-flex;align-items:center;gap:5px;min-height:40px;padding:7px 9px;font-size:11px;border-radius:15px;scroll-snap-align:start}.nav .league-mark,.nav .league-fallback{width:21px;height:21px;flex:0 0 21px}.game-row .matchup-teams{display:flex;flex-direction:column;gap:5px}.game-row .matchup-team{display:flex;align-items:center;gap:6px;font-weight:800;font-size:clamp(11px,3.3vw,15px);line-height:1.25}.game-row .matchup-team img{width:25px;height:25px;object-fit:contain;flex-shrink:0}.game-row .matchup-team .stripe{width:3px;height:23px;border-radius:3px;background:var(--primary);flex-shrink:0}.game-row .matchup-team .name{color:var(--secondary);text-shadow:0 1px 3px #000,0 0 7px #000}.game-row .date{margin-top:7px}@media(max-width:390px){.game-row{padding:9px}.game-row .rowtop{gap:6px}.game-row .rank{padding:4px 6px;font-size:15px}.game-row .matchup-team img{width:21px;height:21px}.game-row .prob{font-size:11px}}.ball-emoji{display:inline-flex;align-items:center;justify-content:center;width:35px;height:35px;flex:0 0 35px;font-size:32px;line-height:1;font-family:Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif}.nav .ball-emoji{width:21px;height:21px;flex-basis:21px;font-size:21px}.hero{min-height:78px;padding:14px 18px}.hero strong{display:flex;align-items:center;gap:10px;font-size:clamp(25px,7vw,37px)}.hero .league-mark,.hero .league-fallback,.hero .ball-emoji{width:36px;height:36px;flex-basis:36px}.hero .ball-emoji{font-size:34px}@media(max-width:600px){.hero{min-height:66px;padding:12px 16px}.sport .ball-emoji{width:30px;height:30px;flex-basis:30px;font-size:29px}.nav .ball-emoji{width:21px;height:21px;flex-basis:21px;font-size:21px}}</style><style>
-/* V3.6.9: homepage visual refresh only; existing sport/game architecture retained */
-body.is-home{background:#020202}
+/* V3.6.12 — consolidated homepage reference styling */
+body.is-home{background:#000}
 body.is-home .shell{max-width:780px;padding:0}
-body.is-home .frame{border:0;border-radius:0;padding:12px 12px 28px;min-height:100dvh;background:radial-gradient(ellipse at 50% 110%,#392107 0%,#050506 35%,#000 75%)}
-body.is-home header{min-height:76px;padding:5px 4px 13px;margin-bottom:0;border-bottom:2px solid #c99028;gap:8px}
-body.is-home .official-logo{width:clamp(104px,26vw,165px);max-height:76px}
-body.is-home .brand{font-size:clamp(13px,3.5vw,22px);letter-spacing:-.7px}
-body.is-home .beta{border-color:#f6bd38;padding:7px 9px;font-size:9px}
-body.is-home .build-number{font-size:12px;color:#ffcb55}
-body.is-home .heading{position:relative;margin:0 -12px 10px;padding:24px 8px 22px;border-radius:0 0 25px 25px;border-bottom:2px solid #d38c22;background:radial-gradient(ellipse at center,#281807 0%,#08090b 65%,#000 100%);box-shadow:inset 0 -10px 30px #ad681329,0 8px 18px #ffae1515}
-body.is-home .heading:before,body.is-home .heading:after{content:'✦';position:absolute;top:34px;color:#ffcf71;text-shadow:0 0 13px #ffae00;font-size:24px}
-body.is-home .heading:before{left:2%}body.is-home .heading:after{right:2%}
-body.is-home .heading h1{font-size:clamp(27px,7.5vw,49px);font-style:italic;font-weight:1000;letter-spacing:-1.1px;text-shadow:0 2px 1px #555;white-space:nowrap;margin:0 0 6px}
-body.is-home .heading h1 em,body.is-home .top-picks h2 em{font-style:italic;color:#f9c44b;text-shadow:0 0 12px #c28a2880}
-body.is-home .heading p{color:#f1e8dc;font-size:clamp(10px,2.65vw,16px)}
-body.is-home .goldline{margin:13px auto 0;width:65%;background:linear-gradient(90deg,transparent,#ffd45b,transparent);box-shadow:0 0 9px #ffb51d}
-body.is-home .sports{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
-body.is-home .sport{min-height:75px;padding:9px 9px;gap:9px;border:1px solid #667181;border-left:4px solid var(--accent);border-radius:18px;background:radial-gradient(ellipse at 12% 55%,color-mix(in srgb,var(--accent) 24%,#08090d),#080b12 74%);box-shadow:inset 0 -2px 8px color-mix(in srgb,var(--accent) 30%,transparent),0 2px 8px color-mix(in srgb,var(--accent) 24%,transparent)}
-body.is-home .sport strong{font-size:clamp(15px,4vw,24px);white-space:nowrap;letter-spacing:-.35px}
-body.is-home .sport small{font-size:clamp(10px,2.75vw,15px);color:#e3e3e7;margin-top:3px;white-space:nowrap}
-body.is-home .sport .chev{font-size:27px;font-weight:300}
-body.is-home .sport .league-mark,body.is-home .sport .league-fallback,body.is-home .sport .ball-emoji,body.is-home .sport .emoji{width:clamp(34px,9vw,52px);height:clamp(34px,9vw,52px);flex:0 0 clamp(34px,9vw,52px);font-size:clamp(32px,8vw,49px);object-fit:contain}
-body.is-home .sport-more .emoji{display:inline-flex;align-items:center;justify-content:center;font-size:34px}
-body.is-home .top-picks{margin-top:18px;padding:11px 7px 13px;border:2px solid #ffc451;border-radius:22px;background:linear-gradient(135deg,#231707,#050609 35%,#100c07 85%);box-shadow:0 0 14px #e7a12766,inset 0 0 15px #b77a1833}
-body.is-home .top-picks h2{text-align:center;font-size:clamp(18px,5.2vw,31px);font-style:italic;font-weight:1000;white-space:nowrap;margin:0 0 11px}
+body.is-home .frame{border:0;border-radius:0;background:#000;min-height:100dvh;padding:7px 11px 70px}
+body.is-home header{min-height:70px;padding:3px 1px 13px;margin:0;gap:5px;border:0}
+body.is-home .official-logo{width:clamp(118px,28vw,170px);max-height:70px;object-fit:contain}
+body.is-home .brand{font-size:clamp(14px,3.5vw,23px);font-weight:950;letter-spacing:-.7px;font-style:italic}
+body.is-home .beta{border:1px solid #f8c44d;padding:6px 8px;font-size:9px}
+body.is-home .build-number{font-size:clamp(12px,2.9vw,16px);color:#ffcb55;letter-spacing:1px}
+body.is-home .heading{position:relative;margin:0 -11px 8px;padding:23px 8px 19px;border-top:2px solid #e8b344;border-bottom:0;border-radius:28px 28px 0 0;background:radial-gradient(ellipse at 50% 110%,#261502 0%,#08090b 54%,#020203 90%);box-shadow:inset 0 2px 8px #ffc66a66;overflow:hidden}
+body.is-home .heading:before,body.is-home .heading:after{content:'▰ ▰ ▰';position:absolute;top:30%;color:#fff1c2;font-size:16px;letter-spacing:0;filter:drop-shadow(0 0 5px #ffb12c) drop-shadow(0 0 10px #e89419);transform:rotate(25deg)}
+body.is-home .heading:before{left:-5px}
+body.is-home .heading:after{right:-5px;transform:rotate(-25deg)}
+body.is-home .heading h1{font-size:clamp(30px,7.8vw,52px);font-weight:1000;font-style:italic;letter-spacing:-1.7px;line-height:1.05;white-space:nowrap;margin:2px 0 7px;text-shadow:0 2px 2px #777}
+body.is-home .heading h1 em,body.is-home .top-picks h2 em{font-style:italic;color:#f8c04b}
+body.is-home .heading p{font-size:clamp(10px,2.7vw,17px);color:#f0eeee}
+body.is-home .goldline{width:67%;height:2px;margin:12px auto 0;background:linear-gradient(90deg,transparent,#ffd35d,transparent);box-shadow:0 0 9px #ffbb34}
+body.is-home .sports{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px}
+body.is-home .sport{min-height:69px;border:1px solid #7d8592;border-left:4px solid var(--accent);border-radius:18px;padding:7px 8px;gap:8px;background:radial-gradient(ellipse at 8% 48%,color-mix(in srgb,var(--accent) 18%,#050609),#090a0e 74%);box-shadow:inset 0 -1px 4px color-mix(in srgb,var(--accent) 35%,transparent),0 0 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+body.is-home .sport strong{font-size:clamp(16px,4.3vw,25px);font-weight:950;letter-spacing:-.5px;white-space:nowrap}
+body.is-home .sport small{font-size:clamp(11px,2.85vw,16px);margin-top:2px;color:#eee;white-space:nowrap}
+body.is-home .sport .chev{font-size:25px;color:#f5c05d;font-weight:300}
+body.is-home .sport .league-mark,body.is-home .sport .league-fallback,body.is-home .sport .ball-emoji,body.is-home .sport .emoji{width:clamp(36px,9.5vw,54px);height:clamp(36px,9.5vw,54px);flex:0 0 clamp(36px,9.5vw,54px);font-size:clamp(35px,9vw,52px);object-fit:contain}
+body.is-home .sport-more .emoji{display:inline-flex;align-items:center;justify-content:center}
+body.is-home .top-picks{position:relative;margin-top:23px;padding:10px 7px 13px;border:2px solid #ffca62;border-radius:24px;background:linear-gradient(135deg,#241505,#050507 34%,#100904 90%);box-shadow:0 0 10px #df982d66,inset 0 0 9px #e9aa3b33}
+body.is-home .top-picks h2{text-align:center;font-size:clamp(20px,5.5vw,35px);font-style:italic;font-weight:1000;white-space:nowrap;margin:0 0 10px;letter-spacing:-.6px}
 body.is-home .quick{grid-template-columns:repeat(5,minmax(0,1fr));gap:0;border:1px solid #f4b63d;border-radius:17px;padding:8px 2px}
 body.is-home .quick button{min-width:0;padding:3px 1px;border-right:1px solid #9c7028;display:flex;flex-direction:column;align-items:center;gap:2px}
 body.is-home .quick button:last-child{border-right:0}
-body.is-home .quick .league-mark,body.is-home .quick .league-fallback,body.is-home .quick .ball-emoji,body.is-home .pick-icon{width:clamp(24px,7vw,43px);height:clamp(24px,7vw,43px);font-size:clamp(24px,7vw,42px);display:inline-flex;align-items:center;justify-content:center;object-fit:contain}
-body.is-home .quick strong{font-size:clamp(9px,2.65vw,15px);white-space:nowrap}
-body.is-home .quick small{font-size:clamp(9px,2.5vw,14px)}
-@media(max-width:360px){body.is-home .frame{padding-left:7px;padding-right:7px}body.is-home .sport{gap:5px;padding:7px 5px}body.is-home .sport strong{font-size:13px}body.is-home .sport small{font-size:10px}body.is-home .heading{margin-left:-7px;margin-right:-7px}}
-
-/* V3.6.10 reference-aligned homepage; no changes to routes, schedules or game logic */
-body.is-home .frame{background:#000;min-height:100dvh;padding:9px 11px 95px}
-body.is-home header{border-bottom:0;min-height:76px;padding:6px 1px 14px;gap:6px}
-body.is-home .official-logo{width:clamp(110px,27vw,175px);max-height:76px}
-body.is-home .brand{font-size:clamp(13px,3.45vw,23px)}
-body.is-home .build-number{font-size:clamp(11px,2.8vw,16px);letter-spacing:1.5px}
-body.is-home .heading{margin:0 -11px 9px;padding:33px 9px 29px;border-top:2px solid #d99b30;border-bottom:2px solid #cf8a23;border-radius:32px 32px 0 0;background:radial-gradient(ellipse at 50% 90%,#2b1604 0%,#0b0a0a 50%,#010101 90%);box-shadow:inset 0 3px 10px #e7a62a55,0 5px 12px #a86a192a;overflow:hidden}
-body.is-home .heading:before,body.is-home .heading:after{content:'✦ ✦ ✦';top:28px;letter-spacing:-5px;font-size:22px;color:#fff2c3;text-shadow:0 0 5px white,0 0 12px #ffb12c,0 0 22px #e68d10;transform:rotate(22deg)}
-body.is-home .heading:before{left:-5px}body.is-home .heading:after{right:-5px;transform:rotate(-22deg)}
-body.is-home .heading h1{font-size:clamp(28px,7.9vw,54px);font-weight:1000;letter-spacing:-1.3px;line-height:1.05;margin:4px 0 10px;text-shadow:0 2px 2px #777}
-body.is-home .heading p{font-size:clamp(10px,2.7vw,17px);color:#eee}
-body.is-home .goldline{height:2px;width:72%;margin:15px auto 0;box-shadow:0 0 9px 2px #ffb32b}
-body.is-home .sports{gap:9px 10px}
-body.is-home .sport{min-height:76px;border:1px solid #7d8592;border-left:5px solid var(--accent);border-radius:19px;padding:8px 10px;gap:10px;background:radial-gradient(ellipse at 8% 52%,color-mix(in srgb,var(--accent) 25%,#050609),#080a0d 68%,#050507);box-shadow:inset 0 -2px 6px color-mix(in srgb,var(--accent) 48%,transparent),0 0 7px color-mix(in srgb,var(--accent) 48%,transparent)}
-body.is-home .sport strong{font-size:clamp(16px,4.25vw,26px);letter-spacing:-.45px}
-body.is-home .sport small{font-size:clamp(11px,2.8vw,17px);color:#e8e8e8;margin-top:4px}
-body.is-home .sport .chev{font-size:29px;color:#f5bd55}
-body.is-home .sport .league-mark,body.is-home .sport .league-fallback,body.is-home .sport .ball-emoji,body.is-home .sport .emoji{width:clamp(37px,10vw,59px);height:clamp(37px,10vw,59px);flex:0 0 clamp(37px,10vw,59px);font-size:clamp(35px,9vw,55px)}
-body.is-home .top-picks{margin-top:22px;border:2px solid #ffd06b;border-radius:25px;padding:11px 7px 13px;background:linear-gradient(135deg,#291704,#050505 35%,#110a03 85%);box-shadow:0 0 16px #d9902866,inset 0 0 12px #f0b13444}
-body.is-home .top-picks h2{font-size:clamp(19px,5.4vw,35px);margin:0 0 11px;text-shadow:0 2px 3px #444}
-body.is-home .quick{border:1px solid #f9c55b;border-radius:19px;padding:10px 2px 12px}
-body.is-home .quick button{gap:3px;padding:3px 1px}
-body.is-home .quick strong{font-size:clamp(10px,2.9vw,17px)}
+body.is-home .quick .league-mark,body.is-home .quick .league-fallback,body.is-home .quick .ball-emoji,body.is-home .pick-icon{width:clamp(27px,7.5vw,45px);height:clamp(27px,7.5vw,45px);font-size:clamp(27px,7.5vw,45px);display:inline-flex;align-items:center;justify-content:center;object-fit:contain}
+body.is-home .quick strong{font-size:clamp(10px,2.85vw,16px);white-space:nowrap}
 body.is-home .quick small{font-size:clamp(10px,2.7vw,15px)}
-body.is-home .quick .league-mark,body.is-home .quick .league-fallback,body.is-home .quick .ball-emoji,body.is-home .pick-icon{width:clamp(27px,7.7vw,48px);height:clamp(27px,7.7vw,48px);font-size:clamp(27px,7.7vw,48px)}
-body.is-home .frame:after{content:'';display:block;height:95px;margin:36px -11px -95px;background:linear-gradient(150deg,transparent 32%,#5e350d 34%,#e5a635 35%,#0b0907 37%,transparent 42%),linear-gradient(210deg,transparent 32%,#5e350d 34%,#e5a635 35%,#0b0907 37%,transparent 42%);opacity:.85;pointer-events:none}
-@media(max-width:390px){body.is-home .sport{padding:7px 7px;gap:6px}body.is-home .sport strong{font-size:15px}body.is-home .sport small{font-size:10px}body.is-home .sport .league-mark,body.is-home .sport .league-fallback,body.is-home .sport .ball-emoji,body.is-home .sport .emoji{width:34px;height:34px;flex-basis:34px;font-size:33px}body.is-home .heading h1{font-size:27px}}
-
-/* V3.6.11: screenshot proportion correction on mobile; retains functional cards */
-@media(max-width:600px){
-body.is-home .frame{padding:5px 11px 75px}
-body.is-home header{min-height:64px;padding:2px 1px 10px}
-body.is-home .official-logo{width:clamp(105px,27vw,148px);max-height:65px}
-body.is-home .brand{font-size:clamp(13px,3.5vw,20px);font-weight:900}
-body.is-home .heading{padding:19px 8px 17px;margin:0 -11px 8px;border-radius:27px 27px 0 0}
-body.is-home .heading h1{font-size:clamp(29px,7.8vw,43px);letter-spacing:-1.5px;margin:2px 0 7px}
-body.is-home .heading p{font-size:clamp(10px,2.8vw,15px)}
-body.is-home .heading:before,body.is-home .heading:after{top:20px;font-size:17px}
-body.is-home .goldline{margin:11px auto 0;width:65%;height:1px}
-body.is-home .sports{gap:8px 10px}
-body.is-home .sport{min-height:65px;padding:6px 8px;gap:8px;border-radius:17px;box-shadow:inset 0 -1px 4px color-mix(in srgb,var(--accent) 32%,transparent),0 0 5px color-mix(in srgb,var(--accent) 35%,transparent)}
-body.is-home .sport strong{font-size:clamp(16px,4.4vw,22px);font-weight:900}
-body.is-home .sport small{font-size:clamp(11px,2.85vw,14px);margin-top:2px}
-body.is-home .sport .chev{font-size:24px}
-body.is-home .sport .league-mark,body.is-home .sport .league-fallback,body.is-home .sport .ball-emoji,body.is-home .sport .emoji{width:clamp(35px,9.4vw,48px);height:clamp(35px,9.4vw,48px);flex-basis:clamp(35px,9.4vw,48px);font-size:clamp(34px,9vw,47px)}
-body.is-home .top-picks{margin-top:20px;padding:9px 6px 12px;border-radius:23px}
-body.is-home .top-picks h2{font-size:clamp(19px,5.45vw,28px);margin:0 0 9px}
-body.is-home .quick{padding:9px 2px 11px}
-body.is-home .quick button{gap:2px}
-body.is-home .quick strong{font-size:clamp(10px,2.8vw,14px)}
-body.is-home .quick small{font-size:clamp(10px,2.7vw,13px)}
-}
-</style></head><body><main class="shell"><div class="frame"><header><button class="logo-home" type="button" data-home aria-label="Return to Currentscy Picks home"><img class="official-logo" src="data:image/jpeg;base64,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" alt="Currentscy Picks official logo" width="132" height="80"></button><div class="brand">Currentscy <em>Picks</em></div><div class="build-meta"><div class="beta">FREE DATA BETA</div><div class="build-number">BUILD V3.6.11</div></div></header><div id="view"></div></div></main>
+body.is-home .frame:after{content:'';display:block;height:80px;margin:30px -11px -70px;background:linear-gradient(150deg,transparent 30%,#a56a17 33%,#f2b94b 34%,transparent 38%),linear-gradient(210deg,transparent 30%,#a56a17 33%,#f2b94b 34%,transparent 38%);opacity:.7;pointer-events:none}
+@media(max-width:390px){body.is-home .sport{gap:5px;padding:7px 6px}body.is-home .sport strong{font-size:15px}body.is-home .sport small{font-size:10px}body.is-home .sport .league-mark,body.is-home .sport .league-fallback,body.is-home .sport .ball-emoji,body.is-home .sport .emoji{width:34px;height:34px;flex-basis:34px;font-size:33px}body.is-home .heading h1{font-size:28px}}
+</style></head><body><main class="shell"><div class="frame"><header><button class="logo-home" type="button" data-home aria-label="Return to Currentscy Picks home"><img class="official-logo" src="data:image/jpeg;base64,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" alt="Currentscy Picks official logo" width="132" height="80"></button><div class="brand">Currentscy <em>Picks</em></div><div class="build-meta"><div class="beta">FREE DATA BETA</div><div class="build-number">BUILD V3.6.12</div></div></header><div id="view"></div></div></main>
 <script>
 const sports=[{id:'nfl',name:'NFL',emoji:'🏈',color:'#0078ef',cadence:'Weekly Picks'},{id:'nba',name:'NBA',emoji:'🏀',color:'#a42bda',cadence:'Daily Picks'},{id:'ncaa',name:'NCAA Football',emoji:'🏈',color:'#ed304c',cadence:'Weekly Picks'},{id:'nhl',name:'NHL',emoji:'🏒',color:'#a4b0c0',cadence:'Daily Picks'},{id:'mlb',name:'MLB',emoji:'⚾',color:'#237bdc',cadence:'Daily Picks'},{id:'soccer',name:'Soccer',emoji:'⚽',color:'#1cba51',cadence:'Daily Picks'},{id:'tennis',name:'Tennis',emoji:'🎾',color:'#b0e12a',cadence:'Daily Picks'},{id:'ufc',name:'UFC',emoji:'🥊',color:'#e63838',cadence:'Fight Picks'}];
 const examples={nfl:[['Buffalo Bills','Miami Dolphins','BUF','MIA'],['Kansas City Chiefs','Arizona Cardinals','KC','ARI'],['Chicago Bears','New Orleans Saints','CHI','NO'],['Detroit Lions','Tampa Bay Buccaneers','DET','TB'],['Denver Broncos','Las Vegas Raiders','DEN','LV']],nba:[['Boston Celtics','New York Knicks','BOS','NYK'],['Los Angeles Lakers','Golden State Warriors','LAL','GSW']],ncaa:[['Ohio State','Michigan','OSU','MICH']],nhl:[['New York Rangers','Boston Bruins','NYR','BOS']],mlb:[['Los Angeles Dodgers','San Diego Padres','LAD','SD']],soccer:[['Arsenal','Chelsea','ARS','CHE']],tennis:[['Player A','Player B','A','B']],ufc:[['Fighter A','Fighter B','A','B']]};
