@@ -257,7 +257,7 @@ let backendHealth={status:'not-configured',checkedAt:null,providers:null};
 async function checkBackendHealth(){
  if(!VERIFIED_WORKER_URL)return backendHealth;
  try{
-  const response=await fetch(VERIFIED_WORKER_URL+'/\?endpoint=/health'.replace('/\\?','?'),{headers:{Accept:'application/json'}});
+  const response=await fetch(VERIFIED_WORKER_URL+'/?endpoint=/health',{headers:{Accept:'application/json'}});
   if(!response.ok)throw Error('HTTP '+response.status);
   const data=await response.json();if(!data.ok)throw Error('Health check failed');
   backendHealth={status:'connected',checkedAt:new Date().toISOString(),providers:{
