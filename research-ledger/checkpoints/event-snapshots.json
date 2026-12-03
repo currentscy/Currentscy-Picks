@@ -173193,5 +173193,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "2fa578ae9723208adf47e5840cadf1c1fe3a043148afbe1d771e6c175fb5f6a6",
+    "capturedAt": "2026-12-03T23:16:22.771295+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401878749",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-12-03T20:00Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "367",
+          "name": "Tottenham Hotspur",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "370",
+          "name": "Fulham",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261203&limit=300",
+      "observedAt": "2026-12-03T23:16:16.547033+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "e2dd41ba12c8659da3af8b434864e17dd6d871c85e82d4d3e8ed74ba8899b945",
+    "capturedAt": "2026-12-03T23:16:22.771295+00:00",
+    "observation": {
+      "eventKey": "ncaa-basketball:401916292",
+      "sport": "ncaa-basketball",
+      "scheduledStart": "2026-12-03T23:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "84",
+          "name": "Indiana Hoosiers",
+          "homeAway": "home",
+          "score": "21",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2710",
+          "name": "Western Illinois Leathernecks",
+          "homeAway": "away",
+          "score": "13",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261203&limit=300",
+      "observedAt": "2026-12-03T23:16:16.547033+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
