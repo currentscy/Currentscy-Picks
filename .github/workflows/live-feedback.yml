@@ -2,7 +2,14 @@ name: Currentscy live NBA prediction feedback
 on:
   push:
     paths:
-      - 'scripts/**'
+      - 'scripts/live-nba-feedback.cjs'
+      - 'scripts/settle-archived-forecasts.py'
+      - 'scripts/checkpoint_archive.py'
+      - 'scripts/checkpoint_evaluation.py'
+      - 'scripts/learning_calibration.py'
+      - 'scripts/forecast_vs_results.py'
+      - 'scripts/publish-research-ledger.py'
+      - 'scripts/free-ai-crosscheck.py'
       - 'nba-shared-model.js'
       - 'v87-daily-three.js'
       - '.github/workflows/live-feedback.yml'
