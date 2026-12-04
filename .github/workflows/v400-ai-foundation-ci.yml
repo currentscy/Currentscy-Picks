@@ -1,4 +1,4 @@
-name: V4.0.8 Sport-specific cumulative period scoring and AI foundation tests
+name: V4.0.9 Sport-specific cumulative period scoring and AI foundation tests
 on:
   push:
     branches: [main]
@@ -13,6 +13,11 @@ on:
       - 'nfl-game-learning.js'
       - 'nfl-game-learning.css'
       - 'nfl-game-learning.test.cjs'
+      - 'soccer-game-learning.js'
+      - 'soccer-game-learning.css'
+      - 'soccer-game-learning.test.cjs'
+      - 'scripts/soccer-in-game.py'
+      - 'scripts/test_soccer_in_game.py'
       - 'scripts/nfl-in-game.py'
       - 'scripts/test_nfl_in_game.py'
       - 'research-ledger-bridge.js'
@@ -31,7 +36,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v408-period-score-validation
+  group: v409-period-score-validation
   cancel-in-progress: true
 jobs:
   validate-and-backup:
@@ -51,6 +56,7 @@ jobs:
           node --check ai-core/tactics.js
       - name: Evidence provenance and AI decision regression tests
         run: |
+          node --test soccer-game-learning.test.cjs
           node --test nfl-game-learning.test.cjs
           node --test period-score.test.cjs scripts/test_period_score_ui.cjs
           node --test weekly-picks.test.cjs scripts/test_game_tabs.cjs
@@ -61,6 +67,7 @@ jobs:
           node --test ai-matchup.test.mjs
       - name: Verify immutable NFL game states and late-game learning
         run: |
+          python -m unittest discover -s scripts -p 'test_soccer_in_game.py' -v
           python -m unittest discover -s scripts -p 'test_nfl_in_game.py' -v
           python -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - name: Score stored shadow predictions honestly (no promotion)
@@ -74,14 +81,14 @@ jobs:
             throw Error('Untrusted model was promoted');
           console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
           JS
-      - name: Package V4.0.8 main-branch source backup
+      - name: Package V4.0.9 main-branch source backup
         run: |
-          mkdir -p /tmp/currentscy-v408
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v408 && tar -xf -)
-          cd /tmp/currentscy-v408
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.8-Backup.zip" .
+          mkdir -p /tmp/currentscy-v409
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v409 && tar -xf -)
+          cd /tmp/currentscy-v409
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.9-Backup.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.0.8-Backup
-          path: Currentscy-Picks-V4.0.8-Backup.zip
+          name: Currentscy-Picks-V4.0.9-Backup
+          path: Currentscy-Picks-V4.0.9-Backup.zip
           retention-days: 30
