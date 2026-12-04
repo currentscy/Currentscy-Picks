@@ -272,7 +272,11 @@ def run(now=None,fetcher=fetch):
   # Retry a failed archive pass at most once daily, not every 15-minute poll.
   days=[START+dt.timedelta(days=i) for i in range(max(0,(now.date()-START).days+1))]
  else:
-  days=[now.date()+dt.timedelta(days=x) for x in range(-9,2)]
+  # Frequent in-game jobs only need yesterday/today/tomorrow.
+  # The hourly reconciliation revisits the last nine days, and the
+  # initial full-season pass has already recovered old overtime finals.
+  interval=range(-1,2) if os.getenv("CURRENTSCY_LIVE_POLL")=="1" else range(-9,2)
+  days=[now.date()+dt.timedelta(days=x) for x in interval]
  days=[day for day in days if day<=now.date()+dt.timedelta(days=1)]
  gathered=[];failed=0
  with cf.ThreadPoolExecutor(max_workers=6) as pool:
