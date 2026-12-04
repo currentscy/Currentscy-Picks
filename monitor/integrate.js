@@ -19,8 +19,12 @@ export function integrateMonitoring(existingWorker){
    return new Response(response.body,{status:response.status,headers});
   },
   scheduled(event,env,ctx){
+   // Keep the existing scheduled handler and the monitoring task independently observable.
    const pending=monitorScheduled(event,env,ctx);
-   if(typeof existingWorker.scheduled==='function')existingWorker.scheduled(event,env,ctx);
+   if(typeof existingWorker.scheduled==='function'){
+    const legacy=Promise.resolve().then(()=>existingWorker.scheduled(event,env,ctx));
+    ctx.waitUntil(legacy);
+   }
    return pending;
   }
  };
