@@ -87,7 +87,8 @@ function groupWeeks(games){
   return {weekKey,weekNumber,slate:official,allFinal,
     lastGame,lastKickoff:lastGame?Date.parse(lastGame.date):null,
     seasonType:seasonType(lastGame),
-    seasonYear:lastGame?new Date(lastGame.date).getUTCFullYear():null,
+    seasonYear:lastGame?(new Date(lastGame.date).getUTCFullYear()-
+      (new Date(lastGame.date).getUTCMonth()<6?1:0)):null,
     label:(weekNumber===null?'NFL Week':'Week '+weekNumber)+' · '+rangeLabel(weekKey)};
  });
 }
@@ -175,8 +176,37 @@ function weeklyBoard(games,forecasts={},now=Date.now(),storage=null){
  }catch(_){/* No local storage: never invent an after-kickoff pick. */}
  return {...board,pinned:false};
 }
+function mergeNFLWeekResults(games,events,weekNumber){
+ const w=validWeek(weekNumber);
+ const output=(Array.isArray(games)?games:[]).slice();
+ if(w===null||!Array.isArray(events))return {games:output,changed:false,updated:0};
+ const lookup=new Map(output.map((g,i)=>[String(g.id),i]));
+ let updated=0;
+ for(const e of events){
+  const ew=validWeek(e?.week?.number??e?.week);
+  if(ew!==w||!e?.id)continue;
+  const at=lookup.get(String(e.id));
+  if(at===undefined)continue;
+  const original=output[at];
+  if(validWeek(original.week)!==w)continue;
+  const kickoff=Date.parse(original.date),reported=Date.parse(e.date);
+  if(!Number.isFinite(kickoff)||!Number.isFinite(reported)||
+     Math.abs(kickoff-reported)>36*3600000)continue;
+  const status=e.status?.type?.description||e.status?.type?.name;
+  if(typeof status!=='string'||!status.trim())continue;
+  const old=competitors(original);
+  const incoming=competitors({competitors:e.competitions?.[0]?.competitors||[]});
+  if(old.awayId!==incoming.awayId||old.homeId!==incoming.homeId)continue;
+  const completed=e.status?.type?.completed===true;
+  if(original.status===status&&original.completed===completed)continue;
+  output[at]={...original,status,completed,
+    competitors:e.competitions?.[0]?.competitors||original.competitors};
+  updated++;
+ }
+ return {games:output,changed:updated>0,updated};
+}
 const api={pacificDate,mondayKey,footballWeekKey,rangeLabel,verifiedFinal,
- groupWeeks,cohort,selectNFLWeekly,weeklyBoard};
+ groupWeeks,cohort,selectNFLWeekly,weeklyBoard,mergeNFLWeekResults};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyWeeklyPicks=api;
 })(typeof window!=='undefined'?window:globalThis);
