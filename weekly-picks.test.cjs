@@ -78,7 +78,7 @@ test('after the official Monday final, promote Week 14 immediately, not at midni
 test('postponed or stale Monday result never triggers false week advance',()=>{
  const ready=[...past12,...week13.slice(0,-1).map(done),
   {...week13[7],status:'Scheduled',completed:false},...week14];
- const r=selectNFLWeekly(ready,forecasts,mondayFinalTime+3*DAY);
+ const r=selectNFLWeekly(ready,forecasts,mondayFinalTime+3*86400000);
  assert.equal(r.weekNumber,13);assert.equal(r.awaitingFinal,true);
 });
 test('persist five original pregame picks through Sunday and Monday, even after kickoff',()=>{
