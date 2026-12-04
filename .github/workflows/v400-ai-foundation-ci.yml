@@ -20,7 +20,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v400-ai-core-tests
+  group: v402-nfl-monday-lock-validation
   cancel-in-progress: true
 jobs:
   validate-and-backup:
