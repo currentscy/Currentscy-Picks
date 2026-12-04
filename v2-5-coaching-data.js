@@ -31,7 +31,7 @@ function parseESPN(data){
  const source=fromDrives.length?fromDrives:top;
  const rows=source.map(parsePlay).filter(p=>p.period&&p.description);
  const eligible=rows.filter(p=>[1,2].includes(p.half));
- const attributed=eligible.filter(p=>/^\\d+$/.test(p.teamId));
+ const attributed=eligible.filter(p=>/^\d+$/.test(p.teamId));
  const known=attributed.filter(p=>/pass|sack|rush|run/i.test(p.type+' '+p.description));
  const teamIds=[...new Set(attributed.map(p=>p.teamId))];
  return {plays:rows,teamAttributedHalfPlays:attributed.length,
