@@ -8,7 +8,7 @@ const cache=new Map();
 function finite(x){return typeof x==='number'&&Number.isFinite(x)}
 function teamName(t){return t?.team?.displayName||t?.team?.name||''}
 function buildEvidence(sport,game,prediction,gameEvidence,tdHistory){
- if(!['nfl','nba'].includes(sport)||!game||!prediction||!finite(prediction.awayScore)||!finite(prediction.homeScore))return null;
+ if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!game||!prediction||!finite(prediction.awayScore)||!finite(prediction.homeScore))return null;
  const cs=game.competitors||[];
  const away=cs.find(c=>c.homeAway==='away'),home=cs.find(c=>c.homeAway==='home');
  if(!away?.team?.id||!home?.team?.id||!/^\d{5,13}$/.test(String(game.id)))return null;
@@ -28,7 +28,7 @@ function buildEvidence(sport,game,prediction,gameEvidence,tdHistory){
   forecast:{awayScore:prediction.awayScore,homeScore:prediction.homeScore},
   comparison,defensive:model.defenseAlternative?
    {away:model.defenseAlternative.away,home:model.defenseAlternative.home}:null,
-  periods:sport==='nfl'&&prediction.periodModel?.basis==='historical-per-period-matchup'&&
+  periods:sport==='nfl'&&prediction.periodModel?.basis==='verified-event-simulation'&&
    Array.isArray(prediction.periodModel.periodAway)&&prediction.periodModel.periodAway.length===4&&
    Array.isArray(prediction.periodModel.periodHome)&&prediction.periodModel.periodHome.length===4?
     prediction.periodModel.periodAway.map((away,i)=>({quarter:i+1,away,home:prediction.periodModel.periodHome[i]})):[],
