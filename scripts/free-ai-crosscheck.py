@@ -6,7 +6,7 @@ authenticated gateway endpoint configured separately (AI binding in Worker).
 Missing providers are marked unavailable, never simulated. All AI advice is
 shadow-only and cannot change archived forecasts or probabilities.
 """
-import json,os,urllib.request,urllib.error
+import json,os,urllib.request,urllib.error,subprocess,shutil
 from pathlib import Path
 from datetime import datetime,timezone
 BASE=Path(__file__).resolve().parents[1]/"research-ledger"
@@ -30,6 +30,19 @@ def gemini(prompt):
   {"x-goog-api-key":key})
  return " ".join(p.get("text","") for c in data.get("candidates",[]) for p in c.get("content",{}).get("parts",[]))[:3500]
 def groq(prompt):
+ # Prefer Node fetch: provider model discovery and generation are verified with
+ # this exact secret, whereas the former urllib transport returned HTTP 403.
+ if shutil.which("node"):
+  program=Path(__file__).resolve().parent/"groq-research-client.mjs"
+  result=subprocess.run(["node",str(program)],input=prompt,text=True,
+   capture_output=True,timeout=30,check=False)
+  if result.returncode:return_value=None
+  else:
+   try:return_value=json.loads(result.stdout)
+   except json.JSONDecodeError:return_value=None
+  if not return_value or not return_value.get("ok"):
+   raise ValueError("Groq Node provider call failed")
+  return str(return_value.get("analysis") or "")[:3500]
  key=os.environ["GROQ_API_KEY"]
  model=os.getenv("GROQ_MODEL","openai/gpt-oss-20b")
  data=post("https://api.groq.com/openai/v1/chat/completions",
