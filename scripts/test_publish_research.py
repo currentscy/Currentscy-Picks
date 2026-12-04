@@ -40,6 +40,21 @@ class PublisherTests(unittest.TestCase):
   value,_=merged("live/nfl-snapshots.json",job,remote)
   self.assertEqual(value[0],remote[0])
   self.assertEqual(value[1]["status"],"STATUS_FINAL")
+ def test_soccer_replay_forecast_cannot_be_replaced_by_later_model(self):
+  previous=[{"forecastId":"soccer-spain:12:abc","predictedAt":"2026-12-04T19:00Z","outcomeModel":{"home":0.5}}]
+  latest=[{"forecastId":"soccer-spain:12:abc","predictedAt":"2026-12-04T20:00Z","outcomeModel":{"home":0.9}},
+   {"forecastId":"soccer-spain:12:def","predictedAt":"2026-12-04T20:10Z","outcomeModel":{"home":0.7}}]
+  merged_data,reason=merged("live/soccer-forecasts.json",latest,previous)
+  self.assertEqual(reason,"merged-immutable")
+  self.assertEqual(merged_data[0],previous[0])
+  self.assertEqual(len(merged_data),2)
+ def test_soccer_distinct_card_states_union_across_competing_writes(self):
+  previous=[{"snapshotId":"abc","state":{"events":[]}}]
+  latest=[{"snapshotId":"abc","state":{"events":["tampered"]}},
+   {"snapshotId":"def","state":{"events":[{"kind":"red-card"}]}}]
+  data,_=merged("live/soccer-snapshots.json",latest,previous)
+  self.assertEqual(data[0],previous[0])
+  self.assertEqual(data[1],latest[1])
  def test_prefer_newer_remote_report(self):
   ours={"generatedAt":"2026-12-04T16:00:00Z","summary":{"games":100}}
   remote={"generatedAt":"2026-12-04T17:00:00Z","summary":{"games":112}}
