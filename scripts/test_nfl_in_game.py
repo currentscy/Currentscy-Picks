@@ -66,6 +66,20 @@ class NFLLearningTests(unittest.TestCase):
   self.assertEqual(f["revisedFinal"],{"away":31,"home":20})
   self.assertFalse(f["calibrated"])
   self.assertEqual(f["forecastId"],"nfl:601:halftime")
+ def test_conditioning_on_an_actual_halftime_lead_penalizes_documented_collapses(self):
+  games=[]
+  for i in range(6):
+   date=(dt.datetime(2026,10,1,tzinfo=UTC)+dt.timedelta(days=i*7)).isoformat().replace("+00:00","Z")
+   if i<3:
+    games.append(complete(str(i),date,aq=(10,10,0,0),hq=(0,0,15,15)))
+   else:
+    games.append(complete(str(i),date,aq=(0,0,15,15),hq=(10,10,0,0)))
+  baseline=m.future_segments(games,"1","2","2026-12-04T18:00:00Z","halftime")
+  ahead=m.future_segments(games,"1","2","2026-12-04T18:00:00Z",
+   "halftime",{"away":20,"home":10})
+  self.assertLess(sum(ahead[0]),sum(baseline[0]))
+  self.assertGreater(sum(ahead[1]),sum(baseline[1]))
+  self.assertEqual(len(ahead[0]),2)
  def test_late_game_and_final_events_cannot_generate_backfilled_halftime_picks(self):
   f=half();f["status"]="STATUS_IN_PROGRESS";f["period"]=3
   self.assertIsNone(m.checkpoint_forecast(f,history(),"2026-12-04T21:00:00Z"))
