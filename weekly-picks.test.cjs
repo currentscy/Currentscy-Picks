@@ -145,3 +145,33 @@ test('official final is recognized only by terminal status, not elapsed clock',(
  assert.equal(verifiedFinal({status:'Final/OT'}),true);
  assert.equal(verifiedFinal({status:'Scheduled',completed:false}),false);
 });
+
+test('ESPN weekly final update switches the board only after the last game is confirmed',()=>{
+ const {mergeNFLWeekResults}=require('./weekly-picks.js');
+ const before=[...past12,...week13.slice(0,-1).map(done),
+  {...week13[7],status:'In Progress'},...week14];
+ const e={id:'8',date:week13[7].date,week:{number:13},
+  status:{type:{description:'Final',completed:true}},
+  competitions:[{competitors:week13[7].competitors}]};
+ const merged=mergeNFLWeekResults(before,[e],13);
+ assert.equal(merged.updated,1);assert.equal(merged.changed,true);
+ assert.equal(merged.games.find(g=>g.id==='8').completed,true);
+ assert.equal(selectNFLWeekly(merged.games,forecasts,mondayFinalTime).weekNumber,14);
+});
+test('ESPN mismatched gameweek or teams cannot force NFL Top 5 to roll',()=>{
+ const {mergeNFLWeekResults}=require('./weekly-picks.js');
+ const original=[...past12,...week13.slice(0,-1).map(done),week13[7],...week14];
+ const valid={id:'8',date:week13[7].date,week:{number:13},
+  status:{type:{description:'Final',completed:true}},
+  competitions:[{competitors:week13[7].competitors}]};
+ const otherWeek=mergeNFLWeekResults(original,[{...valid,week:{number:14}}],13);
+ assert.equal(otherWeek.changed,false);
+ const differentTeam=mergeNFLWeekResults(original,[{
+  ...valid,competitions:[{competitors:game('fake',week13[7].date,13).competitors}]
+ }],13);
+ assert.equal(differentTeam.changed,false);
+ const wrongDate=mergeNFLWeekResults(original,[{...valid,date:'2026-12-15T01:15:00Z'}],13);
+ assert.equal(wrongDate.changed,false);
+ for(const x of [otherWeek,differentTeam,wrongDate])
+  assert.equal(selectNFLWeekly(x.games,forecasts,mondayFinalTime).weekNumber,13);
+});
