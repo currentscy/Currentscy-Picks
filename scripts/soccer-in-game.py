@@ -149,6 +149,21 @@ def from_legacy(events):
   out.append({"gameKey":row.get("eventKey"),"league":code,"complete":True,
    "scheduledStart":row["scheduledStart"],"teams":pair,"eventCoverage":"unavailable","events":[]})
  return out
+def archived_as_scoreboard(row):
+ """Fetch source details for a *real* previously archived ESPN final;
+ never create a historical in-play observation or pretend a backfilled forecast."""
+ if not row.get("complete") or not row.get("gameKey"):return None
+ event_id=str(row["gameKey"]).split(":")[-1]
+ if not event_id.isdigit() or not parse_date(row.get("scheduledStart")):return None
+ comps=[]
+ for side in ("away","home"):
+  t=(row.get("teams") or {}).get(side)
+  if not t or not t.get("id") or not isinstance(t.get("score"),int):return None
+  comps.append({"homeAway":side,"team":{"id":str(t["id"]),"displayName":t.get("name") or ""},
+   "score":str(t["score"])})
+ return {"id":event_id,"date":row["scheduledStart"],
+  "status":{"type":{"state":"post","name":"STATUS_FINAL","completed":True}},
+  "competitions":[{"competitors":comps}]}
 def empirical_red_rate(games,league,start):
  asof=parse_date(start)
  rows=[g for g in games if g.get("league")==league and g.get("complete") and
@@ -311,7 +326,15 @@ def run(now=None,provider=fetch):
  finals=[x for x in observed if ((x[2].get("status") or {}).get("type") or {}).get("completed") is True]
  live_keys={x[0]+":"+str(x[2]["id"]) for x in live}
  unseen=[x for x in finals if x[0]+":"+str(x[2]["id"]) not in by_key]
- selection=live[:35]+unseen[:20]
+ # Gradually fill detailed histories from REAL persisted scoreboards.
+ # Never synthesize live minute snapshots or after-the-fact 'winning' bets.
+ historical_missing=[]
+ for legacy_game in sorted(legacy,key=lambda g:g["scheduledStart"],reverse=True):
+  if legacy_game["gameKey"] in by_key:continue
+  e=archived_as_scoreboard(legacy_game)
+  if e and parse_date(legacy_game["scheduledStart"])<now:
+   historical_missing.append((legacy_game["gameKey"].split(":")[0],legacy_game["league"],e))
+ selection=live[:35]+unseen[:12]+historical_missing[:24]
  normalized=[];failures=0
  with ThreadPoolExecutor(max_workers=6) as pool:
   futures={pool.submit(provider,summary_url(code,e["id"])):(key,code,e) for key,code,e in selection}
@@ -345,7 +368,8 @@ def run(now=None,provider=fetch):
  status={"version":"V4.0.9","observedAt":when,"source":SOURCE,
   "scoreboards":len(checks),"scoreboardsFailed":sum(not c["success"] for c in checks),
   "liveGamesSeen":len(live),"liveSummariesReceived":sum(x["live"] for x in normalized),
-  "summaryRequestsFailed":failures,"completedSummariesStored":len(archived),
+  "summaryRequestsFailed":failures,"historicalSummaryBackfillRequests":min(24,len(historical_missing)),
+  "completedSummariesStored":len(archived),
   "distinctGameStates":len(snaps),"realSavedReforecasts":len(forecasts),
   "preMatchInjuryOdds":"not estimated: no verified injury exposure denominator",
   "outcomeProbabilitiesCalibrated":False}
