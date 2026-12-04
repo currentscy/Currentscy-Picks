@@ -1,0 +1,217 @@
+/* Currentscy Picks — NBA / NCAA basketball evidence-based player selection.
+ * Pure model: no fabricated lines, prices, matchup assignments or calibrated probabilities.
+ * Notes: ESPN team history identifies past opponents, not individual defender coverage.
+ * Kalshi comparisons are only displayed when the exact market is verified.
+ */
+(function(root){
+'use strict';
+const SERIES={pts:'KXNBAPTS',reb:'KXNBAREB',ast:'KXNBAAST',threes:'KXNBA3PT',pra:'KXNBAPRA'};
+const LABELS={pts:'points',reb:'rebounds',ast:'assists',threes:'threes',pra:'pts + reb + ast'};
+const LINES={
+ nba:{pts:[5,10,15,20,25,30,35],reb:[2,4,6,8,10,12],ast:[2,4,6,8,10,12],threes:[1,2,3,4,5],pra:[10,15,20,25,30,35,40]},
+ ncaab:{pts:[5,10,15,20,25,30],reb:[2,4,6,8,10],ast:[2,4,6,8,10],threes:[1,2,3,4],pra:[10,15,20,25,30]}
+};
+function clean(s){return String(s??'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}
+function compact(s){return clean(s).replace(/\s/g,'')}
+function numeric(raw){
+ if(typeof raw!=='string'&&typeof raw!=='number')return null;
+ const str=String(raw).trim().replace(/,/g,'');
+ if(!/^-?\d+(?:\.\d+)?$/.test(str))return null;
+ const n=Number(str);return Number.isFinite(n)?n:null;
+}
+function timeMinutes(value){
+ const str=String(value??'');
+ if(/^\d{1,2}:\d\d$/.test(str)){const [m,s]=str.split(':').map(Number);return m+s/60}
+ return numeric(value);
+}
+function parseBox(payload,teamId){
+ const side=(payload?.boxscore?.players||[]).find(x=>String(x.team?.id)===String(teamId));
+ if(!side)return [];
+ const athletes=new Map();
+ for(const group of side.statistics||[]){
+  const cols=group.labels||group.keys||[],keys=group.keys||[];
+  for(const entry of group.athletes||[]){
+   const person=entry.athlete||{};
+   if(!person.id||!person.displayName||!Array.isArray(entry.stats))continue;
+   if(entry.didNotPlay===true||entry.dnp===true)continue;
+   const id=String(person.id);
+   const p=athletes.get(id)||{id,name:person.displayName,
+    position:person.position?.abbreviation||'',stats:{}};
+   entry.stats.forEach((value,i)=>{
+    const k=compact(keys[i]||cols[i]||''),alt=compact(cols[i]||'');
+    const keysFor=[k,alt];
+    const has=(...words)=>words.some(x=>keysFor.includes(x));
+    const n=numeric(value);
+    if(has('min','minutes','minutesplayed')){const m=timeMinutes(value);if(m!==null)p.stats.minutes=m}
+    if(has('pts','points','pointsscored')&&n!==null)p.stats.pts=n;
+    if(has('reb','treb','rebs','rebounds','totalrebounds')&&n!==null)p.stats.reb=n;
+    if(has('ast','assists')&&n!==null)p.stats.ast=n;
+    if(has('stl','steals')&&n!==null)p.stats.stl=n;
+    if(has('blk','blocks')&&n!==null)p.stats.blk=n;
+    if(has('3pt','3pm','3p','3ptfg','threepointfieldgoals','threepointfieldgoalsmade')){
+     const str=String(value);
+     const made=/^(\d+)\s*-\s*\d+$/.exec(str);
+     if(made)p.stats.threes=Number(made[1]);
+     else if(n!==null)p.stats.threes=n;
+    }
+   });
+   athletes.set(id,p);
+  }
+ }
+ return [...athletes.values()].filter(p=>Number.isFinite(p.stats.pts)||Number.isFinite(p.stats.minutes));
+}
+function parseInjuries(payload,teamId){
+ const groups=Array.isArray(payload?.injuries)?payload.injuries:[];
+ const side=groups.find(x=>String(x.team?.id)===String(teamId));
+ return (side?.injuries||[]).map(p=>({
+  id:String(p.athlete?.id||''),
+  name:p.athlete?.displayName||'',
+  status:String(p.status||p.type?.description||p.details?.detail||'')
+ })).filter(p=>p.name);
+}
+function unavailable(s){return /\b(out|inactive|injured reserve|ir|suspended|ruled out|will not play|doubtful)\b/i.test(String(s||''))}
+function questionable(s){return /\b(questionable|game.time.decision|game time decision)\b/i.test(String(s||''))}
+function wilson(hit,total){
+ if(!total)return 0;
+ const z=1.2815515655,p=hit/total,den=1+z*z/total;
+ return (p+z*z/(2*total)-z*Math.sqrt(p*(1-p)/total+z*z/(4*total*total)))/den;
+}
+function ptDay(value){
+ const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',
+  year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
+ const get=x=>parts.find(p=>p.type===x)?.value||'';
+ return get('year')+get('month')+get('day');
+}
+function marketDate(value){
+ const date=ptDay(value);
+ return date.slice(2,4)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][Number(date.slice(4,6))-1]+date.slice(6,8);
+}
+function bestMarket(candidate,markets){
+ if(candidate.sport!=='nba')return null;
+ const series=SERIES[candidate.metric];
+ if(!series||!Array.isArray(markets))return null;
+ const when=marketDate(candidate.date);
+ const a=compact(candidate.awayAbbr),h=compact(candidate.homeAbbr);
+ if(!a||!h||a.length>4||h.length>4)return null;
+ const exactFixture=new Set([a+h,h+a]);
+ const athlete=compact(candidate.name);
+ const eligible=markets.filter(m=>{
+  if(m.status!=='active'&&m.status!=='open')return false;
+  if(!String(m.ticker||'').startsWith(series+'-'+when))return false;
+  const event=String(m.event_ticker||m.ticker||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  if(![...exactFixture].some(ab=>event.includes((when+ab).toLowerCase())))return false;
+  // The full player identity is checked in the market's subtitle; a surname-only
+  // ticker is never sufficient to match two athletes with the same surname.
+  const subtitle=compact(m.yes_sub_title||m.subtitle||'');
+  if(!athlete||!subtitle.includes(athlete))return false;
+  const descr=String(m.yes_sub_title||m.subtitle||'');
+  if(!new RegExp('(?:^|[^0-9])'+candidate.line+'\\s*\\+').test(descr))return false;
+  return true;
+ });
+ if(eligible.length!==1)return null;
+ const market=eligible[0];
+ const yes=Number(market.yes_ask_dollars),no=Number(market.no_ask_dollars);
+ const ask=candidate.direction==='over'?yes:no;
+ if(!(ask>0&&ask<1))return null;
+ return {ticker:String(market.ticker),side:candidate.direction==='over'?'YES':'NO',
+  ask,updatedAt:market.updated_time||null,series,
+  historicalGap:candidate.rate-ask}; // empirical gap, NOT proven expected value
+}
+function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now()}){
+ if(!LINES[sport])return {picks:[],qualified:0};
+ const pool=[],minGames=sport==='nba'?8:7;
+ for(const fixture of fixtures||[]){
+  if(!Number.isFinite(Date.parse(fixture.date))||Date.parse(fixture.date)<=now)continue;
+  for(const side of [{id:fixture.awayId,opponentId:fixture.homeId},{id:fixture.homeId,opponentId:fixture.awayId}]){
+   const team=teams.get(String(side.id));
+   if(!team?.games?.length)continue;
+   const map=new Map();
+   for(const game of [...team.games].filter(x=>Date.parse(x.date)<Date.parse(fixture.date))
+     .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,12)){
+    for(const a of game.players||[]){
+     if(!a.id||!a.name)continue;
+     let p=map.get(a.id);
+     if(!p){p={id:a.id,name:a.name,position:a.position,logs:[]};map.set(a.id,p)}
+     p.logs.push({date:game.date,opponentId:String(game.opponentId||''),...a.stats});
+    }
+   }
+   for(const p of map.values()){
+    const logs=p.logs.filter(x=>Number.isFinite(x.pts)&&(!Number.isFinite(x.minutes)||x.minutes>0)).slice(0,10);
+    if(logs.length<minGames)continue;
+    if(now-Date.parse(logs[0].date)>35*86400000)continue;
+    const reported=(injuries[String(fixture.id)]||[]).find(x=>
+      (x.id&&String(x.id)===p.id)||(clean(x.name)===clean(p.name)&&String(x.teamId||side.id)===String(side.id)));
+    if(reported&&unavailable(reported.status))continue;
+    const flagged=reported&&questionable(reported.status);
+    const minutes=logs.map(l=>l.minutes).filter(Number.isFinite);
+    if(minutes.length>=5&&minutes.reduce((a,b)=>a+b,0)/minutes.length<(sport==='nba'?14:12))continue;
+    for(const metric of Object.keys(LINES[sport])){
+     const values=logs.map(g=>metric==='pra'?
+       (Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric])
+       .filter(Number.isFinite);
+     if(values.length<minGames)continue;
+     const avg=values.reduce((a,b)=>a+b,0)/values.length;
+     const last5=values.slice(0,5);
+     for(const line of LINES[sport][metric]){
+      for(const direction of ['over','under']){
+       const successes=values.filter(v=>direction==='over'?v>=line:v<line).length;
+       const recentHit=last5.filter(v=>direction==='over'?v>=line:v<line).length;
+       if(successes/values.length<.8||recentHit<4)continue;
+       // Avoid trivial lines far from the observed production distribution.
+       if(direction==='over'&&(line<Math.max(1,avg*.48)||line>avg*1.12))continue;
+       if(direction==='under'&&(line>avg*1.27+2||line<avg*.72))continue;
+       const matches=logs.filter(l=>String(l.opponentId)===String(side.opponentId));
+       const h2h=matches.length?matches.filter(l=>{
+        const v=metric==='pra'?l.pts+l.reb+l.ast:l[metric];
+        return Number.isFinite(v)&&(direction==='over'?v>=line:v<line)
+       }).length:null;
+       const strong=wilson(successes,values.length);
+       const recent=recentHit/last5.length;
+       // Small opponent team-defense adjustment only, NOT direct defender tracking.
+       const allowed=Number(fixture.comparison?.[side.id===fixture.awayId?'homeAllowed':'awayAllowed']);
+       const leagueBaseline=sport==='nba'?112:72;
+       const defenseFactor=Number.isFinite(allowed)&&allowed>0
+        ?Math.max(-.06,Math.min(.06,(allowed/leagueBaseline-1)*.16)):0;
+       const adjusted=direction==='over'?defenseFactor:-defenseFactor;
+       const minutesMean=minutes.length>=5?minutes.reduce((a,b)=>a+b,0)/minutes.length:null;
+       const usage=minutesMean===null?-.02:Math.min(.04,Math.max(-.04,(minutesMean-(sport==='nba'?26:26))*.004));
+       const score=.65*strong+.22*recent+.10*(Math.min(1.4,avg/Math.max(1,line))/1.4)
+        +adjusted+usage-(flagged?.18:0)+(matches.length>=2&&h2h===matches.length?.025:0);
+       const candidate={sport,gameId:String(fixture.id),date:fixture.date,
+        teamId:String(side.id),opponentId:String(side.opponentId),
+        team:team.name,opponent:teams.get(String(side.opponentId))?.name||'Opponent',
+        awayAbbr:fixture.awayAbbr,homeAbbr:fixture.homeAbbr,
+        playerId:p.id,name:p.name,position:p.position,metric,direction,line,
+        label:(direction==='over'?line+'+':'Under '+line)+' '+LABELS[metric],
+        mean:avg,sample:values.length,hit:successes,rate:successes/values.length,
+        recentHit,recentSample:last5.length,lowerBound:strong,
+        h2hGames:matches.length,h2hHits:h2h,minutes:minutesMean,
+        score,questionable:!!flagged,availability:reported?.status||'Not confirmed',
+        matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
+       candidate.market=bestMarket(candidate,markets);
+       if(candidate.market)candidate.score+=Math.max(-.06,Math.min(.06,candidate.market.historicalGap*.18));
+       pool.push(candidate);
+      }
+     }
+    }
+   }
+  }
+ }
+ pool.sort((a,b)=>b.score-a.score||b.rate-a.rate||b.sample-a.sample);
+ const selected=[],seenPlayers=new Set(),perGame=new Map(),perTeam=new Map();
+ for(const c of pool){
+  const key=c.gameId+':'+c.playerId;
+  if(seenPlayers.has(key)||(perGame.get(c.gameId)||0)>=4||(perTeam.get(c.teamId)||0)>=3)continue;
+  selected.push(c);seenPlayers.add(key);
+  perGame.set(c.gameId,(perGame.get(c.gameId)||0)+1);
+  perTeam.set(c.teamId,(perTeam.get(c.teamId)||0)+1);
+  if(selected.length>=Math.min(10,Math.max(1,max)))break;
+ }
+ return {picks:selected,qualified:pool.length,eligibleTeams:teams.size,
+  mode:'historical-hit-rate-and-matchup-ranking;not-calibrated'};
+}
+const api={SERIES,LABELS,LINES,numeric,parseBox,parseInjuries,unavailable,questionable,
+ wilson,ptDay,marketDate,bestMarket,select};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+root.BasketballPicks=api;
+})(typeof window!=='undefined'?window:globalThis);
