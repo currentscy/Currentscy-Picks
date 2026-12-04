@@ -1,5 +1,6 @@
+import {createPregameSnapshots} from './autoforecast.js';
 // Currentscy Picks monitoring V3.6.38. Import into existing Worker; never replace API routes.
-export const MONITOR_VERSION='3.6.38';
+export const MONITOR_VERSION='3.6.42';
 export const MONITOR_LEAGUES=['soccer/eng.1','soccer/esp.1','soccer/ita.1','soccer/ger.1','soccer/fra.1','football/nfl','football/college-football','basketball/nba','basketball/mens-college-basketball','hockey/nhl','baseball/mlb'];
 const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,'');
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
@@ -22,6 +23,10 @@ async function fetchEvents(league,date,fetcher){
 export async function monitorTick(env,{fetcher=fetch,now=new Date(),leagues=MONITOR_LEAGUES}={}){
  const db=env.PREDICTIONS_DB;if(!db)throw Error('PREDICTIONS_DB binding required');
  let scanned=0,graded=0,failures=[];
+ // Snapshot creation runs server-side before result grading; errors are reported, not hidden.
+ let forecasts={created:0,eligible:0,skipped:0,failedLeagues:[]};
+ try{forecasts=await createPregameSnapshots(env,{fetcher,now})}catch(e){failures.push({stage:'pregame',error:String(e).slice(0,160)})}
+ failures.push(...forecasts.failedLeagues.map(x=>({stage:'pregame',...x})));
  const dates=[new Date(now.getTime()-86400000),now,new Date(now.getTime()+86400000)];
  for(const league of leagues)for(const date of dates){
   let events;try{events=await fetchEvents(league,date,fetcher)}catch(e){failures.push({league,date:ymd(date),error:String(e).slice(0,100)});continue}
@@ -43,11 +48,12 @@ export async function monitorTick(env,{fetcher=fetch,now=new Date(),leagues=MONI
   }
  }
  await db.prepare('INSERT INTO monitor_runs(run_at,scanned,graded,failed_feeds,errors_json) VALUES(?,?,?,?,?)').bind(now.toISOString(),scanned,graded,failures.length,JSON.stringify(failures.slice(0,20))).run();
- return {version:MONITOR_VERSION,scanned,graded,failedFeeds:failures.length};
+ return {version:MONITOR_VERSION,scanned,graded,failedFeeds:failures.length,forecasts};
 }
 export async function monitorStatus(env){
  const db=env.PREDICTIONS_DB;if(!db)return {ok:false,error:'PREDICTIONS_DB unavailable'};
  const run=await db.prepare('SELECT run_at,scanned,graded,failed_feeds FROM monitor_runs ORDER BY id DESC LIMIT 1').first();
  const metrics=await db.prepare('SELECT COUNT(*) AS graded,AVG(brier) AS brier,AVG(log_loss) AS logLoss,AVG(goal_mae) AS goalMae FROM monitor_snapshots WHERE graded_at IS NOT NULL').first();
- return {ok:true,version:MONITOR_VERSION,lastRun:run||null,metrics};
+ const snapshots=await db.prepare('SELECT COUNT(*) AS total, SUM(CASE WHEN graded_at IS NULL THEN 1 ELSE 0 END) AS pending FROM monitor_snapshots').first();
+ return {ok:true,version:MONITOR_VERSION,lastRun:run||null,metrics,snapshots};
 }
