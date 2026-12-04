@@ -125,20 +125,30 @@ function build(sport,forecast=null,meta={}){
   model.sample.some(x=>!x||[x.awayAttack,x.homeDefense,x.homeAttack,x.awayDefense].some(n=>!Number.isInteger(n)||n<3)))
   return {sport,kind:'unavailable',rows:[],
    note:'Independent period prediction unavailable: at least three completed period-level games per team and opponent defense are required. No proportional estimates substituted.'};
- const ac=cumulative(model.periodAway),hc=cumulative(model.periodHome);
+ // Reconcile historical period shape with the canonical full-game forecast.
+ function reconcile(expected,total){
+  if(!isInt(total)||!Array.isArray(expected)||expected.length!==c.segments||expected.some(x=>typeof x!=='number'||!Number.isFinite(x)||x<0))return null;
+  const sum=expected.reduce((a,b)=>a+b,0);
+  if(sum===0)return total===0?expected.map(()=>0):null;
+  let acc=0,prior=0;
+  return expected.map((x,i)=>{acc+=x;const next=i===expected.length-1?total:Math.round(acc/sum*total);const part=next-prior;prior=next;return part});
+ }
+ const away=reconcile(model.expectedAway||model.periodAway,forecast.awayScore),home=reconcile(model.expectedHome||model.periodHome,forecast.homeScore);
+ if(!away||!home)return {sport,kind:'unavailable',rows:[],note:'Historical period profile cannot be reconciled with the full-game forecast.'};
+ const ac=cumulative(away),hc=cumulative(home);
  const indexes=Array.from({length:c.segments},(_,i)=>i);
  const rows=indexes.map((idx,j)=>{
   const prev=j===0?0:indexes[j-1]+1;
-  const periodAway=model.periodAway.slice(prev,idx+1).reduce((a,b)=>a+b,0);
-  const periodHome=model.periodHome.slice(prev,idx+1).reduce((a,b)=>a+b,0);
+  const periodAway=away.slice(prev,idx+1).reduce((a,b)=>a+b,0);
+  const periodHome=home.slice(prev,idx+1).reduce((a,b)=>a+b,0);
   return {label:c.labels[j],away:ac[idx],home:hc[idx],
    periodAway,periodHome,periodTotal:periodAway+periodHome,total:ac[idx]+hc[idx],
    sourceSegments:idx+1};
  });
- let note='Period estimates independently modeled from recent completed ESPN period scoring: team offense versus opposing period defense. Quarter-only totals differ from cumulative checkpoint totals. Uncalibrated single-source estimates, not demonstrated betting edges.';
+ let note='Historical opponent-adjusted period scoring profiles reconciled to the main full-game forecast. Quarter-only totals differ from cumulative checkpoint totals. Uncalibrated single-source estimates, not demonstrated betting edges.';
  if(sport==='nhl')note+=' Regulation-only; overtime/shootout outcomes are not predicted.';
  if(sport==='mlb')note+=' Nine-inning profile; extra innings, walk-offs and unplayed bottom halves are not modeled.';
- return {sport,kind:'period-model',basis:model.basis,unit:c.unit,rows,
+ return {sport,kind:'period-model',basis:'historical-profile-reconciled-to-full-game',unit:c.unit,rows,
   final:{away:ac.at(-1),home:hc.at(-1)},
   samples:model.sample,note};
 }
