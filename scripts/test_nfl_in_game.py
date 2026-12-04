@@ -1,0 +1,120 @@
+import datetime as dt
+import importlib.util
+import json
+from pathlib import Path
+import tempfile
+import unittest
+from unittest.mock import patch
+
+spec=importlib.util.spec_from_file_location("nfl_in_game",Path(__file__).with_name("nfl-in-game.py"))
+m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+UTC=dt.timezone.utc
+def complete(i,date="2026-11-29T18:00:00Z",aq=(7,3,7,10),hq=(0,10,3,7)):
+ return {"gameKey":f"nfl:{i}","gameId":str(i),"scheduledStart":date,
+ "observedAt":"2026-12-04T20:00:00Z","status":"STATUS_FINAL","complete":True,
+ "teams":{"away":{"teamId":"1","name":"Away team","score":sum(aq),"periods":list(aq)},
+          "home":{"teamId":"2","name":"Home team","score":sum(hq),"periods":list(hq)}},
+ "source":m.SOURCE,"sourceUrl":"https://site.api.espn.com/a"}
+def half(i="601",date="2026-12-04T18:00:00Z"):
+ return {"gameKey":f"nfl:{i}","gameId":str(i),"scheduledStart":date,
+ "observedAt":"2026-12-04T20:00:00Z","status":"STATUS_HALFTIME","period":2,"clock":"0:00",
+ "complete":False,
+ "teams":{"away":{"teamId":"1","name":"Away team","score":14,"periods":[7,7]},
+          "home":{"teamId":"2","name":"Home team","score":10,"periods":[3,7]}},
+ "source":m.SOURCE,"sourceUrl":"https://site.api.espn.com/a"}
+def history():
+ days=["2026-09-13T18:00:00Z","2026-09-20T18:00:00Z","2026-09-27T18:00:00Z",
+       "2026-10-04T18:00:00Z","2026-10-11T18:00:00Z","2026-10-18T18:00:00Z"]
+ return [complete(str(i),date) for i,date in enumerate(days)]
+def raw(event):
+ cs=[]
+ for side in ("away","home"):
+  t=event["teams"][side]
+  cs.append({"homeAway":side,"team":{"id":t["teamId"],"displayName":t["name"]},
+   "score":str(t["score"]),
+   "linescores":[{"value":x} for x in t["periods"]]})
+ return {"id":event["gameId"],"date":event["scheduledStart"],
+  "status":{"period":event.get("period",4 if event["complete"] else 2),
+  "displayClock":event.get("clock","0:00"),
+  "type":{"name":event["status"],"completed":event["complete"]}},
+  "competitions":[{"competitors":cs}]}
+class NFLLearningTests(unittest.TestCase):
+ def test_late_comebacks_and_collapses_are_actual_observed_game_outcomes(self):
+  g=complete("101",aq=(14,10,0,0),hq=(0,3,7,21))
+  stats=m.game_metrics(g)
+  self.assertTrue(stats[0]["leadAtHalfLost"])
+  self.assertTrue(stats[0]["leadAfterQ3Lost"])
+  self.assertTrue(stats[1]["comebackFromHalf"])
+  self.assertTrue(stats[1]["comebackFromQ3"])
+  self.assertEqual(stats[0]["q4Differential"],-21)
+  self.assertEqual(stats[1]["half2Differential"],28)
+ def test_profiles_report_valid_denominator_not_fake_percentages(self):
+  bad=complete("collapse",aq=(10,14,0,0),hq=(0,3,7,21))
+  good=complete("retained",date="2026-11-22T18:00:00Z",
+   aq=(10,14,7,10),hq=(0,0,7,0))
+  p=m.profiles([bad,good])["1"]
+  self.assertEqual(p["halftimeLeadGames"],2)
+  self.assertEqual(p["halftimeLeadsLost"],1)
+  self.assertEqual(p["q3LeadGames"],2)
+  self.assertEqual(p["q3LeadsLost"],1)
+ def test_halftime_reforecast_uses_actual_score_plus_pregame_only_historical_second_halves(self):
+  h=half();past=history()
+  f=m.checkpoint_forecast(h,past,"2026-12-04T20:00:00Z")
+  self.assertEqual(f["checkpoint"],"halftime")
+  self.assertEqual(f["atCheckpoint"],{"away":14,"home":10})
+  self.assertEqual(f["remainingProjection"],{"away":17,"home":10})
+  self.assertEqual(f["revisedFinal"],{"away":31,"home":20})
+  self.assertFalse(f["calibrated"])
+  self.assertEqual(f["forecastId"],"nfl:601:halftime")
+ def test_late_game_and_final_events_cannot_generate_backfilled_halftime_picks(self):
+  f=half();f["status"]="STATUS_IN_PROGRESS";f["period"]=3
+  self.assertIsNone(m.checkpoint_forecast(f,history(),"2026-12-04T21:00:00Z"))
+  f["status"]="STATUS_FINAL";f["complete"]=True
+  self.assertIsNone(m.checkpoint_forecast(f,history(),"2026-12-04T23:00:00Z"))
+ def test_after_kickoff_games_never_leak_into_future_segment_model(self):
+  baseline=m.future_segments(history(),"1","2","2026-12-04T18:00:00Z","halftime")
+  future=complete("leak","2026-12-05T18:00:00Z",aq=(0,0,60,60),hq=(0,0,0,0))
+  value=m.future_segments(history()+[future],"1","2","2026-12-04T18:00:00Z","halftime")
+  self.assertEqual(value,baseline)
+ def test_snapshot_deduplicates_unchanged_observations_and_retains_game_state_changes(self):
+  g=half()
+  x=m.snapshot(g,"2026-12-04T20:00:00Z")
+  y=m.snapshot(g,"2026-12-04T20:15:00Z")
+  self.assertEqual(x["snapshotId"],y["snapshotId"])
+  future={**g,"clock":"11:48","period":3,"status":"STATUS_IN_PROGRESS"}
+  z=m.snapshot(future,"2026-12-04T20:15:00Z")
+  saved=m.merge([], [x,y,z],"snapshotId")
+  self.assertEqual(len(saved),2)
+ def test_final_scores_settle_original_halftime_projection_without_editing_forecast(self):
+  g=complete("601",date="2026-12-04T18:00:00Z")
+  f=m.checkpoint_forecast(half(),history(),"2026-12-04T20:00:00Z")
+  saved=json.dumps(f,sort_keys=True)
+  outcomes=m.settle([f],[g])
+  self.assertEqual(len(outcomes),1)
+  self.assertEqual(outcomes[0]["actualFinal"]["away"],27)
+  self.assertEqual(saved,json.dumps(f,sort_keys=True))
+ def test_normalized_ESPN_source_must_supply_both_known_teams_and_numeric_scores(self):
+  e=raw(half())
+  g=m.normalize(e,"2026-12-04T20:00:00Z")
+  self.assertEqual(g["teams"]["away"]["score"],14)
+  e["competitions"][0]["competitors"][1]["score"]="not a score"
+  self.assertIsNone(m.normalize(e,"2026-12-04T20:00:00Z"))
+ def test_real_run_creates_ledger_files_and_immutable_forecast_with_mocked_source(self):
+  with tempfile.TemporaryDirectory() as temp:
+   with patch.object(m,"ROOT",Path(temp)):
+    m.write("nfl-games.json",history())
+    a=raw(half())
+    stamp=dt.datetime(2026,12,4,20,tzinfo=UTC)
+    m.run(stamp,fetcher=lambda endpoint:{"events":[a]})
+    before=m.read("nfl-forecasts.json",[])
+    self.assertEqual(len(before),1)
+    self.assertTrue(m.read("nfl-snapshot-summary.json",{})["games"]["601"]["recordings"]>=1)
+    m.run(stamp+dt.timedelta(minutes=15),fetcher=lambda endpoint:{"events":[a]})
+    self.assertEqual(len(m.read("nfl-forecasts.json",[])),1)
+    self.assertEqual(len(m.read("nfl-snapshots.json",[])),1)
+    self.assertEqual(m.read("nfl-forecasts.json",[])[0],before[0])
+ def test_historical_final_scores_are_not_misrepresented_as_past_live_reforecasts(self):
+  self.assertIsNone(m.checkpoint_forecast(complete("601"),history(),"2026-12-04T21:00:00Z"))
+  self.assertTrue(m.valid_final(complete("601")))
+  self.assertFalse(m.valid_final(half()))
+if __name__=="__main__":unittest.main()
