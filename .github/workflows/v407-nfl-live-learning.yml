@@ -43,7 +43,7 @@ jobs:
           ids=[x['forecastId'] for x in forecast]
           assert len(ids)==len(set(ids)),'replayed forecast ID duplication'
           for f in forecast:
-            assert f['checkpoint'] in ('halftime','q3')
+            assert f['checkpoint'] in ('halftime','q3','live-q3','live-q4')
             assert f['predictedAt']>=f['scheduledStart']
             assert f['calibrated'] is False
             assert all(f['atCheckpoint'][k]+f['remainingProjection'][k]==f['revisedFinal'][k] for k in ('home','away'))
