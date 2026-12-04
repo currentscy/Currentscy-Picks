@@ -18,10 +18,12 @@ test('delegates OPTIONS to existing CORS handler',async()=>{
  const response=await worker.fetch(new Request('https://example.com/monitor-snapshot',{method:'OPTIONS'}),{},{});
  assert.equal(response.status,204);
 });
-test('scheduled invocation delegates to existing handler and monitoring',()=>{
+test('scheduled invocation delegates to existing handler and monitoring',async()=>{
  let originalCalled=false,monitorCalled=false;
  const worker=integrateMonitoring({fetch:async()=>new Response('ok'),scheduled:()=>{originalCalled=true}});
- const ctx={waitUntil(p){monitorCalled=true;p.catch(()=>{})}};
+ const tasks=[];
+ const ctx={waitUntil(p){monitorCalled=true;tasks.push(Promise.resolve(p).catch(()=>{}))}};
  worker.scheduled({}, {}, ctx);
- assert.equal(originalCalled,true);assert.equal(monitorCalled,true);
+ await Promise.all(tasks);
+ assert.equal(originalCalled,true);assert.equal(monitorCalled,true);assert.equal(tasks.length,2);
 });
