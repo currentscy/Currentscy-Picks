@@ -65,6 +65,7 @@ function gameEvidence(game,events,archive,quality,now,tendencyReport=null){
   if(game.sport!=='nfl'||!v||v.recentN<5)return null;
   const fields=['recentN','recentSecondHalfMargin','recentFourthQuarterMargin',
    'halftimeLeadsLost','halftimeLeadGames','halftimeComebacks','halftimeDeficitGames',
+    'overtimeGames','overtimeLosses','regulationHalftimeLeadsLost',
    'q3LeadsLost','q3LeadGames','q3Comebacks','q3DeficitGames'];
   return Object.fromEntries(fields.filter(k=>typeof v[k]==='number'&&Number.isFinite(v[k]))
    .map(k=>[k,v[k]]));
@@ -117,7 +118,7 @@ const system=[
  'Why: tie to observed scoring history and opponent defenses.',
  'Missing: mention unverified injuries, lineups, individual matchups and independent source.',
  'Do not invent player props, TD/first TD scorers, quarter winner, scores, injuries, calibrated odds, or probabilities.',
- 'NFL: WHEN a supplied lateGameTendencies record has adequate samples, evaluate whether repeated halftime leads or Q3 leads were lost, whether the opponent has observed comeback success, and how second-half/Q4 margins differ. Cite denominators explicitly and challenge a strong pregame favorite if the game script has repeated late weakness. These are correlations, not proven coaching, conditioning, fatigue, player or tactical causes.',
+ 'NFL: WHEN a supplied lateGameTendencies record has adequate samples, evaluate whether repeated halftime leads or Q3 leads were lost, whether the opponent has observed comeback success, and how second-half/Q4 margins differ. Cite denominators explicitly and challenge a strong pregame favorite if the game script has repeated late weakness. Fourth-quarter margins exclude overtime; total lead losses can include overtime, which should be called out separately. These are correlations, not proven coaching, conditioning, fatigue, player or tactical causes.',
  'Do not propose wagers or guaranteed edges.'
 ].join('\n');
 function sportGuidance(sport){
