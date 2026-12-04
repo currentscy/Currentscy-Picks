@@ -1,6 +1,6 @@
-// V3.6.42: server-owned, reproducible pregame soccer snapshots.
+// V3.6.43: server-owned, reproducible pregame soccer snapshots.
 // This intentionally covers soccer only: goal-based Poisson is not suitable for NFL/NBA/NHL.
-export const AUTO_MODEL='soccer-poisson-3.6.42';
+export const AUTO_MODEL='soccer-poisson-3.6.43';
 export const AUTO_LEAGUES=['soccer/eng.1','soccer/esp.1','soccer/ita.1','soccer/ger.1','soccer/fra.1'];
 const DAY=86400000;
 const stamp=d=>new Date(d).toISOString().slice(0,10).replace(/-/g,'');
@@ -72,13 +72,23 @@ export function forecastSoccer(events,fixture,now=new Date()){
  const p=matchProbabilities(homeXg,awayXg);
  return {eventId:String(fixture.id),kickoff:new Date(kickoff).toISOString(),homeXg,awayXg,...p,historyGames:history.length,homeGames:h.n,awayGames:a.n};
 }
+// ESPN soccer scoreboards accept individual YYYYMMDD dates reliably; broad ranges
+// can return HTTP 400. Bound requests and deduplicate events across dates.
 async function getEvents(fetcher,league,dates){
  const url='https://site.api.espn.com/apis/site/v2/sports/'+league+'/scoreboard?dates='+dates+'&limit=500';
  const res=await fetcher(url,{headers:{Accept:'application/json'}});
- if(!res.ok)throw Error('ESPN '+league+' HTTP '+res.status);
+ if(!res.ok)throw Error('ESPN '+league+' dates='+dates+' HTTP '+res.status);
  const json=await res.json();
- if(!Array.isArray(json.events))throw Error('ESPN events missing '+league);
+ if(!Array.isArray(json.events))throw Error('ESPN events missing '+league+' dates='+dates);
  return json.events;
+}
+async function getDailyEvents(fetcher,league,days){
+ const all=new Map();
+ for(const day of days){
+  const events=await getEvents(fetcher,league,stamp(day));
+  for(const e of events)if(e?.id!=null)all.set(String(e.id),e);
+ }
+ return [...all.values()];
 }
 export async function createPregameSnapshots(env,{fetcher=fetch,now=new Date(),leagues=AUTO_LEAGUES}={}){
  if(!env.PREDICTIONS_DB)throw Error('PREDICTIONS_DB required');
@@ -86,9 +96,13 @@ export async function createPregameSnapshots(env,{fetcher=fetch,now=new Date(),l
  let created=0,eligible=0,skipped=0;const failures=[];
  for(const league of leagues){
   try{
-   // One historical range and one future range per league; no fixture invented.
-   const past=await getEvents(fetcher,league,stamp(new Date(now.getTime()-60*DAY))+'-'+stamp(new Date(now.getTime()-DAY)));
-   const upcoming=await getEvents(fetcher,league,stamp(now)+'-'+stamp(new Date(now.getTime()+3*DAY)));
+   // Fetch only single-day scoreboards: ESPN returns HTTP 400 for broad soccer ranges.
+   // Recent 60 days preserve real team form; dedupe repeated event IDs.
+   const pastDays=Array.from({length:60},(_,i)=>new Date(now.getTime()-(i+1)*DAY));
+   const futureDays=Array.from({length:4},(_,i)=>new Date(now.getTime()+i*DAY));
+   const upcoming=await getDailyEvents(fetcher,league,futureDays);
+   if(!upcoming.some(e=>!e?.status?.type?.completed)){skipped+=upcoming.length;continue}
+   const past=await getDailyEvents(fetcher,league,pastDays);
    for(const fixture of upcoming){
     if(fixture?.status?.type?.completed){skipped++;continue}
     const p=forecastSoccer(past,fixture,now);
