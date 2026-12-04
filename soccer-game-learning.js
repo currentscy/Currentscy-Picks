@@ -92,19 +92,28 @@ async function load(callback,force=false){
  pending=Promise.all([
   fetch(PATH+'soccer-latest.json',{cache:'no-store'}),
   fetch(PATH+'soccer-forecasts.json',{cache:'no-store'}),
-  fetch(PATH+'soccer-event-odds.json',{cache:'no-store'})
+  fetch(PATH+'soccer-event-odds.json',{cache:'no-store'}),
+  fetch(PATH+'soccer-games.json',{cache:'no-store'})
  ]).then(async rs=>{
   if(rs.some(r=>!r.ok))return dataset;
-  const [latest,forecasts,risk]=await Promise.all(rs.map(r=>r.json()));
-  if(!latest?.games||!Array.isArray(forecasts)||!risk)return dataset;
-  const next={latest,forecasts,risk};const changed=JSON.stringify(next)!==JSON.stringify(dataset);
+  const [latest,forecasts,risk,games]=await Promise.all(rs.map(r=>r.json()));
+  if(!latest?.games||!Array.isArray(forecasts)||!risk||!Array.isArray(games))return dataset;
+  const next={latest,forecasts,risk,games};const changed=JSON.stringify(next)!==JSON.stringify(dataset);
   dataset=next;checked=Date.now();
   if(changed&&typeof callback==='function')callback();
   return dataset;
  }).catch(()=>dataset).finally(()=>{pending=null});
  return pending;
 }
-const api={LEAGUES,identity,current,validated,timeline,render,load};
+function players(game,league,all=dataset){
+ if(!root.CurrentscySoccerResearch||!Array.isArray(all?.games))return '';
+ return root.CurrentscySoccerResearch.renderPlayers(all.games,league,game);
+}
+function trends(game,league,all=dataset){
+ if(!root.CurrentscySoccerResearch||!Array.isArray(all?.games))return '';
+ return root.CurrentscySoccerResearch.renderTrends(all.games,league,game);
+}
+const api={LEAGUES,identity,current,validated,timeline,render,load,players,trends};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.SoccerLiveLearning=api;
 })(typeof window!=='undefined'?window:globalThis);
