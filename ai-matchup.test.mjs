@@ -25,7 +25,7 @@ test('five question descriptions are deterministic and honest when live AI is un
  const e={...body};
  const output=UI.fiveWs(e);
  for(const k of ['who','what','where','when','why'])assert.ok(output[k].length>0,k);
- assert.match(output.when,/historical-share allocations/);
+ assert.match(output.when,/period-specific scoring estimates/);
  assert.match(output.where,/allowing 20\.1/);
  assert.equal(UI.periodLeans(e).length,4);
  assert.deepEqual(UI.periodLeans(e).map(x=>[x.label,x.away,x.home]),[
@@ -40,7 +40,10 @@ test('browser evidence uses actual matchup, game forecast and observed TDs',()=>
   {homeAway:'home',team:{id:'2',displayName:'Home NFL Team'}}
  ]};
  const model={awayScore:23,homeScore:17,comparison:body.comparison,nflScenario:{
-  defenseAlternative:{away:20,home:14},quarterRows:body.periods}};
+  defenseAlternative:{away:20,home:14}},
+  periodModel:{basis:'historical-per-period-matchup',
+    periodAway:body.periods.map(x=>x.away),
+    periodHome:body.periods.map(x=>x.home)}};
  const e=UI.buildEvidence('nfl',g,model,{injuries:[
   {team:'Home NFL Team',players:[{name:'Receiver',status:'Questionable'}]}]},[
   {name:'Offensive Runner',team:'Away NFL Team',hits:7,starts:10}
