@@ -481,6 +481,18 @@ async function buildForecasts(id,games,loadToken=0){
   }));
  }
  const forecasts={};
+ const driveCache=new Map();
+ async function driveHistory(team,kickoff){
+  const recent=completedForHistory.filter(x=>Date.parse(x.date)<Date.parse(kickoff)&&x.competitors.some(c=>String(c.team?.id)===String(team))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5);
+  const rows=await Promise.all(recent.map(async x=>{
+   if(!driveCache.has(x.id))driveCache.set(x.id,(async()=>{try{
+    const res=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+historyAdapter+'/summary?event='+encodeURIComponent(x.id),{signal:AbortSignal.timeout(12000)});
+    return res.ok?window.CurrentscyEvents.footballGame(await res.json(),x):null;
+   }catch(_){return null}})());
+   return (await driveCache.get(x.id))?.[String(team)];
+  }));
+  return rows.filter(Boolean);
+ }
  for(const g of games){
   if(isCompletedGame(g))continue;
   const cs=g.competitors||[],away=cs.find(c=>c.homeAway==='away'),home=cs.find(c=>c.homeAway==='home');
@@ -513,8 +525,14 @@ async function buildForecasts(id,games,loadToken=0){
   const baseline=id==='soccer'?soccerMatchupProjection(records,away.team.id,home.team.id,g.date):null;
   const soccerModel=baseline?(()=>{const awayXg=Math.max(.15,baseline.awayXg+layer2.away),homeXg=Math.max(.15,baseline.homeXg+layer2.home);return {...baseline,awayXg,homeXg,outcome:soccerOutcome(awayXg,homeXg)};})():null;
   const representative=soccerModel?soccerRepresentativeScore(soccerModel.awayXg,soccerModel.homeXg,soccerModel.outcome):null;
-  const finalAway=representative?representative.away:awayScore;
-  const finalHome=representative?representative.home:homeScore;
+  let eventSimulation=null;
+  if((id==='nfl'||id==='ncaa')&&window.CurrentscyEvents){
+   const [ad,hd]=await Promise.all([driveHistory(away.team.id,g.date),driveHistory(home.team.id,g.date)]);
+   const input=window.CurrentscyEvents.footballInput(ad,hd);
+   if(input)eventSimulation=window.CurrentscyEvents.simulate(id,input);
+  }
+  const finalAway=eventSimulation?.away??(representative?representative.away:awayScore);
+  const finalHome=eventSimulation?.home??(representative?representative.home:homeScore);
   const margin=Math.abs(finalHome-finalAway);
   // V3.6.43: score-difference uncertainty estimated from completed pre-kickoff games.
   // This is an explicitly UNCALIBRATED model estimate, not a measured success rate.
@@ -527,13 +545,13 @@ async function buildForecasts(id,games,loadToken=0){
   const homeChance=normalCdf(scoreDiff/scale),awayChance=1-homeChance;
   const estimatedWinnerChance=Math.max(homeChance,awayChance);
   const uncertaintyGames=Math.min(a.length,h.length);
-  const rankingChance=soccerModel?Math.max(soccerModel.outcome.home,soccerModel.outcome.away):estimatedWinnerChance;
+  const rankingChance=eventSimulation?Math.max(eventSimulation.awayWin,eventSimulation.homeWin):soccerModel?Math.max(soccerModel.outcome.home,soccerModel.outcome.away):estimatedWinnerChance;
   const periodModel=window.CurrentscyPeriodScore?.predictHistorical(id,a,h,{kickoff:g.date})||null;
   const nflScenario=id==='nfl'&&window.NFLMatchupIntelligence?window.NFLMatchupIntelligence.preview({
    awayScore:finalAway,homeScore:finalHome,
    comparison:{awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha}
   },a,h):null;
-  forecasts[g.id]={periodModel,nflScenario,awayScore:finalAway,homeScore:finalHome,margin,rankScore:rankingChance,winProbability:rankingChance,probabilityUncalibrated:true,historySample:uncertaintyGames,soccerIntelligence:soccerModel?{awayXg:soccerModel.awayXg,homeXg:soccerModel.homeXg,awayWin:soccerModel.outcome.away,homeWin:soccerModel.outcome.home,draw:soccerModel.outcome.draw,awayAttack:soccerModel.a.attack,homeAttack:soccerModel.h.attack,awayDefense:soccerModel.a.defense,homeDefense:soccerModel.h.defense,awayGames:soccerModel.awayGames,homeGames:soccerModel.homeGames,leagueAvg:soccerModel.league,layer2Status:layer2.status,layer2Factors:layer2.factors,layer2Away:layer2.away,layer2Home:layer2.home}:null,comparison:{awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha,awayVenueGames:aAway.length,homeVenueGames:hHome.length,awayRest:aRest,homeRest:hRest},winner:soccerModel?(soccerModel.outcome.home>=Math.max(soccerModel.outcome.away,soccerModel.outcome.draw)?home.team.displayName:soccerModel.outcome.away>=Math.max(soccerModel.outcome.home,soccerModel.outcome.draw)?away.team.displayName:'Draw most likely'):homeScore===awayScore?(id==='soccer'?'Draw projected':'Too close to call'):homeScore>awayScore?home.team.displayName:away.team.displayName,reason:away.team.displayName+' recent offense '+as.toFixed(1)+' PPG versus '+home.team.displayName+' defense allowing '+ha.toFixed(1)+'; '+home.team.displayName+' offense '+hs.toFixed(1)+' versus '+away.team.displayName+' defense allowing '+aa.toFixed(1)+'. Venue samples: '+aAway.length+' away / '+hHome.length+' home. Rest: '+aRest+' / '+hRest+' days. Opponent strength: '+strengthA.toFixed(1)+' / '+strengthH.toFixed(1)+' points.',sample:a.length+' and '+h.length+' completed games; '+failedDays.length+' unavailable history days',method:soccerModel?'Soccer intelligence v3.6.36: season-long opponent-normalized attack/defense (3 iterations), venue, recent-form adjustment and exact Poisson goal distribution. AI tactical/lineup layer is evidence-gated and neutral until a verified feed is connected. Goal probabilities are model estimates, NOT historically calibrated.':'Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.'};
+  forecasts[g.id]={eventSimulation,periodModel,nflScenario,awayScore:finalAway,homeScore:finalHome,margin,rankScore:rankingChance,winProbability:rankingChance,probabilityUncalibrated:true,historySample:uncertaintyGames,soccerIntelligence:soccerModel?{awayXg:soccerModel.awayXg,homeXg:soccerModel.homeXg,awayWin:soccerModel.outcome.away,homeWin:soccerModel.outcome.home,draw:soccerModel.outcome.draw,awayAttack:soccerModel.a.attack,homeAttack:soccerModel.h.attack,awayDefense:soccerModel.a.defense,homeDefense:soccerModel.h.defense,awayGames:soccerModel.awayGames,homeGames:soccerModel.homeGames,leagueAvg:soccerModel.league,layer2Status:layer2.status,layer2Factors:layer2.factors,layer2Away:layer2.away,layer2Home:layer2.home}:null,comparison:{awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha,awayVenueGames:aAway.length,homeVenueGames:hHome.length,awayRest:aRest,homeRest:hRest},winner:eventSimulation?(finalAway===finalHome?'Too close to call':finalAway>finalHome?away.team.displayName:home.team.displayName):soccerModel?(soccerModel.outcome.home>=Math.max(soccerModel.outcome.away,soccerModel.outcome.draw)?home.team.displayName:soccerModel.outcome.away>=Math.max(soccerModel.outcome.home,soccerModel.outcome.draw)?away.team.displayName:'Draw most likely'):homeScore===awayScore?(id==='soccer'?'Draw projected':'Too close to call'):homeScore>awayScore?home.team.displayName:away.team.displayName,reason:away.team.displayName+' recent offense '+as.toFixed(1)+' PPG versus '+home.team.displayName+' defense allowing '+ha.toFixed(1)+'; '+home.team.displayName+' offense '+hs.toFixed(1)+' versus '+away.team.displayName+' defense allowing '+aa.toFixed(1)+'. Venue samples: '+aAway.length+' away / '+hHome.length+' home. Rest: '+aRest+' / '+hRest+' days. Opponent strength: '+strengthA.toFixed(1)+' / '+strengthH.toFixed(1)+' points.',sample:a.length+' and '+h.length+' completed games; '+failedDays.length+' unavailable history days',method:eventSimulation?eventSimulation.method:soccerModel?'Soccer intelligence v3.6.36: season-long opponent-normalized attack/defense (3 iterations), venue, recent-form adjustment and exact Poisson goal distribution. AI tactical/lineup layer is evidence-gated and neutral until a verified feed is connected. Goal probabilities are model estimates, NOT historically calibrated.':'Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.'};
  }
  if(id==='soccer'&&loadToken!==soccerLoadToken)return;
  predictionCache[id]=forecasts;
