@@ -31,7 +31,7 @@ function parseBox(score){
     row.stats.forEach((value,i)=>{
      const k=String(labels[i]||section.labels?.[i]||'').toLowerCase().replace(/[^a-z0-9]/g,'');
      if(kind.includes('pass')){
-      if(['catt','cmpatt','compatt','completionsattempts'].includes(k)&&/^\d+\/\d+$/.test(String(value)))p.stats.passCmp=Number(String(value).split('/')[0]);
+      if(['catt','cmpatt','compatt','completionsattempts'].includes(k)&&/^\d+\/\d+$/.test(String(value))){const [cmp,att]=String(value).split('/').map(Number);p.stats.passCmp=cmp;p.stats.passAtt=att;}
       else if(['cmp','comp','completions'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passCmp=n}
       else if(['att','attempts','passingattempts','passatt'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passAtt=n}
       else if(['yds','yards','passingyards','passyds','passyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passYds=n}
