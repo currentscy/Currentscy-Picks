@@ -1805,7 +1805,18 @@ async function refreshNFLWeekAfterFinal(){
  finally{nflFinalPollBusy=false}
 }
 setInterval(refreshNFLWeekAfterFinal,120000);
+// V4.0.8: refresh already-recorded live score/forecast snapshots while the
+// user remains on an NFL game page. History snapshots are published on GitHub
+// roughly every 15 minutes; this lightweight poll only checks for new files.
+function refreshNFLGameLearning(){
+ if(document.hidden||state.page!=='game'||state.sport!=='nfl'||
+  state.tab!=='Prediction'||!window.NFLGameLearning)return;
+ window.NFLGameLearning.load(()=>{
+  if(state.page==='game'&&state.sport==='nfl'&&state.tab==='Prediction')render();
+ });
+}
+setInterval(refreshNFLGameLearning,120000);
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)refreshNFLWeekAfterFinal();
+ if(!document.hidden){refreshNFLWeekAfterFinal();refreshNFLGameLearning();}
 });
 </script></body></html>
