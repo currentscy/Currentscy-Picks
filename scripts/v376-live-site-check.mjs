@@ -1,4 +1,4 @@
-/* V4.0.2 deployment smoke test: public GitHub Pages + archived AI review asset.
+/* V4.0.3 deployment smoke test: public GitHub Pages + archived AI review asset.
  * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
  */
 const website='https://currentscy.github.io/Currentscy-Picks/';
@@ -19,7 +19,7 @@ async function run(){
    get(website),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
-  if(page.status===200&&page.text.includes('BUILD V4.0.2')&&
+  if(page.status===200&&page.text.includes('BUILD V4.0.3')&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200)break;
   if(attempt<9)await pause(12000);
@@ -27,8 +27,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:'V4.0.2',publicSiteStatus:page?.status,
-  versionVisible:!!page?.text.includes('BUILD V4.0.2'),
+  version:'V4.0.3',publicSiteStatus:page?.status,
+  versionVisible:!!page?.text.includes('BUILD V4.0.3'),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,
@@ -40,7 +40,7 @@ async function run(){
   get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+'weekly-picks.js')
  ]);
  result.nflWeeklySelectorStatus=weekly.status;
- result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&weekly.text.includes('mondayKey')&&weekly.text.includes('weeklyBoard')&&page.text.includes('src="./weekly-picks.js"')&&page.text.includes('refreshNFLWeeklyAtMonday');
+ result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&weekly.text.includes('footballWeekKey')&&weekly.text.includes('mergeNFLWeekResults')&&weekly.text.includes('weeklyBoard')&&page.text.includes('src="./weekly-picks.js"')&&page.text.includes('refreshNFLWeekAfterFinal');
  result.aiTacticalEngineStatus=tactics.status;
  result.evidenceGateStatus=evidence.status;
  result.aiFoundationPublished=tactics.status===200&&evidence.status===200&&
