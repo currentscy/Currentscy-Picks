@@ -57,7 +57,7 @@ async function tactical(body,env){
   if(!r.ok)return err('Groq request failed',502);const data=await r.json();return json({ok:true,provider,text:data.choices?.[0]?.message?.content||'',verified:false});
  }
  if(!env.GEMINI_API_KEY)return err('Gemini not configured',503);
- const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(env.GEMINI_MODEL||'gemini-2.5-flash')+':generateContent';
+ const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(env.GEMINI_MODEL||'gemini-3.5-flash-lite')+':generateContent';
  const r=await fetch(url,{method:'POST',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{temperature:0.1,maxOutputTokens:800}})});
  if(!r.ok)return err('Gemini request failed',502);const data=await r.json();return json({ok:true,provider,text:(data.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join(''),verified:false});
 }
