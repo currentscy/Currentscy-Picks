@@ -183,6 +183,23 @@ class NFLLearningTests(unittest.TestCase):
   g["teams"]["away"].update(score=17,periods=[7,7,3])
   g["teams"]["home"].update(score=13,periods=[3,7,3])
   self.assertIsNone(m.checkpoint_forecast(g,history(),"2026-12-04T20:45:00Z"))
+ def test_five_minute_game_window_polls_three_dates_and_hourly_reconciles_more(self):
+  with tempfile.TemporaryDirectory() as temp:
+   with patch.object(m,"ROOT",Path(temp)):
+    m.write("nfl-games.json",history())
+    m.write("nfl-overtime-backfill.json",{"completed":True})
+    sample=raw(half())
+    calls=[]
+    def fetcher(endpoint):
+     calls.append(endpoint)
+     return {"events":[sample]}
+    with patch.dict("os.environ",{"CURRENTSCY_LIVE_POLL":"1"}):
+     m.run(dt.datetime(2026,12,4,20,tzinfo=UTC),fetcher=fetcher)
+    self.assertEqual(len(calls),3)
+    calls.clear()
+    with patch.dict("os.environ",{"CURRENTSCY_LIVE_POLL":"0"}):
+     m.run(dt.datetime(2026,12,4,20,15,tzinfo=UTC),fetcher=fetcher)
+    self.assertEqual(len(calls),11)
  def test_historical_final_scores_are_not_misrepresented_as_past_live_reforecasts(self):
   self.assertIsNone(m.checkpoint_forecast(complete("601"),history(),"2026-12-04T21:00:00Z"))
   self.assertTrue(m.valid_final(complete("601")))
