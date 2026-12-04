@@ -605,8 +605,7 @@ async function loadNFLPlayerBoard(slate){
  };
  let deadline;
  try{
-  // Low-priority personnel fetches cannot block the game-history phase.
-  const personnelPromise=loadNFLPersonnel(slate).catch(()=>{});
+  // Queue all high-priority team schedules before optional personnel data.
   const teamTasks=[...pairs.values()].map(async t=>{
    try{return await nflPlayerTeamHistory(t,slate[0].date,progress)}
    finally{
@@ -616,6 +615,7 @@ async function loadNFLPlayerBoard(slate){
     }
    }
   });
+  const personnelPromise=loadNFLPersonnel(slate).catch(()=>{});
   // Fail closed rather than showing an endless spinner if ESPN is unavailable.
   const resultsPromise=Promise.allSettled(teamTasks);
   const outcomes=await Promise.race([resultsPromise,new Promise((_,reject)=>{
