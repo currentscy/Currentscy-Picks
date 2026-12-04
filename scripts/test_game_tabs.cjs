@@ -38,6 +38,7 @@ const context={
  esc:value=>String(value).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
  aiFirstPanel:()=>'<section aria-label="AI Matchup Foundation">AI reasoning</section>',
  aiMatchupPanel:()=>'<p>AI detail</p>',
+ periodScorePanel:()=>'<section class="period-score-panel">Projected cumulative score</section>',
  playerPicksPanel:()=>'<p>Player picks from verified game logs</p>',
  nflTouchdownPanel:()=>'<section>Anytime touchdown history</section>',
  playerLogPanel:()=>'<div id="stats">Sortable QB/RB/WR statistics</div>',
@@ -54,6 +55,7 @@ test('Prediction keeps AI and winner/score but NO player picks, TD watchlist or 
  const out=page('Prediction');
  assert.match(out,/AI Matchup Foundation/);
  assert.match(out,/Projected score/);
+ assert.match(out,/Projected cumulative score/);
  assert.match(out,/Detroit Lions/);
  assert.doesNotMatch(out,/Player projection watchlist/);
  assert.doesNotMatch(out,/Anytime touchdown history/);
