@@ -22,8 +22,8 @@ test('the layout stops teams and predicted winner from letter-by-letter wrapping
  assert.match(css,/\.game-row \.prob\{[^}]*min-width:0;max-width:100%/s);
  assert.match(css,/@media\(max-width:390px\)\{[\s\S]*\.game-row \.rowtop\{grid-template-columns:28px minmax\(0,1fr\)/);
 });
-test('All Games and Top 5 Winners continue using the same safe game card',()=>{
- assert.match(html,/state\.sportTab==='Top 5 Winners'\?ranked:activeGames/);
+test('All Games and Top Winners continue using the same safe game card',()=>{
+ assert.match(html,/state\.sportTab==='Top Winners'\?ranked:activeGames/);
  assert.match(html,/class="game-row"/);
  assert.match(html,/class="rowtop"/);
  assert.match(html,/class="team"/);
