@@ -911,7 +911,7 @@ function loadNFLMarketSnapshots(picks){
     if(!data.ok||data.date!==day||!Array.isArray(data.markets))throw Error('Invalid quote data');
     Object.assign(item,{status:'ready',markets:data.markets,partial:!!data.partial});
    }).catch(()=>{item.status='unavailable'})
-   .finally(()=>{if(state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')render()});
+   .finally(()=>{if((state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')||(state.page==='game'&&state.sport==='nfl'))render()});
  }
 }
 function nflQuoteLabel(p){
