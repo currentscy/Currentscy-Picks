@@ -1,4 +1,4 @@
-/* V4.0.4 deterministic web build checks (no credentials, no network).
+/* V4.0.5 deterministic web build checks (no credentials, no network).
  * Guarantees AI-first markup exists while older navigation remains intact.
  */
 import {readFileSync} from 'node:fs';
@@ -6,11 +6,13 @@ import {Script} from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
-const must=(value,name)=>{if(!value)throw Error('V4.0.4 static failure: '+name)};
-must(html.includes('BUILD V4.0.4'),'visible build number');
+const must=(value,name)=>{if(!value)throw Error('V4.0.5 static failure: '+name)};
+must(html.includes('BUILD V4.0.5'),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
+must(html.includes('src="./period-score.js"'),'sport scoring timeline source');
+must(html.includes('href="./period-score.css"'),'sport scoring timeline styles');
 must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
 must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
 must(inline.includes("const detail=state.tab==='Prediction'?finalPanel+aiFirstPanel("),'AI-first forecast panel');
@@ -20,6 +22,10 @@ must(inline.includes('function buildForecasts('),'baseline score fallback');
 must(inline.includes("sports.push({id:'ncaab'"),'NCAA basketball navigation');
 must(inline.includes("const sports=[{id:'nfl'"),'full sports navigation');
 must(inline.includes('function gamePage()'),'game page');
+must(inline.includes('function periodScorePanel('),'universal sport period panel');
+must(inline.includes(')+periodScorePanel(sp,g,p)+'),'period panel mounted after score in prediction');
+must(!inline.includes('Quarter scoring · historical share allocation'),'no misleading quarter-only scoring rows');
+must(inline.includes('Cumulative scoring checkpoints'),'legacy expanded AI uses cumulative scores');
 must(inline.includes("state.tab==='Players'?'<section"),'player picks routed to Players tab');
 must(inline.includes("gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)"),'player stats and picks share Players tab');
 must(!inline.includes("+predictionExtras(sp,g,p,e)+playerPicksSection(sp,g)"),'no player picks in Prediction');
@@ -41,9 +47,9 @@ must(inline.includes('function aiMatchupPanel('),'old AI explanation preserved')
 must(!read('ai-core/tactics.js').includes('GEMINI_API_KEY'),'no secret exposed to browser');
 must(!read('ai-core/tactics.js').includes('GROQ_API_KEY'),'no secret exposed to browser');
 new Script(inline,{filename:'index-inline.js'});
-for(const p of ['weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
+for(const p of ['period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
  new Script(read(p),{filename:p});
 }
-const print={version:'V4.0.4',status:'static-syntax-and-navigation-pass',
+const print={version:'V4.0.5',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
