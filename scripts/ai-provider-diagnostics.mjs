@@ -23,12 +23,16 @@ if(groqKey){
  result.groq={modelListStatus:statusOnly(models),modelRequested:requested,
   requestedModelAvailable:ids.includes(requested),
   availablePreferredModels:ids.filter(x=>/llama-3.1-8b-instant|gpt-oss-20b|llama-3.3-70b-versatile/i.test(x)).slice(0,8)};
- if(models.status===200&&ids.includes(requested)){
-  const verify=await checked('https://api.groq.com/openai/v1/chat/completions',headers,'POST',{
-   model:requested,messages:[{role:'user',content:'Reply with OK only.'}],max_tokens:16,temperature:0
-  });
-  result.groq.generationStatus=statusOnly(verify);
-  result.groq.generatedAnswerPresent=!!verify.body?.choices?.[0]?.message?.content;
+ if(models.status===200){
+  const candidate=[requested,'openai/gpt-oss-20b'].find(x=>ids.includes(x));
+  if(candidate){
+   const verify=await checked('https://api.groq.com/openai/v1/chat/completions',headers,'POST',{
+    model:candidate,messages:[{role:'user',content:'Reply with OK only.'}],max_completion_tokens:160,temperature:0
+   });
+   result.groq.testedModel=candidate;
+   result.groq.generationStatus=statusOnly(verify);
+   result.groq.generatedAnswerPresent=!!verify.body?.choices?.[0]?.message?.content;
+  }
  }
 }else result.groq={status:'not-configured-in-actions'};
 if(geminiKey){
@@ -42,12 +46,21 @@ if(geminiKey){
   requestedModelAvailable:options.includes(original),
   availablePreferredModels:options.filter(x=>/gemini-2.*(flash|pro)/i.test(x)).slice(0,12)};
  if(models.status===200&&picked){
-  const verify=await checked('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(picked)+':generateContent',headers,'POST',{
-   contents:[{parts:[{text:'Reply with OK only.'}]}],generationConfig:{maxOutputTokens:18,temperature:0}
-  });
-  result.gemini.testedModel=picked;
-  result.gemini.generationStatus=statusOnly(verify);
-  result.gemini.generatedAnswerPresent=!!verify.body?.candidates?.[0]?.content?.parts?.some(x=>x.text);
+  result.gemini.generationAttempts=[];
+  const variants=[picked,'gemini-2.5-flash'].filter((x,i,a)=>options.includes(x)&&a.indexOf(x)===i);
+  for(const candidate of variants){
+   for(const version of ['v1beta','v1']){
+    const verify=await checked('https://generativelanguage.googleapis.com/'+version+'/models/'+candidate+':generateContent',headers,'POST',{
+     contents:[{parts:[{text:'Reply with OK only.'}]}],
+     generationConfig:{maxOutputTokens:70,temperature:0}
+    });
+    const attempt={model:candidate,apiVersion:version,status:statusOnly(verify),
+     answerPresent:!!verify.body?.candidates?.[0]?.content?.parts?.some(x=>x.text)};
+    result.gemini.generationAttempts.push(attempt);
+    if(attempt.answerPresent)break;
+   }
+   if(result.gemini.generationAttempts.some(x=>x.answerPresent))break;
+  }
  }
 }else result.gemini={status:'not-configured-in-actions'};
 console.log('Provider connection audit — status and model IDs only; no secrets or provider responses.');
