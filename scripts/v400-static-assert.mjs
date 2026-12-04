@@ -1,4 +1,4 @@
-/* V4.0.7 deterministic web build checks (no credentials, no network).
+/* V4.0.8 deterministic web build checks (no credentials, no network).
  * Guarantees AI-first markup exists while older navigation remains intact.
  */
 import {readFileSync} from 'node:fs';
@@ -6,8 +6,8 @@ import {Script} from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
-const must=(value,name)=>{if(!value)throw Error('V4.0.7 static failure: '+name)};
-must(html.includes('BUILD V4.0.7'),'visible build number');
+const must=(value,name)=>{if(!value)throw Error('V4.0.8 static failure: '+name)};
+must(html.includes('BUILD V4.0.8'),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
@@ -15,6 +15,8 @@ must(html.includes('src="./period-score.js"'),'sport scoring timeline source');
 must(html.includes('href="./period-score.css"'),'sport scoring timeline styles');
 must(html.includes('href="./nfl-game-learning.css"'),'NFL game learning styles');
 must(html.includes('src="./nfl-game-learning.js"'),'NFL game learning script');
+must(read('nfl-game-learning.js').includes('fourth-quarter scoring excludes overtime'),'overtime excluded from pure Q4 scoring metrics');
+must(read('scripts/nfl-in-game.py').includes('overtimeFinalsIncluded'),'historical OT games included in audit');
 must(inline.includes("window.NFLGameLearning.render(g)"),'game renders actual in-game research');
 must(inline.includes("window.NFLGameLearning.load("),'NFL learns new saved states during game page visit');
 must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
@@ -59,6 +61,6 @@ new Script(inline,{filename:'index-inline.js'});
 for(const p of ['period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
  new Script(read(p),{filename:p});
 }
-const print={version:'V4.0.7',status:'static-syntax-and-navigation-pass',
+const print={version:'V4.0.8',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
