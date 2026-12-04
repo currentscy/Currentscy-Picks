@@ -82,6 +82,15 @@ def normalize_event(raw,teams):
    if direction in ("off","out","subbed out","substituted out","player out","substitution off"):
     who=athlete(p)
     if who["name"]:out["player"]=who["name"];out["playerId"]=who["id"] or None;break
+  # Many ESPN substitutions omit participant on/off labels. A textual
+  # statement "Player In replaces Player Out" explicitly identifies the
+  # outgoing player; unknown order elsewhere is never guessed.
+  if not out["player"]:
+   narrative=out["text"]
+   explicit=re.search(r"\breplaces\s+([^,;!?]{3,90})[.]?$",narrative,re.I)
+   if explicit:
+    player=explicit.group(1).strip().rstrip(". ").strip()
+    if len(player)>3:out["player"]=player
   words=out["text"].lower()
   if re.search(r"\binjur(?:ed|y|ies)\b|\bconcussion\b|\bmedical\s+injury\b",words):
    out["reason"]="injury-explicit-in-source"
