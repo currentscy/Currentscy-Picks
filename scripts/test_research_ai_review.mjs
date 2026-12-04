@@ -86,6 +86,26 @@ test('NFL AI receives actual fourth-quarter collapse and comeback evidence, neve
  assert.match(result.evidence.lateGameTendencies.caution,/not.*verified.*coaching|no verified fitness/i);
  assert.equal(gameEvidence({...game,sport:'nba'},history.map(x=>({...x,sport:'nba'})),[],quality,now,tendencies).evidence.lateGameTendencies,null);
 });
+test('soccer AI includes reconciled half-time comeback patterns but not invented causes',()=>{
+ const soccer={...game,sport:'soccer-england',gameKey:'soccer-england:401222333'};
+ const events=history.map(h=>({...h,sport:'soccer-england'}));
+ const finals=Array.from({length:6},(_,i)=>({
+  gameKey:'soccer-england:'+i,league:'eng.1',complete:true,eventCoverage:'reported',
+  scheduledStart:new Date(now-(20+i)*86400000).toISOString(),
+  teams:{away:{id:'1',name:'Away',score:1},home:{id:'2',name:'Home',score:1}},
+  events:[
+   {kind:'goal',teamId:'1',minute:20,player:'Forward A',text:'Goal! Forward A.'},
+   {kind:'goal',teamId:'2',minute:78,player:'Forward B',text:'Goal! Forward B.'}]
+ }));
+ const e=gameEvidence(soccer,events,[],quality,now,null,finals)?.evidence;
+ assert.ok(e);
+ assert.equal(e.soccerHalftimePatterns.away.halftimeLeads,6);
+ assert.equal(e.soccerHalftimePatterns.away.leadsLost,0);
+ assert.equal(e.soccerHalftimePatterns.home.halftimeDeficits,6);
+ assert.match(e.soccerHalftimePatterns.source,/reconciled|Archived ESPN/);
+ const absent=gameEvidence(soccer,events,[],quality,now,null,finals.slice(0,2))?.evidence;
+ assert.equal(absent.soccerHalftimePatterns,null);
+});
 test('structured AI reviews require every 5W plus risk/limitations and valid scenario',()=>{
  const answer={who:'Home may have a defense edge',what:'Lower-score script',where:'Across opposing defenses',
   when:'Quarter outcome unknown',why:'Recent scoring',risks:'Turnover uncertainty',
