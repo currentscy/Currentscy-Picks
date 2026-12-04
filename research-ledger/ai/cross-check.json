@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T20:11:04.902427+00:00",
+  "generatedAt": "2026-12-04T20:13:17.913003+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   There is a discrepancy in the total counts provided: `savedForecasts` is 237, while the  sum of `learningBySport` (`nba: 99` + `nhl: 101`) equals 200. This leaves 37 forecasts unaccounted for by sport, though this aligns with the `unscoredPredictions` count of 37 (237 saved - 200 scored).\n*   **Missing Lineup and Injury Data:** \n    *   The provided evidence contains zero data regarding player lineups, injuries, team names, or match-ups. This information is entirely absent from the payload.\n*   **Calibration Issues:** \n    *   **Zero Candidate/Paired Evaluation:** `scoredCandidatePredictions` and `pairedSample` are both 0. This means model candidate performance cannot be calibrated or compared against the baseline yet.\n    *   **Probability Clustering/Rounding:** In the `recentForecasts` sample, one probability (`gameKey\":\"nba:401937100\"`) hits an exact, hard-capped value of `0.75`, and another (`gameKey\":\"nba:401937102\"`) also equals `0.75`. Exact flat probabilities like 0.75 across multiple distinct games often indicate a calibration ceiling, hard clamping, or a lack of granular resolution in the probability model.\n    *   **Promotion Ineligibility:** Both sports (`nba` with $n=99$ and `nhl` with $n=101$) are explicitly flagged as `promotionEligible: false`, indicating insufficient sample sizes or failed calibration thresholds required for production promotion."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   None explicitly stated in the data payload, though internal record counts present a discrepancy: `validPregamePredictions` is 237, but `savedForecasts` is also 237 while `scoredBaselinePredictions` is 200 and `unscoredPredictions` is 37 (200 + 37 = 237), matching the total, but leaving the broader dataset (`gamesAvailable`: 1605) largely unpredicted.\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence entirely lacks any fields, mentions, or tracking mechanisms for lineup data, player status, or injuries.\n*   **Calibration Issues:** \n    *   **Zero Candidate Model Evaluation:** `scoredCandidatePredictions` and `pairedSample` are both 0, indicating candidate models have not been evaluated against outcomes.\n    *   **Probability Clustering / Rounding:** In the `recentForecasts` sample, game `nba:401937100` and game `nba:401937102` both output an identical baseline probability of `0.75` (75.0%), suggesting potential rounding, capping, or uncalibrated heuristic assignment rather than a granular statistical output.\n    *   **Unscored Backlog:** There are 37 `unscoredPredictions` out of 237 saved forecasts, indicating a gap in closing the loop between prediction generation and outcome evaluation (with only 200 `scoredBaselinePredictions` out of 200 `savedFinalOutcomes`).\n    *   **Promotion Ineligibility:** Both sports tracked (`nba` with $n=99$ and `nhl` with $n="
     },
     "groq": {
       "status": "error",
