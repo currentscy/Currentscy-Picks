@@ -41,7 +41,7 @@ test('browser evidence uses actual matchup, game forecast and observed TDs',()=>
  ]};
  const model={awayScore:23,homeScore:17,comparison:body.comparison,nflScenario:{
   defenseAlternative:{away:20,home:14}},
-  periodModel:{basis:'historical-per-period-matchup',
+  periodModel:{basis:'verified-event-simulation',
     periodAway:body.periods.map(x=>x.away),
     periodHome:body.periods.map(x=>x.home)}};
  const e=UI.buildEvidence('nfl',g,model,{injuries:[
@@ -51,7 +51,8 @@ test('browser evidence uses actual matchup, game forecast and observed TDs',()=>
  assert.equal(e.tdCandidates[0].hits,7);
  assert.equal(e.availability[0].status,'Questionable');
  assert.deepEqual(e.periods,body.periods);
- assert.equal(UI.buildEvidence('ncaa',g,model,{},[]),null);
+ assert.equal(UI.buildEvidence('ncaa',g,model,{},[]).sport,'ncaa');
+ assert.equal(UI.buildEvidence('ufc',g,model,{},[]),null);
 });
 test('strict server evidence input refuses invented periods and oversize/restricted fields',()=>{
  const clean=_aiMatchupTesting.safeEvidence(body);
@@ -61,7 +62,8 @@ test('strict server evidence input refuses invented periods and oversize/restric
  const wrongPeriod={...body,periods:[{quarter:1,away:100,home:300}]};
  assert.equal(_aiMatchupTesting.safeEvidence(wrongPeriod).periods,null);
  assert.equal(_aiMatchupTesting.safeEvidence({...body,gameId:'../evil'}),null);
- assert.equal(_aiMatchupTesting.safeEvidence({...body,sport:'ncaab'}),null);
+ assert.equal(_aiMatchupTesting.safeEvidence({...body,sport:'ncaab'}).sport,'ncaab');
+ assert.equal(_aiMatchupTesting.safeEvidence({...body,sport:'ufc'}),null);
  assert.equal(_aiMatchupTesting.safeEvidence({...body,forecast:{awayScore:250,homeScore:0}}),null);
 });
 test('provider output schema rejects unsupported scenario and missing 5W',()=>{
