@@ -4,11 +4,11 @@
     "nba": {
       "early": {
         "metrics": {
-          "count": 192,
-          "brier": 0.24220310486601546,
-          "logLoss": 0.6766846681198538,
-          "actualWinRate": 0.5208333333333334,
-          "meanPredicted": 0.5476991918485935
+          "count": 194,
+          "brier": 0.24199642196512913,
+          "logLoss": 0.6762764326228659,
+          "actualWinRate": 0.520618556701031,
+          "meanPredicted": 0.5475919118488446
         },
         "calibrationBins": [
           {
@@ -70,11 +70,11 @@
               0.6
             ],
             "metrics": {
-              "count": 72,
-              "brier": 0.2545109233429513,
-              "logLoss": 0.7022294544160096,
-              "actualWinRate": 0.4583333333333333,
-              "meanPredicted": 0.5439766937768105
+              "count": 74,
+              "brier": 0.2536364352385483,
+              "logLoss": 0.7004688157807666,
+              "actualWinRate": 0.4594594594594595,
+              "meanPredicted": 0.5437960542658952
             }
           },
           {
@@ -224,5 +224,5 @@
   "rejected": {},
   "liveModelPromoted": false,
   "limitations": "No causal injury/lineup attribution without matched same-state counterfactuals; no model promotion or automatic live deployment.",
-  "generatedAt": "2026-12-04T05:47:07.704332+00:00"
+  "generatedAt": "2026-12-04T06:46:40.199264+00:00"
 }
