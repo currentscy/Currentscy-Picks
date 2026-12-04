@@ -1,0 +1,90 @@
+/* V4.0.4 verifies live game-tab composition, not just UI strings.
+ * A sample injury can affect the evidence path while never appearing
+ * as a player name on Prediction/Matchup/Players.
+ */
+const test=require('node:test'),assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs'),vm=require('node:vm');
+const html=readFileSync('index.html','utf8');
+const src=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+function extract(begin,end){
+ const a=src.indexOf('function '+begin+'(');
+ const b=src.indexOf(end,a+15);
+ assert.ok(a>=0&&b>a,'function boundary '+begin);
+ return src.slice(a,b);
+}
+const sections=[
+ extract('gameEvidencePanel','/* All eligible game predictions'),
+ extract('gamePage','function nflTouchdownPanel('),
+ extract('playerPicksSection','function predictionInsights('),
+ extract('predictionExtras','function technicalDetails(')
+];
+const state={tab:'Prediction',game:'401888888'};
+const sp={id:'nfl',name:'NFL'};
+const game={id:state.game,name:'Detroit Lions at Atlanta Falcons',
+ date:'2099-12-06T18:00:00Z',status:'Scheduled',completed:false,
+ competitors:[
+ {homeAway:'away',team:{id:'8',displayName:'Detroit Lions',shortDisplayName:'Lions',abbreviation:'DET',color:'0076b6'}},
+ {homeAway:'home',team:{id:'1',displayName:'Atlanta Falcons',shortDisplayName:'Falcons',abbreviation:'ATL',color:'a71930'}}
+ ]};
+const p={awayScore:28,homeScore:18,winner:'Detroit Lions',method:'Historical offense/defense baseline',
+ comparison:{awayScored:27.8,homeScored:14.6,awayAllowed:18.8,homeAllowed:26.6,awayRest:9,homeRest:6}};
+const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
+ name:'Injury-Only Example',status:'Out',detail:'Reported availability only'}]}],
+ teamData:[],related:[]};
+const context={
+ state,getSport:()=>sp,scheduleCache:{nfl:[game]},
+ predictionCache:{nfl:{[game.id]:p}},
+ gameEvidenceCache:{['nfl:'+game.id]:evidence},
+ esc:value=>String(value).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
+ aiFirstPanel:()=>'<section aria-label="AI Matchup Foundation">AI reasoning</section>',
+ aiMatchupPanel:()=>'<p>AI detail</p>',
+ playerPicksPanel:()=>'<p>Player picks from verified game logs</p>',
+ nflTouchdownPanel:()=>'<section>Anytime touchdown history</section>',
+ playerLogPanel:()=>'<div id="stats">Sortable QB/RB/WR statistics</div>',
+ matchupCompact:()=>'<div>Matchup breakdown</div>',
+ technicalDetails:()=>'<div>Model details</div>',
+ predictionHistoryPanel:()=>'<div>Model history</div>'
+};
+vm.createContext(context);
+new vm.Script(sections.join('\n')+'\nthis.renderGame=gamePage;',{
+ filename:'isolated-game-tabs.js'
+}).runInContext(context);
+const page=tab=>{state.tab=tab;return context.renderGame()};
+test('Prediction keeps AI and winner/score but NO player picks, TD watchlist or injury list',()=>{
+ const out=page('Prediction');
+ assert.match(out,/AI Matchup Foundation/);
+ assert.match(out,/Projected score/);
+ assert.match(out,/Detroit Lions/);
+ assert.doesNotMatch(out,/Player projection watchlist/);
+ assert.doesNotMatch(out,/Anytime touchdown history/);
+ assert.doesNotMatch(out,/Significant injury impact/);
+ assert.doesNotMatch(out,/Injury-Only Example/);
+});
+test('Players contains the original sortable statistics, picks and touchdown analysis',()=>{
+ const out=page('Players');
+ assert.match(out,/Player statistics/);
+ assert.match(out,/Sortable QB\/RB\/WR statistics/);
+ assert.match(out,/Player projection watchlist/);
+ assert.match(out,/Player picks from verified game logs/);
+ assert.match(out,/Anytime touchdown history/);
+ assert.doesNotMatch(out,/Injury-Only Example/);
+});
+test('Injuries is the only tab showing detailed player-specific injury status',()=>{
+ const out=page('Injuries');
+ assert.match(out,/Injury-Only Example/);
+ assert.match(out,/Out/);
+ assert.match(out,/Reported availability only/);
+ assert.doesNotMatch(out,/Player projection watchlist/);
+});
+test('Matchup retains its own analysis but no duplicated injury roster',()=>{
+ const out=page('Matchup');
+ assert.match(out,/Matchup breakdown/);
+ assert.doesNotMatch(out,/Injury-Only Example/);
+ assert.doesNotMatch(out,/injury-summary/);
+});
+test('injury inputs still reach AI evidence and player eligibility checks',()=>{
+ assert.match(src,/function currentAIEvidence/);
+ assert.match(src,/e\?\.injuries/);
+ assert.match(src,/function playerProjectionCandidates/);
+ assert.match(src,/unavailable\.has\(team\.team\.toLowerCase\(\)\+'\|'\+a\.name\.toLowerCase\(\)\)/);
+});
