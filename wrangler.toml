@@ -1,13 +1,10 @@
-# Existing Currentscy Picks production Worker and D1 database.
-# IMPORTANT: GitHub automatic builds must remain disabled until the existing
-# Worker API source is merged and schema migrations are applied.
+# Merged V3.2 production Worker with additive monitoring integration.
+# D1 migration applied by owner on 2026-12-03.
 name = "currentscy-picks-api"
-main = "monitor/worker.js"
+main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
-# DO NOT deploy this entrypoint yet: monitor/worker.js is a standalone
-# foundation and does not contain the existing V3.2 API routes/secrets.
-# Cron activation is intentionally deferred until the Worker is merged.
+# Enable only after merged Worker is deployed and verified.
 # [triggers]
 # crons = ["*/15 * * * *"]
 
