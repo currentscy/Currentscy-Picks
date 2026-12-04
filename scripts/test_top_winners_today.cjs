@@ -38,10 +38,11 @@ test('No games today returns an empty list, never tomorrow',()=>{
  assert.match(inline,/Top Winners/);
  assert.doesNotMatch(inline,/state\.sportTab==='Top 5 Winners'/);
 });
-test('NBA and NCAA both mount independently from the Player Picks tab',()=>{
+test('NBA props are connected while NCAA is stats-only',()=>{
  assert.match(html,/basketball-picks\.js/);
  assert.match(html,/basketball-data\.js/);
  assert.match(inline,/basketballBoardHTML\(sp\)/);
- assert.match(inline,/loadBasketballBoard\(state\.sport\)/);
+ assert.match(inline,/loadBasketballBoard\('nba'\)/);
+ assert.match(inline,/No player-prop over\/under recommendations are generated for NCAA Football or NCAA Basketball/);
  assert.match(inline,/basketballGamePlayersPanel\(sp,g,x\)/);
 });
