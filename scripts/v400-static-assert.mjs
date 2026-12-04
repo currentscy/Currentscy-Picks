@@ -1,4 +1,4 @@
-/* V4.0.5 deterministic web build checks (no credentials, no network).
+/* V4.0.6 deterministic web build checks (no credentials, no network).
  * Guarantees AI-first markup exists while older navigation remains intact.
  */
 import {readFileSync} from 'node:fs';
@@ -6,8 +6,8 @@ import {Script} from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
-const must=(value,name)=>{if(!value)throw Error('V4.0.5 static failure: '+name)};
-must(html.includes('BUILD V4.0.5'),'visible build number');
+const must=(value,name)=>{if(!value)throw Error('V4.0.6 static failure: '+name)};
+must(html.includes('BUILD V4.0.6'),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
@@ -23,6 +23,11 @@ must(inline.includes("sports.push({id:'ncaab'"),'NCAA basketball navigation');
 must(inline.includes("const sports=[{id:'nfl'"),'full sports navigation');
 must(inline.includes('function gamePage()'),'game page');
 must(inline.includes('function periodScorePanel('),'universal sport period panel');
+must(inline.includes('CurrentscyPeriodScore?.predictHistorical(id,a,h,{kickoff:g.date})'),'actual period model integrated with the forecast');
+must(inline.includes('forecasts[g.id]={periodModel,nflScenario'),'independently modeled periods saved with forecast');
+must(inline.includes("period.kind==='period-model'"),'period estimates displayed only with real per-period data');
+must(inline.includes('This period only: '),'quarter-only markets differentiated from halftime scoreboard');
+must(!inline.includes("period.kind==='cumulative'"),'removed proportional period-score fallback');
 must(inline.includes(')+periodScorePanel(sp,g,p)+'),'period panel mounted after score in prediction');
 must(!inline.includes('Quarter scoring · historical share allocation'),'no misleading quarter-only scoring rows');
 must(inline.includes('Cumulative scoring checkpoints'),'legacy expanded AI uses cumulative scores');
@@ -50,6 +55,6 @@ new Script(inline,{filename:'index-inline.js'});
 for(const p of ['period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
  new Script(read(p),{filename:p});
 }
-const print={version:'V4.0.5',status:'static-syntax-and-navigation-pass',
+const print={version:'V4.0.6',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
