@@ -27,8 +27,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:'V4.1.0',publicSiteStatus:page?.status,
-  versionVisible:!!page?.text.includes('BUILD V4.1.0'),
+  version:page?.text.match(/BUILD (V4\.1\.\d+)\b/)?.[1]||null,publicSiteStatus:page?.status,
+  versionVisible:/BUILD V4\.1\.[2-9]\b/.test(page?.text||''),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,
