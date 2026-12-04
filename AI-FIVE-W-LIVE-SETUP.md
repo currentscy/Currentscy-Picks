@@ -1,0 +1,44 @@
+# Currentscy Picks — live Who / What / Where / When / Why AI connection
+
+Production source: branch `main`. Do not change the existing Cloudflare Worker domain or replace previous routes.
+
+## Actual status after first integration
+
+- Website: AI 5W analysis card and statistical 5W fallback are in `index.html` and `ai-matchup-ui.js`.
+- Worker route code: `worker/ai-matchup.js`, composed onto the existing `worker/index.js`.
+- GitHub CI: AI security/schema/module tests and full ZIP backup.
+- GitHub Pages deployment: includes the browser-side change after the corresponding successful Pages run.
+- Cloudflare: **the new Worker route has not been independently verified as deployed and serving live responses**.
+- Existing older `backend/worker.js` Groq/Gemini route is optional and **not** the active production Worker entrypoint.
+
+## Safely connect to the existing Worker (Cloudflare account owner)
+
+1. Inspect the actual deployed Worker first. Export/backup its current source and confirm all existing APIs and secrets; the repository baseline might not contain every live custom route. Never overwrite a working production Worker with an unverified reduced baseline.
+2. On the existing Worker `currentscy-picks-api`, configure **server-only** secret `GROQ_API_KEY` and/or `GEMINI_API_KEY` (Cloudflare Workers dashboard → Settings → Variables and Secrets). Do **not** put provider tokens in GitHub Pages, client JavaScript, logs or query URLs.
+3. Optional: configure `GROQ_MODEL` and `GEMINI_MODEL` as Worker environment variables. Default Groq model in the integration is `openai/gpt-oss-20b` because the old Llama 3.3 70B default was deprecated; confirm provider model access. The default Gemini model is `gemini-2.5-flash`, subject to account availability.
+4. Alternatively, provision a Cloudflare Workers AI binding named `AI` on this same Worker and confirm `WORKERS_AI_MODEL` is available.
+5. Review Cloudflare rate limits, quota and cost controls for the public read-only `/ai-matchup` endpoint. The code validates data, restricts browser origin, caps input and caches matched evidence, but origin checks alone are **not** abuse-proof authentication. Add a Cloudflare WAF rate-limiting rule before enabling billable public AI use.
+6. Deploy the merged `worker/index.js` through the **existing** Cloudflare Worker project after checking route preservation. A local authorized Wrangler CLI may run `npx wrangler deploy` using the included `wrangler.toml`; never commit Cloudflare credentials or a temporary token.
+7. From an authorized browser at `https://currentscy.github.io/Currentscy-Picks/`, check `GET https://currentscy-picks-api.johnnybawmie.workers.dev/ai-health`; `configured:true` only means credentials are present, not that inference succeeded.
+8. Open an upcoming NFL or NBA matchup's **Prediction** tab. The **Why this prediction?** card must show `Reviewed with Groq`, `Reviewed with Gemini` or `Reviewed with Workers AI` after a successful inference, and display the AI's 5Ws and baseline/defensive/uncertain challenge.
+9. If the configured endpoint fails, the card displays the statistical-only 5Ws and an explicit AI unavailable label. This is a safe fallback, **not** live AI reasoning.
+10. Monitor and grade forecasts against actual games before claiming calibrated period-winner percentages or market value.
+
+## What the AI may and may not claim
+
+- **WHO:** Which team has the stronger evidence-backed baseline, and which named touchdown candidates have documented recent scoring (not the first scorer unless scoring-order evidence exists).
+- **WHAT:** Baseline and defensive scoring possibilities, without altering the quantitative model's scores.
+- **WHERE:** Both offenses versus the actual opposing defenses, including uncertainty where pass rush / defender assignments aren't verified.
+- **WHEN:** Four quarters and two halves **only when** actual scoring-by-period logs exist; outputs are allocations, not independently calibrated period-win probabilities.
+- **WHY:** Citations to the statistics and absences supplied to the model, plus evidence gaps and risks.
+- AI outputs are non-calibrated qualitative audits. Kalshi buy prices are a **separate**, strictly matched benchmark, not a source of ground-truth outcome probabilities or guaranteed profitable edges.
+
+## Test commands
+
+```bash
+node --test ai-matchup.test.mjs
+node --test nfl-situational.test.cjs basketball-picks.test.cjs
+node --check worker/index.js
+```
+
+Every added source change and test is committed to `main`. The full backup can be downloaded from the `AI Five Questions integration, validation and backup` GitHub Actions run.
