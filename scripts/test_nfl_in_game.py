@@ -127,6 +127,31 @@ class NFLLearningTests(unittest.TestCase):
     self.assertEqual(len(m.read("nfl-forecasts.json",[])),1)
     self.assertEqual(len(m.read("nfl-snapshots.json",[])),1)
     self.assertEqual(m.read("nfl-forecasts.json",[])[0],before[0])
+ def test_live_q3_and_q4_updates_use_real_score_and_remaining_clock(self):
+  g=half()
+  g["status"]="STATUS_IN_PROGRESS";g["period"]=3;g["clock"]="09:00"
+  g["teams"]["away"].update(score=17,periods=[7,7,3])
+  g["teams"]["home"].update(score=13,periods=[3,7,3])
+  f=m.checkpoint_forecast(g,history(),"2026-12-04T20:45:00Z")
+  self.assertEqual(f["checkpoint"],"live-q3")
+  self.assertTrue(f["forecastId"].startswith("nfl:601:live-q3:"))
+  self.assertEqual(f["atCheckpoint"],{"away":17,"home":13})
+  self.assertGreater(f["revisedFinal"]["away"],17)
+  newer={**g,"clock":"03:00"}
+  f2=m.checkpoint_forecast(newer,history(),"2026-12-04T21:00:00Z")
+  self.assertNotEqual(f["forecastId"],f2["forecastId"])
+  self.assertLessEqual(f2["remainingProjection"]["away"],f["remainingProjection"]["away"])
+  q4=half();q4.update(status="STATUS_IN_PROGRESS",period=4,clock="08:00")
+  q4["teams"]["away"].update(score=24,periods=[7,7,7,3])
+  q4["teams"]["home"].update(score=20,periods=[3,7,7,3])
+  after=m.checkpoint_forecast(q4,history(),"2026-12-04T22:00:00Z")
+  self.assertEqual(after["checkpoint"],"live-q4")
+  self.assertGreaterEqual(after["revisedFinal"]["home"],20)
+ def test_unreadable_game_clock_prevents_invented_live_updates(self):
+  g=half();g.update(status="STATUS_IN_PROGRESS",period=3,clock="Unknown")
+  g["teams"]["away"].update(score=17,periods=[7,7,3])
+  g["teams"]["home"].update(score=13,periods=[3,7,3])
+  self.assertIsNone(m.checkpoint_forecast(g,history(),"2026-12-04T20:45:00Z"))
  def test_historical_final_scores_are_not_misrepresented_as_past_live_reforecasts(self):
   self.assertIsNone(m.checkpoint_forecast(complete("601"),history(),"2026-12-04T21:00:00Z"))
   self.assertTrue(m.valid_final(complete("601")))
