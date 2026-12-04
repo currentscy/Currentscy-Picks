@@ -495,7 +495,7 @@ function playerLogPanel(sp,g){
  if(!['nfl','ncaa'].includes(sp.id))return x.teams.map(t=>'<h3>'+esc(t.team)+'</h3><p>'+t.athletes.length+' players in '+t.loadedSamples+' box scores.</p>').join('');
  const evidence=gameEvidenceCache[sp.id+':'+g.id];
  return '<p class="note">Per-game averages · tap headings to sort · swipe for more stats · — = unavailable</p>'+
- x.teams.map(t=>{
+ x.teams.map((t,teamIndex)=>{
   const players=t.athletes.map(a=>({name:a.name,position:footballPos(a,evidence,t.team),...footballMetrics(a)}));
   return '<div class="football-team"><h3>'+esc(t.team)+'</h3><p class="note">'+t.loadedSamples+' of '+t.scheduledSamples+' games analyzed</p>'+
  ['QB','RB','WR','TE','DEF'].map(group=>{
