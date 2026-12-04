@@ -304,6 +304,40 @@ def append_unique(old,incoming,key):
  for value in incoming:
   if value.get(key) not in seen:out.append(value);seen.add(value.get(key))
  return out
+def settle_forecasts(forecasts,completed):
+ """Score only genuine stored LIVE forecasts against later confirmed finals.
+ No historical forecasts are reconstructed. Re-training remains gated.
+ """
+ finals={x["gameKey"]:x for x in completed if x.get("complete") and
+  (x.get("teams") or {}).get("away") and (x.get("teams") or {}).get("home")}
+ results=[]
+ for f in forecasts:
+  if not isinstance(f,dict) or f.get("model")!="v409-conditional-score-time-poisson":continue
+  g=finals.get(f.get("gameKey"))
+  if not g:continue
+  predicted=parse_date(f.get("predictedAt"))
+  final_seen=parse_date(g.get("observedAt"))
+  if not predicted or not final_seen or predicted>=final_seen:continue
+  actual={side:g["teams"][side]["score"] for side in ("away","home")}
+  label="away" if actual["away"]>actual["home"] else "home" if actual["home"]>actual["away"] else "draw"
+  prob=(f.get("outcomeModel") or {})
+  if any(type(prob.get(k)) not in (int,float) or not 0<=prob[k]<=1 for k in ("away","home","draw")):continue
+  brier=sum((prob[k]-(1 if label==k else 0))**2 for k in ("away","draw","home"))
+  predscore=prob.get("mostLikelyScore") or {}
+  if any(type(predscore.get(k)) is not int for k in ("away","home")):continue
+  mae=(abs(actual["away"]-predscore["away"])+abs(actual["home"]-predscore["home"]))/2
+  results.append({"forecastId":f["forecastId"],"gameKey":f["gameKey"],
+   "predictedAt":f["predictedAt"],"sourceSnapshotId":f["sourceSnapshotId"],
+   "actualFinal":actual,"actualResult":label,"brier3":round(brier,5),"scoreMAE":round(mae,3),
+   "outcomeSource":SOURCE,"independentlyVerified":False})
+ return results
+def evaluation(outcomes):
+ n=len(outcomes)
+ return {"version":"V4.0.9","n":n,
+  "threeClassBrier":round(sum(x["brier3"] for x in outcomes)/n,5) if n else None,
+  "scoreMAE":round(sum(x["scoreMAE"] for x in outcomes)/n,4) if n else None,
+  "productionCalibrationActivated":False,"automaticModelPromotion":False,
+  "limitations":"Only actual archived live forecasts are scored. Single-provider finals; no out-of-sample or market-edge validation."}
 def run(now=None,provider=fetch):
  now=now or utcnow();when=stamp(now)
  # Finals source from persistent archive; never train on today's active match.
@@ -368,6 +402,9 @@ def run(now=None,provider=fetch):
   f=reforecast(g,archived+legacy,when)
   if f:results.append(f)
  forecasts=append_unique(prior_f,results,"forecastId")
+ recorded_outcomes=append_unique(read("live/soccer-outcomes.json",[]),
+  settle_forecasts(forecasts,archived),"forecastId")
+ learning_report=evaluation(recorded_outcomes)
  odds={code:empirical_red_rate(archived,code,when) for code in LEAGUES.values()}
  # Small rolling current-state index; full distinct snapshots stay immutable.
  latest={}
@@ -380,10 +417,13 @@ def run(now=None,provider=fetch):
   "summaryRequestsFailed":failures,"historicalSummaryBackfillRequests":min(24,len(historical_missing)),
   "completedSummariesStored":len(archived),
   "distinctGameStates":len(snaps),"realSavedReforecasts":len(forecasts),
+  "gradedRealLiveReforecasts":len(recorded_outcomes),
   "preMatchInjuryOdds":"not estimated: no verified injury exposure denominator",
   "outcomeProbabilitiesCalibrated":False}
  for path,value in [("live/soccer-games.json",archived),("live/soccer-snapshots.json",snaps),
-  ("live/soccer-forecasts.json",forecasts),("live/soccer-latest.json",{"generatedAt":when,"games":latest}),("live/soccer-event-odds.json",odds),
+  ("live/soccer-forecasts.json",forecasts),("live/soccer-outcomes.json",recorded_outcomes),
+  ("live/soccer-learning-report.json",learning_report),
+  ("live/soccer-latest.json",{"generatedAt":when,"games":latest}),("live/soccer-event-odds.json",odds),
   ("live/soccer-live-status.json",status)]:
   write(path,value)
  print(json.dumps(status))
