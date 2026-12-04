@@ -28,6 +28,7 @@ IMMUTABLE={
  "live/soccer-snapshots.json":("snapshotId",),
  "live/soccer-forecasts.json":("forecastId",),
  "live/soccer-games.json":("gameKey",),
+ "live/soccer-outcomes.json":("forecastId",),
 }
 TIME_KEYS=("generatedAt","collectedAt","updatedAt","observedAt","asOf","lastRun","timestamp","sourceObservedAt")
 
