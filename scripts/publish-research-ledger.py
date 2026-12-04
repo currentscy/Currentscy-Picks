@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""V3.7.6 conflict-safe publisher for GitHub Actions research ledger.
+
+Never rebase commits that modify research-ledger JSON onto moving main.
+Stage only files changed by THIS job, fetch latest main, reapply and reconcile
+without deleting immutable forecasts and outcomes. Retry rejected pushes.
+Runs only on main. No external Python dependencies.
+"""
+from __future__ import annotations
+import datetime as dt
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+import time
+
+ROOT=Path(__file__).resolve().parents[1]
+LEDGER=ROOT/"research-ledger"
+IMMUTABLE={
+ "stage3/pregame-predictions.json":("predictionId", "gameKey", "market", "modelVersion"),
+ "stage3/verified-outcomes.json":("predictionId",),
+}
+TIME_KEYS=("generatedAt","collectedAt","updatedAt","asOf","lastRun","timestamp","sourceObservedAt")
+
+def git(*args, check=True):
+ p=subprocess.run(["git",*args],cwd=ROOT,encoding="utf-8",capture_output=True)
+ if check and p.returncode:
+  raise RuntimeError(f"git {args[0]} failed: {p.stderr[-1200:]}")
+ return p
+
+def parse_time(value):
+ if not isinstance(value,str):return None
+ try:
+  result=dt.datetime.fromisoformat(value.replace("Z","+00:00"))
+  return result.astimezone(dt.timezone.utc) if result.tzinfo else None
+ except ValueError:return None
+
+def latest_time(value):
+ if not isinstance(value,dict):return None
+ candidates=[parse_time(value.get(k)) for k in TIME_KEYS]
+ if value.get("schemaVersion") and isinstance(value.get("summary"),dict):
+  candidates.append(parse_time(value["summary"].get("updatedAt")))
+ return max((v for v in candidates if v is not None),default=None)
+
+def identity(record, fields):
+ if not isinstance(record,dict):return None
+ # Canonical immutable records: NEVER alter an existing prediction/outcome.
+ for key in fields:
+  if record.get(key):return (key,str(record[key]))
+ return None
+
+def merge_immutable(remote, local, fields):
+ if not isinstance(remote,list):return local
+ if not isinstance(local,list):return remote
+ out=list(remote)
+ keys={identity(item,fields) for item in remote}
+ for item in local:
+  k=identity(item,fields)
+  if k and k not in keys:
+   out.append(item);keys.add(k)
+ return out
+
+def reconcile(relative, incoming: bytes, remote: bytes|None):
+ if remote is None:return incoming, "new"
+ if incoming==remote:return remote,"unchanged"
+ if not relative.endswith(".json"):return incoming,"replace-non-json"
+ try: ours=json.loads(incoming);theirs=json.loads(remote)
+ except (ValueError,UnicodeDecodeError):return incoming,"replace-unparsed"
+ if relative in IMMUTABLE:
+  merged=merge_immutable(theirs,ours,IMMUTABLE[relative])
+  return (json.dumps(merged,indent=2,ensure_ascii=False)+"\n").encode(),"merged-immutable"
+ # Never remove snapshot objects already published under their content hash.
+ if relative.startswith("stage5/snapshots/"):return remote,"existing-immutable-snapshot"
+ # Report files represent snapshots, not materialized independent evidence.
+ # Preserve the freshest actual source observation; do not overwrite it with
+ # old results generated in a slower parallel job.
+ rt=latest_time(theirs);lt=latest_time(ours)
+ if rt and lt and rt>lt:return remote,"kept-newer-remote"
+ return incoming,"current-run"
+
+def changed_paths():
+ output=git("status","--porcelain","--untracked-files=all","--","research-ledger").stdout
+ changed=[]
+ for line in output.splitlines():
+  if len(line)<4:continue
+  raw=line[3:]
+  if " -> " in raw:raw=raw.rsplit(" -> ",1)[-1]
+  if raw.startswith("research-ledger/") and ".." not in Path(raw).parts:
+   changed.append(raw)
+ return sorted(set(changed))
+
+def publish(max_retries=5):
+ branch=git("branch","--show-current").stdout.strip()
+ if branch!="main":raise RuntimeError("Research publisher only runs on main")
+ files=changed_paths()
+ if not files:
+  print(json.dumps({"published":False,"reason":"no-generated-change","branch":branch}))
+  return
+ with tempfile.TemporaryDirectory(prefix="currentscy-ledger-") as td:
+  tmp=Path(td)
+  # Store only files actually generated/modified by the running job.
+  for name in files:
+   source=ROOT/name
+   if not source.is_file():continue
+   dest=tmp/name
+   dest.parent.mkdir(parents=True,exist_ok=True)
+   shutil.copyfile(source,dest)
+  for attempt in range(1,max_retries+1):
+   git("fetch","--no-tags","origin","main")
+   git("reset","--hard","origin/main")
+   counts={"merged-immutable":0,"kept-newer-remote":0,"current-run":0,"new":0}
+   for source in tmp.rglob("*"):
+    if not source.is_file():continue
+    name=source.relative_to(tmp).as_posix()
+    if not name.startswith("research-ledger/"):continue
+    target=ROOT/name
+    data,reason=reconcile(name[len("research-ledger/"):],source.read_bytes(),
+                           target.read_bytes() if target.is_file() else None)
+    counts[reason]=counts.get(reason,0)+1
+    if not target.is_file() or target.read_bytes()!=data:
+     target.parent.mkdir(parents=True,exist_ok=True)
+     target.write_bytes(data)
+   git("add","-A","--","research-ledger")
+   staged=git("diff","--cached","--quiet",check=False)
+   if staged.returncode==0:
+    print(json.dumps({"published":False,"reason":"already-published-or-stale",
+      "attempt":attempt,"changedPaths":len(files),"reconciliation":counts}))
+    return
+   git("config","user.name","github-actions[bot]")
+   git("config","user.email","41898282+github-actions[bot]@users.noreply.github.com")
+   git("commit","-m",f"Research ledger: reconcile {len(files)} generated files on main")
+   pushed=git("push","origin","HEAD:main",check=False)
+   if pushed.returncode==0:
+    print(json.dumps({"published":True,"branch":"main","attempt":attempt,
+      "generatedPaths":len(files),"reconciliation":counts}))
+    return
+   if attempt==max_retries:raise RuntimeError(
+    f"Research ledger push rejected after {max_retries} reconciliations: {pushed.stderr[-650:]}")
+   time.sleep(min(2*attempt,8))
+
+if __name__=="__main__":
+ try:publish()
+ except Exception as exc:
+  print(json.dumps({"published":False,"error":str(exc)[:800]}))
+  raise SystemExit(1)
