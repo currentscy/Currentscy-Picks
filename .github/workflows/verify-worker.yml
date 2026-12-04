@@ -1,0 +1,33 @@
+name: Verify production Worker
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - 'monitor/**'
+      - 'wrangler.toml'
+      - '.github/workflows/verify-worker.yml'
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check JavaScript syntax
+        run: |
+          node --check worker/index.js
+          node --check worker/v3.2-baseline.js
+          node --check monitor/integrate.js
+          node --check monitor/adapter.js
+          node --check monitor/engine.js
+      - name: Run monitoring regression tests
+        run: node --test monitor/*.test.mjs
+      - name: Check production entrypoint and binding
+        run: |
+          grep -q 'main = "worker/index.js"' wrangler.toml
+          grep -q 'binding = "PREDICTIONS_DB"' wrangler.toml
