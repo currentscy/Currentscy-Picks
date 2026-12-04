@@ -9,6 +9,10 @@ on:
       - 'scripts/test_nfl_loading.cjs'
       - 'scripts/test_mobile_game_cards.cjs'
       - 'scripts/test_top5_compact_cards.cjs'
+      - 'nfl-matchup-intelligence.js'
+      - 'nfl-market-compare.js'
+      - 'nfl-situational.test.cjs'
+      - 'worker/nfl-markets.js'
       - '.github/workflows/v374-nfl-hotfix.yml'
   workflow_dispatch:
 permissions:
@@ -22,7 +26,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test NFL browser script and player pick qualifications
-        run: node --test scripts/test_nfl_loading.cjs scripts/test_mobile_game_cards.cjs scripts/test_top5_compact_cards.cjs nfl-player-picks.test.cjs
+        run: node --test scripts/test_nfl_loading.cjs scripts/test_mobile_game_cards.cjs scripts/test_top5_compact_cards.cjs nfl-player-picks.test.cjs nfl-situational.test.cjs
       - name: Package current main branch backup
         run: |
           mkdir -p /tmp/currentscy-v374
