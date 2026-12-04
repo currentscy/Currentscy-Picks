@@ -116,6 +116,12 @@ function build(sport,forecast=null,meta={}){
  if(c.unit===null)return {sport,kind:'structure-only',labels:nonScoreRows(sport,meta),
   rows:nonScoreRows(sport,meta),
   note:'Rounds and sets are sport-specific. No independently validated round/set score model is available.'};
+ const event=forecast?.eventSimulation;
+ if((sport==='nfl'||sport==='ncaa')&&event?.rows?.length===4&&event.away===forecast.awayScore&&event.home===forecast.homeScore){
+  let a=0,h=0;
+  const rows=event.rows.map((r,i)=>{a+=r.periodAway;h+=r.periodHome;return {...r,label:c.labels[i],periodTotal:r.periodAway+r.periodHome,total:r.away+r.home,valid:isInt(r.periodAway)&&isInt(r.periodHome)&&r.away===a&&r.home===h}});
+  if(rows.every(r=>r.valid)&&a===event.away&&h===event.home)return {sport,kind:'period-model',basis:'verified-event-simulation',unit:c.unit,rows,final:{away:a,home:h},note:'Historical drive-event simulation; uncalibrated. No verified live tactical adjustment.'};
+ }
  const model=forecast?.periodModel;
  if(!model||model.model!=='independent-opponent-adjusted-periods'||
   !Array.isArray(model.periodAway)||!Array.isArray(model.periodHome)||
