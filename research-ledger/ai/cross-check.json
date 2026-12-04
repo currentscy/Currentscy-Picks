@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T20:13:17.913003+00:00",
+  "generatedAt": "2026-12-04T20:13:54.336137+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   None explicitly stated in the data payload, though internal record counts present a discrepancy: `validPregamePredictions` is 237, but `savedForecasts` is also 237 while `scoredBaselinePredictions` is 200 and `unscoredPredictions` is 37 (200 + 37 = 237), matching the total, but leaving the broader dataset (`gamesAvailable`: 1605) largely unpredicted.\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence entirely lacks any fields, mentions, or tracking mechanisms for lineup data, player status, or injuries.\n*   **Calibration Issues:** \n    *   **Zero Candidate Model Evaluation:** `scoredCandidatePredictions` and `pairedSample` are both 0, indicating candidate models have not been evaluated against outcomes.\n    *   **Probability Clustering / Rounding:** In the `recentForecasts` sample, game `nba:401937100` and game `nba:401937102` both output an identical baseline probability of `0.75` (75.0%), suggesting potential rounding, capping, or uncalibrated heuristic assignment rather than a granular statistical output.\n    *   **Unscored Backlog:** There are 37 `unscoredPredictions` out of 237 saved forecasts, indicating a gap in closing the loop between prediction generation and outcome evaluation (with only 200 `scoredBaselinePredictions` out of 200 `savedFinalOutcomes`).\n    *   **Promotion Ineligibility:** Both sports tracked (`nba` with $n=99$ and `nhl` with $n="
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the raw metadata and probability numbers provided, as no external real-world facts are present in the evidence.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero lineup, roster, or injury data fields. \n*   **Calibration Issues:** \n    *   The candidate model has 0 scored predictions (`scoredCandidatePredictions: 0`), resulting in an empty paired sample (`pairedSample: 0`), meaning no comparative calibration can be established.\n    *   There is a discrepancy in sample sizes: 237 saved forecasts exist, but only 200 have saved final outcomes (`scoredBaselinePredictions: 200`), leaving 37 predictions unscored.\n    *   In the `recentForecasts` sample, multiple exact probability values (e.g., `0.75` for `nba:401937100` and `nba:401937102`) appear, which may indicate rounding, capping, or uncalibrated heuristic outputs rather than precise statistical modeling."
     },
     "groq": {
       "status": "error",
