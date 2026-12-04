@@ -1,9 +1,11 @@
-name: V4.0.0 AI Foundation integration, tests and backup
+name: V4.0.1 NFL weekly winners and AI foundation tests and backup
 on:
   push:
     branches: [main]
     paths:
       - 'ai-core/**'
+      - 'weekly-picks.js'
+      - 'weekly-picks.test.cjs'
       - 'ai-matchup.test.mjs'
       - 'research-ledger-bridge.js'
       - 'scripts/research-ai-review.mjs'
@@ -38,6 +40,7 @@ jobs:
           node --check ai-core/tactics.js
       - name: Evidence provenance and AI decision regression tests
         run: |
+          node --test weekly-picks.test.cjs
           node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
           node --test scripts/test_research_bridge.cjs
@@ -54,14 +57,14 @@ jobs:
             throw Error('Untrusted model was promoted');
           console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
           JS
-      - name: Package V4.0.0 main-branch source backup
+      - name: Package V4.0.1 main-branch source backup
         run: |
-          mkdir -p /tmp/currentscy-v400
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v400 && tar -xf -)
-          cd /tmp/currentscy-v400
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.0-Backup.zip" .
+          mkdir -p /tmp/currentscy-v401
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v401 && tar -xf -)
+          cd /tmp/currentscy-v401
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.1-Backup.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.0.0-Backup
-          path: Currentscy-Picks-V4.0.0-Backup.zip
+          name: Currentscy-Picks-V4.0.1-Backup
+          path: Currentscy-Picks-V4.0.1-Backup.zip
           retention-days: 30
