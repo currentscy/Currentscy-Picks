@@ -1,4 +1,4 @@
-/* V4.0.7 deployment smoke test: public GitHub Pages + archived AI review asset.
+/* V4.0.8 deployment smoke test: public GitHub Pages + archived AI review asset.
  * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
  */
 const website='https://currentscy.github.io/Currentscy-Picks/';
@@ -19,7 +19,7 @@ async function run(){
    get(website),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
-  if(page.status===200&&page.text.includes('BUILD V4.0.7')&&
+  if(page.status===200&&page.text.includes('BUILD V4.0.8')&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200)break;
   if(attempt<9)await pause(12000);
@@ -27,8 +27,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:'V4.0.7',publicSiteStatus:page?.status,
-  versionVisible:!!page?.text.includes('BUILD V4.0.7'),
+  version:'V4.0.8',publicSiteStatus:page?.status,
+  versionVisible:!!page?.text.includes('BUILD V4.0.8'),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,
@@ -49,6 +49,7 @@ async function run(){
   !page.text.includes('Quarter scoring · historical share allocation');
  result.nflLearningModulePublished=learning.status===200&&learning.text.includes('NFLGameLearning')&&
   learning.text.includes('New prediction after actual halftime')&&
+  learning.text.includes('fourth-quarter scoring excludes overtime')&&
   page.text.includes('src="./nfl-game-learning.js"')&&page.text.includes('window.NFLGameLearning.render(g)');
  result.gameTabsOwnedByCorrectSections=page.status===200&&
   page.text.includes("state.tab==='Players'?'<section")&&
