@@ -41,7 +41,8 @@ function trend(name,t){
   ' · Q4 margin '+esc(t.recentFourthQuarterMargin===null?'—':(t.recentFourthQuarterMargin>0?'+':'')+t.recentFourthQuarterMargin)+'</span>'+
   '<small>Halftime leads lost '+esc(a)+'/'+esc(b)+
   ' · Q3 leads lost '+esc(c)+'/'+esc(d)+
-  ' · Comebacks from halftime deficits '+esc(e)+'/'+esc(f)+'</small></div>';
+  ' · Comebacks from halftime deficits '+esc(e)+'/'+esc(f)+
+  (Number.isInteger(t.overtimeGames)?' · Overtime games '+esc(t.overtimeGames)+(Number.isInteger(t.overtimeLosses)?' (losses '+esc(t.overtimeLosses)+')':''):'')+'</small></div>';
 }
 function render(game,store=data){
  const item=find(game,store);
@@ -61,7 +62,7 @@ function render(game,store=data){
  const count=item.summary?'<small>'+esc(item.summary.recordings)+' distinct scoreboard observations saved for this game · latest '+esc(item.summary.lastObservedAt)+'</small>':'';
  return '<section class="tendency-card" aria-label="NFL game-state learning">'+
   '<h3>Late-game tendencies & updated forecast</h3>'+halftime+history+count+
-  '<p class="tendency-note">Historical fourth-quarter scoring, blown leads and comebacks are measured outcomes, not proof of coaching, cardio or scheme causes. Halftime forecasts use only the actual observed score and games completed before kickoff. Single-source ESPN; no calibrated betting edge claimed.</p></section>';
+  '<p class="tendency-note">Historical fourth-quarter scoring excludes overtime; final-result lead losses include overtime where applicable. These are measured outcomes, not proof of coaching, cardio or scheme causes. Halftime forecasts use only the actual observed score and games completed before kickoff. Single-source ESPN; no calibrated betting edge claimed.</p></section>';
 }
 async function load(onUpdate,force=false){
  if(pending)return pending;
