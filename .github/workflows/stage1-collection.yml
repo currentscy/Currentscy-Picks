@@ -2,7 +2,23 @@ name: Currentscy Stage 1 multi-sport evidence collection
 on:
   push:
     paths:
-      - 'scripts/**'
+      - 'scripts/stage1_collect.py'
+      - 'scripts/unified-event-ledger.py'
+      - 'scripts/history-bootstrap.py'
+      - 'scripts/multisport-refresh.py'
+      - 'scripts/automatic-research.py'
+      - 'scripts/multisport-baseline.py'
+      - 'scripts/stage5_archive.py'
+      - 'scripts/stage2_reconcile.py'
+      - 'scripts/stage2_quality_gate.py'
+      - 'scripts/stage3_evaluate.py'
+      - 'scripts/stage4_audit.py'
+      - 'scripts/learning_calibration.py'
+      - 'scripts/forecast_vs_results.py'
+      - 'scripts/validation_dashboard.py'
+      - 'scripts/publish-research-ledger.py'
+      - 'scripts/settle-archived-forecasts.py'
+      - 'scripts/ai-provider-diagnostics.mjs'
       - '.github/workflows/stage1-collection.yml'
   schedule:
     - cron: '37 */6 * * *'
