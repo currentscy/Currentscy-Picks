@@ -9,6 +9,8 @@
  */
 import {readFileSync,writeFileSync,mkdirSync,appendFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {createRequire} from 'node:module';
+const soccerResearch=createRequire(import.meta.url)('../soccer-research.js');
 const PREFIX='research-ledger/';
 const INPUTS={
  history:PREFIX+'unified-events.json',slate:PREFIX+'stage2/latest.json',
@@ -33,7 +35,7 @@ function recentGames(events,sport,teamId,before,asOf=Date.now()){
    return [{date:e.scheduledStart,scored,allowed,source:e.sourceUrl}];
   });
 }
-function gameEvidence(game,events,archive,quality,now,tendencyReport=null){
+function gameEvidence(game,events,archive,quality,now,tendencyReport=null,soccerHistory=[]){
  if(!(['nfl','nba','nhl','ncaa-football','ncaa-basketball','mlb'].includes(game.sport)||String(game.sport).startsWith('soccer-'))||game.completed)return null;
  const kickoff=Date.parse(game.start);
  if(!Number.isFinite(kickoff)||kickoff<=now||kickoff>now+4*86400000)return null;
@@ -70,6 +72,15 @@ function gameEvidence(game,events,archive,quality,now,tendencyReport=null){
   return Object.fromEntries(fields.filter(k=>typeof v[k]==='number'&&Number.isFinite(v[k]))
    .map(k=>[k,v[k]]));
  };
+ const soccerCodes={'soccer-england':'eng.1','soccer-spain':'esp.1',
+  'soccer-italy':'ita.1','soccer-germany':'ger.1','soccer-france':'fra.1',
+  'soccer-ucl':'uefa.champions','soccer-uel':'uefa.europa',
+  'soccer-mls':'usa.1','soccer-mexico':'mex.1'};
+ const soccerLeagueCode=soccerCodes[game.sport];
+ const soccerPatterns=soccerLeagueCode&&Array.isArray(soccerHistory)?{
+  away:soccerResearch.teamTrend(soccerHistory,soccerLeagueCode,game.start,awayId),
+  home:soccerResearch.teamTrend(soccerHistory,soccerLeagueCode,game.start,homeId)
+ }:null;
  const evidence={
   sport:game.sport,gameId:String(game.source.eventId),gameKey:key,
   kickoff:new Date(kickoff).toISOString(),
@@ -79,6 +90,13 @@ function gameEvidence(game,events,archive,quality,now,tendencyReport=null){
    awayLatest:ag[0].date,homeLatest:hg[0].date},
   matchup:{awayScored,homeScored,awayAllowed,homeAllowed},
   projection:{awayScore,homeScore,defensive},
+  soccerHalftimePatterns:soccerPatterns&&
+   (soccerPatterns.away?.qualified||soccerPatterns.home?.qualified)?{
+   away:soccerPatterns.away?.qualified?soccerPatterns.away:null,
+   home:soccerPatterns.home?.qualified?soccerPatterns.home:null,
+   source:'Archived ESPN goals; fully reconciled with completed match scores',
+   limitations:'Observations, not proof of halftime coaching or conditioning effects'
+  }:null,
   lateGameTendencies:game.sport==='nfl'?{
    away:trend(awayId),home:trend(homeId),
    source:'Completed pregame ESPN quarter scoring only; single provider',
@@ -119,6 +137,7 @@ const system=[
  'Missing: mention unverified injuries, lineups, individual matchups and independent source.',
  'Do not invent player props, TD/first TD scorers, quarter winner, scores, injuries, calibrated odds, or probabilities.',
  'NFL: WHEN a supplied lateGameTendencies record has adequate samples, evaluate whether repeated halftime leads or Q3 leads were lost, whether the opponent has observed comeback success, and how second-half/Q4 margins differ. Cite denominators explicitly and challenge a strong pregame favorite if the game script has repeated late weakness. Fourth-quarter margins exclude overtime; total lead losses can include overtime, which should be called out separately. These are correlations, not proven coaching, conditioning, fatigue, player or tactical causes.',
+ 'SOCCER: When real soccerHalftimePatterns are present, account for observed second-half scoring, blown halftime leads and comeback frequency WITH proper denominators; never invent fatigue, scheme or substitution causes. If absent, do not imply halftime trends were verified.',
  'Do not propose wagers or guaranteed edges.'
 ].join('\n');
 function sportGuidance(sport){
@@ -203,7 +222,8 @@ async function run(now=Date.now()){
  const slate=read(INPUTS.slate,{}),historic=read(INPUTS.history,{events:[]}),archive=read(INPUTS.archive,[]);
  const quality=read(INPUTS.quality,{}),before=read(INPUTS.prior,{reviews:[]});
  const nflTendencies=read(PREFIX+'live/nfl-tendencies.json',{teams:{}});
- const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies))
+ const soccerHistory=read(PREFIX+'live/soccer-games.json',[]);
+ const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory))
   .filter(Boolean).sort((a,b)=>Date.parse(a.evidence.kickoff)-Date.parse(b.evidence.kickoff));
  // Fairly cover sports/leagues rather than exhausting the hourly AI budget on NBA.
  const sportCounts=new Map(),pool=all.filter(g=>{
