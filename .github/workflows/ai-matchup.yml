@@ -1,0 +1,43 @@
+name: AI Five Questions integration, validation and backup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/ai-matchup.js'
+      - 'worker/index.js'
+      - 'ai-matchup-ui.js'
+      - 'ai-matchup.test.mjs'
+      - 'index.html'
+      - '.github/workflows/ai-matchup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-and-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate syntax and frontend module
+        run: |
+          node --check worker/ai-matchup.js
+          node --check worker/index.js
+          node --check ai-matchup-ui.js
+      - name: Regression test security, Groq and fallback, five Ws, period evidence
+        run: |
+          node --test ai-matchup.test.mjs
+          node --test nfl-situational.test.cjs
+          node --test basketball-picks.test.cjs
+      - name: Backup main branch
+        run: |
+          mkdir -p /tmp/currentscy-ai-main
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-ai-main && tar -xf -)
+          cd /tmp/currentscy-ai-main
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-AI-Five-W-Backup.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-AI-Five-W-Backup
+          path: Currentscy-Picks-AI-Five-W-Backup.zip
+          retention-days: 30
