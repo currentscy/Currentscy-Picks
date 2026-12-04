@@ -174,6 +174,11 @@ body:not(.is-home) .official-logo{max-height:55px}
 .football-table thead th.football-name{z-index:3}
 .football-table tbody td.football-name{z-index:2}
 @media(max-width:480px){.evidence-panel{padding:10px!important}.football-table{font-size:12px}.football-table .football-name{min-width:126px;width:126px;max-width:126px}.football-table th,.football-table td{padding:7px 8px;min-width:56px}.football-position{margin:9px 0 13px}}
+</style><style id="player-team-accents">
+/* Team-specific accents only within player statistics */
+.football-team>h3,.football-team .football-position h4,.football-team .football-table th button{color:var(--player-accent,#f3c15e)}
+.football-team .football-position{border-color:color-mix(in srgb,var(--player-accent,#f3c15e) 30%,#343842)}
+.football-team .football-position h4{background:linear-gradient(90deg,color-mix(in srgb,var(--player-accent,#f3c15e) 16%,#16191e),#16191e 85%)}
 </style></head><body><main class="shell"><div class="frame"><header><button class="logo-home" type="button" data-home aria-label="Return to Currentscy Picks home"><img class="official-logo" src="data:image/jpeg;base64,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" alt="Currentscy Picks official logo" width="132" height="80"></button><div class="brand">Currentscy <em>Picks</em></div><div class="build-meta"><div class="beta">FREE DATA BETA</div><div class="build-number">BUILD V3.6.27</div></div></header><div id="view"></div></div></main>
 <script>
 const sports=[{id:'nfl',name:'NFL',emoji:'🏈',color:'#0078ef',cadence:'Weekly Picks'},{id:'nba',name:'NBA',emoji:'🏀',color:'#a42bda',cadence:'Daily Picks'},{id:'ncaa',name:'NCAA Football',emoji:'🏈',color:'#ed304c',cadence:'Weekly Picks'},{id:'nhl',name:'NHL',emoji:'🏒',color:'#a4b0c0',cadence:'Daily Picks'},{id:'mlb',name:'MLB',emoji:'⚾',color:'#237bdc',cadence:'Daily Picks'},{id:'soccer',name:'Soccer',emoji:'⚽',color:'#1cba51',cadence:'Daily Picks'},{id:'tennis',name:'Tennis',emoji:'🎾',color:'#b0e12a',cadence:'Daily Picks'},{id:'ufc',name:'UFC',emoji:'🥊',color:'#e63838',cadence:'Fight Picks'}];
@@ -512,10 +517,19 @@ function playerLogPanel(sp,g){
  if(!x.teams.some(t=>t.athletes.length))return '<p class="muted">No verified player box-score records were returned for recent completed games.</p>';
  if(!['nfl','ncaa'].includes(sp.id))return x.teams.map(t=>'<h3>'+esc(t.team)+'</h3><p>'+t.athletes.length+' players in '+t.loadedSamples+' box scores.</p>').join('');
  const evidence=gameEvidenceCache[sp.id+':'+g.id];
+ const teams=g.competitors||[];
+ const teamColor=(team,field)=>{const v=team?.team?.[field];return typeof v==='string'&&/^[0-9a-f]{6}$/i.test(v)?'#'+v.toLowerCase():null};
+ const home=teams.find(t=>t.homeAway==='home'),away=teams.find(t=>t.homeAway==='away');
+ const homePrimary=teamColor(home,'color'),awayPrimary=teamColor(away,'color');
+ const samePrimary=!!homePrimary&&homePrimary===awayPrimary;
+ const contrastColor=(hex)=>{if(!hex)return '#e9ba57';const n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;const bright=(r*299+g*587+b*114)/1000;return bright<125?'#'+[r,g,b].map(c=>Math.round(c+(255-c)*.52).toString(16).padStart(2,'0')).join(''):hex};
+ const accentFor=(t)=>{const entry=teams.find(c=>c.team?.displayName===t.team||c.team?.name===t.team);
+ const isAway=entry?.homeAway==='away';const raw=(isAway&&samePrimary?teamColor(entry,'alternateColor'):null)||teamColor(entry,'color')||teamColor(entry,'alternateColor');
+ return contrastColor(raw)};
  return '<p class="note">Per-game averages · tap headings to sort · swipe for more stats · — = unavailable</p>'+
  x.teams.map((t,teamIndex)=>{
   const players=t.athletes.map(a=>({name:a.name,position:footballPos(a,evidence,t.team),...footballMetrics(a)}));
-  return '<div class="football-team"><h3>'+esc(t.team)+'</h3><p class="note">'+t.loadedSamples+' of '+t.scheduledSamples+' games analyzed</p>'+
+  return '<div class="football-team" style="--player-accent:'+accentFor(t)+'"><h3>'+esc(t.team)+'</h3><p class="note">'+t.loadedSamples+' of '+t.scheduledSamples+' games analyzed</p>'+
  ['QB','RB','WR','TE','DEF'].map(group=>{
   const fields=footballCols[group].map(c=>c[0]);
   const list=players.filter(p=>p.position===group&&fields.some(k=>p.metrics[k]!==undefined));
