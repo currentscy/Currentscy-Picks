@@ -1,4 +1,4 @@
-name: V4.0.3 NFL last-game-final rollover and AI foundation tests and backup
+name: V4.0.4 Game tab organization and AI foundation tests
 on:
   push:
     branches: [main]
@@ -15,12 +15,13 @@ on:
       - 'scripts/ai-shadow-evaluation.test.mjs'
       - 'scripts/v400-static-assert.mjs'
       - 'index.html'
+      - 'scripts/test_game_tabs.cjs'
       - '.github/workflows/v400-ai-foundation-ci.yml'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: v403-nfl-final-result-validation
+  group: v404-tab-ownership-validation
   cancel-in-progress: true
 jobs:
   validate-and-backup:
@@ -40,7 +41,7 @@ jobs:
           node --check ai-core/tactics.js
       - name: Evidence provenance and AI decision regression tests
         run: |
-          node --test weekly-picks.test.cjs
+          node --test weekly-picks.test.cjs scripts/test_game_tabs.cjs
           node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
           node --test scripts/test_research_bridge.cjs
@@ -57,14 +58,14 @@ jobs:
             throw Error('Untrusted model was promoted');
           console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
           JS
-      - name: Package V4.0.3 main-branch source backup
+      - name: Package V4.0.4 main-branch source backup
         run: |
-          mkdir -p /tmp/currentscy-v403
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v403 && tar -xf -)
-          cd /tmp/currentscy-v403
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.3-Backup.zip" .
+          mkdir -p /tmp/currentscy-v404
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v404 && tar -xf -)
+          cd /tmp/currentscy-v404
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.4-Backup.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.0.3-Backup
-          path: Currentscy-Picks-V4.0.3-Backup.zip
+          name: Currentscy-Picks-V4.0.4-Backup
+          path: Currentscy-Picks-V4.0.4-Backup.zip
           retention-days: 30
