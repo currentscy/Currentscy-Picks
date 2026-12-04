@@ -172,30 +172,58 @@ def merge(old,new,key):
  return out
 def checkpoint_forecast(game,games,observed):
  status=game["status"]
- cp="halftime" if status=="STATUS_HALFTIME" else "q3" if status in ("STATUS_END_PERIOD","STATUS_END_QUARTER") and game["period"]==3 else None
- if cp is None or game["complete"]:return None
+ period=game.get("period")
+ ended=status in ("STATUS_END_PERIOD","STATUS_END_QUARTER")
+ if status=="STATUS_HALFTIME":cp="halftime"
+ elif ended and period==3:cp="q3"
+ elif status=="STATUS_IN_PROGRESS" and period in (3,4):cp="live-q3" if period==3 else "live-q4"
+ else:return None
+ if game["complete"]:return None
  cs=game["teams"];a,h=cs["away"],cs["home"]
- # Only publish a halftime snapshot when both observed live totals agree
- # with the actual two quarter scores (Q3 similarly with first three).
- n=2 if cp=="halftime" else 3
+ n=2 if cp=="halftime" else 3 if period==3 else 4
  if not all(len(x["periods"])>=n and sum(x["periods"][:n])==x["score"] for x in (a,h)):return None
- if len(a["periods"])>n and any(v!=0 for v in a["periods"][n:]):return None
- if len(h["periods"])>n and any(v!=0 for v in h["periods"][n:]):return None
- hist=future_segments(games,a["teamId"],h["teamId"],game["scheduledStart"],cp,{"away":a["score"],"home":h["score"]})
+ if any(any(v!=0 for v in x["periods"][n:]) for x in (a,h)):return None
+ if cp=="halftime":
+  hist=future_segments(games,a["teamId"],h["teamId"],game["scheduledStart"],
+   "halftime",{"away":a["score"],"home":h["score"]})
+ elif cp in ("q3","live-q4"):
+  q3score={"away":sum(a["periods"][:3]),"home":sum(h["periods"][:3])}
+  hist=future_segments(games,a["teamId"],h["teamId"],game["scheduledStart"],"q3",q3score)
+ else:
+  halfscore={"away":sum(a["periods"][:2]),"home":sum(h["periods"][:2])}
+  hist=future_segments(games,a["teamId"],h["teamId"],game["scheduledStart"],"halftime",halfscore)
  if not hist:return None
- remainingAway=int(round(sum(hist[0])));remainingHome=int(round(sum(hist[1])))
- # Situational half-to-half comeback evidence is descriptive here; no
- # speculative cause or unsupported probability gets a numeric multiplier.
+ fraction=1.0
+ if cp in ("live-q3","live-q4"):
+  clock=str(game.get("clock") or "")
+  parts=clock.split(":")
+  if len(parts)!=2 or not all(x.isdigit() for x in parts):return None
+  seconds=int(parts[0])*60+int(parts[1])
+  if seconds<=0 or seconds>900:return None
+  fraction=seconds/900
+ remaining=[]
+ for q in hist:
+  if cp=="live-q3":
+   # Current Q3 score is already observed; only forecast the fraction
+   # of Q3 that is left, plus all of Q4.
+   remainder=q[0]*fraction+q[1]
+  elif cp=="live-q4":remainder=q[0]*fraction
+  else:remainder=sum(q)
+  remaining.append(max(0,int(round(remainder))))
+ remainingAway,remainingHome=remaining
  pa=a["score"]+remainingAway;ph=h["score"]+remainingHome
  key=game["gameKey"]+":"+cp
+ if cp.startswith("live-"):
+  key+=":"+snapshot(game,observed)["snapshotId"][:16]
  return {"forecastId":key,"gameKey":game["gameKey"],"checkpoint":cp,
-  "predictedAt":observed,"sourceStatus":status,"scheduledStart":game["scheduledStart"],
+  "predictedAt":observed,"sourceStatus":status,"sourceClock":game.get("clock"),
+  "scheduledStart":game["scheduledStart"],
   "atCheckpoint":{"away":a["score"],"home":h["score"]},
   "remainingProjection":{"away":remainingAway,"home":remainingHome},
   "revisedFinal":{"away":pa,"home":ph},
   "historicalContext":{k:profiles(games,dateof(game["scheduledStart"])).get(k) for k in (a["teamId"],h["teamId"])},
   "source":SOURCE,"sourceUrl":game["sourceUrl"],"calibrated":False,
-  "note":"Independent live checkpoint update from observed score and prior completed-game quarter offense/defense. Not a verified betting edge."}
+  "note":"Live observed-score update. Historical period offense/defense, score state, and remaining quarter clock used. Clock prorating is a model assumption; not a calibrated betting edge."}
 def settle(forecasts,games):
  final={g["gameKey"]:g for g in games if valid_final(g)}
  result=[]
