@@ -38,7 +38,7 @@ jobs:
           node --check ai-core/tactics.js
       - name: Evidence provenance and AI decision regression tests
         run: |
-          node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs
+          node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
           node --test scripts/test_research_bridge.cjs
           node --test scripts/test_research_ai_review.mjs
