@@ -1,0 +1,45 @@
+name: Basketball Daily Picks and Top Winners validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'basketball-picks.js'
+      - 'basketball-data.js'
+      - 'basketball-picks.test.cjs'
+      - 'scripts/test_top_winners_today.cjs'
+      - 'scripts/test_top5_compact_cards.cjs'
+      - 'worker/basketball-markets.js'
+      - 'worker/index.js'
+      - '.github/workflows/basketball-daily-picks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-and-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check player and Worker module syntax
+        run: |
+          node --check basketball-picks.js
+          node --check basketball-data.js
+          node --check worker/basketball-markets.js
+          node --check worker/index.js
+      - name: Test NBA/NCAA evidence, exact market matching and daily winners
+        run: |
+          node --test basketball-picks.test.cjs scripts/test_top_winners_today.cjs scripts/test_nfl_loading.cjs scripts/test_mobile_game_cards.cjs scripts/test_top5_compact_cards.cjs nfl-player-picks.test.cjs
+      - name: Package full main-branch backup
+        run: |
+          mkdir -p /tmp/currentscy-basketball
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-basketball && tar -xf -)
+          cd /tmp/currentscy-basketball
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-Basketball-Daily-Backup.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-Basketball-Daily-Backup
+          path: Currentscy-Picks-Basketball-Daily-Backup.zip
+          retention-days: 30
