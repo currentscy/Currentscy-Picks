@@ -146,7 +146,8 @@ function candidates(input){
     if(!rec.pos)rec.pos=p.pos;
    }
    for(const p of playerIds.values()){
-    if(Array.isArray(team.rosterIds)&&team.rosterIds.length&&!team.rosterIds.includes(p.id))continue;
+    // A current verified depth-chart entry can supersede a roster list that
+    // has not yet incorporated a newly elevated or activated player.
     const pos=position(p.pos);if(!['QB','RB','FB','WR','TE'].includes(pos))continue;
     const statusEntry=availabilityByPlayer(injuryEntry,p);
     const status=String(statusEntry?.status||'');
