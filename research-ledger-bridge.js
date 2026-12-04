@@ -7,10 +7,11 @@
 const BASE='./research-ledger/';
 const state={loadedAt:0,status:'idle',payload:null,pending:null};
 const MIN=60000;
+const normalize=s=>s==='ncaa-football'?'ncaa':s==='ncaa-basketball'?'ncaab':String(s).startsWith('soccer-')?'soccer':s;
 function strictDate(x){const ms=Date.parse(x);return Number.isFinite(ms)?ms:null}
 function validReview(review,game,sport){
  if(!review||review.status!=='reviewed'||!review.analysis||
-  !['Gemini','Groq'].includes(review.provider)||review.sport!==sport||
+  !['Gemini','Groq'].includes(review.provider)||normalize(review.sport)!==sport||
   String(review.gameId)!==String(game?.id))return false;
  const source=review.evidence;
  const date=strictDate(source?.kickoff),actual=strictDate(game.date);
@@ -21,13 +22,13 @@ function validReview(review,game,sport){
   String(source.home?.id)!==String(home?.team?.id))return false;
  // Never allow a late AI review to impersonate a pregame report.
  const saved=strictDate(review.reviewedAt);
- if(saved===null||saved>date||saved<date-5*86400000)return false;
+ if(saved===null||saved>=date||saved<date-5*86400000)return false;
  if(review.analysis?.scenario&&!['baseline','defensive','uncertain'].includes(review.analysis.scenario))return false;
  return ['who','what','where','when','why','risks','missing']
   .every(k=>typeof review.analysis[k]==='string'&&review.analysis[k].trim().length>0);
 }
 function viewFor(snapshot,game,sport){
- if(!['nfl','nba'].includes(sport)||!game)return null;
+ if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!game)return null;
  const reviews=(snapshot?.reviews?.reviews||[]).filter(x=>validReview(x,game,sport));
  return reviews.sort((a,b)=>Date.parse(b.reviewedAt)-Date.parse(a.reviewedAt))[0]||null;
 }
