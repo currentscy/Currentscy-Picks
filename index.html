@@ -1659,7 +1659,7 @@ function periodScorePanel(sp,g,p){
    'Not modeled')+'</strong>'+(period.kind==='period-model'?'<small class="period-score-extra">This period only: '+esc(r.periodAway)+'–'+esc(r.periodHome)+' ('+esc(r.periodTotal)+' combined). Running total: '+esc(r.total)+'</small>':'')+'</div>').join(''):
   '<p class="period-subtitle">No supported period prediction available.</p>';
  const heading=period.kind==='structure-only'?'Fight / match progression':'Period-by-period score projection';
- const subtitle=period.kind==='period-model'?'Independent period-scoring estimate · '+esc(a)+' vs '+esc(h):
+ const subtitle=period.kind==='period-model'?'Historical scoring profile · '+esc(a)+' vs '+esc(h):
   'Sport-specific stages · no invented scores';
  return '<section class="period-score-panel" aria-label="Sport-specific scoring checkpoints">'+
   '<h3>'+heading+'</h3><p class="period-subtitle">'+subtitle+'</p>'+
