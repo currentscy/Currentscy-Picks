@@ -135,6 +135,10 @@ function build(sport,forecast=null,meta={}){
  }
  const away=reconcile(model.expectedAway||model.periodAway,forecast.awayScore),home=reconcile(model.expectedHome||model.periodHome,forecast.homeScore);
  if(!away||!home)return {sport,kind:'unavailable',rows:[],note:'Historical period profile cannot be reconciled with the full-game forecast.'};
+ // Football checkpoint paths require plausible scoring-event combinations.
+ // Until verified drive/conversion probabilities exist, suppress the
+ // arithmetic profile rather than presenting it as an event forecast.
+ if(sport==='nfl'||sport==='ncaa')return {sport,kind:'unavailable',rows:[],note:'Football checkpoint forecasts require a drive-level scoring-event model with verified touchdown, field goal, conversion and safety frequencies. Arithmetic point allocations are disabled.'};
  const ac=cumulative(away),hc=cumulative(home);
  const indexes=Array.from({length:c.segments},(_,i)=>i);
  const rows=indexes.map((idx,j)=>{
