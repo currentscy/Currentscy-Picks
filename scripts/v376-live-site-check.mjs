@@ -1,4 +1,4 @@
-/* V4.0.5 deployment smoke test: public GitHub Pages + archived AI review asset.
+/* V4.0.6 deployment smoke test: public GitHub Pages + archived AI review asset.
  * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
  */
 const website='https://currentscy.github.io/Currentscy-Picks/';
@@ -19,7 +19,7 @@ async function run(){
    get(website),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
-  if(page.status===200&&page.text.includes('BUILD V4.0.5')&&
+  if(page.status===200&&page.text.includes('BUILD V4.0.6')&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200)break;
   if(attempt<9)await pause(12000);
@@ -27,8 +27,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:'V4.0.5',publicSiteStatus:page?.status,
-  versionVisible:!!page?.text.includes('BUILD V4.0.5'),
+  version:'V4.0.6',publicSiteStatus:page?.status,
+  versionVisible:!!page?.text.includes('BUILD V4.0.6'),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,
@@ -42,7 +42,10 @@ async function run(){
  result.sportPeriodTimelinePublished=period.status===200&&periodCSS.status===200&&
   period.text.includes('CurrentscyPeriodScore')&&period.text.includes('End Q1')&&
   period.text.includes('After 9 innings')&&period.text.includes('Round 1')&&
+  period.text.includes('predictHistorical')&&period.text.includes('historical-per-period-matchup')&&
   page.text.includes('src="./period-score.js"')&&page.text.includes('periodScorePanel(sp,g,p)')&&
+  page.text.includes('CurrentscyPeriodScore?.predictHistorical(id,a,h,{kickoff:g.date})')&&
+  page.text.includes('This period only: ')&&
   !page.text.includes('Quarter scoring · historical share allocation');
  result.gameTabsOwnedByCorrectSections=page.status===200&&
   page.text.includes("state.tab==='Players'?'<section")&&
