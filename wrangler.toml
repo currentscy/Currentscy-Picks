@@ -3,6 +3,9 @@
 name = "currentscy-picks-api"
 main = "worker/index.js"
 compatibility_date = "2026-12-01"
+# Preserve existing dashboard-provisioned nonsecret variables on deploy.
+# Secret bindings not supplied in a --secrets-file remain preserved by Wrangler.
+keep_vars = true
 
 # Enable only after merged Worker is deployed and verified.
 [triggers]
