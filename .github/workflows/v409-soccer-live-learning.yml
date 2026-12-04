@@ -1,0 +1,56 @@
+name: V4.0.9 Soccer event replay and verified incident-triggered reforecasts
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/soccer-in-game.py'
+      - 'scripts/test_soccer_in_game.py'
+      - 'scripts/publish-research-ledger.py'
+      - 'scripts/test_publish_research.py'
+      - '.github/workflows/v409-soccer-live-learning.yml'
+  schedule:
+    - cron: '8,23,38,53 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-research-write
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test live soccer scoring, red cards, injury labels and leakage protections
+        run: |
+          python -m unittest discover -s scripts -p 'test_soccer_in_game.py' -v
+          python -m unittest discover -s scripts -p 'test_publish_research.py' -v
+      - name: Capture observed soccer cards, substitutions and fresh in-game predictions
+        run: python scripts/soccer-in-game.py
+      - name: Verify recorded forecasts never masquerade as calibrated odds or specific-player injury risk
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base=Path('research-ledger/live')
+          forecasts=json.loads((base/'soccer-forecasts.json').read_text())
+          snapshots=json.loads((base/'soccer-snapshots.json').read_text())
+          assert len({x['forecastId'] for x in forecasts})==len(forecasts)
+          assert len({x['snapshotId'] for x in snapshots})==len(snapshots)
+          for row in forecasts:
+            assert row['calibrated'] is False
+            assert row['injuryRiskEstimated'] is False
+            assert row['playerContributionVerified'] is False
+            assert row['sourceSnapshotId'] in {x['snapshotId'] for x in snapshots}
+            assert all(0<=row['outcomeModel'][k]<=1 for k in ('away','home','draw'))
+          print({'realReforecasts':len(forecasts),'snapshots':len(snapshots),
+            'playerInjuryOddsCalculated':False,'source':'single-provider ESPN'})
+          PY
+      - name: Publish distinct soccer event states and forecasts safely on main
+        run: python scripts/publish-research-ledger.py
