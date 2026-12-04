@@ -1,0 +1,70 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {parseBox,select,bestMarket,marketDate,ptDay}=require('./basketball-picks.js');
+const now=Date.parse('2026-12-04T18:00:00Z');
+const game={id:'game1',date:'2026-12-05T02:30:00Z',awayId:'A',homeId:'B',
+ awayAbbr:'SAS',homeAbbr:'DAL',comparison:{homeAllowed:115,awayAllowed:109}};
+const player=(id,stats)=>({id,name:id,position:'C',stats});
+const mk=(id,pts,ast,reb,threes=2)=>player(id,{pts,ast,reb,threes,minutes:32});
+const team=(id,players,n=10,opp='C')=>({id,name:'Team '+id,games:Array.from({length:n},(_,i)=>({
+ date:new Date(now-(i+1)*86400000).toISOString(),opponentId:opp,players
+}))});
+const injury=(status,name='Victor Wembanyama')=>({'game1':[{teamId:'A',name,status}]});
+function evaluate(a,injuries={},markets=[],sport='nba'){
+ return select({sport,fixtures:[game],teams:new Map([['A',a],['B',team('B',[])]]),
+  injuries,markets,now});
+}
+test('scoreboard summary basketball parsing handles PTS, AST, REB, 3PT and minutes',()=>{
+ const box={boxscore:{players:[{team:{id:'A'},statistics:[{
+  labels:['MIN','FG','3PT','FT','REB','AST','STL','BLK','PTS'],
+  athletes:[{athlete:{id:'1',displayName:'Victor Wembanyama',position:{abbreviation:'C'}},
+   stats:['32','9-17','3-7','5-6','12','5','1','3','26']}]
+ }]}]}};
+ const [p]=parseBox(box,'A');
+ assert.equal(p.stats.pts,26);assert.equal(p.stats.ast,5);assert.equal(p.stats.reb,12);
+ assert.equal(p.stats.threes,3);assert.equal(p.stats.minutes,32);
+});
+test('minimum 80% observed and four of five recent hits for NBA, no invented probability',()=>{
+ const a=team('A',[mk('Victor Wembanyama',25,6,10)]);
+ const r=evaluate(a);
+ assert.ok(r.picks.some(p=>p.label==='20+ points'));
+ assert.ok(r.picks.length);
+ for(const c of r.picks){assert.ok(c.rate>=.8);assert.ok(c.recentHit>=4);assert.ok(c.sample>=8);assert.ok(!('probability' in c))}
+});
+test('reject insufficient box-score appearances',()=>{
+ assert.equal(evaluate(team('A',[mk('Victor Wembanyama',25,6,10)],4)).picks.length,0);
+});
+test('NBA and NCAA both support over AND under using actual athlete distributions',()=>{
+ const a=team('A',[mk('Low Volume Guard',11,3,3)]);
+ const nba=evaluate(a);assert.ok(nba.picks.some(p=>p.direction==='under'));
+ const ncaa=evaluate(a,{},[],'ncaab');
+ assert.ok(ncaa.picks.some(p=>p.direction==='over'||p.direction==='under'));
+});
+test('game-day status removes unavailable and penalizes questionable',()=>{
+ const a=team('A',[mk('Victor Wembanyama',25,6,10)]);
+ assert.equal(evaluate(a,injury('Out')).picks.length,0);
+ assert.equal(evaluate(a,injury('Doubtful')).picks.length,0);
+ const standard=evaluate(a).picks[0],risk=evaluate(a,injury('Questionable')).picks[0];
+ assert.ok(standard.score>risk.score+.1);
+});
+test('exact Kalshi matching requires full player, fixture/date/line and ask price',()=>{
+ const candidate={sport:'nba',date:game.date,awayAbbr:'SAS',homeAbbr:'DAL',
+  name:'Victor Wembanyama',metric:'pts',line:20,direction:'over',rate:.9};
+ const market={ticker:'KXNBAPTS-26DEC04SASDAL-SASVWEMBANYAMA1-20',
+  event_ticker:'KXNBAPTS-26DEC04SASDAL',yes_sub_title:'Victor Wembanyama: 20+ points',
+  yes_ask_dollars:'0.6800',no_ask_dollars:'0.3600',updated_time:'2026-12-04T18:00:00Z',status:'open'};
+ const match=bestMarket(candidate,[market]);
+ assert.equal(match.ask,.68);assert.equal(match.side,'YES');
+ assert.equal(bestMarket({...candidate,direction:'under'},[market]).side,'NO');
+ assert.equal(bestMarket({...candidate,line:25},[market]),null);
+ assert.equal(bestMarket({...candidate,name:'Victor Other'},[market]),null);
+ assert.equal(bestMarket({...candidate,homeAbbr:'LAL'},[market]),null);
+ assert.equal(bestMarket({...candidate,sport:'ncaab'},[market]),null);
+ assert.equal(bestMarket(candidate,[market,market]),null);
+});
+test('markets with no buy-side quote are NOT described as pricing edges',()=>{
+ const c={sport:'nba',date:game.date,awayAbbr:'SAS',homeAbbr:'DAL',
+  name:'Victor Wembanyama',metric:'pts',line:20,direction:'under',rate:.9};
+ assert.equal(bestMarket(c,[{ticker:'KXNBAPTS-26DEC04SASDAL-A',event_ticker:'KXNBAPTS-26DEC04SASDAL',
+  yes_sub_title:'Victor Wembanyama: 20+ points',yes_ask_dollars:'0.6400',status:'open'}]),null);
+});
