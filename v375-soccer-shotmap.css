@@ -1,0 +1,33 @@
+/* V3.7.5 Arsenal shot-map — isolated, compact, mobile-first */
+.v375-card{margin:10px 0 16px;padding:12px;background:linear-gradient(155deg,#141821,#080a0f);
+border:1px solid #876730;border-radius:15px;color:#f8f8fa;overflow:hidden}
+.v375-title{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.v375-title h3{font-size:clamp(16px,3.9vw,21px);margin:3px 0 0;color:#fff;font-weight:900}
+.v375-title small{font-size:10px;font-weight:800;letter-spacing:.09em;color:#e7bd65}
+.v375-source{font-size:9px;letter-spacing:.04em;color:#a9b2bd;flex-shrink:0}
+.v375-actions{display:flex;gap:7px;margin:11px 0}
+.v375-actions button,.v375-retry{background:#171c26;border:1px solid #3c4957;padding:8px 12px;border-radius:9px;
+font-size:12px;font-weight:800;color:#d4d8dd;min-height:36px}
+.v375-actions button.selected{color:#ffdf98;border-color:#e1af4a;background:#2e261b}
+.v375-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:9px 0 13px}
+.v375-metrics>div{background:#0e121a;border:1px solid #554321;border-radius:10px;padding:9px 6px;min-width:0}
+.v375-metrics small{display:block;font-size:clamp(9px,2.25vw,11px);color:#b8c1cb;line-height:1.2;min-height:26px}
+.v375-metrics b{display:block;font-size:clamp(14px,3.7vw,21px);color:#f5c86d;white-space:nowrap;letter-spacing:-.025em}
+.v375-graphics{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:11px;align-items:start}
+.v375-pitch{width:100%;height:auto;display:block;border-radius:9px;background:#0b1a15}
+.v375-legend{display:flex;gap:9px;flex-wrap:wrap;font-size:10px;color:#cdd5df;line-height:1.45;padding:7px 0}
+.v375-legend span{display:inline-flex;align-items:center;gap:4px}
+.v375-legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.v375-blue{background:#80c5f1}.v375-gold{background:#f6ca60}
+.v375-chart{min-width:0}.v375-chart h4{font-size:clamp(11px,2.9vw,14px);margin:3px 0 11px;color:#edd6a4}
+.v375-barline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 7px;margin:10px 0;font-size:11px}
+.v375-barline span{color:#c6cdd5;min-width:0}.v375-barline b{color:#f5c86d;font-size:13px}
+.v375-track{grid-column:1/-1;height:9px;background:#303744;border-radius:99px;overflow:hidden}
+.v375-bar{height:100%;border-radius:99px}.v375-bar-goal{background:#f5c86d}.v375-bar-xg{background:#80c5f1}
+.v375-evaluation{color:#f2c66b;font-weight:800;font-size:12px;margin:10px 0}
+.v375-note{font-size:10px;color:#aab5c1;line-height:1.5}
+.v375-loading,.v375-unavailable{font-size:12px;color:#cbd3df;line-height:1.5;margin:12px 0}
+.v375-unavailable{color:#e5c17b}
+@media(max-width:550px){.v375-graphics{grid-template-columns:1fr}.v375-pitch-col{max-width:470px;margin:auto;width:100%}
+.v375-chart{padding:1px 4px}.v375-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+.v375-metrics small{min-height:0}.v375-card{padding:10px}}
