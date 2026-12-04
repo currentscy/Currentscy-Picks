@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-04T20:34:36.762159+00:00",
+  "asOf": "2026-12-04T21:27:33.330054+00:00",
   "pipeline": {
     "stage1Events": 156,
     "stage2Games": 156,
@@ -16,7 +16,13 @@
   },
   "verification": {
     "sameProviderGamesCompared": 129,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "soccer-germany:401884718",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,

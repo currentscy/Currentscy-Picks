@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T20:34:42.353728+00:00",
+  "generatedAt": "2026-12-04T21:27:36.951058+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None identified directly in the text, though the timeline lists future dates (`2026-12-04`).\n*   **Missing Lineup/Injury Data:** The provided evidence is entirely devoid of any roster, lineup, or injury data.\n*   **Calibration Issues:** \n    *   **Zero Candidate Scored Predictions:** The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning no candidate models are being successfully evaluated against outcomes.\n    *   **Unscored Predictions:** There are 37 unscored predictions out of 237 saved forecasts.\n    *   **Probability Clustering/Rounding:** The forecast for game `nba:401937100` hits an exact flat probability of `0.75` (and `nba:401937102` as well), which suggests potential rounding or a hard cap/clipping ceiling in the baseline probability generation rather than a finely calibrated model output."
+      "analysis": "Based exclusively on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable directly from the data structure, as no final outcomes or external facts are provided for cross-reference.\n*   **Missing Lineup and Injury Data:** The provided JSON payload contains zero information regarding player rosters, lineups, or injuries. This context is entirely absent from the evidence.\n*   **Calibration Issues:** \n    *   **Unscored Candidate Models:** The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning candidate models have not been evaluated against final outcomes.\n    *   **Unscored Predictions:** There are 37 unscored predictions (`unscoredPredictions: 37` out of 237 saved forecasts) that lack outcome evaluation.\n    *   **Promotion Ineligibility:** Both sports tracked (`nba` and `nhl`) are marked as `promotionEligible: false`.\n    *   **Probability Clustering/Rounding:** The forecast for `nba:401937100` sits at an exact, clean probability of `0.75`, as does `nba:401937102`, which may indicate artificial capping, rounding, or a lack of granular calibration in certain model outputs."
     },
     "groq": {
       "status": "error",
