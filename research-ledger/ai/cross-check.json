@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T22:28:36.012690+00:00",
+  "generatedAt": "2026-12-04T23:29:52.807580+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   The evaluation summary shows tracking data only for `nba` ($n=99$) and `nhl` ($n=101$), totaling 200 records. However, every single instance in the `recentForecasts` array references `nfl` game keys (`nfl:401873104` through `nfl:401873108`), indicating a mismatch between the sports tracked in the summary and the sports present in the recent forecast logs.\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence contains no metadata, fields, or indicators regarding player lineups, injuries, roster statuses, or team health for any of the sports or games listed.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The evaluation summary explicitly reports `scoredCandidatePredictions: 0` and a `pairedSample` of `0`, meaning no candidate model performance can be evaluated or calibrated against the baseline.\n    *   **Unscored Backlog:** There are 50 `unscoredPredictions` out of 250 `validPregamePredictions`, representing a 20% backlog of forecasts lacking final outcomes to measure accuracy."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit of factual inconsistencies, missing data, and calibration issues:\n\n* **Factual Inconsistencies & Categorization Mismatch:** \n  * The `learningBySport` record tracks data solely for `nba` ($n=99$) and `nhl` ($n=101$), which accounts for 200 total records. \n  * However, the `recentForecasts` array exclusively lists NFL games (`nfl:401873104`, etc.), indicating a mismatch between the sports tracked in the learning metrics and the actual sports being forecasted.\n* **Missing Lineup and Injury Data:** \n  * The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. \n* **Calibration & Evaluation Issues:**\n  * **Zero Candidate Scoring:** The evaluation summary shows `scoredCandidatePredictions: 0` and a `pairedSample` of `0`, meaning candidate models are completely unevaluated against the baseline.\n  * **Unscored Backlog:** There are 50 `unscoredPredictions` out of 250 `validPregamePredictions` that have not been reconciled with final outcomes.\n  * **Probability Distribution:** The baseline probabilities in the recent NFL forecasts tightly cluster near a coin-flip (ranging from $0.418$ to $0.606$), but without matched outcome data in this dataset, empirical calibration cannot be verified."
     },
     "groq": {
       "status": "error",
