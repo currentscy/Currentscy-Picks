@@ -310,6 +310,8 @@ async function reconcileForecastHistory(sportId,games){
    if(!entry||entry.actual||!entry.recordedAt||Date.parse(entry.recordedAt)>=Date.parse(entry.kickoff))continue;
    const cs=g.competitors||[],away=cs.find(c=>c.homeAway==='away'),home=cs.find(c=>c.homeAway==='home');
    if(!away||!home||!/final|post|complete/i.test(g.status||''))continue;
+   if(String(away.team?.id||'')!==String(entry.awayId)||String(home.team?.id||'')!==String(entry.homeId))continue;
+   if(Math.abs(Date.parse(g.date)-Date.parse(entry.kickoff))>36*60*60*1000)continue;
    if(!Number.isFinite(Number(away.score))||!Number.isFinite(Number(home.score))||away.score==null||home.score==null)continue;
    entry.actual={away:Number(away.score),home:Number(home.score),gradedAt:new Date().toISOString()};
    changed=true;
