@@ -451,11 +451,34 @@ async function loadPlayerLogs(sportId,gameId){
   const teamResults=await Promise.all(gameTeams(g).map(async c=>{
    const id=String(c.team.id),team=c.team.displayName;
    const schedule=await evidenceJSON(evidenceUrl(sportId,'teams/'+encodeURIComponent(id)+'/schedule'));
-   const past=(schedule.events||[]).filter(ev=>ev.status?.type?.completed&&new Date(ev.date)<new Date(g.date)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,4);
+   let past=(schedule.events||[]).filter(ev=>ev.status?.type?.completed&&new Date(ev.date)<new Date(g.date)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,4);
+   // ESPN team schedules can default to the next season or omit completed weeks.
+   // Fall back to recent dated league scoreboards, preserving the pre-kickoff cutoff.
+   if(past.length<3&&['nfl','ncaa'].includes(sportId)){
+    const seen=new Set(past.map(ev=>String(ev.id)));
+    const cutoff=new Date(g.date);
+    const days=Array.from({length:sportId==='nfl'?42:35},(_,i)=>{
+     const d=new Date(cutoff);d.setUTCDate(d.getUTCDate()-i-1);
+     return d.toISOString().slice(0,10).replace(/-/g,'');
+    });
+    for(let i=0;i<days.length&&past.length<4;i+=7){
+     const batch=await Promise.allSettled(days.slice(i,i+7).map(day=>evidenceJSON(evidenceUrl(sportId,'scoreboard?dates='+day+'&limit=500'))));
+     for(const result of batch){
+      if(result.status!=='fulfilled')continue;
+      for(const ev of result.value.events||[]){
+       if(!ev.status?.type?.completed||seen.has(String(ev.id))||new Date(ev.date)>=cutoff)continue;
+       const own=ev.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)===id);
+       if(!own)continue;
+       seen.add(String(ev.id));past.push(ev);
+      }
+     }
+     past.sort((a,b)=>new Date(b.date)-new Date(a.date));past=past.slice(0,4);
+    }
+   }
    const records=await Promise.all(past.map(async ev=>{
     try{
      const sum=await evidenceJSON(evidenceUrl(sportId,'summary?event='+encodeURIComponent(ev.id)));
-     const section=(sum.boxscore?.players||[]).find(x=>String(x.team?.id)===id);
+     const section=(sum.boxscore?.players||[]).find(x=>String(x.team?.id)===id||String(x.team?.uid||'').endsWith('~'+id));
      return {date:ev.date,sections:section?.statistics||[]};
     }catch{return null}
    }));
@@ -483,7 +506,7 @@ function playerLogPanel(sp,g){
  const x=playerLogsCache[sp.id+':'+g.id];
  if(!x||x.status==='loading')return '<p class="muted">Loading recent completed-game player box scores…</p>';
  if(x.status==='error')return '<p class="muted">Recent player game logs unavailable: '+esc(x.message)+'</p>';
- if(!x.teams.some(t=>t.athletes.length))return '<p class="muted">No verified player box-score records were returned for the recent completed games.</p>';
+ if(!x.teams.some(t=>t.athletes.length))return '<p class="muted">Player box-score data could not be confirmed for the sampled games. '+esc(x.teams.map(t=>t.team+': '+t.loadedSamples+'/'+t.scheduledSamples+' summaries retrieved').join(' · '))+'.</p>';
  const categories=['passing','rushing','receiving','scoring','general','statistics'];
  return x.teams.map(t=>{
   const ranked=t.athletes.map(a=>({...a,samples:Object.values(a.categories).reduce((n,rows)=>n+rows.length,0)})).sort((a,b)=>b.samples-a.samples).slice(0,12);
