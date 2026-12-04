@@ -117,6 +117,7 @@ function candidates(input){
     if(!rec.pos)rec.pos=p.pos;
    }
    for(const p of playerIds.values()){
+    if(Array.isArray(team.rosterIds)&&team.rosterIds.length&&!team.rosterIds.includes(p.id))continue;
     const pos=position(p.pos);if(!['QB','RB','WR','TE'].includes(pos))continue;
     const status=injuryByName.get(p.name.toLowerCase())||'';
     if(badStatus(status))continue;
@@ -134,10 +135,10 @@ function candidates(input){
     const rules=selectRules(pos,rank);
     for(const [metric,threshold,label] of rules){
      const values=p.games.filter(g=>Number.isFinite(g.stats[metric])).slice(0,10).map(g=>g.stats[metric]);
-     if(values.length<6||values.length/Math.max(1,games.length)<.75)continue;
+     if(values.length<8||values.length/Math.max(1,games.length)<.8)continue;
      const wins=values.filter(v=>v>=threshold).length,rate=wins/values.length,latest=values.slice(0,Math.min(5,values.length));
      const recentWins=latest.filter(v=>v>=threshold).length;
-     if(rate<.75||recentWins<Math.ceil(latest.length*.7))continue;
+     if(rate<.8||recentWins<4)continue;
      const mean=values.reduce((n,v)=>n+v,0)/values.length;
      if(mean<threshold*1.06)continue;
      const group=(pos==='WR'||pos==='TE'||pos==='RB'?pos:'QB')+':'+metric;
