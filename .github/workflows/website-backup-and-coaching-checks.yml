@@ -10,6 +10,10 @@ on:
       - 'v4-8-multisport-injury.js'
       - 'scripts/test_multisport_injury.js'
       - 'script-01.js'
+      - 'index.html'
+      - 'nfl-player-picks.js'
+      - 'nfl-player-picks.test.cjs'
+      - 'scripts/test_nfl_loading.cjs'
       - 'scripts/test_soccer_injury.js'
       - 'scripts/test_coaching_math.js'
       - 'scripts/verify_coaching_backtest.py'
@@ -31,6 +35,8 @@ jobs:
           node --check v4-7-soccer-injury.js
           node --check v4-8-multisport-injury.js
           node --check script-01.js
+      - name: Test NFL loading and pick qualification
+        run: node --test scripts/test_nfl_loading.cjs nfl-player-picks.test.cjs
       - name: Test ESPN attribution with synthetic fixtures
         run: node scripts/test_espn_attribution.js
       - name: Test coaching math with synthetic fixtures
