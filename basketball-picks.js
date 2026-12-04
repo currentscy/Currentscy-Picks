@@ -118,6 +118,8 @@ function bestMarket(candidate,markets){
   historicalGap:candidate.rate-ask}; // empirical gap, NOT proven expected value
 }
 function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now()}){
+ // NCAA player analysis is box-score-only: no Kalshi over/under recommendations.
+ if(sport==='ncaab')return {picks:[],qualified:0,mode:'college-player-statistics-only'};
  if(!LINES[sport])return {picks:[],qualified:0};
  const pool=[],minGames=sport==='nba'?8:7;
  for(const fixture of fixtures||[]){
