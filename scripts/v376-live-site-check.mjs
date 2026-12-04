@@ -19,7 +19,7 @@ async function run(){
    get(website),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
-  if(page.status===200&&page.text.includes('BUILD V4.1.0')&&
+  if(page.status===200&&/BUILD V4\.1\.[2-9]\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200)break;
   if(attempt<9)await pause(12000);
@@ -41,7 +41,7 @@ async function run(){
  ]);
  result.sportPeriodTimelinePublished=period.status===200&&periodCSS.status===200&&
   period.text.includes('CurrentscyPeriodScore')&&period.text.includes('End Q1')&&
-  period.text.includes('After 9 innings')&&period.text.includes('Round 1')&&
+  period.text.includes('length:9')&&period.text.includes(' inning')&&period.text.includes('Round 1')&&
   period.text.includes('predictHistorical')&&period.text.includes('historical-per-period-matchup')&&
   page.text.includes('src="./period-score.js"')&&page.text.includes('periodScorePanel(sp,g,p)')&&
   page.text.includes('CurrentscyPeriodScore?.predictHistorical(id,a,h,{kickoff:g.date})')&&
