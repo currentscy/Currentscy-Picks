@@ -1,0 +1,23 @@
+name: V3.7.6 public website build and AI evidence smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'research-ledger-bridge.js'
+      - 'scripts/v376-live-site-check.mjs'
+      - '.github/workflows/v376-public-website-smoke.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check-public-site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify live site version, archive and Worker AI status
+        run: node scripts/v376-live-site-check.mjs
