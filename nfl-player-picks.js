@@ -5,6 +5,7 @@
 const RULES={
  QB:[['passYds',200,'200+ passing yards'],['passCmp',16,'16+ completions'],['rushYds',20,'20+ rushing yards']],
  RB:[['rushYds',71,'Over 70 rushing yards'],['receptions',3,'3+ receptions'],['recYds',20,'20+ receiving yards']],
+ RB2:[['rushYds',55,'55+ rushing yards'],['receptions',2,'2+ receptions'],['recYds',15,'15+ receiving yards']],
  WR1:[['recYds',50,'50+ receiving yards'],['receptions',5,'5+ receptions'],['rushYds',15,'15+ rushing yards']],
  WR2:[['recYds',30,'30+ receiving yards'],['receptions',3,'3+ receptions'],['rushYds',10,'10+ rushing yards']],
  WR3:[['recYds',20,'20+ receiving yards'],['receptions',2,'2+ receptions'],['rushYds',10,'10+ rushing yards']],
@@ -78,10 +79,18 @@ function depthRoles(data){
  walk(data);
  return [...out.values()];
 }
-const badStatus=s=>/\b(out|inactive|injured reserve|ir|pup|suspended|doubtful|questionable)\b/i.test(String(s||''));
+const blockedStatus=s=>/\b(out|inactive|injured reserve|\bir\b|pup|suspended|doubtful|not active|did not dress|ruled out)\b/i.test(String(s||''));
+const isQuestionable=s=>/\b(questionable|game.time.decision|game time decision)\b/i.test(String(s||''));
+const identity=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+function availabilityByPlayer(side,athlete){
+ const items=side?.players||[];
+ const hit=items.find(x=>x.id&&String(x.id)===String(athlete.id))||items.find(x=>identity(x.name)===identity(athlete.name));
+ return hit||null;
+}
 function wilson(hits,n){if(!n)return 0;const z=1.28155,p=hits/n,d=1+z*z/n;return (p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d}
-function selectRules(pos,rank){
- if(pos==='QB'||pos==='RB')return RULES[pos];
+function selectRules(pos,rank,promoted=false){
+ if(pos==='RB')return promoted&&rank===2?RULES.RB2:RULES.RB;
+ if(pos==='QB')return RULES.QB;
  if(pos==='WR')return RULES['WR'+(rank>=1&&rank<=3?rank:1)];
  if(pos==='TE')return RULES['TE'+(rank===2?2:1)];
  return null;
@@ -107,8 +116,11 @@ function candidates(input){
    const team=teams.get(pair.id),opp=teams.get(pair.opponentId);
    if(!team||!team.games?.length)continue;
    const injuryEntry=gamePerson.teams?.find(x=>String(x.id)===pair.id);
-   const injuryByName=new Map((injuryEntry?.players||[]).map(p=>[String(p.name||'').toLowerCase(),p.status]));
-   const depth=team.depth||[];
+   // Personnel is scoped to this exact scheduled game ID, not a season-wide role guess.
+   const depth=injuryEntry?.depthVerified && Array.isArray(injuryEntry.depth) ? injuryEntry.depth : [];
+   const injuryFeedAvailable=injuryEntry?.reported===true && injuryEntry?.statusFetchedAt;
+   // A missing injury feed is not proof of health or an elevated backup.
+   if(!injuryFeedAvailable||!depth.length)continue;
    const playerIds=new Map();
    const games=[...team.games].filter(g=>Date.parse(g.date)<Date.parse(f.date)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
    for(const g of games)for(const p of g.players||[]){
@@ -119,20 +131,28 @@ function candidates(input){
    for(const p of playerIds.values()){
     if(Array.isArray(team.rosterIds)&&team.rosterIds.length&&!team.rosterIds.includes(p.id))continue;
     const pos=position(p.pos);if(!['QB','RB','WR','TE'].includes(pos))continue;
-    const status=injuryByName.get(p.name.toLowerCase())||'';
-    if(badStatus(status))continue;
-    const d=depth.find(x=>x.id&&x.id===p.id)||depth.find(x=>x.name&&x.name.toLowerCase()===p.name.toLowerCase());
-    if(d&&d.pos!==pos)continue;
-    const rank=d?.rank||0;
-    // No WR/TE depth chart: use WR1/TE1 higher targets, never the easier WR3/TE2 thresholds.
-    // A QB without chart confirmation must dominate recent team attempts or be excluded.
-    if(pos==='QB'&&!rank){
-     const present=p.games.filter(g=>Number.isFinite(g.stats.passCmp)||Number.isFinite(g.stats.passYds));
-     if(present.length<7||present.length<games.length*.75)continue;
-    }
-    if(pos==='QB'&&rank>1)continue;
+    const statusEntry=availabilityByPlayer(injuryEntry,p);
+    const status=String(statusEntry?.status||'');
+    // Anyone reported out/inactive/IR/doubtful is excluded from Player Picks.
+    if(blockedStatus(status))continue;
+    const d=depth.find(x=>x.id&&x.id===p.id)||depth.find(x=>x.name&&identity(x.name)===identity(p.name));
+    if(!d||d.pos!==pos)continue; // No unverified player-role entries.
+    const rank=d.rank;
+    if(!Number.isInteger(rank)||rank<1||rank>4)continue;
+    if(pos==='QB'&&rank!==1)continue;
+    if(pos==='WR'&&rank>3)continue;
     if(pos==='TE'&&rank>2)continue;
-    const rules=selectRules(pos,rank);
+    let promoted=false;
+    if(pos==='RB'&&rank===2){
+     const rb1=depth.find(x=>x.pos==='RB'&&x.rank===1);
+     const rb1Status=rb1?availabilityByPlayer(injuryEntry,rb1):null;
+     // A missing RB1 status or merely questionable RB1 never unlocks RB2 thresholds.
+     promoted=!!rb1&&!!rb1Status&&blockedStatus(rb1Status.status);
+     if(!promoted)continue;
+    }
+    if(pos==='RB'&&rank>2)continue;
+    const flaggedThisWeek=isQuestionable(status)||statusEntry?.questionableThisWeek===true;
+    const rules=selectRules(pos,rank,promoted);
     for(const [metric,threshold,label] of rules){
      const values=p.games.filter(g=>Number.isFinite(g.stats[metric])).slice(0,10).map(g=>g.stats[metric]);
      if(values.length<8||values.length/Math.max(1,games.length)<.8)continue;
@@ -150,17 +170,19 @@ function candidates(input){
      const usageMetric=pos==='QB'?'passAtt':pos==='RB'?(metric==='rushYds'?'rushAtt':'targets'):'targets';
      const usages=p.games.map(g=>g.stats[usageMetric]).filter(Number.isFinite).slice(0,10);
      const usageMean=usages.length>=5?usages.reduce((n,v)=>n+v,0)/usages.length:null;
-     const rolePenalty=!rank?.035:0;
-     const availabilityPenalty=!injuryEntry?.reported?.04:0;
+     const rolePenalty=promoted?.03:0; // RB2 workload is not guaranteed despite RB1's absence.
+     const availabilityPenalty=flaggedThisWeek?.19:0;
      // Ranking score only; NOT a calibrated probability of cashing a leg.
      const usageEvidence=usageMean===null?0:Math.min(1,usages.length/10)*.02;
      const score=.58*lower+.23*(recentWins/latest.length)+.08*Math.min(1.4,mean/threshold)/1.4+.06*Math.max(.7,Math.min(1.3,factor))+.03*Math.min(1,values.length/10)+usageEvidence-rolePenalty-availabilityPenalty;
      pool.push({gameId:String(f.id),date:f.date,team:team.name,opponent:opp?.name||f.opponentName||'Opponent',teamId:pair.id,opponentId:pair.opponentId,
-      playerId:p.id,name:p.name,position:pos,role:rank?pos+rank:pos+' (depth unverified)',metric,label,threshold,
+      playerId:p.id,name:p.name,position:pos,role:promoted?'RB2 (backfield opportunity)':pos+rank,metric,label,threshold,promoted,
       hit:wins,sample:values.length,recentHit:recentWins,recentSample:latest.length,mean,score,lowerBound:lower,
       opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,
-      availability:injuryEntry?.reported?'No out/questionable designation in supplied report':'Injury report incomplete',
-      source:'ESPN completed-game box scores and game injury report',depthVerified:!!rank,usageMetric,usageMean});
+      availability:flaggedThisWeek?'Availability flag this week · ranking reduced':'Current ESPN game-week report checked; participation not confirmed',
+      source:'ESPN game-week injury report, team depth chart and completed game logs',
+      depthVerified:true,questionableThisWeek:flaggedThisWeek,
+      personnelUpdated:injuryEntry.statusFetchedAt,usageMetric,usageMean});
     }
    }
   }
