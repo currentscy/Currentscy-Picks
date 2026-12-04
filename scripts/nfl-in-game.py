@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""V4.0.7 NFL replay, situational tendencies and real halftime/Q3 forecasts.
+"""V4.0.8 NFL replay, overtime-aware tendencies and real halftime/Q3 forecasts.
 Single-source ESPN data. Never reconstruct a historical 'live' prediction after
 the fact. Archive every changed in-game scoreboard and protect first forecasts.
 """
@@ -65,8 +65,14 @@ def normalize(event,observed):
 def valid_final(game):
  if not game.get("complete"):return False
  teams=game["teams"]
- return all(len(teams[t]["periods"])==4 and
-  sum(teams[t]["periods"])==teams[t]["score"] for t in ("home","away"))
+ try:
+  ap,hp=teams["away"]["periods"],teams["home"]["periods"]
+  # An NFL overtime final can have period 5 (or more). Excluding it hides
+  # actual lead losses and comebacks from the situational-learning archive.
+  return (4<=len(ap)<=8 and len(ap)==len(hp) and
+   all(isinstance(v,int) and 0<=v<=75 for v in ap+hp) and
+   sum(ap)==teams["away"]["score"] and sum(hp)==teams["home"]["score"])
+ except (KeyError,TypeError):return False
 def game_metrics(game):
  if not valid_final(game):return []
  a,h=game["teams"]["away"],game["teams"]["home"]
@@ -75,13 +81,17 @@ def game_metrics(game):
   os,ds=own["periods"],opp["periods"]
   q2=sum(os[:2])-sum(ds[:2]);q3=sum(os[:3])-sum(ds[:3])
   final=sum(os)-sum(ds)
+  regMargin=sum(os[:4])-sum(ds[:4])
+  overtime=len(os)>4
   rows.append({"gameKey":game["gameKey"],"start":game["scheduledStart"],"teamId":own["teamId"],
    "opponentId":opp["teamId"],"team":own["name"],"opponent":opp["name"],
-   "halftimeMargin":q2,"endQ3Margin":q3,"finalMargin":final,
-   "half2Differential":sum(os[2:])-sum(ds[2:]),"q4Differential":os[3]-ds[3],
+   "halftimeMargin":q2,"endQ3Margin":q3,"regulationMargin":regMargin,"finalMargin":final,
+   "half2Differential":sum(os[2:4])-sum(ds[2:4]),"q4Differential":os[3]-ds[3],
+   "overtimeDifferential":sum(os[4:])-sum(ds[4:]),
+   "overtimeGame":overtime,"lostInOvertime":overtime and regMargin==0 and final<0,
    "leadAtHalfLost":q2>0 and final<0,"leadAfterQ3Lost":q3>0 and final<0,
    "comebackFromHalf":q2<0 and final>0,"comebackFromQ3":q3<0 and final>0,
-   "half2For":sum(os[2:]),"half2Against":sum(ds[2:]),
+   "half2For":sum(os[2:4]),"half2Against":sum(ds[2:4]),
    "q4For":os[3],"q4Against":ds[3]})
  return rows
 def profiles(games,asof=None):
@@ -104,12 +114,16 @@ def profiles(games,asof=None):
    "recentSecondHalfMargin":avg(recent,"half2Differential"),
    "recentFourthQuarterMargin":avg(recent,"q4Differential"),
    "recentQ4For":avg(recent,"q4For"),"recentQ4Against":avg(recent,"q4Against"),
+   "overtimeGames":sum(x["overtimeGame"] for x in recent),
+   "overtimeLosses":sum(x["lostInOvertime"] for x in recent),
+   "regulationHalftimeLeadsLost":sum(x["halftimeMargin"]>0 and x["regulationMargin"]<0 for x in recent),
    "halftimeLeadGames":len(ahead),"halftimeLeadsLost":sum(x["leadAtHalfLost"] for x in ahead),
    "halftimeDeficitGames":len(behind),"halftimeComebacks":sum(x["comebackFromHalf"] for x in behind),
    "q3LeadGames":len(q3ahead),"q3LeadsLost":sum(x["leadAfterQ3Lost"] for x in q3ahead),
    "q3DeficitGames":len(q3behind),"q3Comebacks":sum(x["comebackFromQ3"] for x in q3behind),
    "examples":[{"gameKey":x["gameKey"],"opponent":x["opponent"],"halftimeMargin":x["halftimeMargin"],
-    "endQ3Margin":x["endQ3Margin"],"finalMargin":x["finalMargin"]} for x in recent[:6]]}
+    "endQ3Margin":x["endQ3Margin"],"regulationMargin":x["regulationMargin"],
+    "finalMargin":x["finalMargin"],"overtimeGame":x["overtimeGame"]} for x in recent[:6]]}
  return result
 def future_segments(games,teamId,opponentId,start,checkpoint,current=None):
  asof=dateof(start)
