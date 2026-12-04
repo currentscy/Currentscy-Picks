@@ -25,6 +25,21 @@ async function probe(path){
 }
 results.productionHealth=await probe('/?endpoint=/health');
 results.aiHealth=await probe('/ai-health');
+results.credentialNameAudit={
+ existingAIGatewayTokenPresent:!!process.env.CLOUDFLARE_AI_GATEWAY_TOKEN,
+ existingAIGatewayURLPresent:!!process.env.CLOUDFLARE_AI_GATEWAY_URL,
+ cloudflareApiTokenPresent:!!token,
+ cloudflareAccountIDPresent:!!account,
+ alternateNames:{
+  CF_API_TOKEN:!!process.env.CF_API_TOKEN,
+  CF_ACCOUNT_ID:!!process.env.CF_ACCOUNT_ID,
+  CLOUDFLARE_TOKEN:!!process.env.CLOUDFLARE_TOKEN,
+  CLOUDFLARE_WORKERS_API_TOKEN:!!process.env.CLOUDFLARE_WORKERS_API_TOKEN,
+  CLOUDFLARE_API_KEY:!!process.env.CLOUDFLARE_API_KEY,
+  CLOUDFLARE_ACCOUNT_ID_variable:!!process.env.CLOUDFLARE_ACCOUNT_ID_VAR,
+  CF_ACCOUNT_ID_variable:!!process.env.CF_ACCOUNT_ID_VAR
+ }
+};
 results.githubActionsCloudflareTokenPresent=!!token;
 results.githubActionsAccountIdPresent=!!account;
 const good=!!token&&!!account;
