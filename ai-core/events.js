@@ -25,5 +25,41 @@ function simulate(sport,input){
  candidates.sort((x,y)=>(x.away-ca)**2+(x.home-ch)**2-(y.away-ca)**2-(y.home-ch)**2);
  return {...candidates[0],runs,awayWin:wins/runs,homeWin:losses/runs,tie:ties/runs,meanA,meanH,uncalibrated:true,method:'Empirical scoring-event sampling; fixed opportunities; no verified tactical adjustment'};
 }
-const api={distribution,simulate};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyEvents=api;
+// Completed ESPN drives only; reconcile every game against official final scores.
+function footballGame(summary,game){
+ const drives=summary?.drives?.previous, sides=game?.competitors||[];
+ const away=sides.find(x=>x.homeAway==='away'),home=sides.find(x=>x.homeAway==='home');
+ if(!Array.isArray(drives)||!away?.team?.id||!home?.team?.id)return null;
+ const ids=[String(away.team.id),String(home.team.id)],out=ids.map(()=>Array.from({length:4},()=>[]));
+ let prior=[0,0];const seen=new Set();
+ for(const drive of drives){
+  const owner=ids.indexOf(String(drive.team?.id)),plays=drive.plays;
+  if(owner<0||!Array.isArray(plays)||!plays.length||!drive.id||seen.has(String(drive.id)))return null;
+  seen.add(String(drive.id));
+  const points=[0,0];let period=null;
+  for(const play of plays){
+   const q=Number(play.period?.number);
+   if(!Number.isInteger(q)||q<1||q>4)return null;
+   if(period===null)period=q;
+   if(play.awayScore==null||play.homeScore==null)return null;
+   const next=[Number(play.awayScore),Number(play.homeScore)];
+   if(next.some((n,i)=>!Number.isInteger(n)||n<prior[i]))return null;
+   for(let i=0;i<2;i++)points[i]+=next[i]-prior[i];
+   prior=next;
+  }
+  // Defensive scores are credited to the actual scoring side, not the possessing team.
+  if(points.some(n=>!football.has(n)))return null;
+  out[owner][period-1].push(points[owner]);
+  if(points[1-owner])out[1-owner][period-1].push(points[1-owner]);
+ }
+ if(prior[0]!==Number(away.score)||prior[1]!==Number(home.score))return null;
+ return Object.fromEntries(ids.map((id,i)=>[id,out[i]]));
+}
+function footballInput(awayGames,homeGames){
+ if(![awayGames,homeGames].every(g=>Array.isArray(g)&&g.length>=3&&g.every(x=>Array.isArray(x)&&x.length===4)))return null;
+ const flatten=g=>g.flat(2);
+ const count=(g,i)=>Math.round(g.reduce((n,x)=>n+x[i].length,0)/g.length);
+ return {awayEvents:flatten(awayGames),homeEvents:flatten(homeGames),opportunities:Array.from({length:4},(_,i)=>({away:count(awayGames,i),home:count(homeGames,i)}))};
+}
+const api={distribution,simulate,footballGame,footballInput};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyEvents=api;
 })(typeof window!=='undefined'?window:globalThis);
