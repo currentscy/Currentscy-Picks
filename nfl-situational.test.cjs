@@ -88,5 +88,5 @@ test('Kalshi anytime TD and first TD are distinct quoted markets, never generate
 test('NCAA basketball/football Player Stats never advertise player props',()=>{
  assert.match(inline,/t==='Player Picks'&&\['ncaa','ncaab'\].includes\(sp.id\)\?'Player Stats'/);
  assert.match(inline,/No player-prop over\/under recommendations are generated for NCAA Football or NCAA Basketball/);
- assert.match(inline,/if\(sp.id==='ncaa'\|\|sp.id==='ncaab'\)return ''/);
+ assert.match(inline,/if\(sp.id==='ncaa'\|\|sp.id==='ncaab'\|\|sp.id==='soccer'\)return ''/);
 });
