@@ -41,6 +41,11 @@ jobs:
           base=Path('research-ledger/live')
           forecasts=json.loads((base/'soccer-forecasts.json').read_text())
           snapshots=json.loads((base/'soccer-snapshots.json').read_text())
+          outcomes=json.loads((base/'soccer-outcomes.json').read_text())
+          learning=json.loads((base/'soccer-learning-report.json').read_text())
+          assert learning['automaticModelPromotion'] is False
+          assert learning['productionCalibrationActivated'] is False
+          assert len({x['forecastId'] for x in outcomes})==len(outcomes)
           assert len({x['forecastId'] for x in forecasts})==len(forecasts)
           assert len({x['snapshotId'] for x in snapshots})==len(snapshots)
           for row in forecasts:
