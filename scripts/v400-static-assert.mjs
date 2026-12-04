@@ -19,6 +19,8 @@ must(read('nfl-game-learning.js').includes('fourth-quarter scoring excludes over
 must(read('scripts/nfl-in-game.py').includes('overtimeFinalsIncluded'),'historical OT games included in audit');
 must(inline.includes("window.NFLGameLearning.render(g)"),'game renders actual in-game research');
 must(inline.includes("window.NFLGameLearning.load("),'NFL learns new saved states during game page visit');
+must(inline.includes('setInterval(refreshNFLGameLearning,120000)'),'NFL game page periodically checks for updated halftime forecast');
+must(inline.includes('refreshNFLGameLearning();'),'NFL game page checks upon returning to foreground');
 must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
 must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
 must(inline.includes("const detail=state.tab==='Prediction'?finalPanel+aiFirstPanel("),'AI-first forecast panel');
