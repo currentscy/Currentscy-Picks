@@ -1,8 +1,6 @@
-/* Currentscy Picks V4.0.5 — sport-specific cumulative score checkpoints.
- * Uses legitimate historical NFL quarter totals where they exist.
- * Otherwise performs explicitly labeled even-paced allocation of the existing
- * pregame FULL-TIME projection; this is a scenario illustration, NOT a
- * validated per-period forecast, bookmaker market or simulation.
+/* Currentscy Picks V4.0.6 — independently modeled sport-specific period checkpoints.
+ * Requires completed period-scoring records. Never divides the full-game
+ * projection into fictional period scores. No calibrated betting edge claimed.
  * Non-score sports must never display invented round or set scores.
  */
 (function(root){
@@ -54,35 +52,91 @@ function nonScoreRows(sport,meta={}){
  }
  return null;
 }
+/* V4.0.6: independently estimate per-period scoring from completed pregame
+ * period records; NEVER divide the full-game projection into equal pieces.
+ * Matchup-specific estimate = (team period attack + opposing period defense)/2.
+ */
+function historySegments(row,field,n){
+ if(!row||!Number.isFinite(row.scored)||!Number.isFinite(row.allowed))return null;
+ const v=row[field],expected=field==='quarters'?row.scored:row.allowed;
+ if(!Array.isArray(v)||v.length!==n)return null;
+ if(v.some(x=>!Number.isInteger(x)||x<0||x>100))return null;
+ if(v.reduce((a,b)=>a+b,0)!==expected)return null;
+ return v;
+}
+function recencyMean(rows,field,n,index,kickoff){
+ const filtered=(rows||[]).filter(r=>{
+  const t=Date.parse(r.date);
+  return Number.isFinite(t)&&(kickoff===null||t<kickoff)&&historySegments(r,field,n);
+ }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
+ if(filtered.length<3)return null;
+ let sum=0,weight=0;
+ for(let i=0;i<filtered.length;i++){
+  const w=filtered.length-i;
+  sum+=historySegments(filtered[i],field,n)[index]*w;
+  weight+=w;
+ }
+ return {mean:sum/weight,n:filtered.length};
+}
+function predictHistorical(sport,awayGames,homeGames,meta={}){
+ const c=config[sport];
+ if(!c||!c.segments||!Array.isArray(awayGames)||!Array.isArray(homeGames))return null;
+ const kickoff=meta.kickoff?Date.parse(meta.kickoff):null;
+ if(meta.kickoff&&!Number.isFinite(kickoff))return null;
+ const n=c.segments,away=[],home=[],sample=[];
+ for(let i=0;i<n;i++){
+  const a=recencyMean(awayGames,'quarters',n,i,kickoff);
+  const hDef=recencyMean(homeGames,'opponentQuarters',n,i,kickoff);
+  const h=recencyMean(homeGames,'quarters',n,i,kickoff);
+  const aDef=recencyMean(awayGames,'opponentQuarters',n,i,kickoff);
+  if(!a||!hDef||!h||!aDef)return null;
+  away.push((a.mean+hDef.mean)/2);
+  home.push((h.mean+aDef.mean)/2);
+  sample.push({awayAttack:a.n,homeDefense:hDef.n,homeAttack:h.n,awayDefense:aDef.n});
+ }
+ const aRounded=away.map(Math.round),hRounded=home.map(Math.round);
+ return {model:'independent-opponent-adjusted-periods',
+  basis:'historical-per-period-matchup',
+  source:'Completed ESPN period box scores; one provider',
+  calculatedAt:meta.calculatedAt||null,
+  sample,periodAway:aRounded,periodHome:hRounded,
+  expectedAway:away,expectedHome:home,
+  totalAway:aRounded.reduce((x,y)=>x+y,0),
+  totalHome:hRounded.reduce((x,y)=>x+y,0)};
+}
 function build(sport,forecast=null,meta={}){
  const c=config[sport];
  if(!c)return null;
  if(c.unit===null)return {sport,kind:'structure-only',labels:nonScoreRows(sport,meta),
-  rows:nonScoreRows(sport,meta),note:'Rounds and sets are sport-specific. No verified round/set outcome model is connected, so no scores or winners are invented.'};
- if(!forecast||!isInt(forecast.awayScore)||!isInt(forecast.homeScore))return {
-  sport,kind:'unavailable',rows:[],note:'A supported full-game score is required before showing period estimates.'};
- const n=c.segments;
- let away=allocations(forecast.awayScore,n),home=allocations(forecast.homeScore,n);
- let basis='even-paced',note='Illustrative even-paced allocation of the full-game projection, not an independently calibrated period forecast.';
- if(sport==='nfl'){
-  const observed=validNFLQuarters(forecast.nflScenario?.quarterRows,forecast.awayScore,forecast.homeScore);
-  if(observed){away=observed.away;home=observed.home;basis='recorded-historical-shares';
-   note='Cumulative scoring estimate allocated from observed historical quarter shares; not a separately validated quarter forecast.'}
- }
- const a=cumulative(away),h=cumulative(home);
- const indexes=sport==='mlb'?[2,5,8]:Array.from({length:n},(_,i)=>i);
- const rows=indexes.map((idx,j)=>({label:c.labels[j],away:a[idx],home:h[idx],
-  sourceSegments:idx+1}));
- if(rows.length&&rows[rows.length-1].away!==forecast.awayScore||
-    rows.length&&rows[rows.length-1].home!==forecast.homeScore)
-  return {sport,kind:'unavailable',rows:[],note:'Period totals could not be reconciled to the game forecast.'};
- if(sport==='nhl'&&forecast.awayScore===forecast.homeScore)
-  note+=' Tied regulation scores require overtime or a shootout; this display does not model the winner.';
- if(sport==='mlb')note+=' Nine innings are assumed; extra innings, walk-offs and unplayed bottom halves are not modeled.';
- return {sport,kind:'cumulative',basis,unit:c.unit,rows,
-  final:{away:forecast.awayScore,home:forecast.homeScore},note};
+  rows:nonScoreRows(sport,meta),
+  note:'Rounds and sets are sport-specific. No independently validated round/set score model is available.'};
+ const model=forecast?.periodModel;
+ if(!model||model.model!=='independent-opponent-adjusted-periods'||
+  !Array.isArray(model.periodAway)||!Array.isArray(model.periodHome)||
+  model.periodAway.length!==c.segments||model.periodHome.length!==c.segments||
+  [...model.periodAway,...model.periodHome].some(x=>!isInt(x))||
+  !Array.isArray(model.sample)||model.sample.length!==c.segments||
+  model.sample.some(x=>!x||[x.awayAttack,x.homeDefense,x.homeAttack,x.awayDefense].some(n=>!Number.isInteger(n)||n<3)))
+  return {sport,kind:'unavailable',rows:[],
+   note:'Independent period prediction unavailable: at least three completed period-level games per team and opponent defense are required. No proportional estimates substituted.'};
+ const ac=cumulative(model.periodAway),hc=cumulative(model.periodHome);
+ const indexes=sport==='mlb'?[2,5,8]:Array.from({length:c.segments},(_,i)=>i);
+ const rows=indexes.map((idx,j)=>{
+  const prev=j===0?0:indexes[j-1]+1;
+  const periodAway=model.periodAway.slice(prev,idx+1).reduce((a,b)=>a+b,0);
+  const periodHome=model.periodHome.slice(prev,idx+1).reduce((a,b)=>a+b,0);
+  return {label:c.labels[j],away:ac[idx],home:hc[idx],
+   periodAway,periodHome,periodTotal:periodAway+periodHome,total:ac[idx]+hc[idx],
+   sourceSegments:idx+1};
+ });
+ let note='Period estimates independently modeled from recent completed ESPN period scoring: team offense versus opposing period defense. Quarter-only totals differ from cumulative checkpoint totals. Uncalibrated single-source estimates, not demonstrated betting edges.';
+ if(sport==='nhl')note+=' Regulation-only; overtime/shootout outcomes are not predicted.';
+ if(sport==='mlb')note+=' Nine-inning profile; extra innings, walk-offs and unplayed bottom halves are not modeled.';
+ return {sport,kind:'period-model',basis:model.basis,unit:c.unit,rows,
+  final:{away:ac.at(-1),home:hc.at(-1)},
+  samples:model.sample,note};
 }
-const api={config,build,allocations,validNFLQuarters};
+const api={config,build,predictHistorical,historySegments,allocations,validNFLQuarters};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyPeriodScore=api;
 })(typeof window!=='undefined'?window:globalThis);
