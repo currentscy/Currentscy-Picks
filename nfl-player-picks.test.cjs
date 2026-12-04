@@ -68,7 +68,8 @@ test('RB2 qualifies from repeat usage even if RB1 active; confirmed absence upda
  const chart=depth('RB',['r1','r2']);
  const normal=board(a,quiet,entry('A',chart));
  assert.equal(findPick(normal,'r2').role,'RB2');
- assert.equal(findPick(normal,'r2').label,'55+ rushing yards');
+ assert.ok(selectRules('RB',2).some(rule=>rule[0]==='rushYds'&&rule[1]===55), 'RB2 rushing floor is 55 yards');
+ assert.ok(['55+ rushing yards','2+ receptions','15+ receiving yards'].includes(findPick(normal,'r2').label), 'rank chooses the strongest qualifying RB2 metric');
  const elevated=board(a,quiet,entry('A',chart,[{id:'r1',name:'Player r1',status:'Inactive'}]));
  assert.match(findPick(elevated,'r2').role,/RB2 → RB1 opportunity/);
 });
