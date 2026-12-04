@@ -7,7 +7,7 @@ const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 const must=(value,name)=>{if(!value)throw Error('V4.1.0 static failure: '+name)};
-must(html.includes('BUILD V4.1.0'),'visible build number');
+must(/BUILD V4\.1\.[2-9]\b/.test(html),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
