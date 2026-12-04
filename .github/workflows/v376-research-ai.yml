@@ -1,0 +1,55 @@
+name: V3.7.6 Evidence-based pregame AI reviews + safe ledger backup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/research-ai-review.mjs'
+      - 'scripts/test_research_ai_review.mjs'
+      - 'scripts/publish-research-ledger.py'
+      - 'scripts/test_publish_research.py'
+      - '.github/workflows/v376-research-ai.yml'
+  schedule:
+    - cron: '18 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-research-write
+  cancel-in-progress: false
+jobs:
+  collect-review-and-save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify existing immutable research data and AI evidence gates
+        run: |
+          python -m unittest discover -s scripts -p 'test_publish_research.py'
+          node --check scripts/research-ai-review.mjs
+          node --test scripts/test_research_ai_review.mjs
+      - name: Ask Gemini/Groq to review upcoming NBA/NFL games using saved ESPN evidence
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: node scripts/research-ai-review.mjs
+      - name: Package full V3.7.6 repository snapshot
+        run: |
+          mkdir -p /tmp/currentscy-v376
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v376 && tar -xf -)
+          cd /tmp/currentscy-v376
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V3.7.6-Backup.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V3.7.6-Backup
+          path: Currentscy-Picks-V3.7.6-Backup.zip
+          retention-days: 30
+      - name: Publish AI review evidence to main without overwriting existing forecasts
+        run: python scripts/publish-research-ledger.py
