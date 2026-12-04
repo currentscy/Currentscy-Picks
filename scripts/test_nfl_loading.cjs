@@ -83,3 +83,29 @@ test('loading display has separate schedule and game-summary progress and a dead
   assert.match(mainScript,/within 90 seconds/);
   assert.match(mainScript,/nflPlayerQueue\.sort\(\(a,b\)=>b\.priority-a\.priority\)/);
 });
+
+
+test('NFL Player Picks displays Week 13 from schedule metadata',()=>{
+  const start=mainScript.indexOf('function nflWeeklySlate()');
+  const end=mainScript.indexOf('async function loadNFLPlayerBoard',start);
+  assert.ok(start>=0&&end>start);
+  class FixedDate extends Date {
+    static now(){return Date.parse('2026-12-04T18:00:00Z')}
+  }
+  const ctx={
+    Date:FixedDate,
+    scheduleCache:{nfl:[{id:'A',date:'2026-12-07T01:15:00Z',week:13}]},
+    isCompletedGame:()=>false
+  };
+  vm.createContext(ctx);
+  vm.runInContext(mainScript.slice(start,end)+'\nthis.title=nflPlayerPageTitle;this.label=nflPlayerWeekLabel;',ctx);
+  assert.equal(ctx.title(),'NFL Week 13 Player Picks');
+  assert.equal(ctx.label(),'Week 13');
+  // Fallback only for the confirmed 2026 season; no guessed values for other seasons.
+  ctx.scheduleCache.nfl=[{id:'B',date:'2026-12-07T01:15:00Z',week:null}];
+  assert.equal(ctx.label(),'Week 13');
+  ctx.scheduleCache.nfl=[{id:'C',date:'2026-12-14T01:15:00Z',week:14}];
+  assert.equal(ctx.title(),'NFL Week 14 Player Picks');
+  assert.match(mainScript,/nflPlayerPageTitle\(\)/);
+  assert.match(mainScript,/evidence-ranked player targets · '\+esc\(nflPlayerWeekLabel\(\)\)/);
+});
