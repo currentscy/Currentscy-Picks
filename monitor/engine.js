@@ -1,6 +1,6 @@
 import {createPregameSnapshots} from './autoforecast.js';
 // Currentscy Picks monitoring V3.6.38. Import into existing Worker; never replace API routes.
-export const MONITOR_VERSION='3.6.42';
+export const MONITOR_VERSION='3.6.43';
 export const MONITOR_LEAGUES=['soccer/eng.1','soccer/esp.1','soccer/ita.1','soccer/ger.1','soccer/fra.1','football/nfl','football/college-football','basketball/nba','basketball/mens-college-basketball','hockey/nhl','baseball/mlb'];
 const ymd=d=>d.toISOString().slice(0,10).replace(/-/g,'');
 const finite=n=>typeof n==='number'&&Number.isFinite(n);
