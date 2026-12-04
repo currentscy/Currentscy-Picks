@@ -7,7 +7,7 @@
  * Reviews are NOT model-calibrated betting probabilities or confirmed lineups.
  * Numeric forecasts are transparent short-form recent scoring averages.
  */
-import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {readFileSync,writeFileSync,mkdirSync,appendFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 const PREFIX='research-ledger/';
 const INPUTS={
@@ -205,7 +205,16 @@ async function run(now=Date.now()){
    reviewed.push(v);seen.add(v.gameKey+':'+v.hash);
   }
  }
- const next={schemaVersion:1,version:'V3.7.6',
+ const unchanged=newReviews===0&&before.version==='V3.7.6'&&
+  before.eligibleGames===pool.length&&
+  !(before.reviews||[]).some(x=>x.status!=='reviewed'&&Date.parse(x.kickoff)>now);
+ if(unchanged){
+  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'changed=false\n');
+  console.log(JSON.stringify({version:'V3.7.6',unchanged:true,
+   eligibleGames:pool.length,successfulAIReviews:(before.reviews||[]).filter(x=>x.status==='reviewed').length}));
+  return before;
+ }
+  const next={schemaVersion:1,version:'V3.7.6',
   generatedAt:new Date().toISOString(),
   method:'evidence-checked-github-actions-ai-5w',
   modelTrainingMode:'shadow-only',independentVerification:false,
@@ -215,6 +224,7 @@ async function run(now=Date.now()){
   reviews:reviewed.slice(0,100)};
  mkdirSync(PREFIX+'ai',{recursive:true});
  writeFileSync(INPUTS.prior,JSON.stringify(next,null,2)+'\n');
+ if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'changed=true\n');
  console.log(JSON.stringify({version:next.version,eligibleGames:pool.length,
   newReviewsAttempted:newReviews,successfulAIReviews:next.successfulAIReviews,
   providerNames:next.providersUsed,incompleteEvidence:true}));
