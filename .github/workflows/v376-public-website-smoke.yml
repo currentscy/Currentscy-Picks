@@ -1,4 +1,4 @@
-name: V4.0.1 public website NFL weekly picks smoke
+name: V4.0.2 public website NFL Monday rollover smoke
 on:
   push:
     branches: [main]
@@ -21,5 +21,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify V4.0.1 NFL weekly selector, tactical engine, archive and Worker status
+      - name: Verify V4.0.2 NFL Monday rollover, tactical engine, archive and Worker status
         run: node scripts/v376-live-site-check.mjs
