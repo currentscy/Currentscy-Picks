@@ -46,12 +46,12 @@ if(geminiKey){
   list.push(...(next.body?.models||[]));token=next.body?.nextPageToken||'';
  }
  const options=list.filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent'))
-  .map(x=>String(x.name||'').replace(/^models\\//,''));
+  .map(x=>String(x.name||'').replace('models/',''));
  const original=process.env.GEMINI_MODEL||'gemini-2.5-flash-lite';
  const preferred=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.5-flash','gemini-3.6-flash'];
  result.gemini={modelListStatus:statusOnly(models),modelRequested:original,
   requestedModelAvailable:options.includes(original),
-  availableRecentModels:options.filter(x=>/gemini-3[.\\d-]*(?:flash|pro)/i.test(x)).slice(0,25),
+  availableRecentModels:options.filter(x=>x.startsWith('gemini-3')&&(x.includes('flash')||x.includes('pro'))).slice(0,25),
   listedModelCount:options.length};
  if(models.status===200){
   result.gemini.generationAttempts=[];
