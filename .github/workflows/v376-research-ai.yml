@@ -19,7 +19,9 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: currentscy-research-write
+  # Separate queue avoids GitHub replacing a pending AI run with the next
+  # frequent NBA feedback run. Publisher reconciles concurrent main writes.
+  group: currentscy-ai-review
   cancel-in-progress: false
 jobs:
   collect-review-and-save:
