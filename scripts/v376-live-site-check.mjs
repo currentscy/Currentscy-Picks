@@ -1,0 +1,50 @@
+/* V3.7.6 deployment smoke test: public GitHub Pages + archived AI review asset.
+ * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
+ */
+const website='https://currentscy.github.io/Currentscy-Picks/';
+const worker='https://currentscy-picks-api.johnnybawmie.workers.dev';
+async function get(url){
+ const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),13000);
+ try{
+  const r=await fetch(url,{signal:ctl.signal,headers:{Accept:'application/json,text/html;q=.9'}});
+  return {status:r.status,text:await r.text()};
+ }catch(e){return {status:null,error:e.name==='AbortError'?'timeout':'network-unavailable',text:''}}
+ finally{clearTimeout(t)}
+}
+const pause=ms=>new Promise(done=>setTimeout(done,ms));
+async function run(){
+ let page,client,reviews;
+ for(let attempt=1;attempt<=9;attempt++){
+  [page,client,reviews]=await Promise.all([
+   get(website),get(website+'research-ledger-bridge.js'),
+   get(website+'research-ledger/ai/game-reviews.json')
+  ]);
+  if(page.status===200&&page.text.includes('BUILD V3.7.6')&&
+     client.status===200&&client.text.includes('CurrentscyResearch')&&
+     reviews.status===200)break;
+  if(attempt<9)await pause(12000);
+ }
+ let review=null;
+ try{review=JSON.parse(reviews.text)}catch{}
+ const result={
+  version:'V3.7.6',publicSiteStatus:page?.status,
+  versionVisible:!!page?.text.includes('BUILD V3.7.6'),
+  browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
+  archiveVersion:review?.version||null,
+  successfulAIReviews:review?.successfulAIReviews??null,
+  aiProviders:Array.isArray(review?.providersUsed)?review.providersUsed:[],
+  filesPublished:page?.status===200&&client?.status===200&&reviews?.status===200,
+  limitations:'Site and archive checks do not prove independent evidence verification or live Cloudflare API-key bindings'
+ };
+ const health=await get(worker+'/ai-health');
+ try{
+  const p=JSON.parse(health.text);
+  result.cloudflareAIHealthStatus=health.status;
+  result.cloudflareConfigured=p.configured===true;
+  result.cloudflareRevision=p.revision||null;
+ }catch{result.cloudflareAIHealthStatus=health.status;result.cloudflareConfigured=false}
+ console.log(JSON.stringify(result,null,2));
+ if(!result.versionVisible||!result.filesPublished||review?.version!=='V3.7.6'||
+    !(review?.successfulAIReviews>0))process.exitCode=1;
+}
+await run();
