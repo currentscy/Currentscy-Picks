@@ -61,17 +61,20 @@ jobs:
                  'requestFailures':d['failedDateRequests'],'complete':d['complete']})
           PY
       - name: Ask Gemini/Groq to review upcoming NBA/NFL games using saved ESPN evidence
+        id: ai_reviews
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: node scripts/research-ai-review.mjs
       - name: Package full V3.7.6 repository snapshot
+        if: steps.ai_reviews.outputs.changed == 'true' || github.event_name == 'push'
         run: |
           mkdir -p /tmp/currentscy-v376
           tar --exclude=.git -cf - . | (cd /tmp/currentscy-v376 && tar -xf -)
           cd /tmp/currentscy-v376
           zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V3.7.6-Backup.zip" .
       - uses: actions/upload-artifact@v4
+        if: steps.ai_reviews.outputs.changed == 'true' || github.event_name == 'push'
         with:
           name: Currentscy-Picks-V3.7.6-Backup
           path: Currentscy-Picks-V3.7.6-Backup.zip
