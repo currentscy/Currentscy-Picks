@@ -1,9 +1,12 @@
-name: V4.0.4 Game tab organization and AI foundation tests
+name: V4.0.5 Sport-specific cumulative period scoring and AI foundation tests
 on:
   push:
     branches: [main]
     paths:
       - 'ai-core/**'
+      - 'period-score.js'
+      - 'period-score.css'
+      - 'period-score.test.cjs'
       - 'weekly-picks.js'
       - 'weekly-picks.test.cjs'
       - 'ai-matchup.test.mjs'
@@ -16,12 +19,14 @@ on:
       - 'scripts/v400-static-assert.mjs'
       - 'index.html'
       - 'scripts/test_game_tabs.cjs'
+      - 'scripts/test_period_score_ui.cjs'
+      - 'ai-matchup-ui.js'
       - '.github/workflows/v400-ai-foundation-ci.yml'
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: v404-tab-ownership-validation
+  group: v405-period-score-validation
   cancel-in-progress: true
 jobs:
   validate-and-backup:
@@ -41,6 +46,7 @@ jobs:
           node --check ai-core/tactics.js
       - name: Evidence provenance and AI decision regression tests
         run: |
+          node --test period-score.test.cjs scripts/test_period_score_ui.cjs
           node --test weekly-picks.test.cjs scripts/test_game_tabs.cjs
           node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
@@ -58,14 +64,14 @@ jobs:
             throw Error('Untrusted model was promoted');
           console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
           JS
-      - name: Package V4.0.4 main-branch source backup
+      - name: Package V4.0.5 main-branch source backup
         run: |
-          mkdir -p /tmp/currentscy-v404
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v404 && tar -xf -)
-          cd /tmp/currentscy-v404
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.4-Backup.zip" .
+          mkdir -p /tmp/currentscy-v405
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v405 && tar -xf -)
+          cd /tmp/currentscy-v405
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.5-Backup.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.0.4-Backup
-          path: Currentscy-Picks-V4.0.4-Backup.zip
+          name: Currentscy-Picks-V4.0.5-Backup
+          path: Currentscy-Picks-V4.0.5-Backup.zip
           retention-days: 30
