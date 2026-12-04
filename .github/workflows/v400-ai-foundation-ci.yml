@@ -1,0 +1,67 @@
+name: V4.0.0 AI Foundation integration, tests and backup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-core/**'
+      - 'ai-matchup.test.mjs'
+      - 'research-ledger-bridge.js'
+      - 'scripts/research-ai-review.mjs'
+      - 'scripts/test_research_ai_review.mjs'
+      - 'scripts/test_research_bridge.cjs'
+      - 'scripts/ai-shadow-evaluation.mjs'
+      - 'scripts/ai-shadow-evaluation.test.mjs'
+      - 'scripts/v400-static-assert.mjs'
+      - 'index.html'
+      - '.github/workflows/v400-ai-foundation-ci.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: v400-ai-core-tests
+  cancel-in-progress: true
+jobs:
+  validate-and-backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript syntax and AI-first feature invariants
+        run: |
+          node scripts/v400-static-assert.mjs
+          node --check scripts/research-ai-review.mjs
+          node --check scripts/ai-shadow-evaluation.mjs
+          node --check ai-core/evidence.js
+          node --check ai-core/tactics.js
+      - name: Evidence provenance and AI decision regression tests
+        run: |
+          node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs
+          node --test scripts/ai-shadow-evaluation.test.mjs
+          node --test scripts/test_research_bridge.cjs
+          node --test scripts/test_research_ai_review.mjs
+          node --test ai-matchup.test.mjs
+      - name: Score stored shadow predictions honestly (no promotion)
+        run: node scripts/ai-shadow-evaluation.mjs
+      - name: Confirm shadow report blocks unverified automatic production changes
+        run: |
+          node - <<'JS'
+          const fs=require('fs');
+          const p=JSON.parse(fs.readFileSync('research-ledger/ai/shadow-evaluation.json'));
+          if(p.productionEligible!==false || p.liveModelActivated!==false || p.independentOutcomeVerification!==false)
+            throw Error('Untrusted model was promoted');
+          console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
+          JS
+      - name: Package V4.0.0 main-branch source backup
+        run: |
+          mkdir -p /tmp/currentscy-v400
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v400 && tar -xf -)
+          cd /tmp/currentscy-v400
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.0-Backup.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.0.0-Backup
+          path: Currentscy-Picks-V4.0.0-Backup.zip
+          retention-days: 30
