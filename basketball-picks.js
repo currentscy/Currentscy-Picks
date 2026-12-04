@@ -158,7 +158,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
        const recentHit=last5.filter(v=>direction==='over'?v>=line:v<line).length;
        if(successes/values.length<.8||recentHit<4)continue;
        // Avoid trivial lines far from the observed production distribution.
-       if(direction==='over'&&(line<Math.max(1,avg*.48)||line>avg*1.12))continue;
+       if(direction==='over'&&(line<Math.max(1,avg*.76)||line>avg*1.12))continue;
        if(direction==='under'&&(line>avg*1.27+2||line<avg*.72))continue;
        const matches=logs.filter(l=>String(l.opponentId)===String(side.opponentId));
        const h2h=matches.length?matches.filter(l=>{
