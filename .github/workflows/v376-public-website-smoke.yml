@@ -1,9 +1,10 @@
-name: V3.7.6 public website build and AI evidence smoke
+name: V4.0.0 public website AI-foundation smoke
 on:
   push:
     branches: [main]
     paths:
       - 'index.html'
+      - 'ai-core/**'
       - 'research-ledger-bridge.js'
       - 'scripts/v376-live-site-check.mjs'
       - '.github/workflows/v376-public-website-smoke.yml'
@@ -19,5 +20,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify live site version, archive and Worker AI status
+      - name: Verify V4.0.0 public site, tactical engine, archive and Worker status
         run: node scripts/v376-live-site-check.mjs
