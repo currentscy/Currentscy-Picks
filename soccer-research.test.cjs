@@ -21,7 +21,7 @@ test('reconciles source goal events against true full-time scoreboard',()=>{
  assert.ok(games.every(g=>g.gameKey!==broken.gameKey));
 });
 test('halftime lead lost and other-team comeback are observed, not narrated causes',()=>{
- const collapse=match(100,[
+ const collapse=match(80,[
  goal(1,7,'Striker Alpha'),goal(1,15,'Striker Alpha'),
  goal(2,59,'Forward Gamma'),goal(2,70,'Forward Gamma'),goal(2,81,'Forward Gamma')
  ],2,3);
