@@ -585,7 +585,7 @@ async function loadNFLPlayerBoard(slate){
   const personnel=Object.fromEntries(fixtures.map(g=>[g.id,nflPersonnelCache[g.id]]));
   const outcome=window.NFLPlayerPicks.candidates({fixtures,teams,personnel,now:Date.now()});
   if(nflPlayerBoardCache.key!==key||nflPlayerLoadGeneration!==generation)return;
-  nflPlayerBoardCache={key,status:'ready',picks:outcome.picks,qualified:outcome.qualified,loaded:results.length,total:results.length,updated:Date.now(),missing:results.filter(t=>t.games.length<8).length,failed:outcomes.filter(x=>x.status==='rejected').length};
+  nflPlayerBoardCache={key,status:'ready',picks:outcome.picks,qualified:outcome.qualified,loaded:outcomes.length,total:outcomes.length,updated:Date.now(),missing:results.filter(t=>t.games.length<8).length+outcomes.filter(x=>x.status==='rejected').length,failed:outcomes.filter(x=>x.status==='rejected').length};
  }catch(error){
   if(nflPlayerBoardCache.key!==key||nflPlayerLoadGeneration!==generation)return;
   nflPlayerBoardCache={key,status:'error',picks:[],error:String(error?.message||error).slice(0,160),updated:Date.now()};
@@ -602,7 +602,7 @@ function nflPlayerBoardHTML(){
  if(b.status==='loading')return '<section class="panel"><strong>Analyzing NFL player matchups</strong><p class="muted">'+(b.total?b.loaded+' of '+b.total+' team histories loaded':'Preparing the NFL matchups')+' · 2026 game statistics and availability</p></section>';
  if(b.status==='error')return '<section class="panel"><strong>Player evidence unavailable</strong><p class="muted">'+esc(b.error||'Could not load NFL player data.')+'</p><button type="button" data-nfl-retry>Retry NFL Player Picks</button></section>';
  const rows=b.picks||[];
- const note='<p class="note">Ranked by recent hit rates, usage, depth and opponent data. These rankings are not guaranteed outcomes or calibrated probabilities.</p>';
+ const note=(b.failed?'<p class="muted">'+b.failed+' team histories could not be loaded. Results may be incomplete.</p>':'')+'<p class="note">Ranked by recent hit rates, usage, depth and opponent data. These rankings are not guaranteed outcomes or calibrated probabilities.</p>';
  if(!rows.length)return '<section class="panel"><strong>No qualifying NFL player picks</strong><p class="muted">No players passed the 8-game, 80% observed hit-rate and recent-consistency filters. '+(b.missing||0)+' of '+(b.total||0)+' team histories have fewer than eight usable games. No picks were invented.</p></section>'+note;
  return '<p class="nfl-pick-intro">Top '+rows.length+' evidence-ranked player targets · current NFL week</p>'+
  rows.map((p,i)=>{
