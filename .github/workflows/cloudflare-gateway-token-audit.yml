@@ -1,0 +1,25 @@
+name: Inspect existing Cloudflare AI Gateway token permissions (read-only)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/cloudflare-gateway-token-audit.mjs'
+      - '.github/workflows/cloudflare-gateway-token-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate read-only authorization probe
+        run: node --check scripts/cloudflare-gateway-token-audit.mjs
+      - name: Check existing Gateway token against Cloudflare Workers API without exposing secrets
+        env:
+          CLOUDFLARE_AI_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_AI_GATEWAY_TOKEN }}
+          CLOUDFLARE_AI_GATEWAY_URL: ${{ vars.CLOUDFLARE_AI_GATEWAY_URL }}
+        run: node scripts/cloudflare-gateway-token-audit.mjs
