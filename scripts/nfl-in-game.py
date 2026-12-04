@@ -264,10 +264,15 @@ def run(now=None,fetcher=fetch):
  now=now or now_utc();observed=iso(now)
  old=read("nfl-games.json",[])
  # First launch backfills completed 2026 games (actual final linescores, NOT fake snapshots).
- if old:
-  days=[now.date()+dt.timedelta(days=x) for x in range(-9,2)]
- else:
+ audit=read("nfl-overtime-backfill.json",{})
+ lastAttempt=dateof(audit.get("attemptedAt")) if audit else None
+ needsRescan=not audit.get("completed") and (lastAttempt is None or now-lastAttempt>=dt.timedelta(hours=24))
+ if not old or needsRescan:
+  # One-time full-season audit rescues OT finals excluded by prior len==4 rule.
+  # Retry a failed archive pass at most once daily, not every 15-minute poll.
   days=[START+dt.timedelta(days=i) for i in range(max(0,(now.date()-START).days+1))]
+ else:
+  days=[now.date()+dt.timedelta(days=x) for x in range(-9,2)]
  days=[day for day in days if day<=now.date()+dt.timedelta(days=1)]
  gathered=[];failed=0
  with cf.ThreadPoolExecutor(max_workers=6) as pool:
@@ -292,6 +297,12 @@ def run(now=None,fetcher=fetch):
   elif prev and not valid_final(prev) and valid_final(g):final[g["gameKey"]]=g
   updates.append(snapshot(g,observed))
  games=sorted((x for x in final.values() if valid_final(x)),key=lambda x:x["scheduledStart"])
+ if needsRescan or not old:
+  write("nfl-overtime-backfill.json",{"attemptedAt":observed,"completed":failed==0,
+   "failedDateRequests":failed,"queriedDates":len(days),
+   "actualNFLFinals":len(games),
+   "overtimeFinalsIncluded":sum(len(g["teams"]["away"]["periods"])>4 for g in games),
+   "note":"Only actual recorded finals, never reconstructed pregame or halftime predictions."})
  priorSnaps=read("nfl-snapshots.json",[])
  snaps=merge(priorSnaps,updates,"snapshotId")
  saved=read("nfl-forecasts.json",[])
@@ -320,5 +331,6 @@ def run(now=None,fetcher=fetch):
  print(json.dumps({"scannedDays":len(days),"failedDays":failed,"actualNFLFinals":len(games),
   "retainedSnapshots":len(snaps),"newSnapshots":len(snaps)-len(priorSnaps),
   "liveCheckpointForecasts":len(forecasts),"newCheckpointForecasts":len(forecasts)-len(saved),
-  "settledCheckpointForecasts":len(outcomes)}))
+  "settledCheckpointForecasts":len(outcomes),
+  "overtimeFinals":sum(len(g["teams"]["away"]["periods"])>4 for g in games)}))
 if __name__=="__main__":run()
