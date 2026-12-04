@@ -4,4 +4,5 @@ import baseline from './v3.2-baseline.js';
 import {integrateMonitoring} from '../monitor/integrate.js';
 import {withNFLWeekPersonnel} from './nfl-week-personnel.js';
 import {withBasketballMarkets} from './basketball-markets.js';
-export default withBasketballMarkets(withNFLWeekPersonnel(integrateMonitoring(baseline)));
+import {withNFLMarkets} from './nfl-markets.js';
+export default withNFLMarkets(withBasketballMarkets(withNFLWeekPersonnel(integrateMonitoring(baseline))));
