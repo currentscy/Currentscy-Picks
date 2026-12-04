@@ -48,6 +48,13 @@ class PublisherTests(unittest.TestCase):
   self.assertEqual(reason,"merged-immutable")
   self.assertEqual(merged_data[0],previous[0])
   self.assertEqual(len(merged_data),2)
+ def test_soccer_settled_outcomes_cannot_be_changed_after_final(self):
+  first=[{"forecastId":"soccer-spain:12:abc","actualResult":"draw"}]
+  second=[{"forecastId":"soccer-spain:12:abc","actualResult":"away"},
+          {"forecastId":"soccer-spain:12:def","actualResult":"home"}]
+  data,why=merged("live/soccer-outcomes.json",second,first)
+  self.assertEqual(why,"merged-immutable")
+  self.assertEqual(data,[first[0],second[1]])
  def test_soccer_distinct_card_states_union_across_competing_writes(self):
   previous=[{"snapshotId":"abc","state":{"events":[]}}]
   latest=[{"snapshotId":"abc","state":{"events":["tampered"]}},
