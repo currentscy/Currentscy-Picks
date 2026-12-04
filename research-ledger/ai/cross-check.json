@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T20:07:44.781250+00:00",
+  "generatedAt": "2026-12-04T20:09:34.631644+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit of the sports forecast system:\n\n*   **Factual Inconsistencies:** \n    *   There is a discrepancy in the total counts provided: `savedForecasts` is listed as 237, but `validPregamePredictions` is 237, while the sum of `learningBySport` (`nba: 99` + `nhl: 101`) equals 200. This creates a data mismatch between total saved forecasts and the categorized sport sample sizes.\n    *   There are 37 `unscoredPredictions` (`savedForecasts` [237] minus `scoredBaselinePredictions` [200]), but 0 `rejectedRecords` and 0 scored candidate predictions, indicating incomplete tracking or matching of outcomes.\n\n*   **Missing Lineup / Injury Data:**\n    *   The provided JSON object contains **zero** data regarding player lineups, injuries, roster statuses, or team/player identifiers beyond basic game keys. \n\n*   **Calibration Issues:**\n    *   **Truncation / Rounding Anomaly:** In the `recentForecasts`, the game `nba:401937100` has a `baselineProbability` of exactly `0.75`, and `nba:401937102` also has an exact probability of `0.75`. Exact rounding to two decimal places in probabilistic modeling often suggests a ceiling, floor, or fallback default value rather than a dynamically calibrated statistical output.\n    *   **Candidate Model Failure:** The `evaluationSummary` shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning the candidate model has not produced any evaluated outputs alongside the baseline, preventing comparative calibration checks.\n    *   **Promotion Ineligibility:** Both sports tracked (`n"
+      "analysis": "Based solely on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   None explicitly detected from the data, but there is an internal tracking discrepancy: `savedForecasts` totals 237, while `learningBySport` only accounts for 199 total games (`nba` = 99, `nhl` = 101), leaving a 38-game tracking mismatch against the sport-specific breakdown (though `validPregamePredictions` matches the 237 total).\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence contains zero fields, metadata, or logs regarding player lineups, active rosters, or injury statuses.\n*   **Calibration Issues:**\n    *   **Zero Candidate/Paired Evaluations:** `scoredCandidatePredictions` and `pairedSample` are both 0 out of 1,605 available games, meaning no candidate models are being evaluated against final outcomes.\n    *   **Unscored Backlog:** There are 37 `unscoredPredictions` out of 237 saved forecasts.\n    *   **Rounding/Clamping in Probabilities:** One of the recent forecasts (`nba:401937100`) hits an exact probability of `0.75`, and another (`nba:401937102`) also hits `0.75`, which may indicate artificial probability capping or coarse rounding rather than granular statistical calibration.\n    *   **Promotion Ineligibility:** Both sports (`nba` with n=99, `nhl` with n=101) are explicitly flagged as `promotionEligible: false`."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** |"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
