@@ -6,13 +6,13 @@
 (function(root){
 'use strict';
 const SUPPORTED=new Set(['nfl','nba','ncaa','ncaab','nhl','mlb','soccer','tennis','ufc']);
-const reviewSports={ncaa:'ncaa-football',ncaab:'ncaa-basketball'};
+const normalize=s=>s==='ncaa-football'?'ncaa':s==='ncaa-basketball'?'ncaab':String(s).startsWith('soccer-')?'soccer':s;
 const number=x=>typeof x==='number'&&Number.isFinite(x)?x:null;
 const date=x=>{const n=Date.parse(x);return Number.isFinite(n)?n:null};
 const plain=(x,n=220)=>String(x??'').replace(/[<>\u0000-\u001f]/g,' ').slice(0,n).trim();
 function validateReview(review,game,sport){
  if(!review||review.status!=='reviewed'||!['Gemini','Groq'].includes(review.provider)||
-  !review.analysis||review.sport!==sport&&review.sport!==(reviewSports[sport]||'')||
+  !review.analysis||normalize(review.sport)!==sport||
   String(review.gameId)!==String(game?.id))return false;
  const kickoff=date(game.date),archived=date(review.evidence?.kickoff),saved=date(review.reviewedAt);
  if(kickoff===null||archived===null||saved===null||saved>=kickoff||Math.abs(kickoff-archived)>15*60000)return false;
