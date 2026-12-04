@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T20:14:20.973750+00:00",
+  "generatedAt": "2026-12-04T20:14:46.842986+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identified directly in the text (the data represents internal tracking metrics and timestamps).\n*   **Missing Lineup/Injury Data:** The provided evidence is entirely devoid of any roster, lineup, or injury data for the listed games (`nba:401 937098` through `nba:401937102`).\n*   **Calibration Issues:** \n    *   *Zero Candidate Evaluation:* There are 0 scored candidate predictions and a paired sample of 0, meaning candidate models cannot currently be evaluated or calibrated against outcomes.\n    *   *Probability Clustering/Rounding:* The baseline probability for game `nba:401937100` and `nba:401937102` is hard-capped or rounded precisely at `0.75`, which may indicate a lack of granular calibration or a fallback/default probability ceiling.\n    *   *Promotion Ineligibility:* Both tracked sports (NBA with $n=99$ and NHL with $n=101$) are marked as `promotionEligible: false`, indicating insufficient or unverified calibration metrics to advance models.\n    *   *Unscored Backlog:* There are 37 unscored predictions out of 237 saved forecasts, creating a gap in outcome tracking necessary for accurate calibration assessment."
+      "analysis": "Based strictly  on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the structural metadata provided, though exact probabilistic outcomes cannot be verified without final scores.\n*   **Missing Lineup and Injury Data:** The provided evidence completely lacks any player lineup, roster status, or injury reports for the listed games (`nba:401937098` through `nba:401937102`).\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** There are 0 scored candidate predictions and a paired sample of 0, meaning the candidate model has not generated any evaluatable outcomes against the baseline.\n    *   **Probability Clustering:** The baseline probability for two separate games (`nba:401937100` and `nba:401937102`) hits an identical, flat 0.750000, which may indicate rounding artifacts or heuristic capping rather than dynamic model calibration.\n    *   **Unscored Volume:** There are 37 unscored predictions out of 237 valid pregame predictions, indicating a tracking or outcome-matching gap."
     },
     "groq": {
       "status": "error",
