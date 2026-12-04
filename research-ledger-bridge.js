@@ -47,12 +47,23 @@ function evidenceStatus(snapshot,game,sport){
   modelCandidateReady:quality.readyForStage3ModelTraining===true};
 }
 async function fetchJSON(path){
- const c=new AbortController(),timeout=setTimeout(()=>c.abort(),11000);
- try{
-  const r=await fetch(BASE+path,{cache:'no-store',signal:c.signal});
-  if(!r.ok)throw Error('Research source HTTP '+r.status);
-  return await r.json();
- }finally{clearTimeout(timeout)}
+ // GitHub Actions research commits are written to main, while Pages
+ // deployments may lag or be cancelled by another source commit.
+ // Read the newest PUBLIC main-branch research first; fall back to Pages.
+ const sources=[
+  'https://raw.githubusercontent.com/currentscy/Currentscy-Picks/main/research-ledger/'+path,
+  BASE+path
+ ];
+ for(const url of sources){
+  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),9000);
+  try{
+   const r=await fetch(url,{cache:'no-store',signal:c.signal,headers:{Accept:'application/json'}});
+   if(!r.ok)continue;
+   const value=await r.json();
+   if(value&&typeof value==='object')return value;
+  }catch{}finally{clearTimeout(timeout)}
+ }
+ throw Error('Research source temporarily unavailable');
 }
 function load(onChange){
  if(state.pending)return state.pending;
