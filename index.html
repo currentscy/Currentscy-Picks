@@ -438,7 +438,7 @@ async function reconcileForecastHistory(sportId,games){
 let state={page:'home',sport:'nfl',game:0,tab:'Prediction',sportTab:'Top 5 Winners'};
 const getSport=()=>sports.find(s=>s.id===state.sport);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function leagueMark(s){if(s.id==='soccer'||s.id==='tennis')return '<span class="ball-emoji" role="img" aria-label="'+esc(s.name)+'">'+s.emoji+'</span>';const aliases={nfl:'nfl',nba:'nba',ncaa:'ncaaf',nhl:'nhl',mlb:'mlb',ufc:'ufc'};const slug=aliases[s.id];const fallback='<span class="league-fallback" aria-hidden="true" style="display:flex">'+esc(({soccer:'⚽',tennis:'🎾',ncaab:'NCAA'})[s.id]||s.name.slice(0,3).toUpperCase())+'</span>';if(!slug){const icon={"soccer":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22%23f7f8fc%22%20stroke%3D%22%23b8c2ce%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M32%2017%2043%2025%2039%2038%2025%2038%2021%2025Z%22%20fill%3D%22%23111827%22%2F%3E%3Cpath%20d%3D%22M32%2017%2031%205M43%2025%2055%2019M39%2038%2047%2049M25%2038%2017%2049M21%2025%209%2019%22%20stroke%3D%22%23111827%22%20stroke-width%3D%224%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22none%22%20stroke%3D%22%23e5e7eb%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E","tennis":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22%23c9ef35%22%20stroke%3D%22%23f3ffb3%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M14%2011%20C42%2020%2042%2044%2014%2053M50%2011%20C22%2020%2022%2044%2050%2053%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22none%22%20stroke%3D%22%237d9b20%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E","ncaa":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%203%2056%2012%2054%2039Q49%2053%2032%2061Q15%2053%2010%2039L8%2012Z%22%20fill%3D%22%23a91836%22%20stroke%3D%22%23f2f2f4%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M14%2017%2032%2010%2050%2017%22%20stroke%3D%22%23ff8090%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M18%2038Q28%2017%2046%2026Q48%2044%2025%2048Q18%2045%2018%2038Z%22%20fill%3D%22%23f7f7f9%22%20stroke%3D%22%231a1d26%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M27%2026%2037%2042M24%2032%2032%2029M27%2037%2035%2034M31%2041%2039%2038%22%20stroke%3D%22%23a91836%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E","ncaab":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%203%2056%2012%2054%2039Q49%2053%2032%2061Q15%2053%2010%2039L8%2012Z%22%20fill%3D%22%23b46a19%22%20stroke%3D%22%23f2f2f4%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2233%22%20r%3D%2219%22%20fill%3D%22%23f3942d%22%20stroke%3D%22%23fff0d0%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M13%2033H51M32%2014V52M19%2020Q41%2033%2019%2046M45%2020Q23%2033%2045%2046%22%20stroke%3D%22%23292027%22%20stroke-width%3D%222.7%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"}[s.id];return icon?'<img class="league-mark" src="'+icon+'" alt="'+esc(s.name)+' icon" loading="eager">':fallback;}return '<img class="league-mark" src="https://a.espncdn.com/i/teamlogos/leagues/500/'+slug+'.png" alt="'+esc(s.name)+' logo" loading="eager" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+fallback.replace('style="display:flex"','style="display:none"')}function teamColor(c,key){const v=c?.team?.[key];return typeof v==='string'&&/^[0-9a-f]{6}$/i.test(v)?'#'+v:'#a6adbb'}function teamLines(g){const cs=g.competitors||[];return cs.map(c=>'<span class="team-line" style="--team-color:'+teamColor(c,'color')+'"><i class="team-accent"></i>'+(c.team?.logo?'<img src="'+esc(c.team.logo)+'" alt="'+esc(c.team.displayName||'Team')+' logo" loading="lazy">':'')+'<span style="color:#f7f8fb;text-shadow:0 1px 2px #0009">'+esc(c.team?.displayName||'Unknown team')+'</span></span>').join('')}function home(){return '<section class="heading"><h1>SELECT A <em>SPORT</em></h1><p class="muted">Matchups · Analysis · Player Picks · Daily Predictions</p><div class="goldline"></div></section><section class="sports">'+sports.filter(s=>s.id!=='ncaa'&&s.id!=='ncaab').map(s=>'<button class="sport sport-'+s.id+'" style="--accent:'+({nfl:'#ef2540',nba:'#00a8ff',nhl:'#d7dbe5',mlb:'#009bff',soccer:'#19d65b',tennis:'#b9e900',ufc:'#fa3150'}[s.id]||s.color)+'" data-sport="'+s.id+'">'+leagueMark(s)+'<span><strong>'+s.name+'</strong></span><span class="chev">›</span></button>').join('')+'<button class="sport sport-more" style="--accent:#ffbf35" data-more><span class="emoji" aria-hidden="true">🎓</span><span><strong>More</strong><small>NCAA, CFB, CBB</small></span><span class="chev">›</span></button></section><section class="panel top-picks" id="today-picks" hidden><h2>🏆 TODAY’S <em>TOP PICKS</em></h2><div class="quick" id="today-picks-grid"></div></section>'}
+function leagueMark(s){if(['soccer','tennis','ncaa','ncaab'].includes(s.id))return '<span class="ball-emoji" role="img" aria-label="'+esc(s.name)+'">'+s.emoji+'</span>';const aliases={nfl:'nfl',nba:'nba',ncaa:'ncaaf',nhl:'nhl',mlb:'mlb',ufc:'ufc'};const slug=aliases[s.id];const fallback='<span class="league-fallback" aria-hidden="true" style="display:flex">'+esc(({soccer:'⚽',tennis:'🎾',ncaab:'NCAA'})[s.id]||s.name.slice(0,3).toUpperCase())+'</span>';if(!slug){const icon={"soccer":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22%23f7f8fc%22%20stroke%3D%22%23b8c2ce%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M32%2017%2043%2025%2039%2038%2025%2038%2021%2025Z%22%20fill%3D%22%23111827%22%2F%3E%3Cpath%20d%3D%22M32%2017%2031%205M43%2025%2055%2019M39%2038%2047%2049M25%2038%2017%2049M21%2025%209%2019%22%20stroke%3D%22%23111827%22%20stroke-width%3D%224%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22none%22%20stroke%3D%22%23e5e7eb%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E","tennis":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22%23c9ef35%22%20stroke%3D%22%23f3ffb3%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M14%2011%20C42%2020%2042%2044%2014%2053M50%2011%20C22%2020%2022%2044%2050%2053%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224.5%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2227%22%20fill%3D%22none%22%20stroke%3D%22%237d9b20%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fsvg%3E","ncaa":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%203%2056%2012%2054%2039Q49%2053%2032%2061Q15%2053%2010%2039L8%2012Z%22%20fill%3D%22%23a91836%22%20stroke%3D%22%23f2f2f4%22%20stroke-width%3D%222.5%22%2F%3E%3Cpath%20d%3D%22M14%2017%2032%2010%2050%2017%22%20stroke%3D%22%23ff8090%22%20fill%3D%22none%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M18%2038Q28%2017%2046%2026Q48%2044%2025%2048Q18%2045%2018%2038Z%22%20fill%3D%22%23f7f7f9%22%20stroke%3D%22%231a1d26%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M27%2026%2037%2042M24%2032%2032%2029M27%2037%2035%2034M31%2041%2039%2038%22%20stroke%3D%22%23a91836%22%20stroke-width%3D%222.4%22%2F%3E%3C%2Fsvg%3E","ncaab":"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%203%2056%2012%2054%2039Q49%2053%2032%2061Q15%2053%2010%2039L8%2012Z%22%20fill%3D%22%23b46a19%22%20stroke%3D%22%23f2f2f4%22%20stroke-width%3D%222.5%22%2F%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2233%22%20r%3D%2219%22%20fill%3D%22%23f3942d%22%20stroke%3D%22%23fff0d0%22%20stroke-width%3D%221.8%22%2F%3E%3Cpath%20d%3D%22M13%2033H51M32%2014V52M19%2020Q41%2033%2019%2046M45%2020Q23%2033%2045%2046%22%20stroke%3D%22%23292027%22%20stroke-width%3D%222.7%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E"}[s.id];return icon?'<img class="league-mark" src="'+icon+'" alt="'+esc(s.name)+' icon" loading="eager">':fallback;}return '<img class="league-mark" src="https://a.espncdn.com/i/teamlogos/leagues/500/'+slug+'.png" alt="'+esc(s.name)+' logo" loading="eager" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'flex\'">'+fallback.replace('style="display:flex"','style="display:none"')}function teamColor(c,key){const v=c?.team?.[key];return typeof v==='string'&&/^[0-9a-f]{6}$/i.test(v)?'#'+v:'#a6adbb'}function teamLines(g){const cs=g.competitors||[];return cs.map(c=>'<span class="team-line" style="--team-color:'+teamColor(c,'color')+'"><i class="team-accent"></i>'+(c.team?.logo?'<img src="'+esc(c.team.logo)+'" alt="'+esc(c.team.displayName||'Team')+' logo" loading="lazy">':'')+'<span style="color:#f7f8fb;text-shadow:0 1px 2px #0009">'+esc(c.team?.displayName||'Unknown team')+'</span></span>').join('')}function home(){return '<section class="heading"><h1>SELECT A <em>SPORT</em></h1><p class="muted">Matchups · Analysis · Player Picks · Daily Predictions</p><div class="goldline"></div></section><section class="sports">'+sports.filter(s=>s.id!=='ncaa'&&s.id!=='ncaab').map(s=>'<button class="sport sport-'+s.id+'" style="--accent:'+({nfl:'#ef2540',nba:'#00a8ff',nhl:'#d7dbe5',mlb:'#009bff',soccer:'#19d65b',tennis:'#b9e900',ufc:'#fa3150'}[s.id]||s.color)+'" data-sport="'+s.id+'">'+leagueMark(s)+'<span><strong>'+s.name+'</strong></span><span class="chev">›</span></button>').join('')+'<button class="sport sport-more" style="--accent:#ffbf35" data-more><span class="emoji" aria-hidden="true">🎓</span><span><strong>More</strong><small>NCAA, CFB, CBB</small></span><span class="chev">›</span></button></section><section class="panel top-picks" id="today-picks" hidden><h2>🏆 TODAY’S <em>TOP PICKS</em></h2><div class="quick" id="today-picks-grid"></div></section>'}
 
 // Today's Top Picks uses actual ESPN events on the viewer's local calendar date.
 // No fixture means no icon. A failed feed never counts as a confirmed empty day.
@@ -635,14 +635,15 @@ async function loadNFLPlayerBoard(slate){
   })]);
   const results=outcomes.filter(x=>x.status==='fulfilled').map(x=>x.value);
   if(!results.some(t=>t.games?.length))throw Error('No completed 2026 NFL player box scores were returned by ESPN. Retry when game history is available.');
-  // Accept verified personnel already received, but stop waiting after 4 seconds.
-  // If injury/depth data are absent, the ranking engine applies its stricter filters.
-  await Promise.race([personnelPromise,new Promise(resolve=>setTimeout(resolve,4000))]);
+  // Player roles and game-week status are mandatory for ranked picks.
+  // Never fall back to an unverified "depth" label or an assumed healthy player.
+  await Promise.race([personnelPromise,new Promise(resolve=>setTimeout(resolve,35000))]);
   const teams=new Map(results.map(t=>[String(t.id),t]));
   const personnel=Object.fromEntries(fixtures.map(g=>[g.id,nflPersonnelCache[g.id]]));
   const outcome=window.NFLPlayerPicks.candidates({fixtures,teams,personnel,now:Date.now()});
+  const verifiedTeams=fixtures.reduce((total,fixture)=>total+([fixture.awayId,fixture.homeId].filter(id=>personnel[fixture.id]?.teams?.some(t=>String(t.id)===String(id)&&t.depthVerified&&t.reported)).length),0);
   if(nflPlayerBoardCache.key!==key||nflPlayerLoadGeneration!==generation)return;
-  nflPlayerBoardCache={key,status:'ready',picks:outcome.picks,qualified:outcome.qualified,loaded:outcomes.length,total:outcomes.length,updated:Date.now(),missing:results.filter(t=>t.games.length<8).length+outcomes.filter(x=>x.status==='rejected').length,failed:outcomes.filter(x=>x.status==='rejected').length};
+  nflPlayerBoardCache={key,status:'ready',picks:outcome.picks,qualified:outcome.qualified,loaded:outcomes.length,total:outcomes.length,verifiedTeams,requiredTeams:fixtures.length*2,updated:Date.now(),missing:results.filter(t=>t.games.length<8).length+outcomes.filter(x=>x.status==='rejected').length,failed:outcomes.filter(x=>x.status==='rejected').length};
  }catch(error){
   if(nflPlayerBoardCache.key!==key||nflPlayerLoadGeneration!==generation)return;
   nflPlayerBoardCache={key,status:'error',picks:[],error:String(error?.message||error).slice(0,200),updated:Date.now(),loaded:nflPlayerBoardCache.loaded,total:nflPlayerBoardCache.total};
@@ -659,18 +660,18 @@ function nflPlayerBoardHTML(){
  if(b.status==='loading')return '<section class="panel"><strong>Analyzing NFL player matchups</strong><p class="muted">'+(b.total?b.schedules+' of '+b.total+' team schedules checked · '+b.reports+' of '+(b.plannedReports||'pending')+' game reports processed · '+b.loaded+' team histories finished':'Preparing the NFL matchups')+'</p><p class="muted">2026 completed game logs · remaining source requests are checked separately; unavailable feeds will be reported.</p></section>';
  if(b.status==='error')return '<section class="panel"><strong>Player evidence unavailable</strong><p class="muted">'+esc(b.error||'Could not load NFL player data.')+'</p><button type="button" data-nfl-retry>Retry NFL Player Picks</button></section>';
  const rows=b.picks||[];
- const note=(b.failed?'<p class="muted">'+b.failed+' team histories could not be loaded. Results may be incomplete.</p>':'')+'<p class="note">Ranked by recent hit rates, usage, depth and opponent data. These rankings are not guaranteed outcomes or calibrated probabilities.</p>';
- if(!rows.length)return '<section class="panel"><strong>No qualifying NFL player picks</strong><p class="muted">No players passed the 8-game, 80% observed hit-rate and recent-consistency filters. '+(b.missing||0)+' of '+(b.total||0)+' team histories have fewer than eight usable games. No picks were invented.</p></section>'+note;
+ const note=(b.failed?'<p class="muted">'+b.failed+' team histories could not be loaded. Results may be incomplete.</p>':'')+((b.verifiedTeams||0)<(b.requiredTeams||0)?'<p class="muted">Game-week personnel verified for '+(b.verifiedTeams||0)+' of '+(b.requiredTeams||0)+' teams. Unverified players are excluded.</p>':'')+'<p class="note">Ranks use recent results, matchup-specific reports, current team depth and observed availability. RB2 opportunities require a reported RB1 absence, not an assumed start. Rankings are not calibrated probabilities.</p>';
+ if(!rows.length)return '<section class="panel"><strong>No verified NFL player picks available</strong><p class="muted">'+(b.verifiedTeams===0?'Current game-week depth charts and injury reports could not be verified; no player picks are published. The Worker personnel route may need deployment.':'Only '+(b.verifiedTeams||0)+' of '+(b.requiredTeams||b.total||0)+' matchup team reports were verified; no players met all position, availability and 8-game consistency requirements.')+'</p></section>'+note;
  return '<p class="nfl-pick-intro">Top '+rows.length+' evidence-ranked player targets · '+esc(nflPlayerWeekLabel())+'</p>'+
  rows.map((p,i)=>{
   const opp=p.opponentAllowed!==null&&p.opponentAllowed!==undefined?'Opponent vs '+esc(p.position)+': '+p.opponentAllowed.toFixed(0)+' '+esc(p.metric)+' per game across '+p.opponentGames+' recorded games':'Opponent-specific defense data insufficient';
-  const source=p.depthVerified?'Depth-chart role available':'Role unverified; stricter threshold applied';
+  const source=p.promoted?'RB2 opportunity supported by matchup report; starter not confirmed':'Depth-chart role verified for this matchup; starter not confirmed';
   return '<button class="nfl-pick-row" type="button" data-game="'+esc(p.gameId)+'"><span class="nfl-pick-number">'+(i+1)+'</span><span class="nfl-pick-body"><span class="nfl-pick-name">'+esc(p.name)+' <small>'+esc(p.role)+'</small></span><span class="nfl-pick-team">'+esc(p.team)+' vs '+esc(p.opponent)+' · '+esc(new Date(p.date).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' PT</span><span class="nfl-pick-target">'+esc(p.label)+'</span><span class="nfl-pick-evidence">Hit '+p.hit+'/'+p.sample+' tracked games · '+p.recentHit+'/'+p.recentSample+' recent · Avg '+p.mean.toFixed(1)+(p.usageMean===null?'':' · '+esc(p.usageMetric)+' avg '+p.usageMean.toFixed(1))+'</span><span class="nfl-pick-sub">'+opp+'</span><span class="nfl-pick-sub">'+esc(source)+' · '+esc(p.availability)+'</span></span><span class="nfl-pick-chevron">›</span></button>';
  }).join('')+note;
 }
 
 const nflPersonnelCache={};
-const NFL_PERSONNEL_TTL=15*60*1000;
+const NFL_PERSONNEL_TTL=5*60*1000;
 const nflStatusClass=v=>/^(out|inactive|injured reserve|ir|suspended|pup)$/i.test(String(v||'').trim())?'out':/doubtful/i.test(v||'')?'doubtful':/questionable|game.time.decision/i.test(v||'')?'questionable':'unknown';
 function nflDepthQBs(payload){
  const found=[],seen=new Set();
@@ -700,28 +701,102 @@ function nflAvailability(entry){
  const qbOut=outs.some(p=>/^QB$/i.test(p.position));
  return {risk:qbOut?'QB unavailable':outs.length>=3?'multiple key absences':uncertain.length>=3?'multiple uncertain players':outs.length?'key absence':uncertain.length?'availability uncertain':'not established',score:outs.length+uncertain.length*.25};
 }
+// Keep the player's game-week availability flags on this device when observed.
+// This is not a complete official injury-report history: only fetched snapshots are tracked.
+function nflFlagKey(gameId,teamId,athlete){return String(gameId)+'|'+String(teamId)+'|'+String(athlete.id||'')+'|'+String(athlete.name||'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+const NFL_WEEK_FLAGS='currentscy-nfl-questionable-v374';
+function nflObservedFlags(){
+ try{
+  const data=JSON.parse(localStorage.getItem(NFL_WEEK_FLAGS)||'{}');
+  if(!data||typeof data!=='object')return {};
+  const cutoff=Date.now()-15*86400000;
+  return Object.fromEntries(Object.entries(data).filter(([,time])=>Number(time)>cutoff));
+ }catch{return {}}
+}
+function nflRememberFlags(gameId,teamId,players){
+ const flags=nflObservedFlags();
+ for(const p of players){
+  const k=nflFlagKey(gameId,teamId,p);
+  if(/questionable|game.time.decision|game time decision/i.test(String(p.status||'')))flags[k]=Date.now();
+  p.questionableThisWeek=Boolean(flags[k]);
+ }
+ try{localStorage.setItem(NFL_WEEK_FLAGS,JSON.stringify(flags))}catch{}
+ return players;
+}
+function nflStatusText(value){
+ if(typeof value==='string')return value;
+ if(value&&typeof value==='object')return String(value.description||value.displayName||value.name||value.status||value.type?.description||'');
+ return '';
+}
+function nflReadInjuries(source,teamId){
+ const groups=Array.isArray(source?.injuries)?source.injuries:Array.isArray(source?.items)?source.items:Array.isArray(source?.teams)?source.teams:[];
+ const group=groups.find(v=>String(v.team?.id||v.id||'')===String(teamId));
+ const list=group?(group.injuries||group.players||group.items||[]):groups;
+ return (Array.isArray(list)?list:[]).filter(v=>!v.team||String(v.team?.id||v.teamId||teamId)===String(teamId)).map(v=>{
+  const a=v.athlete||v.player||v;
+  return {id:String(a.id||''),name:String(a.displayName||a.fullName||v.name||''),
+   position:a.position?.abbreviation||a.position?.name||'',
+   status:nflStatusText(v.status)||nflStatusText(v.type)||nflStatusText(v.details?.status)||nflStatusText(v.injury?.status)}
+ }).filter(x=>x.name&&x.status);
+}
+function nflInjuryPayloadValid(value){
+ return !!value&&(Array.isArray(value.injuries)||Array.isArray(value.items)||Array.isArray(value.teams));
+}
+async function nflGameTeamPersonnel(gameId,team,summary){
+ const base='https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
+ const worker='https://currentscy-picks-api.johnnybawmie.workers.dev/nfl-week-personnel?event='+encodeURIComponent(gameId)+'&team='+encodeURIComponent(team.id);
+ let incoming=null;
+ try{
+  // Existing Worker domain; no changes to any prior API addresses.
+  const r=await fetch(worker,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(11000)});
+  if(r.ok){const d=await r.json();if(d.ok&&String(d.gameId)===String(gameId)&&String(d.teamId)===String(team.id))incoming=d}
+ }catch{/* Worker may not yet be deployed; try ESPN directly. */}
+ if(incoming){
+  const rows=(incoming.players||[]).map(x=>({id:String(x.id||''),name:String(x.name||''),status:String(x.status||'')}));
+  return {depth:(incoming.depth||[]),depthVerified:incoming.depthVerified===true&&incoming.depth?.length>0,
+   players:rows,reported:incoming.injuryReportAvailable===true,statusFetchedAt:incoming.fetchedAt,source:'ESPN via existing Worker'};
+ }
+ const [chart,injuries]=await Promise.allSettled([
+  nflPlayerJSON(base+'teams/'+encodeURIComponent(team.id)+'/depthcharts',0),
+  nflPlayerJSON(base+'teams/'+encodeURIComponent(team.id)+'/injuries',0)
+ ]);
+ const depth=chart.status==='fulfilled'?window.NFLPlayerPicks.depthRoles(chart.value):[];
+ const rows=injuries.status==='fulfilled'?nflReadInjuries(injuries.value,team.id):[];
+ const fromGame=summary?.injuries?.find(x=>String(x.team?.id||'')===String(team.id));
+ const merged=new Map();
+ for(const p of (fromGame?nflReadInjuries({injuries:fromGame.injuries||[]},team.id):[]))merged.set(p.id||p.name.toLowerCase(),p);
+ for(const p of rows)merged.set(p.id||p.name.toLowerCase(),p);
+ return {depth,depthVerified:depth.length>0,players:[...merged.values()],
+  reported:(injuries.status==='fulfilled'&&nflInjuryPayloadValid(injuries.value))||!!fromGame,
+  statusFetchedAt:new Date().toISOString(),source:'ESPN direct browser feeds'};
+}
 async function loadNFLPersonnel(games){
  const missing=games.filter(g=>!nflPersonnelCache[g.id]||Date.now()-nflPersonnelCache[g.id].updated>NFL_PERSONNEL_TTL);
  if(!missing.length)return;
  await Promise.all(missing.slice(0,16).map(async g=>{
-  const entry={status:'unavailable',updated:Date.now(),teams:[],source:'ESPN game summary + depth chart'};
+  const entry={status:'unavailable',updated:Date.now(),teams:[],source:'ESPN game-week report and current team depth'};
+  let summary=null;
   try{
-   const url='https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+encodeURIComponent(g.id);
-   const data=await nflPlayerJSON(url),inj=data.injuries||[];
-   entry.teams=(g.competitors||[]).map(c=>{
-    const team=inj.find(t=>String(t.team?.id||'')===String(c.team?.id||''))||inj.find(t=>t.team?.displayName===c.team?.displayName);
-    const players=(team?.injuries||[]).map(p=>({name:p.athlete?.displayName||'',position:p.athlete?.position?.abbreviation||p.athlete?.position?.name||'',status:p.status||p.type?.description||'',detail:p.details?.detail||''})).filter(p=>p.name);
-    return {id:c.team?.id,name:c.team?.displayName||'',players,reported:!!team,qbs:[]};
-   });
-   await Promise.all(entry.teams.map(async t=>{
-    if(!t.id)return;
-    try{
-     const u='https://site.api.espn.com/apis/site/v2/sports/football/nfl/teams/'+encodeURIComponent(t.id)+'/depthchart';
-     t.qbs=nflDepthQBs(await nflPlayerJSON(u));
-    }catch(error){/* Missing depth chart is not a confirmed QB. */}
-   }));
-   entry.status='loaded';
-  }catch(error){entry.error=String(error?.message||error).slice(0,100)}
+   // Game summary supplies matchup-specific injuries. Team feeds are used to
+   // supplement when the game summary omits the injury report.
+   summary=await nflPlayerJSON('https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+encodeURIComponent(g.id),0);
+  }catch{/* Do not infer a healthy squad from missing summary. */}
+  const teams=(g.competitors||[]).map(c=>({id:String(c.team?.id||''),name:c.team?.displayName||''})).filter(t=>t.id);
+  entry.teams=await Promise.all(teams.map(async t=>{
+   try{
+    const x=await nflGameTeamPersonnel(g.id,t,summary);
+    const players=nflRememberFlags(g.id,t.id,x.players);
+    const rb1=x.depth.find(d=>d.pos==='RB'&&d.rank===1);
+    const rb2=x.depth.find(d=>d.pos==='RB'&&d.rank===2);
+    const lookup=d=>players.find(p=>p.id&&p.id===d?.id)||players.find(p=>p.name.toLowerCase()===String(d?.name||'').toLowerCase());
+    const promoted=!!rb1&&!!rb2&&!!lookup(rb1)&&nflStatusClass(lookup(rb1).status)==='out';
+    const qbs=x.depth.filter(d=>d.pos==='QB'&&d.rank<=3).map(d=>({name:d.name,rank:d.rank,source:'ESPN current team depth',verified:false}));
+    return {...t,...x,players,reported:x.reported===true,depthVerified:x.depthVerified===true,
+      rb2Opportunity:promoted,qbs};
+   }catch(error){return {...t,depth:[],players:[],reported:false,depthVerified:false,
+     statusFetchedAt:null,qbs:[],error:String(error?.message||error).slice(0,100)}}
+  }));
+  entry.status=entry.teams.some(t=>t.depthVerified&&t.reported)?'loaded':'unavailable';
   nflPersonnelCache[g.id]=entry;
  }));
  if(state.page==='sport'&&state.sport==='nfl')render();
