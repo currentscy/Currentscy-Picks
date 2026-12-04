@@ -111,23 +111,51 @@ def profiles(games,asof=None):
    "examples":[{"gameKey":x["gameKey"],"opponent":x["opponent"],"halftimeMargin":x["halftimeMargin"],
     "endQ3Margin":x["endQ3Margin"],"finalMargin":x["finalMargin"]} for x in recent[:6]]}
  return result
-def future_segments(games,teamId,opponentId,start,checkpoint):
+def future_segments(games,teamId,opponentId,start,checkpoint,current=None):
  asof=dateof(start)
  if not asof:return None
- # Pregame-only history, never trained on the current or future game.
- historic=[g for g in games if valid_final(g) and dateof(g["scheduledStart"])<asof]
+ # Only finals from BEFORE the game; no retrospective live model fitting.
+ historic=sorted((g for g in games if valid_final(g) and dateof(g["scheduledStart"])<asof),
+  key=lambda g:g["scheduledStart"])
+ n=2 if checkpoint=="halftime" else 3
  out=[]
  for team,opp in ((teamId,opponentId),(opponentId,teamId)):
-  own=[g["teams"][side]["periods"] for g in historic for side in ("home","away")
-       if g["teams"][side]["teamId"]==team]
-  oppAllowed=[g["teams"]["home" if side=="away" else "away"]["periods"]
-              for g in historic for side in ("home","away")
-              if g["teams"][side]["teamId"]==opp]
-  # Opponent's points ALLOWED by quarter, not their points scored.
+  own,oppAllowed,ownConditional,allowedConditional=[],[],[],[]
+  margin=0
+  if current:
+   margin=current["away"]-current["home"]
+   if team==opponentId:margin=-margin
+  def same_situation(v):
+   return (v>0)==(margin>0) if margin!=0 and v!=0 else v==0 and margin==0
+  for g in historic:
+   for side in ("home","away"):
+    x=g["teams"][side];y=g["teams"]["home" if side=="away" else "away"]
+    pastMargin=sum(x["periods"][:n])-sum(y["periods"][:n])
+    if x["teamId"]==team:
+     own.append(x["periods"])
+     if current is not None and same_situation(pastMargin):
+      ownConditional.append(x["periods"])
+    if x["teamId"]==opp:
+     # Scoring conceded by opponent defense, not its offensive points.
+     oppAllowed.append(y["periods"])
+     if current is not None and same_situation(-pastMargin):
+      allowedConditional.append(y["periods"])
   own=own[-8:];oppAllowed=oppAllowed[-8:]
   if len(own)<5 or len(oppAllowed)<5:return None
-  per=[(sum(x[i] for x in own)/len(own)+sum(x[i] for x in oppAllowed)/len(oppAllowed))/2
-       for i in (range(2,4) if checkpoint=="halftime" else [3])]
+  ownConditional=ownConditional[-8:];allowedConditional=allowedConditional[-8:]
+  per=[]
+  for i in (range(2,4) if checkpoint=="halftime" else [3]):
+   baseAttack=sum(x[i] for x in own)/len(own)
+   baseDefense=sum(x[i] for x in oppAllowed)/len(oppAllowed)
+   # If >=3 comparable previous game states exist, shrink their effect
+   # 40% toward the full-history attack and defense expectation.
+   if len(ownConditional)>=3:
+    attack=.6*baseAttack+.4*sum(x[i] for x in ownConditional)/len(ownConditional)
+   else:attack=baseAttack
+   if len(allowedConditional)>=3:
+    defense=.6*baseDefense+.4*sum(x[i] for x in allowedConditional)/len(allowedConditional)
+   else:defense=baseDefense
+   per.append((attack+defense)/2)
   out.append(per)
  return out
 def snapshot(game,observed):
@@ -153,7 +181,7 @@ def checkpoint_forecast(game,games,observed):
  if not all(len(x["periods"])>=n and sum(x["periods"][:n])==x["score"] for x in (a,h)):return None
  if len(a["periods"])>n and any(v!=0 for v in a["periods"][n:]):return None
  if len(h["periods"])>n and any(v!=0 for v in h["periods"][n:]):return None
- hist=future_segments(games,a["teamId"],h["teamId"],game["scheduledStart"],cp)
+ hist=future_segments(games,a["teamId"],h["teamId"],game["scheduledStart"],cp,{"away":a["score"],"home":h["score"]})
  if not hist:return None
  remainingAway=int(round(sum(hist[0])));remainingHome=int(round(sum(hist[1])))
  # Situational half-to-half comeback evidence is descriptive here; no
