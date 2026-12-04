@@ -44,7 +44,7 @@ function footballGame(summary,game){
    if(play.awayScore==null||play.homeScore==null)return null;
    const next=[Number(play.awayScore),Number(play.homeScore)];
    if(next.some((n,i)=>!Number.isInteger(n)||n<prior[i]))return null;
-   for(let i=0;i<2;i++)points[i]+=next[i]-prior[i];
+   for(let i=0;i<2;i++){if(next[i]>prior[i]){if(points[i]&&period!==q)return null;points[i]+=next[i]-prior[i];period=q;}}
    prior=next;
   }
   // Defensive scores are credited to the actual scoring side, not the possessing team.
