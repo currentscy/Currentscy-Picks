@@ -50,7 +50,7 @@ jobs:
           node --check research-ledger-bridge.js
           node --test scripts/test_research_bridge.cjs
           node --test ai-matchup.test.mjs
-          node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs
+          node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
           node --check ai-core/evidence.js
           node --check ai-core/tactics.js
