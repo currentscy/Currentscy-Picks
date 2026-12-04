@@ -593,8 +593,8 @@ function gamePage(){
  const color=x=>{const v=x.team?.color;return typeof v==='string'&&/^[0-9a-f]{6}$/i.test(v)?'#'+v:'#243448'};
  const p=predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
  const date=new Date(g.date),when=Number.isNaN(date.getTime())?'Time unavailable':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
- const tabs=['Prediction','Matchup','Players','Injuries'];
- const detail=state.tab==='Prediction'?(p?'<section class="score-card"><h2>Projected score</h2><div class="score-grid">'+logo(away,'score-logo')+'<strong class="score-numbers">'+esc(p.awayScore)+' <span>–</span> <em>'+esc(p.homeScore)+'</em></strong>'+logo(home,'score-logo')+'</div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>Projected score</h2><p>Insufficient completed games for a data-backed projection.</p></section>')+predictionExtras(sp,g,p,e)+matchupCompact(sp,g,p,e)+playerPicksSection(sp,g):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+technicalDetails(p,e,sp,g):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>'+(state.tab==='Players'?playerPicksSection(sp,g):'');
+ const tabs=['Prediction','Matchup','Players','Injuries','Model & Accuracy'];
+ const detail=state.tab==='Prediction'?(p?'<section class="score-card"><h2>Projected score</h2><div class="score-grid">'+logo(away,'score-logo')+'<strong class="score-numbers">'+esc(p.awayScore)+' <span>–</span> <em>'+esc(p.homeScore)+'</em></strong>'+logo(home,'score-logo')+'</div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>Projected score</h2><p>Insufficient completed games for a data-backed projection.</p></section>')+predictionExtras(sp,g,p,e)+(['nfl','ncaa'].includes(sp.id)?footballSnapshot(sp,g):''):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+technicalDetails(p,e,sp,g):state.tab==='Model & Accuracy'?modelAccuracyPanel(sp,g,p,e):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>'+(state.tab==='Players'?playerPicksSection(sp,g):'');
  return '<div class="game-layout" style="--away-color:'+color(away)+';--home-color:'+color(home)+'"><button class="game-back" data-sport="'+sp.id+'">‹ <span>All '+esc(sp.name)+' Games</span></button><section class="game-banner"><div class="banner-team">'+logo(away,'banner-logo')+'<strong>'+esc(short(away))+'</strong></div><div class="banner-center"><span>VS</span><small>'+esc(when)+'</small></div><div class="banner-team">'+logo(home,'banner-logo')+'<strong>'+esc(short(home))+'</strong></div></section><div class="game-tabs" role="tablist" aria-label="Game details">'+tabs.map(t=>'<button role="tab" aria-selected="'+(state.tab===t)+'" data-tab="'+t+'" class="'+(state.tab===t?'active':'')+'">'+t+'</button>').join('')+'</div>'+detail+'</div>';
 }
 function playerPicksSection(sp,g){
@@ -612,19 +612,45 @@ function predictionInsights(sp,g,p,e){
  return ins.slice(0,4);
 }
 function predictionExtras(sp,g,p,e){
- const c=p?.comparison||{},cs=g.competitors||[],away=cs.find(x=>x.homeAway==='away')||cs[0]||{},home=cs.find(x=>x.homeAway==='home')||cs[1]||{};
- const a=away.team?.shortDisplayName||'Away',h=home.team?.shortDisplayName||'Home';
- const note=(title,body)=>'<details class="prediction-disclosure"><summary>'+title+'</summary><p>'+esc(body)+'</p></details>';
  const insights=predictionInsights(sp,g,p,e);
- const outcome=p?'<div class="prediction-metrics"><div><small>Projected margin</small><b>'+Math.abs(p.homeScore-p.awayScore)+'</b></div><div><small>Combined score</small><b>'+(p.homeScore+p.awayScore)+'</b></div><div><small>Game outlook</small><b>'+(Math.abs(p.homeScore-p.awayScore)<=3?'Close':Math.abs(p.homeScore-p.awayScore)<=10?'Competitive':'Clearer edge')+'</b></div></div>':'';
- const key='<section class="prediction-brief"><h3>Matchup advantages</h3>'+(insights.length?'<ul class="compact-insights">'+insights.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">Insufficient verified matchup comparisons.</p>')+'</section>';
- const gameScript=note('Expected game script · evidence status','A first-half / second-half tactical forecast requires verified efficiency, formations, personnel, pace and situational play data. Recent scoring averages alone cannot establish a defensible possession-by-possession script.');
- const risk=note('Upset potential & prediction risks',p?'The '+(p.winner===away.team?.displayName?h:a)+' can outperform the baseline if turnover margin, player availability, explosive plays or tactical adjustments differ from recent trends. A '+Math.abs(p.homeScore-p.awayScore)+'-point projected margin is not a calibrated confidence interval.':'Both outcomes remain uncertain until sufficient current-season evidence is available.');
+ const cs=g.competitors||[],away=cs.find(x=>x.homeAway==='away')||cs[0]||{},home=cs.find(x=>x.homeAway==='home')||cs[1]||{};
+ const margin=p?Math.abs(p.homeScore-p.awayScore):null;
+ const outcome=p?'<div class="prediction-metrics"><div><small>Projected margin</small><b>'+margin+'</b></div><div><small>Combined score</small><b>'+(p.homeScore+p.awayScore)+'</b></div><div><small>Game outlook</small><b>'+(margin<=3?'Close':margin<=10?'Competitive':'Clearer edge')+'</b></div></div>':'';
  const injury=(e?.injuries||[]).flatMap(t=>(t.players||[]).filter(x=>/out|questionable|doubtful/i.test(x.status||'')).slice(0,2).map(x=>({team:t.team,name:x.name,status:x.status}))).slice(0,3);
- const injuryPanel=note('Significant injury impact',injury.length?injury.map(x=>x.team+': '+x.name+' — '+x.status).join('; ')+'. Position, replacement and quantitative impact are not verified. See Injuries tab for full report.':'No verified high-impact injury assessment available; this does not imply full health.');
- const simulation='<details class="prediction-disclosure"><summary>Simulation & probability status</summary><p>Completed simulations: 0. Calibrated win, draw, upset, overtime and close-game probabilities and scoring intervals are unavailable. The current baseline score is not a 100,000-run simulation.</p></details>';
- const details='<details class="prediction-disclosure"><summary>Model details & data sources</summary><p>Source: existing ESPN-based schedule and recent completed-game baseline, where supported. '+esc(p?.method||'No supported projection for this game.')+'</p><p>Last game evidence update: '+(e?.updated?esc(new Date(e.updated).toLocaleString()):'Not verified')+'. No probabilities are published without calibration.</p></details>';
- return outcome+key+gameScript+risk+injuryPanel+simulation+predictionHistoryPanel(sp.id)+freeIntegrationPanel()+details;
+ const winner=p?.winner||'',other=winner===away.team?.displayName?(home.team?.shortDisplayName||'Home'):(away.team?.shortDisplayName||'Away');
+ const script=p?(margin<=3?'A close scoring baseline suggests a competitive game; drive-by-drive pace and formations are not yet verified.':'The baseline favors '+winner+', but possession-level game script is not verified.'):'A game script is unavailable without a supported projection.';
+ const risk=p?other+' can outperform the baseline through turnovers, explosive plays or lineup changes. The '+margin+'-point margin is not a calibrated confidence interval.':'Availability and tactical uncertainty remain.';
+ return outcome+'<section class="prediction-brief"><h3>Game analysis</h3>'+(insights.length?'<ul class="compact-insights">'+insights.slice(0,3).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p class="muted">Limited verified matchup evidence.</p>')+'<p class="note">'+esc(script)+'</p><p class="note"><strong>Risk:</strong> '+esc(risk)+'</p>'+(injury.length?'<p class="note"><strong>Injury watch:</strong> '+injury.map(x=>esc(x.name)+' ('+esc(x.status)+')').join(' · ')+'. See Injuries for details.</p>':'')+'</section>';
+}
+function modelAccuracyPanel(sp,g,p,e){
+ return '<section class="panel evidence-panel"><h2>Model & Accuracy</h2><p class="note">Technical status and data provenance; not game picks.</p>'+
+ '<details class="prediction-disclosure"><summary>Simulation & probability status</summary><p>Completed simulations: 0. Calibrated win probabilities and scoring intervals are unavailable. The current projected score is a scoring baseline, not a Monte Carlo result.</p></details>'+
+ predictionHistoryPanel(sp.id)+freeIntegrationPanel()+
+ '<details class="prediction-disclosure"><summary>Model details & data sources</summary><p>ESPN recent completed-game baseline where supported. '+esc(p?.method||'Projection unavailable.')+'</p><p>Last evidence update: '+(e?.updated?esc(new Date(e.updated).toLocaleString()):'Not verified')+'. No probabilities published without calibration.</p></details></section>';
+}
+function footballSnapshot(sp,g){
+ const x=playerLogsCache[sp.id+':'+g.id];
+ if(!x||x.status==='loading')return '<section class="prediction-brief"><h3>Football player trends</h3><p class="muted">Loading QB, RB, WR and TE game logs…</p></section>';
+ if(x.status!=='ready')return '<section class="prediction-brief"><h3>Football player trends</h3><p class="muted">Recent player records unavailable. See Players tab.</p></section>';
+ const positions=['QB','RB','WR','TE'],items=[];
+ for(const team of x.teams||[])for(const athlete of team.athletes||[]){
+  const pos=String(athlete.position||'').toUpperCase();
+  if(!positions.includes(pos))continue;
+  const categories=Object.entries(athlete.categories||{});
+  const metrics=new Map();
+  for(const [category,rows] of categories)for(const row of rows||[])for(const entry of row.entries||[]){
+   const m=playerStatMetric(category,entry);if(!m)continue;
+   const arr=metrics.get(m[0])||[];arr.push(m[1]);metrics.set(m[0],arr);
+  }
+  const preferred=pos==='QB'?['Passing yards','Passing TDs']:pos==='RB'?['Rushing yards','Receiving yards']:['Receiving yards','Receptions'];
+  const fields=preferred.filter(k=>metrics.has(k)&&metrics.get(k).length>=2).map(k=>({name:k,values:metrics.get(k)}));
+  if(!fields.length)continue;
+  items.push({team:team.team,name:athlete.name,pos,fields,samples:Math.max(...fields.map(f=>f.values.length))});
+ }
+ const chosen=positions.flatMap(pos=>items.filter(x=>x.pos===pos).sort((a,b)=>b.samples-a.samples).slice(0,2)).slice(0,8);
+ return '<section class="prediction-brief"><h3>Football player trends</h3><p class="note">Recent ESPN box scores only; historical averages, not matchup-adjusted projections.</p>'+
+ (chosen.length?chosen.map(x=>'<div class="player-log"><strong>'+esc(x.name)+'</strong> <small>'+esc(x.pos)+' · '+esc(x.team)+'</small><div class="player-log-meta">'+x.fields.map(f=>'<span>'+esc(f.name)+': <b>'+(f.values.reduce((a,b)=>a+b,0)/f.values.length).toFixed(1)+'</b> <small>('+f.values.length+' games)</small></span>').join('')+'</div></div>').join(''):'<p class="muted">No QB/RB/WR/TE samples with at least two recorded games yet. See Players tab.</p>')+
+ '<p class="note">Opponent positional coverage, confirmed starters and injury impact require further verification.</p></section>';
 }
 
 function technicalDetails(p,e,sp,g){return '<details class="technical-details"><summary>Model details and additional statistics</summary>'+(p?'<p>'+esc(p.method)+'</p>':'<p>Projection unavailable.</p>')+'<div class="panel evidence-panel">'+gameEvidencePanel(sp,g)+'</div></details>'}
