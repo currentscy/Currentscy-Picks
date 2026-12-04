@@ -20,9 +20,9 @@ function read(path,defaultValue){
  try{return JSON.parse(readFileSync(path,'utf8'))}catch{return defaultValue}
 }
 function mean(values){return values.reduce((a,b)=>a+b,0)/values.length}
-function recentGames(events,sport,teamId,before){
+function recentGames(events,sport,teamId,before,asOf=Date.now()){
  return events.filter(e=>e.sport===sport&&e.completed===true&&
-  Date.parse(e.scheduledStart)<before&&
+  Date.parse(e.scheduledStart)<Math.min(before,asOf)&&
   (e.teams||[]).length===2&&(e.teams||[]).some(t=>String(t.sourceTeamId)===String(teamId)))
   .sort((a,b)=>Date.parse(b.scheduledStart)-Date.parse(a.scheduledStart))
   .slice(0,8).flatMap(e=>{
@@ -34,7 +34,7 @@ function recentGames(events,sport,teamId,before){
   });
 }
 function gameEvidence(game,events,archive,quality,now){
- if(!['nfl','nba'].includes(game.sport)||game.completed)return null;
+ if(!(['nfl','nba','nhl','ncaa-football','ncaa-basketball','mlb'].includes(game.sport)||String(game.sport).startsWith('soccer-'))||game.completed)return null;
  const kickoff=Date.parse(game.start);
  if(!Number.isFinite(kickoff)||kickoff<=now||kickoff>now+4*86400000)return null;
  const away=game.teams?.find(t=>t.homeAway==='away');
@@ -42,9 +42,9 @@ function gameEvidence(game,events,archive,quality,now){
  const id=t=>String(t?.teamKey||'').split(':').pop();
  const awayId=id(away),homeId=id(home);
  if(!awayId||!homeId||!game.source?.eventId)return null;
- const ag=recentGames(events,game.sport,awayId,kickoff),hg=recentGames(events,game.sport,homeId,kickoff);
+ const ag=recentGames(events,game.sport,awayId,kickoff,now),hg=recentGames(events,game.sport,homeId,kickoff,now);
  if(ag.length<4||hg.length<4)return null;
- const maxAge=game.sport==='nfl'?24:14;
+ const maxAge=game.sport==='nfl'||game.sport==='ncaa-football'?24:String(game.sport).startsWith('soccer-')?45:game.sport==='ncaa-basketball'?18:14;
  if(now-Date.parse(ag[0].date)>maxAge*86400000||now-Date.parse(hg[0].date)>maxAge*86400000)return null;
  const awayScored=mean(ag.map(g=>g.scored)),homeScored=mean(hg.map(g=>g.scored));
  const awayAllowed=mean(ag.map(g=>g.allowed)),homeAllowed=mean(hg.map(g=>g.allowed));
@@ -85,7 +85,7 @@ function gameEvidence(game,events,archive,quality,now){
   limitations:[
    'Scoreboard data has one source only; not independently authenticated',
    'Individual injury, lineup and defensive matchups are not verified',
-   'Touchdown scorers and quarter/half winner probabilities unavailable from this dataset',
+   'Player event props, period markets and tactical assignments are unavailable from scoreboard data',
    'Recent scoring comparisons do not establish calibrated win probabilities'
   ]
  };
@@ -178,8 +178,13 @@ async function reviewEvidence(evidence){
 async function run(now=Date.now()){
  const slate=read(INPUTS.slate,{}),historic=read(INPUTS.history,{events:[]}),archive=read(INPUTS.archive,[]);
  const quality=read(INPUTS.quality,{}),before=read(INPUTS.prior,{reviews:[]});
- const pool=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now))
+ const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now))
   .filter(Boolean).sort((a,b)=>Date.parse(a.evidence.kickoff)-Date.parse(b.evidence.kickoff));
+ // Fairly cover sports/leagues rather than exhausting the hourly AI budget on NBA.
+ const sportCounts=new Map(),pool=all.filter(g=>{
+  const k=g.evidence.sport,n=sportCounts.get(k)||0;
+  if(n>=5)return false;sportCounts.set(k,n+1);return true;
+ });
  const existing=new Map((before.reviews||[]).filter(x=>x?.gameKey&&x?.hash&&x.status==='reviewed')
   .map(x=>[x.gameKey+':'+x.hash,x]));
  const reviewed=[],limit=20;
