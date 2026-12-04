@@ -164,6 +164,16 @@ def empirical_red_rate(games,league,start):
   "interval95":[round(max(0,center-extent),4),round(min(1,center+extent),4)],
   "scope":"observed red cards per completed match, not a named player's future red card odds"}
 def baseline(games,game):
+ # Same game can appear in both the historical scoreboard archive and the
+ # new detailed-event ledger. It must not count twice in team scoring rates.
+ unique={}
+ for row in games:
+  key=row.get("gameKey")
+  if not key:continue
+  prev=unique.get(key)
+  if prev is None or (row.get("eventCoverage")=="reported" and prev.get("eventCoverage")!="reported"):
+   unique[key]=row
+ games=list(unique.values())
  kick=parse_date(game["scheduledStart"]);pairs=game["teams"]
  by_team={}
  for side in ("away","home"):
