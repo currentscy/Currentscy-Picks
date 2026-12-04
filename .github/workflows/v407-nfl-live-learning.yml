@@ -8,8 +8,17 @@ on:
       - 'scripts/publish-research-ledger.py'
       - 'scripts/test_publish_research.py'
       - '.github/workflows/v407-nfl-live-learning.yml'
+  # Frequent observations around NFL game windows (UTC). GitHub Actions
+  # scheduling is best-effort and may be delayed; never invent missed states.
   schedule:
-    - cron: '*/15 * * * *'
+    - cron: '12 * * * *'        # hourly history reconciliation
+    - cron: '*/5 16-23 * * 0'  # Sunday afternoon/evening games
+    - cron: '*/5 0-6 * * 1'    # Sunday evening Pacific
+    - cron: '*/5 0-6 * * 2'    # Monday Night Football
+    - cron: '*/5 22-23 * * 4'  # Thursday pre-kickoff/early night
+    - cron: '*/5 0-6 * * 5'    # Thursday Night Football
+    - cron: '*/5 16-23 * * 6'  # Saturday late-season games
+    - cron: '*/5 0-5 * * 0'    # Saturday night Pacific
   workflow_dispatch:
 permissions:
   contents: write
@@ -32,6 +41,8 @@ jobs:
           python -m unittest discover -s scripts -p 'test_nfl_in_game.py' -v
           python -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - name: Capture source-attributed NFL state snapshots and real halftime updates
+        env:
+          CURRENTSCY_LIVE_POLL: ${{ startsWith(github.event.schedule, '*/5') && '1' || '0' }}
         run: python scripts/nfl-in-game.py
       - name: Verify overtime-inclusive season archive
         run: |
