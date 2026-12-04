@@ -1,4 +1,4 @@
-name: V4.0.2 NFL Monday rollover and AI foundation tests and backup
+name: V4.0.3 NFL last-game-final rollover and AI foundation tests and backup
 on:
   push:
     branches: [main]
@@ -20,7 +20,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v402-nfl-monday-lock-validation
+  group: v403-nfl-final-result-validation
   cancel-in-progress: true
 jobs:
   validate-and-backup:
@@ -57,14 +57,14 @@ jobs:
             throw Error('Untrusted model was promoted');
           console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
           JS
-      - name: Package V4.0.2 main-branch source backup
+      - name: Package V4.0.3 main-branch source backup
         run: |
-          mkdir -p /tmp/currentscy-v402
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v402 && tar -xf -)
-          cd /tmp/currentscy-v402
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.2-Backup.zip" .
+          mkdir -p /tmp/currentscy-v403
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v403 && tar -xf -)
+          cd /tmp/currentscy-v403
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.3-Backup.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.0.2-Backup
-          path: Currentscy-Picks-V4.0.2-Backup.zip
+          name: Currentscy-Picks-V4.0.3-Backup
+          path: Currentscy-Picks-V4.0.3-Backup.zip
           retention-days: 30
