@@ -25,8 +25,11 @@ IMMUTABLE={
  "live/nfl-forecasts.json":("forecastId",),
  "live/nfl-outcomes.json":("forecastId",),
  "live/nfl-games.json":("gameKey",),
+ "live/soccer-snapshots.json":("snapshotId",),
+ "live/soccer-forecasts.json":("forecastId",),
+ "live/soccer-games.json":("gameKey",),
 }
-TIME_KEYS=("generatedAt","collectedAt","updatedAt","asOf","lastRun","timestamp","sourceObservedAt")
+TIME_KEYS=("generatedAt","collectedAt","updatedAt","observedAt","asOf","lastRun","timestamp","sourceObservedAt")
 
 def git(*args, check=True):
  p=subprocess.run(["git",*args],cwd=ROOT,encoding="utf-8",capture_output=True)
