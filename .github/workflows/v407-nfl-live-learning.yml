@@ -1,4 +1,4 @@
-name: V4.0.7 NFL live replay, comeback trends and immutable halftime forecasts
+name: V4.0.8 NFL live replay, overtime-complete tendencies and immutable halftime forecasts
 on:
   push:
     branches: [main]
@@ -33,6 +33,20 @@ jobs:
           python -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - name: Capture source-attributed NFL state snapshots and real halftime updates
         run: python scripts/nfl-in-game.py
+      - name: Verify overtime-inclusive season archive
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base=Path('research-ledger/live')
+          finals=json.loads((base/'nfl-games.json').read_text())
+          audit=json.loads((base/'nfl-overtime-backfill.json').read_text())
+          ot=sum(len(g['teams']['away']['periods'])>4 for g in finals)
+          assert audit['overtimeFinalsIncluded']==ot
+          assert audit['completed'] is True
+          assert audit['failedDateRequests']==0
+          print({'finals':len(finals),'overtimeFinals':ot,'source':'single-source ESPN'})
+          PY
       - name: Verify each persisted live forecast is immutable and tied to a real checkpoint
         run: |
           python - <<'PY'
