@@ -4,6 +4,7 @@
  * are labeled, cacheable, non-calibrated, and never written back as numeric odds.
  */
 const ORIGIN='https://currentscy.github.io';
+const AI_REVISION='gemini35-verified-20261204';
 function response(data,status=200,allow=ORIGIN,age=0){
  return new Response(JSON.stringify(data),{status,headers:{
   'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':allow,
@@ -96,16 +97,24 @@ async function fromGroq(env,data){
 }
 async function fromGemini(env,data){
  if(!env.GEMINI_API_KEY)return null;
- const model=env.GEMINI_MODEL||'gemini-2.5-flash';
- if(!/^[a-z0-9._-]{3,80}$/i.test(model))throw Error('Invalid Gemini model');
- const r=await fetchLimited('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
-  method:'POST',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},
-  body:JSON.stringify({systemInstruction:{parts:[{text:POLICY}]},
-   contents:[{role:'user',parts:[{text:JSON.stringify(data)}]}],
-   generationConfig:{temperature:0.15,maxOutputTokens:1100,responseMimeType:'application/json'}})
- });
- if(!r.ok)throw Error('Gemini unavailable');
- return parseAnswer(((await r.json()).candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));
+ // Gemini 2.5 may appear in models.list yet return 404 on generation.
+ // The exact same account key generated successfully with 3.5 Flash-Lite.
+ const selected=env.GEMINI_MODEL||'gemini-3.5-flash-lite';
+ const candidates=[selected,'gemini-3.5-flash-lite'].filter((x,i,a)=>a.indexOf(x)===i);
+ for(const model of candidates){
+  if(!/^[a-z0-9._-]{3,80}$/i.test(model))continue;
+  const r=await fetchLimited('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
+   method:'POST',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},
+   body:JSON.stringify({systemInstruction:{parts:[{text:POLICY}]},
+    contents:[{role:'user',parts:[{text:JSON.stringify(data)}]}],
+    generationConfig:{temperature:0.15,maxOutputTokens:1200,responseMimeType:'application/json'}})
+  });
+  if(r.status===404)continue;
+  if(!r.ok)throw Error('Gemini inference unavailable');
+  const parsed=parseAnswer(((await r.json()).candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));
+  if(parsed)return parsed;
+ }
+ return null;
 }
 async function fromWorkersAI(env,data){
  if(!env.AI||typeof env.AI.run!=='function')return null;
@@ -124,7 +133,7 @@ export function withAIMatchup(worker){
   if(origin&&origin!==allow)return response({ok:false,error:'Origin not allowed'},403,allow);
   if(req.method==='OPTIONS')return response({},200,allow);
   if(path==='/ai-health')return req.method==='GET'?
-    response({ok:true,configured:configured(env),note:'Inference is not confirmed until a game analysis succeeds'},200,allow):
+    response({ok:true,revision:AI_REVISION,configured:configured(env),providers:{groq:!!env.GROQ_API_KEY,gemini:!!env.GEMINI_API_KEY,workersAI:!!env.AI},note:'Bindings do not prove inference; verify a successful game review.'},200,allow):
     response({ok:false,error:'Method not allowed'},405,allow);
   if(req.method!=='POST')return response({ok:false,error:'Method not allowed'},405,allow);
   if(origin!==allow)return response({ok:false,error:'Browser origin required'},403,allow);
