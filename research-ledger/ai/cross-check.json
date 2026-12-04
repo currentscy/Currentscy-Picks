@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T22:03:58.428629+00:00",
+  "generatedAt": "2026-12-04T22:18:57.186875+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n* **Missing Lineup/Injury Data:** The evidence contains no explicit mentions, fields, or tracking data regarding player lineups or injuries.\n* **Factual Inconsistencies & Data Discrepancies:** \n  * There is a direct contradiction regarding sport coverage. The `learningBySport` object only tracks NBA ($n=99$) and NHL ($n=101$), totaling 200 samples, completely omitting NFL data. However, the `recentForecasts` array lists entirely NFL games (`nfl:401873104`, etc.).\n  * Candidate models are unassessed (`scoredCandidatePredictions` is 0, and the paired sample size is 0), meaning performance evaluation is incomplete.\n* **Calibration Issues:** \n  * With a paired sample size of 0, actual outcomes cannot be systematically compared against predicted probabilities (`baselineProbability`), making true probability calibration unmeasurable from the provided data."
+      "analysis": "Based strictly on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** \n    *   The `learningBySport` record tracks data solely for the NBA ($n=99$) and NHL ($n=101$), totaling 200 records. However, the `recentForecasts` sample consists entirely of NFL games (`nfl:401873104` through `nfl:401873108`), revealing a structural mismatch between the sport categories being logged/evaluated and the sports active in the recent forecast stream.\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence contains no tracking, fields, or metadata regarding player lineups, injuries, or roster availability.\n*   **Calibration Issues:** \n    *   There is a severe evaluation pipeline failure regarding candidate models: `scoredCandidatePredictions` stands at 0 and the `pairedSample` size is 0, meaning candidate models are not being paired or scored against the baseline. \n    *   Out of 250 valid pregame predictions, 50 remain unscored despite 200 final outcomes being saved, indicating a lagging or broken reconciliation between saved outcomes and prediction evaluations."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Notes |\n|------|-------------|-------|\n| **Saved forecasts vs. valid predictions** | `savedForecasts: 250` matches `validPregamePredictions: 250` | Consistent. |\n| **Scored outcomes** | `savedFinalOutcomes: 200` matches `scoredBaselinePredictions: 200` | Consistent. |\n| **Unscored predictions** | `unscoredPredictions: 50` equals `valid"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
