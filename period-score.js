@@ -12,7 +12,7 @@ const config={
  ncaab:{name:"Men’s college basketball",unit:'points',labels:['Halftime','Final'],segments:2},
  soccer:{name:'Soccer',unit:'goals',labels:['Halftime','Full time'],segments:2},
  nhl:{name:'Hockey',unit:'goals',labels:['End P1','End P2','End P3 / Regulation'],segments:3},
- mlb:{name:'Baseball',unit:'runs',labels:['After 3 innings','After 6 innings','After 9 innings'],segments:9},
+ mlb:{name:'Baseball',unit:'runs',labels:Array.from({length:9},(_,i)=>'After '+(i+1)+' inning'+(i?'s':'')),segments:9},
  tennis:{name:'Tennis',unit:null,labels:['Set 1','Set 2','Deciding set (if needed)','Match result']},
  ufc:{name:'UFC',unit:null,labels:['Round 1','Round 2','Round 3','Rounds 4–5 (five-round bouts)','Fight result']}
 };
@@ -126,7 +126,7 @@ function build(sport,forecast=null,meta={}){
   return {sport,kind:'unavailable',rows:[],
    note:'Independent period prediction unavailable: at least three completed period-level games per team and opponent defense are required. No proportional estimates substituted.'};
  const ac=cumulative(model.periodAway),hc=cumulative(model.periodHome);
- const indexes=sport==='mlb'?[2,5,8]:Array.from({length:c.segments},(_,i)=>i);
+ const indexes=Array.from({length:c.segments},(_,i)=>i);
  const rows=indexes.map((idx,j)=>{
   const prev=j===0?0:indexes[j-1]+1;
   const periodAway=model.periodAway.slice(prev,idx+1).reduce((a,b)=>a+b,0);
