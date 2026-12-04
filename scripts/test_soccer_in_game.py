@@ -112,6 +112,25 @@ class SoccerStateTests(unittest.TestCase):
   self.assertEqual(len(conv),1)
   self.assertEqual(conv[0]["eventCoverage"],"unavailable")
   self.assertEqual(conv[0]["events"],[])
+ def test_historical_source_final_can_be_retrieved_for_card_learning_without_fake_live_forecast(self):
+  original={"gameKey":"soccer-england:654321","scheduledStart":"2026-10-10T19:00Z",
+   "complete":True,"teams":{"away":{"id":"11","score":2,"name":"A"},
+   "home":{"id":"22","score":1,"name":"H"}}}
+  converted=m.archived_as_scoreboard(original)
+  self.assertEqual(converted["id"],"654321")
+  self.assertEqual(converted["status"]["type"]["state"],"post")
+  self.assertTrue(converted["status"]["type"]["completed"])
+  self.assertEqual(converted["competitions"][0]["competitors"][0]["score"],"2")
+  row=m.normalize_match(converted,"eng.1",{"keyEvents":[red()]})
+  self.assertTrue(row["complete"])
+  self.assertIsNone(m.reforecast(row,history(),"2026-10-10T22:00:00Z"))
+ def test_duplicate_completed_results_cannot_double_count_team_baselines(self):
+  g=m.normalize_match(match(),"eng.1",{"keyEvents":[red()]})
+  h=history()
+  before=m.baseline(h,g)
+  copy={**h[0],"eventCoverage":"unavailable"}
+  after=m.baseline(h+[copy],g)
+  self.assertEqual(before,after)
  def test_clock_parsing_stoppage_time_and_unknown(self):
   self.assertEqual(m.minute("45+4'"),49)
   self.assertEqual(m.minute("76'"),76)
