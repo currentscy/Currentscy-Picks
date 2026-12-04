@@ -38,31 +38,41 @@ if(groqKey){
 if(geminiKey){
  const headers={'x-goog-api-key':geminiKey,'Content-Type':'application/json'};
  const models=await checked('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100',headers);
- const options=Array.isArray(models.body?.models)?models.body.models.filter(x=>
-  (x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>String(x.name||'').replace(/^models\//,'')):[];
+ const list=[...(models.body?.models||[])];
+ let token=models.body?.nextPageToken||'';
+ for(let page=0;page<2&&token;page++){
+  const next=await checked('https://generativelanguage.googleapis.com/v1beta/models?pageSize=100&pageToken='+encodeURIComponent(token),headers);
+  if(next.status!==200)break;
+  list.push(...(next.body?.models||[]));token=next.body?.nextPageToken||'';
+ }
+ const options=list.filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent'))
+  .map(x=>String(x.name||'').replace(/^models\\//,''));
  const original=process.env.GEMINI_MODEL||'gemini-2.5-flash-lite';
- const picked=[original,'gemini-2.5-flash-lite','gemini-2.5-flash','gemini-2.0-flash'].find(x=>options.includes(x));
+ const preferred=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.5-flash','gemini-3.6-flash'];
  result.gemini={modelListStatus:statusOnly(models),modelRequested:original,
   requestedModelAvailable:options.includes(original),
-  availablePreferredModels:options.filter(x=>/gemini-2.*(flash|pro)/i.test(x)).slice(0,12)};
- if(models.status===200&&picked){
+  availableRecentModels:options.filter(x=>/gemini-3[.\\d-]*(?:flash|pro)/i.test(x)).slice(0,25),
+  listedModelCount:options.length};
+ if(models.status===200){
   result.gemini.generationAttempts=[];
-  const variants=[picked,'gemini-2.5-flash'].filter((x,i,a)=>options.includes(x)&&a.indexOf(x)===i);
+  const variants=[...preferred,original].filter((x,i,a)=>options.includes(x)&&a.indexOf(x)===i).slice(0,4);
   for(const candidate of variants){
-   for(const version of ['v1beta','v1']){
-    const verify=await checked('https://generativelanguage.googleapis.com/'+version+'/models/'+candidate+':generateContent',headers,'POST',{
-     contents:[{parts:[{text:'Reply with OK only.'}]}],
-     generationConfig:{maxOutputTokens:70,temperature:0}
-    });
-    const attempt={model:candidate,apiVersion:version,status:statusOnly(verify),
-     answerPresent:!!verify.body?.candidates?.[0]?.content?.parts?.some(x=>x.text)};
-    result.gemini.generationAttempts.push(attempt);
-    if(attempt.answerPresent)break;
-   }
-   if(result.gemini.generationAttempts.some(x=>x.answerPresent))break;
+   const verify=await checked('https://generativelanguage.googleapis.com/v1beta/models/'+candidate+':generateContent',headers,'POST',{
+    contents:[{parts:[{text:'Reply with OK only.'}]}],
+    generationConfig:{maxOutputTokens:128,temperature:0}
+   });
+   const message=String(verify.body?.error?.message||'').toLowerCase();
+   const attempt={model:candidate,apiVersion:'v1beta',status:statusOnly(verify),
+    answerPresent:!!verify.body?.candidates?.[0]?.content?.parts?.some(x=>x.text),
+    reasonCategory:message.includes('no longer available')?'model_access_restricted':
+      message.includes('not found')?'model_not_available':
+      verify.status===429?'quota_or_rate_limit':
+      verify.status===403?'permission_restricted':null};
+   result.gemini.generationAttempts.push(attempt);
+   if(attempt.answerPresent)break;
   }
  }
-}else result.gemini={status:'not-configured-in-actions'};
+ }else result.gemini={status:'not-configured-in-actions'};
 console.log('Provider connection audit — status and model IDs only; no secrets or provider responses.');
 console.log(JSON.stringify(result,null,2));
 if(!result.existingCredentialsPresent.groq||!result.existingCredentialsPresent.gemini){
