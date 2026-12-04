@@ -1,0 +1,53 @@
+name: V4.0.7 NFL live replay, comeback trends and immutable halftime forecasts
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/nfl-in-game.py'
+      - 'scripts/test_nfl_in_game.py'
+      - 'scripts/publish-research-ledger.py'
+      - 'scripts/test_publish_research.py'
+      - '.github/workflows/v407-nfl-live-learning.yml'
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-research-write
+  cancel-in-progress: false
+jobs:
+  record-and-learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify historical game-state and provider-publishing invariants
+        run: |
+          python -m unittest discover -s scripts -p 'test_nfl_in_game.py' -v
+          python -m unittest discover -s scripts -p 'test_publish_research.py' -v
+      - name: Capture source-attributed NFL state snapshots and real halftime updates
+        run: python scripts/nfl-in-game.py
+      - name: Verify each persisted live forecast is immutable and tied to a real checkpoint
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          base=Path('research-ledger/live')
+          forecast=json.loads((base/'nfl-forecasts.json').read_text())
+          ids=[x['forecastId'] for x in forecast]
+          assert len(ids)==len(set(ids)),'replayed forecast ID duplication'
+          for f in forecast:
+            assert f['checkpoint'] in ('halftime','q3')
+            assert f['predictedAt']>=f['scheduledStart']
+            assert f['calibrated'] is False
+            assert all(f['atCheckpoint'][k]+f['remainingProjection'][k]==f['revisedFinal'][k] for k in ('home','away'))
+          print({'reforecasts':len(ids),'source':'single-source ESPN','calibrated':False})
+          PY
+      - name: Publish append-only NFL game-state ledger to main without lost updates
+        run: python scripts/publish-research-ledger.py
