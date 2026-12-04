@@ -39,6 +39,37 @@ def raw(event):
   "type":{"name":event["status"],"completed":event["complete"]}},
   "competitions":[{"competitors":cs}]}
 class NFLLearningTests(unittest.TestCase):
+ def test_overtime_loss_counts_as_actual_lost_lead_without_corrupting_q4_margin(self):
+  # Ravens-style scenario: lead at half / end Q3, ties in regulation,
+  # loses in OT. Q4 performance must exclude overtime points.
+  g=complete("ot-601",aq=(10,7,3,0,0),hq=(3,0,7,10,3))
+  self.assertTrue(m.valid_final(g))
+  row=m.game_metrics(g)[0]
+  self.assertEqual(row["halftimeMargin"],14)
+  self.assertEqual(row["endQ3Margin"],10)
+  self.assertEqual(row["regulationMargin"],0)
+  self.assertEqual(row["finalMargin"],-3)
+  self.assertTrue(row["overtimeGame"])
+  self.assertTrue(row["lostInOvertime"])
+  self.assertTrue(row["leadAtHalfLost"])
+  self.assertTrue(row["leadAfterQ3Lost"])
+  self.assertEqual(row["q4Differential"],-10)
+  self.assertEqual(row["half2Differential"],-7)
+  self.assertEqual(row["overtimeDifferential"],-3)
+  p=m.profiles([g])["1"]
+  self.assertEqual(p["overtimeGames"],1)
+  self.assertEqual(p["overtimeLosses"],1)
+  self.assertEqual(p["regulationHalftimeLeadsLost"],0)
+ def test_true_overtime_boxscore_is_normalized_and_accepted_as_a_final(self):
+  g=complete("overtime",aq=(7,0,3,3,3),hq=(0,7,0,6,0))
+  rawGame=raw(g)
+  actual=m.normalize(rawGame,"2026-12-04T20:00:00Z")
+  self.assertIsNotNone(actual)
+  self.assertTrue(m.valid_final(actual))
+  self.assertEqual(actual["teams"]["away"]["score"],16)
+  self.assertEqual(len(actual["teams"]["away"]["periods"]),5)
+  self.assertIsNone(m.checkpoint_forecast(actual,m.history() if hasattr(m,"history") else [],
+   "2026-12-04T21:00:00Z"))
  def test_late_comebacks_and_collapses_are_actual_observed_game_outcomes(self):
   g=complete("101",aq=(14,10,0,0),hq=(0,3,7,21))
   stats=m.game_metrics(g)
