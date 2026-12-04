@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "V3.7.6",
-  "generatedAt": "2026-12-04T20:07:13.860Z",
+  "generatedAt": "2026-12-04T20:10:12.308Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 8,
+  "newReviewsAttempted": 7,
   "eligibleGames": 15,
-  "successfulAIReviews": 8,
+  "successfulAIReviews": 15,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -603,6 +603,511 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937100",
+      "gameId": "401937100",
+      "kickoff": "2026-12-07T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "fadfcc0fbde99dfd6908",
+      "reviewedAt": "2026-12-04T20:09:52.235Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Minnesota Timberwolves conditional advantage based on model projection",
+        "what": "Numerical baseline projects Minnesota Timberwolves scoring 113 points compared to LA Clippers scoring 106 points, with defensive projections at 112 for home and 106 for away",
+        "where": "LA Clippers averaging 105.75 PPG against Minnesota Timberwolves allowing 107.125 PPG, while Minnesota Timberwolves averaging 115 PPG against LA Clippers allowing 111.625 PPG",
+        "when": "2026-12-07T00:00:00.000Z kickoff; quarter/half and possession timing unavailable",
+        "why": "Minnesota Timberwolves historical scoring of 115 PPG exceeds LA Clippers allowed average of 111.625 PPG, while LA Clippers scoring 105.75 PPG trails Minnesota Timberwolves allowed average of 107.125 PPG",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937100",
+        "gameKey": "nba:401937100",
+        "kickoff": "2026-12-07T00:00:00.000Z",
+        "away": {
+          "id": "12",
+          "name": "LA Clippers"
+        },
+        "home": {
+          "id": "16",
+          "name": "Minnesota Timberwolves"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T03:30Z",
+          "homeLatest": "2026-12-03T03:30Z"
+        },
+        "matchup": {
+          "awayScored": 105.75,
+          "homeScored": 115,
+          "awayAllowed": 111.625,
+          "homeAllowed": 107.125
+        },
+        "projection": {
+          "awayScore": 106,
+          "homeScore": 113,
+          "defensive": {
+            "away": 106,
+            "home": 112
+          }
+        },
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-04T08:16:12.790Z",
+          "homeWinBaseline": 0.75,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937101",
+      "gameId": "401937101",
+      "kickoff": "2026-12-07T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "f014626b69dd06844273",
+      "reviewedAt": "2026-12-04T20:09:53.513Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Los Angeles Lakers conditional advantage",
+        "what": "Numerical baseline projects Los Angeles Lakers scoring 113 and Oklahoma City Thunder scoring 110, while defensive sensitivity projects 113 for away and 107 for home",
+        "where": "Los Angeles Lakers average 107.875 PPG against Oklahoma City Thunder defense allowing 117.125 PPG, while Oklahoma City Thunder averages 113.5 PPG against Los Angeles Lakers defense allowing 106 PPG",
+        "when": "Date is 2026-12-07T00:00:00.000Z; quarter/half and possession timing unavailable",
+        "why": "Derived from observed scoring histories of 107.875 PPG for away and 113.5 PPG for home against respective opponent defensive allowances",
+        "risks": "Scoreboard data has one source only; not independently authenticated",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937101",
+        "gameKey": "nba:401937101",
+        "kickoff": "2026-12-07T00:00:00.000Z",
+        "away": {
+          "id": "13",
+          "name": "Los Angeles Lakers"
+        },
+        "home": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T01:00Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 107.875,
+          "homeScored": 113.5,
+          "awayAllowed": 106,
+          "homeAllowed": 117.125
+        },
+        "projection": {
+          "awayScore": 113,
+          "homeScore": 110,
+          "defensive": {
+            "away": 113,
+            "home": 107
+          }
+        },
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-04T08:16:12.790Z",
+          "homeWinBaseline": 0.42645751622379663,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937102",
+      "gameId": "401937102",
+      "kickoff": "2026-12-07T02:00:00.000Z",
+      "sport": "nba",
+      "hash": "b8f9a05a8f152f044255",
+      "reviewedAt": "2026-12-04T20:09:56.111Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Denver Nuggets model-favored conditional advantage",
+        "what": "The numerical model projects a baseline score of 112 for Denver and 109 for Sacramento, with matching defensive projections of 112 and 109.",
+        "where": "Sacramento averages 103.625 PPG against Denver's 114.75 PPG allowed, while Denver averages 108.875 PPG against Sacramento's 115.875 PPG allowed.",
+        "when": "Game kickoff is 2026-12-07T02:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Projections and scoring histories reflect recent performance trends where Sacramento scores 103.625 and allows 115.875, while Denver scores 108.875 and allows 114.75.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937102",
+        "gameKey": "nba:401937102",
+        "kickoff": "2026-12-07T02:00:00.000Z",
+        "away": {
+          "id": "23",
+          "name": "Sacramento Kings"
+        },
+        "home": {
+          "id": "7",
+          "name": "Denver Nuggets"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T02:00Z",
+          "homeLatest": "2026-12-03T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 103.625,
+          "homeScored": 108.875,
+          "awayAllowed": 115.875,
+          "homeAllowed": 114.75
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 112,
+          "defensive": {
+            "away": 109,
+            "home": 112
+          }
+        },
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-04T08:16:12.790Z",
+          "homeWinBaseline": 0.75,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937103",
+      "gameId": "401937103",
+      "kickoff": "2026-12-08T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "69f5a59700b627db79cf",
+      "reviewedAt": "2026-12-04T20:09:57.417Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Miami Heat",
+        "what": "Baseline projected 119 vs 114; defensive sensitivity gives 118 vs 114, a 4-point advantage for Heat.",
+        "where": "Heat attack 119.25   Pacers allowed 117.875; Pacers attack 114.625   Heat allowed 113.625.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Heat's higher scoring average and Pacers' lower defensive rating support projected advantage.",
+        "risks": "Scoreboard data from single source; no independent verification; injuries, lineups, matchups unverified.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937103",
+        "gameKey": "nba:401937103",
+        "kickoff": "2026-12-08T00:00:00.000Z",
+        "away": {
+          "id": "14",
+          "name": "Miami Heat"
+        },
+        "home": {
+          "id": "11",
+          "name": "Indiana Pacers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T00:30Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 119.25,
+          "homeScored": 114.625,
+          "awayAllowed": 113.625,
+          "homeAllowed": 117.875
+        },
+        "projection": {
+          "awayScore": 119,
+          "homeScore": 114,
+          "defensive": {
+            "away": 118,
+            "home": 114
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937104",
+      "gameId": "401937104",
+      "kickoff": "2026-12-08T00:30:00.000Z",
+      "sport": "nba",
+      "hash": "7f9be3fb8901a5f75999",
+      "reviewedAt": "2026-12-04T20:10:03.809Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Toronto Raptors conditional advantage based on model projection",
+        "what": "Numerical baseline projects Toronto Raptors 111, Charlotte Hornets 109, with defensive sensitivity aligning closely to the projected totals at 111 and 109 respectively.",
+        "where": "Charlotte Hornets average 107.75 PPG against Toronto Raptors defense allowing 109.5 PPG; Toronto Raptors average 110.25 PPG against Charlotte Hornets defense allowing 111.5 PPG.",
+        "when": "Game date is 2026-12-08T00:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Scoring history shows Charlotte Hornets averaging 107.75 PPG and allowing 111.5 PPG, while Toronto Raptors average 110.25 PPG and allow 109.5 PPG against their respective opponents.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937104",
+        "gameKey": "nba:401937104",
+        "kickoff": "2026-12-08T00:30:00.000Z",
+        "away": {
+          "id": "30",
+          "name": "Charlotte Hornets"
+        },
+        "home": {
+          "id": "28",
+          "name": "Toronto Raptors"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T00:30Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 107.75,
+          "homeScored": 110.25,
+          "awayAllowed": 111.5,
+          "homeAllowed": 109.5
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 111,
+          "defensive": {
+            "away": 109,
+            "home": 111
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937105",
+      "gameId": "401937105",
+      "kickoff": "2026-12-08T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "a10c514d35135f244482",
+      "reviewedAt": "2026-12-04T20:10:08.415Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Chicago Bulls conditional numerical baseline advantage",
+        "what": "The numerical model projects a baseline score of 116 for the home team and 110 for the away team, reflecting a defensive sensitivity favoring the Chicago Bulls.",
+        "where": "Brooklyn Nets average 109.5 PPG against Chicago Bulls allowing 110.5 PPG, while Chicago Bulls average 113.75 PPG against Brooklyn Nets allowing 118.625 PPG based on the provided sample.",
+        "when": "Game kickoff is scheduled for 2026-12-08T01:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "The projection ties to the observed scoring history where Chicago Bulls hold a higher scoring average (113.75 PPG) compared to Brooklyn Nets (109.5 PPG), paired with defensive metrics where Brooklyn allows 118.625 PPG.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937105",
+        "gameKey": "nba:401937105",
+        "kickoff": "2026-12-08T01:00:00.000Z",
+        "away": {
+          "id": "17",
+          "name": "Brooklyn Nets"
+        },
+        "home": {
+          "id": "4",
+          "name": "Chicago Bulls"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T01:00Z",
+          "homeLatest": "2026-12-04T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 109.5,
+          "homeScored": 113.75,
+          "awayAllowed": 118.625,
+          "homeAllowed": 110.5
+        },
+        "projection": {
+          "awayScore": 110,
+          "homeScore": 116,
+          "defensive": {
+            "away": 110,
+            "home": 116
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937106",
+      "gameId": "401937106",
+      "kickoff": "2026-12-08T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "24064f195eb69116e079",
+      "reviewedAt": "2026-12-04T20:10:12.308Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Golden State Warriors or New Orleans Pelicans conditional advantage",
+        "what": "Numerical baseline projects 109 to 113 with defensive sensitivity balancing at 109 for away and 113 for home.",
+        "where": "Golden State averages 101.125 PPG against New Orleans allowing 116.875 PPG, while New Orleans averages 111.125 PPG against Golden State allowing 115.375 PPG.",
+        "when": "2026-12-08T01:00:00.000Z kickoff; quarter/half and possession timing unavailable.",
+        "why": "Observed scoring history shows away scoring 101.125 and home scoring 111.125 against respective opponent defenses.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937106",
+        "gameKey": "nba:401937106",
+        "kickoff": "2026-12-08T01:00:00.000Z",
+        "away": {
+          "id": "9",
+          "name": "Golden State Warriors"
+        },
+        "home": {
+          "id": "3",
+          "name": "New Orleans Pelicans"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-02T03:00Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 101.125,
+          "homeScored": 111.125,
+          "awayAllowed": 115.375,
+          "homeAllowed": 116.875
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 113,
+          "defensive": {
+            "away": 109,
+            "home": 113
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
