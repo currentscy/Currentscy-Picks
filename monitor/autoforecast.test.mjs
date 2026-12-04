@@ -11,7 +11,7 @@ test('forecasts have valid normalized probabilities',()=>{const p=forecastSoccer
 test('single-day ESPN requests, immutable snapshots and no range parameters',async()=>{
  const seen=new Set(),urls=[];
  const db={prepare(){return {bind(id){return {async run(){if(seen.has(id))return {meta:{changes:0}};seen.add(id);return {meta:{changes:1}}}}}}}};
- const fetcher=async url=>{urls.push(url);const date=url.match(/dates=(\\d{8})/)?.[1];assert.match(url,/dates=\\d{8}&limit=500/);return {ok:true,json:async()=>({events:date>='20261204'?[future]:history})}};
+ const fetcher=async url=>{urls.push(url);const date=url.match(/dates=(\d{8})/)?.[1];assert.match(url,/dates=\d{8}&limit=500/);return {ok:true,json:async()=>({events:date>='20261204'?[future]:history})}};
  const args={fetcher,now,leagues:['soccer/esp.1']};
  assert.equal((await createPregameSnapshots({PREDICTIONS_DB:db},args)).created,1);
  assert.equal((await createPregameSnapshots({PREDICTIONS_DB:db},args)).created,0);
@@ -22,5 +22,5 @@ test('ESPN 400 errors identify league and date',async()=>{
  const fetcher=async()=>({ok:false,status:400});
  const r=await createPregameSnapshots({PREDICTIONS_DB:db},{fetcher,now,leagues:['soccer/eng.1']});
  assert.equal(r.failedLeagues.length,1);
- assert.match(r.failedLeagues[0].error,/soccer\\/eng\\.1 dates=\\d{8} HTTP 400/);
+ assert.match(r.failedLeagues[0].error,/soccer\/eng\.1 dates=\d{8} HTTP 400/);
 });
