@@ -1588,10 +1588,10 @@ function aiMatchupPanel(sp,g,p,e){
      'Scored historic forecasts unavailable':research.scoredForecasts+' historic forecasts scored (not independent source confirmation)')+'</span>'+
   (archiveReview?'<span>GitHub review generated '+esc(new Date(archiveReview.reviewedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))+' PT</span>':'')+
   researchProjection+'</div>';
- const period=quarter.length?'<details class="ai5w-period"><summary>Quarter and half scoring leans</summary>'+
+ const period=quarter.length?'<details class="ai5w-period"><summary>Cumulative scoring checkpoints</summary>'+
   '<div class="ai5w-period-grid">'+quarter.map(x=>'<div><b>'+esc(x.label)+'</b><span>'+
    esc(x.lean)+' · '+x.away+'–'+x.home+'</span></div>').join('')+'</div>'+
-  '<p class="v328-note">Historical-quarter allocation only. These are not calibrated quarter or half winner probabilities.</p></details>':'';
+  '<p class="v328-note">Running end-of-period totals from historical quarter shares, not independently calibrated quarter/half forecasts.</p></details>':'';
  return '<section class="v328-panel ai5w-panel"><div class="ai5w-header"><h2>Why this prediction?</h2>'+
   '<small>'+status+'</small></div>'+
   '<div class="ai5w-baseline"><h3>Data-backed five questions</h3>'+baseRows+'</div>'+researchBanner+period+aiRows+
