@@ -483,35 +483,38 @@ let nflPlayerActiveRequests=0;
 function nflPlayerPump(){
  while(nflPlayerActiveRequests<8&&nflPlayerQueue.length){
   const item=nflPlayerQueue.shift();nflPlayerActiveRequests++;
-  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
-  fetch(item.url,{headers:{Accept:'application/json'},signal:controller.signal}).then(r=>{if(!r.ok)throw Error('ESPN '+r.status);return r.json()}).then(item.resolve,item.reject).finally(()=>{clearTimeout(timeout);nflPlayerActiveRequests--;nflPlayerPump()});
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  fetch(item.url,{headers:{Accept:'application/json'},signal:controller.signal})
+   .then(r=>{if(!r.ok)throw Error('ESPN '+r.status);return r.json()})
+   .then(item.resolve,item.reject)
+   .finally(()=>{clearTimeout(timeout);nflPlayerActiveRequests--;nflPlayerPump()});
  }
 }
-function nflPlayerJSON(url){
+function nflPlayerJSON(url,priority=0){
  const cached=nflPlayerRequestCache.get(url);
- if(cached&&Date.now()-cached.at<20*60*1000)return cached.promise;
- const promise=new Promise((resolve,reject)=>{nflPlayerQueue.push({url,resolve,reject});nflPlayerPump()});
+ if(cached&&Date.now()-cached.at<10*60*1000)return cached.promise;
+ let resolve,reject;
+ const promise=new Promise((ok,fail)=>{resolve=ok;reject=fail});
  const stored=promise.catch(e=>{nflPlayerRequestCache.delete(url);throw e});
  nflPlayerRequestCache.set(url,{at:Date.now(),promise:stored});
+ // Schedules before game summaries; optional roster/depth/injury feeds last.
+ // Sorting the waiting queue prevents a few teams from starving the rest.
+ nflPlayerQueue.push({url,resolve,reject,priority});
+ nflPlayerQueue.sort((a,b)=>b.priority-a.priority);
+ nflPlayerPump();
  return stored;
 }
-async function nflPlayerTeamHistory(team,cutoff){
+async function nflPlayerTeamHistory(team,cutoff,onProgress=()=>{}){
  const id=String(team.id),startDate=new Date(cutoff),season=startDate.getUTCFullYear()-(startDate.getUTCMonth()<3?1:0);
  const cacheKey=id+':'+season,old=nflPlayerDataCache.get(cacheKey);
- if(old&&Date.now()-old.updated<20*60*1000)return old.data;
+ if(old&&Date.now()-old.updated<10*60*1000){onProgress('schedule');onProgress('planned',old.data.games.length);onProgress('summary',old.data.games.length);return old.data}
  const base='https://site.api.espn.com/apis/site/v2/sports/football/nfl/';
  const data={id,name:team.name,games:[],depth:[],rosterIds:[],error:''};
- const rosterPos=new Map();
+ let fixtures=[];
  try{
-  const roster=await nflPlayerJSON(base+'teams/'+encodeURIComponent(id)+'/roster');
-  const groups=Array.isArray(roster.athletes)?roster.athletes:[];
-  for(const group of groups)for(const a of (Array.isArray(group.items)?group.items:group.id?[group]:[])){
-   if(a.id){data.rosterIds.push(String(a.id));rosterPos.set(String(a.id),a.position?.abbreviation||a.position?.name||'')}
-  }
- }catch{/* Unavailable roster is disclosed through reduced eligibility confidence. */}
- try{
-  const schedule=await nflPlayerJSON(base+'teams/'+encodeURIComponent(id)+'/schedule?season='+season);
-  const fixtures=(schedule.events||[]).filter(ev=>{
+  // Never block on roster or depth-chart metadata before checking game history.
+  const schedule=await nflPlayerJSON(base+'teams/'+encodeURIComponent(id)+'/schedule?season='+season,2);
+  fixtures=(schedule.events||[]).filter(ev=>{
    const comp=ev.competitions?.[0]?.competitors||[];
    return comp.some(c=>String(c.team?.id)===id)&&
     (ev.status?.type?.completed||ev.competitions?.[0]?.status?.type?.completed)&&
@@ -519,13 +522,16 @@ async function nflPlayerTeamHistory(team,cutoff){
   }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
   const seen=new Set();
   const past=fixtures.filter(ev=>{if(seen.has(String(ev.id)))return false;seen.add(String(ev.id));return true}).slice(0,10);
+  onProgress('schedule');
+  onProgress('planned',past.length);
   const summaries=await Promise.all(past.map(async ev=>{
-   try{return {ev,summary:await nflPlayerJSON(base+'summary?event='+encodeURIComponent(ev.id))}}catch{return null}
+   try{return {ev,summary:await nflPlayerJSON(base+'summary?event='+encodeURIComponent(ev.id),1)}}
+   catch{return null}
+   finally{onProgress('summary')}
   }));
   for(const item of summaries.filter(Boolean)){
    const parsed=window.NFLPlayerPicks.parseBox(item.summary);
    const players=parsed.find(p=>p.teamId===id)?.players||[];
-   for(const p of players)if(!p.pos&&rosterPos.has(p.id))p.pos=rosterPos.get(p.id);
    if(!players.length)continue;
    const allowed={};
    for(const side of parsed.filter(p=>p.teamId!==id))for(const p of side.players){
@@ -537,12 +543,30 @@ async function nflPlayerTeamHistory(team,cutoff){
    }
    data.games.push({date:item.ev.date,gameId:String(item.ev.id),players,allowed});
   }
- }catch(e){data.error=String(e?.message||e).slice(0,120)}
- try{
-  const depth=await nflPlayerJSON(base+'teams/'+encodeURIComponent(id)+'/depthcharts');
-  data.depth=window.NFLPlayerPicks.depthRoles(depth);
- }catch{data.depth=[]}
- if(data.games.length>=8)nflPlayerDataCache.set(cacheKey,{updated:Date.now(),data});
+ }catch(e){
+  data.error=String(e?.message||e).slice(0,120);
+  onProgress('schedule');
+ }
+ // Metadata is only requested for teams with sufficient usable player history.
+ // These lower-priority requests may fail; that is never treated as verified status.
+ if(data.games.length>=8){
+  const [depthResult,rosterResult]=await Promise.allSettled([
+   nflPlayerJSON(base+'teams/'+encodeURIComponent(id)+'/depthcharts',0),
+   nflPlayerJSON(base+'teams/'+encodeURIComponent(id)+'/roster',0)
+  ]);
+  if(depthResult.status==='fulfilled'){
+   data.depth=window.NFLPlayerPicks.depthRoles(depthResult.value);
+  }
+  if(rosterResult.status==='fulfilled'){
+   const groups=Array.isArray(rosterResult.value.athletes)?rosterResult.value.athletes:[];
+   const rosterPos=new Map();
+   for(const group of groups)for(const a of (Array.isArray(group.items)?group.items:group.id?[group]:[])){
+    if(a.id){data.rosterIds.push(String(a.id));rosterPos.set(String(a.id),a.position?.abbreviation||a.position?.name||'')}
+   }
+   for(const g of data.games)for(const p of g.players)if(!p.pos&&rosterPos.has(p.id))p.pos=rosterPos.get(p.id);
+  }
+  nflPlayerDataCache.set(cacheKey,{updated:Date.now(),data});
+ }
  return data;
 }
 function nflWeeklySlate(){
@@ -559,7 +583,7 @@ async function loadNFLPlayerBoard(slate){
  const generation=nflPlayerLoadGeneration;
  const key=slate.map(g=>String(g.id)).sort().join('|');
  if(nflPlayerBoardCache.key===key&&(nflPlayerBoardCache.status==='loading'||(nflPlayerBoardCache.status==='ready'||nflPlayerBoardCache.status==='error')&&Date.now()-nflPlayerBoardCache.updated<15*60*1000))return;
- nflPlayerBoardCache={key,status:'loading',picks:[],loaded:0,total:0,updated:Date.now()};
+ nflPlayerBoardCache={key,status:'loading',picks:[],loaded:0,total:0,schedules:0,reports:0,plannedReports:0,updated:Date.now()};
  const pairs=new Map(),fixtures=[];
  for(const g of slate){
   const competitors=g.competitors||[];
@@ -571,16 +595,37 @@ async function loadNFLPlayerBoard(slate){
  }
  nflPlayerBoardCache.total=pairs.size;
  if(state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')queueMicrotask(()=>{if(nflPlayerBoardCache.key===key&&nflPlayerLoadGeneration===generation&&nflPlayerBoardCache.status==='loading')render()});
+ const progress=(kind,count=0)=>{
+  const b=nflPlayerBoardCache;
+  if(b.key!==key||nflPlayerLoadGeneration!==generation||b.status!=='loading')return;
+  if(kind==='schedule')b.schedules++;
+  if(kind==='planned')b.plannedReports+=count;
+  if(kind==='summary')b.reports++;
+  if((kind==='schedule'||(kind==='summary'&&b.reports%5===0))&&state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')render();
+ };
+ let deadline;
  try{
-  const people=loadNFLPersonnel(slate).catch(()=>{});
-  const outcomes=await Promise.allSettled([...pairs.values()].map(async t=>{
-   try{return await nflPlayerTeamHistory(t,slate[0].date)}finally{
-    if(nflPlayerBoardCache.key===key&&nflPlayerLoadGeneration===generation){nflPlayerBoardCache.loaded++;if((nflPlayerBoardCache.loaded===1||nflPlayerBoardCache.loaded%2===0)&&state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')render()}
+  // Low-priority personnel fetches cannot block the game-history phase.
+  const personnelPromise=loadNFLPersonnel(slate).catch(()=>{});
+  const teamTasks=[...pairs.values()].map(async t=>{
+   try{return await nflPlayerTeamHistory(t,slate[0].date,progress)}
+   finally{
+    if(nflPlayerBoardCache.key===key&&nflPlayerLoadGeneration===generation&&nflPlayerBoardCache.status==='loading'){
+     nflPlayerBoardCache.loaded++;
+     if(state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')render();
+    }
    }
-  }));
+  });
+  // Fail closed rather than showing an endless spinner if ESPN is unavailable.
+  const resultsPromise=Promise.allSettled(teamTasks);
+  const outcomes=await Promise.race([resultsPromise,new Promise((_,reject)=>{
+   deadline=setTimeout(()=>reject(Error('ESPN team histories did not finish within 90 seconds. Retry NFL Player Picks; incomplete data was not used.')),90000);
+  })]);
   const results=outcomes.filter(x=>x.status==='fulfilled').map(x=>x.value);
-  if(!results.some(t=>t.games?.length))throw Error('No completed NFL player box scores were returned by ESPN. Retry when game history is available.');
-  await people;
+  if(!results.some(t=>t.games?.length))throw Error('No completed 2026 NFL player box scores were returned by ESPN. Retry when game history is available.');
+  // Accept verified personnel already received, but stop waiting after 4 seconds.
+  // If injury/depth data are absent, the ranking engine applies its stricter filters.
+  await Promise.race([personnelPromise,new Promise(resolve=>setTimeout(resolve,4000))]);
   const teams=new Map(results.map(t=>[String(t.id),t]));
   const personnel=Object.fromEntries(fixtures.map(g=>[g.id,nflPersonnelCache[g.id]]));
   const outcome=window.NFLPlayerPicks.candidates({fixtures,teams,personnel,now:Date.now()});
@@ -588,8 +633,8 @@ async function loadNFLPlayerBoard(slate){
   nflPlayerBoardCache={key,status:'ready',picks:outcome.picks,qualified:outcome.qualified,loaded:outcomes.length,total:outcomes.length,updated:Date.now(),missing:results.filter(t=>t.games.length<8).length+outcomes.filter(x=>x.status==='rejected').length,failed:outcomes.filter(x=>x.status==='rejected').length};
  }catch(error){
   if(nflPlayerBoardCache.key!==key||nflPlayerLoadGeneration!==generation)return;
-  nflPlayerBoardCache={key,status:'error',picks:[],error:String(error?.message||error).slice(0,160),updated:Date.now()};
- }
+  nflPlayerBoardCache={key,status:'error',picks:[],error:String(error?.message||error).slice(0,200),updated:Date.now(),loaded:nflPlayerBoardCache.loaded,total:nflPlayerBoardCache.total};
+ }finally{if(deadline)clearTimeout(deadline)}
  if(state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')render();
 }
 function nflPlayerBoardHTML(){
@@ -599,7 +644,7 @@ function nflPlayerBoardHTML(){
   if(!scheduleHealth.nfl||scheduleHealth.nfl.status==='loading')return '<section class="panel"><strong>Loading NFL schedule</strong><p class="muted">Finding this week\'s upcoming games before checking player history.</p></section>';
   return '<section class="panel"><strong>No upcoming NFL player markets found</strong><p class="muted">No future games were found in the currently available 14-day NFL schedule.'+(scheduleHealth.nfl.failedDays?.length?' Some schedule dates could not be checked.':'')+'</p><button type="button" data-nfl-retry>Retry NFL Player Picks</button></section>';
  }
- if(b.status==='loading')return '<section class="panel"><strong>Analyzing NFL player matchups</strong><p class="muted">'+(b.total?b.loaded+' of '+b.total+' team histories loaded':'Preparing the NFL matchups')+' · 2026 game statistics and availability</p></section>';
+ if(b.status==='loading')return '<section class="panel"><strong>Analyzing NFL player matchups</strong><p class="muted">'+(b.total?b.schedules+' of '+b.total+' team schedules checked · '+b.reports+' of '+(b.plannedReports||'pending')+' game reports processed · '+b.loaded+' team histories finished':'Preparing the NFL matchups')+'</p><p class="muted">2026 completed game logs · remaining source requests are checked separately; unavailable feeds will be reported.</p></section>';
  if(b.status==='error')return '<section class="panel"><strong>Player evidence unavailable</strong><p class="muted">'+esc(b.error||'Could not load NFL player data.')+'</p><button type="button" data-nfl-retry>Retry NFL Player Picks</button></section>';
  const rows=b.picks||[];
  const note=(b.failed?'<p class="muted">'+b.failed+' team histories could not be loaded. Results may be incomplete.</p>':'')+'<p class="note">Ranked by recent hit rates, usage, depth and opponent data. These rankings are not guaranteed outcomes or calibrated probabilities.</p>';
