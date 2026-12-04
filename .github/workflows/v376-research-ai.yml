@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/research-ai-review.mjs'
+      - 'scripts/nfl-season-backfill.py'
+      - 'scripts/test_nfl_season_backfill.py'
       - 'scripts/test_research_ai_review.mjs'
       - 'scripts/publish-research-ledger.py'
       - 'scripts/test_publish_research.py'
@@ -36,11 +38,14 @@ jobs:
       - name: Verify existing immutable research data and AI evidence gates
         run: |
           python -m unittest discover -s scripts -p 'test_publish_research.py'
+          python -m unittest discover -s scripts -p 'test_nfl_season_backfill.py'
           node --check scripts/research-ai-review.mjs
           node --test scripts/test_research_ai_review.mjs
           node --check research-ledger-bridge.js
           node --test scripts/test_research_bridge.cjs
           node --test ai-matchup.test.mjs
+      - name: Backfill NFL regular-season finals to prevent under-sampled team predictions
+        run: python scripts/nfl-season-backfill.py
       - name: Ask Gemini/Groq to review upcoming NBA/NFL games using saved ESPN evidence
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
