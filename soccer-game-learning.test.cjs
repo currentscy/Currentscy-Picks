@@ -59,6 +59,6 @@ test('XSS is escaped from team names and event text',()=>{
 });
 test('missing data does not fabricate named-player odds or events',()=>{
  const result=ui.render(match,'esp.1',{latest:{games:{}},forecasts:[],risk:{}});
- assert.match(result,/reliable occurrence estimate is not yet available/);
+ assert.equal(result,''); // no sourced match or risk observations; do not manufacture a panel
  assert.doesNotMatch(result,/Jude Bellingham/);
 });
