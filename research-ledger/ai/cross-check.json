@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T20:14:46.842986+00:00",
+  "generatedAt": "2026-12-04T20:34:42.353728+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly  on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the structural metadata provided, though exact probabilistic outcomes cannot be verified without final scores.\n*   **Missing Lineup and Injury Data:** The provided evidence completely lacks any player lineup, roster status, or injury reports for the listed games (`nba:401937098` through `nba:401937102`).\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** There are 0 scored candidate predictions and a paired sample of 0, meaning the candidate model has not generated any evaluatable outcomes against the baseline.\n    *   **Probability Clustering:** The baseline probability for two separate games (`nba:401937100` and `nba:401937102`) hits an identical, flat 0.750000, which may indicate rounding artifacts or heuristic capping rather than dynamic model calibration.\n    *   **Unscored Volume:** There are 37 unscored predictions out of 237 valid pregame predictions, indicating a tracking or outcome-matching gap."
+      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None identified directly in the text, though the timeline lists future dates (`2026-12-04`).\n*   **Missing Lineup/Injury Data:** The provided evidence is entirely devoid of any roster, lineup, or injury data.\n*   **Calibration Issues:** \n    *   **Zero Candidate Scored Predictions:** The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning no candidate models are being successfully evaluated against outcomes.\n    *   **Unscored Predictions:** There are 37 unscored predictions out of 237 saved forecasts.\n    *   **Probability Clustering/Rounding:** The forecast for game `nba:401937100` hits an exact flat probability of `0.75` (and `nba:401937102` as well), which suggests potential rounding or a hard cap/clipping ceiling in the baseline probability generation rather than a finely calibrated model output."
     },
     "groq": {
       "status": "error",
