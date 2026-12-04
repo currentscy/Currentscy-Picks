@@ -12,7 +12,7 @@ function cors(origin,allow){return {
   'Cache-Control':'public, max-age=90, s-maxage=180'
 }}
 function normal(s){return String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'')}
-function pos(s){const k=normal(s);return ({quarterback:'QB',qb:'QB',runningback:'RB',rb:'RB',halfback:'RB',hb:'RB',widereceiver:'WR',wr:'WR',tightend:'TE',te:'TE'})[k]||''}
+function pos(s){const k=normal(s);return ({quarterback:'QB',qb:'QB',runningback:'RB',rb:'RB',halfback:'RB',hb:'RB',fullback:'FB',fb:'FB',widereceiver:'WR',wr:'WR',tightend:'TE',te:'TE'})[k]||''}
 function status(s){if(!s)return '';if(typeof s==='string')return s;return String(s.description||s.displayName||s.name||s.abbreviation||s.status||s.type?.description||'')}
 function depthList(payload){
  const out=new Map(),seen=new WeakSet();
@@ -43,7 +43,7 @@ function depthList(payload){
    if(!['athlete','player','athletes'].includes(k)&&v&&typeof v==='object')walk(v,p,level+1);
  }
  walk(payload);
- return [...out.values()].filter(x=>['QB','RB','WR','TE'].includes(x.pos)).slice(0,120);
+ return [...out.values()].filter(x=>['QB','RB','FB','WR','TE'].includes(x.pos)).slice(0,120);
 }
 function injuredPlayers(input,team){
  const groups=Array.isArray(input?.injuries)?input.injuries:Array.isArray(input?.items)?input.items:Array.isArray(input?.teams)?input.teams:[];
@@ -89,14 +89,15 @@ export function withNFLWeekPersonnel(worker){
    const depth=chart.status==='fulfilled'?depthList(chart.value):[];
    const players=new Map();
    const push=x=>{for(const p of x){const key=p.id||normal(p.name);if(key)players.set(key,p)}};
-   if(injs.status==='fulfilled')push(injuredPlayers(injs.value,team));
    let summaryReport=false;
    if(summary.status==='fulfilled'&&Array.isArray(summary.value?.injuries)){
     const matches=summary.value.injuries.filter(t=>String(t.team?.id||'')===team);
     for(const t of matches){summaryReport=true;push(injuredPlayers({injuries:t.injuries||[]},team))}
    }
+   // Prefer the latest team injury feed over earlier game-summary labels.
+   if(injs.status==='fulfilled')push(injuredPlayers(injs.value,team));
    return json({ok:true,source:'ESPN',gameId:event,teamId:team,fetchedAt,
-    depthVerified:depth.length>0,depth,injuryReportAvailable:injs.status==='fulfilled'||summaryReport,
+    depthVerified:depth.length>0,depth,injuryReportAvailable:(injs.status==='fulfilled'&&(['injuries','teams','items'].some(k=>Array.isArray(injs.value?.[k]))))||summaryReport,
     injuryReportSource:injs.status==='fulfilled'?'team injury feed':summaryReport?'game summary':'unavailable',
     players:[...players.values()]},200,allow);
   }
