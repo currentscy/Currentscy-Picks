@@ -5,4 +5,5 @@ import {integrateMonitoring} from '../monitor/integrate.js';
 import {withNFLWeekPersonnel} from './nfl-week-personnel.js';
 import {withBasketballMarkets} from './basketball-markets.js';
 import {withNFLMarkets} from './nfl-markets.js';
-export default withNFLMarkets(withBasketballMarkets(withNFLWeekPersonnel(integrateMonitoring(baseline))));
+import {withAIMatchup} from './ai-matchup.js';
+export default withAIMatchup(withNFLMarkets(withBasketballMarkets(withNFLWeekPersonnel(integrateMonitoring(baseline)))));
