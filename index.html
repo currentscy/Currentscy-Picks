@@ -1768,25 +1768,10 @@ async function refreshNFLWeekAfterFinal(){
   finally{clearTimeout(abort)}
   if(!response.ok)throw Error('NFL scoreboard '+response.status);
   const json=await response.json();
-  const updates=(json.events||[]).filter(e=>String(e.id)&&
-   Number(e.week?.number||e.week)===board.weekNumber);
-  if(!updates.length)return; // partial or failed source cannot advance week
-  const existing=new Map(data.map((g,i)=>[String(g.id),i]));
-  let changed=false;
-  for(const event of updates){
-   const at=existing.get(String(event.id));
-   if(at===undefined)continue;
-   const old=data[at],nextStatus=event.status?.type?.description||event.status?.type?.name;
-   if(typeof nextStatus!=='string'||!nextStatus.trim())continue;
-   const completed=event.status?.type?.completed===true;
-   const next={...old,status:nextStatus,completed,
-    competitors:event.competitions?.[0]?.competitors||old.competitors};
-   if(next.status!==old.status||next.completed!==old.completed){
-    data[at]=next;changed=true;
-   }
-  }
-  if(changed&&state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Top Winners'){
-   scheduleCache.nfl=data;
+  // Accept only same-week, same-game, same-team, same-kickoff updates.
+  const update=api?.mergeNFLWeekResults(data,json.events||[],board.weekNumber);
+  if(update?.changed&&state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Top Winners'){
+   scheduleCache.nfl=update.games;
    render(); // picks change weeks only if all old-week games now report FINAL
   }
  }catch(error){console.warn('NFL final confirmation unavailable; keeping existing weekly board',error)}
