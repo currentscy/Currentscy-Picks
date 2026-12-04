@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const events=require('../ai-core/events.js');
+const adaptive=require('../ai-core/adaptive.js');
+const input={awayEvents:Array(10).fill([0,0,7,3]).flat(),homeEvents:Array(10).fill([0,0,0,7]).flat(),opportunities:Array.from({length:4},()=>({away:3,home:3})),seed:42};
+const p=events.simulate('nfl',input);
+assert.equal(p.runs,4000);
+assert.equal(p.rows.at(-1).away,p.away);
+assert.equal(p.rows.at(-1).home,p.home);
+assert.deepEqual(p,events.simulate('nfl',input));
+assert.equal(events.simulate('nfl',{...input,awayEvents:Array(30).fill(5)}),null);
+assert.equal(events.simulate('nfl',{...input,awayEvents:[7]}),null);
+assert.equal(events.simulate('ufc',input),null);
+assert.ok(Math.abs(p.awayWin+p.homeWin+p.tie-1)<1e-10);
+for(const sport of ['nfl','ncaa','nba','ncaab','soccer','nhl','mlb','tennis','ufc'])assert.ok(adaptive.questions(sport).Followups.length);
+console.log('Event engine unit tests passed');
