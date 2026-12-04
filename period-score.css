@@ -1,0 +1,13 @@
+/* V4.0.5: compact, cumulative end-of-period prediction timeline. */
+.period-score-panel{margin:12px 0;padding:12px 14px;border:1px solid #967239;border-radius:15px;background:linear-gradient(150deg,#171a23,#111117);color:#f5f4f1}
+.period-score-panel h3{color:#f0c77a;font-size:1rem;margin:0 0 5px;line-height:1.3}
+.period-score-panel .period-subtitle{font-size:.77rem;color:#cdd0d8;line-height:1.4;margin:0 0 7px}
+.period-score-list{display:flex;flex-direction:column}
+.period-score-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #353943}
+.period-score-row:last-child{border-bottom:0}
+.period-score-label{font-size:.87rem;font-weight:750;color:#e4e0d8;flex:1}
+.period-score-values{font-size:1rem;font-weight:900;font-variant-numeric:tabular-nums;color:#f7f4e9;text-align:right;white-space:nowrap}
+.period-score-values span{color:#d5ad63;padding:0 3px;font-size:.8rem}
+.period-score-row:last-child .period-score-values{color:#efc477}
+.period-score-note{font-size:.7rem;color:#abb0ba;line-height:1.45;margin:8px 0 0}
+@media(max-width:420px){.period-score-panel{padding:11px}.period-score-label{font-size:.81rem}.period-score-values{font-size:.92rem}.period-score-row{gap:6px;padding:9px 0}}
