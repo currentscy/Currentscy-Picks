@@ -113,12 +113,17 @@ function sanitizeAI(value){
  return {scenario:value.scenario,...Object.fromEntries(keys.map(k=>[k,value[k].replace(/[\u0000-\u001f<>]/g,' ').slice(0,260)]))};
 }
 async function fetchJSON(url,options){
- const c=new AbortController(),timeout=setTimeout(()=>c.abort(),22000);
- try{
-  const response=await fetch(url,{...options,signal:c.signal});
-  if(!response.ok)throw Error('provider HTTP '+response.status);
-  return await response.json();
- }finally{clearTimeout(timeout)}
+ for(let attempt=0;attempt<3;attempt++){
+  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),22000);
+  try{
+   const response=await fetch(url,{...options,signal:c.signal});
+   if(response.ok)return await response.json();
+   if(![429,500,502,503,504].includes(response.status)||attempt===2)
+    throw Error('provider HTTP '+response.status);
+  }finally{clearTimeout(timeout)}
+  await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
+ }
+ throw Error('provider temporarily unavailable');
 }
 async function gemini(evidence){
  const key=process.env.GEMINI_API_KEY;
@@ -138,14 +143,29 @@ async function gemini(evidence){
 async function groq(evidence){
  const key=process.env.GROQ_API_KEY;
  if(!key)return null;
- const r=await fetchJSON('https://api.groq.com/openai/v1/chat/completions',{
-  method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
-  body:JSON.stringify({model:process.env.GROQ_MODEL||'openai/gpt-oss-20b',
-   temperature:0.1,response_format:{type:'json_object'},max_completion_tokens:1000,
-   messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(evidence)}]})
- });
- let parsed;try{parsed=JSON.parse(r.choices?.[0]?.message?.content||'')}catch{return null}
- return sanitizeAI(parsed);
+ const base={model:process.env.GROQ_MODEL||'openai/gpt-oss-20b',
+  temperature:0.1,max_completion_tokens:1100,
+  messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(evidence)}]};
+ // Recover from occasional Groq 400 on JSON-mode, but accept strictly valid JSON only.
+ for(const structured of [true,false]){
+  let response;
+  try{
+   response=await fetchJSON('https://api.groq.com/openai/v1/chat/completions',{
+    method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+    body:JSON.stringify(structured?{...base,response_format:{type:'json_object'}}:base)
+   });
+  }catch(err){
+   if(structured&&String(err.message||'').includes('400'))continue;
+   throw err;
+  }
+  const raw=String(response.choices?.[0]?.message?.content||'').trim();
+  let parsed;
+  try{parsed=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
+  catch{if(structured)continue;return null}
+  const accepted=sanitizeAI(parsed);
+  if(accepted)return accepted;
+ }
+ return null;
 }
 async function reviewEvidence(evidence){
  for(const [provider,fn] of [['Gemini',gemini],['Groq',groq]]){
