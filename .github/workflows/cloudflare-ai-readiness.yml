@@ -1,0 +1,25 @@
+name: Cloudflare AI readiness (read-only; no deploy)
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/cloudflare-ai-preflight.mjs'
+      - '.github/workflows/cloudflare-ai-readiness.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Confirm repository preflight script is syntactically valid
+        run: node --check scripts/cloudflare-ai-preflight.mjs
+      - name: Verify live production API, deployment credentials and AI bindings
+        run: node scripts/cloudflare-ai-preflight.mjs
