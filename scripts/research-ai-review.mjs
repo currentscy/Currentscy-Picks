@@ -98,13 +98,21 @@ const system=[
  'scenario must be baseline, defensive or uncertain.',
  'Who: name only a conditional advantage according to numerical model; never imply certain winner.',
  'What: explain the numerical baseline and defensive sensitivity.',
- 'Where: compare BOTH attacks against the opposing defenses using provided PPG.',
+ 'Where: compare BOTH attacks against the opposing defenses using the supplied points/goals per game, not invented advanced statistics.',
  'When: discuss date / rest only if provided; otherwise say quarter/half and possession timing unavailable.',
  'Why: tie to observed scoring history and opponent defenses.',
  'Missing: mention unverified injuries, lineups, individual matchups and independent source.',
  'Do not invent player props, TD/first TD scorers, quarter winner, scores, injuries, calibrated odds, or probabilities.',
  'Do not propose wagers or guaranteed edges.'
 ].join('\n');
+function sportGuidance(sport){
+ if(String(sport).startsWith('soccer-'))return 'SOCCER: figures are goals scored/conceded, not xG, shots, possession or calibrated likelihoods. Do not invent formations, starters, press triggers, defenders or goal scorers.';
+ if(sport==='nhl')return 'HOCKEY: figures are goals scored/allowed, not xG, shot shares or validated goalie forecasts. Goaltending, special teams, lines and injuries must be described as unknown unless provided.';
+ if(sport==='nfl'||sport==='ncaa-football')return 'FOOTBALL: do not invent quarterback health, offensive line, blitz pressure, coverage, turnovers, or player touchdowns. Those factors are unknown unless supplied.';
+ if(sport==='nba'||sport==='ncaa-basketball')return 'BASKETBALL: do not invent minutes restrictions, starters, pace, shot profile, defensive matchups, or player props. These require independently sourced game-specific feeds.';
+ if(sport==='mlb')return 'BASEBALL: do not invent starting pitchers, bullpens, lineups, park factors, handedness or inning scoring. Current matchup uses only observed runs scored/allowed.';
+ return 'Do not invent sport-specific tactical evidence.';
+}
 function sanitizeAI(value){
  if(!value||typeof value!=='object')return null;
  const keys=['who','what','where','when','why','risks','missing'];
@@ -132,7 +140,7 @@ async function gemini(evidence){
  if(!/^[a-zA-Z0-9._-]+$/.test(m))return null;
  const r=await fetchJSON('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{
   method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
-  body:JSON.stringify({systemInstruction:{parts:[{text:system}]},
+  body:JSON.stringify({systemInstruction:{parts:[{text:system+'\n'+sportGuidance(evidence.sport)}]},
    contents:[{role:'user',parts:[{text:JSON.stringify(evidence)}]}],
    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:1300}})
  });
@@ -145,7 +153,7 @@ async function groq(evidence){
  if(!key)return null;
  const base={model:process.env.GROQ_MODEL||'openai/gpt-oss-20b',
   temperature:0.1,max_completion_tokens:1100,
-  messages:[{role:'system',content:system},{role:'user',content:JSON.stringify(evidence)}]};
+  messages:[{role:'system',content:system+'\n'+sportGuidance(evidence.sport)},{role:'user',content:JSON.stringify(evidence)}]};
  // Recover from occasional Groq 400 on JSON-mode, but accept strictly valid JSON only.
  for(const structured of [true,false]){
   let response;
