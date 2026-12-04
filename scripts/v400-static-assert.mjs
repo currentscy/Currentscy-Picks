@@ -28,6 +28,8 @@ must(!inline.includes('refreshNFLWeeklyAtMonday'),'no premature clock-based roll
 must(inline.includes('mergeNFLWeekResults'),'source-verified game update');
 must(inline.includes('const nflStartKey'),'NFL schedule includes previous and next weeks');
 must(inline.includes("id==='nfl'?23:14"),'extended NFL schedule to include last week Monday night');
+must(inline.includes('pacific>=nflStart+dates.length*86400000'),'NFL schedule includes entire next gameweek after Monday final');
+must(!inline.includes('pacific>=nflStart+16*86400000'),'no truncated NFL fetch window');
 must(!inline.includes('up to five highest-ranked games today'),'old NFL daily heading removed');
 must(inline.includes('function openSport('),'sport navigation');
 must(inline.includes('function aiMatchupPanel('),'old AI explanation preserved');
