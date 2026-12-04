@@ -101,7 +101,7 @@ class SoccerStateTests(unittest.TestCase):
   g=m.normalize_match(match(),"eng.1",{"keyEvents":[red()]})
   hist=history()
   before=m.reforecast(g,hist,"2026-12-06T19:00:00Z")
-  future=full("future","2026-12-07T18:00:00Z",away=32,home=0)
+  future=full("999999","2026-12-07T18:00:00Z",away=32,home=0)
   after=m.reforecast(g,hist+[future],"2026-12-06T19:00:00Z")
   self.assertEqual(before["remainingExpectedGoals"],after["remainingExpectedGoals"])
  def test_repository_legacy_results_can_supply_baselines_but_not_fake_red_events(self):
