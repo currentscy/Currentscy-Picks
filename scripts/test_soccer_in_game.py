@@ -114,6 +114,29 @@ class SoccerStateTests(unittest.TestCase):
   self.assertEqual(len(conv),1)
   self.assertEqual(conv[0]["eventCoverage"],"unavailable")
   self.assertEqual(conv[0]["events"],[])
+ def test_true_pre_final_live_forecast_is_scored_against_later_result(self):
+  current=m.normalize_match(match(),"eng.1",{"keyEvents":[red()]})
+  f=m.reforecast(current,history(),"2026-12-06T19:05:00Z")
+  final=full("123","2026-12-06T18:00:00Z",away=2,home=1)
+  final["observedAt"]="2026-12-06T22:00:00Z"
+  saved=json.dumps(f,sort_keys=True)
+  grades=m.settle_forecasts([f],[final])
+  self.assertEqual(len(grades),1)
+  self.assertEqual(grades[0]["actualResult"],"away")
+  self.assertTrue(grades[0]["brier3"]>=0)
+  self.assertFalse(grades[0]["independentlyVerified"])
+  self.assertEqual(saved,json.dumps(f,sort_keys=True))
+  report=m.evaluation(grades)
+  self.assertEqual(report["n"],1)
+  self.assertFalse(report["automaticModelPromotion"])
+ def test_postgame_or_backfilled_estimate_cannot_earn_false_accuracy_credit(self):
+  current=m.normalize_match(match(),"eng.1",{"keyEvents":[red()]})
+  f=m.reforecast(current,history(),"2026-12-06T19:05:00Z")
+  final=full("123","2026-12-06T18:00:00Z")
+  final["observedAt"]="2026-12-06T22:00:00Z"
+  self.assertEqual(m.settle_forecasts([{**f,"predictedAt":"2026-12-07T11:00:00Z"}],[final]),[])
+  self.assertEqual(m.settle_forecasts([f],[]),[])
+  self.assertEqual(m.evaluation([])["n"],0)
  def test_historical_source_final_can_be_retrieved_for_card_learning_without_fake_live_forecast(self):
   original={"gameKey":"soccer-england:654321","scheduledStart":"2026-10-10T19:00Z",
    "complete":True,"teams":{"away":{"id":"11","score":2,"name":"A"},
