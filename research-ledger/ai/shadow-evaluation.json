@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "version": "V3.8.0",
+  "generatedAt": "2026-12-04T20:38:09.860Z",
+  "model": "AI scenario-conditioned shadow candidate (no validated player-level features)",
+  "sample": {
+    "totalScoredBaseline": 200,
+    "pairedWithPregameAI": 0,
+    "minimumPairedForReview": 200,
+    "chronologicalHoldout": 0
+  },
+  "overall": {
+    "baseline": {
+      "n": 200,
+      "brier": 0.241587,
+      "logLoss": 0.675502,
+      "accuracy": 0.54
+    },
+    "pairedBaseline": null,
+    "pairedCandidate": null,
+    "holdoutBaseline": null,
+    "holdoutCandidate": null
+  },
+  "bySport": {
+    "nba": {
+      "baseline": {
+        "n": 99,
+        "brier": 0.22786,
+        "logLoss": 0.646582,
+        "accuracy": 0.596
+      },
+      "pairedN": 0,
+      "pairedBaseline": null,
+      "pairedCandidate": null
+    },
+    "nhl": {
+      "baseline": {
+        "n": 101,
+        "brier": 0.255042,
+        "logLoss": 0.703849,
+        "accuracy": 0.4851
+      },
+      "pairedN": 0,
+      "pairedBaseline": null,
+      "pairedCandidate": null
+    }
+  },
+  "rejected": {
+    "postkickoff": 0,
+    "badIdentity": 0,
+    "noOutcome": 37,
+    "noReview": 200
+  },
+  "liveModelActivated": false,
+  "productionEligible": false,
+  "independentOutcomeVerification": false,
+  "authenticatedProviderFeatures": false,
+  "gates": {
+    "timestampAndIdentity": "enforced",
+    "pairedSampleSufficient": false,
+    "independentProviderAudit": false,
+    "chronologicalOutOfSampleAudit": false,
+    "modelPromotionApproved": false
+  },
+  "note": "Metrics are exploratory single-source outcome assertions, not audited independent accuracy. AI reviews select descriptive scenarios; promotion is prohibited until outside evidence and prospective validation pass."
+}
