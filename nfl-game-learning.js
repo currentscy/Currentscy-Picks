@@ -9,7 +9,7 @@ const POLL_MS=5*60000;
 let data=null,last=0,pending=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validateForecast(f,game){
- if(!f||f.gameKey!=='nfl:'+String(game?.id)||!['halftime','q3'].includes(f.checkpoint))return false;
+ if(!f||f.gameKey!=='nfl:'+String(game?.id)||!['halftime','q3','live-q3','live-q4'].includes(f.checkpoint))return false;
  const time=Date.parse(f.predictedAt),start=Date.parse(game.date);
  if(!Number.isFinite(time)||!Number.isFinite(start)||time<start||
   !f.atCheckpoint||!f.revisedFinal||!f.remainingProjection)return false;
@@ -51,7 +51,7 @@ function render(game,store=data){
  const a=away?.team?.abbreviation||'Away',h=home?.team?.abbreviation||'Home';
  const f=item.forecast;
  const halftime=f?'<div class="tendency-live"><strong>'+
-  (f.checkpoint==='halftime'?'New prediction after actual halftime':'New prediction after actual third quarter')+
+  (f.checkpoint==='halftime'?'New prediction after actual halftime':f.checkpoint==='q3'?'New prediction after actual third quarter':f.checkpoint==='live-q3'?'Live third-quarter update':'Live fourth-quarter update')+
   '</strong><div class="tendency-score">Observed checkpoint: '+esc(a)+' '+esc(f.atCheckpoint.away)+
   ' · '+esc(h)+' '+esc(f.atCheckpoint.home)+'</div>'+
   '<div class="tendency-score">Revised final estimate: '+esc(a)+' '+esc(f.revisedFinal.away)+
