@@ -33,16 +33,17 @@ function buildEvidence(sport,game,prediction,gameEvidence,tdHistory){
 }
 function periodLeans(e){
  if(e?.sport!=='nfl'||!Array.isArray(e.periods)||e.periods.length!==4)return [];
- const a=e.teams.away.name,h=e.teams.home.name;
- function result(label,rows){
-  const away=rows.reduce((n,q)=>n+q.away,0),home=rows.reduce((n,q)=>n+q.home,0);
+ if(e.periods.some((x,i)=>x.quarter!==i+1||!Number.isInteger(x.away)||
+  !Number.isInteger(x.home)||x.away<0||x.home<0))return [];
+ const a=e.teams.away.name,h=e.teams.home.name,q=e.periods;
+ function result(label,end){
+  const rows=q.slice(0,end);
+  const away=rows.reduce((n,x)=>n+x.away,0),home=rows.reduce((n,x)=>n+x.home,0);
   return {label,away,home,lean:away===home?'Even':away>home?a:h};
  }
- const q=e.periods;
  return [
-  result('1st quarter',[q[0]]),result('2nd quarter',[q[1]]),
-  result('3rd quarter',[q[2]]),result('4th quarter',[q[3]]),
-  result('1st half',q.slice(0,2)),result('2nd half',q.slice(2))
+  result('End Q1',1),result('Halftime',2),
+  result('End Q3',3),result('Final',4)
  ];
 }
 function fiveWs(e){
@@ -57,9 +58,9 @@ function fiveWs(e){
  const defense=e.defensive?
   ' Defensive case: '+a+' '+e.defensive.away+', '+h+' '+e.defensive.home+'.':'';
  const leans=periodLeans(e);
- const timing=leans.length?leans.filter(x=>['1st quarter','3rd quarter','2nd half'].includes(x.label))
+ const timing=leans.length?leans.filter(x=>['End Q1','Halftime','End Q3'].includes(x.label))
   .map(x=>x.label+' '+x.lean+' ('+x.away+'–'+x.home+')').join(' · ')+
-   '. These are historical-share allocations, not period-win probabilities.':
+   '. These are cumulative historical-share allocations, not calibrated period-win probabilities.':
   'No verified quarter/half sample yet: period winners cannot be ranked.';
  return {who:lead,
   what:a+' '+m.awayScore+' – '+h+' '+m.homeScore+' is the statistical baseline.',
