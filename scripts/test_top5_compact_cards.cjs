@@ -29,8 +29,8 @@ test('Top 5 presents matchup, PT time, ranked winner, score and grounded recent 
  assert.match(card,/Dec 6 at 10:00 AM PT/);
  assert.match(card,/Projected winner/);
  assert.match(card,/Projected score: 32–21/);
- assert.match(card,/scores 26\.4 PPG/);
- assert.match(card,/allows 23\.5 PPG/);
+ assert.match(card,/Recent scoring: Washington Commanders 26\.4 PPG/);
+ assert.match(card,/Tennessee Titans defense 23\.5 PPG allowed/);
  assert.match(card,/v374-rank">1/);
 });
 test('no misleading percentage, QB1 declarations, broad injuries or long provider text in top five',()=>{
