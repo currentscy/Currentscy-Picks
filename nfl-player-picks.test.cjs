@@ -1,56 +1,123 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {RULES,parseBox,depthRoles,candidates,wilson}=require('./nfl-player-picks.js');
-const TODAY=new Date('2026-12-04T20:00:00Z').getTime();
-const event={id:'match',date:new Date(TODAY+2*86400000).toISOString(),awayId:'A',homeId:'B'};
-function gameRows(players){return Array.from({length:10},(_,i)=>({date:new Date(TODAY-(i+1)*86400000).toISOString(),players,allowed:{'WR:recYds':180,'RB:rushYds':85,'QB:passYds':220}}))}
-function board(a,b,personnel={match:{teams:[{id:'A',reported:true,players:[]},{id:'B',reported:true,players:[]}]}}){
- return candidates({now:TODAY,fixtures:[event],teams:new Map([['A',a],['B',b]]),personnel});
+const {RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules}=require('./nfl-player-picks.js');
+const NOW=Date.parse('2026-12-04T20:00:00Z');
+const event={id:'week13-A-B',date:new Date(NOW+2*86400000).toISOString(),awayId:'A',homeId:'B'};
+function rows(players,n=10){
+ return Array.from({length:n},(_,i)=>({date:new Date(NOW-(i+1)*86400000).toISOString(),
+  players,allowed:{'WR:recYds':150,'RB:rushYds':90,'QB:passYds':235}}));
 }
-function team(id,players,depth=[]){return {id,name:'Team '+id,games:gameRows(players),depth}}
-const empty=team('B',[{id:'b0',name:'Backup B',pos:'QB',stats:{passYds:20,passCmp:5}}]);
-test('position floors match user requirements',()=>{
+function athlete(id,pos,stats){return {id,name:'Player '+id,pos,stats}}
+function team(id,players,n=10){return {id,name:'Team '+id,games:rows(players,n),rosterIds:[]}}
+function depth(pos,ids){return ids.map((id,i)=>({id,name:'Player '+id,pos,rank:i+1}))}
+function entry(id,chart,players=[],extra={}){
+ return {id,depthVerified:true,reported:true,statusFetchedAt:new Date(NOW).toISOString(),
+  depth:chart,players,...extra}
+}
+const quiet=team('B',[]);
+function board(a,b=quiet,sideA=entry('A',[]),sideB=entry('B',[]),fix=event){
+ return candidates({now:NOW,fixtures:[fix],
+  teams:new Map([['A',a],['B',b]]),
+  personnel:{[fix.id]:{teams:[sideA,sideB]}}});
+}
+function findPick(data,id){return data.picks.find(x=>x.playerId===id)}
+test('role floors for first/backup offensive skills are distinct',()=>{
  assert.deepEqual(RULES.QB.map(x=>x[1]),[200,16,20]);
  assert.deepEqual(RULES.RB.map(x=>x[1]),[71,3,20]);
- assert.deepEqual(RULES.WR1.map(x=>x[1]),[50,5,15]);
+ assert.deepEqual(RULES.RB2.map(x=>x[1]),[55,2,15]);
+ assert.deepEqual(RULES.RB3.map(x=>x[1]),[35,2,10]);
+ assert.deepEqual(RULES.FB.map(x=>x[1]),[15,2,10]);
  assert.deepEqual(RULES.WR2.map(x=>x[1]),[30,3,10]);
- assert.deepEqual(RULES.WR3.map(x=>x[1]),[20,2,10]);
- assert.deepEqual(RULES.TE1.map(x=>x[1]),[50,5,15]);
+ assert.deepEqual(RULES.WR4.map(x=>x[1]),[20,2,10]);
  assert.deepEqual(RULES.TE2.map(x=>x[1]),[30,3,10]);
+ assert.deepEqual(RULES.TE3.map(x=>x[1]),[20,2,10]);
 });
-test('ESPN player boxscore supports combined pass completions/attempts and yards',()=>{
+test('ESPN passing/receiving box score and fullback position are parsed',()=>{
  const data={boxscore:{players:[{team:{id:'A'},statistics:[
   {name:'passing',labels:['C/ATT','YDS'],athletes:[{athlete:{id:'q',displayName:'Q',position:{abbreviation:'QB'}},stats:['22/32','245']}]},
-  {name:'receiving',labels:['REC','YDS','TGTS'],athletes:[{athlete:{id:'w',displayName:'W',position:{abbreviation:'WR'}},stats:['5','76','9']}]}
- ]}]}};
- const p=parseBox(data)[0].players;
+  {name:'receiving',labels:['REC','YDS','TGTS'],athletes:[{athlete:{id:'w',displayName:'W',position:{abbreviation:'WR'}},stats:['5','76','9']},
+   {athlete:{id:'f',displayName:'F',position:{abbreviation:'FB'}},stats:['2','16','2']}]}
+ ]}]}};const p=parseBox(data)[0].players;
  assert.equal(p.find(x=>x.id==='q').stats.passCmp,22);
  assert.equal(p.find(x=>x.id==='q').stats.passAtt,32);
  assert.equal(p.find(x=>x.id==='q').stats.passYds,245);
  assert.equal(p.find(x=>x.id==='w').stats.targets,9);
+ assert.equal(p.find(x=>x.id==='f').pos,'FB');
 });
-test('WR2 is evaluated against 30+ not WR1 50+',()=>{
- const a=team('A',[{id:'w',name:'WR Two',pos:'WR',stats:{recYds:35,receptions:1,targets:7}}],[{id:'w',pos:'WR',rank:2}]);
- const result=board(a,empty);
- assert.equal(result.picks[0].role,'WR2');
- assert.ok(result.picks.some(p=>p.label==='30+ receiving yards'));
+test('WR2 qualifies at WR2 threshold, not WR1 threshold',()=>{
+ const a=team('A',[athlete('w2','WR',{recYds:38,receptions:3,targets:6})]);
+ const result=board(a,quiet,entry('A',depth('WR',['w1','w2'])));
+ assert.equal(findPick(result,'w2').role,'WR2');
+ assert.equal(findPick(result,'w2').label,'30+ receiving yards');
 });
-test('unknown WR role uses strict WR1 thresholds',()=>{
- const a=team('A',[{id:'w',name:'WR Unknown',pos:'WR',stats:{recYds:35,receptions:4}}]);
- assert.equal(board(a,empty).picks.length,0);
+test('unknown depth and missing injury feed both fail closed',()=>{
+ const a=team('A',[athlete('w','WR',{recYds:79,receptions:6})]);
+ assert.equal(board(a,quiet,entry('A',[])).picks.length,0);
+ assert.equal(board(a,quiet,entry('A',depth('WR',['w']),[],{reported:false})).picks.length,0);
 });
-test('questionable/out/doubtful players excluded; no postkickoff picks',()=>{
- const a=team('A',[{id:'w',name:'WR One',pos:'WR',stats:{recYds:70,receptions:8}}],[{id:'w',pos:'WR',rank:1}]);
- const blocked={match:{teams:[{id:'A',reported:true,players:[{name:'WR One',status:'Questionable'}]},{id:'B',reported:true,players:[]}]}};
- assert.equal(board(a,empty,blocked).picks.length,0);
- assert.equal(candidates({now:TODAY,fixtures:[{...event,date:new Date(TODAY-1).toISOString()}],teams:new Map([['A',a],['B',empty]])}).picks.length,0);
+test('a confirmed QB1 absence can elevate QB2; questionable or doubtful cannot',()=>{
+ const a=team('A',[athlete('q2','QB',{passYds:240,passCmp:21,passAtt:35})]);
+ const chart=depth('QB',['q1','q2']);
+ const out=board(a,quiet,entry('A',chart,[{id:'q1',name:'Player q1',status:'Out — illness'}]));
+ assert.match(findPick(out,'q2').role,/QB2 → QB1 opportunity/);
+ assert.equal(board(a,quiet,entry('A',chart,[{id:'q1',name:'Player q1',status:'Questionable'}])).picks.length,0);
+ assert.equal(board(a,quiet,entry('A',chart,[{id:'q1',name:'Player q1',status:'Doubtful'}])).picks.length,0);
 });
-test('reject insufficient sample and preserve one player/team',()=>{
- const a=team('A',[{id:'q',name:'QB One',pos:'QB',stats:{passYds:250,passCmp:20,passAtt:33}},{id:'w',name:'WR One',pos:'WR',stats:{recYds:80,receptions:6}}],[{id:'q',pos:'QB',rank:1},{id:'w',pos:'WR',rank:1}]);
- assert.equal(board(a,empty).picks.length,1);
- a.games=a.games.slice(0,5);assert.equal(board(a,empty).picks.length,0);
+test('RB2 qualifies from repeat usage even if RB1 active; confirmed absence updates role',()=>{
+ const a=team('A',[athlete('r2','RB',{rushYds:63,rushAtt:14,receptions:2,recYds:18,targets:3})]);
+ const chart=depth('RB',['r1','r2']);
+ const normal=board(a,quiet,entry('A',chart));
+ assert.equal(findPick(normal,'r2').role,'RB2');
+ assert.equal(findPick(normal,'r2').label,'55+ rushing yards');
+ const elevated=board(a,quiet,entry('A',chart,[{id:'r1',name:'Player r1',status:'Inactive'}]));
+ assert.match(findPick(elevated,'r2').role,/RB2 → RB1 opportunity/);
 });
-test('Wilson conservative hit bound below observed rate',()=>{
+test('WR4 and TE3 can qualify or elevate when higher-ranked player is confirmed out',()=>{
+ const a=team('A',[
+  athlete('w4','WR',{recYds:25,receptions:2,targets:4}),
+  athlete('t3','TE',{recYds:26,receptions:2,targets:3})]);
+ const chart=[...depth('WR',['w1','w2','w3','w4']),...depth('TE',['t1','t2','t3'])];
+ const report=entry('A',chart,[{id:'w1',name:'Player w1',status:'Out'},{id:'t1',name:'Player t1',status:'Out'}]);
+ const result=board(a,quiet,report);
+ assert.match(findPick(result,'w4').role,/WR4 → WR3 opportunity/);
+ assert.match(findPick(result,'t3').role,/TE3 → TE2 opportunity/);
+});
+test('FB picks require chart and individual games; no invented backfield promotion',()=>{
+ const a=team('A',[athlete('f','FB',{rushYds:20,rushAtt:5,receptions:2,recYds:15,targets:3})]);
+ const result=board(a,quiet,entry('A',depth('FB',['f'])));
+ assert.equal(findPick(result,'f').position,'FB');
+ assert.equal(findPick(result,'f').role,'FB1');
+});
+test('currently out/doubtful players are never selected, even with perfect histories',()=>{
+ const a=team('A',[athlete('w1','WR',{recYds:110,receptions:9,targets:13})]);
+ for(const status of ['Out','Doubtful','Injured Reserve','Inactive']){
+  assert.equal(board(a,quiet,entry('A',depth('WR',['w1']),[{id:'w1',name:'Player w1',status}])).picks.length,0);
+ }
+});
+test('questionable earlier this week lowers ranking rather than excluding player',()=>{
+ const a=team('A',[athlete('w1','WR',{recYds:110,receptions:9,targets:13})]);
+ const chart=depth('WR',['w1']);
+ const standard=board(a,quiet,entry('A',chart,[{id:'w1',name:'Player w1',status:'Active'}]));
+ const flagged=board(a,quiet,entry('A',chart,[{id:'w1',name:'Player w1',status:'Active',questionableThisWeek:true}]));
+ assert.ok(findPick(standard,'w1')&&findPick(flagged,'w1'));
+ assert.ok(findPick(standard,'w1').score>findPick(flagged,'w1').score+.15);
+ assert.equal(findPick(flagged,'w1').questionableThisWeek,true);
+});
+test('top ten can include two offensive playmakers from the same team',()=>{
+ const a=team('A',[
+  athlete('q','QB',{passYds:260,passCmp:23,passAtt:34}),
+  athlete('r','RB',{rushYds:95,rushAtt:19,receptions:3,recYds:28,targets:4})]);
+ const chart=[...depth('QB',['q']),...depth('RB',['r'])];
+ assert.equal(board(a,quiet,entry('A',chart)).picks.length,2);
+});
+test('no candidate from insufficient games or after the kickoff',()=>{
+ const a=team('A',[athlete('w','WR',{recYds:93,receptions:7})],5);
+ assert.equal(board(a,quiet,entry('A',depth('WR',['w']))).picks.length,0);
+ const good=team('A',[athlete('w','WR',{recYds:93,receptions:7})]);
+ assert.equal(board(good,quiet,entry('A',depth('WR',['w'])),entry('B',[]),
+   {...event,date:new Date(NOW-5000).toISOString()}).picks.length,0);
+});
+test('Wilson confidence bound remains below observed rate',()=>{
  assert.ok(wilson(8,10)<.8);
  assert.ok(wilson(10,10)<1);
 });
