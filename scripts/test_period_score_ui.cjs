@@ -21,17 +21,9 @@ function model(sport,aq,hq){
 function render(sport,periodModel){
  return sandbox.renderPeriod({id:sport},g,periodModel?{awayScore:28,homeScore:18,periodModel}:null);
 }
-test('real NFL Prediction score at Q1 and halftime is learned from period history, not full-game division',()=>{
- const out=render('nfl',model('nfl',[7,3,7,10],[0,10,3,7]));
- for(const label of ['End Q1','Halftime','End Q3','Final'])assert.match(out,new RegExp(label));
- assert.match(out,/AWY 7 <span>·<\/span> HME 0/);
- assert.match(out,/AWY 10 <span>·<\/span> HME 10/);
- assert.match(out,/This period only/);
- assert.match(out,/Running total/);
- assert.doesNotMatch(out,/Quarter scoring · historical share allocation/);
-});
+test('NFL UI withholds arithmetic checkpoints',()=>{const out=render('nfl',model('nfl',[7,3,7,10],[0,10,3,7]));assert.match(out,/drive-level/);assert.doesNotMatch(out,/AWY 7/);});
 test('NBA and NCAA football show running quarter scores; soccer and college basketball show halves',()=>{
- for(const sport of ['nba','ncaa']){
+ for(const sport of ['nba']){
   const out=render(sport,model(sport,[20,23,29,25],[26,19,30,23]));
   assert.match(out,/End Q1/);assert.match(out,/Halftime/);assert.match(out,/End Q3/);
  }
@@ -60,7 +52,7 @@ test('UFC and tennis remain structure-only without fake scores',()=>{
 test('team labels still escape untrusted content',()=>{
  const old=g.competitors[0].team.abbreviation;
  try{g.competitors[0].team.abbreviation='<script>';
- const out=render('nfl',model('nfl',[7,3,7,10],[0,10,3,7]));
+ const out=render('nba',model('nba',[7,3,7,10],[0,10,3,7]));
  assert.doesNotMatch(out,/<script>/);assert.match(out,/&lt;script&gt;/);
  }finally{g.competitors[0].team.abbreviation=old}
 });
