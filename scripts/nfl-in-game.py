@@ -235,6 +235,18 @@ def run(now=None,fetcher=fetch):
  write("nfl-outcomes.json",outcomes)
  write("nfl-tendencies.json",{"source":SOURCE,"gamesAnalyzed":len(games),"teams":teamStats,
   "limitations":"Historical results are observations, not saved pregame forecasts. Correlation is not a proven coaching, conditioning or scheme cause."})
+ summary={}
+ for row in snaps:
+  key=row.get("gameKey","").removeprefix("nfl:")
+  if not key:continue
+  entry=summary.setdefault(key,{"recordings":0,"lastObservedAt":row["observedAt"],
+   "statuses":[]})
+  entry["recordings"]+=1
+  entry["statuses"].append(row["status"])
+  if row["observedAt"]>entry["lastObservedAt"]:entry["lastObservedAt"]=row["observedAt"]
+ for entry in summary.values():
+  entry["statuses"]=list(dict.fromkeys(entry["statuses"]))
+ write("nfl-snapshot-summary.json",{"source":SOURCE,"games":summary})
  print(json.dumps({"scannedDays":len(days),"failedDays":failed,"actualNFLFinals":len(games),
   "retainedSnapshots":len(snaps),"newSnapshots":len(snaps)-len(priorSnaps),
   "liveCheckpointForecasts":len(forecasts),"newCheckpointForecasts":len(forecasts)-len(saved),
