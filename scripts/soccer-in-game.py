@@ -327,6 +327,11 @@ def run(now=None,provider=fetch):
   if f:results.append(f)
  forecasts=append_unique(prior_f,results,"forecastId")
  odds={code:empirical_red_rate(archived,code,when) for code in LEAGUES.values()}
+ # Small rolling current-state index; full distinct snapshots stay immutable.
+ latest={}
+ for g in normalized:
+  existing=latest.get(g["gameKey"])
+  if not existing or existing["observedAt"]<=g["observedAt"]:latest[g["gameKey"]]=g
  status={"version":"V4.0.9","observedAt":when,"source":SOURCE,
   "scoreboards":len(checks),"scoreboardsFailed":sum(not c["success"] for c in checks),
   "liveGamesSeen":len(live),"liveSummariesReceived":sum(x["live"] for x in normalized),
@@ -335,7 +340,7 @@ def run(now=None,provider=fetch):
   "preMatchInjuryOdds":"not estimated: no verified injury exposure denominator",
   "outcomeProbabilitiesCalibrated":False}
  for path,value in [("live/soccer-games.json",archived),("live/soccer-snapshots.json",snaps),
-  ("live/soccer-forecasts.json",forecasts),("live/soccer-event-odds.json",odds),
+  ("live/soccer-forecasts.json",forecasts),("live/soccer-latest.json",{"generatedAt":when,"games":latest}),("live/soccer-event-odds.json",odds),
   ("live/soccer-live-status.json",status)]:
   write(path,value)
  print(json.dumps(status))
