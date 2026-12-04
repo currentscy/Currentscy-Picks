@@ -32,6 +32,7 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
  name:'Injury-Only Example',status:'Out',detail:'Reported availability only'}]}],
  teamData:[],related:[]};
 const context={
+ window:{NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'}},
  state,getSport:()=>sp,scheduleCache:{nfl:[game]},
  predictionCache:{nfl:{[game.id]:p}},
  gameEvidenceCache:{['nfl:'+game.id]:evidence},
