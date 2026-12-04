@@ -4,7 +4,7 @@
  * are labeled, cacheable, non-calibrated, and never written back as numeric odds.
  */
 const ORIGIN='https://currentscy.github.io';
-const AI_REVISION='gemini35-verified-20261204';
+const AI_REVISION='v413-shared-scoring-sports';
 function response(data,status=200,allow=ORIGIN,age=0){
  return new Response(JSON.stringify(data),{status,headers:{
   'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':allow,
@@ -17,13 +17,13 @@ function response(data,status=200,allow=ORIGIN,age=0){
 const clean=(x,max=90)=>String(x??'').replace(/[<>{}\u0000-\u001f]/g,' ').trim().slice(0,max);
 const safeNumber=(x,max)=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=max?x:null;
 function safeEvidence(input){
- if(!input||!['nfl','nba'].includes(input.sport))return null;
+ if(!input||!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(input.sport))return null;
  if(!/^\d{5,13}$/.test(String(input.gameId||'')))return null;
  const kickoff=Date.parse(input.kickoff);
  if(!Number.isFinite(kickoff)||kickoff<Date.now()-2*3600000||kickoff>Date.now()+16*86400000)return null;
  const away=input.teams?.away,home=input.teams?.home;
  if(!away?.name||!home?.name)return null;
- const cap=input.sport==='nfl'?90:180;
+ const cap={nfl:90,ncaa:100,nba:180,ncaab:180,nhl:30,mlb:50,soccer:30}[input.sport];
  const forecast=input.forecast||{};
  const awayScore=safeNumber(forecast.awayScore,cap),homeScore=safeNumber(forecast.homeScore,cap);
  if(awayScore===null||homeScore===null)return null;
@@ -67,8 +67,8 @@ const POLICY=[
  'scenario must be exactly baseline, defensive, or uncertain.',
  'Always address WHO might win; WHAT scoring script; WHERE each offense meets the opposing defense; WHEN period-specific evidence matters; and WHY.',
  'Use only the numeric evidence supplied. Never invent injuries, first-touchdown scorer, defender assignments, scoring figures or probabilities.',
- 'If periods are absent, say quarter/half winners are unsupported. If periods exist, describe projected allocation leans with explicit uncertainty.',
- 'If TD history is absent, say touchdown picks are unavailable. TD frequencies are not calibrated event probabilities.',
+ 'Use sport-specific stages and tactics; if checkpoint evidence is absent, say checkpoint predictions are unsupported. Never invent scoring events.',
+ 'Only discuss touchdown history for American football. Internally investigate how each side could counter the other, and express supported conclusions in risks and why.',
  'Explain how defenses could invalidate a high-scoring baseline and select baseline/defensive/uncertain based on the actual numbers.',
  'No betting recommendations, certainty claims or implied validated edges.'
 ].join('\n');
