@@ -9,6 +9,7 @@
 .game-row .date{color:#d5dbe7;font-weight:650}
 .game-row .prob{color:#ffcf6b}
 .game-row .matchup-team .stripe{width:4px;min-width:4px}
+.football-position{margin:16px 0 22px}.football-position h3{margin:0 0 9px;color:#f2c56a}.football-position h3 small{color:#aab2c2;font-size:.8em}.football-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #414658;border-radius:12px}.football-table{border-collapse:collapse;width:100%;min-width:660px;font-size:13px;color:#f5f6f9}.football-table th,.football-table td{padding:11px 10px;border-bottom:1px solid #353c4b;text-align:right;white-space:nowrap}.football-table th:first-child{text-align:left;position:sticky;left:0;background:#171c28;min-width:132px;z-index:1}.football-table th small{display:block;font-size:11px;color:#adb6c7;font-weight:400}.football-table thead th{background:#252b39;color:#f4cb76}.football-table thead th:first-child{background:#252b39;z-index:2}.football-table th button{border:0;background:transparent;color:#f4cb76;font:inherit;font-weight:700;cursor:pointer;padding:4px 0}.football-table tbody tr:nth-child(even){background:#1e2431}.football-table td{font-variant-numeric:tabular-nums}
 </style><style>
 /* V3.6.16 — consolidated homepage reference styling */
 body.is-home{background:#000}
@@ -505,22 +506,60 @@ async function loadPlayerLogs(sportId,gameId){
  }catch(err){playerLogsCache[key]={status:'error',message:String(err.message||err)}}
  if(state.page==='game'&&state.sport===sportId&&state.game===gameId)render();
 }
+const playerSortState={};
+const FOOTBALL_COLUMNS={
+ QB:[['passYds','Pass Yds'],['attempts','Att'],['completions','Comp'],['completionPct','Comp %'],['passAvg','Yds/Att'],['passTD','Pass TD'],['interceptions','INT'],['rushYds','Rush Yds']],
+ RB:[['rushYds','Rush Yds'],['rushAtt','Rush Att'],['rushAvg','Yds/Att'],['rushTD','Rush TD'],['receptions','Rec'],['recYds','Rec Yds']],
+ WR:[['receptions','Rec'],['targets','Targets'],['recYds','Rec Yds'],['recAvg','Yds/Rec'],['recTD','Rec TD'],['rushYds','Rush Yds']],
+ TE:[['receptions','Rec'],['targets','Targets'],['recYds','Rec Yds'],['recAvg','Yds/Rec'],['recTD','Rec TD']]
+};
+function footballStatTotals(a){
+ const total={},counts={},games=new Set(),positions=String(a.position||'').toUpperCase();
+ const map={passing:{YDS:'passYds',ATT:'attempts',CMP:'completions',COMP:'completions',TD:'passTD',INT:'interceptions'},rushing:{YDS:'rushYds',CAR:'rushAtt',ATT:'rushAtt',TD:'rushTD'},receiving:{REC:'receptions',TAR:'targets',TGT:'targets',YDS:'recYds',TD:'recTD'}};
+ for(const [category,rows] of Object.entries(a.categories)){
+  const group=Object.keys(map).find(x=>category.toLowerCase().includes(x));
+  if(!group)continue;
+  for(const row of rows){
+   const perGame={};games.add(row.date);
+   for(const entry of row.entries){
+    const key=String(entry.key||entry.label||'').toUpperCase().replace(/[^A-Z]/g,'');
+    const field=map[group][key];const value=statNumber(entry.value);
+    if(field&&value!==null)perGame[field]=value;
+    // ESPN sometimes supplies combined completions/attempts in a CMP/ATT column.
+    if(group==='passing'&&/CMPATT|COMPLETIONSATTEMPTS/.test(key)){
+     const m=String(entry.value).match(/^(\d+)\s*\/\s*(\d+)$/);
+     if(m){perGame.completions=Number(m[1]);perGame.attempts=Number(m[2])}
+    }
+   }
+   for(const [field,value] of Object.entries(perGame)){total[field]=(total[field]||0)+value;counts[field]=(counts[field]||0)+1}
+  }
+ }
+ const avg={};
+ for(const [field,value] of Object.entries(total))avg[field]=value/counts[field];
+ if(total.attempts>0&&counts.completions)avg.completionPct=100*total.completions/total.attempts;
+ if(total.attempts>0&&counts.passYds)avg.passAvg=total.passYds/total.attempts;
+ if(total.rushAtt>0&&counts.rushYds)avg.rushAvg=total.rushYds/total.rushAtt;
+ if(total.receptions>0&&counts.recYds)avg.recAvg=total.recYds/total.receptions;
+ return {position:positions,avg,games:games.size,counts};
+}
 function playerLogPanel(sp,g){
  const x=playerLogsCache[sp.id+':'+g.id];
  if(!x||x.status==='loading')return '<p class="muted">Loading recent completed-game player box scores…</p>';
  if(x.status==='error')return '<p class="muted">Recent player game logs unavailable: '+esc(x.message)+'</p>';
- if(!x.teams.some(t=>t.athletes.length))return '<p class="muted">Player box-score data could not be confirmed for the sampled games. '+esc(x.teams.map(t=>t.team+': '+t.statSamples+'/'+t.scheduledSamples+' box scores with player sections'').join(' · '))+'.</p>';
- const categories=['passing','rushing','receiving','scoring','general','statistics'];
- return x.teams.map(t=>{
-  const ranked=t.athletes.map(a=>({...a,samples:Object.values(a.categories).reduce((n,rows)=>n+rows.length,0)})).sort((a,b)=>b.samples-a.samples).slice(0,12);
-  return '<h3>'+esc(t.team)+'</h3><p class="note">Box scores loaded: '+t.loadedSamples+' of '+t.scheduledSamples+' recent games. Statistics below are historical, not projected.</p>'+ranked.map(a=>{
-   const cat=Object.keys(a.categories).sort((a,b)=>categories.indexOf(a)-categories.indexOf(b))[0];
-   const rows=a.categories[cat]||[];
-   const sample=rows[0]?.entries||[];
-   const fields=sample.filter(field=>field.value!==''&&field.value!=='--').slice(0,4);
-   return '<div class="player-log"><strong>'+esc(a.name)+'</strong> <small>'+esc(a.position)+'</small><div class="player-log-meta">'+fields.map(f=>'<span>'+esc(f.label)+': <b>'+esc(f.value)+'</b></span>').join('')+'</div><small class="muted">'+rows.length+' recorded game'+(rows.length===1?'':'s')+' · '+esc(cat)+'</small></div>';
-  }).join('');
- }).join('');
+ if(!x.teams.some(t=>t.athletes.length))return '<p class="muted">No player box-score records returned for the sampled games.</p>';
+ if(!['nfl','ncaa'].includes(sp.id))return '<p class="muted">Position-based tables are being introduced for football first.</p>';
+ return '<p class="note">Per-game averages from up to four recent completed games before kickoff. Tap any stat heading to sort players. A dash means no recorded value, not zero.</p>'+
+ x.teams.map((t,ti)=>{
+  const players=t.athletes.map(a=>({...a,computed:footballStatTotals(a)}));
+  return '<h3>'+esc(t.team)+'</h3><p class="note">'+t.statSamples+' of '+t.scheduledSamples+' sampled games contained player box scores.</p>'+
+  Object.entries(FOOTBALL_COLUMNS).map(([pos,cols])=>{
+   const group=players.filter(a=>a.computed.position===pos&&cols.some(([k])=>a.computed.avg[k]!=null));
+   if(!group.length)return '';
+   const sortKey=sp.id+':'+g.id+':'+ti+':'+pos;
+   const sort=playerSortState[sortKey]||{field:cols[0][0],desc:true};
+   group.sort((a,b)=>{const av=a.computed.avg[sort.field],bv=b.computed.avg[sort.field];if(av==null)return 1;if(bv==null)return -1;return (sort.desc?bv-av:av-bv)||a.name.localeCompare(b.name)});
+   return '<div class="football-position"><h3>'+pos+' <small>('+group.length+')</small></h3><div class="football-table-scroll"><table class="football-table"><thead><tr><th>Player</th>'+cols.map(([field,label])=>'<th><button type="button" data-player-sort="'+esc(sortKey)+'" data-stat="'+field+'" aria-label="Sort by '+label+'">'+label+(sort.field===field?(sort.desc?' ↓':' ↑'):'')+'</button></th>').join('')+'</tr></thead><tbody>'+group.map(a=>'<tr><th scope="row">'+esc(a.name)+'<small>'+a.computed.games+' games</small></th>'+cols.map(([field])=>'<td>'+(a.computed.avg[field]==null?'—':Number(a.computed.avg[field].toFixed(1)).toLocaleString())+'</td>').join('')+'</tr>').join('')+'</tbody></table></div></div>';
+  }).join('')}).join('');
 }
 
 function statNumber(raw){
@@ -701,6 +740,6 @@ function matchupCompact(sp,g,p,e){
  const significant=injuries.flatMap(t=>(t.players||[]).filter(x=>/out|questionable|doubtful|injured reserve/i.test(x.status||'')).slice(0,2).map(x=>esc(x.name)+' ('+esc(x.status)+')')).slice(0,4);
  return '<section class="matchup-card"><h2>Matchup breakdown</h2><div class="compare-head"><span>'+esc(away.team?.abbreviation||'Away')+'</span><span>'+esc(home.team?.abbreviation||'Home')+'</span></div><div class="compare-table">'+rows+'</div><h3>Key takeaways</h3>'+(insights.length?'<ul class="compact-insights">'+insights.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>Matchup-specific comparisons will appear when verified data is available.</p>')+(significant.length?'<div class="injury-summary"><strong>Reported injuries</strong><span>'+significant.join(' · ')+'</span></div>':'')+'<details class="technical-details"><summary>More matchup data and model notes</summary>'+(p?'<p>'+esc(p.reason)+'</p><p>'+esc(p.method)+'</p>':'<p>Projection unavailable.</p>')+'</details></section>';
 }
-function render(){document.body.classList.toggle('is-home',state.page==='home');document.getElementById('view').innerHTML=state.page==='home'?home():state.page==='more'?morePage():state.page==='sport'?sportPage():gamePage();document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{state.page='home';render()});document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{state.page='more';render()});document.querySelectorAll('[data-sport]').forEach(b=>b.onclick=()=>openSport(b.dataset.sport));if(state.page==='home')loadTodayPicks();document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{state.game=b.dataset.game;state.page='game';state.tab='Prediction';render();loadGameEvidence(state.sport,state.game);loadPlayerLogs(state.sport,state.game);if(kalshiMarketCache.status==='not-checked')checkPublicKalshiMarkets().then(()=>{if(state.page==='game')render()});if(VERIFIED_WORKER_URL&&backendHealth.status==='not-configured')checkBackendHealth().then(()=>{if(state.page==='game')render()})});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render();if(state.page==='game')loadGameEvidence(state.sport,state.game)});document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{state.sportTab=b.dataset.stab;render()});}
+function render(){document.body.classList.toggle('is-home',state.page==='home');document.getElementById('view').innerHTML=state.page==='home'?home():state.page==='more'?morePage():state.page==='sport'?sportPage():gamePage();document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>{state.page='home';render()});document.querySelectorAll('[data-more]').forEach(b=>b.onclick=()=>{state.page='more';render()});document.querySelectorAll('[data-sport]').forEach(b=>b.onclick=()=>openSport(b.dataset.sport));if(state.page==='home')loadTodayPicks();document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{state.game=b.dataset.game;state.page='game';state.tab='Prediction';render();loadGameEvidence(state.sport,state.game);loadPlayerLogs(state.sport,state.game);if(kalshiMarketCache.status==='not-checked')checkPublicKalshiMarkets().then(()=>{if(state.page==='game')render()});if(VERIFIED_WORKER_URL&&backendHealth.status==='not-configured')checkBackendHealth().then(()=>{if(state.page==='game')render()})});document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{state.tab=b.dataset.tab;render();if(state.page==='game')loadGameEvidence(state.sport,state.game)});document.querySelectorAll('[data-player-sort]').forEach(b=>b.onclick=()=>{const key=b.dataset.playerSort,field=b.dataset.stat,old=playerSortState[key];playerSortState[key]={field,desc:old?.field===field?!old.desc:true};render()});document.querySelectorAll('[data-stab]').forEach(b=>b.onclick=()=>{state.sportTab=b.dataset.stab;render()});}
 try{render()}catch(error){document.getElementById('view').insertAdjacentHTML('afterbegin','<p class="note">Interactive data is temporarily unavailable.</p>');console.error(error)}
 </script></body></html>
