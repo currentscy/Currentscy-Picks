@@ -1,9 +1,17 @@
-name = "currentscy-monitor"
+# Existing Currentscy Picks production Worker and D1 database.
+# IMPORTANT: GitHub automatic builds must remain disabled until the existing
+# Worker API source is merged and schema migrations are applied.
+name = "currentscy-picks-api"
 main = "monitor/worker.js"
 compatibility_date = "2026-12-01"
-[triggers]
-crons = ["*/15 * * * *"]
+
+# DO NOT deploy this entrypoint yet: monitor/worker.js is a standalone
+# foundation and does not contain the existing V3.2 API routes/secrets.
+# Cron activation is intentionally deferred until the Worker is merged.
+# [triggers]
+# crons = ["*/15 * * * *"]
+
 [[d1_databases]]
-binding = "DB"
-database_name = "currentscy-monitor"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+binding = "PREDICTIONS_DB"
+database_name = "currentscy-predictions"
+database_id = "19d5acc0-5b00-4597-b15b-ded3ac8f09bc"
