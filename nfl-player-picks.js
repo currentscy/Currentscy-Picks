@@ -6,14 +6,18 @@ const RULES={
  QB:[['passYds',200,'200+ passing yards'],['passCmp',16,'16+ completions'],['rushYds',20,'20+ rushing yards']],
  RB:[['rushYds',71,'Over 70 rushing yards'],['receptions',3,'3+ receptions'],['recYds',20,'20+ receiving yards']],
  RB2:[['rushYds',55,'55+ rushing yards'],['receptions',2,'2+ receptions'],['recYds',15,'15+ receiving yards']],
+ RB3:[['rushYds',35,'35+ rushing yards'],['receptions',2,'2+ receptions'],['recYds',10,'10+ receiving yards']],
+ FB:[['rushYds',15,'15+ rushing yards'],['receptions',2,'2+ receptions'],['recYds',10,'10+ receiving yards']],
  WR1:[['recYds',50,'50+ receiving yards'],['receptions',5,'5+ receptions'],['rushYds',15,'15+ rushing yards']],
  WR2:[['recYds',30,'30+ receiving yards'],['receptions',3,'3+ receptions'],['rushYds',10,'10+ rushing yards']],
  WR3:[['recYds',20,'20+ receiving yards'],['receptions',2,'2+ receptions'],['rushYds',10,'10+ rushing yards']],
+ WR4:[['recYds',20,'20+ receiving yards'],['receptions',2,'2+ receptions'],['rushYds',10,'10+ rushing yards']],
  TE1:[['recYds',50,'50+ receiving yards'],['receptions',5,'5+ receptions'],['rushYds',15,'15+ rushing yards']],
- TE2:[['recYds',30,'30+ receiving yards'],['receptions',3,'3+ receptions'],['rushYds',10,'10+ rushing yards']]
+ TE2:[['recYds',30,'30+ receiving yards'],['receptions',3,'3+ receptions'],['rushYds',10,'10+ rushing yards']],
+ TE3:[['recYds',20,'20+ receiving yards'],['receptions',2,'2+ receptions'],['rushYds',10,'10+ rushing yards']]
 };
 const abbr=p=>String(p||'').toUpperCase().replace(/[^A-Z]/g,'');
-const position=p=>({QUARTERBACK:'QB',RUNNINGBACK:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',HB:'RB',FB:'RB'})[abbr(p)]||abbr(p);
+const position=p=>({QUARTERBACK:'QB',RUNNINGBACK:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',HB:'RB',FB:'FB',FULLBACK:'FB'})[abbr(p)]||abbr(p);
 function asNumber(v){if(typeof v!=='string'&&typeof v!=='number')return null;const s=String(v).replace(/,/g,'').trim();if(!/^\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}
 function parseBox(score){
  const result=[];
@@ -63,11 +67,11 @@ function depthRoles(data){
   const thisPos=position(raw)||ctx;
   const athlete=node.athlete||node.player;
   const rank=Number(node.rank??node.depth??node.depthOrder??node.order);
-  if(athlete&&['QB','RB','WR','TE'].includes(thisPos)&&Number.isInteger(rank)&&rank>=1&&rank<=4){
+  if(athlete&&['QB','RB','FB','WR','TE'].includes(thisPos)&&Number.isInteger(rank)&&rank>=1&&rank<=4){
    const id=String(athlete.id||''),name=String(athlete.displayName||athlete.fullName||'');
    if(id||name){const key=id||name.toLowerCase(),prev=out.get(key);if(!prev||rank<prev.rank)out.set(key,{rank,pos:thisPos,name,id,source:'ESPN depth chart'})}
   }
-  if(Array.isArray(node.athletes)&&['QB','RB','WR','TE'].includes(thisPos)){
+  if(Array.isArray(node.athletes)&&['QB','RB','FB','WR','TE'].includes(thisPos)){
    node.athletes.forEach((v,i)=>{
     const a=v.athlete||v.player||v,id=String(a.id||''),name=String(a.displayName||a.fullName||'');
     const rawRank=Number(v.rank??v.depth??v.order),slot=Number.isInteger(rawRank)&&rawRank>0?rawRank:i+1;
@@ -79,20 +83,33 @@ function depthRoles(data){
  walk(data);
  return [...out.values()];
 }
-const blockedStatus=s=>/\b(out|inactive|injured reserve|\bir\b|pup|suspended|doubtful|not active|did not dress|ruled out)\b/i.test(String(s||''));
+// A player listed doubtful is excluded, but cannot elevate a backup until out.
+const definitelyOut=s=>/\b(out|inactive|injured reserve|ir|pup|suspended|ruled out|not active|did not dress)\b/i.test(String(s||''));
+const blockedStatus=s=>definitelyOut(s)||/\bdoubtful\b/i.test(String(s||''));
 const isQuestionable=s=>/\b(questionable|game.time.decision|game time decision)\b/i.test(String(s||''));
 const identity=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function availabilityByPlayer(side,athlete){
  const items=side?.players||[];
- const hit=items.find(x=>x.id&&String(x.id)===String(athlete.id))||items.find(x=>identity(x.name)===identity(athlete.name));
- return hit||null;
+ return items.find(x=>x.id&&String(x.id)===String(athlete.id))||
+  items.find(x=>identity(x.name)===identity(athlete.name))||null;
+}
+function gameRole(depth,personnel,slot){
+ let absent=0,unknown=false;
+ for(let rank=1;rank<slot.rank;rank++){
+  const higher=depth.find(p=>p.pos===slot.pos&&p.rank===rank);
+  if(!higher){unknown=true;continue}
+  const record=availabilityByPlayer(personnel,higher);
+  if(record&&definitelyOut(record.status))absent++;
+ }
+ return {original:slot.rank,effective:slot.rank-absent,elevated:absent>0&&!unknown,unverifiedAbove:unknown};
 }
 function wilson(hits,n){if(!n)return 0;const z=1.28155,p=hits/n,d=1+z*z/n;return (p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d}
-function selectRules(pos,rank,promoted=false){
- if(pos==='RB')return promoted&&rank===2?RULES.RB2:RULES.RB;
+function selectRules(pos,rank){
  if(pos==='QB')return RULES.QB;
- if(pos==='WR')return RULES['WR'+(rank>=1&&rank<=3?rank:1)];
- if(pos==='TE')return RULES['TE'+(rank===2?2:1)];
+ if(pos==='RB')return RULES['RB'+Math.min(3,Math.max(1,rank))]||RULES.RB;
+ if(pos==='FB')return RULES.FB;
+ if(pos==='WR')return RULES['WR'+Math.min(4,Math.max(1,rank))];
+ if(pos==='TE')return RULES['TE'+Math.min(3,Math.max(1,rank))];
  return null;
 }
 function candidates(input){
@@ -130,29 +147,30 @@ function candidates(input){
    }
    for(const p of playerIds.values()){
     if(Array.isArray(team.rosterIds)&&team.rosterIds.length&&!team.rosterIds.includes(p.id))continue;
-    const pos=position(p.pos);if(!['QB','RB','WR','TE'].includes(pos))continue;
+    const pos=position(p.pos);if(!['QB','RB','FB','WR','TE'].includes(pos))continue;
     const statusEntry=availabilityByPlayer(injuryEntry,p);
     const status=String(statusEntry?.status||'');
     // Anyone reported out/inactive/IR/doubtful is excluded from Player Picks.
     if(blockedStatus(status))continue;
     const d=depth.find(x=>x.id&&x.id===p.id)||depth.find(x=>x.name&&identity(x.name)===identity(p.name));
     if(!d||d.pos!==pos)continue; // No unverified player-role entries.
-    const rank=d.rank;
+    const rank=Number(d.rank);
     if(!Number.isInteger(rank)||rank<1||rank>4)continue;
-    if(pos==='QB'&&rank!==1)continue;
-    if(pos==='WR'&&rank>3)continue;
-    if(pos==='TE'&&rank>2)continue;
-    let promoted=false;
-    if(pos==='RB'&&rank===2){
-     const rb1=depth.find(x=>x.pos==='RB'&&x.rank===1);
-     const rb1Status=rb1?availabilityByPlayer(injuryEntry,rb1):null;
-     // A missing RB1 status or merely questionable RB1 never unlocks RB2 thresholds.
-     promoted=!!rb1&&!!rb1Status&&blockedStatus(rb1Status.status);
-     if(!promoted)continue;
-    }
-    if(pos==='RB'&&rank>2)continue;
+    const role=gameRole(depth,injuryEntry,d);
+    // QB backups require a documented QB1 absence; RB/WR/TE/FB
+    // backups may qualify on demonstrated usage without an absence.
+    if(pos==='QB'&&role.effective!==1)continue;
+    if(pos==='RB'&&role.effective>3)continue;
+    if(pos==='WR'&&role.effective>4)continue;
+    if(pos==='TE'&&role.effective>3)continue;
+    if(pos==='FB'&&role.effective>2)continue;
+    if(role.unverifiedAbove&&role.effective<rank)continue;
+    const promoted=role.elevated;
     const flaggedThisWeek=isQuestionable(status)||statusEntry?.questionableThisWeek===true;
-    const rules=selectRules(pos,rank,promoted);
+    // Use observed-role thresholds even after elevation: injuries do not
+    // invent player past volume or guarantee a starter's workload.
+    const rules=selectRules(pos,rank);
+    if(!rules)continue;
     for(const [metric,threshold,label] of rules){
      const values=p.games.filter(g=>Number.isFinite(g.stats[metric])).slice(0,10).map(g=>g.stats[metric]);
      if(values.length<8||values.length/Math.max(1,games.length)<.8)continue;
@@ -161,25 +179,25 @@ function candidates(input){
      if(rate<.8||recentWins<4)continue;
      const mean=values.reduce((n,v)=>n+v,0)/values.length;
      if(mean<threshold*1.06)continue;
-     const group=(pos==='WR'||pos==='TE'||pos==='RB'?pos:'QB')+':'+metric;
+     const group=(pos==='WR'||pos==='TE'||pos==='RB'||pos==='FB'?pos:'QB')+':'+metric;
      const opponentGames=(opp?.games||[]).filter(g=>Number.isFinite(g.allowed?.[group])).slice(0,10);
      const opMean=opponentGames.length>=5?opponentGames.reduce((n,g)=>n+g.allowed[group],0)/opponentGames.length:null;
      const leagueMean=baseline[group];
      const factor=opMean!==null&&leagueMean>0?Math.max(.85,Math.min(1.15,opMean/leagueMean)):1;
      const lower=wilson(wins,values.length);
-     const usageMetric=pos==='QB'?'passAtt':pos==='RB'?(metric==='rushYds'?'rushAtt':'targets'):'targets';
+     const usageMetric=pos==='QB'?'passAtt':(pos==='RB'||pos==='FB')?(metric==='rushYds'?'rushAtt':'targets'):'targets';
      const usages=p.games.map(g=>g.stats[usageMetric]).filter(Number.isFinite).slice(0,10);
      const usageMean=usages.length>=5?usages.reduce((n,v)=>n+v,0)/usages.length:null;
-     const rolePenalty=promoted?.03:0; // RB2 workload is not guaranteed despite RB1's absence.
-     const availabilityPenalty=flaggedThisWeek?.19:0;
+     const rolePenalty=(promoted?.025:0)+(rank>=3?.03:0);
+     const availabilityPenalty=(flaggedThisWeek?.19:0)+(!statusEntry?.status?.trim()?.04:0);
      // Ranking score only; NOT a calibrated probability of cashing a leg.
      const usageEvidence=usageMean===null?0:Math.min(1,usages.length/10)*.02;
      const score=.58*lower+.23*(recentWins/latest.length)+.08*Math.min(1.4,mean/threshold)/1.4+.06*Math.max(.7,Math.min(1.3,factor))+.03*Math.min(1,values.length/10)+usageEvidence-rolePenalty-availabilityPenalty;
      pool.push({gameId:String(f.id),date:f.date,team:team.name,opponent:opp?.name||f.opponentName||'Opponent',teamId:pair.id,opponentId:pair.opponentId,
-      playerId:p.id,name:p.name,position:pos,role:promoted?'RB2 (backfield opportunity)':pos+rank,metric,label,threshold,promoted,
+      playerId:p.id,name:p.name,position:pos,role:promoted?pos+rank+' → '+pos+role.effective+' opportunity':pos+rank,metric,label,threshold,promoted,originalRank:rank,effectiveRank:role.effective,
       hit:wins,sample:values.length,recentHit:recentWins,recentSample:latest.length,mean,score,lowerBound:lower,
       opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,
-      availability:flaggedThisWeek?'Availability flag this week · ranking reduced':'Current ESPN game-week report checked; participation not confirmed',
+      availability:flaggedThisWeek?'Questionable during this week · ranking reduced':'Matchup availability checked; participation not confirmed',
       source:'ESPN game-week injury report, team depth chart and completed game logs',
       depthVerified:true,questionableThisWeek:flaggedThisWeek,
       personnelUpdated:injuryEntry.statusFetchedAt,usageMetric,usageMean});
@@ -188,15 +206,15 @@ function candidates(input){
   }
  }
  pool.sort((a,b)=>b.score-a.score||b.hit/b.sample-a.hit/a.sample||a.name.localeCompare(b.name));
- const picks=[],usedPlayers=new Set(),usedTeams=new Set(),perGame=new Map();
+ const picks=[],usedPlayers=new Set(),perTeam=new Map(),perGame=new Map();
  for(const p of pool){
-  if(usedPlayers.has(p.playerId)||usedTeams.has(p.teamId)||((perGame.get(p.gameId)||0)>=2))continue;
-  picks.push(p);usedPlayers.add(p.playerId);usedTeams.add(p.teamId);perGame.set(p.gameId,(perGame.get(p.gameId)||0)+1);
+  if(usedPlayers.has(p.playerId)||(perTeam.get(p.teamId)||0)>=2||(perGame.get(p.gameId)||0)>=3)continue;
+  picks.push(p);usedPlayers.add(p.playerId);perTeam.set(p.teamId,(perTeam.get(p.teamId)||0)+1);perGame.set(p.gameId,(perGame.get(p.gameId)||0)+1);
   if(picks.length===10)break;
  }
  return {picks,qualified:pool.length,fixtures:fixtures.length,mode:'observed-frequency-ranking-not-calibrated'};
 }
-const api={RULES,parseBox,depthRoles,candidates,wilson};
+const api={RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.NFLPlayerPicks=api;
 })(typeof window!=='undefined'?window:globalThis);
