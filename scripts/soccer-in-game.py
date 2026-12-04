@@ -121,6 +121,9 @@ def normalize_match(event,league,summary=None,observed=None):
    if not isinstance(item,dict):continue
    e=normalize_event(item,teams)
    if e and e["eventId"] not in seen:events.append(e);seen.add(e["eventId"])
+ # Never allow a summary captured slightly later than the scoreboard to
+ # leak events that have not yet happened at the observed scoreboard minute.
+ if live and m is not None:events=[e for e in events if e["minute"]<=m]
  events.sort(key=lambda x:(x["minute"],x["eventId"]))
  key=next((k for k,v in LEAGUES.items() if v==league),None)
  return {"gameKey":key+":"+str(event["id"]),"eventId":str(event["id"]),"league":league,
@@ -128,6 +131,24 @@ def normalize_match(event,league,summary=None,observed=None):
   "complete":is_final,"minute":m,"teams":teams,"events":events,
   "eventCoverage":"reported" if isinstance(summary,dict) and isinstance(summary.get("keyEvents"),list) else "unavailable",
   "observedAt":observed,"source":SOURCE,"sourceUrl":summary_url(league,event["id"])}
+def from_legacy(events):
+ """Score-only historical baselines, not fabricated play-event histories."""
+ out=[]
+ for row in events:
+  code=LEAGUES.get(row.get("sport"))
+  teams=row.get("teams") or []
+  if not code or not row.get("completed") or len(teams)!=2:continue
+  pair={}
+  for x in teams:
+   side=x.get("homeAway")
+   try:score=int(x.get("score"))
+   except (TypeError,ValueError):break
+   if side not in ("home","away") or not x.get("sourceTeamId") or not 0<=score<=35:break
+   pair[side]={"id":str(x["sourceTeamId"]),"name":str(x.get("name") or ""),"score":score}
+  if set(pair)!={"home","away"} or not parse_date(row.get("scheduledStart")):continue
+  out.append({"gameKey":row.get("eventKey"),"league":code,"complete":True,
+   "scheduledStart":row["scheduledStart"],"teams":pair,"eventCoverage":"unavailable","events":[]})
+ return out
 def empirical_red_rate(games,league,start):
  asof=parse_date(start)
  rows=[g for g in games if g.get("league")==league and g.get("complete") and
@@ -253,6 +274,7 @@ def run(now=None,provider=fetch):
  now=now or utcnow();when=stamp(now)
  # Finals source from persistent archive; never train on today's active match.
  raw_history=read("unified-events.json",{}).get("events",[])
+ legacy=from_legacy(raw_history)
  history=read("live/soccer-games.json",[])
  by_key={x["gameKey"]:x for x in history if isinstance(x,dict) and x.get("gameKey")}
  checks=[];observed=[]
@@ -301,7 +323,7 @@ def run(now=None,provider=fetch):
  snaps=append_unique(prior_snap,[snapshot(g) for g in normalized],"snapshotId")
  results=[]
  for g in normalized:
-  f=reforecast(g,archived,when)
+  f=reforecast(g,archived+legacy,when)
   if f:results.append(f)
  forecasts=append_unique(prior_f,results,"forecastId")
  odds={code:empirical_red_rate(archived,code,when) for code in LEAGUES.values()}
