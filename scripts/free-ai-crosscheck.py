@@ -23,7 +23,7 @@ def post(url,body,headers):
  with urllib.request.urlopen(req,timeout=25) as r:return json.load(r)
 def gemini(prompt):
  key=os.environ["GEMINI_API_KEY"]
- model=os.getenv("GEMINI_MODEL","gemini-2.5-flash-lite")
+ model=os.getenv("GEMINI_MODEL","gemini-3.5-flash-lite")
  import urllib.parse
  data=post("https://generativelanguage.googleapis.com/v1beta/models/"+urllib.parse.quote(model,safe="-._")+":generateContent",
   {"contents":[{"parts":[{"text":prompt}]}],"generationConfig":{"maxOutputTokens":400}},
