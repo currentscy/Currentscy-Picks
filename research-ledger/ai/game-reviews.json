@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "V3.7.6",
-  "generatedAt": "2026-12-04T20:10:30.692Z",
+  "generatedAt": "2026-12-04T20:15:56.527Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
-  "eligibleGames": 15,
-  "successfulAIReviews": 15,
+  "newReviewsAttempted": 13,
+  "eligibleGames": 28,
+  "successfulAIReviews": 26,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -314,6 +314,487 @@
       }
     },
     {
+      "gameKey": "nfl:401873095",
+      "gameId": "401873095",
+      "kickoff": "2026-12-06T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "d063813714fedc8f9fb2",
+      "reviewedAt": "2026-12-04T20:15:23.440Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "San Francisco 49ers conditional advantage",
+        "what": "San Francisco 49ers projected for 27 points and New York Giants for 24 points, with defensive projections at 25 and 22 respectively.",
+        "where": "San Francisco 49ers average 29.75 points scored against New York Giants allowing 23.625 points allowed, while New York Giants average 26.75 points scored against San Francisco 49ers allowing 21.625 points allowed.",
+        "when": "Kickoff is scheduled for 2026-12-06T18:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Based on observed scoring averages of 29.75 and 26.75 alongside opposing defenses allowing 21.625 and 23.625 points.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873095",
+        "gameKey": "nfl:401873095",
+        "kickoff": "2026-12-06T18:00:00.000Z",
+        "away": {
+          "id": "25",
+          "name": "San Francisco 49ers"
+        },
+        "home": {
+          "id": "19",
+          "name": "New York Giants"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-29T21:25Z",
+          "homeLatest": "2026-11-29T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 29.75,
+          "homeScored": 26.75,
+          "awayAllowed": 21.625,
+          "homeAllowed": 23.625
+        },
+        "projection": {
+          "awayScore": 27,
+          "homeScore": 24,
+          "defensive": {
+            "away": 25,
+            "home": 22
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873097",
+      "gameId": "401873097",
+      "kickoff": "2026-12-06T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "a2925eb240c5c9a3b560",
+      "reviewedAt": "2026-12-04T20:15:24.515Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Cincinnati Bengals",
+        "what": "Numerical projection models the away team scoring 25 points and the home team scoring 19 points, reflecting a baseline model advantage for Cincinnati and a defensive sensitivity projection of 22 points allowed for the away side and 19 for the home side.",
+        "where": "Cincinnati averages 29.625 PPG against Cleveland's defense allowing 20.625 PPG, while Cleveland averages 18.375 PPG against Cincinnati's defense allowing 20.125 PPG.",
+        "when": "Kickoff is scheduled for 2026-12-06T18:00:00.000Z; quarter/half and possession timing are unavailable.",
+        "why": "The projections align with Cincinnati's higher historical scoring output of 29.625 PPG compared to Cleveland's lower scoring average of 18.375 PPG, alongside respective defensive allowances.",
+        "risks": "Single source data limitations apply as scoreboards are collected from one source only without independent provider verification.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873097",
+        "gameKey": "nfl:401873097",
+        "kickoff": "2026-12-06T18:00:00.000Z",
+        "away": {
+          "id": "4",
+          "name": "Cincinnati Bengals"
+        },
+        "home": {
+          "id": "5",
+          "name": "Cleveland Browns"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-29T18:00Z",
+          "homeLatest": "2026-11-30T01:20Z"
+        },
+        "matchup": {
+          "awayScored": 29.625,
+          "homeScored": 18.375,
+          "awayAllowed": 20.125,
+          "homeAllowed": 20.625
+        },
+        "projection": {
+          "awayScore": 25,
+          "homeScore": 19,
+          "defensive": {
+            "away": 22,
+            "home": 19
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873098",
+      "gameId": "401873098",
+      "kickoff": "2026-12-06T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "27dccc72b3fb863b98d9",
+      "reviewedAt": "2026-12-04T20:15:30.900Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Detroit Lions",
+        "what": "The numerical baseline projects Detroit to score 28 and Atlanta 21, while the defensive sensitivity projection indicates 28 for the away side and 21 for the home side.",
+        "where": "Detroit averages 28.75 PPG against Atlanta's 27.25 PPG allowed, while Atlanta averages 20.5 PPG against Detroit's 20.5 PPG allowed.",
+        "when": "Game scheduled for 2026-12-06T18:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Detroit's scoring history of 28.75 PPG aligns with the projected offensive output against an Atlanta defense allowing 27.25 PPG.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873098",
+        "gameKey": "nfl:401873098",
+        "kickoff": "2026-12-06T18:00:00.000Z",
+        "away": {
+          "id": "8",
+          "name": "Detroit Lions"
+        },
+        "home": {
+          "id": "1",
+          "name": "Atlanta Falcons"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-26T18:00Z",
+          "homeLatest": "2026-11-29T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 28.75,
+          "homeScored": 20.5,
+          "awayAllowed": 20.5,
+          "homeAllowed": 27.25
+        },
+        "projection": {
+          "awayScore": 28,
+          "homeScore": 21,
+          "defensive": {
+            "away": 28,
+            "home": 21
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873099",
+      "gameId": "401873099",
+      "kickoff": "2026-12-06T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "a8128189683f63d3864f",
+      "reviewedAt": "2026-12-04T20:15:35.619Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Green Bay Packers conditional advantage",
+        "what": "Numerical baseline projects 24-19 for the away team, with defensive sensitivity matching the projected 24-19 outcome.",
+        "where": "Green Bay averages 22.875 PPG against New Orleans allowing 24.125 PPG; New Orleans averages 17.875 PPG against Green Bay allowing 19.5 PPG.",
+        "when": "Kickoff is 2026-12-06T18:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Derived from observed scoring history where Green Bay scores 22.875 PPG against opponents allowing 24.125 PPG, and New Orleans scores 17.875 PPG against opponents allowing 19.5 PPG.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873099",
+        "gameKey": "nfl:401873099",
+        "kickoff": "2026-12-06T18:00:00.000Z",
+        "away": {
+          "id": "9",
+          "name": "Green Bay Packers"
+        },
+        "home": {
+          "id": "18",
+          "name": "New Orleans Saints"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-26T01:00Z",
+          "homeLatest": "2026-11-29T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 22.875,
+          "homeScored": 17.875,
+          "awayAllowed": 19.5,
+          "homeAllowed": 24.125
+        },
+        "projection": {
+          "awayScore": 24,
+          "homeScore": 19,
+          "defensive": {
+            "away": 24,
+            "home": 19
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873100",
+      "gameId": "401873100",
+      "kickoff": "2026-12-06T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "8caa62b97967188ac6c3",
+      "reviewedAt": "2026-12-04T20:15:37.864Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873100",
+        "gameKey": "nfl:401873100",
+        "kickoff": "2026-12-06T18:00:00.000Z",
+        "away": {
+          "id": "30",
+          "name": "Jacksonville Jaguars"
+        },
+        "home": {
+          "id": "3",
+          "name": "Chicago Bears"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-29T18:00Z",
+          "homeLatest": "2026-11-26T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 30.25,
+          "homeScored": 26.5,
+          "awayAllowed": 18.875,
+          "homeAllowed": 22.375
+        },
+        "projection": {
+          "awayScore": 26,
+          "homeScore": 23,
+          "defensive": {
+            "away": 24,
+            "home": 20
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873101",
+      "gameId": "401873101",
+      "kickoff": "2026-12-06T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "7cd32f37f81ee2625c8d",
+      "reviewedAt": "2026-12-04T20:15:39.075Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Los Angeles Chargers or Tampa Bay Buccaneers conditionally via numerical model",
+        "what": "Numerical projection sets baseline at Los Angeles Chargers 19 and Tampa Bay Buccaneers 25, with defensive projections aligning at 19 and 25 respectively",
+        "where": "Los Angeles Chargers attack averaging 16.75 PPG facing Tampa Bay Buccaneers defense allowing 21 PPG; Tampa Bay Buccaneers attack averaging 22.625 PPG facing Los Angeles Chargers defense allowing 28.125 PPG",
+        "when": "Kickoff scheduled for 2026-12-06T18:00:00.000Z; quarter and half possession timing unavailable",
+        "why": "Projection reflects observed scoring averages where Los Angeles Chargers scored 16.75 PPG against opponents allowing 28.125 PPG, and Tampa Bay Buccaneers scored 22.625 PPG against opponents allowing 21 PPG",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873101",
+        "gameKey": "nfl:401873101",
+        "kickoff": "2026-12-06T18:00:00.000Z",
+        "away": {
+          "id": "24",
+          "name": "Los Angeles Chargers"
+        },
+        "home": {
+          "id": "27",
+          "name": "Tampa Bay Buccaneers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-29T21:05Z",
+          "homeLatest": "2026-12-01T01:15Z"
+        },
+        "matchup": {
+          "awayScored": 16.75,
+          "homeScored": 22.625,
+          "awayAllowed": 28.125,
+          "homeAllowed": 21
+        },
+        "projection": {
+          "awayScore": 19,
+          "homeScore": 25,
+          "defensive": {
+            "away": 19,
+            "home": 25
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873102",
+      "gameId": "401873102",
+      "kickoff": "2026-12-06T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "72e7e4284ba692a8d48b",
+      "reviewedAt": "2026-12-04T20:15:40.445Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Washington Commanders conditional advantage",
+        "what": "Numerical baseline projects Washington scoring 27 against Tennessee allowing 33.5, with defensive sensitivity projecting 27 for away and 21 for home.",
+        "where": "Washington averages 21.25 PPG against Tennessee defense allowing 33.5 PPG; Tennessee averages 22.5 PPG against Washington defense allowing 21 PPG.",
+        "when": "Kickoff is scheduled for 2026-12-06T18:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Observed scoring history shows Washington scoring 21.25 PPG facing a vulnerable Tennessee defense allowing 33.5 PPG, while Tennessee scores 22.5 PPG against a tighter Washington defense allowing 21 PPG.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873102",
+        "gameKey": "nfl:401873102",
+        "kickoff": "2026-12-06T18:00:00.000Z",
+        "away": {
+          "id": "28",
+          "name": "Washington Commanders"
+        },
+        "home": {
+          "id": "10",
+          "name": "Tennessee Titans"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-29T21:25Z",
+          "homeLatest": "2026-11-29T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 21.25,
+          "homeScored": 22.5,
+          "awayAllowed": 21,
+          "homeAllowed": 33.5
+        },
+        "projection": {
+          "awayScore": 27,
+          "homeScore": 22,
+          "defensive": {
+            "away": 27,
+            "home": 21
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nba:401937096",
       "gameId": "401937096",
       "kickoff": "2026-12-06T20:30:00.000Z",
@@ -378,6 +859,277 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873103",
+      "gameId": "401873103",
+      "kickoff": "2026-12-06T21:05:00.000Z",
+      "sport": "nfl",
+      "hash": "b7edbab3ed5ea6836ff3",
+      "reviewedAt": "2026-12-04T20:15:44.927Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Denver Broncos",
+        "what": "Numerical projection sets baseline score at 23-19 favoring the home side, with defensive projections aligning at 23 for Denver and 19 for Miami.",
+        "where": "Miami scores 16.625 PPG against a Denver defense allowing 20.875 PPG, while Denver scores 22.625 PPG against a Miami defense allowing 23.375 PPG.",
+        "when": "Kickoff is scheduled for 2026-12-06T21:05:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Denver holds a higher scoring average (22.625 PPG) compared to Miami (16.625 PPG) and a lower points allowed average (20.875 PPG) than Miami (23.375 PPG).",
+        "risks": "Scoreboard data has one source only; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873103",
+        "gameKey": "nfl:401873103",
+        "kickoff": "2026-12-06T21:05:00.000Z",
+        "away": {
+          "id": "15",
+          "name": "Miami Dolphins"
+        },
+        "home": {
+          "id": "7",
+          "name": "Denver Broncos"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-29T18:00Z",
+          "homeLatest": "2026-11-27T20:00Z"
+        },
+        "matchup": {
+          "awayScored": 16.625,
+          "homeScored": 22.625,
+          "awayAllowed": 23.375,
+          "homeAllowed": 20.875
+        },
+        "projection": {
+          "awayScore": 19,
+          "homeScore": 23,
+          "defensive": {
+            "away": 19,
+            "home": 23
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873104",
+      "gameId": "401873104",
+      "kickoff": "2026-12-06T21:05:00.000Z",
+      "sport": "nfl",
+      "hash": "420bcbad98b6d52e2d43",
+      "reviewedAt": "2026-12-04T20:15:46.491Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Eagles",
+        "what": "Baseline: Eagles average 18.9 points, Cardinals 15.1; defensive sensitivity: Eagles allow 25.8, Cardinals 29.1.",
+        "where": "Eagles attack 18.9 vs Cardinals defense 29.1; Cardinals attack 15.1 vs Eagles defense 25.8.",
+        "when": "Kickoff 2026-12-06; quarter/half and possession timing unavailable.",
+        "why": "Eagles have higher scoring average and better defense against Cardinals; Cardinals have lower scoring and weaker defense against Eagles.",
+        "risks": "Unverified injuries, lineups, individual matchups, independent source.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873104",
+        "gameKey": "nfl:401873104",
+        "kickoff": "2026-12-06T21:05:00.000Z",
+        "away": {
+          "id": "21",
+          "name": "Philadelphia Eagles"
+        },
+        "home": {
+          "id": "22",
+          "name": "Arizona Cardinals"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-26T21:30Z",
+          "homeLatest": "2026-11-29T21:25Z"
+        },
+        "matchup": {
+          "awayScored": 18.875,
+          "homeScored": 15.125,
+          "awayAllowed": 25.75,
+          "homeAllowed": 29.125
+        },
+        "projection": {
+          "awayScore": 24,
+          "homeScore": 20,
+          "defensive": {
+            "away": 24,
+            "home": 20
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873105",
+      "gameId": "401873105",
+      "kickoff": "2026-12-06T21:25:00.000Z",
+      "sport": "nfl",
+      "hash": "bc1065ee1c466c358162",
+      "reviewedAt": "2026-12-04T20:15:50.626Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Buffalo Bills conditional advantage",
+        "what": "Numerical baseline projects 27-23 for Buffalo, while defensive sensitivity projects 26-19 for Buffalo.",
+        "where": "Buffalo averages 28.125 PPG against New England allowing 25.125 PPG, while New England averages 27.5 PPG against Buffalo allowing 17.5 PPG.",
+        "when": "Kickoff is 2026-12-06T21:25:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Buffalo maintains a higher scoring average and lower defensive allowance compared to New England's higher points allowed.",
+        "risks": "Single source data limitations and lack of independent authentication.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873105",
+        "gameKey": "nfl:401873105",
+        "kickoff": "2026-12-06T21:25:00.000Z",
+        "away": {
+          "id": "2",
+          "name": "Buffalo Bills"
+        },
+        "home": {
+          "id": "17",
+          "name": "New England Patriots"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-27T01:20Z",
+          "homeLatest": "2026-11-29T21:05Z"
+        },
+        "matchup": {
+          "awayScored": 28.125,
+          "homeScored": 27.5,
+          "awayAllowed": 17.5,
+          "homeAllowed": 25.125
+        },
+        "projection": {
+          "awayScore": 27,
+          "homeScore": 23,
+          "defensive": {
+            "away": 26,
+            "home": 19
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873106",
+      "gameId": "401873106",
+      "kickoff": "2026-12-06T21:25:00.000Z",
+      "sport": "nfl",
+      "hash": "abce2e6d40b0ef2fe72f",
+      "reviewedAt": "2026-12-04T20:15:52.081Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873106",
+        "gameKey": "nfl:401873106",
+        "kickoff": "2026-12-06T21:25:00.000Z",
+        "away": {
+          "id": "29",
+          "name": "Carolina Panthers"
+        },
+        "home": {
+          "id": "16",
+          "name": "Minnesota Vikings"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-01T01:15Z",
+          "homeLatest": "2026-11-29T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 25.375,
+          "homeScored": 17.875,
+          "awayAllowed": 25.75,
+          "homeAllowed": 16.75
+        },
+        "projection": {
+          "awayScore": 21,
+          "homeScore": 22,
+          "defensive": {
+            "away": 18,
+            "home": 22
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -764,6 +1516,76 @@
       }
     },
     {
+      "gameKey": "nfl:401873107",
+      "gameId": "401873107",
+      "kickoff": "2026-12-07T01:20:00.000Z",
+      "sport": "nfl",
+      "hash": "3d0017e2bc2fdbd3f550",
+      "reviewedAt": "2026-12-04T20:15:54.681Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Houston Texans conditional offensive advantage",
+        "what": "The numerical baseline projects 24 to 22 for the away side, while the defensive sensitivity projection converges at a 20 to 22 margin.",
+        "where": "Houston averages 28.875 PPG against Pittsburgh allowing 18.25 PPG, while Pittsburgh averages 23.5 PPG against Houston allowing 21.25 PPG.",
+        "when": "Kickoff is scheduled for 2026-12-07T01:20:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Derived from observed scoring histories where Houston scores 28.875 PPG against an opponent allowing 18.25 PPG, and Pittsburgh scores 23.5 PPG against a defense allowing 21.25 PPG.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873107",
+        "gameKey": "nfl:401873107",
+        "kickoff": "2026-12-07T01:20:00.000Z",
+        "away": {
+          "id": "34",
+          "name": "Houston Texans"
+        },
+        "home": {
+          "id": "23",
+          "name": "Pittsburgh Steelers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-29T18:00Z",
+          "homeLatest": "2026-11-27T20:00Z"
+        },
+        "matchup": {
+          "awayScored": 28.875,
+          "homeScored": 23.5,
+          "awayAllowed": 21.25,
+          "homeAllowed": 18.25
+        },
+        "projection": {
+          "awayScore": 24,
+          "homeScore": 22,
+          "defensive": {
+            "away": 20,
+            "home": 22
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nba:401937102",
       "gameId": "401937102",
       "kickoff": "2026-12-07T02:00:00.000Z",
@@ -1108,6 +1930,76 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Touchdown scorers and quarter/half winner probabilities unavailable from this dataset",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873108",
+      "gameId": "401873108",
+      "kickoff": "2026-12-08T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "034710a32d51324fd446",
+      "reviewedAt": "2026-12-04T20:15:56.527Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Cowboys",
+        "what": "Projected 25-25; defensive: Cowboys 21, Seahawks 25",
+        "where": "Cowboys scored 31.625 vs Seahawks 20.625; allowed 29.875 vs 18.125",
+        "when": "Kickoff 2026-12-08; rest info unavailable",
+        "why": "Cowboys higher scoring average; Seahawks weaker offense",
+        "risks": "Single source data, no independent verification, no injury/lineup info",
+        "missing": "Unverified injuries, lineups, matchups, independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873108",
+        "gameKey": "nfl:401873108",
+        "kickoff": "2026-12-08T01:15:00.000Z",
+        "away": {
+          "id": "6",
+          "name": "Dallas Cowboys"
+        },
+        "home": {
+          "id": "26",
+          "name": "Seattle Seahawks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-11-26T21:30Z",
+          "homeLatest": "2026-11-29T21:25Z"
+        },
+        "matchup": {
+          "awayScored": 31.625,
+          "homeScored": 20.625,
+          "awayAllowed": 29.875,
+          "homeAllowed": 18.125
+        },
+        "projection": {
+          "awayScore": 25,
+          "homeScore": 25,
+          "defensive": {
+            "away": 21,
+            "home": 25
+          }
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
