@@ -1,4 +1,4 @@
-name: V4.0.5 Sport-specific cumulative period scoring and AI foundation tests
+name: V4.0.6 Sport-specific cumulative period scoring and AI foundation tests
 on:
   push:
     branches: [main]
@@ -26,7 +26,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v405-period-score-validation
+  group: v406-period-score-validation
   cancel-in-progress: true
 jobs:
   validate-and-backup:
@@ -64,14 +64,14 @@ jobs:
             throw Error('Untrusted model was promoted');
           console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
           JS
-      - name: Package V4.0.5 main-branch source backup
+      - name: Package V4.0.6 main-branch source backup
         run: |
-          mkdir -p /tmp/currentscy-v405
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v405 && tar -xf -)
-          cd /tmp/currentscy-v405
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.5-Backup.zip" .
+          mkdir -p /tmp/currentscy-v406
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v406 && tar -xf -)
+          cd /tmp/currentscy-v406
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.6-Backup.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.0.5-Backup
-          path: Currentscy-Picks-V4.0.5-Backup.zip
+          name: Currentscy-Picks-V4.0.6-Backup
+          path: Currentscy-Picks-V4.0.6-Backup.zip
           retention-days: 30
