@@ -46,6 +46,18 @@ jobs:
           node --test ai-matchup.test.mjs
       - name: Backfill NFL regular-season finals to prevent under-sampled team predictions
         run: python scripts/nfl-season-backfill.py
+      - name: Confirm 2026 NFL historical backfill audit was produced
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('research-ledger/nfl-backfill-status.json')
+          assert p.exists(), 'NFL backfill report missing'
+          d=json.loads(p.read_text())
+          assert d['year']==2026 and d['nflFinalsInLedger']>=39, 'NFL history regressed'
+          print({'source':'ESPN single provider','nflFinals':d['nflFinalsInLedger'],
+                 'requestFailures':d['failedDateRequests'],'complete':d['complete']})
+          PY
       - name: Ask Gemini/Groq to review upcoming NBA/NFL games using saved ESPN evidence
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
