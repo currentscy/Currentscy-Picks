@@ -50,10 +50,22 @@ test('matches archived forecast only for same team IDs and genuine pregame times
  assert.equal(e.archivedForecast.modelVersion,'test-v1');
  assert.equal(gameEvidence(game,history,[{...saved[0],homeTeamId:'wrong'}],quality,now)?.evidence.archivedForecast,null);
 });
-test('supports only NBA/NFL and no underway or already completed games',()=>{
- assert.equal(gameEvidence({...game,sport:'ncaab'},history,[],quality,now),null);
+test('supports qualified scoreboard sports while excluding unsupported sports and completed games',()=>{
+ assert.equal(gameEvidence({...game,sport:'ufc'},history,[],quality,now),null);
  assert.equal(gameEvidence({...game,completed:true},history,[],quality,now),null);
  assert.equal(gameEvidence({...game,start:'2026-12-03T18:00Z'},history,[],quality,now),null);
+ const basketball={...game,sport:'ncaa-basketball',gameKey:'ncaa-basketball:401222333'};
+ const collegeHistory=history.map(x=>({...x,sport:'ncaa-basketball'}));
+ assert.ok(gameEvidence(basketball,collegeHistory,[],quality,now));
+ const soccer={...game,sport:'soccer-england',gameKey:'soccer-england:401222333'};
+ const soccerHistory=history.map(x=>({...x,sport:'soccer-england'}));
+ assert.ok(gameEvidence(soccer,soccerHistory,[],quality,now));
+});
+test('historical filters reject completed games that happened after evaluation time',()=>{
+ const possible=recentGames([...history,{...previous(0),scheduledStart:'2026-12-05T01:00Z'}],
+ 'nfl','1',Date.parse(game.start),now);
+ assert.equal(possible.length,8);
+ assert.equal(possible.some(x=>x.date==='2026-12-05T01:00Z'),false);
 });
 test('structured AI reviews require every 5W plus risk/limitations and valid scenario',()=>{
  const answer={who:'Home may have a defense edge',what:'Lower-score script',where:'Across opposing defenses',
