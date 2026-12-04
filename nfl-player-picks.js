@@ -33,11 +33,16 @@ function parseBox(score){
      if(kind.includes('pass')){
       if(['catt','cmpatt','compatt','completionsattempts'].includes(k)&&/^\d+\/\d+$/.test(String(value)))p.stats.passCmp=Number(String(value).split('/')[0]);
       else if(['cmp','comp','completions'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passCmp=n}
+      else if(['att','attempts','passingattempts','passatt'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passAtt=n}
       else if(['yds','yards','passingyards','passyds','passyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passYds=n}
-     }else if(kind.includes('rush')&&['yds','yards','rushingyards','rushyds','rushyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.rushYds=n}
+     }else if(kind.includes('rush')){
+     if(['yds','yards','rushingyards','rushyds','rushyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.rushYds=n}
+     if(['car','carries','att','rushatt','attempts','rushingattempts'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.rushAtt=n}
+    }
      else if(kind.includes('receiv')){
       if(['yds','yards','receivingyards','recyards','recyds'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.recYds=n}
       if(['rec','receptions','catches'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.receptions=n}
+      if(['tgt','tgts','targets','target','receivingtargets','rectargets','tar'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.targets=n}
      }
     });
     if(p.name)people.set(id,p);
@@ -141,16 +146,20 @@ function candidates(input){
      const leagueMean=baseline[group];
      const factor=opMean!==null&&leagueMean>0?Math.max(.85,Math.min(1.15,opMean/leagueMean)):1;
      const lower=wilson(wins,values.length);
+     const usageMetric=pos==='QB'?'passAtt':pos==='RB'?(metric==='rushYds'?'rushAtt':'targets'):'targets';
+     const usages=p.games.map(g=>g.stats[usageMetric]).filter(Number.isFinite).slice(0,10);
+     const usageMean=usages.length>=5?usages.reduce((n,v)=>n+v,0)/usages.length:null;
      const rolePenalty=!rank?.035:0;
      const availabilityPenalty=!injuryEntry?.reported?.04:0;
      // Ranking score only; NOT a calibrated probability of cashing a leg.
-     const score=.58*lower+.24*(recentWins/latest.length)+.08*Math.min(1.4,mean/threshold)/1.4+.06*Math.max(.7,Math.min(1.3,factor))+.04*Math.min(1,values.length/10)-rolePenalty-availabilityPenalty;
+     const usageEvidence=usageMean===null?0:Math.min(1,usages.length/10)*.02;
+     const score=.58*lower+.23*(recentWins/latest.length)+.08*Math.min(1.4,mean/threshold)/1.4+.06*Math.max(.7,Math.min(1.3,factor))+.03*Math.min(1,values.length/10)+usageEvidence-rolePenalty-availabilityPenalty;
      pool.push({gameId:String(f.id),date:f.date,team:team.name,opponent:opp?.name||f.opponentName||'Opponent',teamId:pair.id,opponentId:pair.opponentId,
       playerId:p.id,name:p.name,position:pos,role:rank?pos+rank:pos+' (depth unverified)',metric,label,threshold,
       hit:wins,sample:values.length,recentHit:recentWins,recentSample:latest.length,mean,score,lowerBound:lower,
       opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,
       availability:injuryEntry?.reported?'No out/questionable designation in supplied report':'Injury report incomplete',
-      source:'ESPN completed-game box scores and game injury report',depthVerified:!!rank});
+      source:'ESPN completed-game box scores and game injury report',depthVerified:!!rank,usageMetric,usageMean});
     }
    }
   }
