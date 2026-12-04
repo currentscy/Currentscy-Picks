@@ -31,7 +31,7 @@ test('Top Winners ranks no more than five not-yet-started games for TODAY only',
  assert.equal(result[0].id,'g7');
  assert.equal(result[4].id,'g3');
 });
-test('No today's games returns an empty list, never tomorrow',()=>{
+test('No games today returns an empty list, never tomorrow',()=>{
  const list=context.rank([{id:'tomorrow',date:'2026-12-05T18:00:00Z',status:'Scheduled'}],
   {tomorrow:{rankScore:.99}},t);
  assert.equal(list.length,0);
