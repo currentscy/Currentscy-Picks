@@ -1,4 +1,4 @@
-name: V4.0.6 Sport-specific cumulative period scoring and AI foundation tests
+name: V4.0.7 Sport-specific cumulative period scoring and AI foundation tests
 on:
   push:
     branches: [main]
@@ -10,6 +10,11 @@ on:
       - 'weekly-picks.js'
       - 'weekly-picks.test.cjs'
       - 'ai-matchup.test.mjs'
+      - 'nfl-game-learning.js'
+      - 'nfl-game-learning.css'
+      - 'nfl-game-learning.test.cjs'
+      - 'scripts/nfl-in-game.py'
+      - 'scripts/test_nfl_in_game.py'
       - 'research-ledger-bridge.js'
       - 'scripts/research-ai-review.mjs'
       - 'scripts/test_research_ai_review.mjs'
@@ -26,7 +31,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: v406-period-score-validation
+  group: v407-period-score-validation
   cancel-in-progress: true
 jobs:
   validate-and-backup:
@@ -46,6 +51,7 @@ jobs:
           node --check ai-core/tactics.js
       - name: Evidence provenance and AI decision regression tests
         run: |
+          node --test nfl-game-learning.test.cjs
           node --test period-score.test.cjs scripts/test_period_score_ui.cjs
           node --test weekly-picks.test.cjs scripts/test_game_tabs.cjs
           node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
@@ -53,6 +59,10 @@ jobs:
           node --test scripts/test_research_bridge.cjs
           node --test scripts/test_research_ai_review.mjs
           node --test ai-matchup.test.mjs
+      - name: Verify immutable NFL game states and late-game learning
+        run: |
+          python -m unittest discover -s scripts -p 'test_nfl_in_game.py' -v
+          python -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - name: Score stored shadow predictions honestly (no promotion)
         run: node scripts/ai-shadow-evaluation.mjs
       - name: Confirm shadow report blocks unverified automatic production changes
@@ -64,14 +74,14 @@ jobs:
             throw Error('Untrusted model was promoted');
           console.log({paired:p.sample.pairedWithPregameAI,productionEligible:p.productionEligible});
           JS
-      - name: Package V4.0.6 main-branch source backup
+      - name: Package V4.0.7 main-branch source backup
         run: |
-          mkdir -p /tmp/currentscy-v406
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v406 && tar -xf -)
-          cd /tmp/currentscy-v406
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.6-Backup.zip" .
+          mkdir -p /tmp/currentscy-v407
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v407 && tar -xf -)
+          cd /tmp/currentscy-v407
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.7-Backup.zip" .
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.0.6-Backup
-          path: Currentscy-Picks-V4.0.6-Backup.zip
+          name: Currentscy-Picks-V4.0.7-Backup
+          path: Currentscy-Picks-V4.0.7-Backup.zip
           retention-days: 30
