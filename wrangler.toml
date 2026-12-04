@@ -5,8 +5,8 @@ main = "worker/index.js"
 compatibility_date = "2026-12-01"
 
 # Enable only after merged Worker is deployed and verified.
-# [triggers]
-# crons = ["*/15 * * * *"]
+[triggers]
+crons = ["*/15 * * * *"]
 
 [[d1_databases]]
 binding = "PREDICTIONS_DB"
