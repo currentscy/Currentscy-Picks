@@ -336,34 +336,46 @@ const playerLogsCache={};
 async function loadPlayerLogs(sportId,gameId){
  if(!['nfl','ncaa','nba','ncaab'].includes(sportId))return;
  const key=sportId+':'+gameId;
- if(playerLogsCache[key]?.status==='loading'||playerLogsCache[key]?.status==='ready')return;
+ if(playerLogsCache[key]?.status==='loading'||playerLogsCache[key]?.status==='ready'&&playerLogsCache[key].teams?.some(t=>t.athletes.length))return;
  playerLogsCache[key]={status:'loading'};
- const g=(scheduleCache[sportId]||[]).find(x=>x.id===gameId);
- if(!g)return;
+ const g=(scheduleCache[sportId]||[]).find(x=>String(x.id)===String(gameId));
+ if(!g){playerLogsCache[key]={status:'error',message:'Game schedule unavailable'};return}
  try{
+  const kickoff=new Date(g.date);
+  const dateCode=d=>d.toISOString().slice(0,10).replace(/-/g,'');
+  const start=new Date(kickoff.getTime()-42*86400000);
+  const scoreboardPromise=evidenceJSON(evidenceUrl(sportId,'scoreboard?dates='+dateCode(start)+'-'+dateCode(kickoff)+'&limit=500')).catch(()=>({events:[]}));
+  const scoreboard=await scoreboardPromise;
   const teamResults=await Promise.all(gameTeams(g).map(async c=>{
    const id=String(c.team.id),team=c.team.displayName;
-   const schedule=await evidenceJSON(evidenceUrl(sportId,'teams/'+encodeURIComponent(id)+'/schedule'));
-   const past=(schedule.events||[]).filter(ev=>ev.status?.type?.completed&&new Date(ev.date)<new Date(g.date)).sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,4);
+   const teamSchedule=await evidenceJSON(evidenceUrl(sportId,'teams/'+encodeURIComponent(id)+'/schedule')).catch(()=>({events:[]}));
+   const all=[...(teamSchedule.events||[]),...(scoreboard.events||[])];
+   const unique=new Map();
+   for(const ev of all){
+    const cs=ev.competitions?.[0]?.competitors||[];
+    const isTeam=cs.some(x=>String(x.team?.id)===id);
+    const finished=ev.status?.type?.completed||ev.competitions?.[0]?.status?.type?.completed;
+    if(isTeam&&finished&&new Date(ev.date)<kickoff)unique.set(String(ev.id),ev);
+   }
+   const past=[...unique.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,4);
    const records=await Promise.all(past.map(async ev=>{
     try{
      const sum=await evidenceJSON(evidenceUrl(sportId,'summary?event='+encodeURIComponent(ev.id)));
      const section=(sum.boxscore?.players||[]).find(x=>String(x.team?.id)===id);
-     return {date:ev.date,sections:section?.statistics||[]};
+     return section?{date:ev.date,sections:section.statistics||[]}:null;
     }catch{return null}
    }));
    const athletes=new Map();
-   for(const record of records.filter(Boolean)){
-    for(const section of record.sections){
-     const labels=section.labels||[],keys=section.keys||[];
-     for(const row of section.athletes||[]){
-      const a=row.athlete;if(!a?.id||!a.displayName||!Array.isArray(row.stats))continue;
-      const athlete=athletes.get(String(a.id))||{id:String(a.id),name:a.displayName,position:a.position?.abbreviation||'',categories:{}};
-      const category=section.name||'statistics';
-      const entries=labels.map((label,i)=>({label,key:keys[i]||label,value:row.stats[i]})).filter(x=>x.value!==undefined&&x.value!==null);
-      (athlete.categories[category]??=[]).push({date:record.date,entries});
-      athletes.set(athlete.id,athlete);
-     }
+   for(const record of records.filter(Boolean))for(const section of record.sections){
+    const labels=section.labels||[],keys=section.keys||[];
+    for(const row of section.athletes||[]){
+     const athleteData=row.athlete;
+     if(!athleteData?.id||!athleteData.displayName||!Array.isArray(row.stats))continue;
+     const athlete=athletes.get(String(athleteData.id))||{id:String(athleteData.id),name:athleteData.displayName,position:athleteData.position?.abbreviation||'',categories:{}};
+     const category=section.name||'statistics';
+     const entries=row.stats.map((value,i)=>({label:labels[i]||keys[i]||'',key:keys[i]||labels[i]||'',value})).filter(x=>x.value!==undefined&&x.value!==null);
+     (athlete.categories[category]??=[]).push({date:record.date,entries});
+     athletes.set(athlete.id,athlete);
     }
    }
    return {team,scheduledSamples:past.length,loadedSamples:records.filter(Boolean).length,athletes:[...athletes.values()]};
@@ -372,7 +384,6 @@ async function loadPlayerLogs(sportId,gameId){
  }catch(err){playerLogsCache[key]={status:'error',message:String(err.message||err)}}
  if(state.page==='game'&&state.sport===sportId&&state.game===gameId)render();
 }
-
 const footballSort={key:'passYds',desc:true};
 const footballCols={
  QB:[['passYds','Pass YDS'],['passAtt','ATT'],['passCmp','CMP'],['cmpPct','CMP%'],['passTd','TD'],['rushYds','Rush YDS']],
