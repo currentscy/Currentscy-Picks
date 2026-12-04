@@ -162,7 +162,7 @@ async function run(now=Date.now()){
   .filter(Boolean).sort((a,b)=>Date.parse(a.evidence.kickoff)-Date.parse(b.evidence.kickoff));
  const existing=new Map((before.reviews||[]).filter(x=>x?.gameKey&&x?.hash&&x.status==='reviewed')
   .map(x=>[x.gameKey+':'+x.hash,x]));
- const reviewed=[],limit=8;
+ const reviewed=[],limit=20;
  let newReviews=0;
  for(const p of pool){
   const cache=existing.get(p.evidence.gameKey+':'+p.hash);
