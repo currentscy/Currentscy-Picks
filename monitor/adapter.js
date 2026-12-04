@@ -2,7 +2,7 @@
 // Import this module into the existing Worker. Do not expose a public write endpoint.
 import {monitorTick,monitorStatus} from './engine.js';
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
-const validId=s=>typeof s==='string'&&/^[a-z0-9:._-]{1,120}$/i.test(s);
+const validId=s=>typeof s==='string'&&/^[a-z0-9:._/-]{1,120}$/i.test(s);
 const validHttps=s=>{try{return typeof s==='string'&&new URL(s).protocol==='https:'}catch{return false}};
 const validDate=s=>typeof s==='string'&&Number.isFinite(Date.parse(s))&&/(Z|[+-]\d\d:\d\d)$/i.test(s);
 const probability=x=>typeof x==='number'&&Number.isFinite(x)&&x>=0&&x<=1;
