@@ -7,6 +7,9 @@ on:
       - 'scripts/test_research_ai_review.mjs'
       - 'scripts/publish-research-ledger.py'
       - 'scripts/test_publish_research.py'
+      - 'research-ledger-bridge.js'
+      - 'scripts/test_research_bridge.cjs'
+      - 'index.html'
       - '.github/workflows/v376-research-ai.yml'
   schedule:
     - cron: '18 * * * *'
@@ -35,6 +38,9 @@ jobs:
           python -m unittest discover -s scripts -p 'test_publish_research.py'
           node --check scripts/research-ai-review.mjs
           node --test scripts/test_research_ai_review.mjs
+          node --check research-ledger-bridge.js
+          node --test scripts/test_research_bridge.cjs
+          node --test ai-matchup.test.mjs
       - name: Ask Gemini/Groq to review upcoming NBA/NFL games using saved ESPN evidence
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
