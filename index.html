@@ -1444,9 +1444,27 @@ function gamePage(){
  const detail=state.tab==='Prediction'?finalPanel+(p?'<section class="score-card v329-score"><h2>Projected score</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(p.awayScore)+'</strong></div><div class="v329-total"><small>Projected total</small><b>'+esc(p.awayScore+p.homeScore)+'</b></div><div class="v329-scoreteam"> <strong>'+esc(p.homeScore)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>Projected score</h2><p>Insufficient completed games for a data-backed projection.</p></section>')+predictionExtras(sp,g,p,e)+playerPicksSection(sp,g):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+technicalDetails(p,e,sp,g):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>';
  return '<div class="game-layout" style="--away-color:'+color(away)+';--home-color:'+color(home)+'"><button class="game-back" data-sport="'+sp.id+'">‹ <span>All '+esc(sp.name)+' Games</span></button><section class="game-banner"><div class="banner-team">'+logo(away,'banner-logo')+'<strong>'+esc(short(away))+'</strong></div><div class="banner-center"><span>VS</span><small>'+esc(when)+'</small></div><div class="banner-team">'+logo(home,'banner-logo')+'<strong>'+esc(short(home))+'</strong></div></section><div class="game-tabs" role="tablist" aria-label="Game details">'+tabs.map(t=>'<button role="tab" aria-selected="'+(state.tab===t)+'" data-tab="'+t+'" class="'+(state.tab===t?'active':'')+'">'+t+'</button>').join('')+'</div>'+detail+'</div>';
 }
+function nflTouchdownPanel(sp,g){
+ if(sp.id!=='nfl'||!window.NFLMatchupIntelligence)return '';
+ const entry=playerLogsCache['nfl:'+g.id];
+ if(!entry||entry.status==='loading')return '<section class="panel"><h2>Touchdown watchlist</h2><p class="muted">Checking actual rushing and receiving touchdown histories…</p></section>';
+ if(entry.status!=='ready')return '';
+ const players=window.NFLMatchupIntelligence.touchdownWatchlist(entry.teams,gameEvidenceCache['nfl:'+g.id]?.injuries||[]);
+ const body=players.length?players.map(x=>
+  '<div class="v329-factor"><b>'+esc(x.name)+' · '+esc(x.pos)+'</b><span>'+
+  x.hits+'/'+x.starts+' recorded games with an offensive TD · '+x.recentHits+
+  '/5 recent'+(x.questionable?' · questionable':'')+'</span></div>').join(''):
+  '<p class="muted">Insufficient verified individual rushing/receiving TD history for an anytime-TD watchlist.</p>';
+ return '<section class="v328-panel"><h3 class="v328-heading">Anytime touchdown · observed history</h3>'+
+  body+'<p class="v328-note">These are observed scoring frequencies, not calibrated touchdown probabilities. First-TD picks require verified play-by-play scoring order; season touchdown totals alone cannot identify the first scorer.</p></section>';
+}
 function playerPicksSection(sp,g){
- const supported=['nfl','ncaa','nba','ncaab'].includes(sp.id);
- return '<section class="panel picks-panel"><h2>Player projection watchlist</h2>'+(supported?playerPicksPanel(sp,g):'<p class="muted">Verified sport-specific player game logs and market validation are not yet connected. No selections published.</p>')+'</section>';
+ if(sp.id==='ncaa'||sp.id==='ncaab')return '';
+ const supported=['nfl','nba'].includes(sp.id);
+ return '<section class="panel picks-panel"><h2>Player projection watchlist</h2>'+
+  (supported?playerPicksPanel(sp,g):
+   '<p class="muted">Verified sport-specific player game logs and market validation are not yet connected. No selections published.</p>')+
+  '</section>'+(sp.id==='nfl'?nflTouchdownPanel(sp,g):'');
 }
 function predictionInsights(sp,g,p,e){
  const c=p?.comparison||{},cs=g.competitors||[],a=cs.find(x=>x.homeAway==='away')||cs[0]||{},h=cs.find(x=>x.homeAway==='home')||cs[1]||{};
@@ -1472,6 +1490,19 @@ function predictionExtras(sp,g,p,e){
  const margin=p&&Number.isFinite(p.awayScore)&&Number.isFinite(p.homeScore)?Math.abs(p.awayScore-p.homeScore):null;
  const gameType=margin===null?'Unavailable':soccer?(margin===0?'Projected draw':margin===1?'One-goal game':'Multi-goal edge'):margin<=3?'Close game':margin<=10?'Competitive':'Projected scoring edge';
  const tactics='<section class="v328-panel">'+heading('Tactical analysis & deciding factors')+'<div class="v329-factor"><b>'+esc(an)+' offense vs '+esc(hn)+' defense</b><span>'+fmt(c.awayScored)+' scored / '+fmt(c.homeAllowed)+' allowed PPG</span></div><div class="v329-factor"><b>'+esc(hn)+' offense vs '+esc(an)+' defense</b><span>'+fmt(c.homeScored)+' scored / '+fmt(c.awayAllowed)+' allowed PPG</span></div>'+(Number.isFinite(c.awayRest)&&Number.isFinite(c.homeRest)?'<div class="v329-factor"><b>Recovery advantage</b><span>'+esc(c.awayRest===c.homeRest?'Even':(c.awayRest>c.homeRest?an:hn)+' +'+Math.abs(c.awayRest-c.homeRest)+' day(s)')+'</span></div>':'')+'<p class="v328-note">Pass-rush, offensive-line and coverage edges require verified personnel statistics; no unsupported tactical advantage is assigned.</p></section>';
+ const nflScenario=sp.id==='nfl'?p?.nflScenario:null;
+ const defenseCase=nflScenario?.defenseAlternative;
+ const defensePanel=sp.id==='nfl'?'<section class="v328-panel">'+heading('Defense-first scoring check')+
+  (defenseCase?'<div class="v329-factor"><b>Offense/defense baseline</b><span>'+esc(abbr(away))+' '+esc(p.awayScore)+' · '+esc(abbr(home))+' '+esc(p.homeScore)+'</span></div>'+
+   '<div class="v329-factor"><b>Lower-scoring defensive case</b><span>'+esc(abbr(away))+' '+defenseCase.away+' · '+esc(abbr(home))+' '+defenseCase.home+'</span></div>'+
+   '<p class="v328-note">Sensitivity scenario using the opposing defenses’ recent points allowed. Not an equally likely second forecast: it reduces scores when the opposing defense has held teams below their recent scoring rate. Turnovers and pressure could lower scoring further.</p>':
+   '<p>Not enough verified offense and defense history for a defensive stress scenario.</p>')+
+  (nflScenario?.quarterRows?'<h3>Quarter scoring · historical share allocation</h3>'+
+   '<div class="compare-table">'+nflScenario.quarterRows.map(q=>row('Q'+q.quarter,q.away,q.home)).join('')+
+   row('First half',nflScenario.firstHalf.away,nflScenario.firstHalf.home)+'</div>'+
+   '<p class="v328-note">Illustrative period allocation from actual recorded quarter splits. These are not independent quarter forecasts or calibrated probabilities.</p>':
+   '<p class="v328-note">Quarter and halftime breakdowns are withheld until both teams have enough completed-game scoring-by-quarter data.</p>')+
+  '</section>':'';
  const script='<section class="v328-panel">'+heading('Expected game script')+'<div class="v329-factor"><b>Projected game type</b><span>'+esc(gameType)+'</span></div><div class="v329-factor"><b>Expected scoring</b><span>'+(p?esc(abbr(away))+' '+esc(p.awayScore)+' · '+esc(abbr(home))+' '+esc(p.homeScore):'Not available')+'</span></div><div class="v329-factor"><b>Late-game outlook</b><span>'+esc(margin===null?'Unavailable':margin<=8?'One-score margin projected':'More than one score projected')+'</span></div><p class="v328-note">Quarter splits, possessions and play calling are not estimated without a verified pace model.</p></section>';
  const upset='<section class="v328-panel">'+heading('Upset potential')+'<div class="v329-factor"><b>Underdog path</b><span>'+(p&&margin!==null&&margin>0?esc(p.homeScore>p.awayScore?an:hn)+' needs to outperform the scoring baseline':'No clear underdog in the current projection')+'</span></div><p class="v328-note">Turnovers, red-zone execution and confirmed absences can change the result. No calibrated upset or one-score probability is currently available.</p></section>';
  const injuries=(e?.injuries||[]).flatMap(t=>(t.players||[]).filter(x=>/out|doubtful|questionable|injured reserve/i.test(x.status||'')).map(x=>({team:t.team,name:x.name,status:x.status,detail:x.detail})));
@@ -1484,7 +1515,7 @@ function predictionExtras(sp,g,p,e){
   const soccerTactics='<section class="v328-panel">'+heading('Attacking & defensive matchups')+'<div class="v329-factor"><b>'+esc(an)+' attack vs '+esc(hn)+' defense</b><span>'+fmt(c.awayScored)+' scored · '+fmt(c.homeAllowed)+' conceded per game</span></div><div class="v329-factor"><b>'+esc(hn)+' attack vs '+esc(an)+' defense</b><span>'+fmt(c.homeScored)+' scored · '+fmt(c.awayAllowed)+' conceded per game</span></div><p class="v328-note">These are goal averages, not measured shot-quality xG.</p></section>';
   return intelPanel+compare+statsCard+soccerTactics+soccerScript+injury+model;
  }
- return intelPanel+compare+statsCard+tactics+script+upset+injury+model;
+ return intelPanel+compare+statsCard+tactics+defensePanel+script+upset+injury+model;
 }
 function technicalDetails(p,e,sp,g){return '<details class="technical-details"><summary>Model details and additional statistics</summary>'+(p?'<p>'+esc(p.method)+'</p>':'<p>Projection unavailable.</p>')+'<div class="panel evidence-panel">'+gameEvidencePanel(sp,g)+'</div></details>'}
 function matchupCompact(sp,g,p,e){
