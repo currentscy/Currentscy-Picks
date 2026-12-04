@@ -1,4 +1,4 @@
-/* V4.0.3 deployment smoke test: public GitHub Pages + archived AI review asset.
+/* V4.0.4 deployment smoke test: public GitHub Pages + archived AI review asset.
  * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
  */
 const website='https://currentscy.github.io/Currentscy-Picks/';
@@ -19,7 +19,7 @@ async function run(){
    get(website),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
-  if(page.status===200&&page.text.includes('BUILD V4.0.3')&&
+  if(page.status===200&&page.text.includes('BUILD V4.0.4')&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200)break;
   if(attempt<9)await pause(12000);
@@ -27,8 +27,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:'V4.0.3',publicSiteStatus:page?.status,
-  versionVisible:!!page?.text.includes('BUILD V4.0.3'),
+  version:'V4.0.4',publicSiteStatus:page?.status,
+  versionVisible:!!page?.text.includes('BUILD V4.0.4'),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,
@@ -39,6 +39,10 @@ async function run(){
  const [tactics,evidence,weekly]=await Promise.all([
   get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+'weekly-picks.js')
  ]);
+ result.gameTabsOwnedByCorrectSections=page.status===200&&
+  page.text.includes("state.tab==='Players'?'<section")&&
+  page.text.includes("gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)")&&
+  !page.text.includes("heading('Significant injury impact')");
  result.nflWeeklySelectorStatus=weekly.status;
  result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&weekly.text.includes('footballWeekKey')&&weekly.text.includes('mergeNFLWeekResults')&&weekly.text.includes('weeklyBoard')&&page.text.includes('src="./weekly-picks.js"')&&page.text.includes('refreshNFLWeekAfterFinal');
  result.aiTacticalEngineStatus=tactics.status;
@@ -53,7 +57,7 @@ async function run(){
   result.cloudflareRevision=p.revision||null;
  }catch{result.cloudflareAIHealthStatus=health.status;result.cloudflareConfigured=false}
  console.log(JSON.stringify(result,null,2));
- if(!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
