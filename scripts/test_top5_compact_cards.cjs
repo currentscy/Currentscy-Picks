@@ -39,7 +39,7 @@ test('no misleading percentage, QB1 declarations, broad injuries or long provide
   'Personnel risk','No unvalidated injury','Questionable','Injured Reserve','uncalibrated']){
   assert.ok(!card.includes(disallowed),'unexpected noisy detail: '+disallowed);
  }
- assert.match(script,/Top 5 Winners'\?nflCompactWinnerCard\(g,i\)/);
+ assert.match(script,/Top Winners'\?nflCompactWinnerCard\(g,i\)/);
 });
 test('the same team logs support opponent-adjusted text without invented numbers',()=>{
  const altered={...model,comparison:{}};
