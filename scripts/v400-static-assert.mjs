@@ -1,4 +1,4 @@
-/* V4.0.9 deterministic web build checks (no credentials, no network).
+/* V4.1.0 deterministic web build checks (no credentials, no network).
  * Guarantees AI-first markup exists while older navigation remains intact.
  */
 import {readFileSync} from 'node:fs';
@@ -6,8 +6,8 @@ import {Script} from 'node:vm';
 const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
-const must=(value,name)=>{if(!value)throw Error('V4.0.9 static failure: '+name)};
-must(html.includes('BUILD V4.0.9'),'visible build number');
+const must=(value,name)=>{if(!value)throw Error('V4.1.0 static failure: '+name)};
+must(html.includes('BUILD V4.1.0'),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
@@ -16,6 +16,11 @@ must(html.includes('href="./period-score.css"'),'sport scoring timeline styles')
 must(html.includes('href="./nfl-game-learning.css"'),'NFL game learning styles');
 must(html.includes('src="./nfl-game-learning.js"'),'NFL game learning script');
 must(html.includes('src="./soccer-game-learning.js"'),'soccer event-sensitive predictions script');
+must(html.includes('src="./soccer-research.js"'),'soccer goal-assist and comeback analysis');
+must(html.includes('href="./soccer-research.css"'),'soccer player research styling');
+must(inline.includes('window.SoccerLiveLearning.players(g,soccerLeague)'),'soccer goal/assist analysis belongs in Players');
+must(inline.includes('window.SoccerLiveLearning.trends(g,soccerLeague)'),'soccer halftime collapses belong in Matchup');
+must(read('soccer-research.js').includes('validatedAsPlayerAppearances:false'),'team game counts are never called player appearances');
 must(html.includes('href="./soccer-game-learning.css"'),'soccer event-sensitive prediction styles');
 must(inline.includes("window.SoccerLiveLearning.render(g,soccerLeague)"),'confirmed soccer incidents mounted on Prediction tab');
 must(inline.includes('setInterval(refreshSoccerGameLearning,120000)'),'soccer score and incident update polling wired');
@@ -66,9 +71,9 @@ must(inline.includes('function aiMatchupPanel('),'old AI explanation preserved')
 must(!read('ai-core/tactics.js').includes('GEMINI_API_KEY'),'no secret exposed to browser');
 must(!read('ai-core/tactics.js').includes('GROQ_API_KEY'),'no secret exposed to browser');
 new Script(inline,{filename:'index-inline.js'});
-for(const p of ['period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
+for(const p of ['soccer-research.js','period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
  new Script(read(p),{filename:p});
 }
-const print={version:'V4.0.9',status:'static-syntax-and-navigation-pass',
+const print={version:'V4.1.0',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
