@@ -1,0 +1,34 @@
+name: V3.7.4 NFL Player Picks hotfix verification and backup
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'nfl-player-picks.js'
+      - 'nfl-player-picks.test.cjs'
+      - 'scripts/test_nfl_loading.cjs'
+      - '.github/workflows/v374-nfl-hotfix.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-and-backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test NFL browser script and player pick qualifications
+        run: node --test scripts/test_nfl_loading.cjs nfl-player-picks.test.cjs
+      - name: Package current main branch backup
+        run: |
+          mkdir -p /tmp/currentscy-v374
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v374 && tar -xf -)
+          cd /tmp/currentscy-v374
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V3.7.4-Backup.zip" .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V3.7.4-Backup
+          path: Currentscy-Picks-V3.7.4-Backup.zip
+          retention-days: 30
