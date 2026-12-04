@@ -1,4 +1,4 @@
-/* V4.0.0 deployment smoke test: public GitHub Pages + archived AI review asset.
+/* V4.0.1 deployment smoke test: public GitHub Pages + archived AI review asset.
  * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
  */
 const website='https://currentscy.github.io/Currentscy-Picks/';
@@ -19,7 +19,7 @@ async function run(){
    get(website),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
-  if(page.status===200&&page.text.includes('BUILD V4.0.0')&&
+  if(page.status===200&&page.text.includes('BUILD V4.0.1')&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200)break;
   if(attempt<9)await pause(12000);
@@ -27,8 +27,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:'V4.0.0',publicSiteStatus:page?.status,
-  versionVisible:!!page?.text.includes('BUILD V4.0.0'),
+  version:'V4.0.1',publicSiteStatus:page?.status,
+  versionVisible:!!page?.text.includes('BUILD V4.0.1'),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,
@@ -36,9 +36,11 @@ async function run(){
   filesPublished:page?.status===200&&client?.status===200&&reviews?.status===200,
   limitations:'Site and archive checks do not prove independent evidence verification or live Cloudflare API-key bindings'
  };
- const [tactics,evidence]=await Promise.all([
-  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js')
+ const [tactics,evidence,weekly]=await Promise.all([
+  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+'weekly-picks.js')
  ]);
+ result.nflWeeklySelectorStatus=weekly.status;
+ result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&page.text.includes('src="./weekly-picks.js"');
  result.aiTacticalEngineStatus=tactics.status;
  result.evidenceGateStatus=evidence.status;
  result.aiFoundationPublished=tactics.status===200&&evidence.status===200&&
@@ -51,7 +53,7 @@ async function run(){
   result.cloudflareRevision=p.revision||null;
  }catch{result.cloudflareAIHealthStatus=health.status;result.cloudflareConfigured=false}
  console.log(JSON.stringify(result,null,2));
- if(!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
