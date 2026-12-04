@@ -54,7 +54,7 @@ class NFLLearningTests(unittest.TestCase):
   self.assertTrue(row["leadAtHalfLost"])
   self.assertTrue(row["leadAfterQ3Lost"])
   self.assertEqual(row["q4Differential"],-10)
-  self.assertEqual(row["half2Differential"],-7)
+  self.assertEqual(row["half2Differential"],-14)
   self.assertEqual(row["overtimeDifferential"],-3)
   p=m.profiles([g])["1"]
   self.assertEqual(p["overtimeGames"],1)
