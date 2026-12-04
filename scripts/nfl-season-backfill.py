@@ -47,7 +47,7 @@ def fetch_day(day,fetch=get,seen_at=None):
  return rows
 def join(old,new):
  previous={x["eventKey"]:x for x in old if isinstance(x,dict) and x.get("eventKey")}
- added=0,changed=0
+ added,changed=0,0
  for row in new:
   if not valid(row):continue
   prior=previous.get(row["eventKey"])
