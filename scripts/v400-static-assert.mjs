@@ -1,0 +1,32 @@
+/* V4.0.0 deterministic web build checks (no credentials, no network).
+ * Guarantees AI-first markup exists while older navigation remains intact.
+ */
+import {readFileSync} from 'node:fs';
+import {Script} from 'node:vm';
+const read=p=>readFileSync(p,'utf8');
+const html=read('index.html');
+const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
+const must=(value,name)=>{if(!value)throw Error('V4.0.0 static failure: '+name)};
+must(html.includes('BUILD V4.0.0'),'visible build number');
+must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
+must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
+must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
+must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
+must(inline.includes("const detail=state.tab==='Prediction'?finalPanel+aiFirstPanel("),'AI-first forecast panel');
+must(inline.includes('function startCurrentGameAI()'),'legacy live worker integration');
+must(inline.includes('function startResearchBridge()'),'async research re-render');
+must(inline.includes('function buildForecasts('),'baseline score fallback');
+must(inline.includes("sports.push({id:'ncaab'"),'NCAA basketball navigation');
+must(inline.includes("const sports=[{id:'nfl'"),'full sports navigation');
+must(inline.includes('function gamePage()'),'game page');
+must(inline.includes('function openSport('),'sport navigation');
+must(inline.includes('function aiMatchupPanel('),'old AI explanation preserved');
+must(!read('ai-core/tactics.js').includes('GEMINI_API_KEY'),'no secret exposed to browser');
+must(!read('ai-core/tactics.js').includes('GROQ_API_KEY'),'no secret exposed to browser');
+new Script(inline,{filename:'index-inline.js'});
+for(const p of ['ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
+ new Script(read(p),{filename:p});
+}
+const print={version:'V4.0.0',status:'static-syntax-and-navigation-pass',
+ modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
+console.log(JSON.stringify(print));
