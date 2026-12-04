@@ -21,6 +21,10 @@ LEDGER=ROOT/"research-ledger"
 IMMUTABLE={
  "stage3/pregame-predictions.json":("predictionId", "gameKey", "market", "modelVersion"),
  "stage3/verified-outcomes.json":("predictionId",),
+ "live/nfl-snapshots.json":("snapshotId",),
+ "live/nfl-forecasts.json":("forecastId",),
+ "live/nfl-outcomes.json":("forecastId",),
+ "live/nfl-games.json":("gameKey",),
 }
 TIME_KEYS=("generatedAt","collectedAt","updatedAt","asOf","lastRun","timestamp","sourceObservedAt")
 
