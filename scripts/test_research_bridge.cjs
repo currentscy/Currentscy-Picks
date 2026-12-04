@@ -40,6 +40,13 @@ test('research metadata does not falsely claim independent verification or verif
  assert.equal(state.modelCandidateReady,false);
  assert.equal(state.scoredForecasts,200);
 });
+test('league- and NCAA-mapped reviews are valid for their correct sport and game only',()=>{
+ const ncaagame={...game};
+ assert.equal(bridge.validReview({...review,sport:'ncaa-football'},ncaagame,'ncaa'),true);
+ assert.equal(bridge.validReview({...review,sport:'ncaa-basketball'},ncaagame,'ncaab'),true);
+ assert.equal(bridge.validReview({...review,sport:'soccer-england'},ncaagame,'soccer'),true);
+ assert.equal(bridge.validReview({...review,sport:'soccer-england'},ncaagame,'nba'),false);
+});
 test('no match shows no AI claim, not a placeholder fabricated review',()=>{
  assert.equal(bridge.evidenceStatus({reviews:{reviews:[]}},game,'nfl').review,null);
  assert.equal(bridge.viewFor({},game,'nfl'),null);
