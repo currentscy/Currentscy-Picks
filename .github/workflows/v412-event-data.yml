@@ -1,7 +1,7 @@
 name: V4.1.2 event data validation
 on:
   push:
-    branches: [v4.1.2-event-intelligence]
+    branches: [main]
     paths: ['scripts/v412_*', 'ai-core/events.js', 'tests/event-intelligence-v412.cjs', '.github/workflows/v412-event-data.yml']
   workflow_dispatch:
 permissions:
