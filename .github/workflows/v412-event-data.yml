@@ -1,0 +1,28 @@
+name: V4.1.2 event data validation
+on:
+  push:
+    branches: [v4.1.2-event-intelligence]
+    paths: ['scripts/v412_*', 'ai-core/events.js', 'tests/event-intelligence-v412.cjs', '.github/workflows/v412-event-data.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tests/event-intelligence-v412.cjs
+      - run: python scripts/v412_nfl_drives.py
+      - run: python scripts/v412_multisport_events.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v412-multisport-event-evidence
+          path: research-ledger/event-intelligence/
+          if-no-files-found: error

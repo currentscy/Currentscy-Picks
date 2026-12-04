@@ -12,7 +12,7 @@ const config={
  ncaab:{name:"Men’s college basketball",unit:'points',labels:['Halftime','Final'],segments:2},
  soccer:{name:'Soccer',unit:'goals',labels:['Halftime','Full time'],segments:2},
  nhl:{name:'Hockey',unit:'goals',labels:['End P1','End P2','End P3 / Regulation'],segments:3},
- mlb:{name:'Baseball',unit:'runs',labels:['After 3 innings','After 6 innings','After 9 innings'],segments:9},
+ mlb:{name:'Baseball',unit:'runs',labels:Array.from({length:9},(_,i)=>'After '+(i+1)+' inning'+(i?'s':'')),segments:9},
  tennis:{name:'Tennis',unit:null,labels:['Set 1','Set 2','Deciding set (if needed)','Match result']},
  ufc:{name:'UFC',unit:null,labels:['Round 1','Round 2','Round 3','Rounds 4–5 (five-round bouts)','Fight result']}
 };
@@ -125,20 +125,34 @@ function build(sport,forecast=null,meta={}){
   model.sample.some(x=>!x||[x.awayAttack,x.homeDefense,x.homeAttack,x.awayDefense].some(n=>!Number.isInteger(n)||n<3)))
   return {sport,kind:'unavailable',rows:[],
    note:'Independent period prediction unavailable: at least three completed period-level games per team and opponent defense are required. No proportional estimates substituted.'};
- const ac=cumulative(model.periodAway),hc=cumulative(model.periodHome);
- const indexes=sport==='mlb'?[2,5,8]:Array.from({length:c.segments},(_,i)=>i);
+ // Reconcile historical period shape with the canonical full-game forecast.
+ function reconcile(expected,total){
+  if(!isInt(total)||!Array.isArray(expected)||expected.length!==c.segments||expected.some(x=>typeof x!=='number'||!Number.isFinite(x)||x<0))return null;
+  const sum=expected.reduce((a,b)=>a+b,0);
+  if(sum===0)return total===0?expected.map(()=>0):null;
+  let acc=0,prior=0;
+  return expected.map((x,i)=>{acc+=x;const next=i===expected.length-1?total:Math.round(acc/sum*total);const part=next-prior;prior=next;return part});
+ }
+ const away=reconcile(model.expectedAway||model.periodAway,forecast.awayScore),home=reconcile(model.expectedHome||model.periodHome,forecast.homeScore);
+ if(!away||!home)return {sport,kind:'unavailable',rows:[],note:'Historical period profile cannot be reconciled with the full-game forecast.'};
+ // Football checkpoint paths require plausible scoring-event combinations.
+ // Until verified drive/conversion probabilities exist, suppress the
+ // arithmetic profile rather than presenting it as an event forecast.
+ if(sport==='nfl'||sport==='ncaa')return {sport,kind:'unavailable',rows:[],note:'Football checkpoint forecasts require a drive-level scoring-event model with verified touchdown, field goal, conversion and safety frequencies. Arithmetic point allocations are disabled.'};
+ const ac=cumulative(away),hc=cumulative(home);
+ const indexes=Array.from({length:c.segments},(_,i)=>i);
  const rows=indexes.map((idx,j)=>{
   const prev=j===0?0:indexes[j-1]+1;
-  const periodAway=model.periodAway.slice(prev,idx+1).reduce((a,b)=>a+b,0);
-  const periodHome=model.periodHome.slice(prev,idx+1).reduce((a,b)=>a+b,0);
+  const periodAway=away.slice(prev,idx+1).reduce((a,b)=>a+b,0);
+  const periodHome=home.slice(prev,idx+1).reduce((a,b)=>a+b,0);
   return {label:c.labels[j],away:ac[idx],home:hc[idx],
    periodAway,periodHome,periodTotal:periodAway+periodHome,total:ac[idx]+hc[idx],
    sourceSegments:idx+1};
  });
- let note='Period estimates independently modeled from recent completed ESPN period scoring: team offense versus opposing period defense. Quarter-only totals differ from cumulative checkpoint totals. Uncalibrated single-source estimates, not demonstrated betting edges.';
+ let note='Historical opponent-adjusted period scoring profiles reconciled to the main full-game forecast. Quarter-only totals differ from cumulative checkpoint totals. Uncalibrated single-source estimates, not demonstrated betting edges.';
  if(sport==='nhl')note+=' Regulation-only; overtime/shootout outcomes are not predicted.';
  if(sport==='mlb')note+=' Nine-inning profile; extra innings, walk-offs and unplayed bottom halves are not modeled.';
- return {sport,kind:'period-model',basis:model.basis,unit:c.unit,rows,
+ return {sport,kind:'period-model',basis:'historical-profile-reconciled-to-full-game',unit:c.unit,rows,
   final:{away:ac.at(-1),home:hc.at(-1)},
   samples:model.sample,note};
 }
