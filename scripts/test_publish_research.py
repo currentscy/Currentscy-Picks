@@ -26,6 +26,20 @@ class PublisherTests(unittest.TestCase):
   j=[{"predictionId":"p2","result":0},{"predictionId":"p1","result":0}]
   value,_=merged("stage3/verified-outcomes.json",j,r)
   self.assertEqual(value,[r[0],j[0]])
+ def test_immutable_halftime_forecast_never_rewritten_by_later_reassessment(self):
+  remote=[{"forecastId":"nfl:1:halftime","revisedFinal":{"away":21,"home":17}}]
+  job=[{"forecastId":"nfl:1:halftime","revisedFinal":{"away":42,"home":0}},
+       {"forecastId":"nfl:1:q3","revisedFinal":{"away":27,"home":21}}]
+  value,reason=merged("live/nfl-forecasts.json",job,remote)
+  self.assertEqual(reason,"merged-immutable")
+  self.assertEqual(value[0],remote[0])
+  self.assertEqual(len(value),2)
+ def test_competing_game_state_archives_are_unioned_not_replaced(self):
+  remote=[{"snapshotId":"s1","status":"STATUS_HALFTIME"}]
+  job=[{"snapshotId":"s1","status":"tampered"},{"snapshotId":"s2","status":"STATUS_FINAL"}]
+  value,_=merged("live/nfl-snapshots.json",job,remote)
+  self.assertEqual(value[0],remote[0])
+  self.assertEqual(value[1]["status"],"STATUS_FINAL")
  def test_prefer_newer_remote_report(self):
   ours={"generatedAt":"2026-12-04T16:00:00Z","summary":{"games":100}}
   remote={"generatedAt":"2026-12-04T17:00:00Z","summary":{"games":112}}
