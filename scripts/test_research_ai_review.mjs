@@ -67,6 +67,22 @@ test('historical filters reject completed games that happened after evaluation t
  assert.equal(possible.length,8);
  assert.equal(possible.some(x=>x.date==='2026-12-05T01:00Z'),false);
 });
+test('NFL AI receives actual fourth-quarter collapse and comeback evidence, never invented causes',()=>{
+ const tendencies={teams:{
+  '1':{recentN:8,recentSecondHalfMargin:-11,recentFourthQuarterMargin:-6.25,
+    halftimeLeadsLost:3,halftimeLeadGames:5,halftimeComebacks:0,halftimeDeficitGames:3,
+    q3LeadsLost:1,q3LeadGames:3,q3Comebacks:0,q3DeficitGames:5},
+  '2':{recentN:8,recentSecondHalfMargin:6.75,recentFourthQuarterMargin:1.88,
+    halftimeLeadsLost:0,halftimeLeadGames:3,halftimeComebacks:2,halftimeDeficitGames:3,
+    q3LeadsLost:1,q3LeadGames:5,q3Comebacks:1,q3DeficitGames:2}
+ }};
+ const result=gameEvidence(game,history,[],quality,now,tendencies);
+ assert.equal(result.evidence.lateGameTendencies.away.halftimeLeadsLost,3);
+ assert.equal(result.evidence.lateGameTendencies.away.halftimeLeadGames,5);
+ assert.equal(result.evidence.lateGameTendencies.home.recentSecondHalfMargin,6.75);
+ assert.match(result.evidence.lateGameTendencies.caution,/not.*verified.*coaching|no verified fitness/i);
+ assert.equal(gameEvidence({...game,sport:'nba'},history.map(x=>({...x,sport:'nba'})),[],quality,now,tendencies).evidence.lateGameTendencies,null);
+});
 test('structured AI reviews require every 5W plus risk/limitations and valid scenario',()=>{
  const answer={who:'Home may have a defense edge',what:'Lower-score script',where:'Across opposing defenses',
   when:'Quarter outcome unknown',why:'Recent scoring',risks:'Turnover uncertainty',
