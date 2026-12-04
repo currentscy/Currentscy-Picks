@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T19:49:31.408437+00:00",
+  "generatedAt": "2026-12-04T20:04:51.687005+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit of the forecast system:\n\n*   **Factual Inconsistencies:** \n    *   No game outcomes, actual scores, or external facts are provided in the evidence to cross-reference against the forecasts, meaning factual accuracy cannot be verified from the dataset alone.\n*   **Missing Lineup and Injury Data:** \n    *   The provided evidence contains zero fields, metadata, or logs related to player lineups, active rosters, or injury reports. \n*   **Calibration Issues:**\n    *   **Unscored Predictions:** There are 237 valid pregame predictions and 200 saved final outcomes, but only 200 scored baseline predictions and **0** scored candidate predictions. Because of this, paired sample evaluation is at 0, preventing any quantitative Brier score or calibration curve analysis.\n    *   **Clamping/Probability Bounding:** In the recent forecasts, `nba:401937100` and `nba:401937102` both show an exact baseline probability of `0.75`. Identical, rounded probabilities across distinct games suggest potential hard-clamping or plateauing in the probability generation model.\n    *   **Model Promotion Ineligibility:** Both sports monitored (`nba` with $n=99$ and `nhl` with $n=101$) are explicitly marked as `promotionEligible: false`, indicating the underlying models have not met performance or sample-size thresholds for deployment."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the text alone, though probability values are present (e.g., exact values like `0.75`).\n*   **Missing Lineup/Injury Data:** The provided JSON payload contains zero information regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** `scoredCandidatePredictions` is `0` and `pairedSample` is `0`, meaning no candidate models are being evaluated alongside the baseline.\n    *   **Unscored Predictions:** There are 37 `unscoredPredictions` out of 237 saved forecasts, indicating a gap between generated forecasts and evaluated outcomes.\n    *   **Clumping/Rounding:** The probability for `nba:401937100` and `nba:401937102` is exactly `0.75`, which may suggest a hard cap, default fallback, or rounding artifact rather than a finely calibrated model output."
     },
     "groq": {
       "status": "error",
