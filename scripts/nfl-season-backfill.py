@@ -80,7 +80,7 @@ def main(now=None,fetch=get):
   print(json.dumps({"status":"already-covered","throughDate":today.isoformat()}));return
  days=[START+dt.timedelta(days=i) for i in range((today-START).days+1)]
  if len(days)>MAX_REQUESTS:raise RuntimeError("Backfill exceeded date cap")
- collected=[],failed=[]
+ collected,failed=[],[]
  with ThreadPoolExecutor(max_workers=6) as pool:
   futures={pool.submit(fetch_day,day,fetch,now):day for day in days}
   for future in as_completed(futures):
