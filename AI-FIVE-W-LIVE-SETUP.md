@@ -11,6 +11,20 @@ Production source: branch `main`. Do not change the existing Cloudflare Worker d
 - Cloudflare: **the new Worker route has not been independently verified as deployed and serving live responses**.
 - Existing older `backend/worker.js` Groq/Gemini route is optional and **not** the active production Worker entrypoint.
 
+## Deployment using the existing GitHub provider keys (December 4, 2026)
+
+**Verified:** `GROQ_API_KEY` and `GEMINI_API_KEY` already exist as GitHub Actions secrets and each generated a valid reply. Groq used `openai/gpt-oss-20b`; Gemini used `gemini-3.5-flash-lite`. Do not recreate or paste these keys.
+
+**Production blocker:** Cloudflare still serves `/ai-health` without build revision `gemini35-verified-20261204` and reports `configured:false`. GitHub does not currently expose `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. GitHub Pages deployment is not Cloudflare Worker deployment.
+
+To permit an authorized production release, create a scoped Cloudflare Workers edit token with access to `currentscy-picks-api`, then save it and the Cloudflare account ID to GitHub repository Actions secrets under the exact names `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. **Never paste the token or existing provider keys into the website, repository code, or this chat.**
+
+Run the workflow **Deploy existing Cloudflare Worker with verified Groq and Gemini** on the repository's Actions tab. Select the `DEPLOY_EXISTING_WORKER` confirmation on `main`. It requires a successful code check and pre-release audit of existing Worker script, API health and D1 bindings. The workflow uses `wrangler deploy --secrets-file` to supply the already-stored GitHub Groq and Gemini secrets to the *existing* Worker. It is not a new Worker and does not change the public API hostname. `keep_vars = true` preserves existing dashboard variables; Wrangler preserves other Worker secrets omitted from the file.
+
+The workflow refuses to replace a Worker with unexpected additional resource bindings, refuses to proceed without D1 `PREDICTIONS_DB`, and verifies the published revision, both provider bindings, existing sports health, and a labeled synthetic AI smoke test after deployment. Cloudflare rate limiting/WAF for the public AI route is still recommended before significant public use.
+
+Until that manual release succeeds, the browser will show an accurate data-backed explanation with AI marked unavailable. The repository code is **not proof** that Cloudflare deployed the Worker or ran model inference.
+
 ## Safely connect to the existing Worker (Cloudflare account owner)
 
 1. Inspect the actual deployed Worker first. Export/backup its current source and confirm all existing APIs and secrets; the repository baseline might not contain every live custom route. Never overwrite a working production Worker with an unverified reduced baseline.
