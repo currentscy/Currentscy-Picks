@@ -31,9 +31,9 @@ def gemini(prompt):
  return " ".join(p.get("text","") for c in data.get("candidates",[]) for p in c.get("content",{}).get("parts",[]))[:3500]
 def groq(prompt):
  key=os.environ["GROQ_API_KEY"]
- model=os.getenv("GROQ_MODEL","llama-3.1-8b-instant")
+ model=os.getenv("GROQ_MODEL","openai/gpt-oss-20b")
  data=post("https://api.groq.com/openai/v1/chat/completions",
-  {"model":model,"messages":[{"role":"system","content":"You are a cautious evidence auditor. Do not invent missing data."},{"role":"user","content":prompt}],"max_tokens":400},
+  {"model":model,"messages":[{"role":"system","content":"You are a cautious evidence auditor. Do not invent missing data."},{"role":"user","content":prompt}],"max_completion_tokens":600},
   {"Authorization":"Bearer "+key})
  return str(data["choices"][0]["message"]["content"])[:3500]
 def cloudflare(prompt):
