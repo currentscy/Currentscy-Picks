@@ -110,7 +110,9 @@ test('website Prediction screen actually mounts 5W evidence critique and calls A
  const html=fs.readFileSync('./index.html','utf8');
  const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
  assert.match(html,/src="\.\/ai-matchup-ui\.js"/);
- assert.match(inline,/\+aiMatchupPanel\(sp,g,p,e\)\+predictionExtras/);
+ assert.match(inline,/aiFirstPanel\(sp,g,p,e\)/);
+ assert.match(inline,/aiMatchupPanel\(sp,g,p,e\)/);
+ assert.match(html,/src="\.\/ai-core\/tactics\.js"/);
  assert.match(inline,/if\(state\.page==='game'\)\{startResearchBridge\(\);startCurrentGameAI\(\);\}/);
  assert.match(inline,/CurrentscyAI\.request\(/);
  assert.match(inline,/AI scenario assessment/);
