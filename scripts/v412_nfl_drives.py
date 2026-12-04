@@ -19,8 +19,8 @@ def normalize(rows):
         for r in plays:
             if r.get('no_play')=='1':continue
             if r.get('touchdown')=='1' or r.get('field_goal_result')=='made' or r.get('safety')=='1' or r.get('extra_point_result') or r.get('two_point_conv_result'):
-                events.append({k:r.get(k) for k in ('play_id','qtr','desc','td_team','posteam','defteam','touchdown','field_goal_result','safety','extra_point_result','two_point_conv_result','total_home_score','total_away_score')})
-        result.append({'gameId':game,'driveId':drive,'team':team,'date':plays[0].get('game_date'),'period':plays[0].get('qtr'),'result':plays[-1].get('drive_end_transition'),'plays':len(plays),'scoringEvents':events})
+                events.append({k:r.get(k) for k in ('play_id','qtr','desc','td_team','posteam','defteam','touchdown','field_goal_result','safety','extra_point_result','two_point_conv_result','total_home_score','total_away_score','home_team','away_team','posteam_score','posteam_score_post','defteam_score','defteam_score_post')})
+        result.append({'gameId':game,'driveId':drive,'team':team,'date':plays[0].get('game_date'),'period':plays[0].get('qtr'),'result':plays[-1].get('drive_end_transition'),'plays':len(plays),'scoringEvents':events,'scoreEvidence':[ {k:r.get(k) for k in ('play_id','qtr','posteam','defteam','home_team','away_team','total_home_score','total_away_score','posteam_score','posteam_score_post','defteam_score','defteam_score_post','no_play')} for r in plays ]})
     return result
 def main():
     seasons=[int(x) for x in os.environ.get('NFL_SEASONS','2024,2025,2026').split(',')]
