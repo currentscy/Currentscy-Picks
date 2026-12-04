@@ -1,0 +1,26 @@
+name: Check existing Gemini 3 generation and Groq fallback
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ai-provider-diagnostics.mjs'
+      - '.github/workflows/gemini-3-access-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate diagnostic syntax
+        run: node --check scripts/ai-provider-diagnostics.mjs
+      - name: Test available models using existing secrets without printing tokens or response bodies
+        run: node scripts/ai-provider-diagnostics.mjs
