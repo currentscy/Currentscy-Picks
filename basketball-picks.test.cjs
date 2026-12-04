@@ -34,11 +34,12 @@ test('minimum 80% observed and four of five recent hits for NBA, no invented pro
 test('reject insufficient box-score appearances',()=>{
  assert.equal(evaluate(team('A',[mk('Victor Wembanyama',25,6,10)],4)).picks.length,0);
 });
-test('NBA and NCAA both support over AND under using actual athlete distributions',()=>{
+test('NBA supports over and under while NCAA has no prop recommendations',()=>{
  const a=team('A',[mk('Low Volume Guard',3,0,0,0)]);
  const nba=evaluate(a);assert.ok(nba.picks.some(p=>p.direction==='under'));
  const ncaa=evaluate(team('A',[mk('College Scorer',11,3,3)]),{},[],'ncaab');
- assert.ok(ncaa.picks.some(p=>p.direction==='over'||p.direction==='under'));
+ assert.equal(ncaa.picks.length,0);
+ assert.equal(ncaa.mode,'college-player-statistics-only');
 });
 test('game-day status removes unavailable and penalizes questionable',()=>{
  const a=team('A',[mk('Victor Wembanyama',25,6,10)]);
