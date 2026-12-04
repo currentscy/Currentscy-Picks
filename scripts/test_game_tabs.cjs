@@ -91,3 +91,28 @@ test('injury inputs still reach AI evidence and player eligibility checks',()=>{
  assert.match(src,/function playerProjectionCandidates/);
  assert.match(src,/unavailable\.has\(team\.team\.toLowerCase\(\)\+'\|'\+a\.name\.toLowerCase\(\)\)/);
 });
+
+
+test('Soccer owns goal/assist research in Players and collapse profiles in Matchup only',()=>{
+ sp.id='soccer';sp.name='Soccer';
+ context.soccerLeague='eng.1';
+ context.scheduleCache.soccer=[game];
+ context.predictionCache.soccer={[game.id]:p};
+ context.gameEvidenceCache['soccer:'+game.id]=evidence;
+ context.window.SoccerLiveLearning={
+  render:()=>'<p>Live event forecast</p>',
+  players:()=>'<section>Goal + assist research · up to 3 candidates</section>',
+  trends:()=>'<section>Late-game team tendencies</section>'};
+ const prediction=page('Prediction');
+ const players=page('Players');
+ const matchup=page('Matchup');
+ const injuries=page('Injuries');
+ assert.match(prediction,/Live event forecast/);
+ assert.doesNotMatch(prediction,/Goal \+ assist research/);
+ assert.doesNotMatch(prediction,/Late-game team tendencies/);
+ assert.match(players,/Goal \+ assist research/);
+ assert.doesNotMatch(players,/Late-game team tendencies/);
+ assert.match(matchup,/Late-game team tendencies/);
+ assert.doesNotMatch(matchup,/Goal \+ assist research/);
+ assert.doesNotMatch(injuries,/Goal \+ assist research|Late-game team tendencies/);
+});
