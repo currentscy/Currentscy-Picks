@@ -1,5 +1,5 @@
 /**
- * V3.7.6 Currentscy Picks GitHub-hosted AI research bridge.
+ * V4.0.0 Currentscy Picks GitHub-hosted AI research bridge.
  * Uses existing GitHub Actions GROQ_API_KEY / GEMINI_API_KEY secrets. No
  * Cloudflare deployment required. Generates only evidence-qualified NFL/NBA
  * pregame reviews and saves them to the research ledger.
@@ -210,16 +210,16 @@ async function run(now=Date.now()){
    reviewed.push(v);seen.add(v.gameKey+':'+v.hash);
   }
  }
- const unchanged=newReviews===0&&before.version==='V3.7.6'&&
+ const unchanged=newReviews===0&&before.version==='V4.0.0'&&
   before.eligibleGames===pool.length&&
   !(before.reviews||[]).some(x=>x.status!=='reviewed'&&Date.parse(x.kickoff)>now);
  if(unchanged){
   if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'changed=false\n');
-  console.log(JSON.stringify({version:'V3.7.6',unchanged:true,
+  console.log(JSON.stringify({version:'V4.0.0',unchanged:true,
    eligibleGames:pool.length,successfulAIReviews:(before.reviews||[]).filter(x=>x.status==='reviewed').length}));
   return before;
  }
-  const next={schemaVersion:1,version:'V3.7.6',
+  const next={schemaVersion:1,version:'V4.0.0',
   generatedAt:new Date().toISOString(),
   method:'evidence-checked-github-actions-ai-5w',
   modelTrainingMode:'shadow-only',independentVerification:false,
