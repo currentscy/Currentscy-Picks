@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "V3.7.6",
-  "generatedAt": "2026-12-04T20:16:53.228Z",
+  "generatedAt": "2026-12-04T20:18:16.672Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 1,
   "eligibleGames": 28,
-  "successfulAIReviews": 27,
+  "successfulAIReviews": 28,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -1094,10 +1094,19 @@
       "kickoff": "2026-12-06T21:25:00.000Z",
       "sport": "nfl",
       "hash": "abce2e6d40b0ef2fe72f",
-      "reviewedAt": "2026-12-04T20:16:53.228Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-04T20:18:16.672Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Carolina Panthers or Minnesota Vikings depending on projection variance",
+        "what": "The numerical baseline projects Minnesota Vikings with 22 points and Carolina Panthers with 21 points, while defensive projections show Minnesota at 22 and Carolina at 18.",
+        "where": "Carolina averages 25.375 PPG against Minnesota allowing 16.75 PPG, while Minnesota averages 17.875 PPG against Carolina allowing 25.75 PPG.",
+        "when": "Scheduled for kickoff on 2026-12-06T21:25:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Scoring history shows Carolina scoring 25.375 PPG against opponents who allow 25.75 PPG, and Minnesota scoring 17.875 PPG against opponents allowing 16.75 PPG.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
       "evidence": {
         "sport": "nfl",
         "gameId": "401873106",
