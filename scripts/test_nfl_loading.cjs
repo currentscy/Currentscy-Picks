@@ -1,0 +1,85 @@
+// Regression tests for V3.7.4 NFL history loading and inline-site syntax.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const playerPicks = require('../nfl-player-picks.js');
+
+const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
+const scriptStart = html.lastIndexOf('<script>');
+const scriptEnd = html.lastIndexOf('</script>');
+if (scriptStart < 0 || scriptEnd <= scriptStart) throw Error('Missing main inline script');
+const mainScript = html.slice(scriptStart + 8, scriptEnd);
+const start = mainScript.indexOf('const nflPlayerDataCache=');
+const end = mainScript.indexOf('function nflWeeklySlate', start);
+if (start < 0 || end < 0) throw Error('Missing NFL loading module');
+const source = mainScript.slice(start, end);
+
+function scenario(requester) {
+  const calls = [];
+  const sandbox = {
+    window: {NFLPlayerPicks: playerPicks},
+    Date, Promise, Number, Math, String, Map, Set, Array, Object,
+    AbortController, setTimeout, clearTimeout,
+    fetch: async (url) => {
+      calls.push(String(url));
+      const data = await requester(String(url));
+      if (data === null) return {ok:false,status:503,json:async()=>({})};
+      return {ok:true,status:200,json:async()=>data};
+    }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(source + '\nthis.runHistory=nflPlayerTeamHistory;\nthis.runJSON=nflPlayerJSON;\nthis.requests=nflPlayerQueue;',sandbox);
+  return {sandbox,calls};
+}
+function eventsFor(id, count=8) {
+  return Array.from({length:count},(_,i)=>({
+    id:'game-'+id+'-'+i,
+    date:'2026-09-'+String(i+1).padStart(2,'0')+'T20:00:00Z',
+    status:{type:{completed:true}},
+    competitions:[{competitors:[{team:{id}}]}]
+  }));
+}
+
+test('main inline script remains syntactically valid',()=>{
+  assert.doesNotThrow(()=>new vm.Script(mainScript));
+});
+test('NFL history checks schedule and finished game reports before optional metadata',async()=>{
+  const {sandbox,calls}=scenario(url=>{
+    if(url.includes('/schedule?'))return {events:eventsFor('33')};
+    if(url.includes('/summary?'))return {boxscore:{players:[{team:{id:'33'},statistics:[
+      {name:'passing',labels:['C/ATT','YDS'],athletes:[{athlete:{id:'q1',displayName:'Quarterback',position:{abbreviation:'QB'}},stats:['21/30','245']}]}
+    ]}]}};
+    if(url.includes('/roster'))return {athletes:[{items:[{id:'q1',position:{abbreviation:'QB'}}]}]};
+    if(url.includes('/depthcharts'))return {positions:[]};
+    throw Error('Unexpected upstream call '+url);
+  });
+  const progress=[];
+  const result=await sandbox.runHistory({id:'33',name:'Baltimore'},'2026-12-06T20:00:00Z',
+    (type,n)=>progress.push([type,n]));
+  assert.equal(result.games.length,8);
+  assert.equal(progress.filter(p=>p[0]==='schedule').length,1);
+  assert.equal(progress.filter(p=>p[0]==='summary').length,8);
+  assert.equal(progress.find(p=>p[0]==='planned')[1],8);
+  assert.equal(result.games[0].players[0].stats.passYds,245);
+  assert.match(calls[0],/schedule\?season=2026$/);
+  assert.ok(calls.some(u=>u.includes('/depthcharts')));
+  assert.ok(calls.some(u=>u.includes('/roster')));
+});
+test('a failed schedule stops early without 2026 stats being invented',async()=>{
+  const {sandbox,calls}=scenario(()=>null);
+  const progress=[];
+  const result=await sandbox.runHistory({id:'77',name:'Missing'},'2026-12-06T20:00:00Z',
+    type=>progress.push(type));
+  assert.equal(result.games.length,0);
+  assert.match(result.error,/ESPN 503/);
+  assert.deepEqual(progress,['schedule']);
+  assert.equal(calls.length,1,'no roster or depth requests after schedule failure');
+});
+test('loading display has separate schedule and game-summary progress and a deadline',()=>{
+  assert.match(mainScript,/b\.schedules\+' of '\+b\.total\+' team schedules checked/);
+  assert.match(mainScript,/b\.reports\+' of '/);
+  assert.match(mainScript,/within 90 seconds/);
+  assert.match(mainScript,/nflPlayerQueue\.sort\(\(a,b\)=>b\.priority-a\.priority\)/);
+});
