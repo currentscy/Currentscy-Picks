@@ -201,7 +201,8 @@ async function buildForecasts(id,games){
  }
  predictionCache[id]=forecasts;
  savePregameForecasts(id,games,forecasts);
- reconcileForecastHistory(id,games);
+ await reconcileForecastHistory(id,games);
+ if(['nfl','ncaa'].includes(id))await reconcileArchivedFootballForecasts(id);
 }
 
 
@@ -247,6 +248,43 @@ async function reconcileForecastHistory(sportId,games){
  }catch(error){console.warn('Could not grade local forecast history',error)}
 }
 
+
+/* Football foundation: grade archived pregame forecasts against completed ESPN
+   scoreboards. Never create or revise forecasts after kickoff. */
+async function reconcileArchivedFootballForecasts(sportId){
+ if(!['nfl','ncaa'].includes(sportId)||!adapters[sportId])return;
+ try{
+  const history=readForecastHistory(),now=Date.now();
+  const pending=Object.values(history).filter(x=>x&&x.sport===sportId&&!x.actual&&x.recordedAt&&Date.parse(x.recordedAt)<Date.parse(x.kickoff)&&Date.parse(x.kickoff)<now-3*3600000&&Date.parse(x.kickoff)>now-180*86400000);
+  if(!pending.length)return;
+  const byDate=new Map();
+  for(const x of pending){
+   const day=new Date(x.kickoff).toISOString().slice(0,10).replace(/-/g,'');
+   if(!byDate.has(day))byDate.set(day,[]);
+   byDate.get(day).push(x);
+  }
+  let changed=false;
+  for(const [day,entries] of [...byDate].slice(0,12)){
+   try{
+    const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+adapters[sportId]+'/scoreboard?dates='+day+'&limit=500');
+    if(!r.ok)continue;
+    const data=await r.json();
+    const events=new Map((data.events||[]).map(e=>[String(e.id),e]));
+    for(const x of entries){
+     const event=events.get(String(x.gameId));
+     if(!event?.status?.type?.completed)continue;
+     const cs=event.competitions?.[0]?.competitors||[];
+     const away=cs.find(c=>c.homeAway==='away'),home=cs.find(c=>c.homeAway==='home');
+     if(!away||!home||String(away.team?.id)!==x.awayId||String(home.team?.id)!==x.homeId)continue;
+     if(away.score==null||home.score==null||away.score===''||home.score===''||!Number.isFinite(Number(away.score))||!Number.isFinite(Number(home.score)))continue;
+     x.actual={away:Number(away.score),home:Number(home.score),gradedAt:new Date().toISOString(),source:'ESPN completed scoreboard'};
+     changed=true;
+    }
+   }catch(error){console.warn('Football history date unavailable',day,error)}
+  }
+  if(changed)localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+ }catch(error){console.warn('Archived football forecast reconciliation unavailable',error)}
+}
 
 /* Free-source integration registry. No credentials are embedded in this public page.
    Configure a Worker gateway only after its deployed URL and routes are verified. */
