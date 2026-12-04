@@ -1547,7 +1547,7 @@ function startResearchBridge(){
 }
 
 function startCurrentGameAI(){
- if(state.page!=='game'||!['nfl','nba'].includes(state.sport)||state.tab!=='Prediction')return;
+ if(state.page!=='game'||!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(state.sport)||state.tab!=='Prediction')return;
  const g=(scheduleCache[state.sport]||[]).find(x=>x.id===state.game);
  if(!g)return;
  const sp=getSport(),p=predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
@@ -1557,7 +1557,7 @@ function startCurrentGameAI(){
  });
 }
 function aiMatchupPanel(sp,g,p,e){
- if(!['nfl','nba'].includes(sp.id)||!p||!window.CurrentscyAI||isCompletedGame(g))return '';
+ if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sp.id)||!p||!window.CurrentscyAI||isCompletedGame(g))return '';
  const data=currentAIEvidence(sp,g,p,e);
  if(!data)return '';
  const baseline=window.CurrentscyAI.fiveWs(data),current=window.CurrentscyAI.state(data);
