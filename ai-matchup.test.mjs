@@ -27,7 +27,10 @@ test('five question descriptions are deterministic and honest when live AI is un
  for(const k of ['who','what','where','when','why'])assert.ok(output[k].length>0,k);
  assert.match(output.when,/historical-share allocations/);
  assert.match(output.where,/allowing 20\.1/);
- assert.equal(UI.periodLeans(e).length,6);
+ assert.equal(UI.periodLeans(e).length,4);
+ assert.deepEqual(UI.periodLeans(e).map(x=>[x.label,x.away,x.home]),[
+  ['End Q1',7,3],['Halftime',10,10],['End Q3',20,10],['Final',23,17]
+ ]);
  assert.equal(UI.periodLeans({...e,periods:[]}).length,0);
  assert.match(UI.fiveWs({...e,periods:[]}).when,/cannot be ranked/);
 });
