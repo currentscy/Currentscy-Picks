@@ -11,7 +11,8 @@ const f={forecastId:'nfl:401000123:halftime',gameKey:'nfl:401000123',checkpoint:
 const tendencies={teams:{
  '1':{team:'Baltimore Ravens',recentN:8,recentSecondHalfMargin:-3.5,
  recentFourthQuarterMargin:-5.1,halftimeLeadsLost:3,halftimeLeadGames:5,
- q3LeadsLost:3,q3LeadGames:6,halftimeComebacks:0,halftimeDeficitGames:2},
+ q3LeadsLost:3,q3LeadGames:6,halftimeComebacks:0,halftimeDeficitGames:2,
+ overtimeGames:2,overtimeLosses:1},
  '2':{team:'Los Angeles Rams',recentN:8,recentSecondHalfMargin:4.1,
  recentFourthQuarterMargin:5.3,halftimeLeadsLost:1,halftimeLeadGames:3,
  q3LeadsLost:0,q3LeadGames:3,halftimeComebacks:3,halftimeDeficitGames:5}
@@ -34,6 +35,8 @@ test('NFL panel displays the new halftime estimate and the observed results with
  assert.match(html,/Halftime leads lost 3\/5/);
  assert.match(html,/Q3 leads lost 3\/6/);
  assert.match(html,/Comebacks from halftime deficits 3\/5/);
+ assert.match(html,/Overtime games 2 \(losses 1\)/);
+ assert.match(html,/fourth-quarter scoring excludes overtime/);
  assert.match(html,/earlier pregame forecast unchanged/);
 });
 test('late-game profile counts reflect recorded games, not causal claims or probabilities',()=>{
