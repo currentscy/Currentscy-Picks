@@ -546,7 +546,7 @@ function nflCompactWinnerCard(g,i){
  if(!away?.team||!home?.team)return '';
  const date=new Date(g.date).toLocaleString('en-US',{
   timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'
- });
+ }).replace(', ', ' at ');
  const winner=String(p.winner||'Too close to call');
  const awayWon=winner===away.team.displayName,homeWon=winner===home.team.displayName;
  const winnerComp=awayWon?away:homeWon?home:null;
@@ -555,8 +555,8 @@ function nflCompactWinnerCard(g,i){
  const scored=awayWon?comparison.awayScored:comparison.homeScored;
  const allowed=awayWon?comparison.homeAllowed:comparison.awayAllowed;
  const recent=winnerComp&&Number.isFinite(scored)&&Number.isFinite(allowed)
-  ?'<p class="v374-why">Recent matchup: '+esc(winnerComp.team.displayName)+' scores '+scored.toFixed(1)+
-    ' PPG; '+esc(otherComp.team.displayName)+' allows '+allowed.toFixed(1)+' PPG.</p>'
+  ?'<p class="v374-why">Recent scoring: '+esc(winnerComp.team.displayName)+' '+scored.toFixed(1)+
+    ' PPG; '+esc(otherComp.team.displayName)+' defense '+allowed.toFixed(1)+' PPG allowed.</p>'
   :'';
  const jersey=(comp)=>'<span class="v374-match-team" style="--match-color:'+teamColor(comp,'color')+'">'+
   '<i class="v374-stripe" aria-hidden="true"></i>'+
