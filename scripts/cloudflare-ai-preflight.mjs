@@ -17,7 +17,7 @@ async function probe(path){
   let result={httpStatus:r.status,json:contentType.includes('json')};
   if(result.json){
    const body=await r.json().catch(()=>({}));
-   if(path==='/ai-health'){result.configured=body?.configured===true;result.available=body?.ok===true;}
+   if(path==='/ai-health'){result.configured=body?.configured===true;result.available=body?.ok===true;result.revision=typeof body?.revision==='string'?body.revision:null;result.providerBindings={groq:body?.providers?.groq===true,gemini:body?.providers?.gemini===true,workersAI:body?.providers?.workersAI===true};}
    if(path.includes('endpoint=/health'))result.ok=body?.ok===true;
   }
   return result;
