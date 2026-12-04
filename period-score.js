@@ -94,7 +94,13 @@ function predictHistorical(sport,awayGames,homeGames,meta={}){
   home.push((h.mean+aDef.mean)/2);
   sample.push({awayAttack:a.n,homeDefense:hDef.n,homeAttack:h.n,awayDefense:aDef.n});
  }
- const aRounded=away.map(Math.round),hRounded=home.map(Math.round);
+ // Round cumulative expected scoring first, then difference successive
+ // checkpoints. Avoid the per-inning rounding bias that invents runs.
+ function roundSegments(xs){
+  let prior=0,acc=0;
+  return xs.map(x=>{acc+=x;const next=Math.round(acc),part=next-prior;prior=next;return part});
+ }
+ const aRounded=roundSegments(away),hRounded=roundSegments(home);
  return {model:'independent-opponent-adjusted-periods',
   basis:'historical-per-period-matchup',
   source:'Completed ESPN period box scores; one provider',
