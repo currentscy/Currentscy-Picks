@@ -1,4 +1,4 @@
-name: V4.0.4 public website tab ownership and NFL final smoke
+name: V4.0.5 public website tab ownership and NFL final smoke
 on:
   push:
     branches: [main]
@@ -6,6 +6,8 @@ on:
       - 'index.html'
       - 'ai-core/**'
       - 'weekly-picks.js'
+      - 'period-score.js'
+      - 'period-score.css'
       - 'research-ledger-bridge.js'
       - 'scripts/v376-live-site-check.mjs'
       - '.github/workflows/v376-public-website-smoke.yml'
@@ -21,5 +23,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify V4.0.4 NFL last official game final, tactical engine, archive and Worker status
+      - name: Verify V4.0.5 NFL last official game final, tactical engine, archive and Worker status
         run: node scripts/v376-live-site-check.mjs
