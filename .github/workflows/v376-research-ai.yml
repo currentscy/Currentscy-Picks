@@ -1,9 +1,13 @@
-name: V3.7.6 Evidence-based pregame AI reviews + safe ledger backup
+name: V4.0.0 Multisport AI-first research and evidence validation
 on:
   push:
     branches: [main]
     paths:
       - 'scripts/research-ai-review.mjs'
+      - 'ai-core/**'
+      - 'scripts/ai-shadow-evaluation.mjs'
+      - 'scripts/ai-shadow-evaluation.test.mjs'
+      - 'ai-core/ai-theme.css'
       - 'scripts/nfl-season-backfill.py'
       - 'scripts/test_nfl_season_backfill.py'
       - 'scripts/test_research_ai_review.mjs'
@@ -46,6 +50,11 @@ jobs:
           node --check research-ledger-bridge.js
           node --test scripts/test_research_bridge.cjs
           node --test ai-matchup.test.mjs
+          node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs
+          node --test scripts/ai-shadow-evaluation.test.mjs
+          node --check ai-core/evidence.js
+          node --check ai-core/tactics.js
+          node --check scripts/ai-shadow-evaluation.mjs
       - name: Backfill NFL regular-season finals to prevent under-sampled team predictions
         run: python scripts/nfl-season-backfill.py
       - name: Confirm 2026 NFL historical backfill audit was produced
@@ -60,24 +69,26 @@ jobs:
           print({'source':'ESPN single provider','nflFinals':d['nflFinalsInLedger'],
                  'requestFailures':d['failedDateRequests'],'complete':d['complete']})
           PY
-      - name: Ask Gemini/Groq to review upcoming NBA/NFL games using saved ESPN evidence
+      - name: Ask Gemini/Groq to review qualified upcoming games across scoreboard sports
         id: ai_reviews
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: node scripts/research-ai-review.mjs
-      - name: Package full V3.7.6 repository snapshot
+      - name: Package full V4.0.0 repository snapshot
         if: steps.ai_reviews.outputs.changed == 'true' || github.event_name == 'push'
         run: |
-          mkdir -p /tmp/currentscy-v376
-          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v376 && tar -xf -)
-          cd /tmp/currentscy-v376
-          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V3.7.6-Backup.zip" .
+          mkdir -p /tmp/currentscy-v400
+          tar --exclude=.git -cf - . | (cd /tmp/currentscy-v400 && tar -xf -)
+          cd /tmp/currentscy-v400
+          zip -qr "$GITHUB_WORKSPACE/Currentscy-Picks-V4.0.0-Backup.zip" .
       - uses: actions/upload-artifact@v4
         if: steps.ai_reviews.outputs.changed == 'true' || github.event_name == 'push'
         with:
-          name: Currentscy-Picks-V3.7.6-Backup
-          path: Currentscy-Picks-V3.7.6-Backup.zip
+          name: Currentscy-Picks-V4.0.0-Backup
+          path: Currentscy-Picks-V4.0.0-Backup.zip
           retention-days: 30
+      - name: Create chronological AI shadow evaluation report without promotion
+        run: node scripts/ai-shadow-evaluation.mjs
       - name: Publish AI review evidence to main without overwriting existing forecasts
         run: python scripts/publish-research-ledger.py
