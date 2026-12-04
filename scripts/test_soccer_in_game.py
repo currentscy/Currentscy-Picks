@@ -48,6 +48,8 @@ class SoccerStateTests(unittest.TestCase):
   self.assertEqual(hurt["reason"],"injury-explicit-in-source")
   ambiguous=sub();ambiguous["participants"]=[{"athlete":{"displayName":"Jude Example"}}]
   self.assertIsNone(m.normalize_event(ambiguous,teams)["player"])
+  spoken={**ambiguous,"text":"Substitution, Real Madrid. Player On replaces Jude Bellingham."}
+  self.assertEqual(m.normalize_event(spoken,teams)["player"],"Jude Bellingham")
  def test_match_discards_later_summary_cards_when_scoreboard_is_earlier(self):
   row=m.normalize_match(match(minute="47'"),"eng.1",{"keyEvents":[red("70'"),sub(minute="48'")]})
   self.assertEqual(row["events"],[])
