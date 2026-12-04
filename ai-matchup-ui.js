@@ -28,7 +28,10 @@ function buildEvidence(sport,game,prediction,gameEvidence,tdHistory){
   forecast:{awayScore:prediction.awayScore,homeScore:prediction.homeScore},
   comparison,defensive:model.defenseAlternative?
    {away:model.defenseAlternative.away,home:model.defenseAlternative.home}:null,
-  periods:Array.isArray(model.quarterRows)?model.quarterRows.map(q=>({quarter:q.quarter,away:q.away,home:q.home})):[],
+  periods:sport==='nfl'&&prediction.periodModel?.basis==='historical-per-period-matchup'&&
+   Array.isArray(prediction.periodModel.periodAway)&&prediction.periodModel.periodAway.length===4&&
+   Array.isArray(prediction.periodModel.periodHome)&&prediction.periodModel.periodHome.length===4?
+    prediction.periodModel.periodAway.map((away,i)=>({quarter:i+1,away,home:prediction.periodModel.periodHome[i]})):[],
   tdCandidates:candidates,availability};
 }
 function periodLeans(e){
@@ -60,7 +63,7 @@ function fiveWs(e){
  const leans=periodLeans(e);
  const timing=leans.length?leans.filter(x=>['End Q1','Halftime','End Q3'].includes(x.label))
   .map(x=>x.label+' '+x.lean+' ('+x.away+'–'+x.home+')').join(' · ')+
-   '. These are cumulative historical-share allocations, not calibrated period-win probabilities.':
+   '. These are cumulative period-specific scoring estimates from completed games, not calibrated betting probabilities.':
   'No verified quarter/half sample yet: period winners cannot be ranked.';
  return {who:lead,
   what:a+' '+m.awayScore+' – '+h+' '+m.homeScore+' is the statistical baseline.',
