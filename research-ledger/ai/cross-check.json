@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T19:44:02.215976+00:00",
+  "generatedAt": "2026-12-04T19:46:16.817366+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the raw metadata and probability numbers provided, as no real-world game outcomes or contextual facts are included in the evidence.\n*   **Missing Lineup/Injury Data:** The provided evidence is entirely devoid of roster, injury, or lineup data. There is no information indicating whether player availability was factored into the forecasts.\n*   **Calibration Issues:** \n    *   **Zero Candidate Evaluations:** The `evaluationSummary` shows `scoredCandidatePredictions` at 0 and a `pairedSample` of 0, meaning candidate models have not been evaluated against final outcomes.\n    *   **Unscored Predictions:** There are 37 unscored predictions out of 237 saved forecasts (`validPregamePredictions` vs. `scoredBaselinePredictions`).\n    *   **Probability Clustering / Rounding:** In the `recentForecasts` sample, the prediction for `nba:401937100` and `nba:401937102` lands exactly at a flat `0.75` probability, which may indicate a hard cap, default fallback value, or rounding artifact rather than a finely calibrated model output.\n    *   **Promotion Ineligibility:** Both sports tracked (`nba` with $n=99$ and `nhl` with $n=101$) are explicitly flagged as `promotionEligible: false`, indicating insufficient sample size or performance thresholds to advance."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the text alone, as no external real-world game results or box scores are provided to cross-reference against the forecasts.\n*   **Missing Lineup/Injury Data:** The evidence contains zero data regarding player lineups, active rosters, or injury reports for any of the listed games (`nba:401937098` through `nba:401937102`). \n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* `scoredCandidatePredictions` stands at 0, and the `pairedSample` is 0, indicating that candidate models have not been evaluated against final outcomes.\n    *   *Unscored Predictions:* There are 37 unscored predictions out of 237 saved forecasts, representing an evaluation backlog.\n    *   *Probability Clustering/Rounding:* In the recent forecasts, `nba:401937100` and `nba:401937102` both display an exact baseline probability of `0.75`. Such identical, round-number probabilities across multiple distinct matchups may indicate rounding artifacts or clipping rather than true calibrated probabilities."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 237 forecasts saved, 200 baseline predictions scored, 0 candidate predictions scored, 37 unscored. | The system has a 84\u202f% scoring rate for baseline forecasts, but no candidate predictions have been evaluated. |\n| **Paired\u2011sample evaluation** | `pairedSample` = 0. | No direct comparison between baseline and candidate forecasts; calibration cannot be assessed. |\n| **Lineup / injury data** | None of the forecast records contain any lineup, injury, or roster information. | Forecasts lack critical context that could influence accuracy. |\n| **Sport\u2011specific learning counts** | NBA: 99 predictions, NHL: 101 predictions. | The total of 200 predictions matches the scored baseline count, but the recent forecast list contains only NBA games, leaving NHL predictions unrepresented. |\n| **Recent forecast details** | Five NBA games, all with the same `predictedAt` timestamp and only a `baselineProbability`. | No candidate probabilities, no outcome data, and no"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
