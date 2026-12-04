@@ -30,7 +30,7 @@ test('ESPN player boxscore supports combined pass completions/attempts and yards
  assert.equal(p.find(x=>x.id==='w').stats.targets,9);
 });
 test('WR2 is evaluated against 30+ not WR1 50+',()=>{
- const a=team('A',[{id:'w',name:'WR Two',pos:'WR',stats:{recYds:35,receptions:4,targets:7}}],[{id:'w',pos:'WR',rank:2}]);
+ const a=team('A',[{id:'w',name:'WR Two',pos:'WR',stats:{recYds:35,receptions:1,targets:7}}],[{id:'w',pos:'WR',rank:2}]);
  const result=board(a,empty);
  assert.equal(result.picks[0].role,'WR2');
  assert.ok(result.picks.some(p=>p.label==='30+ receiving yards'));
