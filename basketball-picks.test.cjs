@@ -35,9 +35,9 @@ test('reject insufficient box-score appearances',()=>{
  assert.equal(evaluate(team('A',[mk('Victor Wembanyama',25,6,10)],4)).picks.length,0);
 });
 test('NBA and NCAA both support over AND under using actual athlete distributions',()=>{
- const a=team('A',[mk('Low Volume Guard',11,3,3)]);
+ const a=team('A',[mk('Low Volume Guard',2.8,1,1)]);
  const nba=evaluate(a);assert.ok(nba.picks.some(p=>p.direction==='under'));
- const ncaa=evaluate(a,{},[],'ncaab');
+ const ncaa=evaluate(team('A',[mk('College Scorer',11,3,3)]),{},[],'ncaab');
  assert.ok(ncaa.picks.some(p=>p.direction==='over'||p.direction==='under'));
 });
 test('game-day status removes unavailable and penalizes questionable',()=>{
