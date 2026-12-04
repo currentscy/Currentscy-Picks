@@ -1,0 +1,170 @@
+/* Currentscy Picks NFL Player Picks — evidence-ranked, never guaranteed.
+   Data model deliberately separates observed hit rates from calibrated probabilities. */
+(function(root){
+'use strict';
+const RULES={
+ QB:[['passYds',200,'200+ passing yards'],['passCmp',16,'16+ completions'],['rushYds',20,'20+ rushing yards']],
+ RB:[['rushYds',71,'Over 70 rushing yards'],['receptions',3,'3+ receptions'],['recYds',20,'20+ receiving yards']],
+ WR1:[['recYds',50,'50+ receiving yards'],['receptions',5,'5+ receptions'],['rushYds',15,'15+ rushing yards']],
+ WR2:[['recYds',30,'30+ receiving yards'],['receptions',3,'3+ receptions'],['rushYds',10,'10+ rushing yards']],
+ WR3:[['recYds',20,'20+ receiving yards'],['receptions',2,'2+ receptions'],['rushYds',10,'10+ rushing yards']],
+ TE1:[['recYds',50,'50+ receiving yards'],['receptions',5,'5+ receptions'],['rushYds',15,'15+ rushing yards']],
+ TE2:[['recYds',30,'30+ receiving yards'],['receptions',3,'3+ receptions'],['rushYds',10,'10+ rushing yards']]
+};
+const abbr=p=>String(p||'').toUpperCase().replace(/[^A-Z]/g,'');
+const position=p=>({QUARTERBACK:'QB',RUNNINGBACK:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',HB:'RB',FB:'RB'})[abbr(p)]||abbr(p);
+function asNumber(v){if(typeof v!=='string'&&typeof v!=='number')return null;const s=String(v).replace(/,/g,'').trim();if(!/^\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}
+function parseBox(score){
+ const result=[];
+ for(const side of score?.boxscore?.players||[]){
+  const teamId=String(side.team?.id||'');
+  if(!teamId)continue;
+  const people=new Map();
+  for(const section of side.statistics||[]){
+   const kind=String(section.name||section.displayName||'').toLowerCase();
+   const labels=section.keys?.length?section.keys:section.labels||[];
+   for(const row of section.athletes||[]){
+    const a=row.athlete||{},id=String(a.id||'');
+    if(!id||!Array.isArray(row.stats))continue;
+    const p=people.get(id)||{id,name:a.displayName||a.fullName||'',pos:position(a.position?.abbreviation||a.position?.name),stats:{}};
+    if(!p.pos)p.pos=position(a.position?.abbreviation||a.position?.name);
+    row.stats.forEach((value,i)=>{
+     const k=String(labels[i]||section.labels?.[i]||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+     if(kind.includes('pass')){
+      if(['catt','cmpatt','compatt','completionsattempts'].includes(k)&&/^\d+\/\d+$/.test(String(value)))p.stats.passCmp=Number(String(value).split('/')[0]);
+      else if(['cmp','comp','completions'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passCmp=n}
+      else if(['yds','yards','passingyards','passyds','passyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passYds=n}
+     }else if(kind.includes('rush')&&['yds','yards','rushingyards','rushyds','rushyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.rushYds=n}
+     else if(kind.includes('receiv')){
+      if(['yds','yards','receivingyards','recyards','recyds'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.recYds=n}
+      if(['rec','receptions','catches'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.receptions=n}
+     }
+    });
+    if(p.name)people.set(id,p);
+   }
+  }
+  result.push({teamId,players:[...people.values()]});
+ }
+ return result;
+}
+function depthRoles(data){
+ const out=new Map(),seen=new WeakSet();
+ function walk(node,ctx='',depth=0){
+  if(!node||depth>12||typeof node!=='object'||seen.has(node))return;
+  seen.add(node);
+  if(Array.isArray(node)){node.slice(0,120).forEach((v,i)=>walk(v,ctx,depth+1));return}
+  const raw=node.position?.abbreviation||node.position?.name||node.abbreviation||node.positionGroup?.abbreviation;
+  const thisPos=position(raw)||ctx;
+  const athlete=node.athlete||node.player;
+  const rank=Number(node.rank??node.depth??node.depthOrder??node.order);
+  if(athlete&&['QB','RB','WR','TE'].includes(thisPos)&&Number.isInteger(rank)&&rank>=1&&rank<=4){
+   const id=String(athlete.id||''),name=String(athlete.displayName||athlete.fullName||'');
+   if(id||name){const key=id||name.toLowerCase(),prev=out.get(key);if(!prev||rank<prev.rank)out.set(key,{rank,pos:thisPos,name,id,source:'ESPN depth chart'})}
+  }
+  if(Array.isArray(node.athletes)&&['QB','RB','WR','TE'].includes(thisPos)){
+   node.athletes.forEach((v,i)=>{
+    const a=v.athlete||v.player||v,id=String(a.id||''),name=String(a.displayName||a.fullName||'');
+    const rawRank=Number(v.rank??v.depth??v.order),slot=Number.isInteger(rawRank)&&rawRank>0?rawRank:i+1;
+    if((id||name)&&slot<=4){const key=id||name.toLowerCase(),prev=out.get(key);if(!prev||slot<prev.rank)out.set(key,{rank:slot,pos:thisPos,name,id,source:'ESPN depth chart'})}
+   });
+  }
+  for(const [k,v] of Object.entries(node))if(k!=='athlete'&&k!=='player'&&k!=='athletes'&&v&&typeof v==='object')walk(v,thisPos,depth+1);
+ }
+ walk(data);
+ return [...out.values()];
+}
+const badStatus=s=>/\b(out|inactive|injured reserve|ir|pup|suspended|doubtful|questionable)\b/i.test(String(s||''));
+function wilson(hits,n){if(!n)return 0;const z=1.28155,p=hits/n,d=1+z*z/n;return (p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d}
+function selectRules(pos,rank){
+ if(pos==='QB'||pos==='RB')return RULES[pos];
+ if(pos==='WR')return RULES['WR'+(rank>=1&&rank<=3?rank:1)];
+ if(pos==='TE')return RULES['TE'+(rank===2?2:1)];
+ return null;
+}
+function candidates(input){
+ const fixtures=input.fixtures||[],teams=input.teams||new Map(),personnel=input.personnel||{},now=+new Date(input.now||Date.now());
+ const pool=[],allOpponent={};
+ // Build an observed slate baseline by positional yards/receptions allowed, not a claimed NFL-wide average.
+ for(const [teamId,team] of teams){
+  for(const game of team.games||[]){
+   for(const [key,value] of Object.entries(game.allowed||{})){
+    const bucket=allOpponent[key]||(allOpponent[key]=[]);
+    if(Number.isFinite(value))bucket.push(value);
+   }
+  }
+ }
+ const baseline={};for(const [key,arr] of Object.entries(allOpponent)){baseline[key]=arr.reduce((n,v)=>n+v,0)/arr.length}
+ for(const f of fixtures){
+  if(!Number.isFinite(Date.parse(f.date))||Date.parse(f.date)<=now)continue;
+  const pairs=[{id:String(f.awayId),opponentId:String(f.homeId),home:false},{id:String(f.homeId),opponentId:String(f.awayId),home:true}];
+  const gamePerson=personnel[f.id]||{};
+  for(const pair of pairs){
+   const team=teams.get(pair.id),opp=teams.get(pair.opponentId);
+   if(!team||!team.games?.length)continue;
+   const injuryEntry=gamePerson.teams?.find(x=>String(x.id)===pair.id);
+   const injuryByName=new Map((injuryEntry?.players||[]).map(p=>[String(p.name||'').toLowerCase(),p.status]));
+   const depth=team.depth||[];
+   const playerIds=new Map();
+   const games=[...team.games].filter(g=>Date.parse(g.date)<Date.parse(f.date)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
+   for(const g of games)for(const p of g.players||[]){
+    let rec=playerIds.get(p.id);if(!rec){rec={id:p.id,name:p.name,pos:p.pos,games:[]};playerIds.set(p.id,rec)}
+    rec.games.push({date:g.date,stats:p.stats});
+    if(!rec.pos)rec.pos=p.pos;
+   }
+   for(const p of playerIds.values()){
+    const pos=position(p.pos);if(!['QB','RB','WR','TE'].includes(pos))continue;
+    const status=injuryByName.get(p.name.toLowerCase())||'';
+    if(badStatus(status))continue;
+    const d=depth.find(x=>x.id&&x.id===p.id)||depth.find(x=>x.name&&x.name.toLowerCase()===p.name.toLowerCase());
+    if(d&&d.pos!==pos)continue;
+    const rank=d?.rank||0;
+    // No WR/TE depth chart: use WR1/TE1 higher targets, never the easier WR3/TE2 thresholds.
+    // A QB without chart confirmation must dominate recent team attempts or be excluded.
+    if(pos==='QB'&&!rank){
+     const present=p.games.filter(g=>Number.isFinite(g.stats.passCmp)||Number.isFinite(g.stats.passYds));
+     if(present.length<7||present.length<games.length*.75)continue;
+    }
+    if(pos==='QB'&&rank>1)continue;
+    if(pos==='TE'&&rank>2)continue;
+    const rules=selectRules(pos,rank);
+    for(const [metric,threshold,label] of rules){
+     const values=p.games.filter(g=>Number.isFinite(g.stats[metric])).slice(0,10).map(g=>g.stats[metric]);
+     if(values.length<6||values.length/Math.max(1,games.length)<.75)continue;
+     const wins=values.filter(v=>v>=threshold).length,rate=wins/values.length,latest=values.slice(0,Math.min(5,values.length));
+     const recentWins=latest.filter(v=>v>=threshold).length;
+     if(rate<.75||recentWins<Math.ceil(latest.length*.7))continue;
+     const mean=values.reduce((n,v)=>n+v,0)/values.length;
+     if(mean<threshold*1.06)continue;
+     const group=(pos==='WR'||pos==='TE'||pos==='RB'?pos:'QB')+':'+metric;
+     const opponentGames=(opp?.games||[]).filter(g=>Number.isFinite(g.allowed?.[group])).slice(0,10);
+     const opMean=opponentGames.length>=5?opponentGames.reduce((n,g)=>n+g.allowed[group],0)/opponentGames.length:null;
+     const leagueMean=baseline[group];
+     const factor=opMean!==null&&leagueMean>0?Math.max(.85,Math.min(1.15,opMean/leagueMean)):1;
+     const lower=wilson(wins,values.length);
+     const rolePenalty=!rank?.035:0;
+     const availabilityPenalty=!injuryEntry?.reported?.04:0;
+     // Ranking score only; NOT a calibrated probability of cashing a leg.
+     const score=.58*lower+.24*(recentWins/latest.length)+.08*Math.min(1.4,mean/threshold)/1.4+.06*Math.max(.7,Math.min(1.3,factor))+.04*Math.min(1,values.length/10)-rolePenalty-availabilityPenalty;
+     pool.push({gameId:String(f.id),date:f.date,team:team.name,opponent:opp?.name||f.opponentName||'Opponent',teamId:pair.id,opponentId:pair.opponentId,
+      playerId:p.id,name:p.name,position:pos,role:rank?pos+rank:pos+' (depth unverified)',metric,label,threshold,
+      hit:wins,sample:values.length,recentHit:recentWins,recentSample:latest.length,mean,score,lowerBound:lower,
+      opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,
+      availability:injuryEntry?.reported?'No out/questionable designation in supplied report':'Injury report incomplete',
+      source:'ESPN completed-game box scores and game injury report',depthVerified:!!rank});
+    }
+   }
+  }
+ }
+ pool.sort((a,b)=>b.score-a.score||b.hit/b.sample-a.hit/a.sample||a.name.localeCompare(b.name));
+ const picks=[],usedPlayers=new Set(),usedTeams=new Set(),perGame=new Map();
+ for(const p of pool){
+  if(usedPlayers.has(p.playerId)||usedTeams.has(p.teamId)||((perGame.get(p.gameId)||0)>=2))continue;
+  picks.push(p);usedPlayers.add(p.playerId);usedTeams.add(p.teamId);perGame.set(p.gameId,(perGame.get(p.gameId)||0)+1);
+  if(picks.length===10)break;
+ }
+ return {picks,qualified:pool.length,fixtures:fixtures.length,mode:'observed-frequency-ranking-not-calibrated'};
+}
+const api={RULES,parseBox,depthRoles,candidates,wilson};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;
+root.NFLPlayerPicks=api;
+})(typeof window!=='undefined'?window:globalThis);
