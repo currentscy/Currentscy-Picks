@@ -343,6 +343,9 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./nfl-matchup-intelligence.js"></script>
 <script src="./nfl-market-compare.js"></script>
 <script src="./ai-matchup-ui.js"></script>
+<link rel="stylesheet" href="./ai-core/ai-theme.css">
+<script src="./ai-core/evidence.js"></script>
+<script src="./ai-core/tactics.js"></script>
 <script src="./research-ledger-bridge.js"></script>
 <script src="./basketball-picks.js"></script>
 <script src="./basketball-data.js"></script>
@@ -1579,6 +1582,38 @@ function aiMatchupPanel(sp,g,p,e){
   '<p class="v328-note">The statistical score remains the main model output. AI critiques its scenario and assumptions; it does not invent odds, starters or first TD scorers.</p></section>';
 }
 
+/* V3.7.8: AI is the primary source-attributed tactical explanation for
+ * all supported game pages, with a visibly labeled statistical fallback.
+ * Production scores cannot be rewritten by unvalidated language-model text.
+ */
+function aiFirstPanel(sp,g,p,e){
+ if(isCompletedGame(g)||!window.CurrentscyEngine)return '';
+ const archived=window.CurrentscyResearch?.current(g,sp.id)?.review||null;
+ const workerEvidence=currentAIEvidence(sp,g,p,e);
+ const workerState=workerEvidence&&window.CurrentscyAI?window.CurrentscyAI.state(workerEvidence):null;
+ const live=workerState?.status==='ready'?workerState.result?.analysis:null;
+ const intel=window.CurrentscyEngine.build({
+  sport:sp.id,game:g,forecast:p,review:archived,liveAI:live,corroboration:{verified:[]}
+ });
+ if(!intel)return '';
+ const provider=intel.hasAI?'AI review: '+intel.provider:'Research awaiting qualified AI review';
+ const matchups=intel.keyMatchups.length?'<div class="ai-core-sub">'+intel.keyMatchups.slice(0,2).map((s,i)=>
+  '<div><small>'+esc(i===0?'Away offense':'Home offense')+'</small><strong>'+esc(s)+'</strong></div>').join('')+'</div>':'';
+ const scenario=intel.hasAI&&intel.scenario&&intel.scoreBaseline&&
+  (intel.scenario.away!==intel.scoreBaseline.away||intel.scenario.home!==intel.scoreBaseline.home)?
+  '<p class="ai-core-note">AI scenario challenge: '+esc(intel.away)+' '+esc(intel.scenario.away)+
+  ' · '+esc(intel.home)+' '+esc(intel.scenario.home)+
+  '. This is a defensive sensitivity case, not a validated replacement for the displayed projection.</p>':'';
+ return '<section class="ai-core-card" aria-label="AI Matchup Foundation"><div class="ai-core-header">'+
+  '<h2>AI Matchup Foundation</h2><span class="ai-core-status">'+esc(provider)+'</span></div>'+
+  '<div class="ai-core-lead">'+esc(intel.headline)+'</div>'+
+  '<p class="ai-core-explain">'+esc(intel.explanation)+'</p>'+matchups+scenario+
+  (intel.alert?'<p class="ai-core-warning">'+esc(intel.alert)+'</p>':'')+
+  '<p class="ai-core-note">'+esc(intel.risks)+' · '+esc(intel.limitations)+
+  ' · Source: '+esc(intel.sourceClass==='corroborated'?'Corroborated observations':'Single-source / not independently authenticated')+
+  '. Existing numeric forecast remains unchanged until independent evaluation passes.</p></section>';
+}
+
 function gamePage(){
  const sp=getSport(),g=(scheduleCache[sp.id]||[]).find(x=>x.id===state.game);
  if(!g)return '<button class="back" data-sport="'+sp.id+'">‹ All '+esc(sp.name)+' Games</button><section class="panel">Game unavailable</section>';
@@ -1591,7 +1626,7 @@ function gamePage(){
  const tabs=['Prediction','Matchup','Players','Injuries'];
  const final=e?.finalScore,finalAway=final?.find(c=>c.homeAway==='away'),finalHome=final?.find(c=>c.homeAway==='home');
  const finalPanel=finalAway&&finalHome?'<section class="score-card v329-score"><h2>Final score · verified game result</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(finalAway.score)+'</strong></div><div class="v329-total"><small>Final</small><b>'+esc(finalAway.score+finalHome.score)+'</b></div><div class="v329-scoreteam"><strong>'+esc(finalHome.score)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">'+esc(finalAway.score===finalHome.score?'Draw':'Winner: '+(finalAway.score>finalHome.score?name(away):name(home)))+'</div></section>':'';
- const detail=state.tab==='Prediction'?finalPanel+(p?'<section class="score-card v329-score"><h2>Projected score · provisional</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(p.awayScore)+'</strong></div><div class="v329-total"><small>Projected total</small><b>'+esc(p.awayScore+p.homeScore)+'</b></div><div class="v329-scoreteam"> <strong>'+esc(p.homeScore)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>Projected score</h2><p>Insufficient completed games for a data-backed projection.</p></section>')+aiMatchupPanel(sp,g,p,e)+predictionExtras(sp,g,p,e)+playerPicksSection(sp,g):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+technicalDetails(p,e,sp,g):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>';
+ const detail=state.tab==='Prediction'?finalPanel+aiFirstPanel(sp,g,p,e)+(p?'<section class="score-card v329-score"><h2>Projected score · provisional</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(p.awayScore)+'</strong></div><div class="v329-total"><small>Projected total</small><b>'+esc(p.awayScore+p.homeScore)+'</b></div><div class="v329-scoreteam"> <strong>'+esc(p.homeScore)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>Projected score</h2><p>Insufficient completed games for a data-backed projection.</p></section>')+(p&&['nfl','nba'].includes(sp.id)?'<details class="ai-legacy"><summary>Expanded AI research & evidence</summary>'+aiMatchupPanel(sp,g,p,e)+'</details>':'')+predictionExtras(sp,g,p,e)+playerPicksSection(sp,g):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+technicalDetails(p,e,sp,g):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>';
  return '<div class="game-layout" style="--away-color:'+color(away)+';--home-color:'+color(home)+'"><button class="game-back" data-sport="'+sp.id+'">‹ <span>All '+esc(sp.name)+' Games</span></button><section class="game-banner"><div class="banner-team">'+logo(away,'banner-logo')+'<strong>'+esc(short(away))+'</strong></div><div class="banner-center"><span>VS</span><small>'+esc(when)+'</small></div><div class="banner-team">'+logo(home,'banner-logo')+'<strong>'+esc(short(home))+'</strong></div></section><div class="game-tabs" role="tablist" aria-label="Game details">'+tabs.map(t=>'<button role="tab" aria-selected="'+(state.tab===t)+'" data-tab="'+t+'" class="'+(state.tab===t?'active':'')+'">'+t+'</button>').join('')+'</div>'+detail+'</div>';
 }
 function nflTouchdownPanel(sp,g){
