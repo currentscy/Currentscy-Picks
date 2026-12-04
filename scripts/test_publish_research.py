@@ -1,0 +1,55 @@
+"""V3.7.6 race-safe ledger reconciliation tests (no network or GitHub keys)."""
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+modpath=Path(__file__).with_name("publish-research-ledger.py")
+spec=importlib.util.spec_from_file_location("publish_research_ledger",modpath)
+publisher=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(publisher)
+
+def raw(value):return (json.dumps(value)+"\n").encode()
+def merged(file,ours,theirs):
+ data,why=publisher.reconcile(file,raw(ours),raw(theirs) if theirs is not None else None)
+ return json.loads(data),why
+
+class PublisherTests(unittest.TestCase):
+ def test_never_replace_existing_pregame_prediction(self):
+  remote=[{"predictionId":"p1","baselineProbability":.6}]
+  job=[{"predictionId":"p1","baselineProbability":.9},{"predictionId":"p2","baselineProbability":.4}]
+  result,reason=merged("stage3/pregame-predictions.json",job,remote)
+  self.assertEqual(result,[remote[0],job[1]])
+  self.assertEqual(reason,"merged-immutable")
+ def test_union_of_completed_outcomes_without_rewriting_history(self):
+  r=[{"predictionId":"p1","result":1}]
+  j=[{"predictionId":"p2","result":0},{"predictionId":"p1","result":0}]
+  value,_=merged("stage3/verified-outcomes.json",j,r)
+  self.assertEqual(value,[r[0],j[0]])
+ def test_prefer_newer_remote_report(self):
+  ours={"generatedAt":"2026-12-04T16:00:00Z","summary":{"games":100}}
+  remote={"generatedAt":"2026-12-04T17:00:00Z","summary":{"games":112}}
+  value,reason=merged("stage2/latest.json",ours,remote)
+  self.assertEqual(value,remote)
+  self.assertEqual(reason,"kept-newer-remote")
+ def test_replace_stale_remote_report(self):
+  job={"generatedAt":"2026-12-04T18:00:00Z","summary":{"games":115}}
+  remote={"generatedAt":"2026-12-04T17:00:00Z","summary":{"games":112}}
+  value,reason=merged("stage3/evaluation.json",job,remote)
+  self.assertEqual(value,job)
+  self.assertEqual(reason,"current-run")
+ def test_never_overwrite_same_hash_archive(self):
+  job={"score":"new"};remote={"score":"original"}
+  value,reason=merged("stage5/snapshots/abc.json",job,remote)
+  self.assertEqual(value,remote)
+  self.assertEqual(reason,"existing-immutable-snapshot")
+ def test_empty_latest_unparseable_falls_back_safely(self):
+  result,why=publisher.reconcile("audit.json",b'{"ok":true}',b'not-json')
+  self.assertEqual(result,b'{"ok":true}')
+  self.assertEqual(why,"replace-unparsed")
+ def test_missing_file_gets_written(self):
+  value,why=merged("stage1/latest.json",{"collectedAt":"2026-12-04T19:00:00Z"},None)
+  self.assertEqual(why,"new")
+  self.assertIn("collectedAt",value)
+
+if __name__=="__main__":unittest.main()
