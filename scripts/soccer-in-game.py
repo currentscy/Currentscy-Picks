@@ -317,7 +317,10 @@ def settle_forecasts(forecasts,completed):
   if not g:continue
   predicted=parse_date(f.get("predictedAt"))
   final_seen=parse_date(g.get("observedAt"))
-  if not predicted or not final_seen or predicted>=final_seen:continue
+  start=parse_date(g.get("scheduledStart"))
+  # Archive only a genuinely in-match forecast. Never grade a postgame
+  # reconstruction even when the source final is published much later.
+  if not predicted or not final_seen or not start or not start<=predicted<start+dt.timedelta(hours=4) or predicted>=final_seen:continue
   actual={side:g["teams"][side]["score"] for side in ("away","home")}
   label="away" if actual["away"]>actual["home"] else "home" if actual["home"]>actual["away"] else "draw"
   prob=(f.get("outcomeModel") or {})
