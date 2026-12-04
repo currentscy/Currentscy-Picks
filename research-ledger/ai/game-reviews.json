@@ -1,18 +1,1473 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-04T20:59:46.847Z",
+  "generatedAt": "2026-12-04T22:12:11.266Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 20,
   "eligibleGames": 44,
-  "successfulAIReviews": 72,
+  "successfulAIReviews": 92,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
+    {
+      "gameKey": "nba:401909450",
+      "gameId": "401909450",
+      "kickoff": "2026-12-05T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "e0ce78ca08979e49de76",
+      "reviewedAt": "2026-12-04T22:11:25.173Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Atlanta Hawks conditional advantage",
+        "what": "Numerical projection sets Atlanta at 111 points and Philadelphia at 109 points, with a defensive baseline of 111 for home and 106 for away.",
+        "where": "Philadelphia scores 112.625 and allows 111.875 per game over 8 samples, while Atlanta scores 110.75 and allows 104.75 per game over 8 samples.",
+        "when": "Game date 2026-12-05; quarter, half, and possession timing unavailable from scoreboard data.",
+        "why": "Atlanta holds a defensive scoring advantage allowing 104.75 points per game compared to Philadelphia allowing 111.875.",
+        "risks": "Single source data, unverified injuries, lineups, and individual matchups.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401909450",
+        "gameKey": "nba:401909450",
+        "kickoff": "2026-12-05T00:00:00.000Z",
+        "away": {
+          "id": "20",
+          "name": "Philadelphia 76ers"
+        },
+        "home": {
+          "id": "1",
+          "name": "Atlanta Hawks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T00:00Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 112.625,
+          "homeScored": 110.75,
+          "awayAllowed": 111.875,
+          "homeAllowed": 104.75
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 111,
+          "defensive": {
+            "away": 106,
+            "home": 111
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-02T09:36:38.103Z",
+          "homeWinBaseline": 0.49233147011302386,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892855",
+      "gameId": "401892855",
+      "kickoff": "2026-12-05T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "85b97dbd78a9ed7a2b53",
+      "reviewedAt": "2026-12-04T22:11:26.022Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "New York Islanders",
+        "what": "Numerical projection favors New York with a projected score of 4 to 3 based on baseline scoring and defensive metrics.",
+        "where": "San Jose scores 2.5 goals per game and allows 5.25 goals per game against New York, which scores 2.5 goals per game and allows 3 goals per game.",
+        "when": "Game date is 2026-12-05T00:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "The projection reflects New York's lower allowed goals per game (3) compared to San Jose's high allowed goals per game (5.25).",
+        "risks": "Defensive metrics are based on limited scoreboard data without opponent adjustments.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892855",
+        "gameKey": "nhl:401892855",
+        "kickoff": "2026-12-05T00:00:00.000Z",
+        "away": {
+          "id": "18",
+          "name": "San Jose Sharks"
+        },
+        "home": {
+          "id": "12",
+          "name": "New York Islanders"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T00:00Z",
+          "homeLatest": "2026-12-04T00:30Z"
+        },
+        "matchup": {
+          "awayScored": 2.5,
+          "homeScored": 2.5,
+          "awayAllowed": 5.25,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 4,
+          "defensive": {
+            "away": 3,
+            "home": 4
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
+          "homeWinBaseline": 0.5879032925083455,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892856",
+      "gameId": "401892856",
+      "kickoff": "2026-12-05T01:00:00.000Z",
+      "sport": "nhl",
+      "hash": "f66c322cf22f3b5215c9",
+      "reviewedAt": "2026-12-04T22:11:27.244Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Conditional lean to St. Louis Blues or Chicago Blackhawks based on projection equality.",
+        "what": "The numerical baseline projects an even 3 to 3 score, with defensive projections at 3 goals allowed for both teams.",
+        "where": "Chicago scores 2.875 goals per game and allows 2.75 against St. Louis allowing 3.875 goals per game, while St. Louis scores 4.125 goals per game against Chicago allowing 2.75.",
+        "when": "Kickoff is scheduled for 2026-12-05T01:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "St. Louis shows a higher scoring rate of 4.125 goals per game compared to Chicago's 2.875, though defensive projections equalize the matchup.",
+        "risks": "Single source scoreboard data without independent verification or calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, goaltending details, special teams, and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892856",
+        "gameKey": "nhl:401892856",
+        "kickoff": "2026-12-05T01:00:00.000Z",
+        "away": {
+          "id": "4",
+          "name": "Chicago Blackhawks"
+        },
+        "home": {
+          "id": "19",
+          "name": "St. Louis Blues"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T01:00Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.875,
+          "homeScored": 4.125,
+          "awayAllowed": 2.75,
+          "homeAllowed": 3.875
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
+          "homeWinBaseline": 0.5905698564492806,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892857",
+      "gameId": "401892857",
+      "kickoff": "2026-12-05T02:00:00.000Z",
+      "sport": "nhl",
+      "hash": "740a588289527976519f",
+      "reviewedAt": "2026-12-04T22:11:28.220Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Buffalo Sabres (conditional advantage based on model projection)",
+        "what": "The numerical baseline projects a 4 to 3 victory for the Buffalo Sabres, supported by a defensive projection of 4 for Buffalo and 3 for Vancouver.",
+        "where": "Buffalo averages 4.0 goals scored per game and allows 2.875 goals against, while Vancouver averages 2.5 goals scored per game and allows 3.75 goals against based on a sample of 8 games for each team.",
+        "when": "Game date is 2026-12-05T02:00:00.000Z; period and possession timing unavailable from scoreboard data.",
+        "why": "Buffalo's higher scoring average of 4.0 goals per game contrasts with Vancouver's higher defensive concession rate of 3.75 goals allowed per game.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source, and goaltending details."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892857",
+        "gameKey": "nhl:401892857",
+        "kickoff": "2026-12-05T02:00:00.000Z",
+        "away": {
+          "id": "2",
+          "name": "Buffalo Sabres"
+        },
+        "home": {
+          "id": "22",
+          "name": "Vancouver Canucks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T01:00Z",
+          "homeLatest": "2026-12-02T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 4,
+          "homeScored": 2.5,
+          "awayAllowed": 2.875,
+          "homeAllowed": 3.75
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
+          "homeWinBaseline": 0.4606098734567196,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401909451",
+      "gameId": "401909451",
+      "kickoff": "2026-12-05T02:30:00.000Z",
+      "sport": "nba",
+      "hash": "0eba0eaac4b720f71624",
+      "reviewedAt": "2026-12-04T22:11:29.501Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "San Antonio Spurs (conditional statistical advantage from model projection)",
+        "what": "The numerical baseline projects San Antonio to score 115 points and Dallas 108, while the defensive projection adjusts San Antonio to 113 and Dallas to 108.",
+        "where": "San Antonio averages 117.75 points scored and allows 108.5 points per game across 8 samples, compared to Dallas allowing 111.375 points and scoring 108.375 points per game across 8 samples.",
+        "when": "Game kickoff is 2026-12-05T02:30:00.000Z; quarter/half and possession timing are unavailable from the scoreboard feed.",
+        "why": "The projection relies on San Antonio's higher scoring output (117.75) relative to Dallas's defensive allowance (111.375), alongside San Antonio's defensive allowance of 108.5 against Dallas's scoring average of 108.375.",
+        "risks": "Scoreboard data is from a single source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source, and late-game tendencies data."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401909451",
+        "gameKey": "nba:401909451",
+        "kickoff": "2026-12-05T02:30:00.000Z",
+        "away": {
+          "id": "24",
+          "name": "San Antonio Spurs"
+        },
+        "home": {
+          "id": "6",
+          "name": "Dallas Mavericks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T01:00Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 117.75,
+          "homeScored": 108.375,
+          "awayAllowed": 108.5,
+          "homeAllowed": 111.375
+        },
+        "projection": {
+          "awayScore": 115,
+          "homeScore": 108,
+          "defensive": {
+            "away": 113,
+            "home": 108
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-02T09:36:38.103Z",
+          "homeWinBaseline": 0.4699365177111802,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892858",
+      "gameId": "401892858",
+      "kickoff": "2026-12-05T03:00:00.000Z",
+      "sport": "nhl",
+      "hash": "2d531b674c063bedd314",
+      "reviewedAt": "2026-12-04T22:11:30.731Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Seattle Kraken (conditional advantage according to numerical model projection)",
+        "what": "The numerical baseline projects Seattle to score 4 goals and allow 4, while Anaheim is projected to score 3 and allow 3. Defensive sensitivity sets away defense at 4 and home defense at 3.",
+        "where": "Seattle averages 3 goals scored and 2.75 goals allowed per game over 8 games, facing an Anaheim defense that allows 4.125 goals per game while scoring 3.5. Anaheim faces a Seattle defense allowing 2.75 goals per game.",
+        "when": "Game date is 2026-12-05T03:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Seattle's scoring history of 3 goals per game contrasts with Anaheim's high goals allowed average of 4.125 per game, while Anaheim scores 3.5 goals per game against Seattle's 2.75 goals allowed average.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, goaltending details, special teams, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892858",
+        "gameKey": "nhl:401892858",
+        "kickoff": "2026-12-05T03:00:00.000Z",
+        "away": {
+          "id": "124292",
+          "name": "Seattle Kraken"
+        },
+        "home": {
+          "id": "25",
+          "name": "Anaheim Ducks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T03:00Z",
+          "homeLatest": "2026-12-02T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 3,
+          "homeScored": 3.5,
+          "awayAllowed": 2.75,
+          "homeAllowed": 4.125
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
+          "homeWinBaseline": 0.5199047674671132,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401879213",
+      "gameId": "401879213",
+      "kickoff": "2026-12-05T12:30:00.000Z",
+      "sport": "soccer-england",
+      "hash": "13a19bb1b3e274861330",
+      "reviewedAt": "2026-12-04T22:11:32.008Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Liverpool conditional advantage",
+        "what": "Numerical baseline projects 2 goals for Liverpool and 1 for Chelsea, with defensive metrics yielding defensive values of 2 for Liverpool and 1 for Chelsea.",
+        "where": "Liverpool averages 1.75 goals scored and 0.75 goals allowed per game, facing a Chelsea defense allowing 2.5 goals per game. Chelsea averages 1.25 goals scored and 2.5 goals allowed per game, facing a Liverpool defense allowing 0.75 goals per game.",
+        "when": "Kickoff scheduled for 2026-12-05T12:30:00.000Z; exact quarter/half and possession timing unavailable from scoreboard data.",
+        "why": "Liverpool's scoring rate of 1.75 goals per game and tight defensive allowance of 0.75 align with the projected 2-1 outcome against a high-conceding Chelsea side allowing 2.5 goals per game.",
+        "risks": "Chelsea home scoring of 1.25 goals per game could outperform expectations if defensive vulnerabilities improve.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401879213",
+        "gameKey": "soccer-england:401879213",
+        "kickoff": "2026-12-05T12:30:00.000Z",
+        "away": {
+          "id": "364",
+          "name": "Liverpool"
+        },
+        "home": {
+          "id": "363",
+          "name": "Chelsea"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-12-02T19:30Z",
+          "homeLatest": "2026-12-02T19:30Z"
+        },
+        "matchup": {
+          "awayScored": 1.75,
+          "homeScored": 1.25,
+          "awayAllowed": 0.75,
+          "homeAllowed": 2.5
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882780",
+      "gameId": "401882780",
+      "kickoff": "2026-12-05T13:00:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "5b048da3e23cde723641",
+      "reviewedAt": "2026-12-04T22:11:33.218Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Racing Santander conditional advantage",
+        "what": "Numerical baseline projects a 2 to 1 score with defensive metrics of 2 for home and 1 for away.",
+        "where": "Racing Santander scores 1.67 goals per game against Deportivo allowing 2.0 goals per game, while Deportivo scores 0.6 goals per game against Racing Santander allowing 1.67 goals per game.",
+        "when": "Kickoff is scheduled for 2026-12-05T13:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Racing Santander holds a higher scoring average of 1.67 goals per game compared to Deportivo's 0.6 goals per game, supported by Deportivo's defensive allowance of 2.0 goals per game.",
+        "risks": "Single source scoreboard data does not ensure independent verification or tactical certainty.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882780",
+        "gameKey": "soccer-spain:401882780",
+        "kickoff": "2026-12-05T13:00:00.000Z",
+        "away": {
+          "id": "90",
+          "name": "Deportivo"
+        },
+        "home": {
+          "id": "87",
+          "name": "Racing Santander"
+        },
+        "sample": {
+          "away": 5,
+          "home": 6,
+          "awayLatest": "2026-11-29T15:15Z",
+          "homeLatest": "2026-11-27T20:00Z"
+        },
+        "matchup": {
+          "awayScored": 0.6,
+          "homeScored": 1.6666666666666667,
+          "awayAllowed": 2,
+          "homeAllowed": 1.6666666666666667
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-germany:401884712",
+      "gameId": "401884712",
+      "kickoff": "2026-12-05T14:30:00.000Z",
+      "sport": "soccer-germany",
+      "hash": "23029f284bbbc3eaf485",
+      "reviewedAt": "2026-12-04T22:11:38.740Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "1. FC Union Berlin conditional advantage",
+        "what": "Numerical baseline projects 2 goals for home and 1 for away, with defensive ratings set at 2 for home and 1 for away.",
+        "where": "Hamburg SV averages 0.25 goals scored and 2 goals allowed per game, while 1. FC Union Berlin averages 1 goal scored and 2.25 goals allowed per game.",
+        "when": "Scheduled for 2026-12-05T14:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Union Berlin's 1 goal per game scoring average exceeds Hamburg SV's 0.25 average, though both defenses struggle by allowing 2.25 and 2 goals per game respectively.",
+        "risks": "Single source data and small sample size of 4 games for both teams limit defensive stability and scoring projections.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-germany",
+        "gameId": "401884712",
+        "gameKey": "soccer-germany:401884712",
+        "kickoff": "2026-12-05T14:30:00.000Z",
+        "away": {
+          "id": "127",
+          "name": "Hamburg SV"
+        },
+        "home": {
+          "id": "598",
+          "name": "1. FC Union Berlin"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-11-28T14:30Z",
+          "homeLatest": "2026-11-28T14:30Z"
+        },
+        "matchup": {
+          "awayScored": 0.25,
+          "homeScored": 1,
+          "awayAllowed": 2,
+          "homeAllowed": 2.25
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-germany:401884713",
+      "gameId": "401884713",
+      "kickoff": "2026-12-05T14:30:00.000Z",
+      "sport": "soccer-germany",
+      "hash": "2693342b1487682ae42d",
+      "reviewedAt": "2026-12-04T22:11:40.227Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "FC Augsburg or FC Cologne depending on variance",
+        "what": "The numerical baseline projects 2 goals each, with defensive ratings assigning 2 to away and 1 to home.",
+        "where": "FC Cologne averages 1.4 goals scored and 0.6 allowed against FC Augsburg scoring 2.5 and allowing 1.75 goals per game.",
+        "when": "Scheduled for kickoff on 2026-12-05T14:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Derived from observed scoring histories of 1.4 versus 2.5 goals scored and 0.6 versus 1.75 goals allowed per game.",
+        "risks": "Single source data with no independent verification, unverified defense matchups and projected ties.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-germany",
+        "gameId": "401884713",
+        "gameKey": "soccer-germany:401884713",
+        "kickoff": "2026-12-05T14:30:00.000Z",
+        "away": {
+          "id": "122",
+          "name": "FC Cologne"
+        },
+        "home": {
+          "id": "3841",
+          "name": "FC Augsburg"
+        },
+        "sample": {
+          "away": 5,
+          "home": 4,
+          "awayLatest": "2026-11-28T14:30Z",
+          "homeLatest": "2026-11-29T16:30Z"
+        },
+        "matchup": {
+          "awayScored": 1.4,
+          "homeScored": 2.5,
+          "awayAllowed": 0.6,
+          "homeAllowed": 1.75
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-germany:401884717",
+      "gameId": "401884717",
+      "kickoff": "2026-12-05T14:30:00.000Z",
+      "sport": "soccer-germany",
+      "hash": "c1aa7ae5a8d54d398585",
+      "reviewedAt": "2026-12-04T22:11:46.174Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "RB Leipzig conditional advantage",
+        "what": "Numerical baseline projects 3 goals for RB Leipzig and 1 goal for Mainz, with defensive sensitivity set at 3 for RB Leipzig and 1 for Mainz.",
+        "where": "RB Leipzig scores 4 goals per game against an opposing defense allowing 2.6 goals per game (Mainz), while Mainz scores 1.4 goals per game against an opposing defense allowing 1.25 goals per game (RB Leipzig).",
+        "when": "2026-12-05T14:30:00.000Z; quarter/half and possession timing unavailable",
+        "why": "RB Leipzig demonstrates higher scoring output of 4 goals per game compared to Mainz's 1.4 goals per game, backed by RB Leipzig conceding 1.25 goals per game versus Mainz conceding 2.6 goals per game.",
+        "risks": "Single source scoreboard data without independent verification",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "soccer-germany",
+        "gameId": "401884717",
+        "gameKey": "soccer-germany:401884717",
+        "kickoff": "2026-12-05T14:30:00.000Z",
+        "away": {
+          "id": "2950",
+          "name": "Mainz"
+        },
+        "home": {
+          "id": "11420",
+          "name": "RB Leipzig"
+        },
+        "sample": {
+          "away": 5,
+          "home": 4,
+          "awayLatest": "2026-11-28T14:30Z",
+          "homeLatest": "2026-11-29T14:30Z"
+        },
+        "matchup": {
+          "awayScored": 1.4,
+          "homeScored": 4,
+          "awayAllowed": 2.6,
+          "homeAllowed": 1.25
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 3,
+          "defensive": {
+            "away": 1,
+            "home": 3
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401879210",
+      "gameId": "401879210",
+      "kickoff": "2026-12-05T15:00:00.000Z",
+      "sport": "soccer-england",
+      "hash": "0b58cba52611419f7559",
+      "reviewedAt": "2026-12-04T22:11:47.194Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Coventry City conditional advantage",
+        "what": "Numerical projection models a 2 to 1 score favoring Coventry City, supported by defensive metrics showing away defensive rating at 2 and home defensive rating at 1.",
+        "where": "Manchester United scores 0.5 and allows 2.75 goals per game, while Coventry City scores 1.25 and allows 1.5 goals per game based on available scoreboards.",
+        "when": "2026-12-05T15:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Coventry City holds a higher scoring average (1.25) compared to Manchester United (0.5), alongside Manchester United conceding 2.75 goals per game.",
+        "risks": "Small sample sizes of 4 games for each team; home defensive vulnerabilities may not persist.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401879210",
+        "gameKey": "soccer-england:401879210",
+        "kickoff": "2026-12-05T15:00:00.000Z",
+        "away": {
+          "id": "388",
+          "name": "Coventry City"
+        },
+        "home": {
+          "id": "360",
+          "name": "Manchester United"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-12-01T20:00Z",
+          "homeLatest": "2026-12-02T20:15Z"
+        },
+        "matchup": {
+          "awayScored": 1.25,
+          "homeScored": 0.5,
+          "awayAllowed": 1.5,
+          "homeAllowed": 2.75
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401879215",
+      "gameId": "401879215",
+      "kickoff": "2026-12-05T15:00:00.000Z",
+      "sport": "soccer-england",
+      "hash": "95c2663d18b7f273b833",
+      "reviewedAt": "2026-12-04T22:11:50.899Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Aston Villa",
+        "what": "Baseline projection favors a 1‑2 scoreline; defensive sensitivity shows home side expected to allow 2 goals versus away’s 1, reflecting stronger home defense.",
+        "where": "Aston Villa’s attack (1.5 goals/game) outpaces Crystal Palace’s (1.25), while Crystal Palace’s defense (3.25 allowed) is weaker than Aston Villa’s (1 allowed).",
+        "when": "Quarter/half and possession timing unavailable; no rest or date data provided.",
+        "why": "Observed scoring averages and allowed goals indicate Aston Villa’s superior offensive output and defensive solidity relative to Crystal Palace.",
+        "risks": "Reliance on single-source scoreboard data; lack of independent verification for injuries, lineups, and defensive matchups.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401879215",
+        "gameKey": "soccer-england:401879215",
+        "kickoff": "2026-12-05T15:00:00.000Z",
+        "away": {
+          "id": "384",
+          "name": "Crystal Palace"
+        },
+        "home": {
+          "id": "362",
+          "name": "Aston Villa"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-12-02T19:30Z",
+          "homeLatest": "2026-12-02T20:15Z"
+        },
+        "matchup": {
+          "awayScored": 1.25,
+          "homeScored": 1.5,
+          "awayAllowed": 3.25,
+          "homeAllowed": 1
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401879216",
+      "gameId": "401879216",
+      "kickoff": "2026-12-05T15:00:00.000Z",
+      "sport": "soccer-england",
+      "hash": "5faa39532b8ab51c3edd",
+      "reviewedAt": "2026-12-04T22:11:54.248Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "AFC Bournemouth or Hull City conditionally",
+        "what": "The numerical baseline projects an even 1 to 1 score, with defensive sensitivity set at 1 for both sides.",
+        "where": "AFC Bournemouth scores 1.5 goals per game and allows 0.25 goals per game against Hull City who scores 1.5 goals per game and allows 1 goal per game based on the provided sample data.",
+        "when": "Kickoff is scheduled for 2026-12-05T15:00:00.000Z; quarter or half and possession timing are unavailable from the source.",
+        "why": "Both teams exhibit identical scoring averages of 1.5 goals per game, though Bournemouth allows significantly fewer goals per game at 0.25 compared to Hull City's 1 allowed.",
+        "risks": "Scoreboard data originates from a single source only and is not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401879216",
+        "gameKey": "soccer-england:401879216",
+        "kickoff": "2026-12-05T15:00:00.000Z",
+        "away": {
+          "id": "306",
+          "name": "Hull City"
+        },
+        "home": {
+          "id": "349",
+          "name": "AFC Bournemouth"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-12-02T19:30Z",
+          "homeLatest": "2026-12-02T20:15Z"
+        },
+        "matchup": {
+          "awayScored": 1.5,
+          "homeScored": 1.5,
+          "awayAllowed": 1,
+          "homeAllowed": 0.25
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "ncaa-basketball:401909745",
+      "gameId": "401909745",
+      "kickoff": "2026-12-05T17:00:00.000Z",
+      "sport": "ncaa-basketball",
+      "hash": "6750a6950ef0e0ce8b7e",
+      "reviewedAt": "2026-12-04T22:11:58.042Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Arizona Wildcats",
+        "what": "Baseline: Arizona 90.25 pts, 71.25 allowed; St. John's 88 pts, 76 allowed. Defensive proj: Arizona 78, St. John's 74.",
+        "where": "Arizona attack vs St. John's defense: 90.25 vs 76. St. John's attack vs Arizona defense: 88 vs 71.25.",
+        "when": "Kickoff 2026-12-05. Rest and possession timing unavailable.",
+        "why": "Arizona's higher scoring average and lower points allowed give a conditional advantage vs St. John's defense.",
+        "risks": "Unverified injuries, lineup changes, lack of independent defensive matchup data.",
+        "missing": "Unverified injuries, lineup, defensive matchups, independent source verification."
+      },
+      "evidence": {
+        "sport": "ncaa-basketball",
+        "gameId": "401909745",
+        "gameKey": "ncaa-basketball:401909745",
+        "kickoff": "2026-12-05T17:00:00.000Z",
+        "away": {
+          "id": "12",
+          "name": "Arizona Wildcats"
+        },
+        "home": {
+          "id": "2599",
+          "name": "St. John's Red Storm"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-12-02T02:00Z",
+          "homeLatest": "2026-12-01T23:30Z"
+        },
+        "matchup": {
+          "awayScored": 90.25,
+          "homeScored": 88,
+          "awayAllowed": 71.25,
+          "homeAllowed": 76
+        },
+        "projection": {
+          "awayScore": 83,
+          "homeScore": 80,
+          "defensive": {
+            "away": 78,
+            "home": 74
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401878747",
+      "gameId": "401878747",
+      "kickoff": "2026-12-05T17:30:00.000Z",
+      "sport": "soccer-england",
+      "hash": "caa39b7af3b33d4f25d5",
+      "reviewedAt": "2026-12-04T22:11:59.255Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Conditional numerical advantage depends on Nottingham Forest home scoring output versus Brighton & Hove Albion defensive concession.",
+        "what": "Numerical baseline projects a 1-1 draw with equal defensive ratings of 1 for both sides.",
+        "where": "Nottingham Forest scores 1.4 and allows 1.4 goals per game across 5 matches, while Brighton & Hove Albion scores 1.25 and allows 0.75 goals per game across 4 matches.",
+        "when": "Kickoff is scheduled for 2026-12-05T17:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Brighton's tighter defensive allowance of 0.75 goals per game contrasts with Nottingham Forest's higher concession rate of 1.4 goals per game, balanced by Forest's 1.4 goals scored average.",
+        "risks": "Single source scoreboard data limitations and tight projected scoring margins.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401878747",
+        "gameKey": "soccer-england:401878747",
+        "kickoff": "2026-12-05T17:30:00.000Z",
+        "away": {
+          "id": "331",
+          "name": "Brighton & Hove Albion"
+        },
+        "home": {
+          "id": "393",
+          "name": "Nottingham Forest"
+        },
+        "sample": {
+          "away": 4,
+          "home": 5,
+          "awayLatest": "2026-12-02T20:15Z",
+          "homeLatest": "2026-12-02T19:30Z"
+        },
+        "matchup": {
+          "awayScored": 1.25,
+          "homeScored": 1.4,
+          "awayAllowed": 0.75,
+          "homeAllowed": 1.4
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-germany:401884714",
+      "gameId": "401884714",
+      "kickoff": "2026-12-05T17:30:00.000Z",
+      "sport": "soccer-germany",
+      "hash": "03d7609a157c12f827a3",
+      "reviewedAt": "2026-12-04T22:12:02.735Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Werder Bremen",
+        "what": "Baseline projection 2-2; defensive sensitivity shows away defense 1 vs home 2",
+        "where": "Away attack 2.5 vs home defense 1.0; Home attack 1.5 vs away defense 1.5",
+        "when": "Kickoff 2026-12-05T17:30:00.000Z; possession timing unavailable",
+        "why": "Away scored 2.5 per game, home allowed 1.0; home scored 1.5, away allowed 1.5",
+        "risks": "Single-source scoreboard, no independent verification, no injury/lineup data",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source"
+      },
+      "evidence": {
+        "sport": "soccer-germany",
+        "gameId": "401884714",
+        "gameKey": "soccer-germany:401884714",
+        "kickoff": "2026-12-05T17:30:00.000Z",
+        "away": {
+          "id": "137",
+          "name": "Werder Bremen"
+        },
+        "home": {
+          "id": "125",
+          "name": "Eintracht Frankfurt"
+        },
+        "sample": {
+          "away": 4,
+          "home": 6,
+          "awayLatest": "2026-11-27T19:30Z",
+          "homeLatest": "2026-11-28T17:30Z"
+        },
+        "matchup": {
+          "awayScored": 2.5,
+          "homeScored": 1.5,
+          "awayAllowed": 1.5,
+          "homeAllowed": 1
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882777",
+      "gameId": "401882777",
+      "kickoff": "2026-12-05T17:30:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "1017712f0a9a08cd2e98",
+      "reviewedAt": "2026-12-04T22:12:06.361Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Real Sociedad",
+        "what": "Projected 2-2; both teams average 2 goals per game; defensive scores equal at 2.",
+        "where": "Away attack 2 vs home defense 1.5; home attack 1.5 vs away defense 3.",
+        "when": "2026-12-05; rest data unavailable.",
+        "why": "Away scored 2 vs home allowed 1.5; home scored 1.5 vs away allowed 3.",
+        "risks": "Unverified injuries, lineups, defensive matchups; single source data.",
+        "missing": "No injury, lineup, defender verification; limited independent confirmation."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882777",
+        "gameKey": "soccer-spain:401882777",
+        "kickoff": "2026-12-05T17:30:00.000Z",
+        "away": {
+          "id": "89",
+          "name": "Real Sociedad"
+        },
+        "home": {
+          "id": "102",
+          "name": "Villarreal"
+        },
+        "sample": {
+          "away": 5,
+          "home": 4,
+          "awayLatest": "2026-12-02T18:00Z",
+          "homeLatest": "2026-11-29T17:30Z"
+        },
+        "matchup": {
+          "awayScored": 2,
+          "homeScored": 1.5,
+          "awayAllowed": 3,
+          "homeAllowed": 1.5
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 2
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892859",
+      "gameId": "401892859",
+      "kickoff": "2026-12-05T18:00:00.000Z",
+      "sport": "nhl",
+      "hash": "b4a5a2de7ba65d4d9df4",
+      "reviewedAt": "2026-12-04T22:12:07.694Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Detroit Red Wings conditional advantage",
+        "what": "The numerical baseline projects 3 goals for each team, with defensive sensitivities set at 3 goals for both sides.",
+        "where": "Detroit scores 1.875 goals per game against Boston's defense allowing 3.875 goals per game, while Boston scores 2.875 goals per game against Detroit's defense allowing 2.25 goals per game based on 8 sample games each.",
+        "when": "Kickoff is 2026-12-05T18:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Detroit's scoring history of 1.875 goals per game faces a Boston defense allowing 3.875 goals per game, while Boston's 2.875 goals scored face a Detroit defense allowing 2.25 goals.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892859",
+        "gameKey": "nhl:401892859",
+        "kickoff": "2026-12-05T18:00:00.000Z",
+        "away": {
+          "id": "5",
+          "name": "Detroit Red Wings"
+        },
+        "home": {
+          "id": "1",
+          "name": "Boston Bruins"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T00:00Z",
+          "homeLatest": "2026-12-02T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.875,
+          "homeScored": 2.875,
+          "awayAllowed": 2.25,
+          "homeAllowed": 3.875
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
+          "homeWinBaseline": 0.5987236466971182,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-france:401876382",
+      "gameId": "401876382",
+      "kickoff": "2026-12-05T19:45:00.000Z",
+      "sport": "soccer-france",
+      "hash": "236dd5ed3ef69bb81e7d",
+      "reviewedAt": "2026-12-04T22:12:11.265Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "AS Monaco",
+        "what": "Monaco 1.25 vs Angers 1; Monaco defense 1.5, Angers defense 4",
+        "where": "Angers attack 1 vs Monaco defense 1.5; Monaco attack 1.25 vs Angers defense 4",
+        "when": "2026-12-05, rest info unavailable",
+        "why": "Angers scores 1 against Monaco defense 1.5; Monaco scores 1.25 against Angers defense 4",
+        "risks": "Unverified injuries, lineups, defensive matchups, single source data",
+        "missing": "Injuries, lineups, defensive matchups, independent verification, advanced stats"
+      },
+      "evidence": {
+        "sport": "soccer-france",
+        "gameId": "401876382",
+        "gameKey": "soccer-france:401876382",
+        "kickoff": "2026-12-05T19:45:00.000Z",
+        "away": {
+          "id": "7868",
+          "name": "Angers"
+        },
+        "home": {
+          "id": "174",
+          "name": "AS Monaco"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-11-28T16:15Z",
+          "homeLatest": "2026-11-29T19:45Z"
+        },
+        "matchup": {
+          "awayScored": 1,
+          "homeScored": 1.25,
+          "awayAllowed": 4,
+          "homeAllowed": 1.5
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 3,
+          "defensive": {
+            "away": 1,
+            "home": 3
+          }
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
     {
       "gameKey": "nba:401909450",
       "gameId": "401909450",
