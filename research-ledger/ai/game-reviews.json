@@ -1,95 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-05T19:56:33.029Z",
+  "generatedAt": "2026-12-05T20:08:35.273Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 1,
   "eligibleGames": 32,
-  "successfulAIReviews": 100,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nhl:401892862",
-      "gameId": "401892862",
-      "kickoff": "2026-12-05T20:00:00.000Z",
-      "sport": "nhl",
-      "hash": "ed7c99dfee9b0fbfc902",
-      "reviewedAt": "2026-12-05T02:01:33.296Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "New Jersey Devils",
-        "what": "The numerical baseline projects New Jersey to score 4 goals and Pittsburgh 3, with defensive projections of 4 for New Jersey and 3 for Pittsburgh.",
-        "where": "New Jersey averages 3.875 goals scored and 2.875 goals allowed per game across 8 games, while Pittsburgh averages 3 goals scored and 3.875 goals allowed per game across 8 games.",
-        "when": "Game scheduled for 2026-12-05T20:00:00.000Z; period and possession timing unavailable.",
-        "why": "New Jersey's scoring rate of 3.875 aligns with their projected output against Pittsburgh's defense, which allows 3.875 goals per game. Pittsburgh's offense averages 3 goals per game facing a New Jersey defense allowing 2.875 goals.",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892862",
-        "gameKey": "nhl:401892862",
-        "kickoff": "2026-12-05T20:00:00.000Z",
-        "away": {
-          "id": "11",
-          "name": "New Jersey Devils"
-        },
-        "home": {
-          "id": "16",
-          "name": "Pittsburgh Penguins"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-04T00:00Z",
-          "homeLatest": "2026-12-03T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.875,
-          "homeScored": 3,
-          "awayAllowed": 2.875,
-          "homeAllowed": 3.875
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
-          "homeWinBaseline": 0.3696170604222456,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nhl:401892863",
       "gameId": "401892863",
@@ -379,6 +302,83 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-02T02:58:29.052576+00:00",
           "homeWinBaseline": 0.6890354178455326,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892867",
+      "gameId": "401892867",
+      "kickoff": "2026-12-06T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "3d0058b3b249746c36e9",
+      "reviewedAt": "2026-12-05T20:08:35.272Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Vegas Golden Knights conditional advantage",
+        "what": "The numerical model projects a baseline score of 4 goals for Vegas and 3 goals for Winnipeg, with both teams showing a defensive allowed rate of 3 goals.",
+        "where": "Winnipeg averages 3.375 goals scored per game against Vegas defenses allowing 3.25 goals per game, while Vegas averages 4 goals scored per game against Winnipeg defenses allowing 3 goals per game.",
+        "when": "Game kickoff is scheduled for 2026-12-06T00:00:00.000Z; period-specific timing and possession metrics are unavailable from scoreboard data.",
+        "why": "Vegas holds a higher scoring average (4 per game) compared to Winnipeg's allowed rate (3 per game), while Winnipeg scores 3.375 per game against a Vegas defense allowing 3.25 per game.",
+        "risks": "Projections are based on limited scoreboard sample sizes (8 games each) and do not account for goaltending matchups or special teams.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892867",
+        "gameKey": "nhl:401892867",
+        "kickoff": "2026-12-06T00:00:00.000Z",
+        "away": {
+          "id": "28",
+          "name": "Winnipeg Jets"
+        },
+        "home": {
+          "id": "37",
+          "name": "Vegas Golden Knights"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T02:30Z",
+          "homeLatest": "2026-12-04T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.375,
+          "homeScored": 4,
+          "awayAllowed": 3,
+          "homeAllowed": 3.25
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 4,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
+          "homeWinBaseline": 0.5269862405222012,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
         },
         "quality": {
@@ -2888,6 +2888,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892862",
+      "gameId": "401892862",
+      "kickoff": "2026-12-05T20:00:00.000Z",
+      "sport": "nhl",
+      "hash": "ed7c99dfee9b0fbfc902",
+      "reviewedAt": "2026-12-05T02:01:33.296Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "New Jersey Devils",
+        "what": "The numerical baseline projects New Jersey to score 4 goals and Pittsburgh 3, with defensive projections of 4 for New Jersey and 3 for Pittsburgh.",
+        "where": "New Jersey averages 3.875 goals scored and 2.875 goals allowed per game across 8 games, while Pittsburgh averages 3 goals scored and 3.875 goals allowed per game across 8 games.",
+        "when": "Game scheduled for 2026-12-05T20:00:00.000Z; period and possession timing unavailable.",
+        "why": "New Jersey's scoring rate of 3.875 aligns with their projected output against Pittsburgh's defense, which allows 3.875 goals per game. Pittsburgh's offense averages 3 goals per game facing a New Jersey defense allowing 2.875 goals.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892862",
+        "gameKey": "nhl:401892862",
+        "kickoff": "2026-12-05T20:00:00.000Z",
+        "away": {
+          "id": "11",
+          "name": "New Jersey Devils"
+        },
+        "home": {
+          "id": "16",
+          "name": "Pittsburgh Penguins"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T00:00Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.875,
+          "homeScored": 3,
+          "awayAllowed": 2.875,
+          "homeAllowed": 3.875
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
+          "homeWinBaseline": 0.3696170604222456,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8114,117 +8191,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-04T22:03:46.039470+00:00",
           "homeWinBaseline": 0.4119528470737651,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873099",
-      "gameId": "401873099",
-      "kickoff": "2026-12-06T18:00:00.000Z",
-      "sport": "nfl",
-      "hash": "edf040148e3b9ecfe90c",
-      "reviewedAt": "2026-12-04T22:15:18.207Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Green Bay Packers conditional advantage based on model projection",
-        "what": "Green Bay projects to score 24 points with a defensive allowance of 24, while New Orleans projects to score 19 points with a defensive allowance of 19.",
-        "where": "Green Bay averages 22.875 points scored and allows 19.5 points per game over 8 samples, facing New Orleans who averages 17.875 points scored and allows 24.125 points per game over 8 samples.",
-        "when": "Kickoff is scheduled for 2026-12-06T18:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Green Bay holds an advantage in scoring averages (22.875 vs 17.875) and defensive allowance (19.5 vs 24.125) compared to New Orleans.",
-        "risks": "New Orleans home defensive scoring allowance is 24.125 points per game, and home late game tendencies show a recent fourth-quarter margin of -2.5 over 8 games with 1 regulation halftime lead lost out of 1 halftime lead game.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873099",
-        "gameKey": "nfl:401873099",
-        "kickoff": "2026-12-06T18:00:00.000Z",
-        "away": {
-          "id": "9",
-          "name": "Green Bay Packers"
-        },
-        "home": {
-          "id": "18",
-          "name": "New Orleans Saints"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-11-26T01:00Z",
-          "homeLatest": "2026-11-29T18:00Z"
-        },
-        "matchup": {
-          "awayScored": 22.875,
-          "homeScored": 17.875,
-          "awayAllowed": 19.5,
-          "homeAllowed": 24.125
-        },
-        "projection": {
-          "awayScore": 24,
-          "homeScore": 19,
-          "defensive": {
-            "away": 24,
-            "home": 19
-          }
-        },
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 0,
-            "recentFourthQuarterMargin": -3.38,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 5,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 2,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 5,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 3
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -1.25,
-            "recentFourthQuarterMargin": -2.5,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 1,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 5,
-            "overtimeGames": 1,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 1,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 5
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-04T22:03:46.039470+00:00",
-          "homeWinBaseline": 0.4557927076207986,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
         },
         "quality": {
