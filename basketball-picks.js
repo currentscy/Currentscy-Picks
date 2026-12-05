@@ -132,7 +132,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
      if(!a.id||!a.name)continue;
      let p=map.get(a.id);
      if(!p){p={id:a.id,name:a.name,position:a.position,logs:[]};map.set(a.id,p)}
-     p.logs.push({date:game.date,opponentId:String(game.opponentId||''),...a.stats});
+     p.logs.push({date:game.date,gameId:game.gameId,opponentId:String(game.opponentId||''),...a.stats});
     }
    }
    for(const p of map.values()){
@@ -190,7 +190,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
         mean:avg,sample:values.length,hit:successes,rate:successes/values.length,
         recentHit,recentSample:last5.length,lowerBound:strong,
         h2hGames:matches.length,h2hHits:h2h,minutes:minutesMean,
-        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
+        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
         matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
        candidate.market=bestMarket(candidate,markets);
        if(candidate.market&&!matchupOnly)candidate.score+=Math.max(-.06,Math.min(.06,candidate.market.historicalGap*.18));

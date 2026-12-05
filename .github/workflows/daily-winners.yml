@@ -9,6 +9,8 @@ on:
       - 'tactical-comparison.js'
       - 'scripts/nfl-winner-evidence.cjs'
       - 'scripts/nfl-tactical-data.py'
+      - 'scripts/player-tactics.py'
+      - 'scripts/test_player_tactics.py'
       - 'scripts/test_nfl_tactical_data.py'
       - 'scripts/tactical-coverage.cjs'
       - 'scripts/nfl-winner-evidence.test.cjs'
@@ -39,6 +41,7 @@ jobs:
       - run: node --test scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs scripts/pick-audit.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_nfl_tactical_data.py' -v
+      - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py' -v
       - name: Package V4.2.18 source backup
         if: github.event_name == 'push'
         run: git archive --format=zip --output=Currentscy-Picks-V4.2.18.zip HEAD

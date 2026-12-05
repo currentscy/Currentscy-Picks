@@ -1,0 +1,164 @@
+"""Source-attributed NFL tactical evidence. No guessed coverage assignments.
+Current PBP and FTN charting: CC BY 4.0 / CC BY-SA 4.0 respectively.
+Participation: FTN via nflverse, CC BY-SA 4.0.
+"""
+from collections import defaultdict, Counter
+from statistics import mean
+import math, re
+def num(x):
+    try:
+        v=float(x)
+        return v if math.isfinite(v) else None
+    except (ValueError,TypeError):return None
+def bit(x):
+    return 1 if str(x).lower() in ('1','1.0','true') else 0 if str(x).lower() in ('0','0.0','false') else None
+def team(x):
+    return {'LAR':'LA','WSH':'WAS','JAC':'JAX','OAK':'LV','SD':'LAC','STL':'LA'}.get(str(x or '').upper(),str(x or '').upper())
+def present(x):return str(x or '').strip() not in ('','NA','NaN','None','null')
+def valid(r):
+    return r.get('play_type') in ('pass','run') and bit(r.get('no_play'))!=1 and bit(r.get('play_deleted'))!=1 and bit(r.get('qb_kneel'))!=1 and bit(r.get('qb_spike'))!=1 and bit(r.get('two_point_attempt'))!=1
+def join(rows,game,play):
+    d={}
+    for r in rows:
+        p=num(r.get(play));g=r.get(game)
+        if not g or p is None:continue
+        key=(g,p)
+        d[key]=r if key not in d else None
+    return d
+def profile(rows,chart):
+    vals=defaultdict(list)
+    def add(k,v):
+        if v is not None:vals[k].append(v)
+    for r in rows:
+        drop=bit(r.get('qb_dropback'));d=num(r.get('down'));margin=num(r.get('score_differential'));wp=num(r.get('wp'))
+        add('dropbackRate',drop)
+        if d in (1,2):
+            if margin is not None and margin>=8:add('leadingEarlyPass',drop)
+            elif margin is not None and margin<=-8:add('trailingEarlyPass',drop)
+            elif margin is not None:add('closeEarlyPass',drop)
+            if wp is not None and .2<=wp<=.8:add('neutralEarlyPass',drop)
+        if d==4:add('fourthDownOffensiveSuccess',bit(r.get('first_down')))
+        add('shotgunRate',bit(r.get('shotgun')))
+        x=chart.get((r.get('game_id'),num(r.get('play_id'))))
+        if x:
+            for k,c in [('motionRate','is_motion'),('rpoRate','is_rpo'),('noHuddleRate','is_no_huddle')]:add(k,bit(x.get(c)))
+            if drop==1:
+                for k,c in [('playActionRate','is_play_action'),('screenRate','is_screen_pass')]:add(k,bit(x.get(c)))
+                bl=num(x.get('n_blitzers'));add('blitzFacedRate',int(bl>0) if bl is not None else None)
+            add('boxDefenders',num(x.get('n_defense_box')))
+    return {k:{'value':mean(v),'n':len(v)} for k,v in vals.items() if len(v)>=12}
+def identities(players):
+    pairs=defaultdict(set);info={}
+    for r in players:
+        g,e=r.get('gsis_id'),r.get('espn_id')
+        if present(g) and present(e) and re.fullmatch(r'\d+(?:\.0)?',str(e)):
+            e=str(e).split('.')[0];pairs[g].add(e);info[g]=r.get('display_name') or r.get('full_name') or g
+    rev=Counter(e for s in pairs.values() if len(s)==1 for e in s)
+    return {g:(next(iter(s)),info[g]) for g,s in pairs.items() if len(s)==1 and rev[next(iter(s))]==1}
+def splits(rows,chart,ids):
+    buckets=defaultdict(list)
+    def add(gid,role,kind,r,y,c=None):
+        if gid not in ids:return
+        buckets[(ids[gid][0],role,kind)].append((r.get('game_id'),y,num(r.get('epa')),c))
+    for r in rows:
+        x=chart.get((r.get('game_id'),num(r.get('play_id')))) or {}
+        if bit(r.get('pass_attempt'))==1:
+            air=num(r.get('air_yards'));types=['all']
+            if air is not None:types+=['behindLine' if air<0 else 'short' if air<10 else 'intermediate' if air<20 else 'deep']
+            for k,c in [('playAction','is_play_action'),('screen','is_screen_pass'),('motion','is_motion'),('rpo','is_rpo'),('contested','is_contested_ball')]:
+                if bit(x.get(c))==1:types.append(k)
+            bl=num(x.get('n_blitzers'))
+            if bl is not None:types.append('blitz' if bl>0 else 'noBlitz')
+            comp=bit(r.get('complete_pass'));y=num(r.get('receiving_yards'))
+            if comp==0:y=0
+            for kind in types:
+                add(r.get('receiver_player_id'),'target',kind,r,y,comp)
+                add(r.get('passer_player_id'),'pass',kind,r,y,comp)
+        if bit(r.get('rush_attempt'))==1 and bit(r.get('qb_scramble'))!=1:
+            types=['all']
+            if r.get('run_location') in ('left','middle','right'):types.append(r['run_location'])
+            if r.get('run_gap') in ('end','tackle','guard'):types.append('gap_'+r['run_gap'])
+            box=num(x.get('n_defense_box'))
+            if box is not None:types.append('heavyBox' if box>=8 else 'lightBox')
+            if bit(x.get('is_rpo'))==1:types.append('rpo')
+            for kind in types:add(r.get('rusher_player_id'),'rush',kind,r,num(r.get('rushing_yards')))
+    result=defaultdict(dict)
+    for (pid,role,kind),v in buckets.items():
+        games=len(set(x[0] for x in v));ys=[x[1] for x in v if x[1] is not None];ep=[x[2] for x in v if x[2] is not None];cs=[x[3] for x in v if x[3] is not None]
+        if len(v)<8 or games<2:continue
+        result[pid][role+':'+kind]={'n':len(v),'games':games,'yardsPerOpportunity':mean(ys) if len(ys)==len(v) else None,'epaPerOpportunity':mean(ep) if len(ep)>=8 else None,'epaN':len(ep),'completionRate':mean(cs) if len(cs)==len(v) and cs else None}
+    return dict(result)
+def coverage(rows,chart,season,source_season):
+    # Only known, explicitly charted pass coverage. No inference from blitz, box or formation.
+    counts=Counter();games=set()
+    for r in rows:
+        if bit(r.get('qb_dropback'))!=1:continue
+        c=chart.get((r.get('game_id'),num(r.get('play_id'))))
+        if not c:continue
+        k=str(c.get('defense_coverage_type') or '').upper()
+        if k not in ('COVER_0','COVER_1','COVER_2','2_MAN','COVER_3','COVER_4','COVER_6','COVER_9','COMBO','BLOWN'):continue
+        counts[k]+=1;games.add(r.get('game_id'))
+    return {'season':source_season,'currentSeason':source_season==season,'chartedDropbacks':sum(counts.values()),'games':len(games),'shells':dict(counts)} if sum(counts.values())>=30 and len(games)>=3 else None
+def defensive_events(rows,ids,opponent):
+    # Observed pass defended/interception events are NOT assigned coverage or targets allowed.
+    events=defaultdict(Counter)
+    for r in rows:
+        if team(r.get('defteam'))!=opponent or bit(r.get('pass_attempt'))!=1:continue
+        rec=r.get('receiver_player_id')
+        if rec not in ids:continue
+        defenders={r.get(k) for k in ('pass_defense_1_player_id','pass_defense_2_player_id','interception_player_id')}
+        for d in defenders:
+            if d in ids:events[ids[rec][0]][ids[d]]+=1
+    return {p:[{'defenderId':d[0],'name':d[1],'events':n} for d,n in c.most_common(8)] for p,c in events.items()}
+def defender_profiles(rows,players,game_ids,abbr):
+    pfr=defaultdict(set)
+    for p in players:
+        if present(p.get('pfr_id')) and present(p.get('gsis_id')):pfr[p['pfr_id']].add(p['gsis_id'])
+    ids=identities(players);b=defaultdict(list);seen=set()
+    for r in rows:
+        gid=r.get('game_id');pid=r.get('pfr_player_id');gs=pfr.get(pid,set())
+        if gid not in game_ids or team(r.get('team'))!=abbr or len(gs)!=1:continue
+        gs=next(iter(gs))
+        if gs not in ids:continue
+        key=(gid,gs)
+        if key in seen:continue
+        seen.add(key)
+        targets=num(r.get('def_targets'));comps=num(r.get('def_completions_allowed'));yards=num(r.get('def_yards_allowed'))
+        if targets is None or comps is None or yards is None or not 0<=comps<=targets:continue
+        b[ids[gs]].append((targets,comps,yards))
+    return [{'id':p[0],'name':p[1],'games':len(v),'targets':sum(x[0] for x in v),'completions':sum(x[1] for x in v),'yards':sum(x[2] for x in v),'yardsPerTarget':sum(x[2] for x in v)/sum(x[0] for x in v)} for p,v in b.items() if len(v)>=3 and sum(x[0] for x in v)>=8]
+def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season):
+    ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
+    raw=defaultdict(list)
+    for r in pbp:
+        if r.get('game_id'):raw[r['game_id']].append(r)
+    index=defaultdict(list);clean={}
+    for gid,rows in raw.items():
+        r=rows[0]
+        index[(r.get('game_date'),team(r.get('away_team')),team(r.get('home_team')))].append(gid)
+        c=Counter(r.get('play_id') for r in rows)
+        clean[gid]=[r for r in rows if r.get('play_id') and c[r['play_id']]==1 and valid(r)]
+    oldby=defaultdict(list)
+    for r in old_pbp:
+        if valid(r):oldby[team(r.get('defteam'))].append(r)
+    result={}
+    for f in fixtures:
+        out={}
+        for side in ('away','home'):
+            abbr=team(f[side]);opp=team(f['home' if side=='away' else 'away']);gids=[]
+            for g in f['history'][side]:
+                matches=index.get((g['day'],team(g['away']),team(g['home'])),[])
+                if len(matches)!=1:continue
+                gid=matches[0];rows=raw[gid]
+                ha=[v for r in rows if (v:=num(r.get('total_home_score'))) is not None];aa=[v for r in rows if (v:=num(r.get('total_away_score'))) is not None]
+                if ha and aa and max(ha)==g['homeScore'] and max(aa)==g['awayScore']:gids.append(gid)
+            rows=[r for gid in set(gids) for r in clean[gid]]
+            own=[r for r in rows if team(r.get('posteam'))==abbr];against=[r for r in rows if team(r.get('defteam'))==abbr]
+            coaches=Counter(r.get('home_coach') if team(r.get('home_team'))==abbr else r.get('away_coach') for r in own);coaches.pop(None,None);coaches.pop('',None);coaches.pop('NA',None)
+            # Restrict coaching tendency sample to latest observed named head coach when present.
+            latest=max(own,key=lambda r:r.get('game_date',''),default={});coach=latest.get('home_coach') if team(latest.get('home_team'))==abbr else latest.get('away_coach')
+            own_coach=[r for r in own if (r.get('home_coach') if team(r.get('home_team'))==abbr else r.get('away_coach'))==coach] if present(coach) else own
+            coverage_current=coverage(against,part,season,season);coverage_old=coverage(oldby[abbr],oldchart,season,season-1)
+            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr),'coverage':coverage_current or coverage_old,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+        result[f['id']]=out
+    return result

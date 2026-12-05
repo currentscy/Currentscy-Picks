@@ -147,5 +147,13 @@ def main():
     ftn=get("FTN via nflverse",f"ftn_charting/ftn_charting_{season}.csv")
     pfr=get("PFR via nflverse",f"pfr_advstats/advstats_week_pass_{season}.csv")
     result=resolve(payload["fixtures"],pbp,ftn,pfr)
-    json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0"},sys.stdout,allow_nan=False)
+    import importlib.util, pathlib
+    spec=importlib.util.spec_from_file_location('player_tactics',pathlib.Path(__file__).with_name('player-tactics.py'));mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+    players=get('Player ID registry','players/players.csv')
+    defenders=get('PFR defensive charting',f'pfr_advstats/advstats_week_def_{season}.csv')
+    part=get('Current participation',f'pbp_participation/pbp_participation_{season}.csv')
+    prior=get('Prior participation',f'pbp_participation/pbp_participation_{season-1}.csv') if not part else []
+    prior_pbp=get('Prior PBP',f'pbp/play_by_play_{season-1}.csv.gz') if prior else []
+    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season)
+    json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()

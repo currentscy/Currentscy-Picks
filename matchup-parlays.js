@@ -29,6 +29,21 @@ function evaluate(p,sport){
  if(hits/values.length<.70||recent<3||adjHits/values.length<.70||score<.68||favorable<-.09)return null;
  return {score,adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
 }
+function dependencies(legs){
+ const pairs=[],finite=Number.isFinite;
+ function histories(p){const out=new Map(),dups=new Set();for(const r of p.matchupInputs?.datedValues||[]){if(!r.gameId||!finite(r.value))continue;const id=String(r.gameId);if(out.has(id))dups.add(id);out.set(id,p.direction==='under'?r.value<p.line:r.value>=p.line)}for(const id of dups)out.delete(id);return out}
+ for(let i=0;i<legs.length;i++)for(let j=i+1;j<legs.length;j++){
+  const a=legs[i],b=legs[j],x=histories(a),y=histories(b),games=[...x.keys()].filter(g=>y.has(g)),samePlayer=String(a.playerId)===String(b.playerId),sameTeam=String(a.teamId)===String(b.teamId);
+  let phi=null,joint=null;if(games.length>=7){let n11=0,n10=0,n01=0,n00=0;for(const g of games){if(x.get(g)&&y.get(g))n11++;else if(x.get(g))n10++;else if(y.get(g))n01++;else n00++}const den=Math.sqrt((n11+n10)*(n01+n00)*(n11+n01)*(n10+n00));if(den>0)phi=(n11*n00-n10*n01)/den;joint=n11/games.length}
+  pairs.push({a:key(a),b:key(b),nameA:a.name,nameB:b.name,samePlayer,sameTeam,n:games.length,phi,jointHistorical:joint});
+ }return pairs
+}
+function tacticalContext(p,e){
+ if(!e?.own||!e?.opponent)return null;
+ const own=e.own,opp=e.opponent,role=p.position==='QB'?'pass':p.metric==='rushYds'?'rush':'target';
+ const splits=Object.entries(own.playerSplits?.[String(p.playerId)]||{}).filter(([k,v])=>k.startsWith(role+':')&&v.n>=8&&v.games>=2);
+ return {coach:own.coach,coachGames:own.coachGames,tendencies:own.offensiveTendencies||{},opponentTendencies:opp.defensiveTendencies||{},coverage:opp.coverage||null,splits:Object.fromEntries(splits),defenders:opp.defenders||[],directEvents:own.observedDefenderEvents?.[String(p.playerId)]||[],assignmentStatus:'unverified'};
+}
 function rank({sport,gameId,candidates,quoteFor=()=>null}){
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set();
@@ -40,7 +55,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null}){
   const context=evaluate(p,sport);if(!context)continue;
   const raw=quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
-  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,quote:q});
+  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,quote:q,tactical:tacticalContext(p,p.tacticalEvidence)});
  }
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
  pool.sort((a,b)=>b.confidence-a.confidence||b.context.adjustedHits/b.context.sample-a.context.adjustedHits/a.context.sample||b.observed-a.observed||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||Math.abs(a.line-a.context.projectedMean)-Math.abs(b.line-b.context.projectedMean)||a.line-b.line);
@@ -52,11 +67,12 @@ function rank({sport,gameId,candidates,quoteFor=()=>null}){
   legs.push({...p,samePlayer:prior.length>0});prior.push(p);byPlayer.set(String(p.playerId),prior);if(p.quote)tickers.add(p.quote.ticker);if(legs.length===10)break;
  }
  const repeated=new Set(legs.filter(x=>x.samePlayer).map(x=>String(x.playerId)));
- return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),qualified:pool.length,unpriced:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',correlated:legs.length>1,calibrated:false};
+ return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),qualified:pool.length,unpriced:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),correlated:legs.length>1,calibrated:false};
 }
 function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
  if(p.context){const c=p.context,sg=p.direction==='under'?-1:1;out.push('Context-adjusted production: '+f(c.projectedMean)+' · '+c.adjustedHits+'/'+c.sample+' historical outcomes still meet this line after adjustments');out.push('Opponent positional production vs two-team sample: '+(100*(c.opRatio-1)).toFixed(0)+'% · '+(sg*c.opponent>0?'supports this direction':sg*c.opponent<0?'works against this direction':'neutral'));out.push('Recent workload vs sample: '+(100*(c.workRatio-1)).toFixed(0)+'% · '+c.scriptText);}
+ if(p.tactical){const t=p.tactical,rate=x=>Math.round(x*100)+'%';if(t.coach&&t.coachGames>=3)out.push('Observed head coach: '+t.coach+' · '+t.coachGames+' games (not necessarily play caller)');for(const [k,l] of [['leadingEarlyPass','Early-down pass rate while leading by 8+'],['trailingEarlyPass','Early-down pass rate while trailing by 8+'],['neutralEarlyPass','Neutral early-down pass rate'],['playActionRate','Play-action rate'],['motionRate','Motion rate']]){const v=t.tendencies[k];if(v?.n>=12)out.push(l+': '+rate(v.value)+' ('+v.n+' plays)')}if(t.coverage){const c=t.coverage;out.push('Opponent charted coverage · '+c.season+(c.currentSeason?' current season':' prior season, not current assignment')+' · '+c.chartedDropbacks+' dropbacks: '+Object.entries(c.shells).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,n])=>k+' '+rate(n/c.chartedDropbacks)).join(', '))}else out.push('Coverage shells unavailable');for(const [k,v] of Object.entries(t.splits).sort((a,b)=>b[1].n-a[1].n).slice(0,7))out.push(k.replace(':',' · ')+': '+(finite(v.yardsPerOpportunity)?f(v.yardsPerOpportunity)+' yds/opportunity · ':'')+(finite(v.epaPerOpportunity)?f(v.epaPerOpportunity)+' EPA · ':'')+v.n+' plays / '+v.games+' games');for(const d of t.directEvents)out.push('Observed pass defense/interception vs this receiver: '+d.name+' · '+d.events+' events; not assigned coverage');if(t.defenders.length)out.push('Opponent named defender profiles (not confirmed assignments): '+t.defenders.sort((a,b)=>b.targets-a.targets).slice(0,4).map(d=>d.name+' '+f(d.yardsPerTarget)+' yds/target ('+d.targets+' targets)').join('; '));out.push('New tactical layers are shadow evidence pending out-of-sample validation; no extra score boost.');}
  if(p.receivingRole){const r=p.receivingRole;out.push(f(r.targetsPerGame)+' targets/game · '+Math.round(r.share*100)+'% of tracked WR targets ('+r.games+' common games)')}
  else if(finite(p.usageMean))out.push(f(p.usageMean)+' '+({targets:'targets',passAtt:'pass attempts',rushAtt:'carries'}[p.usageMetric]||'usage')+'/game');
  else if(finite(p.minutes))out.push(f(p.minutes)+' minutes/game');
@@ -67,5 +83,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,evaluate,summary,roleLabel,key};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,evaluate,summary,roleLabel,key,dependencies,tacticalContext};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
