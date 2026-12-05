@@ -205,7 +205,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
   perTeam.set(c.teamId,(perTeam.get(c.teamId)||0)+1);
   if(selected.length>=Math.min(10,Math.max(1,max)))break;
  }
- return {picks:selected,qualified:pool.length,eligibleTeams:teams.size,
+ return {picks:selected,pool,qualified:pool.length,eligibleTeams:teams.size,
   mode:'historical-hit-rate-and-matchup-ranking;not-calibrated'};
 }
 const api={SERIES,LABELS,LINES,numeric,parseBox,parseInjuries,unavailable,questionable,

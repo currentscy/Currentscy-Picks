@@ -213,7 +213,7 @@ function candidates(input){
   picks.push(p);usedPlayers.add(p.playerId);perTeam.set(p.teamId,(perTeam.get(p.teamId)||0)+1);perGame.set(p.gameId,(perGame.get(p.gameId)||0)+1);
   if(picks.length===10)break;
  }
- return {picks,qualified:pool.length,fixtures:fixtures.length,mode:'observed-frequency-ranking-not-calibrated'};
+ return {picks,pool,qualified:pool.length,fixtures:fixtures.length,mode:'observed-frequency-ranking-not-calibrated'};
 }
 const api={RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;

@@ -1,0 +1,30 @@
+name: NFL NBA matchup Parlays validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'matchup-parlays.js'
+      - 'scripts/matchup-parlays.test.cjs'
+      - 'index.html'
+      - 'basketball-data.js'
+      - 'basketball-picks.js'
+      - 'nfl-player-picks.js'
+      - '.github/workflows/matchup-parlays.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check matchup-parlays.js && node --check basketball-data.js
+      - run: node --test scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.2.10.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.2.10-Backup
+          path: Currentscy-Picks-V4.2.10.zip

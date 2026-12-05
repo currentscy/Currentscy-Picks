@@ -39,9 +39,9 @@ function seasonStart(sport,value){
  const d=new Date(value),year=d.getUTCFullYear()-(d.getUTCMonth()<6?1:0);
  return Date.UTC(year,sport==='nba'?9:10,1);
 }
-async function markets(){
+async function markets(value=Date.now()) {
  try{
-  const day=ptDay(new Date());
+  const day=ptDay(value);
   const url=WORKER+'/basketball-markets?date='+day;
   const data=await request(url,0);
   if(data.ok&&data.date===day&&Array.isArray(data.markets))
@@ -104,28 +104,28 @@ function fixtureFromGame(g,forecast){
   names:{[a]:away.team.displayName,[h]:home.team.displayName},
   comparison:forecast?.comparison||{}};
 }
-async function load(sport,games,forecasts,onProgress=()=>{}){
+async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  if(!ROUTES[sport])throw Error('Unsupported basketball league');
  const verifiedGames=games.map(g=>fixtureFromGame(g,forecasts?.[g.id])).filter(Boolean);
- const selected=limitFixtures(sport,verifiedGames);
+ const selected=options.matchupOnly?{all:verifiedGames.length,fixtures:verifiedGames.filter(f=>Date.parse(f.date)>Date.now()).slice(0,1),partial:false}:limitFixtures(sport,verifiedGames);
  if(!selected.fixtures.length)return {picks:[],status:'empty',totalGames:selected.all,
   scannedGames:0,partial:selected.partial,teamsChecked:0,quotes:'unavailable'};
  const teamMap=new Map(),work=[];
  for(const f of selected.fixtures)for(const id of [f.awayId,f.homeId]){
   if(!teamMap.has(id)){teamMap.set(id,null);work.push({fixture:f,id})}
  }
- const data=new Map(),injuries={},started=Date.now();
+ const data=new Map(),injuries={},injuryChecked={},started=Date.now();
  let teamsChecked=0,reportsChecked=0;
  const progress=(name)=>{
   if(name==='report')reportsChecked++;
   onProgress({teamsChecked,totalTeams:work.length,reportsChecked});
  };
- const quotesPromise=sport==='nba'?markets():Promise.resolve({status:'not-listed',markets:[]});
+ const quotesPromise=sport==='nba'?markets(options.matchupOnly?selected.fixtures[0].date:Date.now()):Promise.resolve({status:'not-listed',markets:[]});
  // Injury reports are looked up by the actual fixture ID, not team-season averages.
  const gameIssues=await Promise.all(selected.fixtures.map(async f=>{
   try{
    const sum=await request(BASE+ROUTES[sport]+'/summary?event='+encodeURIComponent(f.id),0);
-   injuries[f.id]=parseGameInjuries(sum,f);
+   injuries[f.id]=parseGameInjuries(sum,f);injuryChecked[f.id]=Array.isArray(sum.injuries);
   }catch{injuries[f.id]=[]}
  }));
  // All teams have a separate tracked source result. Missing teams are excluded.
@@ -143,7 +143,7 @@ async function load(sport,games,forecasts,onProgress=()=>{}){
  return {...selectedResult,status:'ready',totalGames:selected.all,
   scannedGames:selected.fixtures.length,partial:selected.partial,
   teamsChecked,usableTeams:data.size,reportsChecked,
-  quotes:quotes.status,quotesAt:quotes.updated,elapsedMs:Date.now()-started};
+  injuryChecked,quotes:quotes.status,quotesAt:quotes.updated,elapsedMs:Date.now()-started};
 }
 const api={load,fixtureFromGame,limitFixtures,markets,request};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
