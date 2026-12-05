@@ -1573,11 +1573,11 @@ async function loadPlayerLogs(sportId,gameId){
 }
 const footballSort={};
 const footballCols={
- QB:[['games','GP'],['passCmp','CMP'],['passAtt','ATT'],['cmpPct','CMP%'],['passYds','PASS YDS'],['passTd','PASS TD'],['passInt','INT'],['rushYds','RUSH YDS']],
+ QB:[['games','GP'],['passCmp','CMP'],['passAtt','ATT'],['cmpPct','CMP%'],['passYds','PASS YDS'],['passTd','PASS TD'],['passInt','INT/G'],['rushYds','RUSH YDS']],
  RB:[['games','GP'],['rushAtt','CAR'],['rushYds','RUSH YDS'],['rushAvg','YPC'],['rushTd','RUSH TD'],['receptions','REC'],['recYds','REC YDS']],
  WR:[['games','GP'],['targets','TGT'],['receptions','REC'],['recYds','REC YDS'],['recAvg','YPR'],['recTd','TD']],
  TE:[['games','GP'],['targets','TGT'],['receptions','REC'],['recYds','REC YDS'],['recAvg','YPR'],['recTd','TD']],
- DEF:[['games','GP'],['tackles','TACK'],['solo','SOLO'],['sacks','SACK'],['tfl','TFL'],['interceptions','INT']]
+ DEF:[['games','GP'],['tackles','TACK'],['solo','SOLO'],['sacks','SACK'],['tfl','TFL'],['interceptions','INT/G']]
 };
 function footballMetrics(a){
  const sums={},counts={},dates=new Set(),seen=new Set();
@@ -1646,7 +1646,7 @@ function footballTable(players,group,teamIndex){
   if(y===undefined)return -1;
   return (sort.desc?y-x:x-y)||a.name.localeCompare(b.name);
  });
- const fmt=(p,k)=>{const v=value(p,k);return v===undefined||v===null?'—':k==='games'?String(v):['cmpPct','rushAvg','recAvg'].includes(k)?v.toFixed(1):Number.isInteger(v)?String(v):v.toFixed(1)};
+ const fmt=(p,k)=>{const v=value(p,k);return v===undefined||v===null?'—':k==='games'?String(v):['passInt','interceptions'].includes(k)?v.toFixed(2):['cmpPct','rushAvg','recAvg'].includes(k)?v.toFixed(1):Number.isInteger(v)?String(v):v.toFixed(1)};
  return '<div class="football-scroll"><table class="football-table"><thead><tr><th class="football-name">Player</th>'+
  cols.map(([id,label])=>'<th><button type="button" data-football-sort="'+id+'" data-football-group="'+sortId+'">'+esc(label)+(sort.key===id?(sort.desc?' ↓':' ↑'):'')+'</button></th>').join('')+
  '</tr></thead><tbody>'+ordered.map(p=>'<tr><td class="football-name"><strong>'+esc(p.name)+'</strong></td>'+
