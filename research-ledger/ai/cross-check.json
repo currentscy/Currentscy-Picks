@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T08:27:59.686168+00:00",
+  "generatedAt": "2026-12-05T09:28:14.478925+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no data, metadata, or logs regarding player lineups, injuries, roster statuses, or reporting timestamps.\n*   **Factual Inconsistencies:** There are no explicit factual contradictions within the provided JSON fields (e.g., sample sizes reconcile correctly: 264 saved forecasts minus 206 scored outcomes equals 58 unscored predictions). However, the timestamps for `recentForecasts` are dated in the future (**2026-12-05**), which represents an anachronism relative to typical real-time data auditing, though strictly present as written data.\n*   **Calibration Issues:** \n    *   `scoredCandidatePredictions` stands at `0`, meaning no candidate models are being evaluated alongside the baseline.\n    *   `pairedSample` is `0`, indicating a complete lack of paired data points for comparative evaluation.\n    *   Both sports (`nba` with $n=101$ and `nhl` with $n=105$) are explicitly flagged as `promotionEligible: false`, pointing to a calibration or performance threshold failure that prevents model promotion."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no information, logs, or metrics regarding player lineups, injuries, or roster availability.\n*   **Factual Inconsistencies:** There are no contradictory data points or factual errors within the provided text itself. \n*   **Calibration Issues:** \n    *   **Candidate Model Deficit:** The evaluation summary shows 0 scored candidate predictions and a paired sample size of 0, meaning candidate models cannot be calibrated or evaluated against outcomes based on this data.\n    *   **Unscored Volume:** There are 58 unscored predictions out of 264 saved forecasts (~22%), indicating a gap between generated forecasts and finalized outcome scoring."
     },
     "groq": {
       "status": "error",
