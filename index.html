@@ -1768,7 +1768,7 @@ function ufcFightPanel(g,a,b){
  const roundRows=rounds?Array.from({length:rounds},(_,i)=>{const x=project(pa,(i+1)*5),y=project(pb,(i+1)*5),max=Math.max(x||0,y||0,1);return '<div class="ufc-round"><small>Round '+(i+1)+'</small><div class="ufc-stat"><b>'+fmt(x)+'</b><span class="ufc-bars"><i style="width:'+((x||0)/max*50)+'%"></i><i style="width:'+((y||0)/max*50)+'%"></i></span><b>'+fmt(y)+'</b></div></div>'}).join(''):'<p class="muted">Scheduled round count not confirmed.</p>';
  return '<section class="score-card ufc-panel"><h2>Fight prediction</h2><div class="winner-line">Predicted winner: '+esc(p?.winner||'—')+'</div>'+row('Finish round',null,null)+row('Expected duration',null,null)+'<h3>Projected fight statistics</h3>'+stats.map(x=>row(...x)).join('')+'<p class="muted">Strike estimates are provisional full-distance pace scenarios, not calibrated forecasts. Missing evidence is shown as —.</p><h3>Round-by-round projections</h3>'+roundRows+'<h3>Method of victory</h3>'+['KO / TKO','Decision','Submission'].map(x=>row(x,null,null)).join('')+'<h3>Tactical matchup</h3>'+row('Strikes landed / min',l.strikesLandedPerMinute,r.strikesLandedPerMinute)+row('Strikes absorbed / min',l.strikesAbsorbedPerMinute,r.strikesAbsorbedPerMinute)+row('Takedowns / 15 min',l.takedownsPer15,r.takedownsPer15)+row('Submission attempts / 15 min',l.submissionsPer15,r.submissionsPer15)+'<p class="muted">Cardio, reach, stance, round histories and live adjustments require verified fight-level data. Fighter profiles: '+esc(ufcProfiles.status)+'.</p></section>';
 }
-const tennisHistoryCache={},tennisModels={};let tennisReportPromise;
+const tennisHistoryCache={},tennisModels={};let tennisReportPromise,tennisForecastPromise;
 function tennisHistory(path){
  if(!['tennis/atp','tennis/wta'].includes(path))return Promise.resolve([]);
  if(tennisHistoryCache[path])return tennisHistoryCache[path];
@@ -1778,11 +1778,11 @@ function tennisHistory(path){
   const base='https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates=',ranges=[];
   for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+7)){const e=new Date(Math.min(+end,+d+6*86400000));ranges.push(code(d)+'-'+code(e))}
   const rows=[];
-  try{const r=await evidenceJSON('./research-ledger/tennis/history-'+path.split('/')[1]+'.json');if(Array.isArray(r.rows))rows.push(...r.rows)}catch{}
+  try{const r=await evidenceJSON('./research-ledger/tennis/history-'+path.split('/')[1]+'.json');if(Array.isArray(r.rows)){rows.push(...r.rows);if(Date.now()-Date.parse(r.observedAt)<12*3600000&&rows.length)return rows}}catch{}
   for(let i=0;i<ranges.length;i+=4)await Promise.allSettled(ranges.slice(i,i+4).map(async range=>{
    const url=base+range+'&limit=500',j=await evidenceJSON(url);rows.push(...window.CurrentscyTennis.normalize(j,path,url));
   }));
-  return [...new Map(rows.map(r=>[r.id,r])).values()];
+  const unique=new Map();for(const r of rows){if(unique.get(r.id)?.completed&&!r.completed)continue;unique.set(r.id,r)}return [...unique.values()];
  })();
  tennisHistoryCache[path]=promise;promise.then(rows=>{if(!rows.length)delete tennisHistoryCache[path]}).catch(()=>delete tennisHistoryCache[path]);return promise;
 }
@@ -1790,15 +1790,19 @@ function tennisLoad(g){
  if(tennisModels[g.id]?.status==='loading'||tennisModels[g.id]?.status==='ready')return;
  tennisModels[g.id]={status:'loading'};
  tennisReportPromise??=evidenceJSON('./research-ledger/tennis/evaluation.json').catch(()=>null);
- Promise.all([tennisHistory(g.sourcePath),tennisReportPromise]).then(([rows,report])=>{
+ tennisForecastPromise??=evidenceJSON('./research-ledger/tennis/forecasts.json').catch(()=>[]);
+ Promise.all([tennisHistory(g.sourcePath),tennisReportPromise,tennisForecastPromise]).then(([rows,report,archive])=>{
   const target={id:g.id,stamp:Date.parse(g.date),ids:g.competitors.map(x=>String(x.team?.id||'')),names:g.competitors.map(x=>x.team?.displayName||'Unknown'),ranks:g.competitors.map(x=>window.CurrentscyTennis.rank({...x,athlete:x.team})),surface:g.surface||null,tier:g.tier||null,bestOf:g.bestOf,tournament:g.name};
   if(!Number.isFinite(target.stamp)||target.ids.length!==2||!target.ids.every(Boolean)||target.ids[0]===target.ids[1])throw Error('Invalid player identity');
-  tennisModels[g.id]={status:'ready',model:window.CurrentscyTennis.build(target,rows),report};
+  const saved=Array.isArray(archive)?archive.find(f=>f.matchId===g.id&&f.version===window.CurrentscyTennis.VERSION&&Date.parse(f.asOf)<target.stamp&&f.target?.ids?.every((id,i)=>id===target.ids[i])):null;
+  if(g.completed||target.stamp<=Date.now()){tennisModels[g.id]=saved?{status:'ready',model:saved,report}:{status:'closed'};return}
+  tennisModels[g.id]={status:'ready',model:saved||window.CurrentscyTennis.build(target,rows),report};
  }).catch(()=>{tennisModels[g.id]={status:'failed'}}).finally(()=>{if(state.sport==='tennis'&&state.page==='game'&&state.game===g.id)render()});
 }
 function tennisPredictionPanel(g){
  if(!tennisModels[g.id])tennisLoad(g);
  const p=tennisModels[g.id];
+ if(p?.status==='closed')return '<section class="score-card"><h2>Match prediction</h2><p class="muted">No archived pre-match prediction for this match.</p></section>';
  if(p?.status==='failed'||!window.CurrentscyTennis)return '<section class="score-card"><h2>Match prediction</h2><p class="muted">Verified tennis evidence unavailable.</p></section>';
  return window.CurrentscyTennis.render(p?.model,p?.report);
 }
