@@ -103,7 +103,7 @@ function gameRole(depth,personnel,slot){
  }
  return {original:slot.rank,effective:slot.rank-absent,elevated:absent>0&&!unknown,unverifiedAbove:unknown};
 }
-function wilson(hits,n){if(!n)return 0;const z=1.28155,p=hits/n,d=1+z*z/n;return (p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d}
+function wilson(hits,n){const stats=typeof module!=='undefined'&&module.exports?require('./ai-core/evidence.js'):root.CurrentscyEvidence;return stats.wilson(hits,n);}
 function selectRules(pos,rank){
  if(pos==='QB')return RULES.QB;
  if(pos==='RB')return RULES['RB'+Math.min(3,Math.max(1,rank))]||RULES.RB;
