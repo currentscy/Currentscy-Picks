@@ -28,3 +28,9 @@
 .tennis-detail-body{padding:0 8px 8px}
 .tennis-detail-body p{font-size:12px;line-height:1.4;margin:7px 0;color:#bfc2c8;overflow-wrap:anywhere}
 @media(min-width:600px){.game-layout.tennis-game .game-banner{padding:20px}.tennis-row,.tennis-set,.tennis-read>div{font-size:14px}}
+
+/* Keep technical diagnostics out of the expanded player-stat view. */
+.tennis-technical{margin:8px 0 0;border-top:1px solid #343136;padding-top:5px;color:#b0b3bf}
+.tennis-technical>summary{cursor:pointer;font-size:11px;line-height:1.4;padding:5px 2px;color:#b0b3bf;font-weight:500}
+.tennis-detail-body .tennis-technical-body p{font-size:11px;line-height:1.45;margin:5px 0;color:#b0b3bf}
+.tennis-technical-body a{color:#d7ad5c;text-decoration:underline}
