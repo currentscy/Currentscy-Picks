@@ -20,7 +20,7 @@ async function main(){const now=Date.now(),all=jobs(now),records=scan(path.join(
  const packet=D.evidence(p,r,summary);let review={status:'queued',attempts:[]};const previous=prior.get(p.id);
  // Reserve provider calls for the retry lane as well as first-time decisions.
  const canCall=Date.now()<deadline&&attempts<aiLimit&&providerFailures<5&&(!previous?attempts<Math.max(1,aiLimit-(retry.length?Math.min(12,retry.length):0)):true);
- if(canCall){attempts++;review=await D.ai(p,r,packet);providerFailures=review.status==='reviewed'?0:providerFailures+1}
+ if(canCall){attempts++;review=await D.ai(p,r,packet);providerFailures=review.status==='reviewed'||review.status==='invalid_review'?0:providerFailures+1}
  if(review.status==='reviewed')reviewed++;
  if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')continue;if(previous&&!canCall)continue;
  const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json'),rows=A.read(file,[]);rows.push(d);A.write(file,rows);records.push(d)}

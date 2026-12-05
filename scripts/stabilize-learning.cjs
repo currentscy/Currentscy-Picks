@@ -8,20 +8,21 @@ const individual=s=>s.startsWith('tennis')||s==='ufc',soccer=s=>s.startsWith('so
 function valid(e,now){return !!(e?.id&&FEEDS[e.sport]&&finite(e.start)&&e.start<now-2*DAY&&e.ids?.length===2&&e.ids.every(x=>typeof x==='string'&&x.length>0)&&e.ids[0]!==e.ids[1]&&['0','1','draw'].includes(String(e.outcome))&&typeof e.source==='string'&&e.source.startsWith('https://site.api.espn.com/'))}
 function normalize(data,sport,url,now){const rows=[];for(const e of data?.events||[]){const special=individual(sport),cs=special?[...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])]:[e.competitions?.[0]];for(const c of cs){if(!c)continue;const st=c.status?.type||(!special?e.status?.type:null),desc=[st?.name,st?.description,st?.detail].join(' ');if(st?.completed!==true||/cancel|abandon|retir|walkover|withdraw|no.contest|disqual/i.test(desc))continue;let a=c.competitors||[];if(a.length!==2)continue;if(!special){a=[a.find(x=>x.homeAway==='away'),a.find(x=>x.homeAway==='home')];if(a.some(x=>!x))continue}const ids=a.map(x=>String(x.team?.id||x.athlete?.id||'')),scores=a.map(x=>n(x.score)),w=a.map((x,i)=>x.winner===true?i:null).filter(x=>x!==null);let outcome=w.length===1?String(w[0]):null;if(!special){if(!scores.every(finite))continue;const x=scores[0]===scores[1]?'draw':scores[0]>scores[1]?'0':'1';if(outcome&&outcome!==x)continue;outcome=x}if(outcome===null||outcome==='draw'&&!soccer(sport)&&sport!=='nfl')continue;
  if(!(special?c.id:e.id))continue;const row={id:sport+':'+String(special?c.id:e.id),sport,start:ts(c.date||c.startDate||e.date),ids,outcome,source:url,observedAt:new Date(now).toISOString(),surface:typeof c.surface==='string'?c.surface.toLowerCase():null};if(valid(row,now))rows.push(row)}}return rows}
-function unified(e,now){const s=({'ncaa-football':'ncaa','ncaa-basketball':'ncaab'})[e.sport]||e.sport;if(!FEEDS[s]||individual(s)||e.completed!==true||/cancel|abandon|retir|walkover|no.contest/i.test(e.status||''))return null;const t=[e.teams?.find(x=>x.homeAway==='away'),e.teams?.find(x=>x.homeAway==='home')];if(t.some(x=>!x))return null;const scores=t.map(x=>n(x.score));if(!scores.every(finite))return null;const outcome=scores[0]===scores[1]?'draw':scores[0]>scores[1]?'0':'1';if(outcome==='draw'&&!soccer(s)&&s!=='nfl')return null;const row={id:s+':'+String(e.sourceEventId||String(e.eventKey||'').split(':').at(-1)),sport:s,start:ts(e.scheduledStart),ids:t.map(x=>String(x.sourceTeamId||'')),outcome,source:e.sourceUrl,observedAt:e.observedAt||null,surface:null};return valid(row,now)?row:null}
+function unified(e,now){const s=({'ncaa-football':'ncaa','ncaa-basketball':'ncaab'})[e.sport]||e.sport;if(!FEEDS[s]||e.completed!==true||/cancel|abandon|retir|walkover|no.contest/i.test(e.status||''))return null;const t=individual(s)?e.teams:[e.teams?.find(x=>x.homeAway==='away'),e.teams?.find(x=>x.homeAway==='home')];if(t?.length!==2||t.some(x=>!x))return null;const scores=t.map(x=>n(x.score));const winners=t.map((x,i)=>x.winner===true?i:null).filter(x=>x!==null);if(individual(s)?winners.length!==1:!scores.every(finite))return null;const outcome=individual(s)?String(winners[0]):scores[0]===scores[1]?'draw':scores[0]>scores[1]?'0':'1';if(outcome==='draw'&&!soccer(s)&&s!=='nfl')return null;const row={id:s+':'+String(e.sourceEventId||String(e.eventKey||'').split(':').at(-1)),sport:s,start:ts(e.scheduledStart),ids:t.map(x=>String(x.sourceTeamId||'')),outcome,source:e.sourceUrl,observedAt:e.observedAt||null,surface:null};return valid(row,now)?row:null}
 function tennisRow(e,s,now){if(e.completed!==true||e.exceptional||![0,1].includes(e.winner)||!e.ids?.every(Boolean))return null;if(!e.id)return null;const row={id:s+':'+String(e.id).split(':').at(-1),sport:s,start:e.stamp,ids:e.ids.map(String),outcome:String(e.winner),source:e.source,surface:typeof e.surface==='string'?e.surface.toLowerCase():null};return valid(row,now)?row:null}
 function dedupe(rows,now){const map=new Map(),bad=new Set();for(const e of rows){if(!valid(e,now))continue;const key=e.id,old=map.get(key);if(old){const same=old.start===e.start&&old.ids.join('|')===e.ids.join('|')&&old.outcome===e.outcome,reverse=individual(e.sport)&&old.start===e.start&&old.ids.join('|')===e.ids.slice().reverse().join('|')&&String(1-Number(old.outcome))===e.outcome;if(!same&&!reverse){bad.add(key);continue}if(!old.surface&&e.surface)map.set(key,{...old,surface:e.surface})}else map.set(key,e)}return [...map.values()].filter(e=>!bad.has(e.id)).sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id))}
-function plan(now,checks,limit=36){
- const safe=utcDay(now)-3*DAY,weekday=new Date(safe).getUTCDay(),end=safe-weekday*DAY;
- const plans=[],ready=k=>{const old=checks[k];return !old||old.status==='failed'&&now-ts(old.checkedAt)>=6*3600000||old.status==='capped'&&now-ts(old.checkedAt)>=7*DAY};
+function requestURL(p){return 'https://site.api.espn.com/apis/site/v2/sports/'+p.route+'/scoreboard?dates='+code(p.first)+(p.first===p.last?'':'-'+code(p.last))+'&limit=300'+(p.sport==='ncaa'?'&groups=80':'')}
+function plan(now,checks,limit=126){
+ const end=utcDay(now)-3*DAY,plans=[],ready=k=>{const old=checks[k];return !old||old.status==='failed'&&now-ts(old.checkedAt)>=6*3600000||old.status==='capped'&&now-ts(old.checkedAt)>=7*DAY};
  for(const [sport,[route,years]] of Object.entries(FEEDS)){
- const begin=end-Math.ceil(years*365.25/7)*7*DAY,p=[];
- for(let last=end;last>begin;last-=7*DAY){
- const first=last-6*DAY,key=sport+'|'+code(first)+'-'+code(last),old=checks[key];
- if(old?.status==='capped'||old?.status==='failed'){for(let day=first;day<=last;day+=DAY){const sub=sport+'|'+code(day)+'-'+code(day);if(ready(sub))p.push({sport,route,key:sub,first:day,last:day})}}
- else if(ready(key))p.push({sport,route,key,first,last})
- }
- plans.push(p)
+ const begin=end-Math.ceil(years*365.25)*DAY,p=[];
+ // Team scoreboards rejected date ranges. Single-day requests use the existing working endpoint.
+ // Tennis and UFC can use their range feeds, but empty range responses are not evidence of coverage.
+ for(let day=end;day>=begin;day-=DAY){const key=sport+'|'+code(day)+'-'+code(day);if(!ready(key))continue;
+ const month=new Date(day).getUTCMonth()+1;
+ const priority=sport==='mlb'?(month>=3&&month<=10?0:1):0;
+ p.push({sport,route,key,first:day,last:day,priority})}
+ p.sort((a,b)=>a.priority-b.priority||b.first-a.first);plans.push(p)
  }
  const out=[];for(let i=0;out.length<limit&&plans.some(x=>i<x.length);i++)for(const p of plans)if(p[i]&&out.length<limit)out.push(p[i]);return out
 }
@@ -49,4 +50,4 @@ function control(previous,proposal,proof,monitor){const base=previous?.baseline|
  if(!bounded||!proof?.productionParity||!proof?.independentlyVerified||!proof?.prospective||!gate(proof.train,proof.test,proof.metrics||{}))return {baseline:base,active,action:'hold',reason:'Insufficient independent production validation'};
  return {baseline:base,active,action:'approval_required',candidate:proposal,reason:'Validated proposal requires an explicit adapter release; no automatic activation in V4.2.28.1'}
 }
-module.exports={DAY,VERSION,BASE,FEEDS,code,valid,normalize,unified,tennisRow,dedupe,plan,features,predict,compare,gate,evaluate,productionReadiness,control};
+module.exports={DAY,VERSION,BASE,FEEDS,code,requestURL,valid,normalize,unified,tennisRow,dedupe,plan,features,predict,compare,gate,evaluate,productionReadiness,control};

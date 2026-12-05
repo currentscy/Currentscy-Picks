@@ -31,4 +31,6 @@ jobs:
           python-version: '3.12'
       - run: node --check scripts/collect-replay.cjs && node --test scripts/stabilize-learning.test.cjs
       - run: node scripts/collect-replay.cjs
+        env:
+          REPLAY_RECOVERY: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
       - run: python scripts/publish-research-ledger.py
