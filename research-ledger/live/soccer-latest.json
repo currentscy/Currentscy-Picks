@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-england:401878747": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401878747",
       "events": [
@@ -96,13 +96,13 @@
       ],
       "gameKey": "soccer-england:401878747",
       "league": "eng.1",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-05T19:19:16.202337Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
       "scheduledStart": "2026-12-05T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878747",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "331",
@@ -116,168 +116,189 @@
         }
       }
     },
-    "soccer-england:401879210": {
-      "complete": true,
+    "soccer-england:401879214": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401879210",
-      "events": [
-        {
-          "eventId": "56086013",
-          "kind": "substitution",
-          "minute": 4,
-          "player": "Leny Yoro because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56086013",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Matthijs de Ligt replaces Leny Yoro because of an injury."
-        },
-        {
-          "eventId": "56086467",
-          "kind": "goal",
-          "minute": 8,
-          "player": "Matheus Cunha",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56086467",
-          "teamId": "360",
-          "text": "Goal! Manchester United 1, Coventry City 0. Matheus Cunha (Manchester United) right footed shot from the right side of the box to the bottom right corner. Assisted by Bruno Fernandes with a through ball following a fast break."
-        },
-        {
-          "eventId": "56086901",
-          "kind": "goal",
-          "minute": 10,
-          "player": "Matheus Cunha",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56086901",
-          "teamId": "360",
-          "text": "Goal! Manchester United 2, Coventry City 0. Matheus Cunha (Manchester United) right footed shot from the centre of the box to the centre of the goal. Assisted by Bruno Fernandes."
-        },
-        {
-          "eventId": "56089640",
-          "kind": "goal",
-          "minute": 30,
-          "player": "Bruno Fernandes",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56089640",
-          "teamId": "360",
-          "text": "Goal! Manchester United 3, Coventry City 0. Bruno Fernandes (Manchester United) right footed shot from the right side of the six yard box to the top right corner. Assisted by Diogo Dalot."
-        },
-        {
-          "eventId": "56092252",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Luke Shaw",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56092252",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Ayden Heaven replaces Luke Shaw."
-        },
-        {
-          "eventId": "56092429",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Yann Gboho",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56092429",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Jay Dasilva replaces Yann Gboho."
-        },
-        {
-          "eventId": "56094390",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Matt Grimes",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56094390",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Gustavo Hamer replaces Matt Grimes."
-        },
-        {
-          "eventId": "56094445",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Milan van Ewijk",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56094445",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Ephron Mason-Clark replaces Milan van Ewijk."
-        },
-        {
-          "eventId": "56095201",
-          "kind": "substitution",
-          "minute": 69,
-          "player": "Matheus Cunha",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56095201",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Patrick Dorgu replaces Matheus Cunha."
-        },
-        {
-          "eventId": "56096077",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Bryan Mbeumo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56096077",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Joshua Zirkzee replaces Bryan Mbeumo."
-        },
-        {
-          "eventId": "56096224",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Harry Maguire because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56096224",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Noussair Mazraoui replaces Harry Maguire because of an injury."
-        },
-        {
-          "eventId": "56096547",
-          "kind": "substitution",
-          "minute": 79,
-          "player": "Brandon Thomas-Asante",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56096547",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Sidiki Cherif replaces Brandon Thomas-Asante."
-        }
-      ],
-      "gameKey": "soccer-england:401879210",
+      "eventId": "401879214",
+      "events": [],
+      "gameKey": "soccer-england:401879214",
       "league": "eng.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-05T19:19:16.202337Z",
-      "scheduledStart": "2026-12-05T16:35Z",
+      "live": true,
+      "minute": 12,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "scheduledStart": "2026-12-05T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879210",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879214",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "388",
-          "name": "Coventry City",
+          "id": "382",
+          "name": "Manchester City",
+          "score": 0
+        },
+        "home": {
+          "id": "337",
+          "name": "Brentford",
+          "score": 0
+        }
+      }
+    },
+    "soccer-france:401876379": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876379",
+      "events": [],
+      "gameKey": "soccer-france:401876379",
+      "league": "fra.1",
+      "live": true,
+      "minute": 27,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "scheduledStart": "2026-12-05T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876379",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "273",
+          "name": "Lorient",
+          "score": 0
+        },
+        "home": {
+          "id": "180",
+          "name": "Strasbourg",
+          "score": 0
+        }
+      }
+    },
+    "soccer-france:401876381": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876381",
+      "events": [],
+      "gameKey": "soccer-france:401876381",
+      "league": "fra.1",
+      "live": true,
+      "minute": 26,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "scheduledStart": "2026-12-05T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876381",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "2697",
+          "name": "Le Mans",
+          "score": 0
+        },
+        "home": {
+          "id": "6851",
+          "name": "Paris FC",
+          "score": 0
+        }
+      }
+    },
+    "soccer-france:401876382": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876382",
+      "events": [
+        {
+          "eventId": "56103665",
+          "kind": "goal",
+          "minute": 6,
+          "player": "Amine El Ouazzani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56103665",
+          "teamId": "7868",
+          "text": "Goal! Monaco 0, Angers 1. Amine El Ouazzani (Angers) header from very close range to the bottom right corner. Assisted by Branco van den Boomen with a cross following a corner."
+        },
+        {
+          "eventId": "56104220",
+          "kind": "substitution",
+          "minute": 12,
+          "player": "Maël Gernigon because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56104220",
+          "teamId": "7868",
+          "text": "Substitution, Angers. Carlens Arcus replaces Maël Gernigon because of an injury."
+        },
+        {
+          "eventId": "56106075",
+          "kind": "goal",
+          "minute": 25,
+          "player": "Matthis Abline",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56106075",
+          "teamId": "174",
+          "text": "Goal! Monaco 1, Angers 1. Matthis Abline (Monaco) header from the left side of the six yard box to the top left corner. Assisted by Vanderson with a cross following a corner."
+        }
+      ],
+      "gameKey": "soccer-france:401876382",
+      "league": "fra.1",
+      "live": true,
+      "minute": 27,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "scheduledStart": "2026-12-05T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876382",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "7868",
+          "name": "Angers",
           "score": 1
         },
         "home": {
-          "id": "360",
-          "name": "Manchester United",
-          "score": 3
+          "id": "174",
+          "name": "AS Monaco",
+          "score": 1
+        }
+      }
+    },
+    "soccer-france:401876385": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876385",
+      "events": [
+        {
+          "eventId": "56104017",
+          "kind": "goal",
+          "minute": 10,
+          "player": "Vincent Sasso",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56104017",
+          "teamId": "3236",
+          "text": "Goal! Lens 0, Le Havre 1. Vincent Sasso (Le Havre) header from the centre of the box to the bottom right corner. Assisted by Kaito Mizuta with a cross following a set piece situation."
+        }
+      ],
+      "gameKey": "soccer-france:401876385",
+      "league": "fra.1",
+      "live": true,
+      "minute": 27,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "scheduledStart": "2026-12-05T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876385",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "3236",
+          "name": "Le Havre AC",
+          "score": 1
+        },
+        "home": {
+          "id": "175",
+          "name": "Lens",
+          "score": 0
         }
       }
     },
     "soccer-germany:401884714": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401884714",
       "events": [
@@ -379,17 +400,39 @@
           "sourceEventId": "56100896",
           "teamId": "137",
           "text": "Substitution, Werder Bremen. Cedric Itten replaces Olivier Deman."
+        },
+        {
+          "eventId": "56102025",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Eren Dinkçi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56102025",
+          "teamId": "137",
+          "text": "Substitution, Werder Bremen. Paul Erevbenagie replaces Eren Dinkçi."
+        },
+        {
+          "eventId": "56101859",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Youri Regeer",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56101859",
+          "teamId": "137",
+          "text": "Substitution, Werder Bremen. Dariusz Stalmach replaces Youri Regeer."
         }
       ],
       "gameKey": "soccer-germany:401884714",
       "league": "ger.1",
-      "live": true,
-      "minute": 88,
-      "observedAt": "2026-12-05T19:19:16.202337Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
       "scheduledStart": "2026-12-05T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884714",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "137",
@@ -403,212 +446,47 @@
         }
       }
     },
-    "soccer-italy:401875023": {
-      "complete": true,
+    "soccer-italy:401874788": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401875023",
+      "eventId": "401874788",
       "events": [
         {
-          "eventId": "56089276",
+          "eventId": "56104160",
           "kind": "goal",
-          "minute": 2,
-          "player": "Farès Ghedjemis",
+          "minute": 10,
+          "player": "Willem Geubbels",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56089276",
-          "teamId": "4057",
-          "text": "Goal! Frosinone 1, Inter Milan 0. Farès Ghedjemis (Frosinone) right footed shot from very close range to the bottom right corner. Assisted by Alessio Zerbin."
-        },
-        {
-          "eventId": "56089863",
-          "kind": "goal",
-          "minute": 9,
-          "player": "Marcus Thuram",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56089863",
-          "teamId": "110",
-          "text": "Goal! Frosinone 1, Inter Milan 1. Marcus Thuram (Inter Milan) left footed shot from the centre of the box to the bottom right corner. Assisted by Federico Dimarco with a cross."
-        },
-        {
-          "eventId": "56090915",
-          "kind": "goal",
-          "minute": 23,
-          "player": "Anthony Oyono",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56090915",
-          "teamId": "4057",
-          "text": "Goal! Frosinone 2, Inter Milan 1. Anthony Oyono (Frosinone) right footed shot from the centre of the box to the high centre of the goal. Assisted by Alessio Zerbin.Goal confirmed following VAR Review."
-        },
-        {
-          "eventId": "56091321",
-          "kind": "goal",
-          "minute": 30,
-          "player": "Tomas Bobcek",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56091321",
-          "teamId": "4057",
-          "text": "Goal! Frosinone 3, Inter Milan 1. Tomás Bobcek (Frosinone) left footed shot from the left side of the box to the top left corner."
-        },
-        {
-          "eventId": "56096403",
-          "kind": "substitution",
-          "minute": 56,
-          "player": "Federico Dimarco",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56096403",
-          "teamId": "110",
-          "text": "Substitution, Inter Milan. Francesco Pio Esposito replaces Federico Dimarco."
-        },
-        {
-          "eventId": "56096424",
-          "kind": "substitution",
-          "minute": 56,
-          "player": "Piotr Zielinski",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56096424",
-          "teamId": "110",
-          "text": "Substitution, Inter Milan. Curtis Jones replaces Piotr Zielinski."
-        },
-        {
-          "eventId": "56097536",
-          "kind": "substitution",
-          "minute": 69,
-          "player": "Tomás Bobcek",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56097536",
-          "teamId": "4057",
-          "text": "Substitution, Frosinone. Antonio Raimondo replaces Tomás Bobcek."
-        },
-        {
-          "eventId": "56097537",
-          "kind": "substitution",
-          "minute": 69,
-          "player": "Ilario Monterisi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56097537",
-          "teamId": "4057",
-          "text": "Substitution, Frosinone. Gabriele Calvani replaces Ilario Monterisi."
-        },
-        {
-          "eventId": "56097731",
-          "kind": "goal",
-          "minute": 73,
-          "player": "Pio Esposito",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56097731",
-          "teamId": "110",
-          "text": "Goal! Frosinone 4, Inter Milan 2. Francesco Pio Esposito (Inter Milan) right footed shot from the centre of the box to the top right corner. Assisted by Lautaro Martínez."
-        },
-        {
-          "eventId": "56097992",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Marcus Thuram",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56097992",
-          "teamId": "110",
-          "text": "Substitution, Inter Milan. Ange-Yoan Bonny replaces Marcus Thuram."
-        },
-        {
-          "eventId": "56097993",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Nicolò Barella",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56097993",
-          "teamId": "110",
-          "text": "Substitution, Inter Milan. Andy Diouf replaces Nicolò Barella."
-        },
-        {
-          "eventId": "56098175",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Gabriele Bracaglia",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56098175",
-          "teamId": "4057",
-          "text": "Substitution, Frosinone. Aleksa Terzic replaces Gabriele Bracaglia."
-        },
-        {
-          "eventId": "56098176",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Romano Schmid",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56098176",
-          "teamId": "4057",
-          "text": "Substitution, Frosinone. Luis Hasa replaces Romano Schmid."
-        },
-        {
-          "eventId": "56098620",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Lautaro Martínez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56098620",
-          "teamId": "110",
-          "text": "Substitution, Inter Milan. Luis Henrique replaces Lautaro Martínez."
-        },
-        {
-          "eventId": "56099123",
-          "kind": "substitution",
-          "minute": 89,
-          "player": "Patrizio Masini",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099123",
-          "teamId": "4057",
-          "text": "Substitution, Frosinone. Matteo Cichella replaces Patrizio Masini."
-        },
-        {
-          "eventId": "56099247",
-          "kind": "goal",
-          "minute": 90,
-          "player": "Luis Henrique",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099247",
-          "teamId": "110",
-          "text": "Goal! Frosinone 4, Inter Milan 3. Luis Henrique (Inter Milan) right footed shot from the left side of the box to the top left corner. Assisted by Curtis Jones."
+          "sourceEventId": "56104160",
+          "teamId": "113",
+          "text": "Goal! Napoli 0, Lecce 1. Willem Geubbels (Lecce) right footed shot from outside the box to the bottom left corner. Assisted by Jamil Siebert."
         }
       ],
-      "gameKey": "soccer-italy:401875023",
+      "gameKey": "soccer-italy:401874788",
       "league": "ita.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-05T19:19:16.202337Z",
-      "scheduledStart": "2026-12-05T17:00Z",
+      "live": true,
+      "minute": 26,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875023",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "110",
-          "name": "Internazionale",
-          "score": 4
+          "id": "113",
+          "name": "Lecce",
+          "score": 1
         },
         "home": {
-          "id": "4057",
-          "name": "Frosinone",
-          "score": 4
+          "id": "114",
+          "name": "Napoli",
+          "score": 0
         }
       }
     },
     "soccer-spain:401882777": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882777",
       "events": [
@@ -769,13 +647,13 @@
       ],
       "gameKey": "soccer-spain:401882777",
       "league": "esp.1",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-05T19:19:16.202337Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
       "scheduledStart": "2026-12-05T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882777",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "89",
@@ -788,7 +666,34 @@
           "score": 3
         }
       }
+    },
+    "soccer-spain:401882783": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401882783",
+      "events": [],
+      "gameKey": "soccer-spain:401882783",
+      "league": "esp.1",
+      "live": true,
+      "minute": 7,
+      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "scheduledStart": "2026-12-05T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882783",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "85",
+          "name": "Celta Vigo",
+          "score": 0
+        },
+        "home": {
+          "id": "83",
+          "name": "Barcelona",
+          "score": 0
+        }
+      }
     }
   },
-  "generatedAt": "2026-12-05T19:19:16.202337Z"
+  "generatedAt": "2026-12-05T20:11:46.280568Z"
 }
