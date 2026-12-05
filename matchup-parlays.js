@@ -29,13 +29,13 @@ function evaluate(p,sport){
  if(hits/values.length<.70||recent<3||adjHits/values.length<.70||score<.68||favorable<-.09)return null;
  return {score,adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
 }
+function histories(p){const out=new Map(),dups=new Set();for(const r of p.matchupInputs?.datedValues||[]){if(!r.gameId||!finite(r.value))continue;const id=String(r.gameId);if(out.has(id))dups.add(id);out.set(id,p.direction==='under'?r.value<p.line:r.value>=p.line)}for(const id of dups)out.delete(id);return out}
 function dependencies(legs){
- const pairs=[],finite=Number.isFinite;
- function histories(p){const out=new Map(),dups=new Set();for(const r of p.matchupInputs?.datedValues||[]){if(!r.gameId||!finite(r.value))continue;const id=String(r.gameId);if(out.has(id))dups.add(id);out.set(id,p.direction==='under'?r.value<p.line:r.value>=p.line)}for(const id of dups)out.delete(id);return out}
+ const pairs=[];
  for(let i=0;i<legs.length;i++)for(let j=i+1;j<legs.length;j++){
   const a=legs[i],b=legs[j],x=histories(a),y=histories(b),games=[...x.keys()].filter(g=>y.has(g)),samePlayer=String(a.playerId)===String(b.playerId),sameTeam=String(a.teamId)===String(b.teamId);
-  let phi=null,joint=null;if(games.length>=7){let n11=0,n10=0,n01=0,n00=0;for(const g of games){if(x.get(g)&&y.get(g))n11++;else if(x.get(g))n10++;else if(y.get(g))n01++;else n00++}const den=Math.sqrt((n11+n10)*(n01+n00)*(n11+n01)*(n10+n00));if(den>0)phi=(n11*n00-n10*n01)/den;joint=n11/games.length}
-  pairs.push({a:key(a),b:key(b),nameA:a.name,nameB:b.name,samePlayer,sameTeam,n:games.length,phi,jointHistorical:joint});
+  let phi=null,joint=null,marginalA=null,marginalB=null;if(games.length>=7){let n11=0,n10=0,n01=0,n00=0;for(const g of games){if(x.get(g)&&y.get(g))n11++;else if(x.get(g))n10++;else if(y.get(g))n01++;else n00++}const den=Math.sqrt((n11+n10)*(n01+n00)*(n11+n01)*(n10+n00));if(den>0)phi=(n11*n00-n10*n01)/den;joint=n11/games.length;marginalA=(n11+n10)/games.length;marginalB=(n11+n01)/games.length}
+  pairs.push({a:key(a),b:key(b),nameA:a.name,nameB:b.name,samePlayer,sameTeam,n:games.length,phi,jointHistorical:joint,marginalA,marginalB,classification:phi===null?'unresolved':phi<=-.35?'negative association':phi>=.35?'positive association':'weak association'});
  }return pairs
 }
 function tacticalContext(p,e){
@@ -44,18 +44,36 @@ function tacticalContext(p,e){
  const splits=Object.entries(own.playerSplits?.[String(p.playerId)]||{}).filter(([k,v])=>k.startsWith(role+':')&&v.n>=8&&v.games>=2);
  return {coach:own.coach,coachGames:own.coachGames,coachLineage:own.coachLineage||null,opponentLineage:opp.coachLineage||null,tendencies:own.offensiveTendencies||{},opponentTendencies:opp.defensiveTendencies||{},coverage:opp.coverage||null,splits:Object.fromEntries(splits),defenders:opp.defenders||[],directEvents:own.observedDefenderEvents?.[String(p.playerId)]||[],assignmentStatus:'unverified'};
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false}){
+function quality(p,context){
+ const v=p.matchupInputs.values.slice(0,10),line=p.threshold??p.line,sign=p.direction==='under'?-1:1,multiplier=1+context.opponent+context.workload+context.script;
+ const hit=x=>p.direction==='under'?x<line:x>=line;
+ const stressHits=v.filter(x=>hit(x*(multiplier-sign*.05))).length,neutralHits=v.filter(hit).length;
+ return {sample:v.length,stressHits,neutralHits,stressRate:stressHits/v.length,passed:stressHits/v.length>=.70&&neutralHits/v.length>=.70,scenario:'5 percentage-point adverse production multiplier; sensitivity screen, not probability'}
+}
+function conflict(a,b){
+ const pairs=dependencies([a,b]),d=pairs[0];
+ // Strong observed adverse dependence with an actual joint-frequency shortfall.
+ // No penalty for merely sharing a team or for unknown correlation.
+ if(d.n>=8&&d.phi!==null&&d.phi<=-.45&&d.jointHistorical<=d.marginalA*d.marginalB-.10)return 'Strong adverse historical association';
+ return null
+}
+function jointHistory(legs){
+ if(!legs.length)return {commonGames:0,hits:null,rate:null,status:'no selections'};
+ const maps=legs.map(histories),ids=[...maps[0].keys()].filter(id=>maps.every(x=>x.has(id)));
+ return {commonGames:ids.length,hits:ids.length>=7?ids.filter(id=>maps.every(x=>x.get(id))).length:null,rate:ids.length>=7?ids.filter(id=>maps.every(x=>x.get(id))).length/ids.length:null,status:ids.length>=7?'observed joint history only':'insufficient common games; joint probability unverified'}
+}
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false}){
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
- const pool=[],seen=new Set();
+ const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[];
  for(const p of candidates||[]){
   if(String(p.gameId)!==String(gameId)||!p.playerId||!p.teamId||p.questionable||p.questionableThisWeek||!finite(p.hit)||!finite(p.sample)||p.sample<7||p.hit/p.sample<.7||!finite(p.recentHit)||p.recentHit<3||p.hit>p.sample||p.recentHit>5)continue;
   const line=sport==='nfl'?p.threshold:p.line,direction=p.direction||'over';
   if(!finite(line)||!p.metric||!['over','under'].includes(direction))continue;
   const k=[p.playerId,p.metric,line,direction].join(':');if(seen.has(k))continue;seen.add(k);
-  const context=evaluate(p,sport);if(!context)continue;
+  const context=evaluate(p,sport);if(!context)continue;const selectionQuality=quality(p,context);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
-  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,quote:q,tactical:tacticalContext(p,p.tacticalEvidence)});
+  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,tactical:tacticalContext(p,p.tacticalEvidence)});
  }
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
  pool.sort((a,b)=>b.confidence-a.confidence||b.context.adjustedHits/b.context.sample-a.context.adjustedHits/a.context.sample||b.observed-a.observed||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||Math.abs(a.line-a.context.projectedMean)-Math.abs(b.line-b.context.projectedMean)||a.line-b.line);
@@ -64,10 +82,11 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false}){
   const prior=byPlayer.get(String(p.playerId))||[];
   if(prior.length>=2||p.quote&&tickers.has(p.quote.ticker))continue;
   if(prior.some(x=>x.metric===p.metric||x.metric==='pra'&&['pts','reb','ast'].includes(p.metric)||p.metric==='pra'&&['pts','reb','ast'].includes(x.metric)))continue;
+  if(qualityGate){const other=legs.find(x=>conflict(x,p));if(other){correlationRejected.push({key:key(p),against:key(other),reason:'Strong adverse historical association'});continue;}}
   legs.push({...p,samePlayer:prior.length>0});prior.push(p);byPlayer.set(String(p.playerId),prior);if(p.quote)tickers.add(p.quote.ticker);if(legs.length===10)break;
  }
  const repeated=new Set(legs.filter(x=>x.samePlayer).map(x=>String(x.playerId)));
- return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),correlated:legs.length>1,calibrated:false};
+ return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),jointHistory:jointHistory(legs),qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
 }
 function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
@@ -83,5 +102,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,evaluate,summary,roleLabel,key,dependencies,tacticalContext};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,evaluate,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);

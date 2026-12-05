@@ -2,7 +2,7 @@
  * Each capture is immutable. No full box scores or raw histories in this ledger.
  */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),A=require('./pick-audit.cjs'),H=require('../matchup-history.js'),N=require('../nfl-player-picks.js'),M=require('../nfl-market-compare.js'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js'),E=require('../nfl-winner-evidence.js'),L=require('./postgame-learning.cjs');
-const W=require('./player-workload.cjs'),F=require('./defender-matchups.cjs');
+const W=require('./player-workload.cjs'),F=require('./defender-matchups.cjs'),K=require('./kalshi-contract-audit.cjs');
 const ROOT=path.join(__dirname,'../research-ledger'),DIR=path.join(ROOT,'matchup-decisions'),BASE='https://site.api.espn.com/apis/site/v2/sports/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',routes={nfl:'football/nfl',nba:'basketball/nba'},finite=Number.isFinite,ts=Date.parse;
 const file=(kind,sport,id)=>path.join(DIR,kind,sport,String(id)+'.json');
 const read=(p,d)=>A.read(p,d),write=A.write,cache=new Map();
@@ -10,9 +10,9 @@ function get(url){if(!cache.has(url))cache.set(url,(async()=>{try{const r=await 
 function verifiedSummary(g,j,final=false){const c=j?.header?.competitions?.[0],i=V.identity(g),v=V.identity({competitors:c?.competitors});return !!i&&!!v&&String(c.id||j.header?.id)===String(g.id)&&Math.abs(ts(c.date)-ts(g.date))<=15*60000&&v.awayId===i.awayId&&v.homeId===i.homeId&&(final?c.status?.type?.completed===true:c.status?.type?.state==='pre'&&c.status?.type?.completed!==true)}
 function archive(sport,g,ranked,now,meta={}){
  const i=V.identity(g);if(!i||!finite(now)||now>=ts(g.date))return null;
- const legs=ranked.legs.map((p,rank)=>({key:P.key(p),rank:rank+1,playerId:String(p.playerId),teamId:String(p.teamId),name:p.name,position:p.position,role:P.roleLabel(p),metric:p.metric,line:p.line,direction:p.direction,label:p.label,hit:p.hit,sample:p.sample,recentHit:p.recentHit,recentSample:p.recentSample,confidence:p.confidence,context:p.context,workloadExpectation:p.workloadExpectation||null,defenderMatchup:p.defenderMatchup||null,lineupStatus:p.lineupStatus||'not confirmed',quote:{ticker:p.quote.ticker,side:p.quote.side,ask:p.quote.ask,updated:p.quote.updated||p.quote.updatedAt||null},gap:p.gap,samePlayer:p.samePlayer,reason:P.summary(p).slice(0,16).map(x=>x.slice(0,350))}));
+ const legs=ranked.legs.map((p,rank)=>({key:P.key(p),rank:rank+1,playerId:String(p.playerId),teamId:String(p.teamId),name:p.name,position:p.position,role:P.roleLabel(p),metric:p.metric,line:p.line,direction:p.direction,label:p.label,hit:p.hit,sample:p.sample,recentHit:p.recentHit,recentSample:p.recentSample,confidence:p.confidence,context:p.context,selectionQuality:p.selectionQuality||null,workloadExpectation:p.workloadExpectation||null,defenderMatchup:p.defenderMatchup||null,lineupStatus:p.lineupStatus||'not confirmed',quote:{...p.quote,updated:p.quote.updated||p.quote.updatedAt||null},gap:p.gap,samePlayer:p.samePlayer,reason:P.summary(p).slice(0,16).map(x=>x.slice(0,350))}));
  const capturedAt=new Date(now).toISOString(),id=crypto.createHash('sha256').update([sport,g.id,g.date,capturedAt].join('|')).digest('hex').slice(0,32);
- return {id,schemaVersion:1,modelVersion:'matchup-v4.2.25',sport,gameId:String(g.id),kickoff:g.date,capturedAt,...i,legs,dependencies:ranked.dependencies||[],unpriced:ranked.unpriced||0,research:(ranked.research||[]).map(p=>({name:p.name,label:p.label,confidence:p.confidence})),...meta};
+ return {id,schemaVersion:1,modelVersion:'matchup-v4.2.26',sport,gameId:String(g.id),kickoff:g.date,capturedAt,...i,legs,dependencies:ranked.dependencies||[],jointHistory:ranked.jointHistory||null,qualityRejected:ranked.qualityRejected||0,correlationRejected:ranked.correlationRejected||0,correlationExclusions:ranked.correlationExclusions||[],unpriced:ranked.unpriced||0,research:(ranked.research||[]).map(p=>({name:p.name,label:p.label,confidence:p.confidence})),...meta};
 }
 function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.id)){rows.push(row);write(dest,rows)}}
 function forecast(sport,g){const dir=path.join(ROOT,sport==='nfl'?'weekly/nfl':'daily/nba');if(!fs.existsSync(dir))return null;for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,4)){const board=read(path.join(dir,name),{}),e=board.entries?.find(x=>String(x.id)===String(g.id)&&ts(x.date)===ts(g.date));if(e?.forecast&&ts(e.capturedAt||board.observedAt)<ts(g.date))return e.forecast}return null}
@@ -44,8 +44,18 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]}){
   quoteFor=p=>p.market;
  }
  candidates=candidates.map(p=>({...p,workloadExpectation:W.expected(p,teams.get(String(p.teamId))),lineupStatus:p.lineupStatus||(F.lineup(sum,p.teamId).includes(String(p.playerId))?'reported starter':'starter not confirmed')}));
- const ranked=P.rank({sport,gameId:g.id,candidates,quoteFor,pricedOnly:true});
- return archive(sport,g,ranked,Date.now(),{personnelVerified,quotesAvailable,coverageConnector:charting.status,gameScriptSource:pred?'archived winner-board forecast':'not available',historyObservedAt:hist.generatedAt});
+ // Validate only candidates actually selected by the research board; reject and reselect
+ // when an exact market is closed, ambiguous or unavailable. No price-based ordering.
+ const original=quoteFor,checked=new Map(),failed=new Set(),series=sport==='nfl'?M.SERIES:B.SERIES,token=sport==='nfl'?M.dateToken(g.date):B.marketDate(g.date);
+ const rank=()=>P.rank({sport,gameId:g.id,candidates,quoteFor:p=>{const q=original(p);return q&&!failed.has(q.ticker)?checked.get(q.ticker+'|'+q.side)||q:null},pricedOnly:true,qualityGate:true});
+ let ranked=rank();for(let round=0;round<3;round++){
+  const pending=ranked.legs.filter(p=>!checked.has(p.quote.ticker+'|'+p.quote.side));if(!pending.length)break;
+  await Promise.all(pending.map(async p=>{const q=p.quote,m=(await get(K.BASE+encodeURIComponent(q.ticker)))?.market,verified=K.validate(p,q,m,fixture,series[p.metric],token,Date.now());if(verified)checked.set(q.ticker+'|'+q.side,verified);else failed.add(q.ticker)}));ranked=rank();
+ }
+ // No fallback to unverified cached quotes; remaining candidates are research only.
+ ranked=P.rank({sport,gameId:g.id,candidates,quoteFor:p=>{const q=original(p);return q&&!failed.has(q.ticker)?checked.get(q.ticker+'|'+q.side)||null:null},pricedOnly:true,qualityGate:true});
+ const quoteAudit={checked:checked.size,rejected:failed.size,source:'direct public Kalshi contract details',combinedPriceVerified:false};
+ return archive(sport,g,ranked,Date.now(),{personnelVerified,quotesAvailable,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?'archived winner-board forecast':'not available',historyObservedAt:hist.generatedAt});
 }
 function grade(board,summary,now=Date.now()){
  const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
@@ -69,6 +79,19 @@ async function main(){
  const boards=scan('predictions'),results=scan('results'),done=new Set(results.map(r=>r.id)),reviewed=new Set(scan('reviews').map(x=>x.id));
  for(const b of boards.filter(x=>x.legs.length&&ts(x.kickoff)+3*3600000<now&&!done.has(x.id)).slice(0,120)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){append(file('results',b.sport,b.gameId),r);results.push(r);graded++}}
  const index=new Map(boards.map(b=>[b.id,b]));for(const r of results){if(reviews>=8)break;const b=index.get(r.id);if(!b)continue;for(const x of r.legs){if(reviews>=8)break;if(!['hit','miss'].includes(x.status))continue;const id=b.id+'|'+x.key;if(reviewed.has(id))continue;const p=b.legs.find(p=>p.key===x.key);if(!p)continue;const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId);const v=await reviewLeg(b,p,x,s);reviews++;if(v.status==='reviewed'){append(file('reviews',b.sport,b.gameId),{id,boardId:b.id,key:x.key,outcome:x.status,reviewedAt:new Date().toISOString(),...v});reviewed.add(id)}}}
+ // Contract settlement is separate from the ESPN stat result. Recheck unresolved
+ // tickers in later scheduled runs; preserve earlier observations.
+ const settlements=scan('market-results'),doneMarkets=new Set(settlements.map(x=>x.id)),pending=[];
+ const resultMap=new Map(results.map(x=>[x.id,x]));
+ for(const b of boards.filter(x=>ts(x.kickoff)+3*3600000<now))for(const p of b.legs||[]){const id=b.id+'|'+p.key;if(p.quote?.ticker&&!doneMarkets.has(id))pending.push({b,p,id})}
+ for(let i=0;i<Math.min(pending.length,180);i+=8)await Promise.all(pending.slice(i,Math.min(i+8,180)).map(async ({b,p,id})=>{
+  const market=(await get(K.BASE+encodeURIComponent(p.quote.ticker)))?.market,settled=K.settlement(p,market);if(!settled)return;
+  const stat=resultMap.get(b.id)?.legs.find(x=>x.key===p.key);
+  const row={id,boardId:b.id,gameId:b.gameId,sport:b.sport,key:p.key,ticker:p.quote.ticker,side:p.quote.side,ask:p.quote.ask,midpoint:p.quote.midpoint??null,capturedAt:b.capturedAt,observedAt:new Date().toISOString(),statStatus:stat?.status||'unverified',...settled};
+  // Writes are synchronous in one runner; conflict-safe append preserves all records.
+  append(file('market-results',b.sport,b.gameId),row);settlements.push(row);
+ }));
+ write(path.join(DIR,'market-accuracy.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),overall:K.metrics(settlements),sports:Object.fromEntries(Object.keys(routes).map(s=>[s,K.metrics(settlements.filter(x=>x.sport===s))])),scope:'Unique ticker and side; first archived quote, official finalized contract result, no combo settlement or profit claim'});
  write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(boards,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
