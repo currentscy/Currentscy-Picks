@@ -1,0 +1,34 @@
+name: Prediction record and outcome learning
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/pick-audit.cjs'
+      - 'scripts/settle-pick-audit.cjs'
+      - 'scripts/pick-audit.test.cjs'
+      - '.github/workflows/pick-audit.yml'
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-pick-audit
+  cancel-in-progress: false
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test scripts/pick-audit.test.cjs
+      - run: node scripts/settle-pick-audit.cjs
+      - run: python scripts/publish-research-ledger.py

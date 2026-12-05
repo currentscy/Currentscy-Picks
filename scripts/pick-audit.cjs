@@ -31,10 +31,10 @@ function teamBoard(scope,b,forecasts={},games=[]){
  append(scope,[...top,...all]);
 }
 function tennisRecord(p,rank=null,day=null,boardAt=null){
- const t=p?.target;if(!t||![0,1].includes(p.winner)||!Array.isArray(t.ids)||!Array.isArray(t.names)||t.ids.length!==2)return null;
+ const t=p?.target;if(!t||!finite(t.stamp)||![0,1].includes(p.winner)||!Array.isArray(t.ids)||!Array.isArray(t.names)||t.ids.length!==2)return null;
  const g={id:p.matchId,sourceEventId:t.eventId,sourcePath:p.matchId.split(':')[0],date:new Date(t.stamp).toISOString(),competitors:t.ids.map((id,i)=>({homeAway:i?'home':'away',team:{id,displayName:t.names[i]}}))};
  // The Top 10 rank is saved when the board is generated; the underlying model was saved before the match.
- const kind=rank===null?'matchup':'top';if(rank!==null&&stamp(boardAt)>=t.stamp)return null;
+ const kind=rank===null?'matchup':'top';if(rank!==null&&(!finite(stamp(boardAt))||stamp(boardAt)>=t.stamp))return null;
  const r=makeRecord('tennis',g,{...p,winner:t.names[p.winner],rankScore:rank===null?Math.abs(p.score):day.rankScore},p.asOf,kind,rank,rank===null?null:day.day);return r?{...r,boardPublishedAt:rank===null?null:iso(boardAt)}:null;
 }
 function tennisBoard(b,forecasts){const top=(b?.entries||[]).map((e,i)=>tennisRecord(e.model,i+1,{day:b.day,rankScore:e.rankScore},b.observedAt));append('tennis',[...top,...(forecasts||[]).map(p=>tennisRecord(p))])}
