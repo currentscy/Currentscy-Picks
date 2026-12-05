@@ -1,0 +1,27 @@
+/* Read-only collection; historical details are never future or post-kickoff. */
+const fs=require('node:fs'),path=require('node:path'),E=require('../soccer-evidence.js');
+const root=path.join(__dirname,'..'),BASE='https://site.api.espn.com/apis/site/v2/sports/soccer/',K='https://external-api.kalshi.com/trade-api/v2/events';
+async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function marketEvents(league){const out=[];for(const series of E.SERIES[league]||[]){try{let cursor='';for(let i=0;i<3;i++){const u=new URL(K);u.searchParams.set('series_ticker',series);u.searchParams.set('status','open');u.searchParams.set('with_nested_markets','true');u.searchParams.set('limit','200');if(cursor)u.searchParams.set('cursor',cursor);const x=await json(u);out.push(...(x.events||[]));cursor=x.cursor;if(!cursor)break}}catch(err){console.log('Market source unavailable '+series+': '+err.message)}}return [...new Map(out.map(e=>[e.event_ticker,e])).values()]}
+const dayKey=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(x)).filter(p=>['year','month','day'].includes(p.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(p=>p.value).join('');
+async function collect(league,games){
+ const now=Date.now(),day=dayKey(now),future=games.filter(g=>Date.parse(g.date)>now&&dayKey(g.date)===day&&E.sides(g));if(!future.length)return {};
+ const events=await marketEvents(league),marketAt=new Date().toISOString(),history=new Map(),summaryCache=new Map(),readSummary=id=>{if(!summaryCache.has(id))summaryCache.set(id,json(BASE+league+'/summary?event='+encodeURIComponent(id)).catch(()=>null));return summaryCache.get(id)};
+ const dateCode=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
+ // One scoreboard request per UTC day, batched, to avoid using season endpoints with ambiguous date filters.
+ const dates=Array.from({length:45},(_,i)=>dateCode(now-(i+1)*86400000));
+ for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');for(const e of v.events||[]){if(e.status?.type?.completed!==true||!e.id)continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
+ const out={};
+ for(let i=0;i<future.length;i+=3)await Promise.all(future.slice(i,i+3).map(async g=>{
+  const s=E.sides(g),market=E.marketFor(g,league,events,marketAt),summary=await readSummary(g.id),hist={};
+  for(const side of ['away','home']){
+   const id=String(s[side].id),prior=[...history.values()].filter(x=>Date.parse(x.date)<now&&x.competitors.some(c=>String(c.team?.id)===id)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5);
+   const rs=await Promise.all(prior.map(async x=>E.historical(await readSummary(x.id),x,id,new Date().toISOString(),g.date)));hist[side]=E.aggregate(rs);
+  }
+  const observedAt=new Date().toISOString();if(Date.parse(observedAt)>=Date.parse(g.date))return;
+  const xi=E.lineup(summary,g,observedAt);
+  out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market,lineups:xi,history:hist,source:'ESPN summary + Kalshi public events'};
+ }));
+ const dir=path.join(root,'research-ledger/soccer-evidence',league),file=path.join(dir,day+'.json');fs.mkdirSync(dir,{recursive:true});let old={};try{old=JSON.parse(fs.readFileSync(file,'utf8')).games||{}}catch{};fs.writeFileSync(file,JSON.stringify({schemaVersion:1,league,day,games:{...old,...out}})+'\n');console.log(JSON.stringify({league,fixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,lineups:Object.values(out).filter(x=>x.lineups?.away&&x.lineups?.home).length,xg:Object.values(out).filter(x=>x.history.away.xg&&x.history.home.xg).length}));return out;
+}
+module.exports={collect};

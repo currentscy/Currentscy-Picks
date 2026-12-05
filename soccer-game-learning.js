@@ -50,7 +50,7 @@ function render(game,league,all=dataset){
  const item=current(game,league,all);
  if(!item)return '';
  const {match,forecast,risk}=item;
- if(!match&&!risk&&!forecast)return '';
+ if(!match&&!forecast)return '';
  const age=match?Date.now()-Date.parse(match.observedAt):Infinity;
  const fresh=Number.isFinite(age)&&age>=0&&age<30*60000;
  const events=match?.eventCoverage==='reported'?timeline(match):'';
@@ -76,15 +76,15 @@ function render(game,league,all=dataset){
   '<small>Recorded '+esc(f.predictedAt)+' · uncalibrated model · original pregame prediction unchanged.</small></div>':'';
  const status=match?'Last confirmed snapshot '+esc(match.observedAt)+
   (fresh?' · recent':' · old snapshot; not a live feed'):'No recent match-state capture';
+ if(!fresh&&!candidate)return '';
  const warning=match&&match.eventCoverage!=='reported'?
   '<p>Detailed events unavailable from the source; substitution and red-card status cannot be confirmed.</p>':'';
  return '<section class="soccer-learning-card" aria-label="Soccer event-sensitive game forecast">'+
   '<h3>Live events & updated match forecast</h3>'+
   '<small class="soccer-source">'+status+'</small>'+
   (fresh?events:match?'<p>Previously archived events are not treated as current.</p>':'')+
-  warning+(candidate||'<p class="soccer-note">No recorded event-triggered forecast is available for this game yet.</p>')+
-  riskHTML+
-  '<p class="soccer-caveat">An unexpected injury is not predicted. A normal substitution never confirms injury; only explicit source reports are labeled injury-related. No specific player effect is assigned without verified player contribution and replacement evidence. All displayed outcome estimates are uncalibrated.</p></section>';
+  warning+(candidate||'')+
+  '<details><summary class="soccer-source">Event data notes</summary>'+riskHTML+'<small>Only explicitly reported injuries are labeled. Model estimates are uncalibrated.</small></details></section>';
 }
 async function load(callback,force=false){
  if(pending)return pending;

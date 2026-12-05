@@ -5,6 +5,7 @@ const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js')
 const U=require('../ai-core/ufc.js'),C=require('../ai-core/ufc-career.js');
 const window={CurrentscyWeeklyPicks:weekly,CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period,CurrentscyUFC:U,CurrentscyUFCCareer:C};
 window.NFLMatchupIntelligence=require('../nfl-matchup-intelligence.js');
+window.CurrentscySoccerEvidence=require('../soccer-evidence.js');
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
 const scope=process.argv[2]||'nba',sport=scope.split(':')[0],soccerLeague=scope.split(':')[1]||'eng.1',soccerLoadToken=0;
 if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
@@ -30,19 +31,21 @@ function learnedSoccerThreshold(report,scope,now){
 function buildBoard(games,forecasts,now,report=null){
  const minRank=sport==='soccer'?learnedSoccerThreshold(report,scope,now):null;
  const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner&&(minRank===null||forecasts[g.id].rankScore>=minRank)),forecasts,now,sport);
- return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.11',selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
+ return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.14',selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
  if(sport==='nfl')return nflWeekly();
  const start=Date.now(),day=api.pacificDay(start),file=path.join(root,'research-ledger/daily',scope.replace(':','-'),day+'.json');
  let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
- if(sport!=='ufc'&&prior?.day===day&&prior.entries?.length){audit.teamBoard(scope,prior);console.log('Already published '+scope+' '+day);return}
+ if(sport!=='ufc'&&sport!=='soccer'&&prior?.day===day&&prior.entries?.length){audit.teamBoard(scope,prior);console.log('Already published '+scope+' '+day);return}
  const result=await api.fetchSchedule(sport),next=new Date(weekly.pacificDate(start)+86400000).toISOString().slice(0,10).replace(/-/g,'');
  if(sport==='ufc'&&result.cards?.length){const dest=path.join(root,'research-ledger/ufc/schedule.json');fs.writeFileSync(dest,JSON.stringify(result)+'\n');console.log(JSON.stringify({ufcCards:result.cards.length,bouts:result.games.length,partialRequests:result.failedDays.length}));}if(sport==='ufc'&&prior?.day===day&&prior.entries?.length)return;
  if(result.failedDays.some(d=>sport==='ufc'?!result.cards?.length:d===day||d===next))throw Error('Incomplete daily schedule '+scope);
  const games=result.games.filter(g=>api.pacificDay(g.date)===day);
  const future=games.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend/i.test(g.status||''));
+ if(sport==='soccer'&&future.length){try{window.CURRENTSCY_SOCCER_EVIDENCE=await require('./soccer-evidence.cjs').collect(soccerLeague,future)}catch(e){console.warn('Soccer evidence collection failed',e.message)}}
+ if(sport==='soccer'&&prior?.day===day&&prior.entries?.length){audit.teamBoard(scope,prior);return}
  if(future.length){
   if(sport==='ufc'){predictionCache.ufc=Object.fromEntries(future.map(g=>[g.id,api.ufcProjection(g)]).filter(([,p])=>p?.eligible))}
   else await api.buildForecasts(sport,future);

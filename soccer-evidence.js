@@ -1,0 +1,78 @@
+/* V4.2.14 source-attributed soccer evidence. No orders, keys or invented tactical data. */
+(function(root){
+'use strict';
+const SERIES={'eng.1':['KXEPLGAME'],'esp.1':['KXLALIGA','KXLALIGAGAME'],'ger.1':['KXBUNDESLIGA','KXBUNDESLIGAGAME'],'ita.1':['KXSERIEA','KXSERIEAGAME'],'fra.1':['KXLIGUE1','KXLIGUE1GAME'],'uefa.champions':['KXUCL','KXUEFAGAME'],'uefa.europa':['KXUEL','KXUELGAME'],'usa.1':['KXMLSGAME'],'mex.1':['KXLIGAMXGAME']};
+const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|afc|cf|sc|football club)\b/g,'').replace(/[^a-z0-9]/g,'');
+const finite=Number.isFinite,stamp=Date.parse;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function sides(g){const a=(g?.competitors||[]).filter(x=>x.homeAway==='away'),h=(g?.competitors||[]).filter(x=>x.homeAway==='home');return a.length===1&&h.length===1&&g.competitors.length===2&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
+function aliases(t){const n=[t?.displayName,t?.shortDisplayName,t?.name,t?.abbreviation];const a=norm(t?.displayName);if(a==='manchestercity')n.push('Man City','MCI');if(a==='manchesterunited')n.push('Man United','MUN');if(a==='nottinghamforest')n.push('Nottingham Forest','NFO');if(a==='brightonhovealbion')n.push('Brighton');if(a==='tottenhamhotspur')n.push('Tottenham','Spurs');if(a==='wolverhamptonwanderers')n.push('Wolves');return new Set(n.map(norm).filter(Boolean))}
+function matchSide(x,s){const n=norm(x),a=aliases(s.away).has(n),h=aliases(s.home).has(n);return a===h?null:a?'away':'home'}
+function token(date){const d=new Date(date);return String(d.getUTCFullYear()).slice(-2)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getUTCMonth()]+String(d.getUTCDate()).padStart(2,'0')}
+function price(x){if(x===null||x===undefined||x==='')return null;const n=Number(x);return finite(n)&&n>=0&&n<=1?n:null}
+function marketFor(g,league,events,observedAt){
+ const s=sides(g),at=stamp(observedAt),kick=stamp(g?.date);if(!s||!finite(at)||!finite(kick)||at>=kick)return null;
+ const dates=[token(g.date),token(kick-86400000)],series=SERIES[league]||[],matches=[];
+ for(const e of events||[]){
+  if(!series.includes(e.series_ticker)||!dates.some(d=>String(e.event_ticker).startsWith(e.series_ticker+'-'+d)))continue;
+  const title=String(e.title||'').replace(/\s*[-–:]\s*(winner|match winner|game winner)$/i,'');
+  const pair=title.split(/\s+(?:vs\.?|v\.?|at|@)\s+/i);
+  if(pair.length!==2||new Set(pair.map(x=>matchSide(x,s))).size!==2||pair.some(x=>!matchSide(x,s)))continue;
+  const markets=e.markets||[];if(markets.length!==3)continue;
+  const out={};let valid=true;
+  for(const q of markets){
+   const label=q.yes_sub_title||q.subtitle||'',side=/^(tie|draw)$/i.test(String(label).trim())?'draw':matchSide(label,s);
+   const bid=price(q.yes_bid_dollars),ask=price(q.yes_ask_dollars),updated=stamp(q.updated_time);
+   if(!side||out[side]||q.event_ticker!==e.event_ticker||!['active','open'].includes(q.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&(updated>at||updated>=kick))){valid=false;break}
+   // 90-minute market must not describe advancing or winning including extra time.
+   const rules=String(q.rules_primary||'')+' '+String(q.rules_secondary||'');
+   if(/including (?:extra time|penalt)|advance(?:s|ment)? to|qualif(?:y|ies) for/i.test(rules)){valid=false;break}
+   out[side]={ticker:q.ticker,bid,ask,mid:(bid+ask)/2};
+  }
+  if(!valid||!['away','home','draw'].every(k=>out[k]))continue;
+  const total=Object.values(out).reduce((n,x)=>n+x.mid,0);if(total<.85||total>1.15)continue;
+  matches.push({source:'Kalshi public event API',eventTicker:e.event_ticker,observedAt,gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),quotes:out,normalized:Object.fromEntries(Object.entries(out).map(([k,x])=>[k,x.mid/total]))});
+ }
+ return matches.length===1?matches[0]:null;
+}
+function stat(t,keys){for(const k of keys){const x=(t?.statistics||[]).find(v=>norm(v.name||v.label)===norm(k));if(!x)continue;const raw=x.value??x.displayValue;if(raw===null||raw===undefined||raw==='')continue;const n=Number(String(raw).replace(/%$/,''));if(finite(n)&&n>=0)return n}return null}
+const METRICS={xg:['expectedGoals','xG'],shots:['totalShots','shotsTotal'],sot:['shotsOnTarget'],corners:['wonCorners','cornerKicks','corners'],possession:['possessionPct','possession'],pressures:['pressures','totalPressures'],ppda:['ppda'],counterShots:['counterAttackShots','fastBreakShots'],setPieceXg:['setPieceExpectedGoals','setPieceXg']};
+function identity(summary,g){const s=sides(g),c=summary?.header?.competitions?.[0];return !!(s&&c&&String(c.id||summary.header?.id)===String(g.id)&&c.competitors?.length===2&&['away','home'].every(k=>c.competitors.some(x=>x.homeAway===k&&String(x.team?.id||x.id)===String(s[k].id)))&&finite(stamp(c.date))&&Math.abs(stamp(c.date)-stamp(g.date))<=15*60000)}
+function lineup(summary,g,observedAt){
+ if(!identity(summary,g)||stamp(observedAt)>=stamp(g.date)||!finite(stamp(observedAt)))return null;
+ const s=sides(g),out={};
+ for(const side of ['away','home']){
+  const r=(summary.rosters||[]).find(x=>String(x.team?.id)===String(s[side].id));if(!r)continue;
+  const xi=(r.roster||[]).filter(x=>x.starter===true).map(x=>({id:String(x.athlete?.id||''),name:x.athlete?.displayName||x.athlete?.fullName||'',position:x.position?.abbreviation||x.position?.displayName||'',place:x.formationPlace??null}));
+  if(xi.length===11&&xi.every(x=>x.id&&x.name)&&new Set(xi.map(x=>x.id)).size===11)out[side]={formation:typeof r.formation==='string'?r.formation:null,players:xi};
+ }
+ return out.away||out.home?out:null;
+}
+function historical(summary,g,teamId,observedAt,kickoff){
+ if(!identity(summary,g)||summary.header.competitions[0].status?.type?.completed!==true||stamp(g.date)>=stamp(kickoff)||stamp(g.date)>=stamp(observedAt))return null;
+ const s=sides(g),side=String(s.away.id)===String(teamId)?'away':String(s.home.id)===String(teamId)?'home':null;if(!side)return null;
+ const other=side==='away'?'home':'away',groups=summary.boxscore?.teams||[],team=groups.find(x=>String(x.team?.id)===String(s[side].id)),opp=groups.find(x=>String(x.team?.id)===String(s[other].id));if(!team||!opp)return null;
+ return {gameId:String(g.id),date:g.date,stats:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(team,v)])),against:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(opp,v)]))};
+}
+function aggregate(rows){const clean=[...new Map(rows.filter(Boolean).map(x=>[x.gameId,x])).values()];const out={};for(const key of Object.keys(METRICS)){const r=clean.filter(x=>finite(x.stats[key])&&finite(x.against[key]));if(r.length>=3)out[key]={for:r.reduce((n,x)=>n+x.stats[key],0)/r.length,against:r.reduce((n,x)=>n+x.against[key],0)/r.length,n:r.length}}return out}
+function compare(p,ev){
+ const m=p?.soccerIntelligence,q=ev?.market?.normalized;if(!m||!q)return null;
+ const model={away:m.awayWin,home:m.homeWin,draw:m.draw};if(!Object.values(model).every(finite)||!['away','home','draw'].every(k=>finite(q[k])))return null;
+ const diff=Object.fromEntries(Object.keys(model).map(k=>[k,model[k]-q[k]])),side=m.outcomeSide||Object.keys(model).sort((a,b)=>model[b]-model[a])[0],max=Math.max(...Object.values(diff).map(Math.abs));
+ return {model,market:q,diff,side,maxGap:max,material:max>.15};
+}
+function corroboration(p,ev){const c=compare(p,ev);if(!c?.material)return true;const side=c.side,opp=side==='home'?'away':'home',a=ev?.history?.[side]?.xg,h=ev?.history?.[opp]?.xg;return !!(side!=='draw'&&ev?.lineups?.away?.players?.length===11&&ev?.lineups?.home?.players?.length===11&&a?.n>=3&&h?.n>=3&&(a.for+h.against-h.for-a.against)/2>=.25)}
+function validEvidence(g,ev,now=Date.now()){const s=sides(g),at=stamp(ev?.observedAt);return !!(s&&ev&&String(ev.gameId)===String(g.id)&&ev.kickoff===g.date&&ev.awayId===String(s.away.id)&&ev.homeId===String(s.home.id)&&finite(at)&&at<=now&&at<stamp(g.date))}
+function render(g,p,ev){
+ if(!validEvidence(g,ev))return '';
+ const s=sides(g),c=compare(p,ev),pct=x=>Math.round(100*x)+'%',row=(k,a,b)=>'<div class="v328-row"><strong>'+esc(a)+'</strong><span>'+esc(k)+'</span><strong>'+esc(b)+'</strong></div>';
+ const head=t=>'<h3 class="v328-heading">'+esc(t)+'</h3>';
+ let market='';if(c){const names={away:s.away.shortDisplayName||s.away.displayName,home:s.home.shortDisplayName||s.home.displayName,draw:'Draw'};
+ market='<section class="v328-panel">'+head('Model vs Kalshi')+'<div class="v328-labels"><b>Model</b><span>Outcome</span><b>Market</b></div>'+['away','draw','home'].map(k=>row(names[k],pct(c.model[k]),pct(c.market[k]))).join('')+'<p class="v328-note">'+(c.material?'Major disagreement · '+Math.round(c.maxGap*100)+' percentage points. '+(corroboration(p,ev)?'Evidence check passed.':'Not a qualified top pick without corroboration.'):'Market comparison · independent of model.')+' Quotes '+esc(new Date(ev.market.observedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit',month:'short',day:'numeric'}))+' PT. Model uncalibrated; market midpoints normalized.</p></section>'}
+ let hist='';const a=ev.history?.away||{},h=ev.history?.home||{},labels={xg:'Shot-quality xG',shots:'Shots',sot:'Shots on target',corners:'Corners',possession:'Possession %',pressures:'Pressures',ppda:'PPDA',counterShots:'Counterattack shots',setPieceXg:'Set-piece xG'};
+ const metrics=Object.keys(labels).filter(k=>a[k]&&h[k]);if(metrics.length)hist='<section class="v328-panel">'+head('Observed tactical metrics')+'<div class="v328-labels"><b>'+esc(s.away.shortDisplayName||s.away.displayName)+'</b><span>For / against</span><b>'+esc(s.home.shortDisplayName||s.home.displayName)+'</b></div>'+metrics.map(k=>row(labels[k],a[k].for.toFixed(1)+' / '+a[k].against.toFixed(1),h[k].for.toFixed(1)+' / '+h[k].against.toFixed(1))).join('')+'<small class="muted">ESPN completed-match summaries · 3–5 matched games per metric; missing metrics excluded.</small></section>';
+ let xi='';if(ev.lineups?.away||ev.lineups?.home){xi='<details class="v328-panel"><summary>Reported starting XI &amp; positions</summary>'+['away','home'].filter(k=>ev.lineups[k]).map(k=>'<p><b>'+esc(s[k].displayName)+' '+esc(ev.lineups[k].formation||'')+'</b></p><p>'+ev.lineups[k].players.map(x=>esc(x.name)+' ('+esc(x.position||'position unreported')+')').join(' · ')+'</p>').join('')+'<small class="muted">Source-reported starters; individual matchup advantage not inferred.</small></details>'}
+ return market+hist+xi;
+}
+const api={SERIES,sides,marketFor,identity,lineup,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
+})(typeof window!=='undefined'?window:globalThis);
