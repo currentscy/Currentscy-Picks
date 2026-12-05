@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T19:34:53.020129+00:00",
+  "generatedAt": "2026-12-05T19:56:32.978087+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether the model accounts for player availability from the dataset.\n*   **Factual Inconsistencies:** There are no box scores, actual game outcomes, or team identifiers provided in the evidence to cross-reference against the predictions (`baselineProbability`), making it impossible to evaluate factual accuracy.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, indicating that candidate models have not been evaluated or paired against outcomes.\n    *   **Unscored Predictions:** There are 58 `unscoredPredictions` out of 264 saved forecasts, representing a backlog of data that has not been reconciled with final outcomes.\n    *   **Sample Size Discrepancies:** While there are 1,786 total games available in the system, only 264 pregame predictions were generated, and only 206 baseline predictions have scored outcomes, limiting the data available for rigorous calibration analysis."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. It is completely absent from the dataset.\n*   **Factual Inconsistencies:** There are temporal/structural discrepancies in the dataset counters. While `savedForecasts` is listed as 264 and `validPregamePredictions` is 264, the sum of evaluated sports samples (`n = 101` for NBA + `n = 105` for NHL) equals only 206, which matches `scoredBaselinePredictions`. However, `unscoredPredictions` is 58 (206 + 58 = 264), meaning the total pool is accounted for, but `gamesAvailable` is logged at a much higher 1,786 without explanation for the filtering gap.\n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* `scoredCandidatePredictions` and `pairedSample` are both 0, indicating that candidate models have produced no scorable outputs or comparative metrics.\n    *   *Probability Distribution:* The `baselineProbability` values provided in `recentForecasts` (ranging from ~0.418 to ~0.613) lack validation metrics, error rates, or Brier scores in the evidence to determine if they are properly calibrated against actual outcomes."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
