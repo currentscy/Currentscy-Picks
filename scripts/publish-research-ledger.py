@@ -85,6 +85,8 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith("stage5/snapshots/"):return remote,"existing-immutable-snapshot"
  # Keep the first published daily tennis ranking for the Pacific date.
  if relative=='tennis/daily-top.json' and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day'):return remote,'existing-daily-tennis-board'
+ # Retain the first nonempty NCAA daily board through the same Pacific day.
+ if relative=='ncaa/daily-top.json' and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('entries'):return remote,'existing-daily-ncaa-board'
  # Report files represent snapshots, not materialized independent evidence.
  # Preserve the freshest actual source observation; do not overwrite it with
  # old results generated in a slower parallel job.

@@ -55,7 +55,7 @@ must(inline.includes("gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp
 must(!inline.includes("+predictionExtras(sp,g,p,e)+playerPicksSection(sp,g)"),'no player picks in Prediction');
 must(!inline.includes("heading('Significant injury impact')"),'no duplicated injuries inside Prediction');
 must(inline.includes("if(state.tab==='Injuries')"),'separate injuries tab still exists');
-must(inline.includes("sp.id==='nfl'?(nflWeek?.ranked||[]):topWinnersForDay"),'NFL picks weekly, other sports daily');
+must(inline.includes("sp.id==='nfl'?(nflWeek?.ranked||[]):sp.id==='ncaa'?"),'NFL weekly and NCAA rolling daily board');
 must(inline.includes('five weekly matchups · refresh after the last game is final'),'NFL final-result heading');
 must(inline.includes('CurrentscyWeeklyPicks?.weeklyBoard('),'NFL weekly snapshot selector');
 must(inline.includes('refreshNFLWeekAfterFinal'),'automatic last-game status verification');
