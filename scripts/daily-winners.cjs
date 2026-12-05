@@ -21,7 +21,7 @@ function make(fetcher=globalThis.fetch,Clock=Date){
 const api=make();
 function buildBoard(games,forecasts,now){
  const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner),forecasts,now,sport);
- return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.11'}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
+ return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.11'}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
