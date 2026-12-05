@@ -49,8 +49,8 @@ class UFCPipelineTests(unittest.TestCase):
         ]
         files={
             "ufc_event_details.csv":[{"EVENT":event,"DATE":"January 01, 2026"}],
-            "ufc_fighter_details.csv":[{"FIRST":"Test","LAST":"Fighter","URL":URL}],
-            "ufc_fight_results.csv":[{"EVENT":event,"BOUT":bout,"ROUND":"1","TIME":"5:00","TIME FORMAT":"3 Rnd (5-5-5)"}],
+            "ufc_fighter_details.csv":[{"FIRST":"Test","LAST":"Fighter","URL":URL},{"FIRST":"Other","LAST":"Fighter","URL":"http://ufcstats.com/fighter-details/abcdef1234567890"}],
+            "ufc_fight_results.csv":[{"EVENT":event,"BOUT":bout,"ROUND":"1","TIME":"5:00","TIME FORMAT":"3 Rnd (5-5-5)","OUTCOME":"W/L","METHOD":"Decision - Unanimous"}],
             "ufc_fight_stats.csv":stats
         }
         result=historical_profiles(["Test Fighter"],reader=files.__getitem__,now=dt.datetime(2026,2,1,tzinfo=dt.timezone.utc))
@@ -62,6 +62,9 @@ class UFCPipelineTests(unittest.TestCase):
         self.assertAlmostEqual(metrics["takedownDefense"],1)
         self.assertAlmostEqual(metrics["strikingAccuracy"],0.5)
         self.assertAlmostEqual(metrics["submissionsPer15"],0)
+        self.assertEqual(result[0]["history"][0]["won"],True)
+        self.assertEqual(result[0]["history"][0]["opponentPrior"],0)
+        self.assertEqual(result[0]["history"][0]["stats"]["earlySeconds"],300)
         bad=[dict(stats[0],**{"SUB.ATT.":"0.5"}),stats[1]]
         self.assertEqual(historical_profiles(["Test Fighter"],reader=lambda name:bad if name=="ufc_fight_stats.csv" else files[name],now=dt.datetime(2026,2,1,tzinfo=dt.timezone.utc)),[])
 if __name__=="__main__":unittest.main()
