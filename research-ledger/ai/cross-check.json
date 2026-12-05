@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T23:05:29.397553+00:00",
+  "generatedAt": "2026-12-05T23:10:05.116325+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, as no explicit game outcomes or score contradictions are supplied.\n*   **Missing Lineup/Injury Data:** The entire dataset lacks any roster, lineup, or injury tracking metrics, reflecting a reliance purely on raw baseline probabilities (`baselineProbability`) without visible injury-adjustment variables.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`) and the paired sample size is zero (`pairedSample: 0`), preventing comparative calibration testing against the baseline.\n    *   **Promotion Ineligibility:** Both sports tracked (NBA with $n=101$ and NHL with $n=109$) are flagged as `promotionEligible: false`, indicating insufficient sample volume or calibration thresholds required for production deployment.\n    *   **Unscored Backlog:** There are 54 unscored predictions (`unscoredPredictions: 54`) out of 264 saved forecasts, indicating a gap in closing the feedback loop for outcome evaluation."
+      "analysis": "Based strictly on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None identified in the data (no conflicting outcomes or scores are provided to cross-reference).\n*   **Missing Lineup/Injury Data:** The entire dataset lacks any roster, lineup, or injury information, as only timestamps, game keys, and baseline probabilities are recorded.\n*   **Calibration Issues:** \n    *   Candidate predictions are entirely unmeasured (`scoredCandidatePredictions: 0`, `pairedSample: 0`), preventing any evaluation of predictive calibration against actual outcomes.\n    *   There is a data gap between saved forecasts and final outcomes (`savedForecasts`: 264 vs. `savedFinalOutcomes`: 210), leaving 54 predictions unscored.\n    *   Neither sport meets the criteria for promotion (`promotionEligible: false` for both NBA and NHL)."
     },
     "groq": {
       "status": "error",
