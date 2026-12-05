@@ -43,7 +43,7 @@ must(inline.includes("const sports=[{id:'nfl'"),'full sports navigation');
 must(inline.includes('function gamePage()'),'game page');
 must(inline.includes('function periodScorePanel('),'universal sport period panel');
 must(inline.includes('CurrentscyPeriodScore?.predictHistorical(id,a,h,{kickoff:g.date})'),'actual period model integrated with the forecast');
-must(inline.includes('forecasts[g.id]={periodModel,nflScenario'),'independently modeled periods saved with forecast');
+must(inline.includes('forecasts[g.id]={eventSimulation,periodModel,nflScenario'),'event simulation and historical evidence saved with forecast');
 must(inline.includes("period.kind==='period-model'"),'period estimates displayed only with real per-period data');
 must(inline.includes('This period only: '),'quarter-only markets differentiated from halftime scoreboard');
 must(!inline.includes("period.kind==='cumulative'"),'removed proportional period-score fallback');
