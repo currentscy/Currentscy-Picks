@@ -1,0 +1,34 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const {make,buildBoard,api}=require('./daily-winners.cjs');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+const now=Date.parse('2026-12-05T08:00:00Z');
+class Clock extends Date{constructor(...args){super(...(args.length?args:[now]))}static now(){return now}}
+const teams=[{homeAway:'away',team:{id:'1',displayName:'Away'}},{homeAway:'home',team:{id:'2',displayName:'Home'}}];
+const match=(id,date,done=false)=>({id,date,status:{type:{completed:done,description:done?'Final':'Scheduled'}},competitions:[{competitors:teams.map((x,i)=>({...x,score:done?(i?'80':'110'):undefined}))}]});
+const upcoming=match('today','2026-12-05T20:00:00Z');
+const historic=[1,2,3,4,5].map(n=>match('prior'+n,new Date(now-n*86400000+3600000).toISOString(),true));
+const fake=async url=>({ok:true,json:async()=>({events:[...historic,upcoming].filter(e=>e.date.slice(0,10).replace(/-/g,'')===new URL(url).searchParams.get('dates'))})});
+test('midnight Pacific runner produces actual-model forecast from verified-shaped past fixtures, not a mock rank',async()=>{
+ const f=make(fake,Clock),r=await f.fetchSchedule('nba');
+ assert.deepEqual(r.failedDays,[]);assert.equal(r.games.length,1);assert.equal(r.games[0].id,'today');
+ await f.buildForecasts('nba',r.games);assert.equal(f.forecasts.nba.today.winner,'Away');assert.ok(f.forecasts.nba.today.rankScore>0.5);
+ const b=buildBoard(r.games,f.forecasts.nba,now);assert.equal(b.day,'20261205');assert.equal(b.entries.length,1);assert.equal(b.entries[0].forecast.winner,'Away');assert.ok(Date.parse(b.entries[0].capturedAt)<Date.parse(b.entries[0].date));
+});
+test('date boundary uses Pacific in winter and summer; late or canceled games never get fresh picks',()=>{
+ assert.equal(api.pacificDay('2026-12-05T07:59:59Z'),'20261204');assert.equal(api.pacificDay(now),'20261205');
+ assert.equal(api.pacificDay('2026-07-05T06:59:59Z'),'20260704');assert.equal(api.pacificDay('2026-07-05T07:00:00Z'),'20260705');
+ const g={id:'today',date:upcoming.date,status:'Scheduled',competitors:teams},f={today:{winner:'Away',rankScore:.8}};
+ assert.equal(buildBoard([g],f,now).entries.length,1);assert.equal(buildBoard([g],f,Date.parse(g.date)).entries.length,0);assert.equal(buildBoard([{...g,status:'Canceled'}],f,now).entries.length,0);
+ assert.equal(buildBoard([{...g,date:'2026-12-06T08:30:00Z'}],f,now).entries.length,0);
+});
+test('published board renders after final on a fresh browser, and never carries into tomorrow',()=>{
+ const start=html.indexOf('const dailyWinnerSnapshots='),end=html.indexOf('async function loadPublishedDaily()',start);
+ const rank=html.slice(html.indexOf('function topWinnersForDay('),html.indexOf('let selectedUfcCard=null;'));
+ const source=rank+'\n'+html.slice(start,end);
+ const g={id:'today',date:upcoming.date,status:'Scheduled',competitors:teams},b=buildBoard([g],{today:{winner:'Away',rankScore:.8}},now);
+ const f=new Function('pacificDay','window','localStorage','scheduleHealth','scheduleCache','isCompletedGame','soccerLeague',source+'\nreturn {dailyWinnerBoard,publishedDailyBoards};')(api.pacificDay,{CurrentscyWeeklyPicks:require('../weekly-picks.js')},{getItem:()=>null,setItem:()=>{}},{nba:{failedDays:[]}},{nba:[]},g=>g.completed===true,'eng.1');
+ f.publishedDailyBoards.set('nba',b);const cache={};const later=Date.parse('2026-12-06T02:00:00Z');
+ assert.equal(f.dailyWinnerBoard('nba',[{...g,status:'Final',completed:true}],cache,later).length,1);assert.equal(cache.today.winner,'Away');
+ assert.equal(f.dailyWinnerBoard('nba',[],{},later).length,1);
+ assert.equal(f.dailyWinnerBoard('nba',[g],{},Date.parse('2026-12-06T08:00:00Z')).length,0);
+});

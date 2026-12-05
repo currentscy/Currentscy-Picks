@@ -83,6 +83,14 @@ class PublisherTests(unittest.TestCase):
   result,why=publisher.reconcile("audit.json",b'{"ok":true}',b'not-json')
   self.assertEqual(result,b'{"ok":true}')
   self.assertEqual(why,"replace-unparsed")
+ def test_daily_empty_board_can_be_replaced_and_nonempty_board_cannot(self):
+  empty={"day":"20261205","observedAt":"2026-12-05T08:00:00Z","entries":[]}
+  filled={"day":"20261205","observedAt":"2026-12-05T08:10:00Z","entries":[{"id":"one"}]}
+  changed={"day":"20261205","observedAt":"2026-12-05T10:00:00Z","entries":[{"id":"two"}]}
+  file="daily/nba/20261205.json"
+  self.assertEqual(merged(file,filled,empty)[0],filled)
+  self.assertEqual(merged(file,changed,filled)[0],filled)
+  self.assertEqual(merged(file,empty,filled)[0],filled)
  def test_missing_file_gets_written(self):
   value,why=merged("stage1/latest.json",{"collectedAt":"2026-12-04T19:00:00Z"},None)
   self.assertEqual(why,"new")

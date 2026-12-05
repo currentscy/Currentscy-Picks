@@ -19,7 +19,7 @@ async function run(){
    get(website),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
-  if(page.status===200&&/BUILD V4\.1\.[2-9]\b/.test(page.text)&&
+  if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200)break;
   if(attempt<9)await pause(12000);
@@ -27,8 +27,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:page?.text.match(/BUILD (V4\.1\.\d+)\b/)?.[1]||null,publicSiteStatus:page?.status,
-  versionVisible:/BUILD V4\.1\.[2-9]\b/.test(page?.text||''),
+  version:page?.text.match(/BUILD (V4\.(?:1|2)\.\d+)\b/)?.[1]||null,publicSiteStatus:page?.status,
+  versionVisible:/BUILD V4\.(?:1\.[2-9]|2\.\d+)\b/.test(page?.text||''),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,

@@ -11,11 +11,11 @@ const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|comp
 const read=(p,d)=>{try{return JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))}catch(_){return d}};
 const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:read('research-ledger/ufc/career.json',{}).fighters||[]};
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
-const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(id)','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection};';
-function make(fetcher=globalThis.fetch){
+const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(id)','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection,forecasts:predictionCache};';
+function make(fetcher=globalThis.fetch,Clock=Date){
  const timed=(url,opts={})=>fetcher(url,{...opts,signal:opts.signal||AbortSignal.timeout(15000)});
- const evidenceJSON=async url=>{const day=weekly.pacificDate(Date.now()),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');const res=await timed(url.replace(/dates=\d+-\d+/,'dates='+code(day)+'-'+code(day+86400000)));if(!res.ok)throw Error('HTTP '+res.status);return res.json()};
- return new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON',source)(window,adapters,predictionCache,isCompletedGame,()=>{},()=>{},soccerLeague,soccerLoadToken,ufcProfiles,timed,evidenceJSON);
+ const evidenceJSON=async url=>{const day=weekly.pacificDate(Clock.now()),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');const res=await timed(url.replace(/dates=\d+-\d+/,'dates='+code(day)+'-'+code(day+86400000)));if(!res.ok)throw Error('HTTP '+res.status);return res.json()};
+ return new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON','Date',source)(window,adapters,predictionCache,isCompletedGame,()=>{},()=>{},soccerLeague,soccerLoadToken,ufcProfiles,timed,evidenceJSON,Clock);
 }
 const api=make();
 function buildBoard(games,forecasts,now){

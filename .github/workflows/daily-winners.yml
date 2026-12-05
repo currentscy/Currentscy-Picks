@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/daily-winners.cjs'
+      - 'scripts/daily-winners.test.cjs'
       - '.github/workflows/daily-winners.yml'
   schedule:
     # Both UTC offsets cover midnight Pacific; date-key guard prevents duplicate boards.
@@ -16,7 +17,25 @@ concurrency:
   group: currentscy-daily-winners
   cancel-in-progress: false
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs
+      - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
+      - name: Package V4.2.7 source backup
+        if: github.event_name == 'push'
+        run: git archive --format=zip --output=Currentscy-Picks-V4.2.7.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: Currentscy-Picks-V4.2.7-Backup
+          path: Currentscy-Picks-V4.2.7.zip
   daily:
+    needs: validate
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
