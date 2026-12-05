@@ -1,0 +1,41 @@
+/* Compact immutable prediction records. No raw box scores, histories or rosters. */
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+const root=path.join(__dirname,'../research-ledger/pick-audit');
+const finite=Number.isFinite,stamp=x=>typeof x==='number'?x:Date.parse(x);
+const iso=x=>new Date(stamp(x)).toISOString();
+function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){return fallback}}
+function write(file,v){fs.mkdirSync(path.dirname(file),{recursive:true});const temp=file+'.tmp';fs.writeFileSync(temp,JSON.stringify(v)+'\n');fs.renameSync(temp,file)}
+function scopePath(s){if(!/^[a-z0-9]+(?::[a-z0-9.]+)?$/.test(s))throw Error('Invalid scope');return s.replace(':','-')}
+function dateKey(value){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).filter(p=>['year','month','day'].includes(p.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(p=>p.value).join('')}
+function makeRecord(scope,game,p,capturedAt,kind='matchup',rank=null,boardKey=null){
+ const kickoff=stamp(game?.date),capture=stamp(capturedAt);if(!finite(kickoff)||!finite(capture)||capture>=kickoff||!game?.id||!p)return null;
+ const sides=(game.competitors||[]).map(c=>({id:String(c.team?.id||''),name:c.team?.displayName||'',side:c.homeAway}));
+ if(sides.length!==2||sides.some(x=>!x.id||!x.name)||sides[0].id===sides[1].id)return null;
+ const winner=sides.find(x=>x.name===p.winner);if(!winner||!finite(p.rankScore)||p.rankScore<0||p.rankScore>1)return null;
+ const factors=(p.factors||p.features||[]).filter(f=>f.label&&finite(f.value)&&finite(f.weight)).map(f=>({label:String(f.label).slice(0,80),direction:f.value>0?0:1,weight:Math.abs(f.value*f.weight)})).filter(f=>f.weight>0).sort((a,b)=>b.weight-a.weight).slice(0,6).map(f=>({label:f.label,favors:sides[f.direction]?.id,strength:+f.weight.toFixed(4)}));
+ const away=sides.find(s=>s.side==='away'),home=sides.find(s=>s.side==='home'),cmp=p.comparison||{};
+ if(away&&home&&!factors.length){
+  const soccer=p.soccerIntelligence;
+  const add=(label,d)=>{if(finite(d)&&Math.abs(d)>0.00001)factors.push({label,favors:d>0?home.id:away.id,strength:+Math.abs(d).toFixed(4)})};
+  if(soccer)add('Projected goal advantage',soccer.homeXg-soccer.awayXg);
+  else {add('Recent scoring advantage',cmp.homeScored-cmp.awayScored);add('Recent defensive advantage',cmp.awayAllowed-cmp.homeAllowed);add('Rest advantage',cmp.homeRest-cmp.awayRest)}
+ }
+ const id=crypto.createHash('sha256').update([scope,kind,boardKey||dateKey(kickoff),game.id,kickoff].join('|')).digest('hex').slice(0,32);
+ return {id,scope,kind,boardKey:boardKey||dateKey(kickoff),rank,gameId:String(game.id),eventId:String(game.sourceEventId||game.id),sourcePath:game.sourcePath||null,kickoff:iso(kickoff),capturedAt:iso(capture),modelVersion:String(p.version||p.modelVersion||'website-v4.2.9'),sides,winnerId:winner.id,winner:winner.name,rankScore:p.rankScore,projected:finite(p.awayScore)&&finite(p.homeScore)&&away&&home?{[away.id]:p.awayScore,[home.id]:p.homeScore}:typeof p.projected==='string'?p.projected:null,reason:String(p.reason||factors.filter(f=>f.favors===winner.id).map(f=>f.label).join(' + ')||'Model ranking; detailed reason not supplied').slice(0,500),risk:String(p.risk||'').slice(0,180),factors};
+}
+function append(scope,records){const groups=new Map();for(const r of records.filter(Boolean)){const day=dateKey(r.kickoff);if(!groups.has(day))groups.set(day,[]);groups.get(day).push(r)}for(const [day,rows] of groups){const file=path.join(root,'predictions',scopePath(scope),day+'.json'),old=read(file,[]),seen=new Set(old.map(r=>r.id));for(const r of rows)if(!seen.has(r.id)){old.push(r);seen.add(r.id)}write(file,old)}}
+function teamBoard(scope,b,forecasts={},games=[]){
+ const day=typeof b.day==='number'?new Date(b.day).toISOString().slice(0,10).replace(/-/g,''):b.day||b.weekKey,now=b.observedAt;
+ const top=(b.entries||[]).map((e,i)=>makeRecord(scope,e.game,e.forecast,e.capturedAt||e.forecast?.capturedAt||now,'top',i+1,day));
+ const all=games.map(g=>makeRecord(scope,g,forecasts[g.id],now,'matchup'));
+ append(scope,[...top,...all]);
+}
+function tennisRecord(p,rank=null,day=null,boardAt=null){
+ const t=p?.target;if(!t||![0,1].includes(p.winner)||!Array.isArray(t.ids)||!Array.isArray(t.names)||t.ids.length!==2)return null;
+ const g={id:p.matchId,sourceEventId:t.eventId,sourcePath:p.matchId.split(':')[0],date:new Date(t.stamp).toISOString(),competitors:t.ids.map((id,i)=>({homeAway:i?'home':'away',team:{id,displayName:t.names[i]}}))};
+ // The Top 10 rank is saved when the board is generated; the underlying model was saved before the match.
+ const kind=rank===null?'matchup':'top';if(rank!==null&&stamp(boardAt)>=t.stamp)return null;
+ const r=makeRecord('tennis',g,{...p,winner:t.names[p.winner],rankScore:rank===null?Math.abs(p.score):day.rankScore},p.asOf,kind,rank,rank===null?null:day.day);return r?{...r,boardPublishedAt:rank===null?null:iso(boardAt)}:null;
+}
+function tennisBoard(b,forecasts){const top=(b?.entries||[]).map((e,i)=>tennisRecord(e.model,i+1,{day:b.day,rankScore:e.rankScore},b.observedAt));append('tennis',[...top,...(forecasts||[]).map(p=>tennisRecord(p))])}
+module.exports={root,read,write,dateKey,scopePath,makeRecord,append,teamBoard,tennisBoard};

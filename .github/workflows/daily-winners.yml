@@ -26,14 +26,14 @@ jobs:
           node-version: '22'
       - run: node --test scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
-      - name: Package V4.2.8 source backup
+      - name: Package V4.2.9 source backup
         if: github.event_name == 'push'
-        run: git archive --format=zip --output=Currentscy-Picks-V4.2.8.zip HEAD
+        run: git archive --format=zip --output=Currentscy-Picks-V4.2.9.zip HEAD
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
-          name: Currentscy-Picks-V4.2.8-Backup
-          path: Currentscy-Picks-V4.2.8.zip
+          name: Currentscy-Picks-V4.2.9-Backup
+          path: Currentscy-Picks-V4.2.9.zip
   daily:
     needs: validate
     runs-on: ubuntu-latest
@@ -42,7 +42,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        scope: [nba, ncaab, nhl, mlb, ufc, 'soccer:eng.1', 'soccer:esp.1', 'soccer:ita.1', 'soccer:ger.1', 'soccer:fra.1', 'soccer:uefa.champions', 'soccer:uefa.europa', 'soccer:usa.1', 'soccer:mex.1']
+        scope: [nfl, nba, ncaab, nhl, mlb, ufc, 'soccer:eng.1', 'soccer:esp.1', 'soccer:ita.1', 'soccer:ger.1', 'soccer:fra.1', 'soccer:uefa.champions', 'soccer:uefa.europa', 'soccer:usa.1', 'soccer:mex.1']
     steps:
       - uses: actions/checkout@v4
         with:
