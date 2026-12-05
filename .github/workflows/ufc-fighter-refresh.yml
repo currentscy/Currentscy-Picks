@@ -1,0 +1,32 @@
+name: UFC announced card fighter statistics
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/ufc_fighter_pipeline.py', '.github/workflows/ufc-fighter-refresh.yml']
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-research-write
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate collector
+        run: python -m unittest discover -s scripts -p test_ufc_fighter_pipeline.py
+      - name: Collect fighter profiles from announced cards
+        id: collect
+        run: python scripts/ufc_fighter_pipeline.py
+      - name: Publish available profiles, including partial coverage
+        if: always() && steps.collect.outcome != 'skipped'
+        run: python scripts/publish-research-ledger.py
