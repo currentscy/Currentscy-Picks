@@ -6,6 +6,7 @@ on:
       - 'scripts/postgame-diagnosis.cjs'
       - 'scripts/diagnose-postgames.cjs'
       - 'scripts/postgame-diagnosis.test.cjs'
+      - 'scripts/test_game_tabs.cjs'
       - 'postgame-diagnosis-ui.js'
       - '.github/workflows/postgame-diagnosis.yml'
   schedule:
@@ -31,7 +32,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --check scripts/diagnose-postgames.cjs && node --check postgame-diagnosis-ui.js
-      - run: node --test scripts/postgame-diagnosis.test.cjs scripts/postgame-learning.test.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs
+      - run: node --test scripts/postgame-diagnosis.test.cjs scripts/postgame-learning.test.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs scripts/test_game_tabs.cjs
       - run: node scripts/diagnose-postgames.cjs
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

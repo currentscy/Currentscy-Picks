@@ -32,7 +32,8 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
  name:'Injury-Only Example',status:'Out',detail:'Reported availability only'}]}],
  teamData:[],related:[]};
 const context={
- window:{NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'}},
+ window:{NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
+ isCompletedGame:g=>g.completed===true||/final|post|complete/i.test(String(g.status||'')),
  state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),
  predictionCache:{nfl:{[game.id]:p}},
  gameEvidenceCache:{['nfl:'+game.id]:evidence},
@@ -118,3 +119,5 @@ test('Soccer owns goal/assist research in Players and collapse profiles in Match
  assert.doesNotMatch(matchup,/Goal \+ assist research/);
  assert.doesNotMatch(injuries,/Goal \+ assist research|Late-game team tendencies/);
 });
+
+test('Postgame is separate and offered for started or completed games, never a future game',()=>{assert.doesNotMatch(page('Prediction'),/data-tab="Postgame"/);const oldDate=game.date,oldStatus=game.status;try{game.date='2026-12-01T18:00:00Z';game.status='Final';game.completed=true;assert.match(page('Prediction'),/data-tab="Postgame"/);const out=page('Postgame');assert.match(out,/Verified archived postgame diagnosis/);assert.doesNotMatch(out,/Player projection watchlist|Injury-Only Example|Projected score/)}finally{game.date=oldDate;game.status=oldStatus;game.completed=false;state.tab='Prediction'}});
