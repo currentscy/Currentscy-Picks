@@ -374,9 +374,9 @@ const scheduleCache={};const scheduleHealth={};const predictionCache={};const ph
  if(!Array.isArray(j.events))throw Error('Invalid schedule response');
  return j.events.flatMap(e=>[...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])].flatMap(c=>{
  const date=c.date||c.startDate||e.date,t=Date.parse(date);if(!Number.isFinite(t)||t<+start||t>=+end||!c.id||c.competitors?.length!==2)return [];
- const competitors=c.competitors.map((x,i)=>{const a=x.athlete||x.team;if(!a?.id||!(a.displayName||a.fullName))return null;return {...x,homeAway:i?'home':'away',team:{...a,displayName:a.displayName||a.fullName,logo:a.logo||a.headshot?.href}}});
+ const competitors=c.competitors.map((x,i)=>{const a=x.athlete||x.team;const athleteId=a?.id||x.id;if(!athleteId||!(a?.displayName||a?.fullName))return null;return {...x,homeAway:i?'home':'away',team:{...a,id:String(athleteId),displayName:a.displayName||a.fullName,logo:a.logo||a.headshot?.href}}});
  if(competitors.some(x=>!x))return [];
- return [{id:path+':'+c.id,sourceEventId:String(e.id),sourcePath:path,scheduledRounds:[3,5].includes(Number(c.scheduledRounds))?Number(c.scheduledRounds):null,name:e.name||'',date,status:c.status?.type?.description||'Scheduled',completed:!!c.status?.type?.completed,competitors}];
+ return [{id:path+':'+c.id,sourceEventId:String(e.id),sourcePath:path,scheduledRounds:[3,5].includes(Number(c.scheduledRounds||c.format?.regulation?.periods))?Number(c.scheduledRounds||c.format?.regulation?.periods):null,name:e.name||'',date,status:c.status?.type?.description||'Scheduled',completed:!!c.status?.type?.completed,competitors}];
  }));
  }));
  if(results.every(x=>x.status==='rejected'))throw Error('Individual schedule providers unavailable');
