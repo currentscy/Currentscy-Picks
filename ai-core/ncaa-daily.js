@@ -6,11 +6,11 @@ function valid(g){const [a,h]=teams(g);return !!(g?.id&&a?.id&&h?.id&&String(a.i
 function sameGame(a,b){if(!valid(a)||!valid(b)||String(a.id)!==String(b.id)||Date.parse(a.date)!==Date.parse(b.date))return false;return teams(a).every((t,i)=>String(t.id)===String(teams(b)[i].id))}
 function future(g,now){return valid(g)&&Date.parse(g.date)>now&&g.completed!==true&&!/final|complete|postgame|cancel|postpone|suspend|abandon|in progress|halftime/i.test(String(g.status||''))}
 function supported(g,p){const [a,h]=teams(g);return valid(g)&&p&&finite(p.rankScore)&&p.rankScore>=0&&p.rankScore<=1&&finite(p.awayScore)&&finite(p.homeScore)&&p.awayScore!==p.homeScore&&finite(p.historySample)&&p.historySample>=3&&p.winner===(p.awayScore>p.homeScore?a.displayName:h.displayName)}
-function build(games,forecasts,now=Date.now()){const start=day(now),seen=new Set(),all=[];for(const g of games||[]){if(!future(g,now)||seen.has(String(g.id))||day(g.date)<start||day(g.date)>=start+14*DAY)continue;seen.add(String(g.id));all.push(g)}
- const primary=all.filter(g=>day(g.date)<start+7*DAY),slate=primary.length?primary:all,days=primary.length||!all.length?7:14;
- const ranked=slate.filter(g=>supported(g,forecasts?.[g.id])).sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||Date.parse(a.date)-Date.parse(b.date)||String(a.id).localeCompare(String(b.id)));
- return {day:start,observedAt:new Date(now).toISOString(),days,scheduled:slate.length,qualified:ranked.length,entries:ranked.slice(0,5).map(g=>({game:g,forecast:forecasts[g.id]})),calibrated:false};
+function build(games,forecasts,now=Date.now()){const start=day(now),seen=new Set(),all=[];for(const g of games||[]){if(!valid(g)||seen.has(String(g.id))||day(g.date)!==start||/cancel|postpone|abandon|suspend/i.test(g.status||''))continue;seen.add(String(g.id));all.push(g)}
+ const slate=all,days=1;
+ const ranked=slate.filter(g=>future(g,now)&&supported(g,forecasts?.[g.id])).sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||Date.parse(a.date)-Date.parse(b.date)||String(a.id).localeCompare(String(b.id)));
+ return {day:start,observedAt:new Date(now).toISOString(),days,scheduled:slate.length,qualified:ranked.length,entries:ranked.slice(0,5).map(g=>({game:g,forecast:{...forecasts[g.id],capturedAt:new Date(now).toISOString()}})),calibrated:false};
 }
-function current(board,now=Date.now()){return board?.day===day(now)&&Array.isArray(board.entries)&&board.entries.length<=5&&[7,14].includes(board.days)&&finite(Date.parse(board.observedAt))&&Date.parse(board.observedAt)<=now&&board.entries.every(e=>supported(e.game,e.forecast)&&future(e.game,Date.parse(board.observedAt))&&day(e.game.date)>=board.day&&day(e.game.date)<board.day+board.days*DAY)}
+function current(board,now=Date.now()){return board?.day===day(now)&&Array.isArray(board.entries)&&board.entries.length<=5&&board.days===1&&finite(Date.parse(board.observedAt))&&Date.parse(board.observedAt)<=now&&board.entries.every(e=>supported(e.game,e.forecast)&&future(e.game,Date.parse(board.observedAt))&&day(e.game.date)===board.day)}
 const api={day,valid,sameGame,future,supported,build,current};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNCAADaily=api;
 })(typeof window!=='undefined'?window:globalThis);
