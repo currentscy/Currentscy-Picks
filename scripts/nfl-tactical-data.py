@@ -1,0 +1,151 @@
+"""V4.2.17: source-attributed NFL tactical history, shadow evidence only.
+Input: confirmed completed ESPN historical fixtures, grouped by upcoming match.
+Output: per-fixture paired sample metrics, with no inferred missing values.
+nflverse PBP / PFR via nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0.
+"""
+import csv, gzip, io, json, math, sys, urllib.request
+from collections import defaultdict
+from datetime import datetime, timezone
+from statistics import mean
+
+BASE="https://github.com/nflverse/nflverse-data/releases/download/"
+ALIASES={"LAR":"LA","WSH":"WAS","JAC":"JAX","OAK":"LV","SD":"LAC","STL":"LA"}
+def team(x):
+    x=str(x or "").upper()
+    return ALIASES.get(x,x)
+def number(x):
+    try:
+        n=float(x)
+        return n if math.isfinite(n) else None
+    except (ValueError,TypeError):
+        return None
+def bit(x):
+    if str(x).lower() in ("true","1","1.0"): return 1
+    if str(x).lower() in ("false","0","0.0"): return 0
+    return None
+def read(url):
+    req=urllib.request.Request(url,headers={"User-Agent":"Currentscy-Picks-tactical-coverage/4.2.17"})
+    with urllib.request.urlopen(req,timeout=45) as r:
+        raw=r.read(100_000_001)
+    if len(raw)>100_000_000: raise ValueError("source exceeds size bound")
+    if url.endswith(".gz"): raw=gzip.decompress(raw)
+    return csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+def capture_metrics(rows, ftn):
+    samples=defaultdict(list)
+    def add(k,v):
+        if v is not None and math.isfinite(v):samples[k].append(v)
+    for r in rows:
+        if r.get("play_type") not in ("pass","run") or bit(r.get("no_play"))==1:continue
+        if bit(r.get("qb_kneel"))==1 or bit(r.get("qb_spike"))==1:continue
+        epa=number(r.get("epa"))
+        add("epaPlay",epa)
+        add("successRate",int(epa>0) if epa is not None else None)
+        drop=bit(r.get("qb_dropback"))
+        if drop==1:
+            add("epaDropback",epa)
+            add("qbHitRate",bit(r.get("qb_hit")))
+            add("cpoe",number(r.get("cpoe")))
+            add("airYards",number(r.get("air_yards")))
+        if r.get("play_type")=="run" and drop!=1:add("epaRush",epa)
+        yards=number(r.get("yards_gained"))
+        if yards is not None:add("explosiveRate",int(yards>=(20 if drop==1 else 10)))
+        down=number(r.get("down"));wp=number(r.get("wp"))
+        if down in (1,2) and wp is not None and .2<=wp<=.8 and drop is not None:add("neutralPassRate",drop)
+        if down==4:
+            add("fourthDownConversion",bit(r.get("first_down")))
+        if number(r.get("qtr")) in (3,4):add("secondHalfEpa",epa)
+        x=ftn.get((r.get("game_id"),str(number(r.get("play_id")))))
+        if x:
+            add("motionRate",bit(x.get("is_motion")))
+            add("rpoRate",bit(x.get("is_rpo")))
+            if drop==1:
+                add("playActionRate",bit(x.get("is_play_action")))
+                add("blitzRate",int(number(x.get("n_blitzers"))>0) if number(x.get("n_blitzers")) is not None else None)
+                add("passRushers",number(x.get("n_pass_rushers")))
+    return {k:{"value":mean(v),"plays":len(v)} for k,v in samples.items() if len(v)>=8 or k=="fourthDownConversion" and len(v)>=1}
+def resolve(fixtures,pbp,ftn,pfr):
+    games=defaultdict(list)
+    for r in pbp:
+        if r.get("game_id") and r.get("game_date"):games[r["game_id"]].append(r)
+    index=defaultdict(list)
+    for gid,rows in games.items():
+        r=rows[0]
+        index[(r["game_date"],team(r.get("away_team")),team(r.get("home_team")))].append(gid)
+    chart={}
+    for r in ftn:
+        key=(r.get("nflverse_game_id"),str(number(r.get("nflverse_play_id"))))
+        if key in chart:chart[key]=None
+        else:chart[key]=r
+    pressures=defaultdict(list)
+    for r in pfr:
+        if r.get("game_id") and r.get("team"):
+            pressures[(r["game_id"],team(r["team"]))].append(r)
+    pergame={}
+    for fixture in fixtures:
+        for side in ("away","home"):
+            for g in fixture["history"][side]:
+                if g["id"] in pergame:continue
+                ids=index.get((g["day"],team(g["away"]),team(g["home"])),[])
+                if len(ids)!=1:continue
+                gid=ids[0];rows=games[gid]
+                # Require both independent final scores to agree, not merely teams/date.
+                ha=[number(x.get("total_home_score")) for x in rows]
+                aa=[number(x.get("total_away_score")) for x in rows]
+                ha=[x for x in ha if x is not None];aa=[x for x in aa if x is not None]
+                if not ha or not aa or max(ha)!=g["homeScore"] or max(aa)!=g["awayScore"]:continue
+                metrics={}
+                for abbr in (team(g["away"]),team(g["home"])):
+                    own=[x for x in rows if team(x.get("posteam"))==abbr]
+                    # Dedupe play IDs; conflicting duplicate rows are excluded.
+                    unique={}
+                    for r in own:
+                        k=r.get("play_id")
+                        if not k:continue
+                        if k in unique:unique[k]=None
+                        else:unique[k]=r
+                    own=[r for r in unique.values() if r is not None]
+                    result=capture_metrics(own,chart)
+                    prs=pressures.get((gid,abbr),[])
+                    valid=[number(r.get("times_pressured_pct")) for r in prs]
+                    # A single reported passer is safe; multi-QB weighted denominator not supplied.
+                    if len(prs)==1 and valid[0] is not None and 0<=valid[0]<=100:
+                        result["pressureRate"]={"value":valid[0],"plays":None}
+                    metrics[abbr]=result
+                pergame[g["id"]]={"sourceGameId":gid,"teams":metrics}
+    output={}
+    for fixture in fixtures:
+        out={}
+        for side in ("away","home"):
+            abbr=team(fixture[side]);pairs=[]
+            for g in fixture["history"][side]:
+                match=pergame.get(g["id"])
+                if not match:continue
+                own=match["teams"].get(abbr,{});op=team(g["home"] if team(g["away"])==abbr else g["away"])
+                other=match["teams"].get(op,{})
+                pairs.append((match["sourceGameId"],own,other))
+            keys=set(k for _,a,b in pairs for k in a if k in b)
+            metrics={}
+            for k in keys:
+                available=[(gid,a[k],b[k]) for gid,a,b in pairs if k in a and k in b]
+                if len(available)<3:continue
+                metrics[k]={"for":mean(a["value"] for _,a,b in available),"against":mean(b["value"] for _,a,b in available),"n":len(available),"gameIds":[gid for gid,a,b in available],"playsFor":sum(a["plays"] or 0 for _,a,b in available),"playsAgainst":sum(b["plays"] or 0 for _,a,b in available)}
+            out[side]=metrics
+        output[fixture["id"]]=out
+    return output
+def main():
+    payload=json.load(sys.stdin);season=int(payload["season"]);sources={}
+    def get(name,path,required=False):
+        url=BASE+path
+        try:
+            rows=list(read(url));sources[name]={"url":url,"rows":len(rows),"state":"available" if rows else "empty"}
+            return rows
+        except Exception as e:
+            sources[name]={"url":url,"state":"unavailable","reason":str(e)[:160]}
+            if required:print("PBP unavailable: "+str(e),file=sys.stderr)
+            return []
+    pbp=get("nflverse",f"pbp/play_by_play_{season}.csv.gz",True)
+    ftn=get("FTN via nflverse",f"ftn_charting/ftn_charting_{season}.csv")
+    pfr=get("PFR via nflverse",f"pfr_advstats/advstats_week_pass_{season}.csv")
+    result=resolve(payload["fixtures"],pbp,ftn,pfr)
+    json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0"},sys.stdout,allow_nan=False)
+if __name__=="__main__":main()

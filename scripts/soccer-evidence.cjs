@@ -22,7 +22,7 @@ async function collect(league,games){
   }
   const observedAt=new Date().toISOString();if(Date.parse(observedAt)>=Date.parse(g.date))return;
   const latestXi=E.lineup(summary,g,observedAt),xi=latestXi||priorEvidence?.lineups||null;
-  out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market,lineups:xi,history:hist,source:'ESPN summary + Kalshi public events'};
+  out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market,lineups:xi,history:hist,source:'ESPN summary + Kalshi public events'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
  }));
  fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,league,day,generatedAt:new Date().toISOString(),games:{...old,...out}})+'\n');console.log(JSON.stringify({league,fixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,lineups:Object.values(out).filter(x=>x.lineups?.away&&x.lineups?.home).length,xg:Object.values(out).filter(x=>x.history.away.xg&&x.history.home.xg).length}));return out;
 }

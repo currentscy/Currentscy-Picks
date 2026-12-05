@@ -7,6 +7,9 @@ on:
       - 'scripts/daily-winners.test.cjs'
       - 'nfl-winner-evidence.js'
       - 'scripts/nfl-winner-evidence.cjs'
+      - 'scripts/nfl-tactical-data.py'
+      - 'scripts/test_nfl_tactical_data.py'
+      - 'scripts/tactical-coverage.cjs'
       - 'scripts/nfl-winner-evidence.test.cjs'
       - 'soccer-evidence.js'
       - 'scripts/soccer-evidence.cjs'
@@ -34,14 +37,15 @@ jobs:
           node-version: '22'
       - run: node --test scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs scripts/pick-audit.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
-      - name: Package V4.2.15 source backup
+      - run: python3 -m unittest discover -s scripts -p 'test_nfl_tactical_data.py' -v
+      - name: Package V4.2.17 source backup
         if: github.event_name == 'push'
-        run: git archive --format=zip --output=Currentscy-Picks-V4.2.15.zip HEAD
+        run: git archive --format=zip --output=Currentscy-Picks-V4.2.17.zip HEAD
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
-          name: Currentscy-Picks-V4.2.15-Backup
-          path: Currentscy-Picks-V4.2.15.zip
+          name: Currentscy-Picks-V4.2.17-Backup
+          path: Currentscy-Picks-V4.2.17.zip
   daily:
     needs: validate
     runs-on: ubuntu-latest
