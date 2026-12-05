@@ -1,4 +1,4 @@
-name: V4.1.5 Tennis evidence and adaptive learning
+name: V4.1.7 Tennis evidence and adaptive learning
 on:
   push:
     branches: [main]
@@ -31,7 +31,7 @@ jobs:
       - name: Verify tennis model and integration
         run: |
           node --check scripts/tennis-research.cjs
-          node --test ai-core/tennis.test.cjs
+          node --test ai-core/tennis.test.cjs ai-core/tennis-sources.test.cjs
       - name: Collect and settle tennis evidence
         run: node scripts/tennis-research.cjs
       - name: Publish research on current main
