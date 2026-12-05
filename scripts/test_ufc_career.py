@@ -1,5 +1,10 @@
 import sqlite3,unittest
-from ufc_career import collect
+import importlib.util
+from pathlib import Path
+spec=importlib.util.spec_from_file_location('ufc_career',Path(__file__).with_name('ufc-career.py'))
+module=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+collect=module.collect
 class CareerTests(unittest.TestCase):
  def test_cross_promotion_identity_and_prior_only(self):
     c=sqlite3.connect(':memory:')
