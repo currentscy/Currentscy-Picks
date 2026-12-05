@@ -1,0 +1,31 @@
+name: NCAA Football daily Top 5
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-core/ncaa-daily*'
+      - 'scripts/ncaa-daily-research.cjs'
+      - '.github/workflows/ncaa-daily.yml'
+  schedule:
+    - cron: '0 7,8 * * *'
+    - cron: '25 9,12,15 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-ncaa-daily
+  cancel-in-progress: false
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test ai-core/ncaa-daily.test.cjs
+      - run: node scripts/ncaa-daily-research.cjs
+      - run: python3 scripts/publish-research-ledger.py
