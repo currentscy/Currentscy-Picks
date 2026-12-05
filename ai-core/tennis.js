@@ -6,6 +6,14 @@ const finite=x=>typeof x==='number'&&Number.isFinite(x),num=x=>x!==null&&x!==und
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const id=x=>String(x?.athlete?.id||x?.team?.id||x?.id||'');
+// Bracket placeholders may have distinct synthetic athlete IDs.
+function confirmedPair(ids,names){
+ if(!Array.isArray(ids)||!Array.isArray(names)||ids.length!==2||names.length!==2)return false;
+ const invalid=/^(?:t[\s.]*b[\s.]*[da]\.?|to be (?:determined|announced|confirmed)|unknown(?: player)?|bye|qualifier(?:\s*\d+)?|winner(?:\s+of\b.*|\s*\d+)?|loser(?:\s+of\b.*|\s*\d+)?|player\s*[12]|pending|alternate(?:\s*\d+)?|n\/a|[-–—]+)$/i;
+ const clean=s=>typeof s==='string'?s.trim().replace(/\s+/g,' '):'';
+ const keys=ids.map(x=>String(x??'').trim()),labels=names.map(clean);
+ return keys.every(x=>x&&!/^(?:0|-1|null|undefined|tbd|tba)$/i.test(x))&&keys[0]!==keys[1]&&labels.every(x=>x&&/\p{L}/u.test(x)&&!invalid.test(x))&&labels[0].toLowerCase()!==labels[1].toLowerCase();
+}
 const text=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const surface=x=>{const s=String(typeof x==='object'?x?.name||x?.description||'':x||'').toLowerCase();return /clay/.test(s)?'Clay':/grass/.test(s)?'Grass':/hard/.test(s)?'Hard':/carpet/.test(s)?'Carpet':null};
 const statNames={firstServe:['firstServePointsWon','firstServePointsWonPct','firstServePointsWonPercentage'],secondServe:['secondServePointsWon','secondServePointsWonPct','secondServePointsWonPercentage'],hold:['serviceGamesWonPct','serviceGamesWonPercentage','serviceGamesHeldPct'],return:['returnGamesWonPct','returnGamesWonPercentage'],breakConvert:['breakPointsConverted','breakPointsWon','breakPointsConvertedPct'],breakSave:['breakPointsSaved','breakPointsSavedPct']};
@@ -14,17 +22,17 @@ function stats(c){const o={};for(const [key,names] of Object.entries(statNames))
 function rank(c){const v=num(c.curatedRank?.current);return v!==null&&v>0?v:null}
 function competitions(e){return [...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])]}
 function normalize(board,path,source){const out=[];for(const e of board.events||[])for(const c of competitions(e)){
- const cs=c.competitors||[],stamp=Date.parse(c.date||c.startDate||e.date),ids=cs.map(id);
- if(!c.id||cs.length!==2||!cs.every(x=>x.athlete)||!ids.every(Boolean)||ids[0]===ids[1]||!finite(stamp))continue;
+ const cs=c.competitors||[],stamp=Date.parse(c.date||c.startDate||e.date),ids=cs.map(id),names=cs.map(x=>x.athlete?.displayName||x.athlete?.fullName||'');
+ if(!c.id||cs.length!==2||!cs.every(x=>x.athlete)||!confirmedPair(ids,names)||!finite(stamp))continue;
  const state=c.status?.type||{},desc=[state.name,state.description,state.detail,state.shortDetail].join(' ');
  const exceptional=/retir|walkover|withdraw|abandon|cancel|default|disqualif/i.test(desc);
  const winner=state.completed&&!exceptional&&cs.filter(x=>x.winner===true).length===1?cs.findIndex(x=>x.winner===true):null;
  const sets=cs.map(x=>(x.linescores||[]).map(s=>num(s.value??s.displayValue)));
  const format=num(c.format?.regulation?.periods??c.bestOf);
- out.push({id:path+':'+c.id,stamp,ids,names:cs.map(x=>x.athlete.displayName||x.athlete.fullName||id(x)),winner,completed:!!state.completed,exceptional,sets,seeds:cs.map(rank),ranks:[null,null],eventId:String(e.id||''),stats:cs.map(stats),surface:surface(c.surface||c.venue?.surface||e.surface||e.venue?.surface),tier:typeof e.tournament?.level==='string'?e.tournament.level:null,tournament:e.name||null,bestOf:[3,5].includes(format)?format:null,source});
+ out.push({id:path+':'+c.id,stamp,ids,names,winner,completed:!!state.completed,exceptional,sets,seeds:cs.map(rank),ranks:[null,null],eventId:String(e.id||''),stats:cs.map(stats),surface:surface(c.surface||c.venue?.surface||e.surface||e.venue?.surface),tier:typeof e.tournament?.level==='string'?e.tournament.level:null,tournament:e.name||null,bestOf:[3,5].includes(format)?format:null,source});
  }return out}
 function validSet(a,b){return finite(a)&&finite(b)&&((Math.max(a,b)===6&&Math.min(a,b)<=4)||(Math.max(a,b)===7&&[5,6].includes(Math.min(a,b))))}
-function cleanHistory(rows,cutoff){const map=new Map();for(const m of rows||[])if(m&&m.id&&finite(m.stamp)&&m.stamp<cutoff&&!m.exceptional&&m.completed&&[0,1].includes(m.winner)&&m.ids?.length===2&&m.ids[0]!==m.ids[1])map.set(m.id,m);return [...map.values()].sort((a,b)=>a.stamp-b.stamp||a.id.localeCompare(b.id))}
+function cleanHistory(rows,cutoff){const map=new Map();for(const m of rows||[])if(m&&m.id&&finite(m.stamp)&&m.stamp<cutoff&&!m.exceptional&&m.completed&&[0,1].includes(m.winner)&&m.ids?.length===2&&m.ids[0]!==m.ids[1]&&(!m.names||confirmedPair(m.ids,m.names)))map.set(m.id,m);return [...map.values()].sort((a,b)=>a.stamp-b.stamp||a.id.localeCompare(b.id))}
 function build(target,rows,now=Date.now(),weights=null,embargo=0){
  const cutoff=Math.min(target.stamp,now)-embargo,history=cleanHistory(rows,cutoff),rating=new Map(),logs=new Map(),get=i=>rating.get(i)??1500;
  for(const m of history){const [a,b]=m.ids,ra=get(a),rb=get(b),pa=1/(1+10**((rb-ra)/400));for(let k=0;k<2;k++){const key=m.ids[k],other=m.ids[1-k],entry={...m,won:m.winner===k,opponent:other,opponentRating:k?ra:rb,expected:k?1-pa:pa,side:k};if(!logs.has(key))logs.set(key,[]);logs.get(key).push(entry)}const delta=24*(Number(m.winner===0)-pa);rating.set(a,ra+delta);rating.set(b,rb-delta)}
@@ -117,5 +125,5 @@ function render(p,report){
  '<section class="score-card tennis-intel tennis-comparison"><h2>Player comparison</h2><div class="tennis-table">'+row('Metric',a.name,b.name)+mainRows+'</div><div class="tennis-read"><div><b>Edge</b><span>'+text(why||'Not enough measured advantage')+'</span></div><div><b>Risk</b><span>'+text(risk||'Unmeasured matchup factors')+'</span></div></div><p class="tennis-foot">'+text((p.target.surface||'Surface unverified')+(p.target.surfaceInferred?' (inferred)':''))+' · '+(r?.n?'Model record '+acc(r.correct,r.n):'Accuracy not yet established')+'</p></section>'+
  '<details class="tennis-more"><summary>Full stats &amp; research <span>View details</span></summary><div class="tennis-detail-body"><div class="tennis-table">'+extraRows+statRows.slice(2).join('')+'</div><details class="tennis-technical"><summary>Technical notes &amp; sources</summary><div class="tennis-technical-body"><p><b>Data gaps:</b> '+text(missing.join(' · '))+'</p><p><b>Historical samples:</b> '+a.n+' / '+b.n+' players · '+p.historyCount+' total matches</p><p><b>Model results:</b> Match '+acc(r?.correct,r?.n)+' · Set '+acc(r?.setCorrect,r?.setN)+' · Match score '+acc(r?.scoreCorrect,r?.scoreN)+' · Exact set score '+acc(r?.gameScoreCorrect,r?.gameScoreN)+(segments?' · '+text(segments):'')+'</p><p><b>Backtest:</b> '+(replay?.baseline?.n?replay.baseline.correct+'/'+replay.baseline.n+' held-out picks; candidate '+replay.candidate.correct+'/'+replay.candidate.n:'Collecting')+' · <b>Calibration:</b> '+text(report?.calibration?.status||'Collecting')+'</p><p>Win probability: unavailable until calibrated. Historical Elo is a rolling rating, not an official rank. Match-stat averages use observed match samples, not point totals. Rest is not a fatigue diagnosis.</p><p>ESPN completed matches; metadata source: Valuebetennis (CC BY 4.0, <a href="https://www.valuebetennis.com/en/donnees.htm" target="_blank" rel="noopener">source</a>) · '+text(time)+' · Model '+text(p.version||VERSION)+'</p><p>'+text(p.features.map(f=>f.label+': '+f.reason).join(' · '))+'</p></div></details></div></details>';
 }
-const api={VERSION,normalize,build,evaluate,render,surface,rank,stats,cleanHistory,featureScore,simulate,backtest,calibration};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennis=api;
+const api={VERSION,confirmedPair,normalize,build,evaluate,render,surface,rank,stats,cleanHistory,featureScore,simulate,backtest,calibration};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennis=api;
 })(typeof window!=='undefined'?window:globalThis);
