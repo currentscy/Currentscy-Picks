@@ -1,0 +1,29 @@
+(function(root){'use strict';
+const VERSION='4.2.1-career-1',DAY=86400000,finite=Number.isFinite,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function project(a,b,now=Date.now()){
+ if(!a||!b||a.fighterId&&a.fighterId===b.fighterId)return null;
+ const n=Math.min(a.sample||0,b.sample||0),ufc=Math.min(a.ufcBouts??0,b.ufcBouts??0);
+ if(n<5||ufc>=5)return null;
+ const da=(now-Date.parse(a.lastFightDate))/DAY,db=(now-Date.parse(b.lastFightDate))/DAY;
+ if(!finite(da)||!finite(db)||Math.min(da,db)<0||Math.max(da,db)>730)return null;
+ const f=[],add=(label,w,value)=>{if(finite(value))f.push({label,w,value:clamp(value,-1,1)})};
+ if(finite(a.rating)&&finite(b.rating)&&Math.min(a.ratingBouts||0,b.ratingBouts||0)>=5)add('Cross-promotion Elo',40,Math.tanh((a.rating-b.rating)/250));
+ if(a.recent?.n>=3&&b.recent?.n>=3)add('Recent MMA form',20,(a.recent.wins+1)/(a.recent.n+2)-(b.recent.wins+1)/(b.recent.n+2));
+ if(a.opponentQuality?.n>=3&&b.opponentQuality?.n>=3)add('Opponent strength',15,Math.tanh((a.opponentQuality.value-b.opponentQuality.value)/300));
+ if(a.methods&&b.methods)add('Finish differential',10,((a.methods.koWins+a.methods.submissionWins-a.methods.finishLosses)/(a.sample+4)-(b.methods.koWins+b.methods.submissionWins-b.methods.finishLosses)/(b.sample+4))/2);
+ if(finite(a.ufcBouts)&&finite(b.ufcBouts))add('UFC experience',10,Math.tanh((a.ufcBouts-b.ufcBouts)/8));
+ add('Inactivity',5,Math.tanh((Math.max(0,db-180)-Math.max(0,da-180))/365));
+ const coverage=f.reduce((s,x)=>s+x.w,0);if(coverage<70||!f.some(x=>x.label==='Cross-promotion Elo'))return null;
+ const edge=f.reduce((s,x)=>s+x.value*x.w,0)/coverage;if(Math.abs(edge)<.08)return null;
+ const side=edge>0?0:1,sign=side===0?1:-1,rankScore=Math.abs(edge)*n/(n+8)*coverage/100*.55*Math.exp(-Math.max(0,Math.max(da,db)-180)/730);
+ const advantages=f.filter(x=>x.value*sign>0).sort((x,y)=>Math.abs(y.w*y.value)-Math.abs(x.w*x.value));
+ const risks=f.filter(x=>x.value*sign<0).sort((x,y)=>Math.abs(y.w*y.value)-Math.abs(x.w*x.value));
+ return {version:VERSION,side,winner:(side===0?a:b).name||'',rankScore,coverage,eligible:false,careerOnly:true,reason:advantages.slice(0,2).map(x=>x.label).join(' + ')+' advantage',risk:risks[0]?.label||'Cross-promotion transfer',calibrated:false};
+}
+function backtest(rows){
+ const sorted=rows.slice().sort((a,b)=>a.date.localeCompare(b.date)),split=Math.floor(sorted.length*.7),date=sorted[split]?.date,hold=sorted.filter(x=>date&&x.date>=date),counts={n:0,correct:0,eligible:0,eloCorrect:0};
+ for(const x of hold){const p=project(x.fighters[0],x.fighters[1],Date.parse(x.date));if(!p)continue;counts.n++;counts.correct+=Number(p.side===x.winner);const elo=x.fighters[0].rating>=x.fighters[1].rating?0:1;counts.eloCorrect+=Number(elo===x.winner)}
+ return {model:VERSION,method:'Chronological UFC newcomer replay, prior professional results only; no same-day outcomes or current bios',targetCount:sorted.length,holdoutTargets:hold.length,holdout:counts,calibrated:false,productionEligible:false};
+}
+const api={VERSION,project,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFCCareer=api;
+})(typeof window!=='undefined'?window:globalThis);
