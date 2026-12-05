@@ -579,5 +579,305 @@
     "projected": "0–2",
     "historyCount": 2489,
     "calibrated": false
+  },
+  {
+    "version": "4.1.7-tennis-1",
+    "forecastId": "tennis/wta:186920|4.1.7-tennis-1",
+    "matchId": "tennis/wta:186920",
+    "setScores": [
+      null,
+      null,
+      null
+    ],
+    "simulation": [],
+    "asOf": "2026-12-05T22:16:45.635Z",
+    "target": {
+      "id": "tennis/wta:186920",
+      "stamp": 1796533200000,
+      "ids": [
+        "6769",
+        "10197"
+      ],
+      "names": [
+        "Darja Semenistaja",
+        "Ipek Oz"
+      ],
+      "winner": null,
+      "completed": false,
+      "exceptional": false,
+      "sets": [
+        [],
+        []
+      ],
+      "seeds": [
+        4,
+        null
+      ],
+      "ranks": [
+        null,
+        null
+      ],
+      "eventId": "1038-2026",
+      "stats": [
+        {},
+        {}
+      ],
+      "surface": null,
+      "tier": "Challenger",
+      "tournament": "Quito Open",
+      "bestOf": 3,
+      "source": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261205-20261211&limit=500",
+      "metadataSource": "https://www.valuebetennis.com/en/donnees.htm",
+      "worldRanks": [
+        null,
+        null
+      ],
+      "rankSource": "ESPN tour rankings",
+      "rankDates": [
+        null,
+        null
+      ]
+    },
+    "summaries": [
+      {
+        "id": "6769",
+        "name": "Darja Semenistaja",
+        "n": 13,
+        "rank": null,
+        "seed": 4,
+        "elo": 1517.0439525260713,
+        "form": [
+          {
+            "n": 5,
+            "w": 4
+          },
+          {
+            "n": 10,
+            "w": 5
+          },
+          {
+            "n": 13,
+            "w": 7
+          }
+        ],
+        "surface": {
+          "n": 0,
+          "w": 0
+        },
+        "stat": {
+          "firstServe": {
+            "value": null,
+            "n": 0
+          },
+          "secondServe": {
+            "value": null,
+            "n": 0
+          },
+          "hold": {
+            "value": null,
+            "n": 0
+          },
+          "return": {
+            "value": null,
+            "n": 0
+          },
+          "breakConvert": {
+            "value": null,
+            "n": 0
+          },
+          "breakSave": {
+            "value": null,
+            "n": 0
+          }
+        },
+        "indexed": [
+          {
+            "n": 13,
+            "w": 6
+          },
+          {
+            "n": 13,
+            "w": 9
+          },
+          {
+            "n": 3,
+            "w": 1
+          },
+          {
+            "n": 0,
+            "w": 0
+          },
+          {
+            "n": 0,
+            "w": 0
+          }
+        ],
+        "rest": 0.18872262731481482,
+        "opponentRating": 1504.964281528472,
+        "adjusted": 0.021016468858629712,
+        "similar": {
+          "n": 13,
+          "w": 7
+        },
+        "h2h": {
+          "n": 0,
+          "w": 0
+        },
+        "straight": {
+          "n": 13,
+          "w": 6
+        },
+        "deciding": {
+          "n": 3,
+          "w": 1
+        },
+        "comeback": {
+          "n": 7,
+          "w": 1
+        },
+        "last": 1796492700000
+      },
+      {
+        "id": "10197",
+        "name": "Ipek Oz",
+        "n": 10,
+        "rank": null,
+        "seed": null,
+        "elo": 1548.931286180479,
+        "form": [
+          {
+            "n": 5,
+            "w": 4
+          },
+          {
+            "n": 10,
+            "w": 7
+          },
+          {
+            "n": 10,
+            "w": 7
+          }
+        ],
+        "surface": {
+          "n": 0,
+          "w": 0
+        },
+        "stat": {
+          "firstServe": {
+            "value": null,
+            "n": 0
+          },
+          "secondServe": {
+            "value": null,
+            "n": 0
+          },
+          "hold": {
+            "value": null,
+            "n": 0
+          },
+          "return": {
+            "value": null,
+            "n": 0
+          },
+          "breakConvert": {
+            "value": null,
+            "n": 0
+          },
+          "breakSave": {
+            "value": null,
+            "n": 0
+          }
+        },
+        "indexed": [
+          {
+            "n": 10,
+            "w": 8
+          },
+          {
+            "n": 10,
+            "w": 7
+          },
+          {
+            "n": 5,
+            "w": 2
+          },
+          {
+            "n": 0,
+            "w": 0
+          },
+          {
+            "n": 0,
+            "w": 0
+          }
+        ],
+        "rest": 0.2755281828703704,
+        "opponentRating": 1516.833129931972,
+        "adjusted": 0.2038803590853299,
+        "similar": {
+          "n": 10,
+          "w": 7
+        },
+        "h2h": {
+          "n": 0,
+          "w": 0
+        },
+        "straight": {
+          "n": 10,
+          "w": 5
+        },
+        "deciding": {
+          "n": 5,
+          "w": 2
+        },
+        "comeback": {
+          "n": 2,
+          "w": 2
+        },
+        "last": 1796485200000
+      }
+    ],
+    "features": [
+      {
+        "label": "Opponent-adjusted form",
+        "weight": 20,
+        "value": -0.1828638902267002,
+        "reason": "Actual wins minus pre-match Elo expectation"
+      },
+      {
+        "label": "Comparable opponent strength",
+        "weight": 15,
+        "value": -0.16153846153846152,
+        "reason": "Opponents within 100 historical Elo points; style not verified"
+      },
+      {
+        "label": "Historical strength",
+        "weight": 10,
+        "value": -0.12754933461763085,
+        "reason": "Rolling Elo, initialized at 1500"
+      },
+      {
+        "label": "Rest interval",
+        "weight": 5,
+        "value": -0.017361111111111115,
+        "reason": "Days since last observed match; not a medical or fatigue measurement"
+      },
+      {
+        "label": "Deciding-set record",
+        "weight": 5,
+        "value": -0.06666666666666671,
+        "reason": "Completed deciding sets"
+      }
+    ],
+    "coverage": 55,
+    "score": -0.14138158113956587,
+    "winner": 1,
+    "sets": [
+      1,
+      1,
+      null
+    ],
+    "projected": "0–2",
+    "historyCount": 2493,
+    "calibrated": false
   }
 ]
