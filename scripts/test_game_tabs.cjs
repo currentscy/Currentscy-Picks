@@ -16,7 +16,7 @@ const sections=[
  extract('gameEvidencePanel','/* All eligible game predictions'),
  extract('gamePage','function nflTouchdownPanel('),
  extract('playerPicksSection','function predictionInsights('),
- extract('predictionExtras','function technicalDetails(')
+ extract('predictionFold','function technicalDetails(')
 ];
 const state={tab:'Prediction',game:'401888888'};
 const sp={id:'nfl',name:'NFL'};

@@ -62,7 +62,7 @@ jobs:
           node --test soccer-research.test.cjs soccer-game-learning.test.cjs
           node --test nfl-game-learning.test.cjs
           node --test period-score.test.cjs scripts/test_period_score_ui.cjs
-          node --test weekly-picks.test.cjs scripts/test_game_tabs.cjs
+          node --test weekly-picks.test.cjs scripts/test_game_tabs.cjs scripts/test_compact_prediction.cjs
           node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
           node --test scripts/test_research_bridge.cjs
