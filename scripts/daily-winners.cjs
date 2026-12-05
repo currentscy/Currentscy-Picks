@@ -19,9 +19,18 @@ function make(fetcher=globalThis.fetch,Clock=Date){
  return new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON','Date',source)(window,adapters,predictionCache,isCompletedGame,()=>{},()=>{},soccerLeague,soccerLoadToken,ufcProfiles,timed,evidenceJSON,Clock);
 }
 const api=make();
-function buildBoard(games,forecasts,now){
- const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner),forecasts,now,sport);
- return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.11'}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
+// Only a stricter threshold can be adopted; never alter frozen predictions or loosen the initial quality gate.
+function learnedSoccerThreshold(report,scope,now){
+ const fallback=.65,generated=Date.parse(report?.generatedAt);
+ if(!scope.startsWith('soccer:')||report?.schemaVersion!==1||!Number.isFinite(generated)||generated>now||now-generated>48*3600000)return fallback;
+ const t=report.scopes?.[scope]?.currentModelThreshold;
+ if(t?.eligible!==true||![t.threshold,t.trainCount,t.trainAccuracy,t.holdoutCount,t.holdoutAccuracy,t.holdoutLower95,t.baselineHoldoutAccuracy].every(Number.isFinite)||t.threshold<=fallback||t.threshold>1||t.trainCount<30||t.trainAccuracy<.9||t.holdoutCount<30||t.holdoutAccuracy<.9||t.holdoutLower95<.8||t.holdoutAccuracy<=t.baselineHoldoutAccuracy)return fallback;
+ return t.threshold;
+}
+function buildBoard(games,forecasts,now,report=null){
+ const minRank=sport==='soccer'?learnedSoccerThreshold(report,scope,now):null;
+ const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner&&(minRank===null||forecasts[g.id].rankScore>=minRank)),forecasts,now,sport);
+ return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.11',selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
@@ -39,7 +48,7 @@ async function main(){
   else await api.buildForecasts(sport,future);
  }
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
- const board=buildBoard(games,predictionCache[sport]||{},now);
+ const board=buildBoard(games,predictionCache[sport]||{},now,read('research-ledger/pick-audit/report.json',null));
  if(!board.entries.length&&future.length&&sport!=='soccer')throw Error('No supported pregame predictions yet for '+scope);
  if(sport==='soccer'&&future.length&&!Object.keys(predictionCache[sport]||{}).length)throw Error('Soccer forecast inputs unavailable; retry rather than declare no qualifying picks');
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');audit.teamBoard(scope,board,predictionCache[sport]||{},future);console.log(JSON.stringify({scope,day,scheduled:games.length,picks:board.entries.map(e=>e.forecast.winner)}));
@@ -55,4 +64,4 @@ async function nflWeekly(){
  if(!board.entries.length)return;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');audit.teamBoard('nfl',board,f,future);
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={make,buildBoard,api};
+module.exports={make,buildBoard,api,learnedSoccerThreshold};
