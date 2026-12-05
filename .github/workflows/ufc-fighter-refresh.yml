@@ -2,7 +2,7 @@ name: UFC announced card fighter statistics
 on:
   push:
     branches: [main]
-    paths: ['scripts/ufc_fighter_pipeline.py', 'scripts/ufc-replay.cjs', 'scripts/ufc-career*', 'ai-core/ufc*', '.github/workflows/ufc-fighter-refresh.yml']
+    paths: ['scripts/ufc_fighter_pipeline.py', 'scripts/ufc-replay.cjs', 'scripts/ufc-career*', 'scripts/test_ufc*', 'ai-core/ufc*', '.github/workflows/ufc-fighter-refresh.yml']
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Validate collector
-        run: python -m unittest discover -s scripts -p test_ufc_fighter_pipeline.py
+        run: python -m unittest discover -s scripts -p 'test_ufc*.py'
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
