@@ -975,7 +975,7 @@ async function loadPublishedDaily(){
  try{
   const b=await evidenceJSON('./research-ledger/daily/'+encodeURIComponent(scope.replace(':','-'))+'/'+day+'.json?minute='+Math.floor(Date.now()/60000));
   if(pacificDay(Date.now())!==day||b.day!==day||b.scope!==scope||!Array.isArray(b.entries)||b.entries.length>5||!Number.isFinite(Date.parse(b.observedAt))||Date.parse(b.observedAt)>Date.now()||!b.entries.every(e=>e.game&&String(e.game.id)===String(e.id)&&e.game.date===e.date&&dailyIdentity(e.game)===e.identity&&pacificDay(e.date)===day&&Number.isFinite(Date.parse(e.capturedAt))&&Date.parse(e.capturedAt)<=Date.now()&&Date.parse(e.capturedAt)<Date.parse(e.date)&&Number.isFinite(e.forecast?.rankScore)&&e.forecast.winner))return;
-  if(sport==='soccer'&&b.modelVersion==='soccer-v4.2.11'&&!b.entries.every(e=>soccerQuality(e.game,e.forecast)&&e.venueIdentity===soccerVenueIdentity(e.game)))return;
+  if(sport==='soccer'&&b.modelVersion==='soccer-v4.2.11'&&!b.entries.every(e=>soccerQuality(e.game,e.forecast)&&(!e.venueIdentity||e.venueIdentity===soccerVenueIdentity(e.game))))return;
    if(!b.entries.length&&sport!=='soccer')return;publishedDailyBoards.set(scope,b);request.retryAt=b.entries.length?Infinity:Date.now()+120000;
   if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Top Winners'&&(sport!=='soccer'||scope==='soccer:'+soccerLeague))render();
  }catch(_){}finally{request.busy=false}
