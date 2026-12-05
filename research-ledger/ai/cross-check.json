@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T02:17:13.511897+00:00",
+  "generatedAt": "2026-12-05T02:59:11.370019+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,36 +9,37 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None identified directly in the data, as no actual game outcomes or explicit box scores are provided to contradict the baseline probabilities.\n*   **Missing Lineup/Injury Data:** The entire evidence set completely lacks any information regarding player rosters, starting lineups, injury reports , scratches, or team/player performance metrics. \n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The `scoredCandidatePredictions` count is **0**, and the `pairedSample` count is **0**, indicating that no candidate models have been evaluated or compared against the baseline.\n    *   **Promotion Ineligibility:** Both sports tracked (`nba` with $n=99$ and `nhl` with $n=101$) are explicitly marked as `promotionEligible: false`, suggesting insufficient sample sizes or validation thresholds have been met for deployment.\n    *   **Unscored Predictions:** There are 60 unscored predictions out of 260 saved forecasts, representing a backlog or missing outcome data needed for proper calibration tracking."
+      "analysis": "Based strictly on the provided evidence, here is the audit of the forecast data:\n\n*   **Factual Inconsistencies:** None identified directly in the text (the data represents internal tracking metrics rather than conflicting external claims).\n*   **Missing Lineup / Injury Data:** The provided JSON contains zero information regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline Performance:* There are 0 scored candidate predictions and a paired sample size of 0, meaning candidate models cannot be evaluated or calibrated against the baseline.\n    *   *Unscored Predictions:* Out of 260 saved forecasts, 58 remain unscored (260 saved forecasts vs. 202 saved final outcomes), indicating a gap in outcome tracking or pending resolution.\n    *   *Promotion Eligibility:* Both tracked sports (NBA with $n=100$ and NHL with $n=102$) are marked as `promotionEligible: false`, indicating that sample sizes or calibration thresholds have not yet been met for production deployment."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. learning\u2011by\u2011sport counts** | `savedForecasts` = 260, but the learningBySport totals (NBA\u202f=\u202f100, NHL\u202f=\u202f102) sum to 202. | 58 forecasts are unaccounted for in the sport\u2011specific learning set. These 58 match the `unscoredPredictions` count, suggesting they belong to other sports or were not evaluated. |\n| **Scored predictions** | `scoredBaselinePredictions` = 202, `scoredCandidatePredictions` = 0. | No candidate model predictions were scored; only baseline predictions were evaluated. |\n| **Paired\u2011sample evaluation** | `pairedSample` = 0. | No direct comparison between baseline and candidate predictions; calibration cannot be assessed. |\n| **Recent forecasts"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 260,
-    "savedFinalOutcomes": 200,
+    "savedFinalOutcomes": 202,
     "evaluationSummary": {
       "gamesAvailable": 1786,
       "validPregamePredictions": 260,
-      "scoredBaselinePredictions": 200,
+      "scoredBaselinePredictions": 202,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 60,
+      "unscoredPredictions": 58,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 99,
+        "n": 100,
         "promotionEligible": false
       },
       "nhl": {
-        "n": 101,
+        "n": 102,
         "promotionEligible": false
       }
     },

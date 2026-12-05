@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T02:17:08.735112+00:00",
+  "generatedAt": "2026-12-05T02:59:02.172800+00:00",
   "totalForecastsWithFixtures": 260,
-  "scored": 183,
+  "scored": 185,
   "games": [
     {
       "gameKey": "nhl:401892890",
@@ -886,8 +886,15 @@
       "homeWinProbability": 0.5879032925083455,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "2",
+        "awayScore": "3",
+        "homeWon": false,
+        "verifiedAt": "2026-12-05T02:58:49.017029+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+        "brier": 0.34563
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nba:401909450",
@@ -901,8 +908,15 @@
       "homeWinProbability": 0.49233147011302386,
       "modelVersion": "nba-record-home-v1",
       "captureMethod": "GitHub Actions server-side using exact NBA website shared model",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "107",
+        "awayScore": "98",
+        "homeWon": true,
+        "verifiedAt": "2026-12-05T02:58:48.262Z",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=100",
+        "brier": 0.257727
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892854",
