@@ -34,7 +34,7 @@ must(inline.includes('setInterval(refreshNFLGameLearning,120000)'),'NFL game pag
 must(inline.includes('refreshNFLGameLearning();'),'NFL game page checks upon returning to foreground');
 must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
 must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
-must(inline.includes("state.tab==='Prediction'?finalPanel+(['soccer','nfl'].includes(sp.id)?'':aiFirstPanel(")&&inline.includes('AI matchup research'),'AI-first forecast panel');
+must(inline.includes("state.tab==='Prediction'?finalPanel+")&&inline.includes("predictionFold('research','AI research & simulation details',ai+diag+method+sim)")&&inline.includes('aiFirstPanel(sp,g,p,e)'),'score-first compact forecast with accessible AI research');
 must(inline.includes('function startCurrentGameAI()'),'legacy live worker integration');
 must(inline.includes('function startResearchBridge()'),'async research re-render');
 must(inline.includes('function buildForecasts('),'baseline score fallback');
@@ -47,7 +47,7 @@ must(inline.includes('forecasts[g.id]={eventSimulation,periodModel,nflScenario')
 must(inline.includes("period.kind==='period-model'"),'period estimates displayed only with real per-period data');
 must(inline.includes('This period only: '),'quarter-only markets differentiated from halftime scoreboard');
 must(!inline.includes("period.kind==='cumulative'"),'removed proportional period-score fallback');
-must(inline.includes("+(sp.id==='nfl'?'':periodScorePanel(sp,g,p))+"),'period panel mounted after score in prediction');
+must(inline.includes("const period=sp.id!=='nfl'&&p?.periodModel?periodScorePanel(sp,g,p):''")&&inline.includes("predictionFold('period','Period score projections',period)"),'supported period panel available in compact disclosure');
 must(!inline.includes('Quarter scoring · historical share allocation'),'no misleading quarter-only scoring rows');
 must(inline.includes('Cumulative scoring checkpoints'),'legacy expanded AI uses cumulative scores');
 must(inline.includes("state.tab==='Players'?'<section"),'player picks routed to Players tab');

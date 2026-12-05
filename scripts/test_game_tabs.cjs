@@ -55,6 +55,8 @@ const page=tab=>{state.tab=tab;return context.renderGame()};
 test('Prediction keeps AI and winner/score but NO player picks, TD watchlist or injury list',()=>{
  const out=page('Prediction');
  assert.match(out,/AI Matchup Foundation/);
+ assert.match(out,/<details class="prediction-fold" data-pred-fold="research">/);
+ assert.ok(out.indexOf('Projected score')<out.indexOf('AI Matchup Foundation'));
  assert.match(out,/Projected score/);
  assert.doesNotMatch(out,/Projected cumulative score/); // unsupported NFL checkpoint panel is hidden
  assert.match(out,/Detroit Lions/);
