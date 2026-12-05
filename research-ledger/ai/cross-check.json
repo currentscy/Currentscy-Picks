@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T18:26:58.521501+00:00",
+  "generatedAt": "2026-12-05T18:53:07.668064+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether player absences or status changes were factored into the baseline probabilities.\n*   **Calibration Issues:** \n    *   `scoredCandidatePredictions` is zero, meaning no candidate model predictions are being evaluated against final outcomes.\n    *   `pairedSample` is zero, indicating an absence of paired data necessary to assess calibration or comparative accuracy.\n    *   Out of 264 saved forecasts, 58 remain unscored (`unscoredPredictions`), leaving a gap between generated forecasts and evaluated outcomes.\n*   **Factual Inconsistencies:** The evidence shows structural discrepancies in the learning pipeline; specifically, both NBA ($n=101$) and NHL ($n=105$) are marked as `promotionEligible: false`, and candidate predictions are entirely unpopulated despite 264 saved pregame predictions."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether player availability was factored into any of the forecasts.\n*   **Factual Inconsistencies:** The dataset shows zero candidate predictions (`scoredCandidatePredictions: 0`) and a paired sample of zero (`pairedSample: 0`), yet tracks learning data across sports (NBA and NHL). Additionally, 58 predictions are categorized as unscored (`unscoredPredictions: 58`) out of 264 saved forecasts, with only 206 scored final outcomes recorded.\n*   **Calibration Issues:** \n    *   Candidate models have completely failed to evaluate (`scoredCandidatePredictions: 0`), preventing any comparative calibration analysis against the baseline.\n    *   The baseline probabilities span a relatively narrow band (roughly 0.418 to 0.613 across the sampled games), but without resolved outcome distributions or Brier/log-loss metrics in the text, true probability calibration cannot be confirmed."
     },
     "groq": {
       "status": "error",
