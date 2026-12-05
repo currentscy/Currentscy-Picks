@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T13:43:42.196815+00:00",
+  "generatedAt": "2026-12-05T13:45:42.457423+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n* **Missing Lineup and Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, injuries, roster statuses, or team news. \n* **Factual Inconsistencies:** There are internal volume discrepancies within the metadata. While `savedForecasts` is reported as 264 and `validPregamePredictions` is 264, the sum of evaluated sports samples (`n = 101` for NBA + `n = 105` for NHL) equals only 206 total records, matching the count of `scoredBaselinePredictions`. The remaining 58 forecasts are explicitly categorized as `unscoredPredictions`, though no rationale or factual reconciliation for the gap is provided in the text.\n* **Calibration Issues:** \n  * *Candidate Model Failure:* The candidate model has zero scored predictions (`scoredCandidatePredictions: 0`) and an empty paired sample (`pairedSample: 0`), indicating that calibration or comparative evaluation between baseline and candidate models is currently non-functional.\n  * *Promotion Thresholds:* Both sports tracked (NBA with $n=101$ and NHL with $n=105$) are explicitly flagged as `promotionEligible: false`, indicating insufficient sample size or uncalibrated performance metrics required to clear operational thresholds."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided dataset contains zero information regarding player lineups, active rosters, or injuries. \n*   **Factual Inconsistencies:** There are no explicit factual inconsistencies within the data itself, though there is a data tracking discrepancy: while `savedForecasts` is listed as 264, the breakdown shows only 206 total predictions across sports ($101 \\text{ NBA} + 105 \\text{ NHL}$), leaving 58 predictions unaccounted for in the sport-specific breakdown (matching the 58 `unscoredPredictions`).\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The candidate model has zero scored predictions (`scoredCandidatePredictions: 0`) and a paired sample size of zero (`pairedSample: 0`), meaning no comparative calibration or evaluation against the baseline can be performed.\n    *   **Promotion Eligibility:** Both sports tracked (NBA with $n=101$ and NHL with $n=105$) are marked as `promotionEligible: false`, indicating insufficient sample size or performance metrics to advance the models."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Category | Findings |\n|----------|----------|\n| **Factual Consistency** | \u2022 All `gameKey`"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
