@@ -73,7 +73,7 @@ function wilson(h,n){if(!n)return null;const p=h/n,z=1.96;return (p+z*z/(2*n)-z*
 function target(rows){
  const graded=rows.filter(r=>['hit','miss'].includes(r.status)).sort((a,b)=>stamp(a.kickoff)-stamp(b.kickoff));
  if(graded.length<90)return {threshold:null,target:.9,reason:'Need at least 60 training and 30 later results'};
- const cut=graded.length-30,boundary=stamp(graded[cut].kickoff),train=graded.filter(r=>stamp(r.kickoff)<boundary),hold=graded.filter(r=>stamp(r.kickoff)>=boundary);
+ const cut=graded.length-Math.max(30,Math.floor(graded.length*.3)),boundary=stamp(graded[cut].kickoff),train=graded.filter(r=>stamp(r.kickoff)<boundary),hold=graded.filter(r=>stamp(r.kickoff)>=boundary);
  if(train.length<60||hold.length<30)return {threshold:null,target:.9,reason:'Need non-overlapping chronological samples'};
  const candidates=[...new Set([0,.25,.5,.65,.75,.85,.9,...[.25,.5,.75].map(q=>train.map(r=>r.rankScore).sort((a,b)=>a-b)[Math.floor((train.length-1)*q)])])];
  const baseline=counts(hold);
