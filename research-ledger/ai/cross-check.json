@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-04T23:29:52.807580+00:00",
+  "generatedAt": "2026-12-05T00:32:07.140244+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is a concise audit of factual inconsistencies, missing data, and calibration issues:\n\n* **Factual Inconsistencies & Categorization Mismatch:** \n  * The `learningBySport` record tracks data solely for `nba` ($n=99$) and `nhl` ($n=101$), which accounts for 200 total records. \n  * However, the `recentForecasts` array exclusively lists NFL games (`nfl:401873104`, etc.), indicating a mismatch between the sports tracked in the learning metrics and the actual sports being forecasted.\n* **Missing Lineup and Injury Data:** \n  * The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. \n* **Calibration & Evaluation Issues:**\n  * **Zero Candidate Scoring:** The evaluation summary shows `scoredCandidatePredictions: 0` and a `pairedSample` of `0`, meaning candidate models are completely unevaluated against the baseline.\n  * **Unscored Backlog:** There are 50 `unscoredPredictions` out of 250 `validPregamePredictions` that have not been reconciled with final outcomes.\n  * **Probability Distribution:** The baseline probabilities in the recent NFL forecasts tightly cluster near a coin-flip (ranging from $0.418$ to $0.606$), but without matched outcome data in this dataset, empirical calibration cannot be verified."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   The `learningBySport` object lists data only for `nba` ($n=99$) and `nhl` ($n=101$), completely omitting any tracking or record for `nfl`. However, the `recentForecasts` array exclusively contains NFL games (`nfl:401873104` through `nfl:401873108`), creating a direct contradiction between the sport-specific learning metrics and the active forecast logs.\n*   **Missing Lineup/Injury Data:** \n    *   The evidence contains no fields, metadata, or indicators regarding player lineups, injuries, roster statuses, or health reports for any of the sports or games listed.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** `scoredCandidatePredictions` is `0` alongside a paired sample size of `0`, meaning the candidate model has generated zero scorable outputs despite 200 saved final outcomes. \n    *   **Unscored Backlog:** There are 50 `unscoredPredictions` out of 250 `validPregamePredictions`, indicating a bottleneck or failure in matching saved forecasts to final outcomes.\n    *   **Promotion Ineligibility:** Both tracked sports (`nba` and `nhl`) are explicitly flagged as `promotionEligible: false`, pointing to a failure to meet performance or sample thresholds required for model promotion."
     },
     "groq": {
       "status": "error",
