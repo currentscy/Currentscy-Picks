@@ -37,4 +37,28 @@ class UFCPipelineTests(unittest.TestCase):
         result=collect(["Test Fighter"],fetcher=fail)
         self.assertTrue(result["failures"])
         self.assertEqual(result["quality"]["fighterCount"],0)
+    def test_historical_mirror_count_columns_and_rates(self):
+        import datetime as dt
+        from ufc_fighter_pipeline import historical_profiles
+        event="UFC Test Event"
+        bout="Test Fighter vs. Other Fighter"
+        common={"EVENT":event,"BOUT":bout,"ROUND":"Round 1"}
+        stats=[
+            dict(common,FIGHTER="Test Fighter",**{"SIG. STR.":"10 of 20","SIG. STR. %":"50%","TD":"1 of 2","TD %":"50%","SUB.ATT.":"0","HEAD":"5 of 10","BODY":"3 of 6","LEG":"2 of 4"}),
+            dict(common,FIGHTER="Other Fighter",**{"SIG. STR.":"5 of 10","SIG. STR. %":"50%","TD":"0 of 2","TD %":"0%","SUB.ATT.":"1","HEAD":"3 of 6","BODY":"1 of 2","LEG":"1 of 2"})
+        ]
+        files={
+            "ufc_event_details.csv":[{"EVENT":event,"DATE":"January 01, 2026"}],
+            "ufc_fighter_details.csv":[{"FIRST":"Test","LAST":"Fighter","URL":URL}],
+            "ufc_fight_results.csv":[{"EVENT":event,"BOUT":bout,"ROUND":"1","TIME":"5:00","TIME FORMAT":"3 Rnd (5-5-5)"}],
+            "ufc_fight_stats.csv":stats
+        }
+        result=historical_profiles(["Test Fighter"],reader=files.__getitem__,now=dt.datetime(2026,2,1,tzinfo=dt.timezone.utc))
+        self.assertEqual(len(result),1)
+        metrics=result[0]["metrics"]
+        self.assertAlmostEqual(metrics["strikesLandedPerMinute"],2)
+        self.assertAlmostEqual(metrics["strikesAbsorbedPerMinute"],1)
+        self.assertAlmostEqual(metrics["takedownsPer15"],3)
+        self.assertAlmostEqual(metrics["takedownDefense"],1)
+        self.assertAlmostEqual(metrics["strikingAccuracy"],0.5)
 if __name__=="__main__":unittest.main()
