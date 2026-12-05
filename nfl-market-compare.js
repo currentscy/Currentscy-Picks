@@ -47,6 +47,11 @@ function marketPrice(m,side='yes'){
  const x=Number(side==='yes'?m.yes_ask_dollars:m.no_ask_dollars);
  return Number.isFinite(x)&&x>0&&x<1?x:null;
 }
+function availableLines(p,fixture,markets){
+ const series=SERIES[p.metric];if(!series||!fixture||!Array.isArray(markets))return [];
+ const f={date:fixture.date,awayAbbr:fixture.awayAbbr,homeAbbr:fixture.homeAbbr,name:p.name};
+ return [...new Set(markets.filter(m=>validFixture(m,f,series)&&hasFullPlayer(m,f)&&marketPrice(m)!==null).map(m=>numericStrike(marketText(m))).filter(x=>Number.isInteger(x)&&x>0))].sort((a,b)=>a-b);
+}
 function matchPlayerStat(p,fixture,markets){
  const series=SERIES[p.metric];
  if(!series||!Array.isArray(markets)||!fixture)return null;
@@ -75,7 +80,7 @@ function matchTD(p,fixture,markets,kind='anytime'){
  return ask===null?null:{ticker:match[0].ticker,ask,side:'YES',source:'Kalshi',
   updated:match[0].updated_time||null};
 }
-const api={SERIES,KNOWN_TD,pacificDay,dateToken,matchPlayerStat,matchTD,numericStrike};
+const api={SERIES,KNOWN_TD,pacificDay,dateToken,matchPlayerStat,matchTD,numericStrike,availableLines};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.NFLMarketCompare=api;
 })(typeof window!=='undefined'?window:globalThis);

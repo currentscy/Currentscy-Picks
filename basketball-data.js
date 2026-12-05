@@ -138,7 +138,7 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  }));
  const quotes=await quotesPromise;
  const selectedResult=root.BasketballPicks.select({
-  sport,fixtures:selected.fixtures,teams:data,injuries,markets:quotes.markets,now:Date.now(),max:10
+  sport,fixtures:selected.fixtures,teams:data,injuries,markets:quotes.markets,now:Date.now(),max:10,matchupOnly:options.matchupOnly===true
  });
  return {...selectedResult,status:'ready',totalGames:selected.all,
   scannedGames:selected.fixtures.length,partial:selected.partial,

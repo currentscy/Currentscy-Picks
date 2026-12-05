@@ -113,11 +113,11 @@ function bestMarket(candidate,markets){
   ask,updatedAt:market.updated_time||null,series,
   historicalGap:candidate.rate-ask}; // empirical gap, NOT proven expected value
 }
-function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now()}){
+function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now(),matchupOnly=false}){
  // NCAA player analysis is box-score-only: no Kalshi over/under recommendations.
  if(sport==='ncaab')return {picks:[],qualified:0,mode:'college-player-statistics-only'};
  if(!LINES[sport])return {picks:[],qualified:0};
- const pool=[],minGames=sport==='nba'?8:7;
+ const pool=[],minGames=sport==='nba'?(matchupOnly?7:8):7;
  for(const fixture of fixtures||[]){
   if(!Number.isFinite(Date.parse(fixture.date))||Date.parse(fixture.date)<=now)continue;
   for(const side of [{id:fixture.awayId,opponentId:fixture.homeId},{id:fixture.homeId,opponentId:fixture.awayId}]){
@@ -150,14 +150,15 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
      if(values.length<minGames)continue;
      const avg=values.reduce((a,b)=>a+b,0)/values.length;
      const last5=values.slice(0,5);
-     for(const line of LINES[sport][metric]){
+     const bounds=LINES[sport][metric],lines=matchupOnly?Array.from({length:bounds[bounds.length-1]-bounds[0]+1},(_,i)=>bounds[0]+i):bounds;
+     for(const line of lines){
       for(const direction of ['over','under']){
        const successes=values.filter(v=>direction==='over'?v>=line:v<line).length;
        const recentHit=last5.filter(v=>direction==='over'?v>=line:v<line).length;
-       if(successes/values.length<.8||recentHit<4)continue;
+       if(successes/values.length<(matchupOnly?.7:.8)||recentHit<(matchupOnly?3:4))continue;
        // Avoid trivial lines far from the observed production distribution.
-       if(direction==='over'&&(line<Math.max(1,avg*.76)||line>avg*1.12))continue;
-       if(direction==='under'&&(line>avg*1.27+2||line<avg*.72))continue;
+       if(direction==='over'&&(line<Math.max(1,avg*(matchupOnly?.65:.76))||line>avg*1.12))continue;
+       if(direction==='under'&&(line>avg*(matchupOnly?1.4:1.27)+2||line<avg*.72))continue;
        const matches=logs.filter(l=>String(l.opponentId)===String(side.opponentId));
        const h2h=matches.length?matches.filter(l=>{
         const v=metric==='pra'?l.pts+l.reb+l.ast:l[metric];
@@ -184,7 +185,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
         mean:avg,sample:values.length,hit:successes,rate:successes/values.length,
         recentHit,recentSample:last5.length,lowerBound:strong,
         h2hGames:matches.length,h2hHits:h2h,minutes:minutesMean,
-        score,questionable:!!flagged,availability:reported?.status||'Not confirmed',
+        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
         matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
        candidate.market=bestMarket(candidate,markets);
        if(candidate.market)candidate.score+=Math.max(-.06,Math.min(.06,candidate.market.historicalGap*.18));

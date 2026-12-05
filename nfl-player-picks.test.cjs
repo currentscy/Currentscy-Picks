@@ -122,3 +122,5 @@ test('Wilson confidence bound remains below observed rate',()=>{
  assert.ok(wilson(8,10)<.8);
  assert.ok(wilson(10,10)<1);
 });
+
+test('matchup WR1 four receptions and market lines do not change standard picks',()=>{const a=team('A',[athlete('w','WR',{recYds:62,receptions:4,targets:7})]),side=entry('A',depth('WR',['w']));const input={now:NOW,fixtures:[event],teams:new Map([['A',a],['B',quiet]]),personnel:{[event.id]:{teams:[side,entry('B',[])]}}};assert.ok(!candidates(input).pool.some(x=>x.metric==='receptions'));const result=candidates({...input,matchupOnly:true,linesFor:p=>p.metric==='recYds'?[45,55]:[4]});assert.ok(result.pool.some(x=>x.metric==='receptions'&&x.threshold===4));assert.ok(result.pool.some(x=>x.metric==='recYds'&&x.threshold===55));assert.equal(RULES.WR1[1][1],5)});
