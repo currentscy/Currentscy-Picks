@@ -2297,6 +2297,7 @@ function refreshSoccerGameLearning(){
  window.SoccerLiveLearning.load(()=>{if(state.page==='game'&&state.sport==='soccer'&&state.tab==='Prediction')render()},true);
 }
 setInterval(refreshSoccerGameLearning,120000);
+setInterval(()=>{if(!document.hidden&&state.page==='game'&&state.sport==='soccer'){const g=(scheduleCache.soccer||[]).find(x=>String(x.id)===String(state.game));loadSoccerEvidenceForGame(g,soccerLeague)}},120000);
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden){refreshNFLWeekAfterFinal();refreshNFLGameLearning();refreshSoccerGameLearning();}
 });

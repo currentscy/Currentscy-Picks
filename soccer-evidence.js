@@ -62,7 +62,7 @@ function compare(p,ev){
  return {model,market:q,diff,side,maxGap:max,material:max>.15};
 }
 function corroboration(p,ev){const c=compare(p,ev);if(!c?.material)return true;const side=c.side,opp=side==='home'?'away':'home',a=ev?.history?.[side]?.xg,h=ev?.history?.[opp]?.xg;return !!(side!=='draw'&&ev?.lineups?.away?.players?.length===11&&ev?.lineups?.home?.players?.length===11&&a?.n>=3&&h?.n>=3&&(a.for+h.against-h.for-a.against)/2>=.25)}
-function validEvidence(g,ev,now=Date.now()){const s=sides(g),at=stamp(ev?.observedAt);return !!(s&&ev&&String(ev.gameId)===String(g.id)&&ev.kickoff===g.date&&ev.awayId===String(s.away.id)&&ev.homeId===String(s.home.id)&&finite(at)&&at<=now&&at<stamp(g.date))}
+function validEvidence(g,ev,now=Date.now()){const s=sides(g),at=stamp(ev?.observedAt);return !!(s&&ev&&String(ev.gameId)===String(g.id)&&stamp(ev.kickoff)===stamp(g.date)&&ev.awayId===String(s.away.id)&&ev.homeId===String(s.home.id)&&finite(at)&&at<=now&&at<stamp(g.date))}
 function render(g,p,ev){
  if(!validEvidence(g,ev))return '';
  const s=sides(g),c=compare(p,ev),pct=x=>Math.round(100*x)+'%',row=(k,a,b)=>'<div class="v328-row"><strong>'+esc(a)+'</strong><span>'+esc(k)+'</span><strong>'+esc(b)+'</strong></div>';

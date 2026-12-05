@@ -1,0 +1,24 @@
+name: Soccer pregame evidence refresh
+on:
+  schedule:
+    - cron: '10,40 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: soccer-pregame-evidence
+  cancel-in-progress: false
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/soccer-evidence.test.cjs
+      - run: node scripts/soccer-evidence.cjs
+      - run: python scripts/publish-research-ledger.py

@@ -26,4 +26,13 @@ async function collect(league,games){
  }));
  fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,league,day,generatedAt:new Date().toISOString(),games:{...old,...out}})+'\n');console.log(JSON.stringify({league,fixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,lineups:Object.values(out).filter(x=>x.lineups?.away&&x.lineups?.home).length,xg:Object.values(out).filter(x=>x.history.away.xg&&x.history.home.xg).length}));return out;
 }
-module.exports={collect};
+async function refreshNearKickoff(){
+ const now=Date.now(),day=dayKey(now),end=now+2*3600000,dates=[...new Set([new Date(now),new Date(end)].map(x=>x.toISOString().slice(0,10).replace(/-/g,'')))];
+ for(const league of Object.keys(E.SERIES)){
+  try{const found=new Map();for(const date of dates){const v=await json(BASE+league+'/scoreboard?dates='+date+'&limit=500');for(const e of v.events||[]){const kick=Date.parse(e.date);if(!e.id||!Number.isFinite(kick)||kick<=now||kick>end||dayKey(e.date)!==day||e.status?.type?.completed||e.status?.type?.state!=='pre')continue;const g={id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors||[]};if(E.sides(g))found.set(g.id,g)}}
+   if(found.size)await collect(league,[...found.values()]);
+  }catch(err){console.warn('Pregame refresh '+league+': '+err.message)}
+ }
+}
+if(require.main===module)refreshNearKickoff().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={collect,refreshNearKickoff};
