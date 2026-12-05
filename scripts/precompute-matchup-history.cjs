@@ -3,11 +3,20 @@ const ROOT=path.join(__dirname,'..'),now=Date.now(),end=now+48*3600000,cache=new
 const BASE={nfl:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/',nba:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/'};
 const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
 function get(url){if(!cache.has(url))cache.set(url,(async()=>{try{const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}});if(!r.ok)return null;return await r.json()}catch{return null}})());return cache.get(url)}
+async function rosterPositions(base,id){
+ const roster=await get(base+'teams/'+encodeURIComponent(id)+'/roster'),positions=new Map();
+ for(const group of roster?.athletes||[])for(const a of Array.isArray(group.items)?group.items:group.id?[group]:[]){const id=String(a.id||''),pos=a.position?.abbreviation;if(!id||!pos)continue;if(positions.has(id)&&positions.get(id)!==pos)positions.set(id,null);else positions.set(id,pos)}
+ return positions
+}
 async function history(sport,g,t){const base=BASE[sport],kick=Date.parse(g.date),d=new Date(kick),year=d.getUTCFullYear(),season=sport==='nfl'?year-(d.getUTCMonth()<3?1:0):year+(d.getUTCMonth()>=6?1:0),data=await get(base+'teams/'+encodeURIComponent(t.id)+'/schedule?season='+season+(sport==='nfl'?'&seasontype=2':''));
  const past=[...new Map((data?.events||[]).filter(e=>{const c=e.competitions?.[0],s=H.sides(e);return s&&e.id&&(String(s.away.id)===String(t.id)||String(s.home.id)===String(t.id))&&(c?.status?.type?.completed===true||e.status?.type?.completed===true)&&Date.parse(e.date)<now&&Date.parse(e.date)<kick}).map(e=>[String(e.id),e])).values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,sport==='nfl'?10:12);
  const parse=sport==='nba'?B.parseBox:(sum,id)=>N.parseBox(sum).find(x=>x.teamId===String(id))?.players||[];
- const games=[];for(let i=0;i<past.length;i+=5){const rows=await Promise.all(past.slice(i,i+5).map(async e=>H.historyRecord(sport,e,await get(base+'summary?event='+encodeURIComponent(e.id)),String(t.id),parse,now,kick)));games.push(...rows.filter(Boolean))}
- if(sport==='nfl'&&games.some(r=>r.players.some(p=>!p.pos))){const roster=await get(base+'teams/'+encodeURIComponent(t.id)+'/roster'),positions=new Map();for(const group of roster?.athletes||[])for(const a of Array.isArray(group.items)?group.items:group.id?[group]:[])if(a.id&&a.position?.abbreviation)positions.set(String(a.id),a.position.abbreviation);for(const r of games)for(const p of r.players)if(!p.pos&&positions.has(String(p.id)))p.pos=positions.get(String(p.id))}
+ const games=[];for(let i=0;i<past.length;i+=5){const rows=await Promise.all(past.slice(i,i+5).map(async e=>{
+  const sum=await get(base+'summary?event='+encodeURIComponent(e.id));if(sport!=='nfl')return H.historyRecord(sport,e,sum,String(t.id),parse,now,kick);
+  const side=H.sides(e);if(!side||!sum)return null;const teams=[side.away,side.home],mapped=new Map();
+  await Promise.all(teams.map(async team=>{const id=String(team.id),players=parse(sum,id);if(players.some(p=>!p.pos)){const lookup=await rosterPositions(base,id);for(const p of players)if(!p.pos&&lookup.get(String(p.id)))p.pos=lookup.get(String(p.id))}mapped.set(id,players)}));
+  return H.historyRecord(sport,e,sum,String(t.id),(_,id)=>mapped.get(String(id))||[],now,kick);
+ }));games.push(...rows.filter(Boolean))}
  return {id:String(t.id),name:t.displayName,games}
 }
 async function main(){for(const sport of ['nfl','nba']){const rows=new Map();for(const day of [...new Set([code(now),code(now+86400000),code(end)])]){const x=await get(BASE[sport]+'scoreboard?dates='+day+'&limit=100');for(const e of x?.events||[]){const s=H.sides(e),kick=Date.parse(e.date);if(s&&e.id&&kick>now&&kick<=end&&e.status?.type?.state==='pre')rows.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions[0].competitors})}}

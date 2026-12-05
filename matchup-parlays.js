@@ -32,11 +32,11 @@ function summary(p){
  else if(finite(p.usageMean))out.push(f(p.usageMean)+' '+({targets:'targets',passAtt:'pass attempts',rushAtt:'carries'}[p.usageMetric]||'usage')+'/game');
  else if(finite(p.minutes))out.push(f(p.minutes)+' minutes/game');
  if(finite(p.opponentAllowed)&&p.opponentGames>=5){const unit={recYds:'receiving yds',rushYds:'rushing yds',passYds:'passing yds',receptions:'receptions',passCmp:'completions',pts:'points',reb:'rebounds',ast:'assists',threes:'threes',pra:'PRA'}[p.metric]||p.metric;
- out.push((p.opponent||'Opponent')+' allows '+f(p.opponentAllowed)+' '+unit+'/game to '+(p.opponentPosition||p.position)+'s as a group ('+p.opponentGames+' games)');}
+ out.push((p.opponent||'Opponent')+' allows '+f(p.opponentAllowed)+' '+unit+'/game to '+(p.opponentPosition?({G:'guards',F:'forwards',C:'centers'}[p.opponentPosition]||p.opponentPosition+'s'):p.position+'s')+' as a group ('+p.opponentGames+' games)');}
  if(p.h2hGames>=2&&finite(p.h2hHits))out.push('Prior opponent: '+p.h2hHits+'/'+p.h2hGames);
  return out;
 }
-function roleLabel(p){return p.receivingRole?.label||p.role||p.position||''}
+function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
 const api={rank,summary,roleLabel,key};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
