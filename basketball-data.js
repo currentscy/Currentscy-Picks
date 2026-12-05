@@ -81,7 +81,7 @@ async function collectTeam(sport,fixture,teamId,startTime,progress){
    const sides=e.competitions?.[0]?.competitors||[];
    const opponent=sides.find(c=>String(c.team?.id)!==String(teamId));
    progress('report');
-   return {date:e.date,opponentId:String(opponent?.team?.id||''),players};
+   return {date:e.date,gameId:String(e.id),opponentId:String(opponent?.team?.id||''),players,allowed:root.CurrentscyMatchupHistory?.allowed(root.BasketballPicks.parseBox(sum,opponent?.team?.id),'nba')||{}};
   }catch{progress('report');return null}
  }));
  return {id:String(teamId),name:fixture.names[teamId]||'Team',games:records.filter(Boolean)};
@@ -122,7 +122,7 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  };
  const quotesPromise=sport==='nba'?markets(options.matchupOnly?selected.fixtures[0].date:Date.now()):Promise.resolve({status:'not-listed',markets:[]});
  // Injury reports are looked up by the actual fixture ID, not team-season averages.
- const gameIssues=await Promise.all(selected.fixtures.map(async f=>{
+ const gameIssues=Promise.all(selected.fixtures.map(async f=>{
   try{
    const sum=await request(BASE+ROUTES[sport]+'/summary?event='+encodeURIComponent(f.id),0);
    injuries[f.id]=parseGameInjuries(sum,f);injuryChecked[f.id]=Array.isArray(sum.injuries);
@@ -131,11 +131,12 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  // All teams have a separate tracked source result. Missing teams are excluded.
  await Promise.all(work.map(async w=>{
   try{
-   const result=await collectTeam(sport,w.fixture,w.id,seasonStart(sport,w.fixture.date),progress);
+   const result=options.matchupOnly&&options.history?.find(t=>String(t.id)===String(w.id))||await collectTeam(sport,w.fixture,w.id,seasonStart(sport,w.fixture.date),progress);
    if(result.games.length)data.set(w.id,result);
   }catch{}
   teamsChecked++;progress('team');
  }));
+ await gameIssues;
  const quotes=await quotesPromise;
  const selectedResult=root.BasketballPicks.select({
   sport,fixtures:selected.fixtures,teams:data,injuries,markets:quotes.markets,now:Date.now(),max:10,matchupOnly:options.matchupOnly===true

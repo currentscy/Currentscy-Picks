@@ -112,6 +112,15 @@ function selectRules(pos,rank){
  if(pos==='TE')return RULES['TE'+Math.min(3,Math.max(1,rank))];
  return null;
 }
+// Historical target hierarchy is separate from official depth-chart slots.
+function receivingRoles(players,depth){
+ const rows=[...players.values()].filter(p=>position(p.pos)==='WR'&&depth.some(d=>d.pos==='WR'&&String(d.id)===String(p.id))).map(p=>({id:String(p.id),values:new Map(p.games.filter(g=>Number.isFinite(g.stats.targets)).map(g=>[g.date,g.stats.targets]))})).filter(p=>p.values.size>=7);
+ if(rows.length<2)return new Map();
+ const dates=[...rows[0].values.keys()].filter(d=>rows.every(p=>p.values.has(d)));if(dates.length<5)return new Map();
+ const ranked=rows.map(p=>({id:p.id,targets:dates.reduce((n,d)=>n+p.values.get(d),0)})).sort((a,b)=>b.targets-a.targets||a.id.localeCompare(b.id)),total=ranked.reduce((n,p)=>n+p.targets,0);
+ if(total<=0)return new Map();
+ return new Map(ranked.map((p,i)=>{const rank=ranked.findIndex(x=>x.targets===p.targets)+1,tied=ranked.filter(x=>x.targets===p.targets).length>1;return [p.id,{rank,tied,targetsPerGame:p.targets/dates.length,share:p.targets/total,games:dates.length,receivers:ranked.length,label:'WR usage '+(tied?'T':'')+rank}]}));
+}
 function candidates(input){
  const matchup=input.matchupOnly===true,minSample=matchup?7:8,minRate=matchup?.70:.80,minRecent=matchup?3:4;
  const fixtures=input.fixtures||[],teams=input.teams||new Map(),personnel=input.personnel||{},now=+new Date(input.now||Date.now());
@@ -146,6 +155,7 @@ function candidates(input){
     rec.games.push({date:g.date,stats:p.stats});
     if(!rec.pos)rec.pos=p.pos;
    }
+   const receiving=matchup?receivingRoles(playerIds,depth):new Map();
    for(const p of playerIds.values()){
     // A current verified depth-chart entry can supersede a roster list that
     // has not yet incorporated a newly elevated or activated player.
@@ -199,7 +209,7 @@ function candidates(input){
      pool.push({gameId:String(f.id),date:f.date,team:team.name,opponent:opp?.name||f.opponentName||'Opponent',teamId:pair.id,opponentId:pair.opponentId,
       playerId:p.id,name:p.name,position:pos,role:promoted?pos+rank+' → '+pos+role.effective+' opportunity':pos+rank,metric,label,threshold,promoted,originalRank:rank,effectiveRank:role.effective,
       hit:wins,sample:values.length,recentHit:recentWins,recentSample:latest.length,mean,score,lowerBound:lower,
-      opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,...(matchup?{matchupOnly:true,modelEstimate:(wins+1)/(values.length+2),modelCalibrated:false}:{}),
+      opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,...(matchup?{matchupOnly:true,modelEstimate:(wins+1)/(values.length+2),modelCalibrated:false,receivingRole:receiving.get(String(p.id))||null,depthRole:pos+rank}:{}),
       availability:flaggedThisWeek?'Questionable during this week · ranking reduced':'Matchup availability checked; participation not confirmed',
       source:'ESPN game-week injury report, team depth chart and completed game logs',
       depthVerified:true,questionableThisWeek:flaggedThisWeek,
@@ -217,7 +227,7 @@ function candidates(input){
  }
  return {picks,pool,qualified:pool.length,fixtures:fixtures.length,mode:'observed-frequency-ranking-not-calibrated'};
 }
-const api={RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules};
+const api={RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules,receivingRoles};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.NFLPlayerPicks=api;
 })(typeof window!=='undefined'?window:globalThis);

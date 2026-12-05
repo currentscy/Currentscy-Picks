@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'matchup-parlays.js'
+      - 'matchup-history.js'
       - 'scripts/matchup-parlays.test.cjs'
       - 'index.html'
       - 'basketball-data.js'
@@ -23,8 +24,8 @@ jobs:
           node-version: '22'
       - run: node --check matchup-parlays.js && node --check basketball-data.js
       - run: node --test scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
-      - run: git archive --format=zip --output=Currentscy-Picks-V4.2.10.zip HEAD
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.2.20.zip HEAD
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.2.10-Backup
-          path: Currentscy-Picks-V4.2.10.zip
+          name: Currentscy-Picks-V4.2.20-Backup
+          path: Currentscy-Picks-V4.2.20.zip

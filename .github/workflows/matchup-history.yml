@@ -1,0 +1,30 @@
+name: Matchup history precomputation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'matchup-history.js'
+      - 'scripts/precompute-matchup-history.cjs'
+      - '.github/workflows/matchup-history.yml'
+  schedule:
+    - cron: '15 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: matchup-history-precompute
+  cancel-in-progress: false
+jobs:
+  history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: node scripts/precompute-matchup-history.cjs
+      - run: python3 scripts/publish-research-ledger.py

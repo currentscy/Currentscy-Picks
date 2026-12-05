@@ -117,6 +117,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
  // NCAA player analysis is box-score-only: no Kalshi over/under recommendations.
  if(sport==='ncaab')return {picks:[],qualified:0,mode:'college-player-statistics-only'};
  if(!LINES[sport])return {picks:[],qualified:0};
+ const positional=root.CurrentscyMatchupHistory||(typeof require==='function'?require('./matchup-history.js'):null);
  const pool=[],minGames=sport==='nba'?(matchupOnly?7:8):7;
  for(const fixture of fixtures||[]){
   if(!Number.isFinite(Date.parse(fixture.date))||Date.parse(fixture.date)<=now)continue;
@@ -176,6 +177,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
        const usage=minutesMean===null?-.02:Math.min(.04,Math.max(-.04,(minutesMean-(sport==='nba'?26:26))*.004));
        const score=.65*strong+.22*recent+.10*(Math.min(1.4,avg/Math.max(1,line))/1.4)
         +adjusted+usage-(flagged?.18:0)+(matches.length>=2&&h2h===matches.length?.025:0);
+       const group=matchupOnly?positional?.position(p.position):null,opRows=group?(teams.get(String(side.opponentId))?.games||[]).filter(g=>Number.isFinite(g.allowed?.[group+':'+metric])).slice(0,10):[],opAllowed=opRows.length>=5?opRows.reduce((sum,g)=>sum+g.allowed[group+':'+metric],0)/opRows.length:null;
        const candidate={sport,gameId:String(fixture.id),date:fixture.date,
         teamId:String(side.id),opponentId:String(side.opponentId),
         team:team.name,opponent:teams.get(String(side.opponentId))?.name||'Opponent',
@@ -185,7 +187,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
         mean:avg,sample:values.length,hit:successes,rate:successes/values.length,
         recentHit,recentSample:last5.length,lowerBound:strong,
         h2hGames:matches.length,h2hHits:h2h,minutes:minutesMean,
-        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
+        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
         matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
        candidate.market=bestMarket(candidate,markets);
        if(candidate.market)candidate.score+=Math.max(-.06,Math.min(.06,candidate.market.historicalGap*.18));
