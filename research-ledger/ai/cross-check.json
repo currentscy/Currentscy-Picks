@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T22:14:52.751290+00:00",
+  "generatedAt": "2026-12-05T22:19:57.042347+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided (probabilities fall within the standard 0 to 1 range).\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, scratch, or injury data whatsoever for any of the listed NBA or NHL games.\n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), making it impossible to evaluate predictive accuracy or calibration against actual outcomes. \n    *   There is a tracking gap: while there are 264 saved forecasts, only 209 have saved final outcomes, leaving 55 unscored predictions."
+      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, though timestamps project into the future (December 2026).\n*   **Missing Lineup/Injury Data:** The entire dataset lacks any roster, lineup, or injury data fields. \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning model calibration cannot yet be verified or evaluated.\n    *   There is a discrepancy in sample tracking: `savedForecasts` shows 264, but the sum of sport-specific samples ($101 \\text{ NBA} + 108 \\text{ NHL} = 209$) only accounts for the 209 scored final outcomes, leaving 55 unscoped records unaccounted for in the sport breakdown."
     },
     "groq": {
       "status": "error",
