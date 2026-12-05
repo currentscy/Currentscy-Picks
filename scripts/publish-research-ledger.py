@@ -81,6 +81,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith(('matchup-decisions/predictions/','matchup-decisions/results/','matchup-decisions/reviews/','matchup-decisions/market-results/')) or relative.startswith('pick-audit/predictions/') or relative.startswith('pick-audit/results/') or relative.startswith('pick-audit/postgame-reviews/'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
+ if relative.startswith('upsets/') and isinstance(theirs,dict) and theirs.get('entries'):return remote,'existing-upset-board'
  if relative.startswith('weekly/nfl/') and isinstance(theirs,dict) and theirs.get('entries'):return remote,'existing-weekly-nfl-board'
  if relative in IMMUTABLE:
   merged=merge_immutable(theirs,ours,IMMUTABLE[relative])

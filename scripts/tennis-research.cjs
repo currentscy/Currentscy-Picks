@@ -1,6 +1,6 @@
 /* Scheduled tennis collection using existing ESPN scoreboard and research publisher. */
 const fs=require('node:fs'),path=require('node:path'),M=require('../ai-core/tennis.js'),S=require('../ai-core/tennis-sources.js'),D=require('../ai-core/tennis-daily.js');
-const audit=require('./pick-audit.cjs');
+const audit=require('./pick-audit.cjs'),upset=require('./upset-picks.cjs');
 const root=path.join(__dirname,'../research-ledger/tennis');fs.mkdirSync(root,{recursive:true});
 const read=(file,fallback)=>{try{return JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))}catch(e){if(e.code==='ENOENT')return fallback;throw e}};
 const write=(file,value)=>{const p=path.join(root,file),tmp=p+'.tmp';fs.writeFileSync(tmp,JSON.stringify(value)+'\n');fs.renameSync(tmp,p)};
@@ -24,6 +24,7 @@ async function main(){
  const settled=new Set(outcomes.map(x=>x.forecastId||x.matchId+'|4.1.5-tennis-1')),byId=new Map(all.map(m=>[m.id,m]));
  for(const f of forecast){const m=byId.get(f.matchId);if(!m?.completed||settled.has(f.forecastId||f.matchId+'|'+f.version)||Date.parse(f.asOf)>=m.stamp||!f.target.ids.every(i=>m.ids.includes(i)))continue;outcomes.push({forecastId:f.forecastId||f.matchId+'|'+f.version,matchId:m.id,observedAt:asOf,source:m.source,actualWinner:m.winner===null?null:m.ids[m.winner],actualSets:m.sets,ids:m.ids,exceptional:m.exceptional,stamp:m.stamp});settled.add(f.forecastId||f.matchId+'|'+f.version)}
  const priorDaily=read('daily-top.json',null);if((!D.current(priorDaily,now)||!priorDaily.entries.length)&&D.day(Date.now())===D.day(now)&&Object.values(health).every(h=>h.dailyOK&&h.successfulRanges>0)){const models=[];for(const m of dailyRows){const saved=forecast.find(f=>f.matchId===m.id&&f.version===M.VERSION&&Date.parse(f.asOf)<m.stamp&&f.target?.ids?.every((id,i)=>id===m.ids[i]));if(saved){models.push(saved);continue}if(m.completed||m.stamp<=now)continue;const p=M.build(m,all.filter(x=>x.id.startsWith(m.id.split(':')[0]+':')),now);if(p.winner!==null){models.push(p);const key=m.id+'|'+M.VERSION;if(!seen.has(key)){forecast.push(p);seen.add(key)}}}write('daily-top.json',D.build(models,now));}
+ await upset.tennis(forecast.filter(f=>f.version===M.VERSION)).catch(e=>console.warn('Upset publication:',e.message));
  write('forecasts.json',forecast);write('outcomes.json',outcomes);audit.tennisBoard(read('daily-top.json',null),forecast.filter(f=>f.version===M.VERSION));
  const current=forecast.filter(f=>f.version===M.VERSION);const report={...M.evaluate(current,all),backtest:{atp:M.backtest(all.filter(m=>m.id.startsWith('tennis/atp:')),240),wta:M.backtest(all.filter(m=>m.id.startsWith('tennis/wta:')),240)},calibration:M.calibration(current,all)};write('evaluation.json',{observedAt:asOf,...report});write('health.json',{observedAt:asOf,tours:health,secondary:{rows:secondary.length,error:secondaryError,source:S.SOURCE},model:M.VERSION,forecastCount:forecast.length,outcomeCount:outcomes.length});
  console.log(JSON.stringify({health,report}));if(Object.values(health).every(h=>!h.successfulRanges))process.exitCode=1;

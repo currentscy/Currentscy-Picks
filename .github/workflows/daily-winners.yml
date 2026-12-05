@@ -4,6 +4,10 @@ on:
     branches: [main]
     paths:
       - 'scripts/daily-winners.cjs'
+      - 'scripts/upset-picks.cjs'
+      - 'scripts/upset-picks.test.cjs'
+      - 'upset-picks.js'
+      - 'upset-ui.js'
       - 'scripts/daily-winners.test.cjs'
       - 'nfl-winner-evidence.js'
       - 'tactical-comparison.js'
@@ -39,18 +43,18 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs scripts/pick-audit.test.cjs
+      - run: node --test scripts/upset-picks.test.cjs scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs scripts/pick-audit.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_nfl_tactical_data.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py' -v
-      - name: Package V4.2.18 source backup
+      - name: Package V4.2.27 source backup
         if: github.event_name == 'push'
-        run: git archive --format=zip --output=Currentscy-Picks-V4.2.18.zip HEAD
+        run: git archive --format=zip --output=Currentscy-Picks-V4.2.27.zip HEAD
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
-          name: Currentscy-Picks-V4.2.18-Backup
-          path: Currentscy-Picks-V4.2.18.zip
+          name: Currentscy-Picks-V4.2.27-Backup
+          path: Currentscy-Picks-V4.2.27.zip
   daily:
     needs: validate
     runs-on: ubuntu-latest
