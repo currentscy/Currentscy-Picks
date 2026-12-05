@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-05T19:56:29.012717+00:00",
+  "asOf": "2026-12-05T20:50:58.320200+00:00",
   "pipeline": {
     "stage1Events": 168,
     "stage2Games": 168,
@@ -10,13 +10,34 @@
     "unifiedEventHistory": 1786,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 264,
-    "ESPNFinalOutcomes": 206,
-    "stage3Scored": 206,
-    "stage4Scored": 206
+    "ESPNFinalOutcomes": 208,
+    "stage3Scored": 208,
+    "stage4Scored": 208
   },
   "verification": {
     "sameProviderGamesCompared": 124,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "ncaa-football:401858318",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "ncaa-football:401869536",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892859",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892860",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
