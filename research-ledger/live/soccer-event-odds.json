@@ -1,13 +1,13 @@
 {
   "eng.1": {
     "available": false,
-    "completedSample": 38,
+    "completedSample": 39,
     "reason": "Less than 40 completed matches with event-level coverage",
     "redGames": 5
   },
   "esp.1": {
     "available": false,
-    "completedSample": 36,
+    "completedSample": 37,
     "reason": "Less than 40 completed matches with event-level coverage",
     "redGames": 6
   },
@@ -19,13 +19,13 @@
   },
   "ger.1": {
     "available": false,
-    "completedSample": 29,
+    "completedSample": 33,
     "reason": "Less than 40 completed matches with event-level coverage",
-    "redGames": 3
+    "redGames": 4
   },
   "ita.1": {
     "available": false,
-    "completedSample": 37,
+    "completedSample": 39,
     "reason": "Less than 40 completed matches with event-level coverage",
     "redGames": 3
   },
@@ -42,10 +42,15 @@
     "redGames": 0
   },
   "uefa.europa": {
-    "available": false,
-    "completedSample": 35,
-    "reason": "Less than 40 completed matches with event-level coverage",
-    "redGames": 6
+    "available": true,
+    "completedSample": 51,
+    "fraction": 0.1569,
+    "interval95": [
+      0.0817,
+      0.2801
+    ],
+    "redGames": 8,
+    "scope": "observed red cards per completed match, not a named player's future red card odds"
   },
   "usa.1": {
     "available": true,
