@@ -23,11 +23,13 @@ function finalFrom(p,boards,now=Date.now()){
    if(/cancel|abandon|walkover|withdraw|retir|disqualif|no.contest|default/i.test(desc))return {status:'void',actualWinnerId:null,actual:null,source:url,detail:desc.slice(0,160)};
    if(state.completed!==true)continue;
    const scores=Object.fromEntries(competitors.map((x,i)=>[ids[i],numeric(x.score)])),hasScores=Object.values(scores).every(finite);
+   if(p.scope.startsWith('soccer:')&&(!hasScores||p.sides.some(side=>!competitors.some((x,i)=>ids[i]===side.id&&x.homeAway===side.side))))continue;
    const flagged=competitors.map((x,i)=>x.winner===true?ids[i]:null).filter(Boolean);
    let winner=flagged.length===1?flagged[0]:null;
    if(!special&&hasScores){const [a,b]=ids;const byScore=scores[a]===scores[b]?null:scores[a]>scores[b]?a:b;if(winner&&winner!==byScore)continue;winner=byScore;}
    if(!winner&&(special||!hasScores))continue;
-   return {status:winner===p.winnerId?'hit':'miss',actualWinnerId:winner,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160)};
+   const actualOutcome=p.scope.startsWith('soccer:')&&!winner?'draw':winner;
+   return {status:actualOutcome===p.winnerId?'hit':'miss',actualWinnerId:winner,actualOutcome,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160)};
   }
  }
  return null;
@@ -59,11 +61,14 @@ function makeReview(p,r,summary){
  const prediction=p.winner,actual=r.actual? p.sides.map(x=>x.name+' '+r.actual[x.id]).join(' – '):null;
  const parts=[r.status==='hit'?prediction+' won as predicted.':winner?prediction+' was predicted; '+winner+' actually won.':prediction+' was predicted; the game ended in a draw.'];
  if(actual)parts.push('Final: '+actual+'.');
+ if(p.scope.startsWith('soccer:')&&finite(p.outcomeModel?.draw))parts.push('Pregame draw model: '+Math.round(p.outcomeModel.draw*100)+'% (uncalibrated).');
+ if(p.projected&&typeof p.projected==='object'&&r.actual)parts.push(p.sides.every(x=>p.projected[x.id]===r.actual[x.id])?'Exact score hit.':'Exact score missed.');
  if(r.detail&&p.scope==='ufc')parts.push('Official result: '+r.detail+'.');
  const evidence=statReasons(p,r,summary);if(evidence.length)parts.push('Observed winner advantages: '+evidence.join('; ')+'.');
  const aligned=(p.factors||[]).filter(f=>f.favors===r.actualWinnerId),opposed=(p.factors||[]).filter(f=>f.favors!==r.actualWinnerId);
  if(aligned.length)parts.push('Pregame signals aligned: '+aligned.map(x=>x.label).join(', ')+'.');
  if(opposed.length)parts.push('Signals that did not align: '+opposed.map(x=>x.label).join(', ')+'.');
+ if(p.scope.startsWith('soccer:')&&r.actualOutcome==='draw'&&r.status==='miss')parts.push('Review draw-risk and finishing assumptions; draw alone does not establish a tactical cause.');
  if(r.status==='miss'&&!evidence.length)parts.push('The result identifies a failed forecast; the decisive tactical cause is not verified.');
  else if(evidence.length)parts.push('Observed differences do not prove causation.');
  return parts.join(' ');
@@ -84,12 +89,14 @@ function target(rows){
 }
 function report(predictions,results,now=Date.now()){
  const by=new Map(results.map(r=>[r.id,r])),scopes={};
- for(const p of predictions){const r=by.get(p.id),x={...p,status:r?.status||'pending',actual:r?.actual||null,review:r?.review||null,actualWinnerId:r?.actualWinnerId||null};(scopes[p.scope]||=[]).push(x)}
+ for(const p of predictions){const r=by.get(p.id),x={...p,status:r?.status||'pending',actual:r?.actual||null,review:r?.review||null,actualWinnerId:r?.actualWinnerId||null,actualOutcome:r?.actualOutcome||null};(scopes[p.scope]||=[]).push(x)}
  const out={};for(const [scope,rows] of Object.entries(scopes)){
   const top=rows.filter(r=>r.kind==='top'),matchup=rows.filter(r=>r.kind==='matchup'),unique=new Map();
   for(const r of [...matchup,...top])if(['hit','miss'].includes(r.status)&&r.actualWinnerId)unique.set(r.gameId+'|'+r.kickoff,r);
   const signals=new Map();for(const r of unique.values())for(const f of r.factors||[]){if(!f.favors)continue;const s=signals.get(f.label)||{label:f.label,n:0,correct:0};s.n++;s.correct+=Number(f.favors===r.actualWinnerId);signals.set(f.label,s)}
-  out[scope]={top:counts(top),matchup:counts(matchup),factors:[...signals.values()].map(s=>({...s,accuracy:s.correct/s.n})).sort((a,b)=>b.n-a.n||b.accuracy-a.accuracy),target:target(top),recent:rows.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)||Number(b.kind==='top')-Number(a.kind==='top')).slice(0,100).map(({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion})=>({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion}))};
+  const exact=top.filter(r=>['hit','miss'].includes(r.status)&&r.actual&&r.projected&&typeof r.projected==='object');
+  const modelRows=top.filter(r=>r.modelVersion==='soccer-v4.2.11');
+  out[scope]={top:counts(top),matchup:counts(matchup),...(scope.startsWith('soccer:')?{currentModel:counts(modelRows),exactScore:{graded:exact.length,hits:exact.filter(r=>r.sides.every(x=>r.projected[x.id]===r.actual[x.id])).length},drawMisses:top.filter(r=>r.status==='miss'&&r.actualOutcome==='draw').length}:{}),factors:[...signals.values()].map(s=>({...s,accuracy:s.correct/s.n})).sort((a,b)=>b.n-a.n||b.accuracy-a.accuracy),target:target(top),recent:rows.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)||Number(b.kind==='top')-Number(a.kind==='top')).slice(0,100).map(({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion})=>({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion}))};
  }
  return {schemaVersion:1,generatedAt:new Date(now).toISOString(),scopes:out,targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; no hindsight predictions or automatic model promotion.'}
 }

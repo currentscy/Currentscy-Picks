@@ -20,8 +20,8 @@ function make(fetcher=globalThis.fetch,Clock=Date){
 }
 const api=make();
 function buildBoard(games,forecasts,now){
- const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner),forecasts,now);
- return {day,scope,observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
+ const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner),forecasts,now,sport);
+ return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.11'}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
@@ -40,7 +40,8 @@ async function main(){
  }
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
  const board=buildBoard(games,predictionCache[sport]||{},now);
- if(!board.entries.length&&future.length)throw Error('No supported pregame predictions yet for '+scope);
+ if(!board.entries.length&&future.length&&sport!=='soccer')throw Error('No supported pregame predictions yet for '+scope);
+ if(sport==='soccer'&&future.length&&!Object.keys(predictionCache[sport]||{}).length)throw Error('Soccer forecast inputs unavailable; retry rather than declare no qualifying picks');
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');audit.teamBoard(scope,board,predictionCache[sport]||{},future);console.log(JSON.stringify({scope,day,scheduled:games.length,picks:board.entries.map(e=>e.forecast.winner)}));
 }
 async function nflWeekly(){
