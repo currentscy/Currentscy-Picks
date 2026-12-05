@@ -3,7 +3,7 @@ const vm=require('node:vm'),fs=require('node:fs');
 const api=require('../period-score.js');
 const html=fs.readFileSync('index.html','utf8');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
-const from=inline.indexOf('function periodScorePanel('),to=inline.indexOf('function gamePage()',from);
+const from=inline.indexOf('function periodScorePanel('),to=inline.indexOf('\nconst ufcProfiles=',from);
 assert.ok(from>=0&&to>from,'period renderer must be in the actual game page');
 const sandbox={window:{CurrentscyPeriodScore:api},
  esc:x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))};
