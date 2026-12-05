@@ -71,11 +71,7 @@ function parseInjuries(payload,teamId){
 }
 function unavailable(s){return /\b(out|inactive|injured reserve|ir|suspended|ruled out|will not play|doubtful)\b/i.test(String(s||''))}
 function questionable(s){return /\b(questionable|game.time.decision|game time decision)\b/i.test(String(s||''))}
-function wilson(hit,total){
- if(!total)return 0;
- const z=1.2815515655,p=hit/total,den=1+z*z/total;
- return (p+z*z/(2*total)-z*Math.sqrt(p*(1-p)/total+z*z/(4*total*total)))/den;
-}
+function wilson(hits,n){const stats=typeof module!=='undefined'&&module.exports?require('./ai-core/evidence.js'):root.CurrentscyEvidence;return stats.wilson(hits,n);}
 function ptDay(value){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',
   year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));
