@@ -8,7 +8,7 @@ async function main(){
  const now=Date.now(),asOf=new Date(now).toISOString(),health={},all=[],dailyRows=[],forecast=read('forecasts.json',[]),outcomes=read('outcomes.json',[]),seen=new Set(forecast.map(f=>f.matchId+'|'+f.version));
  let secondary=[],secondaryError=null;try{const year=new Date(now).getUTCFullYear(),url='https://www.valuebetennis.com/datasets/valuebetennis-matchs-'+year+'.csv',res=await fetch(url,{signal:AbortSignal.timeout(45000)});if(!res.ok)throw Error('HTTP '+res.status);secondary=S.csv(await res.text())}catch(e){secondaryError=String(e.message)}
  for(const tour of ['atp','wta']){
-  const sourcePath='tennis/'+tour,base='https://site.api.espn.com/apis/site/v2/sports/'+sourcePath+'/scoreboard?dates=',old=read('history-'+tour+'.json',{rows:[]}),map=new Map(old.rows.map(m=>[m.id,m])),errors=[];
+  const sourcePath='tennis/'+tour,base='https://site.api.espn.com/apis/site/v2/sports/'+sourcePath+'/scoreboard?dates=',old=read('history-'+tour+'.json',{rows:[]}),map=new Map(old.rows.filter(m=>M.confirmedPair(m.ids,m.names)).map(m=>[m.id,m])),errors=[];
   const lookback=old.rows.length?14:120,ranges=[];
   for(let t=now-lookback*DAY;t<=now+14*DAY;t+=7*DAY)ranges.push(code(t)+'-'+code(Math.min(t+6*DAY,now+14*DAY)));
   let succeeded=0;
