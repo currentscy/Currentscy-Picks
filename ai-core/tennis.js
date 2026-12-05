@@ -25,8 +25,8 @@ function normalize(board,path,source){const out=[];for(const e of board.events||
  }return out}
 function validSet(a,b){return finite(a)&&finite(b)&&((Math.max(a,b)===6&&Math.min(a,b)<=4)||(Math.max(a,b)===7&&[5,6].includes(Math.min(a,b))))}
 function cleanHistory(rows,cutoff){const map=new Map();for(const m of rows||[])if(m&&m.id&&finite(m.stamp)&&m.stamp<cutoff&&!m.exceptional&&m.completed&&[0,1].includes(m.winner)&&m.ids?.length===2&&m.ids[0]!==m.ids[1])map.set(m.id,m);return [...map.values()].sort((a,b)=>a.stamp-b.stamp||a.id.localeCompare(b.id))}
-function build(target,rows,now=Date.now(),weights=null){
- const cutoff=Math.min(target.stamp,now)-2*DAY,history=cleanHistory(rows,cutoff),rating=new Map(),logs=new Map(),get=i=>rating.get(i)??1500;
+function build(target,rows,now=Date.now(),weights=null,embargo=0){
+ const cutoff=Math.min(target.stamp,now)-embargo,history=cleanHistory(rows,cutoff),rating=new Map(),logs=new Map(),get=i=>rating.get(i)??1500;
  for(const m of history){const [a,b]=m.ids,ra=get(a),rb=get(b),pa=1/(1+10**((rb-ra)/400));for(let k=0;k<2;k++){const key=m.ids[k],other=m.ids[1-k],entry={...m,won:m.winner===k,opponent:other,opponentRating:k?ra:rb,expected:k?1-pa:pa,side:k};if(!logs.has(key))logs.set(key,[]);logs.get(key).push(entry)}const delta=24*(Number(m.winner===0)-pa);rating.set(a,ra+delta);rating.set(b,rb-delta)}
  const summaries=target.ids.map((key,k)=>{
   const list=logs.get(key)||[],recent=list.slice(-20),last=recent.at(-1);
@@ -38,7 +38,7 @@ function build(target,rows,now=Date.now(),weights=null){
   const straight=matches.filter(m=>[3,5].includes(m.bestOf)&&m.set.length===Math.ceil(m.bestOf/2)&&m.set.every(finite));
   const format=matches.filter(m=>[3,5].includes(m.bestOf)&&m.set.length>=Math.ceil(m.bestOf/2)&&m.set.every(finite));
   const dec=format.filter(m=>m.set.length===m.bestOf),comeback=format.filter(m=>m.set[0]===0);
-  return {id:key,name:target.names[k],setGames:matches.map(m=>m.set.map((v,i)=>finite(v)?{won:v,own:m.sets[m.side][i],opp:m.sets[1-m.side][i]}:null)),n:list.length,rank:target.worldRanks?.[k]??null,seed:target.seeds?.[k]??null,elo:get(key),form:[5,10,20].map(n=>rateFor(recent.slice(-n))),surface:rateFor(same),stat,indexed,rest:last?Math.max(0,(Math.min(target.stamp,now)-last.stamp)/DAY):null,opponentRating:mean(recent.slice(-10).map(m=>m.opponentRating)),adjusted:mean(recent.slice(-10).map(m=>Number(m.won)-m.expected)),similar:rateFor(recent.filter(m=>Math.abs(m.opponentRating-get(target.ids[1-k]))<=100)),h2h:rateFor(list.filter(m=>m.opponent===target.ids[1-k])),straight:{n:format.length,w:straight.filter(m=>m.won).length},deciding:rateFor(dec),comeback:rateFor(comeback),last:last?.stamp??null};
+  return {id:key,name:target.names[k],setGames:matches.map(m=>m.set.map((v,i)=>finite(v)?{won:v,own:m.sets[m.side][i],opp:m.sets[1-m.side][i]}:null)),n:list.length,rank:finite(target.rankDates?.[k])&&target.rankDates[k]<=now&&now-target.rankDates[k]<=14*DAY?target.worldRanks?.[k]??null:null,seed:target.seeds?.[k]??null,elo:get(key),form:[5,10,20].map(n=>rateFor(recent.slice(-n))),surface:rateFor(same),stat,indexed,rest:last?Math.max(0,(Math.min(target.stamp,now)-last.stamp)/DAY):null,opponentRating:mean(recent.slice(-10).map(m=>m.opponentRating)),adjusted:mean(recent.slice(-10).map(m=>Number(m.won)-m.expected)),similar:rateFor(recent.filter(m=>Math.abs(m.opponentRating-get(target.ids[1-k]))<=100)),h2h:rateFor(list.filter(m=>m.opponent===target.ids[1-k])),straight:{n:format.length,w:straight.filter(m=>m.won).length},deciding:rateFor(dec),comeback:rateFor(comeback),last:last?.stamp??null};
  });
  const [a,b]=summaries,features=[];
  const add=(label,weight,value,reason)=>{if(finite(value))features.push({label,weight,value:clamp(value,-1,1),reason})};
@@ -72,7 +72,7 @@ function simulate(edges,bestOf,winner){
 }
 function backtest(rows,limit=240){
  const ordered=cleanHistory(rows,Infinity),targets=ordered.slice(-limit),fixtures=[];
- for(const m of targets){const p=build({...m,names:m.names||m.ids,worldRanks:[null,null],ranks:[null,null]},ordered,m.stamp-1);if(p.winner!==null)fixtures.push({p,m})}
+ for(const m of targets){const p=build({...m,names:m.names||m.ids,worldRanks:[null,null],ranks:[null,null]},ordered,m.stamp-1,null,2*DAY);if(p.winner!==null)fixtures.push({p,m})}
  const split=Math.floor(fixtures.length*.65),hold=fixtures.slice(split),boundary=hold[0]?.m.stamp??Infinity,train=fixtures.slice(0,split).filter(x=>x.m.stamp+2*DAY<boundary);
  const accuracy=a=>({n:a.length,correct:a.reduce((s,v)=>s+v.correct,0)});
  const weights={};for(const label of ['Serve and return','Court surface','Opponent-adjusted form','Comparable opponent strength','Historical strength','Rest interval','Deciding-set record']){

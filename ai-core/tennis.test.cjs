@@ -15,3 +15,5 @@ test('verified first-serve and deciding-set evidence remains visible when presen
 
 test('simulation stops at winning set and keeps coherent result',()=>{const s=M.simulate([.4,.3,.2],3,0);assert.equal(s.projected,'2–0');assert.equal(s.sets[2],null);assert.ok(Math.abs(s.distribution.reduce((a,b)=>a+b.relativeMass,0)-1)<1e-9)});
 test('backtest and calibration are shadow only',()=>{const b=M.backtest(rows(),20);assert.equal(b.productionEligible,false);assert.equal(M.calibration([],[]).productionEligible,false)});
+
+test('recent matches count in production but are embargoed in replay',()=>{const h=rows();h.push({...h[0],id:'new',stamp:now-day});assert.equal(M.build(t,h,now).historyCount,h.length);assert.equal(M.build(t,h,now,null,2*day).historyCount,h.length-1)});
