@@ -13,7 +13,9 @@ test('production inline site code remains valid and imports both defensive and K
  assert.match(html,/src="\.\/nfl-market-compare\.js"/);
  assert.match(html,/function nflQuoteLabel/);
  assert.match(html,/nflTouchdownPanel/);
- assert.match(html,/defensePanel/);
+ assert.match(inline,/p\?\.nflScenario\?\.defenseAlternative/);
+ assert.match(inline,/Lower-scoring defensive scenario/);
+ assert.match(inline,/predictionFold\('research','AI research & simulation details',ai\+diag\+method\+sim\)/);
 });
 const game=(quarters,opponentQuarters)=>({
  quarters,opponentQuarters,scored:quarters.reduce((a,b)=>a+b),allowed:opponentQuarters.reduce((a,b)=>a+b)
