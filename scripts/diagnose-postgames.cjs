@@ -14,17 +14,17 @@ function collectJobs(predictions,results,boards,boardResults,now=Date.now()){
 }
 function jobs(now=Date.now()){const mr=path.join(root,'matchup-decisions');return collectJobs(scan(path.join(A.root,'predictions')),scan(path.join(A.root,'results')),scan(path.join(mr,'predictions')),scan(path.join(mr,'results')),now)}
 async function main(){const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
- const fresh=D.queue(all.filter(x=>!prior.has(x.p.id)),prior,now,24),retry=D.queue(all.filter(x=>prior.has(x.p.id)),prior,now,24),queue=[...fresh.slice(0,12),...retry.slice(0,Math.max(6,12-fresh.length))].slice(0,18);if(queue.length<18){const selected=new Set(queue.map(x=>x.p.id));queue.push(...[...fresh,...retry].filter(x=>!selected.has(x.p.id)).slice(0,18-queue.length))}
- const summaries=new Map();let reviewed=0,attempts=0;
- for(const {p,r} of queue){let summary=null;const url=r.summarySource;if(url&&url.startsWith(BASE)){if(!summaries.has(url)){try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});summaries.set(url,response.ok?await response.json():null)}catch(_){summaries.set(url,null)}}summary=summaries.get(url)}
+ const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?160:36,aiLimit=recovery?48:18,deadline=now+(recovery?16:8)*60000;const fresh=D.queue(all.filter(x=>!prior.has(x.p.id)),prior,now,limit),retry=D.queue(all.filter(x=>prior.has(x.p.id)),prior,now,limit),queue=[...fresh,...retry].slice(0,limit);
+ const summaries=new Map();let reviewed=0,attempts=0,providerFailures=0;
+ for(const {p,r} of queue){let summary=null;const url=r.summarySource;if(Date.now()<deadline&&url&&url.startsWith(BASE)){if(!summaries.has(url)){try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});summaries.set(url,response.ok?await response.json():null)}catch(_){summaries.set(url,null)}}summary=summaries.get(url)}
  const packet=D.evidence(p,r,summary);let review={status:'queued',attempts:[]};const previous=prior.get(p.id);
  // Reserve provider calls for the retry lane as well as first-time decisions.
- const canCall=attempts<12&&(!previous?attempts<6||retry.length===0:true);
- if(canCall){attempts++;review=await D.ai(p,r,packet)}
+ const canCall=Date.now()<deadline&&attempts<aiLimit&&providerFailures<5&&(!previous?attempts<Math.max(1,aiLimit-(retry.length?Math.min(12,retry.length):0)):true);
+ if(canCall){attempts++;review=await D.ai(p,r,packet);providerFailures=review.status==='reviewed'?0:providerFailures+1}
  if(review.status==='reviewed')reviewed++;
- if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')continue;
+ if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')continue;if(previous&&!canCall)continue;
  const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json'),rows=A.read(file,[]);rows.push(d);A.write(file,rows);records.push(d)}
- const report=D.report(all,records,Date.now());A.write(path.join(dir,'report.json'),report);
+ const report=D.report(all,records,Date.now());report.recovery={mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,providerCircuitOpen:providerFailures>=5};A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,eligible:all.length,processed:queue.length,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
