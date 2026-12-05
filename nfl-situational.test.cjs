@@ -10,7 +10,7 @@ const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</scrip
 test('production inline site code remains valid and imports both defensive and Kalshi modules',()=>{
  assert.doesNotThrow(()=>new vm.Script(inline));
  assert.match(html,/src="\.\/nfl-matchup-intelligence\.js"/);
- assert.match(html,/src="\.\/nfl-market-compare\.js"/);
+ assert.match(html,/src="\.\/nfl-market-compare\.js(?:\?v=\d+)?"/);
  assert.match(html,/function nflQuoteLabel/);
  assert.match(html,/nflTouchdownPanel/);
  assert.match(inline,/p\?\.nflScenario\?\.defenseAlternative/);
