@@ -10,13 +10,14 @@ function evidence(p,r,summary){
  const verified=c&&String(c.id||summary.header?.id)===String(p.eventId)&&c.status?.type?.completed===true&&Math.abs(ts(c.date)-ts(p.kickoff))<=36*3600000&&p.sides.every(t=>cs.some(x=>String(x.team?.id||x.athlete?.id||x.id)===t.id&&(!t.side||x.homeAway===t.side)));
  const rows=[{id:'P1',type:'forecast',text:p.winner+' predicted; '+String(p.reason||'').slice(0,350)},{id:'F1',type:'result',text:r.review.slice(0,900)}];
  if(!verified)return rows;
+ if(p.playerId&&p.playerWorkload&&finite(p.playerWorkload.actual)){const w=p.playerWorkload;rows.push({id:'W1',type:'player_workload',text:String(p.playerName)+' '+w.metric+' actual '+w.actual+'; historical expectation '+(w.expected??'unavailable')+'; actual production per opportunity '+(w.actualEfficiency??'unavailable')+'; historical efficiency '+(w.expectedEfficiency??'unavailable')+'; observed pattern '+(w.pattern||'unknown')+'. Not proof of cause.'})}
  const games=summary?.boxscore?.teams||[];
  const wanted=/turnover|interception|fumble|sack|thirdDown|redZone|rushingYards|totalYards|shotsOnTarget|expectedGoals|threePointFieldGoalPct|totalRebounds|freeThrow/i;
  let i=0;
  for(const g of games){const name=g.team?.displayName||g.team?.name||g.team?.id;for(const v of g.statistics||[]){if(wanted.test(v.name||'')&&v.displayValue!=null&&i<26)rows.push({id:'B'+(++i),type:'box',text:String(name)+' '+v.name+': '+String(v.displayValue).slice(0,45)})}}
  const plays=summary.plays||summary.drives?.previous?.flatMap(x=>x.plays||[])||[];
  let j=0;
- for(const play of plays){const text=String(play.text||play.shortText||'');if(!text||j>=8)continue;if(/\b(injured|injury|injured on the play|left the game|did not return)\b/i.test(text))rows.push({id:'I'+(++j),type:'injury_event',text:text.slice(0,220)})}
+ for(const play of plays){const text=String(play.text||play.shortText||'');if(!text||j>=8)continue;if(p.playerId){const ids=(play.participants||[]).map(x=>String(x.athlete?.id||x.player?.id||''));const name=String(p.playerName||'').toLowerCase();if(!ids.includes(String(p.playerId))&&(!name||!text.toLowerCase().includes(name)))continue;}if(/\b(injured|injury|injured on the play|left the game|did not return)\b/i.test(text))rows.push({id:'I'+(++j),type:'injury_event',text:text.slice(0,220)})}
  for(const x of cs){if(Array.isArray(x.linescores)&&x.linescores.length>=2)rows.push({id:'Q'+String(x.team?.id||x.id),type:'period_scores',text:String(x.team?.displayName||x.team?.id)+' periods: '+x.linescores.map(v=>v.displayValue??v.value??'?').join(', ')})}
  return rows;
 }
@@ -24,7 +25,7 @@ function validate(raw,rows){
  if(!raw||!CATEGORIES.includes(raw.category)||!Array.isArray(raw.evidenceIds)||!raw.evidenceIds.length||raw.evidenceIds.some(id=>!rows.some(e=>e.id===id)))return null;
  const cited=rows.filter(e=>raw.evidenceIds.includes(e.id));
  if(raw.category==='availability_event'&&!cited.some(x=>x.type==='injury_event'))return null;
- if(['tactical_mismatch','turnover_or_execution','game_script_change'].includes(raw.category)&&!cited.some(x=>['box','period_scores'].includes(x.type)))return null;
+ if(['tactical_mismatch','turnover_or_execution','game_script_change'].includes(raw.category)&&!cited.some(x=>['box','period_scores','player_workload'].includes(x.type)))return null;
  const actions=['review_injury_gate','review_tactical_features','review_game_script','review_turnover_variance','retain_pending_more_evidence','review_calibration'];
  if(!actions.includes(raw.nextTest))return null;
  return {category:raw.category,evidenceIds:[...new Set(raw.evidenceIds)],hypothesis:String(raw.hypothesis||'').slice(0,500),nextTest:raw.nextTest,causalStatus:'hypothesis_not_verified'};

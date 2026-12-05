@@ -46,6 +46,10 @@ function parseBox(payload,teamId){
     if(has('pts','points','pointsscored')&&n!==null)p.stats.pts=n;
     if(has('reb','treb','rebs','rebounds','totalrebounds')&&n!==null)p.stats.reb=n;
     if(has('ast','assists')&&n!==null)p.stats.ast=n;
+    for(const [labels,key] of [[['fg','fgmfga','fieldgoalsmadefieldgoalsattempted','fieldgoals'],'fga'],[['ft','ftmfta','freethrows'],'fta'],[['3pt','3pm3pa','threepointfieldgoals','threepointfieldgoalsmade'],'threeAtt']]){if(has(...labels)){const pair=/^(\d+)\s*[-/]\s*(\d+)$/.exec(String(value));if(pair)p.stats[key]=Number(pair[2])}}
+    if(has('fga','fieldgoalsattempted')&&n!==null)p.stats.fga=n;
+    if(has('fta','freethrowsattempted')&&n!==null)p.stats.fta=n;
+    if(has('3pa','threepointfieldgoalsattempted')&&n!==null)p.stats.threeAtt=n;
     if(has('stl','steals')&&n!==null)p.stats.stl=n;
     if(has('blk','blocks')&&n!==null)p.stats.blk=n;
     if(has('3pt','3pm','3p','3ptfg','threepointfieldgoals','threepointfieldgoalsmade')){

@@ -13,7 +13,7 @@ function injuryRows(payload,id,scoped=false){
  return {checked:true,rows:entries.map(x=>{const a=x.athlete||x.player||x;return {id:String(a.id||''),name:String(a.displayName||a.fullName||x.name||''),status:[x.status,x.type,x.details?.status,x.injury?.status,x.gameStatus,x.details?.gameStatus].map(injuryStatus).filter(Boolean).join(' · ')}}).filter(p=>p.name&&p.status)}
 }
 function merge(...lists){const rows=[],severity=s=>/\b(out|inactive|injured reserve|ir|pup|suspended|ruled out|will not play)\b/i.test(s)?4:/doubtful/i.test(s)?3:/questionable|game.time.decision|limited|did not practice|not practicing/i.test(s)?2:1;
- for(const p of lists.flat()){if(!p.name||!p.status)continue;const k=rows.findIndex(x=>(p.id&&x.id&&String(p.id)===String(x.id))||norm(p.name)===norm(x.name));if(k<0)rows.push({...p});else if(severity(p.status)>=severity(rows[k].status))rows[k]={...rows[k],...p,id:p.id||rows[k].id}}
+ for(const p of lists.flat()){if((!p.name&&!p.id)||!p.status)continue;const k=rows.findIndex(x=>(p.id&&x.id&&String(p.id)===String(x.id))||(p.name&&x.name&&norm(p.name)===norm(x.name)));if(k<0)rows.push({...p});else if(severity(p.status)>=severity(rows[k].status))rows[k]={...rows[k],...p,id:p.id||rows[k].id}}
  return rows}
 function official(g,team,now=Date.now()){if(String(g.id)!=='401873098'||ts(g.date)!==ts('2026-12-06T18:00:00Z')||String(team).toUpperCase()!=='ATL'||now<ts('2026-12-04T21:25:00Z')||now>=ts(g.date))return [];
  return [['Jahan Dotson','Out'],['Michael Penix Jr.','Questionable'],['Billy Bowman Jr.','Out']].map(([name,status])=>({name,status,source:'https://www.atlantafalcons.com/news/falcons-injury-report-michael-penix-lions-questionable-back'}))}

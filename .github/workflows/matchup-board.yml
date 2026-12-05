@@ -6,6 +6,10 @@ on:
       - 'matchup-board.js'
       - 'scripts/matchup-board.cjs'
       - 'scripts/matchup-board.test.cjs'
+      - 'scripts/player-workload.cjs'
+      - 'scripts/defender-matchups.cjs'
+      - 'scripts/defender-matchups.test.cjs'
+      - 'scripts/postgame-learning.cjs'
       - '.github/workflows/matchup-board.yml'
   schedule:
     - cron: '27 * * * *'
@@ -26,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: node --test scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
       - run: node scripts/matchup-board.cjs
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}

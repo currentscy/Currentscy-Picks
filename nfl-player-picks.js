@@ -18,7 +18,7 @@ const RULES={
 };
 const abbr=p=>String(p||'').toUpperCase().replace(/[^A-Z]/g,'');
 const position=p=>({QUARTERBACK:'QB',RUNNINGBACK:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',HB:'RB',FB:'FB',FULLBACK:'FB'})[abbr(p)]||abbr(p);
-function asNumber(v){if(typeof v!=='string'&&typeof v!=='number')return null;const s=String(v).replace(/,/g,'').trim();if(!/^\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}
+function asNumber(v){if(typeof v!=='string'&&typeof v!=='number')return null;const s=String(v).replace(/,/g,'').trim();if(!/^-?\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}
 function parseBox(score){
  const result=[];
  for(const side of score?.boxscore?.players||[]){
@@ -30,7 +30,7 @@ function parseBox(score){
    const labels=section.keys?.length?section.keys:section.labels||[];
    for(const row of section.athletes||[]){
     const a=row.athlete||{},id=String(a.id||'');
-    if(!id||!Array.isArray(row.stats))continue;
+    if(!id||!Array.isArray(row.stats)||row.didNotPlay===true||row.dnp===true||row.inactive===true)continue;
     const p=people.get(id)||{id,name:a.displayName||a.fullName||'',pos:position(a.position?.abbreviation||a.position?.name),stats:{}};
     if(!p.pos)p.pos=position(a.position?.abbreviation||a.position?.name);
     row.stats.forEach((value,i)=>{
