@@ -8,6 +8,8 @@ on:
       - '.github/workflows/tennis-research.yml'
   schedule:
     - cron: '23 */6 * * *'
+    # Midnight Pacific: 07:00 UTC during daylight saving, 08:00 UTC otherwise.
+    - cron: '0 7,8 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,7 +33,7 @@ jobs:
       - name: Verify tennis model and integration
         run: |
           node --check scripts/tennis-research.cjs
-          node --test ai-core/tennis.test.cjs ai-core/tennis-sources.test.cjs
+          node --test ai-core/tennis.test.cjs ai-core/tennis-sources.test.cjs ai-core/tennis-daily.test.cjs
       - name: Collect and settle tennis evidence
         run: node scripts/tennis-research.cjs
       - name: Publish research on current main

@@ -83,6 +83,8 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
   return (json.dumps(merged,indent=2,ensure_ascii=False)+"\n").encode(),"merged-immutable"
  # Never remove snapshot objects already published under their content hash.
  if relative.startswith("stage5/snapshots/"):return remote,"existing-immutable-snapshot"
+ # Keep the first published daily tennis ranking for the Pacific date.
+ if relative=='tennis/daily-top.json' and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day'):return remote,'existing-daily-tennis-board'
  # Report files represent snapshots, not materialized independent evidence.
  # Preserve the freshest actual source observation; do not overwrite it with
  # old results generated in a slower parallel job.
