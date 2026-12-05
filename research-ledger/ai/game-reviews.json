@@ -1,90 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-05T15:59:49.627Z",
+  "generatedAt": "2026-12-05T17:04:18.563Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
-  "eligibleGames": 39,
-  "successfulAIReviews": 102,
+  "newReviewsAttempted": 0,
+  "eligibleGames": 38,
+  "successfulAIReviews": 100,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "ncaa-basketball:401909745",
-      "gameId": "401909745",
-      "kickoff": "2026-12-05T17:00:00.000Z",
-      "sport": "ncaa-basketball",
-      "hash": "133dc277de355ec4b63e",
-      "reviewedAt": "2026-12-04T22:25:55.598Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Arizona Wildcats",
-        "what": "The numerical baseline projects an 83 to 80 victory for Arizona, while the defensive sensitivity projection expects Arizona to allow 78 points and St. John's to allow 74 points.",
-        "where": "Arizona averages 90.25 points per game against St. John's defense allowing 76 points per game, while St. John's averages 88 points per game against Arizona's defense allowing 71.25 points per game based on four games sampled.",
-        "when": "Game date is 2026-12-05T17:00:00.000Z; quarter and half possession timing are unavailable from the scoreboard data.",
-        "why": "Arizona's scoring average of 90.25 aligns with their baseline projection of 83 points when facing St. John's defense that allows 76 points per game.",
-        "risks": "Scoreboard data originates from a single source and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
-      },
-      "evidence": {
-        "sport": "ncaa-basketball",
-        "gameId": "401909745",
-        "gameKey": "ncaa-basketball:401909745",
-        "kickoff": "2026-12-05T17:00:00.000Z",
-        "away": {
-          "id": "12",
-          "name": "Arizona Wildcats"
-        },
-        "home": {
-          "id": "2599",
-          "name": "St. John's Red Storm"
-        },
-        "sample": {
-          "away": 4,
-          "home": 4,
-          "awayLatest": "2026-12-02T02:00Z",
-          "homeLatest": "2026-12-01T23:30Z"
-        },
-        "matchup": {
-          "awayScored": 90.25,
-          "homeScored": 88,
-          "awayAllowed": 71.25,
-          "homeAllowed": 76
-        },
-        "projection": {
-          "awayScore": 83,
-          "homeScore": 80,
-          "defensive": {
-            "away": 78,
-            "home": 74
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261205&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "soccer-england:401878747",
       "gameId": "401878747",
@@ -3483,6 +3411,78 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "ncaa-basketball:401909745",
+      "gameId": "401909745",
+      "kickoff": "2026-12-05T17:00:00.000Z",
+      "sport": "ncaa-basketball",
+      "hash": "133dc277de355ec4b63e",
+      "reviewedAt": "2026-12-04T22:25:55.598Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Arizona Wildcats",
+        "what": "The numerical baseline projects an 83 to 80 victory for Arizona, while the defensive sensitivity projection expects Arizona to allow 78 points and St. John's to allow 74 points.",
+        "where": "Arizona averages 90.25 points per game against St. John's defense allowing 76 points per game, while St. John's averages 88 points per game against Arizona's defense allowing 71.25 points per game based on four games sampled.",
+        "when": "Game date is 2026-12-05T17:00:00.000Z; quarter and half possession timing are unavailable from the scoreboard data.",
+        "why": "Arizona's scoring average of 90.25 aligns with their baseline projection of 83 points when facing St. John's defense that allows 76 points per game.",
+        "risks": "Scoreboard data originates from a single source and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "ncaa-basketball",
+        "gameId": "401909745",
+        "gameKey": "ncaa-basketball:401909745",
+        "kickoff": "2026-12-05T17:00:00.000Z",
+        "away": {
+          "id": "12",
+          "name": "Arizona Wildcats"
+        },
+        "home": {
+          "id": "2599",
+          "name": "St. John's Red Storm"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-12-02T02:00Z",
+          "homeLatest": "2026-12-01T23:30Z"
+        },
+        "matchup": {
+          "awayScored": 90.25,
+          "homeScored": 88,
+          "awayAllowed": 71.25,
+          "homeAllowed": 76
+        },
+        "projection": {
+          "awayScore": 83,
+          "homeScore": 80,
+          "defensive": {
+            "away": 78,
+            "home": 74
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261205&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
