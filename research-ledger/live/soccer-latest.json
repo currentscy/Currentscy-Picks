@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-england:401879213": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401879213",
       "events": [
@@ -37,17 +37,116 @@
           "sourceEventId": "56057723",
           "teamId": "363",
           "text": "Substitution, Chelsea. Emmanuel Emegha replaces Danny Welbeck."
+        },
+        {
+          "eventId": "56057935",
+          "kind": "substitution",
+          "minute": 64,
+          "player": "Alexis Mac Allister",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56057935",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Trey Nyoni replaces Alexis Mac Allister."
+        },
+        {
+          "eventId": "56057936",
+          "kind": "substitution",
+          "minute": 64,
+          "player": "Alexander Isak",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56057936",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Lewis Koumas replaces Alexander Isak."
+        },
+        {
+          "eventId": "56058638",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Marco Palestra",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56058638",
+          "teamId": "363",
+          "text": "Substitution, Chelsea. Malo Gusto replaces Marco Palestra."
+        },
+        {
+          "eventId": "56059493",
+          "kind": "goal",
+          "minute": 82,
+          "player": "Emmanuel Emegha",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56059493",
+          "teamId": "363",
+          "text": "Goal! Chelsea 2, Liverpool 0. Emmanuel Emegha (Chelsea) right footed shot from very close range to the centre of the goal following a fast break."
+        },
+        {
+          "eventId": "56059729",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Florian Wirtz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56059729",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Rio Ngumoha replaces Florian Wirtz."
+        },
+        {
+          "eventId": "56059730",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Cole Palmer",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56059730",
+          "teamId": "363",
+          "text": "Substitution, Chelsea. Estêvão replaces Cole Palmer."
+        },
+        {
+          "eventId": "56059731",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Pedro Neto",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56059731",
+          "teamId": "363",
+          "text": "Substitution, Chelsea. Valentín Barco replaces Pedro Neto."
+        },
+        {
+          "eventId": "56059732",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Ronald Araujo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56059732",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Joe Gomez replaces Ronald Araujo."
+        },
+        {
+          "eventId": "56060070",
+          "kind": "goal",
+          "minute": 87,
+          "player": "Estêvão",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56060070",
+          "teamId": "363",
+          "text": "Goal! Chelsea 3, Liverpool 0. Estêvão (Chelsea) left footed shot from the right side of the box to the bottom right corner. Assisted by Moisés Caicedo."
         }
       ],
       "gameKey": "soccer-england:401879213",
       "league": "eng.1",
-      "live": true,
-      "minute": 64,
-      "observedAt": "2026-12-05T13:55:14.754638Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
       "scheduledStart": "2026-12-05T12:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879213",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "364",
@@ -57,6 +156,215 @@
         "home": {
           "id": "363",
           "name": "Chelsea",
+          "score": 3
+        }
+      }
+    },
+    "soccer-germany:401884712": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884712",
+      "events": [],
+      "gameKey": "soccer-germany:401884712",
+      "league": "ger.1",
+      "live": true,
+      "minute": 20,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
+      "scheduledStart": "2026-12-05T14:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884712",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "127",
+          "name": "Hamburg SV",
+          "score": 1
+        },
+        "home": {
+          "id": "598",
+          "name": "1. FC Union Berlin",
+          "score": 0
+        }
+      }
+    },
+    "soccer-germany:401884713": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884713",
+      "events": [],
+      "gameKey": "soccer-germany:401884713",
+      "league": "ger.1",
+      "live": true,
+      "minute": 20,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
+      "scheduledStart": "2026-12-05T14:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884713",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "122",
+          "name": "FC Cologne",
+          "score": 0
+        },
+        "home": {
+          "id": "3841",
+          "name": "FC Augsburg",
+          "score": 0
+        }
+      }
+    },
+    "soccer-germany:401884715": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884715",
+      "events": [],
+      "gameKey": "soccer-germany:401884715",
+      "league": "ger.1",
+      "live": true,
+      "minute": 19,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
+      "scheduledStart": "2026-12-05T14:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884715",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "7911",
+          "name": "TSG Hoffenheim",
+          "score": 0
+        },
+        "home": {
+          "id": "126",
+          "name": "SC Freiburg",
+          "score": 0
+        }
+      }
+    },
+    "soccer-germany:401884716": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884716",
+      "events": [
+        {
+          "eventId": "56061553",
+          "kind": "goal",
+          "minute": 4,
+          "player": "Wael Mohya",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56061553",
+          "teamId": "268",
+          "text": "Goal! Bayer 04 Leverkusen 0, Borussia M'gladbach 1. Wael Mohya (Borussia M'gladbach) right footed shot from the centre of the box to the centre of the goal. Assisted by Shuto Machino."
+        }
+      ],
+      "gameKey": "soccer-germany:401884716",
+      "league": "ger.1",
+      "live": true,
+      "minute": 20,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
+      "scheduledStart": "2026-12-05T14:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884716",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "268",
+          "name": "Borussia Mönchengladbach",
+          "score": 1
+        },
+        "home": {
+          "id": "131",
+          "name": "Bayer Leverkusen",
+          "score": 0
+        }
+      }
+    },
+    "soccer-germany:401884717": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884717",
+      "events": [
+        {
+          "eventId": "56061304",
+          "kind": "goal",
+          "minute": 2,
+          "player": "Phillip Tietz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56061304",
+          "teamId": "2950",
+          "text": "Goal! RB Leipzig 0, Mainz 1. Phillip Tietz (Mainz) right footed shot from the centre of the box to the bottom right corner. Assisted by Stefan Posch with a cross."
+        },
+        {
+          "eventId": "56062301",
+          "kind": "goal",
+          "minute": 10,
+          "player": "Rocco Reitz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56062301",
+          "teamId": "11420",
+          "text": "Goal! RB Leipzig 1, Mainz 1. Rocco Reitz (RB Leipzig) right footed shot from the centre of the box to the centre of the goal. Assisted by Andrija Maksimovic."
+        }
+      ],
+      "gameKey": "soccer-germany:401884717",
+      "league": "ger.1",
+      "live": true,
+      "minute": 20,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
+      "scheduledStart": "2026-12-05T14:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884717",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "2950",
+          "name": "Mainz",
+          "score": 1
+        },
+        "home": {
+          "id": "11420",
+          "name": "RB Leipzig",
+          "score": 1
+        }
+      }
+    },
+    "soccer-italy:401874975": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401874975",
+      "events": [
+        {
+          "eventId": "56061407",
+          "kind": "goal",
+          "minute": 29,
+          "player": "Gustavo Varela",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56061407",
+          "teamId": "4007",
+          "text": "Goal! Monza 1, Como 0. Gustavo Varela (Monza) left footed shot from the centre of the box to the bottom right corner. Assisted by Ricardo Mangas with a cross."
+        }
+      ],
+      "gameKey": "soccer-italy:401874975",
+      "league": "ita.1",
+      "live": true,
+      "minute": null,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
+      "scheduledStart": "2026-12-05T14:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874975",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "2572",
+          "name": "Como",
+          "score": 0
+        },
+        "home": {
+          "id": "4007",
+          "name": "Monza",
           "score": 1
         }
       }
@@ -87,22 +395,143 @@
           "sourceEventId": "56056285",
           "teamId": "90",
           "text": "Goal! Racing de Santander 1, Deportivo de A Coruña 1. Giacomo Quagliata (Deportivo de A Coruña) left footed shot from outside the box to the top right corner. Assisted by Marc Casadó."
+        },
+        {
+          "eventId": "56058584",
+          "kind": "goal",
+          "minute": 47,
+          "player": "Pierre-Emerick Aubameyang",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56058584",
+          "teamId": "90",
+          "text": "Goal! Racing de Santander 1, Deportivo de A Coruña 2. Pierre-Emerick Aubameyang (Deportivo de A Coruña) right footed shot from very close range to the top right corner following a corner."
+        },
+        {
+          "eventId": "56059890",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Pablo Ramón because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56059890",
+          "teamId": "87",
+          "text": "Substitution, Racing de Santander. Hugo Pérez replaces Pablo Ramón because of an injury."
+        },
+        {
+          "eventId": "56059987",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Iker Luque",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56059987",
+          "teamId": "87",
+          "text": "Substitution, Racing de Santander. André Almeida replaces Iker Luque."
+        },
+        {
+          "eventId": "56059988",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Matteo Prati",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56059988",
+          "teamId": "87",
+          "text": "Substitution, Racing de Santander. Asier Villalibre replaces Matteo Prati."
+        },
+        {
+          "eventId": "56061708",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Marc Casadó",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56061708",
+          "teamId": "90",
+          "text": "Substitution, Deportivo de A Coruña. Diego Villares replaces Marc Casadó."
+        },
+        {
+          "eventId": "56061709",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "David Mella",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56061709",
+          "teamId": "90",
+          "text": "Substitution, Deportivo de A Coruña. Luismi Cruz replaces David Mella."
+        },
+        {
+          "eventId": "56062281",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Bil Nsongo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56062281",
+          "teamId": "90",
+          "text": "Substitution, Deportivo de A Coruña. Yeremay Hernández replaces Bil Nsongo."
+        },
+        {
+          "eventId": "56062377",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Jeanuël Belocian",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56062377",
+          "teamId": "87",
+          "text": "Substitution, Racing de Santander. Aarón Martín replaces Jeanuël Belocian."
+        },
+        {
+          "eventId": "56063137",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Lorenzo Amatucci",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56063137",
+          "teamId": "90",
+          "text": "Substitution, Deportivo de A Coruña. Riki Rodríguez replaces Lorenzo Amatucci."
+        },
+        {
+          "eventId": "56063299",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Mario Soriano",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56063299",
+          "teamId": "90",
+          "text": "Substitution, Deportivo de A Coruña. Ximo Navarro replaces Mario Soriano."
+        },
+        {
+          "eventId": "56063300",
+          "kind": "substitution",
+          "minute": 90,
+          "player": "Iván Martín",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56063300",
+          "teamId": "87",
+          "text": "Substitution, Racing de Santander. Juan Carlos Arana replaces Iván Martín."
         }
       ],
       "gameKey": "soccer-spain:401882780",
       "league": "esp.1",
       "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-05T13:55:14.754638Z",
+      "minute": null,
+      "observedAt": "2026-12-05T14:50:25.834151Z",
       "scheduledStart": "2026-12-05T13:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
-      "status": "STATUS_HALFTIME",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "90",
           "name": "Deportivo",
-          "score": 1
+          "score": 2
         },
         "home": {
           "id": "87",
@@ -112,5 +541,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-05T13:55:14.754638Z"
+  "generatedAt": "2026-12-05T14:50:25.834151Z"
 }
