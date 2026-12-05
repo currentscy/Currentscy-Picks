@@ -81,13 +81,57 @@
           "sourceEventId": "56118371",
           "teamId": "337",
           "text": "Substitution, Brentford. El Hadji Malick Diouf replaces Keane Lewis-Potter."
+        },
+        {
+          "eventId": "56120350",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Nico O'Reilly",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56120350",
+          "teamId": "382",
+          "text": "Substitution, Manchester City. Rayan Cherki replaces Nico O'Reilly."
+        },
+        {
+          "eventId": "56120945",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Vitaly Janelt",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56120945",
+          "teamId": "337",
+          "text": "Substitution, Brentford. Mathias Jensen replaces Vitaly Janelt."
+        },
+        {
+          "eventId": "56121620",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Mikkel Damsgaard",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56121620",
+          "teamId": "337",
+          "text": "Substitution, Brentford. Fábio Carvalho replaces Mikkel Damsgaard."
+        },
+        {
+          "eventId": "56122112",
+          "kind": "goal",
+          "minute": 88,
+          "player": "Igor Thiago",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56122112",
+          "teamId": "337",
+          "text": "Goal! Brentford 1, Manchester City 1. Igor Thiago (Brentford) right footed shot from very close range to the centre of the goal."
         }
       ],
       "gameKey": "soccer-england:401879214",
       "league": "eng.1",
       "live": true,
-      "minute": 72,
-      "observedAt": "2026-12-05T21:30:09.650685Z",
+      "minute": null,
+      "observedAt": "2026-12-05T21:51:07.863742Z",
       "scheduledStart": "2026-12-05T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879214",
@@ -101,12 +145,12 @@
         "home": {
           "id": "337",
           "name": "Brentford",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-france:401876379": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876379",
       "events": [
@@ -219,17 +263,39 @@
           "sourceEventId": "56118185",
           "teamId": "180",
           "text": "Substitution, Strasbourg. Benjamin Brantlind replaces Martial Godo."
+        },
+        {
+          "eventId": "56119323",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Dembo Sylla",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56119323",
+          "teamId": "273",
+          "text": "Substitution, Lorient. Alec Georgen replaces Dembo Sylla."
+        },
+        {
+          "eventId": "56119324",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Jean-Victor Makengo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56119324",
+          "teamId": "273",
+          "text": "Substitution, Lorient. Gabin Bernardeau replaces Jean-Victor Makengo."
         }
       ],
       "gameKey": "soccer-france:401876379",
       "league": "fra.1",
-      "live": true,
-      "minute": 89,
-      "observedAt": "2026-12-05T21:30:09.650685Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T21:51:07.863742Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876379",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "273",
@@ -244,7 +310,7 @@
       }
     },
     "soccer-france:401876381": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876381",
       "events": [
@@ -324,17 +390,39 @@
           "sourceEventId": "56117994",
           "teamId": "2697",
           "text": "Substitution, Le Mans. Noa Boissé replaces Louis Mafouta."
+        },
+        {
+          "eventId": "56119461",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Lucas Calodat",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56119461",
+          "teamId": "2697",
+          "text": "Substitution, Le Mans. Yasser Larouci replaces Lucas Calodat."
+        },
+        {
+          "eventId": "56119694",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Luca Koleosho",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56119694",
+          "teamId": "6851",
+          "text": "Substitution, Paris FC. Moses Simon replaces Luca Koleosho."
         }
       ],
       "gameKey": "soccer-france:401876381",
       "league": "fra.1",
-      "live": true,
-      "minute": 88,
-      "observedAt": "2026-12-05T21:30:09.650685Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T21:51:07.863742Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876381",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "2697",
@@ -349,7 +437,7 @@
       }
     },
     "soccer-france:401876382": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876382",
       "events": [
@@ -473,17 +561,28 @@
           "sourceEventId": "56118553",
           "teamId": "7868",
           "text": "Substitution, Angers. Anthony Bermont replaces Amine Sbaï."
+        },
+        {
+          "eventId": "56120172",
+          "kind": "goal",
+          "minute": 89,
+          "player": "Matthis Abline",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56120172",
+          "teamId": "174",
+          "text": "Goal! Monaco 2, Angers 1. Matthis Abline (Monaco) right footed shot from the centre of the box to the bottom left corner. Assisted by Stanis Idumbo with a cross."
         }
       ],
       "gameKey": "soccer-france:401876382",
       "league": "fra.1",
-      "live": true,
-      "minute": 86,
-      "observedAt": "2026-12-05T21:30:09.650685Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T21:51:07.863742Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876382",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "7868",
@@ -493,12 +592,12 @@
         "home": {
           "id": "174",
           "name": "AS Monaco",
-          "score": 1
+          "score": 2
         }
       }
     },
     "soccer-france:401876385": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876385",
       "events": [
@@ -615,13 +714,13 @@
       ],
       "gameKey": "soccer-france:401876385",
       "league": "fra.1",
-      "live": true,
-      "minute": 88,
-      "observedAt": "2026-12-05T21:30:09.650685Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T21:51:07.863742Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876385",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "3236",
@@ -636,7 +735,7 @@
       }
     },
     "soccer-italy:401874788": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401874788",
       "events": [
@@ -754,23 +853,23 @@
           "eventId": "56118954",
           "kind": "substitution",
           "minute": 85,
-          "player": "Ali Dembélé",
+          "player": "Ali Dembélé because of an injury",
           "playerId": null,
-          "reason": "unspecified",
+          "reason": "injury-explicit-in-source",
           "sourceEventId": "56118954",
           "teamId": "113",
-          "text": "Substitution, Lecce. Gaby Jean replaces Ali Dembélé."
+          "text": "Substitution, Lecce. Gaby Jean replaces Ali Dembélé because of an injury."
         }
       ],
       "gameKey": "soccer-italy:401874788",
       "league": "ita.1",
-      "live": true,
-      "minute": 88,
-      "observedAt": "2026-12-05T21:30:09.650685Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T21:51:07.863742Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "113",
@@ -876,13 +975,79 @@
           "sourceEventId": "56118195",
           "teamId": "85",
           "text": "Substitution, Celta Vigo. Hugo Burcio replaces Andrés Antañón."
+        },
+        {
+          "eventId": "56120288",
+          "kind": "goal",
+          "minute": 68,
+          "player": "Raphinha",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56120288",
+          "teamId": "83",
+          "text": "Goal! Barcelona 3, Celta Vigo 0. Raphinha (Barcelona) left footed shot from the centre of the box to the high centre of the goal. Assisted by Fermín López."
+        },
+        {
+          "eventId": "56121338",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Rodri",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56121338",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. Gerard Martín replaces Rodri."
+        },
+        {
+          "eventId": "56121340",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Anthony Gordon",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56121340",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. Dani Olmo replaces Anthony Gordon."
+        },
+        {
+          "eventId": "56121341",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Pablo Durán",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56121341",
+          "teamId": "85",
+          "text": "Substitution, Celta Vigo. Iago Aspas replaces Pablo Durán."
+        },
+        {
+          "eventId": "56122323",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Eric García",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56122323",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. Brian Fariñas replaces Eric García."
+        },
+        {
+          "eventId": "56122288",
+          "kind": "goal",
+          "minute": 81,
+          "player": "Raphinha",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56122288",
+          "teamId": "83",
+          "text": "Goal! Barcelona 4, Celta Vigo 0. Raphinha (Barcelona) right footed shot from very close range to the centre of the goal. Assisted by Karim Adeyemi."
         }
       ],
       "gameKey": "soccer-spain:401882783",
       "league": "esp.1",
       "live": true,
-      "minute": 63,
-      "observedAt": "2026-12-05T21:30:09.650685Z",
+      "minute": 84,
+      "observedAt": "2026-12-05T21:51:07.863742Z",
       "scheduledStart": "2026-12-05T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882783",
@@ -896,10 +1061,10 @@
         "home": {
           "id": "83",
           "name": "Barcelona",
-          "score": 2
+          "score": 4
         }
       }
     }
   },
-  "generatedAt": "2026-12-05T21:30:09.650685Z"
+  "generatedAt": "2026-12-05T21:51:07.863742Z"
 }
