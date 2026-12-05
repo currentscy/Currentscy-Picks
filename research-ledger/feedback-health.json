@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-05T02:10:51.360562+00:00",
+  "asOf": "2026-12-05T02:17:08.268126+00:00",
   "pipeline": {
     "stage1Events": 168,
     "stage2Games": 168,
@@ -16,7 +16,13 @@
   },
   "verification": {
     "sameProviderGamesCompared": 124,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "ncaa-football:401869535",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
