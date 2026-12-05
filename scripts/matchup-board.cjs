@@ -78,7 +78,7 @@ async function main(){
  const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b){append(file('predictions',sport,g.id),b);published++}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
  const boards=scan('predictions'),results=scan('results'),done=new Set(results.map(r=>r.id)),reviewed=new Set(scan('reviews').map(x=>x.id));
  for(const b of boards.filter(x=>x.legs.length&&ts(x.kickoff)+3*3600000<now&&!done.has(x.id)).slice(0,120)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){append(file('results',b.sport,b.gameId),r);results.push(r);graded++}}
- const index=new Map(boards.map(b=>[b.id,b]));for(const r of results){if(reviews>=8)break;const b=index.get(r.id);if(!b)continue;for(const x of r.legs){if(reviews>=8)break;if(!['hit','miss'].includes(x.status))continue;const id=b.id+'|'+x.key;if(reviewed.has(id))continue;const p=b.legs.find(p=>p.key===x.key);if(!p)continue;const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId);const v=await reviewLeg(b,p,x,s);reviews++;if(v.status==='reviewed'){append(file('reviews',b.sport,b.gameId),{id,boardId:b.id,key:x.key,outcome:x.status,reviewedAt:new Date().toISOString(),...v});reviewed.add(id)}}}
+ // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.
  // Contract settlement is separate from the ESPN stat result. Recheck unresolved
  // tickers in later scheduled runs; preserve earlier observations.
  const settlements=scan('market-results'),doneMarkets=new Set(settlements.map(x=>x.id)),pending=[];

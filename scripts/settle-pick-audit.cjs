@@ -120,9 +120,7 @@ async function main(){
   for(const [file,rows] of byFile)A.write(file,rows);
  }
  A.write(path.join(A.root,'report.json'),report(predictions,results,now));
- // Separate immutable AI reviews: retry provider outages, include previously settled records.
- const reviewDir=path.join(A.root,'postgame-reviews'),prior=readAll(reviewDir),done=new Set(prior.map(x=>x.id)),byId=new Map(predictions.map(p=>[p.id,p])),seenGames=new Set(prior.map(x=>x.gameKey));
- let aiCount=0;for(const r of results.filter(r=>['hit','miss'].includes(r.status)&&!done.has(r.id)).sort((a,b)=>stamp(b.observedAt)-stamp(a.observedAt))){if(aiCount>=12)break;const p=byId.get(r.id),sport=p&&sourcePath(p);if(!p||!sport)continue;const key=p.scope+'|'+p.gameId+'|'+p.kickoff+'|'+p.modelVersion;if(seenGames.has(key))continue;let summary=null;try{summary=await json(BASE+sport+'/summary?event='+encodeURIComponent(p.eventId))}catch{};aiCount++;const ai=await L.aiReview(p,r,summary);if(ai.status!=='reviewed')continue;const file=path.join(reviewDir,A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json'),rows=A.read(file,[]);rows.push({id:r.id,gameKey:key,modelVersion:p.modelVersion,outcome:r.status,reviewedAt:new Date().toISOString(),...ai});A.write(file,rows);seenGames.add(key)}
+ // V4.2.28: dedicated postgame diagnosis workflow consumes immutable results.
  A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
