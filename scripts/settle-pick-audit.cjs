@@ -1,7 +1,7 @@
 /* Settle only immutable pregame website decisions against source finals.
  * Keep short explanations, not raw postgame statistics. Candidate filters are shadow only.
  */
-const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs');
+const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),L=require('./postgame-learning.cjs');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/',DAY=86400000;
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
 const stamp=Date.parse,finite=Number.isFinite,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
@@ -110,7 +110,7 @@ async function main(){
   if(sport.startsWith('mma/')||sport.startsWith('tennis/')){const url=BASE+sport+'/scoreboard?dates='+dates.join('-')+'&limit=500';try{boards.push({data:await json(url),url})}catch(_){}}
   const summaries=new Map(),byFile=new Map();
   for(const p of picks){const result=finalFrom(p,boards,now);if(!result)continue;
-   let summary=null;if(reviewMetrics[p.scope.split(':')[0]]&&result.status!=='void'&&result.actualWinnerId){
+   let summary=null;if(reviewMetrics[p.scope.split(':')[0]]&&result.status!=='void' ){
     if(!summaries.has(p.eventId)){const url=BASE+sport+'/summary?event='+encodeURIComponent(p.eventId);try{summaries.set(p.eventId,await json(url))}catch(_){summaries.set(p.eventId,null)}}summary=summaries.get(p.eventId);
    }
    const r={id:p.id,...result,review:makeReview(p,result,summary),observedAt:new Date(now).toISOString()};results.push(r);settled.add(r.id);count++;
@@ -118,7 +118,11 @@ async function main(){
   }
   for(const [file,rows] of byFile)A.write(file,rows);
  }
- A.write(path.join(A.root,'report.json'),report(predictions,results,now));console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
+ A.write(path.join(A.root,'report.json'),report(predictions,results,now));
+ // Separate immutable AI reviews: retry provider outages, include previously settled records.
+ const reviewDir=path.join(A.root,'postgame-reviews'),prior=readAll(reviewDir),done=new Set(prior.map(x=>x.id)),byId=new Map(predictions.map(p=>[p.id,p])),seenGames=new Set(prior.map(x=>x.gameKey));
+ let aiCount=0;for(const r of results.filter(r=>['hit','miss'].includes(r.status)&&!done.has(r.id)).sort((a,b)=>stamp(b.observedAt)-stamp(a.observedAt))){if(aiCount>=12)break;const p=byId.get(r.id),sport=p&&sourcePath(p);if(!p||!sport)continue;const key=p.scope+'|'+p.gameId+'|'+p.kickoff+'|'+p.modelVersion;if(seenGames.has(key))continue;let summary=null;try{summary=await json(BASE+sport+'/summary?event='+encodeURIComponent(p.eventId))}catch{};aiCount++;const ai=await L.aiReview(p,r,summary);if(ai.status!=='reviewed')continue;const file=path.join(reviewDir,A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json'),rows=A.read(file,[]);rows.push({id:r.id,gameKey:key,modelVersion:p.modelVersion,outcome:r.status,reviewedAt:new Date().toISOString(),...ai});A.write(file,rows);seenGames.add(key)}
+ A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={finalFrom,makeReview,report,target};

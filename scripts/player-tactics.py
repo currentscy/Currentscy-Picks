@@ -4,7 +4,8 @@ Participation: FTN via nflverse, CC BY-SA 4.0.
 """
 from collections import defaultdict, Counter
 from statistics import mean
-import math, re
+import math, re, json
+from pathlib import Path
 def num(x):
     try:
         v=float(x)
@@ -127,6 +128,28 @@ def defender_profiles(rows,players,game_ids,abbr):
         if targets is None or comps is None or yards is None or not 0<=comps<=targets:continue
         b[ids[gs]].append((targets,comps,yards))
     return [{'id':p[0],'name':p[1],'games':len(v),'targets':sum(x[0] for x in v),'completions':sum(x[1] for x in v),'yards':sum(x[2] for x in v),'yardsPerTarget':sum(x[2] for x in v)/sum(x[0] for x in v)} for p,v in b.items() if len(v)>=3 and sum(x[0] for x in v)>=8]
+def coach_name(row,abbr):
+    return row.get('home_coach') if team(row.get('home_team'))==abbr else row.get('away_coach')
+def portable_staff(abbr,coach,season,oldrows,oldchart):
+    data=json.loads(Path(__file__).with_name('coach-lineage.json').read_text())
+    entry=next((x for x in data['staff'] if x['team']==abbr and x['head']==coach),None) if data['season']==season else None
+    # Head coach history follows the person, never implies coordinator scheme.
+    head_rows=[r for r in oldrows if valid(r) and present(coach) and coach_name(r,team(r.get('posteam')))==coach]
+    head_games=len(set(r.get('game_id') for r in head_rows))
+    out={'headCoach':coach if present(coach) else None,'headCoachPrior':{'season':season-1,'games':head_games,'teams':sorted(set(team(r.get('posteam')) for r in head_rows)),'tendencies':profile(head_rows,{}),'scope':'team offense under head coach, not individual play calling'} if head_games>=3 else None,'staffVerified':bool(entry),'coveragePrior':None}
+    if not entry:return out
+    out['staff']={k:entry[k] for k in ('head','offense','defense','source')}
+    for key in ('priorDefense','headPriorDefense'):
+        prior=entry.get(key)
+        if not prior or prior['season']!=season-1:continue
+        rows=[r for r in oldrows if valid(r) and team(r.get('defteam'))==prior['team']]
+        c=coverage(rows,oldchart,season,season-1)
+        if c:
+            c.update({'coach':prior['coach'],'priorTeam':prior['team'],'priorRole':prior['role'],'source':prior['source'],'scope':'Historical coordinator-unit context; not verified current scheme'})
+            if key=='priorDefense' and prior['coach']==entry['defense']:out['coveragePrior']=c
+            elif key=='headPriorDefense':out['headCoachDefensivePrior']=c
+    if entry.get('priorOffense'):out['offensivePriorRole']=entry['priorOffense']
+    return out
 def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season):
     ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
     raw=defaultdict(list)
@@ -158,7 +181,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             # Restrict coaching tendency sample to latest observed named head coach when present.
             latest=max(own,key=lambda r:r.get('game_date',''),default={});coach=latest.get('home_coach') if team(latest.get('home_team'))==abbr else latest.get('away_coach')
             own_coach=[r for r in own if (r.get('home_coach') if team(r.get('home_team'))==abbr else r.get('away_coach'))==coach] if present(coach) else own
-            coverage_current=coverage(against,part,season,season);coverage_old=coverage(oldby[abbr],oldchart,season,season-1)
-            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr),'coverage':coverage_current or coverage_old,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            coverage_current=coverage(against,part,season,season);lineage=portable_staff(abbr,coach,season,old_pbp,oldchart)
+            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
         result[f['id']]=out
     return result

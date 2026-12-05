@@ -6,6 +6,8 @@ on:
       - 'scripts/pick-audit.cjs'
       - 'scripts/settle-pick-audit.cjs'
       - 'scripts/pick-audit.test.cjs'
+      - 'scripts/postgame-learning.cjs'
+      - 'scripts/postgame-learning.test.cjs'
       - '.github/workflows/pick-audit.yml'
   schedule:
     - cron: '17 * * * *'
@@ -29,6 +31,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test scripts/pick-audit.test.cjs
+      - run: node --test scripts/pick-audit.test.cjs scripts/postgame-learning.test.cjs
       - run: node scripts/settle-pick-audit.cjs
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
       - run: python scripts/publish-research-ledger.py

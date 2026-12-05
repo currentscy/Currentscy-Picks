@@ -153,7 +153,7 @@ def main():
     defenders=get('PFR defensive charting',f'pfr_advstats/advstats_week_def_{season}.csv')
     part=get('Current participation',f'pbp_participation/pbp_participation_{season}.csv')
     prior=get('Prior participation',f'pbp_participation/pbp_participation_{season-1}.csv') if not part else []
-    prior_pbp=get('Prior PBP',f'pbp/play_by_play_{season-1}.csv.gz') if prior else []
+    prior_pbp=get('Prior PBP',f'pbp/play_by_play_{season-1}.csv.gz')
     tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season)
     json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()
