@@ -8,12 +8,12 @@
       "gameKey": "soccer-england:401878747",
       "league": "eng.1",
       "live": true,
-      "minute": null,
-      "observedAt": "2026-12-05T18:15:58.473814Z",
+      "minute": 45,
+      "observedAt": "2026-12-05T18:19:11.485563Z",
       "scheduledStart": "2026-12-05T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878747",
-      "status": "STATUS_IN_PROGRESS",
+      "status": "STATUS_HALFTIME",
       "teams": {
         "away": {
           "id": "331",
@@ -152,13 +152,24 @@
           "sourceEventId": "56096224",
           "teamId": "360",
           "text": "Substitution, Manchester United. Noussair Mazraoui replaces Harry Maguire because of an injury."
+        },
+        {
+          "eventId": "56096547",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Brandon Thomas-Asante",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56096547",
+          "teamId": "388",
+          "text": "Substitution, Coventry City. Sidiki Cherif replaces Brandon Thomas-Asante."
         }
       ],
       "gameKey": "soccer-england:401879210",
       "league": "eng.1",
       "live": true,
-      "minute": 79,
-      "observedAt": "2026-12-05T18:15:58.473814Z",
+      "minute": 82,
+      "observedAt": "2026-12-05T18:19:11.485563Z",
       "scheduledStart": "2026-12-05T16:35Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879210",
@@ -173,144 +184,6 @@
           "id": "360",
           "name": "Manchester United",
           "score": 3
-        }
-      }
-    },
-    "soccer-france:401876384": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401876384",
-      "events": [
-        {
-          "eventId": "56083312",
-          "kind": "goal",
-          "minute": 11,
-          "player": "Cameron Archer",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56083312",
-          "teamId": "172",
-          "text": "Goal! Lille 0, Auxerre 1. Cameron Archer (Auxerre) left footed shot from very close range to the bottom left corner.Goal awarded following VAR Review."
-        },
-        {
-          "eventId": "56090667",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Ngal'ayel Mukau",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56090667",
-          "teamId": "166",
-          "text": "Substitution, Lille. Soriba Diaoune replaces Ngal'ayel Mukau."
-        },
-        {
-          "eventId": "56091856",
-          "kind": "substitution",
-          "minute": 58,
-          "player": "Mamoudou Cissokho",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56091856",
-          "teamId": "172",
-          "text": "Substitution, Auxerre. Clément Akpa replaces Mamoudou Cissokho."
-        },
-        {
-          "eventId": "56091857",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Rayan Mandengue",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56091857",
-          "teamId": "172",
-          "text": "Substitution, Auxerre. Fredrik Oppegård replaces Rayan Mandengue."
-        },
-        {
-          "eventId": "56093148",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Arthur Piedfort",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56093148",
-          "teamId": "172",
-          "text": "Substitution, Auxerre. Lamfia Dioubaté replaces Arthur Piedfort."
-        },
-        {
-          "eventId": "56093245",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Rémy Labeau Lascary",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56093245",
-          "teamId": "172",
-          "text": "Substitution, Auxerre. Aristide Zossou replaces Rémy Labeau Lascary."
-        },
-        {
-          "eventId": "56093906",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Ethan Mbappé",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56093906",
-          "teamId": "166",
-          "text": "Substitution, Lille. Dilane Bakwa replaces Ethan Mbappé."
-        },
-        {
-          "eventId": "56093907",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Hákon Haraldsson",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56093907",
-          "teamId": "166",
-          "text": "Substitution, Lille. Osame Sahraoui replaces Hákon Haraldsson."
-        },
-        {
-          "eventId": "56093908",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Benjamin André",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56093908",
-          "teamId": "166",
-          "text": "Substitution, Lille. Maurits Kjærgaard replaces Benjamin André."
-        },
-        {
-          "eventId": "56094803",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Ayase Ueda",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56094803",
-          "teamId": "166",
-          "text": "Substitution, Lille. Olivier Giroud replaces Ayase Ueda."
-        }
-      ],
-      "gameKey": "soccer-france:401876384",
-      "league": "fra.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-05T18:15:58.473814Z",
-      "scheduledStart": "2026-12-05T16:15Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876384",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "172",
-          "name": "AJ Auxerre",
-          "score": 1
-        },
-        "home": {
-          "id": "166",
-          "name": "Lille",
-          "score": 1
         }
       }
     },
@@ -357,7 +230,7 @@
       "league": "ger.1",
       "live": true,
       "minute": null,
-      "observedAt": "2026-12-05T18:15:58.473814Z",
+      "observedAt": "2026-12-05T18:19:11.485563Z",
       "scheduledStart": "2026-12-05T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884714",
@@ -423,13 +296,35 @@
           "sourceEventId": "56091321",
           "teamId": "4057",
           "text": "Goal! Frosinone 3, Inter Milan 1. Tomás Bobcek (Frosinone) left footed shot from the left side of the box to the top left corner."
+        },
+        {
+          "eventId": "56096403",
+          "kind": "substitution",
+          "minute": 56,
+          "player": "Federico Dimarco",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56096403",
+          "teamId": "110",
+          "text": "Substitution, Inter Milan. Francesco Pio Esposito replaces Federico Dimarco."
+        },
+        {
+          "eventId": "56096424",
+          "kind": "substitution",
+          "minute": 56,
+          "player": "Piotr Zielinski",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56096424",
+          "teamId": "110",
+          "text": "Substitution, Inter Milan. Curtis Jones replaces Piotr Zielinski."
         }
       ],
       "gameKey": "soccer-italy:401875023",
       "league": "ita.1",
       "live": true,
-      "minute": 55,
-      "observedAt": "2026-12-05T18:15:58.473814Z",
+      "minute": 59,
+      "observedAt": "2026-12-05T18:19:11.485563Z",
       "scheduledStart": "2026-12-05T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875023",
@@ -455,12 +350,12 @@
       "gameKey": "soccer-spain:401882777",
       "league": "esp.1",
       "live": true,
-      "minute": null,
-      "observedAt": "2026-12-05T18:15:58.473814Z",
+      "minute": 45,
+      "observedAt": "2026-12-05T18:19:11.485563Z",
       "scheduledStart": "2026-12-05T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882777",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_HALFTIME",
       "teams": {
         "away": {
           "id": "89",
@@ -475,5 +370,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-05T18:15:58.473814Z"
+  "generatedAt": "2026-12-05T18:19:11.485563Z"
 }
