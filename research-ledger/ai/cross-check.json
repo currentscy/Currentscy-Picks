@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T15:18:22.375745+00:00",
+  "generatedAt": "2026-12-05T16:07:52.033689+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,11 +9,11 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n* **Missing Lineup and Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. \n* **Calibration Issues:** \n  * *Candidate vs. Baseline discrepancy:* The evaluation summary shows 206 scored baseline predictions, but **0** scored candidate predictions (`scoredCandidatePredictions: 0`) and a paired sample of zero (`pairedSample: 0`). This indicates a total failure to evaluate or calibrate candidate models against the baseline.\n  * *Unscored backlog:* There are 58 unscored predictions (`unscoredPredictions: 58`) out of 264 saved forecasts, representing a gap in outcome tracking and post-game calibration.\n  * *Promotion tracking:* Both tracked sports (NBA with $n=101$ and NHL with $n=105$) are marked as `promotionEligible: false`, indicating insufficient sample size or performance metrics to advance model tiers.\n* **Factual Inconsistencies:** There are no direct factual contradictions within the provided JSON keys themselves, though the disparity between saved forecasts (264), evaluated baseline outcomes (206), and unscored records (58) points to bookkeeping or pipeline synchronization gaps."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the structural metadata provided, as actual game outcomes are absent. However, all predictions share timestamps in December 2026, indicating forward-dated or simulated data relative to standard real-time clocks.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero references to rosters, injuries, inactive players, or lineup statuses. \n*   **Calibration Issues:** \n    *   **Candidate Model Failures:** The candidate model has zero scored predictions (`scoredCandidatePredictions: 0` and `pairedSample: 0`), meaning performance calibration cannot be evaluated for the candidate system.\n    *   **Unscored Volume:** There are 58 unscored predictions out of 264 saved forecasts, indicating a gap between generated forecasts and resolved outcomes.\n    *   **Promotion Eligibility:** Both sports tracked (NBA with $n=101$ and NHL with $n=105$) are explicitly marked as `promotionEligible: false`, showing neither meets the threshold for model promotion based on the system's internal criteria."
     },
     "groq": {
       "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 264 forecasts were saved, but only 206 have final outcomes recorded. | 58 predictions remain unscored\u2014likely games that have not yet been played or outcomes that were not captured. |\n| **Baseline vs. candidate predictions** | 206 baseline predictions were scored; 0 candidate predictions were scored. | No comparison between baseline and candidate models can be made; calibration or improvement assessment is impossible. |\n| **Paired\u2011sample data** | 0 paired samples. | No direct before\u2011after or model\u2011vs\u2011model comparison; calibration metrics cannot be computed. |\n| **Learning\u2011by\u2011sport"
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Counts of forecasts vs. outcomes** | `savedForecasts`\u202f=\u202f264, `validPregamePredictions`\u202f=\u202f264, `scoredBaselinePredictions`\u202f=\u202f206, `unscoredPredictions`\u202f=\u202f58, `savedFinalOutcomes`\u202f=\u202f206. | The numbers are internally consistent: all 264 pre\u2011game forecasts were saved, 206 received final outcomes, and 58 remain unscored. No discrepancy in counts. |\n| **Candidate predictions** | `scoredCandidatePredictions`\u202f=\u202f0, `pairedSample`"
     }
   },
   "availableProviders": [
