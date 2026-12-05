@@ -1,1 +1,583 @@
-[{"version":"4.1.5-tennis-1","matchId":"tennis/wta:186875","setScores":["1–6","2–6",null],"asOf":"2026-12-05T02:25:29.627Z","target":{"id":"tennis/wta:186875","stamp":1796479200000,"ids":["707","14566"],"names":["Zhang Shuai","Aliona Falei"],"winner":null,"completed":false,"exceptional":false,"sets":[[],[]],"ranks":[2,null],"stats":[{},{}],"surface":null,"tier":null,"tournament":"Open Angers Loire Trélazé","bestOf":3,"source":"https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261204-20261210&limit=500"},"summaries":[{"id":"707","name":"Zhang Shuai","n":11,"rank":2,"elo":1498.542198724305,"form":[{"n":5,"w":4},{"n":10,"w":4},{"n":11,"w":5}],"surface":{"n":0,"w":0},"stat":{"firstServe":{"value":null,"n":0},"secondServe":{"value":null,"n":0},"hold":{"value":null,"n":0},"return":{"value":null,"n":0},"breakConvert":{"value":null,"n":0},"breakSave":{"value":null,"n":0}},"indexed":[{"n":11,"w":4},{"n":11,"w":5},{"n":3,"w":2},{"n":0,"w":0},{"n":0,"w":0}],"rest":0.5593706828703704,"opponentRating":1507.4804625529227,"adjusted":-0.05952447681765545,"similar":{"n":11,"w":5},"h2h":{"n":0,"w":0},"straight":{"n":11,"w":3},"deciding":{"n":3,"w":2},"comeback":{"n":7,"w":1},"last":1796389200000},{"id":"14566","name":"Aliona Falei","n":16,"rank":null,"elo":1545.1045661286846,"form":[{"n":5,"w":4},{"n":10,"w":7},{"n":16,"w":10}],"surface":{"n":0,"w":0},"stat":{"firstServe":{"value":null,"n":0},"secondServe":{"value":null,"n":0},"hold":{"value":null,"n":0},"return":{"value":null,"n":0},"breakConvert":{"value":null,"n":0},"breakSave":{"value":null,"n":0}},"indexed":[{"n":16,"w":10},{"n":16,"w":9},{"n":7,"w":4},{"n":0,"w":0},{"n":0,"w":0}],"rest":0.4725651273148148,"opponentRating":1496.7999306970314,"adjusted":0.17484939993257226,"similar":{"n":16,"w":10},"h2h":{"n":0,"w":0},"straight":{"n":16,"w":6},"deciding":{"n":7,"w":4},"comeback":{"n":6,"w":1},"last":1796396700000}],"features":[{"label":"Opponent-adjusted form","weight":20,"value":-0.2343738767502277,"reason":"Actual wins minus pre-match Elo expectation"},{"label":"Comparable opponent strength","weight":15,"value":-0.17045454545454547,"reason":"Opponents within 100 historical Elo points; style not verified"},{"label":"Historical strength","weight":10,"value":-0.18624946961751812,"reason":"Rolling Elo, initialized at 1500"},{"label":"Rest interval","weight":5,"value":0.017361111111111115,"reason":"Days since last observed match; not a medical or fatigue measurement"},{"label":"Deciding-set record","weight":5,"value":0.09523809523809523,"reason":"Completed deciding sets"}],"coverage":55,"score":-0.15534171602276156,"winner":1,"sets":[1,1,null],"projected":"0–2","historyCount":2489,"calibrated":false}]
+[
+  {
+    "version": "4.1.5-tennis-1",
+    "matchId": "tennis/wta:186875",
+    "setScores": [
+      "1–6",
+      "2–6",
+      null
+    ],
+    "asOf": "2026-12-05T02:25:29.627Z",
+    "target": {
+      "id": "tennis/wta:186875",
+      "stamp": 1796479200000,
+      "ids": [
+        "707",
+        "14566"
+      ],
+      "names": [
+        "Zhang Shuai",
+        "Aliona Falei"
+      ],
+      "winner": null,
+      "completed": false,
+      "exceptional": false,
+      "sets": [
+        [],
+        []
+      ],
+      "ranks": [
+        2,
+        null
+      ],
+      "stats": [
+        {},
+        {}
+      ],
+      "surface": null,
+      "tier": null,
+      "tournament": "Open Angers Loire Trélazé",
+      "bestOf": 3,
+      "source": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261204-20261210&limit=500"
+    },
+    "summaries": [
+      {
+        "id": "707",
+        "name": "Zhang Shuai",
+        "n": 11,
+        "rank": 2,
+        "elo": 1498.542198724305,
+        "form": [
+          {
+            "n": 5,
+            "w": 4
+          },
+          {
+            "n": 10,
+            "w": 4
+          },
+          {
+            "n": 11,
+            "w": 5
+          }
+        ],
+        "surface": {
+          "n": 0,
+          "w": 0
+        },
+        "stat": {
+          "firstServe": {
+            "value": null,
+            "n": 0
+          },
+          "secondServe": {
+            "value": null,
+            "n": 0
+          },
+          "hold": {
+            "value": null,
+            "n": 0
+          },
+          "return": {
+            "value": null,
+            "n": 0
+          },
+          "breakConvert": {
+            "value": null,
+            "n": 0
+          },
+          "breakSave": {
+            "value": null,
+            "n": 0
+          }
+        },
+        "indexed": [
+          {
+            "n": 11,
+            "w": 4
+          },
+          {
+            "n": 11,
+            "w": 5
+          },
+          {
+            "n": 3,
+            "w": 2
+          },
+          {
+            "n": 0,
+            "w": 0
+          },
+          {
+            "n": 0,
+            "w": 0
+          }
+        ],
+        "rest": 0.5593706828703704,
+        "opponentRating": 1507.4804625529227,
+        "adjusted": -0.05952447681765545,
+        "similar": {
+          "n": 11,
+          "w": 5
+        },
+        "h2h": {
+          "n": 0,
+          "w": 0
+        },
+        "straight": {
+          "n": 11,
+          "w": 3
+        },
+        "deciding": {
+          "n": 3,
+          "w": 2
+        },
+        "comeback": {
+          "n": 7,
+          "w": 1
+        },
+        "last": 1796389200000
+      },
+      {
+        "id": "14566",
+        "name": "Aliona Falei",
+        "n": 16,
+        "rank": null,
+        "elo": 1545.1045661286846,
+        "form": [
+          {
+            "n": 5,
+            "w": 4
+          },
+          {
+            "n": 10,
+            "w": 7
+          },
+          {
+            "n": 16,
+            "w": 10
+          }
+        ],
+        "surface": {
+          "n": 0,
+          "w": 0
+        },
+        "stat": {
+          "firstServe": {
+            "value": null,
+            "n": 0
+          },
+          "secondServe": {
+            "value": null,
+            "n": 0
+          },
+          "hold": {
+            "value": null,
+            "n": 0
+          },
+          "return": {
+            "value": null,
+            "n": 0
+          },
+          "breakConvert": {
+            "value": null,
+            "n": 0
+          },
+          "breakSave": {
+            "value": null,
+            "n": 0
+          }
+        },
+        "indexed": [
+          {
+            "n": 16,
+            "w": 10
+          },
+          {
+            "n": 16,
+            "w": 9
+          },
+          {
+            "n": 7,
+            "w": 4
+          },
+          {
+            "n": 0,
+            "w": 0
+          },
+          {
+            "n": 0,
+            "w": 0
+          }
+        ],
+        "rest": 0.4725651273148148,
+        "opponentRating": 1496.7999306970314,
+        "adjusted": 0.17484939993257226,
+        "similar": {
+          "n": 16,
+          "w": 10
+        },
+        "h2h": {
+          "n": 0,
+          "w": 0
+        },
+        "straight": {
+          "n": 16,
+          "w": 6
+        },
+        "deciding": {
+          "n": 7,
+          "w": 4
+        },
+        "comeback": {
+          "n": 6,
+          "w": 1
+        },
+        "last": 1796396700000
+      }
+    ],
+    "features": [
+      {
+        "label": "Opponent-adjusted form",
+        "weight": 20,
+        "value": -0.2343738767502277,
+        "reason": "Actual wins minus pre-match Elo expectation"
+      },
+      {
+        "label": "Comparable opponent strength",
+        "weight": 15,
+        "value": -0.17045454545454547,
+        "reason": "Opponents within 100 historical Elo points; style not verified"
+      },
+      {
+        "label": "Historical strength",
+        "weight": 10,
+        "value": -0.18624946961751812,
+        "reason": "Rolling Elo, initialized at 1500"
+      },
+      {
+        "label": "Rest interval",
+        "weight": 5,
+        "value": 0.017361111111111115,
+        "reason": "Days since last observed match; not a medical or fatigue measurement"
+      },
+      {
+        "label": "Deciding-set record",
+        "weight": 5,
+        "value": 0.09523809523809523,
+        "reason": "Completed deciding sets"
+      }
+    ],
+    "coverage": 55,
+    "score": -0.15534171602276156,
+    "winner": 1,
+    "sets": [
+      1,
+      1,
+      null
+    ],
+    "projected": "0–2",
+    "historyCount": 2489,
+    "calibrated": false
+  },
+  {
+    "version": "4.1.7-tennis-1",
+    "forecastId": "tennis/wta:186875|4.1.7-tennis-1",
+    "matchId": "tennis/wta:186875",
+    "setScores": [
+      null,
+      null,
+      null
+    ],
+    "simulation": [],
+    "asOf": "2026-12-05T02:38:46.971Z",
+    "target": {
+      "id": "tennis/wta:186875",
+      "stamp": 1796479200000,
+      "ids": [
+        "707",
+        "14566"
+      ],
+      "names": [
+        "Zhang Shuai",
+        "Aliona Falei"
+      ],
+      "winner": null,
+      "completed": false,
+      "exceptional": false,
+      "sets": [
+        [],
+        []
+      ],
+      "ranks": [
+        null,
+        null
+      ],
+      "stats": [
+        {},
+        {}
+      ],
+      "surface": null,
+      "tier": "Challenger",
+      "tournament": "Open Angers Loire Trélazé",
+      "bestOf": 3,
+      "source": "https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard?dates=20261205-20261211&limit=500",
+      "seeds": [
+        2,
+        null
+      ],
+      "eventId": "801-2026",
+      "metadataSource": "https://www.valuebetennis.com/en/donnees.htm",
+      "worldRanks": [
+        null,
+        null
+      ],
+      "rankSource": "ESPN tour rankings",
+      "rankDates": [
+        null,
+        null
+      ]
+    },
+    "summaries": [
+      {
+        "id": "707",
+        "name": "Zhang Shuai",
+        "n": 11,
+        "rank": null,
+        "seed": 2,
+        "elo": 1498.542198724305,
+        "form": [
+          {
+            "n": 5,
+            "w": 4
+          },
+          {
+            "n": 10,
+            "w": 4
+          },
+          {
+            "n": 11,
+            "w": 5
+          }
+        ],
+        "surface": {
+          "n": 0,
+          "w": 0
+        },
+        "stat": {
+          "firstServe": {
+            "value": null,
+            "n": 0
+          },
+          "secondServe": {
+            "value": null,
+            "n": 0
+          },
+          "hold": {
+            "value": null,
+            "n": 0
+          },
+          "return": {
+            "value": null,
+            "n": 0
+          },
+          "breakConvert": {
+            "value": null,
+            "n": 0
+          },
+          "breakSave": {
+            "value": null,
+            "n": 0
+          }
+        },
+        "indexed": [
+          {
+            "n": 11,
+            "w": 4
+          },
+          {
+            "n": 11,
+            "w": 5
+          },
+          {
+            "n": 3,
+            "w": 2
+          },
+          {
+            "n": 0,
+            "w": 0
+          },
+          {
+            "n": 0,
+            "w": 0
+          }
+        ],
+        "rest": 0.5685992013888889,
+        "opponentRating": 1507.4804625529227,
+        "adjusted": -0.05952447681765545,
+        "similar": {
+          "n": 11,
+          "w": 5
+        },
+        "h2h": {
+          "n": 0,
+          "w": 0
+        },
+        "straight": {
+          "n": 11,
+          "w": 3
+        },
+        "deciding": {
+          "n": 3,
+          "w": 2
+        },
+        "comeback": {
+          "n": 7,
+          "w": 1
+        },
+        "last": 1796389200000
+      },
+      {
+        "id": "14566",
+        "name": "Aliona Falei",
+        "n": 16,
+        "rank": null,
+        "seed": null,
+        "elo": 1545.1045661286846,
+        "form": [
+          {
+            "n": 5,
+            "w": 4
+          },
+          {
+            "n": 10,
+            "w": 7
+          },
+          {
+            "n": 16,
+            "w": 10
+          }
+        ],
+        "surface": {
+          "n": 0,
+          "w": 0
+        },
+        "stat": {
+          "firstServe": {
+            "value": null,
+            "n": 0
+          },
+          "secondServe": {
+            "value": null,
+            "n": 0
+          },
+          "hold": {
+            "value": null,
+            "n": 0
+          },
+          "return": {
+            "value": null,
+            "n": 0
+          },
+          "breakConvert": {
+            "value": null,
+            "n": 0
+          },
+          "breakSave": {
+            "value": null,
+            "n": 0
+          }
+        },
+        "indexed": [
+          {
+            "n": 16,
+            "w": 10
+          },
+          {
+            "n": 16,
+            "w": 9
+          },
+          {
+            "n": 7,
+            "w": 4
+          },
+          {
+            "n": 0,
+            "w": 0
+          },
+          {
+            "n": 0,
+            "w": 0
+          }
+        ],
+        "rest": 0.48179364583333334,
+        "opponentRating": 1496.7999306970314,
+        "adjusted": 0.17484939993257226,
+        "similar": {
+          "n": 16,
+          "w": 10
+        },
+        "h2h": {
+          "n": 0,
+          "w": 0
+        },
+        "straight": {
+          "n": 16,
+          "w": 6
+        },
+        "deciding": {
+          "n": 7,
+          "w": 4
+        },
+        "comeback": {
+          "n": 6,
+          "w": 1
+        },
+        "last": 1796396700000
+      }
+    ],
+    "features": [
+      {
+        "label": "Opponent-adjusted form",
+        "weight": 20,
+        "value": -0.2343738767502277,
+        "reason": "Actual wins minus pre-match Elo expectation"
+      },
+      {
+        "label": "Comparable opponent strength",
+        "weight": 15,
+        "value": -0.17045454545454547,
+        "reason": "Opponents within 100 historical Elo points; style not verified"
+      },
+      {
+        "label": "Historical strength",
+        "weight": 10,
+        "value": -0.18624946961751812,
+        "reason": "Rolling Elo, initialized at 1500"
+      },
+      {
+        "label": "Rest interval",
+        "weight": 5,
+        "value": 0.017361111111111105,
+        "reason": "Days since last observed match; not a medical or fatigue measurement"
+      },
+      {
+        "label": "Deciding-set record",
+        "weight": 5,
+        "value": 0.09523809523809523,
+        "reason": "Completed deciding sets"
+      }
+    ],
+    "coverage": 55,
+    "score": -0.15534171602276156,
+    "winner": 1,
+    "sets": [
+      1,
+      1,
+      null
+    ],
+    "projected": "0–2",
+    "historyCount": 2489,
+    "calibrated": false
+  }
+]
