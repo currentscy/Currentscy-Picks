@@ -184538,5 +184538,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "492e920e1beb9d2a0e89ca0e643dbc99385947329cd882779e865f612bad97b5",
+    "capturedAt": "2026-12-05T13:43:37.764746+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401879213",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-12-05T12:30Z",
+      "status": "STATUS_SECOND_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "363",
+          "name": "Chelsea",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "364",
+          "name": "Liverpool",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=300",
+      "observedAt": "2026-12-05T13:43:31.330140+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "c13a4be039025e60ab74429fe36a0a4b7f642b78c36f353730cef6997ef61a32",
+    "capturedAt": "2026-12-05T13:43:37.764746+00:00",
+    "observation": {
+      "eventKey": "soccer-spain:401882780",
+      "sport": "soccer-spain",
+      "scheduledStart": "2026-12-05T13:00Z",
+      "status": "STATUS_FIRST_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "87",
+          "name": "Racing Santander",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "90",
+          "name": "Deportivo",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261205&limit=300",
+      "observedAt": "2026-12-05T13:43:31.330140+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]

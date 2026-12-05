@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T12:29:34.554913+00:00",
+  "generatedAt": "2026-12-05T13:43:42.196815+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based solely on the provided evidence, here is the audit of the forecasting system:\n\n*   **Factual Inconsistencies:** None identified directly in the data fields, though timestamps project into the future (December 2026), which may reflect system time-stamping anomalies relative to current real-world dates.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, injuries, roster statuses, or team health metrics. \n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The evaluation summary shows 0 scored candidate predictions and a paired sample of 0, meaning candidate models are completely un-evaluated or inactive.\n    *   *Unresolved Outputs:* There are 58 unscored predictions out of 264 saved forecasts (approximately 22%), indicating a gap between generating forecasts and recording final outcomes.\n    *   *Promotion Ineligibility:* Both sports tracked (NBA with $n=101$ and NHL with $n=105$) are explicitly flagged as `promotionEligible: false`."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n* **Missing Lineup and Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, injuries, roster statuses, or team news. \n* **Factual Inconsistencies:** There are internal volume discrepancies within the metadata. While `savedForecasts` is reported as 264 and `validPregamePredictions` is 264, the sum of evaluated sports samples (`n = 101` for NBA + `n = 105` for NHL) equals only 206 total records, matching the count of `scoredBaselinePredictions`. The remaining 58 forecasts are explicitly categorized as `unscoredPredictions`, though no rationale or factual reconciliation for the gap is provided in the text.\n* **Calibration Issues:** \n  * *Candidate Model Failure:* The candidate model has zero scored predictions (`scoredCandidatePredictions: 0`) and an empty paired sample (`pairedSample: 0`), indicating that calibration or comparative evaluation between baseline and candidate models is currently non-functional.\n  * *Promotion Thresholds:* Both sports tracked (NBA with $n=101$ and NHL with $n=105$) are explicitly flagged as `promotionEligible: false`, indicating insufficient sample size or uncalibrated performance metrics required to clear operational thresholds."
     },
     "groq": {
       "status": "error",
