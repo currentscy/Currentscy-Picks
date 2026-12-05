@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-05T02:35:01.575Z",
+  "generatedAt": "2026-12-05T03:17:29.164Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -9,87 +9,10 @@
   "eligibleGames": 44,
   "successfulAIReviews": 101,
   "providersUsed": [
-    "Gemini",
-    "Groq"
+    "Groq",
+    "Gemini"
   ],
   "reviews": [
-    {
-      "gameKey": "nhl:401892858",
-      "gameId": "401892858",
-      "kickoff": "2026-12-05T03:00:00.000Z",
-      "sport": "nhl",
-      "hash": "e7579427abf30e814a80",
-      "reviewedAt": "2026-12-04T22:25:24.385Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Seattle Kraken (conditional model advantage)",
-        "what": "The numerical baseline projects an away score of 4 and a home score of 3, while defensive projections show away at 4 and home at 3.",
-        "where": "Seattle averages 3.0 goals scored and 2.75 goals allowed over 8 games, while Anaheim averages 3.5 goals scored and 4.125 goals allowed over 8 games.",
-        "when": "Kickoff is 2026-12-05T03:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Seattle's scoring history of 3.0 goals per game and allowed mark of 2.75 face an Anaheim defense allowing 4.125 goals per game.",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892858",
-        "gameKey": "nhl:401892858",
-        "kickoff": "2026-12-05T03:00:00.000Z",
-        "away": {
-          "id": "124292",
-          "name": "Seattle Kraken"
-        },
-        "home": {
-          "id": "25",
-          "name": "Anaheim Ducks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-04T03:00Z",
-          "homeLatest": "2026-12-02T03:00Z"
-        },
-        "matchup": {
-          "awayScored": 3,
-          "homeScored": 3.5,
-          "awayAllowed": 2.75,
-          "homeAllowed": 4.125
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
-          "homeWinBaseline": 0.5199047674671132,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "soccer-england:401879213",
       "gameId": "401879213",
@@ -1459,6 +1382,83 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-02T02:58:29.052576+00:00",
           "homeWinBaseline": 0.3696170604222456,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892863",
+      "gameId": "401892863",
+      "kickoff": "2026-12-05T20:30:00.000Z",
+      "sport": "nhl",
+      "hash": "421c0ddbf11c732807b1",
+      "reviewedAt": "2026-12-05T03:17:29.163Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Calgary Flames (conditional model lean via baseline)",
+        "what": "The numerical baseline projects an even 3-3 score with both defenses rated at 3.",
+        "where": "Washington scores 3.5 goals per game against Calgary's 3 goals allowed per game, while Calgary scores 2.125 goals per game against Washington's 3.625 goals allowed per game.",
+        "when": "Scheduled for 2026-12-05T20:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Washington shows higher scoring output (3.5) compared to Calgary (2.125), but both teams concede goals at rates near 3 to 3.6 per game based on 8 sampled games each.",
+        "risks": "Calgary's lower scoring rate (2.125) relative to Washington's higher goals allowed (3.625) creates variance in projected outcomes.",
+        "missing": "Unverified injuries, lineups, individual matchups, goaltending, special teams, and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892863",
+        "gameKey": "nhl:401892863",
+        "kickoff": "2026-12-05T20:30:00.000Z",
+        "away": {
+          "id": "23",
+          "name": "Washington Capitals"
+        },
+        "home": {
+          "id": "3",
+          "name": "Calgary Flames"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T01:00Z",
+          "homeLatest": "2026-12-04T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.5,
+          "homeScored": 2.125,
+          "awayAllowed": 3.625,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
+          "homeWinBaseline": 0.5171542539054361,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
         },
         "quality": {
@@ -3421,6 +3421,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892858",
+      "gameId": "401892858",
+      "kickoff": "2026-12-05T03:00:00.000Z",
+      "sport": "nhl",
+      "hash": "e7579427abf30e814a80",
+      "reviewedAt": "2026-12-04T22:25:24.385Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Seattle Kraken (conditional model advantage)",
+        "what": "The numerical baseline projects an away score of 4 and a home score of 3, while defensive projections show away at 4 and home at 3.",
+        "where": "Seattle averages 3.0 goals scored and 2.75 goals allowed over 8 games, while Anaheim averages 3.5 goals scored and 4.125 goals allowed over 8 games.",
+        "when": "Kickoff is 2026-12-05T03:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Seattle's scoring history of 3.0 goals per game and allowed mark of 2.75 face an Anaheim defense allowing 4.125 goals per game.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892858",
+        "gameKey": "nhl:401892858",
+        "kickoff": "2026-12-05T03:00:00.000Z",
+        "away": {
+          "id": "124292",
+          "name": "Seattle Kraken"
+        },
+        "home": {
+          "id": "25",
+          "name": "Anaheim Ducks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T03:00Z",
+          "homeLatest": "2026-12-02T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 3,
+          "homeScored": 3.5,
+          "awayAllowed": 2.75,
+          "homeAllowed": 4.125
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
+          "homeWinBaseline": 0.5199047674671132,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -7630,76 +7707,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879213",
-      "gameId": "401879213",
-      "kickoff": "2026-12-05T12:30:00.000Z",
-      "sport": "soccer-england",
-      "hash": "622fe923b0ed998d3b1a",
-      "reviewedAt": "2026-12-04T20:38:57.754Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Liverpool conditional model advantage",
-        "what": "Numerical baseline projects 2-1 for Liverpool with defensive rating 2 for away and 1 for home",
-        "where": "Liverpool averages 1.75 goals scored and 0.75 allowed against Chelsea conceding 2.5 goals and scoring 1.25 per game",
-        "when": "2026-12-05T12:30:00.000Z; quarter/half and possession timing unavailable",
-        "why": "Liverpool shows stronger scoring history at 1.75 goals per game compared to Chelsea allowing 2.5 goals per game",
-        "risks": "Scoreboard data has one source only; not independently authenticated",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879213",
-        "gameKey": "soccer-england:401879213",
-        "kickoff": "2026-12-05T12:30:00.000Z",
-        "away": {
-          "id": "364",
-          "name": "Liverpool"
-        },
-        "home": {
-          "id": "363",
-          "name": "Chelsea"
-        },
-        "sample": {
-          "away": 4,
-          "home": 4,
-          "awayLatest": "2026-12-02T19:30Z",
-          "homeLatest": "2026-12-02T19:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.75,
-          "homeScored": 1.25,
-          "awayAllowed": 0.75,
-          "homeAllowed": 2.5
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
