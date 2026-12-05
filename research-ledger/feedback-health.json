@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-05T21:16:52.185081+00:00",
+  "asOf": "2026-12-05T21:17:30.046765+00:00",
   "pipeline": {
     "stage1Events": 168,
     "stage2Games": 168,
     "legacyMultisportGames": 692,
     "legacyFootballGames": 254,
-    "stage5Snapshots": 16186,
+    "stage5Snapshots": 16339,
     "unifiedEventHistory": 1786,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 264,
@@ -16,28 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 124,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "ncaa-football:401858318",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "ncaa-football:401869536",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892859",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892860",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
