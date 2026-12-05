@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-05T03:38:45.387Z",
+  "generatedAt": "2026-12-05T03:48:27.234Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -1257,19 +1257,19 @@
       "gameId": "401874788",
       "kickoff": "2026-12-05T19:45:00.000Z",
       "sport": "soccer-italy",
-      "hash": "8cd1e9f28943412e64f6",
-      "reviewedAt": "2026-12-04T23:04:41.563Z",
+      "hash": "eb6d2f2926267bbf12d8",
+      "reviewedAt": "2026-12-05T03:48:21.744Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Napoli conditional advantage based on numerical model projection",
-        "what": "Numerical baseline projects 2 goals for Napoli and 1 goal for Lecce, with defensive sensitivity set at 2 for Napoli and 1 for Lecce",
-        "where": "Napoli scores 1.6 goals per game against Lecce allowing 1.6 goals per game; Lecce scores 1.2 goals per game against Napoli allowing 1.2 goals per game based on supplied 5-game samples",
-        "when": "Kickoff scheduled for 2026-12-05T19:45:00.000Z; quarter/half and possession timing unavailable",
-        "why": "Napoli holds a higher home scoring average of 1.6 compared to Lecce's away defense allowing 1.6 goals, while Lecce scores 1.2 against Napoli's defense allowing 1.2",
-        "risks": "Single source data limitations and unverified individual matchups",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+        "who": "Napoli conditional advantage",
+        "what": "The numerical baseline projects Napoli to score 2 goals and concede 1, supported by a defensive projection of 2 against Lecce.",
+        "where": "Napoli averages 1.6 goals scored and 1.2 goals allowed over 5 matches, compared to Lecce averaging 1.2 goals scored and 1.6 goals allowed over 5 matches.",
+        "when": "Scheduled for 2026-12-05T19:45:00.000Z; soccer halftime patterns and possession timing unavailable for Lecce, while Napoli recorded 1 halftime lead and 0 leads lost across 5 games.",
+        "why": "Napoli holds a higher scoring average and a superior defensive goals-allowed profile relative to Lecce's stats in the 5-game sample.",
+        "risks": "Napoli second-half goal differential is modest at 0.2 with 6 goals for and 5 against across 5 games, and Lecce's scoring capability could test the defense.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source, late-game tendencies for Lecce, and verified soccer halftime patterns for Lecce."
       },
       "evidence": {
         "sport": "soccer-italy",
@@ -1304,7 +1304,55 @@
             "home": 2
           }
         },
-        "soccerHalftimePatterns": null,
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "114",
+            "games": 5,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 6,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": 0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401874992",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Sassuolo"
+              },
+              {
+                "gameKey": "soccer-italy:401875067",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Torino"
+              },
+              {
+                "gameKey": "soccer-italy:401874949",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Juventus"
+              },
+              {
+                "gameKey": "soccer-italy:401874799",
+                "halfMargin": 0,
+                "finalMargin": 3,
+                "opponent": "Monza"
+              },
+              {
+                "gameKey": "soccer-italy:401874948",
+                "halfMargin": 1,
+                "finalMargin": 0,
+                "opponent": "AS Roma"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
@@ -2117,19 +2165,19 @@
       "gameId": "401937455",
       "kickoff": "2026-12-06T17:00:00.000Z",
       "sport": "soccer-mls",
-      "hash": "4dd9140352b655dc49ff",
-      "reviewedAt": "2026-12-04T23:05:11.309Z",
+      "hash": "3ee269813b09a3dbc6cd",
+      "reviewedAt": "2026-12-05T03:48:27.233Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Charlotte FC",
-        "what": "The numerical baseline projects 2 goals for Charlotte FC and 1 goal for FC Cincinnati, with defensive ratings set at 1 for both teams.",
-        "where": "Charlotte FC averages 2.6 goals scored per game against FC Cincinnati allowing 1.0 goals per game, while FC Cincinnati averages 1.2857 goals scored per game against Charlotte FC allowing 1.6 goals per game based on supplied scoring history.",
-        "when": "2026-12-06T17:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Charlotte FC holds a higher scoring average of 2.6 goals per game compared to FC Cincinnati's 1.2857 goals per game, while facing an opponent that allows 1.6 goals per game.",
-        "risks": "Single-source scoreboard data without calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+        "who": "Charlotte FC conditional advantage",
+        "what": "Numerical baseline projects 2 goals for Charlotte FC and 1 goal for FC Cincinnati, with defensive sensitivity equal to 1 for both sides.",
+        "where": "Charlotte FC scores 2.6 goals per game against opponents allowing 1.6 goals per game, while FC Cincinnati scores 1.29 goals per game against opponents allowing 1.0 goal per game.",
+        "when": "Kickoff is 2026-12-06T17:00:00.000Z; soccer halftime patterns show away team recorded 2 halftime leads out of 5 games with 0 leads lost and 0 comebacks, while home halftime patterns are absent.",
+        "why": "Charlotte FC exhibits a higher goals scored per game average (2.6) compared to FC Cincinnati (1.29), supporting the higher projected home scoring output against opposing defensive metrics.",
+        "risks": "Single-source scoreboard data limitations; away team second-half goal differential is even at 0 across 5 observed games.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
       },
       "evidence": {
         "sport": "soccer-mls",
@@ -2164,7 +2212,55 @@
             "home": 1
           }
         },
-        "soccerHalftimePatterns": null,
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "18267",
+            "games": 5,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 4,
+            "secondHalfGoalsAgainst": 4,
+            "secondHalfGoalDiff": 0,
+            "examples": [
+              {
+                "gameKey": "soccer-mls:401933722",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Nashville SC"
+              },
+              {
+                "gameKey": "soccer-mls:401933731",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Nashville SC"
+              },
+              {
+                "gameKey": "soccer-mls:761937",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Nashville SC"
+              },
+              {
+                "gameKey": "soccer-mls:761908",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Inter Miami CF"
+              },
+              {
+                "gameKey": "soccer-mls:761895",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "D.C. United"
+              }
+            ],
+            "qualified": true
+          },
+          "home": null,
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
@@ -3517,6 +3613,150 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401874788",
+      "gameId": "401874788",
+      "kickoff": "2026-12-05T19:45:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "8cd1e9f28943412e64f6",
+      "reviewedAt": "2026-12-04T23:04:41.563Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Napoli conditional advantage based on numerical model projection",
+        "what": "Numerical baseline projects 2 goals for Napoli and 1 goal for Lecce, with defensive sensitivity set at 2 for Napoli and 1 for Lecce",
+        "where": "Napoli scores 1.6 goals per game against Lecce allowing 1.6 goals per game; Lecce scores 1.2 goals per game against Napoli allowing 1.2 goals per game based on supplied 5-game samples",
+        "when": "Kickoff scheduled for 2026-12-05T19:45:00.000Z; quarter/half and possession timing unavailable",
+        "why": "Napoli holds a higher home scoring average of 1.6 compared to Lecce's away defense allowing 1.6 goals, while Lecce scores 1.2 against Napoli's defense allowing 1.2",
+        "risks": "Single source data limitations and unverified individual matchups",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401874788",
+        "gameKey": "soccer-italy:401874788",
+        "kickoff": "2026-12-05T19:45:00.000Z",
+        "away": {
+          "id": "113",
+          "name": "Lecce"
+        },
+        "home": {
+          "id": "114",
+          "name": "Napoli"
+        },
+        "sample": {
+          "away": 5,
+          "home": 5,
+          "awayLatest": "2026-11-30T17:30Z",
+          "homeLatest": "2026-11-29T14:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.2,
+          "homeScored": 1.6,
+          "awayAllowed": 1.6,
+          "homeAllowed": 1.2
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-mls:401937455",
+      "gameId": "401937455",
+      "kickoff": "2026-12-06T17:00:00.000Z",
+      "sport": "soccer-mls",
+      "hash": "4dd9140352b655dc49ff",
+      "reviewedAt": "2026-12-04T23:05:11.309Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Charlotte FC",
+        "what": "The numerical baseline projects 2 goals for Charlotte FC and 1 goal for FC Cincinnati, with defensive ratings set at 1 for both teams.",
+        "where": "Charlotte FC averages 2.6 goals scored per game against FC Cincinnati allowing 1.0 goals per game, while FC Cincinnati averages 1.2857 goals scored per game against Charlotte FC allowing 1.6 goals per game based on supplied scoring history.",
+        "when": "2026-12-06T17:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Charlotte FC holds a higher scoring average of 2.6 goals per game compared to FC Cincinnati's 1.2857 goals per game, while facing an opponent that allows 1.6 goals per game.",
+        "risks": "Single-source scoreboard data without calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-mls",
+        "gameId": "401937455",
+        "gameKey": "soccer-mls:401937455",
+        "kickoff": "2026-12-06T17:00:00.000Z",
+        "away": {
+          "id": "18267",
+          "name": "FC Cincinnati"
+        },
+        "home": {
+          "id": "21300",
+          "name": "Charlotte FC"
+        },
+        "sample": {
+          "away": 7,
+          "home": 5,
+          "awayLatest": "2026-11-28T23:30Z",
+          "homeLatest": "2026-11-28T17:30Z"
+        },
+        "matchup": {
+          "awayScored": 1.2857142857142858,
+          "homeScored": 2.6,
+          "awayAllowed": 1,
+          "homeAllowed": 1.6
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -7638,156 +7878,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-01T02:44:32.947343+00:00",
           "homeWinBaseline": 0.5879032925083455,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892856",
-      "gameId": "401892856",
-      "kickoff": "2026-12-05T01:00:00.000Z",
-      "sport": "nhl",
-      "hash": "4ec8f8b1fcb4ab982b0c",
-      "reviewedAt": "2026-12-04T20:38:35.923Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "St. Louis Blues",
-        "what": "Baseline 3-3 with defensive sensitivity 3-3; home scored 4.125 vs away 2.875; home allowed 3.875 vs away 2.75",
-        "where": "Home attack 4.125   away allowed 2.75; away attack 2.875   home allowed 3.875",
-        "when": "Quarter/half and possession timing unavailable",
-        "why": "Home higher scoring and lower allowed rates suggest advantage",
-        "risks": "Data from single source, no independent verification, injuries/lineups unknown",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source"
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892856",
-        "gameKey": "nhl:401892856",
-        "kickoff": "2026-12-05T01:00:00.000Z",
-        "away": {
-          "id": "4",
-          "name": "Chicago Blackhawks"
-        },
-        "home": {
-          "id": "19",
-          "name": "St. Louis Blues"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-04T01:00Z",
-          "homeLatest": "2026-12-03T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.875,
-          "homeScored": 4.125,
-          "awayAllowed": 2.75,
-          "homeAllowed": 3.875
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
-          "homeWinBaseline": 0.5905698564492806,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892857",
-      "gameId": "401892857",
-      "kickoff": "2026-12-05T02:00:00.000Z",
-      "sport": "nhl",
-      "hash": "41422827cc41f569bb23",
-      "reviewedAt": "2026-12-04T20:38:40.335Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Buffalo Sabres (conditional advantage based on model projection)",
-        "what": "The numerical baseline projects 4 goals for the Buffalo Sabres and 3 goals for the Vancouver Canucks. Defensive sensitivity projects 4 goals allowed for Buffalo and 3 goals allowed for Vancouver.",
-        "where": "Buffalo averages 4.0 goals scored per game against Vancouver's defense which allows 3.75 goals per game. Vancouver averages 2.5 goals scored per game against Buffalo's defense which allows 2.875 goals per game.",
-        "when": "Kickoff is scheduled for 2026-12-05T02:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Buffalo's scoring rate of 4.0 goals per game outpaces Vancouver's defensive allowance of 3.75 goals per game, while Vancouver's offense at 2.5 goals per game trails Buffalo's defensive allowance of 2.875 goals per game.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892857",
-        "gameKey": "nhl:401892857",
-        "kickoff": "2026-12-05T02:00:00.000Z",
-        "away": {
-          "id": "2",
-          "name": "Buffalo Sabres"
-        },
-        "home": {
-          "id": "22",
-          "name": "Vancouver Canucks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-04T01:00Z",
-          "homeLatest": "2026-12-02T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 4,
-          "homeScored": 2.5,
-          "awayAllowed": 2.875,
-          "homeAllowed": 3.75
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
-          "homeWinBaseline": 0.4606098734567196,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
         },
         "quality": {
