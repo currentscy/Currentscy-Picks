@@ -33,5 +33,96 @@
     "sourceSnapshotId": "47a70131785ba9784fe2c28528ba55631359575e2d44952ff10c2560d5abc8d3",
     "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
     "triggerEvents": []
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-italy:401874788:e6c7fe44f60c5bec30a76aad",
+    "gameKey": "soccer-italy:401874788",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 64,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 1,
+      "home": 0
+    },
+    "outcomeModel": {
+      "away": 0.7185,
+      "draw": 0.2228,
+      "home": 0.0588,
+      "mostLikelyScore": {
+        "away": 1,
+        "home": 0
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-05T21:06:41.230094Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.347,
+      "home": 0.462
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "e6c7fe44f60c5bec30a76aadfd47b547c147c1e36846fe09ce33c9c880b280dc",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
+    "triggerEvents": [
+      {
+        "eventId": "56106653",
+        "kind": "substitution",
+        "minute": 28,
+        "player": "Medon Berisha because of an injury",
+        "playerId": null,
+        "reason": "injury-explicit-in-source",
+        "sourceEventId": "56106653",
+        "teamId": "113",
+        "text": "Substitution, Lecce. Sadik Fofana replaces Medon Berisha because of an injury."
+      },
+      {
+        "eventId": "56111736",
+        "kind": "substitution",
+        "minute": 45,
+        "player": "Antonino Gallo",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56111736",
+        "teamId": "113",
+        "text": "Substitution, Lecce. Corrie Ndaba replaces Antonino Gallo."
+      },
+      {
+        "eventId": "56111790",
+        "kind": "substitution",
+        "minute": 45,
+        "player": "Costantino Favasuli",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56111790",
+        "teamId": "114",
+        "text": "Substitution, Napoli. Matteo Politano replaces Costantino Favasuli."
+      },
+      {
+        "eventId": "56114270",
+        "kind": "substitution",
+        "minute": 61,
+        "player": "Frank Anguissa",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56114270",
+        "teamId": "114",
+        "text": "Substitution, Napoli. Lorenzo Lucca replaces Frank Anguissa."
+      },
+      {
+        "eventId": "56114271",
+        "kind": "substitution",
+        "minute": 61,
+        "player": "Noa Lang",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56114271",
+        "teamId": "114",
+        "text": "Substitution, Napoli. David Neres replaces Noa Lang."
+      }
+    ]
   }
 ]

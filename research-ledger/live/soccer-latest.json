@@ -1,121 +1,5 @@
 {
   "games": {
-    "soccer-england:401878747": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401878747",
-      "events": [
-        {
-          "eventId": "56098737",
-          "kind": "substitution",
-          "minute": 57,
-          "player": "Dan Ndoye",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56098737",
-          "teamId": "393",
-          "text": "Substitution, Nottingham Forest. Chris Wood replaces Dan Ndoye."
-        },
-        {
-          "eventId": "56098738",
-          "kind": "substitution",
-          "minute": 57,
-          "player": "Ryan Yates",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56098738",
-          "teamId": "393",
-          "text": "Substitution, Nottingham Forest. Ibrahim Sangaré replaces Ryan Yates."
-        },
-        {
-          "eventId": "56099839",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Maxim De Cuyper",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099839",
-          "teamId": "331",
-          "text": "Substitution, Brighton and Hove Albion. Yankuba Minteh replaces Maxim De Cuyper."
-        },
-        {
-          "eventId": "56099840",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Ferdi Kadıoğlu",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099840",
-          "teamId": "331",
-          "text": "Substitution, Brighton and Hove Albion. Jaouen Hadjam replaces Ferdi Kadıoğlu."
-        },
-        {
-          "eventId": "56099912",
-          "kind": "substitution",
-          "minute": 69,
-          "player": "Neco Williams",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099912",
-          "teamId": "393",
-          "text": "Substitution, Nottingham Forest. Luca Netz replaces Neco Williams."
-        },
-        {
-          "eventId": "56100673",
-          "kind": "substitution",
-          "minute": 79,
-          "player": "Diego Gómez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100673",
-          "teamId": "331",
-          "text": "Substitution, Brighton and Hove Albion. Jack Hinshelwood replaces Diego Gómez."
-        },
-        {
-          "eventId": "56100740",
-          "kind": "substitution",
-          "minute": 79,
-          "player": "Georginio Rutter",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100740",
-          "teamId": "331",
-          "text": "Substitution, Brighton and Hove Albion. Charalampos Kostoulas replaces Georginio Rutter."
-        },
-        {
-          "eventId": "56100741",
-          "kind": "substitution",
-          "minute": 79,
-          "player": "Igor Jesus",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100741",
-          "teamId": "393",
-          "text": "Substitution, Nottingham Forest. Callum Hudson-Odoi replaces Igor Jesus."
-        }
-      ],
-      "gameKey": "soccer-england:401878747",
-      "league": "eng.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
-      "scheduledStart": "2026-12-05T17:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878747",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "331",
-          "name": "Brighton & Hove Albion",
-          "score": 0
-        },
-        "home": {
-          "id": "393",
-          "name": "Nottingham Forest",
-          "score": 0
-        }
-      }
-    },
     "soccer-england:401879214": {
       "complete": false,
       "eventCoverage": "reported",
@@ -124,17 +8,17 @@
       "gameKey": "soccer-england:401879214",
       "league": "eng.1",
       "live": true,
-      "minute": 12,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "minute": 48,
+      "observedAt": "2026-12-05T21:06:41.230094Z",
       "scheduledStart": "2026-12-05T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879214",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "382",
           "name": "Manchester City",
-          "score": 0
+          "score": 1
         },
         "home": {
           "id": "337",
@@ -147,21 +31,55 @@
       "complete": false,
       "eventCoverage": "reported",
       "eventId": "401876379",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56112116",
+          "kind": "goal",
+          "minute": 49,
+          "player": "Mamadou Koné",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56112116",
+          "teamId": "273",
+          "text": "Goal! Strasbourg 0, Lorient 1. Mamadou Koné (Lorient) left footed shot from very close range to the high centre of the goal. Assisted by Dembo Sylla."
+        },
+        {
+          "eventId": "56112737",
+          "kind": "substitution",
+          "minute": 54,
+          "player": "Tyrese Noubissie",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56112737",
+          "teamId": "180",
+          "text": "Substitution, Strasbourg. Giovanni Reyna replaces Tyrese Noubissie."
+        },
+        {
+          "eventId": "56113292",
+          "kind": "goal",
+          "minute": 58,
+          "player": "Mamadou Koné",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56113292",
+          "teamId": "273",
+          "text": "Goal! Strasbourg 0, Lorient 2. Mamadou Koné (Lorient) right footed shot from the centre of the box to the high centre of the goal. Assisted by Dembo Sylla."
+        }
+      ],
       "gameKey": "soccer-france:401876379",
       "league": "fra.1",
       "live": true,
-      "minute": 27,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "minute": 65,
+      "observedAt": "2026-12-05T21:06:41.230094Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876379",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "273",
           "name": "Lorient",
-          "score": 0
+          "score": 2
         },
         "home": {
           "id": "180",
@@ -178,12 +96,12 @@
       "gameKey": "soccer-france:401876381",
       "league": "fra.1",
       "live": true,
-      "minute": 26,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "minute": 64,
+      "observedAt": "2026-12-05T21:06:41.230094Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876381",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "2697",
@@ -234,17 +152,28 @@
           "sourceEventId": "56106075",
           "teamId": "174",
           "text": "Goal! Monaco 1, Angers 1. Matthis Abline (Monaco) header from the left side of the six yard box to the top left corner. Assisted by Vanderson with a cross following a corner."
+        },
+        {
+          "eventId": "56112045",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Christian Mawissa",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56112045",
+          "teamId": "174",
+          "text": "Substitution, Monaco. Flávio Nazinho replaces Christian Mawissa."
         }
       ],
       "gameKey": "soccer-france:401876382",
       "league": "fra.1",
       "live": true,
-      "minute": 27,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "minute": 61,
+      "observedAt": "2026-12-05T21:06:41.230094Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876382",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "7868",
@@ -278,12 +207,12 @@
       "gameKey": "soccer-france:401876385",
       "league": "fra.1",
       "live": true,
-      "minute": 27,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "minute": 64,
+      "observedAt": "2026-12-05T21:06:41.230094Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876385",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "3236",
@@ -294,155 +223,6 @@
           "id": "175",
           "name": "Lens",
           "score": 0
-        }
-      }
-    },
-    "soccer-germany:401884714": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401884714",
-      "events": [
-        {
-          "eventId": "56093296",
-          "kind": "goal",
-          "minute": 20,
-          "player": "Mick Schmetgens",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56093296",
-          "teamId": "137",
-          "text": "Goal! Eintracht Frankfurt 0, Werder Bremen 1. Mick Schmetgens (Werder Bremen) left footed shot from the centre of the box to the centre of the goal. Assisted by Chuki with a cross following a corner."
-        },
-        {
-          "eventId": "56094318",
-          "kind": "goal",
-          "minute": 29,
-          "player": "Marco Friedl",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56094318",
-          "teamId": "125",
-          "text": "Own Goal by Marco Friedl, Werder Bremen. Eintracht Frankfurt 1, Werder Bremen 1."
-        },
-        {
-          "eventId": "56094898",
-          "kind": "substitution",
-          "minute": 33,
-          "player": "Robin Koch because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56094898",
-          "teamId": "125",
-          "text": "Substitution, Eintracht Frankfurt. Jeremiaha Maluze replaces Robin Koch because of an injury."
-        },
-        {
-          "eventId": "56097899",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Mitchell Weiser",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56097899",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Marco Grüll replaces Mitchell Weiser."
-        },
-        {
-          "eventId": "56099612",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Chuki",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099612",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Senne Lynen replaces Chuki."
-        },
-        {
-          "eventId": "56099712",
-          "kind": "goal",
-          "minute": 64,
-          "player": "Farès Chaïbi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099712",
-          "teamId": "125",
-          "text": "Goal! Eintracht Frankfurt 2, Werder Bremen 1. Farès Chaïbi (Eintracht Frankfurt) right footed shot from outside the box to the bottom left corner. Assisted by Younes Ebnoutalib following a fast break."
-        },
-        {
-          "eventId": "56100630",
-          "kind": "substitution",
-          "minute": 74,
-          "player": "Mario Götze",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100630",
-          "teamId": "125",
-          "text": "Substitution, Eintracht Frankfurt. Noël Aséko replaces Mario Götze."
-        },
-        {
-          "eventId": "56100631",
-          "kind": "substitution",
-          "minute": 74,
-          "player": "Younes Ebnoutalib",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100631",
-          "teamId": "125",
-          "text": "Substitution, Eintracht Frankfurt. Ayoube Amaimouni-Echghouyab replaces Younes Ebnoutalib."
-        },
-        {
-          "eventId": "56100896",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Olivier Deman",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100896",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Cedric Itten replaces Olivier Deman."
-        },
-        {
-          "eventId": "56102025",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Eren Dinkçi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56102025",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Paul Erevbenagie replaces Eren Dinkçi."
-        },
-        {
-          "eventId": "56101859",
-          "kind": "substitution",
-          "minute": 89,
-          "player": "Youri Regeer",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56101859",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Dariusz Stalmach replaces Youri Regeer."
-        }
-      ],
-      "gameKey": "soccer-germany:401884714",
-      "league": "ger.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
-      "scheduledStart": "2026-12-05T17:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884714",
-      "status": "STATUS_FINAL",
-      "teams": {
-        "away": {
-          "id": "137",
-          "name": "Werder Bremen",
-          "score": 1
-        },
-        "home": {
-          "id": "125",
-          "name": "Eintracht Frankfurt",
-          "score": 2
         }
       }
     },
@@ -461,17 +241,72 @@
           "sourceEventId": "56104160",
           "teamId": "113",
           "text": "Goal! Napoli 0, Lecce 1. Willem Geubbels (Lecce) right footed shot from outside the box to the bottom left corner. Assisted by Jamil Siebert."
+        },
+        {
+          "eventId": "56106653",
+          "kind": "substitution",
+          "minute": 28,
+          "player": "Medon Berisha because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56106653",
+          "teamId": "113",
+          "text": "Substitution, Lecce. Sadik Fofana replaces Medon Berisha because of an injury."
+        },
+        {
+          "eventId": "56111736",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Antonino Gallo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56111736",
+          "teamId": "113",
+          "text": "Substitution, Lecce. Corrie Ndaba replaces Antonino Gallo."
+        },
+        {
+          "eventId": "56111790",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Costantino Favasuli",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56111790",
+          "teamId": "114",
+          "text": "Substitution, Napoli. Matteo Politano replaces Costantino Favasuli."
+        },
+        {
+          "eventId": "56114270",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Frank Anguissa",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56114270",
+          "teamId": "114",
+          "text": "Substitution, Napoli. Lorenzo Lucca replaces Frank Anguissa."
+        },
+        {
+          "eventId": "56114271",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Noa Lang",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56114271",
+          "teamId": "114",
+          "text": "Substitution, Napoli. David Neres replaces Noa Lang."
         }
       ],
       "gameKey": "soccer-italy:401874788",
       "league": "ita.1",
       "live": true,
-      "minute": 26,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "minute": 64,
+      "observedAt": "2026-12-05T21:06:41.230094Z",
       "scheduledStart": "2026-12-05T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "113",
@@ -485,202 +320,32 @@
         }
       }
     },
-    "soccer-spain:401882777": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401882777",
-      "events": [
-        {
-          "eventId": "56098476",
-          "kind": "goal",
-          "minute": 57,
-          "player": "Carlos Romero",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56098476",
-          "teamId": "102",
-          "text": "Goal! Villarreal 1, Real Sociedad 0. Carlos Romero (Villarreal) left footed shot from the centre of the box to the bottom right corner."
-        },
-        {
-          "eventId": "56099120",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Jon Aramburu",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099120",
-          "teamId": "89",
-          "text": "Substitution, Real Sociedad. Héctor Fort replaces Jon Aramburu."
-        },
-        {
-          "eventId": "56099121",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Pablo Marín",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099121",
-          "teamId": "89",
-          "text": "Substitution, Real Sociedad. Arsen Zakharyan replaces Pablo Marín."
-        },
-        {
-          "eventId": "56099122",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Jon Martín",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099122",
-          "teamId": "89",
-          "text": "Substitution, Real Sociedad. Mamadou Sarr replaces Jon Martín."
-        },
-        {
-          "eventId": "56099554",
-          "kind": "goal",
-          "minute": 67,
-          "player": "Georges Mikautadze",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099554",
-          "teamId": "102",
-          "text": "Goal! Villarreal 2, Real Sociedad 0. Georges Mikautadze (Villarreal) right footed shot from the centre of the box to the bottom left corner. Assisted by Alberto Moleiro following a fast break."
-        },
-        {
-          "eventId": "56099672",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Carlos Maciá",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099672",
-          "teamId": "102",
-          "text": "Substitution, Villarreal. Santi Comesaña replaces Carlos Maciá."
-        },
-        {
-          "eventId": "56099673",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Alberto Moleiro",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56099673",
-          "teamId": "102",
-          "text": "Substitution, Villarreal. Gerard Moreno replaces Alberto Moleiro."
-        },
-        {
-          "eventId": "56100332",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Beñat Turrientes",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100332",
-          "teamId": "89",
-          "text": "Substitution, Real Sociedad. Orri Óskarsson replaces Beñat Turrientes."
-        },
-        {
-          "eventId": "56100559",
-          "kind": "goal",
-          "minute": 78,
-          "player": "Luka Sucic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56100559",
-          "teamId": "89",
-          "text": "Goal! Villarreal 2, Real Sociedad 1. Luka Sucic (Real Sociedad) left footed shot from outside the box to the bottom left corner. Assisted by Mikel Oyarzabal."
-        },
-        {
-          "eventId": "56101243",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Tani Oluwaseyi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56101243",
-          "teamId": "102",
-          "text": "Substitution, Villarreal. Ayoze Pérez replaces Tani Oluwaseyi."
-        },
-        {
-          "eventId": "56101244",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Georges Mikautadze",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56101244",
-          "teamId": "102",
-          "text": "Substitution, Villarreal. Sergi Cardona replaces Georges Mikautadze."
-        },
-        {
-          "eventId": "56101451",
-          "kind": "goal",
-          "minute": 89,
-          "player": "Ayoze Pérez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56101451",
-          "teamId": "102",
-          "text": "Goal! Villarreal 3, Real Sociedad 1. Ayoze Pérez (Villarreal) left footed shot from very close range to the bottom left corner. Assisted by Pape Gueye following a corner."
-        },
-        {
-          "eventId": "56101553",
-          "kind": "substitution",
-          "minute": 90,
-          "player": "Tajon Buchanan",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56101553",
-          "teamId": "102",
-          "text": "Substitution, Villarreal. Cheikh Thiam replaces Tajon Buchanan."
-        },
-        {
-          "eventId": "56101672",
-          "kind": "substitution",
-          "minute": 90,
-          "player": "Gonçalo Guedes",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56101672",
-          "teamId": "89",
-          "text": "Substitution, Real Sociedad. Dani Díaz replaces Gonçalo Guedes."
-        }
-      ],
-      "gameKey": "soccer-spain:401882777",
-      "league": "esp.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
-      "scheduledStart": "2026-12-05T17:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882777",
-      "status": "STATUS_FINAL",
-      "teams": {
-        "away": {
-          "id": "89",
-          "name": "Real Sociedad",
-          "score": 1
-        },
-        "home": {
-          "id": "102",
-          "name": "Villarreal",
-          "score": 3
-        }
-      }
-    },
     "soccer-spain:401882783": {
       "complete": false,
       "eventCoverage": "reported",
       "eventId": "401882783",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56111727",
+          "kind": "goal",
+          "minute": 42,
+          "player": "Gavi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56111727",
+          "teamId": "83",
+          "text": "Goal! Barcelona 1, Celta Vigo 0. Gavi (Barcelona) right footed shot from outside the box to the bottom right corner."
+        }
+      ],
       "gameKey": "soccer-spain:401882783",
       "league": "esp.1",
       "live": true,
-      "minute": 7,
-      "observedAt": "2026-12-05T20:11:46.280568Z",
+      "minute": 45,
+      "observedAt": "2026-12-05T21:06:41.230094Z",
       "scheduledStart": "2026-12-05T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882783",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_HALFTIME",
       "teams": {
         "away": {
           "id": "85",
@@ -690,10 +355,10 @@
         "home": {
           "id": "83",
           "name": "Barcelona",
-          "score": 0
+          "score": 1
         }
       }
     }
   },
-  "generatedAt": "2026-12-05T20:11:46.280568Z"
+  "generatedAt": "2026-12-05T21:06:41.230094Z"
 }
