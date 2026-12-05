@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-05T22:19:53.778789+00:00",
+  "asOf": "2026-12-05T23:05:26.116782+00:00",
   "pipeline": {
     "stage1Events": 168,
     "stage2Games": 168,
@@ -10,13 +10,18 @@
     "unifiedEventHistory": 1786,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 264,
-    "ESPNFinalOutcomes": 209,
-    "stage3Scored": 209,
-    "stage4Scored": 209
+    "ESPNFinalOutcomes": 210,
+    "stage3Scored": 210,
+    "stage4Scored": 210
   },
   "verification": {
     "sameProviderGamesCompared": 124,
     "sameProviderDisagreements": [
+      {
+        "gameKey": "nhl:401892862",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
       {
         "gameKey": "soccer-england:401879214",
         "field": "completed",

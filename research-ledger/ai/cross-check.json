@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T22:19:57.042347+00:00",
+  "generatedAt": "2026-12-05T23:05:29.397553+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, though timestamps project into the future (December 2026).\n*   **Missing Lineup/Injury Data:** The entire dataset lacks any roster, lineup, or injury data fields. \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning model calibration cannot yet be verified or evaluated.\n    *   There is a discrepancy in sample tracking: `savedForecasts` shows 264, but the sum of sport-specific samples ($101 \\text{ NBA} + 108 \\text{ NHL} = 209$) only accounts for the 209 scored final outcomes, leaving 55 unscoped records unaccounted for in the sport breakdown."
+      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, as no explicit game outcomes or score contradictions are supplied.\n*   **Missing Lineup/Injury Data:** The entire dataset lacks any roster, lineup, or injury tracking metrics, reflecting a reliance purely on raw baseline probabilities (`baselineProbability`) without visible injury-adjustment variables.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`) and the paired sample size is zero (`pairedSample: 0`), preventing comparative calibration testing against the baseline.\n    *   **Promotion Ineligibility:** Both sports tracked (NBA with $n=101$ and NHL with $n=109$) are flagged as `promotionEligible: false`, indicating insufficient sample volume or calibration thresholds required for production deployment.\n    *   **Unscored Backlog:** There are 54 unscored predictions (`unscoredPredictions: 54`) out of 264 saved forecasts, indicating a gap in closing the feedback loop for outcome evaluation."
     },
     "groq": {
       "status": "error",
@@ -22,14 +22,14 @@
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 264,
-    "savedFinalOutcomes": 209,
+    "savedFinalOutcomes": 210,
     "evaluationSummary": {
       "gamesAvailable": 1786,
       "validPregamePredictions": 264,
-      "scoredBaselinePredictions": 209,
+      "scoredBaselinePredictions": 210,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 55,
+      "unscoredPredictions": 54,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -38,7 +38,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 108,
+        "n": 109,
         "promotionEligible": false
       }
     },
