@@ -7,7 +7,7 @@ const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 const must=(value,name)=>{if(!value)throw Error('V4.1.0 static failure: '+name)};
-must(/BUILD V4\.1\.[2-9]\b/.test(html),'visible build number');
+must(/BUILD V4\.(?:1\.[2-9]|2\.\d+)\b/.test(html),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
@@ -34,7 +34,7 @@ must(inline.includes('setInterval(refreshNFLGameLearning,120000)'),'NFL game pag
 must(inline.includes('refreshNFLGameLearning();'),'NFL game page checks upon returning to foreground');
 must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
 must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
-must(inline.includes("const detail=state.tab==='Prediction'?finalPanel+aiFirstPanel("),'AI-first forecast panel');
+must(inline.includes("state.tab==='Prediction'?finalPanel+aiFirstPanel("),'AI-first forecast panel');
 must(inline.includes('function startCurrentGameAI()'),'legacy live worker integration');
 must(inline.includes('function startResearchBridge()'),'async research re-render');
 must(inline.includes('function buildForecasts('),'baseline score fallback');
@@ -71,7 +71,7 @@ must(inline.includes('function aiMatchupPanel('),'old AI explanation preserved')
 must(!read('ai-core/tactics.js').includes('GEMINI_API_KEY'),'no secret exposed to browser');
 must(!read('ai-core/tactics.js').includes('GROQ_API_KEY'),'no secret exposed to browser');
 new Script(inline,{filename:'index-inline.js'});
-for(const p of ['soccer-research.js','period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js']){
+for(const p of ['soccer-research.js','period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js','ai-core/ufc.js']){
  new Script(read(p),{filename:p});
 }
 const print={version:'V4.1.0',status:'static-syntax-and-navigation-pass',

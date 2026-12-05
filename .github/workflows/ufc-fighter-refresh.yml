@@ -2,7 +2,7 @@ name: UFC announced card fighter statistics
 on:
   push:
     branches: [main]
-    paths: ['scripts/ufc_fighter_pipeline.py', '.github/workflows/ufc-fighter-refresh.yml']
+    paths: ['scripts/ufc_fighter_pipeline.py', 'scripts/ufc-replay.cjs', 'ai-core/ufc*', '.github/workflows/ufc-fighter-refresh.yml']
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
@@ -24,9 +24,17 @@ jobs:
           python-version: '3.12'
       - name: Validate collector
         run: python -m unittest discover -s scripts -p test_ufc_fighter_pipeline.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate tactical model
+        run: node --test ai-core/ufc.test.cjs
       - name: Collect fighter profiles from announced cards
         id: collect
         run: python scripts/ufc_fighter_pipeline.py
+      - name: Replay historical UFC outcomes
+        if: steps.collect.outcome == 'success'
+        run: node scripts/ufc-replay.cjs
       - name: Publish available profiles, including partial coverage
         if: always() && steps.collect.outcome != 'skipped'
         run: python scripts/publish-research-ledger.py

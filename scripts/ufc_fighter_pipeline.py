@@ -110,7 +110,7 @@ def mirror_csv(filename):
     with urllib.request.urlopen(req,timeout=60) as response:
         return list(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig"))))
 
-def historical_profiles(names, reader=mirror_csv, now=None):
+def historical_profiles(names, reader=mirror_csv, now=None, replay=None):
     """Calculate exposure-weighted career metrics from paired completed UFC rounds.
     Only count bouts with complete paired round records, verified dates and standard round lengths.
     The public CSV is a secondary UFCStats mirror, not independent corroboration.
@@ -129,9 +129,11 @@ def historical_profiles(names, reader=mirror_csv, now=None):
     identity_rows=reader("ufc_fighter_details.csv")
     for row in identity_rows:
         name=normalized_name((row["FIRST"]+" "+row["LAST"]).strip())
-        if name in wanted and re.fullmatch(r"https?://(?:www\.)?ufcstats\.com/fighter-details/[a-f0-9]+",row["URL"]):
+        if re.fullmatch(r"https?://(?:www\.)?ufcstats\.com/fighter-details/[a-f0-9]+",row["URL"]):
             identities[name].add(row["URL"].split("/")[-1])
     bouts={}
+    outcomes={}
+    histories=defaultdict(list)
     result_rows=reader("ufc_fight_results.csv")
     for row in result_rows:
         k=key(row)
@@ -141,6 +143,12 @@ def historical_profiles(names, reader=mirror_csv, now=None):
             fmt=row["TIME FORMAT"].strip()
             if not (1<=n<=5 and 0<=ss<60 and 0<mm*60+ss<=300 and re.fullmatch(r"[35] Rnd \(5(?:-5){2,4}\)",fmt)): continue
             bouts[k]=(n,mm*60+ss)
+            pair_names=[normalized_name(x) for x in re.split(r"\s+vs\.?\s+",row["BOUT"],flags=re.I)]
+            outcome=row.get("OUTCOME","").strip().upper()
+            method=row.get("METHOD","").strip().lower()
+            category="ko" if method.startswith("ko") else "submission" if method.startswith("submission") else "decision" if method.startswith("decision") else None
+            if len(pair_names)==2 and len(set(pair_names))==2 and outcome in {"W/L","L/W"}:
+                outcomes[k]={"names":pair_names,"winner":pair_names[0 if outcome=="W/L" else 1],"method":category}
         except (ValueError,KeyError): continue
     grouped=defaultdict(list)
     stats_rows=reader("ufc_fight_stats.csv")
@@ -178,7 +186,7 @@ def historical_profiles(names, reader=mirror_csv, now=None):
             continue
         if len({tuple(sorted(v)) for v in rounds.values()})!=1: continue
         names_in_bout=set(rounds[1])
-        if not names_in_bout.intersection(wanted): continue
+        if replay is None and not names_in_bout.intersection(wanted): continue
         diagnostics["matched_bouts"]+=1
         values=[]
         try:
@@ -189,17 +197,50 @@ def historical_profiles(names, reader=mirror_csv, now=None):
                     tl,ta=pair(row["TD"]); ol,oa=pair(other["TD"])
                     sub=count(row["SUBATT"])
                     if sub<0: raise ValueError("Invalid submission count")
-                    values.append((name,{"seconds":last if rnd==n else 300,"sl":sl,"sa":sa,"al":al,"aa":aa,"tl":tl,"ta":ta,"ol":ol,"oa":oa,"sub":sub,"head":pair(row["HEAD"])[0],"body":pair(row["BODY"])[0],"leg":pair(row["LEG"])[0]}))
+                    values.append((name,{"seconds":last if rnd==n else 300,"earlySeconds":(last if rnd==n else 300) if rnd==1 else 0,"earlySl":sl if rnd==1 else 0,"earlyAl":al if rnd==1 else 0,"lateSeconds":(last if rnd==n else 300) if rnd>=3 else 0,"lateSl":sl if rnd>=3 else 0,"lateAl":al if rnd>=3 else 0,"sl":sl,"sa":sa,"al":al,"aa":aa,"tl":tl,"ta":ta,"ol":ol,"oa":oa,"sub":sub,"head":pair(row["HEAD"])[0],"body":pair(row["BODY"])[0],"leg":pair(row["LEG"])[0]}))
         except (ValueError,KeyError,TypeError) as exc:
             diagnostics["invalid_stat_fields"]+=1
             if diagnostics["invalid_stat_fields"]<=5: print("Rejected round sample: "+repr(exc)+"; keys="+repr(sorted(row)),flush=True)
             continue
+        per_bout=defaultdict(lambda:defaultdict(float))
         for name,record in values:
+            for field,value in record.items(): per_bout[name][field]+=value
             if name not in wanted: continue
             t=totals[name]
             for field,value in record.items(): t[field]+=value
             t["lastDate"]=max(t["lastDate"],dates[k[0]].toordinal())
         for name in names_in_bout.intersection(wanted): totals[name]["bouts"]+=1
+        outcome=outcomes.get(k)
+        if outcome and set(outcome["names"])==names_in_bout and all(len(identities[x])==1 for x in names_in_bout):
+            for name in names_in_bout:
+                other=next(x for x in names_in_bout if x!=name)
+                histories[name].append({"date":dates[k[0]].isoformat(),"opponent":other,"won":name==outcome["winner"],"method":outcome["method"],"stats":dict(per_bout[name]),"boutKey":"|".join(k)})
+    # Opponent rating is calculated from prior dated results only; same-day results are not visible.
+    ratings=defaultdict(lambda:1500.0)
+    prior=defaultdict(int)
+    by_day=defaultdict(list)
+    for k,o in outcomes.items():
+        if all(len(identities[x])==1 for x in o["names"]): by_day[dates[k[0]].isoformat()].append((k,o))
+    history_lookup={(name,r["boutKey"]):r for name,rs in histories.items() for r in rs}
+    replay_rows=[]
+    for day,items in sorted(by_day.items()):
+        deltas=defaultdict(float)
+        increments=defaultdict(int)
+        for k,o in items:
+            a,b=o["names"]; ra,rb=ratings[a],ratings[b]
+            expected=1/(1+10**((rb-ra)/400))
+            delta=24*((1 if o["winner"]==a else 0)-expected)
+            deltas[a]+=delta;deltas[b]-=delta;increments[a]+=1;increments[b]+=1
+            fs=[]
+            for name,other in [(a,b),(b,a)]:
+                rec=history_lookup.get((name,"|".join(k)))
+                if rec:
+                    rec.update({"ownElo":ratings[name],"opponentElo":ratings[other],"opponentPrior":prior[other]})
+                    fs.append({**rec,"id":"ufcstats:"+next(iter(identities[name]))})
+            if len(fs)==2: replay_rows.append({"date":day,"fighters":fs})
+        for name,d in deltas.items():ratings[name]+=d
+        for name,n in increments.items():prior[name]+=n
+    if replay is not None: replay.extend(replay_rows)
     profiles=[]
     for name,t in totals.items():
         if len(identities[name])!=1 or t["seconds"]<=0: continue
@@ -207,7 +248,7 @@ def historical_profiles(names, reader=mirror_csv, now=None):
         m={"strikesLandedPerMinute":t["sl"]/minutes,"strikesAbsorbedPerMinute":t["al"]/minutes,"takedownsPer15":15*t["tl"]/minutes,"submissionsPer15":15*t["sub"]/minutes,"headStrikesPerMinute":t["head"]/minutes,"bodyStrikesPerMinute":t["body"]/minutes,"legStrikesPerMinute":t["leg"]/minutes}
         for field,num,den,defense in [("strikingAccuracy","sl","sa",False),("strikingDefense","al","aa",True),("takedownAccuracy","tl","ta",False),("takedownDefense","ol","oa",True)]:
             if t[den]>0: m[field]=1-t[num]/t[den] if defense else t[num]/t[den]
-        profiles.append({"fighterId":"ufcstats:"+fid,"name":wanted[name],"source":"ufcstats-historical-mirror","sourceUrl":"https://github.com/Greco1899/scrape_ufc_stats","observedAt":now.isoformat(),"lastFightDate":dt.date.fromordinal(int(t["lastDate"])).isoformat(),"sampleBouts":int(t["bouts"]),"metrics":m,"verification":"single-source-unconfirmed"})
+        profiles.append({"fighterId":"ufcstats:"+fid,"name":wanted[name],"source":"ufcstats-historical-mirror","sourceUrl":"https://github.com/Greco1899/scrape_ufc_stats","observedAt":now.isoformat(),"lastFightDate":dt.date.fromordinal(int(t["lastDate"])).isoformat(),"sampleBouts":int(t["bouts"]),"sampleMinutes":minutes,"history":sorted(histories[name],key=lambda x:x["date"]),"metrics":m,"verification":"single-source-unconfirmed"})
     print(json.dumps({"mirrorDiagnostics":{"eventsRead":len(event_rows),"datedEvents":len(dates),"identitiesRead":len(identity_rows),"matchedIdentities":len(identities),"resultsRead":len(result_rows),"eligibleResults":len(bouts),"statsRead":len(stats_rows),"joinedBouts":len(grouped),"fightersWithTotals":len(totals),"profiles":len(profiles),**diagnostics}}),flush=True)
     return profiles
 
@@ -240,8 +281,9 @@ def main():
     if not names: raise SystemExit("No upcoming fighters returned; existing snapshot preserved")
     names=[n for n in names if normalized_name(n) not in {"tba","opponent tba","tbd","unknown"}]
     result={"collectedAt":dt.datetime.now(dt.timezone.utc).isoformat(),"fighters":[],"failures":[],"unmatchedNames":names,"quality":{"fighterCount":0,"verifiedCrossProvider":0}}
+    replay=[]
     try:
-        result["fighters"]=historical_profiles(names)
+        result["fighters"]=historical_profiles(names,replay=replay)
     except Exception as exc:
         result["failures"].append({"source":"historical-mirror","error":str(exc)})
         print("Historical mirror error: "+str(exc),flush=True)
@@ -261,6 +303,9 @@ def main():
     result["source"]="ufcstats and UFCStats historical mirror"
     # Preserve previously sourced profiles during transient or partial failures.
     OUT.mkdir(parents=True,exist_ok=True)
+    if replay:
+        # Temporary replay input is consumed by the Node model, never published as a bulky ledger.
+        (OUT/".replay-input.tmp").write_text(json.dumps(replay))
     target=OUT/"latest.json"
     previous=json.loads(target.read_text()) if target.exists() else {}
     merged={f["fighterId"]:f for f in previous.get("fighters",[]) if f.get("metrics")}
