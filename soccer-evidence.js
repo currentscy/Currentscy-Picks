@@ -12,7 +12,7 @@ function token(date){const d=new Date(date);return String(d.getUTCFullYear()).sl
 function price(x){if(x===null||x===undefined||x==='')return null;const n=Number(x);return finite(n)&&n>=0&&n<=1?n:null}
 function marketFor(g,league,events,observedAt){
  const s=sides(g),at=stamp(observedAt),kick=stamp(g?.date);if(!s||!finite(at)||!finite(kick)||at>=kick)return null;
- const dates=[token(g.date),token(kick-86400000)],series=SERIES[league]||[],matches=[];
+ const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(kick));const part=k=>local.find(x=>x.type===k)?.value;const localDate=Date.UTC(+part('year'),+part('month')-1,+part('day'));const dates=[token(g.date),token(localDate)],series=SERIES[league]||[],matches=[];
  for(const e of events||[]){
   if(!series.includes(e.series_ticker)||!dates.some(d=>String(e.event_ticker).startsWith(e.series_ticker+'-'+d)))continue;
   const title=String(e.title||'').replace(/\s*[-–:]\s*(winner|match winner|game winner)$/i,'');
@@ -72,7 +72,8 @@ function render(g,p,ev){
  let hist='';const a=ev.history?.away||{},h=ev.history?.home||{},labels={xg:'Shot-quality xG',shots:'Shots',sot:'Shots on target',corners:'Corners',possession:'Possession %',pressures:'Pressures',ppda:'PPDA',counterShots:'Counterattack shots',setPieceXg:'Set-piece xG'};
  const metrics=Object.keys(labels).filter(k=>a[k]&&h[k]);if(metrics.length)hist='<section class="v328-panel">'+head('Observed tactical metrics')+'<div class="v328-labels"><b>'+esc(s.away.shortDisplayName||s.away.displayName)+'</b><span>For / against</span><b>'+esc(s.home.shortDisplayName||s.home.displayName)+'</b></div>'+metrics.map(k=>row(labels[k],a[k].for.toFixed(1)+' / '+a[k].against.toFixed(1),h[k].for.toFixed(1)+' / '+h[k].against.toFixed(1))).join('')+'<small class="muted">ESPN completed-match summaries · 3–5 matched games per metric; missing metrics excluded.</small></section>';
  let xi='';if(ev.lineups?.away||ev.lineups?.home){xi='<details class="v328-panel"><summary>Reported starting XI &amp; positions</summary>'+['away','home'].filter(k=>ev.lineups[k]).map(k=>'<p><b>'+esc(s[k].displayName)+' '+esc(ev.lineups[k].formation||'')+'</b></p><p>'+ev.lineups[k].players.map(x=>esc(x.name)+' ('+esc(x.position||'position unreported')+')').join(' · ')+'</p>').join('')+'<small class="muted">Source-reported starters; individual matchup advantage not inferred.</small></details>'}
- return market+hist+xi;
+ let roles='';if(ev.lineups?.away&&ev.lineups?.home){const position=x=>{const v=String(x.position||'').toLowerCase();return /^(f|fw|st|cf|lw|rw|fwd)$|forward|striker/.test(v)?'attack':/^(d|df|cb|lb|rb|def|lwb|rwb)$|defender|back/.test(v)?'defense':/^(m|mf|cm|dm|am|mid|lm|rm)$|midfield/.test(v)?'midfield':null};const names=(side,role)=>ev.lineups[side].players.filter(x=>position(x)===role).map(x=>x.name).join(', ');const pairs=[['Away attack vs home defense',names('away','attack'),names('home','defense')],['Midfield matchup',names('away','midfield'),names('home','midfield')],['Away defense vs home attack',names('away','defense'),names('home','attack')]].filter(x=>x[1]&&x[2]);if(pairs.length)roles='<details class="v328-panel"><summary>Positional matchups</summary>'+pairs.map(x=>'<p><b>'+esc(x[0])+'</b><br>'+esc(x[1])+' vs '+esc(x[2])+'</p>').join('')+'<small class="muted">Position groups, not confirmed individual marking assignments.</small></details>'}
+ return market+hist+xi+roles;
 }
 const api={SERIES,sides,marketFor,identity,lineup,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);

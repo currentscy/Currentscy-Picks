@@ -57,6 +57,7 @@ test('XSS is escaped from team names and event text',()=>{
  assert.doesNotMatch(html,/<script>|<img/);
  assert.match(html,/&lt;script&gt;/);
 });
+test('pregame historical risk alone does not create an empty live panel',()=>{assert.equal(ui.render(match,'esp.1',{latest:{games:{}},forecasts:[],risk:dataset.risk}),'')});
 test('missing data does not fabricate named-player odds or events',()=>{
  const result=ui.render(match,'esp.1',{latest:{games:{}},forecasts:[],risk:{}});
  assert.equal(result,''); // no sourced match or risk observations; do not manufacture a panel

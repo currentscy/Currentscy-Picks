@@ -15,7 +15,7 @@ must(html.includes('src="./period-score.js"'),'sport scoring timeline source');
 must(html.includes('href="./period-score.css"'),'sport scoring timeline styles');
 must(html.includes('href="./nfl-game-learning.css"'),'NFL game learning styles');
 must(html.includes('src="./nfl-game-learning.js"'),'NFL game learning script');
-must(html.includes('src="./soccer-game-learning.js"'),'soccer event-sensitive predictions script');
+must(/src="\.\/soccer-game-learning\.js(?:\?v=\d+)?"/.test(html),'soccer event-sensitive predictions script');
 must(html.includes('src="./soccer-research.js"'),'soccer goal-assist and comeback analysis');
 must(html.includes('href="./soccer-research.css"'),'soccer player research styling');
 must(inline.includes('window.SoccerLiveLearning.players(g,soccerLeague)'),'soccer goal/assist analysis belongs in Players');
@@ -34,7 +34,7 @@ must(inline.includes('setInterval(refreshNFLGameLearning,120000)'),'NFL game pag
 must(inline.includes('refreshNFLGameLearning();'),'NFL game page checks upon returning to foreground');
 must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
 must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
-must(inline.includes("state.tab==='Prediction'?finalPanel+aiFirstPanel("),'AI-first forecast panel');
+must(inline.includes("state.tab==='Prediction'?finalPanel+(sp.id==='soccer'?'':aiFirstPanel(")&&inline.includes('AI matchup research'),'AI-first forecast panel');
 must(inline.includes('function startCurrentGameAI()'),'legacy live worker integration');
 must(inline.includes('function startResearchBridge()'),'async research re-render');
 must(inline.includes('function buildForecasts('),'baseline score fallback');

@@ -92,6 +92,13 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith('daily/') and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('entries'):return remote,'existing-daily-sport-board'
  # Retain the first nonempty NCAA daily board through the same Pacific day.
  if relative=='ncaa/daily-top.json' and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('days')==1 and (theirs.get('entries') or ours.get('days')!=1):return remote,'existing-daily-ncaa-board'
+ if relative.startswith('soccer-evidence/') and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day'):
+  games=dict(theirs.get('games',{}))
+  for key,item in ours.get('games',{}).items():
+   prev=games.get(key); current=latest_time(item); earlier=latest_time(prev)
+   if current and (not earlier or current>=earlier):games[key]=item
+  merged={**(ours if not latest_time(theirs) or (latest_time(ours) and latest_time(ours)>=latest_time(theirs)) else theirs),'games':games}
+  return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-soccer-evidence'
  # Report files represent snapshots, not materialized independent evidence.
  # Preserve the freshest actual source observation; do not overwrite it with
  # old results generated in a slower parallel job.

@@ -121,7 +121,7 @@ test('website Prediction screen actually mounts 5W evidence critique and calls A
  assert.match(inline,/aiFirstPanel\(sp,g,p,e\)/);
  assert.match(inline,/aiMatchupPanel\(sp,g,p,e\)/);
  assert.match(html,/src="\.\/ai-core\/tactics\.js"/);
- assert.match(inline,/if\(state\.page==='game'\)\{startResearchBridge\(\);startCurrentGameAI\(\);/);
+ assert.match(inline,/if\(state\.page==='game'\)\{[^\n]*startResearchBridge\(\);startCurrentGameAI\(\);/);
  assert.match(inline,/CurrentscyAI\.request\(/);
  assert.match(inline,/AI scenario assessment/);
  assert.match(inline,/Why this prediction\?/);

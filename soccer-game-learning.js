@@ -84,7 +84,7 @@ function render(game,league,all=dataset){
   '<small class="soccer-source">'+status+'</small>'+
   (fresh?events:match?'<p>Previously archived events are not treated as current.</p>':'')+
   warning+(candidate||'')+
-  '<details><summary class="soccer-source">Event data notes</summary>'+riskHTML+'<small>Only explicitly reported injuries are labeled. Model estimates are uncalibrated.</small></details></section>';
+  '<details><summary class="soccer-source">Event data notes</summary>'+riskHTML+'<small>An unexpected injury is not predicted. Only explicitly reported injuries are labeled. Model estimates are uncalibrated.</small></details></section>';
 }
 async function load(callback,force=false){
  if(pending)return pending;

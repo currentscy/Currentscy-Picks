@@ -648,7 +648,7 @@ async function buildForecasts(id,games,loadToken=0){
     p.reason='Away '+away.team.displayName+' vs home '+home.team.displayName+': modeled goals '+m.awayXg.toFixed(2)+'–'+m.homeXg.toFixed(2)+'. Last five goals scored/allowed: '+soccerModel.awayRecent.toFixed(1)+'/'+soccerModel.awayAllowed.toFixed(1)+' vs '+soccerModel.homeRecent.toFixed(1)+'/'+soccerModel.homeAllowed.toFixed(1)+'. Opponent strength, venue and rest included; '+(layer2.factors.length?layer2.factors.map(f=>f.type+': '+f.note).join('; '):'no verified formation, pressing or lineup adjustment')+'.';
     p.risk='Draw model '+Math.round(m.draw*100)+'%; adverse-goal scenario '+Math.round(m.sensitivityFloor*100)+'% (uncalibrated).';
     const source=window.CurrentscySoccerEvidence,ev=window.CURRENTSCY_SOCCER_EVIDENCE?.[String(g.id)];
-    if(source?.validEvidence(g,ev,Date.now())){const q=source.compare(p,ev);if(q)p.marketComparison={...q,corroborated:source.corroboration(p,ev),observedAt:ev.market.observedAt,eventTicker:ev.market.eventTicker};p.soccerEvidence={observedAt:ev.observedAt,history:ev.history,lineupsReported:!!(ev.lineups?.away&&ev.lineups?.home)};}
+    if(source?.validEvidence(g,ev,Date.now())){const q=source.compare(p,ev);if(q&&Date.now()-Date.parse(ev.market.observedAt)<=30*60000)p.marketComparison={...q,corroborated:source.corroboration(p,ev),observedAt:ev.market.observedAt,eventTicker:ev.market.eventTicker};p.soccerEvidence={observedAt:ev.observedAt,history:ev.history,lineupsReported:!!(ev.lineups?.away&&ev.lineups?.home)};}
     p.method='Soccer V4.2.14: opponent-adjusted scoring, recent attack and defense, venue attack and defense, rest and three-way goal distribution. Tactical adjustments require verified pregame evidence.';
    }
  }
@@ -2219,7 +2219,7 @@ function predictionExtras(sp,g,p,e){
   const soccerTactics='<section class="v328-panel">'+heading('Attacking & defensive matchups')+'<div class="v329-factor"><b>'+esc(an)+' attack vs '+esc(hn)+' defense</b><span>'+fmt(c.awayScored)+' scored · '+fmt(c.homeAllowed)+' conceded per game</span></div><div class="v329-factor"><b>'+esc(hn)+' attack vs '+esc(an)+' defense</b><span>'+fmt(c.homeScored)+' scored · '+fmt(c.awayAllowed)+' conceded per game</span></div><p class="v328-note">These are goal averages, not measured shot-quality xG.</p></section>';
   const evidence=window.CurrentscySoccerEvidence,shared=window.CURRENTSCY_SOCCER_EVIDENCE?.[String(g.id)];
   const compact=intel?'<section class="v328-panel">'+heading('Matchup analysis')+row('Goals scored / game',fmt(c.awayScored),fmt(c.homeScored))+row('Goals conceded / game',fmt(c.awayAllowed),fmt(c.homeAllowed))+row('Opponent-adjusted attack',intel.awayAttack.toFixed(2),intel.homeAttack.toFixed(2))+row('Opponent-adjusted defense',intel.awayDefense.toFixed(2),intel.homeDefense.toFixed(2))+row('Modeled goals',intel.awayXg.toFixed(2),intel.homeXg.toFixed(2))+row('Rest days',text(c.awayRest),text(c.homeRest))+'<p class="v328-note">Win / draw / win: '+Math.round(100*intel.awayWin)+'% / '+Math.round(100*intel.draw)+'% / '+Math.round(100*intel.homeWin)+'% · model estimates, not shot-quality xG.</p></section>':'';
-  return (evidence?.render(g,p,shared)||'')+compact;
+  return (evidence?.render(g,p,shared)||'')+compact+(p?'<details class="technical-details"><summary>AI matchup research</summary>'+aiFirstPanel(sp,g,p,e)+'</details>':'');
  }
  return intelPanel+compare+statsCard+tactics+defensePanel+script+upset+model;
 }
