@@ -1,95 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-05T18:00:14.245Z",
+  "generatedAt": "2026-12-05T19:11:01.012Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 1,
   "eligibleGames": 35,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nhl:401892861",
-      "gameId": "401892861",
-      "kickoff": "2026-12-05T19:00:00.000Z",
-      "sport": "nhl",
-      "hash": "25899b84e789060bb838",
-      "reviewedAt": "2026-12-05T01:11:00.449Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Columbus Blue Jackets or Nashville Predators conditional advantage",
-        "what": "The numerical baseline projects equal scoring at 3 goals each, with defensive sensitivity set at 3 goals allowed for both teams.",
-        "where": "Columbus averages 2.625 goals scored and 2.875 goals allowed per game, while Nashville averages 3.5 goals scored and 3.25 goals allowed per game based on a sample of 8 games each.",
-        "when": "Game kickoff is scheduled for 2026-12-05T19:00:00.000Z; period and possession timing are otherwise unavailable.",
-        "why": "Columbus scoring history shows 2.625 goals per game against opponents allowing 3.25 (Nashville), while Nashville scores 3.5 goals per game against opponents allowing 2.875 (Columbus).",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892861",
-        "gameKey": "nhl:401892861",
-        "kickoff": "2026-12-05T19:00:00.000Z",
-        "away": {
-          "id": "29",
-          "name": "Columbus Blue Jackets"
-        },
-        "home": {
-          "id": "27",
-          "name": "Nashville Predators"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-04T00:00Z",
-          "homeLatest": "2026-12-04T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.625,
-          "homeScored": 3.5,
-          "awayAllowed": 2.875,
-          "homeAllowed": 3.25
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
-          "homeWinBaseline": 0.6169703950062003,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "soccer-france:401876382",
       "gameId": "401876382",
@@ -686,6 +609,83 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-02T02:58:29.052576+00:00",
           "homeWinBaseline": 0.4722368366546116,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892866",
+      "gameId": "401892866",
+      "kickoff": "2026-12-06T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "622e47553a18028b93e7",
+      "reviewedAt": "2026-12-05T19:11:01.011Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Carolina Hurricanes conditional advantage according to numerical model",
+        "what": "The numerical baseline projects a 3-2 home victory with defensive ratings set at 3 for Carolina and 2 for Toronto based on recent scoring samples.",
+        "where": "Toronto averages 2.75 goals scored and 3 goals allowed per game, while Carolina averages 3.875 goals scored and 1.875 goals allowed per game.",
+        "when": "Kickoff is scheduled for 2026-12-06T00:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Carolina's higher scoring average of 3.875 goals per game and strong defensive allowance of 1.875 goals per game align with the projected home advantage against Toronto's 3 goals allowed per game.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892866",
+        "gameKey": "nhl:401892866",
+        "kickoff": "2026-12-06T00:00:00.000Z",
+        "away": {
+          "id": "21",
+          "name": "Toronto Maple Leafs"
+        },
+        "home": {
+          "id": "7",
+          "name": "Carolina Hurricanes"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T00:00Z",
+          "homeLatest": "2026-12-04T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.75,
+          "homeScored": 3.875,
+          "awayAllowed": 3,
+          "homeAllowed": 1.875
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 3,
+          "defensive": {
+            "away": 2,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
+          "homeWinBaseline": 0.6890354178455326,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
         },
         "quality": {
@@ -3195,6 +3195,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892861",
+      "gameId": "401892861",
+      "kickoff": "2026-12-05T19:00:00.000Z",
+      "sport": "nhl",
+      "hash": "25899b84e789060bb838",
+      "reviewedAt": "2026-12-05T01:11:00.449Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Columbus Blue Jackets or Nashville Predators conditional advantage",
+        "what": "The numerical baseline projects equal scoring at 3 goals each, with defensive sensitivity set at 3 goals allowed for both teams.",
+        "where": "Columbus averages 2.625 goals scored and 2.875 goals allowed per game, while Nashville averages 3.5 goals scored and 3.25 goals allowed per game based on a sample of 8 games each.",
+        "when": "Game kickoff is scheduled for 2026-12-05T19:00:00.000Z; period and possession timing are otherwise unavailable.",
+        "why": "Columbus scoring history shows 2.625 goals per game against opponents allowing 3.25 (Nashville), while Nashville scores 3.5 goals per game against opponents allowing 2.875 (Columbus).",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892861",
+        "gameKey": "nhl:401892861",
+        "kickoff": "2026-12-05T19:00:00.000Z",
+        "away": {
+          "id": "29",
+          "name": "Columbus Blue Jackets"
+        },
+        "home": {
+          "id": "27",
+          "name": "Nashville Predators"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T00:00Z",
+          "homeLatest": "2026-12-04T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.625,
+          "homeScored": 3.5,
+          "awayAllowed": 2.875,
+          "homeAllowed": 3.25
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-02T02:58:29.052576+00:00",
+          "homeWinBaseline": 0.6169703950062003,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261205&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8148,117 +8225,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-04T22:03:46.039470+00:00",
           "homeWinBaseline": 0.4557927076207986,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873100",
-      "gameId": "401873100",
-      "kickoff": "2026-12-06T18:00:00.000Z",
-      "sport": "nfl",
-      "hash": "ad53221e3d956972e1f0",
-      "reviewedAt": "2026-12-04T22:15:22.539Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Jacksonville Jaguars conditional advantage",
-        "what": "The numerical baseline projects Jacksonville to score 26 points and Chicago 23 points, while the defensive projection favors Jacksonville at 24 to 20.",
-        "where": "Jacksonville averages 30.25 points scored per game against Chicago's 22.375 points allowed, while Chicago averages 26.5 points scored against Jacksonville's 18.875 points allowed.",
-        "when": "Kickoff is scheduled for 2026-12-06T18:00:00.000Z; quarter and half possession timing are otherwise unavailable.",
-        "why": "Jacksonville's higher scoring average of 30.25 and lower allowed average of 18.875 align with their model projection advantages over Chicago.",
-        "risks": "Chicago holds home field with 6 halftime lead games (0 regulation halftime leads lost across 6 opportunities) and Jacksonville holds 5 halftime lead games (0 regulation halftime leads lost across 5 opportunities).",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873100",
-        "gameKey": "nfl:401873100",
-        "kickoff": "2026-12-06T18:00:00.000Z",
-        "away": {
-          "id": "30",
-          "name": "Jacksonville Jaguars"
-        },
-        "home": {
-          "id": "3",
-          "name": "Chicago Bears"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-11-29T18:00Z",
-          "homeLatest": "2026-11-26T18:00Z"
-        },
-        "matchup": {
-          "awayScored": 30.25,
-          "homeScored": 26.5,
-          "awayAllowed": 18.875,
-          "homeAllowed": 22.375
-        },
-        "projection": {
-          "awayScore": 26,
-          "homeScore": 23,
-          "defensive": {
-            "away": 24,
-            "home": 20
-          }
-        },
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 4.88,
-            "recentFourthQuarterMargin": 5.38,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 5,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 3,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 5,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 3
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -0.25,
-            "recentFourthQuarterMargin": -2.62,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 6,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 2,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 6,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 2
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-04T22:03:46.039470+00:00",
-          "homeWinBaseline": 0.5563987087913752,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
         },
         "quality": {
