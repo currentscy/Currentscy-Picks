@@ -32,3 +32,10 @@ test('published board renders after final on a fresh browser, and never carries 
  assert.equal(f.dailyWinnerBoard('nba',[],{},later).length,1);
  assert.equal(f.dailyWinnerBoard('nba',[g],{},Date.parse('2026-12-06T08:00:00Z')).length,0);
 });
+
+test('UFC default scoreboard and calendar survive rejected date ranges and retain announced cards',async()=>{
+ const event={id:'card1',name:'Confirmed test fight card',date:'2026-12-05T20:00:00Z',competitions:[{id:'bout1',date:'2026-12-05T20:00:00Z',status:{type:{description:'Scheduled'}},competitors:[{athlete:{id:'101',displayName:'First Fighter'}},{athlete:{id:'102',displayName:'Second Fighter'}}]}]};
+ const fakeUfc=async url=>{if(url.includes('?'))throw Error('Range unavailable');return {ok:true,json:async()=>({leagues:[{calendar:[{label:'Announced test card',startDate:'2026-12-12T20:00:00Z',event:{$ref:'https://sports.core.api.espn.com/v2/sports/mma/leagues/ufc/events/222'}}]}],events:[event]})}};
+ const r=await make(fakeUfc,Clock).fetchSchedule('ufc');
+ assert.equal(r.cards.length,2);assert.equal(r.games.length,1);assert.equal(r.games[0].id,'mma/ufc:bout1');assert.equal(r.games[0].competitors[0].team.displayName,'First Fighter');assert.ok(r.failedDays.length);
+});

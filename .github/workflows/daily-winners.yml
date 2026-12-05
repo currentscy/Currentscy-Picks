@@ -26,14 +26,14 @@ jobs:
           node-version: '22'
       - run: node --test scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
-      - name: Package V4.2.7 source backup
+      - name: Package V4.2.8 source backup
         if: github.event_name == 'push'
-        run: git archive --format=zip --output=Currentscy-Picks-V4.2.7.zip HEAD
+        run: git archive --format=zip --output=Currentscy-Picks-V4.2.8.zip HEAD
       - uses: actions/upload-artifact@v4
         if: github.event_name == 'push'
         with:
-          name: Currentscy-Picks-V4.2.7-Backup
-          path: Currentscy-Picks-V4.2.7.zip
+          name: Currentscy-Picks-V4.2.8-Backup
+          path: Currentscy-Picks-V4.2.8.zip
   daily:
     needs: validate
     runs-on: ubuntu-latest

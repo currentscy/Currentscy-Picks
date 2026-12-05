@@ -26,9 +26,10 @@ async function main(){
  if(!adapters[sport]||sport==='nfl')throw Error('Unknown daily scope '+scope);
  const start=Date.now(),day=api.pacificDay(start),file=path.join(root,'research-ledger/daily',scope.replace(':','-'),day+'.json');
  let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
- if(prior?.day===day&&prior.entries?.length){console.log('Already published '+scope+' '+day);return}
+ if(sport!=='ufc'&&prior?.day===day&&prior.entries?.length){console.log('Already published '+scope+' '+day);return}
  const result=await api.fetchSchedule(sport),next=new Date(weekly.pacificDate(start)+86400000).toISOString().slice(0,10).replace(/-/g,'');
- if(result.failedDays.some(d=>sport==='ufc'||d===day||d===next))throw Error('Incomplete daily schedule '+scope);
+ if(sport==='ufc'&&result.cards?.length){const dest=path.join(root,'research-ledger/ufc/schedule.json');fs.writeFileSync(dest,JSON.stringify(result)+'\n');console.log(JSON.stringify({ufcCards:result.cards.length,bouts:result.games.length,partialRequests:result.failedDays.length}));}if(sport==='ufc'&&prior?.day===day&&prior.entries?.length)return;
+ if(result.failedDays.some(d=>sport==='ufc'?!result.cards?.length:d===day||d===next))throw Error('Incomplete daily schedule '+scope);
  const games=result.games.filter(g=>api.pacificDay(g.date)===day);
  const future=games.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend/i.test(g.status||''));
  if(future.length){
