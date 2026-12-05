@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T21:32:55.473553+00:00",
+  "generatedAt": "2026-12-05T21:52:54.777768+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data (probabilities are mathematically bounded between 0 and 1).\n*   **Missing Lineup/Injury Data:** The evidence contains zero data regarding player lineups, injuries, roster statuses, or team/player identities beyond basic game keys (`nhl:401892890`, `nba:401937103`, etc.). \n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** There are 0 scored candidate predictions and a paired sample of 0, meaning candidate/advanced prediction models are completely unevaluated or missing.\n    *   **Unscored Volume:** There are 55 unscored predictions out of 264 saved forecasts (~20.8%), indicating a gap in outcome tracking.\n    *   **Promotion Ineligibility:** Both sports tracked (NBA with $n=101$ and NHL with $n=108$) are explicitly marked as `promotionEligible: false`, signaling that sample sizes or calibration thresholds have not been met for deployment."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities, timestamps, or game keys, as no external facts are provided to contradict them.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. This data is entirely absent from the record structure.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** There are 0 scored candidate predictions and a paired sample of 0, indicating that candidate models are completely unevaluated or unintegrated.\n    *   **Unscored Backlog:** There are 55 unscored predictions out of 264 saved forecasts ($264 - 209 = 55$), representing roughly 20.8% of saved predictions that lack final outcomes for calibration analysis.\n    *   **Sport-Level Data Imbalance:** The sample is split exclusively between NBA ($n=101$) and NHL ($n=108$), yet neither sport meets the criteria for promotion eligibility (`promotionEligible: false`), signaling that current sample sizes or accuracy thresholds are insufficient for model deployment."
     },
     "groq": {
       "status": "error",

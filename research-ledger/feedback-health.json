@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-05T21:32:52.397515+00:00",
+  "asOf": "2026-12-05T21:52:51.900214+00:00",
   "pipeline": {
     "stage1Events": 168,
     "stage2Games": 168,
     "legacyMultisportGames": 692,
     "legacyFootballGames": 254,
-    "stage5Snapshots": 16339,
+    "stage5Snapshots": 16499,
     "unifiedEventHistory": 1786,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 264,
@@ -16,13 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 124,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "nhl:401892861",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
