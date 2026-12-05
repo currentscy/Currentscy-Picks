@@ -1,0 +1,9 @@
+/* Run the same NCAA forecast functions used by the browser, with explicit server dependencies. */
+const fs=require('node:fs'),path=require('node:path'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../period-score.js');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing forecast source boundary '+a);return html.slice(i,j)}
+const cache={},window={CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period};
+const isCompletedGame=g=>g.completed===true||/final|post|complete/i.test(String(g.status||''));
+const f=new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory',segment('async function fetchSchedule(id)','// Soccer intelligence:')+'\n'+segment('async function buildForecasts(id','/* V3.6.27:')+'\nreturn {fetchSchedule,buildForecasts};')(window,{ncaa:'football/college-football'},cache,isCompletedGame,()=>{},()=>{});
+async function main(){const start=D.day(Date.now()),schedule=await f.fetchSchedule('ncaa');await f.buildForecasts('ncaa',schedule.games);const now=Date.now();if(D.day(now)!==start)throw Error('Pacific day changed during collection');if(schedule.failedDays.length)throw Error('Partial schedule, not publishing a definitive daily board: '+schedule.failedDays.join(','));const board=D.build(schedule.games,cache.ncaa||{},now);const file=path.join(__dirname,'../research-ledger/ncaa/daily-top.json');fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');console.log(JSON.stringify({day:board.day,scheduled:board.scheduled,qualified:board.qualified,picks:board.entries.map(e=>e.forecast.winner)}));}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});module.exports=f;
