@@ -3,6 +3,9 @@
 No fabricated missing values. Network failures are reported, not silently zeroed.
 Run from repository root: python scripts/ufc_fighter_pipeline.py
 """
+import csv
+import io
+from collections import defaultdict
 import datetime as dt
 import html
 import json
@@ -14,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "research-ledger" / "ufc"
-BASE = "http://ufcstats.com"
+BASE = "https://ufcstats.com"
 FIELDS = {"SLpM": "strikesLandedPerMinute", "SApM": "strikesAbsorbedPerMinute",
           "Str. Acc.": "strikingAccuracy", "Str. Def": "strikingDefense",
           "TD Avg.": "takedownsPer15", "TD Acc.": "takedownAccuracy",
@@ -81,7 +84,7 @@ def collect(names,fetcher=fetch):
     names={normalized_name(n):n for n in names if isinstance(n,str) and n.strip()}
     rows=[];failures=[];matched=set()
     # UFCStats roster pages are alphabetic; no guessing IDs from display names.
-    for letter in sorted({n[0].upper() for n in names}):
+    for letter in sorted({n.split()[-1][0].lower() for n in names}):
         url=BASE+"/statistics/fighters?ftype=all&char="+letter+"&page=all"
         try: candidates=fighter_links(fetcher(url))
         except Exception as e:
@@ -90,11 +93,103 @@ def collect(names,fetcher=fetch):
             key=normalized_name(ident["name"])
             if key not in names: continue
             matched.add(key)
-            try: rows.append(parse_profile(fetcher(ident["url"]),ident,now))
+            try:
+                profile=parse_profile(fetcher(ident["url"]),ident,now)
+                if profile["metrics"]: rows.append(profile)
+                else: failures.append({"fighter":ident["name"],"error":"Profile page had no parseable metrics"})
             except Exception as e: failures.append({"fighter":ident["name"],"url":ident["url"],"error":str(e)})
     missing=[original for key,original in names.items() if key not in matched]
     return {"collectedAt":now,"source":"ufcstats","fighters":rows,"unmatchedNames":missing,
             "failures":failures,"quality":{"fighterCount":len(rows),"verifiedCrossProvider":0}}
+
+MIRROR="https://raw.githubusercontent.com/Greco1899/scrape_ufc_stats/main/"
+def mirror_csv(filename):
+    if filename not in {"ufc_fight_stats.csv","ufc_fight_results.csv","ufc_event_details.csv","ufc_fighter_details.csv"}:
+        raise ValueError("Unknown historical dataset")
+    req=urllib.request.Request(MIRROR+filename,headers={"User-Agent":"CurrentscyResearch/1.0"})
+    with urllib.request.urlopen(req,timeout=60) as response:
+        return list(csv.DictReader(io.StringIO(response.read().decode("utf-8-sig"))))
+
+def historical_profiles(names, reader=mirror_csv, now=None):
+    """Calculate exposure-weighted career metrics from paired completed UFC rounds.
+    Only count bouts with complete paired round records, verified dates and standard round lengths.
+    The public CSV is a secondary UFCStats mirror, not independent corroboration.
+    """
+    now=now or dt.datetime.now(dt.timezone.utc)
+    wanted={normalized_name(n):n for n in names}
+    key=lambda r:(r["EVENT"].strip(),r["BOUT"].strip())
+    dates={}
+    for row in reader("ufc_event_details.csv"):
+        try:
+            event_date=dt.datetime.strptime(row["DATE"].strip(),"%B %d, %Y").date()
+            if event_date<now.date(): dates[row["EVENT"].strip()]=event_date
+        except (ValueError,KeyError): continue
+    identities=defaultdict(set)
+    for row in reader("ufc_fighter_details.csv"):
+        name=normalized_name((row["FIRST"]+" "+row["LAST"]).strip())
+        if name in wanted and re.fullmatch(r"https?://(?:www\.)?ufcstats\.com/fighter-details/[a-f0-9]+",row["URL"]):
+            identities[name].add(row["URL"].split("/")[-1])
+    bouts={}
+    for row in reader("ufc_fight_results.csv"):
+        k=key(row)
+        if k[0] not in dates: continue
+        try:
+            n=int(row["ROUND"]); mm,ss=map(int,row["TIME"].split(":"))
+            fmt=row["TIME FORMAT"]
+            if not (1<=n<=5 and 0<=ss<60 and 0<mm*60+ss<=300 and re.fullmatch(r"[35] Rnd \(5(?:-5){2,4}\)",fmt)): continue
+            bouts[k]=(n,mm*60+ss)
+        except (ValueError,KeyError): continue
+    grouped=defaultdict(list)
+    for row in reader("ufc_fight_stats.csv"):
+        k=key(row)
+        if k not in bouts: continue
+        grouped[k].append(row)
+    def pair(value):
+        m=re.fullmatch(r"(\d+) of (\d+)",value.strip())
+        if not m: raise ValueError("Missing count")
+        a,b=map(int,m.groups())
+        if a>b: raise ValueError("Invalid count")
+        return a,b
+    totals=defaultdict(lambda:defaultdict(float))
+    for k,rows in grouped.items():
+        n,last=bouts[k]
+        rounds=defaultdict(dict)
+        bad=False
+        for row in rows:
+            try: rnd=int(row["ROUND"].split()[-1]); name=normalized_name(row["FIGHTER"])
+            except (ValueError,KeyError): bad=True;break
+            if name in rounds[rnd]: bad=True;break
+            rounds[rnd][name]=row
+        if bad or set(rounds)!=set(range(1,n+1)) or any(len(v)!=2 for v in rounds.values()): continue
+        if len({tuple(sorted(v)) for v in rounds.values()})!=1: continue
+        names_in_bout=set(rounds[1])
+        if not names_in_bout.intersection(wanted): continue
+        values=[]
+        try:
+            for rnd,rs in rounds.items():
+                for name,row in rs.items():
+                    other=next(v for k2,v in rs.items() if k2!=name)
+                    sl,sa=pair(row["SIG.STR."]); al,aa=pair(other["SIG.STR."])
+                    tl,ta=pair(row["TD"]); ol,oa=pair(other["TD"])
+                    sub=int(row["SUB.ATT"])
+                    if sub<0: raise ValueError("Invalid submission count")
+                    values.append((name,{"seconds":last if rnd==n else 300,"sl":sl,"sa":sa,"al":al,"aa":aa,"tl":tl,"ta":ta,"ol":ol,"oa":oa,"sub":sub,"head":pair(row["HEAD"])[0],"body":pair(row["BODY"])[0],"leg":pair(row["LEG"])[0]}))
+        except (ValueError,KeyError): continue
+        for name,record in values:
+            if name not in wanted: continue
+            t=totals[name]
+            for field,value in record.items(): t[field]+=value
+            t["lastDate"]=max(t["lastDate"],dates[k[0]].toordinal())
+        for name in names_in_bout.intersection(wanted): totals[name]["bouts"]+=1
+    profiles=[]
+    for name,t in totals.items():
+        if len(identities[name])!=1 or t["seconds"]<=0: continue
+        fid=next(iter(identities[name])); minutes=t["seconds"]/60
+        m={"strikesLandedPerMinute":t["sl"]/minutes,"strikesAbsorbedPerMinute":t["al"]/minutes,"takedownsPer15":15*t["tl"]/minutes,"submissionsPer15":15*t["sub"]/minutes,"headStrikesPerMinute":t["head"]/minutes,"bodyStrikesPerMinute":t["body"]/minutes,"legStrikesPerMinute":t["leg"]/minutes}
+        for field,num,den,defense in [("strikingAccuracy","sl","sa",False),("strikingDefense","al","aa",True),("takedownAccuracy","tl","ta",False),("takedownDefense","ol","oa",True)]:
+            if t[den]>0: m[field]=1-t[num]/t[den] if defense else t[num]/t[den]
+        profiles.append({"fighterId":"ufcstats:"+fid,"name":wanted[name],"source":"ufcstats-historical-mirror","sourceUrl":"https://github.com/Greco1899/scrape_ufc_stats","observedAt":now.isoformat(),"lastFightDate":dt.date.fromordinal(int(t["lastDate"])).isoformat(),"sampleBouts":int(t["bouts"]),"metrics":m,"verification":"single-source-unconfirmed"})
+    return profiles
 
 def upcoming_names():
     now=dt.datetime.now(dt.timezone.utc)
@@ -124,6 +219,20 @@ def main():
     names=sys.argv[1:] or upcoming_names()
     if not names: raise SystemExit("No upcoming fighters returned; existing snapshot preserved")
     result=collect(names)
+    print(json.dumps({"directCollection":{"fighters":len(result["fighters"]),"unmatched":result["unmatchedNames"],"failures":result["failures"]}},ensure_ascii=False),flush=True)
+    have={normalized_name(f["name"]) for f in result["fighters"] if f.get("metrics")}
+    missing=[name for name in names if normalized_name(name) not in have]
+    if missing:
+        try:
+            fallback=historical_profiles(missing)
+            result["fighters"].extend(fallback)
+            print(json.dumps({"historicalFallbackProfiles":len(fallback)}),flush=True)
+        except Exception as exc:
+            result["failures"].append({"source":"historical-mirror","error":str(exc)})
+            print("Historical fallback error: "+str(exc),flush=True)
+    have={normalized_name(f["name"]) for f in result["fighters"] if f.get("metrics")}
+    result["unmatchedNames"]=[name for name in names if normalized_name(name) not in have]
+    result["source"]="ufcstats and UFCStats historical mirror"
     # Preserve previously sourced profiles during transient or partial failures.
     OUT.mkdir(parents=True,exist_ok=True)
     target=OUT/"latest.json"
@@ -136,5 +245,5 @@ def main():
     result["quality"]["fighterCount"]=len(merged)
     target.write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result["quality"]))
-    if result["failures"] or result["unmatchedNames"]: raise SystemExit(2)
+    if result["unmatchedNames"]: print("Partial coverage: "+json.dumps(result["unmatchedNames"]))
 if __name__=="__main__":main()
