@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-05T03:17:29.164Z",
+  "generatedAt": "2026-12-05T03:38:45.387Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 1,
+  "newReviewsAttempted": 2,
   "eligibleGames": 44,
-  "successfulAIReviews": 101,
+  "successfulAIReviews": 102,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -1560,19 +1560,19 @@
       "gameId": "401937601",
       "kickoff": "2026-12-06T00:30:00.000Z",
       "sport": "soccer-mls",
-      "hash": "46266dba9de6daf7f905",
-      "reviewedAt": "2026-12-04T23:04:46.180Z",
+      "hash": "71fb186d5f74c7b55462",
+      "reviewedAt": "2026-12-05T03:38:38.726Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Columbus Crew",
-        "what": "The numerical baseline projects a 2-1 scoreline favoring Columbus Crew, with defensive sensitivity set at 1 for both teams based on goals scored and allowed metrics.",
-        "where": "Columbus Crew averages 2.67 goals scored and 0.83 goals allowed per game, facing New England Revolution who allows 1.14 goals per game. New England Revolution averages 1.43 goals scored and allows 1.14 goals per game against Columbus Crew's defense which conce",
-        "when": "Date is 2026-12-06T00:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Columbus Crew holds a scoring advantage with 2.67 goals per game compared to New England Revolution's 1.43 goals per game, backed by a lower goals-allowed average of 0.83 against New England's 1.14.",
-        "risks": "Single source data relying on ESPN scoreboards collected and archived by GitHub Actions without independent verification.",
-        "missing": "unverified injuries, lineups, individual matchups and independent source"
+        "who": "Columbus Crew conditional advantage based on numerical model",
+        "what": "The numerical baseline projects Columbus Crew to score 2 goals and New England Revolution to score 1, with defensive ratings of 1 for both teams.",
+        "where": "Columbus Crew averages 2.67 goals scored and 0.83 allowed, facing a New England Revolution defense allowing 1.14 goals per game while scoring 1.43 with 1.42 allowed.",
+        "when": "Kickoff is scheduled for 2026-12-06T00:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Columbus Crew displays a higher scoring average (2.67) and lower goals allowed (0.83) compared to New England Revolution's 1.43 goals scored and 1.14 goals allowed over their sampled matches.",
+        "risks": "Single-source scoreboard data without independent authentication; potential variance in historical scoring rates.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "soccer-mls",
@@ -1607,7 +1607,55 @@
             "home": 1
           }
         },
-        "soccerHalftimePatterns": null,
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "189",
+            "games": 5,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 5,
+            "secondHalfGoalsAgainst": 4,
+            "secondHalfGoalDiff": 0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-mls:401933719",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Philadelphia Union"
+              },
+              {
+                "gameKey": "soccer-mls:401933733",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "Philadelphia Union"
+              },
+              {
+                "gameKey": "soccer-mls:761940",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Orlando City SC"
+              },
+              {
+                "gameKey": "soccer-mls:761932",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Inter Miami CF"
+              },
+              {
+                "gameKey": "soccer-mls:761909",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Red Bull New York"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
@@ -3148,19 +3196,19 @@
       "gameId": "401937447",
       "kickoff": "2026-12-06T23:30:00.000Z",
       "sport": "soccer-mls",
-      "hash": "abb48540cf4099c8873a",
-      "reviewedAt": "2026-12-04T23:11:23.159Z",
+      "hash": "43fc54a3fb711dea2e4f",
+      "reviewedAt": "2026-12-05T03:38:45.387Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
         "who": "Vancouver Whitecaps",
-        "what": "The numerical baseline projects a 2-to-1 score favoring Vancouver, with a defensive projection of 2 for the home side and 1 for the away side.",
-        "where": "Vancouver averages 2.4 goals scored per game against San Jose allowing 2.166 goals per game, while San Jose averages 1.666 goals scored per game against Vancouver allowing 0.6 goals per game.",
-        "when": "Kickoff is scheduled for 2026-12-06T23:30:00.000Z; exact quarter/half and possession timing unavailable.",
-        "why": "Vancouver's strong home scoring history of 2.4 goals per game and tight defensive allowance of 0.6 goals per game support the baseline projection against San Jose's higher defensive concession rate.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source, soccerHalftimePatterns, and lateGameTendencies."
+        "what": "Numerical projection of 2 goals for Vancouver and 1 for San Jose, with a defensive baseline of 0.6 goals allowed for Vancouver and 2.1666666666666665 for San Jose.",
+        "where": "Vancouver Whitecaps score 2.4 goals per game against San Jose Earthquakes who allow 2.1666666666666665 goals per game, while San Jose Earthquakes score 1.6666666666666667 goals per game against Vancouver Whitecaps who allow 0.6 goals per game.",
+        "when": "2026-12-06T23:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Vancouver's strong home scoring history (2.4 goals per game) and low goals allowed (0.6 per game) position them favorably against San Jose's higher defensive concession rate (2.1666666666666665 goals allowed per game).",
+        "risks": "Scoreboard data has one source only; not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "soccer-mls",
@@ -3195,7 +3243,55 @@
             "home": 2
           }
         },
-        "soccerHalftimePatterns": null,
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "9727",
+            "games": 5,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 7,
+            "secondHalfGoalsAgainst": 3,
+            "secondHalfGoalDiff": 0.8,
+            "examples": [
+              {
+                "gameKey": "soccer-mls:401933725",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Real Salt Lake"
+              },
+              {
+                "gameKey": "soccer-mls:761934",
+                "halfMargin": 0,
+                "finalMargin": 2,
+                "opponent": "CF Montréal"
+              },
+              {
+                "gameKey": "soccer-mls:761927",
+                "halfMargin": 3,
+                "finalMargin": 4,
+                "opponent": "Seattle Sounders FC"
+              },
+              {
+                "gameKey": "soccer-mls:761918",
+                "halfMargin": 2,
+                "finalMargin": 3,
+                "opponent": "San Diego FC"
+              },
+              {
+                "gameKey": "soccer-mls:761897",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Colorado Rapids"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
@@ -3421,6 +3517,150 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-mls:401937601",
+      "gameId": "401937601",
+      "kickoff": "2026-12-06T00:30:00.000Z",
+      "sport": "soccer-mls",
+      "hash": "46266dba9de6daf7f905",
+      "reviewedAt": "2026-12-04T23:04:46.180Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Columbus Crew",
+        "what": "The numerical baseline projects a 2-1 scoreline favoring Columbus Crew, with defensive sensitivity set at 1 for both teams based on goals scored and allowed metrics.",
+        "where": "Columbus Crew averages 2.67 goals scored and 0.83 goals allowed per game, facing New England Revolution who allows 1.14 goals per game. New England Revolution averages 1.43 goals scored and allows 1.14 goals per game against Columbus Crew's defense which conce",
+        "when": "Date is 2026-12-06T00:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Columbus Crew holds a scoring advantage with 2.67 goals per game compared to New England Revolution's 1.43 goals per game, backed by a lower goals-allowed average of 0.83 against New England's 1.14.",
+        "risks": "Single source data relying on ESPN scoreboards collected and archived by GitHub Actions without independent verification.",
+        "missing": "unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "soccer-mls",
+        "gameId": "401937601",
+        "gameKey": "soccer-mls:401937601",
+        "kickoff": "2026-12-06T00:30:00.000Z",
+        "away": {
+          "id": "183",
+          "name": "Columbus Crew"
+        },
+        "home": {
+          "id": "189",
+          "name": "New England Revolution"
+        },
+        "sample": {
+          "away": 6,
+          "home": 7,
+          "awayLatest": "2026-11-28T01:00Z",
+          "homeLatest": "2026-12-03T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.6666666666666665,
+          "homeScored": 1.4285714285714286,
+          "awayAllowed": 0.8333333333333334,
+          "homeAllowed": 1.1428571428571428
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-mls:401937447",
+      "gameId": "401937447",
+      "kickoff": "2026-12-06T23:30:00.000Z",
+      "sport": "soccer-mls",
+      "hash": "abb48540cf4099c8873a",
+      "reviewedAt": "2026-12-04T23:11:23.159Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Vancouver Whitecaps",
+        "what": "The numerical baseline projects a 2-to-1 score favoring Vancouver, with a defensive projection of 2 for the home side and 1 for the away side.",
+        "where": "Vancouver averages 2.4 goals scored per game against San Jose allowing 2.166 goals per game, while San Jose averages 1.666 goals scored per game against Vancouver allowing 0.6 goals per game.",
+        "when": "Kickoff is scheduled for 2026-12-06T23:30:00.000Z; exact quarter/half and possession timing unavailable.",
+        "why": "Vancouver's strong home scoring history of 2.4 goals per game and tight defensive allowance of 0.6 goals per game support the baseline projection against San Jose's higher defensive concession rate.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source, soccerHalftimePatterns, and lateGameTendencies."
+      },
+      "evidence": {
+        "sport": "soccer-mls",
+        "gameId": "401937447",
+        "gameKey": "soccer-mls:401937447",
+        "kickoff": "2026-12-06T23:30:00.000Z",
+        "away": {
+          "id": "191",
+          "name": "San Jose Earthquakes"
+        },
+        "home": {
+          "id": "9727",
+          "name": "Vancouver Whitecaps"
+        },
+        "sample": {
+          "away": 6,
+          "home": 5,
+          "awayLatest": "2026-12-03T03:00Z",
+          "homeLatest": "2026-11-28T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.6666666666666667,
+          "homeScored": 2.4,
+          "awayAllowed": 2.1666666666666665,
+          "homeAllowed": 0.6
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261206&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -7548,156 +7788,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-01T02:44:32.947343+00:00",
           "homeWinBaseline": 0.4606098734567196,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401909451",
-      "gameId": "401909451",
-      "kickoff": "2026-12-05T02:30:00.000Z",
-      "sport": "nba",
-      "hash": "af56cae80228826f0fc2",
-      "reviewedAt": "2026-12-04T20:38:47.853Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "San Antonio Spurs",
-        "what": "The numerical baseline projects San Antonio to score 115 points and Dallas 108, while defensive sensitivity projections list the away defense at 113 and home defense at 108.",
-        "where": "San Antonio averages 117.75 points scored per game against Dallas allowing 111.375 points per game, whereas Dallas averages 108.375 points scored per game against San Antonio allowing 108.5 points per game.",
-        "when": "Game scheduled for 2026-12-05T02:30:00.000Z; exact quarter/half and possession timing unavailable.",
-        "why": "The projection favors the Spurs based on their higher average scoring output of 117.75 points per game compared to the Mavericks' 108.375 points per game, combined with respective defensive allowance averages.",
-        "risks": "Single source data relies entirely on archived scoreboard feeds without independent verification.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401909451",
-        "gameKey": "nba:401909451",
-        "kickoff": "2026-12-05T02:30:00.000Z",
-        "away": {
-          "id": "24",
-          "name": "San Antonio Spurs"
-        },
-        "home": {
-          "id": "6",
-          "name": "Dallas Mavericks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-03T01:00Z",
-          "homeLatest": "2026-12-03T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 117.75,
-          "homeScored": 108.375,
-          "awayAllowed": 108.5,
-          "homeAllowed": 111.375
-        },
-        "projection": {
-          "awayScore": 115,
-          "homeScore": 108,
-          "defensive": {
-            "away": 113,
-            "home": 108
-          }
-        },
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-02T09:36:38.103Z",
-          "homeWinBaseline": 0.4699365177111802,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892858",
-      "gameId": "401892858",
-      "kickoff": "2026-12-05T03:00:00.000Z",
-      "sport": "nhl",
-      "hash": "d78478d3f1b94d84b925",
-      "reviewedAt": "2026-12-04T20:38:53.335Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Seattle Kraken conditional advantage based on projection model",
-        "what": "Numerical baseline projects Seattle scoring 4 goals and Anaheim scoring 3 goals, with defensive sensitivity set at 4 for away and 3 for home.",
-        "where": "Seattle averages 3.0 goals scored and 2.75 goals allowed against Anaheim defense allowing 4.125 goals per game; Anaheim averages 3.5 goals scored and 4.125 goals allowed against Seattle defense allowing 2.75 goals per game.",
-        "when": "Kickoff is 2026-12-05T03:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Tied to observed scoring history where Seattle scored 3.0 per game and allowed 2.75, while Anaheim scored 3.5 and allowed 4.125 over the sampled games.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending, special teams, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892858",
-        "gameKey": "nhl:401892858",
-        "kickoff": "2026-12-05T03:00:00.000Z",
-        "away": {
-          "id": "124292",
-          "name": "Seattle Kraken"
-        },
-        "home": {
-          "id": "25",
-          "name": "Anaheim Ducks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-04T03:00Z",
-          "homeLatest": "2026-12-02T03:00Z"
-        },
-        "matchup": {
-          "awayScored": 3,
-          "homeScored": 3.5,
-          "awayAllowed": 2.75,
-          "homeAllowed": 4.125
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-01T02:44:32.947343+00:00",
-          "homeWinBaseline": 0.5199047674671132,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300"
         },
         "quality": {
