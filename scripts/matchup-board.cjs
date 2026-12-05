@@ -1,0 +1,73 @@
+/* Shared publication and settlement of actual NFL/NBA player decisions.
+ * Each capture is immutable. No full box scores or raw histories in this ledger.
+ */
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),A=require('./pick-audit.cjs'),H=require('../matchup-history.js'),N=require('../nfl-player-picks.js'),M=require('../nfl-market-compare.js'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js'),E=require('../nfl-winner-evidence.js'),L=require('./postgame-learning.cjs');
+const ROOT=path.join(__dirname,'../research-ledger'),DIR=path.join(ROOT,'matchup-decisions'),BASE='https://site.api.espn.com/apis/site/v2/sports/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',routes={nfl:'football/nfl',nba:'basketball/nba'},finite=Number.isFinite,ts=Date.parse;
+const file=(kind,sport,id)=>path.join(DIR,kind,sport,String(id)+'.json');
+const read=(p,d)=>A.read(p,d),write=A.write,cache=new Map();
+function get(url){if(!cache.has(url))cache.set(url,(async()=>{try{const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}});return r.ok?await r.json():null}catch{return null}})());return cache.get(url)}
+function verifiedSummary(g,j,final=false){const c=j?.header?.competitions?.[0],i=V.identity(g),v=V.identity({competitors:c?.competitors});return !!i&&!!v&&String(c.id||j.header?.id)===String(g.id)&&Math.abs(ts(c.date)-ts(g.date))<=15*60000&&v.awayId===i.awayId&&v.homeId===i.homeId&&(final?c.status?.type?.completed===true:c.status?.type?.state==='pre'&&c.status?.type?.completed!==true)}
+function archive(sport,g,ranked,now,meta={}){
+ const i=V.identity(g);if(!i||!finite(now)||now>=ts(g.date))return null;
+ const legs=ranked.legs.map((p,rank)=>({key:P.key(p),rank:rank+1,playerId:String(p.playerId),teamId:String(p.teamId),name:p.name,position:p.position,role:P.roleLabel(p),metric:p.metric,line:p.line,direction:p.direction,label:p.label,hit:p.hit,sample:p.sample,recentHit:p.recentHit,recentSample:p.recentSample,confidence:p.confidence,context:p.context,quote:{ticker:p.quote.ticker,side:p.quote.side,ask:p.quote.ask,updated:p.quote.updated||p.quote.updatedAt||null},gap:p.gap,samePlayer:p.samePlayer,reason:P.summary(p).slice(0,16).map(x=>x.slice(0,350))}));
+ const capturedAt=new Date(now).toISOString(),id=crypto.createHash('sha256').update([sport,g.id,g.date,capturedAt].join('|')).digest('hex').slice(0,32);
+ return {id,schemaVersion:1,modelVersion:'matchup-v4.2.24',sport,gameId:String(g.id),kickoff:g.date,capturedAt,...i,legs,dependencies:ranked.dependencies||[],unpriced:ranked.unpriced||0,research:(ranked.research||[]).map(p=>({name:p.name,label:p.label,confidence:p.confidence})),...meta};
+}
+function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.id)){rows.push(row);write(dest,rows)}}
+function forecast(sport,g){const dir=path.join(ROOT,sport==='nfl'?'weekly/nfl':'daily/nba');if(!fs.existsSync(dir))return null;for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,4)){const board=read(path.join(dir,name),{}),e=board.entries?.find(x=>String(x.id)===String(g.id)&&ts(x.date)===ts(g.date));if(e?.forecast&&ts(e.capturedAt||board.observedAt)<ts(g.date))return e.forecast}return null}
+function tactical(g){const dir=path.join(ROOT,'nfl-winner-evidence');if(!fs.existsSync(dir))return null;for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,3)){const ev=read(path.join(dir,name),{}).games?.[String(g.id)],a=ev?.advanced,t=ts(a?.observedAt);if(E.valid(g,ev)&&finite(t)&&t<Date.now()&&Date.now()-t<72*3600000&&t<ts(g.date))return a.playerTactics||null}return null}
+async function personnel(g,t,summary){
+ const base=BASE+routes.nfl+'/',id=String(t.id),[d,inj,w]=await Promise.all([get(base+'teams/'+id+'/depthcharts'),get(base+'teams/'+id+'/injuries'),get(WORKER+'/nfl-week-personnel?event='+g.id+'&team='+id)]);
+ const a=V.injuryRows(inj,id,true),b=V.injuryRows(summary,id),official=V.official(g,t.abbreviation),worker=w?.ok&&String(w.gameId)===String(g.id)&&String(w.teamId)===id&&finite(ts(w.fetchedAt))&&Date.now()-ts(w.fetchedAt)<60*60000&&ts(w.fetchedAt)<=Date.now()?w:null;
+ const depth=N.depthRoles(d);if(!depth.length&&worker?.depthVerified)depth.push(...(worker.depth||[]));
+ return {id,depth,depthVerified:depth.length>0,reported:a.checked||b.checked,players:V.merge(worker?.players||[],a.rows,b.rows,official),statusFetchedAt:new Date().toISOString()};
+}
+async function generate(sport,g){
+ const now=Date.now(),hist=read(path.join(ROOT,'matchup-history',sport,g.id+'.json'),null);
+ if(!H.valid(hist,sport,g,now))return null;
+ const sum=await get(BASE+routes[sport]+'/summary?event='+g.id);if(!verifiedSummary(g,sum))return null;
+ const sides=H.sides(g),pred=forecast(sport,g),fixture=D.fixtureFromGame(g,pred),teams=new Map(hist.teams.map(x=>[String(x.id),x]));
+ let candidates=[],quoteFor=()=>null,quotesAvailable=false,personnelVerified=false;
+ if(sport==='nfl'){
+  const day=M.pacificDay(g.date),context={date:g.date,awayAbbr:sides.away.abbreviation,homeAbbr:sides.home.abbreviation};
+  const [ps,q]=await Promise.all([Promise.all([sides.away,sides.home].map(t=>personnel(g,t,sum))),get(WORKER+'/nfl-player-markets?date='+day)]);
+  const markets=q?.ok&&q.date===day&&Array.isArray(q.markets)?q.markets:[];quotesAvailable=!!markets.length;personnelVerified=ps.every(x=>x.reported&&x.depthVerified);const ev=tactical(g);
+  if(personnelVerified)candidates=N.candidates({fixtures:[fixture],teams,personnel:{[g.id]:{teams:ps}},now:Date.now(),matchupOnly:true,linesFor:p=>M.availableLines(p,context,markets)}).pool.map(p=>{const s=String(p.teamId)===fixture.awayId?'away':'home';return {...p,tacticalEvidence:ev?{own:ev[s],opponent:ev[s==='away'?'home':'away']}:null}});
+  quoteFor=p=>M.matchPlayerStat(p,context,markets);
+ }else{
+  const ps=await Promise.all([sides.away,sides.home].map(async t=>{const id=String(t.id),a=V.injuryRows(sum,id),b=V.injuryRows(await get(BASE+routes.nba+'/teams/'+id+'/injuries'),id,true);return {checked:a.checked||b.checked,rows:V.merge(a.rows,b.rows).map(x=>({...x,teamId:id}))}}));
+  const q=await D.markets(g.date);quotesAvailable=!!q.markets?.length;personnelVerified=ps.every(x=>x.checked);
+  if(personnelVerified)candidates=B.select({sport,fixtures:[fixture],teams,injuries:{[g.id]:ps.flatMap(x=>x.rows)},injuryChecked:{[g.id]:true},markets:q.markets||[],now:Date.now(),matchupOnly:true}).pool;
+  // Keep the stronger availability designation even if another source returned an innocuous status.
+  candidates=candidates.filter(p=>!ps.flatMap(x=>x.rows).some(x=>x.teamId===String(p.teamId)&&((x.id&&String(x.id)===String(p.playerId))||x.name.toLowerCase()===p.name.toLowerCase())&&(B.unavailable(x.status)||B.questionable(x.status)||/limited|did not practice/i.test(x.status))));
+  quoteFor=p=>p.market;
+ }
+ const ranked=P.rank({sport,gameId:g.id,candidates,quoteFor,pricedOnly:true});
+ return archive(sport,g,ranked,Date.now(),{personnelVerified,quotesAvailable,gameScriptSource:pred?'archived winner-board forecast':'not available',historyObservedAt:hist.generatedAt});
+}
+function grade(board,summary,now=Date.now()){
+ const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
+ if(!verifiedSummary(g,summary,true)||now<ts(board.kickoff))return null;
+ const nfl=board.sport==='nfl',all=nfl?N.parseBox(summary):null;
+ const legs=board.legs.map(p=>{const players=nfl?all.find(x=>x.teamId===p.teamId)?.players:B.parseBox(summary,p.teamId),person=players?.find(x=>String(x.id)===p.playerId),v=person?.stats,actual=p.metric==='pra'&&v&&['pts','reb','ast'].every(k=>finite(v[k]))?v.pts+v.reb+v.ast:v?.[p.metric];if(!finite(actual)||!person||!nfl&&!(v.minutes>0))return {key:p.key,status:'unverified',reason:'Participation or metric not established; never infer zero'};
+ const hit=p.direction==='under'?actual<p.line:actual>=p.line;return {key:p.key,status:hit?'hit':'miss',actual,observedAt:new Date(now).toISOString(),reason:'Official box score '+(hit?'met':'missed')+' archived threshold',marketSettlement:false}});
+ return {id:board.id,sport:board.sport,gameId:board.gameId,observedAt:new Date(now).toISOString(),source:BASE+routes[board.sport]+'/summary?event='+board.gameId,legs};
+}
+async function reviewLeg(board,p,r,summary){const fake={eventId:board.gameId,kickoff:board.kickoff,sides:[{id:board.awayId,side:'away'},{id:board.homeId,side:'home'}],winner:p.name+' '+p.label,reason:p.reason.slice(0,5).join('; ')},result={status:r.status,review:p.name+' actual '+r.actual+'; forecast '+p.label+'; pregame projected mean '+p.context.projectedMean+'. '+r.reason};return L.aiReview(fake,result,summary)}
+function learning(boards,results){
+ const by=new Map(results.map(r=>[r.id,r])),seen=new Set(),groups={};
+ for(const b of boards.sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt))){if(!finite(ts(b.capturedAt))||ts(b.capturedAt)>=ts(b.kickoff))continue;const r=by.get(b.id);if(!r||ts(r.observedAt)<ts(b.kickoff))continue;for(const p of b.legs){const x=r.legs.find(x=>x.key===p.key),key=b.sport+'|'+b.modelVersion+'|'+b.gameId+'|'+p.key;if(!x||!['hit','miss'].includes(x.status)||seen.has(key))continue;seen.add(key);const k=b.sport+'|'+b.modelVersion;(groups[k]||=[]).push({game:b.gameId,kickoff:b.kickoff,score:p.confidence,history:p.hit/p.sample,hit:Number(x.status==='hit')})}}
+ return Object.fromEntries(Object.entries(groups).map(([k,v])=>{const games=[...new Set(v.sort((a,b)=>ts(a.kickoff)-ts(b.kickoff)).map(x=>x.game))],cut=Math.max(0,games.length-Math.max(30,Math.ceil(games.length*.3))),trainSet=new Set(games.slice(0,cut)),train=v.filter(x=>trainSet.has(x.game)),hold=v.filter(x=>!trainSet.has(x.game)),bins=[.68,.76,.85].map((lo,i)=>{const hi=[.76,.85,1.01][i],a=train.filter(x=>x.score>=lo&&x.score<hi),z=hold.filter(x=>x.score>=lo&&x.score<hi);return {lo,hi,trainN:a.length,trainHit:a.length?a.reduce((s,x)=>s+x.hit,0)/a.length:null,holdoutN:z.length,holdoutHit:z.length?z.reduce((s,x)=>s+x.hit,0)/z.length:null}});return [k,{games:games.length,legs:v.length,hits:v.reduce((s,x)=>s+x.hit,0),trainGames:cut,holdoutGames:games.length-cut,bins,active:false,scope:'First archived selection per game and line; empirical score bands, not probabilities; no automatic promotion'}]}));
+}
+function scan(kind){const out=[];for(const sport of Object.keys(routes)){const dir=path.join(DIR,kind,sport);if(fs.existsSync(dir))for(const n of fs.readdirSync(dir).filter(x=>x.endsWith('.json')))out.push(...read(path.join(dir,n),[]))}return out}
+async function main(){
+ let published=0,graded=0,reviews=0;const now=Date.now(),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
+ for(const sport of Object.keys(routes)){const games=new Map();for(const day of [code(now),code(now+86400000)]){const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&ts(e.date)>now&&ts(e.date)<now+36*3600000)games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}
+ const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g);if(b){append(file('predictions',sport,g.id),b);published++}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
+ const boards=scan('predictions'),results=scan('results'),done=new Set(results.map(r=>r.id)),reviewed=new Set(scan('reviews').map(x=>x.id));
+ for(const b of boards.filter(x=>x.legs.length&&ts(x.kickoff)+3*3600000<now&&!done.has(x.id)).slice(0,120)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){append(file('results',b.sport,b.gameId),r);results.push(r);graded++}}
+ const index=new Map(boards.map(b=>[b.id,b]));for(const r of results){if(reviews>=8)break;const b=index.get(r.id);if(!b)continue;for(const x of r.legs){if(reviews>=8)break;if(!['hit','miss'].includes(x.status))continue;const id=b.id+'|'+x.key;if(reviewed.has(id))continue;const p=b.legs.find(p=>p.key===x.key);if(!p)continue;const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId);const v=await reviewLeg(b,p,x,s);reviews++;if(v.status==='reviewed'){append(file('reviews',b.sport,b.gameId),{id,boardId:b.id,key:x.key,outcome:x.status,reviewedAt:new Date().toISOString(),...v});reviewed.add(id)}}}
+ write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(boards,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length}));
+}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={archive,grade,learning,verifiedSummary};

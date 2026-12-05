@@ -136,9 +136,9 @@ def portable_staff(abbr,coach,season,oldrows,oldchart):
     # Head coach history follows the person, never implies coordinator scheme.
     head_rows=[r for r in oldrows if valid(r) and present(coach) and coach_name(r,team(r.get('posteam')))==coach]
     head_games=len(set(r.get('game_id') for r in head_rows))
-    out={'headCoach':coach if present(coach) else None,'headCoachPrior':{'season':season-1,'games':head_games,'teams':sorted(set(team(r.get('posteam')) for r in head_rows)),'tendencies':profile(head_rows,{}),'scope':'team offense under head coach, not individual play calling'} if head_games>=3 else None,'staffVerified':bool(entry),'coveragePrior':None}
+    out={'headCoach':coach if present(coach) else None,'headCoachPrior':{'season':season-1,'games':head_games,'teams':sorted(set(team(r.get('posteam')) for r in head_rows)),'tendencies':profile(head_rows,{}),'scope':'team offense under head coach, not individual play calling'} if head_games>=3 else None,'staffVerified':bool(entry and entry.get('verification','').startswith('official')),'coveragePrior':None}
     if not entry:return out
-    out['staff']={k:entry[k] for k in ('head','offense','defense','source')}
+    out['staff']={k:entry.get(k) for k in ('head','offense','defense','source','offensivePlayCaller','reportedAsOf','verification')}
     for key in ('priorDefense','headPriorDefense'):
         prior=entry.get(key)
         if not prior or prior['season']!=season-1:continue

@@ -163,6 +163,7 @@ function candidates(input){
     const pos=position(p.pos);if(!['QB','RB','FB','WR','TE'].includes(pos))continue;
     const statusEntry=availabilityByPlayer(injuryEntry,p);
     const status=String(statusEntry?.status||'');
+    if(matchup&&(injuryEntry.players||[]).some(x=>((x.id&&String(x.id)===String(p.id))||identity(x.name)===identity(p.name))&&(blockedStatus(x.status)||isQuestionable(x.status)||x.questionableThisWeek||/limited|did not practice|not practicing/i.test(x.status||''))))continue;
     // Anyone reported out/inactive/IR/doubtful is excluded from Player Picks.
     if(blockedStatus(status))continue;
     const d=depth.find(x=>x.id&&x.id===p.id)||depth.find(x=>x.name&&identity(x.name)===identity(p.name));
