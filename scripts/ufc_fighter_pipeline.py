@@ -156,6 +156,12 @@ def historical_profiles(names, reader=mirror_csv, now=None):
         a,b=map(int,m.groups())
         if a>b: raise ValueError("Invalid count")
         return a,b
+    def count(value):
+        # Pandas CSV exports whole-valued counts as 0.0, 1.0, etc.
+        raw=str(value).strip()
+        if not re.fullmatch(r"\d+(?:\.0+)?",raw):
+            raise ValueError("Invalid whole count: "+repr(value))
+        return int(raw.split(".")[0])
     totals=defaultdict(lambda:defaultdict(float))
     diagnostics=defaultdict(int)
     for k,rows in grouped.items():
@@ -181,7 +187,7 @@ def historical_profiles(names, reader=mirror_csv, now=None):
                     other=next(v for k2,v in rs.items() if k2!=name)
                     sl,sa=pair(row["SIGSTR"]); al,aa=pair(other["SIGSTR"])
                     tl,ta=pair(row["TD"]); ol,oa=pair(other["TD"])
-                    sub=int(row["SUBATT"])
+                    sub=count(row["SUBATT"])
                     if sub<0: raise ValueError("Invalid submission count")
                     values.append((name,{"seconds":last if rnd==n else 300,"sl":sl,"sa":sa,"al":al,"aa":aa,"tl":tl,"ta":ta,"ol":ol,"oa":oa,"sub":sub,"head":pair(row["HEAD"])[0],"body":pair(row["BODY"])[0],"leg":pair(row["LEG"])[0]}))
         except (ValueError,KeyError,TypeError) as exc:
@@ -260,10 +266,15 @@ def main():
     merged={f["fighterId"]:f for f in previous.get("fighters",[]) if f.get("metrics")}
     for fighter in result["fighters"]:
         if fighter.get("metrics"): merged[fighter["fighterId"]]=fighter
-    if not merged: raise SystemExit("No fighter metrics retrieved; existing snapshot preserved")
+    if not merged:
+        (OUT/"health.json").write_text(json.dumps({**result,"status":"unavailable"},indent=2)+"\n")
+        raise SystemExit("No fighter metrics retrieved; existing snapshot preserved")
     result["fighters"]=list(merged.values())
     result["quality"]["fighterCount"]=len(merged)
-    target.write_text(json.dumps(result,indent=2)+"\n")
+    tmp=target.with_suffix(".tmp")
+    tmp.write_text(json.dumps(result,indent=2)+"\n")
+    tmp.replace(target)
+    (OUT/"health.json").write_text(json.dumps({"collectedAt":result["collectedAt"],"quality":result["quality"],"unmatchedNames":result["unmatchedNames"],"failures":result["failures"],"status":"ready"},indent=2)+"\n")
     print(json.dumps(result["quality"]))
     if result["unmatchedNames"]: print("Partial coverage: "+json.dumps(result["unmatchedNames"]))
 if __name__=="__main__":main()

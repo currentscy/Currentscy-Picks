@@ -44,8 +44,8 @@ class UFCPipelineTests(unittest.TestCase):
         bout="Test Fighter vs. Other Fighter"
         common={"EVENT":event,"BOUT":bout,"ROUND":"Round 1"}
         stats=[
-            dict(common,FIGHTER="Test Fighter",**{"SIG. STR.":"10 of 20","SIG. STR. %":"50%","TD":"1 of 2","TD %":"50%","SUB.ATT.":"0","HEAD":"5 of 10","BODY":"3 of 6","LEG":"2 of 4"}),
-            dict(common,FIGHTER="Other Fighter",**{"SIG. STR.":"5 of 10","SIG. STR. %":"50%","TD":"0 of 2","TD %":"0%","SUB.ATT.":"1","HEAD":"3 of 6","BODY":"1 of 2","LEG":"1 of 2"})
+            dict(common,FIGHTER="Test Fighter",**{"SIG. STR.":"10 of 20","SIG. STR. %":"50%","TD":"1 of 2","TD %":"50%","SUB.ATT.":"0.0","HEAD":"5 of 10","BODY":"3 of 6","LEG":"2 of 4"}),
+            dict(common,FIGHTER="Other Fighter",**{"SIG. STR.":"5 of 10","SIG. STR. %":"50%","TD":"0 of 2","TD %":"0%","SUB.ATT.":"1.0","HEAD":"3 of 6","BODY":"1 of 2","LEG":"1 of 2"})
         ]
         files={
             "ufc_event_details.csv":[{"EVENT":event,"DATE":"January 01, 2026"}],
@@ -61,4 +61,7 @@ class UFCPipelineTests(unittest.TestCase):
         self.assertAlmostEqual(metrics["takedownsPer15"],3)
         self.assertAlmostEqual(metrics["takedownDefense"],1)
         self.assertAlmostEqual(metrics["strikingAccuracy"],0.5)
+        self.assertAlmostEqual(metrics["submissionsPer15"],0)
+        bad=[dict(stats[0],**{"SUB.ATT.":"0.5"}),stats[1]]
+        self.assertEqual(historical_profiles(["Test Fighter"],reader=lambda name:bad if name=="ufc_fight_stats.csv" else files[name],now=dt.datetime(2026,2,1,tzinfo=dt.timezone.utc)),[])
 if __name__=="__main__":unittest.main()
