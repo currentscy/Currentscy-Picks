@@ -124,5 +124,129 @@
         "text": "Substitution, Napoli. David Neres replaces Noa Lang."
       }
     ]
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-italy:401874788:a962ad2a67964cfe7d7aa9e8",
+    "gameKey": "soccer-italy:401874788",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 88,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 1,
+      "home": 0
+    },
+    "outcomeModel": {
+      "away": 0.966,
+      "draw": 0.0334,
+      "home": 0.0006,
+      "mostLikelyScore": {
+        "away": 1,
+        "home": 0
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-05T21:30:09.650685Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.027,
+      "home": 0.036
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "a962ad2a67964cfe7d7aa9e88ba710e0e3fce32f9c7e8d0c17d9431673ff402f",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874788",
+    "triggerEvents": [
+      {
+        "eventId": "56111790",
+        "kind": "substitution",
+        "minute": 45,
+        "player": "Costantino Favasuli",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56111790",
+        "teamId": "114",
+        "text": "Substitution, Napoli. Matteo Politano replaces Costantino Favasuli."
+      },
+      {
+        "eventId": "56114270",
+        "kind": "substitution",
+        "minute": 61,
+        "player": "Frank Anguissa",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56114270",
+        "teamId": "114",
+        "text": "Substitution, Napoli. Lorenzo Lucca replaces Frank Anguissa."
+      },
+      {
+        "eventId": "56114271",
+        "kind": "substitution",
+        "minute": 61,
+        "player": "Noa Lang",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56114271",
+        "teamId": "114",
+        "text": "Substitution, Napoli. David Neres replaces Noa Lang."
+      },
+      {
+        "eventId": "56116234",
+        "kind": "substitution",
+        "minute": 72,
+        "player": "Mathías Olivera",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56116234",
+        "teamId": "114",
+        "text": "Substitution, Napoli. Giovane replaces Mathías Olivera."
+      },
+      {
+        "eventId": "56116235",
+        "kind": "substitution",
+        "minute": 72,
+        "player": "Willem Geubbels",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56116235",
+        "teamId": "113",
+        "text": "Substitution, Lecce. Joël Monteiro replaces Willem Geubbels."
+      },
+      {
+        "eventId": "56117555",
+        "kind": "substitution",
+        "minute": 78,
+        "player": "Billy Gilmour",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56117555",
+        "teamId": "114",
+        "text": "Substitution, Napoli. Luca Marianucci replaces Billy Gilmour."
+      },
+      {
+        "eventId": "56118952",
+        "kind": "substitution",
+        "minute": 85,
+        "player": "Konan N’Dri",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56118952",
+        "teamId": "113",
+        "text": "Substitution, Lecce. Nikola Stulic replaces Konan N’Dri."
+      },
+      {
+        "eventId": "56118954",
+        "kind": "substitution",
+        "minute": 85,
+        "player": "Ali Dembélé",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56118954",
+        "teamId": "113",
+        "text": "Substitution, Lecce. Gaby Jean replaces Ali Dembélé."
+      }
+    ]
   }
 ]
