@@ -96,15 +96,45 @@ def collect(names,fetcher=fetch):
     return {"collectedAt":now,"source":"ufcstats","fighters":rows,"unmatchedNames":missing,
             "failures":failures,"quality":{"fighterCount":len(rows),"verifiedCrossProvider":0}}
 
+def upcoming_names():
+    now=dt.datetime.now(dt.timezone.utc)
+    end=now+dt.timedelta(days=365)
+    dates=now.strftime("%Y%m%d")+"-"+end.strftime("%Y%m%d")
+    url="https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard?dates="+dates+"&limit=500"
+    req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
+    with urllib.request.urlopen(req,timeout=30) as response:
+        payload=json.load(response)
+    names=set()
+    for event in payload["events"]:
+        bouts=list(event.get("competitions") or [])
+        for group in event.get("groupings") or []:
+            bouts.extend(group.get("competitions") or [])
+        for bout in bouts:
+            if (bout.get("status") or {}).get("type",{}).get("completed"): continue
+            date=bout.get("date") or bout.get("startDate") or event.get("date")
+            if not date or dt.datetime.fromisoformat(date.replace("Z","+00:00"))<now: continue
+            for c in bout.get("competitors") or []:
+                athlete=c.get("athlete") or {}
+                name=athlete.get("displayName") or athlete.get("fullName")
+                if name: names.add(name)
+    return sorted(names)
+
 def main():
-    # Only explicitly supplied names are queried; never pretend the whole roster was checked.
     import sys
-    names=sys.argv[1:]
-    if not names:
-        raise SystemExit("Usage: python scripts/ufc_fighter_pipeline.py 'Fighter One' 'Fighter Two'")
+    names=sys.argv[1:] or upcoming_names()
+    if not names: raise SystemExit("No upcoming fighters returned; existing snapshot preserved")
     result=collect(names)
+    # Preserve previously sourced profiles during transient or partial failures.
     OUT.mkdir(parents=True,exist_ok=True)
-    (OUT/"latest.json").write_text(json.dumps(result,indent=2)+"\n")
+    target=OUT/"latest.json"
+    previous=json.loads(target.read_text()) if target.exists() else {}
+    merged={f["fighterId"]:f for f in previous.get("fighters",[]) if f.get("metrics")}
+    for fighter in result["fighters"]:
+        if fighter.get("metrics"): merged[fighter["fighterId"]]=fighter
+    if not merged: raise SystemExit("No fighter metrics retrieved; existing snapshot preserved")
+    result["fighters"]=list(merged.values())
+    result["quality"]["fighterCount"]=len(merged)
+    target.write_text(json.dumps(result,indent=2)+"\n")
     print(json.dumps(result["quality"]))
     if result["failures"] or result["unmatchedNames"]: raise SystemExit(2)
 if __name__=="__main__":main()
