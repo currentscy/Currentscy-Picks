@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T14:33:03.148081+00:00",
+  "generatedAt": "2026-12-05T15:18:22.375745+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n* **Missing Lineup/Injury Data:** The provided evidence contains no information, mentions, or tracking metrics regarding player lineups, injuries, roster changes, or how such data is weighted in the models. \n* **Calibration Issues:** \n    * *Candidate vs. Baseline discrepancy:* The summary shows 0 scored candidate predictions and a paired sample of 0, meaning candidate models are completely unevaluated against the baseline. \n    * *Unscored volume:* There are 58 unscored predictions out of 264 saved forecasts (approximately 22%), indicating a significant gap in outcome tracking or data resolution.\n* **Factual Inconsistencies:** The evidence records 264 saved forecasts and 206 saved final outcomes, but the evaluation summary lists 1,786 available games, creating a discrepancy in data scope and tracking completeness across metrics."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n* **Missing Lineup and Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. \n* **Calibration Issues:** \n  * *Candidate vs. Baseline discrepancy:* The evaluation summary shows 206 scored baseline predictions, but **0** scored candidate predictions (`scoredCandidatePredictions: 0`) and a paired sample of zero (`pairedSample: 0`). This indicates a total failure to evaluate or calibrate candidate models against the baseline.\n  * *Unscored backlog:* There are 58 unscored predictions (`unscoredPredictions: 58`) out of 264 saved forecasts, representing a gap in outcome tracking and post-game calibration.\n  * *Promotion tracking:* Both tracked sports (NBA with $n=101$ and NHL with $n=105$) are marked as `promotionEligible: false`, indicating insufficient sample size or performance metrics to advance model tiers.\n* **Factual Inconsistencies:** There are no direct factual contradictions within the provided JSON keys themselves, though the disparity between saved forecasts (264), evaluated baseline outcomes (206), and unscored records (58) points to bookkeeping or pipeline synchronization gaps."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 264 forecasts were saved, but only 206 have final outcomes recorded. | 58 predictions remain unscored\u2014likely games that have not yet been played or outcomes that were not captured. |\n| **Baseline vs. candidate predictions** | 206 baseline predictions were scored; 0 candidate predictions were scored. | No comparison between baseline and candidate models can be made; calibration or improvement assessment is impossible. |\n| **Paired\u2011sample data** | 0 paired samples. | No direct before\u2011after or model\u2011vs\u2011model comparison; calibration metrics cannot be computed. |\n| **Learning\u2011by\u2011sport"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {

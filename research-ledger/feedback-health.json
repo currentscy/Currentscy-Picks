@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-05T14:32:59.505034+00:00",
+  "asOf": "2026-12-05T15:18:17.331738+00:00",
   "pipeline": {
     "stage1Events": 168,
     "stage2Games": 168,
@@ -19,6 +19,11 @@
     "sameProviderDisagreements": [
       {
         "gameKey": "soccer-england:401879213",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "soccer-spain:401882780",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }
