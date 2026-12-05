@@ -56,7 +56,7 @@ async function run(){
  result.soccerEventLearnerPublished=soccerLearning.status===200&&soccerCSS.status===200&&
   soccerLearning.text.includes('SoccerLiveLearning')&&
   soccerLearning.text.includes('injury reported explicitly')&&
-  page.text.includes('src="./soccer-game-learning.js"')&&
+  /src="\.\/soccer-game-learning\.js(?:\?v=\d+)?"/.test(page.text)&&
   page.text.includes('window.SoccerLiveLearning.render(g,soccerLeague)')&&
   page.text.includes('refreshSoccerGameLearning');
  result.soccerPlayerAndTendencyResearchPublished=soccerResearch.status===200&&soccerResearchCSS.status===200&&
