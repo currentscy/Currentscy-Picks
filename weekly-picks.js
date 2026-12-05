@@ -106,11 +106,12 @@ function cohort(games,now=Date.now()){
 function selectNFLWeekly(games,forecasts={},now=Date.now()){
  const selected=cohort(games,now);
  const remaining=selected.slate.filter(g=>future(g,now));
- const ranked=remaining.filter(g=>Number.isFinite(forecasts?.[g.id]?.rankScore))
+ const qualified=g=>Number.isFinite(forecasts?.[g.id]?.rankScore)&&(forecasts[g.id].modelVersion!=='nfl-v4.2.15'||forecasts[g.id].nflIntelligence?.eligible===true);
+ const ranked=remaining.filter(qualified)
   .sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||
     Date.parse(a.date)-Date.parse(b.date)).slice(0,5);
  return {...selected,ranked,remaining:remaining.length,
-  eligibleRanked:remaining.filter(g=>Number.isFinite(forecasts?.[g.id]?.rankScore)).length,
+  eligibleRanked:remaining.filter(qualified).length,
   awaitingFinal:selected.slate.length>0&&!selected.allFinal&&
     selected.lastKickoff!==null&&selected.lastKickoff<=now,
   rolloverRule:'after-last-official-final',nextWeek:false};
