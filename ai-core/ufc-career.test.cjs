@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict'),M=require('./ufc-career.js');
+const now=Date.parse('2026-12-05'),p=(name,rating,ufcBouts=0,sample=12)=>({name,fighterId:name,sample,ufcBouts,rating,ratingBouts:sample,lastFightDate:'2026-10-01',recent:{n:5,wins:4},opponentQuality:{n:5,value:1500},methods:{koWins:6,submissionWins:2,finishLosses:1}});
+test('newcomer can get separate evidence lean but not established top five',()=>{const x=M.project(p('a',1700),p('b',1400,4),now);assert.equal(x.winner,'a');assert.equal(x.eligible,false);assert.equal(x.careerOnly,true);assert.equal(x.calibrated,false)});
+test('insufficient, stale or established-only match withheld',()=>{assert.equal(M.project(p('a',1700,0,2),p('b',1400),now),null);assert.equal(M.project({...p('a',1700),lastFightDate:'2020-01-01'},p('b',1400),now),null);assert.equal(M.project(p('a',1700,5),p('b',1400,8),now),null)});
+test('replay uses later date holdout',()=>{const r=M.backtest([{date:'2026-12-05',fighters:[p('a',1700),p('b',1400)],winner:0}]);assert.equal(r.holdout.correct,1);assert.equal(r.productionEligible,false)});
