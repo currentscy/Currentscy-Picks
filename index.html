@@ -1013,7 +1013,7 @@ function sharedNFLBoard(games,forecasts,now){
  const weekly=window.CurrentscyWeeklyPicks,base=weekly.selectNFLWeekly(games,forecasts,now),b=sharedNFLBoards.get(base.weekKey);
  if(!b||b.weekNumber!==base.weekNumber)return {...base,ranked:[],pinned:false};
  const by=new Map(base.slate.map(g=>[String(g.id),g]));
- const ranked=b.entries.flatMap(e=>{const g=by.get(String(e.id));if(!g||g.date!==e.date||dailyIdentity(g)!==dailyIdentity(e.game)||/cancel|postpon|abandon|suspend/i.test(g.status||''))return [];return [{...g,weeklyForecast:e.forecast,weeklyCapturedAt:e.capturedAt}]});
+ const ranked=b.entries.flatMap(e=>{const g=by.get(String(e.id)),a=window.NFLWinnerEvidence?.sides(g),v=window.NFLWinnerEvidence?.sides(e.game);if(!g||Date.parse(g.date)!==Date.parse(e.date)||!a||!v||String(a.away.id)!==String(v.away.id)||String(a.home.id)!==String(v.home.id)||/cancel|postpon|abandon|suspend/i.test(g.status||''))return [];return [{...g,weeklyForecast:e.forecast,weeklyCapturedAt:e.capturedAt}]});
  return {...base,ranked,pinned:true,modelVersion:b.modelVersion||'legacy'};
 }
 async function loadSharedNFLBoard(){

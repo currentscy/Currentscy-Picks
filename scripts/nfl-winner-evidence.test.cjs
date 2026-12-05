@@ -5,3 +5,5 @@ test('exact market identity, no postgame or duplicate markets',()=>{assert.ok(E.
 test('rank stays separate from modeled win estimate and score; missing inputs fail top gate',()=>{const r=E.assess(g,p,null,now);assert.equal(r.winProbability,.72);assert.equal(r.homeScore,26);assert.equal(r.nflIntelligence.eligible,false);assert.ok(r.rankScore<.72);assert.equal(W.selectNFLWeekly([g],{g:r},now).ranked.length,0)});
 test('historic metrics require paired samples, not fabricated zeroes',()=>{const x=E.aggregate([1,2,3].map(i=>({id:i,own:{sacks:0},opp:{sacks:2}})));assert.equal(x.sacks.for,0);assert.equal(x.sacks.n,3);assert.equal(x.redZone,undefined)});
 test('large disagreement requires additional corroboration',()=>{const r=E.assess(g,{...p,rankScore:.85},{gameId:g.id,kickoff:g.date,awayId:'1',homeId:'2',observedAt:at,market:{...E.marketFor(g,[event],at),normalized:{away:.65,home:.35}}},now);assert.equal(r.marketComparison.material,true);assert.equal(r.nflIntelligence.eligible,false)});
+
+test('market abbreviated city and team names match without fuzzy guessing',()=>{const e={...event,title:'MIA Dolphins vs DEN Broncos'};assert.ok(E.marketFor(g,[e],at))});

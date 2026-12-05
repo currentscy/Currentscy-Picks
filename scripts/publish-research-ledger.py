@@ -92,7 +92,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith('daily/') and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('entries'):return remote,'existing-daily-sport-board'
  # Retain the first nonempty NCAA daily board through the same Pacific day.
  if relative=='ncaa/daily-top.json' and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('days')==1 and (theirs.get('entries') or ours.get('days')!=1):return remote,'existing-daily-ncaa-board'
- if relative.startswith('soccer-evidence/') and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day'):
+ if (relative.startswith('soccer-evidence/') or relative.startswith('nfl-winner-evidence/')) and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and ours.get('weekKey')==theirs.get('weekKey'):
   games=dict(theirs.get('games',{}))
   for key,item in ours.get('games',{}).items():
    prev=games.get(key); current=latest_time(item); earlier=latest_time(prev)

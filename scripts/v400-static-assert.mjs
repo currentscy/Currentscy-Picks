@@ -57,7 +57,7 @@ must(!inline.includes("heading('Significant injury impact')"),'no duplicated inj
 must(inline.includes("if(state.tab==='Injuries')"),'separate injuries tab still exists');
 must(inline.includes("sp.id==='nfl'?(nflWeek?.ranked||[]):sp.id==='ncaa'?"),'NFL weekly and NCAA rolling daily board');
 must(inline.includes('five weekly matchups · refresh after the last game is final'),'NFL final-result heading');
-must(inline.includes('CurrentscyWeeklyPicks?.weeklyBoard('),'NFL weekly snapshot selector');
+must(inline.includes('weekly.selectNFLWeekly(games,forecasts,now)')&&inline.includes('sharedNFLBoards.get(base.weekKey)')&&inline.includes("ranked:[],pinned:false"),'NFL shared immutable weekly snapshot selector');
 must(inline.includes('refreshNFLWeekAfterFinal'),'automatic last-game status verification');
 must(!inline.includes('refreshNFLWeeklyAtMonday'),'no premature clock-based rollover');
 must(inline.includes('mergeNFLWeekResults'),'source-verified game update');

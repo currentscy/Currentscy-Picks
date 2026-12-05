@@ -33,7 +33,7 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
  teamData:[],related:[]};
 const context={
  window:{NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'}},
- state,getSport:()=>sp,scheduleCache:{nfl:[game]},
+ state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),
  predictionCache:{nfl:{[game.id]:p}},
  gameEvidenceCache:{['nfl:'+game.id]:evidence},
  esc:value=>String(value).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),
@@ -56,7 +56,7 @@ test('Prediction keeps AI and winner/score but NO player picks, TD watchlist or 
  const out=page('Prediction');
  assert.match(out,/AI Matchup Foundation/);
  assert.match(out,/Projected score/);
- assert.match(out,/Projected cumulative score/);
+ assert.doesNotMatch(out,/Projected cumulative score/); // unsupported NFL checkpoint panel is hidden
  assert.match(out,/Detroit Lions/);
  assert.doesNotMatch(out,/Player projection watchlist/);
  assert.doesNotMatch(out,/Anytime touchdown history/);

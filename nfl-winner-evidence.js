@@ -2,14 +2,14 @@
 (function(root){'use strict';
 const finite=Number.isFinite,ts=Date.parse,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),norm=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,''),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function sides(g){const a=(g?.competitors||[]).filter(x=>x.homeAway==='away'),h=(g?.competitors||[]).filter(x=>x.homeAway==='home');return a.length===1&&h.length===1&&g.competitors.length===2&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
-function aliases(t){const names=[t.displayName,t.shortDisplayName,t.name,t.abbreviation,t.location&&t.name?t.location+' '+t.name:null];return new Set(names.map(norm).filter(Boolean))}
+function aliases(t){const names=[t.displayName,t.shortDisplayName,t.name,t.abbreviation,t.location,t.location&&t.name?t.location+' '+t.name:null,t.abbreviation&&t.name?t.abbreviation+' '+t.name:null];return new Set(names.map(norm).filter(Boolean))}
 function sideOf(n,s){const a=aliases(s.away).has(norm(n)),h=aliases(s.home).has(norm(n));return a===h?null:a?'away':'home'}
 function dateToken(d){const x=new Date(d);return String(x.getUTCFullYear()).slice(-2)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][x.getUTCMonth()]+String(x.getUTCDate()).padStart(2,'0')}
 function price(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return finite(n)&&n>=0&&n<=1?n:null}
 function marketFor(g,events,observedAt){const s=sides(g),at=ts(observedAt),kick=ts(g.date);if(!s||!finite(at)||at>=kick)return null;const matches=[];
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(kick)),part=k=>parts.find(x=>x.type===k)?.value,dates=[dateToken(kick),dateToken(Date.UTC(+part('year'),+part('month')-1,+part('day')))];
  for(const e of events||[]){if(e.series_ticker!=='KXNFLGAME'||!dates.some(x=>String(e.event_ticker).startsWith('KXNFLGAME-'+x)))continue;
- const pair=String(e.title||'').replace(/\s*[-–:]\s*(winner|game winner)$/i,'').split(/\s+(?:vs\.?|at|@|v\.?)\s+/i);
+ const pair=String(e.title||'').replace(/\s*[-–:]\s*(winner|game winner)$/i,'').replace(/\s+winner$/i,'').split(/\s+(?:vs\.?|at|@|v\.?)\s+/i);
  if(pair.length!==2||pair.some(x=>!sideOf(x,s))||sideOf(pair[0],s)===sideOf(pair[1],s)||e.markets?.length!==2)continue;
  const q={};let ok=true;for(const m of e.markets){const k=sideOf(m.yes_sub_title||m.subtitle,s),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=ts(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(u)&&(u>at||u>=kick))){ok=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
  if(!ok||!q.away||!q.home)continue;const total=q.away.mid+q.home.mid;if(total<.85||total>1.15)continue;
@@ -32,12 +32,11 @@ function aggregate(rows){const v=[...new Map(rows.filter(Boolean).map(x=>[x.id,x
 }
 function valid(g,e,now=Date.now()){const s=sides(g),at=ts(e?.observedAt);return !!(s&&e&&String(e.gameId)===String(g.id)&&ts(e.kickoff)===ts(g.date)&&e.awayId===String(s.away.id)&&e.homeId===String(s.home.id)&&finite(at)&&at<=now&&at<ts(g.date))}
 function compare(p,e){const side=p?.winnerId===e?.awayId?'away':p?.winnerId===e?.homeId?'home':null;const q=e?.market?.normalized,model=p?.nflIntelligence?.modelWin??p?.winProbability??p?.rankScore;if(!side||!q||!finite(model)||!finite(q[side]))return null;return {side,model,market:q[side],gap:model-q[side],material:Math.abs(model-q[side])>.15,marketFavorite:q.away>=q.home?'away':'home',observedAt:e.market.observedAt,eventTicker:e.market.eventTicker}}
-function factors(e){const a=e?.history?.away||{},h=e?.history?.home||{},out=[];const add=(label,k,scale,lower=false)=>{if(!a[k]||!h[k])return;const av=a[k].for,hv=h[k].for,ad=a[k].against,hd=h[k].against;if(![av,hv,ad,hd].every(finite))return;const d=((hv-ad)-(av-hd)); // replaced below by offense plus opposing defensive vulnerability
- const edge=(hv+ad-av-hd)*(lower?-1:1);out.push({label,edge:clamp(edge/scale,-1,1),sample:Math.min(a[k].n,h[k].n)})};
+function factors(e){const a=e?.history?.away||{},h=e?.history?.home||{},out=[];const add=(label,k,scale,lower=false)=>{if(!a[k]||!h[k])return;const av=a[k].for,hv=h[k].for,ad=a[k].against,hd=h[k].against;if(![av,hv,ad,hd].every(finite))return;const edge=(hv+ad-av-hd)*(lower?-1:1);out.push({label,edge:clamp(edge/scale,-1,1),sample:Math.min(a[k].n,h[k].n)})};
  add('Overall yards/play matchup','yardsPerPlay',2);add('Passing efficiency vs coverage proxy','passYpa',3);add('Rushing efficiency vs run defense','rushYpa',3);add('Sacks allowed vs sacks generated','sacks',4,true);add('Turnover differential','turnovers',3,true);add('Third-down conversion matchup','thirdDown',.3);add('Red-zone conversion matchup','redZone',.4);
  // QB identity must be corroborated by depth and availability; historic passers are not assumed to start.
  const qa=a.qb,qh=h.qb,pa=e?.personnel?.away,ph=e?.personnel?.home;
- if(qa&&qh&&pa?.qb1?.id===qa.id&&ph?.qb1?.id===qh.id&&pa.reported&&ph.reported&&!pa.qb1.flag&&!ph.qb1.flag&&finite(qa.ypa)&&finite(qh.ypa))out.push({label:'Reported QB1 passing efficiency',edge:clamp((qh.ypa-qa.ypa)/3,-1,1),sample:Math.min(qa.n,qh.n)});
+ if(qa&&qh&&pa?.qb1?.id===qa.id&&ph?.qb1?.id===qh.id&&pa.depthVerified&&ph.depthVerified&&pa.reported&&ph.reported&&!pa.qb1.flag&&!ph.qb1.flag&&finite(qa.ypa)&&finite(qh.ypa))out.push({label:'Reported QB1 passing efficiency',edge:clamp((qh.ypa-qa.ypa)/3,-1,1),sample:Math.min(qa.n,qh.n)});
  return out
 }
 function assess(g,p,e,now=Date.now()){const s=sides(g);if(!s||!p||!finite(p.rankScore)||p.awayScore===p.homeScore)return p;const side=p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1,model=clamp(p.rankScore,.5,.99),ev=valid(g,e,now)?e:null,fs=factors(ev),agreement=fs.length?fs.reduce((n,x)=>n+sign*x.edge,0)/fs.length:0,coverage=Math.min(1,fs.length/5);
@@ -45,7 +44,7 @@ function assess(g,p,e,now=Date.now()){const s=sides(g);if(!s||!p||!finite(p.rank
  const personnelRisk=!!ev?.personnel?.[side]?.qb1?.flag||!!ev?.personnel?.[side]?.importantOut?.length;
  const base=.5+(model-.5)*(.72+.28*coverage),risk=personnelRisk?.08:0;
  let rank=clamp(base+.08*agreement-risk,.5,.99);
- const result={...p,modelVersion:'nfl-v4.2.15',winnerId:String(s[side].id),nflIntelligence:{modelWin:model,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,agreement,personnelRisk,eligible:false},rankScore:rank,winProbability:model,probabilityUncalibrated:true};
+ const result={...p,modelVersion:'nfl-v4.2.15',winner:s[side].displayName,winnerId:String(s[side].id),nflIntelligence:{modelWin:model,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,agreement,personnelRisk,eligible:false},rankScore:rank,winProbability:model,probabilityUncalibrated:true};
  const market=ev?.market&&now-ts(ev.market.observedAt)<=48*3600000?compare(result,ev):null;if(market){result.marketComparison=market;if(market.marketFavorite!==side||market.material)rank=clamp(rank-.08,.5,.99)}
  result.rankScore=rank;result.nflIntelligence.eligible=rank>=.65&&fs.length>=3&&agreement>=0&&!personnelRisk&&!(market&&(market.marketFavorite!==side||market.material)&&!(fs.length>=5&&agreement>=.25&&ev?.personnel?.away?.reported&&ev?.personnel?.home?.reported));
  result.nflEvidence=ev?{observedAt:ev.observedAt,history:ev.history,personnel:ev.personnel}:null;result.reason=fs.length?'Matchup evidence: '+fs.filter(x=>sign*x.edge>.05).sort((a,b)=>Math.abs(b.edge)-Math.abs(a.edge)).slice(0,3).map(x=>x.label).join('; ')+(personnelRisk?'; personnel concern':'')+'.':p.reason;
