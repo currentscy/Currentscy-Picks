@@ -102,7 +102,7 @@ function fixtureFromGame(g,forecast){
  return {id:String(g.id),date:g.date,awayId:a,homeId:h,
   awayAbbr:away.team.abbreviation||'',homeAbbr:home.team.abbreviation||'',
   names:{[a]:away.team.displayName,[h]:home.team.displayName},
-  comparison:forecast?.comparison||{}};
+  comparison:forecast?.comparison||{},awayScore:forecast?.awayScore,homeScore:forecast?.homeScore};
 }
 async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  if(!ROUTES[sport])throw Error('Unsupported basketball league');
@@ -125,7 +125,7 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  const gameIssues=Promise.all(selected.fixtures.map(async f=>{
   try{
    const sum=await request(BASE+ROUTES[sport]+'/summary?event='+encodeURIComponent(f.id),0);
-   injuries[f.id]=parseGameInjuries(sum,f);injuryChecked[f.id]=Array.isArray(sum.injuries);
+   injuries[f.id]=parseGameInjuries(sum,f);injuryChecked[f.id]=Array.isArray(sum.injuries)&&[f.awayId,f.homeId].every(id=>sum.injuries.some(x=>String(x.team?.id)===String(id)&&Array.isArray(x.injuries)));
   }catch{injuries[f.id]=[]}
  }));
  // All teams have a separate tracked source result. Missing teams are excluded.
@@ -139,7 +139,7 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  await gameIssues;
  const quotes=await quotesPromise;
  const selectedResult=root.BasketballPicks.select({
-  sport,fixtures:selected.fixtures,teams:data,injuries,markets:quotes.markets,now:Date.now(),max:10,matchupOnly:options.matchupOnly===true
+  sport,fixtures:selected.fixtures,teams:data,injuries,markets:quotes.markets,now:Date.now(),max:10,matchupOnly:options.matchupOnly===true,injuryChecked
  });
  return {...selectedResult,status:'ready',totalGames:selected.all,
   scannedGames:selected.fixtures.length,partial:selected.partial,

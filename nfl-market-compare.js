@@ -50,7 +50,7 @@ function marketPrice(m,side='yes'){
 function availableLines(p,fixture,markets){
  const series=SERIES[p.metric];if(!series||!fixture||!Array.isArray(markets))return [];
  const f={date:fixture.date,awayAbbr:fixture.awayAbbr,homeAbbr:fixture.homeAbbr,name:p.name};
- return [...new Set(markets.filter(m=>validFixture(m,f,series)&&hasFullPlayer(m,f)&&marketPrice(m)!==null).map(m=>numericStrike(marketText(m))).filter(x=>Number.isInteger(x)&&x>0))].sort((a,b)=>a-b);
+ return [...new Set(markets.filter(m=>validFixture(m,f,series)&&hasFullPlayer(m,f)&&(marketPrice(m)!==null||marketPrice(m,'no')!==null)).map(m=>numericStrike(marketText(m))).filter(x=>Number.isInteger(x)&&x>0))].sort((a,b)=>a-b);
 }
 function matchPlayerStat(p,fixture,markets){
  const series=SERIES[p.metric];
@@ -58,9 +58,9 @@ function matchPlayerStat(p,fixture,markets){
  const f={date:p.date,awayAbbr:fixture.awayAbbr,homeAbbr:fixture.homeAbbr,name:p.name};
  const match=markets.filter(m=>validFixture(m,f,series)&&hasFullPlayer(m,f)&&numericStrike(marketText(m))===p.threshold);
  if(match.length!==1)return null;
- const ask=marketPrice(match[0],'yes');
+ const side=p.direction==='under'?'no':'yes',ask=marketPrice(match[0],side);
  if(ask===null)return null;
- return {ticker:match[0].ticker,ask,side:'YES',source:'Kalshi',
+ return {ticker:match[0].ticker,ask,side:side.toUpperCase(),source:'Kalshi',
   updated:match[0].updated_time||null,
   // DO NOT relabel this as an edge; a hit rate and market quote are not directly comparable.
   historicalDifference:p.hit/p.sample-ask};

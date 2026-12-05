@@ -69,3 +69,5 @@ test('markets with no buy-side quote are NOT described as pricing edges',()=>{
  assert.equal(bestMarket(c,[{ticker:'KXNBAPTS-26DEC04SASDAL-A',event_ticker:'KXNBAPTS-26DEC04SASDAL',
   yes_sub_title:'Victor Wembanyama: 20+ points',yes_ask_dollars:'0.6400',status:'open'}]),null);
 });
+
+test('game-specific NBA requires a checked injury report, standalone stays independent',()=>{const a=team('A',[mk('Victor Wembanyama',25,6,10)]),input={sport:'nba',fixtures:[game],teams:new Map([['A',a],['B',team('B',[])]]),now,matchupOnly:true};assert.equal(select(input).pool.length,0);assert.ok(select({...input,injuryChecked:{game1:true}}).pool.length>0);assert.equal(select({...input,injuryChecked:{game1:true},injuries:injury('Questionable')}).pool.length,0)});
