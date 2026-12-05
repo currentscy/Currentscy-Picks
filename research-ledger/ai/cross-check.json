@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T07:11:21.880455+00:00",
+  "generatedAt": "2026-12-05T07:53:06.823011+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit of the sports forecast system:\n\n*   **Missing Lineup and Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. This data is entirely absent from the dataset.\n*   **Factual Inconsistencies:** There are no verifiable real-world box scores, final outcomes, or contextual game facts (such as teams playing, dates of games, or venues) provided in the data to cross-reference against the forecasts, preventing a factual consistency check beyond structural validation.\n*   **Calibration Issues:** \n    *   **Unscored and Candidate Discrepancies:** While there are 260 saved forecasts, only 206 have scored baseline predictions, leaving 54 unscored predictions. Furthermore, there are 0 scored candidate predictions and a paired sample size of 0, indicating that comparative model evaluation (baseline vs. candidate) is inactive or failing.\n    *   **Promotion Status:** Both tracked sports (NBA with $n=101$ and NHL with $n=105$) are explicitly marked as `promotionEligible: false`, indicating insufficient sample sizes or performance metrics to promote candidate models."
+      "analysis": "Based strictly on the provided evidence, here is the audit of the sports forecast data:\n\n*   **Missing Lineup and Injury Data:** The dataset entirely lacks any information regarding player lineups, injuries, roster changes, or condition reports. There is no evidence indicating whether these factors were integrated into the baseline probabilities.\n*   **Calibration Issues:** \n    *   **Candidate Model Absence:** There are 0 scored candidate predictions and a paired sample of 0, meaning model calibration, comparative performance, or validation against alternative strategies cannot be assessed from the data.\n    *   **Unscored Predictions:** Out of 260 saved forecasts, 54 remain unscored (260 saved forecasts minus 206 scored baseline predictions), indicating a gap between generated probabilities and outcome tracking.\n*   **Factual Inconsistencies:** The evidence records 1,786 total available games, but only 260 valid pregame predictions were made, and only 206 outcomes were scored. Furthermore, the sport-specific breakdown (`nba` with $n=101$ and `nhl` with $n=105$) only accounts for 206 of the 260 saved forecasts, leaving a discrepancy of 54 unaccounted-for forecasts by sport (which matches the number of unscored predictions)."
     },
     "groq": {
       "status": "error",
