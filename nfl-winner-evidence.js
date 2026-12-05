@@ -50,6 +50,20 @@ function assess(g,p,e,now=Date.now()){const s=sides(g);if(!s||!p||!finite(p.rank
  result.nflEvidence=ev?{observedAt:ev.observedAt,history:ev.history,personnel:ev.personnel,advanced:ev.advanced||null,coverage:ev.coverage||null}:null;result.reason=fs.length?'Matchup evidence: '+fs.filter(x=>sign*x.edge>.05).sort((a,b)=>Math.abs(b.edge)-Math.abs(a.edge)).slice(0,3).map(x=>x.label).join('; ')+(personnelRisk?'; personnel concern':'')+'.':p.reason;
  result.method='NFL V4.2.15: baseline outcome model, sample-coverage shrinkage, observed matchup agreement and personnel/market disagreement penalties. Rank is not calibrated probability; score stays independent.';return result
 }
+function seasonPassingFromGames(entries,playerId,teamId,season,now,kick){
+ if(!entries?.length||new Set(entries.map(x=>String(x.g?.id))).size!==entries.length)return null;
+ let games=0,interceptions=0;
+ for(const {g,j} of entries){
+  if(!identity(g,j)||j.header.competitions[0].status?.type?.completed!==true||ts(g.date)>=now||ts(g.date)>=kick)return null;
+  const box=(j.boxscore?.players||[]).find(x=>String(x.team?.id)===String(teamId)),cat=(box?.statistics||[]).find(x=>norm(x.name)==='passing');if(!cat?.athletes?.length)return null;
+  const keys=cat.keys||cat.labels||[],idx=(...names)=>keys.findIndex(k=>names.map(norm).includes(norm(k))),attempts=idx('completions/passingAttempts','C/ATT','completionsAttempts'),int=idx('interceptions','passingInterceptions','INT');if(attempts<0||int<0)return null;
+  const match=cat.athletes.filter(x=>String(x.athlete?.id)===String(playerId));if(match.length>1)return null;if(!match.length)continue;
+  const vals=match[0].stats||[],ca=String(vals[attempts]??'').match(/^(\d+)\/(\d+)$/),raw=vals[int],ints=raw==null||raw===''?NaN:Number(raw);
+  if(!ca||+ca[1]>+ca[2]||!Number.isInteger(ints)||ints<0||ints>+ca[2])return null;
+  if(+ca[2]>0){games++;interceptions+=ints}
+ }
+ return games?{season,games,interceptions,interceptionsPerGame:interceptions/games,scope:'team-season-passing-games',teamId:String(teamId),teamGamesChecked:entries.length}:null;
+}
 function seasonPassing(data,season){
  const cats=data?.splits?.categories;if(!Array.isArray(cats))return null;
  const normKey=x=>String(x||'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -72,8 +86,8 @@ function render(g,p,e){
  out+=section('Defensive performance',defs.map(([k,l,r,o,d,v])=>metric(k,r,'against',d||'low',v||fmt)),note);
  if(a.qb&&h.qb){const qa=a.qb,qh=h.qb,sa=e.seasonQb?.away,sh=e.seasonQb?.home,saOk=sa?.id===qa.id&&Number.isInteger(sa.games)&&Number.isInteger(sa.interceptions),shOk=sh?.id===qh.id&&Number.isInteger(sh.games)&&Number.isInteger(sh.interceptions);
  const recentN=x=>Number.isInteger(x.interceptionGames)?x.interceptionGames:null,tot=x=>Number.isInteger(x.interceptionTotal)&&recentN(x)>0?x.interceptionTotal:null;
- const stat=(x,ok)=>ok?String(x.interceptions)+' INT / '+x.games+' GP · '+two(x.interceptions/x.games)+' INT/G':'Season totals unavailable';
- out+='<section class="v328-panel tc-section">'+header('Quarterback comparison')+'<div class="tc-qb-names"><b>'+esc(qa.name)+'<br><small>'+esc(qa.n)+' recent games</small></b><b>'+esc(qh.name)+'<br><small>'+esc(qh.n)+' recent games</small></b></div>'+row('Recent completion',qa.completion,qh.completion,'high',rate)+row('Recent yards / attempt',qa.ypa,qh.ypa)+row('Recent INT / game',qa.interceptions,qh.interceptions,'low',two)+'<div class="tc-qb-names"><small>'+esc(tot(qa)===null?'Recent INT total unavailable':tot(qa)+' INT / '+recentN(qa)+' games')+'</small><small>'+esc(tot(qh)===null?'Recent INT total unavailable':tot(qh)+' INT / '+recentN(qh)+' games')+'</small></div>'+((saOk||shOk)?'<h3 class="v328-heading">Season interceptions</h3><div class="tc-qb-names"><b>'+esc(stat(sa,saOk))+'</b><b>'+esc(stat(sh,shOk))+'</b></div>':'')+'<small class="muted">Recent primary passers; season totals use the player’s regular-season games played. Not confirmed starters.</small></section>'}
+ const stat=(x,ok)=>ok?String(x.interceptions)+' INT / '+x.games+(x.scope==='team-season-passing-games'?' passing games':' GP')+' · '+two(x.interceptions/x.games)+' INT/G':'Season totals unavailable';
+ out+='<section class="v328-panel tc-section">'+header('Quarterback comparison')+'<div class="tc-qb-names"><b>'+esc(qa.name)+'<br><small>'+esc(qa.n)+' recent games</small></b><b>'+esc(qh.name)+'<br><small>'+esc(qh.n)+' recent games</small></b></div>'+row('Recent completion',qa.completion,qh.completion,'high',rate)+row('Recent yards / attempt',qa.ypa,qh.ypa)+row('Recent INT / game',qa.interceptions,qh.interceptions,'low',two)+'<div class="tc-qb-names"><small>'+esc(tot(qa)===null?'Recent INT total unavailable':tot(qa)+' INT / '+recentN(qa)+' games')+'</small><small>'+esc(tot(qh)===null?'Recent INT total unavailable':tot(qh)+' INT / '+recentN(qh)+' games')+'</small></div>'+((saOk||shOk)?'<h3 class="v328-heading">Season interceptions</h3><div class="tc-qb-names"><b>'+esc(stat(sa,saOk))+'</b><b>'+esc(stat(sh,shOk))+'</b></div>':'')+'<small class="muted">Recent primary passers; season data uses regular-season games played or explicitly labeled passing games with this team. Not confirmed starters.</small></section>'}
  const personnel=['away','home'].filter(k=>e.personnel?.[k]?.reported||e.personnel?.[k]?.qb1);if(personnel.length)out+='<details class="tc-subfold"><summary>Reported personnel</summary>'+personnel.map(k=>{const z=e.personnel[k];return '<p><b>'+esc(s[k].displayName)+'</b> · '+esc(z.qb1?.name||'QB1 not reported')+(z.qb1?.flag?' · '+esc(z.qb1.flag):'')+'</p>'+(z.importantOut||[]).map(x=>'<small>'+esc(x.position+' '+x.name+' · '+x.status)+'</small>').join('<p></p>')}).join('')+'</details>';
  const al=e.advanced?.metrics?.away||{},hl=e.advanced?.metrics?.home||{},adv=(k,label,field,mode,format)=>row(label,al[k]?.[field],hl[k]?.[field],mode,format);
  const advanced=[['epaPlay','EPA / play','EPA allowed / play','high','low',two],['successRate','Success rate','Success rate allowed','high','low',rate],['epaDropback','EPA / dropback','EPA allowed / dropback','high','low',two],['epaRush','EPA / rush','EPA allowed / rush','high','low',two],['cpoe','Completion above expected','Completion above expected allowed','high','low',x=>two(x)+' pts'],['qbHitRate','QB hit rate suffered','QB hit rate generated','low','high',rate],['pressureRate','Pressure rate suffered','Pressure rate generated','low','high',rate],['secondHalfEpa','Second-half EPA / play','Second-half EPA allowed / play','high','low',two],['explosiveRate','Explosive play rate','Explosive plays allowed','high','low',rate]];
@@ -82,5 +96,5 @@ function render(g,p,e){
  if(advancedBody)out+='<details class="tc-subfold"><summary>Advanced efficiency &amp; scheme</summary>'+advancedBody+'<small class="muted">nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0 (derived FTN metrics same license); PFR via nflverse. Research evidence, not newly weighted into the score.</small></details>';
  return out
 }
-const api={sides,marketFor,identity,historical,aggregate,seasonPassing,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
+const api={sides,marketFor,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);
