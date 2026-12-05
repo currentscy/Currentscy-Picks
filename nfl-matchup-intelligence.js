@@ -10,26 +10,6 @@ function validPeriods(row){
  if(arr.some(x=>!Number.isFinite(x)||x<0||x>70))return null;
  return arr;
 }
-function splitScore(total,weights){
- const xs=weights.map(x=>Math.max(0,x));
- const sum=xs.reduce((a,b)=>a+b,0);
- if(!sum||!Number.isFinite(total))return null;
- const fractions=xs.map(v=>v/sum),exact=fractions.map(v=>v*total),rounded=exact.map(Math.floor);
- let n=Math.round(total)-rounded.reduce((a,b)=>a+b,0);
- const ordered=[0,1,2,3].sort((a,b)=>(exact[b]-rounded[b])-(exact[a]-rounded[a]));
- for(let i=0;i<n;i++)rounded[ordered[i%4]]++;
- return rounded;
-}
-function teamPeriods(own,opponent){
- const played=own.filter(g=>validPeriods(g.quarters)&&validPeriods(g.opponentQuarters)).slice(0,8);
- const defended=opponent.filter(g=>validPeriods(g.quarters)&&validPeriods(g.opponentQuarters)).slice(0,8);
- if(played.length<3||defended.length<3)return null;
- return [0,1,2,3].map(i=>{
-  const scored=average(played.map(g=>validPeriods(g.quarters)[i]));
-  const conceded=average(defended.map(g=>validPeriods(g.opponentQuarters)[i]));
-  return Math.max(0,(scored+conceded)/2);
- });
-}
 function preview(forecast,awayGames,homeGames){
  if(!forecast?.comparison||!Number.isFinite(forecast.awayScore)||!Number.isFinite(forecast.homeScore))return null;
  const c=forecast.comparison;
@@ -44,20 +24,8 @@ function preview(forecast,awayGames,homeGames){
  const awayAlt=alternative(c.awayScored,c.homeAllowed,forecast.awayScore);
  const homeAlt=alternative(c.homeScored,c.awayAllowed,forecast.homeScore);
  const warning=(forecast.awayScore+forecast.homeScore)-(awayAlt+homeAlt);
- const awayShare=teamPeriods(awayGames,homeGames),homeShare=teamPeriods(homeGames,awayGames);
- const awayPeriods=awayShare?splitScore(forecast.awayScore,awayShare):null;
- const homePeriods=homeShare?splitScore(forecast.homeScore,homeShare):null;
- const periodRows=awayPeriods&&homePeriods?[0,1,2,3].map(i=>({
-  quarter:i+1,away:awayPeriods[i],home:homePeriods[i]
- })):null;
  return {defenseAlternative:{away:awayAlt,home:homeAlt,warning},
-  quarterRows:periodRows,periodSample:{
-   away:awayGames.filter(x=>validPeriods(x.quarters)).length,
-   home:homeGames.filter(x=>validPeriods(x.quarters)).length
-  },firstHalf:periodRows?{
-   away:periodRows[0].away+periodRows[1].away,
-   home:periodRows[0].home+periodRows[1].home
-  }:null};
+  quarterRows:null,firstHalf:null,periodSample:{away:awayGames.filter(x=>validPeriods(x.quarters)).length,home:homeGames.filter(x=>validPeriods(x.quarters)).length}};
 }
 function touchdownWatchlist(teamReports,injuries=[]){
  const risk=new Map();
@@ -92,7 +60,7 @@ function touchdownWatchlist(teamReports,injuries=[]){
  }
  return list.sort((a,b)=>b.hits/b.starts-a.hits/a.starts||b.recentHits-a.recentHits).slice(0,6);
 }
-const api={validPeriods,splitScore,teamPeriods,preview,touchdownWatchlist};
+const api={validPeriods,preview,touchdownWatchlist};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.NFLMatchupIntelligence=api;
 })(typeof window!=='undefined'?window:globalThis);
