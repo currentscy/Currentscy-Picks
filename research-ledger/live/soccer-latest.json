@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-england:401879214": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401879214",
       "events": [
@@ -129,13 +129,13 @@
       ],
       "gameKey": "soccer-england:401879214",
       "league": "eng.1",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-05T21:53:07.290445Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T22:10:42.845322Z",
       "scheduledStart": "2026-12-05T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879214",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "382",
@@ -150,7 +150,7 @@
       }
     },
     "soccer-spain:401882783": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882783",
       "events": [
@@ -307,22 +307,33 @@
           "sourceEventId": "56122288",
           "teamId": "83",
           "text": "Goal! Barcelona 4, Celta Vigo 0. Raphinha (Barcelona) right footed shot from very close range to the centre of the goal. Assisted by Karim Adeyemi."
+        },
+        {
+          "eventId": "56123079",
+          "kind": "goal",
+          "minute": 89,
+          "player": "Williot Swedberg",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56123079",
+          "teamId": "85",
+          "text": "Goal! Barcelona 4, Celta Vigo 1. Williot Swedberg (Celta Vigo) right footed shot from the right side of the box to the centre of the goal."
         }
       ],
       "gameKey": "soccer-spain:401882783",
       "league": "esp.1",
-      "live": true,
-      "minute": 86,
-      "observedAt": "2026-12-05T21:53:07.290445Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-05T22:10:42.845322Z",
       "scheduledStart": "2026-12-05T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882783",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "85",
           "name": "Celta Vigo",
-          "score": 0
+          "score": 1
         },
         "home": {
           "id": "83",
@@ -332,5 +343,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-05T21:53:07.290445Z"
+  "generatedAt": "2026-12-05T22:10:42.845322Z"
 }
