@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T18:53:07.668064+00:00",
+  "generatedAt": "2026-12-05T19:34:53.020129+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether player availability was factored into any of the forecasts.\n*   **Factual Inconsistencies:** The dataset shows zero candidate predictions (`scoredCandidatePredictions: 0`) and a paired sample of zero (`pairedSample: 0`), yet tracks learning data across sports (NBA and NHL). Additionally, 58 predictions are categorized as unscored (`unscoredPredictions: 58`) out of 264 saved forecasts, with only 206 scored final outcomes recorded.\n*   **Calibration Issues:** \n    *   Candidate models have completely failed to evaluate (`scoredCandidatePredictions: 0`), preventing any comparative calibration analysis against the baseline.\n    *   The baseline probabilities span a relatively narrow band (roughly 0.418 to 0.613 across the sampled games), but without resolved outcome distributions or Brier/log-loss metrics in the text, true probability calibration cannot be confirmed."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether the model accounts for player availability from the dataset.\n*   **Factual Inconsistencies:** There are no box scores, actual game outcomes, or team identifiers provided in the evidence to cross-reference against the predictions (`baselineProbability`), making it impossible to evaluate factual accuracy.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, indicating that candidate models have not been evaluated or paired against outcomes.\n    *   **Unscored Predictions:** There are 58 `unscoredPredictions` out of 264 saved forecasts, representing a backlog of data that has not been reconciled with final outcomes.\n    *   **Sample Size Discrepancies:** While there are 1,786 total games available in the system, only 264 pregame predictions were generated, and only 206 baseline predictions have scored outcomes, limiting the data available for rigorous calibration analysis."
     },
     "groq": {
       "status": "error",
