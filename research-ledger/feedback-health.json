@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-05T05:02:30.722856+00:00",
+  "asOf": "2026-12-05T06:00:35.868989+00:00",
   "pipeline": {
     "stage1Events": 168,
     "stage2Games": 168,
@@ -10,9 +10,9 @@
     "unifiedEventHistory": 1786,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 260,
-    "ESPNFinalOutcomes": 204,
-    "stage3Scored": 204,
-    "stage4Scored": 204
+    "ESPNFinalOutcomes": 206,
+    "stage3Scored": 206,
+    "stage4Scored": 206
   },
   "verification": {
     "sameProviderGamesCompared": 124,
@@ -29,6 +29,16 @@
       },
       {
         "gameKey": "nhl:401892857",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401909451",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892858",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }

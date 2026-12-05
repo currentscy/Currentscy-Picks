@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T05:02:36.856829+00:00",
+  "generatedAt": "2026-12-05T06:00:46.618943+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the concise audit:\n\n* **Factual Inconsistencies:** None detected in the baseline probabilities, as they are valid numerical values between 0 and 1. However, timestamps indicate future-dated records (`2026-12-05`), which represent a temporal inconsistency relative to real-time execution.\n* **Missing Lineup/Injury Data:** The provided evidence contains zero fields, metadata, or metrics regarding player lineups, active rosters, or injury reports. This data is entirely absent from the payload.\n* **Calibration Issues:** \n  * *Unscored Candidate Predictions:* Candidate predictions stand at `0`, with a paired sample size of `0`, making it impossible to evaluate or calibrate candidate model accuracy against final outcomes.\n  * *Volume Discrepancy:* Out of 1,786 available games, only 260 valid pregame predictions were generated, leaving 1,526 games unpredicted. Additionally, there is a gap between saved forecasts (`260`) and scored baseline predictions (`204`), with 56 predictions currently left unscored. \n  * *Sport Distribution:* Learning data is restricted exclusively to NBA (`n=100`) and NHL (`n=104`), neither of which are promotion-eligible."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected within the provided dataset metrics (the counts and probabilities are internally consistent).\n*   **Missing Lineup/Injury Data:** The dataset completely lacks any indicators, fields, or notes regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline discrepancy:* There are 0 scored candidate predictions and 0 paired samples, meaning model calibration cannot be evaluated against an active candidate model (only 206 baseline predictions are scored out of 260 saved).\n    *   *Promotion status:* Both evaluated sports (NBA with $n=101$ and NHL with $n=105$) are explicitly marked as `promotionEligible: false`, indicating insufficient sample size or performance criteria met for deployment/calibration approval.\n    *   *Unscored volume:* There is a notable gap of 54 unscored predictions ($260$ saved forecasts minus $206$ scored final outcomes), which could skew retrospective calibration metrics if left unevaluated."
     },
     "groq": {
       "status": "error",
@@ -22,23 +22,23 @@
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 260,
-    "savedFinalOutcomes": 204,
+    "savedFinalOutcomes": 206,
     "evaluationSummary": {
       "gamesAvailable": 1786,
       "validPregamePredictions": 260,
-      "scoredBaselinePredictions": 204,
+      "scoredBaselinePredictions": 206,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 56,
+      "unscoredPredictions": 54,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 100,
+        "n": 101,
         "promotionEligible": false
       },
       "nhl": {
-        "n": 104,
+        "n": 105,
         "promotionEligible": false
       }
     },

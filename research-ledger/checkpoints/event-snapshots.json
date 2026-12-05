@@ -184398,5 +184398,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "cabc6b6cc7a10317c06322b0865ecf775e8bfde3062585db36a7dfdd7d85aed1",
+    "capturedAt": "2026-12-05T06:00:35.998647+00:00",
+    "observation": {
+      "eventKey": "ncaa-football:401874049",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-05T02:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "167",
+          "name": "New Mexico Lobos",
+          "homeAway": "home",
+          "score": "30",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2449",
+          "name": "North Dakota State Bison",
+          "homeAway": "away",
+          "score": "27",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-05T06:00:23.205680+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "afd10da32d56c0789d8b9305dcb8ab28ea6d9912cfd361553e336e845d67bcfc",
+    "capturedAt": "2026-12-05T06:00:35.998647+00:00",
+    "observation": {
+      "eventKey": "nba:401909451",
+      "sport": "nba",
+      "scheduledStart": "2026-12-05T02:30Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "6",
+          "name": "Dallas Mavericks",
+          "homeAway": "home",
+          "score": "122",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "24",
+          "name": "San Antonio Spurs",
+          "homeAway": "away",
+          "score": "129",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-05T06:00:23.205680+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "c4d880f77354406d0cc3f05c5632ebb397d7ad2a257e6089e5cf13f27cd3ebe8",
+    "capturedAt": "2026-12-05T06:00:35.998647+00:00",
+    "observation": {
+      "eventKey": "nhl:401892858",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-05T03:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "25",
+          "name": "Anaheim Ducks",
+          "homeAway": "home",
+          "score": "7",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "124292",
+          "name": "Seattle Kraken",
+          "homeAway": "away",
+          "score": "4",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261204&limit=300",
+      "observedAt": "2026-12-05T06:00:23.205680+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
