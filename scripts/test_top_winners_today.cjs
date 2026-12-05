@@ -43,6 +43,6 @@ test('NBA props are connected while NCAA is stats-only',()=>{
  assert.match(html,/basketball-data\.js/);
  assert.match(inline,/basketballBoardHTML\(sp\)/);
  assert.match(inline,/loadBasketballBoard\('nba'\)/);
- assert.match(inline,/No player-prop over\/under recommendations are generated for NCAA Football or NCAA Basketball/);
+ assert.ok(inline.includes(".filter(t=>t!=='Player Picks'||!['ncaa','ncaab'].includes(sp.id))"));
  assert.match(inline,/basketballGamePlayersPanel\(sp,g,x\)/);
 });
