@@ -30,14 +30,7 @@ test('defense-controlled scenario reduces projection when opposing defense has h
  assert.ok(p.defenseAlternative.home<forecast.homeScore);
  assert.ok(p.defenseAlternative.warning>0);
 });
-test('quarter allocations sum to exact projected totals with coherent first half',()=>{
- const p=M.preview(forecast,own,opp);
- assert.equal(p.quarterRows.length,4);
- assert.equal(p.quarterRows.reduce((sum,x)=>sum+x.away,0),27);
- assert.equal(p.quarterRows.reduce((sum,x)=>sum+x.home,0),17);
- assert.equal(p.firstHalf.away,p.quarterRows[0].away+p.quarterRows[1].away);
- assert.equal(p.firstHalf.home,p.quarterRows[0].home+p.quarterRows[1].home);
-});
+test('NFL diagnostics never produce competing quarter forecasts',()=>{const p=M.preview(forecast,own,opp);assert.equal(p.quarterRows,null);assert.equal(p.firstHalf,null);assert.equal(p.periodSample.away,5);});
 test('withholds quarter forecasts if fewer than three verified game-by-quarter records',()=>{
  const p=M.preview(forecast,own.slice(0,2),opp);
  assert.equal(p.quarterRows,null);
@@ -86,7 +79,6 @@ test('Kalshi anytime TD and first TD are distinct quoted markets, never generate
  assert.equal(K.matchTD({name:'John Another'},fixture,tds,'first'),null);
 });
 test('NCAA basketball/football Player Stats never advertise player props',()=>{
- assert.match(inline,/t==='Player Picks'&&\['ncaa','ncaab'\].includes\(sp.id\)\?'Player Stats'/);
- assert.match(inline,/No player-prop over\/under recommendations are generated for NCAA Football or NCAA Basketball/);
+ assert.ok(inline.includes(".filter(t=>t!=='Player Picks'||!['ncaa','ncaab'].includes(sp.id))"));
  assert.match(inline,/if\(sp.id==='ncaa'\|\|sp.id==='ncaab'\|\|sp.id==='soccer'\)return ''/);
 });
