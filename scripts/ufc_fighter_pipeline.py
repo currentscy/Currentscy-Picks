@@ -119,28 +119,32 @@ def historical_profiles(names, reader=mirror_csv, now=None):
     wanted={normalized_name(n):n for n in names}
     key=lambda r:(r["EVENT"].strip(),r["BOUT"].strip())
     dates={}
-    for row in reader("ufc_event_details.csv"):
+    event_rows=reader("ufc_event_details.csv")
+    for row in event_rows:
         try:
             event_date=dt.datetime.strptime(row["DATE"].strip(),"%B %d, %Y").date()
             if event_date<now.date(): dates[row["EVENT"].strip()]=event_date
         except (ValueError,KeyError): continue
     identities=defaultdict(set)
-    for row in reader("ufc_fighter_details.csv"):
+    identity_rows=reader("ufc_fighter_details.csv")
+    for row in identity_rows:
         name=normalized_name((row["FIRST"]+" "+row["LAST"]).strip())
         if name in wanted and re.fullmatch(r"https?://(?:www\.)?ufcstats\.com/fighter-details/[a-f0-9]+",row["URL"]):
             identities[name].add(row["URL"].split("/")[-1])
     bouts={}
-    for row in reader("ufc_fight_results.csv"):
+    result_rows=reader("ufc_fight_results.csv")
+    for row in result_rows:
         k=key(row)
         if k[0] not in dates: continue
         try:
             n=int(row["ROUND"]); mm,ss=map(int,row["TIME"].split(":"))
-            fmt=row["TIME FORMAT"]
+            fmt=row["TIME FORMAT"].strip()
             if not (1<=n<=5 and 0<=ss<60 and 0<mm*60+ss<=300 and re.fullmatch(r"[35] Rnd \(5(?:-5){2,4}\)",fmt)): continue
             bouts[k]=(n,mm*60+ss)
         except (ValueError,KeyError): continue
     grouped=defaultdict(list)
-    for row in reader("ufc_fight_stats.csv"):
+    stats_rows=reader("ufc_fight_stats.csv")
+    for row in stats_rows:
         k=key(row)
         if k not in bouts: continue
         grouped[k].append(row)
@@ -151,6 +155,7 @@ def historical_profiles(names, reader=mirror_csv, now=None):
         if a>b: raise ValueError("Invalid count")
         return a,b
     totals=defaultdict(lambda:defaultdict(float))
+    diagnostics=defaultdict(int)
     for k,rows in grouped.items():
         n,last=bouts[k]
         rounds=defaultdict(dict)
@@ -160,10 +165,13 @@ def historical_profiles(names, reader=mirror_csv, now=None):
             except (ValueError,KeyError): bad=True;break
             if name in rounds[rnd]: bad=True;break
             rounds[rnd][name]=row
-        if bad or set(rounds)!=set(range(1,n+1)) or any(len(v)!=2 for v in rounds.values()): continue
+        if bad or set(rounds)!=set(range(1,n+1)) or any(len(v)!=2 for v in rounds.values()):
+            diagnostics["incomplete_or_duplicate_rounds"]+=1
+            continue
         if len({tuple(sorted(v)) for v in rounds.values()})!=1: continue
         names_in_bout=set(rounds[1])
         if not names_in_bout.intersection(wanted): continue
+        diagnostics["matched_bouts"]+=1
         values=[]
         try:
             for rnd,rs in rounds.items():
@@ -174,7 +182,9 @@ def historical_profiles(names, reader=mirror_csv, now=None):
                     sub=int(row["SUB.ATT"])
                     if sub<0: raise ValueError("Invalid submission count")
                     values.append((name,{"seconds":last if rnd==n else 300,"sl":sl,"sa":sa,"al":al,"aa":aa,"tl":tl,"ta":ta,"ol":ol,"oa":oa,"sub":sub,"head":pair(row["HEAD"])[0],"body":pair(row["BODY"])[0],"leg":pair(row["LEG"])[0]}))
-        except (ValueError,KeyError): continue
+        except (ValueError,KeyError):
+            diagnostics["invalid_stat_fields"]+=1
+            continue
         for name,record in values:
             if name not in wanted: continue
             t=totals[name]
@@ -189,6 +199,7 @@ def historical_profiles(names, reader=mirror_csv, now=None):
         for field,num,den,defense in [("strikingAccuracy","sl","sa",False),("strikingDefense","al","aa",True),("takedownAccuracy","tl","ta",False),("takedownDefense","ol","oa",True)]:
             if t[den]>0: m[field]=1-t[num]/t[den] if defense else t[num]/t[den]
         profiles.append({"fighterId":"ufcstats:"+fid,"name":wanted[name],"source":"ufcstats-historical-mirror","sourceUrl":"https://github.com/Greco1899/scrape_ufc_stats","observedAt":now.isoformat(),"lastFightDate":dt.date.fromordinal(int(t["lastDate"])).isoformat(),"sampleBouts":int(t["bouts"]),"metrics":m,"verification":"single-source-unconfirmed"})
+    print(json.dumps({"mirrorDiagnostics":{"eventsRead":len(event_rows),"datedEvents":len(dates),"identitiesRead":len(identity_rows),"matchedIdentities":len(identities),"resultsRead":len(result_rows),"eligibleResults":len(bouts),"statsRead":len(stats_rows),"joinedBouts":len(grouped),"fightersWithTotals":len(totals),"profiles":len(profiles),**diagnostics}}),flush=True)
     return profiles
 
 def upcoming_names():
@@ -218,15 +229,21 @@ def main():
     import sys
     names=sys.argv[1:] or upcoming_names()
     if not names: raise SystemExit("No upcoming fighters returned; existing snapshot preserved")
-    result=collect(names)
-    print(json.dumps({"directCollection":{"fighters":len(result["fighters"]),"unmatched":result["unmatchedNames"],"failures":result["failures"]}},ensure_ascii=False),flush=True)
+    names=[n for n in names if normalized_name(n) not in {"tba","opponent tba","tbd","unknown"}]
+    result={"collectedAt":dt.datetime.now(dt.timezone.utc).isoformat(),"fighters":[],"failures":[],"unmatchedNames":names,"quality":{"fighterCount":0,"verifiedCrossProvider":0}}
+    try:
+        result["fighters"]=historical_profiles(names)
+    except Exception as exc:
+        result["failures"].append({"source":"historical-mirror","error":str(exc)})
+        print("Historical mirror error: "+str(exc),flush=True)
     have={normalized_name(f["name"]) for f in result["fighters"] if f.get("metrics")}
     missing=[name for name in names if normalized_name(name) not in have]
     if missing:
         try:
-            fallback=historical_profiles(missing)
-            result["fighters"].extend(fallback)
-            print(json.dumps({"historicalFallbackProfiles":len(fallback)}),flush=True)
+            direct=collect(missing)
+            result["fighters"].extend(direct["fighters"])
+            result["failures"].extend(direct["failures"])
+            print(json.dumps({"directCollection":{"fighters":len(direct["fighters"]),"failures":direct["failures"]}},ensure_ascii=False),flush=True)
         except Exception as exc:
             result["failures"].append({"source":"historical-mirror","error":str(exc)})
             print("Historical fallback error: "+str(exc),flush=True)
