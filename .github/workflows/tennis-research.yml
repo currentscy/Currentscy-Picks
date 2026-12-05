@@ -1,0 +1,39 @@
+name: V4.1.5 Tennis evidence and adaptive learning
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-core/tennis*'
+      - 'scripts/tennis-research.cjs'
+      - '.github/workflows/tennis-research.yml'
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-research-write
+  cancel-in-progress: false
+jobs:
+  tennis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify tennis model and integration
+        run: |
+          node --check scripts/tennis-research.cjs
+          node --test ai-core/tennis.test.cjs
+      - name: Collect and settle tennis evidence
+        run: node scripts/tennis-research.cjs
+      - name: Publish research on current main
+        if: always()
+        run: python scripts/publish-research-ledger.py

@@ -19,6 +19,8 @@ import time
 ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/"research-ledger"
 IMMUTABLE={
+ "tennis/forecasts.json":("matchId",),
+ "tennis/outcomes.json":("matchId",),
  "stage3/pregame-predictions.json":("predictionId", "gameKey", "market", "modelVersion"),
  "stage3/verified-outcomes.json":("predictionId",),
  "live/nfl-snapshots.json":("snapshotId",),
