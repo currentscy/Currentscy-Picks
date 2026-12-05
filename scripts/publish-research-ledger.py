@@ -78,6 +78,9 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if not relative.endswith(".json"):return incoming,"replace-non-json"
  try: ours=json.loads(incoming);theirs=json.loads(remote)
  except (ValueError,UnicodeDecodeError):return incoming,"replace-unparsed"
+ if relative.startswith('upset-revisions/'):
+  merged=merge_immutable(theirs,ours,('id',))
+  return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
  if relative.startswith(('matchup-decisions/predictions/','matchup-decisions/results/','matchup-decisions/reviews/','matchup-decisions/market-results/')) or relative.startswith('pick-audit/predictions/') or relative.startswith('pick-audit/results/') or relative.startswith('pick-audit/postgame-reviews/'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'

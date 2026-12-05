@@ -17,6 +17,7 @@ function marketFor(g,sport,events,observedAt){const s=sides(g),kick=stamp(g?.dat
   for(const m of e.markets){const k=exactSide(m.yes_sub_title||m.subtitle,s,sport),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=stamp(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(u)&&(u>at||u>=kick))){valid=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
   if(!valid||!q.away||!q.home)continue;const sum=q.away.mid+q.home.mid;if(sum<.85||sum>1.15)continue;matches.push({source:'Kalshi public markets',eventTicker:e.event_ticker,observedAt,quotes:q,normalized:{away:q.away.mid/sum,home:q.home.mid/sum}});
  }return matches.length===1?matches[0]:null}
+function uniqueDailyFixture(g,games){const s=sides(g);if(!s)return false;const ids=[String(s.away.id),String(s.home.id)].sort().join('|'),date=day(g.date);return (games||[]).filter(x=>{const a=sides(x);return a&&day(x.date)===date&&[String(a.away.id),String(a.home.id)].sort().join('|')===ids}).length===1}
 function eligible(g,now){return !!(sides(g)&&g.id&&finite(stamp(g.date))&&stamp(g.date)>now&&!g.completed&&!/final|complete|cancel|postpon|abandon|suspend|in progress|halftime|live/i.test(g.status||''))}
 function modelSide(s,p){return ['away','home'].find(k=>p.winnerId!=null?String(p.winnerId)===String(s[k].id):p.winner===s[k].displayName)}
 function support(p,side,sport){const c=p.comparison||{},other=side==='away'?'home':'away',m=p.soccerIntelligence,sign=side==='home'?1:-1,items=[];
@@ -48,5 +49,5 @@ function build(scope,key,games,forecasts,markets,now=Date.now()){const sport=sco
  const seen=new Set(),ranked=entries.sort((a,b)=>b.rankScore-a.rankScore||a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});
  return {schemaVersion:1,modelVersion:VERSION,scope,key,observedAt:new Date(now).toISOString(),calibrated:false,scheduled:games.length,marketMatched:Object.keys(markets||{}).length,qualified:ranked.length,entries:ranked.slice(0,5)}
 }
-return {VERSION,SERIES,sides,day,marketFor,eligible,candidate,build};
+return {VERSION,SERIES,sides,day,marketFor,eligible,uniqueDailyFixture,candidate,build};
 });
