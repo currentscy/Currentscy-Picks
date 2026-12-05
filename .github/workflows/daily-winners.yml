@@ -1,0 +1,40 @@
+name: Daily Top Winners publication
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/daily-winners.cjs'
+      - '.github/workflows/daily-winners.yml'
+  schedule:
+    # Both UTC offsets cover midnight Pacific; date-key guard prevents duplicate boards.
+    - cron: '0 7,8 * * *'
+    - cron: '20 9,12,15,18 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-daily-winners
+  cancel-in-progress: false
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        scope: [nba, ncaab, nhl, mlb, ufc, 'soccer:eng.1', 'soccer:esp.1', 'soccer:ita.1', 'soccer:ger.1', 'soccer:fra.1', 'soccer:uefa.champions', 'soccer:uefa.europa', 'soccer:usa.1', 'soccer:mex.1']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --check scripts/daily-winners.cjs
+      - run: node scripts/daily-winners.cjs "${{ matrix.scope }}"
+      - run: python scripts/publish-research-ledger.py
+        if: always()

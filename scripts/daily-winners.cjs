@@ -1,0 +1,44 @@
+/* Daily Top Winners: run the existing browser model before kickoff, on GitHub Actions. */
+const fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../period-score.js');
+const U=require('../ai-core/ufc.js'),C=require('../ai-core/ufc-career.js');
+const window={CurrentscyWeeklyPicks:weekly,CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period,CurrentscyUFC:U,CurrentscyUFCCareer:C};
+const adapters={nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
+const scope=process.argv[2]||'nba',sport=scope.split(':')[0],soccerLeague=scope.split(':')[1]||'eng.1',soccerLoadToken=0;
+if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
+const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|complete/i.test(String(g.status||''));
+const read=(p,d)=>{try{return JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))}catch(_){return d}};
+const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:read('research-ledger/ufc/career.json',{}).fighters||[]};
+function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
+const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(id)','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection};';
+function make(fetcher=globalThis.fetch){
+ const timed=(url,opts={})=>fetcher(url,{...opts,signal:opts.signal||AbortSignal.timeout(15000)});
+ const evidenceJSON=async url=>{const day=weekly.pacificDate(Date.now()),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');const res=await timed(url.replace(/dates=\d+-\d+/,'dates='+code(day)+'-'+code(day+86400000)));if(!res.ok)throw Error('HTTP '+res.status);return res.json()};
+ return new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON',source)(window,adapters,predictionCache,isCompletedGame,()=>{},()=>{},soccerLeague,soccerLoadToken,ufcProfiles,timed,evidenceJSON);
+}
+const api=make();
+function buildBoard(games,forecasts,now){
+ const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner),forecasts,now);
+ return {day,scope,observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
+}
+async function main(){
+ if(!adapters[sport]||sport==='nfl')throw Error('Unknown daily scope '+scope);
+ const start=Date.now(),day=api.pacificDay(start),file=path.join(root,'research-ledger/daily',scope.replace(':','-'),day+'.json');
+ let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
+ if(prior?.day===day&&prior.entries?.length){console.log('Already published '+scope+' '+day);return}
+ const result=await api.fetchSchedule(sport),next=new Date(weekly.pacificDate(start)+86400000).toISOString().slice(0,10).replace(/-/g,'');
+ if(result.failedDays.some(d=>sport==='ufc'||d===day||d===next))throw Error('Incomplete daily schedule '+scope);
+ const games=result.games.filter(g=>api.pacificDay(g.date)===day);
+ const future=games.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend/i.test(g.status||''));
+ if(future.length){
+  if(sport==='ufc'){predictionCache.ufc=Object.fromEntries(future.map(g=>[g.id,api.ufcProjection(g)]).filter(([,p])=>p?.eligible))}
+  else await api.buildForecasts(sport,future);
+ }
+ const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
+ const board=buildBoard(games,predictionCache[sport]||{},now);
+ if(!board.entries.length&&future.length)throw Error('No supported pregame predictions yet for '+scope);
+ fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');console.log(JSON.stringify({scope,day,scheduled:games.length,picks:board.entries.map(e=>e.forecast.winner)}));
+}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={make,buildBoard,api};
