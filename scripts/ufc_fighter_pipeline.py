@@ -148,7 +148,7 @@ def historical_profiles(names, reader=mirror_csv, now=None):
         k=key(row)
         if k not in bouts: continue
         # Column spelling varies between UFCStats exports (SIG.STR. / SIG. STR., SUB.ATT. / SUB.ATT).
-        normalized={re.sub(r"[^A-Z0-9]","",str(col).upper()):value for col,value in row.items()}
+        normalized={re.sub(r"[^A-Z0-9]","",str(col).upper()):value for col,value in row.items() if "%" not in str(col)}
         grouped[k].append(normalized)
     def pair(value):
         m=re.fullmatch(r"\s*(\d+)\s*(?:of|/)\s*(\d+)\s*",str(value),re.I)
