@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T13:45:42.457423+00:00",
+  "generatedAt": "2026-12-05T14:33:03.148081+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided dataset contains zero information regarding player lineups, active rosters, or injuries. \n*   **Factual Inconsistencies:** There are no explicit factual inconsistencies within the data itself, though there is a data tracking discrepancy: while `savedForecasts` is listed as 264, the breakdown shows only 206 total predictions across sports ($101 \\text{ NBA} + 105 \\text{ NHL}$), leaving 58 predictions unaccounted for in the sport-specific breakdown (matching the 58 `unscoredPredictions`).\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The candidate model has zero scored predictions (`scoredCandidatePredictions: 0`) and a paired sample size of zero (`pairedSample: 0`), meaning no comparative calibration or evaluation against the baseline can be performed.\n    *   **Promotion Eligibility:** Both sports tracked (NBA with $n=101$ and NHL with $n=105$) are marked as `promotionEligible: false`, indicating insufficient sample size or performance metrics to advance the models."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n* **Missing Lineup/Injury Data:** The provided evidence contains no information, mentions, or tracking metrics regarding player lineups, injuries, roster changes, or how such data is weighted in the models. \n* **Calibration Issues:** \n    * *Candidate vs. Baseline discrepancy:* The summary shows 0 scored candidate predictions and a paired sample of 0, meaning candidate models are completely unevaluated against the baseline. \n    * *Unscored volume:* There are 58 unscored predictions out of 264 saved forecasts (approximately 22%), indicating a significant gap in outcome tracking or data resolution.\n* **Factual Inconsistencies:** The evidence records 264 saved forecasts and 206 saved final outcomes, but the evaluation summary lists 1,786 available games, creating a discrepancy in data scope and tracking completeness across metrics."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Category | Findings |\n|----------|----------|\n| **Factual Consistency** | \u2022 All `gameKey`"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
