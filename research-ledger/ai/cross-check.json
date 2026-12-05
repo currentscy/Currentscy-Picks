@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-05T04:01:53.650847+00:00",
+  "generatedAt": "2026-12-05T04:02:33.673159+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data provided.\n*   **Missing Lineup/Injury Data:** The dataset entirely lacks any information regarding player lineups, active rosters, or injury reports for the evaluated games. \n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline Model Discrepancy:* There are 0 scored candidate predictions and 0 paired samples, meaning candidate models are unverified and uncalibrated against outcomes.\n    *   *Evaluation Gap:* Out of 260 saved forecasts, only 203 have scored final outcomes, leaving 57 unscored predictions that prevent full calibration tracking.\n    *   *Promotion Status:* Both sports categories tracked (`nba` with $n=100$ and `nhl` with $n=103$) are explicitly marked as `promotionEligible: false`, indicating the models have not met performance thresholds required for calibration approval."
+      "analysis": "Based on the provided evidence, here is a concise audit of the forecasting system:\n\n*   **Factual Inconsistencies:** None identifiable from the structural data provided (probabilities are bounded between 0 and 1, and timestamps/game keys follow a consistent format).\n*   **Missing Lineup and Injury Data:** The evidence contains zero references, fields, or metadata regarding player lineups, injuries, or roster status. \n*   **Calibration & Evaluation Issues:**\n    *   **Zero Candidate Predictions:** While there are 260 saved pre-game forecasts, `scoredCandidatePredictions` is 0, and the `pairedSample` size is 0, indicating that candidate models are not currently being evaluated or paired against outcomes.\n    *   **Unscored Predictions:** There are 57 unscored predictions out of 260 valid pre-game predictions (approximately 22%), leaving a significant portion of forecasts unevaluated against final outcomes.\n    *   **Promotion Eligibility:** Both sports tracked (`nba` with $n=100$ and `nhl` with $n=103$) are marked as `promotionEligible: false`."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
