@@ -374,9 +374,9 @@ const scheduleCache={};const scheduleHealth={};const predictionCache={};const ph
  if(!Array.isArray(j.events))throw Error('Invalid schedule response');
  return j.events.flatMap(e=>[...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])].flatMap(c=>{
  const date=c.date||c.startDate||e.date,t=Date.parse(date);if(!Number.isFinite(t)||t<+start||t>=+end||!c.id||c.competitors?.length!==2)return [];
- const competitors=c.competitors.map((x,i)=>{const a=x.athlete||x.team;const athleteId=a?.id||x.id;if(!athleteId||!(a?.displayName||a?.fullName))return null;return {...x,homeAway:i?'home':'away',team:{...a,id:String(athleteId),displayName:a.displayName||a.fullName,logo:a.logo||a.headshot?.href}}});
+ const competitors=c.competitors.map((x,i)=>{const a=x.athlete||x.team;const athleteId=a?.id||x.id;if(!athleteId||!(a?.displayName||a?.fullName))return null;return {...x,homeAway:i?'home':'away',team:{...a,id:String(athleteId),displayName:a.displayName||a.fullName,logo:id==='tennis'?null:a.logo||(typeof a.headshot==='string'?a.headshot:a.headshot?.href)||(id==='ufc'?'https://a.espncdn.com/i/headshots/mma/players/full/'+encodeURIComponent(String(athleteId))+'.png':null)}}});
  if(competitors.some(x=>!x))return [];
- return [{id:path+':'+c.id,sourceEventId:String(e.id),sourcePath:path,scheduledRounds:[3,5].includes(Number(c.scheduledRounds||c.format?.regulation?.periods))?Number(c.scheduledRounds||c.format?.regulation?.periods):null,name:e.name||'',date,status:c.status?.type?.description||'Scheduled',completed:!!c.status?.type?.completed,competitors}];
+ return [{id:path+':'+c.id,sourceEventId:String(e.id),sourcePath:path,scheduledRounds:[3,5].includes(Number(c.scheduledRounds||c.format?.regulation?.periods))?Number(c.scheduledRounds||c.format?.regulation?.periods):null,name:e.name||'',bestOf:[3,5].includes(Number(c.format?.regulation?.periods||c.bestOf))?Number(c.format?.regulation?.periods||c.bestOf):null,date,status:c.status?.type?.description||'Scheduled',completed:!!c.status?.type?.completed,competitors}];
  }));
  }));
  if(results.every(x=>x.status==='rejected'))throw Error('Individual schedule providers unavailable');
@@ -1766,19 +1766,75 @@ function ufcFightPanel(g,a,b){
  const roundRows=rounds?Array.from({length:rounds},(_,i)=>{const x=project(pa,(i+1)*5),y=project(pb,(i+1)*5),max=Math.max(x||0,y||0,1);return '<div class="ufc-round"><small>Round '+(i+1)+'</small><div class="ufc-stat"><b>'+fmt(x)+'</b><span class="ufc-bars"><i style="width:'+((x||0)/max*50)+'%"></i><i style="width:'+((y||0)/max*50)+'%"></i></span><b>'+fmt(y)+'</b></div></div>'}).join(''):'<p class="muted">Scheduled round count not confirmed.</p>';
  return '<section class="score-card ufc-panel"><h2>Fight prediction</h2><div class="winner-line">Predicted winner: '+esc(p?.winner||'—')+'</div>'+row('Finish round',null,null)+row('Expected duration',null,null)+'<h3>Projected fight statistics</h3>'+stats.map(x=>row(...x)).join('')+'<p class="muted">Strike estimates are provisional full-distance pace scenarios, not calibrated forecasts. Missing evidence is shown as —.</p><h3>Round-by-round projections</h3>'+roundRows+'<h3>Method of victory</h3>'+['KO / TKO','Decision','Submission'].map(x=>row(x,null,null)).join('')+'<h3>Tactical matchup</h3>'+row('Strikes landed / min',l.strikesLandedPerMinute,r.strikesLandedPerMinute)+row('Strikes absorbed / min',l.strikesAbsorbedPerMinute,r.strikesAbsorbedPerMinute)+row('Takedowns / 15 min',l.takedownsPer15,r.takedownsPer15)+row('Submission attempts / 15 min',l.submissionsPer15,r.submissionsPer15)+'<p class="muted">Cardio, reach, stance, round histories and live adjustments require verified fight-level data. Fighter profiles: '+esc(ufcProfiles.status)+'.</p></section>';
 }
+const tennisHistoryCache={};
+async function tennisHistory(path){
+ if(tennisHistoryCache[path])return tennisHistoryCache[path];
+ const now=new Date(),end=new Date(now.getTime()-86400000),start=new Date(now.getTime()-120*86400000);
+ const date=d=>d.toISOString().slice(0,10).replace(/-/g,'');
+ const url='https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates=';
+ const ranges=[];
+ for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+7)){const e=new Date(Math.min(+end,+d+6*86400000));ranges.push(date(d)+'-'+date(e))}
+ const rows=new Map();
+ for(let i=0;i<ranges.length;i+=4)await Promise.allSettled(ranges.slice(i,i+4).map(async range=>{
+  const j=await evidenceJSON(url+range+'&limit=500');
+  for(const e of j.events||[])for(const c of [...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])]){
+   if(!c.id||!c.status?.type?.completed||c.competitors?.length!==2)continue;
+   const cs=c.competitors,ids=cs.map(x=>String(x.athlete?.id||x.id||''));
+   if(!ids.every(Boolean)||cs.some(x=>!x.athlete)||cs.filter(x=>x.winner===true).length!==1)continue;
+   const stamp=Date.parse(c.date||c.startDate||e.date);
+   if(!Number.isFinite(stamp)||stamp>=+now)continue;
+   rows.set(String(c.id),{stamp,ids,winner:cs.findIndex(x=>x.winner===true),sets:cs.map(x=>x.linescores||[])});
+  }
+ }));
+ const out=[...rows.values()].sort((a,b)=>a.stamp-b.stamp);
+ if(out.length)tennisHistoryCache[path]=out;
+ return out;
+}
+const tennisModels={};
+function tennisLoad(g){
+ if(tennisModels[g.id]?.status==='loading'||tennisModels[g.id]?.status==='ready')return;
+ tennisModels[g.id]={status:'loading'};
+ tennisHistory(g.sourcePath).then(rows=>{
+  const ratings=new Map(),counts=new Map(),setWins=new Map(),setTotals=new Map(),setIndex=new Map();
+  const rating=id=>ratings.get(id)||1500;
+  for(const m of rows){
+   if(m.stamp>=Date.parse(g.date))continue;
+   const [a,b]=m.ids,expected=1/(1+10**((rating(b)-rating(a))/400)),delta=24*((m.winner===0?1:0)-expected);
+   ratings.set(a,rating(a)+delta);ratings.set(b,rating(b)-delta);
+   for(const id of m.ids)counts.set(id,(counts.get(id)||0)+1);
+   for(let i=0;i<Math.min(m.sets[0].length,m.sets[1].length);i++){
+    const x=Number(m.sets[0][i]?.value),y=Number(m.sets[1][i]?.value);
+    if(!Number.isFinite(x)||!Number.isFinite(y)||x===y||Math.max(x,y)<6)continue;
+    for(let k=0;k<2;k++){const id=m.ids[k],win=k===0?x>y:y>x;setWins.set(id,(setWins.get(id)||0)+Number(win));setTotals.set(id,(setTotals.get(id)||0)+1);const key=id+':'+i;const item=setIndex.get(key)||[0,0];item[0]+=Number(win);item[1]++;setIndex.set(key,item)}
+   }
+  }
+  const ids=g.competitors.map(x=>String(x.team?.id||'')),[a,b]=ids;
+  if(ids.length!==2||!ids.every(id=>(counts.get(id)||0)>=3)){tennisModels[g.id]={status:'insufficient'};return}
+  const edge=rating(a)-rating(b);
+  const pick=(e)=>Math.abs(e)<15?null:g.competitors[e>0?0:1].team.displayName;
+  const sets=Array.from({length:5},(_,i)=>{const x=setIndex.get(a+':'+i),y=setIndex.get(b+':'+i);if(!x||!y||Math.min(x[1],y[1])<3)return null;return pick(edge+100*(x[0]/x[1]-y[0]/y[1]))});
+  tennisModels[g.id]={status:'ready',winner:pick(edge),sets};
+ }).catch(()=>{tennisModels[g.id]={status:'insufficient'}}).finally(()=>{if(state.sport==='tennis'&&state.page==='game'&&state.game===g.id)render()});
+}
+function tennisPredictionPanel(g){
+ if(!tennisModels[g.id])tennisLoad(g);
+ const p=tennisModels[g.id],count=g.bestOf===5?5:3;
+ const row=(label,v)=>'<div class="ufc-stat"><span>'+esc(label)+'</span><b>'+esc(v||'—')+'</b></div>';
+ return '<section class="score-card"><h2>Match prediction</h2><div class="winner-line">Potential winner: <strong>'+esc(p?.winner||'—')+'</strong></div>'+Array.from({length:count},(_,i)=>row('Set '+(i+1)+(i>=Math.ceil(count/2)?' · if needed':''),p?.sets?.[i])).join('')+'<p class="muted">'+(p?.status==='loading'?'Checking recent completed matches…':p?.status==='ready'?'Recent match form · provisional picks.':'Insufficient completed match history.')+'</p></section>';
+}
 function gamePage(){
  const sp=getSport(),g=(scheduleCache[sp.id]||[]).find(x=>x.id===state.game);
  if(!g)return '<button class="back" data-sport="'+sp.id+'">‹ All '+esc(sp.name)+' Games</button><section class="panel">Game unavailable</section>';
  const cs=g.competitors||[],away=cs.find(x=>x.homeAway==='away')||cs[0]||{},home=cs.find(x=>x.homeAway==='home')||cs[1]||{};
  const name=x=>x.team?.displayName||'Unknown team', short=x=>x.team?.shortDisplayName||name(x);
- const logo=(x,cls)=>sp.id==='ufc'?'<span class="ufc-portrait"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="13" fill="#777"/><path d="M5 64V57Q8 39 32 39Q56 39 59 57V64Z" fill="#777"/></svg>'+(x.team?.logo&&/^https:\/\//i.test(x.team.logo)?'<img alt="'+esc(name(x))+'" src="'+esc(x.team.logo)+'" onerror="this.remove()">':'')+'</span>':x.team?.logo?'<img class="'+cls+'" alt="'+esc(name(x))+' logo" src="'+esc(x.team.logo)+'">':'<span class="'+cls+' fallback-mark">'+esc(x.team?.abbreviation||'—')+'</span>';
+ const logo=(x,cls)=>sp.id==='tennis'?'':sp.id==='ufc'?'<span class="ufc-portrait"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="13" fill="#777"/><path d="M5 64V57Q8 39 32 39Q56 39 59 57V64Z" fill="#777"/></svg>'+(x.team?.logo&&/^https:\/\//i.test(x.team.logo)?'<img alt="'+esc(name(x))+'" src="'+esc(x.team.logo)+'" onerror="this.remove()">':'')+'</span>':x.team?.logo?'<img class="'+cls+'" alt="'+esc(name(x))+' logo" src="'+esc(x.team.logo)+'">':'<span class="'+cls+' fallback-mark">'+esc(x.team?.abbreviation||'—')+'</span>';
  const color=x=>{if(sp.id==='ufc')return x===away?'#a52d39':'#315b9a';const v=x.team?.color;return typeof v==='string'&&/^[0-9a-f]{6}$/i.test(v)?'#'+v:'#243448'};
  const p=predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
  const date=new Date(g.date),when=Number.isNaN(date.getTime())?'Time unavailable':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
- const tabs=sp.id==='ufc'?['Prediction','Matchup']:['Prediction','Matchup','Players','Injuries'];
+ const tabs=sp.id==='tennis'?['Prediction']:sp.id==='ufc'?['Prediction','Matchup']:['Prediction','Matchup','Players','Injuries'];
  const final=e?.finalScore,finalAway=final?.find(c=>c.homeAway==='away'),finalHome=final?.find(c=>c.homeAway==='home');
  const finalPanel=finalAway&&finalHome?'<section class="score-card v329-score"><h2>Final score · verified game result</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(finalAway.score)+'</strong></div><div class="v329-total"><small>Final</small><b>'+esc(finalAway.score+finalHome.score)+'</b></div><div class="v329-scoreteam"><strong>'+esc(finalHome.score)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">'+esc(finalAway.score===finalHome.score?'Draw':'Winner: '+(finalAway.score>finalHome.score?name(away):name(home)))+'</div></section>':'';
- const detail=state.tab==='Prediction'&&sp.id==='ufc'?ufcFightPanel(g,away,home):state.tab==='Prediction'?finalPanel+aiFirstPanel(sp,g,p,e)+(p?'<section class="score-card v329-score"><h2>Projected score · provisional</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(p.awayScore)+'</strong></div><div class="v329-total"><small>Projected total</small><b>'+esc(p.awayScore+p.homeScore)+'</b></div><div class="v329-scoreteam"> <strong>'+esc(p.homeScore)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>Projected score</h2><p>Insufficient completed games for a data-backed projection.</p></section>')+periodScorePanel(sp,g,p)+(sp.id==='nfl'&&window.NFLGameLearning?window.NFLGameLearning.render(g):'')+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.render(g,soccerLeague):'')+(p&&['nfl','nba'].includes(sp.id)?'<details class="ai-legacy"><summary>Expanded AI research & evidence</summary>'+aiMatchupPanel(sp,g,p,e)+'</details>':'')+predictionExtras(sp,g,p,e):state.tab==='Matchup'&&sp.id==='ufc'?ufcMatchupPanel(g,away,home):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.trends(g,soccerLeague):'')+technicalDetails(p,e,sp,g):state.tab==='Players'?'<section class="panel evidence-panel"><h2>Player statistics</h2>'+gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.players(g,soccerLeague):''):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>';
+ const detail=sp.id==='tennis'?tennisPredictionPanel(g):state.tab==='Prediction'&&sp.id==='ufc'?ufcFightPanel(g,away,home):state.tab==='Prediction'?finalPanel+aiFirstPanel(sp,g,p,e)+(p?'<section class="score-card v329-score"><h2>Projected score · provisional</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(p.awayScore)+'</strong></div><div class="v329-total"><small>Projected total</small><b>'+esc(p.awayScore+p.homeScore)+'</b></div><div class="v329-scoreteam"> <strong>'+esc(p.homeScore)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>Projected score</h2><p>Insufficient completed games for a data-backed projection.</p></section>')+periodScorePanel(sp,g,p)+(sp.id==='nfl'&&window.NFLGameLearning?window.NFLGameLearning.render(g):'')+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.render(g,soccerLeague):'')+(p&&['nfl','nba'].includes(sp.id)?'<details class="ai-legacy"><summary>Expanded AI research & evidence</summary>'+aiMatchupPanel(sp,g,p,e)+'</details>':'')+predictionExtras(sp,g,p,e):state.tab==='Matchup'&&sp.id==='ufc'?ufcMatchupPanel(g,away,home):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.trends(g,soccerLeague):'')+technicalDetails(p,e,sp,g):state.tab==='Players'?'<section class="panel evidence-panel"><h2>Player statistics</h2>'+gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.players(g,soccerLeague):''):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>';
  return '<div class="game-layout" style="--away-color:'+color(away)+';--home-color:'+color(home)+'"><button class="game-back" data-sport="'+sp.id+'">‹ <span>All '+esc(sp.name)+' Games</span></button><section class="game-banner"><div class="banner-team">'+logo(away,'banner-logo')+'<strong>'+esc(short(away))+'</strong></div><div class="banner-center"><span>VS</span><small>'+esc(when)+'</small></div><div class="banner-team">'+logo(home,'banner-logo')+'<strong>'+esc(short(home))+'</strong></div></section><div class="game-tabs" role="tablist" aria-label="Game details">'+tabs.map(t=>'<button role="tab" aria-selected="'+(state.tab===t)+'" data-tab="'+t+'" class="'+(state.tab===t?'active':'')+'">'+(sp.id==='ufc'&&t==='Prediction'?'Fight':t)+'</button>').join('')+'</div>'+detail+'</div>';
 }
 function nflTouchdownPanel(sp,g){
