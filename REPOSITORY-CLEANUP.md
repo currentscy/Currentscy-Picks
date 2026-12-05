@@ -1,0 +1,181 @@
+# Stage 4 repository cleanup inventory
+
+Snapshot: fcab2ba7dff3f72cf59fe970ccf60895e675badb. Inventory only; no deletion authorized by this report. Direct HTML references are not a complete dependency graph.
+
+## File counts by directory
+- research-ledger: 15797
+- (root): 177
+- scripts: 83
+- .github: 25
+- monitor: 19
+- ai-core: 8
+- worker: 7
+- v2: 4
+- backend: 3
+- storage: 2
+- cloudflare: 1
+- tests: 1
+- workers: 1
+
+## Direct production HTML dependencies — retain
+- ai-core/evidence.js
+- nfl-player-picks.js
+- nfl-matchup-intelligence.js
+- nfl-market-compare.js
+- ai-matchup-ui.js
+- ai-core/ai-theme.css
+- period-score.css
+- nfl-game-learning.css
+- soccer-game-learning.css
+- soccer-research.css
+- ai-core/tactics.js
+- weekly-picks.js
+- period-score.js
+- ai-core/adaptive.js
+- ai-core/events.js
+- nfl-game-learning.js
+- soccer-research.js
+- soccer-game-learning.js
+- research-ledger-bridge.js
+- basketball-picks.js
+- basketball-data.js
+
+## Identical root file contents (same Git blob SHA)
+None
+
+## Legacy candidates — not confirmed obsolete
+- page-01.txt
+- page-02.txt
+- page-03.txt
+- page-04.txt
+- page-05.txt
+- page-06.txt
+- page-07.txt
+- page-08.txt
+- page-09.txt
+- page-10.txt
+- page-11.txt
+- page-12.txt
+- page-13.txt
+- page-14.txt
+- page-15.txt
+- page-16.txt
+- page-17.txt
+- page-18.txt
+- preview-v2.html
+- script-01.js
+- script-02.js
+- style-01.css
+- style-02.css
+- style-03.css
+- style-04.css
+- style-05.css
+- v100-injury-compact.js
+- v100-ncaa-sportsdataverse.js
+- v101-ncaa-evidence-fusion.js
+- v102-ncaa-simulation.js
+- v103-cfbd-connection.js
+- v104-ncaa-cfbd-history.js
+- v2-1-hide-nfl-refresh.js
+- v2-1-nba-injuries.js
+- v2-1-nfl-injuries.js
+- v2-2-gold-theme.css
+- v2-2-ncaa-advanced-simulation.js
+- v2-2-ncaa-availability.js
+- v2-2-ncaa-five-leg-engine.js
+- v2-2-ncaa-player-diagnostic.js
+- v2-2-ncaa-player-research.js
+- v2-2-team-logos.js
+- v2-3-ncaa-five-leg.js
+- v2-3-ncaa-history.js
+- v2-3-ncaa-isolation.js
+- v2-3-ncaa-layout.css
+- v2-3-ncaa-nfl-layout.js
+- v2-4-coverage-engine.js
+- v2-4-ncaa-evidence.js
+- v2-4-ncaa-layout.css
+- v2-4-ncaa-layout.js
+- v2-5-coaching-data.js
+- v2-5-coaching-profiles.js
+- v2-5-ufc-cleanup.css
+- v2-5-ufc-cleanup.js
+- v2-6-coach-matchups.js
+- v2-6-ufc-data-readiness.js
+- v2-7-dynamic-coaching.js
+- v2-7-ufc-history.js
+- v2-8-coaching-backtest.js
+- v2-8-ufc-tactics.js
+- v2-9-coaching-ingestion.js
+- v2-9-ufc-outcome-gate.js
+- v3-0-espn-diagnostics.js
+- v3-0-ufc-validation.js
+- v3-1-defensive-charting.js
+- v3-1-ufc-final-layout.css
+- v3-2-coaching-activation.js
+- v3-3-espn-live-selftest.js
+- v3-4-defensive-provider-audit.js
+- v3-5-ncaa-free-defense.js
+- v3-6-ncaa-coaching-research.js
+- v3-7-historical-audit.js
+- v3-8-model-deployment-gate.js
+- v3-9-nfl-layout-and-summary.js
+- v375-soccer-shotmap.css
+- v375-soccer-shotmap.js
+- v4-0-coaching-math.js
+- v4-1-clean-prediction-ui.css
+- v4-2-evidence-gate.js
+- v4-3-coaching-integration.js
+- v4-4-sport-isolation.js
+- v4-6-release.js
+- v4-6-soccer-compact.css
+- v4-7-soccer-injury.js
+- v4-8-multisport-injury.js
+- v4-9-home-league-logos.css
+- v4-9-home-league-logos.js
+- v5-14-top-five-cards.js
+- v5-16-provisional-scores.js
+- v5-18-unified-top-five.js
+- v5-19-ufc-content-isolation.js
+- v5-2-navigation-isolation.css
+- v5-3-sport-nav-polish.css
+- v5-4-emoji-fallback.css
+- v5-4-team-font-colors.js
+- v5-compact-sport-navigation.css
+- v77.css
+- v77.js
+- v78.css
+- v79.css
+- v81.css
+- v81.js
+- v82.css
+- v82.js
+- v83.css
+- v83.js
+- v84.css
+- v84.js
+- v85-nba-defense.css
+- v85-nba-defense.js
+- v86-defenders.css
+- v86-defenders.js
+- v87-daily-three.css
+- v87-daily-three.js
+- v87-layout.css
+- v87-layout.js
+- v87-player-research.js
+- v87-release.js
+- v87-synergy.css
+- v87-synergy.js
+- v88-premium-theme.css
+- v89-matchup.js
+- v89-theme.css
+- v95-espn-nfl.js
+- v95-nfl-sources.js
+- v95-nflverse.js
+- v95-sportradar.js
+- v95-sportsdataio.js
+- v96-nfl-integrated.js
+- v97-injury-links.js
+- v99-ncaa-history-fix.js
+
+## Cleanup gates
+Check references in workflows, tests, workers, alternate HTML, dynamic imports and deployment configuration. Preserve historical records and API endpoints. Migrate useful logic, run regression tests, then delete only verified unused files. Do not delete by filename alone.
