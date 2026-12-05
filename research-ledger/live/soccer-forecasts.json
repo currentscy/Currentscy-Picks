@@ -1,1 +1,37 @@
-[]
+[
+  {
+    "calibrated": false,
+    "forecastId": "soccer-spain:401882780:47a70131785ba9784fe2c285",
+    "gameKey": "soccer-spain:401882780",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 45,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 1,
+      "home": 1
+    },
+    "outcomeModel": {
+      "away": 0.2172,
+      "draw": 0.3609,
+      "home": 0.4219,
+      "mostLikelyScore": {
+        "away": 1,
+        "home": 1
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-05T13:55:14.754638Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.567,
+      "home": 0.917
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "47a70131785ba9784fe2c28528ba55631359575e2d44952ff10c2560d5abc8d3",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
+    "triggerEvents": []
+  }
+]

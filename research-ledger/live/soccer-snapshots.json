@@ -62017,5 +62017,116 @@
         }
       }
     }
+  },
+  {
+    "observedAt": "2026-12-05T13:55:14.754638Z",
+    "snapshotId": "47a70131785ba9784fe2c28528ba55631359575e2d44952ff10c2560d5abc8d3",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882780",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56055672",
+          "kind": "goal",
+          "minute": 26,
+          "player": "Sergio Canales",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56055672",
+          "teamId": "87",
+          "text": "Goal! Racing de Santander 1, Deportivo de A Coruña 0. Sergio Canales (Racing de Santander) left footed shot from outside the box to the top left corner. Assisted by Iker Luque."
+        },
+        {
+          "eventId": "56056285",
+          "kind": "goal",
+          "minute": 38,
+          "player": "Giacomo Quagliata",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56056285",
+          "teamId": "90",
+          "text": "Goal! Racing de Santander 1, Deportivo de A Coruña 1. Giacomo Quagliata (Deportivo de A Coruña) left footed shot from outside the box to the top right corner. Assisted by Marc Casadó."
+        }
+      ],
+      "gameKey": "soccer-spain:401882780",
+      "league": "esp.1",
+      "live": true,
+      "minute": 45,
+      "status": "STATUS_HALFTIME",
+      "teams": {
+        "away": {
+          "id": "90",
+          "name": "Deportivo",
+          "score": 1
+        },
+        "home": {
+          "id": "87",
+          "name": "Racing Santander",
+          "score": 1
+        }
+      }
+    }
+  },
+  {
+    "observedAt": "2026-12-05T13:55:14.754638Z",
+    "snapshotId": "c02dad6d167ece1ace471740e647a72cc18a53bf673199cfe80577837aee9d61",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879213",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56052469",
+          "kind": "goal",
+          "minute": 17,
+          "player": "Moisés Caicedo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56052469",
+          "teamId": "363",
+          "text": "Goal! Chelsea 1, Liverpool 0. Moisés Caicedo (Chelsea) header from the centre of the box to the high centre of the goal. Assisted by Pedro Neto with a cross following a corner."
+        },
+        {
+          "eventId": "56057676",
+          "kind": "red-card",
+          "minute": 60,
+          "player": "Bradley Barcola",
+          "playerId": "328238",
+          "reason": "unspecified",
+          "sourceEventId": "56057676",
+          "teamId": "364",
+          "text": "Second yellow card to Bradley Barcola (Liverpool) for a bad foul."
+        },
+        {
+          "eventId": "56057723",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Danny Welbeck",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56057723",
+          "teamId": "363",
+          "text": "Substitution, Chelsea. Emmanuel Emegha replaces Danny Welbeck."
+        }
+      ],
+      "gameKey": "soccer-england:401879213",
+      "league": "eng.1",
+      "live": true,
+      "minute": 64,
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "364",
+          "name": "Liverpool",
+          "score": 0
+        },
+        "home": {
+          "id": "363",
+          "name": "Chelsea",
+          "score": 1
+        }
+      }
+    }
   }
 ]
