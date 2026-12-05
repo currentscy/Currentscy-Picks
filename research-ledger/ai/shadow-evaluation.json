@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
   "version": "V3.8.0",
-  "generatedAt": "2026-12-05T04:01:32.485Z",
+  "generatedAt": "2026-12-05T04:02:46.330Z",
   "model": "AI scenario-conditioned shadow candidate (no validated player-level features)",
   "sample": {
-    "totalScoredBaseline": 202,
-    "pairedWithPregameAI": 2,
+    "totalScoredBaseline": 203,
+    "pairedWithPregameAI": 3,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 202,
-      "brier": 0.242182,
-      "logLoss": 0.67671,
-      "accuracy": 0.5347
+      "n": 203,
+      "brier": 0.241815,
+      "logLoss": 0.675971,
+      "accuracy": 0.5369
     },
     "pairedBaseline": {
-      "n": 2,
-      "brier": 0.301679,
-      "logLoss": 0.79755,
-      "accuracy": 0
+      "n": 3,
+      "brier": 0.256997,
+      "logLoss": 0.707256,
+      "accuracy": 0.3333
     },
     "pairedCandidate": {
-      "n": 2,
-      "brier": 0.30165,
-      "logLoss": 0.797735,
-      "accuracy": 0
+      "n": 3,
+      "brier": 0.256977,
+      "logLoss": 0.707379,
+      "accuracy": 0.3333
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -55,30 +55,30 @@
     },
     "nhl": {
       "baseline": {
-        "n": 102,
-        "brier": 0.25593,
-        "logLoss": 0.70564,
-        "accuracy": 0.4804
+        "n": 103,
+        "brier": 0.255073,
+        "logLoss": 0.703902,
+        "accuracy": 0.4854
       },
-      "pairedN": 1,
+      "pairedN": 2,
       "pairedBaseline": {
-        "n": 1,
-        "brier": 0.34563,
-        "logLoss": 0.886497,
-        "accuracy": 0
+        "n": 2,
+        "brier": 0.256632,
+        "logLoss": 0.706582,
+        "accuracy": 0.5
       },
       "pairedCandidate": {
-        "n": 1,
-        "brier": 0.352772,
-        "logLoss": 0.90127,
-        "accuracy": 0
+        "n": 2,
+        "brier": 0.260203,
+        "logLoss": 0.713969,
+        "accuracy": 0.5
       }
     }
   },
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 0,
-    "noOutcome": 58,
+    "noOutcome": 57,
     "noReview": 200
   },
   "liveModelActivated": false,
