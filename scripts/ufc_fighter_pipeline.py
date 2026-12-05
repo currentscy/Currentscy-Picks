@@ -147,10 +147,12 @@ def historical_profiles(names, reader=mirror_csv, now=None):
     for row in stats_rows:
         k=key(row)
         if k not in bouts: continue
-        grouped[k].append(row)
+        # Column spelling varies between UFCStats exports (SIG.STR. / SIG. STR., SUB.ATT. / SUB.ATT).
+        normalized={re.sub(r"[^A-Z0-9]","",str(col).upper()):value for col,value in row.items()}
+        grouped[k].append(normalized)
     def pair(value):
-        m=re.fullmatch(r"(\d+) of (\d+)",value.strip())
-        if not m: raise ValueError("Missing count")
+        m=re.fullmatch(r"\s*(\d+)\s*(?:of|/)\s*(\d+)\s*",str(value),re.I)
+        if not m: raise ValueError("Missing count: "+repr(value))
         a,b=map(int,m.groups())
         if a>b: raise ValueError("Invalid count")
         return a,b
@@ -177,13 +179,14 @@ def historical_profiles(names, reader=mirror_csv, now=None):
             for rnd,rs in rounds.items():
                 for name,row in rs.items():
                     other=next(v for k2,v in rs.items() if k2!=name)
-                    sl,sa=pair(row["SIG.STR."]); al,aa=pair(other["SIG.STR."])
+                    sl,sa=pair(row["SIGSTR"]); al,aa=pair(other["SIGSTR"])
                     tl,ta=pair(row["TD"]); ol,oa=pair(other["TD"])
-                    sub=int(row["SUB.ATT"])
+                    sub=int(row["SUBATT"])
                     if sub<0: raise ValueError("Invalid submission count")
                     values.append((name,{"seconds":last if rnd==n else 300,"sl":sl,"sa":sa,"al":al,"aa":aa,"tl":tl,"ta":ta,"ol":ol,"oa":oa,"sub":sub,"head":pair(row["HEAD"])[0],"body":pair(row["BODY"])[0],"leg":pair(row["LEG"])[0]}))
-        except (ValueError,KeyError):
+        except (ValueError,KeyError,TypeError) as exc:
             diagnostics["invalid_stat_fields"]+=1
+            if diagnostics["invalid_stat_fields"]<=5: print("Rejected round sample: "+repr(exc)+"; keys="+repr(sorted(row)),flush=True)
             continue
         for name,record in values:
             if name not in wanted: continue
@@ -238,7 +241,7 @@ def main():
         print("Historical mirror error: "+str(exc),flush=True)
     have={normalized_name(f["name"]) for f in result["fighters"] if f.get("metrics")}
     missing=[name for name in names if normalized_name(name) not in have]
-    if missing:
+    if missing and not result["fighters"]:
         try:
             direct=collect(missing)
             result["fighters"].extend(direct["fighters"])
