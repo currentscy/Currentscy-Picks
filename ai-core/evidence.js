@@ -64,7 +64,8 @@ function fuse(game,observations=[],registry={},asOf=Date.now()){
   modelEligible:claims.some(c=>c.status==='corroborated')&&conflicts.length===0,
   safeToApplyPlayerAdjustments:claims.some(c=>c.status==='corroborated'&&['injury','lineup','availability','player-stat'].includes(c.kind))&&conflicts.length===0};
 }
-const api={check,fuse,canonical,domain};
+function wilson(hits,n){if(!Number.isInteger(n)||n<=0||!Number.isInteger(hits)||hits<0||hits>n)return 0;const z=1.2815515655,p=hits/n,d=1+z*z/n;return (p+z*z/(2*n)-z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n)))/d;}
+const api={check,fuse,canonical,domain,wilson};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);
