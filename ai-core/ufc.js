@@ -31,7 +31,7 @@ function project(left,right,now=Date.now(),opts={}){
  if(finite(da)&&finite(db))add('Inactivity',Math.tanh((Math.max(0,db-180)-Math.max(0,da-180))/365));
  const coverage=factors.reduce((s,f)=>s+f.weight,0),minBouts=Math.min(a.sampleBouts||0,b.sampleBouts||0);
  if(coverage<40||minBouts<2)return null;
- const score=factors.reduce((s,f)=>s+f.weight*f.value,0)/coverage;
+ const weighted=opts.weights||WEIGHTS,den=factors.reduce((s,f)=>s+(weighted[f.label]??f.weight),0);const score=factors.reduce((s,f)=>s+(weighted[f.label]??f.weight)*f.value,0)/den;
  // Small samples shrink toward no edge; unknown exposure further reduces reliability.
  const sample=minBouts/(minBouts+4),minutes=finite(a.sampleMinutes)&&finite(b.sampleMinutes)?Math.min(1,Math.min(a.sampleMinutes,b.sampleMinutes)/45):.8;
  const freshness=finite(da)&&finite(db)?Math.exp(-Math.max(0,Math.max(da,db)-180)/730):.65;
@@ -44,9 +44,11 @@ function project(left,right,now=Date.now(),opts={}){
 function backtest(rows){
  const sorted=[...rows].sort((a,b)=>a.date.localeCompare(b.date)),byName=new Map(),predictions=[];
  // Replay by event date: all fights from the same day remain hidden until that day is complete.
- for(let i=0;i<sorted.length;){let j=i+1;while(j<sorted.length&&sorted[j].date===sorted[i].date)j++;for(const r of sorted.slice(i,j)){const ids=r.fighters.map(f=>f.id),ps=ids.map(id=>({fighterId:id,name:id,history:byName.get(id)||[]})),p=project(ps[0],ps[1],Date.parse(r.date));if(p?.eligible&&typeof r.fighters[0].won==='boolean')predictions.push({date:r.date,correct:Number((p.side===0)===r.fighters[0].won),score:p.rankScore,coverage:p.coverage})}for(const r of sorted.slice(i,j))for(const f of r.fighters){if(!byName.has(f.id))byName.set(f.id,[]);byName.get(f.id).push({...f,date:r.date})}i=j}
- const split=Math.floor(predictions.length*.7),hold=predictions.slice(split),bands={};for(const x of hold){const k=Math.floor(x.score*100/5)*5,b=bands[k]??={n:0,correct:0};b.n++;b.correct+=x.correct}
- return {model:VERSION,method:'Chronological replay; no same-day results used; retrospective, not live accuracy',eligible:predictions.length,holdout:{n:hold.length,correct:hold.reduce((s,x)=>s+x.correct,0)},bands,productionEligible:false,calibrated:false};
+ for(let i=0;i<sorted.length;){let j=i+1;while(j<sorted.length&&sorted[j].date===sorted[i].date)j++;for(const r of sorted.slice(i,j)){const ids=r.fighters.map(f=>f.id),ps=ids.map(id=>({fighterId:id,name:id,history:byName.get(id)||[]})),p=project(ps[0],ps[1],Date.parse(r.date));if(p?.eligible&&typeof r.fighters[0].won==='boolean')predictions.push({date:r.date,correct:Number((p.side===0)===r.fighters[0].won),score:p.rankScore,coverage:p.coverage,side:p.side,winner:r.fighters[0].won?0:1,factors:p.factors})}for(const r of sorted.slice(i,j))for(const f of r.fighters){if(!byName.has(f.id))byName.set(f.id,[]);byName.get(f.id).push({...f,date:r.date})}i=j}
+ const split=Math.floor(predictions.length*.7),hold=predictions.slice(split),train=predictions.slice(0,split).filter(x=>x.date<(hold[0]?.date||'9999-12-31')),bands={};for(const x of hold){const k=Math.floor(x.score*100/5)*5,b=bands[k]??={n:0,correct:0};b.n++;b.correct+=x.correct}
+ const weights={...WEIGHTS};for(const label of Object.keys(WEIGHTS)){const f=train.flatMap(x=>x.factors.filter(y=>y.label===label&&Math.abs(y.value)>.04).map(y=>Number((y.value>0?0:1)===x.winner)));if(f.length>=50){const p=(f.reduce((s,v)=>s+v,0)+15)/(f.length+30);weights[label]*=clamp(.5+p,.65,1.35)}}
+ const candidate=hold.reduce((n,x)=>n+Number((x.factors.reduce((s,f)=>s+weights[f.label]*f.value,0)>=0?0:1)===x.winner),0);
+ return {model:VERSION,method:'Chronological replay; no same-day results used; retrospective, not live accuracy',eligible:predictions.length,train:train.length,holdout:{n:hold.length,correct:hold.reduce((s,x)=>s+x.correct,0)},candidate:{n:hold.length,correct:candidate,weights},bands,productionEligible:false,calibrated:false};
 }
 const api={VERSION,WEIGHTS,norm,summarize,project,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFC=api;
 })(typeof window!=='undefined'?window:globalThis);
