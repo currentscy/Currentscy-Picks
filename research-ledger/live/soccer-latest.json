@@ -1,4 +1,55 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-06T11:25:04.369485Z"
+  "games": {
+    "soccer-italy:401875017": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401875017",
+      "events": [
+        {
+          "eventId": "56136527",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Cesare Casadei",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56136527",
+          "teamId": "239",
+          "text": "Goal! Genoa 0, Torino 1. Cesare Casadei (Torino) header from the centre of the box to the centre of the goal. Assisted by Pietro Comuzzo with a cross."
+        },
+        {
+          "eventId": "56137191",
+          "kind": "goal",
+          "minute": 35,
+          "player": "Hamed Traoré",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56137191",
+          "teamId": "3263",
+          "text": "Goal! Genoa 1, Torino 1. Hamed Traoré (Genoa) from a free kick with a right footed shot to the top right corner."
+        }
+      ],
+      "gameKey": "soccer-italy:401875017",
+      "league": "ita.1",
+      "live": true,
+      "minute": 45,
+      "observedAt": "2026-12-06T12:25:11.591288Z",
+      "scheduledStart": "2026-12-06T11:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875017",
+      "status": "STATUS_HALFTIME",
+      "teams": {
+        "away": {
+          "id": "239",
+          "name": "Torino",
+          "score": 1
+        },
+        "home": {
+          "id": "3263",
+          "name": "Genoa",
+          "score": 1
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-06T12:25:11.591288Z"
 }
