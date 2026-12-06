@@ -295,5 +295,74 @@
         "text": "Substitution, New England Revolution. Matt Polster replaces Ilay Feingold."
       }
     ]
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-mexico:401931985:a8ef58ba304bcb024efca5f1",
+    "gameKey": "soccer-mexico:401931985",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 59,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 0,
+      "home": 1
+    },
+    "outcomeModel": {
+      "away": 0.068,
+      "draw": 0.2164,
+      "home": 0.7156,
+      "mostLikelyScore": {
+        "away": 0,
+        "home": 1
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-06T04:21:01.663301Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.545,
+      "home": 0.517
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "a8ef58ba304bcb024efca5f1b1af273a5e6108a48c918825b386d48a2a5d2c57",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=401931985",
+    "triggerEvents": [
+      {
+        "eventId": "56133795",
+        "kind": "substitution",
+        "minute": 57,
+        "player": "Jorge Díaz",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56133795",
+        "teamId": "223",
+        "text": "Substitution, Toluca. Axel Cervantes replaces Jorge Díaz."
+      },
+      {
+        "eventId": "56133796",
+        "kind": "substitution",
+        "minute": 57,
+        "player": "Víctor Guzmán",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56133796",
+        "teamId": "223",
+        "text": "Substitution, Toluca. Érick Gutiérrez replaces Víctor Guzmán."
+      },
+      {
+        "eventId": "56133822",
+        "kind": "substitution",
+        "minute": 59,
+        "player": "Nicolás Ibáñez",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56133822",
+        "teamId": "218",
+        "text": "Substitution, Cruz Azul. Omar Campos replaces Nicolás Ibáñez."
+      }
+    ]
   }
 ]
