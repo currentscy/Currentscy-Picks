@@ -1,0 +1,38 @@
+name: V4.4.0 historical backtest and probability calibration
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-core/probability-calibration.js'
+      - 'scripts/calibration-backtest.cjs'
+      - 'scripts/calibration-backtest.test.cjs'
+      - 'scripts/publish-calibration.cjs'
+      - 'scripts/publish-calibration.test.cjs'
+      - 'calibration-ui.js'
+      - '.github/workflows/calibration.yml'
+  schedule:
+    - cron: '55 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-calibration-v440
+  cancel-in-progress: false
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test scripts/calibration-backtest.test.cjs scripts/publish-calibration.test.cjs scripts/stabilize-learning.test.cjs scripts/pick-audit.test.cjs
+      - run: python -m unittest discover -s scripts -p test_publish_research.py
+      - run: node scripts/publish-calibration.cjs
+      - run: python scripts/publish-research-ledger.py
