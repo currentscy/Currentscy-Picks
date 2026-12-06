@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T12:39:54.748123+00:00",
+  "generatedAt": "2026-12-06T13:42:27.834404+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the structural metadata alone, though all 269 saved forecasts carry future timestamps (December 2026), indicating either forward-dated logs or a clock-skew artifact in the dataset.\n*   **Missing Lineup/Injury Data:** The dataset entirely lacks roster, injury, and active lineup metrics. No fields or tracking indicators for player availability are present in the evidence.\n*   **Calibration Issues:** \n    *   **Candidate Evaluation Failure:** There are 0 scored candidate predictions and 0 paired samples (`scoredCandidatePredictions: 0`, `pairedSample: 0`), preventing any comparative evaluation of model calibration.\n    *   **Unscored Backlog:** There are 49 unscored predictions out of 269 saved forecasts (`savedFinalOutcomes` is 220, leaving a delta of 49 awaiting outcome reconciliation).\n    *   **Promotion Stagnation:** Both sports tracked (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly marked as `promotionEligible: false`, indicating insufficient sample sizes or performance thresholds met to advance the candidate models."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the data provided (as no actual game outcomes or results are included to cross-reference against the baseline probabilities).\n*   **Missing Lineup/Injury Data:** The dataset entirely lacks any information regarding player lineups, injuries, roster statuses, or contextual game data (teams playing, venues, etc.). \n*   **Calibration Issues:** \n    *   *Sample Size / Pairing Discrepancy:* Out of 269 saved forecasts, only 220 have scored final outcomes, leaving 49 unscored predictions. Furthermore, `scoredCandidatePredictions` is 0 and the `pairedSample` is 0, indicating that candidate models have not been evaluated against the baseline or paired outcomes.\n    *   *Promotion Eligibility:* Both tracked sports (`nba` with $n=103$ and `nhl` with $n=117$) are marked as `promotionEligible: false`, signaling that neither has met the necessary criteria or sample thresholds for system promotion or robust performance calibration."
     },
     "groq": {
       "status": "error",
