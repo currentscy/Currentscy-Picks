@@ -83,6 +83,9 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative in ('stabilization/prospective/captures.json','stabilization/nfl-weeks.json'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
+ if relative.startswith(('tactical-intelligence/fixtures/','tactical-intelligence/history/')):
+  merged=merge_immutable(theirs,ours,('id',))
+  return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
  if relative.startswith('postgame-diagnosis/records/'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'

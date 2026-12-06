@@ -1,0 +1,38 @@
+name: V4.3.0 integrated tactical intelligence
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-core/tactical-intelligence.js'
+      - 'scripts/tactical-intelligence.test.cjs'
+      - 'scripts/collect-tactical-intelligence.cjs'
+      - 'scripts/pick-audit.cjs'
+      - 'tactical-intelligence-ui.js'
+      - 'scripts/tactical-integration.test.cjs'
+      - '.github/workflows/tactical-intelligence.yml'
+  schedule:
+    - cron: '38 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-tactical-intelligence
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test scripts/tactical-intelligence.test.cjs scripts/pick-audit.test.cjs scripts/tactical-integration.test.cjs
+      - run: python -m unittest discover -s scripts -p test_publish_research.py
+      - run: node scripts/collect-tactical-intelligence.cjs
+      - run: python scripts/publish-research-ledger.py
