@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-06T00:00:34.867Z",
+  "generatedAt": "2026-12-06T00:10:43.121Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
-  "eligibleGames": 32,
-  "successfulAIReviews": 104,
+  "newReviewsAttempted": 1,
+  "eligibleGames": 33,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -2888,6 +2888,78 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882849",
+      "gameId": "401882849",
+      "kickoff": "2026-12-09T19:00:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "9ae194d5825cc0d8eae4",
+      "reviewedAt": "2026-12-06T00:10:43.121Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Athletic Club conditional advantage",
+        "what": "The numerical baseline projects Athletic Club to score 2 goals and Rayo Vallecano to score 1, with defensive ratings of 2 for Athletic Club and 1 for Rayo Vallecano.",
+        "where": "Athletic Club scores 1.75 goals per game and allows 1.5 against Rayo Vallecano, who scores 0.75 goals per game and allows 1.25.",
+        "when": "Date is 2026-12-09T19:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Athletic Club's higher scoring average of 1.75 goals per game compares favorably against Rayo Vallecano's defensive allowance of 1.25, while Rayo Vallecano's lower scoring output of 0.75 faces an Athletic Club defense allowing 1.5.",
+        "risks": "Single-source scoreboard data with limited sample sizes of 4 matches per team.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882849",
+        "gameKey": "soccer-spain:401882849",
+        "kickoff": "2026-12-09T19:00:00.000Z",
+        "away": {
+          "id": "93",
+          "name": "Athletic Club"
+        },
+        "home": {
+          "id": "101",
+          "name": "Rayo Vallecano"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-11-28T15:15Z",
+          "homeLatest": "2026-12-05T15:15Z"
+        },
+        "matchup": {
+          "awayScored": 1.75,
+          "homeScored": 0.75,
+          "awayAllowed": 1.5,
+          "homeAllowed": 1.25
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8027,77 +8099,6 @@
           "homeScore": 1,
           "defensive": {
             "away": 1,
-            "home": 1
-          }
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882785",
-      "gameId": "401882785",
-      "kickoff": "2026-12-06T15:15:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "820b1aaab48ef086c617",
-      "reviewedAt": "2026-12-04T22:14:52.215Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Real Madrid conditional advantage based on model projection",
-        "what": "Numerical baseline projects Real Madrid to score 2 goals and Athletic Club to score 1 goal, with defensive projections set at 2 for away and 1 for home",
-        "where": "Real Madrid averages 2.833 goals scored and 0.666 goals allowed against Athletic Club allowing 1.5 goals per game, while Athletic Club averages 1.75 goals scored against Real Madrid allowing 0.666 goals per game",
-        "when": "2026-12-06T15:15:00.000Z; quarter, half, and possession timing unavailable from scoreboard data",
-        "why": "Real Madrid shows higher scoring history at 2.833 goals per game and superior defensive containment allowing 0.666 goals per game compared to Athletic Club allowing 1.5 goals per game",
-        "risks": "Scoreboard data has one source only and is not independently authenticated",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882785",
-        "gameKey": "soccer-spain:401882785",
-        "kickoff": "2026-12-06T15:15:00.000Z",
-        "away": {
-          "id": "86",
-          "name": "Real Madrid"
-        },
-        "home": {
-          "id": "93",
-          "name": "Athletic Club"
-        },
-        "sample": {
-          "away": 6,
-          "home": 4,
-          "awayLatest": "2026-12-02T18:00Z",
-          "homeLatest": "2026-11-28T15:15Z"
-        },
-        "matchup": {
-          "awayScored": 2.8333333333333335,
-          "homeScored": 1.75,
-          "awayAllowed": 0.6666666666666666,
-          "homeAllowed": 1.5
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
             "home": 1
           }
         },
