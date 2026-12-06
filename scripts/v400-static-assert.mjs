@@ -18,7 +18,7 @@ must(html.includes('href="./period-score.css"'),'sport scoring timeline styles')
 must(html.includes('href="./nfl-game-learning.css"'),'NFL game learning styles');
 must(html.includes('src="./nfl-game-learning.js"'),'NFL game learning script');
 must(/src="\.\/soccer-game-learning\.js(?:\?v=\d+)?"/.test(html),'soccer event-sensitive predictions script');
-must(html.includes('src="./soccer-research.js"'),'soccer goal-assist and comeback analysis');
+must(/src="\.\/soccer-research\.js(?:\?v=\d+)?"/.test(html),'soccer goal-assist and comeback analysis');
 must(html.includes('href="./soccer-research.css"'),'soccer player research styling');
 must(inline.includes('window.SoccerLiveLearning.players(g,soccerLeague)'),'soccer goal/assist analysis belongs in Players');
 must(inline.includes('window.SoccerLiveLearning.trends(g,soccerLeague)'),'soccer halftime collapses belong in Matchup');
@@ -52,7 +52,9 @@ must(!inline.includes("period.kind==='cumulative'"),'removed proportional period
 must(inline.includes("const period=sp.id!=='nfl'&&p?.periodModel?periodScorePanel(sp,g,p):''")&&inline.includes("predictionFold('period','Period score projections',period)"),'supported period panel available in compact disclosure');
 must(!inline.includes('Quarter scoring · historical share allocation'),'no misleading quarter-only scoring rows');
 must(inline.includes('Cumulative scoring checkpoints'),'legacy expanded AI uses cumulative scores');
-must(inline.includes("state.tab==='Players'?'<section"),'player picks routed to Players tab');
+must(inline.includes("state.tab==='Players'?(sp.id==='soccer'?")&&inline.includes('window.SoccerLiveLearning.players(g,soccerLeague)')&&inline.includes('window.SoccerLiveLearning.loadFixture(fixture,league'),'player picks routed to selected fixture Players tab');
+must(inline.includes("if(state.sport==='soccer')tabs?.querySelector('[data-stab=\"Player Picks\"]')?.remove()"),'no standalone soccer player picks tab');
+must(inline.includes("if(state.sportTab==='Trends')return trendsSportPage()")&&inline.includes('async function trendFetchHistory(')&&inline.includes('trendHistoryCards(sp,source)'),'all-sports Trends uses independent completed history');
 must(inline.includes("gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)"),'player stats and picks share Players tab');
 must(!inline.includes("+predictionExtras(sp,g,p,e)+playerPicksSection(sp,g)"),'no player picks in Prediction');
 must(!inline.includes("heading('Significant injury impact')"),'no duplicated injuries inside Prediction');
@@ -76,6 +78,11 @@ new Script(inline,{filename:'index-inline.js'});
 for(const p of ['soccer-research.js','period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js','ai-core/ufc.js','ai-core/tactical-intelligence.js','tactical-intelligence-ui.js']){
  new Script(read(p),{filename:p});
 }
+// Execute the production form calculator against a deterministic sample.
+const formSource=inline.slice(inline.indexOf('function trendForm('),inline.indexOf('function trendTennisLoad('));
+const form=new Script(formSource+';trendForm').runInNewContext();
+const rows=[{date:'2026-01-01',scored:2,allowed:1,quarters:[1,1],opponentQuarters:[1,0]},{date:'2026-01-02',scored:1,allowed:1},{date:'2026-01-03',scored:0,allowed:2},{date:'2026-01-04',scored:null,allowed:0}];
+const f=form(rows);must(f.n===3&&f.form==='L · D · W'&&f.wins===1&&f.draws===1&&f.losses===1&&f.periods===1&&form([])===null,'Trends form calculation and missing-data gate');
 const print={version:'V4.1.0',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
