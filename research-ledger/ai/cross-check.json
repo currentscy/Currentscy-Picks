@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T00:43:23.700965+00:00",
+  "generatedAt": "2026-12-06T01:24:07.265091+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit of the sports forecast data:\n\n*   **Missing Lineup and Injury Data:** The provided evidence contains zero roster, lineup, or injury data for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`). \n*   **Factual Inconsistencies & Calibration Issues:** \n    *   **Candidate Predictions Failure:** While there are 267 saved forecasts and 211 saved final outcomes, `scoredCandidatePredictions` is 0, and the `pairedSample` size is 0. This indicates a complete failure to pair predictions with outcomes for the candidate model, preventing any empirical calibration assessment.\n    *   **Unscored Predictions:** There are 56 unscored predictions out of 267 total saved forecasts.\n    *   **Sport Promotion Ineligibility:** Both sports tracked (NBA with $n=101$ and NHL with $n=110$) are explicitly marked as `promotionEligible: false`."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided (probabilities and timestamps format correctly).\n*   **Missing Lineup/Injury Data:** The evidence contains zero lineup, roster, or injury data fields for any of the listed NBA or NHL games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`). \n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** There are 0 scored candidate predictions (`scoredCandidatePredictions: 0`) and 0 paired samples, meaning the candidate forecasting system is entirely uncalibrated or unevaluated against outcomes.\n    *   **Unscored Backlog:** There is a discrepancy between saved forecasts (267) and scored baseline predictions (211), leaving 56 unscored predictions. \n    *   **Sport-Specific Promotion Status:** Both sports with recorded samples (NBA with $n=101$ and NHL with $n=110$) are explicitly marked as `promotionEligible: false`, indicating insufficient or inadequate calibration metrics to clear promotion thresholds."
     },
     "groq": {
       "status": "error",
