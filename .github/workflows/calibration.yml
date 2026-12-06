@@ -9,6 +9,8 @@ on:
       - 'scripts/publish-calibration.cjs'
       - 'scripts/publish-calibration.test.cjs'
       - 'calibration-ui.js'
+      - 'scripts/calibration-ui.test.cjs'
+      - 'index.html'
       - '.github/workflows/calibration.yml'
   schedule:
     - cron: '55 * * * *'
@@ -32,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test scripts/calibration-backtest.test.cjs scripts/publish-calibration.test.cjs scripts/stabilize-learning.test.cjs scripts/pick-audit.test.cjs
+      - run: node --test scripts/calibration-backtest.test.cjs scripts/publish-calibration.test.cjs scripts/stabilize-learning.test.cjs scripts/pick-audit.test.cjs scripts/calibration-ui.test.cjs
       - run: python -m unittest discover -s scripts -p test_publish_research.py
       - run: node scripts/publish-calibration.cjs
       - run: python scripts/publish-research-ledger.py
