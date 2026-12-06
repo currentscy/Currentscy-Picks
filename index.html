@@ -415,7 +415,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./nfl-game-learning.js"></script>
 <script src="./soccer-evidence.js?v=4218"></script>
 <script src="./soccer-research.js"></script>
-<script src="./soccer-game-learning.js?v=4214"></script>
+<script src="./soccer-game-learning.js?v=443"></script>
 <script src="./research-ledger-bridge.js"></script>
 <script src="./basketball-picks.js?v=4225"></script>
 <script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4226"></script>
@@ -1025,19 +1025,23 @@ function trendForm(rows,limit=5){
  if(!sample.length)return null;
  const wins=sample.filter(x=>x.scored>x.allowed).length,draws=sample.filter(x=>x.scored===x.allowed).length,losses=sample.length-wins-draws;
  const avg=k=>(sample.reduce((n,x)=>n+x[k],0)/sample.length).toFixed(1);
- return {n:sample.length,wins,draws,losses,scored:avg('scored'),allowed:avg('allowed'),form:sample.map(x=>x.scored>x.allowed?'W':x.scored===x.allowed?'D':'L').join(' · ')};
+ const outcomes=sample.map(x=>x.scored>x.allowed?'W':x.scored===x.allowed?'D':'L');
+ let streak=0;while(streak<outcomes.length&&outcomes[streak]===outcomes[0])streak++;
+ const periods=sample.filter(x=>Array.isArray(x.quarters)&&Array.isArray(x.opponentQuarters)&&x.quarters.length>=2&&x.quarters.length===x.opponentQuarters.length&&[...x.quarters,...x.opponentQuarters].every(Number.isFinite));
+ const lastPeriodMargin=periods.length?(periods.reduce((n,x)=>n+x.quarters.at(-1)-x.opponentQuarters.at(-1),0)/periods.length).toFixed(1):null;
+ return {n:sample.length,wins,draws,losses,scored:avg('scored'),allowed:avg('allowed'),form:outcomes.join(' · '),streak:outcomes[0]+streak,periods:periods.length,lastPeriodMargin};
 }
 function trendTennisLoad(path){
- if(!['tennis/atp','tennis/wta'].includes(path)||trendTennis.has(path))return;
- trendTennis.set(path,{status:'loading'});
- tennisHistory(path).then(rows=>trendTennis.set(path,{status:rows.length?'ready':'unavailable',rows})).catch(()=>trendTennis.set(path,{status:'unavailable',rows:[]})).finally(()=>{if(trendActive('tennis'))render()});
+ if(!['tennis/atp','tennis/wta'].includes(path))return;const old=trendTennis.get(path);if(old&&(old.status==='loading'||old.status==='ready'||Date.now()-old.at<120000))return;
+ trendTennis.set(path,{status:'loading',at:Date.now()});
+ tennisHistory(path).then(rows=>trendTennis.set(path,{status:rows.length?'ready':'unavailable',rows,at:Date.now()})).catch(()=>trendTennis.set(path,{status:'unavailable',rows:[],at:Date.now()})).finally(()=>{if(trendActive('tennis'))render()});
 }
 function trendSide(sp,g,c){
  const cutoff=Math.min(Date.now(),Date.parse(g.date));if(!Number.isFinite(cutoff)||!c?.team?.id)return '';
  const title=esc(c.team.displayName||c.team.name||'Competitor'),id=String(c.team.id);
  let detail='';
  if(sp.id==='tennis'){
-  const data=trendTennis.get(g.sourcePath);if(!data)queueMicrotask(()=>trendTennisLoad(g.sourcePath));
+  const data=trendTennis.get(g.sourcePath);if(!data||data.status==='unavailable'&&Date.now()-data.at>120000)queueMicrotask(()=>trendTennisLoad(g.sourcePath));
   const unique=new Map();for(const x of data?.rows||[]){if(x.completed===true&&!x.exceptional&&Number.isFinite(x.stamp)&&x.stamp<cutoff&&[0,1].includes(x.winner)&&x.ids?.map(String).includes(id))unique.set(x.id,x)}
   const matches=[...unique.values()].sort((a,b)=>b.stamp-a.stamp).slice(0,5);
   const form=matches.map(x=>String(x.ids[x.winner])===id?'W':'L');
@@ -1051,7 +1055,8 @@ function trendSide(sp,g,c){
   const source=trendRecords.get(trendTeamKey(sp.id));
   const rows=(source?.records.get(id)||[]).filter(x=>Date.parse(x.date)<cutoff);
   const f=trendForm(rows),unit=sp.id==='soccer'||sp.id==='nhl'?'goals':sp.id==='mlb'?'runs':'points';
-  detail=f?f.wins+'W · '+f.draws+'D · '+f.losses+'L · '+f.n+' games | '+f.form+' | '+f.scored+' '+unit+' for / '+f.allowed+' against per game':source?'No verified recent results in collected window':'Collecting completed-game results…';
+  const venue=trendForm(rows.filter(x=>x.venue===c.homeAway));
+  detail=f?f.wins+'W · '+f.draws+'D · '+f.losses+'L · '+f.n+' games | '+f.form+' | '+f.scored+' '+unit+' for / '+f.allowed+' against per game'+(f.n>=2?' · '+f.streak+' in sample':'')+(venue&&venue.n>=2?' · '+c.homeAway+' form '+venue.wins+'W/'+venue.n+' games':'')+(f.periods>=3&&sp.id!=='mlb'?' · '+(sp.id==='soccer'||sp.id==='ncaab'?'2nd-half':sp.id==='nhl'?'3rd-period':'4th-quarter')+' margin '+f.lastPeriodMargin+' ('+f.periods+' verified games)':''):source?'No verified recent results in collected window':'Collecting completed-game results…';
  }
  return '<div class="v329-factor"><b>'+title+'</b><span>'+esc(detail)+'</span></div>';
 }
