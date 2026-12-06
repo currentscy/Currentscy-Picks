@@ -1,0 +1,31 @@
+name: V4.4.10 fixture comparison repair
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'matchup-recent-evidence.js'
+      - 'scripts/matchup-recent-evidence.test.cjs'
+      - '.github/workflows/matchup-recent-v4410.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/matchup-recent-evidence.test.cjs scripts/test_compact_prediction.cjs scripts/test_game_tabs.cjs scripts/workload-standard.test.cjs
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.4.10.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.4.10-Backup
+          path: Currentscy-Picks-V4.4.10.zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status' || true
+      - run: node scripts/v376-live-site-check.mjs
