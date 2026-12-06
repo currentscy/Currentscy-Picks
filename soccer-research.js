@@ -177,8 +177,7 @@ async function fetchMatchHistory(league,game,archive=[],fetcher=fetch){
  const counts=id=>existing.filter(g=>[g.teams.home.id,g.teams.away.id].map(String).includes(id)).length;
  if(ids.every(id=>counts(id)>=10))return archive;
  const events=new Map(),add=rows=>{for(const e of rows||[]){const cs=e.competitions?.[0]?.competitors||[];if(e.id&&e.status?.type?.completed===true&&Date.parse(e.date)<cutoff&&cs.some(c=>ids.includes(String(c.team?.id))))events.set(String(e.id),e)}};
- const schedules=await Promise.all(ids.map(id=>read(base+'teams/'+encodeURIComponent(id)+'/schedule')));
- schedules.forEach(x=>add(x?.events));
+ // Only the league-specific scoreboard is accepted: team schedules may contain other competitions.
  const sufficient=id=>[...events.values()].filter(e=>e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)===id)).length>=10;
  if(!ids.every(sufficient)){
   const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
@@ -206,7 +205,8 @@ function loadFixture(league,game,archive,onReady){
 }
 function fixtureRows(league,game,archive=[]){
  const extra=fixtureHistory.get(fixtureKey(league,game))?.rows||[],merged=new Map();
- for(const g of [...historic(archive,league,game.date),...historic(extra,league,game.date)])merged.set(String(g.eventId||g.gameKey.split(':').at(-1)),g);
+ const cutoff=new Date(Math.min(Date.now(),Date.parse(game.date))).toISOString();
+ for(const g of [...historic(archive,league,cutoff),...historic(extra,league,cutoff)])merged.set(String(g.eventId||g.gameKey.split(':').at(-1)),g);
  return [...merged.values()];
 }
 const api={historic,halfScore,teamTrend,assistName,playerWatchlist,renderTrends,renderPlayers,normalizedFinal,fetchMatchHistory,loadFixture,fixtureRows};
