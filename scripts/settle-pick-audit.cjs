@@ -8,6 +8,11 @@ const stamp=Date.parse,finite=Number.isFinite,code=t=>new Date(t).toISOString().
 function sourcePath(p){return p.sourcePath|| (p.scope.startsWith('soccer:')?'soccer/'+p.scope.split(':')[1]:adapters[p.scope])}
 function readAll(dir){if(!fs.existsSync(dir))return [];return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?readAll(path.join(dir,d.name)):d.name.endsWith('.json')?A.read(path.join(dir,d.name),[]):[])}
 function numeric(v){if(v==null||v===''||typeof v==='boolean')return null;const n=Number(typeof v==='object'?v.value:v);return finite(n)?n:null}
+function soccerRegulationProof(c,e){
+ const status=c.status||e.status||{},state=status.type||{},period=Number(status.period),desc=[state.name,state.description,state.detail,state.shortDetail].filter(Boolean).join(' ');
+ if(state.completed!==true||period!==2||/extra.time|after.extra|penalt|shootout|aet|status_final_(?:et|pk)|\b(?:ET|PK|PSO)\b/i.test(desc)||!(c.competitors||[]).every(x=>x.shootoutScore==null||Number(x.shootoutScore)===0))return false;
+ return true
+}
 function finalFrom(p,boards,now=Date.now()){
  const special=p.scope==='tennis'||p.scope==='ufc',id=special?p.gameId.split(':').at(-1):p.eventId,expected=p.sides.map(x=>x.id).sort().join('|');
  for(const {data,url} of boards)for(const e of data.events||[]){
@@ -29,7 +34,7 @@ function finalFrom(p,boards,now=Date.now()){
    if(!special&&hasScores){const [a,b]=ids;const byScore=scores[a]===scores[b]?null:scores[a]>scores[b]?a:b;if(winner&&winner!==byScore)continue;winner=byScore;}
    if(!winner&&(special||!hasScores))continue;
    const actualOutcome=p.scope.startsWith('soccer:')&&!winner?'draw':winner;
-   return {status:actualOutcome===p.winnerId?'hit':'miss',actualWinnerId:winner,actualOutcome,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160)};
+   return {status:actualOutcome===p.winnerId?'hit':'miss',actualWinnerId:winner,actualOutcome,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160),...(p.scope.startsWith('soccer:')?{regulationVerified:soccerRegulationProof(c,e)}:{})};
   }
  }
  return null;
@@ -124,4 +129,4 @@ async function main(){
  A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={finalFrom,makeReview,report,target};
+module.exports={finalFrom,makeReview,report,target,soccerRegulationProof};
