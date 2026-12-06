@@ -71658,5 +71658,44 @@
         }
       }
     }
+  },
+  {
+    "observedAt": "2026-12-06T01:06:16.332512Z",
+    "snapshotId": "493d703261e6499cc0111ebd241cf72342d1f9693ad5ec182289e2c85443ec48",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937601",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56128453",
+          "kind": "goal",
+          "minute": 8,
+          "player": "Jack Harrison",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56128453",
+          "teamId": "189",
+          "text": "Goal! New England Revolution 1, Columbus Crew 0. Jack Harrison (New England Revolution) right footed shot from the centre of the box to the bottom right corner. Assisted by Dor Turgeman following a fast break."
+        }
+      ],
+      "gameKey": "soccer-mls:401937601",
+      "league": "usa.1",
+      "live": true,
+      "minute": 21,
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "183",
+          "name": "Columbus Crew",
+          "score": 0
+        },
+        "home": {
+          "id": "189",
+          "name": "New England Revolution",
+          "score": 1
+        }
+      }
+    }
   }
 ]
