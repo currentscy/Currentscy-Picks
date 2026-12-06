@@ -33,7 +33,7 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
  name:'Injury-Only Example',status:'Out',detail:'Reported availability only'}]}],
  teamData:[],related:[]};
 const context={
- soccerLeague:'eng.1',queueMicrotask:()=>{},
+ soccerLeague:'eng.1',queueMicrotask:()=>{},predictionRecentForm:()=>'<section aria-label="Recent form">Last 5 games</section>',
  window:{NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
  isCompletedGame:g=>g.completed===true||/final|post|complete/i.test(String(g.status||'')),
  state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),
@@ -60,7 +60,7 @@ test('Prediction keeps AI and winner/score but NO player picks, TD watchlist or 
  assert.match(out,/AI Matchup Foundation/);
  assert.match(out,/<details class="prediction-fold" data-pred-fold="research">/);
  assert.ok(out.indexOf('Projected score')<out.indexOf('AI Matchup Foundation'));
- assert.match(out,/Projected score/);
+ assert.match(out,/Projected score/);assert.match(out,/Last 5 games/);assert.ok(out.indexOf('Projected score')<out.indexOf('Last 5 games'));
  assert.doesNotMatch(out,/Projected cumulative score/); // unsupported NFL checkpoint panel is hidden
  assert.match(out,/Detroit Lions/);
  assert.doesNotMatch(out,/Player projection watchlist/);
@@ -70,7 +70,7 @@ test('Prediction keeps AI and winner/score but NO player picks, TD watchlist or 
 });
 test('Players contains the original sortable statistics, picks and touchdown analysis',()=>{
  const out=page('Players');
- assert.match(out,/Player statistics/);
+ assert.match(out,/Player statistics/);assert.doesNotMatch(out,/Last 5 games/);
  assert.match(out,/Sortable QB\/RB\/WR statistics/);
  assert.match(out,/Player projection watchlist/);
  assert.match(out,/Player picks from verified game logs/);
@@ -86,7 +86,7 @@ test('Injuries is the only tab showing detailed player-specific injury status',(
 });
 test('Matchup retains its own analysis but no duplicated injury roster',()=>{
  const out=page('Matchup');
- assert.match(out,/Matchup breakdown/);
+ assert.match(out,/Matchup breakdown/);assert.doesNotMatch(out,/Last 5 games/);
  assert.doesNotMatch(out,/Injury-Only Example/);
  assert.doesNotMatch(out,/injury-summary/);
 });

@@ -42,7 +42,8 @@ jobs:
           const read=async path=>{try{const r=await fetch('https://currentscy.github.io/Currentscy-Picks/'+path+'?revision='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});return r.ok?await r.text():''}catch{return ''}};
           const [html,js]=await Promise.all([read('index.html'),read('soccer-research.js')]);
           const extract=s=>s.slice(s.indexOf('async function trendFetchHistory('),s.indexOf('function trendLoadTeams('));
-          const stale=!html.includes('async function trendFetchHistory(')||extract(html)!==extract(readFileSync('index.html','utf8'))||js!==readFileSync('soccer-research.js','utf8');
+          const expected=readFileSync('index.html','utf8');
+          const stale=!html.includes('BUILD V4.4.6')||!html.includes('function predictionRecentForm(')||extract(html)!==extract(expected)||js!==readFileSync('soccer-research.js','utf8');
           console.log('Existing Pages source stale: '+stale);
           appendFileSync(process.env.GITHUB_ENV,'PAGES_STALE='+stale+'\n');
           NODE

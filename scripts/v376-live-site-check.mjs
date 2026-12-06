@@ -15,7 +15,7 @@ async function get(url){
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function run(){
  const expectedHTML=readFileSync('index.html','utf8'),expectedVersion=expectedHTML.match(/BUILD (V[\d.]+)/)?.[1];
- const revisionBlocks=[['const TREND_PAGE_SIZE=','function sportPage('],['function bindTrendControls(','function render('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.trend-card.panel{','</style>']];
+ const revisionBlocks=[['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
  let page,client,reviews;
@@ -26,7 +26,7 @@ async function run(){
   ]);
   if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
-     reviews.status===200&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function trendCompareCard(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
+     reviews.status===200&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
  }
  let review=null;
@@ -154,20 +154,23 @@ async function run(){
   result.archivedNBAFixture={id:entry.id,away:p?.awayScore,home:p?.homeScore,capturedAt:p?.capturedAt,lateCaptureRejected:rejected};
   result.archivedNBAFixtureVerified=p?.awayScore===105&&p?.homeScore===107&&p.archived===true&&rejected;
  }catch(e){result.archivedNBAFixtureVerified=false;result.archivedNBAFixture={error:String(e)}}
- // Test the actual deployed pagination and collapsed markup, including the Pacific midnight boundary.
+ // Test deployed match-specific last-five form, using the actual live history loader.
  try{
-  const pg=extract(page.text,'const TREND_PAGE_SIZE=','function trendsSportPage(');
-  const pd=page.text.slice(page.text.indexOf('function pacificDay('),page.text.indexOf('\n',page.text.indexOf('function pacificDay(')));
-  const api=new Function('esc','trendTeamKey','trendRecords','trendForm','trendSide',pd+'\n'+pg+';return {trendPageWindow,trendCompareCard,trendControls}')(String,x=>x,new Map(),()=>null,()=>'<div>History</div>');
-  const fixture={date:'2026-12-06T18:00:00Z',competitors:[{homeAway:'away',team:{id:'1',displayName:'Away'}},{homeAway:'home',team:{id:'2',displayName:'Home'}}]};
-  const games=Array.from({length:24},(_,i)=>({...fixture,id:String(i)}));games.push({...fixture,id:'late',date:'2026-12-07T07:30:00Z'},{...fixture,id:'next',date:'2026-12-07T08:30:00Z'});
-  const first=api.trendPageWindow(games),last=api.trendPageWindow(games,'20261206',4),next=api.trendPageWindow(games,'20261207',4);
-  const ids=new Set(Array.from({length:first.pages},(_,i)=>api.trendPageWindow(games,'20261206',i).visible).flat().map(g=>g.id));
-  const sports=['nfl','nba','ncaa','ncaab','nhl','mlb','soccer','tennis','ufc'];
-  const tested=sports.filter(id=>{const c=api.trendCompareCard({id},games[0]),o=api.trendCompareCard({id},games[0],true);return c.includes('data-trend-fixture="0">')&&o.includes('data-trend-fixture="0" open>')&&c.includes('data-game="0"')});
-  result.compactTrendsPagination={firstPage:first.visible.length,selectedDateFixtures:first.items.length,pages:first.pages,lastPage:last.visible.length,nextDate:next.day,nextDateFixtures:next.visible.length,reachable:ids.size,sports:tested};
-  result.compactTrendsVerified=first.visible.length===6&&first.items.length===25&&first.pages===5&&last.visible.length===1&&next.visible.length===1&&ids.size===25&&tested.length===9&&api.trendControls(first).includes('data-trend-page="1"')&&page.text.includes('if(other!==el)other.open=false');
- }catch(e){result.compactTrendsVerified=false;result.compactTrendsPagination={error:String(e)}}
+  const source=extract(page.text,'const trendFixtureRequests=','function sportPage(');
+  const hist=new Function('return '+extract(page.text,'async function trendFetchHistory(','function trendLoadTeams('))();
+  const records=new Map(),tennis=new Map();
+  const api=new Function('esc','trendTeamKey','trendRecords','trendTennis','ufcCareer','queueMicrotask',source+';return {lastFiveForm,predictionRecentForm}')(String,x=>x,records,tennis,c=>c.career,()=>{});
+  const data=await hist('nba','basketball/nba',now);
+  records.set('nba',data);
+  const teams=[...data.records.entries()].filter(([id,rows])=>rows.length>=5).slice(0,2);
+  if(teams.length!==2)throw Error('Insufficient NBA records');
+  const fixture={id:'verification',date:new Date(now+86400000).toISOString(),sourcePath:'tennis/atp',competitors:teams.map(([id,rows],i)=>({homeAway:i?'home':'away',team:{id,displayName:rows[0].teamName}}))};
+  const expected=fixture.competitors.map(c=>data.records.get(c.team.id).filter(x=>Date.parse(x.date)<now).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).map(x=>x.scored>x.allowed?'W':x.scored<x.allowed?'L':'D').join(''));
+  const actual=fixture.competitors.map(c=>api.lastFiveForm('nba',fixture,c,now).join(''));
+  const sample=api.predictionRecentForm({id:'nba'},fixture);
+  result.matchRecentForm={expected,actual,teams:fixture.competitors.map(c=>c.team.displayName),rows:(sample.match(/class="prediction-form-row"/g)||[]).length};
+  result.compactTrendsVerified=expected.every((v,i)=>v.length===5&&v===actual[i])&&result.matchRecentForm.rows===2&&sample.includes('Last 5 games')&&!page.text.includes('function trendsSportPage(')&&page.text.includes("view.querySelectorAll('[data-stab=\"Trends\"]').forEach(b=>b.remove())")&&page.text.includes('+predictionRecentForm(sp,g)+predictionExtras(sp,g,p,e)');
+ }catch(e){result.compactTrendsVerified=false;result.matchRecentForm={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
  if(!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
