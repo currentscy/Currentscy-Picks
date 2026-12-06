@@ -390,7 +390,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 .trend-vs{color:#d5b36e;font-size:11px;text-align:center}
 .trend-date{display:block;text-align:center;font-size:11px;color:#b5b7c3;margin-top:7px}
 .trend-compare-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,.95fr) minmax(0,1fr);align-items:center;gap:4px;padding:6px 0;border-bottom:1px solid #ffffff12;text-align:center;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
-.trend-compare-row:last-child{border:0}.trend-compare-row>small{font-size:11px;color:#b8bcc8;font-weight:500}.trend-compare-row span small{font-size:10px;color:#b8bcc8}
+.trend-compare-row:last-child{border:0}.trend-compare-row>small{font-size:11px;color:#b8bcc8;font-weight:500}.trend-compare-row>div small{font-size:10px;color:#b8bcc8}
 .trend-form{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}.trend-result{font-size:10px;border-radius:4px;padding:3px 4px;min-width:15px;text-align:center;background:#30343e}.trend-w{background:#173b2c;color:#9fe0b5}.trend-l{background:#492832;color:#ffb3b8}.trend-d{background:#403822;color:#ead397}
 .trend-individual .v329-factor{display:block;text-align:left;padding:8px 0}.trend-individual .v329-factor span{display:block;text-align:left;font-size:12px;margin-top:3px}.trend-unavailable{text-align:center;font-size:12px}
 </style>
@@ -1145,7 +1145,7 @@ function trendCompareCard(sp,g){
  const data=c=>{const rows=(source?.records.get(String(c?.team?.id))||[]).filter(x=>Date.parse(x.date)<cut);return {f:trendForm(rows),v:trendForm(rows.filter(x=>x.venue===c?.homeAway))}};
  const x=data(a),y=data(h),unit=sp.id==='soccer'||sp.id==='nhl'?'Goals':sp.id==='mlb'?'Runs':'Points';
  const form=f=>f?'<div class="trend-form">'+f.form.split(' · ').map(v=>'<span class="trend-result trend-'+v.toLowerCase()+'">'+esc(v)+'</span>').join('')+'</div>':'—';
- const row=(title,l,r)=>'<div class="trend-compare-row"><span>'+l+'</span><small>'+esc(title)+'</small><span>'+r+'</span></div>';
+ const row=(title,l,r)=>'<div class="trend-compare-row"><div>'+l+'</div><small>'+esc(title)+'</small><div>'+r+'</div></div>';
  const val=(o,k)=>o.f?esc(o.f[k]):'—',record=f=>f?f.wins+'W '+f.losses+'L'+(f.draws?' '+f.draws+'D':''):'—',venue=o=>o.v?o.v.wins+'/'+o.v.n:'—';
  const period=o=>o.f?.periods>=3?esc((Number(o.f.lastPeriodMargin)>0?'+':'')+o.f.lastPeriodMargin)+' <small>('+o.f.periods+')</small>':'—';
  const body=['tennis','ufc'].includes(sp.id)?'<div class="trend-individual">'+[a,h].map(c=>trendSide(sp,g,c)).join('')+'</div>':(!x.f&&!y.f?'<p class="muted trend-unavailable">'+(source?'No verified recent results':'Loading recent results…')+'</p>':row('Last 5',form(x.f),form(y.f))+row('Record',record(x.f),record(y.f))+row(unit+' for',val(x,'scored'),val(y,'scored'))+row(unit+' against',val(x,'allowed'),val(y,'allowed'))+row('Venue wins',venue(x),venue(y))+(sp.id!=='mlb'&&(x.f?.periods>=3||y.f?.periods>=3)?row(sp.id==='soccer'||sp.id==='ncaab'?'2nd half ±':sp.id==='nhl'?'3rd period ±':'4th quarter ±',period(x),period(y)):'')+row('Games used',val(x,'n'),val(y,'n')));
@@ -2368,9 +2368,10 @@ async function loadArchivedGameForecast(sp,g){
  const read=async path=>{try{return await evidenceJSON(path+'?minute='+Math.floor(Date.now()/60000))}catch{return null}};
  const [audit,board]=await Promise.all([read('./research-ledger/pick-audit/predictions/'+slug+'/'+day+'.json'),read('./research-ledger/daily/'+slug+'/'+day+'.json')]);
  let p=archivedForecastFromRows(sp,g,scope,Array.isArray(audit)?audit:[]);
- if(p&&board?.scope===scope&&board.day===day){
-  const e=board.entries?.find(x=>String(x.id)===String(g.id)&&Date.parse(x.date)===Date.parse(g.date)&&Date.parse(x.capturedAt)===Date.parse(p.capturedAt)&&x.game&&dailyIdentity(x.game)===dailyIdentity(g)&&x.forecast?.awayScore===p.awayScore&&x.forecast?.homeScore===p.homeScore);
-  if(e)p={...e.forecast,...p};
+ if(board?.scope===scope&&board.day===day&&Array.isArray(board.entries)){
+  const a=g.competitors?.find(c=>c.homeAway==='away'),h=g.competitors?.find(c=>c.homeAway==='home'),kick=Date.parse(g.date);
+  const e=board.entries.find(x=>String(x.id)===String(g.id)&&Date.parse(x.date)===kick&&String(x.game?.id)===String(g.id)&&Date.parse(x.game?.date)===kick&&Date.parse(x.capturedAt)<kick&&Date.parse(x.capturedAt)<=Date.now()&&x.game?.competitors?.some(c=>c.homeAway==='away'&&String(c.team?.id)===String(a?.team?.id))&&x.game?.competitors?.some(c=>c.homeAway==='home'&&String(c.team?.id)===String(h?.team?.id))&&Number.isFinite(x.forecast?.awayScore)&&Number.isFinite(x.forecast?.homeScore)&&x.forecast.awayScore>=0&&x.forecast.homeScore>=0&&(!p||Date.parse(x.capturedAt)===Date.parse(p.capturedAt)&&x.forecast.awayScore===p.awayScore&&x.forecast.homeScore===p.homeScore));
+  if(e)p={...e.forecast,...p,archived:true,capturedAt:e.capturedAt};
  }
  if(!p){const x=readForecastHistory()[sp+':'+g.id],a=g.competitors?.find(c=>c.homeAway==='away'),h=g.competitors?.find(c=>c.homeAway==='home');
   if(x&&Date.parse(x.kickoff)===Date.parse(g.date)&&Date.parse(x.recordedAt)<Date.parse(g.date)&&Date.parse(x.recordedAt)<=Date.now()&&String(a?.team?.id)===String(x.awayId)&&String(h?.team?.id)===String(x.homeId)&&Number.isFinite(x.awayScore)&&Number.isFinite(x.homeScore))p={awayScore:x.awayScore,homeScore:x.homeScore,winner:x.awayScore===x.homeScore?'Draw / tied projection':x.awayScore>x.homeScore?x.awayName:x.homeName,archived:true,capturedAt:x.recordedAt,localOnly:true};
@@ -2388,7 +2389,7 @@ function gamePage(){
  const saved=sp.id==='nfl'?[...sharedNFLBoards.values()].flatMap(b=>b.entries||[]).find(x=>String(x.id)===String(g.id)&&Date.parse(x.date)===Date.parse(g.date)):null;
  const archive=archivedGameForecasts.get(archivedForecastKey(sp.id,g)),started=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
  const p=started?(saved?.forecast?{...saved.forecast,archived:true,capturedAt:saved.capturedAt}:archive?.forecast||null):saved?.forecast||archive?.forecast||predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
- if(!archive||archive.status==='missing'&&Date.now()-archive.at>120000)queueMicrotask(()=>loadArchivedGameForecast(sp.id,g));
+ if(state.tab==='Prediction'&&(!archive||archive.status==='missing'&&Date.now()-archive.at>120000))queueMicrotask(()=>loadArchivedGameForecast(sp.id,g));
  const date=new Date(g.date),when=Number.isNaN(date.getTime())?'Time unavailable':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
  const tabs=[...(sp.id==='tennis'?['Prediction']:sp.id==='ufc'?['Prediction','Matchup']:['nfl','nba'].includes(sp.id)?['Prediction','Matchup','Players','Injuries','Parlays']:['Prediction','Matchup','Players','Injuries']),...(isCompletedGame(g)||Date.parse(g.date)<Date.now()?['Postgame']:[])];
  const final=e?.finalScore,finalAway=final?.find(c=>c.homeAway==='away'),finalHome=final?.find(c=>c.homeAway==='home');
