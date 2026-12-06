@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T00:31:17.392477+00:00",
+  "generatedAt": "2026-12-06T00:41:40.371504+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected within the provided dataset records.\n*   **Missing Lineup/Injury Data:** The dataset entirely lacks roster, injury, and active lineup tracking data for the listed NBA and NHL games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`). \n*   **Calibration Issues:** \n    *   **Candidate/Paired Model Evaluation Gap:** There are 0 scored candidate predictions and 0 paired samples out of 267 saved forecasts, preventing any comparative model calibration.\n    *   **Unscored Volume:** There are 56 unscored predictions out of 267 saved forecasts (~21%), indicating a tracking or outcome-resolution lag.\n    *   **Promotion Status:** Both sports (`nba` with $n=101$ and `nhl` with $n=110$) are explicitly marked as `promotionEligible: false`, signaling insufficient sample size or performance validation thresholds to graduate from baseline."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n* **Missing Lineup and Injury Data:** The provided evidence contains zero data regarding player lineups, active rosters, or injury reports for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`).\n* **Factual Inconsistencies:** There are no candidate predictions evaluated (`scoredCandidatePredictions: 0` and `pairedSample: 0`), meaning no candidate models are actively being compared against the baseline predictions despite having 267 saved forecasts and 211 saved final outcomes. Additionally, 56 predictions remain unscored out of the 267 saved.\n* **Calibration Issues:** \n  * The evaluation summary reveals a massive gap in sample tracking: out of `1803` available games, only `267` have valid pregame predictions, and just `211` have scored baseline predictions. \n  * Neither sport (`nba` with $n=101$ nor `nhl` with $n=110$) has met the criteria to be \"promotion eligible.\""
     },
     "groq": {
       "status": "error",
