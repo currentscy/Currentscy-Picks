@@ -14,6 +14,7 @@ function extract(begin,end){
 }
 const sections=[
  extract('gameEvidencePanel','/* All eligible game predictions'),
+ src.slice(src.indexOf('const archivedGameForecasts=new Map();'),src.indexOf('function gamePage()')),
  extract('gamePage','function nflTouchdownPanel('),
  extract('playerPicksSection','function predictionInsights('),
  extract('predictionFold','function technicalDetails(')
@@ -32,6 +33,7 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
  name:'Injury-Only Example',status:'Out',detail:'Reported availability only'}]}],
  teamData:[],related:[]};
 const context={
+ soccerLeague:'eng.1',queueMicrotask:()=>{},
  window:{NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
  isCompletedGame:g=>g.completed===true||/final|post|complete/i.test(String(g.status||'')),
  state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),
@@ -123,3 +125,25 @@ test('Soccer owns goal/assist research in Players and collapse profiles in Match
 test('Postgame is separate and offered for started or completed games, never a future game',()=>{assert.doesNotMatch(page('Prediction'),/data-tab="Postgame"/);const oldDate=game.date,oldStatus=game.status;try{game.date='2026-12-01T18:00:00Z';game.status='Final';game.completed=true;assert.match(page('Prediction'),/data-tab="Postgame"/);const out=page('Postgame');assert.match(out,/Verified archived postgame diagnosis/);assert.doesNotMatch(out,/Player projection watchlist|Injury-Only Example|Projected score/)}finally{game.date=oldDate;game.status=oldStatus;game.completed=false;state.tab='Prediction'}});
 
 test('advanced tactical evidence is optional in Matchup, not a standalone tab or Prediction clutter',()=>{sp.id='nfl';sp.name='NFL';context.window.CurrentscyTacticalUI={disclosure:()=>'<details data-pred-fold="archived-tactical"><summary>Advanced tactical evidence</summary></details>'};const prediction=page('Prediction'),matchup=page('Matchup');assert.doesNotMatch(prediction,/data-tab="Tactical"|Advanced tactical evidence/);assert.match(matchup,/Advanced tactical evidence/);assert.doesNotMatch(matchup,/data-tab="Tactical"|<details[^>]* open/);assert.doesNotMatch(page('Injuries'),/Advanced tactical evidence/);assert.match(page('Tactical'),/Projected score/)});
+
+test('archived NBA prediction is restored after tipoff from the exact saved fixture, with wrong identities and late captures rejected',()=>{
+ const rows=JSON.parse(readFileSync('research-ledger/pick-audit/predictions/nba/20261205.json','utf8'));
+ const board=JSON.parse(readFileSync('research-ledger/daily/nba/20261205.json','utf8'));
+ const entry=board.entries.find(e=>e.id==='401909453'),fixture=entry.game;
+ assert.ok(entry);
+ const load=vm.runInContext('archivedForecastFromRows',context);
+ const now=Date.parse('2026-12-06T03:23:00Z'),p=load('nba',fixture,'nba',rows,now);
+ assert.equal(p.awayScore,105);assert.equal(p.homeScore,107);assert.equal(p.archived,true);
+ assert.equal(load('nba',{...fixture,id:'different'},'nba',rows,now),null);
+ assert.equal(load('nba',fixture,'nba',rows.map(r=>({...r,capturedAt:'2026-12-06T03:01:00Z'})),now),null);
+ assert.equal(load('nba',{...fixture,competitors:fixture.competitors.map(c=>({...c,team:{...c.team,id:'wrong'}}))},'nba',rows,now),null);
+ const prior={...state},oldSp={...sp};
+ try{
+  sp.id='nba';sp.name='NBA';state.game=fixture.id;state.tab='Prediction';
+  context.scheduleCache.nba=[{...fixture,completed:true,status:'Final'}];context.predictionCache.nba={};
+  const cache=vm.runInContext('archivedGameForecasts',context),key=vm.runInContext('archivedForecastKey',context)('nba',fixture);
+  cache.set(key,{status:'ready',forecast:p});
+  const out=page('Prediction');
+  assert.match(out,/Saved pregame score/);assert.match(out,/>105</);assert.match(out,/>107</);assert.doesNotMatch(out,/Insufficient verified completed games/);
+ }finally{Object.assign(state,prior);Object.assign(sp,oldSp)}
+});
