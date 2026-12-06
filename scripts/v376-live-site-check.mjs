@@ -1,6 +1,7 @@
 /* V4.1.0 deployment smoke test: public GitHub Pages + archived AI review asset.
  * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
  */
+import {readFileSync} from 'node:fs';
 const website='https://currentscy.github.io/Currentscy-Picks/';
 const worker='https://currentscy-picks-api.johnnybawmie.workers.dev';
 async function get(url){
@@ -86,12 +87,16 @@ async function run(){
   result.cloudflareRevision=p.revision||null;
  }catch{result.cloudflareAIHealthStatus=health.status;result.cloudflareConfigured=false}
  // Execute the deployed historical loader against real ESPN records for every team sport.
- const loaderStart=page.text.indexOf('async function trendFetchHistory('),loaderEnd=page.text.indexOf('function trendLoadTeams(',loaderStart);
- const formStart=page.text.indexOf('function trendForm('),formEnd=page.text.indexOf('function trendTennisLoad(',formStart);
+ const localHTML=readFileSync('index.html','utf8'),localSoccer=readFileSync('soccer-research.js','utf8');
+ const loaderStart=localHTML.indexOf('async function trendFetchHistory('),loaderEnd=localHTML.indexOf('function trendLoadTeams(',loaderStart);
+ const formStart=localHTML.indexOf('function trendForm('),formEnd=localHTML.indexOf('function trendTennisLoad(',formStart);
+ const pubLoaderStart=page.text.indexOf('async function trendFetchHistory('),pubLoaderEnd=page.text.indexOf('function trendLoadTeams(',pubLoaderStart);
+ result.dailyTrendsRevisionPublished=pubLoaderStart>=0&&page.text.slice(pubLoaderStart,pubLoaderEnd)===localHTML.slice(loaderStart,loaderEnd);
+ result.soccerHistoryRevisionPublished=soccerResearch.status===200&&soccerResearch.text===localSoccer;
  const now=Date.now(),coverage={};
  if(loaderStart>=0&&loaderEnd>loaderStart&&formStart>=0&&formEnd>formStart){
-  const loadHistory=new Function(page.text.slice(loaderStart,loaderEnd)+';return trendFetchHistory')();
-  const form=new Function(page.text.slice(formStart,formEnd)+';return trendForm')();
+  const loadHistory=new Function(localHTML.slice(loaderStart,loaderEnd)+';return trendFetchHistory')();
+  const form=new Function(localHTML.slice(formStart,formEnd)+';return trendForm')();
   const sports={nfl:['football/nfl'],nba:['basketball/nba'],ncaa:['football/college-football'],ncaab:['basketball/mens-college-basketball'],nhl:['hockey/nhl'],mlb:['baseball/mlb'],soccer:['soccer/ger.1']};
   // Limit concurrent sports; each loader already batches network requests.
   for(const [sport,paths] of Object.entries(sports)){
@@ -114,7 +119,7 @@ async function run(){
  result.allNineSportsVerified=['nfl','nba','ncaa','ncaab','nhl','mlb','soccer','tennis','ufc'].every(k=>coverage[k]?.status==='pass');
  try{
   const archive=await readJSON('research-ledger/live/soccer-games.json'),root={};
-  new Function('window',soccerResearch.text)(root);
+  new Function('window',localSoccer)(root);
   const R=root.CurrentscySoccerResearch;
   const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
   const pages=await Promise.all(Array.from({length:15},(_,i)=>get('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+code(now+i*86400000)+'&limit=500')));
@@ -133,7 +138,7 @@ async function run(){
   result.soccerFixtureVerified=valid&&watch.teams.every(t=>t.completedTeamMatches>=5)&&watch.candidates.length>0&&result.soccerFixtureCoverage.rendered;
  }catch(e){result.soccerFixtureVerified=false;result.soccerFixtureCoverage={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
- if(!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
