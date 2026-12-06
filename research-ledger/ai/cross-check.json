@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T01:51:41.187939+00:00",
+  "generatedAt": "2026-12-06T01:52:23.770835+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether the forecasts account for player availability.\n*   **Calibration Issues:** \n    *   Out of 1,803 available games, only 267 valid pre-game predictions were made (roughly 15% coverage), indicating a severe sample selection or filtering bias.\n    *   There are 56 unscored predictions and 0 scored candidate predictions, limiting the ability to calibrate the model's accuracy against actual outcomes.\n    *   Candidate and baseline pairing is completely absent (`pairedSample: 0`), preventing comparative calibration.\n*   **Factual Inconsistencies:** \n    *   The system tracks data across only two sports (`nba` and `nhl`), yet neither sport meets the criteria for promotion (`promotionEligible: false` for both 101 NBA samples and 110 NHL samples), despite substantial sample sizes."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, starting lineup, or injury data whatsoever. It is impossible to verify whether the forecasts account for player availability.\n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning there is no data available to evaluate the calibration or accuracy of the forecast model.\n    *   A significant gap exists between total saved forecasts (267) and saved final outcomes (211), leaving 56 unscored predictions. \n*   **Factual Inconsistencies:** The data shows 1,803 total games available, but only 267 valid pregame predictions have been made, indicating a high volume of unforecasted games across the tracked NBA and NHL slates. Additionally, neither sport has met the criteria to be promotion-eligible (`promotionEligible: false` for both NBA and NHL)."
     },
     "groq": {
       "status": "error",
