@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-06T01:48:32.562844+00:00",
+  "asOf": "2026-12-06T01:49:09.683970+00:00",
   "pipeline": {
     "stage1Events": 167,
     "stage2Games": 167,
     "legacyMultisportGames": 734,
     "legacyFootballGames": 266,
-    "stage5Snapshots": 16982,
+    "stage5Snapshots": 17140,
     "unifiedEventHistory": 1803,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 267,
@@ -16,13 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 113,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "ncaa-football:401869545",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
