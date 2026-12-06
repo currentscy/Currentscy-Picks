@@ -181,9 +181,9 @@ async function fetchMatchHistory(league,game,archive=[],fetcher=fetch){
  const sufficient=id=>[...events.values()].filter(e=>e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)===id)).length>=10;
  if(!ids.every(sufficient)){
   const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
-  for(let offset=0;offset<120&&!ids.every(sufficient);offset+=28){
-   const ranges=Array.from({length:4},(_,i)=>{const end=cutoff-(offset+7*i)*86400000,start=end-6*86400000;return code(start)+'-'+code(end)});
-   const pages=await Promise.all(ranges.map(d=>read(base+'scoreboard?dates='+d+'&limit=500')));pages.forEach(x=>add(x?.events));
+  for(let offset=0;offset<120&&!ids.every(sufficient);offset+=10){
+   const days=Array.from({length:Math.min(10,120-offset)},(_,i)=>code(cutoff-(offset+i)*86400000));
+   const pages=await Promise.all(days.map(d=>read(base+'scoreboard?dates='+d+'&limit=500')));pages.forEach(x=>add(x?.events));
   }
  }
  const selected=new Map();
