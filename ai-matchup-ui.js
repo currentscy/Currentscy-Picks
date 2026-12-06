@@ -85,7 +85,7 @@ function request(e,callback){
   .then(async r=>{
    const data=await r.json().catch(()=>null);
    if(!r.ok||!data?.ok)throw Error(data?.code||'unavailable');
-   if(!data.analysis||!data.provider||data.evidence?.gameId!==e.gameId||data.evidence?.sport!==e.sport||Date.parse(data.evidence?.kickoff)!==Date.parse(e.kickoff)||String(data.evidence?.teams?.away?.id)!==e.teams.away.id||String(data.evidence?.teams?.home?.id)!==e.teams.home.id)
+   if(!data.analysis||!data.provider||data.evidence?.gameId!==e.gameId||data.evidence?.sport!==e.sport||Date.parse(data.evidence?.kickoff)!==Date.parse(e.kickoff)||(data.evidence?.teams&&(String(data.evidence.teams.away?.id)!==e.teams.away.id||String(data.evidence.teams.home?.id)!==e.teams.home.id)))
     throw Error('invalid_response');
    item.status='ready';item.result=data;item.timestamp=Date.now();
   }).catch(error=>{
