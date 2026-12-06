@@ -14,7 +14,7 @@ function candidate(g,p,records,now=Date.now()){
  const team=id=>{const rows=history(id).slice(0,8);if(rows.length<3)return null;let matched=0;const corrected=rows.map(r=>{const opp=history(r.opponentId).filter(o=>stamp(o.date)<stamp(r.date)).slice(0,8);if(opp.length<3)return {attack:r.scored,defense:r.allowed};matched++;return {attack:r.scored-(mean(opp.map(x=>x.allowed))-league)*.5,defense:r.allowed-(mean(opp.map(x=>x.scored))-league)*.5}});if(matched<2)return null;const shrink=rows.length/(rows.length+4);return {n:rows.length,matched,attack:league+shrink*(mean(corrected.map(x=>x.attack))-league),defense:league+shrink*(mean(corrected.map(x=>x.defense))-league)}};
  const a=team(ids.away),h=team(ids.home);if(!a||!h)return null;
  const away=Math.max(0,Math.round((a.attack+h.defense)/2-.75)),home=Math.max(0,Math.round((h.attack+a.defense)/2+.75));
- return {version:VERSION,capturedAt:new Date(now).toISOString(),kickoff:g.date,awayId:ids.away,homeId:ids.home,away,home,baselineAway:p.awayScore,baselineHome:p.homeScore,leaguePoints:league,awaySample:a.n,homeSample:h.n,opponentMatches:[a.matched,h.matched],active:false};
+ return {version:VERSION,capturedAt:new Date(now).toISOString(),kickoff:new Date(kick).toISOString(),awayId:ids.away,homeId:ids.home,away,home,baselineAway:p.awayScore,baselineHome:p.homeScore,leaguePoints:league,awaySample:a.n,homeSample:h.n,opponentMatches:[a.matched,h.matched],active:false};
 }
 function observation(g,j,now=Date.now()){
  const ids=sides(g),c=j?.header?.competitions?.[0],kick=stamp(g?.date);if(!ids||!c||String(c.id||j.header?.id)!==String(g.id)||stamp(c.date)!==kick||now<kick||c.competitors?.length!==2)return null;
