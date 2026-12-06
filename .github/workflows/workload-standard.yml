@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'ai-core/workload-standard.js'
+      - 'workload-standard-ui.js'
       - 'scripts/workload-standard.cjs'
       - 'scripts/workload-standard.test.cjs'
       - '.github/workflows/workload-standard.yml'
@@ -28,6 +29,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/workload-standard.test.cjs scripts/stabilize-learning.test.cjs scripts/calibration-backtest.test.cjs scripts/publish-calibration.test.cjs scripts/calibration-ui.test.cjs scripts/release-readiness.test.cjs
+      - run: node scripts/publish-calibration.cjs
       - run: node scripts/workload-standard.cjs
       - run: python3 scripts/publish-research-ledger.py
       - name: Request existing Pages rebuild
