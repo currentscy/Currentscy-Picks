@@ -39,11 +39,11 @@ function factors(e){const a=e?.history?.away||{},h=e?.history?.home||{},out=[];c
  if(qa&&qh&&pa?.qb1?.id===qa.id&&ph?.qb1?.id===qh.id&&pa.depthVerified&&ph.depthVerified&&pa.reported&&ph.reported&&!pa.qb1.flag&&!ph.qb1.flag&&finite(qa.ypa)&&finite(qh.ypa))out.push({label:'Reported QB1 passing efficiency',edge:clamp((qh.ypa-qa.ypa)/3,-1,1),sample:Math.min(qa.n,qh.n)});
  return out
 }
-function assess(g,p,e,now=Date.now()){const s=sides(g);if(!s||!p||!finite(p.rankScore)||p.awayScore===p.homeScore)return p;const side=p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1,model=clamp(p.rankScore,.5,.99),ev=valid(g,e,now)?e:null,fs=factors(ev),agreement=fs.length?fs.reduce((n,x)=>n+sign*x.edge,0)/fs.length:0,coverage=Math.min(1,fs.length/5);
+function assess(g,p,e,now=Date.now(),agreementMultiplier=1){if(![1,1.05].includes(agreementMultiplier))return p;const s=sides(g);if(!s||!p||!finite(p.rankScore)||p.awayScore===p.homeScore)return p;const side=p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1,model=clamp(p.rankScore,.5,.99),ev=valid(g,e,now)?e:null,fs=factors(ev),agreement=fs.length?fs.reduce((n,x)=>n+sign*x.edge,0)/fs.length:0,coverage=Math.min(1,fs.length/5);
  // Rank is not a probability: shrink unsupported extremes, reward independent tactical agreement and penalize contradictory signals.
  const personnelRisk=!!ev?.personnel?.[side]?.qb1?.flag||!!ev?.personnel?.[side]?.importantOut?.length;
  const base=.5+(model-.5)*(.72+.28*coverage),risk=personnelRisk?.08:0;
- let rank=clamp(base+.08*agreement-risk,.5,.99);
+ let rank=clamp(base+(.08*agreementMultiplier)*agreement-risk,.5,.99);
  const result={...p,modelVersion:'nfl-v4.2.15',winner:s[side].displayName,winnerId:String(s[side].id),nflIntelligence:{modelWin:model,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,agreement,personnelRisk,eligible:false},rankScore:rank,winProbability:model,probabilityUncalibrated:true};
  const market=ev?.market&&now-ts(ev.market.observedAt)<=48*3600000?compare(result,ev):null;if(market){result.marketComparison=market;if(market.marketFavorite!==side||market.material)rank=clamp(rank-.08,.5,.99)}
  result.rankScore=rank;result.nflIntelligence.eligible=rank>=.65&&fs.length>=3&&agreement>=0&&!personnelRisk&&!(market&&(market.marketFavorite!==side||market.material)&&!(fs.length>=5&&agreement>=.25&&ev?.personnel?.away?.reported&&ev?.personnel?.home?.reported));

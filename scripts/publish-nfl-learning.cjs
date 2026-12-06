@@ -1,0 +1,4 @@
+const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),L=require('./nfl-production-learning.cjs');
+const root=path.join(__dirname,'../research-ledger/stabilization'),file=path.join(root,'nfl-policy.json');
+function scan(folder){return fs.existsSync(folder)?fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]):[]}
+const report=L.report(scan(path.join(A.root,'predictions')),scan(path.join(A.root,'results')),A.read(path.join(root,'nfl-weeks.json'),[]),A.read(file,null),Date.now());A.write(file,report);console.log(JSON.stringify({adapter:report.adapter,scoreComparisons:report.scoreComparisons,weeklyCaptures:report.weeklyCaptures,settledWeeks:report.settledWeeks,active:report.activePolicies}));

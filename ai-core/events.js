@@ -4,13 +4,16 @@
 const football=new Set([0,2,3,6,7,8]);
 const basketball=new Set([0,1,2,3,4]);
 const allowed={nfl:football,ncaa:football,nba:basketball,ncaab:basketball,soccer:new Set([0,1]),nhl:new Set([0,1]),mlb:new Set([0,1,2,3,4])};
-function distribution(sport,events){
+function distribution(sport,events,scoringMultiplier=1){
  const valid=allowed[sport];if(!valid||!Array.isArray(events)||events.length<30||events.some(x=>!valid.has(x)))return null;
  const counts=new Map();for(const x of events)counts.set(x,(counts.get(x)||0)+1);
- return [...counts].map(([points,count])=>({points,p:count/events.length}));
+ if(![1,1.05].includes(scoringMultiplier)||scoringMultiplier!==1&&!['nfl','ncaa'].includes(sport))return null;
+ if(scoringMultiplier===1)return [...counts].map(([points,count])=>({points,p:count/events.length}));
+ const total=[...counts].reduce((n,[points,count])=>n+count*(points>0?scoringMultiplier:1),0);
+ return [...counts].map(([points,count])=>({points,p:count*(points>0?scoringMultiplier:1)/total}));
 }
-function simulate(sport,input){
- const a=distribution(sport,input?.awayEvents),h=distribution(sport,input?.homeEvents),periods=input?.opportunities;
+function simulate(sport,input,scoringMultiplier=1){
+ const a=distribution(sport,input?.awayEvents,scoringMultiplier),h=distribution(sport,input?.homeEvents,scoringMultiplier),periods=input?.opportunities;
  if(!a||!h||!Array.isArray(periods)||!periods.length||periods.length>12||periods.some(x=>!x||![x.away,x.home].every(n=>Number.isInteger(n)&&n>=0&&n<=200)))return null;
  let seed=Number.isInteger(input.seed)?input.seed>>>0:123456789;
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
