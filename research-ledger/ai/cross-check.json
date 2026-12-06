@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T01:54:08.354456+00:00",
+  "generatedAt": "2026-12-06T02:41:55.302100+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`).\n*   **Calibration Issues & Model Performance:** \n    *   There are 267 saved forecasts and 211 saved final outcomes, but `scoredCandidatePredictions` is 0 and the `pairedSample` size is 0, meaning candidate model outcomes have not been successfully paired or scored against final outcomes in this dataset.\n    *   Neither sport (`nba` with $n=101$ nor `nhl` with $n=110$) has achieved promotion eligibility.\n    *   56 predictions remain unscored out of the 267 saved.\n*   **Factual Inconsistencies:** There is insufficient outcome and evaluation data present in the evidence to verify the factual accuracy or calibration quality of the baseline probabilities."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided text (data points and timestamps are internally consistent).\n*   **Missing Lineup/Injury Data:** The evidence contains no roster, lineup, or injury data whatsoever for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`). \n*   **Calibration Issues:** \n    *   **Unscored Candidate Predictions:** There are 0 scored candidate predictions and 0 paired samples, meaning model calibration (comparing predicted probabilities to actual outcomes) cannot be evaluated.\n    *   **Unscored Volume:** Out of 267 saved forecasts, 56 are currently unscored (`savedFinalOutcomes` is 211). \n    *   **Sport Promotion:** Both sports tracked (`nba` with $n=101$ and `nhl` with $n=110$) are explicitly marked as `promotionEligible: false`."
     },
     "groq": {
       "status": "error",
