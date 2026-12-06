@@ -399,6 +399,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/ncaa-daily.js?v=425"></script>
 <script src="./period-score.js"></script>
 <script src="./ai-core/adaptive.js"></script>
+<script src="./ai-core/production-learning.js?v=42281"></script>
 <script src="./ai-core/tennis.js?v=4216"></script>
 <script src="./ai-core/tennis-daily.js?v=423"></script>
 <script src="./ai-core/ufc.js?v=421"></script>
@@ -414,7 +415,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4226"></script>
 <script src="./matchup-parlays.js?v=4226"></script>
 <script src="./upset-ui.js?v=4227b"></script>
-<script src="./postgame-diagnosis-ui.js?v=42281b"></script>
+<script src="./postgame-diagnosis-ui.js?v=42281c"></script>
 <script>
 const sports=[{id:'nfl',name:'NFL',emoji:'🏈',color:'#0078ef',cadence:'Weekly Picks'},{id:'nba',name:'NBA',emoji:'🏀',color:'#a42bda',cadence:'Daily Picks'},{id:'ncaa',name:'NCAA Football',emoji:'🏈',color:'#ed304c',cadence:'Daily Picks'},{id:'nhl',name:'NHL',emoji:'🏒',color:'#a4b0c0',cadence:'Daily Picks'},{id:'mlb',name:'MLB',emoji:'⚾',color:'#237bdc',cadence:'Daily Picks'},{id:'soccer',name:'Soccer',emoji:'⚽',color:'#1cba51',cadence:'Daily Picks'},{id:'tennis',name:'Tennis',emoji:'🎾',color:'#b0e12a',cadence:'Daily Picks'},{id:'ufc',name:'UFC',emoji:'🥊',color:'#e63838',cadence:'Daily Picks'}];
 const examples={nfl:[['Buffalo Bills','Miami Dolphins','BUF','MIA'],['Kansas City Chiefs','Arizona Cardinals','KC','ARI'],['Chicago Bears','New Orleans Saints','CHI','NO'],['Detroit Lions','Tampa Bay Buccaneers','DET','TB'],['Denver Broncos','Las Vegas Raiders','DEN','LV']],nba:[['Boston Celtics','New York Knicks','BOS','NYK'],['Los Angeles Lakers','Golden State Warriors','LAL','GSW']],ncaa:[['Ohio State','Michigan','OSU','MICH']],nhl:[['New York Rangers','Boston Bruins','NYR','BOS']],mlb:[['Los Angeles Dodgers','San Diego Padres','LAD','SD']],soccer:[['Arsenal','Chelsea','ARS','CHE']],tennis:[['Player A','Player B','A','B']],ufc:[['Fighter A','Fighter B','A','B']]};
@@ -584,6 +585,7 @@ async function buildForecasts(id,games,loadToken=0){
  const ncaaBuildDay=window.CurrentscyWeeklyPicks.pacificDate(Date.now());
  const requestDay=id==='nfl'?null:pacificDay(Date.now());
  const historyAdapter=adapters[id];
+ const learning=window.CurrentscyProductionLearning;let learningPolicy=window.CURRENTSCY_PRODUCTION_POLICY||null;if(learning?.supported(id)&&typeof window.document!=='undefined'){try{learningPolicy=await evidenceJSON('./research-ledger/stabilization/production-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){learningPolicy=null}}
  const dates=[];const d=new Date();d.setHours(0,0,0,0);
  for(let i=1;i<=(id==='soccer'?120:42);i+=1){if(id!=='nfl'){dates.push(new Date(ncaaBuildDay-i*86400000).toISOString().slice(0,10).replace(/-/g,''));continue;}const x=new Date(d);x.setDate(d.getDate()-i);dates.push(String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'))}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[];
@@ -687,6 +689,7 @@ async function buildForecasts(id,games,loadToken=0){
   },a,h):null;
   if(id!=='nfl'&&Date.parse(g.date)<=Date.now())continue;
   forecasts[g.id]={eventSimulation,periodModel,nflScenario,awayScore:finalAway,homeScore:finalHome,margin,rankScore:rankingChance,winProbability:rankingChance,probabilityUncalibrated:true,historySample:uncertaintyGames,soccerIntelligence:soccerModel?{awayXg:soccerModel.awayXg,homeXg:soccerModel.homeXg,awayWin:soccerModel.outcome.away,homeWin:soccerModel.outcome.home,draw:soccerModel.outcome.draw,awayAttack:soccerModel.a.attack,homeAttack:soccerModel.h.attack,awayDefense:soccerModel.a.defense,homeDefense:soccerModel.h.defense,awayGames:soccerModel.awayGames,homeGames:soccerModel.homeGames,leagueAvg:soccerModel.league,layer2Status:layer2.status,layer2Factors:layer2.factors,layer2Away:layer2.away,layer2Home:layer2.home}:null,comparison:{awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha,awayVenueGames:aAway.length,homeVenueGames:hHome.length,awayRest:aRest,homeRest:hRest},winner:eventSimulation?(finalAway===finalHome?'Too close to call':finalAway>finalHome?away.team.displayName:home.team.displayName):soccerModel?(soccerModel.outcome.home>=Math.max(soccerModel.outcome.away,soccerModel.outcome.draw)?home.team.displayName:soccerModel.outcome.away>=Math.max(soccerModel.outcome.home,soccerModel.outcome.draw)?away.team.displayName:'Draw most likely'):homeScore===awayScore?(id==='soccer'?'Draw projected':'Too close to call'):homeScore>awayScore?home.team.displayName:away.team.displayName,reason:away.team.displayName+' recent offense '+as.toFixed(1)+' PPG versus '+home.team.displayName+' defense allowing '+ha.toFixed(1)+'; '+home.team.displayName+' offense '+hs.toFixed(1)+' versus '+away.team.displayName+' defense allowing '+aa.toFixed(1)+'. Venue samples: '+aAway.length+' away / '+hHome.length+' home. Rest: '+aRest+' / '+hRest+' days. Opponent strength: '+strengthA.toFixed(1)+' / '+strengthH.toFixed(1)+' points.',sample:a.length+' and '+h.length+' completed games; '+failedDays.length+' unavailable history days',method:eventSimulation?eventSimulation.method:soccerModel?'Soccer intelligence v3.6.36: season-long opponent-normalized attack/defense (3 iterations), venue, recent-form adjustment and exact Poisson goal distribution. AI tactical/lineup layer is evidence-gated and neutral until a verified feed is connected. Goal probabilities are model estimates, NOT historically calibrated.':'Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.'};
+   if(learning?.supported(id)&&!eventSimulation&&!soccerModel)forecasts[g.id]=learning.apply(id,g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},learningPolicy,Date.now());
    if(id==='nfl'&&window.NFLWinnerEvidence){forecasts[g.id]=window.NFLWinnerEvidence.assess(g,forecasts[g.id],window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)],Date.now())}
    if(soccerModel){
     const p=forecasts[g.id],m=p.soccerIntelligence,side=representative.result;

@@ -9,6 +9,10 @@ on:
       - 'scripts/prospective-shadow.cjs'
       - 'scripts/prospective-shadow.test.cjs'
       - 'scripts/capture-prospective-shadow.cjs'
+      - 'scripts/production-learning.cjs'
+      - 'scripts/production-learning.test.cjs'
+      - 'scripts/publish-production-learning.cjs'
+      - 'ai-core/production-learning.js'
       - '.github/workflows/stabilization-replay.yml'
   schedule:
     - cron: '8 * * * *'
@@ -32,7 +36,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --check scripts/collect-replay.cjs && node --test scripts/stabilize-learning.test.cjs scripts/prospective-shadow.test.cjs
+      - run: node --check scripts/collect-replay.cjs && node --test scripts/stabilize-learning.test.cjs scripts/prospective-shadow.test.cjs scripts/production-learning.test.cjs
+      - run: node scripts/publish-production-learning.cjs
       - run: node scripts/capture-prospective-shadow.cjs
       - run: node scripts/collect-replay.cjs
         env:
