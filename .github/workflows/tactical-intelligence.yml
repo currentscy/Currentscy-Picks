@@ -9,6 +9,9 @@ on:
       - 'scripts/pick-audit.cjs'
       - 'tactical-intelligence-ui.js'
       - 'scripts/tactical-integration.test.cjs'
+      - 'index.html'
+      - 'scripts/diagnose-postgames.cjs'
+      - 'scripts/postgame-diagnosis.cjs'
       - '.github/workflows/tactical-intelligence.yml'
   schedule:
     - cron: '38 * * * *'

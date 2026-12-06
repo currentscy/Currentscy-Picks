@@ -1,6 +1,7 @@
 /* Dedicated scheduled diagnosis of settled archive records. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),D=require('./postgame-diagnosis.cjs');
+const T=require('../ai-core/tactical-intelligence.js');
 const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'postgame-diagnosis'),BASE='https://site.api.espn.com/apis/site/v2/sports/';
 const routes={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
 function scan(folder){if(!fs.existsSync(folder))return [];return fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]).filter(Boolean)}
@@ -17,7 +18,8 @@ async function main(){const now=Date.now(),all=jobs(now),records=scan(path.join(
  const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?160:36,aiLimit=recovery?48:18,deadline=now+(recovery?16:8)*60000;const fresh=D.queue(all.filter(x=>!prior.has(x.p.id)),prior,now,limit),retry=D.queue(all.filter(x=>prior.has(x.p.id)),prior,now,limit),queue=[...fresh.slice(0,Math.max(0,limit-Math.min(retry.length,Math.floor(limit/3)))),...retry].slice(0,limit);if(queue.length<limit){const chosen=new Set(queue.map(x=>x.p.id));queue.push(...fresh.filter(x=>!chosen.has(x.p.id)).slice(0,limit-queue.length))}
  const summaries=new Map(),session=D.providerSession(records,now);let reviewed=0,attempts=0,providerFailures=0;
  for(const {p,r} of queue){let summary=null;const url=r.summarySource;if(Date.now()<deadline&&url&&url.startsWith(BASE)){if(!summaries.has(url)){try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});summaries.set(url,response.ok?await response.json():null)}catch(_){summaries.set(url,null)}}summary=summaries.get(url)}
- const packet=D.evidence(p,r,summary);let review={status:'queued',attempts:[]};const previous=prior.get(p.id);
+ const scope=T.scopeOf(p),tactical=T.scopes.includes(scope)&&p.kind==='matchup'?A.read(path.join(root,'tactical-intelligence/fixtures',A.scopePath(scope),T.safeId(p.gameId)+'.json'),[]).filter(x=>T.valid(x,{...p,scope},now)&&x.baseline?.id===p.id).sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt)).find(x=>x.metrics?.length):null;
+ const packet=D.evidence(p,r,summary,tactical);let review={status:'queued',attempts:[]};const previous=prior.get(p.id);
  if(previous?.aiStatus==='reviewed'&&!packet.verifiedSummary)continue;
  // Reserve provider calls for the retry lane as well as first-time decisions.
  const canCall=Date.now()<deadline&&attempts<aiLimit&&providerFailures<5&&D.providerReady(session)&&(!previous?attempts<Math.max(1,aiLimit-(retry.length?Math.min(12,retry.length):0)):true);
