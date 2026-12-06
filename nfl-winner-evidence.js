@@ -11,10 +11,18 @@ function marketFor(g,events,observedAt,live=false){const s=sides(g),at=ts(observ
  for(const e of events||[]){if(e.series_ticker!=='KXNFLGAME'||!dates.some(x=>String(e.event_ticker).startsWith('KXNFLGAME-'+x)))continue;
  const pair=String(e.title||'').replace(/\s*[-–:]\s*(winner|game winner)$/i,'').replace(/\s+winner$/i,'').split(/\s+(?:vs\.?|at|@|v\.?)\s+/i);
  if(pair.length!==2||pair.some(x=>!sideOf(x,s))||sideOf(pair[0],s)===sideOf(pair[1],s)||e.markets?.length!==2)continue;
- const q={};let ok=true;for(const m of e.markets){const k=sideOf(m.yes_sub_title||m.subtitle,s),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=ts(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(u)&&(u>at||(!live&&u>=kick)||(live&&at-u>12*60000)))){ok=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
+ const q={};let ok=true;for(const m of e.markets){const k=sideOf(m.yes_sub_title||m.subtitle,s),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=ts(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(u)&&(u>at||(!live&&u>=kick)))){ok=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
  if(!ok||!q.away||!q.home)continue;const total=q.away.mid+q.home.mid;if(total<.85||total>1.15)continue;
- matches.push({eventTicker:e.event_ticker,source:'Kalshi public markets',observedAt,quotes:q,normalized:{away:q.away.mid/total,home:q.home.mid/total}});
+ matches.push({eventTicker:e.event_ticker,source:'Kalshi public markets',...(live?{observationType:'REST quote snapshot',exchangeQuoteTimestampVerified:false}:{}),observedAt,quotes:q,normalized:{away:q.away.mid/total,home:q.home.mid/total}});
  }return matches.length===1?matches[0]:null
+}
+// Live-only fallback: exact pregame-verified contract IDs, fresh individual REST responses.
+function liveContracts(g,saved,markets,observedAt){
+ const s=sides(g),at=ts(observedAt),kick=ts(g?.date),old=saved?.market;
+ if(!s||!finite(at)||!finite(kick)||at<kick||!valid(g,saved,at)||!old||!/^KXNFLGAME-[A-Z0-9]+$/.test(old.eventTicker||'')||!finite(ts(old.observedAt))||ts(old.observedAt)>=kick||!Array.isArray(markets)||markets.length!==2)return null;
+ const q={};for(const side of ['away','home']){const ticker=old.quotes?.[side]?.ticker;if(typeof ticker!=='string'||!ticker.startsWith(old.eventTicker+'-'))return null;const matches=markets.filter(m=>m?.ticker===ticker);if(matches.length!==1)return null;const m=matches[0],bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),updated=ts(m.updated_time);if(m.event_ticker!==old.eventTicker||sideOf(m.yes_sub_title||m.subtitle,s)!==side||!['active','open'].includes(m.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&updated>at))return null;q[side]={ticker,bid,ask,mid:(bid+ask)/2}}
+ if(q.away.ticker===q.home.ticker)return null;const total=q.away.mid+q.home.mid;if(total<.85||total>1.15)return null;
+ return {eventTicker:old.eventTicker,source:'Kalshi public markets',observationType:'REST quote snapshot',exchangeQuoteTimestampVerified:false,observedAt,quotes:q,normalized:{away:q.away.mid/total,home:q.home.mid/total}};
 }
 function identity(g,j){const s=sides(g),c=j?.header?.competitions?.[0];return !!(s&&c&&String(c.id||j.header?.id)===String(g.id)&&finite(ts(c.date))&&Math.abs(ts(c.date)-ts(g.date))<=15*60000&&c.competitors?.length===2&&['away','home'].every(k=>c.competitors.some(x=>x.homeAway===k&&String(x.team?.id||x.id)===String(s[k].id))))}
 function raw(t,keys){for(const k of keys){const x=(t?.statistics||[]).find(v=>norm(v.name||v.label)===norm(k));if(x){const v=x.displayValue??x.value;if(v!==null&&v!==undefined&&v!=='')return String(v)}}return null}
@@ -96,5 +104,5 @@ function render(g,p,e){
  if(advancedBody)out+='<details class="tc-subfold"><summary>Advanced efficiency &amp; scheme</summary>'+advancedBody+'<small class="muted">nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0 (derived FTN metrics same license); PFR via nflverse. Research evidence, not newly weighted into the score.</small></details>';
  return out
 }
-const api={sides,marketFor,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
+const api={sides,marketFor,liveContracts,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);
