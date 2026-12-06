@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T03:43:14.089014+00:00",
+  "generatedAt": "2026-12-06T04:49:50.538415+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n* **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether the forecasts account for player availability.\n* **Factual Inconsistencies:** The evidence shows 267 saved pregame predictions and 217 scored baseline predictions, leaving 50 unscored predictions. However, the evaluation summary lists 0 scored candidate predictions and a paired sample of 0, meaning candidate models cannot be evaluated or compared against the baseline. Additionally, the dataset mixes two distinct sports (NBA: 102, NHL: 115) under general evaluation metrics without sport-specific segmentation in the summary.\n* **Calibration Issues:** \n    * **Zero Candidate Output:** With 0 scored candidate predictions and a paired sample size of 0, the candidate model's calibration is entirely untested.\n    * **Probability Distribution:** The baseline probabilities provided in `recentForecasts` (ranging from ~0.45 to ~0.71) lack corresponding outcome data or brier scores in the text, leaving calibration unverified for accuracy."
+      "analysis": "Based exclusively on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities or timestamps. However, there is a structural discrepancy in the evaluation summary: out of 267 saved pregame predictions and 217 saved final outcomes, there are 0 scored candidate predictions, 0 paired samples, and 50 unscored predictions, indicating that the system's candidate model has not evaluated any outcomes against actual results.\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever (only game keys, timestamps, and baseline probabilities). \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), making it impossible to calculate true calibration or accuracy metrics for the model.\n    *   Both sports (NBA with $n=102$ and NHL with $n=115$) are explicitly marked as `promotionEligible: false`, suggesting they have not met the criteria for deployment or validation thresholds."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. learning counts** |"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
