@@ -79,6 +79,16 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if not relative.endswith(".json"):return incoming,"replace-non-json"
  try: ours=json.loads(incoming);theirs=json.loads(remote)
  except (ValueError,UnicodeDecodeError):return incoming,"replace-unparsed"
+ if relative=='stabilization/coverage.json' and isinstance(ours,dict) and isinstance(theirs,dict):
+  checks=dict(theirs.get('checks',{}))
+  for key,item in ours.get('checks',{}).items():
+   if not isinstance(item,dict):continue
+   prev=checks.get(key,{})
+   old_time=parse_time(prev.get('checkedAt')) if isinstance(prev,dict) else None
+   new_time=parse_time(item.get('checkedAt'))
+   if new_time and (not old_time or new_time>old_time):checks[key]=item
+  latest=ours if not latest_time(theirs) or (latest_time(ours) and latest_time(ours)>=latest_time(theirs)) else theirs
+  return (json.dumps({**latest,'checks':checks},separators=(',',':'))+'\n').encode(),'merged-calendar-coverage'
  if relative.startswith('stabilization/selection-captures/'):return remote,'existing-selection-cohort'
  if relative in ('stabilization/prospective/captures.json','stabilization/nfl-weeks.json'):
   merged=merge_immutable(theirs,ours,('id',))

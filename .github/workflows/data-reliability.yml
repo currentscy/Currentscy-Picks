@@ -1,10 +1,13 @@
-name: V4.4.11 data completeness and prediction reliability
+name: V4.5.1 data completeness and prediction reliability
 on:
   push:
     branches: [main]
     paths:
       - 'scripts/data-reliability.cjs'
       - 'scripts/data-reliability.test.cjs'
+      - 'calibration-ui.js'
+      - 'scripts/publish-research-ledger.py'
+      - 'scripts/test_publish_research.py'
       - '.github/workflows/data-reliability.yml'
   workflow_dispatch:
 permissions:
@@ -25,6 +28,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/data-reliability.test.cjs scripts/stabilize-learning.test.cjs scripts/pick-audit.test.cjs scripts/publish-calibration.test.cjs scripts/calibration-backtest.test.cjs scripts/calibration-ui.test.cjs scripts/matchup-recent-evidence.test.cjs
+      - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: node scripts/settle-pick-audit.cjs
       - run: node scripts/publish-calibration.cjs
       - run: node scripts/data-reliability.cjs
@@ -32,9 +36,9 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status' || true
-      - run: git archive --format=zip --output=Currentscy-Picks-V4.4.11.zip HEAD
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.5.1.zip HEAD
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.4.11-Backup
-          path: Currentscy-Picks-V4.4.11.zip
+          name: Currentscy-Picks-V4.5.1-Backup
+          path: Currentscy-Picks-V4.5.1.zip
       - run: node scripts/v376-live-site-check.mjs

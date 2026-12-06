@@ -97,3 +97,13 @@ class PublisherTests(unittest.TestCase):
   self.assertIn("collectedAt",value)
 
 if __name__=="__main__":unittest.main()
+
+class CoverageReconciliation451(unittest.TestCase):
+ def test_calendar_merge_preserves_disjoint_dates_and_newest_check(self):
+  a={'checkedAt':'2026-12-05T18:00:00Z','status':'ok','count':3}
+  b={'checkedAt':'2026-12-06T18:00:00Z','status':'inconclusive','count':0}
+  ours={'generatedAt':b['checkedAt'],'checks':{'a':b,'c':a}}
+  remote={'generatedAt':a['checkedAt'],'checks':{'a':a,'b':a}}
+  result,reason=merged('stabilization/coverage.json',ours,remote)
+  self.assertEqual(result['checks'],{'a':b,'b':a,'c':a})
+  self.assertEqual(reason,'merged-calendar-coverage')
