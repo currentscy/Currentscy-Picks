@@ -1,0 +1,45 @@
+name: V4.4.9 multisport workload and validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-core/workload-standard.js'
+      - 'scripts/workload-standard.cjs'
+      - 'scripts/workload-standard.test.cjs'
+      - '.github/workflows/workload-standard.yml'
+  schedule:
+    - cron: '37 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: workload-standard-v449
+  cancel-in-progress: false
+jobs:
+  validate-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/workload-standard.test.cjs scripts/stabilize-learning.test.cjs scripts/calibration-backtest.test.cjs scripts/publish-calibration.test.cjs scripts/calibration-ui.test.cjs scripts/release-readiness.test.cjs
+      - run: node scripts/workload-standard.cjs
+      - run: python3 scripts/publish-research-ledger.py
+      - name: Request existing Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status' || echo "::warning::Pages rebuild request unavailable"
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.4.9.zip HEAD
+        if: github.event_name == 'push'
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: Currentscy-Picks-V4.4.9-Backup
+          path: Currentscy-Picks-V4.4.9.zip
+      - run: node scripts/v376-live-site-check.mjs
+        if: github.event_name == 'push'
