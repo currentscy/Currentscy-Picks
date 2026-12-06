@@ -527,5 +527,76 @@
         "text": "Substitution, FC Cincinnati. Tom Barlow replaces Evander because of an injury."
       }
     ]
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-mls:401937600:685ff12e665259ecd6fe55b4",
+    "gameKey": "soccer-mls:401937600",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 69,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 0,
+      "home": 0
+    },
+    "outcomeModel": {
+      "away": 0.1555,
+      "draw": 0.531,
+      "home": 0.3135,
+      "mostLikelyScore": {
+        "away": 0,
+        "home": 0
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-06T22:23:48.933991Z",
+    "redCardAdjustment": {
+      "available": false,
+      "reason": "Insufficient historical red-card goal-minute exposure",
+      "sample": 5
+    },
+    "remainingExpectedGoals": {
+      "away": 0.272,
+      "home": 0.49
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "685ff12e665259ecd6fe55b49691d8d6873d841dcfe52a66bdfe992b48b0584f",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937600",
+    "triggerEvents": [
+      {
+        "eventId": "56184649",
+        "kind": "substitution",
+        "minute": 60,
+        "player": "Ran Binyamin",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56184649",
+        "teamId": "185",
+        "text": "Substitution, FC Dallas. Bernard Kamungo replaces Ran Binyamin."
+      },
+      {
+        "eventId": "56184807",
+        "kind": "substitution",
+        "minute": 60,
+        "player": "Daniel Job",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56184807",
+        "teamId": "185",
+        "text": "Substitution, FC Dallas. Logan Farrington replaces Daniel Job."
+      },
+      {
+        "eventId": "56185178",
+        "kind": "red-card",
+        "minute": 65,
+        "player": "Osaze Urhoghide",
+        "playerId": "268731",
+        "reason": "unspecified",
+        "sourceEventId": "56185178",
+        "teamId": "185",
+        "text": "Osaze Urhoghide (FC Dallas) is shown the red card."
+      }
+    ]
   }
 ]

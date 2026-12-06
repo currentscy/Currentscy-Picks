@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-france:401876383": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876383",
       "events": [
@@ -26,17 +26,61 @@
           "sourceEventId": "56180952",
           "teamId": "2502",
           "text": "Substitution, Nice. Ali Abdi replaces Mohammed Amoura."
+        },
+        {
+          "eventId": "56181715",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Axel Witsel",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181715",
+          "teamId": "2502",
+          "text": "Substitution, Nice. Djibril Coulibaly replaces Axel Witsel."
+        },
+        {
+          "eventId": "56181716",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Timothy Weah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181716",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Kelyann Bezahaf replaces Timothy Weah."
+        },
+        {
+          "eventId": "56181717",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Amine Harit",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181717",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Keyliane Abdallah replaces Amine Harit."
+        },
+        {
+          "eventId": "56181718",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Tochukwu Nnadi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181718",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Angel Gomes replaces Tochukwu Nnadi."
         }
       ],
       "gameKey": "soccer-france:401876383",
       "league": "fra.1",
-      "live": true,
-      "minute": 82,
-      "observedAt": "2026-12-06T21:25:13.868763Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T22:23:48.933991Z",
       "scheduledStart": "2026-12-06T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876383",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "2502",
@@ -46,12 +90,12 @@
         "home": {
           "id": "176",
           "name": "Marseille",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-italy:401874995": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401874995",
       "events": [
@@ -120,17 +164,72 @@
           "sourceEventId": "56179835",
           "teamId": "103",
           "text": "Substitution, AC Milan. Ardon Jashari replaces Adrien Rabiot because of an injury."
+        },
+        {
+          "eventId": "56181222",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Christian Pulisic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181222",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Francesco Camarda replaces Christian Pulisic."
+        },
+        {
+          "eventId": "56181223",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Fikayo Tomori",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181223",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Strahinja Pavlovic replaces Fikayo Tomori."
+        },
+        {
+          "eventId": "56181308",
+          "kind": "goal",
+          "minute": 83,
+          "player": "Ardon Jashari",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181308",
+          "teamId": "103",
+          "text": "Goal! AC Milan 1, Parma 0. Ardon Jashari (AC Milan) left footed shot from the left side of the six yard box to the centre of the goal."
+        },
+        {
+          "eventId": "56181504",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Nesta Elphege",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181504",
+          "teamId": "115",
+          "text": "Substitution, Parma. Matija Frigan replaces Nesta Elphege."
+        },
+        {
+          "eventId": "56181505",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Diego Carlos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181505",
+          "teamId": "115",
+          "text": "Substitution, Parma. Pontus Almqvist replaces Diego Carlos."
         }
       ],
       "gameKey": "soccer-italy:401874995",
       "league": "ita.1",
-      "live": true,
-      "minute": 82,
-      "observedAt": "2026-12-06T21:25:13.868763Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T22:23:48.933991Z",
       "scheduledStart": "2026-12-06T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874995",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "115",
@@ -140,7 +239,7 @@
         "home": {
           "id": "103",
           "name": "AC Milan",
-          "score": 0
+          "score": 1
         }
       }
     },
@@ -148,16 +247,50 @@
       "complete": false,
       "eventCoverage": "reported",
       "eventId": "401937600",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56184649",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Ran Binyamin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56184649",
+          "teamId": "185",
+          "text": "Substitution, FC Dallas. Bernard Kamungo replaces Ran Binyamin."
+        },
+        {
+          "eventId": "56184807",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Daniel Job",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56184807",
+          "teamId": "185",
+          "text": "Substitution, FC Dallas. Logan Farrington replaces Daniel Job."
+        },
+        {
+          "eventId": "56185178",
+          "kind": "red-card",
+          "minute": 65,
+          "player": "Osaze Urhoghide",
+          "playerId": "268731",
+          "reason": "unspecified",
+          "sourceEventId": "56185178",
+          "teamId": "185",
+          "text": "Osaze Urhoghide (FC Dallas) is shown the red card."
+        }
+      ],
       "gameKey": "soccer-mls:401937600",
       "league": "usa.1",
       "live": true,
-      "minute": 29,
-      "observedAt": "2026-12-06T21:25:13.868763Z",
+      "minute": 69,
+      "observedAt": "2026-12-06T22:23:48.933991Z",
       "scheduledStart": "2026-12-06T20:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937600",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "21812",
@@ -172,7 +305,7 @@
       }
     },
     "soccer-spain:401882784": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882784",
       "events": [
@@ -285,30 +418,118 @@
           "sourceEventId": "56180712",
           "teamId": "244",
           "text": "Substitution, Real Betis. Dani Ceballos replaces Isco."
+        },
+        {
+          "eventId": "56181396",
+          "kind": "goal",
+          "minute": 64,
+          "player": "Álex Baena",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181396",
+          "teamId": "1068",
+          "text": "Goal! Atletico Madrid 3, Real Betis 4. Álex Baena (Atletico Madrid) right footed shot from outside the box to the bottom left corner. Assisted by Giuliano Simeone."
+        },
+        {
+          "eventId": "56181632",
+          "kind": "goal",
+          "minute": 67,
+          "player": "Jonathan David",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56181632",
+          "teamId": "1068",
+          "text": "Goal! Atletico Madrid 4, Real Betis 4. Jonathan David (Atletico Madrid) right footed shot from very close range to the centre of the goal. Assisted by Julián Alvarez."
+        },
+        {
+          "eventId": "56182180",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Pablo Fornals",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56182180",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Antony replaces Pablo Fornals."
+        },
+        {
+          "eventId": "56182181",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Cucho Hernández",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56182181",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Troy Parrott replaces Cucho Hernández."
+        },
+        {
+          "eventId": "56182491",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Dani Martinez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56182491",
+          "teamId": "1068",
+          "text": "Substitution, Atletico Madrid. Alejandro Grimaldo replaces Dani Martinez."
+        },
+        {
+          "eventId": "56182851",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Héctor Bellerín",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56182851",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Ángel Ortiz replaces Héctor Bellerín."
+        },
+        {
+          "eventId": "56183417",
+          "kind": "goal",
+          "minute": 86,
+          "player": "Troy Parrott",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56183417",
+          "teamId": "244",
+          "text": "Goal! Atletico Madrid 5, Real Betis 5. Troy Parrott (Real Betis) right footed shot from the centre of the box to the bottom left corner. Assisted by Dani Ceballos with a through ball."
+        },
+        {
+          "eventId": "56183435",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Giuliano Simeone because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56183435",
+          "teamId": "1068",
+          "text": "Substitution, Atletico Madrid. Arnau Ortiz replaces Giuliano Simeone because of an injury."
         }
       ],
       "gameKey": "soccer-spain:401882784",
       "league": "esp.1",
-      "live": true,
-      "minute": 62,
-      "observedAt": "2026-12-06T21:25:13.868763Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T22:23:48.933991Z",
       "scheduledStart": "2026-12-06T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882784",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "244",
           "name": "Real Betis",
-          "score": 4
+          "score": 6
         },
         "home": {
           "id": "1068",
           "name": "Atlético Madrid",
-          "score": 2
+          "score": 5
         }
       }
     }
   },
-  "generatedAt": "2026-12-06T21:25:13.868763Z"
+  "generatedAt": "2026-12-06T22:23:48.933991Z"
 }
