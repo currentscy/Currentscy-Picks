@@ -18,16 +18,16 @@ async function run(){
  const revisionBlocks=[['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
- let page,client,reviews,accuracyUI;
- const expectedAccuracy=readFileSync('calibration-ui.js','utf8');
+ let page,client,reviews,accuracyUI,workloadUI,workloadReport;
+ const expectedAccuracy=readFileSync('calibration-ui.js','utf8'),expectedWorkload=readFileSync('workload-standard-ui.js','utf8');
  for(let attempt=1;attempt<=9;attempt++){
-  [page,client,reviews,accuracyUI]=await Promise.all([
+  [page,client,reviews,accuracyUI,workloadUI,workloadReport]=await Promise.all([
    get(website+'index.html?verify='+Date.now()),get(website+'research-ledger-bridge.js'),
-   get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=449&verify='+Date.now())
+   get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=449&verify='+Date.now()),get(website+'workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now())
   ]);
   if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
-     reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
+     reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&workloadUI.status===200&&workloadUI.text===expectedWorkload&&workloadReport.status===200&&workloadReport.text.includes('"revision":"participation-v2"')&&page.text.includes('CurrentscyWorkloadUI.mount')&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
  }
  let review=null;
@@ -189,11 +189,11 @@ async function run(){
  result.parlayAuditVerified=audit.version==='parlay-audit-v448'&&all.length===2&&all.every(x=>x.statHits<=x.statLegs&&x.fullTenPerfect<=x.fullTenSettled&&x.fullTenSettled<=x.fullTenBoards&&x.market.hits<=x.market.settled&&x.estimablePairs+x.unresolvedPairs===x.pairs)&&audit.comboProbabilityVerified===false&&html.includes('Full 10-leg boards')&&html.includes('Kalshi individual contracts')&&page.text.includes('matchup-parlays.js?v=448');
  }catch(e){result.parlayAuditVerified=false;result.parlayAudit={error:String(e)}}
  try{
- const q=await readJSON('research-ledger/workload-standard/report.json'),root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};
+ const q=JSON.parse(workloadReport.text),root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};
  new Function('window',accuracyUI.text)(root);const groups=Object.values(q.groups||{}),html=root.CurrentscyCalibrationUI.renderWorkloadStandard(q,'nba',false,null);
  result.workloadStandard={version:q.version,scopes:groups.length,fixtures:groups.reduce((n,x)=>n+x.fixtures,0),workloadFixtures:groups.reduce((n,x)=>n+x.workloadFixtures,0),history:groups.reduce((n,x)=>n+x.historyRecords,0),policies:q.existingLearning,health:q.health};
- const workloadUI=await get(website+'workload-standard-ui.js?v=449&verify='+Date.now());
- result.workloadStandardVerified=workloadUI.status===200&&workloadUI.text===readFileSync('workload-standard-ui.js','utf8')&&page.text.includes('CurrentscyWorkloadUI.mount')&&q.version==='workload-v449'&&groups.length===18&&groups.every(x=>x.lineupMatched<=x.lineupGraded&&x.workloadFixtures<=x.fixtures&&x.policy.productionChanged===false)&&q.productionChanged===false&&html.includes('Workload &amp; lineup validation')&&page.text.includes('calibration-ui.js?v=449');
+ result.workloadPublication={scriptStatus:workloadUI.status,scriptMatches:workloadUI.text===expectedWorkload,reportRevision:q.revision,gameMount:page.text.includes('CurrentscyWorkloadUI.mount')};
+ result.workloadStandardVerified=workloadUI.status===200&&workloadUI.text===readFileSync('workload-standard-ui.js','utf8')&&page.text.includes('CurrentscyWorkloadUI.mount')&&q.version==='workload-v449'&&q.revision==='participation-v2'&&groups.length===18&&groups.every(x=>x.lineupMatched<=x.lineupGraded&&x.workloadFixtures<=x.fixtures&&x.policy.productionChanged===false)&&q.productionChanged===false&&html.includes('Workload &amp; lineup validation')&&page.text.includes('calibration-ui.js?v=449');
  }catch(e){result.workloadStandardVerified=false;result.workloadStandard={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
  if(!result.workloadStandardVerified||!result.parlayAuditVerified||!result.modelAccuracyVerified||!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||

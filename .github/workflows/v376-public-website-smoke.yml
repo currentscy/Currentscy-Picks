@@ -19,6 +19,7 @@ on:
       - 'research-ledger/live/soccer-latest.json'
       - 'research-ledger-bridge.js'
       - 'calibration-ui.js'
+      - 'workload-standard-ui.js'
       - 'matchup-parlays.js'
       - 'research-ledger/matchup-decisions/parlay-audit.json'
       - 'research-ledger/workload-standard/report.json'
@@ -45,10 +46,10 @@ jobs:
           import {readFileSync} from 'node:fs';
           import {appendFileSync} from 'node:fs';
           const read=async path=>{try{const r=await fetch('https://currentscy.github.io/Currentscy-Picks/'+path+'?revision='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});return r.ok?await r.text():''}catch{return ''}};
-          const [html,js,accuracy,audit]=await Promise.all([read('index.html'),read('soccer-research.js'),read('calibration-ui.js'),read('research-ledger/matchup-decisions/parlay-audit.json')]);
+          const [html,js,accuracy,audit,workload,report]=await Promise.all([read('index.html'),read('soccer-research.js'),read('calibration-ui.js'),read('research-ledger/matchup-decisions/parlay-audit.json'),read('workload-standard-ui.js'),read('research-ledger/workload-standard/report.json')]);
           const extract=s=>s.slice(s.indexOf('async function trendFetchHistory('),s.indexOf('function trendLoadTeams('));
           const expected=readFileSync('index.html','utf8');
-          const stale=!html.includes(expected.match(/BUILD V[\d.]+/)?.[0]||'MISSING_BUILD')||!html.includes('function predictionRecentForm(')||extract(html)!==extract(expected)||js!==readFileSync('soccer-research.js','utf8')||accuracy!==readFileSync('calibration-ui.js','utf8')||!audit.includes('parlay-audit-v448');
+          const stale=!html.includes(expected.match(/BUILD V[\d.]+/)?.[0]||'MISSING_BUILD')||!html.includes('function predictionRecentForm(')||extract(html)!==extract(expected)||js!==readFileSync('soccer-research.js','utf8')||accuracy!==readFileSync('calibration-ui.js','utf8')||!audit.includes('parlay-audit-v448')||workload!==readFileSync('workload-standard-ui.js','utf8')||!report.includes('"revision":"participation-v2"')||!html.includes('CurrentscyWorkloadUI.mount');
           console.log('Existing Pages source stale: '+stale);
           appendFileSync(process.env.GITHUB_ENV,'PAGES_STALE='+stale+'\n');
           NODE
