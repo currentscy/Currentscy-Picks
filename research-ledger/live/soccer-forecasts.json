@@ -248,5 +248,52 @@
         "text": "Substitution, Lecce. Gaby Jean replaces Ali Dembélé."
       }
     ]
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-mls:401937601:fe8a33aa7dbaa3f3a4ab3158",
+    "gameKey": "soccer-mls:401937601",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 69,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 1,
+      "home": 1
+    },
+    "outcomeModel": {
+      "away": 0.2908,
+      "draw": 0.5519,
+      "home": 0.1572,
+      "mostLikelyScore": {
+        "away": 1,
+        "home": 1
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-06T02:17:27.967317Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.444,
+      "home": 0.264
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "fe8a33aa7dbaa3f3a4ab3158b03c7a4392b7bde79c9aaa883bafe38ade2beb48",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937601",
+    "triggerEvents": [
+      {
+        "eventId": "56130632",
+        "kind": "substitution",
+        "minute": 62,
+        "player": "Ilay Feingold",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56130632",
+        "teamId": "189",
+        "text": "Substitution, New England Revolution. Matt Polster replaces Ilay Feingold."
+      }
+    ]
   }
 ]
