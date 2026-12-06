@@ -1,215 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-06T00:10:43.121Z",
+  "generatedAt": "2026-12-06T00:30:31.994Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 1,
-  "eligibleGames": 33,
+  "eligibleGames": 32,
   "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nba:401909452",
-      "gameId": "401909452",
-      "kickoff": "2026-12-06T00:30:00.000Z",
-      "sport": "nba",
-      "hash": "d604b89910338b836221",
-      "reviewedAt": "2026-12-04T23:04:44.840Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Detroit Pistons",
-        "what": "The numerical model projects a home score of 106 and away score of 103, reflecting a tight baseline with a home defensive projection of 106 and away defensive projection of 101.",
-        "where": "Boston Celtics score 106.75 points per game and allow 105.75, while Detroit Pistons score 106 and allow 100.125.",
-        "when": "Scheduled for 2026-12-06T00:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Detroit allows 100.125 points per game against Boston's 106.75 average scoring, while Boston allows 105.75 against Detroit's 106 average scoring based on the provided samples.",
-        "risks": "Single source data limitation, unverified independent provider, and narrow projected margins.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401909452",
-        "gameKey": "nba:401909452",
-        "kickoff": "2026-12-06T00:30:00.000Z",
-        "away": {
-          "id": "2",
-          "name": "Boston Celtics"
-        },
-        "home": {
-          "id": "8",
-          "name": "Detroit Pistons"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-03T00:30Z",
-          "homeLatest": "2026-12-03T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 106.75,
-          "homeScored": 106,
-          "awayAllowed": 105.75,
-          "homeAllowed": 100.125
-        },
-        "projection": {
-          "awayScore": 103,
-          "homeScore": 106,
-          "defensive": {
-            "away": 101,
-            "home": 106
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-03T10:43:49.555Z",
-          "homeWinBaseline": 0.5675532991755509,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-mls:401937601",
-      "gameId": "401937601",
-      "kickoff": "2026-12-06T00:30:00.000Z",
-      "sport": "soccer-mls",
-      "hash": "71fb186d5f74c7b55462",
-      "reviewedAt": "2026-12-05T03:38:38.726Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Columbus Crew conditional advantage based on numerical model",
-        "what": "The numerical baseline projects Columbus Crew to score 2 goals and New England Revolution to score 1, with defensive ratings of 1 for both teams.",
-        "where": "Columbus Crew averages 2.67 goals scored and 0.83 allowed, facing a New England Revolution defense allowing 1.14 goals per game while scoring 1.43 with 1.42 allowed.",
-        "when": "Kickoff is scheduled for 2026-12-06T00:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Columbus Crew displays a higher scoring average (2.67) and lower goals allowed (0.83) compared to New England Revolution's 1.43 goals scored and 1.14 goals allowed over their sampled matches.",
-        "risks": "Single-source scoreboard data without independent authentication; potential variance in historical scoring rates.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-mls",
-        "gameId": "401937601",
-        "gameKey": "soccer-mls:401937601",
-        "kickoff": "2026-12-06T00:30:00.000Z",
-        "away": {
-          "id": "183",
-          "name": "Columbus Crew"
-        },
-        "home": {
-          "id": "189",
-          "name": "New England Revolution"
-        },
-        "sample": {
-          "away": 6,
-          "home": 7,
-          "awayLatest": "2026-11-28T01:00Z",
-          "homeLatest": "2026-12-03T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.6666666666666665,
-          "homeScored": 1.4285714285714286,
-          "awayAllowed": 0.8333333333333334,
-          "homeAllowed": 1.1428571428571428
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "189",
-            "games": 5,
-            "halftimeLeads": 2,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 5,
-            "secondHalfGoalsAgainst": 4,
-            "secondHalfGoalDiff": 0.2,
-            "examples": [
-              {
-                "gameKey": "soccer-mls:401933719",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Philadelphia Union"
-              },
-              {
-                "gameKey": "soccer-mls:401933733",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Philadelphia Union"
-              },
-              {
-                "gameKey": "soccer-mls:761940",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Orlando City SC"
-              },
-              {
-                "gameKey": "soccer-mls:761932",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Inter Miami CF"
-              },
-              {
-                "gameKey": "soccer-mls:761909",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Red Bull New York"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261205&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nhl:401892868",
       "gameId": "401892868",
@@ -2467,6 +2270,83 @@
       }
     },
     {
+      "gameKey": "nba:401937099",
+      "gameId": "401937099",
+      "kickoff": "2026-12-06T23:00:00.000Z",
+      "sport": "nba",
+      "hash": "bb4faf919f876b5f1ba8",
+      "reviewedAt": "2026-12-06T00:30:31.994Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "New York Knicks conditional advantage",
+        "what": "The numerical baseline projects a home score of 114 and an away score of 109, matching the defensive projection of 114 for New York and 109 for Washington.",
+        "where": "Washington scores 108.875 points per game and allows 120.375, while New York scores 108 points per game and allows 109.5.",
+        "when": "Kickoff is scheduled for 2026-12-06T23:00:00.000Z with home latest recorded on 2026-12-03 and away latest on 2026-12-04; quarter and half possession timing are unavailable.",
+        "why": "The projection ties to New York's 109.5 points allowed defense facing a Washington offense scoring 108.875, alongside Washington's 120.375 points allowed defense against New York's 108 points scored.",
+        "risks": "Single-source scoreboard data without independent provider verification or calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937099",
+        "gameKey": "nba:401937099",
+        "kickoff": "2026-12-06T23:00:00.000Z",
+        "away": {
+          "id": "27",
+          "name": "Washington Wizards"
+        },
+        "home": {
+          "id": "18",
+          "name": "New York Knicks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T00:30Z",
+          "homeLatest": "2026-12-03T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 108.875,
+          "homeScored": 108,
+          "awayAllowed": 120.375,
+          "homeAllowed": 109.5
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 114,
+          "defensive": {
+            "away": 109,
+            "home": 114
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-04T08:16:12.790Z",
+          "homeWinBaseline": 0.6543349833451724,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "soccer-mls:401937447",
       "gameId": "401937447",
       "kickoff": "2026-12-06T23:30:00.000Z",
@@ -2960,6 +2840,203 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401909452",
+      "gameId": "401909452",
+      "kickoff": "2026-12-06T00:30:00.000Z",
+      "sport": "nba",
+      "hash": "d604b89910338b836221",
+      "reviewedAt": "2026-12-04T23:04:44.840Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Detroit Pistons",
+        "what": "The numerical model projects a home score of 106 and away score of 103, reflecting a tight baseline with a home defensive projection of 106 and away defensive projection of 101.",
+        "where": "Boston Celtics score 106.75 points per game and allow 105.75, while Detroit Pistons score 106 and allow 100.125.",
+        "when": "Scheduled for 2026-12-06T00:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Detroit allows 100.125 points per game against Boston's 106.75 average scoring, while Boston allows 105.75 against Detroit's 106 average scoring based on the provided samples.",
+        "risks": "Single source data limitation, unverified independent provider, and narrow projected margins.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401909452",
+        "gameKey": "nba:401909452",
+        "kickoff": "2026-12-06T00:30:00.000Z",
+        "away": {
+          "id": "2",
+          "name": "Boston Celtics"
+        },
+        "home": {
+          "id": "8",
+          "name": "Detroit Pistons"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-03T00:30Z",
+          "homeLatest": "2026-12-03T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 106.75,
+          "homeScored": 106,
+          "awayAllowed": 105.75,
+          "homeAllowed": 100.125
+        },
+        "projection": {
+          "awayScore": 103,
+          "homeScore": 106,
+          "defensive": {
+            "away": 101,
+            "home": 106
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-03T10:43:49.555Z",
+          "homeWinBaseline": 0.5675532991755509,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261205&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-mls:401937601",
+      "gameId": "401937601",
+      "kickoff": "2026-12-06T00:30:00.000Z",
+      "sport": "soccer-mls",
+      "hash": "71fb186d5f74c7b55462",
+      "reviewedAt": "2026-12-05T03:38:38.726Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Columbus Crew conditional advantage based on numerical model",
+        "what": "The numerical baseline projects Columbus Crew to score 2 goals and New England Revolution to score 1, with defensive ratings of 1 for both teams.",
+        "where": "Columbus Crew averages 2.67 goals scored and 0.83 allowed, facing a New England Revolution defense allowing 1.14 goals per game while scoring 1.43 with 1.42 allowed.",
+        "when": "Kickoff is scheduled for 2026-12-06T00:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Columbus Crew displays a higher scoring average (2.67) and lower goals allowed (0.83) compared to New England Revolution's 1.43 goals scored and 1.14 goals allowed over their sampled matches.",
+        "risks": "Single-source scoreboard data without independent authentication; potential variance in historical scoring rates.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-mls",
+        "gameId": "401937601",
+        "gameKey": "soccer-mls:401937601",
+        "kickoff": "2026-12-06T00:30:00.000Z",
+        "away": {
+          "id": "183",
+          "name": "Columbus Crew"
+        },
+        "home": {
+          "id": "189",
+          "name": "New England Revolution"
+        },
+        "sample": {
+          "away": 6,
+          "home": 7,
+          "awayLatest": "2026-11-28T01:00Z",
+          "homeLatest": "2026-12-03T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.6666666666666665,
+          "homeScored": 1.4285714285714286,
+          "awayAllowed": 0.8333333333333334,
+          "homeAllowed": 1.1428571428571428
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "189",
+            "games": 5,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 5,
+            "secondHalfGoalsAgainst": 4,
+            "secondHalfGoalDiff": 0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-mls:401933719",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Philadelphia Union"
+              },
+              {
+                "gameKey": "soccer-mls:401933733",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "Philadelphia Union"
+              },
+              {
+                "gameKey": "soccer-mls:761940",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Orlando City SC"
+              },
+              {
+                "gameKey": "soccer-mls:761932",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Inter Miami CF"
+              },
+              {
+                "gameKey": "soccer-mls:761909",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Red Bull New York"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261205&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8040,77 +8117,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882781",
-      "gameId": "401882781",
-      "kickoff": "2026-12-06T13:00:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "144ab442caa0acafee78",
-      "reviewedAt": "2026-12-04T22:14:43.868Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Conditional advantage Osasuna or Elche",
-        "what": "Numerical projection expects a 1-1 draw based on home scoring 1 and allowing 0.8 goals per game alongside away scoring 1.5 and allowing 1.25 goals per game.",
-        "where": "Elche attacks averaging 1.5 goals per game against Osasuna defense allowing 0.8 goals per game; Osasuna attacks averaging 1 goal per game against Elche defense allowing 1.25 goals per game.",
-        "when": "2026-12-06T13:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Projection reflects balanced outputs where Elche scores 1.5 and allows 1.25, while Osasuna scores 1 and allows 0.8, leading to a projected 1-1 scoreline.",
-        "risks": "Single-source data and small sample sizes for home and away matches limit predictive reliability.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882781",
-        "gameKey": "soccer-spain:401882781",
-        "kickoff": "2026-12-06T13:00:00.000Z",
-        "away": {
-          "id": "3751",
-          "name": "Elche"
-        },
-        "home": {
-          "id": "97",
-          "name": "Osasuna"
-        },
-        "sample": {
-          "away": 4,
-          "home": 5,
-          "awayLatest": "2026-11-28T17:30Z",
-          "homeLatest": "2026-11-29T13:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.5,
-          "homeScored": 1,
-          "awayAllowed": 1.25,
-          "homeAllowed": 0.8
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261206&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
