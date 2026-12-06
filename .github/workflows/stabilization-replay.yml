@@ -6,6 +6,8 @@ on:
       - 'scripts/stabilize-learning.cjs'
       - 'scripts/stabilize-learning.test.cjs'
       - 'scripts/collect-replay.cjs'
+      - 'scripts/data-reliability.cjs'
+      - 'scripts/data-reliability.test.cjs'
       - 'scripts/prospective-shadow.cjs'
       - 'scripts/prospective-shadow.test.cjs'
       - 'scripts/capture-prospective-shadow.cjs'
@@ -78,4 +80,6 @@ jobs:
         env:
           REPLAY_RECOVERY: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
       - run: node scripts/publish-system-verification.cjs
+      - run: node scripts/publish-calibration.cjs
+      - run: node scripts/data-reliability.cjs
       - run: python scripts/publish-research-ledger.py

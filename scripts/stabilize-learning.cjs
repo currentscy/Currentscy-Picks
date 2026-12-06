@@ -3,7 +3,7 @@
 const DAY=86400000,VERSION='replay-results-v1',BASE=Object.freeze({form:.65,venue:.35}),finite=Number.isFinite,ts=Date.parse;
 const FEEDS={nfl:['football/nfl',3],ncaa:['football/college-football',3],nba:['basketball/nba',2],ncaab:['basketball/mens-college-basketball',2],nhl:['hockey/nhl',2],mlb:['baseball/mlb',2],ufc:['mma/ufc',3],'tennis-atp':['tennis/atp',2],'tennis-wta':['tennis/wta',2],'soccer-england':['soccer/eng.1',2],'soccer-spain':['soccer/esp.1',2],'soccer-italy':['soccer/ita.1',2],'soccer-germany':['soccer/ger.1',2],'soccer-france':['soccer/fra.1',2],'soccer-mls':['soccer/usa.1',2],'soccer-mexico':['soccer/mex.1',2],'soccer-ucl':['soccer/uefa.champions',2],'soccer-uel':['soccer/uefa.europa',2]};
 const utcDay=t=>Math.floor(t/DAY)*DAY,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
-const n=v=>v===null||v===''||typeof v==='boolean'?null:finite(Number(v))?Number(v):null;
+const n=v=>{if(v&&typeof v==='object')v=v.value??v.displayValue;return v==null||v===''||typeof v==='boolean'?null:finite(Number(v))&&Number(v)>=0?Number(v):null};
 const individual=s=>s.startsWith('tennis')||s==='ufc',soccer=s=>s.startsWith('soccer-');
 const tour=s=>s.startsWith('tennis-')?s.slice(7):null;
 function tourProof(competitors,s){const expected=tour(s)==='atp'?['male','m','men']:['female','f','women'];return tour(s)&&competitors.every(x=>expected.includes(String(x.athlete?.gender?.name||x.athlete?.gender||'').toLowerCase()))?tour(s):null}
@@ -16,8 +16,9 @@ function unified(e,now){const s=({'ncaa-football':'ncaa','ncaa-basketball':'ncaa
 function tennisRow(e,s,now){if(e.completed!==true||e.exceptional||![0,1].includes(e.winner)||!e.ids?.every(Boolean))return null;if(!e.id)return null;const row={id:s+':'+String(e.id).split(':').at(-1),sport:s,start:e.stamp,ids:e.ids.map(String),outcome:String(e.winner),source:e.source,surface:typeof e.surface==='string'?e.surface.toLowerCase():null,tourVerified:e.tourVerified||null};return valid(row,now)?row:null}
 function dedupe(rows,now){const map=new Map(),bad=new Set();for(const e of rows){if(!valid(e,now))continue;const key=e.id,old=map.get(key);if(old){const same=old.start===e.start&&old.ids.join('|')===e.ids.join('|')&&old.outcome===e.outcome,reverse=individual(e.sport)&&old.start===e.start&&old.ids.join('|')===e.ids.slice().reverse().join('|')&&String(1-Number(old.outcome))===e.outcome;if(!same&&!reverse){bad.add(key);continue}if(!old.surface&&e.surface)map.set(key,{...old,surface:e.surface})}else map.set(key,e)}return [...map.values()].filter(e=>!bad.has(e.id)).sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id))}
 function requestURL(p){return 'https://site.api.espn.com/apis/site/v2/sports/'+p.route+'/scoreboard?dates='+code(p.first)+(p.first===p.last?'':'-'+code(p.last))+'&limit=300'+(p.sport==='ncaa'?'&groups=80':p.sport==='ncaab'?'&groups=50':'')}
+function checked(sport,x){return !!(x&&x.status==='ok'&&!(sport==='ncaab'&&!String(x.source||'').includes('groups=50'))&&!(individual(sport)&&!(x.count>0)))}
 function plan(now,checks,limit=126){
- const end=utcDay(now)-3*DAY,plans=[],ready=k=>{const old=checks[k];return !old||k.startsWith('ncaab|')&&!String(old.source||'').includes('groups=50')||old.status==='failed'&&now-ts(old.checkedAt)>=6*3600000||old.status==='capped'&&now-ts(old.checkedAt)>=7*DAY};
+ const end=utcDay(now)-3*DAY,plans=[],ready=k=>{const old=checks[k];const sport=k.split('|')[0];return !old||sport==='ncaab'&&!String(old.source||'').includes('groups=50')||old.status==='failed'&&now-ts(old.checkedAt)>=6*3600000||old.status==='capped'&&now-ts(old.checkedAt)>=7*DAY||individual(sport)&&old.status==='ok'&&!(old.count>0)&&now-ts(old.checkedAt)>=14*DAY||old.status==='inconclusive'&&now-ts(old.checkedAt)>=14*DAY};
  for(const [sport,[route,years]] of Object.entries(FEEDS)){
  const begin=end-Math.ceil(years*365.25)*DAY,p=[];
  // Team scoreboards rejected date ranges. Single-day requests use the existing working endpoint.
@@ -31,8 +32,8 @@ function plan(now,checks,limit=126){
  const out=[];for(let i=0;out.length<limit&&plans.some(x=>i<x.length);i++)for(const p of plans)if(p[i]&&out.length<limit)out.push(p[i]);return out
 }
 function coverage(sport,checks,now){
- const end=utcDay(now)-3*DAY,begin=end-Math.ceil(FEEDS[sport][1]*365.25)*DAY,out={targetDays:0,checkedDays:0,nonemptyDays:0,emptyDays:0,failedDays:0,cappedDays:0,uncheckedDays:0};
- for(let day=begin;day<=end;day+=DAY){out.targetDays++;const k=sport+'|'+code(day)+'-'+code(day),x=checks[k];if(!x||sport==='ncaab'&&!String(x.source||'').includes('groups=50')){out.uncheckedDays++;continue}if(x.status==='ok'){out.checkedDays++;if(x.count>0)out.nonemptyDays++;else out.emptyDays++}else if(x.status==='failed')out.failedDays++;else if(x.status==='capped')out.cappedDays++;else out.uncheckedDays++}
+ const end=utcDay(now)-3*DAY,begin=end-Math.ceil(FEEDS[sport][1]*365.25)*DAY,out={targetDays:0,checkedDays:0,nonemptyDays:0,emptyDays:0,failedDays:0,cappedDays:0,inconclusiveDays:0,uncheckedDays:0};
+ for(let day=begin;day<=end;day+=DAY){out.targetDays++;const k=sport+'|'+code(day)+'-'+code(day),x=checks[k];if(!x||sport==='ncaab'&&!String(x.source||'').includes('groups=50')){out.uncheckedDays++;continue}if(checked(sport,x)){out.checkedDays++;if(x.count>0)out.nonemptyDays++;else out.emptyDays++}else if(x.status==='failed')out.failedDays++;else if(x.status==='capped')out.cappedDays++;else if(x.status==='inconclusive'||individual(sport)&&x.status==='ok')out.inconclusiveDays++;else out.uncheckedDays++}
  return {...out,requestCoverage:out.checkedDays/out.targetDays,allDatesQueried:out.checkedDays===out.targetDays,datasetCompletenessVerified:false}
 }
 function features(rows,now){const groups=new Map(),out={};for(const e of dedupe(rows,now)){const group=groups.get(e.sport)||[];group.push(e);groups.set(e.sport,group)}
@@ -59,4 +60,4 @@ function control(previous,proposal,proof,monitor){const base=previous?.baseline|
  if(!bounded||!proof?.productionParity||!proof?.independentlyVerified||!proof?.prospective||!gate(proof.train,proof.test,proof.metrics||{}))return {baseline:base,active,action:'hold',reason:'Insufficient independent production validation'};
  return {baseline:base,active,action:'approval_required',candidate:proposal,reason:'Validated proposal requires an explicit adapter release; no automatic activation in V4.2.28.1'}
 }
-module.exports={DAY,VERSION,BASE,FEEDS,code,requestURL,valid,normalize,unified,tennisRow,dedupe,plan,coverage,features,predict,compare,gate,evaluate,productionReadiness,control};
+module.exports={DAY,VERSION,BASE,FEEDS,code,checked,requestURL,valid,normalize,unified,tennisRow,dedupe,plan,coverage,features,predict,compare,gate,evaluate,productionReadiness,control};

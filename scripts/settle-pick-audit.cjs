@@ -5,9 +5,9 @@ const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cj
 const BASE='https://site.api.espn.com/apis/site/v2/sports/',DAY=86400000;
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
 const stamp=Date.parse,finite=Number.isFinite,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
-function sourcePath(p){return p.sourcePath|| (p.scope.startsWith('soccer:')?'soccer/'+p.scope.split(':')[1]:adapters[p.scope])}
+function sourcePath(p){return p.sourcePath|| (p.scope.startsWith('soccer:')?'soccer/'+p.scope.split(':')[1]:p.scope.startsWith('tennis:')?'tennis/'+p.scope.split(':')[1]:adapters[p.scope])}
 function readAll(dir){if(!fs.existsSync(dir))return [];return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?readAll(path.join(dir,d.name)):d.name.endsWith('.json')?A.read(path.join(dir,d.name),[]):[])}
-function numeric(v){if(v==null||v===''||typeof v==='boolean')return null;const n=Number(typeof v==='object'?v.value:v);return finite(n)?n:null}
+function numeric(v){if(v==null||v===''||typeof v==='boolean')return null;const raw=typeof v==='object'?v.value??v.displayValue:v;if(raw==null||raw===''||typeof raw==='boolean')return null;const n=Number(raw);return finite(n)?n:null}
 function soccerRegulationProof(c,e){
  const status=c.status||e.status||{},state=status.type||{},period=Number(status.period),desc=[state.name,state.description,state.detail,state.shortDetail].filter(Boolean).join(' ');
  if(state.completed!==true||period!==2||/extra.time|after.extra|penalt|shootout|aet|status_final_(?:et|pk)|\b(?:ET|PK|PSO)\b/i.test(desc)||!(c.competitors||[]).every(x=>x.shootoutScore==null||Number(x.shootoutScore)===0))return false;
@@ -108,13 +108,13 @@ function report(predictions,results,now=Date.now()){
 }
 async function json(url){const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
 async function main(){
- const predictions=readAll(path.join(A.root,'predictions')),results=readAll(path.join(A.root,'results')),settled=new Set(results.map(r=>r.id)),now=Date.now(),pending=predictions.filter(p=>!settled.has(p.id)&&stamp(p.kickoff)<now&&stamp(p.kickoff)>now-45*DAY),groups=new Map();
+ const predictions=readAll(path.join(A.root,'predictions')),results=readAll(path.join(A.root,'results')),settled=new Set(results.map(r=>r.id)),now=Date.now(),pending=predictions.filter(p=>!settled.has(p.id)&&finite(stamp(p.kickoff))&&stamp(p.kickoff)<now&&stamp(p.capturedAt)<stamp(p.kickoff)),groups=new Map();
  for(const p of pending){const sport=sourcePath(p);if(!sport)continue;const day=A.dateKey(p.kickoff),key=sport+'|'+day;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}
- let count=0;
- for(const [key,picks] of groups){const [sport,day]=key.split('|'),utc=Date.UTC(+day.slice(0,4),+day.slice(4,6)-1,+day.slice(6,8)),dates=[day,code(utc+DAY)],boards=[];
-  for(const d of dates){const url=BASE+sport+'/scoreboard?dates='+d+'&limit=500'+(sport==='football/college-football'?'&groups=80':'');try{boards.push({data:await json(url),url})}catch(_){}}
+ let count=0;const attemptsFile=path.join(A.root,'settlement-attempts.json'),attempts=A.read(attemptsFile,{}).groups||{},ordered=[...groups].sort(([a],[b])=>(stamp(attempts[a]?.at)||0)-(stamp(attempts[b]?.at)||0)||a.localeCompare(b));
+ for(const [key,picks] of ordered.slice(0,48)){const [sport,day]=key.split('|'),utc=Date.UTC(+day.slice(0,4),+day.slice(4,6)-1,+day.slice(6,8)),dates=[day,code(utc+DAY)],boards=[];
+  for(const d of dates){const url=BASE+sport+'/scoreboard?dates='+d+'&limit=500'+(sport==='football/college-football'?'&groups=80':sport==='basketball/mens-college-basketball'?'&groups=50':'');try{boards.push({data:await json(url),url})}catch(_){}}
   if(sport.startsWith('mma/')||sport.startsWith('tennis/')){const url=BASE+sport+'/scoreboard?dates='+dates.join('-')+'&limit=500';try{boards.push({data:await json(url),url})}catch(_){}}
-  const summaries=new Map(),byFile=new Map();
+  attempts[key]={at:new Date(now).toISOString(),requested:picks.length,successfulBoards:boards.length};const summaries=new Map(),byFile=new Map();
   for(const p of picks){const result=finalFrom(p,boards,now);if(!result)continue;
    let summary=null;if(reviewMetrics[p.scope.split(':')[0]]&&result.status!=='void' ){
     if(!summaries.has(p.eventId)){const url=BASE+sport+'/summary?event='+encodeURIComponent(p.eventId);try{summaries.set(p.eventId,await json(url))}catch(_){summaries.set(p.eventId,null)}}summary=summaries.get(p.eventId);
@@ -124,7 +124,7 @@ async function main(){
   }
   for(const [file,rows] of byFile)A.write(file,rows);
  }
- A.write(path.join(A.root,'report.json'),report(predictions,results,now));
+ A.write(attemptsFile,{generatedAt:new Date(now).toISOString(),groups:attempts});A.write(path.join(A.root,'report.json'),report(predictions,results,now));
  // V4.2.28: dedicated postgame diagnosis workflow consumes immutable results.
  A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
 }
