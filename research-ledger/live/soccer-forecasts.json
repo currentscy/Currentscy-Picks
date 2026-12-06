@@ -480,5 +480,52 @@
         "text": "Substitution, FC Cincinnati. Tom Barlow replaces Evander because of an injury."
       }
     ]
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-mls:401937455:8d58e2d7d26305884547ed63",
+    "gameKey": "soccer-mls:401937455",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 58,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 0,
+      "home": 0
+    },
+    "outcomeModel": {
+      "away": 0.2451,
+      "draw": 0.4282,
+      "home": 0.3267,
+      "mostLikelyScore": {
+        "away": 0,
+        "home": 0
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-06T18:29:19.268540Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.513,
+      "home": 0.64
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "8d58e2d7d26305884547ed637a80580d3ac88f2c0fff4ea28329c1c590421eca",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937455",
+    "triggerEvents": [
+      {
+        "eventId": "56166075",
+        "kind": "substitution",
+        "minute": 23,
+        "player": "Evander because of an injury",
+        "playerId": null,
+        "reason": "injury-explicit-in-source",
+        "sourceEventId": "56166075",
+        "teamId": "18267",
+        "text": "Substitution, FC Cincinnati. Tom Barlow replaces Evander because of an injury."
+      }
+    ]
   }
 ]
