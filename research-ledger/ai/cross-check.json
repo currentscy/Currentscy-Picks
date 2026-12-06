@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T17:22:57.381987+00:00",
+  "generatedAt": "2026-12-06T18:19:09.812050+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, though the evaluation summary shows 269 saved forecasts with only 220 scored baseline predictions and 0 scored candidate predictions, indicating a tracking discrepancy or unfinalized outcomes for 49 games.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, lineup, or injury data fields whatsoever. \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in a paired sample size of zero (`pairedSample: 0`), which prevents any comparative calibration assessment between baseline and candidate models.\n    *   Both sports tracked (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly marked as `promotionEligible: false`."
+      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, though the evaluation summary shows 49 unscored predictions out of 269 saved forecasts, and 0 scored candidate predictions.\n*   **Missing Lineup / Injury Data:** The evidence contains zero references, fields, or metadata regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline:* There are 220 scored baseline predictions, but 0 scored candidate predictions (`scoredCandidatePredictions: 0`, `pairedSample: 0`), preventing any comparative calibration or tracking of candidate model performance.\n    *   *Volume & Promotion:* Both sports leagues tracked (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly marked as `promotionEligible: false`, indicating insufficient sample sizes or criteria thresholds met for model promotion or robust probability calibration."
     },
     "groq": {
       "status": "error",
