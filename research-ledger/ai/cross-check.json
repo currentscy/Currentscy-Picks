@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T23:05:33.497665+00:00",
+  "generatedAt": "2026-12-06T23:49:33.549335+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit of the sports forecast data:\n\n*   **Factual Inconsistencies:** None can be verified from the data provided, as no actual game outcomes, team names, or final scores are included in the evidence.\n*   **Missing Lineup and Injury Data:** The evidence contains zero data regarding player lineups, injuries, roster statuses, or team context. Only game keys, timestamps, and mathematical probabilities are listed.\n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The candidate model has scored 0 predictions (`scoredCandidatePredictions: 0`, `pairedSample: 0`), meaning no comparative calibration between the baseline and a candidate model can be performed.\n    *   *Sample Discrepancies:* Out of 269 valid pregame predictions, only 229 have scored final outcomes, leaving 40 unscored predictions. \n    *   *Sport Distribution Imbalance:* The sample size is heavily skewed toward NHL ($n=118$) and NBA ($n=104$), with NFL severely underrepresented ($n=7$), making system-wide calibration unreliable across different sports."
+      "analysis": "Based strictly on the provided evidence, here is the audit of the sports forecast data:\n\n* **Missing Lineup/Injury Data:** The evidence contains zero references, fields, or metrics regarding player lineups, active rosters, or injury reports. \n* **Factual Inconsistencies:** The dataset exhibits a structural contradiction between the total saved pregame predictions ($N=269$) and the sum of sport-specific samples provided in `learningBySport` ($\\text{NBA: } 104 + \\text{NFL: } 7 + \\text{NHL: } 118 = 229$). This leaves a discrepancy of 40 records unaccounted for across the listed sports. Additionally, while `scoredBaselinePredictions` is 229, `scoredCandidatePredictions` is 0, meaning zero candidate models have been evaluated alongside the baseline.\n* **Calibration Issues:** The evidence lacks calibration metrics (such as Brier scores, log-loss, or reliability curves) to assess whether the baseline probabilities (e.g., 0.712, 0.655, 0.546) accurately reflect actual historical win frequencies. Furthermore, 40 predictions are explicitly classified as \"unscoredPredictions,\" and the paired sample size is 0, preventing any comparative calibration analysis."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. outcomes** | 269 forecasts saved, 229 final outcomes recorded. | 40 predictions remain unscored (matches `unscoredPredictions: 40`). No evidence of data loss beyond this gap. |\n| **Evaluation summary** | `scoredBaselinePredictions: 229`, `scoredCandidatePredictions: 0`, `pairedSample: 0`. | Baseline predictions have been evaluated, but candidate predictions have not. No direct comparison or calibration assessment can be performed. |\n| **Recent forecasts** | 5 entries: 3 NHL, 2 NBA. All include only `baselineProbability`; no candidate probability or outcome. | Missing outcome data for these recent entries; cannot verify accuracy or calibration. |\n| **Lineup/ injury data** | None provided in the evidence. | Unable to assess the impact of player availability on predictions. |\n| **Sport\u2011specific counts** | NBA: 104, NFL: 7, NHL: 118 predictions. | The recent forecast list reflects a subset of these totals (3 NHL, 2 NBA). No NFL entries in the recent list."
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
