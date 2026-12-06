@@ -10,3 +10,14 @@ test('unsettled and nonbinary contracts do not count as hits or misses',()=>{con
 test('later statistical evidence reconciles prior unverified contract stat status',()=>{const v=A.report([b],[r],[{...m[0],statStatus:'unverified'}],now).sports.nba;assert.equal(v.market.comparable,1);assert.equal(v.market.disagreements,1)});
 test('empty sample never implies 0% or 100%; report is read only',()=>{const q=A.report([],[],[],now),html=U.renderParlayAudit(q,'nfl');assert.equal(q.sports.nfl.statAccuracy,null);assert.match(html,/No results/);assert.doesNotMatch(html,/100\.0%/);assert.equal(q.comboProbabilityVerified,false)});
 test('missing correlation remains unresolved, not independent',()=>{const a={gameId:'g',playerId:'p',teamId:'a',metric:'pts',line:10,direction:'over'},z=P.dependencySummary([a,{...a,playerId:'q'}]);assert.equal(z.pairs,1);assert.equal(z.estimablePairs,0);assert.equal(z.unresolvedPairs,1)});
+
+test('valid negative football yardage grades a threshold rather than becoming a missing result',()=>{
+ const p={...legs[0],key:'g:p0:rushYds:10:under',metric:'rushYds',direction:'under'};
+ assert.equal(A.stat(b,p,{...r,legs:[{...r.legs[0],key:p.key,actual:-2,status:'hit'}]},now),'hit');
+});
+test('archive publisher reads actual immutable files and writes a report without a network call',()=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'parlay-audit-'));
+ try{for(const [kind,rows] of [['predictions',[b]],['results',[r]],['market-results',m]]){const d=path.join(dir,kind,'nba');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'g.json'),JSON.stringify(rows))}
+ const q=A.publishArchive(dir,now);assert.equal(q.sports.nba.statHits,9);assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'parlay-audit.json'),'utf8')),q);
+ }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});

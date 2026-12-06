@@ -181,7 +181,8 @@ async function run(){
   result.modelAccuracyVerified=accuracyUI.text===expectedAccuracy&&page.text.includes('calibration-ui.js?v=448')&&published.replayVersion==='weekly-walk-forward-v447'&&result.modelAccuracy.checked&&all.length===18&&weekly>=monthly&&html.includes('Advanced Model Analysis')&&html.includes('Actual archived prediction accuracy')&&html.includes('Premier League')&&html.includes('Historical simulation');
  }catch(e){result.modelAccuracyVerified=false;result.modelAccuracy={error:String(e)}}
  try{
- const audit=await readJSON('research-ledger/matchup-decisions/parlay-audit.json'),root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};
+ let audit;for(let attempt=0;attempt<5;attempt++){try{audit=await readJSON('research-ledger/matchup-decisions/parlay-audit.json');if(audit.version==='parlay-audit-v448')break}catch(e){if(attempt===4)throw e}if(attempt<4)await pause(5000)}
+ const root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};
  new Function('window',accuracyUI.text)(root);
  const html=root.CurrentscyCalibrationUI.renderParlayAudit(audit,'nba'),all=Object.values(audit.sports||{});
  result.parlayAudit={version:audit.version,sports:audit.sports};

@@ -1,0 +1,40 @@
+name: V4.4.8 archived parlay audit release
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/parlay-audit-v448.cjs'
+      - 'scripts/parlay-audit-v448.test.cjs'
+      - '.github/workflows/parlay-audit-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: parlay-audit-release
+  cancel-in-progress: false
+jobs:
+  verify-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: node scripts/parlay-audit-v448.cjs
+      - run: python3 scripts/publish-research-ledger.py
+      - name: Request existing Pages rebuild
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status' || echo "::warning::Pages rebuild request unavailable"
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.4.8.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.4.8-Backup
+          path: Currentscy-Picks-V4.4.8.zip
+      - name: Verify published V4.4.8 and report
+        run: node scripts/v376-live-site-check.mjs
