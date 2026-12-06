@@ -20,17 +20,17 @@
       "gameKey": "soccer-england:401878748",
       "league": "eng.1",
       "live": true,
-      "minute": 31,
-      "observedAt": "2026-12-06T14:30:54.708430Z",
+      "minute": 55,
+      "observedAt": "2026-12-06T15:19:48.726869Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878748",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "366",
           "name": "Sunderland",
-          "score": 0
+          "score": 1
         },
         "home": {
           "id": "361",
@@ -76,17 +76,61 @@
           "sourceEventId": "56145561",
           "teamId": "370",
           "text": "Goal! Everton 1, Fulham 1. Hugo Larsson (Fulham) right footed shot from the centre of the box to the centre of the goal. Assisted by Rodrigo Muniz."
+        },
+        {
+          "eventId": "56146135",
+          "kind": "substitution",
+          "minute": 30,
+          "player": "Hugo Larsson because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56146135",
+          "teamId": "370",
+          "text": "Substitution, Fulham. Josh King replaces Hugo Larsson because of an injury."
+        },
+        {
+          "eventId": "56151637",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Josh King",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56151637",
+          "teamId": "370",
+          "text": "Substitution, Fulham. Tom Cairney replaces Josh King."
+        },
+        {
+          "eventId": "56151814",
+          "kind": "substitution",
+          "minute": 59,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56151814",
+          "teamId": "370",
+          "text": "Kenny Tete (Fulham) Substitution at 59'"
+        },
+        {
+          "eventId": "56151815",
+          "kind": "substitution",
+          "minute": 59,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56151815",
+          "teamId": "370",
+          "text": "Alex Iwobi (Fulham) Substitution at 59'"
         }
       ],
       "gameKey": "soccer-england:401879212",
       "league": "eng.1",
       "live": true,
-      "minute": 30,
-      "observedAt": "2026-12-06T14:30:54.708430Z",
+      "minute": 61,
+      "observedAt": "2026-12-06T15:19:48.726869Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879212",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "370",
@@ -126,26 +170,87 @@
           "sourceEventId": "56145697",
           "teamId": "170",
           "text": "Substitution, Troyes. Anis Ouzenadji replaces Ismaël Boura because of an injury."
+        },
+        {
+          "eventId": "56149761",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Alejandro Gomes Rodríguez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56149761",
+          "teamId": "167",
+          "text": "Substitution, Lyon. Rémi Himbert replaces Alejandro Gomes Rodríguez."
+        },
+        {
+          "eventId": "56150305",
+          "kind": "goal",
+          "minute": 49,
+          "player": "Rémi Himbert",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56150305",
+          "teamId": "167",
+          "text": "Goal! Troyes 0, Lyon 2. Rémi Himbert (Lyon) header from very close range to the bottom right corner. Assisted by Keito Nakamura."
         }
       ],
       "gameKey": "soccer-france:401876377",
       "league": "fra.1",
       "live": true,
-      "minute": 31,
-      "observedAt": "2026-12-06T14:30:54.708430Z",
+      "minute": 60,
+      "observedAt": "2026-12-06T15:19:48.726869Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876377",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "167",
           "name": "Lyon",
-          "score": 1
+          "score": 2
         },
         "home": {
           "id": "170",
           "name": "Troyes",
+          "score": 0
+        }
+      }
+    },
+    "soccer-germany:401884711": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884711",
+      "events": [
+        {
+          "eventId": "56148702",
+          "kind": "goal",
+          "minute": 19,
+          "player": "Serhou Guirassy",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56148702",
+          "teamId": "124",
+          "text": "Goal! Schalke 04 0, Borussia Dortmund 1. Serhou Guirassy (Borussia Dortmund) right footed shot from the centre of the box to the centre of the goal. Assisted by Maximilian Beier."
+        }
+      ],
+      "gameKey": "soccer-germany:401884711",
+      "league": "ger.1",
+      "live": true,
+      "minute": 45,
+      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "scheduledStart": "2026-12-06T14:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884711",
+      "status": "STATUS_HALFTIME",
+      "teams": {
+        "away": {
+          "id": "124",
+          "name": "Borussia Dortmund",
+          "score": 1
+        },
+        "home": {
+          "id": "133",
+          "name": "Schalke 04",
           "score": 0
         }
       }
@@ -165,17 +270,50 @@
           "sourceEventId": "56145930",
           "teamId": "105",
           "text": "Goal! Lazio 0, Atalanta 2. Nikola Krstovic (Atalanta) header from very close range to the top right corner. Assisted by Raoul Bellanova with a cross."
+        },
+        {
+          "eventId": "56146905",
+          "kind": "goal",
+          "minute": 35,
+          "player": "Romano Floriani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56146905",
+          "teamId": "112",
+          "text": "Goal! Lazio 1, Atalanta 2. Romano Floriani Mussolini (Lazio) right footed shot from the right side of the box to the bottom left corner. Assisted by Fisayo Dele-Bashiru."
+        },
+        {
+          "eventId": "56149673",
+          "kind": "goal",
+          "minute": 46,
+          "player": "Mattia Zaccagni",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56149673",
+          "teamId": "112",
+          "text": "Goal! Lazio 2, Atalanta 2. Mattia Zaccagni (Lazio) right footed shot from very close range to the bottom left corner. Assisted by Tijjani Noslin with a cross."
+        },
+        {
+          "eventId": "56151691",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Charles De Ketelaere",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56151691",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Jonathan Rowe replaces Charles De Ketelaere."
         }
       ],
       "gameKey": "soccer-italy:401875029",
       "league": "ita.1",
       "live": true,
-      "minute": 30,
-      "observedAt": "2026-12-06T14:30:54.708430Z",
+      "minute": 62,
+      "observedAt": "2026-12-06T15:19:48.726869Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875029",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "105",
@@ -185,12 +323,12 @@
         "home": {
           "id": "112",
           "name": "Lazio",
-          "score": 0
+          "score": 2
         }
       }
     },
     "soccer-spain:401882781": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882781",
       "events": [
@@ -237,17 +375,94 @@
           "sourceEventId": "56145136",
           "teamId": "3751",
           "text": "Substitution, Elche. Grady Diangana replaces Lucas Cepeda."
+        },
+        {
+          "eventId": "56146200",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Rubén García",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56146200",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Romain Del Castillo replaces Rubén García."
+        },
+        {
+          "eventId": "56146351",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Martim Neto",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56146351",
+          "teamId": "3751",
+          "text": "Substitution, Elche. Ezequiel Ponce replaces Martim Neto."
+        },
+        {
+          "eventId": "56146352",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Ante Budimir",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56146352",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Raúl García replaces Ante Budimir."
+        },
+        {
+          "eventId": "56147241",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Raúl Moro",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56147241",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Kike Barja replaces Raúl Moro."
+        },
+        {
+          "eventId": "56147591",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Gonzalo Villar",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56147591",
+          "teamId": "3751",
+          "text": "Substitution, Elche. Marc Aguado replaces Gonzalo Villar."
+        },
+        {
+          "eventId": "56147765",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Federico Redondo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56147765",
+          "teamId": "3751",
+          "text": "Substitution, Elche. Josan replaces Federico Redondo."
+        },
+        {
+          "eventId": "56147996",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Aimar Oroz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56147996",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Asier Osambela replaces Aimar Oroz."
         }
       ],
       "gameKey": "soccer-spain:401882781",
       "league": "esp.1",
-      "live": true,
-      "minute": 73,
-      "observedAt": "2026-12-06T14:30:54.708430Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T15:19:48.726869Z",
       "scheduledStart": "2026-12-06T13:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882781",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "3751",
@@ -260,7 +475,34 @@
           "score": 2
         }
       }
+    },
+    "soccer-spain:401882785": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401882785",
+      "events": [],
+      "gameKey": "soccer-spain:401882785",
+      "league": "esp.1",
+      "live": true,
+      "minute": 3,
+      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "scheduledStart": "2026-12-06T15:15Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882785",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "86",
+          "name": "Real Madrid",
+          "score": 0
+        },
+        "home": {
+          "id": "93",
+          "name": "Athletic Club",
+          "score": 0
+        }
+      }
     }
   },
-  "generatedAt": "2026-12-06T14:30:54.708430Z"
+  "generatedAt": "2026-12-06T15:19:48.726869Z"
 }
