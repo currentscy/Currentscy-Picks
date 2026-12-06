@@ -18,15 +18,16 @@ async function run(){
  const revisionBlocks=[['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
- let page,client,reviews;
+ let page,client,reviews,accuracyUI;
+ const expectedAccuracy=readFileSync('calibration-ui.js','utf8');
  for(let attempt=1;attempt<=9;attempt++){
-  [page,client,reviews]=await Promise.all([
+  [page,client,reviews,accuracyUI]=await Promise.all([
    get(website+'index.html?verify='+Date.now()),get(website+'research-ledger-bridge.js'),
-   get(website+'research-ledger/ai/game-reviews.json')
+   get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=447&verify='+Date.now())
   ]);
   if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
-     reviews.status===200&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
+     reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
  }
  let review=null;
@@ -171,8 +172,16 @@ async function run(){
   result.matchRecentForm={expected,actual,teams:fixture.competitors.map(c=>c.team.displayName),rows:(sample.match(/class="prediction-form-row"/g)||[]).length};
   result.compactTrendsVerified=expected.every((v,i)=>v.length===5&&v===actual[i])&&result.matchRecentForm.rows===2&&sample.includes('Last 5 games')&&!page.text.includes('function trendsSportPage(')&&page.text.includes("view.querySelectorAll('[data-stab=\"Trends\"]').forEach(b=>b.remove())")&&page.text.includes('+predictionRecentForm(sp,g)+predictionExtras(sp,g,p,e)');
  }catch(e){result.compactTrendsVerified=false;result.matchRecentForm={error:String(e)}}
+ try{
+  const published=await readJSON('research-ledger/calibration/report.json'),root={CurrentscyCalibration:{VERSION:published.version}};
+  new Function('window',accuracyUI.text)(root);
+  const U=root.CurrentscyCalibrationUI,html=U.renderReport(published,null,'soccer',true,'eng.1');
+  const all=Object.values(published.historical||{}),weekly=all.reduce((n,x)=>n+x.walkForwardScored,0),monthly=all.reduce((n,x)=>n+x.previousMonthlyScored,0);
+  result.modelAccuracy={revision:published.replayVersion,weekly,monthly,fixed:published.totals.fixedReplay,scopes:all.length,checked:all.every(x=>x.fixedReplay?.n===x.eligibleReconstructed&&x.walkForwardScored<=x.eligibleReconstructed&&x.folds.every(f=>f.train>=100&&Date.parse(f.trainThrough)<Date.parse(f.start)))};
+  result.modelAccuracyVerified=accuracyUI.text===expectedAccuracy&&page.text.includes('calibration-ui.js?v=447')&&published.replayVersion==='weekly-walk-forward-v447'&&result.modelAccuracy.checked&&all.length===18&&weekly>=monthly&&html.includes('Advanced Model Analysis')&&html.includes('Actual archived prediction accuracy')&&html.includes('Premier League')&&html.includes('Historical simulation');
+ }catch(e){result.modelAccuracyVerified=false;result.modelAccuracy={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
- if(!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.modelAccuracyVerified||!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();

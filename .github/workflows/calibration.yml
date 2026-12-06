@@ -1,4 +1,4 @@
-name: V4.4.0 historical backtest and probability calibration
+name: V4.4.7 Model Accuracy and independent historical testing
 on:
   push:
     branches: [main]
@@ -41,3 +41,11 @@ jobs:
       - run: python -m unittest discover -s scripts -p test_publish_research.py
       - run: node scripts/publish-calibration.cjs
       - run: python scripts/publish-research-ledger.py
+      - name: Archive V4.4.7 source
+        if: github.event_name == 'push'
+        run: git archive --format=zip --output=Currentscy-Picks-V4.4.7.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: Currentscy-Picks-V4.4.7-Backup
+          path: Currentscy-Picks-V4.4.7.zip

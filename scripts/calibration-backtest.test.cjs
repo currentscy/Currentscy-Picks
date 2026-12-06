@@ -6,3 +6,18 @@ test('split excludes late observed outcomes',()=>{const rows=Array.from({length:
 test('frozen prospective gate, no retrospective activation; bad future results reject',()=>{const rows=Array.from({length:200},(_,i)=>row(i)),freeze=start+201*day,p={key:'g',version:C.VERSION,state:'prospective',id:'frozen',frozenAt:new Date(freeze).toISOString(),params:{intercept:-4,slope:8,reference:.5},usedGames:rows.map(x=>x.game),train:140,validation:C.comparison(Array.from({length:100},(_,i)=>({x:i<50?0:1,y:i<50?0:1})),{intercept:-4,slope:8,reference:.5})};assert.equal(C.step('g',rows,p,freeze+day).state,'prospective');const future=Array.from({length:50},(_,i)=>{const r=row(i+202);return {...r,y:1-r.y}});assert.equal(C.step('g',[...rows,...future],p,freeze+55*day).state,'rejected')});
 test('walk-forward embargo and no promotion',()=>{const v=B.walk(Array.from({length:240},(_,i)=>row(i)),300);assert.ok(v.walkForwardScored>0);assert.ok(v.folds.every(f=>Date.parse(f.trainThrough)<Date.parse(f.start)));assert.equal(v.productionEligible,false);assert.ok(v.coverage<1)});
 test('Elo never sees recent or future results',()=>{const v=B.elo([{id:'a',ids:['x','y'],start,outcome:'0'},{id:'b',ids:['x','y'],start:start+day,outcome:'1'},{id:'c',ids:['x','y'],start:start+3*day,outcome:'0'}]);assert.equal(v.get('a'),0);assert.equal(v.get('b'),0);assert.ok(v.get('c')<0)});
+
+test('weekly folds preserve 100 earlier observations, embargo, and no duplicate testing; fixed replay remains distinct',()=>{
+ const rows=Array.from({length:240},(_,i)=>({...row(i),observed:row(i).kickoff+2*day}));
+ const w=B.walk(rows,300),m=B.walk(rows,300,true);
+ assert.equal(w.fixedReplay.n,240);assert.equal(w.fixedReplay.hits,120);
+ assert.ok(w.walkForwardScored>=m.walkForwardScored);assert.ok(w.folds.every(f=>f.train>=100&&Date.parse(f.trainThrough)<Date.parse(f.start)));
+ assert.equal(w.folds.reduce((n,f)=>n+f.test,0),w.walkForwardScored);
+ assert.equal(B.walk(rows.slice(0,50),50).walkForwardScored,0);assert.equal(B.walk(rows.slice(0,50),50).fixedReplay.n,50);
+ assert.equal(w.pairedFixed.n,240);assert.equal(w.pairedFixed.delta,0);assert.equal(w.productionEligible,false);
+});
+test('same-week outcomes cannot train on one another; missing results remain missing',()=>{
+ const rows=Array.from({length:240},(_,i)=>row(i));const v=B.walk(rows,300);
+ for(const f of v.folds){const start=Date.parse(f.start);assert.equal(f.train,rows.filter(r=>r.kickoff<start&&r.observed<start).length)}
+ assert.equal(B.walk([],0).fixedReplay.accuracy,null);assert.equal(B.walk([],0).combined.accuracy,null);
+});

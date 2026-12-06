@@ -18,6 +18,8 @@ on:
       - 'research-ledger/live/soccer-forecasts.json'
       - 'research-ledger/live/soccer-latest.json'
       - 'research-ledger-bridge.js'
+      - 'calibration-ui.js'
+      - 'research-ledger/calibration/report.json'
       - 'scripts/v376-live-site-check.mjs'
       - '.github/workflows/v376-public-website-smoke.yml'
   workflow_dispatch:
@@ -40,10 +42,10 @@ jobs:
           import {readFileSync} from 'node:fs';
           import {appendFileSync} from 'node:fs';
           const read=async path=>{try{const r=await fetch('https://currentscy.github.io/Currentscy-Picks/'+path+'?revision='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(12000)});return r.ok?await r.text():''}catch{return ''}};
-          const [html,js]=await Promise.all([read('index.html'),read('soccer-research.js')]);
+          const [html,js,accuracy]=await Promise.all([read('index.html'),read('soccer-research.js'),read('calibration-ui.js')]);
           const extract=s=>s.slice(s.indexOf('async function trendFetchHistory('),s.indexOf('function trendLoadTeams('));
           const expected=readFileSync('index.html','utf8');
-          const stale=!html.includes(expected.match(/BUILD V[\d.]+/)?.[0]||'MISSING_BUILD')||!html.includes('function predictionRecentForm(')||extract(html)!==extract(expected)||js!==readFileSync('soccer-research.js','utf8');
+          const stale=!html.includes(expected.match(/BUILD V[\d.]+/)?.[0]||'MISSING_BUILD')||!html.includes('function predictionRecentForm(')||extract(html)!==extract(expected)||js!==readFileSync('soccer-research.js','utf8')||accuracy!==readFileSync('calibration-ui.js','utf8');
           console.log('Existing Pages source stale: '+stale);
           appendFileSync(process.env.GITHUB_ENV,'PAGES_STALE='+stale+'\n');
           NODE
