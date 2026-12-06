@@ -43,7 +43,7 @@ jobs:
           const [html,js]=await Promise.all([read('index.html'),read('soccer-research.js')]);
           const extract=s=>s.slice(s.indexOf('async function trendFetchHistory('),s.indexOf('function trendLoadTeams('));
           const expected=readFileSync('index.html','utf8');
-          const stale=!html.includes('BUILD V4.4.6')||!html.includes('function predictionRecentForm(')||extract(html)!==extract(expected)||js!==readFileSync('soccer-research.js','utf8');
+          const stale=!html.includes(expected.match(/BUILD V[\d.]+/)?.[0]||'MISSING_BUILD')||!html.includes('function predictionRecentForm(')||extract(html)!==extract(expected)||js!==readFileSync('soccer-research.js','utf8');
           console.log('Existing Pages source stale: '+stale);
           appendFileSync(process.env.GITHUB_ENV,'PAGES_STALE='+stale+'\n');
           NODE

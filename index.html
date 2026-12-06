@@ -642,7 +642,7 @@ async function buildForecasts(id,games,loadToken=0){
    }catch(e){failedDays.push(day)}
   }));
  }
- if((id!=='soccer'||loadToken===soccerLoadToken)&&(requestDay===null||requestDay===pacificDay(Date.now()))){if(!trendRecords.get(trendKey)?.historyOnly)trendRecords.set(trendKey,{records,failedDays:failedDays.length});if(trendActive(id))render();}
+ if(typeof window.document!=='undefined'&&(id!=='soccer'||loadToken===soccerLoadToken)&&(requestDay===null||requestDay===pacificDay(Date.now()))){if(!trendRecords.get(trendKey)?.historyOnly)trendRecords.set(trendKey,{records,failedDays:failedDays.length});if(trendActive(id))render();}
  const forecasts={};
  const driveCache=new Map();
  async function driveHistory(team,kickoff){

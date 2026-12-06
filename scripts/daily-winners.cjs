@@ -22,6 +22,7 @@ window.CURRENTSCY_INDIVIDUAL_POLICY=read('research-ledger/stabilization/individu
 const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:read('research-ledger/ufc/career.json',{}).fighters||[]};
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
 const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(id)','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection,forecasts:predictionCache};';
+// Headless model execution deliberately has no browser document or recent-form UI cache.
 function make(fetcher=globalThis.fetch,Clock=Date){
  const timed=(url,opts={})=>fetcher(url,{...opts,signal:opts.signal||AbortSignal.timeout(15000)});
  const evidenceJSON=async url=>{const day=weekly.pacificDate(Clock.now()),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');const res=await timed(url.replace(/dates=\d+-\d+/,'dates='+code(day)+'-'+code(day+86400000)));if(!res.ok)throw Error('HTTP '+res.status);return res.json()};
