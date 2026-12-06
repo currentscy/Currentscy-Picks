@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T02:41:55.302100+00:00",
+  "generatedAt": "2026-12-06T03:43:14.089014+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided text (data points and timestamps are internally consistent).\n*   **Missing Lineup/Injury Data:** The evidence contains no roster, lineup, or injury data whatsoever for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`). \n*   **Calibration Issues:** \n    *   **Unscored Candidate Predictions:** There are 0 scored candidate predictions and 0 paired samples, meaning model calibration (comparing predicted probabilities to actual outcomes) cannot be evaluated.\n    *   **Unscored Volume:** Out of 267 saved forecasts, 56 are currently unscored (`savedFinalOutcomes` is 211). \n    *   **Sport Promotion:** Both sports tracked (`nba` with $n=101$ and `nhl` with $n=110$) are explicitly marked as `promotionEligible: false`."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n* **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether the forecasts account for player availability.\n* **Factual Inconsistencies:** The evidence shows 267 saved pregame predictions and 217 scored baseline predictions, leaving 50 unscored predictions. However, the evaluation summary lists 0 scored candidate predictions and a paired sample of 0, meaning candidate models cannot be evaluated or compared against the baseline. Additionally, the dataset mixes two distinct sports (NBA: 102, NHL: 115) under general evaluation metrics without sport-specific segmentation in the summary.\n* **Calibration Issues:** \n    * **Zero Candidate Output:** With 0 scored candidate predictions and a paired sample size of 0, the candidate model's calibration is entirely untested.\n    * **Probability Distribution:** The baseline probabilities provided in `recentForecasts` (ranging from ~0.45 to ~0.71) lack corresponding outcome data or brier scores in the text, leaving calibration unverified for accuracy."
     },
     "groq": {
       "status": "error",
@@ -22,23 +22,23 @@
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 267,
-    "savedFinalOutcomes": 211,
+    "savedFinalOutcomes": 217,
     "evaluationSummary": {
       "gamesAvailable": 1803,
       "validPregamePredictions": 267,
-      "scoredBaselinePredictions": 211,
+      "scoredBaselinePredictions": 217,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 56,
+      "unscoredPredictions": 50,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 101,
+        "n": 102,
         "promotionEligible": false
       },
       "nhl": {
-        "n": 110,
+        "n": 115,
         "promotionEligible": false
       }
     },
