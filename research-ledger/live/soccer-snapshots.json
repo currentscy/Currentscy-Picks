@@ -71747,5 +71747,126 @@
         }
       }
     }
+  },
+  {
+    "observedAt": "2026-12-06T03:12:09.118745Z",
+    "snapshotId": "c8d5d079aa7907ccbc5c648dcab041c7229045883c5335f426069083b3b36f95",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=401931985",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [],
+      "gameKey": "soccer-mexico:401931985",
+      "league": "mex.1",
+      "live": true,
+      "minute": 10,
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "223",
+          "name": "Toluca",
+          "score": 0
+        },
+        "home": {
+          "id": "218",
+          "name": "Cruz Azul",
+          "score": 0
+        }
+      }
+    }
+  },
+  {
+    "observedAt": "2026-12-06T03:12:09.118745Z",
+    "snapshotId": "8a0e9253a8089a70cf5465d9761a47c4fe230489eb464f7443bce5b3371ba2f1",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937601",
+    "state": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56128453",
+          "kind": "goal",
+          "minute": 8,
+          "player": "Jack Harrison",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56128453",
+          "teamId": "189",
+          "text": "Goal! New England Revolution 1, Columbus Crew 0. Jack Harrison (New England Revolution) right footed shot from the centre of the box to the bottom right corner. Assisted by Dor Turgeman following a fast break."
+        },
+        {
+          "eventId": "56130632",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Ilay Feingold",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56130632",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Matt Polster replaces Ilay Feingold."
+        },
+        {
+          "eventId": "56130941",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Jack Harrison",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56130941",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Dániel Gazdag replaces Jack Harrison."
+        },
+        {
+          "eventId": "56130976",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Joshua Wynder",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56130976",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Mamadou Fofana replaces Joshua Wynder."
+        },
+        {
+          "eventId": "56130977",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Dylan Chambost",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56130977",
+          "teamId": "183",
+          "text": "Substitution, Columbus Crew. André Gomes replaces Dylan Chambost."
+        },
+        {
+          "eventId": "56131306",
+          "kind": "substitution",
+          "minute": 90,
+          "player": "Dor Turgeman",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56131306",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Jackson Yueill replaces Dor Turgeman."
+        }
+      ],
+      "gameKey": "soccer-mls:401937601",
+      "league": "usa.1",
+      "live": false,
+      "minute": 90,
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "183",
+          "name": "Columbus Crew",
+          "score": 1
+        },
+        "home": {
+          "id": "189",
+          "name": "New England Revolution",
+          "score": 2
+        }
+      }
+    }
   }
 ]

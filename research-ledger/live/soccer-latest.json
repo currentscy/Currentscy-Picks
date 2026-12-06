@@ -1,7 +1,34 @@
 {
   "games": {
-    "soccer-mls:401937601": {
+    "soccer-mexico:401931985": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401931985",
+      "events": [],
+      "gameKey": "soccer-mexico:401931985",
+      "league": "mex.1",
+      "live": true,
+      "minute": 10,
+      "observedAt": "2026-12-06T03:12:09.118745Z",
+      "scheduledStart": "2026-12-06T03:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=401931985",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "223",
+          "name": "Toluca",
+          "score": 0
+        },
+        "home": {
+          "id": "218",
+          "name": "Cruz Azul",
+          "score": 0
+        }
+      }
+    },
+    "soccer-mls:401937601": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401937601",
       "events": [
@@ -26,17 +53,61 @@
           "sourceEventId": "56130632",
           "teamId": "189",
           "text": "Substitution, New England Revolution. Matt Polster replaces Ilay Feingold."
+        },
+        {
+          "eventId": "56130941",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Jack Harrison",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56130941",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Dániel Gazdag replaces Jack Harrison."
+        },
+        {
+          "eventId": "56130976",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Joshua Wynder",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56130976",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Mamadou Fofana replaces Joshua Wynder."
+        },
+        {
+          "eventId": "56130977",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Dylan Chambost",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56130977",
+          "teamId": "183",
+          "text": "Substitution, Columbus Crew. André Gomes replaces Dylan Chambost."
+        },
+        {
+          "eventId": "56131306",
+          "kind": "substitution",
+          "minute": 90,
+          "player": "Dor Turgeman",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56131306",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Jackson Yueill replaces Dor Turgeman."
         }
       ],
       "gameKey": "soccer-mls:401937601",
       "league": "usa.1",
-      "live": true,
-      "minute": 69,
-      "observedAt": "2026-12-06T02:17:27.967317Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T03:12:09.118745Z",
       "scheduledStart": "2026-12-06T00:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937601",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "183",
@@ -46,10 +117,10 @@
         "home": {
           "id": "189",
           "name": "New England Revolution",
-          "score": 1
+          "score": 2
         }
       }
     }
   },
-  "generatedAt": "2026-12-06T02:17:27.967317Z"
+  "generatedAt": "2026-12-06T03:12:09.118745Z"
 }
