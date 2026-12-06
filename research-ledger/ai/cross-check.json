@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T10:54:28.338886+00:00",
+  "generatedAt": "2026-12-06T11:50:30.018477+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the text, as no external real-world game outcomes or facts are provided to cross-reference against the probabilities .\n*   **Missing Lineup/Injury Data:** The provided evidence is completely devoid of any roster, lineup, or injury data. There is no mention of player availability, which is entirely missing from the metadata and forecast records.\n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The evaluation summary shows `scoredCandidatePredictions: 0` and a `pairedSample: 0`, meaning no candidate model data is available to evaluate calibration against actual outcomes.\n    *   *Sample Discrepancy:* Out of 269 saved forecasts, only 220 have scored final outcomes (`scoredBaselinePredictions`), leaving 49 unscored predictions. \n    *   *Model Ineligibility:* Both sports tracked (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly marked as `promotionEligible: false`, indicating insufficient sample size or performance metrics to validate proper calibration."
+      "analysis": "Based on the provided evidence, here is a concise audit of the sports forecast data:\n\n*   **Factual Inconsistencies:** None directly observable from the metrics, though 49 predictions remain unscored out of 269 saved forecasts (leaving 220 scored final outcomes).\n*   **Missing Lineup/Injury Data:** The provided JSON payload contains zero injury reports, active rosters, or lineup data. There is no internal tracking or metadata showing whether player availability was factored into the baseline probabilities.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The candidate predictions have a count of 0 (`scoredCandidatePredictions: 0`), and the paired sample size is 0 (`pairedSample: 0`), indicating that comparative model evaluation or calibration testing against a baseline is currently non-functional.\n    *   **Promotion Eligibility:** Both sports tracked (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly marked as `promotionEligible: false`, indicating that sample sizes or calibration thresholds have not yet been met for production deployment."
     },
     "groq": {
       "status": "error",
