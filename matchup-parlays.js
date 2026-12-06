@@ -62,7 +62,7 @@ function jointHistory(legs){
  const maps=legs.map(histories),ids=[...maps[0].keys()].filter(id=>maps.every(x=>x.has(id)));
  return {commonGames:ids.length,hits:ids.length>=7?ids.filter(id=>maps.every(x=>x.get(id))).length:null,rate:ids.length>=7?ids.filter(id=>maps.every(x=>x.get(id))).length/ids.length:null,status:ids.length>=7?'observed joint history only':'insufficient common games; joint probability unverified'}
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false}){
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null}){
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[];
  for(const p of candidates||[]){
@@ -76,7 +76,8 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,tactical:tacticalContext(p,p.tacticalEvidence)});
  }
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
- pool.sort((a,b)=>b.confidence-a.confidence||b.context.adjustedHits/b.context.sample-a.context.adjustedHits/a.context.sample||b.observed-a.observed||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||Math.abs(a.line-a.context.projectedMean)-Math.abs(b.line-b.context.projectedMean)||a.line-b.line);
+ const ordering=x=>x.confidence*(selectionPolicy==='stress-quality-1.05-v1'&&x.selectionQuality?.stressRate>=.9?1.05:1);
+ pool.sort((a,b)=>ordering(b)-ordering(a)||b.context.adjustedHits/b.context.sample-a.context.adjustedHits/a.context.sample||b.observed-a.observed||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||Math.abs(a.line-a.context.projectedMean)-Math.abs(b.line-b.context.projectedMean)||a.line-b.line);
  const legs=[],byPlayer=new Map(),tickers=new Set();
  for(const p of pool.filter(p=>!pricedOnly||p.quote)){
   const prior=byPlayer.get(String(p.playerId))||[];
