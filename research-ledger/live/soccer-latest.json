@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-england:401878748": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401878748",
       "events": [
@@ -15,17 +15,83 @@
           "sourceEventId": "56145564",
           "teamId": "361",
           "text": "Substitution, Newcastle United. Amar Dedic replaces Tino Livramento because of an injury."
+        },
+        {
+          "eventId": "56153035",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Chemsdine Talbi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56153035",
+          "teamId": "366",
+          "text": "Substitution, Sunderland. Nilson Angulo replaces Chemsdine Talbi."
+        },
+        {
+          "eventId": "56153036",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Joe Willock",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56153036",
+          "teamId": "361",
+          "text": "Substitution, Newcastle United. Joelinton replaces Joe Willock."
+        },
+        {
+          "eventId": "56155406",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Jacob Ramsey",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155406",
+          "teamId": "361",
+          "text": "Substitution, Newcastle United. Nico González replaces Jacob Ramsey."
+        },
+        {
+          "eventId": "56155521",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "William Osula",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155521",
+          "teamId": "361",
+          "text": "Substitution, Newcastle United. Matias Fernandez-Pardo replaces William Osula."
+        },
+        {
+          "eventId": "56155522",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Anthony Elanga",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155522",
+          "teamId": "361",
+          "text": "Substitution, Newcastle United. Jacob Murphy replaces Anthony Elanga."
+        },
+        {
+          "eventId": "56155734",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Wilson Isidor",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155734",
+          "teamId": "366",
+          "text": "Substitution, Sunderland. Tymur Tutierov replaces Wilson Isidor."
         }
       ],
       "gameKey": "soccer-england:401878748",
       "league": "eng.1",
-      "live": true,
-      "minute": 55,
-      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T16:08:28.915472Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878748",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "366",
@@ -40,7 +106,7 @@
       }
     },
     "soccer-england:401879212": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401879212",
       "events": [
@@ -103,49 +169,93 @@
           "eventId": "56151814",
           "kind": "substitution",
           "minute": 59,
-          "player": null,
+          "player": "Timothy Castagne",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56151814",
           "teamId": "370",
-          "text": "Kenny Tete (Fulham) Substitution at 59'"
+          "text": "Substitution, Fulham. Kenny Tete replaces Timothy Castagne."
         },
         {
           "eventId": "56151815",
           "kind": "substitution",
           "minute": 59,
-          "player": null,
+          "player": "César Palacios",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56151815",
           "teamId": "370",
-          "text": "Alex Iwobi (Fulham) Substitution at 59'"
+          "text": "Substitution, Fulham. Alex Iwobi replaces César Palacios."
+        },
+        {
+          "eventId": "56152919",
+          "kind": "goal",
+          "minute": 68,
+          "player": "Kiernan Dewsbury-Hall",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56152919",
+          "teamId": "368",
+          "text": "Goal! Everton 2, Fulham 1. Kiernan Dewsbury-Hall (Everton) right footed shot from very close range to the centre of the goal."
+        },
+        {
+          "eventId": "56154917",
+          "kind": "goal",
+          "minute": 82,
+          "player": "Kenny Tete",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56154917",
+          "teamId": "370",
+          "text": "Goal! Everton 2, Fulham 2. Kenny Tete (Fulham) header from very close range to the high centre of the goal. Assisted by Shea Charles with a cross following a corner."
+        },
+        {
+          "eventId": "56155449",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Hayden Hackney",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155449",
+          "teamId": "368",
+          "text": "Substitution, Everton. Harrison Armstrong replaces Hayden Hackney."
+        },
+        {
+          "eventId": "56155661",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Tyler Dibling",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155661",
+          "teamId": "368",
+          "text": "Substitution, Everton. Tyrique George replaces Tyler Dibling."
         }
       ],
       "gameKey": "soccer-england:401879212",
       "league": "eng.1",
-      "live": true,
-      "minute": 61,
-      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T16:08:28.915472Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879212",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "370",
           "name": "Fulham",
-          "score": 1
+          "score": 2
         },
         "home": {
           "id": "368",
           "name": "Everton",
-          "score": 1
+          "score": 2
         }
       }
     },
     "soccer-france:401876377": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876377",
       "events": [
@@ -192,17 +302,94 @@
           "sourceEventId": "56150305",
           "teamId": "167",
           "text": "Goal! Troyes 0, Lyon 2. Rémi Himbert (Lyon) header from very close range to the bottom right corner. Assisted by Keito Nakamura."
+        },
+        {
+          "eventId": "56152370",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Timothé Nkada",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56152370",
+          "teamId": "170",
+          "text": "Substitution, Troyes. Hugo Picard replaces Timothé Nkada."
+        },
+        {
+          "eventId": "56152371",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Kandet Diawara",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56152371",
+          "teamId": "170",
+          "text": "Substitution, Troyes. Renaud Ripart replaces Kandet Diawara."
+        },
+        {
+          "eventId": "56153318",
+          "kind": "goal",
+          "minute": 71,
+          "player": "Lucas Maronnier",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56153318",
+          "teamId": "170",
+          "text": "Goal! Troyes 1, Lyon 2. Lucas Maronnier (Troyes) header from the centre of the box to the bottom right corner. Assisted by Anis Ouzenadji with a cross."
+        },
+        {
+          "eventId": "56154695",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Keito Nakamura",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56154695",
+          "teamId": "167",
+          "text": "Substitution, Lyon. Nicolás Tagliafico replaces Keito Nakamura."
+        },
+        {
+          "eventId": "56155115",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Renaud Ripart because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56155115",
+          "teamId": "170",
+          "text": "Substitution, Troyes. Christ Batola replaces Renaud Ripart because of an injury."
+        },
+        {
+          "eventId": "56155340",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Merwan Ifnaoui",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155340",
+          "teamId": "170",
+          "text": "Substitution, Troyes. Idrissa Soukouna replaces Merwan Ifnaoui."
+        },
+        {
+          "eventId": "56155883",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Ernest Nuamah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155883",
+          "teamId": "167",
+          "text": "Substitution, Lyon. Kaïl Boudache replaces Ernest Nuamah."
         }
       ],
       "gameKey": "soccer-france:401876377",
       "league": "fra.1",
-      "live": true,
-      "minute": 60,
-      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T16:08:28.915472Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876377",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "167",
@@ -212,7 +399,7 @@
         "home": {
           "id": "170",
           "name": "Troyes",
-          "score": 0
+          "score": 1
         }
       }
     },
@@ -231,17 +418,72 @@
           "sourceEventId": "56148702",
           "teamId": "124",
           "text": "Goal! Schalke 04 0, Borussia Dortmund 1. Serhou Guirassy (Borussia Dortmund) right footed shot from the centre of the box to the centre of the goal. Assisted by Maximilian Beier."
+        },
+        {
+          "eventId": "56153697",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Adil Aouchiche",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56153697",
+          "teamId": "133",
+          "text": "Substitution, Schalke 04. Hwang Hee-Chan replaces Adil Aouchiche."
+        },
+        {
+          "eventId": "56157206",
+          "kind": "substitution",
+          "minute": 69,
+          "player": "Jobe Bellingham",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56157206",
+          "teamId": "124",
+          "text": "Substitution, Borussia Dortmund. Marcel Sabitzer replaces Jobe Bellingham."
+        },
+        {
+          "eventId": "56157368",
+          "kind": "substitution",
+          "minute": 69,
+          "player": "Fábio Silva",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56157368",
+          "teamId": "124",
+          "text": "Substitution, Borussia Dortmund. Carney Chukwuemeka replaces Fábio Silva."
+        },
+        {
+          "eventId": "56157910",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Robin Gosens",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56157910",
+          "teamId": "133",
+          "text": "Substitution, Schalke 04. Adrian Gantenbein replaces Robin Gosens."
+        },
+        {
+          "eventId": "56157911",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Moussa Sylla",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56157911",
+          "teamId": "133",
+          "text": "Substitution, Schalke 04. Edin Dzeko replaces Moussa Sylla."
         }
       ],
       "gameKey": "soccer-germany:401884711",
       "league": "ger.1",
       "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "minute": 79,
+      "observedAt": "2026-12-06T16:08:28.915472Z",
       "scheduledStart": "2026-12-06T14:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884711",
-      "status": "STATUS_HALFTIME",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "124",
@@ -256,7 +498,7 @@
       }
     },
     "soccer-italy:401875029": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401875029",
       "events": [
@@ -303,17 +545,116 @@
           "sourceEventId": "56151691",
           "teamId": "105",
           "text": "Substitution, Atalanta. Jonathan Rowe replaces Charles De Ketelaere."
+        },
+        {
+          "eventId": "56152525",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Danilho Doekhi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56152525",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Diogo Leite replaces Danilho Doekhi."
+        },
+        {
+          "eventId": "56152526",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Tijjani Noslin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56152526",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Andrea Pinamonti replaces Tijjani Noslin."
+        },
+        {
+          "eventId": "56152649",
+          "kind": "substitution",
+          "minute": 68,
+          "player": "Nicola Zalewski because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56152649",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Éderson replaces Nicola Zalewski because of an injury."
+        },
+        {
+          "eventId": "56153437",
+          "kind": "red-card",
+          "minute": 74,
+          "player": "Fisayo Dele-Bashiru",
+          "playerId": "295515",
+          "reason": "unspecified",
+          "sourceEventId": "56153437",
+          "teamId": "112",
+          "text": "Fisayo Dele-Bashiru (Lazio) is shown the red card."
+        },
+        {
+          "eventId": "56153788",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Mattia Zaccagni",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56153788",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Nicolò Rovella replaces Mattia Zaccagni."
+        },
+        {
+          "eventId": "56153789",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Gustav Isaksen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56153789",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Matteo Cancellieri replaces Gustav Isaksen."
+        },
+        {
+          "eventId": "56154899",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Romano Floriani Mussolini",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56154899",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Manuel Lazzari replaces Romano Floriani Mussolini."
+        },
+        {
+          "eventId": "56155054",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Eljif Elmas",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155054",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Kamaldeen Sulemana replaces Eljif Elmas."
+        },
+        {
+          "eventId": "56155055",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Franck Kessie",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56155055",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Gianluca Gaetano replaces Franck Kessie."
         }
       ],
       "gameKey": "soccer-italy:401875029",
       "league": "ita.1",
-      "live": true,
-      "minute": 62,
-      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-06T16:08:28.915472Z",
       "scheduledStart": "2026-12-06T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875029",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "105",
@@ -327,169 +668,32 @@
         }
       }
     },
-    "soccer-spain:401882781": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401882781",
-      "events": [
-        {
-          "eventId": "56139775",
-          "kind": "goal",
-          "minute": 3,
-          "player": "Aimar Oroz",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56139775",
-          "teamId": "97",
-          "text": "Goal! Osasuna 1, Elche 0. Aimar Oroz (Osasuna) right footed shot from the left side of the six yard box to the centre of the goal. Assisted by Raúl Moro.Goal awarded following VAR Review."
-        },
-        {
-          "eventId": "56143404",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Lucas Torró",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56143404",
-          "teamId": "97",
-          "text": "Substitution, Osasuna. Iker Muñoz replaces Lucas Torró."
-        },
-        {
-          "eventId": "56145046",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Javi Morcillo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56145046",
-          "teamId": "3751",
-          "text": "Substitution, Elche. Thomas Lemar replaces Javi Morcillo."
-        },
-        {
-          "eventId": "56145136",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Lucas Cepeda",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56145136",
-          "teamId": "3751",
-          "text": "Substitution, Elche. Grady Diangana replaces Lucas Cepeda."
-        },
-        {
-          "eventId": "56146200",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Rubén García",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56146200",
-          "teamId": "97",
-          "text": "Substitution, Osasuna. Romain Del Castillo replaces Rubén García."
-        },
-        {
-          "eventId": "56146351",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Martim Neto",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56146351",
-          "teamId": "3751",
-          "text": "Substitution, Elche. Ezequiel Ponce replaces Martim Neto."
-        },
-        {
-          "eventId": "56146352",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Ante Budimir",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56146352",
-          "teamId": "97",
-          "text": "Substitution, Osasuna. Raúl García replaces Ante Budimir."
-        },
-        {
-          "eventId": "56147241",
-          "kind": "substitution",
-          "minute": 80,
-          "player": "Raúl Moro",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56147241",
-          "teamId": "97",
-          "text": "Substitution, Osasuna. Kike Barja replaces Raúl Moro."
-        },
-        {
-          "eventId": "56147591",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Gonzalo Villar",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56147591",
-          "teamId": "3751",
-          "text": "Substitution, Elche. Marc Aguado replaces Gonzalo Villar."
-        },
-        {
-          "eventId": "56147765",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Federico Redondo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56147765",
-          "teamId": "3751",
-          "text": "Substitution, Elche. Josan replaces Federico Redondo."
-        },
-        {
-          "eventId": "56147996",
-          "kind": "substitution",
-          "minute": 86,
-          "player": "Aimar Oroz",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56147996",
-          "teamId": "97",
-          "text": "Substitution, Osasuna. Asier Osambela replaces Aimar Oroz."
-        }
-      ],
-      "gameKey": "soccer-spain:401882781",
-      "league": "esp.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-06T15:19:48.726869Z",
-      "scheduledStart": "2026-12-06T13:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882781",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "3751",
-          "name": "Elche",
-          "score": 0
-        },
-        "home": {
-          "id": "97",
-          "name": "Osasuna",
-          "score": 2
-        }
-      }
-    },
     "soccer-spain:401882785": {
       "complete": false,
       "eventCoverage": "reported",
       "eventId": "401882785",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56156223",
+          "kind": "red-card",
+          "minute": 33,
+          "player": "Aurélien Tchouaméni",
+          "playerId": "265919",
+          "reason": "unspecified",
+          "sourceEventId": "56156223",
+          "teamId": "86",
+          "text": "Aurélien Tchouaméni (Real Madrid) is shown the red card."
+        }
+      ],
       "gameKey": "soccer-spain:401882785",
       "league": "esp.1",
       "live": true,
-      "minute": 3,
-      "observedAt": "2026-12-06T15:19:48.726869Z",
+      "minute": 45,
+      "observedAt": "2026-12-06T16:08:28.915472Z",
       "scheduledStart": "2026-12-06T15:15Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882785",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_HALFTIME",
       "teams": {
         "away": {
           "id": "86",
@@ -504,5 +708,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-06T15:19:48.726869Z"
+  "generatedAt": "2026-12-06T16:08:28.915472Z"
 }
