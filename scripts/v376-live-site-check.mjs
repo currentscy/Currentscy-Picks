@@ -15,7 +15,7 @@ async function get(url){
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function run(){
  const expectedHTML=readFileSync('index.html','utf8'),expectedVersion=expectedHTML.match(/BUILD (V[\d.]+)/)?.[1];
- const revisionBlocks=[['function trendCompareCard(','function trendsSportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.trend-card.panel{','</style>']];
+ const revisionBlocks=[['const TREND_PAGE_SIZE=','function sportPage('],['function bindTrendControls(','function render('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.trend-card.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
  let page,client,reviews;
@@ -154,8 +154,22 @@ async function run(){
   result.archivedNBAFixture={id:entry.id,away:p?.awayScore,home:p?.homeScore,capturedAt:p?.capturedAt,lateCaptureRejected:rejected};
   result.archivedNBAFixtureVerified=p?.awayScore===105&&p?.homeScore===107&&p.archived===true&&rejected;
  }catch(e){result.archivedNBAFixtureVerified=false;result.archivedNBAFixture={error:String(e)}}
+ // Test the actual deployed pagination and collapsed markup, including the Pacific midnight boundary.
+ try{
+  const pg=extract(page.text,'const TREND_PAGE_SIZE=','function trendsSportPage(');
+  const pd=page.text.slice(page.text.indexOf('function pacificDay('),page.text.indexOf('\n',page.text.indexOf('function pacificDay(')));
+  const api=new Function('esc','trendTeamKey','trendRecords','trendForm','trendSide',pd+'\n'+pg+';return {trendPageWindow,trendCompareCard,trendControls}')(String,x=>x,new Map(),()=>null,()=>'<div>History</div>');
+  const fixture={date:'2026-12-06T18:00:00Z',competitors:[{homeAway:'away',team:{id:'1',displayName:'Away'}},{homeAway:'home',team:{id:'2',displayName:'Home'}}]};
+  const games=Array.from({length:24},(_,i)=>({...fixture,id:String(i)}));games.push({...fixture,id:'late',date:'2026-12-07T07:30:00Z'},{...fixture,id:'next',date:'2026-12-07T08:30:00Z'});
+  const first=api.trendPageWindow(games),last=api.trendPageWindow(games,'20261206',4),next=api.trendPageWindow(games,'20261207',4);
+  const ids=new Set(Array.from({length:first.pages},(_,i)=>api.trendPageWindow(games,'20261206',i).visible).flat().map(g=>g.id));
+  const sports=['nfl','nba','ncaa','ncaab','nhl','mlb','soccer','tennis','ufc'];
+  const tested=sports.filter(id=>{const c=api.trendCompareCard({id},games[0]),o=api.trendCompareCard({id},games[0],true);return c.includes('data-trend-fixture="0">')&&o.includes('data-trend-fixture="0" open>')&&c.includes('data-game="0"')});
+  result.compactTrendsPagination={firstPage:first.visible.length,selectedDateFixtures:first.items.length,pages:first.pages,lastPage:last.visible.length,nextDate:next.day,nextDateFixtures:next.visible.length,reachable:ids.size,sports:tested};
+  result.compactTrendsVerified=first.visible.length===6&&first.items.length===25&&first.pages===5&&last.visible.length===1&&next.visible.length===1&&ids.size===25&&tested.length===9&&api.trendControls(first).includes('data-trend-page="1"')&&page.text.includes('if(other!==el)other.open=false');
+ }catch(e){result.compactTrendsVerified=false;result.compactTrendsPagination={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
- if(!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
