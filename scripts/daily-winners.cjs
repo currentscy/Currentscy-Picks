@@ -8,6 +8,7 @@ const window={CurrentscyWeeklyPicks:weekly,CurrentscyNCAADaily:D,CurrentscyEvent
 window.CurrentscyFixtureRecovery=require('../fixture-data-recovery.js');
 window.NFLMatchupIntelligence=require('../nfl-matchup-intelligence.js');
 window.NFLWinnerEvidence=require('../nfl-winner-evidence.js');
+window.CurrentscyLive450=require('../live-intelligence-v450.js');
 window.CurrentscySoccerEvidence=require('../soccer-evidence.js');
 window.CurrentscySoccerProductionLearning=require('../ai-core/soccer-production-learning.js');
 window.CurrentscyIndividualProductionLearning=require('../ai-core/individual-production-learning.js');

@@ -1,0 +1,44 @@
+name: V4.5.0 NFL live intelligence
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'live-intelligence-v450.js'
+      - 'live-intelligence-v450-ui.js'
+      - 'scripts/live-intelligence-v450.cjs'
+      - 'scripts/live-intelligence-v450.test.cjs'
+      - '.github/workflows/live-intelligence-v450.yml'
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-live-intelligence-v450
+  cancel-in-progress: false
+jobs:
+  verify-and-publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --check live-intelligence-v450-ui.js && node --check scripts/live-intelligence-v450.cjs
+      - run: node --test scripts/live-intelligence-v450.test.cjs scripts/nfl-winner-evidence.test.cjs scripts/pick-audit.test.cjs weekly-picks.test.cjs scripts/daily-winners.test.cjs
+      - run: python -m unittest discover -s scripts -p 'test_publish_research.py'
+      - run: node scripts/live-intelligence-v450.cjs
+      - run: python scripts/publish-research-ledger.py
+      - if: github.event_name == 'push'
+        run: git archive --format=zip --output=/tmp/Currentscy-Picks-V4.5.0.zip HEAD
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.5.0-backup
+          path: /tmp/Currentscy-Picks-V4.5.0.zip

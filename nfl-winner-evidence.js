@@ -6,12 +6,12 @@ function aliases(t){const names=[t.displayName,t.shortDisplayName,t.name,t.abbre
 function sideOf(n,s){const a=aliases(s.away).has(norm(n)),h=aliases(s.home).has(norm(n));return a===h?null:a?'away':'home'}
 function dateToken(d){const x=new Date(d);return String(x.getUTCFullYear()).slice(-2)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][x.getUTCMonth()]+String(x.getUTCDate()).padStart(2,'0')}
 function price(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return finite(n)&&n>=0&&n<=1?n:null}
-function marketFor(g,events,observedAt){const s=sides(g),at=ts(observedAt),kick=ts(g.date);if(!s||!finite(at)||at>=kick)return null;const matches=[];
+function marketFor(g,events,observedAt,live=false){const s=sides(g),at=ts(observedAt),kick=ts(g.date);if(!s||!finite(at)||!finite(kick)||(live?at<kick:at>=kick))return null;const matches=[];
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(kick)),part=k=>parts.find(x=>x.type===k)?.value,dates=[dateToken(kick),dateToken(Date.UTC(+part('year'),+part('month')-1,+part('day')))];
  for(const e of events||[]){if(e.series_ticker!=='KXNFLGAME'||!dates.some(x=>String(e.event_ticker).startsWith('KXNFLGAME-'+x)))continue;
  const pair=String(e.title||'').replace(/\s*[-–:]\s*(winner|game winner)$/i,'').replace(/\s+winner$/i,'').split(/\s+(?:vs\.?|at|@|v\.?)\s+/i);
  if(pair.length!==2||pair.some(x=>!sideOf(x,s))||sideOf(pair[0],s)===sideOf(pair[1],s)||e.markets?.length!==2)continue;
- const q={};let ok=true;for(const m of e.markets){const k=sideOf(m.yes_sub_title||m.subtitle,s),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=ts(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(u)&&(u>at||u>=kick))){ok=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
+ const q={};let ok=true;for(const m of e.markets){const k=sideOf(m.yes_sub_title||m.subtitle,s),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=ts(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(u)&&(u>at||(!live&&u>=kick)||(live&&at-u>12*60000)))){ok=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
  if(!ok||!q.away||!q.home)continue;const total=q.away.mid+q.home.mid;if(total<.85||total>1.15)continue;
  matches.push({eventTicker:e.event_ticker,source:'Kalshi public markets',observedAt,quotes:q,normalized:{away:q.away.mid/total,home:q.home.mid/total}});
  }return matches.length===1?matches[0]:null
