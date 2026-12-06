@@ -414,8 +414,8 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/events.js"></script>
 <script src="./nfl-game-learning.js"></script>
 <script src="./soccer-evidence.js?v=4218"></script>
-<script src="./soccer-research.js?v=443"></script>
-<script src="./soccer-game-learning.js?v=4431"></script>
+<script src="./soccer-research.js?v=4432"></script>
+<script src="./soccer-game-learning.js?v=4432"></script>
 <script src="./research-ledger-bridge.js"></script>
 <script src="./basketball-picks.js?v=4225"></script>
 <script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4226"></script>
@@ -1024,7 +1024,7 @@ async function trendFetchHistory(id,path,now=Date.now(),fetcher=fetch){
  const segments={nfl:4,ncaa:4,nba:4,ncaab:2,soccer:2,nhl:3,mlb:9}[id];
  const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
  const today=new Date(now);today.setUTCHours(0,0,0,0);
- const base=+today,step=['ncaa','ncaab'].includes(id)?1:7;
+ const base=+today,step=1;
  const readScore=x=>x===null||x===undefined||x===''?NaN:Number(x);
  async function read(offset){
   const end=base-offset*86400000,start=end-(step-1)*86400000;
