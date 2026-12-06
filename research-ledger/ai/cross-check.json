@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T05:44:08.145771+00:00",
+  "generatedAt": "2026-12-06T06:08:49.765923+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   The evaluation summary shows `scoredCandidatePredictions` at `0` and `pairedSample` at `0`, meaning no candidate models or paired comparisons are currently being evaluated against outcomes, despite having 220 scored baseline predictions.\n*   **Missing Lineup/Injury Data:** \n    *   The provided JSON payload contains zero player, lineup, or injury data fields. Therefore, it is entirely missing from the evidence.\n*   **Calibration Issues:** \n    *   Candidate calibration cannot be assessed because `scoredCandidatePredictions` is `0`. \n    *   For the baseline predictions, probabilities span a wide range (e.g., from ~0.45 to ~0.71 across the sample), but true statistical calibration (reliability) cannot be verified because the dataset lacks actual outcome results mapped directly to these specific forecast probabilities in the summary."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   The evaluation summary states there are \"0\" scored candidate predictions and a \"paired sample\" of 0, yet 220 final outcomes out of 267 saved forecasts are categorized as \"scoredBaselinePredictions,\" indicating a reliance solely on baseline metrics without candidate model evaluation data.\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence contains no roster, lineup, or injury data whatsoever for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`).\n*   **Calibration Issues:** \n    *   Both sports subsets (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly flagged as `\"promotionEligible\": false`. \n    *   Out of 1,803 available games, only 267 pregame predictions were generated, leaving 47 unscored predictions and a significant volume of unpredicted games, pointing to sample tracking gaps."
     },
     "groq": {
       "status": "error",
