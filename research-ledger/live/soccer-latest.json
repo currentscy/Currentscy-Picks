@@ -1,496 +1,98 @@
 {
   "games": {
-    "soccer-italy:401875006": {
-      "complete": true,
+    "soccer-france:401876383": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401875006",
-      "events": [
-        {
-          "eventId": "56164859",
-          "kind": "goal",
-          "minute": 17,
-          "player": "Christian Kabasele",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56164859",
-          "teamId": "111",
-          "text": "Own Goal by Christian Kabasele, Udinese. Juventus 1, Udinese 0."
+      "eventId": "401876383",
+      "events": [],
+      "gameKey": "soccer-france:401876383",
+      "league": "fra.1",
+      "live": true,
+      "minute": 38,
+      "observedAt": "2026-12-06T20:23:33.261921Z",
+      "scheduledStart": "2026-12-06T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876383",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "2502",
+          "name": "Nice",
+          "score": 0
         },
-        {
-          "eventId": "56169258",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Oier Zarraga",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56169258",
-          "teamId": "118",
-          "text": "Substitution, Udinese. Vakoun Bayo replaces Oier Zarraga."
-        },
-        {
-          "eventId": "56169769",
-          "kind": "goal",
-          "minute": 51,
-          "player": "Nick Woltemade",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56169769",
-          "teamId": "111",
-          "text": "Goal! Juventus 2, Udinese 0. Nick Woltemade (Juventus) right footed shot from the centre of the box to the top right corner. Assisted by Francisco Conceição."
-        },
-        {
-          "eventId": "56170755",
-          "kind": "substitution",
-          "minute": 61,
-          "player": "Hassane Kamara",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56170755",
-          "teamId": "118",
-          "text": "Substitution, Udinese. Juan Arizala replaces Hassane Kamara."
-        },
-        {
-          "eventId": "56170756",
-          "kind": "substitution",
-          "minute": 61,
-          "player": "Jesper Karlström",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56170756",
-          "teamId": "118",
-          "text": "Substitution, Udinese. David Alaba replaces Jesper Karlström."
-        },
-        {
-          "eventId": "56171352",
-          "kind": "substitution",
-          "minute": 70,
-          "player": "Andrea Cambiaso",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56171352",
-          "teamId": "111",
-          "text": "Substitution, Juventus. Federico Gatti replaces Andrea Cambiaso."
-        },
-        {
-          "eventId": "56171353",
-          "kind": "substitution",
-          "minute": 70,
-          "player": "Francisco Conceição",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56171353",
-          "teamId": "111",
-          "text": "Substitution, Juventus. Nico González replaces Francisco Conceição."
-        },
-        {
-          "eventId": "56171488",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Sandi Lovric",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56171488",
-          "teamId": "118",
-          "text": "Substitution, Udinese. Unai Gómez replaces Sandi Lovric."
-        },
-        {
-          "eventId": "56171662",
-          "kind": "goal",
-          "minute": 77,
-          "player": "Kerim Alajbegovic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56171662",
-          "teamId": "111",
-          "text": "Goal! Juventus 3, Udinese 0. Kerim Alajbegovic (Juventus) right footed shot from the left side of the box to the bottom right corner following a corner."
-        },
-        {
-          "eventId": "56171747",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Nick Woltemade",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56171747",
-          "teamId": "111",
-          "text": "Substitution, Juventus. Jérémie Boga replaces Nick Woltemade."
-        },
-        {
-          "eventId": "56171825",
-          "kind": "goal",
-          "minute": 80,
-          "player": "Jérémie Boga",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56171825",
-          "teamId": "111",
-          "text": "Goal! Juventus 4, Udinese 0. Jérémie Boga (Juventus) right footed shot from the centre of the box to the bottom left corner. Assisted by Bremer following a fast break."
-        },
-        {
-          "eventId": "56171917",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Mërgim Vojvoda",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56171917",
-          "teamId": "118",
-          "text": "Substitution, Udinese. Matteo Palma replaces Mërgim Vojvoda."
-        },
-        {
-          "eventId": "56172080",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Teun Koopmeiners",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172080",
-          "teamId": "111",
-          "text": "Substitution, Juventus. Pape Matar Sarr replaces Teun Koopmeiners."
-        },
-        {
-          "eventId": "56172081",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Kerim Alajbegovic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172081",
-          "teamId": "111",
-          "text": "Substitution, Juventus. Jeff Ekhator replaces Kerim Alajbegovic."
+        "home": {
+          "id": "176",
+          "name": "Marseille",
+          "score": 0
         }
-      ],
-      "gameKey": "soccer-italy:401875006",
+      }
+    },
+    "soccer-italy:401874995": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401874995",
+      "events": [],
+      "gameKey": "soccer-italy:401874995",
       "league": "ita.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-06T19:30:21.256522Z",
-      "scheduledStart": "2026-12-06T17:00Z",
+      "live": true,
+      "minute": 37,
+      "observedAt": "2026-12-06T20:23:33.261921Z",
+      "scheduledStart": "2026-12-06T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875006",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874995",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "118",
-          "name": "Udinese",
+          "id": "115",
+          "name": "Parma",
           "score": 0
         },
         "home": {
-          "id": "111",
-          "name": "Juventus",
-          "score": 4
+          "id": "103",
+          "name": "AC Milan",
+          "score": 0
         }
       }
     },
-    "soccer-mls:401937455": {
-      "complete": true,
+    "soccer-spain:401882784": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401937455",
+      "eventId": "401882784",
       "events": [
         {
-          "eventId": "56166075",
-          "kind": "substitution",
-          "minute": 23,
-          "player": "Evander because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56166075",
-          "teamId": "18267",
-          "text": "Substitution, FC Cincinnati. Tom Barlow replaces Evander because of an injury."
-        },
-        {
-          "eventId": "56171656",
+          "eventId": "56175827",
           "kind": "goal",
-          "minute": 64,
-          "player": "Allan Saint-Maximin",
+          "minute": 6,
+          "player": "Marc Pubill",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56171656",
-          "teamId": "21300",
-          "text": "Goal! Charlotte FC 1, FC Cincinnati 0. Allan Saint-Maximin (Charlotte FC) right footed shot from the centre of the box to the bottom right corner. Assisted by Liel Abada following a fast break."
-        },
-        {
-          "eventId": "56172100",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Djibril Diani",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172100",
-          "teamId": "21300",
-          "text": "Substitution, Charlotte FC. Abdoulaye Doucouré replaces Djibril Diani."
-        },
-        {
-          "eventId": "56172101",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Liel Abada",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172101",
-          "teamId": "21300",
-          "text": "Substitution, Charlotte FC. Rodolfo Aloko replaces Liel Abada."
-        },
-        {
-          "eventId": "56172155",
-          "kind": "red-card",
-          "minute": 72,
-          "player": "Julian Malatini",
-          "playerId": "309487",
-          "reason": "unspecified",
-          "sourceEventId": "56172155",
-          "teamId": "18267",
-          "text": "Second yellow card to Julián Malatini (FC Cincinnati) for a bad foul."
-        },
-        {
-          "eventId": "56172202",
-          "kind": "goal",
-          "minute": 74,
-          "player": "Rodolfo Aloko",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172202",
-          "teamId": "21300",
-          "text": "Goal! Charlotte FC 2, FC Cincinnati 0. Rodolfo Aloko (Charlotte FC) left footed shot from very close range to the high centre of the goal. Assisted by Morrison Agyemang with a headed pass following a set piece situation."
-        },
-        {
-          "eventId": "56172299",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "José Martínez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172299",
-          "teamId": "18267",
-          "text": "Substitution, FC Cincinnati. Gerardo Valenzuela replaces José Martínez."
-        },
-        {
-          "eventId": "56172300",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Kyle Smith",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172300",
-          "teamId": "18267",
-          "text": "Substitution, FC Cincinnati. Teenage Hadebe replaces Kyle Smith."
-        },
-        {
-          "eventId": "56172818",
-          "kind": "substitution",
-          "minute": 87,
-          "player": "Tyrell Malacia",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172818",
-          "teamId": "18267",
-          "text": "Substitution, FC Cincinnati. Bryan Ramírez replaces Tyrell Malacia."
-        },
-        {
-          "eventId": "56172819",
-          "kind": "substitution",
-          "minute": 87,
-          "player": "Pavel Bucha",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172819",
-          "teamId": "18267",
-          "text": "Substitution, FC Cincinnati. Ayoub Jabbari replaces Pavel Bucha."
-        },
-        {
-          "eventId": "56172848",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "David Schnegg",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172848",
-          "teamId": "21300",
-          "text": "Substitution, Charlotte FC. Harry Toffolo replaces David Schnegg."
-        },
-        {
-          "eventId": "56172849",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Nathan Byrne",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172849",
-          "teamId": "21300",
-          "text": "Substitution, Charlotte FC. Will Cleary replaces Nathan Byrne."
-        },
-        {
-          "eventId": "56172879",
-          "kind": "goal",
-          "minute": 89,
-          "player": "Pep Biel",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172879",
-          "teamId": "21300",
-          "text": "Goal! Charlotte FC 3, FC Cincinnati 0. Pep Biel (Charlotte FC) left footed shot from outside the box to the bottom left corner. Assisted by Allan Saint-Maximin."
-        },
-        {
-          "eventId": "56172960",
-          "kind": "substitution",
-          "minute": 90,
-          "player": "Allan Saint-Maximin",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172960",
-          "teamId": "21300",
-          "text": "Substitution, Charlotte FC. Tyger Smalls replaces Allan Saint-Maximin."
+          "sourceEventId": "56175827",
+          "teamId": "1068",
+          "text": "Goal! Atletico Madrid 1, Real Betis 0. Marc Pubill (Atletico Madrid) right footed shot from the right side of the six yard box to the top left corner. Assisted by Lee Kang-In with a cross following a corner."
         }
       ],
-      "gameKey": "soccer-mls:401937455",
-      "league": "usa.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-06T19:30:21.256522Z",
-      "scheduledStart": "2026-12-06T17:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937455",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "18267",
-          "name": "FC Cincinnati",
-          "score": 1
-        },
-        "home": {
-          "id": "21300",
-          "name": "Charlotte FC",
-          "score": 3
-        }
-      }
-    },
-    "soccer-spain:401882782": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401882782",
-      "events": [
-        {
-          "eventId": "56172833",
-          "kind": "goal",
-          "minute": 68,
-          "player": "Arnaut Danjuma",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56172833",
-          "teamId": "94",
-          "text": "Goal! Getafe 0, Valencia 2. Arnaut Danjuma (Valencia) right footed shot from the centre of the box to the bottom right corner. Assisted by Javi Guerra."
-        },
-        {
-          "eventId": "56173173",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Filip Ugrinic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173173",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Aaron Mayol replaces Filip Ugrinic."
-        },
-        {
-          "eventId": "56173270",
-          "kind": "goal",
-          "minute": 78,
-          "player": "Arnaut Danjuma",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173270",
-          "teamId": "94",
-          "text": "Goal! Getafe 0, Valencia 3. Arnaut Danjuma (Valencia) right footed shot from very close range to the bottom left corner. Assisted by Javi Guerra following a fast break."
-        },
-        {
-          "eventId": "56173425",
-          "kind": "substitution",
-          "minute": 82,
-          "player": "Pepelu",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173425",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Luis Rioja replaces Pepelu."
-        },
-        {
-          "eventId": "56173537",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Johan Mojica",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173537",
-          "teamId": "2922",
-          "text": "Substitution, Getafe. Davinchi replaces Johan Mojica."
-        },
-        {
-          "eventId": "56173581",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Martín Satriano",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173581",
-          "teamId": "2922",
-          "text": "Substitution, Getafe. Iván Azón replaces Martín Satriano."
-        },
-        {
-          "eventId": "56173582",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Ramón Terrats",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173582",
-          "teamId": "2922",
-          "text": "Substitution, Getafe. Francho Serrano replaces Ramón Terrats."
-        },
-        {
-          "eventId": "56173583",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Pablo Maffeo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173583",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Dimitri Foulquier replaces Pablo Maffeo."
-        },
-        {
-          "eventId": "56173584",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Arnaut Danjuma",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56173584",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Hugo Duro replaces Arnaut Danjuma."
-        }
-      ],
-      "gameKey": "soccer-spain:401882782",
+      "gameKey": "soccer-spain:401882784",
       "league": "esp.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-06T19:30:21.256522Z",
-      "scheduledStart": "2026-12-06T17:30Z",
+      "live": true,
+      "minute": 21,
+      "observedAt": "2026-12-06T20:23:33.261921Z",
+      "scheduledStart": "2026-12-06T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882782",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882784",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "94",
-          "name": "Valencia",
-          "score": 3
+          "id": "244",
+          "name": "Real Betis",
+          "score": 0
         },
         "home": {
-          "id": "2922",
-          "name": "Getafe",
-          "score": 0
+          "id": "1068",
+          "name": "Atlético Madrid",
+          "score": 1
         }
       }
     }
   },
-  "generatedAt": "2026-12-06T19:30:21.256522Z"
+  "generatedAt": "2026-12-06T20:23:33.261921Z"
 }
