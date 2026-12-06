@@ -110,14 +110,18 @@ async function load(callback,force=false){
  return pending;
 }
 function players(game,league,all=dataset){
- if(!root.CurrentscySoccerResearch||!Array.isArray(all?.games))return '';
- return root.CurrentscySoccerResearch.renderPlayers(all.games,league,game);
+ const R=root.CurrentscySoccerResearch;if(!R)return '';
+ return R.renderPlayers(R.fixtureRows(league,game,all?.games||[]),league,game);
 }
 function trends(game,league,all=dataset){
- if(!root.CurrentscySoccerResearch||!Array.isArray(all?.games))return '';
- return root.CurrentscySoccerResearch.renderTrends(all.games,league,game);
+ const R=root.CurrentscySoccerResearch;if(!R)return '';
+ return R.renderTrends(R.fixtureRows(league,game,all?.games||[]),league,game);
 }
-const api={LEAGUES,identity,current,validated,timeline,render,load,players,trends};
+function loadFixture(game,league,callback){
+ const R=root.CurrentscySoccerResearch;if(!game||!R)return;
+ R.loadFixture(league,game,dataset?.games||[],callback);
+}
+const api={LEAGUES,identity,current,validated,timeline,render,load,players,trends,loadFixture};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.SoccerLiveLearning=api;
 })(typeof window!=='undefined'?window:globalThis);
