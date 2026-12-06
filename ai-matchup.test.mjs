@@ -117,7 +117,7 @@ test('real configured provider mocked: records structured 5Ws, never computes pr
 test('website Prediction screen actually mounts 5W evidence critique and calls AI client',()=>{
  const html=fs.readFileSync('./index.html','utf8');
  const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
- assert.match(html,/src="\.\/ai-matchup-ui\.js"/);
+ assert.match(html,/src="\.\/ai-matchup-ui\.js(?:\?v=\d+)?"/);
  assert.match(inline,/aiFirstPanel\(sp,g,p,e\)/);
  assert.match(inline,/aiMatchupPanel\(sp,g,p,e\)/);
  assert.match(html,/src="\.\/ai-core\/tactics\.js"/);

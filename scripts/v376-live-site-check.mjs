@@ -25,7 +25,7 @@ async function run(){
    get(website+'index.html?verify='+Date.now()),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=4411&verify='+Date.now()),get(website+'workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now())
   ]);
-  if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page.text)&&
+  if(page.status===200&&/BUILD V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&workloadUI.status===200&&workloadUI.text===expectedWorkload&&workloadReport.status===200&&workloadReport.text.includes('"revision":"participation-v2"')&&page.text.includes('CurrentscyWorkloadUI.mount')&&page.text.includes('matchup-recent-evidence.js?v=4410')&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
@@ -33,8 +33,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:page?.text.match(/BUILD (V4\.(?:1|2|3|4)\.\d+)\b/)?.[1]||null,publicSiteStatus:page?.status,
-  versionVisible:/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page?.text||''),
+  version:page?.text.match(/BUILD (V4\.(?:[1-9]\d*)\.\d+)\b/)?.[1]||null,publicSiteStatus:page?.status,
+  versionVisible:/BUILD V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*\.\d+)\b/.test(page?.text||''),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,

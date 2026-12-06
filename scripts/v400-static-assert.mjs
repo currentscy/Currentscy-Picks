@@ -7,7 +7,7 @@ const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 const must=(value,name)=>{if(!value)throw Error('V4.1.0 static failure: '+name)};
-must(/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(html),'visible build number');
+must(/BUILD V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*\.\d+)\b/.test(html),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./ai-core/tactical-intelligence.js?v=430"')&&html.includes('src="./tactical-intelligence-ui.js?v=442"')&&inline.includes('window.CurrentscyTacticalUI.disclosure()')&&inline.includes('window.CurrentscyTacticalUI.mount(')&&!inline.includes("'Parlays','Tactical'"),'V4.4.2 optional tactical disclosure integration');
