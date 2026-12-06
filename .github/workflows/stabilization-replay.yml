@@ -36,6 +36,10 @@ on:
       - 'scripts/player-selection-learning.cjs'
       - 'scripts/player-selection-learning.test.cjs'
       - 'scripts/publish-system-verification.cjs'
+      - 'scripts/release-readiness.cjs'
+      - 'scripts/release-readiness.test.cjs'
+      - 'ai-core/tennis-daily.js'
+      - 'ai-core/tennis-daily.test.cjs'
       - 'scripts/matchup-board.cjs'
       - 'matchup-parlays.js'
       - 'scripts/pick-audit.cjs'
@@ -62,7 +66,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --check scripts/collect-replay.cjs && node --test scripts/stabilize-learning.test.cjs scripts/prospective-shadow.test.cjs scripts/production-learning.test.cjs scripts/nfl-production-learning.test.cjs scripts/ncaa-production-learning.test.cjs scripts/soccer-production-learning.test.cjs scripts/individual-production-learning.test.cjs scripts/selection-learning.test.cjs scripts/player-selection-learning.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs scripts/pick-audit.test.cjs scripts/postgame-learning.test.cjs
+      - run: node --check scripts/collect-replay.cjs && node --test scripts/stabilize-learning.test.cjs scripts/prospective-shadow.test.cjs scripts/production-learning.test.cjs scripts/nfl-production-learning.test.cjs scripts/ncaa-production-learning.test.cjs scripts/soccer-production-learning.test.cjs scripts/individual-production-learning.test.cjs scripts/selection-learning.test.cjs scripts/player-selection-learning.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs scripts/pick-audit.test.cjs scripts/postgame-learning.test.cjs scripts/release-readiness.test.cjs ai-core/tennis-daily.test.cjs
       - run: node scripts/publish-production-learning.cjs
       - run: node scripts/publish-nfl-learning.cjs
       - run: node scripts/publish-ncaa-learning.cjs
