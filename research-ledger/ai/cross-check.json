@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T16:24:47.381164+00:00",
+  "generatedAt": "2026-12-06T17:22:57.381987+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** The dataset contains a logical mismatch regarding evaluation volume. While `savedForecasts` is 269 and `validPregamePredictions` is 269, the sum of `learningBySport` sample sizes ($103 \\text{ NBA} + 117 \\text{ NHL}$) equals 220, leaving 49 forecasts unaccounted for by sport-specific tracking (which matches the `unscoredPredictions` count of 49). \n*   **Missing Lineup/Injury Data:** The provided JSON payload contains zero injury reports, active roster updates, starting lineups, or player status indicators. \n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* `scoredCandidatePredictions` is 0 and `pairedSample` is 0, indicating that candidate models have produced no evaluated outputs alongside baselines.\n    *   *Promotion Failure:* Both sports (`nba` with $n=103$ and `nhl` with $n=117$) are marked as `promotionEligible: false`. \n    *   *Outcome Tracking Gap:* Out of 269 saved forecasts, only 220 have `savedFinalOutcomes` (leaving 49 unscored), matching the gap between `validPregamePredictions` (269) and `scoredBaselinePredictions` (220)."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, though the evaluation summary shows 269 saved forecasts with only 220 scored baseline predictions and 0 scored candidate predictions, indicating a tracking discrepancy or unfinalized outcomes for 49 games.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, lineup, or injury data fields whatsoever. \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in a paired sample size of zero (`pairedSample: 0`), which prevents any comparative calibration assessment between baseline and candidate models.\n    *   Both sports tracked (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly marked as `promotionEligible: false`."
     },
     "groq": {
       "status": "error",
