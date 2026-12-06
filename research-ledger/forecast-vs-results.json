@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T20:30:10.830189+00:00",
+  "generatedAt": "2026-12-06T21:09:20.223112+00:00",
   "totalForecastsWithFixtures": 269,
-  "scored": 202,
+  "scored": 205,
   "games": [
     {
       "gameKey": "nhl:401892893",
@@ -646,8 +646,15 @@
       "homeWinProbability": 0.4180499545703926,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "27",
+        "awayScore": "20",
+        "homeWon": true,
+        "verifiedAt": "2026-12-06T21:09:15.130243+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+        "brier": 0.338666
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nfl:401873101",
@@ -661,8 +668,15 @@
       "homeWinProbability": 0.5879032925083455,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "20",
+        "awayScore": "12",
+        "homeWon": true,
+        "verifiedAt": "2026-12-06T21:09:15.130243+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+        "brier": 0.169824
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nfl:401873100",
@@ -736,8 +750,15 @@
       "homeWinProbability": 0.4749834602226892,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "23",
+        "awayScore": "33",
+        "homeWon": false,
+        "verifiedAt": "2026-12-06T21:09:15.130243+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+        "brier": 0.225609
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892870",

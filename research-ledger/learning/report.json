@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T20:30:10.775002+00:00",
-  "scoredPredictions": 220,
+  "generatedAt": "2026-12-06T21:09:20.175110+00:00",
+  "scoredPredictions": 223,
   "bySport": {
     "nba": {
       "n": 103,
@@ -153,6 +153,36 @@
           "nba:401909453"
         ]
       },
+      "promotionEligible": false,
+      "activeAdjustment": null
+    },
+    "nfl": {
+      "n": 3,
+      "trainCount": 0,
+      "holdoutCount": 3,
+      "actualArchivedShadow": {
+        "n": 0,
+        "baseline": null,
+        "shadow": null
+      },
+      "originalBrier": {
+        "n": 3,
+        "brier": 0.2447,
+        "logLoss": 0.682558,
+        "calibrationBins": [
+          {
+            "range": [
+              0.4,
+              0.6
+            ],
+            "n": 3,
+            "meanPrediction": 0.4936,
+            "observedRate": 0.6667
+          }
+        ]
+      },
+      "candidate": null,
+      "holdout": null,
       "promotionEligible": false,
       "activeAdjustment": null
     },
