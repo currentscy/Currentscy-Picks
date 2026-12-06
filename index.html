@@ -402,6 +402,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/production-learning.js?v=42281"></script>
 <script src="./ai-core/nfl-production-learning.js?v=42281"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=42281"></script>
+<script src="./ai-core/soccer-production-learning.js?v=42281"></script>
 <script src="./ai-core/tennis.js?v=4216"></script>
 <script src="./ai-core/tennis-daily.js?v=423"></script>
 <script src="./ai-core/ufc.js?v=421"></script>
@@ -417,7 +418,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4226"></script>
 <script src="./matchup-parlays.js?v=4226"></script>
 <script src="./upset-ui.js?v=4227b"></script>
-<script src="./postgame-diagnosis-ui.js?v=42281e"></script>
+<script src="./postgame-diagnosis-ui.js?v=42281f"></script>
 <script>
 const sports=[{id:'nfl',name:'NFL',emoji:'🏈',color:'#0078ef',cadence:'Weekly Picks'},{id:'nba',name:'NBA',emoji:'🏀',color:'#a42bda',cadence:'Daily Picks'},{id:'ncaa',name:'NCAA Football',emoji:'🏈',color:'#ed304c',cadence:'Daily Picks'},{id:'nhl',name:'NHL',emoji:'🏒',color:'#a4b0c0',cadence:'Daily Picks'},{id:'mlb',name:'MLB',emoji:'⚾',color:'#237bdc',cadence:'Daily Picks'},{id:'soccer',name:'Soccer',emoji:'⚽',color:'#1cba51',cadence:'Daily Picks'},{id:'tennis',name:'Tennis',emoji:'🎾',color:'#b0e12a',cadence:'Daily Picks'},{id:'ufc',name:'UFC',emoji:'🥊',color:'#e63838',cadence:'Daily Picks'}];
 const examples={nfl:[['Buffalo Bills','Miami Dolphins','BUF','MIA'],['Kansas City Chiefs','Arizona Cardinals','KC','ARI'],['Chicago Bears','New Orleans Saints','CHI','NO'],['Detroit Lions','Tampa Bay Buccaneers','DET','TB'],['Denver Broncos','Las Vegas Raiders','DEN','LV']],nba:[['Boston Celtics','New York Knicks','BOS','NYK'],['Los Angeles Lakers','Golden State Warriors','LAL','GSW']],ncaa:[['Ohio State','Michigan','OSU','MICH']],nhl:[['New York Rangers','Boston Bruins','NYR','BOS']],mlb:[['Los Angeles Dodgers','San Diego Padres','LAD','SD']],soccer:[['Arsenal','Chelsea','ARS','CHE']],tennis:[['Player A','Player B','A','B']],ufc:[['Fighter A','Fighter B','A','B']]};
@@ -553,9 +554,11 @@ function soccerMatchupProjection(records,awayId,homeId,kickoff){
  const defensiveVenue=(arr,all)=>arr.length>=3?bounded(1+.15*(mean(arr,'allowed')-mean(all,'allowed'))/league):1;
  const rest=arr=>(Date.parse(kickoff)-Date.parse(arr[0].date))/86400000;
  const restEdge=Math.max(-.08,Math.min(.08,(rest(allAway)-rest(allHome))*.02));
- const awayXg=Math.max(.15,Math.min(4.8,league*a.attack*h.defense*.92*aTrend*venueFactor(awayVenue,allAway)*defensiveTrend(allHome)*defensiveVenue(homeVenue,allHome)*(1+restEdge)));
- const homeXg=Math.max(.15,Math.min(4.8,league*h.attack*a.defense*1.08*hTrend*venueFactor(homeVenue,allHome)*defensiveTrend(allAway)*defensiveVenue(awayVenue,allAway)*(1-restEdge)));
- return {awayXg,homeXg,outcome:soccerOutcome(awayXg,homeXg),a,h,league,awayGames:allAway.length,homeGames:allHome.length,awayVenueGames:awayVenue.length,homeVenueGames:homeVenue.length,awayAllowed:recent(allAway,'allowed'),homeAllowed:recent(allHome,'allowed'),awayRecent:recent(allAway,'scored'),homeRecent:recent(allHome,'scored')};
+ const awayTerms=[league,a.attack,h.defense,.92,aTrend,venueFactor(awayVenue,allAway),defensiveTrend(allHome),defensiveVenue(homeVenue,allHome),1+restEdge];
+ const awayXg=Math.max(.15,Math.min(4.8,awayTerms.reduce((n,v)=>n*v)));
+ const homeTerms=[league,h.attack,a.defense,1.08,hTrend,venueFactor(homeVenue,allHome),defensiveTrend(allAway),defensiveVenue(awayVenue,allAway),1-restEdge];
+ const homeXg=Math.max(.15,Math.min(4.8,homeTerms.reduce((n,v)=>n*v)));
+ return {awayXg,homeXg,awayTerms,homeTerms,outcome:soccerOutcome(awayXg,homeXg),a,h,league,awayGames:allAway.length,homeGames:allHome.length,awayVenueGames:awayVenue.length,homeVenueGames:homeVenue.length,awayAllowed:recent(allAway,'allowed'),homeAllowed:recent(allHome,'allowed'),awayRecent:recent(allAway,'scored'),homeRecent:recent(allHome,'scored')};
 }
 // Layer 2: evidence-gated soccer tactical and availability adjustments.
 function soccerLayer2Evidence(game,feed){
@@ -590,6 +593,7 @@ async function buildForecasts(id,games,loadToken=0){
  const learning=window.CurrentscyProductionLearning;let learningPolicy=window.CURRENTSCY_PRODUCTION_POLICY||null;if(learning?.supported(id)&&typeof window.document!=='undefined'){try{learningPolicy=await evidenceJSON('./research-ledger/stabilization/production-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){learningPolicy=null}}
  const nflLearning=window.CurrentscyNFLProductionLearning;let nflPolicy=window.CURRENTSCY_NFL_LEARNING_POLICY||null;if(id==='nfl'&&nflLearning&&typeof window.document!=='undefined'){try{nflPolicy=await evidenceJSON('./research-ledger/stabilization/nfl-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){nflPolicy=null}}
  const ncaaLearning=window.CurrentscyNCAAProductionLearning;let ncaaPolicy=window.CURRENTSCY_NCAA_LEARNING_POLICY||null;if(id==='ncaa'&&ncaaLearning&&typeof window.document!=='undefined'){try{ncaaPolicy=await evidenceJSON('./research-ledger/stabilization/ncaa-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaPolicy=null}}
+ const soccerLearning=window.CurrentscySoccerProductionLearning;let soccerPolicy=window.CURRENTSCY_SOCCER_LEARNING_POLICY||null;if(id==='soccer'&&soccerLearning&&typeof window.document!=='undefined'){try{soccerPolicy=await evidenceJSON('./research-ledger/stabilization/soccer-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){soccerPolicy=null}}
  const dates=[];const d=new Date();d.setHours(0,0,0,0);
  for(let i=1;i<=(id==='soccer'?120:42);i+=1){if(id!=='nfl'){dates.push(new Date(ncaaBuildDay-i*86400000).toISOString().slice(0,10).replace(/-/g,''));continue;}const x=new Date(d);x.setDate(d.getDate()-i);dates.push(String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'))}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[];
@@ -706,6 +710,7 @@ async function buildForecasts(id,games,loadToken=0){
     const source=window.CurrentscySoccerEvidence,ev=window.CURRENTSCY_SOCCER_EVIDENCE?.[String(g.id)];
     if(source?.validEvidence(g,ev,Date.now())){const q=source.compare(p,ev);if(q&&Date.now()-Date.parse(ev.market.observedAt)<=30*60000)p.marketComparison={...q,corroborated:source.corroboration(p,ev),observedAt:ev.market.observedAt,eventTicker:ev.market.eventTicker};p.soccerEvidence={observedAt:ev.observedAt,history:ev.history,coverage:ev.coverage||null,lineupsReported:!!(ev.lineups?.away&&ev.lineups?.home)};}
     p.method='Soccer V4.2.14: opponent-adjusted scoring, recent attack and defense, venue attack and defense, rest and three-way goal distribution. Tactical adjustments require verified pregame evidence.';
+    if(soccerLearning)forecasts[g.id]=soccerLearning.apply(soccerLeague,g,p,{away:baseline.awayTerms,home:baseline.homeTerms,layerAway:layer2.away,layerHome:layer2.home},soccerPolicy,Date.now());
    }
  }
  if(id==='soccer'&&loadToken!==soccerLoadToken)return;
