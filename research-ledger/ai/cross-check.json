@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T01:49:13.029233+00:00",
+  "generatedAt": "2026-12-06T01:51:41.187939+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero data regarding player lineups, active rosters, or injury reports for any of the listed NBA or NHL games.\n*   **Factual Inconsistencies:** There are no contradictory data points within the provided JSON to flag as factual inconsistencies. \n*   **Calibration Issues:** \n    *   **Candidate Predictions Missing:** The system reports 0 scored candidate predictions and a paired sample of 0, meaning candidate model calibration cannot be evaluated against outcomes.\n    *   **Unscored Predictions:** There are 56 unscored predictions out of 267 saved forecasts, indicating a gap in outcome tracking.\n    *   **Promotion Eligibility:** Both sports tracked (`nba` with $n=101$ and `nhl` with $n=110$) are marked as `promotionEligible: false`."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is impossible to verify whether the forecasts account for player availability.\n*   **Calibration Issues:** \n    *   Out of 1,803 available games, only 267 valid pre-game predictions were made (roughly 15% coverage), indicating a severe sample selection or filtering bias.\n    *   There are 56 unscored predictions and 0 scored candidate predictions, limiting the ability to calibrate the model's accuracy against actual outcomes.\n    *   Candidate and baseline pairing is completely absent (`pairedSample: 0`), preventing comparative calibration.\n*   **Factual Inconsistencies:** \n    *   The system tracks data across only two sports (`nba` and `nhl`), yet neither sport meets the criteria for promotion (`promotionEligible: false` for both 101 NBA samples and 110 NHL samples), despite substantial sample sizes."
     },
     "groq": {
       "status": "error",
