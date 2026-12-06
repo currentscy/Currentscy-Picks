@@ -20,6 +20,7 @@ ROOT=Path(__file__).resolve().parents[1]
 LEDGER=ROOT/"research-ledger"
 IMMUTABLE={
  "tennis/forecasts.json":("forecastId","matchId"),
+ "tennis/learning-matchups.json":("matchId",),
  "tennis/outcomes.json":("forecastId","matchId"),
  "stage3/pregame-predictions.json":("predictionId", "gameKey", "market", "modelVersion"),
  "stage3/verified-outcomes.json":("predictionId",),

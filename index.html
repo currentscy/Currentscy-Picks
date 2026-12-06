@@ -403,10 +403,11 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/nfl-production-learning.js?v=42281"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=42281"></script>
 <script src="./ai-core/soccer-production-learning.js?v=42281"></script>
-<script src="./ai-core/tennis.js?v=4216"></script>
+<script src="./ai-core/individual-production-learning.js?v=42281"></script>
+<script src="./ai-core/tennis.js?v=42281"></script>
 <script src="./ai-core/tennis-daily.js?v=423"></script>
 <script src="./ai-core/ufc.js?v=421"></script>
-<script src="./ai-core/ufc-career.js?v=421"></script>
+<script src="./ai-core/ufc-career.js?v=42281"></script>
 <link rel="stylesheet" href="./ai-core/tennis.css?v=418">
 <script src="./ai-core/events.js"></script>
 <script src="./nfl-game-learning.js"></script>
@@ -418,7 +419,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4226"></script>
 <script src="./matchup-parlays.js?v=4226"></script>
 <script src="./upset-ui.js?v=4227b"></script>
-<script src="./postgame-diagnosis-ui.js?v=42281f"></script>
+<script src="./postgame-diagnosis-ui.js?v=42281g"></script>
 <script>
 const sports=[{id:'nfl',name:'NFL',emoji:'🏈',color:'#0078ef',cadence:'Weekly Picks'},{id:'nba',name:'NBA',emoji:'🏀',color:'#a42bda',cadence:'Daily Picks'},{id:'ncaa',name:'NCAA Football',emoji:'🏈',color:'#ed304c',cadence:'Daily Picks'},{id:'nhl',name:'NHL',emoji:'🏒',color:'#a4b0c0',cadence:'Daily Picks'},{id:'mlb',name:'MLB',emoji:'⚾',color:'#237bdc',cadence:'Daily Picks'},{id:'soccer',name:'Soccer',emoji:'⚽',color:'#1cba51',cadence:'Daily Picks'},{id:'tennis',name:'Tennis',emoji:'🎾',color:'#b0e12a',cadence:'Daily Picks'},{id:'ufc',name:'UFC',emoji:'🥊',color:'#e63838',cadence:'Daily Picks'}];
 const examples={nfl:[['Buffalo Bills','Miami Dolphins','BUF','MIA'],['Kansas City Chiefs','Arizona Cardinals','KC','ARI'],['Chicago Bears','New Orleans Saints','CHI','NO'],['Detroit Lions','Tampa Bay Buccaneers','DET','TB'],['Denver Broncos','Las Vegas Raiders','DEN','LV']],nba:[['Boston Celtics','New York Knicks','BOS','NYK'],['Los Angeles Lakers','Golden State Warriors','LAL','GSW']],ncaa:[['Ohio State','Michigan','OSU','MICH']],nhl:[['New York Rangers','Boston Bruins','NYR','BOS']],mlb:[['Los Angeles Dodgers','San Diego Padres','LAD','SD']],soccer:[['Arsenal','Chelsea','ARS','CHE']],tennis:[['Player A','Player B','A','B']],ufc:[['Fighter A','Fighter B','A','B']]};
@@ -1001,7 +1002,7 @@ function ufcSportPage(){
  for(const g of games){const key=g.sourceEventId||g.id;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(g)}
  const card=groups.get(selectedUfcCard),cardInfo=cards.get(selectedUfcCard);
  const top=state.sportTab==='Top Winners';if(card||top)ufcLoadProfiles();
- const assessed=top?all.filter(g=>dailyEligible(g,Date.now())).map(g=>({g,p:ufcProjection(g)})):[];const dailyForecasts=Object.fromEntries(assessed.filter(x=>x.p?.eligible&&Number.isFinite(x.p.rankScore)).map(x=>[x.g.id,x.p]));const ranked=top?dailyWinnerBoard('ufc',all,dailyForecasts):[];
+ const assessed=top?all.filter(g=>dailyEligible(g,Date.now())).map(g=>{const p=ufcProjection(g);return {g,p:p?.individualBoardBaseline||p}}):[];const dailyForecasts=Object.fromEntries(assessed.filter(x=>x.p?.eligible&&Number.isFinite(x.p.rankScore)).map(x=>[x.g.id,x.p]));const ranked=top?dailyWinnerBoard('ufc',all,dailyForecasts):[];
  const bout=(g,i,rankedMode=false)=>'<button class="game-row" data-game="'+esc(g.id)+'"><div class="rowtop"><span class="rank">'+(i+1)+'</span><span class="team">'+matchupTeams(g)+(rankedMode?'<div class="date">'+esc(dailyForecasts[g.id].winner)+' · '+esc(dailyForecasts[g.id].reason)+' · '+Math.round(dailyForecasts[g.id].rankScore*1000)/10+'/100'+'</div>':'')+'</span><span class="prob">View →</span></div></button>';
  return '<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id==='ufc'?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' UFC</strong></section><div class="tabs">'+[['All Games',card?'Fights':'All Fight Cards'],['Top Winners','Top 5 Fight Winners']].map(([key,label])=>'<button data-stab="'+key+'" class="'+(state.sportTab===key?'active':'')+'">'+label+'</button>').join('')+'</div><h2 class="section-title">'+(top?'Top 5 Fight Winners':card?esc(cardInfo?.name||card[0]?.name||'Fight card'):'Upcoming fight cards')+'</h2><p class="subtitle" id="status">'+(top?ranked.length+' of 5 qualified · Today (Pacific)':'Announced upcoming events · Pacific time'+(scheduleHealth.ufc?.cached?' · saved schedule':''))+'</p>'+(top?'<button class="game-back" data-ufc-card="">‹ All fight cards</button>'+(ranked.length?ranked.map((g,i)=>bout(g,i,true)).join('')+'<p class="note">Daily reset · midnight PT · ranking score, not a win probability.</p>':'<section class="panel">'+(ufcProfiles.status==='loading'?'Loading fighter statistics…':dailyEmptyMessage('ufc',all,scheduleHealth.ufc,dailyForecasts))+'</section>'):card?'<button class="game-back" data-ufc-card="">‹ All fight cards</button>'+(card.length?card.map((g,i)=>bout(g,i)).join(''):'<section class="panel">Fight card announced. Individual matchups are not confirmed yet.</section>'):groups.size?[...groups].map(([key,rows])=>'<button class="game-row" data-ufc-card="'+esc(key)+'"><div class="rowtop"><span class="team"><strong>'+esc(cards.get(key)?.name||rows[0]?.name||'UFC fight card')+'</strong><div class="date">'+esc(new Date(cards.get(key)?.date||rows[0]?.date).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}))+' · '+(rows.length?rows.length+' available fights':'Matchups pending')+'</div></span><span class="prob">View →</span></div></button>').join(''):'<section class="panel">'+(scheduleHealth.ufc?.status==='loading'?'Loading fight cards…':scheduleHealth.ufc?.status==='error'?'UFC schedule provider unavailable. <button class="game-back" data-ufc-retry>Retry</button>':'No fight cards returned by schedule provider.')+'</section>');
 }
@@ -2031,6 +2032,7 @@ const ufcProfiles={status:'idle',fighters:[],retryAt:0,report:null,careers:[],ca
 function ufcLoadProfiles(){
  if(ufcProfiles.status==='loading'||ufcProfiles.status==='ready'||Date.now()<ufcProfiles.retryAt)return;
  ufcProfiles.status='loading';
+ evidenceJSON('./research-ledger/stabilization/individual-policy.json?minute='+Math.floor(Date.now()/60000)).then(j=>{window.CURRENTSCY_INDIVIDUAL_POLICY=j;if(state.sport==='ufc')render()}).catch(()=>{window.CURRENTSCY_INDIVIDUAL_POLICY=null});
  evidenceJSON('./research-ledger/ufc/career.json?v=421').then(j=>{ufcProfiles.careers=Array.isArray(j.fighters)?j.fighters:[];if(state.sport==='ufc')render()}).catch(()=>{});
  evidenceJSON('./research-ledger/ufc/career-evaluation.json?v=421').then(j=>{ufcProfiles.careerReport=j;if(state.sport==='ufc')render()}).catch(()=>{});
  evidenceJSON('./research-ledger/ufc/evaluation.json?v=420').then(j=>{ufcProfiles.report=j;if(state.sport==='ufc')render()}).catch(()=>{});
@@ -2060,7 +2062,7 @@ function ufcProjection(g){
  const cs=g.competitors||[];if(cs.length!==2||!window.CurrentscyUFC)return null;
  const a=cs.find(x=>x.homeAway==='away')||cs[0],b=cs.find(x=>x.homeAway==='home')||cs[1];
  const l=ufcRecord(a),r=ufcRecord(b);
- const now=Math.min(Date.now(),Date.parse(g.date)||Date.now()),established=window.CurrentscyUFC.project(l,r,now);if(established?.eligible)return established;const career=window.CurrentscyUFCCareer?.project(ufcCareer(a),ufcCareer(b),now);return career||established;
+ const now=Math.min(Date.now(),Date.parse(g.date)||Date.now()),I=window.CurrentscyIndividualProductionLearning,established=window.CurrentscyUFC.project(l,r,now);if(established?.eligible)return I?I.ufc(g,established,l,r,now,window.CURRENTSCY_INDIVIDUAL_POLICY):established;const cl=ufcCareer(a),cr=ufcCareer(b),career=window.CurrentscyUFCCareer?.project(cl,cr,now);return career?(I?I.ufc(g,career,cl,cr,now,window.CURRENTSCY_INDIVIDUAL_POLICY):career):established;
 }
 function ufcMatchupPanel(g,a,b){
  ufcLoadProfiles();
@@ -2104,14 +2106,15 @@ function tennisLoad(g){
  if(tennisModels[g.id]?.status==='loading'||tennisModels[g.id]?.status==='ready')return tennisModels[g.id].promise||Promise.resolve();
  tennisModels[g.id]={status:'loading'};
  tennisReportPromise??=evidenceJSON('./research-ledger/tennis/evaluation.json').catch(()=>null);
- tennisForecastPromise??=evidenceJSON('./research-ledger/tennis/forecasts.json').catch(()=>[]);
+ tennisForecastPromise??=Promise.all([evidenceJSON('./research-ledger/tennis/learning-matchups.json').catch(()=>[]),evidenceJSON('./research-ledger/tennis/forecasts.json').catch(()=>[]),evidenceJSON('./research-ledger/stabilization/individual-policy.json').catch(()=>null)]).then(([learn,base,policy])=>{window.CURRENTSCY_INDIVIDUAL_POLICY=policy;return [...learn,...base]});
  const promise=Promise.all([tennisHistory(g.sourcePath),tennisReportPromise,tennisForecastPromise]).then(([rows,report,archive])=>{
   const target={id:g.id,stamp:Date.parse(g.date),ids:g.competitors.map(x=>String(x.team?.id||'')),names:g.competitors.map(x=>x.team?.displayName||'Unknown'),seeds:g.competitors.map(x=>window.CurrentscyTennis.rank({...x,athlete:x.team})),surface:g.surface||null,tier:g.tier||null,bestOf:g.bestOf,tournament:g.name};
   if(!Number.isFinite(target.stamp)||!window.CurrentscyTennis.confirmedPair(target.ids,target.names))throw Error('Invalid player identity');
   const meta=rows.find(r=>r.id===g.id&&r.ids?.every((id,i)=>id===target.ids[i]));if(meta){target.surface??=meta.surface;target.tier??=meta.tier;target.worldRanks=meta.worldRanks;target.rankDates=meta.rankDates;target.surfaceInferred=meta.surfaceInferred;target.metadataSource=meta.metadataSource;}
-  const saved=Array.isArray(archive)?archive.find(f=>f.matchId===g.id&&f.version===window.CurrentscyTennis.VERSION&&Date.parse(f.asOf)<target.stamp&&f.target?.ids?.every((id,i)=>id===target.ids[i])):null;
+  const saved=Array.isArray(archive)?archive.find(f=>f.matchId===g.id&&(f.version===window.CurrentscyTennis.VERSION||f.individualLearning?.baseVersion===window.CurrentscyTennis.VERSION)&&Date.parse(f.asOf)<target.stamp&&f.target?.ids?.every((id,i)=>id===target.ids[i])):null;
   if(g.completed||target.stamp<=Date.now()){const historical=saved||(Array.isArray(archive)?archive.find(f=>f.matchId===g.id&&Date.parse(f.asOf)<target.stamp&&f.target?.ids?.every((id,i)=>id===target.ids[i])):null);tennisModels[g.id]=historical?{status:'ready',model:historical,report:historical.version===window.CurrentscyTennis.VERSION?report:null}:{status:'closed'};return}
-  tennisModels[g.id]={status:'ready',model:saved||window.CurrentscyTennis.build(target,rows),report};
+  const current=saved?.individualLearning?.activationId&&!window.CurrentscyIndividualProductionLearning.active(window.CURRENTSCY_INDIVIDUAL_POLICY,saved.individualLearning.profile,Date.now())?archive.find(f=>f.matchId===g.id&&f.version===window.CurrentscyTennis.VERSION&&!f.individualLearning&&f.target?.ids?.every((id,i)=>id===target.ids[i])&&Date.parse(f.asOf)<target.stamp):saved;
+  tennisModels[g.id]={status:'ready',model:current||window.CurrentscyTennis.build(target,rows),report};
  }).catch(()=>{tennisModels[g.id]={status:'failed'}}).finally(()=>{if(state.sport==='tennis'&&state.page==='game'&&state.game===g.id)render()});
  tennisModels[g.id].promise=promise;return promise;
 }

@@ -1,6 +1,6 @@
 (function(root){'use strict';
 const VERSION='4.2.1-career-1',DAY=86400000,finite=Number.isFinite,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function project(a,b,now=Date.now()){
+function project(a,b,now=Date.now(),opts={}){
  if(!a||!b||a.fighterId&&a.fighterId===b.fighterId)return null;
  const n=Math.min(a.sample||0,b.sample||0),ufc=Math.min(a.ufcBouts??0,b.ufcBouts??0);
  if(n<5||ufc>=5)return null;
@@ -14,11 +14,11 @@ function project(a,b,now=Date.now()){
  if(finite(a.ufcBouts)&&finite(b.ufcBouts))add('UFC experience',10,Math.tanh((a.ufcBouts-b.ufcBouts)/8));
  add('Inactivity',5,Math.tanh((Math.max(0,db-180)-Math.max(0,da-180))/365));
  const coverage=f.reduce((s,x)=>s+x.w,0);if(coverage<70||!f.some(x=>x.label==='Cross-promotion Elo'))return null;
- const edge=f.reduce((s,x)=>s+x.value*x.w,0)/coverage;if(Math.abs(edge)<.08)return null;
+ const weight=x=>opts.weights?.[x.label]??x.w,den=f.reduce((s,x)=>s+weight(x),0),edge=f.reduce((s,x)=>s+x.value*weight(x),0)/den;if(Math.abs(edge)<.08)return null;
  const side=edge>0?0:1,sign=side===0?1:-1,rankScore=Math.abs(edge)*n/(n+8)*coverage/100*.55*Math.exp(-Math.max(0,Math.max(da,db)-180)/730);
  const advantages=f.filter(x=>x.value*sign>0).sort((x,y)=>Math.abs(y.w*y.value)-Math.abs(x.w*x.value));
  const risks=f.filter(x=>x.value*sign<0).sort((x,y)=>Math.abs(y.w*y.value)-Math.abs(x.w*x.value));
- return {version:VERSION,side,winner:(side===0?a:b).name||'',rankScore,coverage,eligible:false,careerOnly:true,reason:advantages.slice(0,2).map(x=>x.label).join(' + ')+' advantage',risk:risks[0]?.label||'Cross-promotion transfer',calibrated:false};
+ return {version:VERSION,side,winner:(side===0?a:b).name||'',rankScore,coverage,factors:f.map(x=>({label:x.label,weight:x.w,value:x.value})),eligible:false,careerOnly:true,reason:advantages.slice(0,2).map(x=>x.label).join(' + ')+' advantage',risk:risks[0]?.label||'Cross-promotion transfer',calibrated:false};
 }
 function backtest(rows){
  const sorted=rows.slice().sort((a,b)=>a.date.localeCompare(b.date)),split=Math.floor(sorted.length*.7),date=sorted[split]?.date,hold=sorted.filter(x=>date&&x.date>=date),counts={n:0,correct:0,eligible:0,eloCorrect:0};

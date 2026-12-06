@@ -28,8 +28,8 @@ function normalize(board,path,source){const out=[];for(const e of board.events||
  const exceptional=/retir|walkover|withdraw|abandon|cancel|default|disqualif/i.test(desc);
  const winner=state.completed&&!exceptional&&cs.filter(x=>x.winner===true).length===1?cs.findIndex(x=>x.winner===true):null;
  const sets=cs.map(x=>(x.linescores||[]).map(s=>num(s.value??s.displayValue)));
- const format=num(c.format?.regulation?.periods??c.bestOf);
- out.push({id:path+':'+c.id,stamp,ids,names,winner,completed:!!state.completed,exceptional,sets,seeds:cs.map(rank),ranks:[null,null],eventId:String(e.id||''),stats:cs.map(stats),surface:surface(c.surface||c.venue?.surface||e.surface||e.venue?.surface),tier:typeof e.tournament?.level==='string'?e.tournament.level:null,tournament:e.name||null,bestOf:[3,5].includes(format)?format:null,source});
+ const format=num(c.format?.regulation?.periods??c.bestOf),tour=path.split('/')[1],gender=x=>String(x.athlete?.gender?.name||x.athlete?.gender||'').toLowerCase(),expected=tour==='atp'?['male','m','men']:['female','f','women'],tourVerified=cs.every(x=>expected.includes(gender(x)))?tour:null;
+ out.push({id:path+':'+c.id,stamp,ids,names,tourVerified,winner,completed:!!state.completed,exceptional,sets,seeds:cs.map(rank),ranks:[null,null],eventId:String(e.id||''),stats:cs.map(stats),surface:surface(c.surface||c.venue?.surface||e.surface||e.venue?.surface),tier:typeof e.tournament?.level==='string'?e.tournament.level:null,tournament:e.name||null,bestOf:[3,5].includes(format)?format:null,source});
  }return out}
 function validSet(a,b){return finite(a)&&finite(b)&&((Math.max(a,b)===6&&Math.min(a,b)<=4)||(Math.max(a,b)===7&&[5,6].includes(Math.min(a,b))))}
 function cleanHistory(rows,cutoff){const map=new Map();for(const m of rows||[])if(m&&m.id&&finite(m.stamp)&&m.stamp<cutoff&&!m.exceptional&&m.completed&&[0,1].includes(m.winner)&&m.ids?.length===2&&m.ids[0]!==m.ids[1]&&(!m.names||confirmedPair(m.ids,m.names)))map.set(m.id,m);return [...map.values()].sort((a,b)=>a.stamp-b.stamp||a.id.localeCompare(b.id))}
