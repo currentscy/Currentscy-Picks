@@ -15,6 +15,9 @@ async function get(url){
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function run(){
  const expectedHTML=readFileSync('index.html','utf8'),expectedVersion=expectedHTML.match(/BUILD (V[\d.]+)/)?.[1];
+ const revisionBlocks=[['function trendCompareCard(','function trendsSportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.trend-card.panel{','</style>']];
+ const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
+ const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
  let page,client,reviews;
  for(let attempt=1;attempt<=9;attempt++){
   [page,client,reviews]=await Promise.all([
@@ -23,7 +26,7 @@ async function run(){
   ]);
   if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
-     reviews.status===200&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function trendCompareCard(')&&page.text.includes('function archivedForecastFromRows(')&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
+     reviews.status===200&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function trendCompareCard(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
  }
  let review=null;
@@ -140,7 +143,8 @@ async function run(){
  }catch(e){result.soccerFixtureVerified=false;result.soccerFixtureCoverage={error:String(e)}}
  const extract=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const blocks=[['function trendCompareCard(','function trendsSportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.trend-card.panel{','</style>']];
- result.mobileAndArchiveRevisionPublished=result.version===expectedVersion&&blocks.every(([a,b])=>!!extract(page.text,a,b)&&extract(page.text,a,b)===extract(expectedHTML,a,b));
+ result.mobileAndArchiveRevisionPublished=result.version===expectedVersion&&matchesRevision(page.text);
+ result.mobileAndArchiveBlocks=Object.fromEntries(revisionBlocks.map(([a,b])=>[a,!!revisionSlice(page.text,a,b)&&revisionSlice(page.text,a,b)===revisionSlice(expectedHTML,a,b)]));
  try{
   const [audit,board]=await Promise.all([readJSON('research-ledger/pick-audit/predictions/nba/20261205.json'),readJSON('research-ledger/daily/nba/20261205.json')]);
   const entry=board.entries.find(x=>x.id==='401909453');
