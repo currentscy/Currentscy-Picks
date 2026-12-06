@@ -16,12 +16,12 @@ async function run(){
  let page,client,reviews;
  for(let attempt=1;attempt<=9;attempt++){
   [page,client,reviews]=await Promise.all([
-   get(website),get(website+'research-ledger-bridge.js'),
+   get(website+'?verify='+Date.now()),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json')
   ]);
   if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
-     reviews.status===200)break;
+     reviews.status===200&&page.text.includes('async function trendFetchHistory(')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
  }
  let review=null;
@@ -62,14 +62,14 @@ async function run(){
  result.soccerPlayerAndTendencyResearchPublished=soccerResearch.status===200&&soccerResearchCSS.status===200&&
   soccerResearch.text.includes('CurrentscySoccerResearch')&&
   soccerResearch.text.includes('teamMatchesWithOutcome')&&
-  page.text.includes('src="./soccer-research.js"')&&
+  /src="\.\/soccer-research\.js(?:\?v=\d+)?"/.test(page.text)&&
   page.text.includes('window.SoccerLiveLearning.players(g,soccerLeague)')&&
   page.text.includes('window.SoccerLiveLearning.trends(g,soccerLeague)');
  result.soccerRecorderPublished=soccerStatus.status===200&&soccerCurrent.status===200&&soccerForecasts.status===200&&
   !!soccerLiveData?.observedAt&&!!soccerGames?.games&&Array.isArray(soccerSaved);
  result.soccerStoredReforecasts=Array.isArray(soccerSaved)?soccerSaved.length:null;
  result.gameTabsOwnedByCorrectSections=page.status===200&&
-  page.text.includes("state.tab==='Players'?'<section")&&
+  page.text.includes("state.tab==='Players'?(sp.id==='soccer'?")&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league')&&
   page.text.includes("gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)")&&
   !page.text.includes("heading('Significant injury impact')");
  result.nflWeeklySelectorStatus=weekly.status;
@@ -85,8 +85,55 @@ async function run(){
   result.cloudflareConfigured=p.configured===true;
   result.cloudflareRevision=p.revision||null;
  }catch{result.cloudflareAIHealthStatus=health.status;result.cloudflareConfigured=false}
+ // Execute the deployed historical loader against real ESPN records for every team sport.
+ const loaderStart=page.text.indexOf('async function trendFetchHistory('),loaderEnd=page.text.indexOf('function trendLoadTeams(',loaderStart);
+ const formStart=page.text.indexOf('function trendForm('),formEnd=page.text.indexOf('function trendTennisLoad(',formStart);
+ const now=Date.now(),coverage={};
+ if(loaderStart>=0&&loaderEnd>loaderStart&&formStart>=0&&formEnd>formStart){
+  const loadHistory=new Function(page.text.slice(loaderStart,loaderEnd)+';return trendFetchHistory')();
+  const form=new Function(page.text.slice(formStart,formEnd)+';return trendForm')();
+  const sports={nfl:['football/nfl'],nba:['basketball/nba'],ncaa:['football/college-football'],ncaab:['basketball/mens-college-basketball'],nhl:['hockey/nhl'],mlb:['baseball/mlb'],soccer:['soccer/ger.1']};
+  // Limit concurrent sports; each loader already batches network requests.
+  for(const [sport,paths] of Object.entries(sports)){
+   try{const x=await loadHistory(sport,paths[0],now);const qualified=[...x.records.values()].map(rows=>({name:rows[0]?.teamName,form:form(rows)})).filter(r=>r.form?.n>=3);coverage[sport]={status:qualified.length?'pass':'fail',teams:x.records.size,qualified:qualified.length,successfulRequests:x.successfulRequests,failedRequests:x.failedDays,example:qualified[0]||null}}
+   catch(e){coverage[sport]={status:'fail',reason:String(e)}}
+  }
+ }
+ const readJSON=async path=>{const p=await get(website+path+'?verify='+Date.now());if(p.status!==200)throw Error('HTTP '+p.status+' '+path);return JSON.parse(p.text)};
+ try{
+  const [atp,wta]=await Promise.all(['atp','wta'].map(t=>readJSON('research-ledger/tennis/history-'+t+'.json')));
+  const counts=[atp,wta].map(x=>x.rows.filter(r=>r.completed===true&&!r.exceptional&&r.stamp<now&&[0,1].includes(r.winner)&&r.ids?.length===2).length);
+  coverage.tennis={status:counts.every(n=>n>0)?'pass':'fail',atp:counts[0],wta:counts[1],observedAt:[atp.observedAt,wta.observedAt]};
+ }catch(e){coverage.tennis={status:'fail',reason:String(e)}}
+ try{
+  const [career,profiles]=await Promise.all(['career','latest'].map(t=>readJSON('research-ledger/ufc/'+t+'.json')));
+  const fighters=career.fighters.filter(f=>f.recentBouts?.filter(b=>Date.parse(b.date)<now&&/^[WLD]$/.test(b.result)).length>=2);
+  coverage.ufc={status:fighters.length&&profiles.fighters.length?'pass':'fail',careerFighters:fighters.length,ufcProfiles:profiles.fighters.length,example:fighters[0]?.name};
+ }catch(e){coverage.ufc={status:'fail',reason:String(e)}}
+ result.liveTrendsCoverage=coverage;
+ result.allNineSportsVerified=['nfl','nba','ncaa','ncaab','nhl','mlb','soccer','tennis','ufc'].every(k=>coverage[k]?.status==='pass');
+ try{
+  const archive=await readJSON('research-ledger/live/soccer-games.json'),root={};
+  new Function('window',soccerResearch.text)(root);
+  const R=root.CurrentscySoccerResearch;
+  const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
+  const raw=await get('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+code(now)+'-'+code(now+14*86400000)+'&limit=500');
+  if(raw.status!==200)throw Error('Bundesliga schedule HTTP '+raw.status);
+  const events=JSON.parse(raw.text).events||[];
+  const upcoming=events.filter(e=>e.status?.type?.completed!==true&&Date.parse(e.date)>now&&e.competitions?.[0]?.competitors?.length===2);
+  const target=upcoming.find(e=>e.competitions[0].competitors.some(c=>String(c.team?.id)==='133')&&e.competitions[0].competitors.some(c=>String(c.team?.id)==='124'))||upcoming[0];
+  if(!target)throw Error('No upcoming Bundesliga fixture for live match test');
+  const fixture={id:target.id,date:target.date,competitors:target.competitions[0].competitors};
+  const rows=await R.fetchMatchHistory('ger.1',fixture,archive);
+  const a=fixture.competitors.find(c=>c.homeAway==='away'),h=fixture.competitors.find(c=>c.homeAway==='home');
+  const watch=R.playerWatchlist(rows,'ger.1',fixture.date,a.team.id,h.team.id);
+  const ids=[String(a.team.id),String(h.team.id)],valid=watch.candidates.every(p=>ids.includes(p.teamId));
+  const rendered=R.renderPlayers(rows,'ger.1',fixture);
+  result.soccerFixtureCoverage={fixture:target.name,id:target.id,date:target.date,teams:watch.teams.map(t=>({id:t.teamId,completedTeamMatches:t.completedTeamMatches})),candidates:watch.candidates.map(c=>({name:c.name,teamId:c.teamId,teamMatches:c.observedTeamMatches,contributions:c.teamMatchesWithOutcome})),scopeVerified:valid,rendered:rendered.includes('Goal + assist research')};
+  result.soccerFixtureVerified=valid&&watch.teams.every(t=>t.completedTeamMatches>=5)&&watch.candidates.length>0&&result.soccerFixtureCoverage.rendered;
+ }catch(e){result.soccerFixtureVerified=false;result.soccerFixtureCoverage={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
- if(!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
