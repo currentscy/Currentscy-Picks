@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T06:44:15.285791+00:00",
+  "generatedAt": "2026-12-06T07:52:14.108032+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** There is a conflict in the tracking data. The metadata indicates 267 `savedForecasts`, but the `evaluationSummary` lists 1803 `gamesAvailable` with only 267 `validPregamePredictions` and 47 `unscoredPredictions` (summing to 314 tracked records), which does not reconcile with the total saved forecasts or outcomes. Furthermore, candidate predictions are entirely unpopulated (`scoredCandidatePredictions: 0`, `pairedSample: 0`).\n*   **Missing Lineup and Injury Data:** The provided JSON payload contains zero context regarding player rosters, starting lineups, active/inactive statuses, or injury reports for any of the listed NBA or NHL game keys (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`). \n*   **Calibration Issues:** The system fails to meet promotion criteria across all tracked sports (`promotionEligible: false` for both NBA at $n=103$ and NHL at $n=117$). Additionally, baseline probabilities heavily skew toward high-confidence outputs (e.g., NHL probabilities reaching up to ~71.3%), but without paired sample evaluation data (`pairedSample: 0` out of 220 scored outcomes), empirical calibration (reliability) cannot be mathematically verified."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** There is a conflict in the dataset regarding evaluation sample sizes. The summary states there are **267** saved forecasts and **220** saved final outcomes, yet it also lists `validPregamePredictions` as 267 and `scoredBaselinePredictions` as 220. However, the breakdown by sport only accounts for a total of **220** games ($103 \\text{ NBA} + 117 \\text{ NHL}$), which matches the final outcomes count rather than the total saved forecasts (267). Additionally, 47 predictions are unaccounted for as \"unscored.\"\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, lineup, or injury data. There is no way to audit whether player health or availability was factored into the baseline probabilities.\n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The candidate prediction model is completely uncalibrated and inactive, showing **0** scored candidate predictions and a paired sample of 0.\n    *   *Probability Distribution:* The baseline probabilities in the recent forecasts (ranging from ~0.45 to ~0.71) lack corresponding outcome evaluations in this dataset to statistically test calibration (reliability) against actual frequencies. Furthermore, no candidate probabilities exist to evaluate comparative calibration."
     },
     "groq": {
       "status": "error",
