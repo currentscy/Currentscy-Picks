@@ -11,7 +11,7 @@ must(/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(html),'visible build n
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./ai-core/tactical-intelligence.js?v=430"')&&html.includes('src="./tactical-intelligence-ui.js?v=442"')&&inline.includes('window.CurrentscyTacticalUI.disclosure()')&&inline.includes('window.CurrentscyTacticalUI.mount(')&&!inline.includes("'Parlays','Tactical'"),'V4.4.2 optional tactical disclosure integration');
-must(html.includes('src="./calibration-ui.js?v=440"')&&html.includes('src="./ai-core/probability-calibration.js?v=440"')&&inline.includes("state.sportTab==='Backtesting'"),'V4.4.0 calibration dashboard');
+must(/src="\.\/calibration-ui\.js\?v=\d+"/.test(html)&&html.includes('src="./ai-core/probability-calibration.js?v=440"')&&inline.includes("state.sportTab==='Backtesting'"),'V4.4.0 calibration dashboard');
 must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
 must(html.includes('src="./period-score.js"'),'sport scoring timeline source');
 must(html.includes('href="./period-score.css"'),'sport scoring timeline styles');
@@ -100,6 +100,7 @@ must(recent.lastFiveForm('tennis',fixture,fixture.competitors[0],now).join('')==
 fixture.competitors[0].career={recentBouts:[{fightId:1,date:'2026-10-10',result:'W'},{fightId:2,date:'2026-09-01',result:'L'}]};
 must(recent.lastFiveForm('ufc',fixture,fixture.competitors[0],now).join('')==='WL'&&recent.predictionRecentForm({id:'ufc'},fixture).includes('Last 5 fights'),'UFC completed career bouts');
 must(inline.includes("view.querySelectorAll('[data-stab=\"Trends\"]').forEach(b=>b.remove())")&&!inline.includes('TREND_PAGE_SIZE'),'no standalone Trends navigation or pagination');
+must(inline.includes('ranked.dependencySummary.estimablePairs')&&inline.includes('Stress check')&&inline.includes('Model Accuracy'),'V4.4.8 compact correlation and quality diagnostics');
 const print={version:'V4.1.0',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
