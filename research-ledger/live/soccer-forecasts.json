@@ -364,5 +364,121 @@
         "text": "Substitution, Cruz Azul. Omar Campos replaces Nicolás Ibáñez."
       }
     ]
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-england:401879209:2653aa4589e9425a553badff",
+    "gameKey": "soccer-england:401879209",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 63,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 0,
+      "home": 1
+    },
+    "outcomeModel": {
+      "away": 0.0235,
+      "draw": 0.1585,
+      "home": 0.818,
+      "mostLikelyScore": {
+        "away": 0,
+        "home": 1
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-06T17:51:19.870638Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.274,
+      "home": 0.317
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "2653aa4589e9425a553badff213ea74b8a0d17944a2cba82c790a5fa370c043f",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879209",
+    "triggerEvents": [
+      {
+        "eventId": "56168078",
+        "kind": "substitution",
+        "minute": 61,
+        "player": "Kai Havertz",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56168078",
+        "teamId": "359",
+        "text": "Substitution, Arsenal. Viktor Gyökeres replaces Kai Havertz."
+      },
+      {
+        "eventId": "56168079",
+        "kind": "substitution",
+        "minute": 61,
+        "player": "Riccardo Calafiori",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56168079",
+        "teamId": "359",
+        "text": "Substitution, Arsenal. Piero Hincapié replaces Riccardo Calafiori."
+      },
+      {
+        "eventId": "56168080",
+        "kind": "substitution",
+        "minute": 62,
+        "player": "Martin Ødegaard",
+        "playerId": null,
+        "reason": "unspecified",
+        "sourceEventId": "56168080",
+        "teamId": "359",
+        "text": "Substitution, Arsenal. Mikel Merino replaces Martin Ødegaard."
+      }
+    ]
+  },
+  {
+    "calibrated": false,
+    "forecastId": "soccer-mls:401937455:5b17062a8798015235fe431f",
+    "gameKey": "soccer-mls:401937455",
+    "injuryRiskEstimated": false,
+    "limitations": "Single source. No causal player-impact coefficient without verified player-level contribution and replacement data. Injuries are not inferred from substitutions; not a validated wagering edge.",
+    "matchMinute": 41,
+    "model": "v409-conditional-score-time-poisson",
+    "observedScore": {
+      "away": 0,
+      "home": 0
+    },
+    "outcomeModel": {
+      "away": 0.2813,
+      "draw": 0.3304,
+      "home": 0.3882,
+      "mostLikelyScore": {
+        "away": 0,
+        "home": 0
+      }
+    },
+    "playerContributionVerified": false,
+    "predictedAt": "2026-12-06T17:51:19.870638Z",
+    "redCardAdjustment": {
+      "available": false
+    },
+    "remainingExpectedGoals": {
+      "away": 0.786,
+      "home": 0.98
+    },
+    "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+    "sourceSnapshotId": "5b17062a8798015235fe431f274b374656ebee7ffd933af05a5437c7ad253678",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937455",
+    "triggerEvents": [
+      {
+        "eventId": "56166075",
+        "kind": "substitution",
+        "minute": 23,
+        "player": "Evander because of an injury",
+        "playerId": null,
+        "reason": "injury-explicit-in-source",
+        "sourceEventId": "56166075",
+        "teamId": "18267",
+        "text": "Substitution, FC Cincinnati. Tom Barlow replaces Evander because of an injury."
+      }
+    ]
   }
 ]
