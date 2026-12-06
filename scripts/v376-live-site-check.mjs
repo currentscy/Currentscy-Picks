@@ -21,7 +21,7 @@ async function run(){
   ]);
   if(page.status===200&&/BUILD V4\.(?:1\.[2-9]|2\.\d+|3\.\d+|4\.\d+)\b/.test(page.text)&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
-     reviews.status===200&&page.text.includes('async function trendFetchHistory(')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
+     reviews.status===200&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
  }
  let review=null;
@@ -37,7 +37,7 @@ async function run(){
   limitations:'Site and archive checks do not prove independent evidence verification or live Cloudflare API-key bindings'
  };
  const [tactics,evidence,weekly,period,periodCSS,learning,soccerLearning,soccerCSS,soccerStatus,soccerCurrent,soccerForecasts,soccerResearch,soccerResearchCSS]=await Promise.all([
-  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+'weekly-picks.js'),get(website+'period-score.js'),get(website+'period-score.css'),get(website+'nfl-game-learning.js'),get(website+'soccer-game-learning.js'),get(website+'soccer-game-learning.css'),get(website+'research-ledger/live/soccer-live-status.json'),get(website+'research-ledger/live/soccer-latest.json'),get(website+'research-ledger/live/soccer-forecasts.json'),get(website+'soccer-research.js'),get(website+'soccer-research.css')
+  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+'weekly-picks.js'),get(website+'period-score.js'),get(website+'period-score.css'),get(website+'nfl-game-learning.js'),get(website+'soccer-game-learning.js'),get(website+'soccer-game-learning.css'),get(website+'research-ledger/live/soccer-live-status.json'),get(website+'research-ledger/live/soccer-latest.json'),get(website+'research-ledger/live/soccer-forecasts.json'),get(website+'soccer-research.js?v=4432'),get(website+'soccer-research.css')
  ]);
  result.sportPeriodTimelinePublished=period.status===200&&periodCSS.status===200&&
   period.text.includes('CurrentscyPeriodScore')&&period.text.includes('End Q1')&&
@@ -117,9 +117,9 @@ async function run(){
   new Function('window',soccerResearch.text)(root);
   const R=root.CurrentscySoccerResearch;
   const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
-  const raw=await get('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+code(now)+'-'+code(now+14*86400000)+'&limit=500');
-  if(raw.status!==200)throw Error('Bundesliga schedule HTTP '+raw.status);
-  const events=JSON.parse(raw.text).events||[];
+  const pages=await Promise.all(Array.from({length:15},(_,i)=>get('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+code(now+i*86400000)+'&limit=500')));
+  if(!pages.some(p=>p.status===200))throw Error('Bundesliga daily schedule unavailable');
+  const events=pages.filter(p=>p.status===200).flatMap(p=>JSON.parse(p.text).events||[]);
   const upcoming=events.filter(e=>e.status?.type?.completed!==true&&Date.parse(e.date)>now&&e.competitions?.[0]?.competitors?.length===2);
   const target=upcoming.find(e=>e.competitions[0].competitors.some(c=>String(c.team?.id)==='133')&&e.competitions[0].competitors.some(c=>String(c.team?.id)==='124'))||upcoming[0];
   if(!target)throw Error('No upcoming Bundesliga fixture for live match test');
