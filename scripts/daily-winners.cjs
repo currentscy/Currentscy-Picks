@@ -46,14 +46,14 @@ async function main(){
  if(sport==='nfl')return nflWeekly();
  const start=Date.now(),day=api.pacificDay(start),file=path.join(root,'research-ledger/daily',scope.replace(':','-'),day+'.json');
  let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
- if(sport!=='ufc'&&sport!=='soccer'&&prior?.day===day&&prior.entries?.length&&upset.hasBoard(scope,day)){audit.teamBoard(scope,prior);console.log('Already published '+scope+' '+day);return}
+ // Existing board remains immutable; continue collecting newly eligible matchup forecasts.
  const result=await api.fetchSchedule(sport),next=new Date(weekly.pacificDate(start)+86400000).toISOString().slice(0,10).replace(/-/g,'');
  if(sport==='ufc'&&result.cards?.length){const dest=path.join(root,'research-ledger/ufc/schedule.json');fs.writeFileSync(dest,JSON.stringify(result)+'\n');console.log(JSON.stringify({ufcCards:result.cards.length,bouts:result.games.length,partialRequests:result.failedDays.length}));}
  if(result.failedDays.some(d=>sport==='ufc'?!result.cards?.length:d===day||d===next))throw Error('Incomplete daily schedule '+scope);
  const games=result.games.filter(g=>api.pacificDay(g.date)===day);
  const future=games.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend/i.test(g.status||''));
  if(sport==='soccer'&&future.length){try{window.CURRENTSCY_SOCCER_EVIDENCE=await require('./soccer-evidence.cjs').collect(soccerLeague,future)}catch(e){console.warn('Soccer evidence collection failed',e.message)}}
- if(sport==='soccer'&&prior?.day===day&&prior.entries?.length&&upset.hasBoard(scope,day)){audit.teamBoard(scope,prior);return}
+ // Pinned soccer board does not prevent later matchup capture.
  if(future.length){
   if(sport==='ufc'){predictionCache.ufc=Object.fromEntries(future.map(g=>[g.id,api.ufcProjection(g)]).filter(([,p])=>p?.eligible||p?.individualLearning))}
   else await api.buildForecasts(sport,future);

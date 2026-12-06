@@ -18,6 +18,7 @@ async function main(){const now=Date.now(),all=jobs(now),records=scan(path.join(
  const summaries=new Map(),session=D.providerSession(records,now);let reviewed=0,attempts=0,providerFailures=0;
  for(const {p,r} of queue){let summary=null;const url=r.summarySource;if(Date.now()<deadline&&url&&url.startsWith(BASE)){if(!summaries.has(url)){try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});summaries.set(url,response.ok?await response.json():null)}catch(_){summaries.set(url,null)}}summary=summaries.get(url)}
  const packet=D.evidence(p,r,summary);let review={status:'queued',attempts:[]};const previous=prior.get(p.id);
+ if(previous?.aiStatus==='reviewed'&&!packet.verifiedSummary)continue;
  // Reserve provider calls for the retry lane as well as first-time decisions.
  const canCall=Date.now()<deadline&&attempts<aiLimit&&providerFailures<5&&D.providerReady(session)&&(!previous?attempts<Math.max(1,aiLimit-(retry.length?Math.min(12,retry.length):0)):true);
  if(canCall){attempts++;review=await D.ai(p,r,packet,fetch,process.env,session);providerFailures=review.status==='reviewed'||review.status==='invalid_review'?0:providerFailures+1}
