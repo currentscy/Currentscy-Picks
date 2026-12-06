@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T20:13:46.010105+00:00",
+  "generatedAt": "2026-12-06T20:29:37.113161+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** The evidence shows a total of 269 saved forecasts, but the breakdown by sport only accounts for 220 predictions ($103 \\text{ NBA} + 117 \\text{ NHL}$). This leaves 49 forecasts completely unaccounted for in the sport-specific breakdown.\n*   **Missing Lineup/Injury Data:** The provided JSON contains zero information regarding player lineups, active rosters, or injury reports for either the NBA or NHL games listed.\n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning no comparative calibration or model validation is currently taking place.\n    *   Both evaluated sports (`nba` and `nhl`) are flagged as `promotionEligible: false`, indicating insufficient sample sizes or performance tracking to advance the models.\n    *   There is a discrepancy between saved forecasts (269) and saved final outcomes (220), with 49 predictions remaining unscored."
+      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the provided data structure (data formats and counts are internally consistent).\n*   **Missing Lineup/Injury Data:** The dataset entirely lacks any fields, mentions, or tracking mechanisms for player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   *Sample Size / Evaluation Gap:* Out of 1,803 available games, only 269 pregame predictions were saved, and only 220 outcomes have been scored. \n    *   *Candidate Model Failure:* There are 0 scored candidate predictions and a paired sample size of 0, meaning candidate models are not currently being evaluated against the baseline.\n    *   *Promotion Ineligibility:* Both sports tracked (NBA with $n=103$ and NHL with $n=117$) are marked as `promotionEligible: false`, indicating insufficient sample size or performance tracking to validate proper probability calibration."
     },
     "groq": {
       "status": "error",
