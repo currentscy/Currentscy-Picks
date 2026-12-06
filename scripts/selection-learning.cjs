@@ -1,0 +1,26 @@
+/* Independent selection-level, prospective, paired validation. No live promotion. */
+'use strict';
+const VERSION='selection-quality-1.05-v1',finite=Number.isFinite,ts=Date.parse;
+function supported(p){return (finite(p?.historySample)&&p.historySample>=10)||(finite(p?.coverage)&&p.coverage>=70)||(finite(p?.nflIntelligence?.factorCount)&&p.nflIntelligence.factorCount>=5)||(finite(p?.soccerIntelligence?.awayGames)&&finite(p?.soccerIntelligence?.homeGames)&&Math.min(p.soccerIntelligence.awayGames,p.soccerIntelligence.homeGames)>=12)}
+function ordered(rows,n){return rows.map((p,i)=>({p,i})).sort((a,b)=>b.p.score*(b.p.supported===true?1.05:1)-a.p.score*(a.p.supported===true?1.05:1)||a.i-b.i).slice(0,n).map(x=>x.p.id)}
+function freeze(scope,kind,key,rows,actual,now){
+ if(!scope||!['top','upset'].includes(kind)||!key||!Array.isArray(rows)||!Array.isArray(actual)||!actual.length||rows.length<actual.length||new Set(rows.map(p=>p.id)).size!==rows.length||rows.some(p=>!p.id||!p.recordId||!finite(p.score)||p.score<0||p.score>1||!finite(ts(p.kickoff))||ts(p.kickoff)<=now))return null;
+ const baseline=rows.slice(0,actual.length).map(p=>p.id);if(JSON.stringify(baseline)!==JSON.stringify(actual))return null;
+ return {id:[VERSION,scope,kind,key].join('|'),version:VERSION,scope,kind,key,capturedAt:new Date(now).toISOString(),rows,baseline,candidate:ordered(rows,baseline.length),published:baseline.slice(),active:false}
+}
+function grade(c,predictions,results,now){
+ if(!c||c.version!==VERSION||c.id!==[VERSION,c.scope,c.kind,c.key].join('|')||!finite(ts(c.capturedAt))||!c.rows?.length||!c.baseline?.length||new Set(c.rows.map(x=>x.id)).size!==c.rows.length||JSON.stringify(c.baseline)!==JSON.stringify(c.rows.slice(0,c.baseline.length).map(x=>x.id))||JSON.stringify(c.candidate)!==JSON.stringify(ordered(c.rows,c.baseline.length))||JSON.stringify(c.published)!==JSON.stringify(c.baseline)||c.rows.some(x=>!finite(ts(x.kickoff))||ts(x.kickoff)<=ts(c.capturedAt)||!finite(x.score)))return null;
+ const by=new Map(predictions.map(p=>[p.id,p])),rs=new Map(results.map(r=>[r.id,r])),selected=new Set([...c.baseline,...c.candidate]),actual=new Map(),observed=[];
+ for(const x of c.rows.filter(x=>selected.has(x.id))){
+ const p=by.get(x.recordId),r=rs.get(x.recordId),start=ts(x.kickoff);if(!p||!r||p.scope!==c.scope||p.kind!=='selection_shadow'||p.gameId!==x.id||p.winnerId!==x.winnerId||p.rankScore!==x.score||ts(p.kickoff)!==start||ts(p.capturedAt)!==ts(c.capturedAt)||!finite(ts(r.observedAt))||ts(r.observedAt)<start||ts(r.observedAt)>now||!['hit','miss'].includes(r.status)||!String(r.source||'').startsWith('https://site.api.espn.com/')||c.scope.startsWith('soccer:')&&r.regulationVerified!==true)return null;
+ const winner=r.actualOutcome==='draw'?'draw':r.actualWinnerId;if(![...p.sides.map(s=>s.id),'draw'].includes(winner)||(winner===p.winnerId)!==(r.status==='hit'))return null;
+ if(c.baseline.includes(x.id)&&!predictions.some(b=>b.scope===c.scope&&b.kind===c.kind&&String(b.boardKey)===String(c.key)&&b.gameId===x.id&&b.winnerId===x.winnerId&&ts(b.kickoff)===start&&ts(b.capturedAt)<=ts(c.capturedAt)))return null;
+ actual.set(x.id,Number(r.status==='hit'));observed.push(ts(r.observedAt));
+ }
+ return {id:c.id,group:c.scope+'|'+c.kind,captured:ts(c.capturedAt),kickoff:Math.min(...c.rows.map(x=>ts(x.kickoff))),observed:Math.max(...observed),games:c.baseline.length,b:c.baseline.reduce((n,id)=>n+actual.get(id),0),c:c.candidate.reduce((n,id)=>n+actual.get(id),0),changed:c.candidate.filter(id=>!c.baseline.includes(id)).length,physical:c.rows.filter(x=>selected.has(x.id)).map(x=>x.id+'|'+x.kickoff)}
+}
+function metrics(rows){const games=rows.reduce((n,x)=>n+x.games,0),b=rows.reduce((n,x)=>n+x.b,0),c=rows.reduce((n,x)=>n+x.c,0);return {cohorts:rows.length,games,baselineHits:b,candidateHits:c,delta:games?(c-b)/games:null,changed:rows.reduce((n,x)=>n+x.changed,0)}}
+function prefix(rows,min){let count=0,i=0;while(i<rows.length&&count<min)count+=rows[i++].games;return rows.slice(0,i)}
+function evaluate(rows){const sorted=rows.slice().sort((a,b)=>a.kickoff-b.kickoff||a.id.localeCompare(b.id)),train=prefix(sorted,100),tm=metrics(train),boundary=tm.games>=100?Math.max(...train.map(x=>x.observed)):Infinity,hold=prefix(sorted.filter(x=>x.captured>boundary&&x.kickoff>boundary),50),hm=metrics(hold);return {train:tm,holdout:hm,qualified:tm.games>=100&&hm.games>=50&&tm.delta>0&&hm.delta>=.05,active:false,reason:'Selection research only; distinct production selector promotion required'}}
+function report(captures,predictions,results,now){const groups={},seen=new Set();for(const c of [...captures].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt))){if(seen.has(c.id))continue;seen.add(c.id);const key=c.scope+'|'+c.kind,g=groups[key]||={scope:c.scope,kind:c.kind,captured:0,settled:0,rows:[],physical:new Set()};g.captured++;const row=grade(c,predictions,results,now);if(row&&!row.physical.some(id=>g.physical.has(id))){row.physical.forEach(id=>g.physical.add(id));g.rows.push(row);g.settled++}}for(const g of Object.values(groups)){g.validation=evaluate(g.rows);delete g.rows;delete g.physical}return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),groups,active:false}}
+module.exports={VERSION,supported,ordered,freeze,grade,evaluate,report};

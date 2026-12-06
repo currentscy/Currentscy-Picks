@@ -991,10 +991,10 @@ function basketballBoardHTML(sp){
   '<p class="note">Historical hit rates are not calibrated probabilities of the next game. Opponent statistics and prior head-to-head games are considered; individual defender matchups are not verified. A ten-leg parlay can be far less likely to win than any single leg. Kalshi prices appear only for exact verified NBA markets; price gaps are not guaranteed value after fees or correlation.</p>';
 }
 
-function topWinnersForDay(games,forecasts,now=Date.now(),sport=null){
+function topWinnersForDay(games,forecasts,now=Date.now(),sport=null,limit=5){
  const today=pacificDay(now);
  return (games||[]).filter(g=>g&&g.id&&pacificDay(g.date)===today&&Date.parse(g.date)>now&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend|in progress|halftime/i.test(g.status||'')&&Number.isFinite(forecasts?.[g.id]?.rankScore)&&!/draw|too close/i.test(forecasts[g.id].winner||'')&&(sport!=='soccer'||soccerQuality(g,forecasts[g.id])))
-  .sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||Date.parse(a.date)-Date.parse(b.date)||String(a.id).localeCompare(String(b.id))).slice(0,5);
+  .sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||Date.parse(a.date)-Date.parse(b.date)||String(a.id).localeCompare(String(b.id))).slice(0,limit);
 }
 let selectedUfcCard=null;
 function ufcSportPage(){

@@ -36,9 +36,9 @@ function learnedSoccerThreshold(report,scope,now){
  if(t?.eligible!==true||![t.threshold,t.trainCount,t.trainAccuracy,t.holdoutCount,t.holdoutAccuracy,t.holdoutLower95,t.baselineHoldoutAccuracy].every(Number.isFinite)||t.threshold<=fallback||t.threshold>1||t.trainCount<30||t.trainAccuracy<.9||t.holdoutCount<30||t.holdoutAccuracy<.9||t.holdoutLower95<.8||t.holdoutAccuracy<=t.baselineHoldoutAccuracy)return fallback;
  return t.threshold;
 }
-function buildBoard(games,forecasts,now,report=null){
+function buildBoard(games,forecasts,now,report=null,limit=5){
  const minRank=sport==='soccer'?learnedSoccerThreshold(report,scope,now):null;
- const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner&&(minRank===null||forecasts[g.id].rankScore>=minRank)),forecasts,now,sport);
+ const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner&&(minRank===null||forecasts[g.id].rankScore>=minRank)),forecasts,now,sport,limit);
  return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.14',selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
 async function main(){
@@ -60,7 +60,8 @@ async function main(){
  }
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
  const boardForecasts=sport==='soccer'?window.CurrentscySoccerProductionLearning.boardForecasts(predictionCache[sport]):sport==='ufc'?Object.fromEntries(Object.entries(window.CurrentscyIndividualProductionLearning.boardForecasts(predictionCache[sport])).filter(([,p])=>p.eligible)):Object.fromEntries(Object.entries(predictionCache[sport]||{}).map(([k,p])=>[k,p.productionBoardBaseline||p]));
- const board=prior?.day===day&&prior.entries?.length?prior:buildBoard(games,boardForecasts,now,read('research-ledger/pick-audit/report.json',null));
+ const pinned=prior?.day===day&&prior.entries?.length,report=read('research-ledger/pick-audit/report.json',null),board=pinned?prior:buildBoard(games,boardForecasts,now,report);
+ if(!pinned&&board.entries.length){const pool=buildBoard(games,boardForecasts,now,report,Infinity);require('./capture-selection.cjs').capture(scope,'top',day,pool.entries,board.entries,now)}
  await upset.publish(scope,day,future,boardForecasts,window.CURRENTSCY_SOCCER_EVIDENCE).catch(e=>console.warn('Upset publication:',e.message));
  if(!board.entries.length&&future.length&&sport!=='soccer'&&sport!=='ufc')throw Error('No supported pregame predictions yet for '+scope);
  if(sport==='soccer'&&future.length&&!Object.keys(predictionCache[sport]||{}).length)throw Error('Soccer forecast inputs unavailable; retry rather than declare no qualifying picks');

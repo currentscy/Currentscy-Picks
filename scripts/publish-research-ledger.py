@@ -79,6 +79,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if not relative.endswith(".json"):return incoming,"replace-non-json"
  try: ours=json.loads(incoming);theirs=json.loads(remote)
  except (ValueError,UnicodeDecodeError):return incoming,"replace-unparsed"
+ if relative.startswith('stabilization/selection-captures/'):return remote,'existing-selection-cohort'
  if relative in ('stabilization/prospective/captures.json','stabilization/nfl-weeks.json'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
