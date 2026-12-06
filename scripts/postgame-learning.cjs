@@ -42,9 +42,9 @@ async function aiReview(p,r,summary,fetcher=fetch){
 }
 function fit(predictions,results){
  const actual=new Map(results.filter(x=>['hit','miss'].includes(x.status)).map(x=>[x.id,x])),unique=new Map();
- for(const p of predictions){const r=actual.get(p.id);if(!r||!finite(ts(p.capturedAt))||ts(p.capturedAt)>=ts(p.kickoff)||!finite(ts(r.observedAt))||ts(r.observedAt)<ts(p.kickoff)||!r.actualWinnerId||!finite(p.rankScore))continue;
-  const k=p.scope+'|'+p.modelVersion+'|'+p.gameId+'|'+p.kickoff;const old=unique.get(k);if(!old||ts(p.capturedAt)<ts(old.p.capturedAt))unique.set(k,{p,r})}
- const groups=new Map();for(const x of unique.values()){const k=x.p.scope+'|'+x.p.modelVersion;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
+ for(const p of predictions){const r=actual.get(p.id);if(!['top','matchup','upset'].includes(p.kind)||!r||!finite(ts(p.capturedAt))||ts(p.capturedAt)>=ts(p.kickoff)||!finite(ts(r.observedAt))||ts(r.observedAt)<ts(p.kickoff)||!r.actualWinnerId||!finite(p.rankScore))continue;
+  const k=p.scope+'|'+p.kind+'|'+p.modelVersion+'|'+p.gameId+'|'+p.kickoff;const old=unique.get(k);if(!old||ts(p.capturedAt)<ts(old.p.capturedAt))unique.set(k,{p,r})}
+ const groups=new Map();for(const x of unique.values()){const k=x.p.scope+'|'+x.p.kind+'|'+x.p.modelVersion;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x)}
  const out={};
  for(const [k,rows] of groups){rows.sort((a,b)=>ts(a.p.kickoff)-ts(b.p.kickoff));const split=rows[Math.max(0,rows.length-Math.max(30,Math.ceil(rows.length*.3)))]?.p.kickoff,train=rows.filter(x=>ts(x.p.kickoff)<ts(split)),hold=rows.filter(x=>ts(x.p.kickoff)>=ts(split)),factors=new Map();
   for(const {p,r} of train)for(const f of p.factors||[]){if(!f.label||!f.favors)continue;const x=factors.get(f.label)||{n:0,h:0};x.n++;x.h+=Number(f.favors===r.actualWinnerId);factors.set(f.label,x)}

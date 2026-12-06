@@ -30,7 +30,7 @@ function append(scope,records){const groups=new Map();for(const r of records.fil
 function teamBoard(scope,b,forecasts={},games=[]){
  const day=typeof b.day==='number'?new Date(b.day).toISOString().slice(0,10).replace(/-/g,''):b.day||b.weekKey,now=b.observedAt;
  const top=(b.entries||[]).map((e,i)=>makeRecord(scope,e.game,e.forecast,e.capturedAt||e.forecast?.capturedAt||now,'top',i+1,day));
- const all=games.map(g=>makeRecord(scope,g,forecasts[g.id],now,'matchup'));
+ const actualCapture=Date.now();const all=games.map(g=>makeRecord(scope,g,forecasts[g.id],actualCapture,'matchup'));
  append(scope,[...top,...all]);
 }
 function tennisRecord(p,rank=null,day=null,boardAt=null){

@@ -17,7 +17,7 @@ function paired(x){const baseline=predict(x,1),raw=predict(x,1.05);if(!baseline?
 function activation(config,scope,now){
  if(!supported(scope)||config?.schemaVersion!==1||config.adapter!==VERSION||!finite(ts(config.generatedAt))||ts(config.generatedAt)>now||now-ts(config.generatedAt)>48*3600000)return null;
  const m=config.scopes?.[scope],v=m?.validation;
- if(m?.state!=='active'||m.policy!==POLICY||m.baseVersion!==BASE_VERSION||m.multiplier!==1.05||!m.activationId||!finite(ts(m.activatedAt))||ts(m.activatedAt)>now||!v||v.train<100||v.holdout<50||v.trainingDelta<=0||v.delta<.05||v.equalCoverage!==true||v.productionParity!==true||!finite(ts(v.lastResultAt))||ts(v.lastResultAt)>ts(m.activatedAt))return null;
+ if(m?.state!=='active'||m.policy!==POLICY||m.baseVersion!==BASE_VERSION||m.multiplier!==1.05||!m.activationId||!finite(ts(m.activatedAt))||ts(m.activatedAt)>now||!v||![v.train,v.holdout,v.trainingDelta,v.delta].every(finite)||v.train<100||v.holdout<50||v.trainingDelta<=0||v.delta<.05||v.equalCoverage!==true||v.productionParity!==true||!finite(ts(v.lastResultAt))||ts(v.lastResultAt)>ts(m.activatedAt))return null;
  return m;
 }
 function apply(scope,g,p,x,config,now=Date.now()){
@@ -26,8 +26,8 @@ function apply(scope,g,p,x,config,now=Date.now()){
  if(!pair||!away?.id||!home?.id||!away.displayName||!home.displayName||!same(pair.baseline,p)||p.winner!==(pair.baseline.side==='away'?away:home).displayName)return p;
  const active=activation(config,scope,now),chosen=active?pair.candidate:pair.baseline,team=chosen.side==='away'?away:home;
  const trace={adapter:VERSION,policy:POLICY,baseVersion:BASE_VERSION,scope,gameId:String(g.id),kickoff:new Date(ts(g.date)).toISOString(),capturedAt:new Date(now).toISOString(),awayId:String(away.id),homeId:String(home.id),input:{...x},baseline:pair.baseline,candidate:pair.candidate,retainedForCoverage:pair.retainedForCoverage,activationId:active?.activationId||null,chosen:active?'candidate':'baseline'};
- if(!active)return {...p,productionLearning:trace};
- return {...p,awayScore:chosen.awayScore,homeScore:chosen.homeScore,margin:chosen.margin,rankScore:chosen.rankScore,winProbability:chosen.rankScore,winner:team.displayName,winnerId:String(team.id),modelVersion:BASE_VERSION+'+'+POLICY,productionLearning:trace,reason:p.reason+' · Validated defense-weight policy '+POLICY+'.'};
+ if(!active)return {...p,productionLearning:trace,productionBoardBaseline:p};
+ return {...p,productionBoardBaseline:p,awayScore:chosen.awayScore,homeScore:chosen.homeScore,margin:chosen.margin,rankScore:chosen.rankScore,winProbability:chosen.rankScore,winner:team.displayName,winnerId:String(team.id),modelVersion:BASE_VERSION+'+'+POLICY,productionLearning:trace,reason:p.reason+' · Validated defense-weight policy '+POLICY+'.'};
 }
 const api={VERSION,BASE_VERSION,POLICY,sports,supported,predict,paired,same,activation,apply};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionLearning=api;

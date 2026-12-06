@@ -59,7 +59,7 @@ async function main(){
   else await api.buildForecasts(sport,future);
  }
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
- const boardForecasts=sport==='soccer'?window.CurrentscySoccerProductionLearning.boardForecasts(predictionCache[sport]):sport==='ufc'?Object.fromEntries(Object.entries(window.CurrentscyIndividualProductionLearning.boardForecasts(predictionCache[sport])).filter(([,p])=>p.eligible)):predictionCache[sport]||{};
+ const boardForecasts=sport==='soccer'?window.CurrentscySoccerProductionLearning.boardForecasts(predictionCache[sport]):sport==='ufc'?Object.fromEntries(Object.entries(window.CurrentscyIndividualProductionLearning.boardForecasts(predictionCache[sport])).filter(([,p])=>p.eligible)):Object.fromEntries(Object.entries(predictionCache[sport]||{}).map(([k,p])=>[k,p.productionBoardBaseline||p]));
  const board=prior?.day===day&&prior.entries?.length?prior:buildBoard(games,boardForecasts,now,read('research-ledger/pick-audit/report.json',null));
  await upset.publish(scope,day,future,boardForecasts,window.CURRENTSCY_SOCCER_EVIDENCE).catch(e=>console.warn('Upset publication:',e.message));
  if(!board.entries.length&&future.length&&sport!=='soccer'&&sport!=='ufc')throw Error('No supported pregame predictions yet for '+scope);

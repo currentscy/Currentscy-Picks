@@ -128,7 +128,7 @@ def changed_paths():
    changed.append(raw)
  return sorted(set(changed))
 
-def publish(max_retries=5):
+def publish(max_retries=12):
  branch=git("branch","--show-current").stdout.strip()
  if branch!="main":raise RuntimeError("Research publisher only runs on main")
  files=changed_paths()
