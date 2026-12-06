@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T01:52:23.770835+00:00",
+  "generatedAt": "2026-12-06T01:54:08.354456+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, starting lineup, or injury data whatsoever. It is impossible to verify whether the forecasts account for player availability.\n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning there is no data available to evaluate the calibration or accuracy of the forecast model.\n    *   A significant gap exists between total saved forecasts (267) and saved final outcomes (211), leaving 56 unscored predictions. \n*   **Factual Inconsistencies:** The data shows 1,803 total games available, but only 267 valid pregame predictions have been made, indicating a high volume of unforecasted games across the tracked NBA and NHL slates. Additionally, neither sport has met the criteria to be promotion-eligible (`promotionEligible: false` for both NBA and NHL)."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`).\n*   **Calibration Issues & Model Performance:** \n    *   There are 267 saved forecasts and 211 saved final outcomes, but `scoredCandidatePredictions` is 0 and the `pairedSample` size is 0, meaning candidate model outcomes have not been successfully paired or scored against final outcomes in this dataset.\n    *   Neither sport (`nba` with $n=101$ nor `nhl` with $n=110$) has achieved promotion eligibility.\n    *   56 predictions remain unscored out of the 267 saved.\n*   **Factual Inconsistencies:** There is insufficient outcome and evaluation data present in the evidence to verify the factual accuracy or calibration quality of the baseline probabilities."
     },
     "groq": {
       "status": "error",
