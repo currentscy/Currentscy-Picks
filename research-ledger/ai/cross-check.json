@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-06T06:08:49.765923+00:00",
+  "generatedAt": "2026-12-06T06:09:18.618293+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** \n    *   The evaluation summary states there are \"0\" scored candidate predictions and a \"paired sample\" of 0, yet 220 final outcomes out of 267 saved forecasts are categorized as \"scoredBaselinePredictions,\" indicating a reliance solely on baseline metrics without candidate model evaluation data.\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence contains no roster, lineup, or injury data whatsoever for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`).\n*   **Calibration Issues:** \n    *   Both sports subsets (`nba` with $n=103$ and `nhl` with $n=117$) are explicitly flagged as `\"promotionEligible\": false`. \n    *   Out of 1,803 available games, only 267 pregame predictions were generated, leaving 47 unscored predictions and a significant volume of unpredicted games, pointing to sample tracking gaps."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** \n    *   There is a direct contradiction regarding the candidate model performance. The `evaluationSummary` reports `scoredCandidatePredictions: 0`, and `pairedSample: 0`, meaning zero candidate predictions have been scored against final outcomes. Despite this, the system tracks learning metrics split by sport (`nba` and `nhl`) with sample sizes ($n=103$ and $n=117$, respectively), yet lists all of them as `promotionEligible: false`. \n\n*   **Missing Lineup/Injury Data:** \n    *   The provided evidence contains no roster, starting lineup, scratch, or injury data whatsoever for any of the listed games (`nba:401937105`, `nba:401937106`, `nhl:401892891`, `nhl:401892892`, `nhl:401892893`). \n\n*   **Calibration Issues:** \n    *   True probability calibration cannot be audited because no paired outcomes (`pairedSample: 0`) exist to compare against the baseline probabilities (which range from 0.45 to 0.71). \n    *   Additionally, out of 267 saved pregame predictions, only 220 have corresponding saved final outcomes (`savedFinalOutcomes`), leaving 47 unscored predictions that could skew evaluation metrics if outcomes are missing selectively."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. sport\u2011level counts** | `savedForecasts` = 267, but `learningBySport` lists only 103 NBA + 117 NHL = 220 predictions. | 47 forecasts are unaccounted for in the sport\u2011level breakdown. This mismatch suggests either missing sport tags, additional sports not listed, or a counting error. |\n| **Scored predictions** | `scoredBaselinePredictions` = 220, `scoredCandidatePredictions` = 0, `pairedSample` = 0. | Only baseline predictions have been evaluated; candidate models have no scored results, so no comparative performance can be assessed. |\n| **Unscored predictions** | 47 predictions are marked"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
