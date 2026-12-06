@@ -55,10 +55,15 @@
     "scope": "observed red cards per completed match, not a named player's future red card odds"
   },
   "mex.1": {
-    "available": false,
-    "completedSample": 39,
-    "reason": "Less than 40 completed matches with event-level coverage",
-    "redGames": 8
+    "available": true,
+    "completedSample": 40,
+    "fraction": 0.2,
+    "interval95": [
+      0.105,
+      0.3476
+    ],
+    "redGames": 8,
+    "scope": "observed red cards per completed match, not a named player's future red card odds"
   },
   "uefa.champions": {
     "available": false,
