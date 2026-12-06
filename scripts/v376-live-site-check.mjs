@@ -177,7 +177,7 @@ async function run(){
   new Function('window',accuracyUI.text)(root);
   const U=root.CurrentscyCalibrationUI,html=U.renderReport(published,null,'soccer',true,'eng.1');
   const all=Object.values(published.historical||{}),weekly=all.reduce((n,x)=>n+x.walkForwardScored,0),monthly=all.reduce((n,x)=>n+x.previousMonthlyScored,0);
-  result.modelAccuracy={revision:published.replayVersion,weekly,monthly,fixed:published.totals.fixedReplay,scopes:all.length,checked:all.every(x=>x.fixedReplay?.n===x.eligibleReconstructed&&x.walkForwardScored<=x.eligibleReconstructed&&x.folds.every(f=>f.train>=100&&Date.parse(f.trainThrough)<Date.parse(f.start)))};
+  result.modelAccuracy={revision:published.replayVersion,weekly,monthly,fixed:published.totals.fixedReplay,scopes:all.length,checked:all.every(x=>x.fixedReplay?.n===x.eligibleReconstructed&&x.walkForwardScored<=x.eligibleReconstructed&&x.walkForwardScored>=x.previousMonthlyScored&&x.method==='weekly-plus-month-start'&&x.folds.every(f=>f.train>=100&&Date.parse(f.trainThrough)<Date.parse(f.start)))};
   result.modelAccuracyVerified=accuracyUI.text===expectedAccuracy&&page.text.includes('calibration-ui.js?v=447')&&published.replayVersion==='weekly-walk-forward-v447'&&result.modelAccuracy.checked&&all.length===18&&weekly>=monthly&&html.includes('Advanced Model Analysis')&&html.includes('Actual archived prediction accuracy')&&html.includes('Premier League')&&html.includes('Historical simulation');
  }catch(e){result.modelAccuracyVerified=false;result.modelAccuracy={error:String(e)}}
  console.log(JSON.stringify(result,null,2));

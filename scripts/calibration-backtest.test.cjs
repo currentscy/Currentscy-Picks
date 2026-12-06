@@ -21,3 +21,12 @@ test('same-week outcomes cannot train on one another; missing results remain mis
  for(const f of v.folds){const start=Date.parse(f.start);assert.equal(f.train,rows.filter(r=>r.kickoff<start&&r.observed<start).length)}
  assert.equal(B.walk([],0).fixedReplay.accuracy,null);assert.equal(B.walk([],0).combined.accuracy,null);
 });
+
+test('combined weekly and month-start folds cannot drop monthly coverage',()=>{
+ const dates=Array.from({length:240},(_,i)=>({...row(i),observed:row(i).kickoff+2*day}));
+ const w=B.walk(dates,300),m=B.walk(dates,300,true);
+ assert.ok(w.walkForwardScored>=m.walkForwardScored);
+ const startOfMonth=Date.parse('2026-12-01T00:00Z');
+ assert.equal(B.foldStart(startOfMonth),startOfMonth);
+ assert.ok(w.folds.every(f=>Date.parse(f.trainThrough)<Date.parse(f.start)));
+});
