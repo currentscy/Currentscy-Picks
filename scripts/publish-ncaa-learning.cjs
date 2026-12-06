@@ -1,0 +1,3 @@
+const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),L=require('./ncaa-production-learning.cjs');
+function scan(folder){return fs.existsSync(folder)?fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]):[]}
+const file=path.join(__dirname,'../research-ledger/stabilization/ncaa-policy.json'),r=L.report(scan(path.join(A.root,'predictions','ncaa')),scan(path.join(A.root,'results','ncaa')),A.read(file,null),Date.now());A.write(file,r);console.log(JSON.stringify({adapter:r.adapter,comparisons:r.comparisons,activePolicies:r.activePolicies}));
