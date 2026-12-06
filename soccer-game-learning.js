@@ -89,16 +89,20 @@ function render(game,league,all=dataset){
 async function load(callback,force=false){
  if(pending)return pending;
  if(!force&&dataset&&Date.now()-checked<POLL)return dataset;
+ const read=name=>fetch(PATH+name,{cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null);
  pending=Promise.all([
-  fetch(PATH+'soccer-latest.json',{cache:'no-store'}),
-  fetch(PATH+'soccer-forecasts.json',{cache:'no-store'}),
-  fetch(PATH+'soccer-event-odds.json',{cache:'no-store'}),
-  fetch(PATH+'soccer-games.json',{cache:'no-store'})
- ]).then(async rs=>{
-  if(rs.some(r=>!r.ok))return dataset;
-  const [latest,forecasts,risk,games]=await Promise.all(rs.map(r=>r.json()));
-  if(!latest?.games||!Array.isArray(forecasts)||!risk||!Array.isArray(games))return dataset;
-  const next={latest,forecasts,risk,games};const changed=JSON.stringify(next)!==JSON.stringify(dataset);
+  read('soccer-latest.json'),read('soccer-forecasts.json'),
+  read('soccer-event-odds.json'),read('soccer-games.json')
+ ]).then(([latest,forecasts,risk,games])=>{
+  // Historical player evidence is independent of optional live forecasts and odds.
+  const liveReady=!!latest?.games&&Array.isArray(forecasts)&&!!risk;
+  const historyReady=Array.isArray(games);
+  if(!liveReady&&!historyReady)return dataset;
+  const next={latest:liveReady?latest:(dataset?.latest||{games:{}}),
+   forecasts:liveReady?forecasts:(dataset?.forecasts||[]),
+   risk:liveReady?risk:(dataset?.risk||{}),
+   games:historyReady?games:(dataset?.games||null)};
+  const changed=JSON.stringify(next)!==JSON.stringify(dataset);
   dataset=next;checked=Date.now();
   if(changed&&typeof callback==='function')callback();
   return dataset;
