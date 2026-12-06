@@ -29,9 +29,9 @@ function apply(g,p,e,drive,config,now=Date.now()){
  // Weekly selections intentionally continue using the original scoring model, so the two policies never contaminate each other's tests.
  const weekly=rankPolicy?{...base,...pair.rank}:base;
  const trace={adapter:VERSION,gameId:String(g.id),kickoff:new Date(ts(g.date)).toISOString(),capturedAt:new Date(now).toISOString(),input,baseline:slim(pair.base),score:slim(pair.score),rank:slim(pair.rank),driveSupported:pair.driveSupported,rankSupported:pair.rankSupported,scoreActivationId:scorePolicy?.activationId||null,rankActivationId:rankPolicy?.activationId||null};
- return {...score,nflLearning:trace,nflWeeklyForecast:{...weekly,nflLearningRankPolicy:rankPolicy?.activationId||null},...(scorePolicy?{method:score.method+' Validated scoring-frequency adjustment.',nflScenario:null}: {})}
+ return {...score,nflLearning:trace,nflWeeklyBaseline:base,nflWeeklyForecast:{...weekly,nflLearningRankPolicy:rankPolicy?.activationId||null},...(scorePolicy?{method:score.method+' Validated scoring-frequency adjustment.',nflScenario:null}: {})}
 }
-function weeklyForecasts(forecasts){return Object.fromEntries(Object.entries(forecasts||{}).map(([k,p])=>[k,p.nflWeeklyForecast||p]))}
-function rankSelection(rows,field){return [...rows].filter(x=>x[field]?.eligible===true).sort((a,b)=>b[field].rankScore-a[field].rankScore||ts(a.kickoff)-ts(b.kickoff)||a.gameId.localeCompare(b.gameId)).slice(0,5).map(x=>x.gameId)}
+function weeklyForecasts(forecasts,allowRank=false){return Object.fromEntries(Object.entries(forecasts||{}).map(([k,p])=>[k,(allowRank?p.nflWeeklyForecast:p.nflWeeklyBaseline)||p]))}
+function rankSelection(rows,field){return [...rows].filter(x=>x[field]?.eligible===true).sort((a,b)=>b[field].rankScore-a[field].rankScore||ts(a.kickoff)-ts(b.kickoff)).slice(0,5).map(x=>x.gameId)}
 const api={VERSION,BASE,SCORE,RANK,configActive,slim,same,evaluate,apply,weeklyForecasts,rankSelection};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNFLProductionLearning=api;
 })(typeof window!=='undefined'?window:globalThis);
