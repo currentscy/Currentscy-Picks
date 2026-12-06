@@ -5,6 +5,7 @@ const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.
 const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../period-score.js');
 const U=require('../ai-core/ufc.js'),C=require('../ai-core/ufc-career.js');
 const window={CurrentscyWeeklyPicks:weekly,CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period,CurrentscyUFC:U,CurrentscyUFCCareer:C};
+window.CurrentscyFixtureRecovery=require('../fixture-data-recovery.js');
 window.NFLMatchupIntelligence=require('../nfl-matchup-intelligence.js');
 window.NFLWinnerEvidence=require('../nfl-winner-evidence.js');
 window.CurrentscySoccerEvidence=require('../soccer-evidence.js');

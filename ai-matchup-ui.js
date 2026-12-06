@@ -81,11 +81,11 @@ function request(e,callback){
  const item={status:'loading',timestamp:Date.now()};
  cache.set(k,item);
  fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},
-  body:JSON.stringify(e),signal:AbortSignal.timeout(14000)})
+  body:JSON.stringify(e),signal:AbortSignal.timeout(28000)})
   .then(async r=>{
    const data=await r.json().catch(()=>null);
    if(!r.ok||!data?.ok)throw Error(data?.code||'unavailable');
-   if(!data.analysis||!data.provider||data.evidence?.gameId!==e.gameId)
+   if(!data.analysis||!data.provider||data.evidence?.gameId!==e.gameId||data.evidence?.sport!==e.sport||Date.parse(data.evidence?.kickoff)!==Date.parse(e.kickoff)||String(data.evidence?.teams?.away?.id)!==e.teams.away.id||String(data.evidence?.teams?.home?.id)!==e.teams.home.id)
     throw Error('invalid_response');
    item.status='ready';item.result=data;item.timestamp=Date.now();
   }).catch(error=>{

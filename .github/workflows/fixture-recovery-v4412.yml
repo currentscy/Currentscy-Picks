@@ -1,0 +1,33 @@
+name: V4.4.12 NCAA basketball fixture evidence repair
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'fixture-data-recovery.js'
+      - 'scripts/fixture-data-recovery.test.cjs'
+      - '.github/workflows/fixture-recovery-v4412.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test scripts/fixture-data-recovery.test.cjs scripts/daily-winners.test.cjs scripts/matchup-recent-evidence.test.cjs
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.4.12.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.4.12-Backup
+          path: Currentscy-Picks-V4.4.12.zip
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --jq '.status' || true
+      - run: node scripts/v376-live-site-check.mjs
