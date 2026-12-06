@@ -1,5 +1,6 @@
 const path=require('node:path'),A=require('./pick-audit.cjs'),S=require('./selection-learning.cjs');
 function capture(scope,kind,key,pool,entries,now){const file=path.join(__dirname,'../research-ledger/stabilization/selection-captures',A.scopePath(scope),kind+'-'+key+'.json');if(A.read(file,null))return null;
  const records=[],rows=[];for(const e of pool){const p=e.forecast,g=e.game;if(!p||!g)return null;const q=kind==='upset'?{...p,winner:e.underdog,winnerId:e.underdogId,rankScore:e.rankScore,awayScore:null,homeScore:null,projected:null,version:require('../upset-picks.js').VERSION}:p;const r=A.makeRecord(scope,g,q,now,'selection_shadow',null,kind+'-'+key);if(!r)return null;records.push(r);rows.push({id:String(g.id),recordId:r.id,winnerId:r.winnerId,kickoff:r.kickoff,score:r.rankScore,supported:S.supported(p)})}
- const x=S.freeze(scope,kind,String(key),rows,entries.map(e=>String(e.game?.id||e.id)),now);if(!x)return null;const wanted=new Set([...x.baseline,...x.candidate]);A.append(scope,records.filter(r=>wanted.has(r.gameId)));A.write(file,x);return x}
-module.exports={capture};
+ const manifest=A.read(path.join(__dirname,'../research-ledger/stabilization/selection-report.json'),null),x=S.freeze(scope,kind,String(key),rows,entries.map(e=>String(e.game?.id||e.id)),now,manifest);if(!x)return null;const wanted=new Set([...x.baseline,...x.candidate]);A.append(scope,records.filter(r=>wanted.has(r.gameId)));A.write(file,x);return x}
+function choose(scope,kind,key,pool,entries,now){const x=capture(scope,kind,key,pool,entries,now);if(!x?.active)return entries;const selected=x.published.map(id=>pool.find(e=>String(e.game?.id||e.id)===id));return selected.every(Boolean)&&selected.length===entries.length?selected:entries}
+module.exports={capture,choose};
