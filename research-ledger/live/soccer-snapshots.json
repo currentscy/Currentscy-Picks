@@ -77903,5 +77903,55 @@
         }
       }
     }
+  },
+  {
+    "observedAt": "2026-12-07T18:32:24.050932Z",
+    "snapshotId": "5f1c20003994b946814c5125cec83328a0108455ab4384b54ce230f55dbe5e41",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875011",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56198718",
+          "kind": "goal",
+          "minute": 11,
+          "player": "Kieron Bowie",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56198718",
+          "teamId": "3997",
+          "text": "Goal! Venezia 0, Sassuolo 1. Kieron Bowie (Sassuolo) left footed shot from the centre of the box to the centre of the goal following a corner.Goal confirmed following VAR Review."
+        },
+        {
+          "eventId": "56198979",
+          "kind": "red-card",
+          "minute": 18,
+          "player": "Kieron Bowie",
+          "playerId": "283375",
+          "reason": "unspecified",
+          "sourceEventId": "56198979",
+          "teamId": "3997",
+          "text": "Kieron Bowie (Sassuolo) is shown the red card."
+        }
+      ],
+      "gameKey": "soccer-italy:401875011",
+      "league": "ita.1",
+      "live": true,
+      "minute": 45,
+      "status": "STATUS_HALFTIME",
+      "teams": {
+        "away": {
+          "id": "3997",
+          "name": "Sassuolo",
+          "score": 1
+        },
+        "home": {
+          "id": "17530",
+          "name": "Venezia",
+          "score": 0
+        }
+      }
+    }
   }
 ]
