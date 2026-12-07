@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T01:58:17.136705+00:00",
+  "generatedAt": "2026-12-07T02:59:20.943719+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,32 +9,33 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is the audit:\n\n* **Missing Lineup and Injury Data:** The evidence contains no roster, lineup, or injury data whatsoever. It is entirely restricted to metadata, game keys, prediction timestamps, and probability values.\n* **Factual Inconsistencies:** The evidence shows zero candidate predictions scored (`scoredCandidatePredictions: 0`) and a paired sample of zero (`pairedSample: 0`), yet tracks learning metrics and recent baseline probabilities. Because the data lacks external game contexts (actual scores, team names, or box scores), no factual inconsistencies regarding game outcomes can be verified within the text.\n* **Calibration Issues:** \n  * *Zero Candidate Evaluation:* With `scoredCandidatePredictions` at 0 and no paired samples, the candidate model's calibration cannot be evaluated against outcomes.\n  * *Unscored Backlog:* There are 44 unscored predictions (`savedForecasts` of 281 minus `savedFinalOutcomes` of 237), which indicates a tracking or resolution gap for recent outputs.\n  * *Sample Size Imbalances:* Across sports, NHL ($n=119$) and NBA ($n=107$) dominate the sample, while NFL ($n=11$) is severely underrepresented, risking sport-specific calibration skew if treated uniformly."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities (all values are valid floats between 0 and 1). However, the timestamps indicate the data is from future dates (December 2026), which may represent a system clock or scheduling artifact depending on the operational context.\n*   **Missing Lineup and Injury Data:** The evidence contains zero data regarding player lineups, injuries, roster statuses, or team identifiers beyond generic game keys (e.g., `nhl:401892900`). \n*   **Calibration Issues:** \n    *   **Candidate Model Evaluation:** Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning comparative model calibration cannot be assessed.\n    *   **Unscored Predictions:** There are 40 unscored predictions out of 281 saved forecasts, indicating a lag or gap in outcome resolution.\n    *   **Promotion Eligibility:** All sports categories tracked (`nba`, `nfl`, `nhl`) are explicitly marked as `promotionEligible: false`, pointing to insufficient sample sizes or failed calibration thresholds within the system's learning parameters (notably NFL with only $n=11$)."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 281 forecasts were saved, but only 241 were scored (baseline). 40 remain unscored. | The 40 unscored entries likely correspond to games that have not yet finished or whose outcomes were not captured. This gap prevents full calibration assessment. |\n| **Scored baseline predictions** | 241 baseline predictions were scored"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 281,
-    "savedFinalOutcomes": 237,
+    "savedFinalOutcomes": 241,
     "evaluationSummary": {
       "gamesAvailable": 1865,
       "validPregamePredictions": 281,
-      "scoredBaselinePredictions": 237,
+      "scoredBaselinePredictions": 241,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 44,
+      "unscoredPredictions": 40,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 107,
+        "n": 109,
         "promotionEligible": false
       },
       "nfl": {
@@ -42,7 +43,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 119,
+        "n": 121,
         "promotionEligible": false
       }
     },
