@@ -42,3 +42,19 @@ test('V4.5.3.1 batched AI review validates each selection and rejects cross-sele
  assert.ok(bad.every(x=>x.status==='invalid_review'));
  const missing=await D.aiBatch(items,fake([{id:'R0',selected:[choice]}]),env);assert.ok(missing.every(x=>x.status==='invalid_review'));
 });
+
+
+test('V4.5.3.1 gives four of every five eligible AI slots to misses and prioritizes top and player selections',()=>{
+ const {reviewQueue}=require('./diagnose-postgames.cjs');
+ const make=(id,kind,status,scope='nfl')=>({p:{...p,id,kind,scope},r:{...r,id,status}});
+ const rows=[...Array.from({length:20},(_,i)=>make('hit'+i,'player_leg','hit')),make('upset','upset','miss'),...Array.from({length:8},(_,i)=>make('leg'+i,'player_leg','miss',i%2?'nba':'nfl')),make('top1','top','miss','nba'),make('top2','top','miss','nfl')];
+ const prior=new Map(rows.map(x=>[x.p.id,{aiStatus:'queued',diagnosedAt:new Date(now-1000).toISOString()}]));
+ const next=reviewQueue(rows,prior,now,10);
+ assert.equal(next.filter(x=>x.r.status==='miss').length,8);
+ assert.equal(next.filter(x=>x.r.status==='hit').length,2);
+ assert.ok(next.filter(x=>x.r.status==='miss').every(x=>['top','player_leg'].includes(x.p.kind)));
+ assert.ok(next.some(x=>x.p.kind==='top'&&x.r.status==='miss'));
+ assert.ok(next.some(x=>x.p.kind==='player_leg'&&x.r.status==='miss'));
+ assert.equal(new Set(next.map(x=>x.p.id)).size,10);
+ const remaining=reviewQueue(rows.filter(x=>x.r.status==='hit'),prior,now,5);assert.equal(remaining.length,5);
+});
