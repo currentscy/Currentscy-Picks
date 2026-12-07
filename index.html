@@ -2297,17 +2297,24 @@ function openTennisDiscovery(id){
  }).catch(()=>{});
 }
 function tennisDiscoveryHistoryPanel(p){
- if(!p)return '<p>Verified player history not available for this listing yet.</p>';
- return '<p class="note">Historical identity candidate · Valuebetennis (CC BY 4.0) · not official player-ID verification.</p>'+p.players.map(v=>'<div class="panel"><strong>'+esc(v.name)+'</strong><p>Last five: '+(v.last5||[]).map(m=>'<span style="color:'+(m.won?'#8fe0b4':'#f2a4aa')+';font-weight:bold">'+(m.won?'W':'L')+'</span>').join(' · ')+'</p><p>Recent form: '+esc(v.last20.w)+'/'+esc(v.last20.n)+' wins</p><p>'+Object.entries(v.surfaces||{}).map(([k,s])=>esc(k)+': '+esc(s.w)+'/'+esc(s.n)+' wins').join(' · ')+'</p></div>').join('')+'<p class="note">Only results before the 48-hour pre-match cutoff are used. Ranking, serve/return and live score data remain unverified.</p><a href="https://www.valuebetennis.com/en/donnees.htm" target="_blank" rel="noopener">Historical data source</a>';
+ if(!p)return '<section class="score-card tennis-intel"><h2>Player comparison</h2><p class="tennis-foot">Historical records not available yet.</p></section>';
+ const [a,b]=p.players;
+ const row=(label,x,y)=>'<div class="tennis-row"><b>'+esc(x)+'</b><span>'+esc(label)+'</span><b>'+esc(y)+'</b></div>';
+ const record=s=>s?.n?s.w+'/'+s.n:'—';
+ const last=(v,n)=>{const m=(v.last5||[]).slice(0,n);return m.length?m.filter(r=>r.won).length+'/'+m.length:'—'};
+ const marks=v=>'<div style="display:flex;justify-content:center;gap:3px;flex-wrap:wrap">'+(v.last5||[]).map(m=>'<span style="display:inline-block;border-radius:4px;padding:3px 5px;background:'+(m.won?'#193d2b':'#47252c')+';color:'+(m.won?'#9ee6b9':'#f2a4aa')+';font-weight:bold">'+(m.won?'W':'L')+'</span>').join('')+'</div>';
+ const surfaces=[...new Set([...Object.keys(a.surfaces||{}),...Object.keys(b.surfaces||{})])].sort();
+ return '<section class="score-card tennis-intel tennis-comparison"><h2>Player comparison</h2><div class="tennis-table">'+row('Metric',a.name,b.name)+row('Historical matches',a.historyCount,b.historyCount)+'<div class="tennis-row">'+marks(a)+'<span>Last 5 · newest first</span>'+marks(b)+'</div>'+row('Last 5 wins',last(a,5),last(b,5))+row('Last 20 observed',record(a.last20),record(b.last20))+surfaces.map(s=>row(s+' wins',record(a.surfaces?.[s]),record(b.surfaces?.[s]))).join('')+row('Tour singles rank','—','—')+row('Serve / return','—','—')+'</div><details class="tennis-technical"><summary>Technical notes &amp; sources</summary><div class="tennis-technical-body"><p>Unique full-name historical matches, not official player-ID verification. Results before the 48-hour pre-match cutoff only. Surface rows are historical records, not the confirmed court of this fixture.</p><p>Ranking, serve/return, live scores and current match surface remain unverified. Historical data: Valuebetennis (CC BY 4.0, <a href="https://www.valuebetennis.com/en/donnees.htm" target="_blank" rel="noopener">source</a>).</p></div></details></section>';
 }
 function tennisDiscoveryGamePage(){
  const x=tennisDiscoveryState.selected;
- const back='<button type="button" class="back" data-sport="tennis">‹ All Tennis Games</button>';
+ const back='<button type="button" class="game-back" data-sport="tennis">‹ <span>All Tennis Games</span></button>';
  if(!x)return back+'<section class="panel">Match unavailable</section>';
  const when=new Date(x.start).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
  const names=x.playerNames?.length===2?x.playerNames:String(x.title).split(/\s+(?:vs\.?|versus)\s+/i);
- const heading=names.length===2?'<section class="hero" style="--accent:#667f23"><strong>'+esc(names[0])+' vs '+esc(names[1])+'</strong></section>':'<section class="hero" style="--accent:#667f23"><strong>'+esc(x.title)+'</strong></section>';
- return back+heading+'<p class="subtitle">'+esc(x.tour)+' · '+esc(when)+'</p><section class="panel"><h2>Match status</h2><p>Event listed by Kalshi. '+(Date.parse(x.start)<=Date.now()?'Listed start time has passed.':'Listed start time is upcoming.')+' Live score and result are not independently verified.</p></section><section class="panel"><h2>Match prediction</h2><p>No supported pick yet.</p><details><summary>Player statistics &amp; tactical matchup</summary>'+tennisDiscoveryHistoryPanel(tennisDiscoveryState.history)+'</details></section>';
+ const started=Date.parse(x.start)<=Date.now();
+ const heading=names.length===2?'<section class="game-banner"><div class="banner-team"><strong>'+esc(names[0])+'</strong></div><div class="banner-center"><span>VS</span><small>'+esc(when)+'</small></div><div class="banner-team"><strong>'+esc(names[1])+'</strong></div></section>':'<section class="hero" style="--accent:#667f23"><strong>'+esc(x.title)+'</strong></section>';
+ return '<div class="game-layout tennis-game compact-prediction" style="--away-color:#536c2b;--home-color:#263d52">'+back+heading+'<p class="subtitle">'+esc(x.tour)+' · '+(started?'Start time passed':'Upcoming listing')+' · status unverified</p><section class="score-card tennis-intel tennis-prediction"><h2>Match prediction</h2><div class="tennis-winner"><span>Potential winner</span><strong>No supported pick yet</strong></div><div class="tennis-kpis"><div><small>Projected sets</small><b>—</b></div><div><small>Model edge</small><b>—</b></div><div><small>Live score</small><b>—</b></div></div><p class="tennis-foot">'+(started?'No archived pre-match forecast.':'Official identity and matchup evidence required.')+'</p></section>'+tennisDiscoveryHistoryPanel(tennisDiscoveryState.history)+'</div>';
 }
 function tennisSportPage(){
  const sp=getSport(),games=(scheduleCache.tennis||[]).filter(confirmedTennisGame),top=state.sportTab==='Top Winners',D=window.CurrentscyTennisDaily,now=Date.now(),today=D.day(now);
