@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T23:05:14.593003+00:00",
+  "generatedAt": "2026-12-07T23:59:54.688890+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided (probabilities and timestamps are formatted consistently).\n*   **Missing Lineup/Injury Data:** The dataset contains zero explicit lineup, roster, or injury data points. There is no indication that player status or health metrics were factored into the baseline probabilities.\n*   **Calibration Issues:** \n    *   **Candidate Model Void:** `scoredCandidatePredictions` and `pairedSample` are both at `0`, meaning no candidate model evaluations exist to assess comparative calibration. \n    *   **Unscored Volume:** There are 35 unscored predictions out of 281 saved forecasts, leaving a gap in outcome tracking.\n    *   **Promotion Eligibility:** All tracked sports (`nba`, `nfl`, `nhl`) are explicitly marked as `promotionEligible: false`, indicating the sample sizes or evaluation criteria have not yet met thresholds for reliable deployment or calibration."
+      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities, which are bounded correctly between 0 and 1. \n*   **Missing Lineup/Injury Data:** The provided evidence payload completely lacks any fields, mentions, or tracking data concerning player lineups, active rosters, or injuries.\n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline tracking:* There are 0 scored candidate predictions and 0 paired samples (`scoredCandidatePredictions: 0`, `pairedSample: 0`), preventing any comparative calibration or accuracy evaluation of candidate models against the baseline.\n    *   *Unscored Volume:* There are 35 unscored predictions out of 281 saved forecasts, representing an unmeasured block of outcomes needed for full calibration analysis."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 281 forecasts were saved, 246 scored, 35 unscored"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
