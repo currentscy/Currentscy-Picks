@@ -27,7 +27,7 @@ test('discovery cards open the selected fixture and provide a return route witho
  assert.match(cards,/data-tennis-discovery="KXITFMATCH-TEST"/);assert.match(cards,/<button/);
  vm.runInContext('openTennisDiscovery(fixture.id)',box);
  assert.equal(box.state.page,'tennis-discovery');assert.equal(box.state.game,fixture.id);
- const details=vm.runInContext('tennisDiscoveryGamePage()',box);assert.match(details,/Player A vs Player B/);assert.match(details,/data-sport="tennis"/);assert.match(details,/No supported pick yet/);
+ const details=vm.runInContext('tennisDiscoveryGamePage()',box);assert.match(details,/Player A/);assert.match(details,/Player B/);assert.match(details,/game-layout tennis-game compact-prediction/);assert.match(details,/Player comparison/);assert.match(details,/data-sport="tennis"/);assert.match(details,/No supported pick yet/);
  assert.ok(html.includes("state.page==='tennis-discovery'?tennisDiscoveryGamePage():gamePage()"));assert.ok(html.includes("openTennisDiscovery(b.dataset.tennisDiscovery)"));
 });
 
@@ -44,4 +44,11 @@ test('supplemental historical evidence requires unique full names and excludes r
  const h=H.historical(rows,[fixture],n);assert.equal(h.matched,1);assert.equal(h.profiles.f.players[0].historyCount,2);assert.equal(h.profiles.f.players[0].last20.w,2);assert.equal(h.profiles.f.modelEligible,false);
  assert.equal(H.historical([...rows,row('4','2026-11-20','Ryo Minakata','9')],[fixture],n).matched,0);
  assert.equal(H.historical(rows,[{...fixture,playerNames:['Minakata','Savelev']}],n).matched,0);
+});
+
+test('compact comparison shows recovered results and does not invent missing stats',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');const start=html.indexOf('function tennisDiscoveryHistoryPanel('),end=html.indexOf('function tennisDiscoveryGamePage(',start);
+ const box={esc:String};vm.createContext(box);vm.runInContext(html.slice(start,end),box);
+ const a={name:'Player A',historyCount:53,last5:[{won:true},{won:false}],last20:{w:13,n:20},surfaces:{Hard:{w:12,n:17}}},b={name:'Player B',historyCount:12,last5:[{won:false}],last20:{w:6,n:12},surfaces:{Hard:{w:5,n:10}}};box.profile={players:[a,b]};const result=vm.runInContext('tennisDiscoveryHistoryPanel(profile)',box);
+ assert.match(result,/13\/20/);assert.match(result,/12\/17/);assert.match(result,/5\/10/);assert.match(result,/Tour singles rank/);assert.match(result,/not official player-ID verification/);
 });
