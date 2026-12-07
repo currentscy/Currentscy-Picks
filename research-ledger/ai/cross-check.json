@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T09:59:28.478202+00:00",
+  "generatedAt": "2026-12-07T11:14:09.159457+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided JSON payload contains no roster, lineup, or injury data fields whatsoever. It is strictly limited to game identifiers, timestamps, and model probabilities.\n*   **Factual Inconsistencies:** The timestamps on the recent forecasts indicate the year **2026** (`2026-12-07T00:13:50.035660+00:00`), which represents a chronological/temporal inconsistency relative to current real-world dates. \n*   **Calibration Issues:** \n    *   There is a significant sample size imbalance across sports (123 NHL, 110 NBA, and only 12 NFL records).\n    *   `scoredCandidatePredictions` is 0 and the `pairedSample` is 0, meaning candidate models have produced no scored outputs to evaluate or compare against baselines. \n    *   Out of 281 valid pregame predictions, only 245 have scored final outcomes, leaving 36 unscored predictions without performance metrics to assess probability calibration."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities (all values are valid decimals between 0 and 1). However, the timestamps indicate future-dated records from December 2026, which is inconsistent with current real-world dates.\n*   **Missing Lineup/Injury Data:** The provided evidence payload contains no metadata, fields, or attributes regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline discrepancy:* Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in an empty paired sample (`pairedSample: 0`), meaning the candidate model's calibration cannot be evaluated against outcomes.\n    *   *Unscored Volume:* There are 36 unscored predictions out of 281 valid pregame predictions that lack final outcomes.\n    *   *Sport Sample Distribution:* The dataset is heavily skewed toward NHL ($n=123$) and NBA ($n=110$), with a very small sample size for NFL ($n=12$), which may impact sport-specific calibration reliability."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
