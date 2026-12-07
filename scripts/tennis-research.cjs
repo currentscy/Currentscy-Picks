@@ -11,6 +11,7 @@ async function main(){
  const policy=audit.read(path.join(root,'../stabilization/individual-policy.json'),null),matchups=read('learning-matchups.json',[]),matchSeen=new Set(matchups.map(x=>x.matchId));
  let secondary=[],secondaryError=null,secondaryYears={};const year=new Date(now).getUTCFullYear();for(const y of [year,year-1,year-2]){try{const url='https://www.valuebetennis.com/datasets/valuebetennis-matchs-'+y+'.csv',res=await fetch(url,{signal:AbortSignal.timeout(45000)});if(!res.ok)throw Error('HTTP '+res.status);const rows=S.csv(await res.text());secondary.push(...rows);secondaryYears[y]={state:'retrieved',rows:rows.length}}catch(e){secondaryYears[y]={state:'unavailable'};if(y===year)secondaryError=String(e.message)}}
 
+ const discovery=read('fixture-discovery.json',{matches:[]});if(secondary.length)write('fixture-history.json',require('./tennis-discovery-history.cjs').historical(secondary,discovery.matches,now));
  for(const tour of ['atp','wta']){
   const sourcePath='tennis/'+tour,base='https://site.api.espn.com/apis/site/v2/sports/'+sourcePath+'/scoreboard?dates=',old=read('history-'+tour+'.json',{rows:[]}),map=new Map(old.rows.filter(m=>M.confirmedPair(m.ids,m.names)).map(m=>[m.id,m])),errors=[];
   const lookback=old.rows.length?14:120,ranges=[];
