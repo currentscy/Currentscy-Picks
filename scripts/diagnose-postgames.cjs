@@ -53,17 +53,17 @@ async function main(){
  }
  // AI review is a separate lane; never let cooldowns prevent an initial diagnosis.
  const queue=reviewQueue(all,prior,Date.now(),limit);
- for(const {p,r} of queue){
+ for(let i=0;i<queue.length;){
   if(Date.now()>=deadline||attempts>=aiLimit||providerFailures>=5||!D.providerReady(session))break;
-  const previous=prior.get(p.id),packet=await packetFor(p,r);
-  if((previous?.verifiedSummary||previous?.aiStatus==='reviewed')&&!packet.verifiedSummary)continue;
-  attempts++;const review=await D.ai(p,r,packet,fetch,process.env,session);
-  providerFailures=review.status==='reviewed'||review.status==='invalid_review'?0:providerFailures+1;
-  if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')continue;
-  if(review.status==='reviewed')reviewed++;persist(p,r,packet,review);reviewProcessed++;flush()
+  const batch=queue.slice(i,i+4);i+=batch.length;
+  const items=(await Promise.all(batch.map(async({p,r})=>({p,r,previous:prior.get(p.id),packet:await packetFor(p,r)})))).filter(({previous,packet})=>!((previous?.verifiedSummary||previous?.aiStatus==='reviewed')&&!packet.verifiedSummary));
+  if(!items.length)continue;
+  attempts++;const reviews=await D.aiBatch(items,fetch,process.env,session);
+  providerFailures=reviews.some(x=>x.status==='reviewed'||x.status==='invalid_review')?0:providerFailures+1;
+  items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed')reviewed++;persist(p,r,packet,review);reviewProcessed++});flush();
  }
  const report=D.report(all,records,Date.now());
- report.recovery={version:'V4.5.3.1',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,initialProcessed,reviewProcessed,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ report.recovery={version:'V4.5.3.1',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,initialProcessed,reviewProcessed,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
  A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.1',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
