@@ -204108,5 +204108,40 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "57fbc7aea6c8963f48d7e2596b8e7f524c811e448133674dd6a6a8ad64f2fd76",
+    "capturedAt": "2026-12-07T05:38:31.992088+00:00",
+    "observation": {
+      "eventKey": "nba:401937102",
+      "sport": "nba",
+      "scheduledStart": "2026-12-07T02:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "7",
+          "name": "Denver Nuggets",
+          "homeAway": "home",
+          "score": "115",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "23",
+          "name": "Sacramento Kings",
+          "homeAway": "away",
+          "score": "102",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
+      "observedAt": "2026-12-07T05:38:24.198829+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
