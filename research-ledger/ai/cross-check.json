@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T05:38:34.940436+00:00",
+  "generatedAt": "2026-12-07T07:01:55.277966+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided JSON payload contains no roster, lineup, or injury data whatsoever. It is strictly limited to metadata, sample counts, and baseline probabilities for a few NHL game keys.\n*   **Factual Inconsistencies:** The timestamps for the recent forecasts are set in the future (`2026-12-07T00:13:50.035660+00:00`), which represents a temporal inconsistency relative to current real-world dates. Additionally, `scoredCandidatePredictions` is 0 and `pairedSample` is 0, despite having 245 saved final outcomes, indicating a pipeline or evaluation mismatch where candidate models are not being paired or scored against outcomes.\n*   **Calibration Issues:** The evaluation sample shows 281 valid pregame predictions but only 245 scored baseline predictions, leaving 36 unscored predictions. Without resolution data for those 36 instances or historical accuracy tracking (Brier scores, log-loss, etc.) in the summary, proper probability calibration cannot be verified from the provided evidence."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields provided, though the timestamps indicate future-dated predictions (`2026-12-07`), which is an anomaly relative to real-time chronological context.\n*   **Missing Lineup/Injury Data:** The evidence contains zero lineup, roster, or injury data fields. The forecasts rely entirely on baseline probabilities without explicit contextual inputs.\n*   **Calibration Issues:** \n    *   **Candidate Model Disconnect:** Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`, `pairedSample: 0`), meaning the system cannot currently evaluate or calibrate candidate models against actual outcomes.\n    *   **Unscored Volume:** There are 36 unscored predictions out of 281 valid pregame predictions (roughly 13%), indicating a gap between saved forecasts and final outcome tracking."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Notes |\n|------|-------------|-------|\n| **Saved forecasts vs. scored predictions** | 281 forecasts saved, 245"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
