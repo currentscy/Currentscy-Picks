@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T16:14:19.692631+00:00",
+  "generatedAt": "2026-12-07T17:24:05.370134+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,17 +8,16 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided data fields (probabilities are bounded between 0 and 1, and timestamps are sequentially consistent).\n*   **Missing Lineup/Injury Data:** The dataset contains no roster, injury, or lineup data whatsoever; it relies entirely on game keys, timestamps, and baseline probabilities.\n*   **Calibration Issues:** \n    *   **Candidate/Paired Sample Gap:** While there are 281 valid pregame predictions and 245 scored baseline predictions, `scoredCandidatePredictions` stands at 0 and the `pairedSample` is 0, meaning candidate models have no evaluated head-to-head tracking against the baseline.\n    *   **Unscored Predictions:** There are 36 unscored predictions (`savedForecasts` of 281 minus `savedFinalOutcomes` of 245) that cannot currently be calibrated against final outcomes.\n    *   **Sample Size Disparity by Sport:** The breakdown shows heavy concentration in NHL ($n=123$) and NBA ($n=110$), but a severely limited sample size for NFL ($n=12$), preventing reliable calibration across all tracked sports."
+      "status": "error",
+      "httpStatus": 503,
+      "diagnostic": "AI quota, binding or model unavailable"
     },
     "groq": {
       "status": "error",
       "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "gemini"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 281,
