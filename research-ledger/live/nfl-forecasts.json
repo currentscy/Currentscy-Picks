@@ -7419,5 +7419,367 @@
     "sourceClock": "14:00",
     "sourceStatus": "STATUS_IN_PROGRESS",
     "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
+  },
+  {
+    "atCheckpoint": {
+      "away": 17,
+      "home": 30
+    },
+    "calibrated": false,
+    "checkpoint": "live-q4",
+    "forecastId": "nfl:401873106:live-q4:637cdf135c698bbe",
+    "gameKey": "nfl:401873106",
+    "historicalContext": {
+      "16": {
+        "examples": [
+          {
+            "endQ3Margin": 0,
+            "finalMargin": 14,
+            "gameKey": "nfl:401873084",
+            "halftimeMargin": 7,
+            "opponent": "Atlanta Falcons",
+            "overtimeGame": false,
+            "regulationMargin": 14
+          },
+          {
+            "endQ3Margin": -18,
+            "finalMargin": -25,
+            "gameKey": "nfl:401873077",
+            "halftimeMargin": -18,
+            "opponent": "San Francisco 49ers",
+            "overtimeGame": false,
+            "regulationMargin": -25
+          },
+          {
+            "endQ3Margin": 10,
+            "finalMargin": 20,
+            "gameKey": "nfl:401873060",
+            "halftimeMargin": 17,
+            "opponent": "Green Bay Packers",
+            "overtimeGame": false,
+            "regulationMargin": 20
+          },
+          {
+            "endQ3Margin": -7,
+            "finalMargin": -17,
+            "gameKey": "nfl:401873051",
+            "halftimeMargin": -4,
+            "opponent": "Buffalo Bills",
+            "overtimeGame": false,
+            "regulationMargin": -17
+          },
+          {
+            "endQ3Margin": -5,
+            "finalMargin": -4,
+            "gameKey": "nfl:401873030",
+            "halftimeMargin": 1,
+            "opponent": "Detroit Lions",
+            "overtimeGame": false,
+            "regulationMargin": -4
+          },
+          {
+            "endQ3Margin": -4,
+            "finalMargin": 6,
+            "gameKey": "nfl:401873014",
+            "halftimeMargin": -4,
+            "opponent": "Indianapolis Colts",
+            "overtimeGame": false,
+            "regulationMargin": 6
+          }
+        ],
+        "games": 11,
+        "halftimeComebacks": 2,
+        "halftimeDeficitGames": 4,
+        "halftimeLeadGames": 4,
+        "halftimeLeadsLost": 1,
+        "overtimeGames": 0,
+        "overtimeLosses": 0,
+        "q3Comebacks": 1,
+        "q3DeficitGames": 4,
+        "q3LeadGames": 2,
+        "q3LeadsLost": 0,
+        "recentFourthQuarterMargin": 3.88,
+        "recentN": 8,
+        "recentQ4Against": 3.0,
+        "recentQ4For": 6.88,
+        "recentSecondHalfMargin": 0.25,
+        "regulationHalftimeLeadsLost": 1,
+        "team": "Minnesota Vikings",
+        "teamId": "16"
+      },
+      "29": {
+        "examples": [
+          {
+            "endQ3Margin": 11,
+            "finalMargin": 18,
+            "gameKey": "nfl:401873094",
+            "halftimeMargin": 10,
+            "opponent": "Tampa Bay Buccaneers",
+            "overtimeGame": false,
+            "regulationMargin": 18
+          },
+          {
+            "endQ3Margin": 6,
+            "finalMargin": 2,
+            "gameKey": "nfl:401873068",
+            "halftimeMargin": -4,
+            "opponent": "Baltimore Ravens",
+            "overtimeGame": false,
+            "regulationMargin": 2
+          },
+          {
+            "endQ3Margin": 3,
+            "finalMargin": 3,
+            "gameKey": "nfl:401873055",
+            "halftimeMargin": 7,
+            "opponent": "New Orleans Saints",
+            "overtimeGame": false,
+            "regulationMargin": 3
+          },
+          {
+            "endQ3Margin": 1,
+            "finalMargin": -5,
+            "gameKey": "nfl:401873041",
+            "halftimeMargin": -6,
+            "opponent": "Denver Broncos",
+            "overtimeGame": false,
+            "regulationMargin": -5
+          },
+          {
+            "endQ3Margin": -14,
+            "finalMargin": -8,
+            "gameKey": "nfl:401873023",
+            "halftimeMargin": -10,
+            "opponent": "Green Bay Packers",
+            "overtimeGame": false,
+            "regulationMargin": -8
+          },
+          {
+            "endQ3Margin": -30,
+            "finalMargin": -30,
+            "gameKey": "nfl:401873018",
+            "halftimeMargin": -27,
+            "opponent": "Tampa Bay Buccaneers",
+            "overtimeGame": false,
+            "regulationMargin": -30
+          }
+        ],
+        "games": 11,
+        "halftimeComebacks": 1,
+        "halftimeDeficitGames": 4,
+        "halftimeLeadGames": 3,
+        "halftimeLeadsLost": 0,
+        "overtimeGames": 0,
+        "overtimeLosses": 0,
+        "q3Comebacks": 0,
+        "q3DeficitGames": 2,
+        "q3LeadGames": 6,
+        "q3LeadsLost": 1,
+        "recentFourthQuarterMargin": 0.5,
+        "recentN": 8,
+        "recentQ4Against": 6.38,
+        "recentQ4For": 6.88,
+        "recentSecondHalfMargin": 3.0,
+        "regulationHalftimeLeadsLost": 0,
+        "team": "Carolina Panthers",
+        "teamId": "29"
+      }
+    },
+    "note": "Live observed-score update. Historical period offense/defense, score state, and remaining quarter clock used. Clock prorating is a model assumption; not a calibrated betting edge.",
+    "predictedAt": "2026-12-07T00:14:15.604476Z",
+    "remainingProjection": {
+      "away": 2,
+      "home": 3
+    },
+    "revisedFinal": {
+      "away": 19,
+      "home": 33
+    },
+    "scheduledStart": "2026-12-06T21:25Z",
+    "source": "ESPN unofficial scoreboard (single source)",
+    "sourceClock": "6:34",
+    "sourceStatus": "STATUS_IN_PROGRESS",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
+  },
+  {
+    "atCheckpoint": {
+      "away": 24,
+      "home": 26
+    },
+    "calibrated": false,
+    "checkpoint": "live-q4",
+    "forecastId": "nfl:401873105:live-q4:62c8ee1c229b59b3",
+    "gameKey": "nfl:401873105",
+    "historicalContext": {
+      "17": {
+        "examples": [
+          {
+            "endQ3Margin": 18,
+            "finalMargin": 25,
+            "gameKey": "nfl:401873093",
+            "halftimeMargin": 14,
+            "opponent": "Los Angeles Chargers",
+            "overtimeGame": false,
+            "regulationMargin": 25
+          },
+          {
+            "endQ3Margin": -25,
+            "finalMargin": -25,
+            "gameKey": "nfl:401873053",
+            "halftimeMargin": -18,
+            "opponent": "Detroit Lions",
+            "overtimeGame": false,
+            "regulationMargin": -25
+          },
+          {
+            "endQ3Margin": -21,
+            "finalMargin": -18,
+            "gameKey": "nfl:401873049",
+            "halftimeMargin": -10,
+            "opponent": "Green Bay Packers",
+            "overtimeGame": false,
+            "regulationMargin": -18
+          },
+          {
+            "endQ3Margin": 4,
+            "finalMargin": 5,
+            "gameKey": "nfl:401873034",
+            "halftimeMargin": -10,
+            "opponent": "Miami Dolphins",
+            "overtimeGame": false,
+            "regulationMargin": 5
+          },
+          {
+            "endQ3Margin": -6,
+            "finalMargin": -6,
+            "gameKey": "nfl:401873010",
+            "halftimeMargin": -6,
+            "opponent": "Chicago Bears",
+            "overtimeGame": false,
+            "regulationMargin": -6
+          },
+          {
+            "endQ3Margin": 4,
+            "finalMargin": 7,
+            "gameKey": "nfl:401873001",
+            "halftimeMargin": 14,
+            "opponent": "New York Jets",
+            "overtimeGame": false,
+            "regulationMargin": 7
+          }
+        ],
+        "games": 11,
+        "halftimeComebacks": 2,
+        "halftimeDeficitGames": 5,
+        "halftimeLeadGames": 3,
+        "halftimeLeadsLost": 0,
+        "overtimeGames": 0,
+        "overtimeLosses": 0,
+        "q3Comebacks": 0,
+        "q3DeficitGames": 3,
+        "q3LeadGames": 5,
+        "q3LeadsLost": 0,
+        "recentFourthQuarterMargin": 2.0,
+        "recentN": 8,
+        "recentQ4Against": 5.12,
+        "recentQ4For": 7.12,
+        "recentSecondHalfMargin": 3.0,
+        "regulationHalftimeLeadsLost": 0,
+        "team": "New England Patriots",
+        "teamId": "17"
+      },
+      "2": {
+        "examples": [
+          {
+            "endQ3Margin": -3,
+            "finalMargin": 3,
+            "gameKey": "nfl:401873082",
+            "halftimeMargin": 4,
+            "opponent": "Kansas City Chiefs",
+            "overtimeGame": false,
+            "regulationMargin": 3
+          },
+          {
+            "endQ3Margin": 11,
+            "finalMargin": 17,
+            "gameKey": "nfl:401873070",
+            "halftimeMargin": 14,
+            "opponent": "Miami Dolphins",
+            "overtimeGame": false,
+            "regulationMargin": 17
+          },
+          {
+            "endQ3Margin": 12,
+            "finalMargin": 19,
+            "gameKey": "nfl:401873054",
+            "halftimeMargin": 4,
+            "opponent": "New York Jets",
+            "overtimeGame": false,
+            "regulationMargin": 19
+          },
+          {
+            "endQ3Margin": 7,
+            "finalMargin": 17,
+            "gameKey": "nfl:401873051",
+            "halftimeMargin": 4,
+            "opponent": "Minnesota Vikings",
+            "overtimeGame": false,
+            "regulationMargin": 17
+          },
+          {
+            "endQ3Margin": 13,
+            "finalMargin": 26,
+            "gameKey": "nfl:401873026",
+            "halftimeMargin": 9,
+            "opponent": "Baltimore Ravens",
+            "overtimeGame": false,
+            "regulationMargin": 26
+          },
+          {
+            "endQ3Margin": 10,
+            "finalMargin": 3,
+            "gameKey": "nfl:401873005",
+            "halftimeMargin": 0,
+            "opponent": "Las Vegas Raiders",
+            "overtimeGame": false,
+            "regulationMargin": 3
+          }
+        ],
+        "games": 11,
+        "halftimeComebacks": 0,
+        "halftimeDeficitGames": 0,
+        "halftimeLeadGames": 7,
+        "halftimeLeadsLost": 1,
+        "overtimeGames": 1,
+        "overtimeLosses": 0,
+        "q3Comebacks": 1,
+        "q3DeficitGames": 2,
+        "q3LeadGames": 6,
+        "q3LeadsLost": 0,
+        "recentFourthQuarterMargin": 3.88,
+        "recentN": 8,
+        "recentQ4Against": 5.62,
+        "recentQ4For": 9.5,
+        "recentSecondHalfMargin": 4.75,
+        "regulationHalftimeLeadsLost": 1,
+        "team": "Buffalo Bills",
+        "teamId": "2"
+      }
+    },
+    "note": "Live observed-score update. Historical period offense/defense, score state, and remaining quarter clock used. Clock prorating is a model assumption; not a calibrated betting edge.",
+    "predictedAt": "2026-12-07T00:14:15.604476Z",
+    "remainingProjection": {
+      "away": 3,
+      "home": 2
+    },
+    "revisedFinal": {
+      "away": 27,
+      "home": 28
+    },
+    "scheduledStart": "2026-12-06T21:25Z",
+    "source": "ESPN unofficial scoreboard (single source)",
+    "sourceClock": "5:15",
+    "sourceStatus": "STATUS_IN_PROGRESS",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
   }
 ]
