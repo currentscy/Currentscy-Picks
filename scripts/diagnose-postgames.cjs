@@ -1,6 +1,6 @@
 /* Dedicated scheduled diagnosis of settled archive records. */
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),D=require('./postgame-diagnosis.cjs');
+const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node:crypto'),A=require('./pick-audit.cjs'),D=require('./postgame-diagnosis.cjs');
 const T=require('../ai-core/tactical-intelligence.js');
 const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'postgame-diagnosis'),BASE='https://site.api.espn.com/apis/site/v2/sports/';
 const routes={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
@@ -29,6 +29,15 @@ function priorityQueue(all,prior,now,limit){
  return [...first,...second,...g.slice(first.length)].slice(0,limit)
 }
 function evidenceQueue(all,prior,now,limit){return priorityQueue(all.filter(x=>!prior.has(x.p.id)),prior,now,limit)}
+// Repair incomplete evidence independently of AI availability, including legacy reviewed rows.
+function repairQueue(all,prior,now,limit){
+ return fair(all.filter(x=>{const d=prior.get(x.p.id);return d?.verifiedSummary===false&&now-Date.parse(d.diagnosedAt)>=30*60000}).sort((a,b)=>Date.parse(prior.get(a.p.id).diagnosedAt)-Date.parse(prior.get(b.p.id).diagnosedAt)),limit)
+}
+function packetKey(p,r){return createHash('sha256').update(JSON.stringify([p,r])).digest('hex')}
+function cachedPacket(cache,p,r){
+ const item=cache.get(packetKey(p,r));
+ return item?.verifiedSummary===true&&Array.isArray(item.rows)&&item.rows.some(e=>e.id==='P1'&&e.type==='forecast')&&item.rows.some(e=>e.id==='F1'&&e.type==='result')?item:null
+}
 // Spend at least 80% of eligible review slots on failed picks while both lanes have work.
 // Top winners and player-leg misses share the first priority; other losses precede wins.
 // Keep a small control lane of successful picks to avoid learning only from failures.
@@ -48,12 +57,13 @@ async function main(){
  const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();
  for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
  const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?400:160,aiLimit=recovery?48:18,deadline=now+(recovery?19:10)*60000,evidenceDeadline=now+(recovery?10:5)*60000;
- const summaries=new Map(),session=D.providerSession(records,now),files=new Map();
- let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0,quotaSkipped=0;const reviewAllocation={miss:0,hit:0,topMiss:0,playerLegMiss:0,otherMiss:0};
- const persist=(p,r,packet,review)=>{const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json');if(!files.has(file))files.set(file,A.read(file,[]));files.get(file).push(d);records.push(d);prior.set(p.id,d)};
+ const summaries=new Map(),session=D.providerSession(records,now),files=new Map(),packetCache=new Map();
+ for(const d of records)if(d.evidencePacketKey&&d.verifiedSummary&&Array.isArray(d.evidencePacketRows))packetCache.set(d.evidencePacketKey,{verifiedSummary:true,rows:d.evidencePacketRows});
+ let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0,quotaSkipped=0,repaired=0,repairAttempts=0,packetCacheHits=0;const reviewAllocation={miss:0,hit:0,topMiss:0,playerLegMiss:0,otherMiss:0};
+ const persist=(p,r,packet,review)=>{const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json');if(packet.verifiedSummary&&review.status!=='reviewed'&&!cachedPacket(packetCache,p,r)){const key=packetKey(p,r);d.evidencePacketKey=key;d.evidencePacketRows=packet.rows;packetCache.set(key,packet)}if(!files.has(file))files.set(file,A.read(file,[]));files.get(file).push(d);records.push(d);prior.set(p.id,d)};
  const flush=()=>{for(const [file,rows] of files)A.write(file,rows);files.clear()};
  const get=async url=>{if(!url||!url.startsWith(BASE))return null;if(!summaries.has(url))summaries.set(url,(async()=>{try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});return response.ok?await response.json():null}catch(_){return null}})());return summaries.get(url)};
- const packetFor=async(p,r)=>{let summary=await get(r.summarySource);
+ const packetFor=async(p,r)=>{const cached=cachedPacket(packetCache,p,r);if(cached){packetCacheHits++;return cached}let summary=await get(r.summarySource);
  // For individual sports the original scoreboard may contain nested completed contests.
  // The existing identity/date/completion gate remains the final authority.
  if(['tennis','ufc'].includes(p.sport)&&!D.competition(p,summary)&&typeof r.source==='string'&&p.sourcePath&&r.source.startsWith(BASE+p.sourcePath+'/scoreboard?')){
@@ -67,6 +77,12 @@ async function main(){
  for(let i=0;i<initial.length&&Date.now()<evidenceDeadline;i+=6){
   const batch=initial.slice(i,i+6),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));
   batch.forEach(({p,r},j)=>{persist(p,r,packets[j],{status:'queued',attempts:[]});initialProcessed++});flush()
+ }
+ // Missing evidence gets its own bounded recovery lane, even during provider cooldown.
+ const repairs=repairQueue(all,prior,Date.now(),24);
+ for(let i=0;i<repairs.length&&Date.now()<evidenceDeadline;i+=6){
+  const batch=repairs.slice(i,i+6),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));
+  batch.forEach(({p,r},j)=>{repairAttempts++;if(packets[j].verifiedSummary){persist(p,r,packets[j],{status:'queued',attempts:[]});repaired++}});flush()
  }
  // AI review is a separate lane; never let cooldowns prevent an initial diagnosis.
  const queue=reviewQueue(all,prior,Date.now(),limit);
@@ -82,9 +98,9 @@ async function main(){
   items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed')reviewed++;persist(p,r,packet,review);reviewProcessed++});flush();
  }
  const report=D.report(all,records,Date.now());
- report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'failed-picks-first-80-percent-slots-v1',reviewAllocation,initialProcessed,reviewProcessed,quotaSkipped,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'failed-picks-first-80-percent-slots-v1',reviewAllocation,initialProcessed,reviewProcessed,quotaSkipped,repaired,repairAttempts,packetCacheHits,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
  A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair};
+module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair,repairQueue,packetKey,cachedPacket};

@@ -58,3 +58,17 @@ test('V4.5.3.1 gives four of every five eligible AI slots to misses and prioriti
  assert.equal(new Set(next.map(x=>x.p.id)).size,10);
  const remaining=reviewQueue(rows.filter(x=>x.r.status==='hit'),prior,now,5);assert.equal(remaining.length,5);
 });
+
+
+test('V4.5.3.2 recovers missing evidence even for legacy reviewed picks without AI quota',()=>{
+ const {repairQueue}=require('./diagnose-postgames.cjs'),old=new Date(now-3600000).toISOString();
+ const rows=['missing','verified','recent'].map(id=>({p:{...p,id},r:{...r,id}}));
+ const prior=new Map([['missing',{verifiedSummary:false,aiStatus:'reviewed',diagnosedAt:old}],['verified',{verifiedSummary:true,aiStatus:'queued',diagnosedAt:old}],['recent',{verifiedSummary:false,aiStatus:'queued',diagnosedAt:new Date(now-1000).toISOString()}]]);
+ assert.deepEqual(repairQueue(rows,prior,now,24).map(x=>x.p.id),['missing']);
+});
+test('V4.5.3.2 reuses only complete verified evidence for the exact archived prediction and outcome',()=>{
+ const {cachedPacket,packetKey}=require('./diagnose-postgames.cjs'),packet=D.evidence(p,r,summary),cache=new Map([[packetKey(p,r),packet]]);
+ assert.deepEqual(cachedPacket(cache,p,r),packet);assert.equal(cachedPacket(cache,{...p,id:'different'},r),null);assert.equal(cachedPacket(cache,p,{...r,status:'hit'}),null);assert.equal(cachedPacket(cache,p,{...r,actual:{a:1,b:2}}),null);
+ cache.set(packetKey(p,r),{...packet,verifiedSummary:false});assert.equal(cachedPacket(cache,p,r),null);
+ cache.set(packetKey(p,r),{...packet,rows:[]});assert.equal(cachedPacket(cache,p,r),null);
+});
