@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
   "version": "V3.8.0",
-  "generatedAt": "2026-12-07T04:11:19.853Z",
+  "generatedAt": "2026-12-07T04:40:06.105Z",
   "model": "AI scenario-conditioned shadow candidate (no validated player-level features)",
   "sample": {
-    "totalScoredBaseline": 241,
-    "pairedWithPregameAI": 37,
+    "totalScoredBaseline": 244,
+    "pairedWithPregameAI": 40,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 241,
-      "brier": 0.238259,
-      "logLoss": 0.668625,
-      "accuracy": 0.5643
+      "n": 244,
+      "brier": 0.237812,
+      "logLoss": 0.66773,
+      "accuracy": 0.5656
     },
     "pairedBaseline": {
-      "n": 37,
-      "brier": 0.215977,
-      "logLoss": 0.622695,
-      "accuracy": 0.7297
+      "n": 40,
+      "brier": 0.21492,
+      "logLoss": 0.620682,
+      "accuracy": 0.725
     },
     "pairedCandidate": {
-      "n": 37,
-      "brier": 0.213783,
-      "logLoss": 0.617958,
-      "accuracy": 0.7297
+      "n": 40,
+      "brier": 0.212843,
+      "logLoss": 0.616189,
+      "accuracy": 0.725
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -55,51 +55,51 @@
     },
     "nfl": {
       "baseline": {
-        "n": 11,
-        "brier": 0.221498,
-        "logLoss": 0.633493,
-        "accuracy": 0.6364
-      },
-      "pairedN": 9,
-      "pairedBaseline": {
-        "n": 9,
-        "brier": 0.214221,
-        "logLoss": 0.618342,
+        "n": 12,
+        "brier": 0.215998,
+        "logLoss": 0.622488,
         "accuracy": 0.6667
+      },
+      "pairedN": 10,
+      "pairedBaseline": {
+        "n": 10,
+        "brier": 0.208349,
+        "logLoss": 0.606651,
+        "accuracy": 0.7
       },
       "pairedCandidate": {
-        "n": 9,
-        "brier": 0.21408,
-        "logLoss": 0.61737,
-        "accuracy": 0.6667
+        "n": 10,
+        "brier": 0.207481,
+        "logLoss": 0.604218,
+        "accuracy": 0.7
       }
     },
     "nhl": {
       "baseline": {
-        "n": 121,
-        "brier": 0.248407,
-        "logLoss": 0.690254,
-        "accuracy": 0.5372
+        "n": 123,
+        "brier": 0.248027,
+        "logLoss": 0.689486,
+        "accuracy": 0.5366
       },
-      "pairedN": 19,
+      "pairedN": 21,
       "pairedBaseline": {
-        "n": 19,
-        "brier": 0.208018,
-        "logLoss": 0.607655,
-        "accuracy": 0.8421
+        "n": 21,
+        "brier": 0.209642,
+        "logLoss": 0.611027,
+        "accuracy": 0.8095
       },
       "pairedCandidate": {
-        "n": 19,
-        "brier": 0.20537,
-        "logLoss": 0.602174,
-        "accuracy": 0.8421
+        "n": 21,
+        "brier": 0.207509,
+        "logLoss": 0.606599,
+        "accuracy": 0.8095
       }
     }
   },
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 0,
-    "noOutcome": 40,
+    "noOutcome": 37,
     "noReview": 204
   },
   "liveModelActivated": false,
