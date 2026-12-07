@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T01:56:36.180907+00:00",
+  "generatedAt": "2026-12-07T01:58:17.136705+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit of the sports forecast data:\n\n* **Missing Lineup and Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It is restricted to metadata, game keys, timestamps, and baseline probabilities.\n* **Factual Inconsistencies:** The evidence displays internal discrepancies regarding evaluation counts:\n  * `savedForecasts` is 281, while `validPregamePredictions` matches at 281, but `scoredBaselinePredictions` drops to 237 (leaving 44 `unscoredPredictions`). \n  * Furthermore, `scoredCandidatePredictions` is 0 and the `pairedSample` is 0, meaning zero candidate models have been evaluated alongside the baseline for comparative accuracy.\n* **Calibration Issues:** \n  * No explicit Brier scores, expected calibration error (ECE), or reliability curve data are provided to assess probability calibration. \n  * However, looking at the distribution of the recent NHL baseline probabilities (ranging from ~0.37 to ~0.58), they cluster relatively close to 0.50, but true calibration cannot be verified without paired outcome data (`scoredCandidatePredictions` / `pairedSample` = 0). \n  * The dataset is also heavily siloed by sport sample sizes (`nba`: 107, `nfl`: 11, `nhl`: 119; total 237), with none marked as `promotionEligible`."
+      "analysis": "Based on the provided evidence, here is the audit:\n\n* **Missing Lineup and Injury Data:** The evidence contains no roster, lineup, or injury data whatsoever. It is entirely restricted to metadata, game keys, prediction timestamps, and probability values.\n* **Factual Inconsistencies:** The evidence shows zero candidate predictions scored (`scoredCandidatePredictions: 0`) and a paired sample of zero (`pairedSample: 0`), yet tracks learning metrics and recent baseline probabilities. Because the data lacks external game contexts (actual scores, team names, or box scores), no factual inconsistencies regarding game outcomes can be verified within the text.\n* **Calibration Issues:** \n  * *Zero Candidate Evaluation:* With `scoredCandidatePredictions` at 0 and no paired samples, the candidate model's calibration cannot be evaluated against outcomes.\n  * *Unscored Backlog:* There are 44 unscored predictions (`savedForecasts` of 281 minus `savedFinalOutcomes` of 237), which indicates a tracking or resolution gap for recent outputs.\n  * *Sample Size Imbalances:* Across sports, NHL ($n=119$) and NBA ($n=107$) dominate the sample, while NFL ($n=11$) is severely underrepresented, risking sport-specific calibration skew if treated uniformly."
     },
     "groq": {
       "status": "error",
