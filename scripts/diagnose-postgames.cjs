@@ -41,7 +41,7 @@ async function main(){
  // The existing identity/date/completion gate remains the final authority.
  if(['tennis','ufc'].includes(p.sport)&&!D.competition(p,summary)&&typeof r.source==='string'&&p.sourcePath&&r.source.startsWith(BASE+p.sourcePath+'/scoreboard?')){
   const board=await get(r.source),competitions=(board?.events||[]).flatMap(e=>[...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])]);
-  if(D.competition(p,{competitions}))summary={competitions};
+  if(D.competition(p,{competitions})){summary={competitions};r={...r,summarySource:r.source}}
  }
  const scope=T.scopeOf(p),tactical=T.scopes.includes(scope)&&p.kind==='matchup'?A.read(path.join(root,'tactical-intelligence/fixtures',A.scopePath(scope),T.safeId(p.gameId)+'.json'),[]).filter(x=>T.valid(x,{...p,scope},now)&&x.baseline?.id===p.id).sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt)).find(x=>x.metrics?.length):null;
  return D.evidence(p,r,summary,tactical)};
