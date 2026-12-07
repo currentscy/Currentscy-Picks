@@ -28,7 +28,11 @@ function plan(now,checks,limit=126,priorityMode=false){
  const month=new Date(day).getUTCMonth()+1;
  const priority=sport==='mlb'?(month>=3&&month<=10?0:1):0;
  p.push({sport,route,key,first:day,last:day,priority})}
- p.sort((a,b)=>a.priority-b.priority||b.first-a.first);plans.push(p)
+ p.sort((a,b)=>a.priority-b.priority||b.first-a.first);
+ // Advance uncovered days even when a large backlog of inconclusive dates becomes eligible again.
+ const isFresh=x=>!checks[x.key]||sport==='ncaab'&&!String(checks[x.key].source||'').includes('groups=50');
+ const fresh=p.filter(isFresh),retry=p.filter(x=>!isFresh(x)).sort((a,b)=>(ts(checks[a.key].checkedAt)||0)-(ts(checks[b.key].checkedAt)||0)||a.priority-b.priority||b.first-a.first),mixed=[];
+ let f=0,r=0;while(f<fresh.length||r<retry.length){for(let j=0;j<3&&f<fresh.length;j++)mixed.push(fresh[f++]);if(r<retry.length)mixed.push(retry[r++])}plans.push(mixed)
  }
  const out=[];for(let i=0;out.length<limit&&plans.some(x=>i<x.length);i++)for(const p of plans)if(p[i]&&out.length<limit)out.push(p[i]);if(!priorityMode)return out;
  // Reserve half the request budget for the four recovery priorities, retaining all-feed progress.
