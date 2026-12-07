@@ -1,0 +1,30 @@
+name: V4.5.3 UFC historical source recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ufc_historical_recovery.py'
+      - 'scripts/test_ufc_historical_recovery.py'
+      - '.github/workflows/ufc-historical-recovery.yml'
+  schedule:
+    - cron: '29 13 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-ufc-historical-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p 'test_ufc_historical_recovery.py'
+      - run: python scripts/ufc_historical_recovery.py
+      - run: python scripts/publish-research-ledger.py
