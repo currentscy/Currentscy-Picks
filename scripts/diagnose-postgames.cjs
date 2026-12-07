@@ -49,7 +49,7 @@ async function main(){
  for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
  const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?400:160,aiLimit=recovery?48:18,deadline=now+(recovery?19:10)*60000,evidenceDeadline=now+(recovery?10:5)*60000;
  const summaries=new Map(),session=D.providerSession(records,now),files=new Map();
- let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0;const reviewAllocation={miss:0,hit:0,topMiss:0,playerLegMiss:0,otherMiss:0};
+ let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0,quotaSkipped=0;const reviewAllocation={miss:0,hit:0,topMiss:0,playerLegMiss:0,otherMiss:0};
  const persist=(p,r,packet,review)=>{const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json');if(!files.has(file))files.set(file,A.read(file,[]));files.get(file).push(d);records.push(d);prior.set(p.id,d)};
  const flush=()=>{for(const [file,rows] of files)A.write(file,rows);files.clear()};
  const get=async url=>{if(!url||!url.startsWith(BASE))return null;if(!summaries.has(url))summaries.set(url,(async()=>{try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});return response.ok?await response.json():null}catch(_){return null}})());return summaries.get(url)};
@@ -74,15 +74,17 @@ async function main(){
   if(Date.now()>=deadline||attempts>=aiLimit||providerFailures>=5||!D.providerReady(session))break;
   const batch=queue.slice(i,i+4);i+=batch.length;
   const items=(await Promise.all(batch.map(async({p,r})=>({p,r,previous:prior.get(p.id),packet:await packetFor(p,r)})))).filter(({previous,packet})=>!((previous?.verifiedSummary||previous?.aiStatus==='reviewed')&&!packet.verifiedSummary));
+  // Never spend AI quota on an unchanged completed review or on missing match evidence.
+  for(let j=items.length-1;j>=0;j--){const {previous,packet}=items[j];if(!packet.verifiedSummary||previous?.aiStatus==='reviewed'){items.splice(j,1);quotaSkipped++;}}
   if(!items.length)continue;
   attempts++;for(const {p,r} of items){reviewAllocation[r.status]++;if(r.status==='miss')reviewAllocation[p.kind==='top'?'topMiss':p.kind==='player_leg'?'playerLegMiss':'otherMiss']++}const reviews=await D.aiBatch(items,fetch,process.env,session);
   providerFailures=reviews.some(x=>x.status==='reviewed'||x.status==='invalid_review')?0:providerFailures+1;
   items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed')reviewed++;persist(p,r,packet,review);reviewProcessed++});flush();
  }
  const report=D.report(all,records,Date.now());
- report.recovery={version:'V4.5.3.1',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'failed-picks-first-80-percent-slots-v1',reviewAllocation,initialProcessed,reviewProcessed,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'failed-picks-first-80-percent-slots-v1',reviewAllocation,initialProcessed,reviewProcessed,quotaSkipped,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
  A.write(path.join(dir,'report.json'),report);
- console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.1',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
+ console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair};
