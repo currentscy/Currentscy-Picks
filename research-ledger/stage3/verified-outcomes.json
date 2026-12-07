@@ -2284,5 +2284,25 @@
     "verifiedAt": "2026-12-07T00:13:13.930923+00:00",
     "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
     "verificationMethod": "ESPN final scoreboard only; independent provider unverified"
+  },
+  {
+    "predictionId": "nba-home-win:401937097:nba-record-home-v1",
+    "result": 1,
+    "verified": true,
+    "verifiedAt": "2026-12-07T00:32:37.710Z",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=100",
+    "verificationMethod": "ESPN completed scoreboard and numeric final score (single provider; not independently corroborated)",
+    "homeScore": 136,
+    "awayScore": 109
+  },
+  {
+    "predictionId": "research-home-win:nfl:401873105:prior20-v1",
+    "result": 1,
+    "verified": true,
+    "verifiedAt": "2026-12-07T00:32:38.226881+00:00",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
+    "verificationMethod": "ESPN scoreboard marked completed; single-provider final, not independently corroborated",
+    "homeScore": 26.0,
+    "awayScore": 24.0
   }
 ]
