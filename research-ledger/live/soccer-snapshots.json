@@ -78162,5 +78162,149 @@
         }
       }
     }
+  },
+  {
+    "observedAt": "2026-12-07T20:56:35.830278Z",
+    "snapshotId": "70e8c61e819a9b14ca9fc85abca40222136b977936b662985881aa1dda295839",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875107",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56205399",
+          "kind": "goal",
+          "minute": 14,
+          "player": "Michel Adopo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56205399",
+          "teamId": "2925",
+          "text": "Goal! Fiorentina 0, Cagliari 1. Michel Adopo (Cagliari) right footed shot from the right side of the box to the bottom left corner. Assisted by Daniel Maldini."
+        },
+        {
+          "eventId": "56206423",
+          "kind": "substitution",
+          "minute": 30,
+          "player": "Valde because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56206423",
+          "teamId": "109",
+          "text": "Substitution, Fiorentina. João Mário replaces Valde because of an injury."
+        },
+        {
+          "eventId": "56206839",
+          "kind": "goal",
+          "minute": 39,
+          "player": "Mateo Pellegrino",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56206839",
+          "teamId": "109",
+          "text": "Goal! Fiorentina 1, Cagliari 1. Mateo Pellegrino (Fiorentina) header from the centre of the box to the bottom left corner. Assisted by Álex Jiménez with a cross.Goal confirmed following VAR Review."
+        },
+        {
+          "eventId": "56207032",
+          "kind": "goal",
+          "minute": 44,
+          "player": "Mateo Pellegrino",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56207032",
+          "teamId": "109",
+          "text": "Goal! Fiorentina 2, Cagliari 1. Mateo Pellegrino (Fiorentina) left footed shot from outside the box to the bottom right corner."
+        },
+        {
+          "eventId": "56208114",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Juan Rodríguez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56208114",
+          "teamId": "2925",
+          "text": "Substitution, Cagliari. Nicola Grandu replaces Juan Rodríguez."
+        }
+      ],
+      "gameKey": "soccer-italy:401875107",
+      "league": "ita.1",
+      "live": true,
+      "minute": 47,
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "2925",
+          "name": "Cagliari",
+          "score": 1
+        },
+        "home": {
+          "id": "109",
+          "name": "Fiorentina",
+          "score": 2
+        }
+      }
+    }
+  },
+  {
+    "observedAt": "2026-12-07T20:56:35.830278Z",
+    "snapshotId": "31dc7da24ad20c5d1fd465d9d2c0e17daca319046145f4a5c1e17f5e15045464",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882778",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56205933",
+          "kind": "goal",
+          "minute": 8,
+          "player": "Rubén Vargas",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56205933",
+          "teamId": "243",
+          "text": "Goal! Sevilla 1, Malaga 0. Rubén Vargas (Sevilla) right footed shot from the right side of the box to the bottom left corner. Assisted by Lucas Stassin."
+        },
+        {
+          "eventId": "56206299",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Enrique Salas",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56206299",
+          "teamId": "99",
+          "text": "Own Goal by Kike Salas, Sevilla. Sevilla 1, Malaga 1."
+        },
+        {
+          "eventId": "56207088",
+          "kind": "goal",
+          "minute": 30,
+          "player": "Gabriel Suazo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56207088",
+          "teamId": "243",
+          "text": "Goal! Sevilla 2, Malaga 1. Gabriel Suazo (Sevilla) left footed shot from the centre of the box to the top left corner. Assisted by Juan Iglesias."
+        }
+      ],
+      "gameKey": "soccer-spain:401882778",
+      "league": "esp.1",
+      "live": true,
+      "minute": 45,
+      "status": "STATUS_HALFTIME",
+      "teams": {
+        "away": {
+          "id": "99",
+          "name": "Málaga",
+          "score": 1
+        },
+        "home": {
+          "id": "243",
+          "name": "Sevilla",
+          "score": 2
+        }
+      }
+    }
   }
 ]
