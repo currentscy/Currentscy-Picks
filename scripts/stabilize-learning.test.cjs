@@ -22,3 +22,11 @@ test('college basketball historical queries explicitly request Division I and re
 test('V4.5.1 distinguishes empty dates, unusable events and capped fallback responses',()=>{assert.equal(R.responseStatus('nba',0,0),'ok');assert.equal(R.responseStatus('nba',5,0),'inconclusive');assert.equal(R.responseStatus('ufc',0,0),'inconclusive');assert.equal(R.responseStatus('nba',300,10,true),'capped');assert.equal(R.responseStatus('nba',null,0),'failed');assert.equal(R.responseStatus('nba',5,3),'ok');const p=R.plan(now,{},36).find(x=>x.sport==='nba');assert.equal(R.coverage('nba',{[p.key]:{status:'ok',count:0,rawEvents:4}},now).inconclusiveDays,1)});
 
 test('V4.5.3 prioritizes recovery while retaining every competition feed',()=>{const p=R.plan(now,{},216,true),priority=new Set(['ufc','tennis-atp','tennis-wta','ncaab','nfl']);assert.equal(p.length,216);assert.equal(new Set(p.map(x=>x.key)).size,216);assert.equal(new Set(p.map(x=>x.sport)).size,Object.keys(R.FEEDS).length);assert.ok(p.filter(x=>priority.has(x.sport)).length>108)});
+
+
+test('V4.5.3.1 unseen dates advance while eligible historical retries retain capacity',()=>{
+ const initial=R.plan(now,{},360,true),checks=Object.fromEntries(initial.filter(x=>x.sport==='nfl').map(x=>[x.key,{status:'inconclusive',checkedAt:new Date(now-20*R.DAY).toISOString()}]));
+ const next=R.plan(now,checks,360,true).filter(x=>x.sport==='nfl');
+ assert.ok(next.some(x=>!checks[x.key]));assert.ok(next.some(x=>checks[x.key]));
+ assert.equal(new Set(next.map(x=>x.key)).size,next.length);
+});
