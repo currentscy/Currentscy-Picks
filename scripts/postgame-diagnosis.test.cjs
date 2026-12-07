@@ -31,3 +31,14 @@ test('V4.5.3.1 evidence recovery excludes reviewed selections and rotates scopes
  assert.equal(a.length,4);assert.deepEqual(new Set(a.map(x=>x.p.scope)),new Set(['nfl','nba','tennis','ufc']));
  assert.ok(!a.some(x=>x.p.id==='n0'));assert.deepEqual(reviewQueue(rows,prior,now,4).map(x=>x.p.id),['n0']);
 });
+
+
+test('V4.5.3.1 batched AI review validates each selection and rejects cross-selection or missing IDs',async()=>{
+ const packet=D.evidence(p,r,summary),items=[{p,r,packet},{p:{...p,id:'q'},r:{...r,id:'q'},packet}],choice=D.optionsFor(packet,p,r).find(x=>x.category==='finishing_or_conversion').id;
+ let calls=0;const fake=reviews=>async()=>{calls++;return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify({reviews})}}]})}};
+ const env={GROQ_API_KEY:'test'},good=await D.aiBatch(items,fake([{id:'R0',selected:[choice]},{id:'R1',selected:[choice]}]),env);
+ assert.equal(calls,1);assert.ok(good.every(x=>x.status==='reviewed'&&x.findings[0].category==='finishing_or_conversion'));
+ const bad=await D.aiBatch(items,fake([{id:'R0',selected:[choice]},{id:'R1',selected:['C999']}]),env);
+ assert.ok(bad.every(x=>x.status==='invalid_review'));
+ const missing=await D.aiBatch(items,fake([{id:'R0',selected:[choice]}]),env);assert.ok(missing.every(x=>x.status==='invalid_review'));
+});
