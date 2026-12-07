@@ -3,12 +3,13 @@
 const DAY=86400000,SOURCE='https://www.valuebetennis.com/en/donnees.htm';
 const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).sort().join(' ');
 function date(s){const v=String(s||'').trim().replace(' ','T');return /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v)?Date.parse(/Z$|[+-]\d\d:\d\d$/.test(v)?v:v+'Z'):NaN}
+function surface(s){const k=key(s);if(/\b(?:hard|dur)\b/.test(k))return /\b(?:indoor|interieur)\b/.test(k)?'Indoor hard':'Hard';if(/\b(?:clay|terre|battue)\b/.test(k))return 'Clay';if(/\b(?:grass|gazon|herbe)\b/.test(k))return 'Grass';if(/\b(?:carpet|moquette)\b/.test(k))return 'Carpet';return null}
 function historical(rows,fixtures,now){
  const names=new Map(),logs=new Map(),unique=new Map(),conflicts=new Set();
  for(const r of rows){
   const tour=String(r.genre||'').toLowerCase(),ids=[r.joueur1_id,r.joueur2_id].map(x=>String(x||'')),labels=[r.joueur1,r.joueur2],t=date(r.date),winner=ids.indexOf(String(r.vainqueur_id||'')),match=String(r.match_id||'');
   if(!['atp','wta'].includes(tour)||!match||!ids.every(Boolean)||ids[0]===ids[1]||!labels.every(x=>key(x).split(' ').length>=2)||!Number.isFinite(t)||t>=now||winner<0||!r.score||!/^\d/.test(String(r.score).trim())||/ret|walkover|w\/o|abandon|default/i.test(r.score))continue;
-  const row={id:match,tour,t,ids,labels,winner,surface:String(r.surface||'').trim(),score:String(r.score).slice(0,100)};
+  const row={id:match,tour,t,ids,labels,winner,surface:surface(r.surface),score:String(r.score).slice(0,100)};
   const old=unique.get(match);if(old&&JSON.stringify(old)!==JSON.stringify(row))conflicts.add(match);else unique.set(match,row);
  }
  for(const [id,r] of unique){if(conflicts.has(id))continue;
@@ -24,7 +25,7 @@ function historical(rows,fixtures,now){
   const cutoff=Math.min(now,Date.parse(f.start))-2*DAY;
   const players=ids.map((pid,i)=>{
    const list=(logs.get(pid)||[]).filter(r=>r.t<cutoff).sort((a,b)=>b.t-a.t||a.id.localeCompare(b.id));
-   const recent=list.slice(0,20),surfaces={};for(const r of recent){if(!/hard|clay|grass|carpet/i.test(r.surface))continue;const k=r.surface.toLowerCase(),s=surfaces[k]||={n:0,w:0};s.n++;s.w+=Number(r.winner===r.side)}
+   const recent=list.slice(0,20),surfaces={};for(const r of recent){if(!r.surface)continue;const k=r.surface,s=surfaces[k]||={n:0,w:0};s.n++;s.w+=Number(r.winner===r.side)}
    return {name:f.playerNames[i],historyId:'valuebetennis:'+pid,historyCount:list.length,last5:recent.slice(0,5).map(r=>({date:new Date(r.t).toISOString(),opponent:r.labels[1-r.side],won:r.winner===r.side,surface:r.surface})),last20:{n:recent.length,w:recent.filter(r=>r.winner===r.side).length},surfaces};
   });
   if(players.some(p=>p.historyCount<2))continue;
