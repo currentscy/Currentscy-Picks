@@ -7781,5 +7781,186 @@
     "sourceClock": "5:15",
     "sourceStatus": "STATUS_IN_PROGRESS",
     "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
+  },
+  {
+    "atCheckpoint": {
+      "away": 3,
+      "home": 7
+    },
+    "calibrated": false,
+    "checkpoint": "live-q3",
+    "forecastId": "nfl:401873107:live-q3:278193746caa4068",
+    "gameKey": "nfl:401873107",
+    "historicalContext": {
+      "23": {
+        "examples": [
+          {
+            "endQ3Margin": 19,
+            "finalMargin": 22,
+            "gameKey": "nfl:401873083",
+            "halftimeMargin": 19,
+            "opponent": "Denver Broncos",
+            "overtimeGame": false,
+            "regulationMargin": 22
+          },
+          {
+            "endQ3Margin": -7,
+            "finalMargin": -3,
+            "gameKey": "nfl:401873076",
+            "halftimeMargin": -10,
+            "opponent": "Philadelphia Eagles",
+            "overtimeGame": false,
+            "regulationMargin": -3
+          },
+          {
+            "endQ3Margin": -28,
+            "finalMargin": -20,
+            "gameKey": "nfl:401873064",
+            "halftimeMargin": -21,
+            "opponent": "Cincinnati Bengals",
+            "overtimeGame": false,
+            "regulationMargin": -20
+          },
+          {
+            "endQ3Margin": 21,
+            "finalMargin": 21,
+            "gameKey": "nfl:401873027",
+            "halftimeMargin": 14,
+            "opponent": "Cleveland Browns",
+            "overtimeGame": false,
+            "regulationMargin": 21
+          },
+          {
+            "endQ3Margin": 6,
+            "finalMargin": 6,
+            "gameKey": "nfl:401873011",
+            "halftimeMargin": 3,
+            "opponent": "New Orleans Saints",
+            "overtimeGame": false,
+            "regulationMargin": 6
+          },
+          {
+            "endQ3Margin": -13,
+            "finalMargin": 7,
+            "gameKey": "nfl:401873002",
+            "halftimeMargin": -10,
+            "opponent": "Tampa Bay Buccaneers",
+            "overtimeGame": true,
+            "regulationMargin": 0
+          }
+        ],
+        "games": 11,
+        "halftimeComebacks": 1,
+        "halftimeDeficitGames": 4,
+        "halftimeLeadGames": 4,
+        "halftimeLeadsLost": 0,
+        "overtimeGames": 1,
+        "overtimeLosses": 0,
+        "q3Comebacks": 1,
+        "q3DeficitGames": 4,
+        "q3LeadGames": 4,
+        "q3LeadsLost": 0,
+        "recentFourthQuarterMargin": 5.38,
+        "recentN": 8,
+        "recentQ4Against": 2.75,
+        "recentQ4For": 8.12,
+        "recentSecondHalfMargin": 5.88,
+        "regulationHalftimeLeadsLost": 0,
+        "team": "Pittsburgh Steelers",
+        "teamId": "23"
+      },
+      "34": {
+        "examples": [
+          {
+            "endQ3Margin": -7,
+            "finalMargin": 3,
+            "gameKey": "nfl:401873085",
+            "halftimeMargin": -7,
+            "opponent": "Baltimore Ravens",
+            "overtimeGame": true,
+            "regulationMargin": 0
+          },
+          {
+            "endQ3Margin": 23,
+            "finalMargin": 23,
+            "gameKey": "nfl:401873066",
+            "halftimeMargin": 14,
+            "opponent": "Indianapolis Colts",
+            "overtimeGame": false,
+            "regulationMargin": 23
+          },
+          {
+            "endQ3Margin": -3,
+            "finalMargin": -3,
+            "gameKey": "nfl:401873056",
+            "halftimeMargin": 7,
+            "opponent": "Cleveland Browns",
+            "overtimeGame": false,
+            "regulationMargin": -3
+          },
+          {
+            "endQ3Margin": 22,
+            "finalMargin": 22,
+            "gameKey": "nfl:401873046",
+            "halftimeMargin": 15,
+            "opponent": "Los Angeles Chargers",
+            "overtimeGame": false,
+            "regulationMargin": 22
+          },
+          {
+            "endQ3Margin": 0,
+            "finalMargin": -6,
+            "gameKey": "nfl:401873016",
+            "halftimeMargin": 0,
+            "opponent": "New York Giants",
+            "overtimeGame": true,
+            "regulationMargin": 0
+          },
+          {
+            "endQ3Margin": 10,
+            "finalMargin": 3,
+            "gameKey": "nfl:401872996",
+            "halftimeMargin": 3,
+            "opponent": "Jacksonville Jaguars",
+            "overtimeGame": false,
+            "regulationMargin": 3
+          }
+        ],
+        "games": 11,
+        "halftimeComebacks": 1,
+        "halftimeDeficitGames": 1,
+        "halftimeLeadGames": 6,
+        "halftimeLeadsLost": 2,
+        "overtimeGames": 2,
+        "overtimeLosses": 1,
+        "q3Comebacks": 1,
+        "q3DeficitGames": 2,
+        "q3LeadGames": 5,
+        "q3LeadsLost": 1,
+        "recentFourthQuarterMargin": 0.0,
+        "recentN": 8,
+        "recentQ4Against": 6.75,
+        "recentQ4For": 6.75,
+        "recentSecondHalfMargin": 1.62,
+        "regulationHalftimeLeadsLost": 2,
+        "team": "Houston Texans",
+        "teamId": "34"
+      }
+    },
+    "note": "Live observed-score update. Historical period offense/defense, score state, and remaining quarter clock used. Clock prorating is a model assumption; not a calibrated betting edge.",
+    "predictedAt": "2026-12-07T02:59:35.518447Z",
+    "remainingProjection": {
+      "away": 8,
+      "home": 10
+    },
+    "revisedFinal": {
+      "away": 11,
+      "home": 17
+    },
+    "scheduledStart": "2026-12-07T01:20Z",
+    "source": "ESPN unofficial scoreboard (single source)",
+    "sourceClock": "15:00",
+    "sourceStatus": "STATUS_IN_PROGRESS",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=300"
   }
 ]
