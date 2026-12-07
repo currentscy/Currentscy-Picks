@@ -47,7 +47,8 @@ test('V4.5.3.1 batched AI review validates each selection and rejects cross-sele
 test('V4.5.3.1 gives four of every five eligible AI slots to misses and prioritizes top and player selections',()=>{
  const {reviewQueue}=require('./diagnose-postgames.cjs');
  const make=(id,kind,status,scope='nfl')=>({p:{...p,id,kind,scope},r:{...r,id,status}});
- const rows=[...Array.from({length:20},(_,i)=>make('hit'+i,'player_leg','hit')),make('upset','upset','miss'),...Array.from({length:8},(_,i)=>make('leg'+i,'player_leg','miss',i%2?'nba':'nfl')),make('top1','top','miss','nba'),make('top2','top','miss','nfl')];
+ const hitControls=Array.from({length:500},(_,i)=>make('hit'+i,'player_leg','hit')).filter(x=>D.requiresAI(x.p,x.r)).slice(0,20);
+ const rows=[...hitControls,make('upset','upset','miss'),...Array.from({length:8},(_,i)=>make('leg'+i,'player_leg','miss',i%2?'nba':'nfl')),make('top1','top','miss','nba'),make('top2','top','miss','nfl')];
  const prior=new Map(rows.map(x=>[x.p.id,{aiStatus:'queued',diagnosedAt:new Date(now-1000).toISOString()}]));
  const next=reviewQueue(rows,prior,now,10);
  assert.equal(next.filter(x=>x.r.status==='miss').length,8);
@@ -56,7 +57,7 @@ test('V4.5.3.1 gives four of every five eligible AI slots to misses and prioriti
  assert.ok(next.some(x=>x.p.kind==='top'&&x.r.status==='miss'));
  assert.ok(next.some(x=>x.p.kind==='player_leg'&&x.r.status==='miss'));
  assert.equal(new Set(next.map(x=>x.p.id)).size,10);
- const remaining=reviewQueue(rows.filter(x=>x.r.status==='hit'),prior,now,5);assert.equal(remaining.length,5);
+ const remaining=reviewQueue(rows.filter(x=>x.r.status==='hit'),prior,now,5);assert.equal(remaining.length,1);
 });
 
 
@@ -72,3 +73,8 @@ test('V4.5.3.2 reuses only complete verified evidence for the exact archived pre
  cache.set(packetKey(p,r),{...packet,verifiedSummary:false});assert.equal(cachedPacket(cache,p,r),null);
  cache.set(packetKey(p,r),{...packet,rows:[]});assert.equal(cachedPacket(cache,p,r),null);
 });
+
+ test('V4.5.3.2 all misses require AI; wins are deterministic sampled controls and evidence-only wins are not pending',()=>{
+ const hit={...r,status:'hit'},ids=Array.from({length:1000},(_,i)=>({...p,id:'win-'+i})),controls=ids.filter(q=>D.requiresAI(q,hit));assert.ok(controls.length>60&&controls.length<140);assert.ok(ids.every(q=>D.requiresAI(q,r)));const q=ids.find(x=>!D.requiresAI(x,hit)),h={...hit,id:q.id},packet=D.evidence(q,h,summary),d=D.record(q,h,packet,{status:'evidence_only'},now);const rep=D.report([{p:q,r:h}],[d],now);assert.equal(rep.progress.pendingAI,0);assert.equal(rep.progress.hitEvidenceOnly,1);assert.ok(d.findings.length<=2);assert.equal(rep.progress.aiReviewed,0);
+ const miss=D.report([{p,r}],[D.record(p,r,D.evidence(p,r,summary),{status:'queued'},now)],now);assert.equal(miss.progress.pendingMissAI,1);assert.equal(miss.progress.pendingAI,1);
+ });
