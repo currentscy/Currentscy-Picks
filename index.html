@@ -2288,16 +2288,26 @@ function tennisDiscoveryPanel(games,now){
 function openTennisDiscovery(id){
  const row=tennisDiscoveryState.data?.matches?.find(x=>x.id===id&&x.modelEligible===false);
  if(!row)return;
- tennisDiscoveryState.selected={...row};state.sport='tennis';state.page='tennis-discovery';state.game=id;state.tab='Prediction';render();
+ tennisDiscoveryState.selected={...row};tennisDiscoveryState.history=null;state.sport='tennis';state.page='tennis-discovery';state.game=id;state.tab='Prediction';render();
+ evidenceJSON('./research-ledger/tennis/fixture-history.json?v='+Math.floor(Date.now()/300000)).then(d=>{
+  if(state.page!=='tennis-discovery'||state.game!==id)return;
+  const p=d?.profiles?.[id],age=Date.now()-Date.parse(d?.observedAt);
+  if(d?.version==='tennis-discovery-history-v1'&&age>=0&&age<36*3600000&&p?.start===row.start&&p.modelEligible===false&&p.playerNames?.length===2&&row.playerNames?.length===2&&p.playerNames.every((v,i)=>v===row.playerNames[i])&&p.players?.length===2)tennisDiscoveryState.history=p;
+  render();
+ }).catch(()=>{});
+}
+function tennisDiscoveryHistoryPanel(p){
+ if(!p)return '<p>Verified player history not available for this listing yet.</p>';
+ return '<p class="note">Historical identity candidate · Valuebetennis (CC BY 4.0) · not official player-ID verification.</p>'+p.players.map(v=>'<div class="panel"><strong>'+esc(v.name)+'</strong><p>Last five: '+(v.last5||[]).map(m=>'<span style="color:'+(m.won?'#8fe0b4':'#f2a4aa')+';font-weight:bold">'+(m.won?'W':'L')+'</span>').join(' · ')+'</p><p>Recent form: '+esc(v.last20.w)+'/'+esc(v.last20.n)+' wins</p><p>'+Object.entries(v.surfaces||{}).map(([k,s])=>esc(k)+': '+esc(s.w)+'/'+esc(s.n)+' wins').join(' · ')+'</p></div>').join('')+'<p class="note">Only results before the 48-hour pre-match cutoff are used. Ranking, serve/return and live score data remain unverified.</p><a href="https://www.valuebetennis.com/en/donnees.htm" target="_blank" rel="noopener">Historical data source</a>';
 }
 function tennisDiscoveryGamePage(){
  const x=tennisDiscoveryState.selected;
  const back='<button type="button" class="back" data-sport="tennis">‹ All Tennis Games</button>';
  if(!x)return back+'<section class="panel">Match unavailable</section>';
  const when=new Date(x.start).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
- const names=String(x.title).split(/\s+(?:vs\.?|versus)\s+/i);
+ const names=x.playerNames?.length===2?x.playerNames:String(x.title).split(/\s+(?:vs\.?|versus)\s+/i);
  const heading=names.length===2?'<section class="hero" style="--accent:#667f23"><strong>'+esc(names[0])+' vs '+esc(names[1])+'</strong></section>':'<section class="hero" style="--accent:#667f23"><strong>'+esc(x.title)+'</strong></section>';
- return back+heading+'<p class="subtitle">'+esc(x.tour)+' · '+esc(when)+'</p><section class="panel"><h2>Match status</h2><p>Event listed by Kalshi. '+(Date.parse(x.start)<=Date.now()?'Listed start time has passed.':'Listed start time is upcoming.')+' Live score and result are not independently verified.</p></section><section class="panel"><h2>Match prediction</h2><p>No supported pick yet.</p><details><summary>Player statistics &amp; tactical matchup</summary><p>Verified player identities, rankings, recent form, surface records and serve/return statistics are not connected to this listing yet.</p></details></section>';
+ return back+heading+'<p class="subtitle">'+esc(x.tour)+' · '+esc(when)+'</p><section class="panel"><h2>Match status</h2><p>Event listed by Kalshi. '+(Date.parse(x.start)<=Date.now()?'Listed start time has passed.':'Listed start time is upcoming.')+' Live score and result are not independently verified.</p></section><section class="panel"><h2>Match prediction</h2><p>No supported pick yet.</p><details><summary>Player statistics &amp; tactical matchup</summary>'+tennisDiscoveryHistoryPanel(tennisDiscoveryState.history)+'</details></section>';
 }
 function tennisSportPage(){
  const sp=getSport(),games=(scheduleCache.tennis||[]).filter(confirmedTennisGame),top=state.sportTab==='Top Winners',D=window.CurrentscyTennisDaily,now=Date.now(),today=D.day(now);
