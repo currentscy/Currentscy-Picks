@@ -14,27 +14,58 @@ function collectJobs(predictions,results,boards,boardResults,now=Date.now()){
  return out
 }
 function jobs(now=Date.now()){const mr=path.join(root,'matchup-decisions');return collectJobs(scan(path.join(A.root,'predictions')),scan(path.join(A.root,'results')),scan(path.join(mr,'predictions')),scan(path.join(mr,'results')),now)}
-// Reserve at least half of a bounded queue for game-level reviews; preserve a player lane.
+// Separate evidence collection from quota-limited AI review, with fair scope lanes.
+function fair(rows,limit){
+ const lanes=new Map();for(const x of rows){const k=x.p.scope+'|'+(x.p.kind==='player_leg'?'player':'team');if(!lanes.has(k))lanes.set(k,[]);lanes.get(k).push(x)}
+ const out=[];for(let i=0;out.length<limit;i++){let added=false;for(const lane of lanes.values()){if(i<lane.length){out.push(lane[i]);added=true;if(out.length===limit)break}}if(!added)break}return out
+}
 function priorityQueue(all,prior,now,limit){
  const team=all.filter(x=>x.p.kind!=='player_leg'),player=all.filter(x=>x.p.kind==='player_leg');
- const order=(rows,budget)=>{const fresh=D.queue(rows.filter(x=>!prior.has(x.p.id)),prior,now,budget),retry=D.queue(rows.filter(x=>prior.has(x.p.id)),prior,now,budget),reserved=Math.min(retry.length,Math.floor(budget/3)),out=[...fresh.slice(0,budget-reserved),...retry.slice(0,reserved)];const used=new Set(out.map(x=>x.p.id));return [...out,...fresh.filter(x=>!used.has(x.p.id)),...retry.filter(x=>!used.has(x.p.id))].slice(0,budget)};
- const g=order(team,limit),p=order(player,limit),first=g.slice(0,Math.ceil(limit/2)),second=p.slice(0,limit-first.length);return [...first,...second,...g.slice(first.length)].slice(0,limit)
+ const order=rows=>fair(D.queue(rows,prior,now,rows.length),limit);
+ const g=order(team),p=order(player),first=g.slice(0,Math.ceil(limit/2)),second=p.slice(0,limit-first.length);
+ return [...first,...second,...g.slice(first.length)].slice(0,limit)
 }
-async function main(){const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
- const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?200:80,aiLimit=recovery?48:18,deadline=now+(recovery?16:8)*60000;const queue=priorityQueue(all,prior,now,limit),retry=queue.filter(x=>prior.has(x.p.id));
- const summaries=new Map(),session=D.providerSession(records,now);let reviewed=0,attempts=0,providerFailures=0;
- for(const {p,r} of queue){let summary=null;const url=r.summarySource;if(Date.now()<deadline&&url&&url.startsWith(BASE)){if(!summaries.has(url)){try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});summaries.set(url,response.ok?await response.json():null)}catch(_){summaries.set(url,null)}}summary=summaries.get(url)}
+function evidenceQueue(all,prior,now,limit){return priorityQueue(all.filter(x=>!prior.has(x.p.id)),prior,now,limit)}
+function reviewQueue(all,prior,now,limit){return priorityQueue(all.filter(x=>prior.has(x.p.id)),prior,now,limit)}
+async function main(){
+ const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();
+ for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
+ const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?400:160,aiLimit=recovery?48:18,deadline=now+(recovery?19:10)*60000,evidenceDeadline=now+(recovery?10:5)*60000;
+ const summaries=new Map(),session=D.providerSession(records,now),files=new Map();
+ let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0;
+ const persist=(p,r,packet,review)=>{const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json');if(!files.has(file))files.set(file,A.read(file,[]));files.get(file).push(d);records.push(d);prior.set(p.id,d)};
+ const flush=()=>{for(const [file,rows] of files)A.write(file,rows);files.clear()};
+ const get=async url=>{if(!url||!url.startsWith(BASE))return null;if(!summaries.has(url))summaries.set(url,(async()=>{try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});return response.ok?await response.json():null}catch(_){return null}})());return summaries.get(url)};
+ const packetFor=async(p,r)=>{let summary=await get(r.summarySource);
+ // For individual sports the original scoreboard may contain nested completed contests.
+ // The existing identity/date/completion gate remains the final authority.
+ if(['tennis','ufc'].includes(p.sport)&&!D.competition(p,summary)&&typeof r.source==='string'&&p.sourcePath&&r.source.startsWith(BASE+p.sourcePath+'/scoreboard?')){
+  const board=await get(r.source),competitions=(board?.events||[]).flatMap(e=>[...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])]);
+  if(D.competition(p,{competitions}))summary={competitions};
+ }
  const scope=T.scopeOf(p),tactical=T.scopes.includes(scope)&&p.kind==='matchup'?A.read(path.join(root,'tactical-intelligence/fixtures',A.scopePath(scope),T.safeId(p.gameId)+'.json'),[]).filter(x=>T.valid(x,{...p,scope},now)&&x.baseline?.id===p.id).sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt)).find(x=>x.metrics?.length):null;
- const packet=D.evidence(p,r,summary,tactical);let review={status:'queued',attempts:[]};const previous=prior.get(p.id);
- if(previous?.aiStatus==='reviewed'&&!packet.verifiedSummary)continue;
- // Reserve provider calls for the retry lane as well as first-time decisions.
- const canCall=Date.now()<deadline&&attempts<aiLimit&&providerFailures<5&&D.providerReady(session)&&(!previous?attempts<Math.max(1,aiLimit-(retry.length?Math.min(12,retry.length):0)):true);
- if(canCall){attempts++;review=await D.ai(p,r,packet,fetch,process.env,session);providerFailures=review.status==='reviewed'||review.status==='invalid_review'?0:providerFailures+1}
- if(review.status==='reviewed')reviewed++;
- if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')continue;if(previous&&!canCall)continue;
- const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json'),rows=A.read(file,[]);rows.push(d);A.write(file,rows);records.push(d)}
- const report=D.report(all,records,Date.now());report.recovery={mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};A.write(path.join(dir,'report.json'),report);
- console.log(JSON.stringify({version:D.VERSION,eligible:all.length,processed:queue.length,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
+ return D.evidence(p,r,summary,tactical)};
+ const initial=evidenceQueue(all,prior,now,limit);
+ // Bounded concurrency and shared in-flight requests prevent repeated fetches for the same game.
+ for(let i=0;i<initial.length&&Date.now()<evidenceDeadline;i+=6){
+  const batch=initial.slice(i,i+6),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));
+  batch.forEach(({p,r},j)=>{persist(p,r,packets[j],{status:'queued',attempts:[]});initialProcessed++});flush()
+ }
+ // AI review is a separate lane; never let cooldowns prevent an initial diagnosis.
+ const queue=reviewQueue(all,prior,Date.now(),limit);
+ for(const {p,r} of queue){
+  if(Date.now()>=deadline||attempts>=aiLimit||providerFailures>=5||!D.providerReady(session))break;
+  const previous=prior.get(p.id),packet=await packetFor(p,r);
+  if((previous?.verifiedSummary||previous?.aiStatus==='reviewed')&&!packet.verifiedSummary)continue;
+  attempts++;const review=await D.ai(p,r,packet,fetch,process.env,session);
+  providerFailures=review.status==='reviewed'||review.status==='invalid_review'?0:providerFailures+1;
+  if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')continue;
+  if(review.status==='reviewed')reviewed++;persist(p,r,packet,review);reviewProcessed++;flush()
+ }
+ const report=D.report(all,records,Date.now());
+ report.recovery={version:'V4.5.3.1',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,initialProcessed,reviewProcessed,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ A.write(path.join(dir,'report.json'),report);
+ console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.1',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={jobs,collectJobs,priorityQueue};
+module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair};
