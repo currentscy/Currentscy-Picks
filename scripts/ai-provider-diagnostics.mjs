@@ -1,3 +1,4 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
 // Verify EXISTING GitHub Actions Gemini/Groq secrets; never print keys,
 // prompt responses, provider bodies, auth headers, tokens, or account data.
 const timeout=8500;
@@ -80,3 +81,6 @@ if(!result.existingCredentialsPresent.groq||!result.existingCredentialsPresent.g
 }else if(result.groq.modelListStatus!==200||result.gemini.modelListStatus!==200){
  console.log('Keys were injected but at least one provider refused model discovery. Treat as an access/auth/network problem.');
 }
+
+// Optional safe, status-only report for the connection audit; no credentials or response text.
+if(process.env.PUBLISH_PROVIDER_DIAGNOSTICS==='true'){const dir='research-ledger/provider-verification';mkdirSync(dir,{recursive:true});writeFileSync(dir+'/ai-direct.json',JSON.stringify(result,null,2)+'\n')}
