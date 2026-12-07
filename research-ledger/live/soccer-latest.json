@@ -1,7 +1,57 @@
 {
   "games": {
-    "soccer-mls:401937447": {
+    "soccer-mexico:401931987": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401931987",
+      "events": [
+        {
+          "eventId": "56192636",
+          "kind": "red-card",
+          "minute": 6,
+          "player": "Fidel Ambríz",
+          "playerId": "298860",
+          "reason": "unspecified",
+          "sourceEventId": "56192636",
+          "teamId": "220",
+          "text": "Fidel Ambríz (Monterrey) is shown the red card."
+        },
+        {
+          "eventId": "56192872",
+          "kind": "goal",
+          "minute": 17,
+          "player": "Stefan Medina",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56192872",
+          "teamId": "220",
+          "text": "Goal! Guadalajara 0, Monterrey 1. Stefan Medina (Monterrey) header from the centre of the box to the bottom left corner. Assisted by Luca Orellano with a cross following a corner."
+        }
+      ],
+      "gameKey": "soccer-mexico:401931987",
+      "league": "mex.1",
+      "live": true,
+      "minute": 20,
+      "observedAt": "2026-12-07T02:30:31.182646Z",
+      "scheduledStart": "2026-12-07T02:07Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=401931987",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "220",
+          "name": "Monterrey",
+          "score": 1
+        },
+        "home": {
+          "id": "219",
+          "name": "Guadalajara",
+          "score": 0
+        }
+      }
+    },
+    "soccer-mls:401937447": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401937447",
       "events": [
@@ -59,17 +109,138 @@
           "sourceEventId": "56190223",
           "teamId": "9727",
           "text": "Goal! Vancouver Whitecaps FC 3, San Jose Earthquakes 2. Ryan Gauld (Vancouver Whitecaps FC) left footed shot from the centre of the box to the centre of the goal. Assisted by Emmanuel Sabbi."
+        },
+        {
+          "eventId": "56190832",
+          "kind": "substitution",
+          "minute": 69,
+          "player": "Jeevan Badwal",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56190832",
+          "teamId": "9727",
+          "text": "Substitution, Vancouver Whitecaps FC. Aleksa Cvetkovic replaces Jeevan Badwal."
+        },
+        {
+          "eventId": "56190833",
+          "kind": "substitution",
+          "minute": 69,
+          "player": "Thomas Müller",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56190833",
+          "teamId": "9727",
+          "text": "Substitution, Vancouver Whitecaps FC. Brian White replaces Thomas Müller."
+        },
+        {
+          "eventId": "56190889",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Ronaldo Vieira",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56190889",
+          "teamId": "191",
+          "text": "Substitution, San Jose Earthquakes. Eduard Löwen replaces Ronaldo Vieira."
+        },
+        {
+          "eventId": "56190890",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Beau Leroux",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56190890",
+          "teamId": "191",
+          "text": "Substitution, San Jose Earthquakes. Nick Fernandez replaces Beau Leroux."
+        },
+        {
+          "eventId": "56191382",
+          "kind": "goal",
+          "minute": 79,
+          "player": "Brian White",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56191382",
+          "teamId": "9727",
+          "text": "Goal! Vancouver Whitecaps FC 4, San Jose Earthquakes 2. Brian White (Vancouver Whitecaps FC) header from very close range to the centre of the goal. Assisted by Ryan Gauld with a cross."
+        },
+        {
+          "eventId": "56191430",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Timo Werner",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56191430",
+          "teamId": "191",
+          "text": "Substitution, San Jose Earthquakes. Paul Marie replaces Timo Werner."
+        },
+        {
+          "eventId": "56191479",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Bruno Caicedo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56191479",
+          "teamId": "9727",
+          "text": "Substitution, Vancouver Whitecaps FC. Cheikh Sabaly replaces Bruno Caicedo."
+        },
+        {
+          "eventId": "56191589",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Emmanuel Sabbi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56191589",
+          "teamId": "9727",
+          "text": "Substitution, Vancouver Whitecaps FC. Yadaly Diaby replaces Emmanuel Sabbi."
+        },
+        {
+          "eventId": "56191822",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Benji Kikanovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56191822",
+          "teamId": "191",
+          "text": "Substitution, San Jose Earthquakes. Jack Jasinski replaces Benji Kikanovic."
+        },
+        {
+          "eventId": "56191829",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Jamar Ricketts",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56191829",
+          "teamId": "191",
+          "text": "Substitution, San Jose Earthquakes. Vítor Costa replaces Jamar Ricketts."
+        },
+        {
+          "eventId": "56191830",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Ralph Priso",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56191830",
+          "teamId": "9727",
+          "text": "Substitution, Vancouver Whitecaps FC. Mathías Laborda replaces Ralph Priso."
         }
       ],
       "gameKey": "soccer-mls:401937447",
       "league": "usa.1",
-      "live": true,
-      "minute": 69,
-      "observedAt": "2026-12-07T01:10:39.010434Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-07T02:30:31.182646Z",
       "scheduledStart": "2026-12-06T23:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937447",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "191",
@@ -79,10 +250,10 @@
         "home": {
           "id": "9727",
           "name": "Vancouver Whitecaps",
-          "score": 3
+          "score": 4
         }
       }
     }
   },
-  "generatedAt": "2026-12-07T01:10:39.010434Z"
+  "generatedAt": "2026-12-07T02:30:31.182646Z"
 }
