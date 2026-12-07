@@ -204163,5 +204163,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "55633543096439c0e9310ccdc4ab25a17d375f3953c9a247107711add86c4606",
+    "capturedAt": "2026-12-07T18:30:01.056654+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401875011",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-12-07T17:30Z",
+      "status": "STATUS_HALFTIME",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "17530",
+          "name": "Venezia",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "3997",
+          "name": "Sassuolo",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T18:29:49.637444+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "89847120b6e907eb5daedf79ccd2969b1041a4bf46ddd443a772e60c3c3d8094",
+    "capturedAt": "2026-12-07T18:30:01.056654+00:00",
+    "observation": {
+      "eventKey": "nhl:401892877",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-07T18:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "12",
+          "name": "New York Islanders",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "17",
+          "name": "Colorado Avalanche",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T18:29:49.637444+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "3ec33937e720a54a1e756fb1276cb14bfdde0d70c81816d9784afbc521e650ef",
+    "capturedAt": "2026-12-07T18:30:01.056654+00:00",
+    "observation": {
+      "eventKey": "soccer-mexico:401938871",
+      "sport": "soccer-mexico",
+      "scheduledStart": "2026-12-11T02:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "218",
+          "name": "Cruz Azul",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "219",
+          "name": "Guadalajara",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261210&limit=300",
+      "observedAt": "2026-12-07T18:29:49.637444+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]

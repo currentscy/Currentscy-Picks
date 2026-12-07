@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T17:24:05.370134+00:00",
+  "generatedAt": "2026-12-07T18:30:11.576460+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,16 +8,17 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "error",
-      "httpStatus": 503,
-      "diagnostic": "AI quota, binding or model unavailable"
+      "status": "ok",
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided JSON payload contains zero roster, lineup, or injury data. There is no information regarding player availability, scratches, or health status associated with any of the game keys.\n*   **Factual Inconsistencies:** The timestamps for the recent forecasts indicate the year **2026** (`2026-12-07`), which is a temporal/dating inconsistency relative to current real-world dates, representing a logical anomaly in the dataset's metadata. \n*   **Calibration Issues:** \n    *   *Candidate Models:* The system shows 0 scored candidate predictions (`\"scoredCandidatePredictions\":0`) and a paired sample size of 0 (`\"pairedSample\":0`), meaning no alternative or advanced models are being evaluated against the baseline.\n    *   *Sample Discrepancies:* Out of 1,865 total games available, only 281 valid pregame predictions were generated, leaving a massive volume of unpredicted games. Furthermore, out of 281 saved forecasts, only 245 have final outcomes scored, leaving 36 unscored predictions without performance tracking."
     },
     "groq": {
       "status": "error",
       "errorType": "ValueError"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "gemini"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 281,
