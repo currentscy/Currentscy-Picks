@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-07T20:57:19.498250+00:00",
+  "asOf": "2026-12-07T22:00:01.614618+00:00",
   "pipeline": {
     "stage1Events": 173,
     "stage2Games": 173,
@@ -10,13 +10,29 @@
     "unifiedEventHistory": 1866,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 281,
-    "ESPNFinalOutcomes": 245,
-    "stage3Scored": 245,
-    "stage4Scored": 245
+    "ESPNFinalOutcomes": 246,
+    "stage3Scored": 246,
+    "stage4Scored": 246
   },
   "verification": {
     "sameProviderGamesCompared": 94,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "nhl:401892877",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "soccer-italy:401875107",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "soccer-spain:401882778",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,

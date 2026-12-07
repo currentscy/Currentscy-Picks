@@ -204548,5 +204548,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "e77c62802bd222bef931a977642d082e50edcadf14a63432ad3e11f4be31f5aa",
+    "capturedAt": "2026-12-07T22:00:01.748196+00:00",
+    "observation": {
+      "eventKey": "nhl:401892877",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-07T18:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "12",
+          "name": "New York Islanders",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "17",
+          "name": "Colorado Avalanche",
+          "homeAway": "away",
+          "score": "2",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T21:59:51.026651+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "539209d4c477b5baf2a46cb17c65de2386f809105acf1ae56594628566b68676",
+    "capturedAt": "2026-12-07T22:00:01.748196+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401875107",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-12-07T19:45Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "109",
+          "name": "Fiorentina",
+          "homeAway": "home",
+          "score": "3",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "2925",
+          "name": "Cagliari",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T21:59:51.026651+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "f8ed545156c33f1cc9cc3bce12d016660c72d1acd582a7fad4adb19ee03a405c",
+    "capturedAt": "2026-12-07T22:00:01.748196+00:00",
+    "observation": {
+      "eventKey": "soccer-spain:401882778",
+      "sport": "soccer-spain",
+      "scheduledStart": "2026-12-07T20:00Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "243",
+          "name": "Sevilla",
+          "homeAway": "home",
+          "score": "6",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "99",
+          "name": "M\u00e1laga",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T21:59:51.026651+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
