@@ -1,0 +1,42 @@
+name: V4.5.2 sports and API connection verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/provider-verification.cjs'
+      - 'scripts/provider-verification.test.cjs'
+      - 'provider-verification-ui.js'
+      - '.github/workflows/provider-verification.yml'
+  schedule:
+    - cron: '37 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-provider-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --check scripts/provider-verification.cjs
+      - run: node --test scripts/provider-verification.test.cjs scripts/stabilize-learning.test.cjs scripts/data-reliability.test.cjs
+      - run: node scripts/provider-verification.cjs
+      - run: python scripts/publish-research-ledger.py
+      - if: github.event_name == 'push'
+        run: git archive --format=zip --output=/tmp/Currentscy-Picks-V4.5.2.zip HEAD
+      - if: github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.5.2-backup
+          path: /tmp/Currentscy-Picks-V4.5.2.zip
