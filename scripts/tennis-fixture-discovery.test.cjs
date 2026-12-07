@@ -30,3 +30,18 @@ test('discovery cards open the selected fixture and provide a return route witho
  const details=vm.runInContext('tennisDiscoveryGamePage()',box);assert.match(details,/Player A vs Player B/);assert.match(details,/data-sport="tennis"/);assert.match(details,/No supported pick yet/);
  assert.ok(html.includes("state.page==='tennis-discovery'?tennisDiscoveryGamePage():gamePage()"));assert.ok(html.includes("openTennisDiscovery(b.dataset.tennisDiscovery)"));
 });
+
+
+test('full names must be unique event-specific participant labels',()=>{
+ const e={event_ticker:'X',markets:[{event_ticker:'X',yes_sub_title:'Ryo Minakata'},{event_ticker:'X',yes_sub_title:'Daniil Savelev'},{event_ticker:'OTHER',yes_sub_title:'Other Minakata'}]};
+ assert.deepEqual(D.fullNames(e,'Minakata vs Savelev'),['Ryo Minakata','Daniil Savelev']);
+ assert.equal(D.fullNames({...e,markets:[...e.markets,{event_ticker:'X',yes_sub_title:'Other Minakata'}]},'Minakata vs Savelev'),null);
+});
+test('supplemental historical evidence requires unique full names and excludes recent or post-start results',()=>{
+ const H=require('./tennis-discovery-history.cjs'),n=Date.parse('2026-12-07T05:00Z'),fixture={id:'f',tour:'ITF',modelEligible:false,start:new Date(n+3600000).toISOString(),playerNames:['Ryo Minakata','Daniil Savelev']};
+ const row=(id,day,a='Ryo Minakata',aid='1')=>({match_id:id,date:day+'T10:00:00Z',genre:'atp',joueur1:a,joueur1_id:aid,joueur2:'Daniil Savelev',joueur2_id:'2',vainqueur_id:aid,score:'6-4 6-4',surface:'Hard'});
+ const rows=[row('1','2026-12-01'),row('2','2026-12-02'),row('3','2026-12-06')];
+ const h=H.historical(rows,[fixture],n);assert.equal(h.matched,1);assert.equal(h.profiles.f.players[0].historyCount,2);assert.equal(h.profiles.f.players[0].last20.w,2);assert.equal(h.profiles.f.modelEligible,false);
+ assert.equal(H.historical([...rows,row('4','2026-11-20','Ryo Minakata','9')],[fixture],n).matched,0);
+ assert.equal(H.historical(rows,[{...fixture,playerNames:['Minakata','Savelev']}],n).matched,0);
+});
