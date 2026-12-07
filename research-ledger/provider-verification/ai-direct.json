@@ -1,5 +1,5 @@
 {
-  "runAt": "2026-12-07T00:13:14.929Z",
+  "runAt": "2026-12-07T14:50:32.664Z",
   "existingCredentialsPresent": {
     "groq": true,
     "gemini": true
@@ -43,6 +43,20 @@
     "generationAttempts": [
       {
         "model": "gemini-3.5-flash-lite",
+        "apiVersion": "v1beta",
+        "status": 503,
+        "answerPresent": false,
+        "reasonCategory": null
+      },
+      {
+        "model": "gemini-3.8-flash",
+        "apiVersion": "v1beta",
+        "status": 503,
+        "answerPresent": false,
+        "reasonCategory": null
+      },
+      {
+        "model": "gemini-3.5-flash",
         "apiVersion": "v1beta",
         "status": 200,
         "answerPresent": true,
