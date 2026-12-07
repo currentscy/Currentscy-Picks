@@ -289,15 +289,15 @@ def main():
         print("Historical mirror error: "+str(exc),flush=True)
     have={normalized_name(f["name"]) for f in result["fighters"] if f.get("metrics")}
     missing=[name for name in names if normalized_name(name) not in have]
-    if missing and not result["fighters"]:
+    if missing:
         try:
             direct=collect(missing)
             result["fighters"].extend(direct["fighters"])
             result["failures"].extend(direct["failures"])
             print(json.dumps({"directCollection":{"fighters":len(direct["fighters"]),"failures":direct["failures"]}},ensure_ascii=False),flush=True)
         except Exception as exc:
-            result["failures"].append({"source":"historical-mirror","error":str(exc)})
-            print("Historical fallback error: "+str(exc),flush=True)
+            result["failures"].append({"source":"ufcstats-direct","error":str(exc)})
+            print("Direct fallback error: "+str(exc),flush=True)
     have={normalized_name(f["name"]) for f in result["fighters"] if f.get("metrics")}
     result["unmatchedNames"]=[name for name in names if normalized_name(name) not in have]
     result["source"]="ufcstats and UFCStats historical mirror"
