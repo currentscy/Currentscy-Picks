@@ -14,8 +14,14 @@ function collectJobs(predictions,results,boards,boardResults,now=Date.now()){
  return out
 }
 function jobs(now=Date.now()){const mr=path.join(root,'matchup-decisions');return collectJobs(scan(path.join(A.root,'predictions')),scan(path.join(A.root,'results')),scan(path.join(mr,'predictions')),scan(path.join(mr,'results')),now)}
+// Reserve at least half of a bounded queue for game-level reviews; preserve a player lane.
+function priorityQueue(all,prior,now,limit){
+ const team=all.filter(x=>x.p.kind!=='player_leg'),player=all.filter(x=>x.p.kind==='player_leg');
+ const order=(rows,budget)=>{const fresh=D.queue(rows.filter(x=>!prior.has(x.p.id)),prior,now,budget),retry=D.queue(rows.filter(x=>prior.has(x.p.id)),prior,now,budget),reserved=Math.min(retry.length,Math.floor(budget/3)),out=[...fresh.slice(0,budget-reserved),...retry.slice(0,reserved)];const used=new Set(out.map(x=>x.p.id));return [...out,...fresh.filter(x=>!used.has(x.p.id)),...retry.filter(x=>!used.has(x.p.id))].slice(0,budget)};
+ const g=order(team,limit),p=order(player,limit),first=g.slice(0,Math.ceil(limit/2)),second=p.slice(0,limit-first.length);return [...first,...second,...g.slice(first.length)].slice(0,limit)
+}
 async function main(){const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
- const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?160:36,aiLimit=recovery?48:18,deadline=now+(recovery?16:8)*60000;const fresh=D.queue(all.filter(x=>!prior.has(x.p.id)),prior,now,limit),retry=D.queue(all.filter(x=>prior.has(x.p.id)),prior,now,limit),queue=[...fresh.slice(0,Math.max(0,limit-Math.min(retry.length,Math.floor(limit/3)))),...retry].slice(0,limit);if(queue.length<limit){const chosen=new Set(queue.map(x=>x.p.id));queue.push(...fresh.filter(x=>!chosen.has(x.p.id)).slice(0,limit-queue.length))}
+ const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?200:80,aiLimit=recovery?48:18,deadline=now+(recovery?16:8)*60000;const queue=priorityQueue(all,prior,now,limit),retry=queue.filter(x=>prior.has(x.p.id));
  const summaries=new Map(),session=D.providerSession(records,now);let reviewed=0,attempts=0,providerFailures=0;
  for(const {p,r} of queue){let summary=null;const url=r.summarySource;if(Date.now()<deadline&&url&&url.startsWith(BASE)){if(!summaries.has(url)){try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});summaries.set(url,response.ok?await response.json():null)}catch(_){summaries.set(url,null)}}summary=summaries.get(url)}
  const scope=T.scopeOf(p),tactical=T.scopes.includes(scope)&&p.kind==='matchup'?A.read(path.join(root,'tactical-intelligence/fixtures',A.scopePath(scope),T.safeId(p.gameId)+'.json'),[]).filter(x=>T.valid(x,{...p,scope},now)&&x.baseline?.id===p.id).sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt)).find(x=>x.metrics?.length):null;
@@ -31,4 +37,4 @@ async function main(){const now=Date.now(),all=jobs(now),records=scan(path.join(
  console.log(JSON.stringify({version:D.VERSION,eligible:all.length,processed:queue.length,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={jobs,collectJobs};
+module.exports={jobs,collectJobs,priorityQueue};

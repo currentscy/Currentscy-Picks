@@ -18,7 +18,7 @@ function dedupe(rows,now){const map=new Map(),bad=new Set();for(const e of rows)
 function requestURL(p){return 'https://site.api.espn.com/apis/site/v2/sports/'+p.route+'/scoreboard?dates='+code(p.first)+(p.first===p.last?'':'-'+code(p.last))+'&limit=300'+(p.sport==='ncaa'?'&groups=80':p.sport==='ncaab'?'&groups=50':'')}
 function responseStatus(sport,eventCount,verifiedCount,capped=false){if(capped)return 'capped';if(!Number.isSafeInteger(eventCount)||eventCount<0||!Number.isSafeInteger(verifiedCount)||verifiedCount<0)return 'failed';if(!verifiedCount&&(individual(sport)||eventCount>0))return 'inconclusive';return 'ok'}
 function checked(sport,x){return !!(x&&x.status==='ok'&&!(Number.isSafeInteger(x.rawEvents)&&x.rawEvents>0&&!(x.count>0))&&!(sport==='ncaab'&&!String(x.source||'').includes('groups=50'))&&!(individual(sport)&&!(x.count>0)))}
-function plan(now,checks,limit=126){
+function plan(now,checks,limit=126,priorityMode=false){
  const end=utcDay(now)-3*DAY,plans=[],ready=k=>{const old=checks[k];const sport=k.split('|')[0];return !old||sport==='ncaab'&&!String(old.source||'').includes('groups=50')||old.status==='failed'&&now-ts(old.checkedAt)>=6*3600000||old.status==='capped'&&now-ts(old.checkedAt)>=7*DAY||individual(sport)&&old.status==='ok'&&!(old.count>0)&&now-ts(old.checkedAt)>=14*DAY||(old.status==='inconclusive'||old.status==='ok'&&Number.isSafeInteger(old.rawEvents)&&old.rawEvents>0&&!(old.count>0))&&now-ts(old.checkedAt)>=14*DAY};
  for(const [sport,[route,years]] of Object.entries(FEEDS)){
  const begin=end-Math.ceil(years*365.25)*DAY,p=[];
@@ -30,7 +30,9 @@ function plan(now,checks,limit=126){
  p.push({sport,route,key,first:day,last:day,priority})}
  p.sort((a,b)=>a.priority-b.priority||b.first-a.first);plans.push(p)
  }
- const out=[];for(let i=0;out.length<limit&&plans.some(x=>i<x.length);i++)for(const p of plans)if(p[i]&&out.length<limit)out.push(p[i]);return out
+ const out=[];for(let i=0;out.length<limit&&plans.some(x=>i<x.length);i++)for(const p of plans)if(p[i]&&out.length<limit)out.push(p[i]);if(!priorityMode)return out;
+ // Reserve half the request budget for the four recovery priorities, retaining all-feed progress.
+ const priority=new Set(['nfl','ncaab','ufc','tennis-atp','tennis-wta']),chosen=new Map();for(const p of out.slice(0,Math.ceil(limit/2)))chosen.set(p.key,p);const lanes=plans.filter(p=>p.length&&priority.has(p[0].sport));for(let i=0;chosen.size<limit&&lanes.some(x=>i<x.length);i++)for(const p of lanes)if(p[i]&&chosen.size<limit)chosen.set(p[i].key,p[i]);for(const p of out)if(chosen.size<limit)chosen.set(p.key,p);return [...chosen.values()]
 }
 function coverage(sport,checks,now){
  const end=utcDay(now)-3*DAY,begin=end-Math.ceil(FEEDS[sport][1]*365.25)*DAY,out={targetDays:0,checkedDays:0,nonemptyDays:0,emptyDays:0,failedDays:0,cappedDays:0,inconclusiveDays:0,uncheckedDays:0};

@@ -1,4 +1,4 @@
-name: V4.2.28.1 AI postgame diagnosis
+name: V4.5.3 prioritized postgame diagnosis
 on:
   push:
     branches: [main]
@@ -10,7 +10,7 @@ on:
       - 'postgame-diagnosis-ui.js'
       - '.github/workflows/postgame-diagnosis.yml'
   schedule:
-    - cron: '47 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
