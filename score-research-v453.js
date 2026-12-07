@@ -8,6 +8,7 @@ function drives(summary,g){const c=summary?.header?.competitions?.[0],ids=['away
  for(const r of rows){const owner=ids.indexOf(String(r.team?.id)),plays=r.plays;if(owner<0||!r.id||seen.has(String(r.id))||!Array.isArray(plays)||!plays.length)return null;seen.add(String(r.id));n[owner]++;for(const p of plays){const v=[p.awayScore,p.homeScore];if(v.some(x=>x==null||x===''))return null;const next=v.map(Number);if(next.some((x,i)=>!Number.isInteger(x)||x<last[i]))return null;for(let i=0;i<2;i++)(i===owner?points:other)[i]+=next[i]-last[i];last=next}}
  if(!ids.every((id,i)=>last[i]===Number(g.competitors.find(x=>String(x.team?.id)===id)?.score)&&n[i]>=5&&n[i]<=25))return null;
  return Object.fromEntries(ids.map((id,i)=>[id,{date:g.date,gameId:String(g.id),possessions:n[i],opponentPossessions:n[1-i],points:points[i],allowed:points[1-i],otherPoints:other[i]}]))}
+function pressureAdjustment(a,h){return clamp((h.for+a.against-a.for-h.against)*5,-1.5,1.5)}
 function candidate(g,p,records,driveRows,evidence,now=Date.now()){
  const ids=['away','home'].map(s=>String(g.competitors?.find(x=>x.homeAway===s)?.team?.id||'')),kick=ts(g.date);if(!ids.every(Boolean)||ids[0]===ids[1]||!f(kick)||now>=kick||![p?.awayScore,p?.homeScore].every(f))return null;
  const cutoff=Math.min(kick,now),ok=r=>f(ts(r.date))&&ts(r.date)<cutoff&&[r.scored,r.allowed].every(x=>f(x)&&x>=0),history=id=>(records.get(id)||[]).filter(ok).sort((a,b)=>ts(b.date)-ts(a.date)),pool=[...records.values()].flat().filter(ok);if(pool.length<40)return null;
@@ -20,12 +21,12 @@ function candidate(g,p,records,driveRows,evidence,now=Date.now()){
  if(valid){const sides=['away','home'],hist=ev.history,adv=ev.advanced?.metrics;
  const usable=x=>x&&f(x.for)&&f(x.against)&&x.n>=3;
  const t=sides.map(s=>hist?.[s]?.turnovers);if(t.every(usable)){features.turnovers=t;const net=clamp((t[1].for+t[0].against-t[0].for-t[1].against)/2,-1.5,1.5);baseline[0]+=.8*net;baseline[1]-=.8*net}else missing.push('Turnover sample');
- const pr=sides.map(s=>adv?.[s]?.pressureRate);if(pr.every(usable)&&ts(ev.advanced?.observedAt)<=now&&ts(ev.advanced?.observedAt)<kick&&pr.every(x=>x.for>=0&&x.for<=1&&x.against>=0&&x.against<=1)){features.pressure={source:'reported historical pressure rates',away:pr[0],home:pr[1]};const x=clamp((pr[0].for+pr[1].against-pr[1].for-pr[0].against)*5,-1.5,1.5);baseline[0]+=x;baseline[1]-=x}else missing.push('Verified pressure-rate sample');
+ const pr=sides.map(s=>adv?.[s]?.pressureRate);if(pr.every(usable)&&ts(ev.advanced?.observedAt)<=now&&ts(ev.advanced?.observedAt)<kick&&pr.every(x=>x.for>=0&&x.for<=1&&x.against>=0&&x.against<=1)){features.pressure={source:'PFR historical QB pressure faced; opponent pressure faced proxy',away:pr[0],home:pr[1]};const x=pressureAdjustment(pr[0],pr[1]);baseline[0]+=x;baseline[1]-=x}else missing.push('Verified pressure-rate sample');
  features.qbAvailability=sides.map(s=>{const x=ev.personnel?.[s],q=x?.qb1,at=ts(x?.observedAt),known=x?.reported===true&&x?.depthVerified===true&&q?.id&&f(at)&&at<=now&&at<kick;return known?{id:String(q.id),status:q.flag||'reported depth QB1, starter not confirmed'}:{status:'unknown'}});
  // Do not invent backup skill or confirmed starts. Risk prevents eligibility for promotion, not a fabricated point penalty.
  if(features.qbAvailability.some(x=>x.status!=='reported depth QB1, starter not confirmed'))missing.push('QB availability uncertain');
  }else missing.push('Identity-verified pregame turnover, pressure and personnel evidence');
  return {version:VERSION,capturedAt:new Date(now).toISOString(),kickoff:new Date(kick).toISOString(),awayId:ids[0],homeId:ids[1],away:Math.max(0,Math.round(baseline[0]-.75)),home:Math.max(0,Math.round(baseline[1]+.75)),baselineAway:p.awayScore,baselineHome:p.homeScore,features,missing,active:false};
 }
-const api={VERSION,grade,drives,candidate};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
+const api={VERSION,grade,drives,candidate,pressureAdjustment};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
 })(typeof window!=='undefined'?window:globalThis);
