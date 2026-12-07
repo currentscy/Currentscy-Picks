@@ -1,0 +1,53 @@
+{
+  "runAt": "2026-12-07T00:13:14.929Z",
+  "existingCredentialsPresent": {
+    "groq": true,
+    "gemini": true
+  },
+  "groq": {
+    "modelListStatus": 200,
+    "modelRequested": "llama-3.1-8b-instant",
+    "requestedModelAvailable": false,
+    "availablePreferredModels": [
+      "openai/gpt-oss-20b"
+    ],
+    "testedModel": "openai/gpt-oss-20b",
+    "generationStatus": 200,
+    "generatedAnswerPresent": true
+  },
+  "gemini": {
+    "modelListStatus": 200,
+    "modelRequested": "gemini-2.5-flash-lite",
+    "requestedModelAvailable": true,
+    "availableRecentModels": [
+      "gemini-3-flash-preview",
+      "gemini-3.1-pro-preview",
+      "gemini-3.1-pro-preview-customtools",
+      "gemini-3.1-flash-lite-preview",
+      "gemini-3.1-flash-lite",
+      "gemini-3-pro-image-preview",
+      "gemini-3-pro-image",
+      "gemini-3.1-flash-image-preview",
+      "gemini-3.1-flash-image",
+      "gemini-3.1-flash-lite-image",
+      "gemini-3.5-flash",
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+      "gemini-3.7-flash",
+      "gemini-3.8-flash",
+      "gemini-3.1-flash-tts-preview",
+      "gemini-3.8-flash-tts",
+      "gemini-3.8-flash-lite-tts"
+    ],
+    "listedModelCount": 49,
+    "generationAttempts": [
+      {
+        "model": "gemini-3.5-flash-lite",
+        "apiVersion": "v1beta",
+        "status": 200,
+        "answerPresent": true,
+        "reasonCategory": null
+      }
+    ]
+  }
+}
