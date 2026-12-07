@@ -26,13 +26,27 @@ function priorityQueue(all,prior,now,limit){
  return [...first,...second,...g.slice(first.length)].slice(0,limit)
 }
 function evidenceQueue(all,prior,now,limit){return priorityQueue(all.filter(x=>!prior.has(x.p.id)),prior,now,limit)}
-function reviewQueue(all,prior,now,limit){return priorityQueue(all.filter(x=>prior.has(x.p.id)),prior,now,limit)}
+// Spend at least 80% of eligible review slots on failed picks while both lanes have work.
+// Top winners and player-leg misses share the first priority; other losses precede wins.
+// Keep a small control lane of successful picks to avoid learning only from failures.
+function reviewQueue(all,prior,now,limit){
+ const eligible=D.queue(all.filter(x=>prior.has(x.p.id)),prior,now,all.length);
+ const primary=x=>x.p.kind==='top'||x.p.kind==='player_leg';
+ const missed=eligible.filter(x=>x.r.status==='miss'),hits=eligible.filter(x=>x.r.status==='hit');
+ const misses=[...priorityQueue(missed.filter(primary),prior,now,missed.length),...fair(missed.filter(x=>!primary(x)),missed.length)];
+ const controls=[...priorityQueue(hits.filter(primary),prior,now,hits.length),...fair(hits.filter(x=>!primary(x)),hits.length)];
+ const out=[];let m=0,h=0;while(out.length<limit&&(m<misses.length||h<controls.length)){
+  for(let j=0;j<4&&m<misses.length&&out.length<limit;j++)out.push(misses[m++]);
+  if(h<controls.length&&out.length<limit)out.push(controls[h++]);
+ }
+ return out
+}
 async function main(){
  const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();
  for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
  const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?400:160,aiLimit=recovery?48:18,deadline=now+(recovery?19:10)*60000,evidenceDeadline=now+(recovery?10:5)*60000;
  const summaries=new Map(),session=D.providerSession(records,now),files=new Map();
- let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0;
+ let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0;const reviewAllocation={miss:0,hit:0,topMiss:0,playerLegMiss:0,otherMiss:0};
  const persist=(p,r,packet,review)=>{const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json');if(!files.has(file))files.set(file,A.read(file,[]));files.get(file).push(d);records.push(d);prior.set(p.id,d)};
  const flush=()=>{for(const [file,rows] of files)A.write(file,rows);files.clear()};
  const get=async url=>{if(!url||!url.startsWith(BASE))return null;if(!summaries.has(url))summaries.set(url,(async()=>{try{const response=await fetch(url,{signal:AbortSignal.timeout(9000)});return response.ok?await response.json():null}catch(_){return null}})());return summaries.get(url)};
@@ -58,12 +72,12 @@ async function main(){
   const batch=queue.slice(i,i+4);i+=batch.length;
   const items=(await Promise.all(batch.map(async({p,r})=>({p,r,previous:prior.get(p.id),packet:await packetFor(p,r)})))).filter(({previous,packet})=>!((previous?.verifiedSummary||previous?.aiStatus==='reviewed')&&!packet.verifiedSummary));
   if(!items.length)continue;
-  attempts++;const reviews=await D.aiBatch(items,fetch,process.env,session);
+  attempts++;for(const {p,r} of items){reviewAllocation[r.status]++;if(r.status==='miss')reviewAllocation[p.kind==='top'?'topMiss':p.kind==='player_leg'?'playerLegMiss':'otherMiss']++}const reviews=await D.aiBatch(items,fetch,process.env,session);
   providerFailures=reviews.some(x=>x.status==='reviewed'||x.status==='invalid_review')?0:providerFailures+1;
   items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed')reviewed++;persist(p,r,packet,review);reviewProcessed++});flush();
  }
  const report=D.report(all,records,Date.now());
- report.recovery={version:'V4.5.3.1',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,initialProcessed,reviewProcessed,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ report.recovery={version:'V4.5.3.1',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'failed-picks-first-80-percent-slots-v1',reviewAllocation,initialProcessed,reviewProcessed,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
  A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.1',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
