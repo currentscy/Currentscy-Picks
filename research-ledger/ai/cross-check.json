@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T08:45:36.823796+00:00",
+  "generatedAt": "2026-12-07T09:59:28.478202+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on a strict review of the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identifiable from the structural data provided, though temporal markers show predictions timestamped in the future (`2026-12-07`).\n*   **Missing Lineup and Injury Data:** The provided JSON contains only game keys, timestamps, and baseline probabilities. It completely lacks any data regarding player lineups, injuries, team rosters, or contextual game information.\n*   **Calibration Issues:** \n    *   **Candidate/Paired Evaluation Gap:** There are 0 scored candidate predictions and 0 paired samples (`\"scoredCandidatePredictions\": 0`, `\"pairedSample\": 0`), despite having 281 valid pregame predictions and 245 scored baseline predictions. This prevents any empirical calibration assessment of candidate models.\n    *   **Unscored Volume:** There are 36 unscored predictions (`\"unscoredPredictions\": 36`) relative to the 281 saved forecasts and 245 final outcomes, indicating an incomplete outcome-matching pipeline.\n    *   **Sport Distribution Imbalance:** Sample sizes vary widely across sports (NHL: 123, NBA: 110, NFL: 12), with none currently meeting promotion eligibility criteria (`promotionEligible: false` across all tracked sports)."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided JSON payload contains no roster, lineup, or injury data fields whatsoever. It is strictly limited to game identifiers, timestamps, and model probabilities.\n*   **Factual Inconsistencies:** The timestamps on the recent forecasts indicate the year **2026** (`2026-12-07T00:13:50.035660+00:00`), which represents a chronological/temporal inconsistency relative to current real-world dates. \n*   **Calibration Issues:** \n    *   There is a significant sample size imbalance across sports (123 NHL, 110 NBA, and only 12 NFL records).\n    *   `scoredCandidatePredictions` is 0 and the `pairedSample` is 0, meaning candidate models have produced no scored outputs to evaluate or compare against baselines. \n    *   Out of 281 valid pregame predictions, only 245 have scored final outcomes, leaving 36 unscored predictions without performance metrics to assess probability calibration."
     },
     "groq": {
       "status": "error",
