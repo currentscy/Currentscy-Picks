@@ -30,3 +30,9 @@ test('V4.5.3.1 unseen dates advance while eligible historical retries retain cap
  assert.ok(next.some(x=>!checks[x.key]));assert.ok(next.some(x=>checks[x.key]));
  assert.equal(new Set(next.map(x=>x.key)).size,next.length);
 });
+
+
+test('V4.5.3.2 individual recovery shares one fallback per UTC week without claiming empty dates are verified',()=>{
+ const a={sport:'tennis-atp',route:'tennis/atp',first:Date.parse('2026-11-29T00:00:00Z'),last:Date.parse('2026-11-29T00:00:00Z')},b={...a,first:a.first+6*R.DAY,last:a.last+6*R.DAY},next={...a,first:a.first+7*R.DAY,last:a.last+7*R.DAY};
+ assert.equal(R.requestURL(R.fallbackWindow(a)),R.requestURL(R.fallbackWindow(b)));assert.notEqual(R.requestURL(R.fallbackWindow(a)),R.requestURL(R.fallbackWindow(next)));assert.equal(R.responseStatus(a.sport,12,0),'inconclusive');
+});
