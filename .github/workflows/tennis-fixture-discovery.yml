@@ -1,0 +1,37 @@
+name: V4.5.3.1 tennis fixture discovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/tennis-fixture-discovery.cjs'
+      - 'scripts/tennis-fixture-discovery.test.cjs'
+      - '.github/workflows/tennis-fixture-discovery.yml'
+  schedule:
+    - cron: '11,41 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-tennis-fixture-discovery
+  cancel-in-progress: false
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test scripts/tennis-fixture-discovery.test.cjs
+      - name: Retrieve public fixture events
+        id: discover
+        run: node scripts/tennis-fixture-discovery.cjs
+      - name: Publish observed fixture feed and provider health
+        if: always() && steps.discover.outcome != 'skipped'
+        run: python scripts/publish-research-ledger.py
