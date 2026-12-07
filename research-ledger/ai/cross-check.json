@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T12:25:14.873076+00:00",
+  "generatedAt": "2026-12-07T13:56:20.074862+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,17 +8,16 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n* **Missing Lineup and Injury Data:** The provided dataset contains zero information regarding player lineups, active rosters, or injury reports. None of this data is present in the evidence object.\n* **Factual Inconsistencies:** There are no explicit factual inconsistencies regarding team stats, scores, or schedules within the provided data, as the evidence is restricted to metadata counts and baseline probabilities. However, there is a structural discrepancy in the evaluation summary: `scoredCandidatePredictions` is 0, and `pairedSample` is 0, meaning candidate models have not been evaluated or paired against outcomes despite 245 saved final outcomes being recorded.\n* **Calibration Issues:** The evidence lacks calibration metrics (such as Brier scores, expected calibration error, or win/loss breakdowns per probability bin). Therefore, direct statistical calibration cannot be verified from the payload, though the baseline probabilities span a reasonable range (from ~0.37 to ~0.58)."
+      "status": "error",
+      "httpStatus": 503,
+      "diagnostic": "AI quota, binding or model unavailable"
     },
     "groq": {
       "status": "error",
       "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "gemini"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 281,
