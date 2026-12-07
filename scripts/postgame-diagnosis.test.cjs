@@ -20,3 +20,14 @@ test('AI selection IDs are restricted to evidence-supported candidates',()=>{con
 test('429 cooldown avoids repeated requests and survives ledger reload',async()=>{const e=D.evidence(p,r,summary),env={GROQ_API_KEY:'test',GEMINI_API_KEY:'test'},s=D.providerSession(),calls=[];const fetcher=async url=>{calls.push(url);return {ok:false,status:429,headers:{get:()=> '3600'}}};const x=await D.ai(p,r,e,fetcher,env,s);assert.equal(x.status,'provider_unavailable');assert.equal(calls.length,2);assert.equal(D.providerReady(s,env),false);await D.ai(p,r,e,fetcher,env,s);assert.equal(calls.length,2);assert.equal(D.providerReady(D.providerSession([{attempts:x.attempts}]),env),false)});
 
 test('V4.5.3 reserves diagnosis capacity for winners and upsets even with a player backlog',()=>{const {priorityQueue}=require('./diagnose-postgames.cjs'),rows=[...Array.from({length:50},(_,i)=>({p:{...p,id:'player'+i,kind:'player_leg'},r})),...Array.from({length:7},(_,i)=>({p:{...p,id:'team'+i,kind:i%2?'upset':'top'},r}))];const q=priorityQueue(rows,new Map(),now,12);assert.equal(q.length,12);assert.equal(q.filter(x=>x.p.kind!=='player_leg').length,6);assert.equal(new Set(q.map(x=>x.p.id)).size,12)});
+
+
+test('V4.5.3.1 evidence recovery excludes reviewed selections and rotates scopes',()=>{
+ const {evidenceQueue,reviewQueue}=require('./diagnose-postgames.cjs');
+ const make=(id,scope,kind)=>({p:{...p,id,scope,kind},r:{...r,id}});
+ const rows=[...Array.from({length:20},(_,i)=>make('n'+i,'nfl','player_leg')),make('b','nba','player_leg'),make('t','tennis','top'),make('u','ufc','top')];
+ const prior=new Map([['n0',{aiStatus:'queued',diagnosedAt:new Date(now-1000).toISOString()}]]);
+ const a=evidenceQueue(rows,prior,now,4);
+ assert.equal(a.length,4);assert.deepEqual(new Set(a.map(x=>x.p.scope)),new Set(['nfl','nba','tennis','ufc']));
+ assert.ok(!a.some(x=>x.p.id==='n0'));assert.deepEqual(reviewQueue(rows,prior,now,4).map(x=>x.p.id),['n0']);
+});
