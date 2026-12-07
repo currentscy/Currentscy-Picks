@@ -83,3 +83,12 @@ jobs:
       - run: node scripts/publish-calibration.cjs
       - run: node scripts/data-reliability.cjs
       - run: python scripts/publish-research-ledger.py
+
+      - name: Package validated V4.5.3.2 source backup
+        if: github.event_name == 'push'
+        run: git archive --format=zip --output=Currentscy-Picks-V4.5.3.2.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: Currentscy-Picks-V4.5.3.2-Backup
+          path: Currentscy-Picks-V4.5.3.2.zip
