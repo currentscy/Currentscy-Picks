@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T18:30:11.576460+00:00",
+  "generatedAt": "2026-12-07T20:01:48.274351+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided JSON payload contains zero roster, lineup, or injury data. There is no information regarding player availability, scratches, or health status associated with any of the game keys.\n*   **Factual Inconsistencies:** The timestamps for the recent forecasts indicate the year **2026** (`2026-12-07`), which is a temporal/dating inconsistency relative to current real-world dates, representing a logical anomaly in the dataset's metadata. \n*   **Calibration Issues:** \n    *   *Candidate Models:* The system shows 0 scored candidate predictions (`\"scoredCandidatePredictions\":0`) and a paired sample size of 0 (`\"pairedSample\":0`), meaning no alternative or advanced models are being evaluated against the baseline.\n    *   *Sample Discrepancies:* Out of 1,865 total games available, only 281 valid pregame predictions were generated, leaving a massive volume of unpredicted games. Furthermore, out of 281 saved forecasts, only 245 have final outcomes scored, leaving 36 unscored predictions without performance tracking."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n* **Missing Lineup/Injury Data:** The provided JSON payload contains metadata, game keys, timestamps, and baseline probabilities, but completely lacks any context regarding player lineups, active rosters, or injury reports. \n* **Factual Inconsistencies:** The timestamps for the recent forecasts indicate the year **2026** (`2026-12-07T00:13:50.035660+00:00`), which represents a temporal inconsistency/future date relative to real-time execution.\n* **Calibration Issues:** \n    * **Zero Candidate Predictions:** `scoredCandidatePredictions` stands at 0, and the `pairedSample` is 0, indicating that candidate models are uncalibrated or unevaluated against outcomes.\n    * **Distribution Anomaly:** In the `learningBySport` section, NFL sample size is critically low (`n = 12`) compared to NBA (`110`) and NHL (`123`), none of which meet promotion eligibility thresholds (`promotionEligible: false`)."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 281 forecasts were saved; 245 baseline predictions were"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {

@@ -204268,5 +204268,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "c47c52215dcd872d87b572c063922a75400ef28e8f6aadea38b00d78035d4e08",
+    "capturedAt": "2026-12-07T20:01:43.754242+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401875011",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-12-07T17:30Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "17530",
+          "name": "Venezia",
+          "homeAway": "home",
+          "score": "2",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "3997",
+          "name": "Sassuolo",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T20:01:36.612129+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "822df1e6c33a185fba5879d644062c87d56fef5970b5317047052f382e08e9cf",
+    "capturedAt": "2026-12-07T20:01:43.754242+00:00",
+    "observation": {
+      "eventKey": "nhl:401892877",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-07T18:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "12",
+          "name": "New York Islanders",
+          "homeAway": "home",
+          "score": "1",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "17",
+          "name": "Colorado Avalanche",
+          "homeAway": "away",
+          "score": "1",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T20:01:36.612129+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "8d9a39a4e71e65f457f40605f0b7deea8b9a22d9617bbc9c3c744e2299f51827",
+    "capturedAt": "2026-12-07T20:01:43.754242+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401875107",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-12-07T19:45Z",
+      "status": "STATUS_FIRST_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "109",
+          "name": "Fiorentina",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "2925",
+          "name": "Cagliari",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-07T20:01:36.612129+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
