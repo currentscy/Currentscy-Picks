@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
   "version": "V3.8.0",
-  "generatedAt": "2026-12-07T21:15:02.283Z",
+  "generatedAt": "2026-12-07T22:22:05.065Z",
   "model": "AI scenario-conditioned shadow candidate (no validated player-level features)",
   "sample": {
-    "totalScoredBaseline": 245,
-    "pairedWithPregameAI": 38,
+    "totalScoredBaseline": 246,
+    "pairedWithPregameAI": 39,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 245,
-      "brier": 0.237096,
-      "logLoss": 0.666179,
-      "accuracy": 0.5673
+      "n": 246,
+      "brier": 0.237053,
+      "logLoss": 0.666097,
+      "accuracy": 0.5691
     },
     "pairedBaseline": {
-      "n": 38,
-      "brier": 0.21207,
-      "logLoss": 0.614111,
-      "accuracy": 0.7105
+      "n": 39,
+      "brier": 0.212438,
+      "logLoss": 0.614928,
+      "accuracy": 0.7179
     },
     "pairedCandidate": {
-      "n": 38,
-      "brier": 0.210527,
-      "logLoss": 0.61061,
-      "accuracy": 0.7105
+      "n": 39,
+      "brier": 0.210635,
+      "logLoss": 0.610914,
+      "accuracy": 0.7179
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -76,30 +76,30 @@
     },
     "nhl": {
       "baseline": {
-        "n": 123,
-        "brier": 0.248027,
-        "logLoss": 0.689486,
-        "accuracy": 0.5366
+        "n": 124,
+        "brier": 0.247853,
+        "logLoss": 0.689135,
+        "accuracy": 0.5403
       },
-      "pairedN": 19,
+      "pairedN": 20,
       "pairedBaseline": {
-        "n": 19,
-        "brier": 0.21172,
-        "logLoss": 0.615136,
-        "accuracy": 0.7895
+        "n": 20,
+        "brier": 0.212456,
+        "logLoss": 0.616678,
+        "accuracy": 0.8
       },
       "pairedCandidate": {
-        "n": 19,
-        "brier": 0.209661,
-        "logLoss": 0.610844,
-        "accuracy": 0.7895
+        "n": 20,
+        "brier": 0.209915,
+        "logLoss": 0.611427,
+        "accuracy": 0.8
       }
     }
   },
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 0,
-    "noOutcome": 36,
+    "noOutcome": 35,
     "noReview": 207
   },
   "liveModelActivated": false,
