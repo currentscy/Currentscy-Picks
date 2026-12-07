@@ -76998,5 +76998,55 @@
         }
       }
     }
+  },
+  {
+    "observedAt": "2026-12-07T00:04:04.328139Z",
+    "snapshotId": "be40827c3789173b46892f84fc8024fe563f3bf5b29b5bf79e6780fd3ef4b1c2",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401937447",
+    "state": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "events": [
+        {
+          "eventId": "56188507",
+          "kind": "goal",
+          "minute": 12,
+          "player": "Thomas Müller",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56188507",
+          "teamId": "9727",
+          "text": "Goal! Vancouver Whitecaps FC 1, San Jose Earthquakes 0. Thomas Müller (Vancouver Whitecaps FC) right footed shot from the centre of the box to the bottom left corner. Assisted by Ryan Gauld."
+        },
+        {
+          "eventId": "56188606",
+          "kind": "goal",
+          "minute": 18,
+          "player": "Preston Judd",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56188606",
+          "teamId": "191",
+          "text": "Goal! Vancouver Whitecaps FC 1, San Jose Earthquakes 1. Preston Judd (San Jose Earthquakes) header from very close range to the centre of the goal following a set piece situation."
+        }
+      ],
+      "gameKey": "soccer-mls:401937447",
+      "league": "usa.1",
+      "live": true,
+      "minute": 23,
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "191",
+          "name": "San Jose Earthquakes",
+          "score": 1
+        },
+        "home": {
+          "id": "9727",
+          "name": "Vancouver Whitecaps",
+          "score": 1
+        }
+      }
+    }
   }
 ]
