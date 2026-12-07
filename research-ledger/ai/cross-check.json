@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T20:04:32.444921+00:00",
+  "generatedAt": "2026-12-07T20:57:22.897696+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based solely on the provided evidence, here is the audit of the forecast data:\n\n*   **Factual Inconsistencies:** None identified directly within the data fields provided, though the timestamps indicate a future date (December 2026), which may represent a simulation, placeholder, or data artifact depending on the context of the system.\n*   **Missing Lineup/Injury Data:** The provided evidence is completely devoid of any roster, lineup, or injury data. There are no indicators showing whether player health or lineup changes were factored into the baseline probabilities.\n*   **Calibration & Evaluation Issues:** \n    *   **Zero Candidate Predictions:** While there are 281 valid pregame predictions and 245 scored baseline predictions, `scoredCandidatePredictions` stands at 0, and the `pairedSample` size is 0, indicating that comparative model evaluation is not functioning or populated.\n    *   **Unscored Predictions:** There are 36 unscored predictions (`savedForecasts` of 281 minus `savedFinalOutcomes` of 245) awaiting final outcomes.\n    *   **Sample Size Imbalance in Sports:** The learning sample is heavily skewed toward NHL ($n=123$) and NBA ($n=110$), with a very small sample size for NFL ($n=12$), limiting robust cross-sport calibration."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the data fields.\n*   **Missing Lineup and Injury Data:** The provided JSON payload contains no roster, lineup, or injury data fields whatsoever; these variables are entirely absent from the evidence.\n*   **Calibration Issues:** \n    *   Out of 281 saved forecasts, only 245 have corresponding scored final outcomes, leaving 36 unscored predictions. \n    *   There are 0 scored candidate predictions and a paired sample of 0, indicating a complete lack of comparative model tracking or candidate evaluation data. \n    *   Sample sizes across sports vary drastically (NHL: 123, NBA: 110, NFL: 12), with none currently meeting promotion eligibility criteria."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Baseline Probability Range** | All `baselineProbability` values lie between 0 and 1. | No numerical inconsistency. |\n| **Game Key Format** | All `gameKey` strings follow the pattern `nhl:<numeric_id>`. | Consistent, no format errors detected. |\n| **Sc"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
