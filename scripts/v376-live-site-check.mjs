@@ -33,7 +33,7 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:page?.text.match(/BUILD (V4\.(?:[1-9]\d*)\.\d+)\b/)?.[1]||null,publicSiteStatus:page?.status,
+  version:page?.text.match(/BUILD (V4\.(?:[1-9]\d*)\.\d+(?:\.\d+)*)\b/)?.[1]||null,publicSiteStatus:page?.status,
   versionVisible:/BUILD V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*\.\d+)\b/.test(page?.text||''),
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
