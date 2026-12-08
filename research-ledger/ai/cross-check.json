@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T19:38:57.826866+00:00",
+  "generatedAt": "2026-12-08T19:41:59.287175+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** There are no game results, box scores, or contextual facts provided in the evidence to cross-reference against the forecasts, so no direct factual inconsistencies can be identified from the text alone. However, the metadata shows 0 scored candidate predictions and a paired sample of 0, meaning candidate models are completely untested against actual outcomes.\n*   **Missing Lineup/Injury Data:** The evidence is entirely devoid of any team rosters, active/inactive player reports, injury statuses, or depth chart data for any of the listed games (`nba:401937113` through `nba:401937117`).\n*   **Calibration Issues:** \n    *   Out of 1,876 available games, only 298 pregame predictions were generated, and just 254 baseline predictions have been scored against final outcomes (leaving 44 unscored). \n    *   The sample sizes across sports are severely restricted and unbalanced (NBA: 114, NFL: 13, NHL: 127). Notably, the NFL sample ($n=13$) is far too small to establish statistical calibration.\n    *   None of the sports are marked as `promotionEligible`, indicating that the models have failed to meet the necessary statistical thresholds for deployment or reliability.\n    *   The recent forecast data shows extreme rounding or artificial probability clamping in one instance (`nba:401937115` sits at exactly `0.75`), which often points to manual overrides, fallback heuristics, or poor probability calibration."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities (all fall within valid mathematical bounds between 0 and 1). However, the timestamps for the recent forecasts indicate the year **2026** (`2026-12-08`), which represents a temporal/dating inconsistency relative to current real-time.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, lineup, or injury data. There is no information explaining *why* specific probabilities were generated (e.g., the 0.75 or 0.2515 values for games `401937115` and `401937116`).\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning no candidate models have been evaluated or paired against the baseline.\n    *   **Promotion Ineligibility:** All sports tracked (`nba` with $n=114$, `nfl` with $n=13$, and `nhl` with $n=127$) are explicitly marked as `promotionEligible: false`, indicating insufficient sample sizes or failure to meet performance thresholds for operational promotion. \n    *   **Tracking Gaps:** Out of 298 saved forecasts, only 254 have scored final outcomes, leaving 44 unscored predictions."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored outcomes** | 298 forecasts were saved, but only 254 outcomes were scored. | 44 predictions remain unscored\u2014likely due to"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
