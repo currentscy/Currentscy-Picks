@@ -49,6 +49,11 @@ on:
   schedule:
     - cron: '8 * * * *'
   workflow_dispatch:
+    inputs:
+      recover_history:
+        description: 'Explicitly request bulk historical recovery'
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -78,7 +83,7 @@ jobs:
       - run: node scripts/capture-prospective-shadow.cjs
       - run: node scripts/collect-replay.cjs
         env:
-          REPLAY_RECOVERY: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+          REPLAY_RECOVERY: ${{ github.event_name == 'workflow_dispatch' && inputs.recover_history }}
       - run: node scripts/publish-system-verification.cjs
       - run: node scripts/publish-calibration.cjs
       - run: node scripts/data-reliability.cjs
