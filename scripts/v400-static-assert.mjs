@@ -100,7 +100,7 @@ must(recent.lastFiveForm('tennis',fixture,fixture.competitors[0],now).join('')==
 fixture.competitors[0].career={recentBouts:[{fightId:1,date:'2026-10-10',result:'W'},{fightId:2,date:'2026-09-01',result:'L'}]};
 must(recent.lastFiveForm('ufc',fixture,fixture.competitors[0],now).join('')==='WL'&&recent.predictionRecentForm({id:'ufc'},fixture).includes('Last 5 fights'),'UFC completed career bouts');
 must(inline.includes("view.querySelectorAll('[data-stab=\"Trends\"]').forEach(b=>b.remove())")&&!inline.includes('TREND_PAGE_SIZE'),'no standalone Trends navigation or pagination');
-must(inline.includes('ranked.dependencySummary.estimablePairs')&&inline.includes('Stress check')&&inline.includes('Model Accuracy'),'V4.4.8 compact correlation and quality diagnostics');
+must(inline.includes('ranked.dependencySummary.estimablePairs')&&inline.includes('ranked.qualityRejected')&&inline.includes('sensitivity exclusions')&&inline.includes('Model Accuracy'),'V4.4.8 compact correlation and quality diagnostics');
 const print={version:'V4.1.0',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
