@@ -28,5 +28,20 @@ function candidate(g,p,records,driveRows,evidence,now=Date.now()){
  }else missing.push('Identity-verified pregame turnover, pressure and personnel evidence');
  return {version:VERSION,capturedAt:new Date(now).toISOString(),kickoff:new Date(kick).toISOString(),awayId:ids[0],homeId:ids[1],away:Math.max(0,Math.round(baseline[0]-.75)),home:Math.max(0,Math.round(baseline[1]+.75)),baselineAway:p.awayScore,baselineHome:p.homeScore,features,missing,active:false};
 }
-const api={VERSION,grade,drives,candidate,pressureAdjustment};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
+// User-directed, reversible production trial. The original challenger formula is unchanged.
+const PILOT='nfl-v453-controlled-score-trial-v1',PILOT_GAMES=50;
+function pilotScores(v){if(!v||![v.baselineAway,v.baselineHome,v.away,v.home].every(x=>Number.isInteger(x)&&x>=0))return null;const blend=(base,next)=>Math.max(0,Math.round(base+clamp((next-base)*.5,-7,7)));const away=blend(v.baselineAway,v.away),home=blend(v.baselineHome,v.home);return away===home?null:{away,home}}
+function applyPilot(g,p,v,report,archived,rankForMargin,assess,evidence,now=Date.now()){
+ const kick=ts(g?.date),at=ts(report?.generatedAt),ids=['away','home'].map(side=>String(g?.competitors?.find(x=>x.homeAway===side)?.team?.id||''));
+ if(!p||!ids.every(Boolean)||ids[0]===ids[1]||!f(kick)||now>=kick||!f(at)||at>now||now-at>48*3600000||report.version!==VERSION||report.pilot?.policy!==PILOT||report.pilot.state!=='trial'||!Number.isInteger(report.pilot.settled)||report.pilot.settled>=PILOT_GAMES||archived?.has(String(g.id)+'|'+new Date(kick).toISOString())||!v||v.version!==VERSION||v.active!==false||v.awayId!==ids[0]||v.homeId!==ids[1]||ts(v.kickoff)!==kick||!f(ts(v.capturedAt))||ts(v.capturedAt)>now||v.baselineAway!==p.awayScore||v.baselineHome!==p.homeScore||!Array.isArray(v.missing)||!v.features?.form?.every(x=>x.adjusted?.n>=3)||v.features.form.length!==2||typeof rankForMargin!=='function'||typeof assess!=='function')return p;
+ // Unavailable optional evidence remains neutral. Explicit QB injury/availability flags block the trial for this fixture.
+ if(['away','home'].some(side=>evidence?.personnel?.[side]?.qb1?.flag)||v.features.qbAvailability?.some(x=>x.status!=='unknown'&&x.status!=='reported depth QB1, starter not confirmed'))return p;
+ const next=pilotScores(v);if(!next||next.away===p.awayScore&&next.home===p.homeScore)return p;
+ const rank=rankForMargin(Math.abs(next.away-next.home));if(!f(rank)||rank<.5||rank>1)return p;
+ const revised=assess(g,{...p,awayScore:next.away,homeScore:next.home,margin:Math.abs(next.away-next.home),rankScore:rank,winProbability:rank,eventSimulation:null,periodModel:null,nflScenario:null,marketComparison:null},evidence,now);
+ const winner=next.away>next.home?ids[0]:ids[1];if(revised?.winnerId!==winner||!f(revised.rankScore))return p;
+ const trace={policy:PILOT,gameId:String(g.id),kickoff:new Date(kick).toISOString(),capturedAt:new Date(now).toISOString(),awayId:ids[0],homeId:ids[1],baseline:{away:p.awayScore,home:p.homeScore,modelVersion:p.modelVersion||'nfl-v4.2.15'},applied:next,missing:[...v.missing],blend:.5,maxChange:7};
+ return {...revised,modelVersion:PILOT,scorePilot:trace,scoreChallenger453:v,scoreChallenger:p.scoreChallenger,nflWeeklyBaseline:p.nflWeeklyBaseline||p,nflWeeklyForecast:p.nflWeeklyForecast||p,probabilityUncalibrated:true,method:'Controlled NFL score trial: 50% existing opponent-adjusted challenger, up to 7 points per team; optional missing evidence neutral. Original weekly selection preserved. Ranking is uncalibrated.',reason:'Controlled scoring trial: original '+p.awayScore+'–'+p.homeScore+', opponent-adjusted '+v.away+'–'+v.home+', bounded trial '+next.away+'–'+next.home+'. '+(revised.reason||'')};
+}
+const api={VERSION,grade,drives,candidate,pressureAdjustment,PILOT,PILOT_GAMES,pilotScores,applyPilot};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
 })(typeof window!=='undefined'?window:globalThis);

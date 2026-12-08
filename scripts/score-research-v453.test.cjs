@@ -18,3 +18,14 @@ test('late-added challenger captured before kickoff without rewriting original; 
  const report=C.report([p],[r],[...c,...full],M.VERSION,after);assert.equal(report.total,1);assert.equal(report.completeFeatureSamples,1);assert.equal(report.active,false);assert.equal(report.eligibleForReview,false);
  assert.equal(C.report([p],[r],[],M.VERSION,after).captureAudit.settledWithoutCapture,1);assert.equal(C.report([p],[],c,M.VERSION,Date.parse(later)).captureAudit.awaitingFinal,1);
 });
+
+test('controlled production trial is bounded, preserves weekly baseline, and rejects old or blocked fixtures',()=>{
+ const C=require('./score-validation-capture.cjs'),now=Date.parse('2026-12-09T18:00:00Z'),kick='2026-12-13T18:00:00Z',at=new Date(now).toISOString(),g={id:'trial',date:kick,competitors:[{homeAway:'away',team:{id:'a',displayName:'Away'}},{homeAway:'home',team:{id:'b',displayName:'Home'}}]};
+ const p={awayScore:39,homeScore:18,winner:'Away',winnerId:'a',rankScore:.9,modelVersion:'base'},v={version:M.VERSION,active:false,awayId:'a',homeId:'b',kickoff:kick,capturedAt:at,baselineAway:39,baselineHome:18,away:20,home:32,features:{form:[{adjusted:{n:3}},{adjusted:{n:3}}]},missing:['Verified pressure-rate sample']};
+ const report={version:M.VERSION,generatedAt:at,pilot:{policy:M.PILOT,state:'trial',settled:0}},assess=(g,p)=>({...p,winnerId:p.awayScore>p.homeScore?'a':'b',winner:p.awayScore>p.homeScore?'Away':'Home'}),apply=(r=report,a=new Set(),e=null)=>M.applyPilot(g,p,v,r,a,()=>.7,assess,e,now);
+ const t=apply();assert.equal(t.awayScore,32);assert.equal(t.homeScore,25);assert.equal(t.nflWeeklyBaseline,p);assert.equal(t.scorePilot.baseline.away,39);assert.equal(t.modelVersion,M.PILOT);assert.equal(t.probabilityUncalibrated,true);
+ assert.equal(apply({...report,pilot:{...report.pilot,state:'review_required'}}),p);assert.equal(apply(report,new Set(['trial|'+new Date(kick).toISOString()])),p);assert.equal(apply(report,new Set(),{personnel:{away:{qb1:{flag:'Out'}}}}),p);
+ const a=require('./pick-audit.cjs').makeRecord('nfl',g,t,at);assert.ok(C.pilotTrace(a));assert.equal(C.capture(a,a,now).length,1);
+ const rs=new Map([[a.id,{id:a.id,status:'hit',actualWinnerId:'a',actual:{a:31,b:24},source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',observedAt:'2026-12-14T00:00:00Z'}]]);
+ const x=C.report([a],[...rs.values()],[],M.VERSION,Date.parse('2026-12-14T01:00:00Z'));assert.equal(x.pilot.settled,1);assert.equal(x.pilot.metrics.pilotMAE,1);assert.equal(x.pilot.metrics.baselineMAE,7);assert.equal(x.active,false);
+});

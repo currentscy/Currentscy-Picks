@@ -418,7 +418,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./matchup-history.js?v=4220"></script>
 <script src="./nfl-player-picks.js?v=4225"></script>
 <script src="./tactical-comparison.js?v=4218"></script>
-<script src="./nfl-winner-evidence.js?v=450"></script><script src="./live-intelligence-v450.js?v=450"></script><script src="./score-research-v453.js?v=4531"></script><script src="./live-intelligence-v450-ui.js?v=453"></script>
+<script src="./nfl-winner-evidence.js?v=450"></script><script src="./live-intelligence-v450.js?v=450"></script><script src="./score-research-v453.js?v=4531-pilot"></script><script src="./live-intelligence-v450-ui.js?v=453"></script>
 <script src="./nfl-matchup-intelligence.js"></script>
 <script src="./nfl-market-compare.js?v=4221"></script>
 <script src="./ai-matchup-ui.js?v=4412"></script><script src="./fixture-data-recovery.js?v=4412"></script>
@@ -742,7 +742,7 @@ async function buildForecasts(id,games,loadToken=0){
    if(learning?.supported(id)&&!eventSimulation&&!soccerModel)forecasts[g.id]=learning.apply(id,g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},learningPolicy,Date.now());
    if(id==='ncaa'&&ncaaLearning)forecasts[g.id]=ncaaLearning.apply(g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},footballLearningInput,ncaaPolicy,Date.now());
    if(id==='nfl'&&window.NFLWinnerEvidence){const evidence=window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)];forecasts[g.id]=nflLearning?nflLearning.apply(g,forecasts[g.id],evidence,footballLearningInput,nflPolicy,Date.now()):window.NFLWinnerEvidence.assess(g,forecasts[g.id],evidence,Date.now())}
-   if(id==='nfl'&&window.CurrentscyLive450){const p=forecasts[g.id],c=window.CurrentscyLive450.candidate(g,p,records,Date.now());if(c)p.scoreChallenger=c;const v=window.CurrentscyScore453?.candidate(g,p,records,driveResearch,window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)],Date.now());if(v)p.scoreChallenger453=v;}
+   if(id==='nfl'&&window.CurrentscyLive450){const p=forecasts[g.id],c=window.CurrentscyLive450.candidate(g,p,records,Date.now());if(c)p.scoreChallenger=c;const v=window.CurrentscyScore453?.candidate(g,p,records,driveResearch,window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)],Date.now());if(v){p.scoreChallenger453=v;if(typeof window.document==='undefined'&&window.CURRENTSCY_SCORE_PILOT_REPORT&&window.CurrentscyScore453.applyPilot)forecasts[g.id]=window.CurrentscyScore453.applyPilot(g,p,v,window.CURRENTSCY_SCORE_PILOT_REPORT,window.CURRENTSCY_SCORE_PILOT_ARCHIVED,m=>normalCdf(m/scale),window.NFLWinnerEvidence?.assess,window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)],Date.now());}}
    if(soccerModel){
     const p=forecasts[g.id],m=p.soccerIntelligence,side=representative.result;
     const stress=soccerOutcome(Math.max(.15,soccerModel.awayXg+(side==='away'?-.20:.20)),Math.max(.15,soccerModel.homeXg+(side==='home'?-.20:.20)));
@@ -2490,7 +2490,7 @@ function archivedForecastFromRows(sp,g,scope,rows,now=Date.now()){
  const aid=String(a.team.id),hid=String(h.team.id);
  const valid=(rows||[]).filter(x=>x.scope===scope&&['matchup','top'].includes(x.kind)&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===kick&&Number.isFinite(Date.parse(x.capturedAt))&&Date.parse(x.capturedAt)<kick&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(y=>y.side==='away'&&String(y.id)===aid)&&x.sides.some(y=>y.side==='home'&&String(y.id)===hid)&&Number.isFinite(x.projected?.[aid])&&Number.isFinite(x.projected?.[hid])&&x.projected[aid]>=0&&x.projected[hid]>=0&&(!x.sourcePath||sp!=='soccer'||x.sourcePath==='soccer/'+scope.split(':')[1]));
  const x=valid.sort((a,b)=>(a.kind==='matchup'?0:1)-(b.kind==='matchup'?0:1)||Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];if(!x)return null;
- return {awayScore:x.projected[aid],homeScore:x.projected[hid],winner:x.winner||'Not recorded',winnerId:x.winnerId,reason:x.reason||'',rankScore:x.rankScore,modelVersion:x.modelVersion,archived:true,capturedAt:x.capturedAt,probabilityUncalibrated:true};
+ return {awayScore:x.projected[aid],homeScore:x.projected[hid],winner:x.winner||'Not recorded',winnerId:x.winnerId,reason:x.reason||'',rankScore:x.rankScore,modelVersion:x.modelVersion,archived:true,capturedAt:x.capturedAt,probabilityUncalibrated:true,...(x.scorePilot?{scorePilot:x.scorePilot,method:'Controlled NFL score trial; original and trial scores retained for independent review.'}:{})};
 }
 async function loadArchivedGameForecast(sp,g){
  if(!g||!['nba','nfl','ncaa','ncaab','nhl','mlb','soccer'].includes(sp))return;
@@ -2521,7 +2521,7 @@ function gamePage(){
  const color=x=>{if(sp.id==='ufc')return x===away?'#a52d39':'#315b9a';const v=x.team?.color;return typeof v==='string'&&/^[0-9a-f]{6}$/i.test(v)?'#'+v:'#243448'};
  const saved=sp.id==='nfl'?[...sharedNFLBoards.values()].flatMap(b=>b.entries||[]).find(x=>String(x.id)===String(g.id)&&Date.parse(x.date)===Date.parse(g.date)):null;
  const archive=archivedGameForecasts.get(archivedForecastKey(sp.id,g)),started=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
- const p=started?(saved?.forecast?{...saved.forecast,archived:true,capturedAt:saved.capturedAt}:archive?.forecast||null):saved?.forecast||archive?.forecast||predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
+ const p=archive?.forecast?.scorePilot?archive.forecast:started?(saved?.forecast?{...saved.forecast,archived:true,capturedAt:saved.capturedAt}:archive?.forecast||null):saved?.forecast||archive?.forecast||predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
  if(state.tab==='Prediction'&&(!archive||archive.status==='missing'&&Date.now()-archive.at>120000))queueMicrotask(()=>loadArchivedGameForecast(sp.id,g));
  const date=new Date(g.date),when=Number.isNaN(date.getTime())?'Time unavailable':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
  const tabs=[...(sp.id==='tennis'?['Prediction']:sp.id==='ufc'?['Prediction','Matchup']:['nfl','nba'].includes(sp.id)?['Prediction','Matchup','Players','Injuries','Parlays']:['Prediction','Matchup','Players','Injuries']),...(isCompletedGame(g)||Date.parse(g.date)<Date.now()?['Postgame']:[])];
