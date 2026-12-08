@@ -636,8 +636,8 @@ async function buildForecasts(id,games,loadToken=0){
  const soccerLearning=window.CurrentscySoccerProductionLearning;let soccerPolicy=window.CURRENTSCY_SOCCER_LEARNING_POLICY||null;if(id==='soccer'&&soccerLearning&&typeof window.document!=='undefined'){try{soccerPolicy=await evidenceJSON('./research-ledger/stabilization/soccer-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){soccerPolicy=null}}
  const dates=[];const d=new Date();d.setHours(0,0,0,0);
  for(let i=1;i<=(id==='soccer'?120:42);i+=1){if(id!=='nfl'){dates.push(new Date(ncaaBuildDay-i*86400000).toISOString().slice(0,10).replace(/-/g,''));continue;}const x=new Date(d);x.setDate(d.getDate()-i);dates.push(String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'))}
- // Older weekly ranges supply opponent history without a daily-request explosion.
- if(id==='nfl'){const code=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};for(let i=43;i<=112;i+=7)dates.push(code(i+6)+'-'+code(i));}
+ // Older NFL game-day requests supply opponent history; skip low-coverage Wednesdays in the extension.
+ if(id==='nfl'){const code=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};for(let i=43;i<=112;i++){const x=new Date(d);x.setDate(d.getDate()-i);if([0,1,2,4,5,6].includes(x.getDay()))dates.push(code(i));}}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[];
  const periodSegments={nfl:4,ncaa:4,nba:4,ncaab:2,soccer:2,nhl:3,mlb:9}[id]||0;
  for(let i=0;i<dates.length;i+=7){
