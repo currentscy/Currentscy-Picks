@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T08:14:50.295589+00:00",
+  "generatedAt": "2026-12-08T09:35:34.650015+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided metadata or probability values.\n*   **Missing Lineup/Injury Data:** The provided evidence lacks any roster, injury report, or lineup data entirely. There is no contextual information explaining *why* specific baseline probabilities were assigned (e.g., game `nba:401937115` at a flat 75% or game `nba:401937116` at ~25%).\n*   **Calibration Issues:** \n    *   **Zero Candidate Predictions:** The system shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning candidate models are not currently being evaluated against outcomes.\n    *   **Unscored Predictions:** There are 44 unscored predictions out of 298 saved forecasts (`savedFinalOutcomes` is 254), indicating a gap in outcome tracking or data pipeline resolution.\n    *   **Promotion Ineligibility:** All tracked sports (`nba`, `nfl`, `nhl`) are marked as `promotionEligible: false`, suggesting sample sizes or performance metrics have not met the threshold for deployment."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided data.\n*   **Missing Lineup/Injury Data:** The provided evidence lacks any roster, injury report, or lineup status data entirely. It consists solely of metadata, game keys, timestamps, and baseline probabilities.\n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning model calibration cannot be fully evaluated against outcomes from this dataset.\n    *   Probabilities for certain recent forecasts show extreme clustering or exact bounds (e.g., `0.75` for `nba:401937115`), which may indicate rounding or lack of granular probability modeling."
     },
     "groq": {
       "status": "error",
