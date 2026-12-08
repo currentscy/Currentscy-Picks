@@ -29,3 +29,24 @@ test('controlled production trial is bounded, preserves weekly baseline, and rej
  const rs=new Map([[a.id,{id:a.id,status:'hit',actualWinnerId:'a',actual:{a:31,b:24},source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard',observedAt:'2026-12-14T00:00:00Z'}]]);
  const x=C.report([a],[...rs.values()],[],M.VERSION,Date.parse('2026-12-14T01:00:00Z'));assert.equal(x.pilot.settled,1);assert.equal(x.pilot.metrics.pilotMAE,1);assert.equal(x.pilot.metrics.baselineMAE,7);assert.equal(x.active,false);
 });
+
+
+test('Dallas Seattle regression: 39–18 cannot override opposed defenses',()=>{
+ const c={awayScored:37.2,homeScored:18.4,awayAllowed:34.2,homeAllowed:14.6};
+ const x=M.matchupGuard(c,{}, {away:39,home:18});
+ assert.equal(x.conflict,true);assert.equal(x.simulationWeight,0);assert.equal(x.away,25);assert.equal(x.home,27);
+ assert.ok(x.home>x.away);assert.equal(x.defenseWeight,.55);
+ const live=M.liveProjection({away:10,home:33,period:4,clock:'8:17',kickoff:'2026-12-08T01:15:00Z',observedAt:'2026-12-08T03:42:00Z',source:'ESPN summary'},c,Date.parse('2026-12-08T03:42:15Z'));
+ assert.ok(live&&live.away>=10&&live.home>=33&&live.home>live.away);
+ assert.equal(M.liveProjection({final:true},c),null);
+});
+test('drive matchup needs both verified samples and weighs opposing defense',()=>{
+ const now=Date.parse('2026-12-07T12:00:00Z'),g={date:new Date(now+86400000).toISOString(),competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'h'}}]};
+ const rows=(points,allowed)=>Array.from({length:5},(_,i)=>({gameId:String(i),date:new Date(now-(i+2)*86400000).toISOString(),possessions:10,opponentPossessions:10,points,allowed,otherPoints:0}));
+ const ds=new Map([['a',rows(37,34)],['h',rows(18,14)]]),x=M.driveMatchup(g,ds,now);
+ assert.ok(x&&x.home>x.away);assert.equal(x.pace,10);assert.equal(M.driveMatchup(g,new Map(),now),null);
+});
+test('historical replay rejects future results and reports retrospective coverage separately',()=>{
+ const R=require('./nfl-score-replay-v4534.cjs'),now=Date.parse('2026-12-08T00:00Z');assert.equal(R.replay([{id:'future',date:'2026-12-09T00:00Z',awayId:'a',homeId:'b',away:1,home:2}],now).games,0);
+ assert.equal(R.replay([],now).prospectiveSamplesAdded,0);assert.equal(R.replay([],now).productionEligible,false);
+});
