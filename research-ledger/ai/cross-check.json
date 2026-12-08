@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T05:44:33.707654+00:00",
+  "generatedAt": "2026-12-08T06:49:05.960501+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected from the available data. However, the timestamps for recent forecasts fall in **December 2026**, which represents a temporal inconsistency or futuristic date stamping relative to real-time.\n*   **Missing Lineup/Injury Data:** The dataset completely lacks any indicators, fields, or metadata regarding player lineups, injuries, or roster changes.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** `scoredCandidatePredictions` stands at 0, and the `pairedSample` is 0, indicating that candidate models are uncalibrated or failing to output comparative data against baselines.\n    *   **Clustered Probabilities:** The baseline probabilities provided in the recent NHL forecasts hover tightly near a coin-flip (ranging from ~0.45 to ~0.53) with one outlier at ~0.66, suggesting potential under-confidence or lack of strong differentiation across varying matchups."
+      "analysis": "Based on the provided evidence, here is a concise audit of the sports forecast system:\n\n*   **Factual Inconsistencies:** \n    *   There is a discrepancy in total counts: `savedForecasts` is 285, but the sum of `n` across sports in `learningBySport` only equals 254 (NBA: 114 + NFL: 13 + NHL: 127). \n    *   The timestamp data references future dates in December 2026 (`2026-12-07` and `2026-12-08`), which presents an internal chronological inconsistency relative to real-time execution.\n\n*   **Missing Lineup and Injury Data:** \n    *   The provided JSON contains zero features, metadata, or fields related to player lineups, injuries, roster statuses, or team stats. \n\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** `scoredCandidatePredictions` is 0, and `pairedSample` is 0, meaning candidate models are completely uncalibrated or failing to output comparative paired data against the baseline.\n    *   **Promotion Ineligibility:** All tracked sports (`nba`, `nfl`, `nhl`) are explicitly marked as `promotionEligible: false`, indicating underlying sample size or calibration thresholds have not been met.\n    *   **Unscored Predictions:** There are 31 unscored predictions out of 285 saved forecasts, pointing to a lag or failure in outcome resolution."
     },
     "groq": {
       "status": "error",
