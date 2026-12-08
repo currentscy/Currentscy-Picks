@@ -115,3 +115,11 @@ class NFLScoreCaptureReconciliation(unittest.TestCase):
   result,reason=merged('live-intelligence/score-captures/20261213.json',job,remote)
   self.assertEqual(reason,'merged-immutable')
   self.assertEqual(result,[remote[0],job[1]])
+
+class UnifiedCompetitionReconciliation(unittest.TestCase):
+ def test_concurrent_challenger_archives_are_immutable_and_unioned(self):
+  remote=[{'id':'old','baseline':'a','candidates':[{'pick':'b'}]},{'id':'remote-only','baseline':'b'}]
+  incoming=[{'id':'old','baseline':'b'},{'id':'incoming-only','baseline':'a'}]
+  value,why=merged('unified-competition/captures.json',incoming,remote)
+  self.assertEqual(why,'merged-immutable')
+  self.assertEqual(value,remote+[incoming[1]])
