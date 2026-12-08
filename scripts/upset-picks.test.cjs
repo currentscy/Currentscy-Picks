@@ -8,3 +8,5 @@ test('exact market pair and date, reject ambiguity',()=>{const event={series_tic
 test('daily scope prevents next-day entries, no more than five',()=>{const list=Array.from({length:7},(_,i)=>({...g,id:String(i)}));const preds=Object.fromEntries(list.map(x=>[x.id,p])),markets=Object.fromEntries(list.map(x=>[x.id,m]));assert.equal(U.build('nba','20261205',list,preds,markets,now).entries.length,5);assert.equal(U.build('nba','20261206',list,preds,markets,now).entries.length,0)});
 
 test('same-day rematch is ambiguous, do not guess market identity',()=>{assert.equal(U.uniqueDailyFixture(g,[g]),true);assert.equal(U.uniqueDailyFixture(g,[g,{...g,id:'2',date:'2026-12-05T22:00:00Z'}]),false)});
+
+test('uncalibrated estimates do not publish value gaps or extreme longshot reversals',()=>{assert.equal(U.candidate(g,p,m,'nba',now).gap,null);assert.equal(U.candidate(g,p,{...m,normalized:{away:.03,home:.97}},'ncaab',now),null)});
