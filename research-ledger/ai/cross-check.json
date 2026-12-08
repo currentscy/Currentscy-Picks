@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T19:41:59.287175+00:00",
+  "generatedAt": "2026-12-08T20:37:32.773592+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities (all fall within valid mathematical bounds between 0 and 1). However, the timestamps for the recent forecasts indicate the year **2026** (`2026-12-08`), which represents a temporal/dating inconsistency relative to current real-time.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, lineup, or injury data. There is no information explaining *why* specific probabilities were generated (e.g., the 0.75 or 0.2515 values for games `401937115` and `401937116`).\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning no candidate models have been evaluated or paired against the baseline.\n    *   **Promotion Ineligibility:** All sports tracked (`nba` with $n=114$, `nfl` with $n=13$, and `nhl` with $n=127$) are explicitly marked as `promotionEligible: false`, indicating insufficient sample sizes or failure to meet performance thresholds for operational promotion. \n    *   **Tracking Gaps:** Out of 298 saved forecasts, only 254 have scored final outcomes, leaving 44 unscored predictions."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identified within the provided data structure (probabilities are mathematically valid decimals between 0 and 1).\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, lineup, or injury data fields. Therefore, it is entirely missing context regarding player availability for all listed games.\n*   **Calibration Issues:** \n    *   **Unscored Predictions:** There is a discrepancy between total saved forecasts ($298$) and scored baseline predictions ($254$), leaving $44$ unscored predictions. \n    *   **Candidate Predictions:** Candidate predictions stand at $0$, and the paired sample size is $0$, meaning comparative model evaluation cannot be performed.\n    *   **Promotion Eligibility:** All sports categories tracked (`nba` with $n=114$, `nfl` with $n=13$, and `nhl` with $n=127$) are marked as `promotionEligible: false`, indicating that sample sizes or calibration metrics have not met the thresholds required for model promotion.\n    *   **Probability Clustering:** Sample probabilities (e.g., exactly $0.75$) suggest potential rounding or clipping behavior that warrants a brier score calibration check against outcomes."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Counts** | `savedForecasts`\u202f=\u202f298, `savedFinalOutcomes`\u202f=\u202f254, `unscoredPredictions`\u202f=\u202f44 | Numbers are internally consistent (298\u202f\u2013\u202f254\u202f=\u202f44). |\n| **Evaluation Summary** | `validPregamePredictions`\u202f=\u202f298, `scoredBaselinePredictions`\u202f=\u202f254, `scoredCandidatePredictions`\u202f=\u202f0, `pairedSample`\u202f=\u202f0 | All baseline predictions that were scored are accounted for; no candidate predictions have been scored and no paired\u2011sample comparison exists. |\n| **Learning by Sport** | NBA\u202f=\u202f114, NFL\u202f=\u202f13, NHL\u202f=\u202f127 (total\u202f=\u202f254) | Matches the 254 scored baseline predictions, confirming that every scored prediction belongs to one of the three sports. |\n| **Recent Forecasts** | Five NBA games listed with `baselineProbability` values (0.544, 0.544, 0.75, 0.252, 0.301). | Probabilities are within the 0\u20131 range; no outcome data is provided, so accuracy cannot be assessed."
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
