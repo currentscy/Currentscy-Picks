@@ -107,3 +107,11 @@ class CoverageReconciliation451(unittest.TestCase):
   result,reason=merged('stabilization/coverage.json',ours,remote)
   self.assertEqual(result['checks'],{'a':b,'b':a,'c':a})
   self.assertEqual(reason,'merged-calendar-coverage')
+
+class NFLScoreCaptureReconciliation(unittest.TestCase):
+ def test_pregame_comparison_immutable(self):
+  remote=[{'id':'v|available|p','candidate':21}]
+  job=[{'id':'v|available|p','candidate':99},{'id':'v|complete|p','candidate':22}]
+  result,reason=merged('live-intelligence/score-captures/20261213.json',job,remote)
+  self.assertEqual(reason,'merged-immutable')
+  self.assertEqual(result,[remote[0],job[1]])

@@ -33,6 +33,12 @@ function teamBoard(scope,b,forecasts={},games=[]){
  const top=(b.entries||[]).map((e,i)=>makeRecord(scope,e.game,e.forecast,e.capturedAt||e.forecast?.capturedAt||now,'top',i+1,day));
  const actualCapture=Date.now();const all=games.map(g=>makeRecord(scope,g,forecasts[g.id],actualCapture,'matchup'));
  append(scope,[...top,...all]);
+ if(scope==='nfl'){
+  const C=require('./score-validation-capture.cjs'),groups=new Map();let candidates=0,uncaptured=0,newCaptures=0;
+  for(const p of all.filter(Boolean)){const day=dateKey(p.kickoff),file=path.join(root,'..','live-intelligence','score-captures',day+'.json');if(!groups.has(day))groups.set(day,{file,rows:read(file,[]),originals:new Map(read(path.join(root,'predictions','nfl',day+'.json'),[]).map(r=>[r.id,r]))});const group=groups.get(day),captures=C.capture(group.originals.get(p.id),p,actualCapture);if(!captures.length)uncaptured++;for(const x of captures){candidates++;if(!group.rows.some(r=>r.id===x.id)){group.rows.push(x);newCaptures++}}}
+  for(const {file,rows} of groups.values())if(rows.length)write(file,rows);
+  console.log(JSON.stringify({nflScoreValidation:{forecastFixtures:games.length,archivable:all.filter(Boolean).length,candidates,uncaptured,newCaptures}}));
+ }
 }
 function tennisRecord(p,rank=null,day=null,boardAt=null){
  const t=p?.target;if(!t||!finite(t.stamp)||![0,1].includes(p.winner)||!Array.isArray(t.ids)||!Array.isArray(t.names)||t.ids.length!==2)return null;

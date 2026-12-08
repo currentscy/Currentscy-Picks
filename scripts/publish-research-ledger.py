@@ -99,7 +99,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith('postgame-diagnosis/records/'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
- if relative.startswith('live-intelligence/history/'):
+ if relative.startswith(('live-intelligence/history/','live-intelligence/score-captures/')):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
  if relative.startswith('upset-revisions/'):
