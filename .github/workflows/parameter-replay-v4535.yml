@@ -1,0 +1,32 @@
+name: V4.5.3.5 NFL NBA parameter comparison
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/parameter-replay-v4535.cjs'
+      - 'scripts/parameter-replay-v4535.test.cjs'
+      - '.github/workflows/parameter-replay-v4535.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: parameter-replay-v4535
+  cancel-in-progress: false
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test scripts/parameter-replay-v4535.test.cjs
+      - run: node scripts/parameter-replay-v4535.cjs
+      - run: python scripts/publish-research-ledger.py
+        if: always()
