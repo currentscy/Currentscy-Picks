@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T01:14:04.756992+00:00",
+  "generatedAt": "2026-12-08T01:57:37.244380+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,28 +9,27 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities or game keys.\n*   **Missing Lineup/Injury Data:** The evidence contains zero information regarding player lineups, injuries, roster statuses, or team identities (beyond sport prefixes like `nhl`). \n*   **Calibration Issues:** \n    *   No scored candidate predictions exist (`scoredCandidatePredictions: 0`).\n    *   There is no paired sample data (`pairedSample: 0`), preventing any statistical evaluation of calibration (e.g., Brier score or expected vs. actual win rates) for the 246 scored baseline predictions.\n    *   35 saved forecasts remain unscored."
+      "analysis": "Based solely on the provided evidence, here is the audit of the sports forecast data:\n\n*   **Factual Inconsistencies:** \n    *   There is a contradiction in the sample sizes for candidate models. The evaluation summary states there are **0** scored candidate predictions and a paired sample of **0**, yet the audit object includes detailed baseline probabilities for recent NHL forecasts without a comparative candidate metric.\n*   **Missing Lineup/Injury Data:** \n    *   The provided JSON contains zero context regarding player lineups, injuries, starting goaltenders, or team health metrics for any of the listed games (e.g., `nhl:401892904` through `nhl:401892908`). \n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline Gap:* Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), preventing any comparative calibration analysis between the baseline and candidate models.\n    *   *Sample Attrition:* Out of 1,876 available games, only 285 valid pregame predictions were generated, and only 246 have been scored as final outcomes, leaving 39 unscored predictions. \n    *   *Sport Distribution Disparity:* The historical sample is heavily skewed toward NHL ($n=124$) and NBA ($n=110$), while NFL is severely underrepresented ($n=12$), indicating potential sample size calibration imbalances across different sports leagues."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Number of predictions vs. scored outcomes** | 281 valid pre\u2011game predictions, 246 scored, 35 unscored. | 12.4\u202f% of predictions lack outcome data, preventing full evaluation of accuracy or calibration. |\n| **Baseline vs. candidate predictions** | 246 baseline predictions scored, 0 candidate predictions scored. | No candidate model has been evaluated; no comparative performance metrics can be derived. |\n| **Paired\u2011sample evaluation** | `pairedSample` = 0. | No head\u2011to\u2011head comparison between baseline and candidate predictions; calibration cannot be assessed relative to each other."
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
-    "savedForecasts": 281,
+    "savedForecasts": 285,
     "savedFinalOutcomes": 246,
     "evaluationSummary": {
-      "gamesAvailable": 1866,
-      "validPregamePredictions": 281,
+      "gamesAvailable": 1876,
+      "validPregamePredictions": 285,
       "scoredBaselinePredictions": 246,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 35,
+      "unscoredPredictions": 39,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -49,29 +48,29 @@
     },
     "recentForecasts": [
       {
-        "gameKey": "nhl:401892900",
-        "predictedAt": "2026-12-07T00:13:50.035660+00:00",
-        "baselineProbability": 0.4345298914392638
-      },
-      {
-        "gameKey": "nhl:401892901",
-        "predictedAt": "2026-12-07T00:13:50.035660+00:00",
-        "baselineProbability": 0.577703814970846
-      },
-      {
-        "gameKey": "nhl:401892902",
-        "predictedAt": "2026-12-07T00:13:50.035660+00:00",
-        "baselineProbability": 0.47634007794855693
-      },
-      {
-        "gameKey": "nhl:401892903",
-        "predictedAt": "2026-12-07T00:13:50.035660+00:00",
-        "baselineProbability": 0.37148494045753405
-      },
-      {
         "gameKey": "nhl:401892904",
         "predictedAt": "2026-12-07T00:13:50.035660+00:00",
         "baselineProbability": 0.5059493668593074
+      },
+      {
+        "gameKey": "nhl:401892905",
+        "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+        "baselineProbability": 0.4961720219962129
+      },
+      {
+        "gameKey": "nhl:401892906",
+        "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+        "baselineProbability": 0.5374298453437496
+      },
+      {
+        "gameKey": "nhl:401892907",
+        "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+        "baselineProbability": 0.657385275699167
+      },
+      {
+        "gameKey": "nhl:401892908",
+        "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+        "baselineProbability": 0.45561109736310573
       }
     ]
   },
