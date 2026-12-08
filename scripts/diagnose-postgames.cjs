@@ -45,7 +45,11 @@ function reviewQueue(all,prior,now,limit){
  const eligible=D.queue(all.filter(x=>prior.has(x.p.id)&&D.requiresAI(x.p,x.r)&&prior.get(x.p.id)?.verifiedSummary!==false),prior,now,all.length);
  const primary=x=>x.p.kind==='top'||x.p.kind==='player_leg';
  const missed=eligible.filter(x=>x.r.status==='miss'),hits=eligible.filter(x=>x.r.status==='hit');
- const misses=[...priorityQueue(missed.filter(primary),prior,now,missed.length),...fair(missed.filter(x=>!primary(x)),missed.length)];
+ const severe=x=>x.p.scope==='nfl'&&D.scoreError(x.p,x.r)>=21;
+ const critical=missed.filter(severe).sort((a,b)=>D.scoreError(b.p,b.r)-D.scoreError(a.p,a.r));
+ const urgent=critical.slice(0,Math.max(1,Math.floor(limit/4))),urgentIds=new Set(urgent.map(x=>x.p.id));
+ const rest=missed.filter(x=>!urgentIds.has(x.p.id));
+ const misses=[...urgent,...priorityQueue(rest.filter(primary),prior,now,rest.length),...fair(rest.filter(x=>!primary(x)).sort((a,b)=>D.scoreError(b.p,b.r)-D.scoreError(a.p,a.r)),rest.length)];
  const controls=[...priorityQueue(hits.filter(primary),prior,now,hits.length),...fair(hits.filter(x=>!primary(x)),hits.length)];
  const controlLimit=Math.floor(limit/5),out=[];let m=0,h=0;
  while(out.length<limit&&(m<misses.length||h<Math.min(controlLimit,controls.length))){
