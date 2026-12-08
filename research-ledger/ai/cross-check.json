@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T14:00:34.551356+00:00",
+  "generatedAt": "2026-12-08T15:05:11.148829+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,16 +8,18 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "error",
-      "httpStatus": 503,
-      "diagnostic": "AI quota, binding or model unavailable"
+      "status": "ok",
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities (all fall within a valid 0 to 1 probability range). \n*   **Missing Lineup/Injury Data:** The provided evidence lacks any reference to roster, lineup, or injury data. It is completely absent from the dataset.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`, `pairedSample: 0`), indicating that model evaluation is currently relying entirely on the baseline.\n    *   **Extreme Probability Clustering/Rounding:** Prediction `nba:401937115` shows an exact probability of `0.75`, which may indicate artificial rounding or a lack of granular calibration compared to the other  mathematically precise baseline probabilities.\n    *   **Data Completeness:** There are 44 unscored predictions out of 298 saved forecasts (`savedFinalOutcomes` is 254), meaning tracking or outcome resolution is incomplete for a subset of games."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Prediction counts** | 298 valid pre\u2011game predictions, 254 scored baseline predictions"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "gemini",
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 298,
