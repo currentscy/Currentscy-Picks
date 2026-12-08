@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T02:32:44.277583+00:00",
+  "generatedAt": "2026-12-08T03:37:22.805247+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,34 +8,33 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "error",
-      "httpStatus": 503,
-      "diagnostic": "AI quota, binding or model unavailable"
+      "status": "ok",
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** There is a tracking discrepancy in the evaluation summary. The total `savedForecasts` is listed as 285, but the sum of records across sports (`nba`: 113, `nfl`: 12, `nhl`: 126) equals 251, leaving a 34-record discrepancy that matches the exact count of `unscoredPredictions`. Additionally, the timestamps on recent forecasts show future dates (December 2026).\n*   **Missing Lineup/Injury Data:** The provided evidence contains no data regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The candidate prediction system has a score of zero (`scoredCandidatePredictions: 0` and `pairedSample: 0`), meaning no candidate models are successfully being evaluated alongside the baseline.\n    *   **Probability Clustering:** The baseline probabilities for the recent NHL games tightly hover around a coin flip (0.505, 0.496, 0.537, 0.456) except for one outlier at 0.657, indicating potential under-confidence or lack of strong differentiation in model outputs, though insufficient data is provided to fully assess Brier score or calibration curves."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 285 forecasts saved, 247 scored, 38 unscored. | 13.3\u202f% of pre\u2011game predictions lack outcome data, preventing any performance assessment for those cases. |\n| **Evaluation summary** | `scoredBaselinePredictions` = 247, `sc"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 285,
-    "savedFinalOutcomes": 247,
+    "savedFinalOutcomes": 251,
     "evaluationSummary": {
       "gamesAvailable": 1876,
       "validPregamePredictions": 285,
-      "scoredBaselinePredictions": 247,
+      "scoredBaselinePredictions": 251,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 38,
+      "unscoredPredictions": 34,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 111,
+        "n": 113,
         "promotionEligible": false
       },
       "nfl": {
@@ -43,7 +42,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 124,
+        "n": 126,
         "promotionEligible": false
       }
     },
