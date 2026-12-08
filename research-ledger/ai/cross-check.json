@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T09:35:34.650015+00:00",
+  "generatedAt": "2026-12-08T10:37:05.274704+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided data.\n*   **Missing Lineup/Injury Data:** The provided evidence lacks any roster, injury report, or lineup status data entirely. It consists solely of metadata, game keys, timestamps, and baseline probabilities.\n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), and the paired sample size is zero (`pairedSample: 0`), meaning model calibration cannot be fully evaluated against outcomes from this dataset.\n    *   Probabilities for certain recent forecasts show extreme clustering or exact bounds (e.g., `0.75` for `nba:401937115`), which may indicate rounding or lack of granular probability modeling."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identified within the provided data structure.\n*   **Missing Lineup/Injury Data:** The provided evidence contains only metadata, game keys, prediction timestamps, and baseline probabilities. It completely lacks any roster, lineup, or injury data.\n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The `scoredCandidatePredictions` and `pairedSample` counts are both `0`, indicating that no candidate models have been evaluated or paired against the baseline.\n    *   *Unscored Predictions:* There are 44 unscored predictions out of 298 saved forecasts (with 254 scored final outcomes), representing a gap in outcome tracking.\n    *   *Probability Distribution Concerns:* In the `recentForecasts` sample, probabilities cluster at extreme or flat values (e.g., exactly `0.75` for game `nba:401937115`), which may indicate potential rounding or heuristic capping rather than a well-calibrated probabilistic output."
     },
     "groq": {
       "status": "error",
