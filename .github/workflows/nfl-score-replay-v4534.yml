@@ -1,0 +1,38 @@
+name: V4.5.3.4 NFL chronological scoring replay
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'score-research-v453.js'
+      - 'scripts/nfl-score-replay-v4534.cjs'
+      - 'scripts/score-research-v453.test.cjs'
+      - '.github/workflows/nfl-score-replay-v4534.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: nfl-score-replay-v4534
+  cancel-in-progress: false
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --test scripts/score-research-v453.test.cjs scripts/nfl-winner-evidence.test.cjs
+      - run: node scripts/nfl-score-replay-v4534.cjs
+      - run: python scripts/publish-research-ledger.py
+        if: always()
+      - run: git archive --format=zip --output=Currentscy-Picks-V4.5.3.4.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Currentscy-Picks-V4.5.3.4-Backup
+          path: Currentscy-Picks-V4.5.3.4.zip
