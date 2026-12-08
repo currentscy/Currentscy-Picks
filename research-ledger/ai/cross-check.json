@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T06:49:05.960501+00:00",
+  "generatedAt": "2026-12-08T08:00:22.575095+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit of the sports forecast system:\n\n*   **Factual Inconsistencies:** \n    *   There is a discrepancy in total counts: `savedForecasts` is 285, but the sum of `n` across sports in `learningBySport` only equals 254 (NBA: 114 + NFL: 13 + NHL: 127). \n    *   The timestamp data references future dates in December 2026 (`2026-12-07` and `2026-12-08`), which presents an internal chronological inconsistency relative to real-time execution.\n\n*   **Missing Lineup and Injury Data:** \n    *   The provided JSON contains zero features, metadata, or fields related to player lineups, injuries, roster statuses, or team stats. \n\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** `scoredCandidatePredictions` is 0, and `pairedSample` is 0, meaning candidate models are completely uncalibrated or failing to output comparative paired data against the baseline.\n    *   **Promotion Ineligibility:** All tracked sports (`nba`, `nfl`, `nhl`) are explicitly marked as `promotionEligible: false`, indicating underlying sample size or calibration thresholds have not been met.\n    *   **Unscored Predictions:** There are 31 unscored predictions out of 285 saved forecasts, pointing to a lag or failure in outcome resolution."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected from the provided metrics, though the timestamps indicate future dates (December 2026), which may reflect a data timestamp anomaly or simulation setting.\n*   **Missing Lineup / Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. \n*   **Calibration Issues:** \n    *   **Sample Size Discrepancies:** Out of 1,876 available games, only 285 valid pregame predictions have been made (roughly 15% coverage). \n    *   **Candidate vs. Baseline Evaluation:** There are 254 scored baseline predictions, but **0** scored candidate predictions and a paired sample of 0, meaning the candidate model is completely unevaluated against outcomes .\n    *   **Probability Clustering:** The sample baseline probabilities for the recent NHL games tightly hover near a coin-flip (e.g., 0.505, 0.496, 0.537), except for one outlier at 0.657, without context on confidence scaling."
     },
     "groq": {
       "status": "error",
