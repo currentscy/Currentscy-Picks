@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T04:43:04.735707+00:00",
+  "generatedAt": "2026-12-08T05:44:33.707654+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided dataset contains zero information regarding player lineups, injuries, roster changes, or team statistics. \n*   **Factual Inconsistencies:** The evidence shows timestamps from **December 2026** (`2026-12-07` and `2026-12-08`), which is a factual chronological inconsistency relative to current real-world dates. \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in a paired sample size of zero (`pairedSample: 0`), meaning the system's predictive accuracy or calibration cannot be evaluated against candidate models.\n    *   Baseline probabilities cluster tightly around a coin-flip (e.g., 0.5059, 0.4961, 0.5374) with only one notable deviation (0.6573), but without outcome pairings or Brier/log-loss metrics included in the evidence, a definitive calibration assessment is unfeasible beyond noting a lack of model maturation (zero candidate scoring)."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected from the available data. However, the timestamps for recent forecasts fall in **December 2026**, which represents a temporal inconsistency or futuristic date stamping relative to real-time.\n*   **Missing Lineup/Injury Data:** The dataset completely lacks any indicators, fields, or metadata regarding player lineups, injuries, or roster changes.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** `scoredCandidatePredictions` stands at 0, and the `pairedSample` is 0, indicating that candidate models are uncalibrated or failing to output comparative data against baselines.\n    *   **Clustered Probabilities:** The baseline probabilities provided in the recent NHL forecasts hover tightly near a coin-flip (ranging from ~0.45 to ~0.53) with one outlier at ~0.66, suggesting potential under-confidence or lack of strong differentiation across varying matchups."
     },
     "groq": {
       "status": "error",
@@ -22,14 +22,14 @@
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 285,
-    "savedFinalOutcomes": 253,
+    "savedFinalOutcomes": 254,
     "evaluationSummary": {
       "gamesAvailable": 1876,
       "validPregamePredictions": 285,
-      "scoredBaselinePredictions": 253,
+      "scoredBaselinePredictions": 254,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 32,
+      "unscoredPredictions": 31,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -42,7 +42,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 126,
+        "n": 127,
         "promotionEligible": false
       }
     },

@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T04:42:59.577725+00:00",
+  "generatedAt": "2026-12-08T05:44:25.523325+00:00",
   "totalForecastsWithFixtures": 285,
-  "scored": 233,
+  "scored": 234,
   "games": [
     {
       "gameKey": "nhl:401892908",
@@ -481,8 +481,15 @@
       "homeWinProbability": 0.4103551785535147,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "2",
+        "awayScore": "4",
+        "homeWon": false,
+        "verifiedAt": "2026-12-08T05:44:20.630965+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207&limit=300",
+        "brier": 0.168391
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nfl:401873108",
