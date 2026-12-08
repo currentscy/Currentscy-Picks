@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T01:57:37.244380+00:00",
+  "generatedAt": "2026-12-08T02:32:44.277583+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,33 +8,34 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "ok",
-      "analysis": "Based solely on the provided evidence, here is the audit of the sports forecast data:\n\n*   **Factual Inconsistencies:** \n    *   There is a contradiction in the sample sizes for candidate models. The evaluation summary states there are **0** scored candidate predictions and a paired sample of **0**, yet the audit object includes detailed baseline probabilities for recent NHL forecasts without a comparative candidate metric.\n*   **Missing Lineup/Injury Data:** \n    *   The provided JSON contains zero context regarding player lineups, injuries, starting goaltenders, or team health metrics for any of the listed games (e.g., `nhl:401892904` through `nhl:401892908`). \n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline Gap:* Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), preventing any comparative calibration analysis between the baseline and candidate models.\n    *   *Sample Attrition:* Out of 1,876 available games, only 285 valid pregame predictions were generated, and only 246 have been scored as final outcomes, leaving 39 unscored predictions. \n    *   *Sport Distribution Disparity:* The historical sample is heavily skewed toward NHL ($n=124$) and NBA ($n=110$), while NFL is severely underrepresented ($n=12$), indicating potential sample size calibration imbalances across different sports leagues."
+      "status": "error",
+      "httpStatus": 503,
+      "diagnostic": "AI quota, binding or model unavailable"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 285 forecasts saved, 247 scored, 38 unscored. | 13.3\u202f% of pre\u2011game predictions lack outcome data, preventing any performance assessment for those cases. |\n| **Evaluation summary** | `scoredBaselinePredictions` = 247, `sc"
     }
   },
   "availableProviders": [
-    "gemini"
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 285,
-    "savedFinalOutcomes": 246,
+    "savedFinalOutcomes": 247,
     "evaluationSummary": {
       "gamesAvailable": 1876,
       "validPregamePredictions": 285,
-      "scoredBaselinePredictions": 246,
+      "scoredBaselinePredictions": 247,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 39,
+      "unscoredPredictions": 38,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 110,
+        "n": 111,
         "promotionEligible": false
       },
       "nfl": {
