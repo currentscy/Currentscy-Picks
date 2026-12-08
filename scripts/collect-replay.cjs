@@ -1,7 +1,7 @@
 /* Compact result-only backfill with bounded requests and resumable windows. */
 const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),R=require('./stabilize-learning.cjs'),J=require('./diagnose-postgames.cjs');
 const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'stabilization'),read=(p,d)=>A.read(path.join(root,p),d);
-async function main(){const now=Date.now(),checks=read('stabilization/coverage.json',{}).checks||{},plans=R.plan(now,checks,process.env.REPLAY_RECOVERY==='true'?432:216,true),fresh={},fallbacks=new Map(),storedRanges=new Set();let networkRequests=0,fallbackCacheHits=0;
+async function main(){const now=Date.now(),checks=read('stabilization/coverage.json',{}).checks||{},plans=process.env.REPLAY_RECOVERY==='true'?R.plan(now,checks,432,true):[],fresh={},fallbacks=new Map(),storedRanges=new Set();let networkRequests=0,fallbackCacheHits=0;
  const request=async url=>{networkRequests++;const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);const j=await res.json();if(!Array.isArray(j.events))throw Error('missing events');return j};
  const fallback=async(p,url)=>{if(fallbacks.has(url))fallbackCacheHits++;else fallbacks.set(url,request(url).then(v=>({rawEvents:v.events.length,rows:R.normalize(v,p.sport,url,now)})).catch(()=>null));return fallbacks.get(url)};
  for(let i=0;i<plans.length&&Date.now()-now<8*60000;i+=6)await Promise.all(plans.slice(i,i+6).map(async p=>{
