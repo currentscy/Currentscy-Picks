@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T17:28:12.887301+00:00",
+  "generatedAt": "2026-12-08T18:23:05.209765+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,15 +8,18 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "error",
-      "errorType": "TimeoutError"
+      "status": "ok",
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identified directly in the text, as no external real-world facts are provided to cross-reference against the game keys and timestamps. However, data integrity issues exist internally: the total `savedForecasts` (298) does not equal the sum of records across sports in `learningBySport` ($114_{\\text{nba}} + 13_{\\text{nfl}} + 127_{\\text{nhl}} = 254$), representing a tracking discrepancy of 44 unallocated forecasts (which matches the reported `unscoredPredictions` count).\n*   **Missing Lineup / Injury Data:** The provided evidence entirely lacks any data regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The `scoredCandidatePredictions` and `pairedSample` metrics both equal `0`, indicating that candidate models are unproven or uncalibrated against actual outcomes.\n    *   *Promotion Eligibility:* None of the sports leagues (NBA, NFL, NHL) are `promotionEligible`, signaling that current sample sizes or accuracy thresholds have not been met for deployment.\n    *   *Probability Clustering/Clamping:* The recent NBA forecasts show extreme or hard-coded probability bounds in specific instances (e.g., exactly `0.75` for game `401937115`), which may indicate artificial probability capping or rounding issues rather than a well-calibrated continuous distribution."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Inconsistency / Gap |\n|------|-------------|---------------------|\n| **Saved forecasts vs. scored outcomes** | 298 forecasts saved, 254 scored, 44 unscored. | Consistent \u2013 the 44 unscored predictions match the `unscoredPredictions` count. |\n| **Evaluation summary** | `validPregamePredictions` = 298, `scoredBaselinePredictions` = 254, `scoredCandidatePredictions` = 0, `pairedSample` = 0. | No candidate\u2011model predictions were scored, and no paired comparison was performed, so calibration or relative performance cannot be assessed. |\n| **Learning by sport** | NBA\u202f=\u202f114, NFL\u202f=\u202f13, NHL\u202f=\u202f127 \u2192 total 254. | Matches the number of scored baseline predictions, implying all scored predictions come from these sports. |\n| **Recent forecasts** | Five NBA games, all"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "gemini",
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 298,
