@@ -41,9 +41,11 @@ function candidate(g,p,market,sport,now){if(!eligible(g,now)||!p||!market)return
   else if(finite(sim?.[side+'Win']))estimate=sim[side+'Win'];
   else if(ms&&finite(p.winProbability)&&p.historySample>=3)estimate=ms===side?p.winProbability:1-p.winProbability;
   if(!finite(estimate)||estimate< (soccer?.20:.25)||estimate>1||!signals.length)return null;
+  // Extreme market disagreements require independent tactical evidence, not raw form/rest.
+  if(q[side]<.10&&estimate-q[side]>.20)return null;
   rank=estimate;
  }
- return {id:String(g.id),date:g.date,side,underdogId:String(s[side].id),underdog:s[side].displayName,favorite:s[other].displayName,rankScore:rank,modelEstimate:estimate,marketProbability:q[side],marketDraw:soccer?q.draw:null,gap:estimate===null?null:estimate-q[side],calibrated:false,signals,reason:signals.join(' · '),market:{source:market.source,eventTicker:market.eventTicker,observedAt:market.observedAt,quote:market.quotes?.[side]||null},capturedAt:new Date(now).toISOString(),modelVersion:VERSION,sourceModel:p.modelVersion||p.version||'existing-forecast',game:g,forecast:p}
+ return {id:String(g.id),date:g.date,side,underdogId:String(s[side].id),underdog:s[side].displayName,favorite:s[other].displayName,rankScore:rank,modelEstimate:estimate,marketProbability:q[side],marketDraw:soccer?q.draw:null,gap:null,calibrated:false,signals,reason:signals.join(' · '),market:{source:market.source,eventTicker:market.eventTicker,observedAt:market.observedAt,quote:market.quotes?.[side]||null},capturedAt:new Date(now).toISOString(),modelVersion:VERSION,sourceModel:p.modelVersion||p.version||'existing-forecast',game:g,forecast:p}
 }
 function build(scope,key,games,forecasts,markets,now=Date.now(),limit=5){const sport=scope.split(':')[0],entries=[];for(const g of games||[]){if(sport!=='nfl'&&day(g.date)!==key)continue;const c=candidate(g,forecasts?.[g.id],markets?.[g.id],sport,now);if(c)entries.push(c)}
  const seen=new Set(),ranked=entries.sort((a,b)=>b.rankScore-a.rankScore||a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});
