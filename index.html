@@ -2584,6 +2584,7 @@ function predictionFold(key,label,body){
  return body?'<details class="prediction-fold" data-pred-fold="'+esc(key)+'"><summary>'+esc(label)+'</summary><div class="prediction-fold-body">'+body+'</div></details>':'';
 }
 function nflIndependentLivePanel(g,p){
+ if(typeof liveDetail!=='function')return '';
  const v=liveDetail('nfl',g)?.observation,c={...(typeof recentMatchupComparison==='function'?recentMatchupComparison('nfl',g):{}),...(p?.comparison||{})},x=window.CurrentscyScore453?.liveProjection(v,c,Date.now());if(!x)return '';
  const teams=['away','home'].map(side=>g.competitors.find(c=>c.homeAway===side)?.team?.abbreviation||side);
  return '<section class="score-card"><h2>Live projected final · provisional</h2><div class="prediction-mini-row"><b>'+esc(teams[0]+' '+x.away)+'</b><span>Projected final</span><b>'+esc(teams[1]+' '+x.home)+'</b></div><p class="prediction-mini-note">Current score and clock · opposing-defense pace estimate · not calibrated</p></section>';
