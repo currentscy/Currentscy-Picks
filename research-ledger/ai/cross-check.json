@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T21:30:26.233858+00:00",
+  "generatedAt": "2026-12-08T22:30:38.749679+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit of the forecasting system:\n\n*   **Factual Inconsistencies:** None identifiable from the structural data provided, as no actual game outcomes or box scores are included to contradict the model's outputs.\n*   **Missing Lineup and Injury Data:** The provided JSON payload contains zero player lineup, injury status, or roster context. It relies strictly on internal game keys and baseline probabilities.\n*   **Calibration Issues:** \n    *   *Hard Clamping / Rounding:* The forecast for `nba:401937115` hits an exact probability of `0.75`, which often indicates manual capping, lack of granular feature weighting, or severe rounding compared to the organic floating-point outputs seen in the other four games (e.g., `0.5442...`, `0.2515...`).\n    *   *Unscored Candidates:* The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning candidate models are completely untested against final outcomes in this dataset, leaving calibration unverified."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identified from the text (though timestamps point to a future date in December 2026, which is an artifact of the data source).\n*   **Missing Lineup/Injury Data:** The evidence completely lacks any roster, lineup, player status, or injury reports. None are referenced or factored into the provided JSON structure.\n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline Mismatch:* Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`, `pairedSample: 0`), indicating that evaluation is only functioning on baseline models.\n    *   *Unscored Data Lag:* There are 44 unscored predictions out of 298 saved forecasts (`savedForecasts: 298`, `scoredBaselinePredictions: 254`), meaning not all saved forecasts have final outcomes recorded.\n    *   *Sport-Specific Promotion Failure:* None of the sports leagues (NBA with $n=114$, NFL with $n=13$, NHL with $n=127$) are `promotionEligible`, suggesting the models have not met performance thresholds to advance.\n    *   *Probability Extremes:* The recent forecasts show flat-line or rigid probability assignments in certain instances (e.g., exactly `0.75` for `nba:401937115`), which can indicate potential quantization or heuristic clamping issues rather than smooth probability calibration."
     },
     "groq": {
       "status": "error",
