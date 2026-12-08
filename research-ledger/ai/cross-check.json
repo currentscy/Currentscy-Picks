@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T04:41:03.190655+00:00",
+  "generatedAt": "2026-12-08T04:43:04.735707+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence , here is a concise audit:\n\n* **Missing Lineup and Injury Data:** The evidence contains zero data regarding player lineups, active rosters, or injury reports. None are referenced or factored into the forecast records.\n* **Factual Inconsistencies:** There are no game scores, team names, or actual outcomes provided to cross-reference against the forecasts, meaning factual accuracy cannot be verified from the text. \n* **Calibration Issues:** \n  * *Sample & Scoring Discrepancies:* Out of 1,876 available games, only 285 pregame predictions were validated, leaving 32 unscored predictions. \n  * *Zero Candidate Progress:* The candidate prediction model has 0 scored predictions and a paired sample of 0, indicating that candidate models are entirely unevaluated.\n  * *Narrow Probability Distribution:* The recent NHL forecasts cluster tightly near a coin-flip (ranging from ~0.45 to ~0.54), with only one outlier at ~0.66, which limits the model's dynamic range unless justified by specific matchup parity."
+      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Missing Lineup/Injury Data:** The provided dataset contains zero information regarding player lineups, injuries, roster changes, or team statistics. \n*   **Factual Inconsistencies:** The evidence shows timestamps from **December 2026** (`2026-12-07` and `2026-12-08`), which is a factual chronological inconsistency relative to current real-world dates. \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in a paired sample size of zero (`pairedSample: 0`), meaning the system's predictive accuracy or calibration cannot be evaluated against candidate models.\n    *   Baseline probabilities cluster tightly around a coin-flip (e.g., 0.5059, 0.4961, 0.5374) with only one notable deviation (0.6573), but without outcome pairings or Brier/log-loss metrics included in the evidence, a definitive calibration assessment is unfeasible beyond noting a lack of model maturation (zero candidate scoring)."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Number of valid pre\u2011game predictions** | 285 | The system has generated 285 pre\u2011game forecasts. |\n| **Number of scored baseline predictions** | 253 |"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
