@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T11:36:45.474986+00:00",
+  "generatedAt": "2026-12-08T12:41:54.607294+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identified within the provided data structure.\n*   **Missing Lineup/Injury Data:** The provided evidence contains no roster, lineup, or injury data whatsoever. It relies entirely on game keys, timestamps, and baseline probabilities.\n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The evaluation summary shows `scoredCandidatePredictions: 0` and `pairedSample: 0`, meaning no candidate models have been evaluated or paired against outcomes.\n    *   *Probability Clustering/Rounding:* One recent forecast (`nba:401937115`) shows a flat baseline probability of `0.75`, which may indicate artificial rounding, a cap, or a lack of granular calibration compared to the other fractional probability outputs.\n    *   *Unscored Volume:* There are 44 unscored predictions out of 298 saved forecasts, indicating a gap between generated forecasts and finalized outcome tracking."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None identified within the provided data structure.\n*   **Missing Lineup / Injury Data:** The provided evidence payload contains no player lineup, roster, or injury data whatsoever (only game keys, timestamps, and baseline probabilities). \n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in a paired sample size of zero, meaning comparative calibration cannot be performed.\n    *   **Lack of Promotion Eligibility:** All monitored sports (`nba`, `nfl`, `nhl`) are marked as `promotionEligible: false`, indicating that the models have not met the criteria for deployment or rigorous calibration testing based on their current sample sizes ($n=114$, $n=13$, and $n=127$, respectively)."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Counts** | `savedForecasts`\u202f=\u202f298, `validPregamePredictions`\u202f=\u202f298, `scoredBaselinePredictions`\u202f=\u202f254, `unscoredPredictions`\u202f=\u202f44. | Numbers are internally consistent (298\u202f\u2013\u202f254\u202f=\u202f44). |\n| **Outcome Availability** | 44 predictions lack final outcomes (`unscoredPredictions`). | Incomplete data set; any performance metrics will be biased toward the 254"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
