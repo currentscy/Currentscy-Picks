@@ -1,4 +1,116 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-08T17:15:25.830750Z"
+  "games": {
+    "soccer-ucl:401915290": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915290",
+      "events": [
+        {
+          "eventId": "56213038",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Kristoffer Askildsen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56213038",
+          "teamId": "510",
+          "text": "Goal! Viking 1, Feyenoord 0. Kristoffer Askildsen (Viking) left footed shot from outside the box to the bottom left corner."
+        },
+        {
+          "eventId": "56213288",
+          "kind": "goal",
+          "minute": 19,
+          "player": "Peter Christiansen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56213288",
+          "teamId": "510",
+          "text": "Goal! Viking 2, Feyenoord 0. Peter Christiansen (Viking) left footed shot from the left side of the box to the bottom right corner. Assisted by Henrik Bjørdal with a through ball following a fast break."
+        }
+      ],
+      "gameKey": "soccer-ucl:401915290",
+      "league": "uefa.champions",
+      "live": true,
+      "minute": 23,
+      "observedAt": "2026-12-08T18:08:57.175019Z",
+      "scheduledStart": "2026-12-08T17:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915290",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "142",
+          "name": "Feyenoord Rotterdam",
+          "score": 0
+        },
+        "home": {
+          "id": "510",
+          "name": "Viking FK",
+          "score": 2
+        }
+      }
+    },
+    "soccer-ucl:401915372": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915372",
+      "events": [
+        {
+          "eventId": "56212875",
+          "kind": "goal",
+          "minute": 10,
+          "player": "Ayoze Pérez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56212875",
+          "teamId": "102",
+          "text": "Goal! Villarreal 1, Sabah 0. Ayoze Pérez (Villarreal) right footed shot from the centre of the box to the bottom right corner. Assisted by Nicolas Pepe."
+        },
+        {
+          "eventId": "56212978",
+          "kind": "goal",
+          "minute": 12,
+          "player": "Ayoze Pérez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56212978",
+          "teamId": "102",
+          "text": "Goal! Villarreal 2, Sabah 0. Ayoze Pérez (Villarreal) left footed shot from very close range to the high centre of the goal. Assisted by Gerard Moreno with a cross."
+        },
+        {
+          "eventId": "56213251",
+          "kind": "substitution",
+          "minute": 17,
+          "player": "Tajon Buchanan because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56213251",
+          "teamId": "102",
+          "text": "Substitution, Villarreal. Tani Oluwaseyi replaces Tajon Buchanan because of an injury."
+        }
+      ],
+      "gameKey": "soccer-ucl:401915372",
+      "league": "uefa.champions",
+      "live": true,
+      "minute": 24,
+      "observedAt": "2026-12-08T18:08:57.175019Z",
+      "scheduledStart": "2026-12-08T17:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915372",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "21922",
+          "name": "Sabah FK",
+          "score": 0
+        },
+        "home": {
+          "id": "102",
+          "name": "Villarreal",
+          "score": 2
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-08T18:08:57.175019Z"
 }
