@@ -43,5 +43,30 @@ function applyPilot(g,p,v,report,archived,rankForMargin,assess,evidence,now=Date
  const trace={policy:PILOT,gameId:String(g.id),kickoff:new Date(kick).toISOString(),capturedAt:new Date(now).toISOString(),awayId:ids[0],homeId:ids[1],baseline:{away:p.awayScore,home:p.homeScore,modelVersion:p.modelVersion||'nfl-v4.2.15'},applied:next,missing:[...v.missing],blend:.5,maxChange:7};
  return {...revised,modelVersion:PILOT,scorePilot:trace,scoreChallenger453:v,scoreChallenger:p.scoreChallenger,nflWeeklyBaseline:p.nflWeeklyBaseline||p,nflWeeklyForecast:p.nflWeeklyForecast||p,probabilityUncalibrated:true,method:'Controlled NFL score trial: 50% existing opponent-adjusted challenger, up to 7 points per team; optional missing evidence neutral. Original weekly selection preserved. Ranking is uncalibrated.',reason:'Controlled scoring trial: original '+p.awayScore+'–'+p.homeScore+', opponent-adjusted '+v.away+'–'+v.home+', bounded trial '+next.away+'–'+next.home+'. '+(revised.reason||'')};
 }
-const api={VERSION,grade,drives,candidate,pressureAdjustment,PILOT,PILOT_GAMES,pilotScores,applyPilot};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
+// V4.5.3.4 integrity guard, independent of market prices. Limits unsupported simulation overrides.
+// This is a fixed engineering safeguard, not a calibrated or validated new predictive model.
+function matchupGuard(comparison,adjustments,simulation){
+ const c=comparison||{},t=adjustments||{},vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
+ if(!vals.every(x=>f(x)&&x>=0&&x<=80))return null;
+ const base=[.45*c.awayScored+.55*c.homeAllowed,.45*c.homeScored+.55*c.awayAllowed];
+ const adjustment=[t.away,t.home].map(x=>f(x)?clamp(x,-4,4):0);
+ const anchor=base.map((v,i)=>Math.max(0,v+adjustment[i]));
+ const s=[simulation?.away,simulation?.home],available=s.every(x=>Number.isInteger(x)&&x>=0);
+ const delta=available?(s[0]-s[1])-(anchor[0]-anchor[1]):null;
+ const conflict=available&&(Math.abs(delta)>=14||Math.sign(s[0]-s[1])!==Math.sign(anchor[0]-anchor[1])&&Math.abs(s[0]-s[1])>=7);
+ // Every forecast remains anchored to the actual opposing defense. Extreme divergence cannot select a blowout.
+ const next=anchor.map((x,i)=>Math.max(0,Math.round(x+(available&&!conflict?clamp((s[i]-x)*.35,-4,4):0))));
+ return {version:'nfl-v4534-integrity-guard-v1',away:next[0],home:next[1],anchor:anchor.map(x=>+x.toFixed(2)),rawSimulation:available?s:null,marginDeviation:delta,conflict,simulationWeight:available&&!conflict?.35:0,offenseWeight:.45,defenseWeight:.55,uncalibrated:true};
+}
+function liveProjection(v,comparison,now=Date.now()){
+ const at=ts(v?.observedAt),kick=ts(v?.kickoff),q=v?.period,match=String(v?.clock||'').match(/^(\d{1,2}):(\d\d)$/);
+ if(!v||v.final||v.source!=='ESPN summary'||!f(at)||!f(kick)||at<kick||now<at||now-at>90000||!Number.isInteger(q)||q<1||q>4||!match||+match[1]>15||+match[2]>=60||(+match[1]===15&&+match[2]!==0)||![v.away,v.home].every(x=>Number.isInteger(x)&&x>=0))return null;
+ const c=comparison,base=matchupGuard(c,{},null);if(!base)return null;
+ const left=(4-q)*900+(+match[1])*60+(+match[2]),elapsed=3600-left;
+ if(elapsed<300||left<=0)return null;
+ // Shrink observed pace toward opponent-weighted prior; never predict below points already scored.
+ const remaining=base.anchor.map((x,i)=>{const observed=[v.away,v.home][i]*3600/elapsed,w=elapsed/(elapsed+1800);return Math.max(0,Math.round((x*(1-w)+observed*w)*left/3600))});
+ return {version:'nfl-v4534-live-pace-v1',away:v.away+remaining[0],home:v.home+remaining[1],observedAt:v.observedAt,remainingSeconds:left,method:'Current verified score and clock; observed pace shrunk toward opponent-weighted scoring rates',calibrated:false};
+}
+const api={VERSION,grade,drives,candidate,pressureAdjustment,PILOT,PILOT_GAMES,pilotScores,applyPilot,matchupGuard,liveProjection};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
 })(typeof window!=='undefined'?window:globalThis);
