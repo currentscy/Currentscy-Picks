@@ -2497,7 +2497,7 @@ function archivedForecastFromRows(sp,g,scope,rows,now=Date.now()){
  const aid=String(a.team.id),hid=String(h.team.id);
  const valid=(rows||[]).filter(x=>x.scope===scope&&['matchup','top'].includes(x.kind)&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===kick&&Number.isFinite(Date.parse(x.capturedAt))&&Date.parse(x.capturedAt)<kick&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(y=>y.side==='away'&&String(y.id)===aid)&&x.sides.some(y=>y.side==='home'&&String(y.id)===hid)&&Number.isFinite(x.projected?.[aid])&&Number.isFinite(x.projected?.[hid])&&x.projected[aid]>=0&&x.projected[hid]>=0&&(!x.sourcePath||sp!=='soccer'||x.sourcePath==='soccer/'+scope.split(':')[1]));
  const x=valid.sort((a,b)=>(a.kind==='matchup'?0:1)-(b.kind==='matchup'?0:1)||Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];if(!x)return null;
- return {awayScore:x.projected[aid],homeScore:x.projected[hid],winner:x.winner||'Not recorded',winnerId:x.winnerId,reason:x.reason||'',rankScore:x.rankScore,modelVersion:x.modelVersion,archived:true,capturedAt:x.capturedAt,probabilityUncalibrated:true,...(x.scorePilot?{scorePilot:x.scorePilot,method:'Controlled NFL score trial; original and trial scores retained for independent review.'}:{})};
+ return {awayScore:x.projected[aid],homeScore:x.projected[hid],winner:x.winner||'Not recorded',winnerId:x.winnerId,reason:x.reason||'',rankScore:x.rankScore,modelVersion:x.modelVersion,archived:true,capturedAt:x.capturedAt,probabilityUncalibrated:true,...(x.comparison?{comparison:x.comparison}:{}),...(x.scoreIntegrity?{scoreIntegrity:x.scoreIntegrity}:{}),...(x.scorePilot?{scorePilot:x.scorePilot,method:'Controlled NFL score trial; original and trial scores retained for independent review.'}:{})};
 }
 async function loadArchivedGameForecast(sp,g){
  if(!g||!['nba','nfl','ncaa','ncaab','nhl','mlb','soccer'].includes(sp))return;
@@ -2584,9 +2584,9 @@ function predictionFold(key,label,body){
  return body?'<details class="prediction-fold" data-pred-fold="'+esc(key)+'"><summary>'+esc(label)+'</summary><div class="prediction-fold-body">'+body+'</div></details>':'';
 }
 function nflIndependentLivePanel(g,p){
- const v=liveDetail('nfl',g)?.observation,x=window.CurrentscyScore453?.liveProjection(v,p?.comparison,Date.now());if(!x)return '';
+ const v=liveDetail('nfl',g)?.observation,c={...(typeof recentMatchupComparison==='function'?recentMatchupComparison('nfl',g):{}),...(p?.comparison||{})},x=window.CurrentscyScore453?.liveProjection(v,c,Date.now());if(!x)return '';
  const teams=['away','home'].map(side=>g.competitors.find(c=>c.homeAway===side)?.team?.abbreviation||side);
- return '<section class="score-card"><h2>Live projected final · provisional</h2><div class="prediction-mini-row"><b>'+esc(teams[0]+' '+x.away)+'</b><span>Projected final</span><b>'+esc(teams[1]+' '+x.home)+'</b></div><p class="prediction-mini-note">Current score and clock · opponent-adjusted pace estimate · not calibrated</p></section>';
+ return '<section class="score-card"><h2>Live projected final · provisional</h2><div class="prediction-mini-row"><b>'+esc(teams[0]+' '+x.away)+'</b><span>Projected final</span><b>'+esc(teams[1]+' '+x.home)+'</b></div><p class="prediction-mini-note">Current score and clock · opposing-defense pace estimate · not calibrated</p></section>';
 }
 function predictionExtras(sp,g,p,e){
  const c={...(p?.comparison||{}),...(typeof recentMatchupComparison==='function'?recentMatchupComparison(sp.id,g):{})},cs=g.competitors||[],away=cs.find(x=>x.homeAway==='away'),home=cs.find(x=>x.homeAway==='home'),a=away?.team?.abbreviation||away?.team?.shortDisplayName||'Away',h=home?.team?.abbreviation||home?.team?.shortDisplayName||'Home',soccer=sp.id==='soccer',nfl=sp.id==='nfl';
