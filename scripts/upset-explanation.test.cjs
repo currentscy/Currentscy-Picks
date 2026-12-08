@@ -5,3 +5,5 @@ test('favorite baseline must not be relabeled as upset projection',()=>{const h=
 test('score disagreement and absent score remain truthful',()=>{assert.equal(U.score({...e,forecast:{...e.forecast,awayScore:17}}).agrees,false);assert.equal(U.score({...e,forecast:{winner:'Alpha'}}),null);assert.doesNotMatch(U.card({...e,forecast:{winner:'Alpha'}},0,'tennis'),/Projected score:/)});
 test('all nine sports render and missing evidence is explicit',()=>{for(const s of ['nfl','ncaa','nba','ncaab','nhl','mlb','soccer','tennis','ufc'])assert.match(U.card(e,1,s),/Why the upset can happen/);assert.match(U.facts({...e,forecast:{}},'nfl').why,/does not retain enough/);assert.match(U.facts({...e,underdogId:'wrong'},'nfl').why,/insufficient/)});
 test('archived text is escaped and no artificial probability',()=>{const h=U.card({...e,signals:['<script>'],forecast:{}},0,'nba');assert.match(h,/&lt;script&gt;/);assert.doesNotMatch(h,/<script>/);assert.match(h,/Model rank/);assert.doesNotMatch(h,/win probability/)});
+
+test('archived uncalibrated gap is not displayed',()=>assert.doesNotMatch(U.card(e,0,'nfl'),/Estimate gap/));
