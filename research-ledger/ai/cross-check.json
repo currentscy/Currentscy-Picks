@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T23:59:54.688890+00:00",
+  "generatedAt": "2026-12-08T01:14:04.756992+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,15 +9,16 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities, which are bounded correctly between 0 and 1. \n*   **Missing Lineup/Injury Data:** The provided evidence payload completely lacks any fields, mentions, or tracking data concerning player lineups, active rosters, or injuries.\n*   **Calibration Issues:** \n    *   *Candidate vs. Baseline tracking:* There are 0 scored candidate predictions and 0 paired samples (`scoredCandidatePredictions: 0`, `pairedSample: 0`), preventing any comparative calibration or accuracy evaluation of candidate models against the baseline.\n    *   *Unscored Volume:* There are 35 unscored predictions out of 281 saved forecasts, representing an unmeasured block of outcomes needed for full calibration analysis."
+      "analysis": "Based on the provided evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities or game keys.\n*   **Missing Lineup/Injury Data:** The evidence contains zero information regarding player lineups, injuries, roster statuses, or team identities (beyond sport prefixes like `nhl`). \n*   **Calibration Issues:** \n    *   No scored candidate predictions exist (`scoredCandidatePredictions: 0`).\n    *   There is no paired sample data (`pairedSample: 0`), preventing any statistical evaluation of calibration (e.g., Brier score or expected vs. actual win rates) for the 246 scored baseline predictions.\n    *   35 saved forecasts remain unscored."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Number of predictions vs. scored outcomes** | 281 valid pre\u2011game predictions, 246 scored, 35 unscored. | 12.4\u202f% of predictions lack outcome data, preventing full evaluation of accuracy or calibration. |\n| **Baseline vs. candidate predictions** | 246 baseline predictions scored, 0 candidate predictions scored. | No candidate model has been evaluated; no comparative performance metrics can be derived. |\n| **Paired\u2011sample evaluation** | `pairedSample` = 0. | No head\u2011to\u2011head comparison between baseline and candidate predictions; calibration cannot be assessed relative to each other."
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
