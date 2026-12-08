@@ -1,0 +1,40 @@
+name: V4.5.3.5 unified competition and system audit
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/unified-competition-v4535.cjs'
+      - 'scripts/unified-competition-v4535.test.cjs'
+      - 'scripts/system-audit-v4535.cjs'
+      - '.github/workflows/unified-competition-v4535.yml'
+  schedule:
+    - cron: '11 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-unified-competition-v4535
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node --check scripts/system-audit-v4535.cjs && node --test scripts/unified-competition-v4535.test.cjs scripts/parameter-replay-v4535.test.cjs scripts/prospective-shadow.test.cjs scripts/tactical-intelligence.test.cjs scripts/pick-audit.test.cjs scripts/postgame-diagnosis.test.cjs
+      - run: node scripts/unified-competition-v4535.cjs && node scripts/system-audit-v4535.cjs
+      - run: python scripts/publish-research-ledger.py
+      - name: Package exact tested commit
+        if: github.event_name == 'push'
+        run: git archive --format=zip --output=Currentscy-Picks-V4.5.3.5-audit.zip HEAD
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push'
+        with:
+          name: Currentscy-Picks-V4.5.3.5-audit-backup
+          path: Currentscy-Picks-V4.5.3.5-audit.zip
