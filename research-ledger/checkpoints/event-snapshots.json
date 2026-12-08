@@ -206248,5 +206248,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "7f596d0969f93fbb968f0acd2e0a84904de04194554da8ea3e17e69bd7be87df",
+    "capturedAt": "2026-12-08T04:40:59.218334+00:00",
+    "observation": {
+      "eventKey": "nba:401937106",
+      "sport": "nba",
+      "scheduledStart": "2026-12-08T01:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "3",
+          "name": "New Orleans Pelicans",
+          "homeAway": "home",
+          "score": "119",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "9",
+          "name": "Golden State Warriors",
+          "homeAway": "away",
+          "score": "120",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-08T04:40:46.883412+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "46603ebd32846662a40b9421c12591be25df6dd510eaefb9e9fc8661a7508f19",
+    "capturedAt": "2026-12-08T04:40:59.218334+00:00",
+    "observation": {
+      "eventKey": "nfl:401873108",
+      "sport": "nfl",
+      "scheduledStart": "2026-12-08T01:15Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "26",
+          "name": "Seattle Seahawks",
+          "homeAway": "home",
+          "score": "36",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "6",
+          "name": "Dallas Cowboys",
+          "homeAway": "away",
+          "score": "10",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-08T04:40:46.883412+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "e5c56876df70e8722881e58e55ca5d7ee87e75e266955a2e155fa5185af95a01",
+    "capturedAt": "2026-12-08T04:40:59.218334+00:00",
+    "observation": {
+      "eventKey": "nhl:401892880",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-08T02:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "22",
+          "name": "Vancouver Canucks",
+          "homeAway": "home",
+          "score": "2",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "23",
+          "name": "Washington Capitals",
+          "homeAway": "away",
+          "score": "4",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207&limit=300",
+      "observedAt": "2026-12-08T04:40:46.883412+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]

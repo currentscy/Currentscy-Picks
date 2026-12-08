@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T03:37:22.805247+00:00",
+  "generatedAt": "2026-12-08T04:41:03.190655+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,36 +9,37 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** There is a tracking discrepancy in the evaluation summary. The total `savedForecasts` is listed as 285, but the sum of records across sports (`nba`: 113, `nfl`: 12, `nhl`: 126) equals 251, leaving a 34-record discrepancy that matches the exact count of `unscoredPredictions`. Additionally, the timestamps on recent forecasts show future dates (December 2026).\n*   **Missing Lineup/Injury Data:** The provided evidence contains no data regarding player lineups, active rosters, or injury reports. \n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The candidate prediction system has a score of zero (`scoredCandidatePredictions: 0` and `pairedSample: 0`), meaning no candidate models are successfully being evaluated alongside the baseline.\n    *   **Probability Clustering:** The baseline probabilities for the recent NHL games tightly hover around a coin flip (0.505, 0.496, 0.537, 0.456) except for one outlier at 0.657, indicating potential under-confidence or lack of strong differentiation in model outputs, though insufficient data is provided to fully assess Brier score or calibration curves."
+      "analysis": "Based on the provided evidence , here is a concise audit:\n\n* **Missing Lineup and Injury Data:** The evidence contains zero data regarding player lineups, active rosters, or injury reports. None are referenced or factored into the forecast records.\n* **Factual Inconsistencies:** There are no game scores, team names, or actual outcomes provided to cross-reference against the forecasts, meaning factual accuracy cannot be verified from the text. \n* **Calibration Issues:** \n  * *Sample & Scoring Discrepancies:* Out of 1,876 available games, only 285 pregame predictions were validated, leaving 32 unscored predictions. \n  * *Zero Candidate Progress:* The candidate prediction model has 0 scored predictions and a paired sample of 0, indicating that candidate models are entirely unevaluated.\n  * *Narrow Probability Distribution:* The recent NHL forecasts cluster tightly near a coin-flip (ranging from ~0.45 to ~0.54), with only one outlier at ~0.66, which limits the model's dynamic range unless justified by specific matchup parity."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Number of valid pre\u2011game predictions** | 285 | The system has generated 285 pre\u2011game forecasts. |\n| **Number of scored baseline predictions** | 253 |"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 285,
-    "savedFinalOutcomes": 251,
+    "savedFinalOutcomes": 253,
     "evaluationSummary": {
       "gamesAvailable": 1876,
       "validPregamePredictions": 285,
-      "scoredBaselinePredictions": 251,
+      "scoredBaselinePredictions": 253,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 34,
+      "unscoredPredictions": 32,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 113,
+        "n": 114,
         "promotionEligible": false
       },
       "nfl": {
-        "n": 12,
+        "n": 13,
         "promotionEligible": false
       },
       "nhl": {
