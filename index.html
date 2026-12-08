@@ -2379,7 +2379,7 @@ function tennisPredictionPanel(g){
  if(p?.status==='failed'||!window.CurrentscyTennis)return '<section class="score-card"><h2>Match prediction</h2><p class="muted">Verified tennis evidence unavailable.</p></section>';
  return window.CurrentscyTennis.render(p?.model,p?.report);
 }
-const matchupParlayBoards=new Map(),matchupHistoryRequests=new Map();
+const matchupParlayBoards=new Map(),matchupHistoryRequests=new Map(),parlaySettlementPoll=new Map();
 // On-demand verified game summary; no historical bulk collection.
 const liveDetailCache=new Map();
 const liveTeamSports=['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'];
@@ -2403,7 +2403,7 @@ function liveBanner(sp,g,away,home,logo,short,when){
  const status=v.final?'FINAL':stale?'LAST OBSERVED':'LIVE',time=new Date(v.observedAt).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'}),pos=v.possession===v.awayId?short(away):v.possession===v.homeId?short(home):'';
  return '<section class="game-banner cp-live-banner" aria-label="Verified game scoreboard">'+team(away,v.away,v.home)+'<div class="banner-center"><span class="cp-status'+(!v.final&&!stale?' fresh':'')+'">'+status+'</span><span class="cp-clock">'+esc(phase)+'</span>'+(clock?'<small>'+esc(clock)+'</small>':'')+'</div>'+team(home,v.home,v.away)+(!v.final&&sp==='nfl'&&(pos||v.downDistance)?'<div class="cp-situation">'+esc([pos,v.downDistance].filter(Boolean).join(' · '))+'</div>':'')+'<div class="cp-source"><span>ESPN · verified observation</span><span>'+esc(time)+' PT</span></div></section>';
 }
-setInterval(()=>{if(state.page==='game'&&liveTeamSports.includes(state.sport)&&!document.hidden)render()},30000);
+setInterval(()=>{if(state.page==='game'&&liveTeamSports.includes(state.sport)&&!document.hidden){const g=(scheduleCache[state.sport]||[]).find(x=>String(x.id)===String(state.game));if(g&&Date.parse(g.date)<=Date.now())render()}},30000);
 
 function parlayKey(sp,g){return sp+':'+g.id+':'+g.date}
 function parlayIsVisible(sp,g){return state.page==='game'&&state.sport===sp&&String(state.game)===String(g.id)&&state.tab==='Parlays'}
@@ -2426,7 +2426,7 @@ function liveLegActual(detail,p,sp){
  const metric=({receptions:['receiving','REC'],recYds:['receiving','YDS'],rushYds:['rushing','YDS'],passYds:['passing','YDS'],passCmp:['passing','C/ATT'],pts:['','PTS'],reb:['','REB'],ast:['','AST'],threes:['','3PT']})[p.metric];
  if(!metric)return null;
  for(const team of groups){if(String(team.team?.id)!==String(p.teamId))continue;for(const cat of team.statistics||[]){if(metric[0]&&String(cat.name).toLowerCase()!==metric[0])continue;const i=(cat.labels||[]).indexOf(metric[1]);if(i<0)continue;for(const row of cat.athletes||[]){if(String(row.athlete?.id)!==String(p.playerId)||row.didNotPlay||row.active===false)continue;let raw=row.stats?.[i];if(raw==null||raw==='')continue;if(['passCmp','threes'].includes(p.metric))raw=String(raw).split(/[-/]/)[0];if(!/^-?\\d+(?:\\.\\d+)?$/.test(String(raw)))continue;matches.push(Number(raw));}}}
- return matches.length===1?matches[0]:null;
+ return matches.length&&matches.every(x=>x===matches[0])?matches[0]:null;
 }
 const liveQuoteCache=new Map();
 function liveKalshiQuote(p,live,sp,g){
@@ -2437,6 +2437,12 @@ function liveKalshiQuote(p,live,sp,g){
   fetch('https://external-api.kalshi.com/trade-api/v2/markets/'+encodeURIComponent(ticker),{cache:'no-store',signal:AbortSignal.timeout(8000)}).then(r=>{if(!r.ok)throw Error('Quote unavailable');return r.json()}).then(j=>{const m=j.market,side=q.side.toLowerCase(),raw=m?.[side+'_ask_dollars'],ask=raw==null||raw===''?NaN:Number(raw),size=m?.[side+'_ask_size_fp'];if(m?.ticker!==ticker||q.eventTicker&&m.event_ticker!==q.eventTicker||!['open','active'].includes(m.status)||m.is_provisional===true||m.mve_collection_ticker||!Number.isFinite(Date.parse(m.close_time))||Date.parse(m.close_time)<=Date.now()||!Number.isFinite(ask)||ask<=0||ask>=1||size!=null&&Number(size)<=0)return;entry.value={ask,at:Date.now()}}).catch(()=>{}).finally(()=>{entry.busy=false;entry.at=Date.now();if(parlayIsVisible(sp,g))render()});
  }
  return old?.value&&Date.now()-old.value.at<=120000?old.value:null;
+}
+function refreshSavedParlaySettlement(sp,g,b){
+ const key=parlayKey(sp,g),old=parlaySettlementPoll.get(key);
+ if(!b?.board?.id||old?.busy||old&&Date.now()-old.at<120000||b.settlement?.legs?.length===b.board.legs.length&&b.settlement.legs.every(x=>['hit','miss','void'].includes(x.status)))return;
+ const entry={busy:true,at:Date.now()};parlaySettlementPoll.set(key,entry);
+ fetch('./research-ledger/matchup-decisions/results/'+sp+'/'+encodeURIComponent(g.id)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).then(rows=>{const result=Array.isArray(rows)?rows.find(x=>x.id===b.board.id):null;if(result&&matchupParlayBoards.get(key)===b){b.settlement=result;if(parlayIsVisible(sp,g))render()}}).catch(()=>{}).finally(()=>{entry.busy=false;entry.at=Date.now()});
 }
 function savedParlayLeg(p,i,q,live,sp,g){
  const actual=Number.isFinite(q?.actual)?q.actual:liveLegActual(live,p,sp),fresh=live?.observation&&Date.now()-Date.parse(live.observation.observedAt)<=90000;
@@ -2450,7 +2456,7 @@ function savedParlayLeg(p,i,q,live,sp,g){
 }
 function matchupParlaysPanel(sp,g){
  const key=parlayKey(sp.id,g),b=matchupParlayBoards.get(key);
- const closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);if(closed&&b?.status==='ready'){const board=b.board,legs=board.legs||[],grades=b.settlement?.legs||[],live=liveDetail(sp.id,g);return '<section class="panel matchup-parlays compact-legs cp-saved-legs"><h2>Saved pregame parlays · '+legs.length+'/10</h2><p class="parlay-overview">Recorded '+esc(new Date(board.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · locked after kickoff</p>'+legs.map((p,i)=>savedParlayLeg(p,i,grades.find(x=>x.key===p.key),live,sp.id,g)).join('')+'<p class="muted">Stat results, not exchange settlement. Historical comparison is not a calibrated edge. Live asks shown only when verified and available.</p><button data-parlay-retry>Refresh results</button></section>'}
+ const closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);if(closed&&b?.status==='ready'){const board=b.board,legs=board.legs||[],grades=b.settlement?.legs||[],live=liveDetail(sp.id,g);if(live?.observation.final||isCompletedGame(g))refreshSavedParlaySettlement(sp.id,g,b);return '<section class="panel matchup-parlays compact-legs cp-saved-legs"><h2>Saved pregame parlays · '+legs.length+'/10</h2><p class="parlay-overview">Recorded '+esc(new Date(board.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · locked after kickoff</p>'+legs.map((p,i)=>savedParlayLeg(p,i,grades.find(x=>x.key===p.key),live,sp.id,g)).join('')+'<p class="muted">Stat results, not exchange settlement. Historical comparison is not a calibrated edge. Live asks shown only when verified and available.</p><button data-parlay-retry>Refresh results</button></section>'}
  if(!b||b.status==='loading'){if(!b)queueMicrotask(()=>loadMatchupParlays(sp.id,g));return '<section class="panel matchup-parlays"><h2>Parlays · matchup only</h2><p class="muted" data-parlay-progress role="status">'+esc(b?.progress||'Checking player roles, recent results and exact Kalshi markets…')+'</p></section>'}
  if(b.status==='error')return '<section class="panel matchup-parlays"><h2>Parlays</h2><p>'+esc(b.error)+'</p><button data-parlay-retry>Retry</button></section>';
  const P=window.CurrentscyParlays,ranked={...b.board,priced:b.board.legs.filter(p=>p.quote).length},pct=x=>(100*x).toFixed(0),gap=x=>(x>=0?'+':'')+(x*100).toFixed(0)+' pts';
