@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T13:52:45.308239+00:00",
+  "generatedAt": "2026-12-08T14:00:34.551356+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -8,17 +8,16 @@
       "diagnostic": "Authorization denied: check Worker secret matches GitHub secret and Cloudflare Access/WAF rules"
     },
     "gemini": {
-      "status": "ok",
-      "analysis": "Based strictly  on the provided evidence, here is the concise audit:\n\n*   **Factual Inconsistencies:** The evidence shows a data mismatch between total saved forecasts (298) and the sum of sport-specific records ($\\text{NBA: } 114 + \\text{NFL: } 13 + \\text{NHL: } 127 = 254$), leaving 44 forecasts unaccounted for by sport. Additionally, the candidate model has zero scored predictions ($\\text{scoredCandidatePredictions: } 0$) and a paired sample of zero, preventing comparative evaluation.\n*   **Missing Lineup/Injury Data:** The provided evidence contains no data regarding player lineups, injuries, roster statuses, or team health metrics. \n*   **Calibration Issues:** \n    *   Zero candidate predictions have been scored, meaning model accuracy and calibration cannot be verified for the candidate algorithm. \n    *   There is a reliance on unverified baseline probabilities (e.g., exact flat probabilities like $0.75$ in `nba:401937115`, which may indicate a default fallback or uncalibrated estimate rather than a true statistical probability).\n    *   All sports are flagged as not promotion-eligible ($\\text{promotionEligible: } \\text{false}$), indicating that current sample sizes or performance thresholds have not been met."
+      "status": "error",
+      "httpStatus": 503,
+      "diagnostic": "AI quota, binding or model unavailable"
     },
     "groq": {
       "status": "error",
       "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "gemini"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 298,
