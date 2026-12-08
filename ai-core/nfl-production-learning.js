@@ -22,7 +22,7 @@ function evaluate(g,input,now){
 function apply(g,p,e,drive,config,now=Date.now()){
  const {winner}=deps();if(!winner)return p;const base=winner.assess(g,p,e,now);if(!base.winnerId||now>=ts(g.date)||!finite(ts(g.date)))return base;
  // Freeze only the inputs actually consumed by the exact existing models.
- const input={base:{awayScore:p.awayScore,homeScore:p.homeScore,rankScore:p.rankScore,winProbability:p.winProbability,margin:p.margin,reason:p.reason},evidence:winner.valid(g,e,now)?JSON.parse(JSON.stringify(e)):null,drive:drive?JSON.parse(JSON.stringify(drive)):null};
+ const input={base:{awayScore:p.awayScore,homeScore:p.homeScore,rankScore:p.rankScore,winProbability:p.winProbability,margin:p.margin,reason:p.reason,...(p.scoreIntegrity?{scoreIntegrity:{conflict:p.scoreIntegrity.conflict===true}}:{})},evidence:winner.valid(g,e,now)?JSON.parse(JSON.stringify(e)):null,drive:drive?JSON.parse(JSON.stringify(drive)):null};
  const pair=evaluate(g,input,now);if(!pair||!same(slim(base),slim(pair.base)))return base;
  const scorePolicy=pair.driveSupported?configActive(config,SCORE,now):null,rankPolicy=pair.rankSupported?configActive(config,RANK,now):null;
  const score=scorePolicy?{...base,...pair.score,modelVersion:BASE+'+'+SCORE}:base;
