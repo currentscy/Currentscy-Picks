@@ -36,7 +36,7 @@ must(inline.includes('setInterval(refreshNFLGameLearning,120000)'),'NFL game pag
 must(inline.includes('refreshNFLGameLearning();'),'NFL game page checks upon returning to foreground');
 must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
 must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
-must(inline.includes("state.tab==='Prediction'?finalPanel+")&&inline.includes("predictionFold('research','AI research & simulation details',ai+diag+method+sim)")&&inline.includes('aiFirstPanel(sp,g,p,e)'),'score-first compact forecast with accessible AI research');
+must(inline.includes("state.tab==='Prediction'?(liveDetail(sp.id,g)?.observation?.final?'':finalPanel)+")&&inline.includes("predictionFold('research','AI research & simulation details',ai+diag+method+sim)")&&inline.includes('aiFirstPanel(sp,g,p,e)'),'score-first compact forecast with accessible AI research');
 must(inline.includes('function startCurrentGameAI()'),'legacy live worker integration');
 must(inline.includes('function startResearchBridge()'),'async research re-render');
 must(inline.includes('function buildForecasts('),'baseline score fallback');
