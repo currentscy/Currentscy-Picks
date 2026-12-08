@@ -32,6 +32,7 @@ function candidate(g,p,records,driveRows,evidence,now=Date.now()){
 const PILOT='nfl-v453-controlled-score-trial-v1',PILOT_GAMES=50;
 function pilotScores(v){if(!v||![v.baselineAway,v.baselineHome,v.away,v.home].every(x=>Number.isInteger(x)&&x>=0))return null;const blend=(base,next)=>Math.max(0,Math.round(base+clamp((next-base)*.5,-7,7)));const away=blend(v.baselineAway,v.away),home=blend(v.baselineHome,v.home);return away===home?null:{away,home}}
 function applyPilot(g,p,v,report,archived,rankForMargin,assess,evidence,now=Date.now()){
+ if(p?.scoreIntegrity?.conflict||p?.nflIntelligence?.tacticalContradiction)return p;
  const kick=ts(g?.date),at=ts(report?.generatedAt),ids=['away','home'].map(side=>String(g?.competitors?.find(x=>x.homeAway===side)?.team?.id||''));
  if(!p||!ids.every(Boolean)||ids[0]===ids[1]||!f(kick)||now>=kick||!f(at)||at>now||now-at>48*3600000||report.version!==VERSION||report.pilot?.policy!==PILOT||report.pilot.state!=='trial'||!Number.isInteger(report.pilot.settled)||report.pilot.settled>=PILOT_GAMES||archived?.has(String(g.id)+'|'+new Date(kick).toISOString())||!v||v.version!==VERSION||v.active!==false||v.awayId!==ids[0]||v.homeId!==ids[1]||ts(v.kickoff)!==kick||!f(ts(v.capturedAt))||ts(v.capturedAt)>now||v.baselineAway!==p.awayScore||v.baselineHome!==p.homeScore||!Array.isArray(v.missing)||!v.features?.form?.every(x=>x.adjusted?.n>=3)||v.features.form.length!==2||typeof rankForMargin!=='function'||typeof assess!=='function')return p;
  // Unavailable optional evidence remains neutral. Explicit QB injury/availability flags block the trial for this fixture.
@@ -45,18 +46,34 @@ function applyPilot(g,p,v,report,archived,rankForMargin,assess,evidence,now=Date
 }
 // V4.5.3.4 integrity guard, independent of market prices. Limits unsupported simulation overrides.
 // This is a fixed engineering safeguard, not a calibrated or validated new predictive model.
+function driveMatchup(g,rows,now=Date.now()){
+ const kick=ts(g?.date),ids=['away','home'].map(side=>String(g?.competitors?.find(c=>c.homeAway===side)?.team?.id||''));
+ if(!f(kick)||!ids.every(Boolean)||ids[0]===ids[1]||now>=kick||!(rows instanceof Map))return null;
+ const agg=id=>{const xs=[...new Map((rows.get(id)||[]).filter(x=>f(ts(x.date))&&ts(x.date)<now&&ts(x.date)<kick&&x.gameId&&[x.possessions,x.opponentPossessions,x.points,x.allowed,x.otherPoints].every(f)&&x.possessions>=5&&x.possessions<=25&&x.opponentPossessions>=5&&x.opponentPossessions<=25&&[x.points,x.allowed,x.otherPoints].every(v=>v>=0)).map(x=>[x.gameId,x])).values()].sort((a,b)=>ts(b.date)-ts(a.date)).slice(0,5);if(xs.length<3)return null;const sum=k=>xs.reduce((a,x)=>a+x[k],0);return {n:xs.length,possessions:sum('possessions')/xs.length,opponentPossessions:sum('opponentPossessions')/xs.length,ppd:sum('points')/sum('possessions'),allowedPpd:sum('allowed')/sum('opponentPossessions'),other:sum('otherPoints')/xs.length}};
+ const [a,h]=ids.map(agg);if(!a||!h)return null;const pace=(a.possessions+a.opponentPossessions+h.possessions+h.opponentPossessions)/4;
+ return {away:pace*(.45*a.ppd+.55*h.allowedPpd)+a.other,home:pace*(.45*h.ppd+.55*a.allowedPpd)+h.other,pace,awaySample:a.n,homeSample:h.n,awayRates:a,homeRates:h};
+}
+function tacticalAdjustment(g,e,now=Date.now()){
+ const E=root.NFLWinnerEvidence||(typeof require==='function'?require('./nfl-winner-evidence.js'):null);
+ if(!E?.valid(g,e,now))return null;
+ const factors=E.factors(e).filter(x=>/sacks|pressure|coverage|run defense/i.test(x.label)&&x.sample>=3&&f(x.edge));
+ if(factors.length<2)return null;
+ const edge=clamp(mean(factors.map(x=>x.edge))*2,-2,2);
+ return {away:-edge,home:edge,factors,method:'Team-level trench and coverage proxies, not individual assignments'};
+}
 function matchupGuard(comparison,adjustments,simulation){
  const c=comparison||{},t=adjustments||{},vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
  if(!vals.every(x=>f(x)&&x>=0&&x<=80))return null;
  const base=[.45*c.awayScored+.55*c.homeAllowed,.45*c.homeScored+.55*c.awayAllowed];
  const adjustment=[t.away,t.home].map(x=>f(x)?clamp(x,-4,4):0);
- const anchor=base.map((v,i)=>Math.max(0,v+adjustment[i]));
+ const drive=t.drive,driveOK=drive&&[drive.away,drive.home].every(x=>f(x)&&x>=0&&x<=80)&&drive.awaySample>=3&&drive.homeSample>=3;
+ const anchor=base.map((v,i)=>Math.max(0,(driveOK?v*.6+[drive.away,drive.home][i]*.4:v)+adjustment[i]));
  const s=[simulation?.away,simulation?.home],available=s.every(x=>Number.isInteger(x)&&x>=0);
  const delta=available?(s[0]-s[1])-(anchor[0]-anchor[1]):null;
  const conflict=available&&(Math.abs(delta)>=14||Math.sign(s[0]-s[1])!==Math.sign(anchor[0]-anchor[1])&&Math.abs(s[0]-s[1])>=7);
  // Every forecast remains anchored to the actual opposing defense. Extreme divergence cannot select a blowout.
  const next=anchor.map((x,i)=>Math.max(0,Math.round(x+(available&&!conflict?clamp((s[i]-x)*.35,-4,4):0))));
- return {version:'nfl-v4534-integrity-guard-v1',away:next[0],home:next[1],anchor:anchor.map(x=>+x.toFixed(2)),rawSimulation:available?s:null,marginDeviation:delta,conflict,simulationWeight:available&&!conflict?.35:0,offenseWeight:.45,defenseWeight:.55,uncalibrated:true};
+ return {version:'nfl-v4534-integrity-guard-v1',away:next[0],home:next[1],anchor:anchor.map(x=>+x.toFixed(2)),rawSimulation:available?s:null,marginDeviation:delta,conflict,simulationWeight:available&&!conflict?.35:0,offenseWeight:.45,defenseWeight:.55,drive:driveOK?drive:null,tactical:t.tactical||null,uncalibrated:true};
 }
 function liveProjection(v,comparison,now=Date.now()){
  const at=ts(v?.observedAt),kick=ts(v?.kickoff),q=v?.period,match=String(v?.clock||'').match(/^(\d{1,2}):(\d\d)$/);
@@ -68,5 +85,5 @@ function liveProjection(v,comparison,now=Date.now()){
  const remaining=base.anchor.map((x,i)=>{const observed=[v.away,v.home][i]*3600/elapsed,w=elapsed/(elapsed+1800);return Math.max(0,Math.round((x*(1-w)+observed*w)*left/3600))});
  return {version:'nfl-v4534-live-pace-v1',away:v.away+remaining[0],home:v.home+remaining[1],observedAt:v.observedAt,remainingSeconds:left,method:'Current verified score and clock; observed pace shrunk toward opponent-weighted scoring rates',calibrated:false};
 }
-const api={VERSION,grade,drives,candidate,pressureAdjustment,PILOT,PILOT_GAMES,pilotScores,applyPilot,matchupGuard,liveProjection};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
+const api={VERSION,grade,drives,candidate,pressureAdjustment,PILOT,PILOT_GAMES,pilotScores,applyPilot,matchupGuard,liveProjection,driveMatchup,tacticalAdjustment};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyScore453=api;
 })(typeof window!=='undefined'?window:globalThis);
