@@ -11,6 +11,7 @@ window.NFLWinnerEvidence=require('../nfl-winner-evidence.js');
 window.CurrentscyLive450=require('../live-intelligence-v450.js');
 window.CurrentscyScore453=require('../score-research-v453.js');
 window.CurrentscySoccerEvidence=require('../soccer-evidence.js');
+window.CurrentscyMatchupRecent=require('../matchup-recent-evidence.js');
 window.CurrentscySoccerProductionLearning=require('../ai-core/soccer-production-learning.js');
 window.CurrentscyIndividualProductionLearning=require('../ai-core/individual-production-learning.js');
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
@@ -40,9 +41,9 @@ function learnedSoccerThreshold(report,scope,now){
  return t.threshold;
 }
 function buildBoard(games,forecasts,now,report=null,limit=5){
- const minRank=sport==='soccer'?learnedSoccerThreshold(report,scope,now):null;
+ const minRank=sport==='soccer'?.65:null; // New provisional baseline must not inherit old-model learned thresholds.
  const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner&&(minRank===null||forecasts[g.id].rankScore>=minRank)),forecasts,now,sport,limit);
- return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.14',selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
+ return {day,scope,...(sport==='soccer'?{modelVersion:'soccer-v4.2.14+bounded-rest-defense-v1',selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
