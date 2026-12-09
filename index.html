@@ -455,6 +455,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./upset-ui.js?v=phase5-market"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/tactical-intelligence.js?v=430"></script>
+<script src="./historical-player-research.js"></script>
 <script src="./tactical-intelligence-ui.js?v=442"></script>
 <script src="./ai-core/probability-calibration.js?v=440"></script>
 <script src="./calibration-ui.js?v=451"></script><script src="./provider-verification-ui.js?v=452"></script><script src="./workload-standard-ui.js?v=449"></script><script src="./matchup-recent-evidence.js?v=4410"></script>
@@ -1746,20 +1747,28 @@ const playerLogsCache={};
 async function loadPlayerLogs(sportId,gameId){
  if(!['nfl','ncaa','nba','ncaab','soccer','nhl'].includes(sportId))return;
  const key=sportId+':'+gameId;
- if(playerLogsCache[key]?.status==='loading'||playerLogsCache[key]?.status==='ready'&&playerLogsCache[key].teams?.some(t=>t.athletes.length))return;
- playerLogsCache[key]={status:'loading'};
  const g=(scheduleCache[sportId]||[]).find(x=>String(x.id)===String(gameId));
+ const researchPath=sportId==='soccer'&&/^soccer\/[a-z0-9.]+$/.test(g?.sourcePath||'')?g.sourcePath:adapters[sportId];
+ const researchScope=sportId==='soccer'&&/^soccer\/[a-z0-9.]+$/.test(researchPath||'')?'soccer:'+researchPath.split('/')[1]:sportId==='nhl'?'nhl':null;
+ const previous=playerLogsCache[key],researchKickoff=g?.date;
+ const matchesResearch=!researchScope||previous?.researchScope===researchScope&&previous?.researchKickoff===researchKickoff;
+ if(matchesResearch&&(previous?.status==='loading'||previous?.status==='ready'&&previous.teams?.some(t=>t.athletes.length)))return;
+ const request={status:'loading',researchScope,researchKickoff,researchGameId:String(gameId)};playerLogsCache[key]=request;
  if(!g){playerLogsCache[key]={status:'error',message:'Game schedule unavailable'};return}
+ const urlFor=path=>researchScope?'https://site.api.espn.com/apis/site/v2/sports/'+researchPath+'/'+path:evidenceUrl(sportId,path);
+ // A head-to-head historical match can occur in both teams' schedules. Reuse its
+ // successful summary within this request only; a failed shared request may retry.
+ const summaryRequests=new Map(),summaryFor=url=>{if(!researchScope)return evidenceJSON(url);if(summaryRequests.has(url))return summaryRequests.get(url).catch(()=>evidenceJSON(url));const pending=evidenceJSON(url);summaryRequests.set(url,pending);return pending};
  try{
   const kickoff=new Date(g.date);
   const dateCode=d=>d.toISOString().slice(0,10).replace(/-/g,'');
   const seasonYear=kickoff.getMonth()<6?kickoff.getFullYear()-1:kickoff.getFullYear();
   const start=['soccer','nhl'].includes(sportId)?new Date(kickoff.getTime()-120*86400000):new Date(Date.UTC(seasonYear,['nfl','ncaa'].includes(sportId)?(sportId==='ncaa'?7:8):(sportId==='nba'?9:10),1));
-  const scoreboardPromise=evidenceJSON(evidenceUrl(sportId,'scoreboard?dates='+dateCode(start)+'-'+dateCode(kickoff)+'&limit=500')).catch(()=>({events:[]}));
+  const scoreboardPromise=evidenceJSON(urlFor('scoreboard?dates='+dateCode(start)+'-'+dateCode(kickoff)+'&limit=500')).catch(()=>({events:[]}));
   const scoreboard=await scoreboardPromise;
   const teamResults=await Promise.all(gameTeams(g).map(async c=>{
    const id=String(c.team.id),team=c.team.displayName;
-   const teamSchedule=await evidenceJSON(evidenceUrl(sportId,'teams/'+encodeURIComponent(id)+'/schedule')).catch(()=>({events:[]}));
+   const teamSchedule=await evidenceJSON(urlFor('teams/'+encodeURIComponent(id)+'/schedule')).catch(()=>({events:[]}));
    const all=[...(teamSchedule.events||[]),...(scoreboard.events||[])];
    const unique=new Map();
    for(const ev of all){
@@ -1771,9 +1780,10 @@ async function loadPlayerLogs(sportId,gameId){
    const past=[...unique.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).filter(ev=>new Date(ev.date)>=start).slice(0,['nfl','ncaa'].includes(sportId)?18:24);
    const records=await Promise.all(past.map(async ev=>{
     try{
-     const sum=await evidenceJSON(evidenceUrl(sportId,'summary?event='+encodeURIComponent(ev.id)));
+     const sum=await summaryFor(urlFor('summary?event='+encodeURIComponent(ev.id)));
      const section=(sum.boxscore?.players||[]).find(x=>String(x.team?.id)===id);
-     return section?{date:ev.date,sections:section.statistics||[]}:null;
+     let research=null;if(researchScope&&window.CurrentscyHistoricalPlayerResearch)try{research=window.CurrentscyHistoricalPlayerResearch.readGame(researchScope,ev,sum,id,Math.min(Date.now(),kickoff.getTime()))}catch(_){/* existing raw box scores remain available */}
+     return section?{date:ev.date,sections:section.statistics||[],research}:research?{date:ev.date,sections:[],research,rawUnavailable:true}:null;
     }catch{return null}
    }));
    const athletes=new Map();
@@ -1789,10 +1799,10 @@ async function loadPlayerLogs(sportId,gameId){
      athletes.set(athlete.id,athlete);
     }
    }
-   return {team,scheduledSamples:past.length,loadedSamples:records.filter(Boolean).length,athletes:[...athletes.values()]};
+   return {team,teamId:id,scheduledSamples:past.length,loadedSamples:records.filter(r=>r&&!r.rawUnavailable).length,athletes:[...athletes.values()],research:records.flatMap(r=>r?.research?[r.research]:[])};
   }));
-  playerLogsCache[key]={status:'ready',teams:teamResults};
- }catch(err){playerLogsCache[key]={status:'error',message:String(err.message||err)}}
+  if(playerLogsCache[key]!==request)return;playerLogsCache[key]={...request,status:'ready',teams:teamResults};
+ }catch(err){if(playerLogsCache[key]!==request)return;playerLogsCache[key]={...request,status:'error',message:String(err.message||err)}}
  if(state.sport===sportId&&(state.page==='game'&&state.game===gameId||state.page==='sport'&&state.sportTab==='Player Picks'))render();
 }
 const footballSort={};
@@ -2578,7 +2588,7 @@ function gamePage(){
  const final=e?.finalScore,finalAway=final?.find(c=>c.homeAway==='away'),finalHome=final?.find(c=>c.homeAway==='home');
  const finalPanel=finalAway&&finalHome?'<section class="score-card v329-score"><h2>Final score · verified game result</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(finalAway.score)+'</strong></div><div class="v329-total"><small>Final</small><b>'+esc(finalAway.score+finalHome.score)+'</b></div><div class="v329-scoreteam"><strong>'+esc(finalHome.score)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">'+esc(finalAway.score===finalHome.score?'Draw':'Winner: '+(finalAway.score>finalHome.score?name(away):name(home)))+'</div></section>':'';
  if(!tabs.includes(state.tab))state.tab='Prediction';
- const detail=state.tab==='Postgame'?window.CurrentscyPostgame.game(sp,g):state.tab==='Parlays'&&['nfl','nba'].includes(sp.id)?matchupParlaysPanel(sp,g):sp.id==='tennis'?tennisPredictionPanel(g)+(state.tab==='Prediction'?predictionRecentForm(sp,g):''):state.tab==='Prediction'&&sp.id==='ufc'?ufcFightPanel(g,away,home)+predictionRecentForm(sp,g):state.tab==='Prediction'?(liveDetail(sp.id,g)?.observation?.final?'':finalPanel)+(p?'<section class="score-card v329-score"><h2>'+(p.archived?'Saved pregame score':'Projected score · provisional')+'</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(p.awayScore)+'</strong></div><div class="v329-total"><small>Projected total</small><b>'+esc(p.awayScore+p.homeScore)+'</b></div><div class="v329-scoreteam"> <strong>'+esc(p.homeScore)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>'+(started?'Pregame prediction':'Projected score')+'</h2><p>'+(!archive||archive.status==='loading'?'Checking saved prediction…':started?'No verified saved pregame score for this fixture.':!predictionCache[sp.id]?'Calculating from completed games…':'Insufficient verified completed games for a projection.')+'</p></section>') +predictionRecentForm(sp,g)+predictionExtras(sp,g,p,e):state.tab==='Matchup'&&sp.id==='ufc'?ufcMatchupPanel(g,away,home):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.trends(g,soccerLeague):'')+technicalDetails(p,e,sp,g):state.tab==='Players'?(sp.id==='soccer'?(((window.SoccerLiveLearning&&window.SoccerLiveLearning.players(g,soccerLeague))||'<section class="panel">Goal and assist evidence is loading or unavailable for this matchup.</section>')+'<details class="panel"><summary>Recent player box scores</summary>'+gameEvidencePanel(sp,g)+'</details>'):'<section class="panel evidence-panel"><h2>Player statistics</h2>'+gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>';
+ const detail=state.tab==='Postgame'?window.CurrentscyPostgame.game(sp,g):state.tab==='Parlays'&&['nfl','nba'].includes(sp.id)?matchupParlaysPanel(sp,g):sp.id==='tennis'?tennisPredictionPanel(g)+(state.tab==='Prediction'?predictionRecentForm(sp,g):''):state.tab==='Prediction'&&sp.id==='ufc'?ufcFightPanel(g,away,home)+predictionRecentForm(sp,g):state.tab==='Prediction'?(liveDetail(sp.id,g)?.observation?.final?'':finalPanel)+(p?'<section class="score-card v329-score"><h2>'+(p.archived?'Saved pregame score':'Projected score · provisional')+'</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(p.awayScore)+'</strong></div><div class="v329-total"><small>Projected total</small><b>'+esc(p.awayScore+p.homeScore)+'</b></div><div class="v329-scoreteam"> <strong>'+esc(p.homeScore)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">Projected winner: <strong>'+esc(p.winner)+'</strong></div></section>':'<section class="score-card"><h2>'+(started?'Pregame prediction':'Projected score')+'</h2><p>'+(!archive||archive.status==='loading'?'Checking saved prediction…':started?'No verified saved pregame score for this fixture.':!predictionCache[sp.id]?'Calculating from completed games…':'Insufficient verified completed games for a projection.')+'</p></section>') +predictionRecentForm(sp,g)+predictionExtras(sp,g,p,e):state.tab==='Matchup'&&sp.id==='ufc'?ufcMatchupPanel(g,away,home):state.tab==='Matchup'?matchupCompact(sp,g,p,e)+(sp.id==='soccer'&&window.SoccerLiveLearning?window.SoccerLiveLearning.trends(g,soccerLeague):'')+technicalDetails(p,e,sp,g):state.tab==='Players'?(sp.id==='soccer'?(((window.SoccerLiveLearning&&window.SoccerLiveLearning.players(g,soccerLeague))||'<section class="panel">Goal and assist evidence is loading or unavailable for this matchup.</section>')+playerPicksSection(sp,g)+'<details class="panel"><summary>Recent player box scores</summary>'+gameEvidencePanel(sp,g)+'</details>'):'<section class="panel evidence-panel"><h2>Player statistics</h2>'+gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)):'<section class="panel evidence-panel"><h2>'+esc(state.tab)+'</h2>'+gameEvidencePanel(sp,g)+'</section>';
  return '<div class="game-layout'+(sp.id==='tennis'?' tennis-game':'')+(state.tab==='Prediction'||sp.id==='tennis'?' compact-prediction':'')+'" style="--away-color:'+color(away)+';--home-color:'+color(home)+'"><button class="game-back" data-sport="'+sp.id+'">‹ <span>All '+esc(sp.name)+' Games</span></button>'+liveBanner(sp.id,g,away,home,logo,short,when)+''+(tabs.length===1?'':'<div class="game-tabs'+(tabs.length===5?' five-game-tabs':'')+'" role="tablist" aria-label="Game details">'+tabs.map(t=>'<button role="tab" aria-selected="'+(state.tab===t)+'" data-tab="'+t+'" class="'+(state.tab===t?'active':'')+'">'+(sp.id==='ufc'&&t==='Prediction'?'Fight':t)+'</button>').join('')+'</div>')+(state.tab==='Prediction'&&window.CurrentscyCalibrationUI?window.CurrentscyCalibrationUI.game(sp.id,g,sp.id==='soccer'?soccerLeague:null,()=>{if(state.page==='game'&&state.sport===sp.id&&String(state.game)===String(g.id)&&state.tab==='Prediction')render()}):'') +detail+((state.tab==='Matchup'||sp.id==='tennis'&&state.tab==='Prediction')&&window.CurrentscyTacticalUI?window.CurrentscyTacticalUI.disclosure():'')+'</div>';
 }
 function nflTouchdownPanel(sp,g){
@@ -2606,6 +2616,10 @@ function nflTouchdownPanel(sp,g){
   body+'<p class="v328-note">These are observed scoring frequencies, not calibrated touchdown probabilities. First-TD picks require verified play-by-play scoring order; season touchdown totals alone cannot identify the first scorer.</p></section>';
 }
 function playerPicksSection(sp,g){
+ if(['soccer','nhl'].includes(sp.id)&&window.CurrentscyHistoricalPlayerResearch&&typeof playerLogsCache!=='undefined'){
+  const scope=sp.id==='soccer'?'soccer:'+(String(g.sourcePath||'').startsWith('soccer/')?g.sourcePath.split('/')[1]:soccerLeague):'nhl';
+  return window.CurrentscyHistoricalPlayerResearch.render(playerLogsCache[sp.id+':'+g.id],scope,g);
+ }
  if(sp.id==='ncaa'||sp.id==='ncaab'||sp.id==='soccer')return '';
  const supported=['nfl','nba'].includes(sp.id);
  return '<section class="panel picks-panel"><h2>Player projection watchlist</h2>'+
