@@ -20,7 +20,7 @@ if(groqKey){
  const headers={Authorization:'Bearer '+groqKey,'Content-Type':'application/json'};
  const models=await checked('https://api.groq.com/openai/v1/models',headers);
  const ids=Array.isArray(models.body?.data)?models.body.data.map(x=>String(x.id)):[];
- const requested=process.env.GROQ_MODEL||'llama-3.1-8b-instant';
+ const requested=process.env.GROQ_MODEL||'openai/gpt-oss-20b';
  result.groq={modelListStatus:statusOnly(models),modelRequested:requested,
   requestedModelAvailable:ids.includes(requested),
   availablePreferredModels:ids.filter(x=>/llama-3.1-8b-instant|gpt-oss-20b|llama-3.3-70b-versatile/i.test(x)).slice(0,8)};
@@ -48,7 +48,7 @@ if(geminiKey){
  }
  const options=list.filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent'))
   .map(x=>String(x.name||'').replace('models/',''));
- const original=process.env.GEMINI_MODEL||'gemini-2.5-flash-lite';
+ const original=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
  const preferred=['gemini-3.5-flash-lite','gemini-3.8-flash','gemini-3.5-flash','gemini-3.6-flash'];
  result.gemini={modelListStatus:statusOnly(models),modelRequested:original,
   requestedModelAvailable:options.includes(original),
@@ -56,7 +56,7 @@ if(geminiKey){
   listedModelCount:options.length};
  if(models.status===200){
   result.gemini.generationAttempts=[];
-  const variants=[...preferred,original].filter((x,i,a)=>options.includes(x)&&a.indexOf(x)===i).slice(0,4);
+  const variants=[original,...preferred].filter((x,i,a)=>options.includes(x)&&a.indexOf(x)===i).slice(0,4);
   for(const candidate of variants){
    const verify=await checked('https://generativelanguage.googleapis.com/v1beta/models/'+candidate+':generateContent',headers,'POST',{
     contents:[{parts:[{text:'Reply with OK only.'}]}],
@@ -70,7 +70,7 @@ if(geminiKey){
       verify.status===429?'quota_or_rate_limit':
       verify.status===403?'permission_restricted':null};
    result.gemini.generationAttempts.push(attempt);
-   if(attempt.answerPresent)break;
+   if(attempt.answerPresent||[429,503].includes(verify.status))break;
   }
  }
  }else result.gemini={status:'not-configured-in-actions'};

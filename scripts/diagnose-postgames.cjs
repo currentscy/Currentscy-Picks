@@ -62,7 +62,7 @@ async function main(){
  const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();
  for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
  const recovery=['1','true'].includes(process.env.DIAGNOSIS_RECOVERY),limit=recovery?400:160,aiLimit=recovery?48:18,deadline=now+(recovery?19:10)*60000,evidenceDeadline=now+(recovery?10:5)*60000;
- const summaries=new Map(),session=D.providerSession(records,now),files=new Map(),packetCache=new Map();
+ const summaries=new Map(),session=D.mergeProviderCooldowns(D.providerSession(records,now),A.read(path.join(root,'ai/game-reviews.json'),{}).providerCooldowns,now),files=new Map(),packetCache=new Map();
  for(const d of records)if(d.evidencePacketKey&&d.verifiedSummary&&Array.isArray(d.evidencePacketRows))packetCache.set(d.evidencePacketKey,{verifiedSummary:true,rows:d.evidencePacketRows});
  let reviewed=0,attempts=0,providerFailures=0,initialProcessed=0,reviewProcessed=0,quotaSkipped=0,repaired=0,repairAttempts=0,packetCacheHits=0;const reviewAllocation={miss:0,hit:0,topMiss:0,playerLegMiss:0,otherMiss:0};
  const persist=(p,r,packet,review)=>{const d=D.record(p,r,packet,review,Date.now()),file=path.join(dir,'records',A.scopePath(p.scope),A.dateKey(p.kickoff)+'.json');if(packet.verifiedSummary&&review.status!=='reviewed'&&D.requiresAI(p,r)&&!cachedPacket(packetCache,p,r)){const key=packetKey(p,r);d.evidencePacketKey=key;d.evidencePacketRows=packet.rows;packetCache.set(key,packet)}if(!files.has(file))files.set(file,A.read(file,[]));files.get(file).push(d);records.push(d);prior.set(p.id,d)};

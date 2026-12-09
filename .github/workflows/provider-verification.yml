@@ -1,4 +1,4 @@
-name: V4.5.2 sports and API connection verification
+name: Foundation provider and API verification
 on:
   push:
     branches: [main]
@@ -37,6 +37,8 @@ jobs:
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
           PUBLISH_PROVIDER_DIAGNOSTICS: 'true'
         run: node scripts/ai-provider-diagnostics.mjs
       - run: node scripts/provider-verification.cjs

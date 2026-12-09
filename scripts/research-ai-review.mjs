@@ -11,6 +11,7 @@ import {readFileSync,writeFileSync,mkdirSync,appendFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const soccerResearch=createRequire(import.meta.url)('../soccer-research.js');
+const D=createRequire(import.meta.url)('./postgame-diagnosis.cjs');
 const PREFIX='research-ledger/';
 const INPUTS={
  history:PREFIX+'unified-events.json',slate:PREFIX+'stage2/latest.json',
@@ -155,20 +156,23 @@ function sanitizeAI(value){
  if(keys.some(k=>typeof value[k]!=='string'||!value[k].trim()||value[k].length>500))return null;
  return {scenario:value.scenario,...Object.fromEntries(keys.map(k=>[k,value[k].replace(/[\u0000-\u001f<>]/g,' ').slice(0,260)]))};
 }
-async function fetchJSON(url,options){
- for(let attempt=0;attempt<3;attempt++){
-  const c=new AbortController(),timeout=setTimeout(()=>c.abort(),22000);
-  try{
-   const response=await fetch(url,{...options,signal:c.signal});
-   if(response.ok)return await response.json();
-   if(![429,500,502,503,504].includes(response.status)||attempt===2)
-    throw Error('provider HTTP '+response.status);
-  }finally{clearTimeout(timeout)}
-  await new Promise(resolve=>setTimeout(resolve,700*(attempt+1)));
- }
- throw Error('provider temporarily unavailable');
+// Existing postgame provider circuit is the authoritative cooldown policy.
+// Calls, not just successful answers, consume the pregame budget.
+function pregameBudget(report,now=Date.now()){
+ const age=now-Date.parse(report?.generatedAt),misses=report?.progress?.pendingMissAI;
+ return Number.isFinite(age)&&age>=0&&age<=90*60000&&Number.isInteger(misses)&&misses===0?20:4;
 }
-async function gemini(evidence){
+function callCount(session){return Object.values(session.calls).reduce((n,x)=>n+x,0)}
+async function fetchJSON(url,options,provider,session,fetcher=fetch){
+ if((session.cooldowns[provider]||0)>Date.now())throw Error('provider cooldown');
+ if(callCount(session)>=session.budget)throw Error('pregame provider budget exhausted');
+ session.calls[provider]=(session.calls[provider]||0)+1;
+ const response=await fetcher(url,{...options,signal:AbortSignal.timeout(12000)});
+ if(response.ok)return response.json();
+ if(response.status===429||response.status===503)session.cooldowns[provider]=D.retryDelay(response,Date.now());
+ throw Error('provider HTTP '+response.status);
+}
+async function gemini(evidence,session){
  const key=process.env.GEMINI_API_KEY;
  if(!key)return null;
  const m=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
@@ -178,12 +182,12 @@ async function gemini(evidence){
   body:JSON.stringify({systemInstruction:{parts:[{text:system+'\n'+sportGuidance(evidence.sport)}]},
    contents:[{role:'user',parts:[{text:JSON.stringify(evidence)}]}],
    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:1300}})
- });
- const content=(r.candidates?.[0]?.content?.parts||[]).map(x=>x.text||'').join('');
+ },'Gemini',session);
+ const content=(r.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
  let parsed;try{parsed=JSON.parse(content)}catch{return null}
  return sanitizeAI(parsed);
 }
-async function groq(evidence){
+async function groq(evidence,session){
  const key=process.env.GROQ_API_KEY;
  if(!key)return null;
  const base={model:process.env.GROQ_MODEL||'openai/gpt-oss-20b',
@@ -196,7 +200,7 @@ async function groq(evidence){
    response=await fetchJSON('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
     body:JSON.stringify(structured?{...base,response_format:{type:'json_object'}}:base)
-   });
+   },'Groq',session);
   }catch(err){
    if(structured&&String(err.message||'').includes('400'))continue;
    throw err;
@@ -210,9 +214,10 @@ async function groq(evidence){
  }
  return null;
 }
-async function reviewEvidence(evidence){
+async function reviewEvidence(evidence,session){
  for(const [provider,fn] of [['Gemini',gemini],['Groq',groq]]){
-  try{const analysis=await fn(evidence);if(analysis)return {provider,analysis}}catch(e){
+  if((session.cooldowns[provider]||0)>Date.now()||callCount(session)>=session.budget)continue;
+  try{const analysis=await fn(evidence,session);if(analysis)return {provider,analysis}}catch(e){
    console.log('AI review provider '+provider+' unavailable ('+String(e.message||'').replace(/[^a-zA-Z0-9 \-]/g,'').slice(0,65)+')');
   }
  }
@@ -232,14 +237,16 @@ async function run(now=Date.now()){
  });
  const existing=new Map((before.reviews||[]).filter(x=>x?.gameKey&&x?.hash&&x.status==='reviewed')
   .map(x=>[x.gameKey+':'+x.hash,x]));
- const reviewed=[],limit=20;
+ const diagnosis=read(PREFIX+'postgame-diagnosis/report.json',{}),session=D.providerSession([],now);
+ D.mergeProviderCooldowns(session,diagnosis.recovery?.providerCooldowns,now);D.mergeProviderCooldowns(session,before.providerCooldowns,now);session.budget=pregameBudget(diagnosis,now);
+ const reviewed=[],limit=session.budget;
  let newReviews=0;
  for(const p of pool){
   const cache=existing.get(p.evidence.gameKey+':'+p.hash);
   if(cache){reviewed.push(cache);continue}
-  if(newReviews>=limit)continue;
+  if(newReviews>=limit||callCount(session)>=limit||!D.providerReady(session))continue;
   newReviews++;
-  const answer=await reviewEvidence(p.evidence);
+  const answer=await reviewEvidence(p.evidence,session);
   reviewed.push({gameKey:p.evidence.gameKey,gameId:p.evidence.gameId,
    kickoff:p.evidence.kickoff,sport:p.evidence.sport,hash:p.hash,
    reviewedAt:new Date().toISOString(),provider:answer?.provider||null,
@@ -255,7 +262,8 @@ async function run(now=Date.now()){
    reviewed.push(v);seen.add(v.gameKey+':'+v.hash);
   }
  }
- const unchanged=newReviews===0&&before.version==='V4.0.0'&&
+ const providerCooldowns=Object.fromEntries(Object.entries(session.cooldowns).filter(([,v])=>v>Date.now()).map(([k,v])=>[k,new Date(v).toISOString()]));
+ const unchanged=newReviews===0&&before.version==='V4.0.0'&&before.providerBudget===session.budget&&JSON.stringify(before.providerCooldowns||{})===JSON.stringify(providerCooldowns)&&
   before.eligibleGames===pool.length&&
   !(before.reviews||[]).some(x=>x.status!=='reviewed'&&Date.parse(x.kickoff)>now);
  if(unchanged){
@@ -268,7 +276,7 @@ async function run(now=Date.now()){
   generatedAt:new Date().toISOString(),
   method:'evidence-checked-github-actions-ai-5w',
   modelTrainingMode:'shadow-only',independentVerification:false,
-  newReviewsAttempted:newReviews,eligibleGames:pool.length,
+  newReviewsAttempted:newReviews,providerBudget:session.budget,providerCalls:session.calls,providerCooldowns,eligibleGames:pool.length,
   successfulAIReviews:reviewed.filter(x=>x.status==='reviewed').length,
   providersUsed:[...new Set(reviewed.map(x=>x.provider).filter(Boolean))],
   reviews:reviewed.slice(0,100)};
@@ -284,4 +292,4 @@ if(process.argv[1]?.endsWith('research-ai-review.mjs'))run().catch(e=>{
  console.error('Research AI batch could not be completed: '+String(e.message||e).slice(0,160));
  process.exitCode=1;
 });
-export {recentGames,gameEvidence,sanitizeAI,run};
+export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON};

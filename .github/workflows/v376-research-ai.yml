@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - 'scripts/research-ai-review.mjs'
+      - 'scripts/postgame-diagnosis.cjs'
       - 'ai-core/**'
       - 'scripts/ai-shadow-evaluation.mjs'
       - 'scripts/ai-shadow-evaluation.test.mjs'
@@ -74,6 +75,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
         run: node scripts/research-ai-review.mjs
       - name: Package full V4.0.0 repository snapshot
         if: steps.ai_reviews.outputs.changed == 'true' || github.event_name == 'push'

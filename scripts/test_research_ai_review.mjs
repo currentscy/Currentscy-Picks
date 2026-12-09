@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gameEvidence,recentGames,sanitizeAI} from './research-ai-review.mjs';
+import {gameEvidence,recentGames,sanitizeAI,pregameBudget,fetchJSON} from './research-ai-review.mjs';
 const now=Date.parse('2026-12-04T18:00:00Z');
 const game={sport:'nfl',source:{eventId:'401222333',url:'https://site.api.espn.com/game'},
  gameKey:'nfl:401222333',start:'2026-12-06T18:00:00Z',
@@ -114,3 +114,6 @@ test('structured AI reviews require every 5W plus risk/limitations and valid sce
  assert.equal(sanitizeAI({...answer,missing:undefined}),null);
  assert.equal(sanitizeAI({...answer,scenario:'90%'}),null);
 });
+
+test('pregame quota is reduced for unreviewed misses or stale diagnosis, restored for fresh cleared backlog',()=>{const report={generatedAt:new Date(now).toISOString(),progress:{pendingMissAI:1}};assert.equal(pregameBudget(report,now),4);assert.equal(pregameBudget({...report,progress:{pendingMissAI:0}},now),20);assert.equal(pregameBudget({...report,progress:{pendingMissAI:0}},now+91*60000),4);assert.equal(pregameBudget({},now),4);assert.equal(pregameBudget({...report,generatedAt:new Date(now+1000).toISOString(),progress:{pendingMissAI:0}},now),4)});
+test('rate limited pregame provider immediately enters shared cooldown and all attempts count toward budget',async()=>{const session={calls:{},cooldowns:{},budget:2};let calls=0;const f=async()=>{calls++;return {ok:false,status:429,headers:{get:()=> '3600'}}};await assert.rejects(fetchJSON('https://example.com',{},'Groq',session,f),/429/);assert.equal(calls,1);assert.ok(session.cooldowns.Groq>Date.now()+3500000);await assert.rejects(fetchJSON('https://example.com',{},'Groq',session,f),/cooldown/);const good=async()=>{calls++;return {ok:true,json:async()=>({ok:true})}};assert.deepEqual(await fetchJSON('https://example.com',{},'Gemini',session,good),{ok:true});await assert.rejects(fetchJSON('https://example.com',{},'Gemini',session,good),/budget/);assert.equal(calls,2)});
