@@ -14,7 +14,8 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: currentscy-research-write
+  # Isolate soccer collection from Stage 1's pending-run queue; the shared publisher reconciles concurrent writes.
+  group: currentscy-soccer-live-collection
   cancel-in-progress: false
 jobs:
   collect:

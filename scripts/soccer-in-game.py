@@ -28,7 +28,11 @@ def read(path,default):
  except (OSError,ValueError):return default
 def write(path,data):
  p=ROOT/path;p.parent.mkdir(parents=True,exist_ok=True)
- b=json.dumps(data,indent=2,sort_keys=True,ensure_ascii=False)+"\n"
+ # Match the canonical ledger publisher for immutable soccer archives.
+ compact=path in {"live/soccer-snapshots.json","live/soccer-forecasts.json",
+                  "live/soccer-games.json","live/soccer-outcomes.json"}
+ b=(json.dumps(data,separators=(",",":"),sort_keys=True,ensure_ascii=False) if compact
+    else json.dumps(data,indent=2,sort_keys=True,ensure_ascii=False))+"\n"
  if p.exists() and p.read_text()==b:return False
  t=p.with_suffix(".tmp");t.write_text(b);t.replace(p);return True
 def fetch(url):

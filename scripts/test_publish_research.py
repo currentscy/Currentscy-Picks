@@ -172,3 +172,20 @@ class CompactPredictionLedgerTests(unittest.TestCase):
   b={"forecastId":"b","trace":{"factor":0.2}}
   result,_=merged("live/nfl-forecasts.json",[dict(a,trace={}),b],[a])
   self.assertEqual(result,[a,b])
+
+ def test_soccer_compact_archives_preserve_records_and_original_identity(self):
+  for name,key in (("snapshots","snapshotId"),("forecasts","forecastId"),("games","gameKey"),("outcomes","forecastId")):
+   with self.subTest(archive=name):
+    file="live/soccer-"+name+".json"
+    first={key:"original","evidence":{"note":"keep spaces","value":0.75}}
+    new={key:"new","evidence":{"events":["red card"]}}
+    old=(json.dumps([first],indent=2)+"\n").encode()
+    for remote in (None,old):
+     compact,_=publisher.reconcile(file,old,remote)
+     self.assertEqual(json.loads(compact),[first])
+     self.assertLess(len(compact),len(old))
+    incoming=raw([{**first,"evidence":{}},new])
+    compact,reason=publisher.reconcile(file,incoming,old)
+    self.assertEqual(reason,"merged-immutable")
+    self.assertEqual(json.loads(compact),[first,new])
+    self.assertEqual(compact,(json.dumps([first,new],separators=(",",":"),ensure_ascii=False)+"\n").encode())
