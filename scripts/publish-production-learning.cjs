@@ -1,3 +1,68 @@
-const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),L=require('./production-learning.cjs');
-function scan(folder){if(!fs.existsSync(folder))return [];return fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]).filter(Boolean)}
-const file=path.join(__dirname,'../research-ledger/stabilization/production-policy.json'),report=L.evaluate(scan(path.join(A.root,'predictions')),scan(path.join(A.root,'results')),A.read(file,null),Date.now());A.write(file,report);console.log(JSON.stringify({adapter:report.adapter,activeScopes:report.activeScopes,scopes:Object.fromEntries(Object.entries(report.scopes).map(([k,v])=>[k,{state:v.state,train:v.validation.train,holdout:v.validation.holdout}]))}));
+/* Canonical production/selection policy publisher; separate model validation is retained. */
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs');
+const scopes=Object.freeze(['production','nfl','ncaa','soccer','individual','selection']);
+const defaults=()=>({auditRoot:A.root,dir:path.join(__dirname,'../research-ledger/stabilization'),read:A.read,write:A.write,clock:Date.now,log:console.log});
+
+// Lazy shared archive traversal. Preserve each legacy directory's ordering,
+// one-level JSON array flattening, missing-file fallback and filtering rules.
+function archiveReader(read=A.read){
+ const cache=new Map();
+ function scan(folder){
+  const key=path.resolve(folder);if(cache.has(key))return cache.get(key).slice();
+  const rows=fs.existsSync(key)?fs.readdirSync(key,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(key,x.name)):x.name.endsWith('.json')?read(path.join(key,x.name),[]):[]):[];
+  cache.set(key,rows);return rows.slice();
+ }
+ return scan;
+}
+function publish(requested=scopes,options={}){
+ const {auditRoot,dir,read,write,clock,log}={...defaults(),...options};
+ if(!Array.isArray(requested)||!requested.length||requested.some(s=>!scopes.includes(s)))throw Error('Unknown learning publisher scope');
+ const scan=archiveReader(read),all=k=>scan(path.join(auditRoot,k)),only=(k,s)=>scan(path.join(auditRoot,k,s)),multi=(k,ss)=>ss.flatMap(s=>only(k,s)),load=(p,d=null)=>read(path.join(dir,p),d);
+ const reports={};
+ for(const s of scopes.filter(s=>requested.includes(s))){
+  let file,report,summary;
+  switch(s){
+   case 'production':{
+    file='production-policy.json';const L=require('./production-learning.cjs');
+    report=L.evaluate(all('predictions').filter(Boolean),all('results').filter(Boolean),load(file),clock());
+    summary={adapter:report.adapter,activeScopes:report.activeScopes,scopes:Object.fromEntries(Object.entries(report.scopes).map(([k,v])=>[k,{state:v.state,train:v.validation.train,holdout:v.validation.holdout}]))};break;
+   }
+   case 'nfl':{
+    file='nfl-policy.json';const L=require('./nfl-production-learning.cjs');
+    report=L.report(all('predictions'),all('results'),load('nfl-weeks.json',[]),load(file),clock());
+    summary={adapter:report.adapter,scoreComparisons:report.scoreComparisons,weeklyCaptures:report.weeklyCaptures,settledWeeks:report.settledWeeks,active:report.activePolicies};break;
+   }
+   case 'ncaa':{
+    file='ncaa-policy.json';const L=require('./ncaa-production-learning.cjs');
+    report=L.report(only('predictions','ncaa'),only('results','ncaa'),load(file),clock());
+    summary={adapter:report.adapter,comparisons:report.comparisons,activePolicies:report.activePolicies};break;
+   }
+   case 'soccer':{
+    file='soccer-policy.json';const L=require('./soccer-production-learning.cjs'),M=require('../ai-core/soccer-production-learning.js'),ss=M.leagues.map(k=>'soccer-'+k);
+    report=L.report(multi('predictions',ss),multi('results',ss),load(file),clock());
+    summary={adapter:report.adapter,comparisons:report.comparisons,activeLeagues:report.activeLeagues};break;
+   }
+   case 'individual':{
+    file='individual-policy.json';const L=require('./individual-production-learning.cjs');
+    report=L.report(multi('predictions',['tennis','ufc']),multi('results',['tennis','ufc']),load(file),clock());
+    summary={adapter:report.adapter,comparisons:report.comparisons,activeProfiles:report.activeProfiles};break;
+   }
+   case 'selection':{
+    file='selection-report.json';const L=require('./selection-learning.cjs');
+    report=L.report(scan(path.join(dir,'selection-captures')).filter(Boolean),all('predictions').filter(Boolean),all('results').filter(Boolean),clock(),load(file));
+    summary={groups:report.groups,active:report.active};break;
+   }
+  }
+  write(path.join(dir,file),report);reports[s]=report;log(JSON.stringify(summary));
+ }
+ return reports;
+}
+function cli(args=process.argv.slice(2)){
+ if(!args.length)return publish(['production']); // legacy direct command
+ if(args.length===1&&args[0]==='--all')return publish(scopes);
+ if(args.length===2&&args[0]==='--scope'&&scopes.includes(args[1]))return publish([args[1]]);
+ throw Error('Usage: node scripts/publish-production-learning.cjs [--all | --scope '+scopes.join('|')+']');
+}
+if(require.main===module)cli();
+module.exports={archiveReader,publish,cli,scopes};

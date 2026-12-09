@@ -1,3 +1,2 @@
-const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),L=require('./soccer-production-learning.cjs'),M=require('../ai-core/soccer-production-learning.js');
-function scan(dir){return fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(dir,x.name)):x.name.endsWith('.json')?A.read(path.join(dir,x.name),[]):[]):[]}
-const file=path.join(__dirname,'../research-ledger/stabilization/soccer-policy.json'),read=kind=>M.leagues.flatMap(k=>scan(path.join(A.root,kind,'soccer-'+k))),r=L.report(read('predictions'),read('results'),A.read(file,null),Date.now());A.write(file,r);console.log(JSON.stringify({adapter:r.adapter,comparisons:r.comparisons,activeLeagues:r.activeLeagues}));
+// Compatibility entrypoint; all publishing logic lives in publish-production-learning.cjs.
+require('./publish-production-learning.cjs').publish(['soccer']);
