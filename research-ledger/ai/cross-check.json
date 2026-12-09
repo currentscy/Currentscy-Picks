@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T01:58:07.399048+00:00",
+  "generatedAt": "2026-12-09T03:12:07.641985+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,32 +9,33 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit of the sports forecast data:\n\n*   **Factual Inconsistencies:** None identified directly within the data payload, though the timestamps project into future dates (December 2026).\n*   **Missing Lineup/Injury Data:** The entire dataset lacks any roster, lineup, or injury tracking information. Predictions rely solely on baseline probabilities without explicit context for player availability.\n*   **Calibration Issues:** \n    *   **Zero Candidate/Paired Evaluation:** While there are 311 valid pregame predictions and 254 scored baseline predictions, the candidate model has 0 scored predictions and the paired sample size is 0. This prevents comparative calibration testing against actual outcomes.\n    *   **Unscored Volume:** There are 57 unscored predictions out of 311 saved forecasts, representing an unmeasured pool of outcomes that could impact historical calibration if left pending.\n    *   **Imbalanced Sport Sample Sizes:** The evaluation data is heavily skewed toward the NHL ($n=127$) and NBA ($n=114$), with the NFL significantly underrepresented ($n=13$), limiting cross-sport calibration reliability."
+      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n* **Factual Inconsistencies:** None identified directly in the text (the dates reflect a future timestamp of December 2026, but no conflicting box scores or factual game data are present to cross-reference).\n* **Missing Lineup/Injury Data:** The evidence completely lacks any data regarding player lineups, injuries, roster changes, or contextual game details for the listed NHL matchups (`nhl:401892917` through `nhl:401892921`). \n* **Calibration & Evaluation Issues:** \n  * There are **0** scored candidate predictions and **0** paired samples, meaning the candidate model has not generated any measurable outcomes.\n  * 50 predictions out of 311 saved forecasts are currently unscored.\n  * Across all tracked sports (NBA, NFL, NHL), none have met the criteria to be `promotionEligible` (`nba` with $n=115$, `nfl` with $n=13$, and `nhl` with $n=133$)."
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 311 forecasts were saved, 261 were scored, 50 remain unscored. | The 50 unscored entries likely lack final\u2011outcome data; they cannot be evaluated for accuracy or calibration. |\n| **Evaluation summary** | `pairedSample: 0`, `scoredCandidatePredictions: 0`. | No candidate (alternative) predictions were scored, so no comparison or improvement assessment is possible. |\n| **Baseline probability range** | All five recent NHL forecasts have probabilities between 0.476 and 0.678. | Probabilities are within a plausible range, but without outcomes we cannot judge calibration or bias. |\n| **Learning\u2011by\u2011sport counts** | NBA\u202f115, NFL\u202f13, NHL\u202f133 \u2192 total 261. | Matches the number of scored baseline predictions, indicating that all scored predictions are accounted for by the three sports. |\n| **Missing lineup/injury data** | No lineup, injury, or roster information is present for any"
     }
   },
   "availableProviders": [
-    "gemini"
+    "gemini",
+    "groq"
   ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 311,
-    "savedFinalOutcomes": 254,
+    "savedFinalOutcomes": 261,
     "evaluationSummary": {
       "gamesAvailable": 1935,
       "validPregamePredictions": 311,
-      "scoredBaselinePredictions": 254,
+      "scoredBaselinePredictions": 261,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 57,
+      "unscoredPredictions": 50,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 114,
+        "n": 115,
         "promotionEligible": false
       },
       "nfl": {
@@ -42,7 +43,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 127,
+        "n": 133,
         "promotionEligible": false
       }
     },
