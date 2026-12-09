@@ -7,6 +7,9 @@ on:
       - 'scripts/unified-competition-v4535.cjs'
       - 'ai-core/nfl-production-learning.js'
       - 'ai-core/soccer-production-learning.js'
+      - 'ai-core/soccer-context.js'
+      - 'ai-core/soccer-context.test.cjs'
+      - 'matchup-recent-evidence.js'
       - 'ai-core/individual-production-learning.js'
       - 'scripts/individual-production-learning.test.cjs'
       - 'scripts/soccer-production-learning.test.cjs'
@@ -55,7 +58,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/global-soccer-picks.test.cjs scripts/upset-picks.test.cjs scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs scripts/pick-audit.test.cjs scripts/nfl-production-learning.test.cjs scripts/soccer-production-learning.test.cjs scripts/individual-production-learning.test.cjs
-      - run: node --test scripts/score-research-v453.test.cjs
+      - run: node --test scripts/score-research-v453.test.cjs ai-core/soccer-context.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_nfl_tactical_data.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py' -v

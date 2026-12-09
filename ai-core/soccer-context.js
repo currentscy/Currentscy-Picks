@@ -41,7 +41,7 @@ function context(records,form,pool,teams,g,now,targetPath){
  return {domesticAway:av.value,domesticHome:hv.value,leagueEdge:la&&lh&&la!==lh&&finite(ba.value)&&finite(bh.value)?cap(.015*(ba.value-bh.value),-.02,.02):0,coverage:{away:av.n,home:hv.n,awayOpponentN:av.opponentN,homeOpponentN:hv.opponentN,awayLeague:la,homeLeague:lh,bridgeAway:ba.n,bridgeHome:bh.n}};
 }
 function active(config,league,now){
- const v=config?.profiles?.[league],P=deps();return config?.adapter===ADAPTER&&v?.league===league&&Object.hasOwn(weights,v.factor)&&[.95,.975,1.025,1.05].includes(v.multiplier)&&v.validation?.metric==='three-way-brier-relative-v1'&&v.validation.holdoutMetrics?.accuracyDelta>=0&&v.validation.holdoutMetrics?.drawDelta>=0&&v.validation.holdoutMetrics?.errorDelta<=0&&P?.valid(config,v,now)?v:null;
+ const v=config?.profiles?.[league],P=deps();return config?.adapter===ADAPTER&&v?.league===league&&Object.hasOwn(weights,v.factor)&&[.95,.975,1.025,1.05].includes(v.multiplier)&&v.validation?.metric==='three-way-brier-relative-v1'&&v.validation.holdoutMetrics?.accuracyDelta>=0&&v.validation.holdoutMetrics?.draws>=5&&v.validation.holdoutMetrics?.drawDelta>=0&&v.validation.holdoutMetrics?.errorDelta<=0&&P?.valid(config,v,now)?v:null;
 }
 function pairs(predictions,results,now){
  const by=new Map(),bad=new Set();for(const r of results||[]){const old=by.get(r.id);if(old&&(old.actualOutcome!==r.actualOutcome||JSON.stringify(old.actual)!==JSON.stringify(r.actual)))bad.add(r.id);else by.set(r.id,r)}

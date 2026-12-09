@@ -3,12 +3,22 @@
 const ts=Date.parse,finite=Number.isFinite,DAY=86400000,BASE='https://site.api.espn.com/apis/site/v2/sports/',routes={nfl:'football/nfl',ncaa:'football/college-football',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb'};
 function route(sp,g,league){return sp==='soccer'?(/^soccer\/[a-z0-9.]+$/.test(g.sourcePath||'')?g.sourcePath:/^[a-z0-9.]+$/.test(league||'')&&league!=='all'?'soccer/'+league:null):routes[sp]||null}
 function score(x){const v=typeof x==='object'&&x!==null?x.value??x.displayValue:x;return v!==null&&v!==undefined&&v!==''&&typeof v!=='boolean'&&/^\d+(?:\.\d+)?$/.test(String(v))?+v:null}
-function normalize(data,id,g,now){const cut=Math.min(now,ts(g.date)),rows=[];if(!finite(cut))return rows;for(const e of data?.events||[]){const c=e.competitions?.[0],st=c?.status?.type||e.status?.type,t=ts(c?.date||e.date),cs=c?.competitors||[],own=cs.find(x=>String(x.team?.id)===id),opp=cs.find(x=>x!==own);if(!e.id||st?.completed!==true||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([st.name,st.detail,st.description].join(' '))||!finite(t)||t>=cut||cs.length!==2||!own||!opp?.team?.id||String(opp.team.id)===id||!['away','home'].includes(own.homeAway)||!['away','home'].includes(opp.homeAway)||own.homeAway===opp.homeAway)continue;const a=score(own.score),b=score(opp.score);if(finite(a)&&finite(b))rows.push({date:new Date(t).toISOString(),gameId:String(e.id),opponentId:String(opp.team.id),scored:a,allowed:b,venue:c.neutralSite===true?'neutral':own.homeAway})}return clean(rows,g,now)}
-function clean(rows,g,now){const cut=Math.min(now,ts(g.date)),by=new Map(),bad=new Set();if(!finite(cut))return [];for(const x of rows||[]){const t=ts(x.date),id=String(x.gameId||'');if(!id||[String(g.id),String(g.sourceEventId||g.id)].includes(id)||!finite(t)||t>=cut||!finite(x.scored)||!finite(x.allowed)||x.scored<0||x.allowed<0)continue;const old=by.get(id);if(old&&(Math.abs(ts(old.date)-t)>15*60000||old.scored!==x.scored||old.allowed!==x.allowed))bad.add(id);else if(!old)by.set(id,x)}return [...by].filter(([k])=>!bad.has(k)).map(([,v])=>v).sort((a,b)=>ts(b.date)-ts(a.date))}
+function normalize(data,id,g,now){const cut=Math.min(now,ts(g.date)),rows=[];if(!finite(cut))return rows;for(const e of data?.events||[]){const c=e.competitions?.[0],st=c?.status?.type||e.status?.type,t=ts(c?.date||e.date),cs=c?.competitors||[],own=cs.find(x=>String(x.team?.id)===id),opp=cs.find(x=>x!==own);if(!e.id||st?.completed!==true||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([st.name,st.detail,st.description].join(' '))||!finite(t)||t>=cut||cs.length!==2||!own||!opp?.team?.id||String(opp.team.id)===id||!['away','home'].includes(own.homeAway)||!['away','home'].includes(opp.homeAway)||own.homeAway===opp.homeAway)continue;const a=score(own.score),b=score(opp.score);if(finite(a)&&finite(b))rows.push({date:new Date(t).toISOString(),gameId:String(e.id),scored:a,allowed:b,venue:c.neutralSite===true?'neutral':own.homeAway})}return clean(rows,g,now)}
+function clean(rows,g,now){const cut=Math.min(now,ts(g.date)),by=new Map(),bad=new Set();if(!finite(cut))return [];for(const x of rows||[]){const t=ts(x.date),id=String(x.gameId||'');if(!id||[String(g.id),String(g.sourceEventId||g.id)].includes(id)||!finite(t)||t>=cut||!finite(x.scored)||!finite(x.allowed)||x.scored<0||x.allowed<0)continue;const old=by.get(id);if(old&&(Math.abs(ts(old.date)-t)>15*60000||old.scored!==x.scored||old.allowed!==x.allowed))bad.add(id);else if(!old||!old.sourcePath&&x.sourcePath)by.set(id,x)}return [...by].filter(([k])=>!bad.has(k)).map(([,v])=>v).sort((a,b)=>ts(b.date)-ts(a.date))}
 function comparison(sp,g,records,now=Date.now()){const out={};for(const side of ['away','home']){const id=String(g.competitors?.find(x=>x.homeAway===side)?.team?.id||''),r=clean(records.get(id)||[],g,now).slice(0,5);if(!r.length)continue;const avg=k=>r.reduce((n,x)=>n+x[k],0)/r.length;out[side+'Scored']=avg('scored');out[side+'Allowed']=avg('allowed');out[side+'VenueGames']=r.filter(x=>x.venue===side).length;out[side+'Rest']=Math.floor((ts(g.date)-ts(r[0].date))/DAY);out[side+'Sample']=r.length}return out}
 // Cross-competition schedule evidence; raw feeds cached independently of fixture cutoff.
 const soccerRoutes=['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','uefa.europa','uefa.europa.conf','usa.1','mex.1'].map(x=>'soccer/'+x);
 const soccerScheduleCache=new Map();
+// A team schedule can contain matches from multiple competitions. The URL alone is not proof of the event's competition.
+function soccerContextRows(data,rows,id,path){
+ const events=new Map((data?.events||[]).map(e=>[String(e.id),e]));
+ const leagueSlug=v=>typeof v?.slug==='string'?v.slug:null;
+ return rows.map(r=>{const e=events.get(r.gameId),c=e?.competitions?.[0],opp=(c?.competitors||[]).find(x=>String(x.team?.id)!==id);
+ const slugs=[leagueSlug(e?.league),leagueSlug(c?.league),...(Array.isArray(e?.leagues)?e.leagues.map(leagueSlug):[])].filter(Boolean),distinct=[...new Set(slugs)];
+ const explicit=distinct.length===1&&/^([a-z0-9]+\.)+[a-z0-9]+$/.test(distinct[0])?'soccer/'+distinct[0]:null;
+ return {...r,opponentId:opp?.team?.id?String(opp.team.id):null,sourcePath:explicit===path?explicit:null};
+ });
+}
 async function soccerFeed(path,id,fetcher){
  const key=path+'|'+id,old=soccerScheduleCache.get(key),now=Date.now();
  if(old&&now-old.at<(old.ok?1200000:120000))return old.promise;
@@ -22,7 +32,7 @@ async function load(sp,g,league,now=Date.now(),fetcher=fetch){
  const path=route(sp,g,league),out=new Map(),ids=(g.competitors||[]).map(x=>String(x.team?.id||''));
  if(!path||ids.length!==2||ids.some(x=>!x)||new Set(ids).size!==2)return out;
  const paths=[...new Set([path,...soccerRoutes])],coverage=new Map(),jobs=ids.flatMap(id=>paths.map(p=>({id,p}))),rows=new Map(ids.map(id=>[id,[]]));
- for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(async ({id,p})=>{const data=await soccerFeed(p,id,fetcher);if(!data)return;const normalized=normalize(data,id,g,now);if(!normalized.length)return;const sources=coverage.get(id)||new Set();sources.add(p);coverage.set(id,sources);rows.get(id).push(...normalized.map(r=>({...r,sourcePath:p})))}));
+ for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(async ({id,p})=>{const data=await soccerFeed(p,id,fetcher);if(!data)return;const normalized=normalize(data,id,g,now);if(!normalized.length)return;const sources=coverage.get(id)||new Set();sources.add(p);coverage.set(id,sources);rows.get(id).push(...soccerContextRows(data,normalized,id,p))}));
  for(const id of ids){const cleanRows=clean(rows.get(id),g,now);if(cleanRows.length)out.set(id,cleanRows)}
  out.coverage=coverage;return out;
 }
@@ -31,5 +41,5 @@ function crossCompetitionCandidate(g,records,now=Date.now()){
  if(a.awaySample!==5||a.homeSample!==5||!records.coverage||[...records.coverage.values()].filter(x=>x.size>=2).length!==2)return null;
  return {awayGoals:(a.awayScored+a.homeAllowed)/2,homeGoals:(a.homeScored+a.awayAllowed)/2,awayRest:a.awayRest,homeRest:a.homeRest,method:'cross-competition last-five offense-defense baseline',shadow:true};
 }
-const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
+const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate,soccerContextRows};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
 })(typeof window!=='undefined'?window:globalThis);
