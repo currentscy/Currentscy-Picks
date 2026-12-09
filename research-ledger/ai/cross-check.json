@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T05:55:04.576572+00:00",
+  "generatedAt": "2026-12-09T06:55:24.361142+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,11 +13,13 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored outcomes** | 311 forecasts saved, 266 scored. 45 predictions remain unscored. | The model\u2019s performance cannot be fully evaluated; 14.5\u202f% of predictions lack outcome data, potentially biasing any accuracy metrics. |\n| **Scored baseline predictions** | 266 baseline predictions scored, 0 candidate predictions scored. | No comparison between baseline and candidate models; calibration or improvement cannot be assessed. |\n| **Paired\u2011sample analysis** | 0 paired samples. | No direct before\u2011after or model\u2011vs\u2011model comparison; statistical significance cannot be determined. |\n| **Calibration** | Baseline probabilities range from 0.476 to 0.678 for the five recent NHL games. | Without outcome data for these games, we cannot compute calibration curves or Brier scores. The spread of probabilities is narrow, suggesting limited discrimination. |\n| **Lineup / injury data** | None provided for any of the recent forecasts. | Missing contextual information that could materially affect game outcomes; the forecasts lack transparency regarding key variables. |\n| **Sport\u2011specific learning counts** | NBA: 116, NFL: 13, NHL: 137. | NHL has the largest sample, but the NFL sample is very small, limiting generalizability for that sport. |\n| **Recent forecast timestamps** | All five recent NHL forecasts share the same timestamp (2026\u201112\u201109T01:58:04.066789+00:00). | Indicates batch generation; no evidence of real\u2011time updates or adjustments based on late\u2011day information. |\n| **Missing outcome data** | No final scores or win/loss outcomes for the five recent NHL games. | Inability to verify the accuracy of the baseline probabilities; cannot compute error metrics. |\n| **Potential factual inconsistencies** | None of the provided data contain explicit factual claims (e.g., team names, scores) that can be cross\u2011checked. | No contradictions detected, but lack of detail prevents thorough validation. |\n\n**Key Issues Identified**\n\n1. **Incomplete Scoring** \u2013 45 of 311 predictions lack outcome data, preventing a full performance assessment.\n2. **No Candidate Model Evaluation** \u2013 All scored predictions are baseline; no candidate predictions were scored, so improvement cannot be measured.\n3. **Absence of Contextual Variables** \u2013 No lineup, injury, or other situational data accompany the forecasts, reducing interpretability.\n4. **Limited"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 311,
