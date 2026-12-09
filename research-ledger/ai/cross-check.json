@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T03:31:45.042403+00:00",
+  "generatedAt": "2026-12-09T03:54:12.888554+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,28 +9,27 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided data.\n*   **Missing Lineup / Injury Data:** The evidence contains zero data regarding player lineups, active rosters, or injury reports. None of the records mention player availability.\n*   **Calibration Issues:** \n    *   *Candidate Model Failures:* Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in an empty paired sample (`pairedSample: 0`), meaning no comparative evaluation can be made.\n    *   *Unscored Predictions:* There are 50 unscored predictions out of 311 valid pregame predictions, indicating a gap between generated forecasts and final outcome tracking.\n    *   *Sample Size / Promotion Eligibility:* All sports categories (`nba`, `nfl`, `nhl`) are explicitly marked as `promotionEligible: false`, indicating insufficient sample sizes or validation metrics to promote the model."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n* **Factual Inconsistencies:** None identified directly from the text (though the data exhibits structural evaluation anomalies noted below).\n* **Missing Lineup/Injury Data:** The evidence contains zero references, mentions, or fields accounting for player lineups, active rosters, or injury reports. \n* **Calibration & Evaluation Issues:**\n  * **Zero Candidate Predictions:** `scoredCandidatePredictions` is 0, and the `pairedSample` is 0, indicating that candidate models are not being evaluated or paired against outcomes.\n  * **Unscored Predictions:** There are 47 unscored predictions out of 311 saved forecasts (`savedForecasts` - `savedFinalOutcomes`).\n  * **Limited Sample Sizes for Learning:** Across sports, the sample sizes are low (`nba`: 115, `nfl`: 13, `nhl`: 136), and all sports are marked as `promotionEligible: false`."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. outcomes** | 311 forecasts saved, 261 final outcomes scored. | 50 predictions lack outcome data \u2192 incomplete evaluation and potential bias in performance metrics. |\n| **Evaluation summary** | `scoredBaselinePredictions` = 261, `scoredCandidatePredictions` = 0, `pairedSample` = 0, `unscoredPredictions` = 50. | No candidate predictions were evaluated; no paired comparison between baseline and candidate models. Calibration assessment is impossible with only baseline scores. |\n| **Recent forecasts** | Five NHL games all timestamped at the same instant (`2026\u201112\u201109T01:58:04"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 311,
-    "savedFinalOutcomes": 261,
+    "savedFinalOutcomes": 264,
     "evaluationSummary": {
       "gamesAvailable": 1935,
       "validPregamePredictions": 311,
-      "scoredBaselinePredictions": 261,
+      "scoredBaselinePredictions": 264,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 50,
+      "unscoredPredictions": 47,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -43,7 +42,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 133,
+        "n": 136,
         "promotionEligible": false
       }
     },
