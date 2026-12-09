@@ -13,7 +13,7 @@ function extract(begin,end){
  return src.slice(a,b);
 }
 const sections=[
- extract('gameEvidencePanel','/* All eligible game predictions'),
+ extract('nflOfficialInjuryReference','/* All eligible game predictions'),
  src.slice(src.indexOf('const archivedGameForecasts=new Map();'),src.indexOf('function gamePage()')),
  extract('liveBanner','setInterval('),
  extract('gameTeamColor','function premiumParlayLeg('),
@@ -85,6 +85,7 @@ test('Injuries is the only tab showing detailed player-specific injury status',(
  assert.match(out,/Injury-Only Example/);
  assert.match(out,/Out/);
  assert.match(out,/Reported availability only/);
+ assert.match(out,/Official NFL injury reports/);
  assert.doesNotMatch(out,/Player projection watchlist/);
 });
 test('Matchup retains its own analysis but no duplicated injury roster',()=>{
@@ -122,7 +123,7 @@ test('Soccer owns goal/assist research in Players and collapse profiles in Match
  assert.doesNotMatch(players,/Late-game team tendencies/);
  assert.match(matchup,/Late-game team tendencies/);
  assert.doesNotMatch(matchup,/Goal \+ assist research/);
- assert.doesNotMatch(injuries,/Goal \+ assist research|Late-game team tendencies/);
+ assert.doesNotMatch(injuries,/Goal \+ assist research|Late-game team tendencies|Official NFL injury reports/);
 });
 
 test('Postgame is separate and offered for started or completed games, never a future game',()=>{assert.doesNotMatch(page('Prediction'),/data-tab="Postgame"/);const oldDate=game.date,oldStatus=game.status;try{game.date='2026-12-01T18:00:00Z';game.status='Final';game.completed=true;assert.match(page('Prediction'),/data-tab="Postgame"/);const out=page('Postgame');assert.match(out,/Verified archived postgame diagnosis/);assert.doesNotMatch(out,/Player projection watchlist|Injury-Only Example|Projected score/)}finally{game.date=oldDate;game.status=oldStatus;game.completed=false;state.tab='Prediction'}});
