@@ -21,7 +21,9 @@ const sandbox={predictionCache:{nfl:{'game-13':model}},Date,
  esc:x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
  teamColor:()=> '#405060'};
 vm.createContext(sandbox);
-vm.runInContext(script.slice(start,end)+'\nthis.card=nflCompactWinnerCard;',sandbox);
+const resultStart=script.indexOf('function topWinnerResult('),resultEnd=script.indexOf('function dailyTopResult(',resultStart);
+assert.ok(resultStart>=0&&resultEnd>resultStart);
+vm.runInContext(script.slice(resultStart,resultEnd)+'\n'+script.slice(start,end)+'\nthis.card=nflCompactWinnerCard;',sandbox);
 test('Top 5 presents matchup, PT time, ranked winner, score and grounded recent matchup',()=>{
  const card=sandbox.card(game,0);
  assert.match(card,/Washington Commanders/);
@@ -55,4 +57,28 @@ test('compact styling separates team names and scoring, with narrow screen rules
  assert.match(css,/\.v374-winner-card \.v374-topline\{display:grid;grid-template-columns:35px minmax\(0,1fr\)/);
  assert.match(css,/\.v374-winner-card \.v374-forecast\{display:flex;flex-wrap:wrap/);
  assert.match(css,/@media\(max-width:390px\)/);
+});
+
+test('scheduled and live headers share the same team-color surface; no duplicate live border',()=>{
+ assert.match(html,/\.game-banner\{[^}]*border:1px solid #a98b51;border-radius:14px;[^}]*var\(--away-color\) 82%[^}]*var\(--home-color\) 82%/);
+ assert.match(script,/class="game-banner cp-live-banner"/);
+ assert.match(script,/class="game-banner"/);
+ assert.doesNotMatch(html,/\.game-layout \.cp-live-banner\{[^}]*border:/);
+});
+test('NFL and NBA player picks and parlays reuse verified ID portrait renderer',()=>{
+ const a=script.indexOf('function playerPortrait('),b=script.indexOf('function premiumParlayLeg(',a);
+ const ctx={esc:sandbox.esc};vm.createContext(ctx);vm.runInContext(script.slice(a,b)+'\nthis.portrait=playerPortrait;this.color=gameTeamColor;',ctx);
+ assert.match(ctx.portrait({name:'Test Player',playerId:'123'},'nba'),/headshots\/nba\/players\/full\/123\.png/);
+ assert.match(ctx.portrait({name:'Test Player',playerId:'123'},'nfl'),/headshots\/nfl\/players\/full\/123\.png/);
+ assert.doesNotMatch(ctx.portrait({name:'Test Player',playerId:'invalid'},'nba'),/<img/);
+ assert.match(ctx.portrait({name:'Test Player',playerId:'invalid'},'nba'),/TP/);
+ assert.equal(ctx.color({team:{color:'000000',alternateColor:'C4CED4'}},'nba','away','#a42bda'),'#C4CED4');
+ assert.equal(ctx.color({team:{color:'007A33'}},'nba','home','#a42bda'),'#007A33');
+ assert.equal(ctx.color({},'ufc','home','#e63838'),'#315b9a');
+ assert.match(script,/playerPortrait\(c,sp.id\)/);assert.match(script,/playerPortrait\(p,'nfl'\)/);assert.match(script,/playerPortrait\(p,sp\)/);
+});
+test('saved top winner result uses actual final scores, not current projection',()=>{
+ const final={...game,completed:true,status:'Final',competitors:[{...teams[0],score:'10'},{...teams[1],score:'21'}]};
+ const card=sandbox.card({...final,weeklyForecast:model,weeklyCapturedAt:'2026-12-05T18:00Z'},0);
+ assert.match(card,/Incorrect/);assert.match(card,/Final:/);
 });
