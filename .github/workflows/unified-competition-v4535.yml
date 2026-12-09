@@ -18,6 +18,10 @@ on:
       - 'scripts/unified-competition-v4535.cjs'
       - 'scripts/unified-competition-v4535.test.cjs'
       - 'scripts/system-audit-v4535.cjs'
+      - 'scripts/historical-source-inventory.py'
+      - 'scripts/player_result_reconciliation.py'
+      - 'scripts/stage2_reconcile.py'
+      - 'scripts/stage2_quality_gate.py'
       - 'scripts/publish-research-ledger.py'
       - 'scripts/test_publish_research.py'
       - '.github/workflows/unified-competition-v4535.yml'
@@ -115,6 +119,28 @@ jobs:
               test "$?" -eq 1
             fi
           done
+  historical-inventory:
+    if: github.event_name != 'schedule'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Enumerate all historical source objects and verify full bytes
+        run: |
+          git fetch --prune --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+          python scripts/historical-source-inventory.py "$RUNNER_TEMP/historical-source-inventory.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: V4.5.3.5-historical-source-inventory
+          path: ${{ runner.temp }}/historical-source-inventory.json
+          retention-days: 30
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
