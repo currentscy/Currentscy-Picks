@@ -40,7 +40,7 @@ function publish(requested=scopes,options={}){
    }
    case 'soccer':{
     file='soccer-policy.json';const L=require('./soccer-production-learning.cjs'),M=require('../ai-core/soccer-production-learning.js'),ss=M.leagues.map(k=>'soccer-'+k);
-    report=L.report(multi('predictions',ss),multi('results',ss),load(file),clock());
+    const predictions=multi('predictions',ss),results=multi('results',ss),prior=load(file),now=clock();report=L.report(predictions,results,prior,now);report.context=require('../ai-core/soccer-context.js').report(predictions,results,prior?.context,now);
     summary={adapter:report.adapter,comparisons:report.comparisons,activeLeagues:report.activeLeagues};break;
    }
    case 'individual':{
