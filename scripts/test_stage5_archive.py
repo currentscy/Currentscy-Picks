@@ -31,4 +31,46 @@ class ArchiveTests(unittest.TestCase):
   import datetime as dt
   m,r=snapshot(E,now=dt.datetime(2026,11,20,20,tzinfo=dt.timezone.utc))
   self.assertEqual(len(r),0)
+ def test_nfl_repeated_poll_and_reordered_teams(self):
+  import datetime as dt
+  now=dt.datetime(2026,11,20,23,tzinfo=dt.timezone.utc)
+  e=dict(E["events"][0],eventKey="nfl:1",sport="nfl")
+  m,r=snapshot({"events":[e]},now=now)
+  later=dict(e,observedAt="2026-11-20T22:30:00Z",teams=list(reversed(e["teams"])))
+  m2,r2=snapshot({"events":[later]},m,now)
+  self.assertEqual(r2,[])
+  self.assertEqual(m2,m)
+  self.assertEqual(r[0][1]["sourceObservedAt"],e["observedAt"])
+ def test_nfl_legacy_snapshot_dedup(self):
+  import datetime as dt
+  now=dt.datetime(2026,11,20,23,tzinfo=dt.timezone.utc)
+  e=dict(E["events"][0],eventKey="nfl:1",sport="nfl")
+  m,r=snapshot({"events":[e]},now=now)
+  m["entries"][0].pop("stateDigest")
+  later=dict(e,observedAt="2026-11-20T22:30:00Z")
+  m2,r2=snapshot({"events":[later]},m,now,legacy_loader=lambda entry:r[0][1])
+  self.assertEqual(r2,[])
+  self.assertEqual(m2,m)
+ def test_nfl_final_changes_and_pregame_preserved(self):
+  import datetime as dt
+  now=dt.datetime(2026,11,21,6,tzinfo=dt.timezone.utc)
+  e=dict(E["events"][0],eventKey="nfl:1",sport="nfl")
+  m,_=snapshot({"events":[e]},now=now)
+  final=dict(e,observedAt="2026-11-21T05:00:00Z",completed=True,teams=[dict(e["teams"][0],score="21"),dict(e["teams"][1],score="17")])
+  m2,r2=snapshot({"events":[final]},m,now)
+  self.assertEqual(len(r2),1)
+  unchanged=dict(final,observedAt="2026-11-21T05:15:00Z")
+  corrected=dict(unchanged,teams=[dict(final["teams"][0],score="24"),final["teams"][1]])
+  m3,r3=snapshot({"events":[unchanged,corrected]},m2,now)
+  self.assertEqual(len(r3),1)
+  self.assertEqual(len(m3["entries"]),3)
+ def test_non_nfl_retention_unchanged(self):
+  import datetime as dt
+  now=dt.datetime(2026,11,20,23,tzinfo=dt.timezone.utc)
+  m,_=snapshot(E,now=now)
+  later=dict(E["events"][0],observedAt="2026-11-20T22:30:00Z")
+  m2,r2=snapshot({"events":[later]},m,now)
+  self.assertEqual(len(r2),1)
+  self.assertEqual(len(m2["entries"]),2)
+  self.assertNotIn("stateDigest",m2["entries"][-1])
 if __name__=="__main__":unittest.main()

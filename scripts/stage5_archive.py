@@ -22,11 +22,36 @@ def instant(value):
         return v.astimezone(UTC) if v.tzinfo else None
     except (AttributeError,ValueError):return None
 
-def snapshot(stage1,existing=None,now=None):
+def payload_digest(payload):
+    return hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+
+def nfl_state_digest(payload):
+    # Keep the original evidence timestamp in the immutable object, but do
+    # not treat polling time or team ordering as a change in NFL game state.
+    state={k:v for k,v in payload.items() if k!="sourceObservedAt"}
+    state["teams"]=sorted(state["teams"],key=lambda t:(str(t.get("homeAway")),str(t.get("sourceTeamId"))))
+    return payload_digest(state)
+
+def load_legacy_payload(entry):
+    digest=entry.get("digest")
+    if not isinstance(digest,str) or len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest):
+        return None
+    try:
+        payload=json.loads((ARCHIVE/(digest+".json")).read_text())
+        return payload if payload_digest(payload)==digest else None
+    except (OSError,ValueError,TypeError):
+        return None
+
+def snapshot(stage1,existing=None,now=None,legacy_loader=None):
     now=now or dt.datetime.now(UTC)
     existing=existing or {"schemaVersion":5,"entries":[]}
     entries=list(existing.get("entries") or [])
     known={x.get("digest") for x in entries}
+    nfl_states={}
+    for entry in entries:
+        if str(entry.get("gameKey", "")).startswith("nfl:"):
+            nfl_states.setdefault((entry.get("gameKey"),entry.get("phase")),[]).append(entry)
+    checked_states={}
     records=[]
     for e in stage1.get("events") or []:
         start=instant(e.get("scheduledStart"))
@@ -48,12 +73,32 @@ def snapshot(stage1,existing=None,now=None):
                  "teams":[{"sourceTeamId":t.get("sourceTeamId"),"homeAway":t.get("homeAway"),
                            "score":t.get("score") if phase=="postgame" else None} for t in teams],
                  "completed":phase=="postgame"}
-        canonical=json.dumps(payload,sort_keys=True,separators=(",",":"))
-        digest=hashlib.sha256(canonical.encode()).hexdigest()
+        digest=payload_digest(payload)
         if digest in known:continue
+        state_digest=None
+        if payload["sport"]=="nfl":
+            key=(payload["gameKey"],phase)
+            if key not in checked_states:
+                states=set()
+                for entry in nfl_states.get(key,[]):
+                    state=entry.get("stateDigest")
+                    if state:
+                        states.add(state)
+                    elif legacy_loader is not None:
+                        old=legacy_loader(entry)
+                        if (isinstance(old,dict) and old.get("sport")=="nfl" and
+                            old.get("gameKey")==key[0] and old.get("phase")==key[1] and
+                            isinstance(old.get("teams"),list)):
+                            states.add(nfl_state_digest(old))
+                checked_states[key]=states
+            state_digest=nfl_state_digest(payload)
+            if state_digest in checked_states[key]:continue
+            checked_states[key].add(state_digest)
         records.append((digest,payload))
-        entries.append({"digest":digest,"gameKey":e["eventKey"],"phase":phase,
-                        "sourceObservedAt":e["observedAt"],"path":f"snapshots/{digest}.json"})
+        entry={"digest":digest,"gameKey":e["eventKey"],"phase":phase,
+               "sourceObservedAt":e["observedAt"],"path":f"snapshots/{digest}.json"}
+        if state_digest is not None:entry["stateDigest"]=state_digest
+        entries.append(entry)
         known.add(digest)
     return {"schemaVersion":5,"entries":entries},records
 
@@ -61,7 +106,7 @@ def main():
     if not STAGE1.exists():raise SystemExit("No Stage 1 source snapshot")
     source=json.loads(STAGE1.read_text())
     old=json.loads(INDEX.read_text()) if INDEX.exists() else None
-    manifest,records=snapshot(source,old)
+    manifest,records=snapshot(source,old,legacy_loader=load_legacy_payload)
     ARCHIVE.mkdir(parents=True,exist_ok=True)
     for digest,payload in records:
         dest=ARCHIVE/(digest+".json")
