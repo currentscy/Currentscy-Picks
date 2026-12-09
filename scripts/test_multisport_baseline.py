@@ -19,11 +19,14 @@ class MultiSportBaselineTests(unittest.TestCase):
   now=dt.datetime.fromisoformat("2026-11-20T12:00:00+00:00")
   e=event("nfl:1","2026-11-21T10:00:00Z","A","B")
   self.assertIsNone(module.forecast(e,[],now))
- def test_eight_prior_results_allow_forecast(self):
+ def test_eight_prior_results_allow_forecast_for_other_sports_only(self):
   now=dt.datetime.fromisoformat("2026-11-20T12:00:00+00:00")
   past=[event("nfl:h"+str(i),"2026-10-%02dT10:00:00Z"%(i+1),"A","C",20,10,True,"2026-10-%02dT12:00:00Z"%(i+1)) for i in range(8)]
   past +=[event("nfl:a"+str(i),"2026-10-%02dT10:00:00Z"%(i+1),"D","B",20,10,True,"2026-10-%02dT12:00:00Z"%(i+1)) for i in range(8)]
   e=event("nfl:future","2026-11-21T10:00:00Z","A","B")
+  self.assertIsNone(module.forecast(e,past,now))
+  e={**e,"sport":"nhl","eventKey":"nhl:future"}
+  past=[{**row,"sport":"nhl"} for row in past]
   f=module.forecast(e,past,now)
   self.assertIsNotNone(f)
   self.assertGreater(f["baselineProbability"],.5)
