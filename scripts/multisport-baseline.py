@@ -60,9 +60,9 @@ def forecast(event,history,now):
  if not start or (start-now).total_seconds()<1800 or event.get("completed"):return None
  h,a=sides(event)
  if not h or not a or h["sourceTeamId"]==a["sourceTeamId"]:return None
- # The dedicated NBA shared JS model owns NBA forecasts; never mix formulas.
+ # The canonical NFL four-way competition and dedicated NBA model own their forecasts; do not create independent duplicate research records.
  sport=event.get("sport")
- if sport in ("nba","ufc","tennis-atp","tennis-wta"):return None
+ if sport in ("nfl","nba","ufc","tennis-atp","tennis-wta"):return None
  hw=rate(h["sourceTeamId"],sport,now,history)
  aw=rate(a["sourceTeamId"],sport,now,history)
  if len(hw)<8 or len(aw)<8:return None
