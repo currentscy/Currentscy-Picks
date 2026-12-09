@@ -228,4 +228,15 @@ class NFLLearningTests(unittest.TestCase):
     m.run(stamp+dt.timedelta(minutes=15),fetcher=lambda endpoint:{"events":events})
     self.assertEqual(m.read("nfl-snapshots.json",[]),snaps)
     self.assertEqual(len(m.read("nfl-forecasts.json",[])),1)
+ def test_incremental_final_refresh_updates_counts_without_rewriting_backfill_provenance(self):
+  with tempfile.TemporaryDirectory() as temp:
+   with patch.object(m,"ROOT",Path(temp)):
+    m.write("nfl-games.json",history())
+    audit={"completed":True,"attemptedAt":"2026-12-04T01:00:00Z","failedDateRequests":0,"queriedDates":95,"actualNFLFinals":6,"overtimeFinalsIncluded":0}
+    m.write("nfl-overtime-backfill.json",audit)
+    final=complete("new-ot",date="2026-12-04T18:00:00Z",aq=(7,0,3,3,3),hq=(0,7,0,6,0))
+    m.run(dt.datetime(2026,12,5,1,tzinfo=UTC),fetcher=lambda endpoint:{"events":[raw(final)]})
+    saved=m.read("nfl-overtime-backfill.json",{})
+    self.assertEqual(saved,{**audit,"actualNFLFinals":7,"overtimeFinalsIncluded":1})
+    self.assertEqual(len(m.read("nfl-games.json",[])),7)
 if __name__=="__main__":unittest.main()

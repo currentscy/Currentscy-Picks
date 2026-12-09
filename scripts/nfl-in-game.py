@@ -304,11 +304,14 @@ def run(now=None,fetcher=fetch):
   if valid_final(g):updates.append(snapshot(g,observed))
  games=sorted((x for x in final.values() if valid_final(x)),key=lambda x:x["scheduledStart"])
  if needsRescan or not old:
-  write("nfl-overtime-backfill.json",{"attemptedAt":observed,"completed":failed==0,
+  audit={"attemptedAt":observed,"completed":failed==0,
    "failedDateRequests":failed,"queriedDates":len(days),
-   "actualNFLFinals":len(games),
-   "overtimeFinalsIncluded":sum(len(g["teams"]["away"]["periods"])>4 for g in games),
-   "note":"Only actual recorded finals, never reconstructed pregame or halftime predictions."})
+   "note":"Only actual recorded finals, never reconstructed pregame or halftime predictions."}
+ # The full-season scan status and timestamp describe the original scan,
+ # but the counters must describe the current final-game archive.
+ audit={**audit,"actualNFLFinals":len(games),
+  "overtimeFinalsIncluded":sum(len(g["teams"]["away"]["periods"])>4 for g in games)}
+ write("nfl-overtime-backfill.json",audit)
  priorSnaps=read("nfl-snapshots.json",[])
  saved=read("nfl-forecasts.json",[])
  # Keep only states that support a persisted forecast or a verified final.

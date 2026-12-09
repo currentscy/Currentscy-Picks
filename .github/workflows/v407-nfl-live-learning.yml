@@ -23,7 +23,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: currentscy-research-write
+  group: currentscy-nfl-live-collection
   cancel-in-progress: false
 jobs:
   record-and-learn:
@@ -53,6 +53,7 @@ jobs:
           finals=json.loads((base/'nfl-games.json').read_text())
           audit=json.loads((base/'nfl-overtime-backfill.json').read_text())
           ot=sum(len(g['teams']['away']['periods'])>4 for g in finals)
+          assert audit['actualNFLFinals']==len(finals)
           assert audit['overtimeFinalsIncluded']==ot
           assert audit['completed'] is True
           assert audit['failedDateRequests']==0
@@ -65,12 +66,24 @@ jobs:
           from pathlib import Path
           base=Path('research-ledger/live')
           forecast=json.loads((base/'nfl-forecasts.json').read_text())
+          snapshots=json.loads((base/'nfl-snapshots.json').read_text())
+          from datetime import datetime
+          def t(value):
+            return datetime.fromisoformat(value.replace('Z','+00:00'))
+          def supports(f,s):
+            return (s['gameKey']==f['gameKey']
+                    and t(s['observedAt'])<=t(f['predictedAt'])
+                    and s['status']==f['sourceStatus']
+                    and s['clock']==f['sourceClock']
+                    and all(s['teams'][k]['score']==f['atCheckpoint'][k] for k in ('away','home'))
+                    and (not f['checkpoint'].startswith('live-') or f['forecastId'].endswith(':'+s['snapshotId'][:16])))
           ids=[x['forecastId'] for x in forecast]
           assert len(ids)==len(set(ids)),'replayed forecast ID duplication'
           for f in forecast:
             assert f['checkpoint'] in ('halftime','q3','live-q3','live-q4')
             assert f['predictedAt']>=f['scheduledStart']
             assert f['calibrated'] is False
+            assert any(supports(f,s) for s in snapshots), 'Missing source evidence: '+f['forecastId']
             assert all(f['atCheckpoint'][k]+f['remainingProjection'][k]==f['revisedFinal'][k] for k in ('home','away'))
           print({'reforecasts':len(ids),'source':'single-source ESPN','calibrated':False})
           PY
