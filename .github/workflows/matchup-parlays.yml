@@ -1,16 +1,28 @@
-name: NFL NBA matchup Parlays validation
+name: Unified NFL NBA NCAA player picks, winners and matchup parlay validation
 on:
   push:
     branches: [main]
     paths:
-      - 'matchup-parlays.js'
-      - 'matchup-history.js'
-      - 'scripts/matchup-parlays.test.cjs'
-      - 'index.html'
+      - '.github/workflows/matchup-parlays.yml'
       - 'basketball-data.js'
       - 'basketball-picks.js'
+      - 'basketball-picks.test.cjs'
+      - 'index.html'
+      - 'matchup-history.js'
+      - 'matchup-parlays.js'
+      - 'nfl-market-compare.js'
+      - 'nfl-matchup-intelligence.js'
       - 'nfl-player-picks.js'
-      - '.github/workflows/matchup-parlays.yml'
+      - 'nfl-player-picks.test.cjs'
+      - 'nfl-situational.test.cjs'
+      - 'scripts/matchup-parlays.test.cjs'
+      - 'scripts/test_mobile_game_cards.cjs'
+      - 'scripts/test_nfl_loading.cjs'
+      - 'scripts/test_top5_compact_cards.cjs'
+      - 'scripts/test_top_winners_today.cjs'
+      - 'worker/basketball-markets.js'
+      - 'worker/index.js'
+      - 'worker/nfl-markets.js'
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,10 +34,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check matchup-parlays.js && node --check basketball-data.js
-      - run: node --test scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
-      - run: git archive --format=zip --output=Currentscy-Picks-V4.2.20.zip HEAD
+      - name: Verify prediction and Worker module syntax
+        run: |
+          node --check basketball-data.js
+          node --check basketball-picks.js
+          node --check matchup-parlays.js
+          node --check worker/basketball-markets.js
+          node --check worker/index.js
+      - name: Run combined player picks, daily winners and matchup regression suite
+        run: node --test basketball-picks.test.cjs nfl-player-picks.test.cjs nfl-situational.test.cjs scripts/matchup-parlays.test.cjs scripts/test_mobile_game_cards.cjs scripts/test_nfl_loading.cjs scripts/test_top5_compact_cards.cjs scripts/test_top_winners_today.cjs
+      - name: Package one complete main-branch snapshot
+        run: git archive --format=zip --output=Currentscy-Picks-Prediction-Validation-Backup.zip HEAD
       - uses: actions/upload-artifact@v4
         with:
-          name: Currentscy-Picks-V4.2.20-Backup
-          path: Currentscy-Picks-V4.2.20.zip
+          name: Currentscy-Picks-Prediction-Validation-Backup
+          path: Currentscy-Picks-Prediction-Validation-Backup.zip
+          retention-days: 30
