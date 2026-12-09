@@ -24,5 +24,34 @@ function apply(g,p,scoring,drive,config,now=Date.now()){
  return {...out,awayScore:chosen.awayScore,homeScore:chosen.homeScore,margin:chosen.margin,rankScore:chosen.rankScore,winProbability:chosen.rankScore,winner:team.displayName,winnerId:String(team.id),modelVersion:BASE+'+'+pair.policy,eventSimulation:pair.simulation||p.eventSimulation,method:p.method+' Validated NCAA scoring policy.',reason:p.reason+' · NCAA-specific validated scoring adjustment.'}
 }
 function dailyForecasts(f){return Object.fromEntries(Object.entries(f||{}).map(([k,p])=>[k,p.ncaaDailyBaseline||p]))}
-const api={VERSION,BASE,DRIVE,FALLBACK,active,compact,same,paired,apply,dailyForecasts};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNCAAProductionLearning=api;
+// Recovered exact V102 research calculation. Shadow-only; never changes published picks.
+const LEGACY='ncaa-v102-exact-shadow-v1';
+function recoveredBootstrap(away,home){
+ const valid=x=>Number.isFinite(x)&&x>=0;
+ const a=(away||[]).filter(x=>valid(x.scored)&&valid(x.allowed)),h=(home||[]).filter(x=>valid(x.scored)&&valid(x.allowed));
+ if(a.length<3||h.length<3)return null;
+ let aw=0,hw=0,ties=0,as=0,hs=0;
+ for(const x of a)for(const y of h){
+  const ap=Math.max(0,Math.round((x.scored+y.allowed)/2)),hp=Math.max(0,Math.round((y.scored+x.allowed)/2));
+  as+=ap;hs+=hp;if(ap>hp)aw++;else if(hp>ap)hw++;else ties++;
+ }
+ const n=a.length*h.length;
+ return {pairs:n,awayWinShare:aw/n,homeWinShare:hw/n,tieShare:ties/n,awayScore:as/n,homeScore:hs/n,pick:aw>hw?'0':hw>aw?'1':null};
+}
+
+function legacyCapture(g,p,awayRows,homeRows,now=Date.now()){
+ const kick=ts(g?.date),away=g?.competitors?.find(x=>x.homeAway==='away')?.team,home=g?.competitors?.find(x=>x.homeAway==='home')?.team;
+ if(!g?.id||!away?.id||!home?.id||String(away.id)===String(home.id)||!finite(kick)||!finite(now)||now>=kick||!p||![p.awayScore,p.homeScore,p.rankScore].every(finite)||p.awayScore<0||p.homeScore<0||p.awayScore===p.homeScore||p.rankScore<0||p.rankScore>1||p.winner!==(p.awayScore>p.homeScore?away:home).displayName)return null;
+ const compactRows=rows=>{
+  if(!Array.isArray(rows)||rows.length<3||rows.length>5)return null;
+  const out=[],seen=new Set();for(const x of rows){const t=ts(x.date),id=String(x.gameId||''),opp=String(x.opponentId||'');
+   if(!id||!opp||id===String(g.id)||seen.has(id)||!finite(t)||t>=now||t>=kick||![x.scored,x.allowed].every(v=>Number.isInteger(v)&&v>=0)||x.scored===x.allowed)return null;
+   seen.add(id);out.push({gameId:id,opponentId:opp,date:new Date(t).toISOString(),scored:x.scored,allowed:x.allowed});
+  }return out;
+ };
+ const a=compactRows(awayRows),h=compactRows(homeRows);if(!a||!h||a.some(x=>x.opponentId===String(away.id))||h.some(x=>x.opponentId===String(home.id)))return null;
+ const candidate=recoveredBootstrap(a,h);if(!candidate)return null;
+ return {version:LEGACY,gameId:String(g.id),kickoff:new Date(kick).toISOString(),capturedAt:new Date(now).toISOString(),awayId:String(away.id),homeId:String(home.id),source:'ESPN college-football scoreboard; same pregame history as current forecast',baseline:{modelVersion:String(p.version||p.modelVersion||BASE),winnerId:String((p.awayScore>p.homeScore?away:home).id),awayScore:p.awayScore,homeScore:p.homeScore,rankScore:p.rankScore},inputs:{away:a,home:h},candidate,productionChanged:false};
+}
+const api={VERSION,BASE,DRIVE,FALLBACK,active,compact,same,paired,apply,dailyForecasts,LEGACY,recoveredBootstrap,legacyCapture};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNCAAProductionLearning=api;
 })(typeof window!=='undefined'?window:globalThis);

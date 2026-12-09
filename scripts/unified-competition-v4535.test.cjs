@@ -4,15 +4,10 @@ const p={"id":"p1","scope":"nba","kind":"matchup","gameId":"g","modelVersion":"m
 test('independent bounded factor families, dedup, market exclusion and changed pick',()=>{const c=predict(p,at);assert.equal(c.groups.offense[0],2);assert.equal(Object.keys(c.groups).length,2);assert.equal(c.candidates[1].pick,'b');assert.equal(predict(p,after),null)});
 test('paired results dedup, reject late captures and conflicting or pregame outcomes',()=>{const c=predict(p,at),key='nba|matchup|m|matchup-personnel-v1';assert.equal(evaluate([c,c],[p],[r],after).groups[key].paired.candidateHits,1);assert.equal(evaluate([c],[p],[{...r,observedAt:p.capturedAt}],after).groups[key].paired.n,0);assert.equal(evaluate([{...c,baseline:'b'}],[p],[r],after).invalidCaptures,1);assert.equal(evaluate([c],[p],[r,{...r,status:'hit'}],after).conflictingResults,1);assert.equal(evaluate([c],[p],[r],after).groups[key].productionEligible,false)});
 
-test('recovered V102 exact enumeration matches the original uniform draw formula',()=>{
- const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path'),M=require('./unified-competition-v4535.cjs');
- const a=[{scored:10,allowed:30},{scored:40,allowed:12},{scored:30,allowed:21}],h=[{scored:12,allowed:19},{scored:50,allowed:7},{scored:10,allowed:8}];
- // Feed every pair exactly once into the old actual function.
- let i=0;const sequence=a.flatMap((_,j)=>h.flatMap((_,k)=>[(j+.5)/a.length,(k+.5)/h.length]));
- const math=Object.create(Math);math.random=()=>sequence[i++];const ctx={window:{},Math:math,v62AnalyzeTeamSport:()=>{},v62TeamHistory:()=>{}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../v102-ncaa-simulation.js'),'utf8'),ctx);
- const old=ctx.window.CurrentscyNCAASimulationV102.trials({scores:a},{scores:h},9),recovered=M.recoveredBootstrap(a,h);
- for(const k of ['awayWinShare','homeWinShare','tieShare','awayScore','homeScore'])assert.equal(recovered[k],old[k]);
+test('recovered V102 exact enumeration preserves previously verified original-function golden fixture',()=>{
+ const M=require('./unified-competition-v4535.cjs');
+ const a=[{"scored":10,"allowed":30},{"scored":40,"allowed":12},{"scored":30,"allowed":21}],h=[{"scored":12,"allowed":19},{"scored":50,"allowed":7},{"scored":10,"allowed":8}];
+ assert.deepEqual(M.recoveredBootstrap(a,h),{"pairs":9,"awayWinShare":0.4444444444444444,"homeWinShare":0.5555555555555556,"tieShare":0,"awayScore":19.333333333333332,"homeScore":22.666666666666668,"pick":"1"});
  assert.equal(M.recoveredBootstrap(a.slice(0,2),h),null);
 });
 test('legacy replay has a strict 48-hour historical embargo and excludes invalid sources',()=>{
@@ -21,4 +16,21 @@ test('legacy replay has a strict 48-hour historical embargo and excludes invalid
  const rows=Array.from({length:8},(_,i)=>row(i)),r=M.legacyReplay([...rows,{...row(9),sourceUrl:'https://example.test'}],begin+40*day);
  assert.equal(r.games,8);assert.equal(r.eligible,5);assert.equal(r.paired.n,5);assert.equal(r.paired.baselineHits,5);assert.equal(r.paired.candidateHits,5);assert.equal(r.productionEligible,false);
  assert.equal(M.legacyReplay(rows,begin+7*day).eligible,0);
+});
+
+test('current NCAA forecast and recovered challenger are archived before kickoff and graded against the same final',()=>{
+ const M=require('./unified-competition-v4535.cjs'),N=require('../ai-core/ncaa-production-learning.js'),A=require('./pick-audit.cjs');
+ const g={id:'g',date:'2026-12-09T00:00Z',competitors:[{homeAway:'away',team:{id:'a',displayName:'Away'}},{homeAway:'home',team:{id:'b',displayName:'Home'}}]},before=Date.parse('2026-12-08T00:00Z'),later=Date.parse('2026-12-10T00:00Z');
+ const history=(team,score,allowed)=>Array.from({length:3},(_,i)=>({gameId:team+i,opponentId:'opp'+i,date:new Date(before-(i+2)*86400000).toISOString(),scored:score,allowed}));
+ const p={winner:'Home',awayScore:20,homeScore:24,rankScore:.6,modelVersion:N.BASE},a=history('a',40,10),h=history('b',14,30),trace=N.legacyCapture(g,p,a,h,before);
+ assert.ok(trace);assert.equal(trace.candidate.pick,'0');assert.equal(trace.baseline.winnerId,'b');assert.equal(N.legacyCapture(g,p,a,h,Date.parse(g.date)),null);
+ assert.equal(N.legacyCapture(g,p,[{...a[0],date:g.date},...a.slice(1)],h,before),null);
+ const archived=A.makeRecord('ncaa',g,{...p,legacyNcaa:trace},before,'matchup');assert.deepEqual(archived.legacyNcaa,trace);assert.equal(archived.winnerId,'b');
+ assert.equal(A.makeRecord('ncaa',g,{...p,legacyNcaa:trace},before,'top').legacyNcaa,undefined);
+ const r={id:archived.id,status:'miss',actualWinnerId:'a',actual:{a:35,b:12},source:'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261208',observedAt:'2026-12-09T04:00Z'};
+ const report=M.legacyProspective([archived,archived],[r],later);assert.equal(report.paired.n,1);assert.equal(report.paired.candidateHits,1);assert.equal(report.paired.baselineHits,0);assert.equal(report.productionEligible,false);
+ assert.equal(M.legacyProspective([archived],[{...r,source:'https://example.test'}],later).paired.n,0);
+ assert.equal(M.legacyProspective([archived],[r,{...r,actual:{a:36,b:12}}],later).paired.n,0);
+ assert.equal(M.legacyProspective([{...archived,legacyNcaa:{...trace,candidate:{...trace.candidate,pick:'1'}}}],[r],later).coverage.invalid,1);
+ assert.equal(M.legacyProspective([archived],[],before+1).coverage.pending,1);
 });
