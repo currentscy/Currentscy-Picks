@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate tactical model
-        run: node --test ai-core/ufc.test.cjs ai-core/ufc-career.test.cjs
+        run: node --test ai-core/ufc.test.cjs ai-core/ufc-factor-learning.test.cjs ai-core/ufc-career.test.cjs
       - name: Collect fighter profiles from announced cards
         id: collect
         run: python scripts/ufc_fighter_pipeline.py

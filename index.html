@@ -2379,7 +2379,9 @@ function ufcLoadProfiles(){
 function ufcRecord(x){
  const name=window.CurrentscyUFC?.norm(x?.team?.displayName);
  const matches=ufcProfiles.fighters.filter(f=>name&&window.CurrentscyUFC.norm(f.name)===name);
- return matches.length===1?matches[0]:null;
+ if(matches.length!==1)return null;const record=matches[0];
+ const career=(ufcProfiles.careers||[]).filter(f=>f.fighterId===record.fighterId&&/^ufcstats:[a-f0-9]+$/i.test(f.fighterId)&&window.CurrentscyUFC.norm(f.name)===name&&f.bioObservedAt);
+ return career.length===1?{...record,bio:career[0].bio,bioObservedAt:career[0].bioObservedAt}:record;
 }
 function ufcProfile(x){return ufcRecord(x)?.metrics||{}}
 function ufcCareer(x){
