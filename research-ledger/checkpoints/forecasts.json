@@ -3730,5 +3730,17 @@
     "modelVersion": "research-prior20-v1",
     "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261212&limit=300",
     "provenance": "existing exact shared NBA model; not independently injury-adjusted"
+  },
+  {
+    "predictionId": "nba-home-win:401909456:nba-record-home-v1",
+    "gameKey": "nba:401909456",
+    "sport": "nba",
+    "checkpoint": "early",
+    "scheduledStart": "2026-12-12T01:00Z",
+    "predictedAt": "2026-12-09T08:52:29.908Z",
+    "probability": 0.4835680947278536,
+    "modelVersion": "nba-record-home-v1",
+    "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=100",
+    "provenance": "existing exact shared NBA model; not independently injury-adjusted"
   }
 ]
