@@ -18,6 +18,59 @@ concurrency:
   group: currentscy-unified-competition-v4535
   cancel-in-progress: false
 jobs:
+  full-regression:
+    if: github.event_name != 'schedule'
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify all tracked Node regression suites
+        shell: bash
+        run: |
+          mapfile -d '' tests < <(git ls-files -z -- '*.test.cjs' '*.test.mjs' 'scripts/test*.cjs' 'scripts/test*.mjs' 'tests/*.cjs')
+          printf 'Discovered %s Node test files\n' "${#tests[@]}"
+          test "${#tests[@]}" -gt 0
+          node --test --test-concurrency=2 "${tests[@]}"
+      - name: Verify standalone legacy coaching and injury tests
+        run: |
+          node scripts/test_espn_attribution.js
+          node scripts/test_coaching_math.js
+          node scripts/test_soccer_injury.js
+          node scripts/test_multisport_injury.js
+          python scripts/verify_coaching_backtest.py
+      - name: Verify all Python regression suites
+        run: |
+          python -m compileall -q scripts
+          python -m unittest discover -s scripts -p 'test_*.py' -v
+      - name: Verify Worker configuration and website invariants
+        run: |
+          node scripts/v400-static-assert.mjs
+          node --check worker/index.js
+          node --check worker/v3.2-baseline.js
+          node --check monitor/integrate.js
+          node --check monitor/adapter.js
+          node --check monitor/engine.js
+          grep -q 'main = "worker/index.js"' wrangler.toml
+          grep -q 'binding = "PREDICTIONS_DB"' wrangler.toml
+      - name: Verify retired UI wrapper dependencies
+        shell: bash
+        run: |
+          for file in v2-1-hide-nfl-refresh.js v5-4-team-font-colors.js; do
+            if git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ":!$file" ':!.github/workflows/unified-competition-v4535.yml'; then
+              echo "::error::Reference found for $file"; exit 1
+            else
+              status=$?
+              test "$status" -eq 1
+            fi
+          done
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 20

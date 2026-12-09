@@ -40,11 +40,53 @@ function evaluate(captures,predictions,results,now){
  for(const g of Object.values(groups)){const rows=g.rows.sort((a,b)=>ts(a.kickoff)-ts(b.kickoff)),cut=rows[Math.floor(rows.length*2/3)]?.kickoff.slice(0,10);g.paired=stats(rows);g.early=stats(rows.filter(x=>x.kickoff.slice(0,10)<cut));g.later=stats(rows.filter(x=>x.kickoff.slice(0,10)>=cut));g.state=!g.supported?'missing_evidence':!g.changed?'no_selection_difference':!g.paired.n?'awaiting_verified_finals':'shadow_comparison';g.productionEligible=false;delete g.rows;}
  return {groups,invalidCaptures:invalid,conflictingResults:conflicts.size,productionChanged:false,limitations:['Fixed descriptive alternatives, not exact production-engine replays','Only archived displayed factor subset; absent data not inferred','No market features or probability estimates','Chronological descriptive partitions, not a promotion test; no automatic model mutation']};
 }
-module.exports={family,predict,evaluate};
+// V102 historical score resampling recovered from the identical Git blob
+// ef65a2dafebb5f1a68f1f37a8e200fd95957ecc5 (main and pre-foundation backup).
+// Enumerating the uniform independent draws removes Monte Carlo noise;
+// this is the same score calculation, not the obsolete DOM wrapper.
+function recoveredBootstrap(away,home){
+ const valid=x=>Number.isFinite(x)&&x>=0;
+ const a=(away||[]).filter(x=>valid(x.scored)&&valid(x.allowed)),h=(home||[]).filter(x=>valid(x.scored)&&valid(x.allowed));
+ if(a.length<3||h.length<3)return null;
+ let aw=0,hw=0,ties=0,as=0,hs=0;
+ for(const x of a)for(const y of h){
+  const ap=Math.max(0,Math.round((x.scored+y.allowed)/2)),hp=Math.max(0,Math.round((y.scored+x.allowed)/2));
+  as+=ap;hs+=hp;if(ap>hp)aw++;else if(hp>ap)hw++;else ties++;
+ }
+ const n=a.length*h.length;
+ return {pairs:n,awayWinShare:aw/n,homeWinShare:hw/n,tieShare:ties/n,awayScore:as/n,homeScore:hs/n,pick:aw>hw?'0':hw>aw?'1':null};
+}
+function legacyReplay(events,now){
+ const DAY=86400000,ts=Date.parse,by=new Map(),conflicts=new Set();
+ for(const e of events||[]){
+  if(e.sport!=='ncaa-football'||e.completed!==true||/cancel|abandon|retir|walkover|withdraw|no.contest/i.test(e.status||'')||!e.eventKey||!/^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/football\/college-football\/scoreboard\?/.test(e.sourceUrl||''))continue;
+  const start=ts(e.scheduledStart),observed=ts(e.observedAt||e.lastObservedAt),a=e.teams?.find(x=>x.homeAway==='away'),h=e.teams?.find(x=>x.homeAway==='home');
+  const score=x=>/^\d+$/.test(String(x??''))?Number(x):null,as=score(a?.score),hs=score(h?.score);
+  if(!Number.isFinite(start)||start>=now-2*DAY||!Number.isFinite(observed)||observed<start||observed>now||!a?.sourceTeamId||!h?.sourceTeamId||a.sourceTeamId===h.sourceTeamId||as===null||hs===null||as===hs||a.winner===false&&as>hs||h.winner===false&&hs>as||a.winner===true&&as<hs||h.winner===true&&hs<as)continue;
+  const row={id:e.eventKey,start,ids:[String(a.sourceTeamId),String(h.sourceTeamId)],as,hs};
+  if(by.has(row.id)&&JSON.stringify(by.get(row.id))!==JSON.stringify(row))conflicts.add(row.id);else by.set(row.id,row);
+ }
+ const games=[...by.values()].filter(x=>!conflicts.has(x.id)).sort((a,b)=>a.start-b.start||a.id.localeCompare(b.id)),history=new Map(),rows=[];let i=0,eligible=0,abstained=0;
+ const mean=(r,k)=>r.reduce((n,x)=>n+x[k],0)/r.length;
+ for(const g of games){
+  while(i<games.length&&games[i].start<g.start-2*DAY){
+   const x=games[i++];for(const [id,scored,allowed] of [[x.ids[0],x.as,x.hs],[x.ids[1],x.hs,x.as]]){const r=history.get(id)||[];r.push({scored,allowed});history.set(id,r.slice(-5))}
+  }
+  const a=history.get(g.ids[0])||[],h=history.get(g.ids[1])||[],c=recoveredBootstrap(a,h);if(!c)continue;eligible++;
+  // Same input coverage; fixed simple mean-score benchmark, not live NCAA.
+  const ap=Math.round((mean(a,'scored')+mean(h,'allowed'))/2),hp=Math.round((mean(h,'scored')+mean(a,'allowed'))/2),base=ap>hp?'0':hp>ap?'1':null;
+  if(base===null||c.pick===null){abstained++;continue}
+  const actual=g.as>g.hs?'0':'1';rows.push({start:g.start,baseline:base===actual,candidate:c.pick===actual,changed:base!==c.pick});
+ }
+ const boundary=rows[Math.floor(rows.length*2/3)]?.start,day=t=>Math.floor(t/DAY),train=rows.filter(r=>day(r.start)<day(boundary)),holdout=rows.filter(r=>day(r.start)>=day(boundary));
+ const stats=r=>{const n=r.length,b=r.filter(x=>x.baseline).length,c=r.filter(x=>x.candidate).length;return {n,baselineHits:b,candidateHits:c,baselineAccuracy:n?b/n:null,candidateAccuracy:n?c/n:null,delta:n?(c-b)/n:null,changed:r.filter(x=>x.changed).length}};
+ return {source:'v102-ncaa-simulation.js',sourceBlob:'ef65a2dafebb5f1a68f1f37a8e200fd95957ecc5',scope:'ncaa',method:'Exact uniform historical score resampling, last five prior finals, minimum three per team, 48-hour embargo; chronological same-day grouped holdout; identical scored fixtures',games:games.length,eligible,abstained,conflicts:conflicts.size,paired:stats(rows),training:stats(train),holdout:stats(holdout),productionParity:false,productionEligible:false,state:rows.length?'retrospective_challenger':'insufficient_evidence',limitations:['Historical final scores, not historical pregame snapshots','Simple mean-score comparator is not the current production model','Win shares are not calibrated probabilities','No live activation; independent prospective comparison required']};
+}
+module.exports={family,predict,evaluate,recoveredBootstrap,legacyReplay};
 if(require.main===module){
  const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'unified-competition');
  const scan=folder=>fs.existsSync(folder)?fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?[A.read(path.join(folder,x.name),[])].flat().filter(Boolean):[]):[];
  const now=Date.now(),predictions=scan(path.join(A.root,'predictions')),results=scan(path.join(A.root,'results')),file=path.join(dir,'captures.json'),captures=A.read(file,[]),seen=new Set(captures.map(c=>c.id));let added=0;
  for(const p of predictions){const c=predict(p,now);if(c&&!seen.has(c.id)){captures.push(c);seen.add(c.id);added++;}}
- A.write(file,captures);const report={version:'V4.5.3.5-factor-competition-v1',generatedAt:new Date(now).toISOString(),added,captures:captures.length,...evaluate(captures,predictions,results,now)};A.write(path.join(dir,'report.json'),report);console.log(JSON.stringify({added,captures:captures.length,groups:Object.keys(report.groups).length,invalid:report.invalidCaptures}));
+ A.write(file,captures);const report={version:'V4.5.3.5-factor-competition-v1',generatedAt:new Date(now).toISOString(),added,captures:captures.length,...evaluate(captures,predictions,results,now),legacyRecovery:legacyReplay(A.read(path.join(root,'unified-events.json'),{}).events||[],now)};A.write(path.join(dir,'report.json'),report);console.log(JSON.stringify({added,captures:captures.length,groups:Object.keys(report.groups).length,invalid:report.invalidCaptures}));
 }
