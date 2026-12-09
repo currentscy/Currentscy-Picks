@@ -9,3 +9,24 @@ test('verified draw settlement and tampered trace rejection',()=>{const out=M.ap
 test('draw or accuracy deterioration rolls back and latches',()=>{const a=L.next('eng.1',null,rows,now),after=Array.from({length:50},(_,i)=>({id:'p'+i,kickoff:now+(i+1)*DAY,captured:now+(i+1)*DAY-3600000,observed:now+(i+1)*DAY+3600000,baselineHit:true,candidateHit:i>=3,actual:'home',baselineBrier:.6,candidateBrier:.6,baselineError:2,candidateError:2,activationId:a.activationId})),z=L.next('eng.1',a,[...rows,...after],now+51*DAY);assert.equal(z.state,'rolled_back');assert.equal(L.next('eng.1',z,rows,now+52*DAY).state,'rolled_back')});
 
 test('regulation proof rejects extra time, shootouts and missing period',()=>{const S=require('./settle-pick-audit.cjs'),c={status:{period:2,type:{completed:true,name:'STATUS_FINAL',detail:'Final'}},competitors:[{},{}]};assert.equal(S.soccerRegulationProof(c,{}),true);assert.equal(S.soccerRegulationProof({...c,status:{...c.status,period:4}},{}),false);assert.equal(S.soccerRegulationProof({...c,status:{...c.status,type:{completed:true,detail:'Final after penalties'}}},{}),false);assert.equal(S.soccerRegulationProof({...c,status:{type:c.status.type}},{}),false);assert.equal(S.soccerRegulationProof({...c,competitors:[{shootoutScore:5},{}]},{}),false)});
+
+test('historical soccer team strength retains exact pre-cleanup values, dates and ordering',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const source=html.slice(html.indexOf('function soccerTeamStrength('),html.indexOf('function soccerSides('));
+ const strength=new Function(source+';return soccerTeamStrength')();
+ const row=(date,scored,allowed,opponentId)=>({date,scored,allowed,opponentId});
+ const records=new Map([['a',[row('2026-11-01',2,1,'b'),row('2026-11-02',0,0,'c'),row('2026-11-09',5,4,'b')]],['b',[row('2026-11-01',1,2,'a'),row('2026-11-03',3,2,'c')]],['c',[row('2026-11-02',0,0,'a'),row('2026-11-03',2,3,'b'),row('2026-11-04',1,1,'unknown')]],['empty',[]],['future',[row('2026-11-10',10,0,'a')]],['invalid',[row('invalid',10,0,'a')]]]);
+ const result=strength(records,new Date('2026-11-09'));
+ assert.equal(result.league,1.2857142857142858);
+ assert.deepEqual([...result.teams],[['a',{attack:0.8980580814629378,defense:0.8073681959764832,n:2}],['b',{attack:1.195374361144557,defense:1.2121667428945546,n:2}],['c',{attack:0.8830230435022928,defense:0.9665637366604909,n:3}]]);
+});
+test('the independent browser scoring fallback stays equivalent to production learning',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const source=html.slice(html.indexOf('function soccerPoisson('),html.indexOf('function soccerTeamStrength('));
+ const fallback=new Function(source+';return {soccerOutcome,soccerRepresentativeScore}')();
+ for(const away of [0,.15,.5,1,1.35,2.4,4.8,10])for(const home of [0,.15,.5,1,1.35,2.4,4.8,10]){
+  const outcome=fallback.soccerOutcome(away,home);
+  assert.deepEqual(outcome,M.soccerOutcome(away,home));
+  assert.deepEqual(fallback.soccerRepresentativeScore(away,home,outcome),M.soccerRepresentativeScore(away,home,outcome));
+ }
+});
