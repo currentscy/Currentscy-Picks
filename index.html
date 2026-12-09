@@ -554,13 +554,14 @@ function soccerRepresentativeScore(awayXg,homeXg,outcome){
  return {away:best.away,home:best.home,result};
 }
 function soccerTeamStrength(records,cutoff){
- const all=[...records.values()].flat().filter(r=>new Date(r.date)<cutoff);
+ const eligible=new Map([...records].map(([id,arr])=>[id,arr.filter(r=>new Date(r.date)<cutoff)]));
+ const all=[...eligible.values()].flat();
  const league=Math.max(.25,all.length?all.reduce((n,r)=>n+r.scored,0)/all.length:1.35);
  const teams=new Map();
- for(const [id,arr] of records){const games=arr.filter(r=>new Date(r.date)<cutoff);if(!games.length)continue;const n=games.length,scored=games.reduce((v,r)=>v+r.scored,0),allowed=games.reduce((v,r)=>v+r.allowed,0);
+ for(const [id,games] of eligible){if(!games.length)continue;const n=games.length,scored=games.reduce((v,r)=>v+r.scored,0),allowed=games.reduce((v,r)=>v+r.allowed,0);
  teams.set(id,{attack:(scored+5*league)/(n+5)/league,defense:(allowed+5*league)/(n+5)/league,n});}
  // Iterative opponent-strength normalization: beating a strong defense counts more.
- for(let pass=0;pass<3;pass++){const next=new Map();for(const [id,arr] of records){const games=arr.filter(r=>new Date(r.date)<cutoff);if(!games.length)continue;
+ for(let pass=0;pass<3;pass++){const next=new Map();for(const [id,games] of eligible){if(!games.length)continue;
  let attack=0,defense=0;for(const r of games){const opp=teams.get(r.opponentId);attack+=r.scored/Math.max(.55,Math.min(1.8,opp?.defense||1));defense+=r.allowed/Math.max(.55,Math.min(1.8,opp?.attack||1))}
  const n=games.length;next.set(id,{attack:Math.max(.3,Math.min(2.6,(attack+5*league)/(n+5)/league)),defense:Math.max(.3,Math.min(2.6,(defense+5*league)/(n+5)/league)),n});}
  for(const [id,r] of next)teams.set(id,r);}
