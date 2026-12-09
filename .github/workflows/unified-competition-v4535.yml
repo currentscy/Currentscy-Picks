@@ -66,12 +66,14 @@ jobs:
       - name: Verify retired UI wrappers stay removed and unreferenced
         shell: bash
         run: |
-          for file in v2-1-hide-nfl-refresh.js v5-4-team-font-colors.js; do
+          for file in v2-1-hide-nfl-refresh.js v5-4-team-font-colors.js v102-ncaa-simulation.js; do
             test ! -e "$file"
             if matches=$(git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ":!$file" ':!.github/workflows/unified-competition-v4535.yml'); then
               while IFS= read -r line; do
                 case "$line" in
                   scripts/system-audit-v4535.cjs:*": retired:['v2-1-hide-nfl-refresh.js','v5-4-team-font-colors.js','.github/workflows/worker-monitor-tests.yml'],") continue ;;
+                  scripts/system-audit-v4535.cjs:*"recovered:[{path:'v102-ncaa-simulation.js',decision:'calculation_recovered_wrapper_retired',sourceBlob:'ef65a2dafebb5f1a68f1f37a8e200fd95957ecc5'}],") continue ;;
+                  scripts/unified-competition-v4535.cjs:*"return {source:'v102-ncaa-simulation.js',sourceBlob:'ef65a2dafebb5f1a68f1f37a8e200fd95957ecc5',scope:'ncaa',method:"*) continue ;;
                 esac
                 printf '%s\n' "$line"
                 echo "::error::Reference found for $file"; exit 1
