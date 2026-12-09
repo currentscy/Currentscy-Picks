@@ -90,7 +90,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
   latest=ours if not latest_time(theirs) or (latest_time(ours) and latest_time(ours)>=latest_time(theirs)) else theirs
   return (json.dumps({**latest,'checks':checks},separators=(',',':'))+'\n').encode(),'merged-calendar-coverage'
  if relative.startswith('stabilization/selection-captures/'):return remote,'existing-selection-cohort'
- if relative in ('stabilization/prospective/captures.json','stabilization/nfl-weeks.json','unified-competition/captures.json'):
+ if relative in ('stabilization/prospective/captures.json','stabilization/nfl-weeks.json','unified-competition/captures.json') or relative.startswith('unified-competition/market-captures/'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
  if relative in ('calibration/captures.json','calibration/regulation-proofs.json') or relative.startswith(('tactical-intelligence/fixtures/','tactical-intelligence/history/')):

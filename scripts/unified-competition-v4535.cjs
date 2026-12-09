@@ -97,11 +97,80 @@ function legacyProspective(predictions,results,now){
  }
  return {version:NCAA.LEGACY,coverage,paired:metrics(rows),groups,productionEligible:false,productionChanged:false,note:'Original archived pregame matchup winner and score versus exact recovered V102 on the same fixture; no historical backfill, no market inputs, no automatic promotion. 100 training and 50 later independent captures per exact production model are a research threshold only.'};
 }
-module.exports={family,predict,evaluate,recoveredBootstrap,legacyReplay,legacyProspective};
+
+/* Four-way prospective competition, fed by the existing pregame market collection.
+ * All decisions are local math on one immutable input; no network or AI calls. */
+const FOUR='shared-market-competition-v1',WEIGHTS=[0,.25,.5,.75,1],MAX_QUOTE_AGE=30*60000;
+const fourKey=p=>[p.scope,p.modelVersion,p.window].join('|');
+function fourWindow(kick,now){const h=(kick-now)/3600000;return h>336?null:h>168?'two-week':h>24?'one-week':h>1?'day':'hour'}
+function uniqueWinner(scores){const a=Object.entries(scores).sort((a,b)=>b[1]-a[1]);return a.length>1&&a[0][1]-a[1][1]>1e-9?a[0][0]:null}
+function fourInputs(scope,g,forecast,market,now){
+ const A=require('./pick-audit.cjs'),U=require('../upset-picks.js'),kick=Date.parse(g?.date),at=Date.parse(market?.observedAt),window=fourWindow(kick,now);
+ if(!window||!U.eligible(g,now)||!forecast||!market||!Number.isFinite(at)||at>now||now-at>MAX_QUOTE_AGE||at>=kick)return null;
+ if(scope==='tennis'&&(!Number.isFinite(Date.parse(forecast.asOf))||Date.parse(forecast.asOf)>now||now-Date.parse(forecast.asOf)>MAX_QUOTE_AGE))return null;
+ const p=A.makeRecord(scope,g,forecast,now,'matchup');if(!p)return null;
+ const soccer=scope.startsWith('soccer:'),keys=soccer?['away','home','draw']:['away','home'],away=p.sides.find(x=>x.side==='away'),home=p.sides.find(x=>x.side==='home');
+ if(!away||!home||!/^Kalshi/.test(market.source||'')||!market.eventTicker)return null;
+ const ids={away:away.id,home:home.id,draw:'draw'},quotes={},values={};
+ for(const k of keys){const q=market.quotes?.[k];if(!q||typeof q.ticker!=='string'||!q.ticker||![q.bid,q.ask].every(Number.isFinite)||q.bid<0||q.ask>1||q.ask<q.bid||q.ask-q.bid>.12)return null;quotes[k]={ticker:q.ticker,bid:q.bid,ask:q.ask};values[ids[k]]=(q.bid+q.ask)/2;}
+ if(new Set(Object.values(quotes).map(q=>q.ticker)).size!==keys.length)return null;
+ const sum=Object.values(values).reduce((a,b)=>a+b,0);if(sum<.85||sum>1.15)return null;
+ const normalized=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,v/sum]));
+ // Explicit raw estimates only; never interpret a rank score as a probability.
+ const other=p.winnerId===away.id?home.id:away.id;
+ let modelScores=null,mode='ordinal-vote';
+ if(soccer){const m=forecast.soccerIntelligence,x={ [away.id]:m?.awayWin,[home.id]:m?.homeWin,draw:m?.draw};if(Object.values(x).every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(Object.values(x).reduce((a,b)=>a+b,0)-1)<.01&&uniqueWinner(x)===p.winnerId){modelScores=x;mode='raw-model-estimate'}}
+ else {const v=scope==='nfl'?forecast.nflIntelligence?.modelWin:forecast.winProbability;if(Number.isFinite(v)&&v>.5&&v<=1){modelScores={[p.winnerId]:v,[other]:1-v};mode='raw-model-estimate'}}
+ if(!modelScores)modelScores=Object.fromEntries(Object.keys(normalized).map(id=>[id,Number(id===p.winnerId)]));
+ return {id:FOUR+'|'+p.id+'|'+window,predictionId:p.id,scope,modelVersion:p.modelVersion,gameId:p.gameId,kickoff:p.kickoff,capturedAt:p.capturedAt,window,sides:p.sides,winnerId:p.winnerId,factors:p.factors,modelScores,mode,market:{eventTicker:market.eventTicker,observedAt:market.observedAt,quotes,normalized}};
+}
+function fourDecisions(input,policy=null){
+ const at=Date.parse(input.capturedAt),model=input.modelScores,market=input.market.normalized,baseline=input.winnerId,ids=Object.keys(market);
+ const weight=policy&&WEIGHTS.includes(policy.weight)&&policy.n>=100&&Date.parse(policy.generatedAt)<=at&&Date.parse(policy.trainingThrough)<at?policy.weight:.5;
+ const grid=Object.fromEntries(WEIGHTS.map(w=>[String(w),uniqueWinner(Object.fromEntries(ids.map(id=>[id,(1-w)*model[id]+w*market[id]])))]));
+ const tactical=predict({id:input.predictionId,scope:input.scope,kind:'matchup',gameId:input.gameId,modelVersion:input.modelVersion,kickoff:input.kickoff,capturedAt:input.capturedAt,sides:input.sides,winnerId:baseline,factors:input.factors},at)?.candidates.find(x=>x.policy==='matchup-personnel-v1');
+ return {independent:baseline,market:uniqueWinner(market),hybrid:grid[String(weight)],tactical:tactical?.supported?tactical.pick:null,grid,weight,policy:weight===policy?.weight&&policy?.n>=100&&Date.parse(policy.generatedAt)<=at&&Date.parse(policy.trainingThrough)<at?policy:null};
+}
+function captureFour(scope,games,forecasts,markets,now=Date.now()){
+ const A=require('./pick-audit.cjs'),fs=require('node:fs'),path=require('node:path'),dir=path.join(A.root,'..','unified-competition'),prior=A.read(path.join(dir,'report.json'),null)?.fourWay?.nextPolicies||{},groups=new Map();let added=0;
+ for(const g of games||[]){const input=fourInputs(scope,g,forecasts?.[g.id],markets?.[g.id],now);if(!input)continue;
+  const key=A.dateKey(input.kickoff),file=path.join(dir,'market-captures',A.scopePath(scope),key+'.json');if(!groups.has(file))groups.set(file,A.read(file,[]));const rows=groups.get(file);
+  if(rows.some(r=>r.id===input.id))continue;const decisions=fourDecisions(input,prior[fourKey(input)]);rows.push({...input,decisions});added++;
+ }
+ for(const [file,rows] of groups)A.write(file,rows);
+ return added;
+}
+function fourReport(captures,predictions,results,now){
+ const ps=new Map(predictions.map(p=>[p.id,p])),rs=new Map(),conflicts=new Set(),groups={},nextPolicies={},seen=new Set();let invalid=0;
+ for(const r of results){const old=rs.get(r.id);if(old&&(old.actualWinnerId!==r.actualWinnerId||old.actualOutcome!==r.actualOutcome||old.status!==r.status))conflicts.add(r.id);else rs.set(r.id,r)}
+ const names=['independent','market','hybrid','tactical'];
+ for(const c of [...captures].sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt))){
+  const p=ps.get(c.predictionId),at=Date.parse(c.capturedAt),kick=Date.parse(c.kickoff),qAt=Date.parse(c.market?.observedAt);
+  if(!p||p.scope!==c.scope||p.gameId!==c.gameId||p.kickoff!==c.kickoff||p.kind!=='matchup'||!Number.isFinite(at)||at>=kick||at>now||!Number.isFinite(qAt)||qAt>at||at-qAt>MAX_QUOTE_AGE||c.id!==FOUR+'|'+p.id+'|'+c.window||fourWindow(kick,at)!==c.window||!c.sides?.every(s=>p.sides.some(x=>x.id===s.id&&x.side===s.side))||c.sides.length!==2){invalid++;continue}
+  const key=fourKey(c),physical=key+'|'+c.gameId+'|'+c.kickoff;if(seen.has(physical))continue;seen.add(physical);
+  let d;try{d=fourDecisions(c,c.decisions?.policy)}catch(_){invalid++;continue}
+  if(JSON.stringify(d)!==JSON.stringify(c.decisions)){invalid++;continue}
+  const group=groups[key]||={scope:c.scope,modelVersion:c.modelVersion,window:c.window,captured:0,allFourSupported:0,settled:0,pending:0,ungraded:0,rows:[]};group.captured++;
+  const supported=names.every(n=>typeof d[n]==='string');group.allFourSupported+=Number(supported);
+  const r=rs.get(p.id),actual=r?.actualOutcome==='draw'?'draw':r?.actualWinnerId,observed=Date.parse(r?.observedAt);
+  if(!r||conflicts.has(p.id)||!['hit','miss'].includes(r.status)||!Number.isFinite(observed)||observed<kick||observed>now||!Object.keys(c.market.normalized).includes(actual)||(r.status==='hit')!==(p.winnerId===actual)||!/^https:\/\/site\.api\.espn\.com\//.test(r.source||'')||(c.scope.startsWith('soccer:')&&r.regulationVerified!==true)){group[kick>now?'pending':'ungraded']++;continue}
+  group.settled++;if(supported)group.rows.push({id:c.gameId,kick,at,observed,actual,d,mode:c.mode});
+ }
+ for(const [key,g] of Object.entries(groups)){
+  const rows=g.rows.sort((a,b)=>a.kick-b.kick||a.id.localeCompare(b.id)),stats=rr=>({n:rr.length,...Object.fromEntries(names.map(n=>{const hits=rr.filter(x=>x.d[n]===x.actual).length;return [n,{hits,accuracy:rr.length?hits/rr.length:null}]})),marketDisagreements:rr.filter(x=>x.d.independent!==x.d.market).length,independentOnlyWins:rr.filter(x=>x.d.independent===x.actual&&x.d.market!==x.actual).length,marketOnlyWins:rr.filter(x=>x.d.market===x.actual&&x.d.independent!==x.actual).length});
+  const train=rows.filter(x=>WEIGHTS.every(w=>x.d.grid[String(w)]!==null)).slice(0,100),boundary=train.length===100?Math.max(...train.map(x=>x.observed)):Infinity,holdout=rows.filter(x=>x.at>boundary&&x.kick>boundary).slice(0,50);
+  const weightScores=WEIGHTS.map(w=>({weight:w,hits:train.filter(x=>x.d.grid[String(w)]===x.actual).length})).sort((a,b)=>b.hits-a.hits||Math.abs(a.weight-.5)-Math.abs(b.weight-.5)||a.weight-b.weight);
+  if(train.length===100)nextPolicies[key]={weight:weightScores[0].weight,n:100,trainingThrough:new Date(boundary).toISOString(),generatedAt:new Date(now).toISOString()};
+  g.paired=stats(rows);g.training=stats(train);g.later=stats(holdout);g.weightResearch=weightScores;g.productionEligible=false;delete g.rows;
+ }
+ return {version:FOUR,generatedAt:new Date(now).toISOString(),groups,nextPolicies,invalidCaptures:invalid,conflictingResults:conflicts.size,productionChanged:false,additionalProviderRequests:0,note:'Four-way common-cohort comparison; tactical challenger reuses archived factor families, abstentions are not manufactured. Hybrid decision scores are not calibrated probabilities; 100 prior paired settled games to select a weight, frozen at capture; 50 later games for independent review. No automatic promotion.'};
+}
+
+module.exports={family,predict,evaluate,recoveredBootstrap,legacyReplay,legacyProspective,fourInputs,fourDecisions,captureFour,fourReport};
 if(require.main===module){
  const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'unified-competition');
  const scan=folder=>fs.existsSync(folder)?fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?[A.read(path.join(folder,x.name),[])].flat().filter(Boolean):[]):[];
  const now=Date.now(),predictions=scan(path.join(A.root,'predictions')),results=scan(path.join(A.root,'results')),file=path.join(dir,'captures.json'),captures=A.read(file,[]),seen=new Set(captures.map(c=>c.id));let added=0;
  for(const p of predictions){const c=predict(p,now);if(c&&!seen.has(c.id)){captures.push(c);seen.add(c.id);added++;}}
- A.write(file,captures);const report={version:'V4.5.3.5-factor-competition-v1',generatedAt:new Date(now).toISOString(),added,captures:captures.length,...evaluate(captures,predictions,results,now),legacyRecovery:legacyReplay(A.read(path.join(root,'unified-events.json'),{}).events||[],now),legacyProspective:legacyProspective(predictions,results,now)};A.write(path.join(dir,'report.json'),report);console.log(JSON.stringify({added,captures:captures.length,groups:Object.keys(report.groups).length,invalid:report.invalidCaptures}));
+ A.write(file,captures);const report={version:'V4.5.3.5-factor-competition-v1',generatedAt:new Date(now).toISOString(),added,captures:captures.length,...evaluate(captures,predictions,results,now),legacyRecovery:legacyReplay(A.read(path.join(root,'unified-events.json'),{}).events||[],now),legacyProspective:legacyProspective(predictions,results,now),fourWay:fourReport(scan(path.join(dir,'market-captures')),predictions,results,now)};A.write(path.join(dir,'report.json'),report);console.log(JSON.stringify({added,captures:captures.length,groups:Object.keys(report.groups).length,invalid:report.invalidCaptures}));
 }
