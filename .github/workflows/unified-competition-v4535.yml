@@ -7,6 +7,10 @@ on:
       - 'scripts/pick-audit.cjs'
       - 'scripts/upset-picks.cjs'
       - 'scripts/daily-winners.cjs'
+      - 'scripts/capture-prospective-shadow.cjs'
+      - 'scripts/nfl-production-learning.cjs'
+      - 'scripts/release-readiness.cjs'
+      - 'scripts/score-validation-capture.cjs'
       - 'index.html'
       - 'scripts/unified-competition-v4535.cjs'
       - 'scripts/unified-competition-v4535.test.cjs'
@@ -85,6 +89,18 @@ jobs:
               test "$status" -eq 1
             fi
           done
+      - name: Verify retired NFL runtime paths remain absent
+        shell: bash
+        run: |
+          for file in v2-1-nfl-injuries.js v3-9-nfl-layout-and-summary.js v95-espn-nfl.js v95-nfl-sources.js v95-nflverse.js v96-nfl-integrated.js .github/workflows/v95-nflverse.yml scripts/v95_nflverse_ingest.py; do
+            test ! -e "$file"
+            if git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ':!.github/workflows/unified-competition-v4535.yml'; then
+              echo "::error::Retired NFL dependency: $file"; exit 1
+            else
+              test "$?" -eq 1
+            fi
+          done
+          ! grep -E 'CURRENTSCY_SCORE_PILOT_REPORT|CURRENTSCY_NFL_LEARNING_POLICY|CurrentscyNFLProductionLearning\.apply' index.html scripts/daily-winners.cjs
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
