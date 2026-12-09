@@ -1,9 +1,10 @@
 /* NFL exact production simulator and independent weekly ranking policy. */
 (function(root){
 'use strict';
+const sharedPolicy=()=>root.CurrentscyFactorPolicy||(typeof require==='function'?require('./factor-policy.js'):null);
 const VERSION='nfl-production-v1',BASE='nfl-v4.2.15',SCORE='drive-scoring-frequency-1.05-v1',RANK='tactical-agreement-1.05-v1',finite=Number.isFinite,ts=Date.parse;
 const deps=()=>({events:root.CurrentscyEvents||(typeof require==='function'?require('./events.js'):null),winner:root.NFLWinnerEvidence||(typeof require==='function'?require('../nfl-winner-evidence.js'):null)});
-function configActive(config,policy,now){const x=config?.policies?.[policy],v=x?.validation;if(config?.schemaVersion!==1||config.adapter!==VERSION||!finite(ts(config.generatedAt))||ts(config.generatedAt)>now||now-ts(config.generatedAt)>48*3600000||x?.state!=='active'||x.policy!==policy||x.multiplier!==1.05||!x.activationId||!finite(ts(x.activatedAt))||ts(x.activatedAt)>now||!v||v.train<100||v.holdout<50||!finite(v.trainingDelta)||v.trainingDelta<=0||!finite(v.delta)||v.delta<.05||v.equalCoverage!==true||!finite(ts(v.lastResultAt))||ts(v.lastResultAt)>ts(x.activatedAt))return null;return x}
+function configActive(config,policy,now){const x=config?.policies?.[policy],v=x?.validation;if(config?.schemaVersion!==1||config.adapter!==VERSION||!finite(ts(config.generatedAt))||ts(config.generatedAt)>now||now-ts(config.generatedAt)>48*3600000||x?.state!=='active'||x.policy!==policy||x.multiplier!==1.05||!x.activationId||!finite(ts(x.activatedAt))||ts(x.activatedAt)>now||!v||v.train<100||v.holdout<50||!finite(v.trainingDelta)||v.trainingDelta<=0||!finite(v.delta)||v.delta<.05||v.equalCoverage!==true||!finite(ts(v.lastResultAt))||ts(v.lastResultAt)>ts(x.activatedAt))return null;return sharedPolicy()?.valid(config,x,now,{requireParity:false})?x:null}
 const slim=p=>({winnerId:p.winnerId,awayScore:p.awayScore,homeScore:p.homeScore,rankScore:p.rankScore,eligible:p.nflIntelligence?.eligible===true});
 function same(a,b){return !!a&&!!b&&a.winnerId===b.winnerId&&a.awayScore===b.awayScore&&a.homeScore===b.homeScore&&a.eligible===b.eligible&&finite(a.rankScore)&&finite(b.rankScore)&&Math.abs(a.rankScore-b.rankScore)<1e-12}
 function evaluate(g,input,now){

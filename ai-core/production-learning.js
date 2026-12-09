@@ -1,6 +1,7 @@
 /* Exact shared scoring-model adapter. V4.2.28.1. No probability calibration claims. */
 (function(root){
 'use strict';
+const sharedPolicy=()=>root.CurrentscyFactorPolicy||(typeof require==='function'?require('./factor-policy.js'):null);
 const VERSION='team-score-defense-v1',BASE_VERSION='website-v4.2.9',POLICY='defense-weight-1.05-v1',sports=['nba','ncaab','nhl','mlb'],finite=Number.isFinite,ts=Date.parse;
 function supported(scope){return sports.includes(scope)}
 function inputValid(x){return x&&[x.as,x.aa,x.hs,x.ha,x.venueA,x.venueH,x.restA,x.strengthA,x.strengthH,x.scale].every(finite)&&x.scale>0&&[x.as,x.aa,x.hs,x.ha].every(v=>v>=0)}
@@ -18,7 +19,7 @@ function activation(config,scope,now){
  if(!supported(scope)||config?.schemaVersion!==1||config.adapter!==VERSION||!finite(ts(config.generatedAt))||ts(config.generatedAt)>now||now-ts(config.generatedAt)>48*3600000)return null;
  const m=config.scopes?.[scope],v=m?.validation;
  if(m?.state!=='active'||m.policy!==POLICY||m.baseVersion!==BASE_VERSION||m.multiplier!==1.05||!m.activationId||!finite(ts(m.activatedAt))||ts(m.activatedAt)>now||!v||![v.train,v.holdout,v.trainingDelta,v.delta].every(finite)||v.train<100||v.holdout<50||v.trainingDelta<=0||v.delta<.05||v.equalCoverage!==true||v.productionParity!==true||!finite(ts(v.lastResultAt))||ts(v.lastResultAt)>ts(m.activatedAt))return null;
- return m;
+ return sharedPolicy()?.valid(config,m,now)?m:null;
 }
 function apply(scope,g,p,x,config,now=Date.now()){
  if(!supported(scope)||!g?.id||!finite(ts(g.date))||now>=ts(g.date)||!p)return p;
