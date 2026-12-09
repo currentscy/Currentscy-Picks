@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-09T06:55:51.809Z",
+  "generatedAt": "2026-12-09T19:13:24.237Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -9,85 +9,13 @@
   "providerBudget": 20,
   "providerCalls": {},
   "providerCooldowns": {},
-  "eligibleGames": 40,
+  "eligibleGames": 39,
   "successfulAIReviews": 100,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "soccer-spain:401882849",
-      "gameId": "401882849",
-      "kickoff": "2026-12-09T19:00:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "7c17e0e0ab737af3ab14",
-      "reviewedAt": "2026-12-06T20:28:45.338Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Athletic Club conditional advantage",
-        "what": "Numerical baseline projects a 1-1 score with away and home defensive metrics both at 1.",
-        "where": "Athletic Club averages 1.6 goals scored and 1.4 allowed against Rayo Vallecano's 0.75 goals scored and 1.25 allowed per game.",
-        "when": "Kickoff is scheduled for 2026-12-09T19:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Athletic Club holds a higher scoring average (1.6) compared to Rayo Vallecano (0.75), despite allowing 1.4 goals per game against Rayo's 1.25 allowed.",
-        "risks": "Single-source scoreboard data lacks calibrated win probabilities and independent verification.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882849",
-        "gameKey": "soccer-spain:401882849",
-        "kickoff": "2026-12-09T19:00:00.000Z",
-        "away": {
-          "id": "93",
-          "name": "Athletic Club"
-        },
-        "home": {
-          "id": "101",
-          "name": "Rayo Vallecano"
-        },
-        "sample": {
-          "away": 5,
-          "home": 4,
-          "awayLatest": "2026-12-06T15:15Z",
-          "homeLatest": "2026-12-05T15:15Z"
-        },
-        "matchup": {
-          "awayScored": 1.6,
-          "homeScored": 0.75,
-          "awayAllowed": 1.4,
-          "homeAllowed": 1.25
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nhl:401892891",
       "gameId": "401892891",
@@ -3542,6 +3470,78 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261212&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882849",
+      "gameId": "401882849",
+      "kickoff": "2026-12-09T19:00:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "7c17e0e0ab737af3ab14",
+      "reviewedAt": "2026-12-06T20:28:45.338Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Athletic Club conditional advantage",
+        "what": "Numerical baseline projects a 1-1 score with away and home defensive metrics both at 1.",
+        "where": "Athletic Club averages 1.6 goals scored and 1.4 allowed against Rayo Vallecano's 0.75 goals scored and 1.25 allowed per game.",
+        "when": "Kickoff is scheduled for 2026-12-09T19:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Athletic Club holds a higher scoring average (1.6) compared to Rayo Vallecano (0.75), despite allowing 1.4 goals per game against Rayo's 1.25 allowed.",
+        "risks": "Single-source scoreboard data lacks calibrated win probabilities and independent verification.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882849",
+        "gameKey": "soccer-spain:401882849",
+        "kickoff": "2026-12-09T19:00:00.000Z",
+        "away": {
+          "id": "93",
+          "name": "Athletic Club"
+        },
+        "home": {
+          "id": "101",
+          "name": "Rayo Vallecano"
+        },
+        "sample": {
+          "away": 5,
+          "home": 4,
+          "awayLatest": "2026-12-06T15:15Z",
+          "homeLatest": "2026-12-05T15:15Z"
+        },
+        "matchup": {
+          "awayScored": 1.6,
+          "homeScored": 0.75,
+          "awayAllowed": 1.4,
+          "homeAllowed": 1.25
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
