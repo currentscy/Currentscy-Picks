@@ -33,6 +33,14 @@ function report(boards,results,markets,now=Date.now()){
  }
  return {schemaVersion:1,version,generatedAt:new Date(now).toISOString(),sports,productionWeightsChanged:false,comboProbabilityVerified:false,note:'First eligible directly checked quality-screened board per fixture; no stacking repeated captures. Stat thresholds and individual contract settlements are distinct; no combined contract or return claim.'};
 }
+function researchReport(boards,results,now=Date.now()){
+ const V=require('../matchup-board.js'),rs=uniqueRows(results),groups=new Map(),sports={};
+ for(const b of boards){const g={id:b.gameId,date:b.kickoff,competitors:[{homeAway:'away',team:{id:b.awayId}},{homeAway:'home',team:{id:b.homeId}}]};if(!V.researchValid(b,b.sport,g,now))continue;const key=[b.sport,b.gameId,b.kickoff].join('|');if(!groups.has(key))groups.set(key,{g,sport:b.sport,rows:[]});groups.get(key).rows.push(b)}
+ for(const sport of Object.keys(routes)){sports[sport]={};for(const stage of ['two-week','one-week','pregame']){const out={boards:0,settledBoards:0,perfectBoards:0,fullTenSettled:0,fullTenPerfect:0,legs:0,graded:0,hits:0,meanLeadHours:null};let lead=0;
+ for(const g of groups.values()){if(g.sport!==sport)continue;const b=V.researchCheckpoints(g.rows,sport,g.g,now).find(x=>x.researchStage===stage);if(!b)continue;out.boards++;lead+=(ts(b.kickoff)-ts(b.capturedAt))/3600000;out.legs+=b.legs.length;const grades=b.legs.map(p=>stat(b,p,rs.get(b.id),now));const n=grades.filter(Boolean).length,h=grades.filter(x=>x==='hit').length;out.graded+=n;out.hits+=h;if(n===b.legs.length){out.settledBoards++;out.perfectBoards+=Number(h===n);if(n===10){out.fullTenSettled++;out.fullTenPerfect+=Number(h===n)}}}
+ out.meanLeadHours=out.boards?lead/out.boards:null;out.statAccuracy=out.graded?out.hits/out.graded:null;sports[sport][stage]=out}}
+ return {schemaVersion:1,generatedAt:new Date(now).toISOString(),sports,marketVerified:false,productionWeightsChanged:false,note:'First immutable quality-screened research checkpoint per fixture and window; separate from exchange-verified boards. Actual lead times retained; no hindsight, market or joint probability claims.'};
+}
 function publishArchive(root,now=Date.now()){
  const fs=require('node:fs'),path=require('node:path');
  function scan(kind){const rows=[];for(const sport of Object.keys(routes)){const dir=path.join(root,kind,sport);if(!fs.existsSync(dir))continue;for(const n of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){const v=JSON.parse(fs.readFileSync(path.join(dir,n),'utf8'));if(!Array.isArray(v))throw Error('Invalid archived ledger: '+kind+'/'+sport+'/'+n);rows.push(...v)}}return rows}
@@ -42,4 +50,4 @@ function publishArchive(root,now=Date.now()){
  return result;
 }
 if(require.main===module)publishArchive(require('node:path').join(__dirname,'../research-ledger/matchup-decisions'));
-module.exports={version,validBoard,firstBoards,stat,contract,report,publishArchive};
+module.exports={version,validBoard,firstBoards,stat,contract,report,publishArchive,researchReport};

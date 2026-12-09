@@ -5,6 +5,8 @@ on:
     paths:
       - 'matchup-board.js'
       - 'scripts/matchup-board.cjs'
+      - 'scripts/publish-research-ledger.py'
+      - 'scripts/test_publish_research.py'
       - 'scripts/parlay-audit-v448.cjs'
       - 'scripts/parlay-audit-v448.test.cjs'
       - 'scripts/matchup-board.test.cjs'
@@ -36,6 +38,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: node scripts/matchup-board.cjs
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
