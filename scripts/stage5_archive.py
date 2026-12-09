@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stage 5: append-only pregame snapshot capture and verified final-score evidence.
+"""Stage 5: distinct pregame states and verified final-score evidence.
 
 No forecasts are generated. This captures the evidence needed to evaluate
 real model exports in later runs, without touching live website predictions.
@@ -25,9 +25,9 @@ def instant(value):
 def payload_digest(payload):
     return hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(",",":")).encode()).hexdigest()
 
-def nfl_state_digest(payload):
+def state_digest_for(payload):
     # Keep the original evidence timestamp in the immutable object, but do
-    # not treat polling time or team ordering as a change in NFL game state.
+    # not treat polling time or team ordering as a change in observed game state.
     state={k:v for k,v in payload.items() if k!="sourceObservedAt"}
     state["teams"]=sorted(state["teams"],key=lambda t:(str(t.get("homeAway")),str(t.get("sourceTeamId"))))
     return payload_digest(state)
@@ -47,10 +47,9 @@ def snapshot(stage1,existing=None,now=None,legacy_loader=None):
     existing=existing or {"schemaVersion":5,"entries":[]}
     entries=list(existing.get("entries") or [])
     known={x.get("digest") for x in entries}
-    nfl_states={}
+    prior_states={}
     for entry in entries:
-        if str(entry.get("gameKey", "")).startswith("nfl:"):
-            nfl_states.setdefault((entry.get("gameKey"),entry.get("phase")),[]).append(entry)
+        prior_states.setdefault((entry.get("gameKey"),entry.get("phase")),[]).append(entry)
     checked_states={}
     records=[]
     for e in stage1.get("events") or []:
@@ -76,22 +75,22 @@ def snapshot(stage1,existing=None,now=None,legacy_loader=None):
         digest=payload_digest(payload)
         if digest in known:continue
         state_digest=None
-        if payload["sport"]=="nfl":
+        if payload["sport"]:
             key=(payload["gameKey"],phase)
             if key not in checked_states:
                 states=set()
-                for entry in nfl_states.get(key,[]):
+                for entry in prior_states.get(key,[]):
                     state=entry.get("stateDigest")
                     if state:
                         states.add(state)
                     elif legacy_loader is not None:
                         old=legacy_loader(entry)
-                        if (isinstance(old,dict) and old.get("sport")=="nfl" and
+                        if (isinstance(old,dict) and old.get("sport")==payload["sport"] and
                             old.get("gameKey")==key[0] and old.get("phase")==key[1] and
                             isinstance(old.get("teams"),list)):
-                            states.add(nfl_state_digest(old))
+                            states.add(state_digest_for(old))
                 checked_states[key]=states
-            state_digest=nfl_state_digest(payload)
+            state_digest=state_digest_for(payload)
             if state_digest in checked_states[key]:continue
             checked_states[key].add(state_digest)
         records.append((digest,payload))

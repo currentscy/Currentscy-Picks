@@ -64,13 +64,28 @@ class ArchiveTests(unittest.TestCase):
   m3,r3=snapshot({"events":[unchanged,corrected]},m2,now)
   self.assertEqual(len(r3),1)
   self.assertEqual(len(m3["entries"]),3)
- def test_non_nfl_retention_unchanged(self):
+ def test_all_sport_retention_deduplicates(self):
+  import datetime as dt
+  now=dt.datetime(2026,11,20,23,tzinfo=dt.timezone.utc)
+  for sport in ("nba","nhl","ncaa-football","ncaa-basketball","soccer-england","tennis","ufc","mlb"):
+   with self.subTest(sport=sport):
+    e=dict(E["events"][0],eventKey=sport+":1",sport=sport)
+    m,r=snapshot({"events":[e]},now=now)
+    later=dict(e,observedAt="2026-11-20T22:30:00Z")
+    m2,r2=snapshot({"events":[later]},m,now)
+    self.assertEqual(r2,[])
+    self.assertEqual(m2,m)
+    self.assertIn("stateDigest",m2["entries"][-1])
+    legacy={"schemaVersion":5,"entries":[{k:v for k,v in m["entries"][0].items() if k!="stateDigest"}]}
+    m3,r3=snapshot({"events":[later]},legacy,now,legacy_loader=lambda entry:r[0][1])
+    self.assertEqual(r3,[])
+    self.assertEqual(m3,legacy)
+ def test_distinct_sources_and_reschedule_preserved(self):
   import datetime as dt
   now=dt.datetime(2026,11,20,23,tzinfo=dt.timezone.utc)
   m,_=snapshot(E,now=now)
-  later=dict(E["events"][0],observedAt="2026-11-20T22:30:00Z")
-  m2,r2=snapshot({"events":[later]},m,now)
-  self.assertEqual(len(r2),1)
-  self.assertEqual(len(m2["entries"]),2)
-  self.assertNotIn("stateDigest",m2["entries"][-1])
+  e=dict(E["events"][0],observedAt="2026-11-20T22:30:00Z")
+  m2,r2=snapshot({"events":[dict(e,sourceUrl="https://example.org/other"),dict(e,scheduledStart="2026-11-21T02:00:00Z")]},m,now)
+  self.assertEqual(len(r2),2)
+  self.assertEqual(len(m2["entries"]),3)
 if __name__=="__main__":unittest.main()
