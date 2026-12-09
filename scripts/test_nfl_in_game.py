@@ -204,4 +204,28 @@ class NFLLearningTests(unittest.TestCase):
   self.assertIsNone(m.checkpoint_forecast(complete("601"),history(),"2026-12-04T21:00:00Z"))
   self.assertTrue(m.valid_final(complete("601")))
   self.assertFalse(m.valid_final(half()))
+ def test_live_forecast_cannot_precede_kickoff(self):
+  self.assertIsNone(m.checkpoint_forecast(half(),history(),"2026-12-04T17:59:00Z"))
+  self.assertIsNone(m.checkpoint_forecast(half(),history(),"not a timestamp"))
+ def test_only_forecast_bearing_states_and_finals_are_newly_archived(self):
+  with tempfile.TemporaryDirectory() as temp:
+   with patch.object(m,"ROOT",Path(temp)):
+    m.write("nfl-games.json",history())
+    m.write("nfl-overtime-backfill.json",{"completed":True})
+    g=half();first={**g,"status":"STATUS_IN_PROGRESS","period":1,"clock":"10:00"}
+    old=m.snapshot(first,"2026-12-04T18:10:00Z")
+    m.write("nfl-snapshots.json",[old])
+    irrelevant={**first,"clock":"09:00"}
+    final=complete("602",date="2026-12-03T18:00:00Z")
+    events=[raw(irrelevant),raw(g),raw(final)]
+    stamp=dt.datetime(2026,12,4,20,tzinfo=UTC)
+    m.run(stamp,fetcher=lambda endpoint:{"events":events})
+    snaps=m.read("nfl-snapshots.json",[])
+    self.assertEqual(len(snaps),3)
+    self.assertEqual(snaps[0],old)
+    self.assertEqual(len(m.read("nfl-forecasts.json",[])),1)
+    self.assertFalse(any(x["clock"]=="09:00" for x in snaps))
+    m.run(stamp+dt.timedelta(minutes=15),fetcher=lambda endpoint:{"events":events})
+    self.assertEqual(m.read("nfl-snapshots.json",[]),snaps)
+    self.assertEqual(len(m.read("nfl-forecasts.json",[])),1)
 if __name__=="__main__":unittest.main()

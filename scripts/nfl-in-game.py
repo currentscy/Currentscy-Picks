@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """V4.0.8 NFL replay, overtime-aware tendencies and real halftime/Q3 forecasts.
 Single-source ESPN data. Never reconstruct a historical 'live' prediction after
-the fact. Archive every changed in-game scoreboard and protect first forecasts.
+the fact. Archive forecast-bearing game states and verified finals; protect first forecasts.
 """
 import concurrent.futures as cf
 import datetime as dt
@@ -185,6 +185,8 @@ def merge(old,new,key):
   if row[key] not in keys:out.append(row);keys.add(row[key])
  return out
 def checkpoint_forecast(game,games,observed):
+ at,start=dateof(observed),dateof(game.get("scheduledStart"))
+ if not at or not start or at<start:return None
  status=game["status"]
  period=game.get("period")
  ended=status in ("STATUS_END_PERIOD","STATUS_END_QUARTER")
@@ -299,7 +301,7 @@ def run(now=None,fetcher=fetch):
    final.setdefault(g["gameKey"],g)
   if prev is None and not valid_final(g):pass
   elif prev and not valid_final(prev) and valid_final(g):final[g["gameKey"]]=g
-  updates.append(snapshot(g,observed))
+  if valid_final(g):updates.append(snapshot(g,observed))
  games=sorted((x for x in final.values() if valid_final(x)),key=lambda x:x["scheduledStart"])
  if needsRescan or not old:
   write("nfl-overtime-backfill.json",{"attemptedAt":observed,"completed":failed==0,
@@ -308,9 +310,18 @@ def run(now=None,fetcher=fetch):
    "overtimeFinalsIncluded":sum(len(g["teams"]["away"]["periods"])>4 for g in games),
    "note":"Only actual recorded finals, never reconstructed pregame or halftime predictions."})
  priorSnaps=read("nfl-snapshots.json",[])
- snaps=merge(priorSnaps,updates,"snapshotId")
  saved=read("nfl-forecasts.json",[])
- candidates=[v for g in gathered if (v:=checkpoint_forecast(g,games,observed))]
+ # Keep only states that support a persisted forecast or a verified final.
+ # Existing historical snapshots remain untouched, including those referenced
+ # by older forecasts. Live score polling itself remains unchanged.
+ seen_forecasts={f["forecastId"] for f in saved if isinstance(f,dict) and f.get("forecastId")}
+ candidates=[]
+ for g in gathered:
+  v=checkpoint_forecast(g,games,observed)
+  if not v or v["forecastId"] in seen_forecasts:continue
+  candidates.append(v);seen_forecasts.add(v["forecastId"])
+  updates.append(snapshot(g,observed))
+ snaps=merge(priorSnaps,updates,"snapshotId")
  forecasts=merge(saved,candidates,"forecastId")
  outcomes=merge(read("nfl-outcomes.json",[]),settle(forecasts,games),"forecastId")
  teamStats=profiles(games)
