@@ -1,5 +1,5 @@
 (function(root){'use strict';
-const VERSION='4.2.1-career-1',DAY=86400000,finite=Number.isFinite,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const VERSION='4.2.1-career-2',DAY=86400000,finite=Number.isFinite,clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function assess(a,b,now=Date.now(),opts={}){
  if(!a||!b||a.fighterId&&a.fighterId===b.fighterId)return null;
  const n=Math.min(a.sample||0,b.sample||0),ufc=Math.min(a.ufcBouts??0,b.ufcBouts??0);
@@ -14,11 +14,18 @@ function assess(a,b,now=Date.now(),opts={}){
  if(finite(a.ufcBouts)&&finite(b.ufcBouts))add('UFC experience',10,Math.tanh((a.ufcBouts-b.ufcBouts)/8));
  add('Inactivity',5,Math.tanh((Math.max(0,db-180)-Math.max(0,da-180))/365));
  const coverage=f.reduce((s,x)=>s+x.w,0);if(coverage<70||!f.some(x=>x.label==='Cross-promotion Elo'))return null;
- const weight=x=>opts.weights?.[x.label]??x.w,den=f.reduce((s,x)=>s+weight(x),0),edge=f.reduce((s,x)=>s+x.value*weight(x),0)/den;if(Math.abs(edge)<.08)return {version:VERSION,reason:'Career matchup too close to support a winner',edge:Math.abs(edge),coverage,factors:f.map(x=>({label:x.label,weight:x.w,value:x.value})),eligible:false,careerOnly:true,calibrated:false,closeMatch:true};
+ const small=(label,value)=>{if(finite(value))f.push({label,w:Math.min(.5,coverage*.028/3),value:clamp(value,-1,1),provisional:true})};
+ const validReach=x=>finite(x.bio?.reachIn)&&x.bio.reachIn>=55&&x.bio.reachIn<=90&&finite(Date.parse(x.bioObservedAt||x.observedAt))&&Date.parse(x.bioObservedAt||x.observedAt)<=now;
+ if(validReach(a)&&validReach(b))small('Reach advantage',Math.tanh((a.bio.reachIn-b.bio.reachIn)/12));
+ const dec=x=>{const w=x.methods?.decisionWins,l=x.methods?.decisionLosses;return finite(w)&&finite(l)&&w>=0&&l>=0&&w+l>=5?(w+2)/(w+l+4):null},ad=dec(a),bd=dec(b);
+ if(finite(ad)&&finite(bd))small('Decision performance',ad-bd);
+ const activity=x=>Array.isArray(x.recentBouts)&&x.recentBouts.length>=5&&x.recentBouts.every(y=>finite(Date.parse(y.date))&&Date.parse(y.date)<now)?x.recentBouts.filter(y=>Date.parse(y.date)>=now-365*DAY).length:null,aa=activity(a),ba=activity(b);
+ if(finite(aa)&&finite(ba))small('Recent activity',Math.tanh((aa-ba)/4));
+ const weight=x=>x.provisional?clamp(opts.weights?.[x.label]??x.w,x.w*.95,x.w*1.05):opts.weights?.[x.label]??x.w,den=f.reduce((s,x)=>s+weight(x),0),edge=f.reduce((s,x)=>s+x.value*weight(x),0)/den;if(Math.abs(edge)<.08)return {version:VERSION,reason:'Career matchup too close to support a winner',edge:Math.abs(edge),coverage,factors:f.map(x=>({label:x.label,weight:x.w,value:x.value,...(x.provisional?{provisional:true}:{})})),eligible:false,careerOnly:true,calibrated:false,closeMatch:true};
  const side=edge>0?0:1,sign=side===0?1:-1,rankScore=Math.abs(edge)*n/(n+8)*coverage/100*.55*Math.exp(-Math.max(0,Math.max(da,db)-180)/730);
  const advantages=f.filter(x=>x.value*sign>0).sort((x,y)=>Math.abs(y.w*y.value)-Math.abs(x.w*x.value));
  const risks=f.filter(x=>x.value*sign<0).sort((x,y)=>Math.abs(y.w*y.value)-Math.abs(x.w*x.value));
- return {version:VERSION,side,winner:(side===0?a:b).name||'',rankScore,coverage,factors:f.map(x=>({label:x.label,weight:x.w,value:x.value})),eligible:false,careerOnly:true,reason:advantages.slice(0,2).map(x=>x.label).join(' + ')+' advantage',risk:risks[0]?.label||'Cross-promotion transfer',calibrated:false};
+ return {version:VERSION,side,winner:(side===0?a:b).name||'',rankScore,coverage,factors:f.map(x=>({label:x.label,weight:x.w,value:x.value,...(x.provisional?{provisional:true}:{})})),eligible:false,careerOnly:true,reason:advantages.slice(0,2).map(x=>x.label).join(' + ')+' advantage',risk:risks[0]?.label||'Cross-promotion transfer',calibrated:false};
 }
 function project(a,b,now=Date.now(),opts={}){const x=assess(a,b,now,opts);return x?.closeMatch?null:x}
 function backtest(rows){

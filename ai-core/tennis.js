@@ -1,7 +1,7 @@
 /* V4.1.5 tennis evidence, shadow forecasting and evaluation. No synthetic stats. */
 (function(root){
 'use strict';
-const VERSION='4.1.7-tennis-1',DAY=86400000;
+const VERSION='4.1.7-tennis-2',DAY=86400000;
 const finite=x=>typeof x==='number'&&Number.isFinite(x),num=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))?Number(x):null;
 const mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -46,20 +46,30 @@ function build(target,rows,now=Date.now(),weights=null,embargo=0){
   const straight=matches.filter(m=>[3,5].includes(m.bestOf)&&m.set.length===Math.ceil(m.bestOf/2)&&m.set.every(finite));
   const format=matches.filter(m=>[3,5].includes(m.bestOf)&&m.set.length>=Math.ceil(m.bestOf/2)&&m.set.every(finite));
   const dec=format.filter(m=>m.set.length===m.bestOf),comeback=format.filter(m=>m.set[0]===0);
-  return {id:key,name:target.names[k],setGames:matches.map(m=>m.set.map((v,i)=>finite(v)?{won:v,own:m.sets[m.side][i],opp:m.sets[1-m.side][i]}:null)),n:list.length,rank:finite(target.rankDates?.[k])&&target.rankDates[k]<=now&&now-target.rankDates[k]<=14*DAY?target.worldRanks?.[k]??null:null,seed:target.seeds?.[k]??null,elo:get(key),form:[5,10,20].map(n=>rateFor(recent.slice(-n))),surface:rateFor(same),stat,indexed,rest:last?Math.max(0,(Math.min(target.stamp,now)-last.stamp)/DAY):null,opponentRating:mean(recent.slice(-10).map(m=>m.opponentRating)),adjusted:mean(recent.slice(-10).map(m=>Number(m.won)-m.expected)),similar:rateFor(recent.filter(m=>Math.abs(m.opponentRating-get(target.ids[1-k]))<=100)),h2h:rateFor(list.filter(m=>m.opponent===target.ids[1-k])),straight:{n:format.length,w:straight.filter(m=>m.won).length},deciding:rateFor(dec),comeback:rateFor(comeback),last:last?.stamp??null};
+  return {id:key,name:target.names[k],setGames:matches.map(m=>m.set.map((v,i)=>finite(v)?{won:v,own:m.sets[m.side][i],opp:m.sets[1-m.side][i]}:null)),n:list.length,rank:finite(target.rankDates?.[k])&&target.rankDates[k]<=now&&now-target.rankDates[k]<=14*DAY?target.worldRanks?.[k]??null:null,seed:target.seeds?.[k]??null,elo:get(key),form:[5,10,20].map(n=>rateFor(recent.slice(-n))),surface:rateFor(same),stat,indexed,rest:last?Math.max(0,(Math.min(target.stamp,now)-last.stamp)/DAY):null,opponentRating:mean(recent.slice(-10).map(m=>m.opponentRating)),adjusted:mean(recent.slice(-10).map(m=>Number(m.won)-m.expected)),similar:rateFor(recent.filter(m=>Math.abs(m.opponentRating-get(target.ids[1-k]))<=100)),h2h:rateFor(list.filter(m=>m.opponent===target.ids[1-k])),straight:{n:format.length,w:straight.filter(m=>m.won).length},deciding:rateFor(dec),comeback:rateFor(comeback),last:last?.stamp??null,workload7:recent.filter(m=>m.stamp>=cutoff-7*DAY).length};
  });
  const [a,b]=summaries,features=[];
  const add=(label,weight,value,reason)=>{if(finite(value))features.push({label,weight,value:clamp(value,-1,1),reason})};
  const diff=(x,y)=>finite(x)&&finite(y)?x-y:null;
  const sr=Object.keys(statNames).filter(k=>a.stat[k].n>=3&&b.stat[k].n>=3).map(k=>a.stat[k].value-b.stat[k].value);
  if(sr.length>=3)add('Serve and return',25,mean(sr)*3,'Historical match-stat averages; sample counts shown');
- if(a.surface.n>=5&&b.surface.n>=5)add('Court surface',20,(a.surface.w/a.surface.n-b.surface.w/b.surface.n),'Same-surface completed matches');
+ if(!target.surfaceInferred&&a.surface.n>=5&&b.surface.n>=5)add('Court surface',20,(a.surface.w/a.surface.n-b.surface.w/b.surface.n),'Same-surface completed matches');
  if(a.form[1].n>=5&&b.form[1].n>=5)add('Opponent-adjusted form',20,diff(a.adjusted,b.adjusted),'Actual wins minus pre-match Elo expectation');
  if(a.similar.n>=5&&b.similar.n>=5)add('Comparable opponent strength',15,a.similar.w/a.similar.n-b.similar.w/b.similar.n,'Opponents within 100 historical Elo points; style not verified');
  if(a.n>=10&&b.n>=10)add('Historical strength',10,(a.elo-b.elo)/250,'Rolling Elo, initialized at 1500');
  if(finite(a.rest)&&finite(b.rest))add('Rest interval',5,clamp((Math.min(a.rest,5)-Math.min(b.rest,5))/5,-1,1),'Days since last observed match; not a medical or fatigue measurement');
  if(a.deciding.n>=3&&b.deciding.n>=3)add('Deciding-set record',5,a.deciding.w/a.deciding.n-b.deciding.w/b.deciding.n,'Completed deciding sets');
  const coverage=features.reduce((s,f)=>s+f.weight,0);
+ const coreWeight=coverage,extra=[];
+ const small=(label,value,reason)=>{if(finite(value))extra.push({label,weight:Math.min(.5,coreWeight*.028/6),value:clamp(value,-1,1),reason,provisional:true})};
+ const rd=(x,y,n)=>x?.n>=n&&y?.n>=n?(x.w+2)/(x.n+4)-(y.w+2)/(y.n+4):null;
+ small('Head-to-head',rd(a.h2h,b.h2h,3),'Prior completed direct matchups, shrunk for small samples');
+ if(a.rank>0&&b.rank>0)small('Official ranking',Math.tanh(Math.log(b.rank/a.rank)/2),'Dated official singles ranks');
+ small('First-set form',rd(a.indexed[0],b.indexed[0],8),'Completed first sets');
+ small('Straight-set performance',rd(a.straight,b.straight,8),'Verified match format and completed sets');
+ small('Comeback performance',rd(a.comeback,b.comeback,5),'Prior matches after losing the first set');
+ if(a.workload7>=2&&b.workload7>=2&&a.n>=10&&b.n>=10)small('Recent workload',Math.tanh((b.workload7-a.workload7)/4),'Observed matches in the prior seven days; provisional workload proxy');
+ features.push(...extra);
  const score=featureScore(features,weights);
  const eligible=a.n>=10&&b.n>=10&&coverage>=50&&finite(score)&&Math.abs(score)>=.08;
  const winner=eligible?(score>0?0:1):null;
@@ -67,9 +77,9 @@ function build(target,rows,now=Date.now(),weights=null,embargo=0){
  const simulation=simulate(setEdges,target.bestOf,winner),sets=simulation.sets,projected=simulation.projected;
  const setScores=sets.map((side,i)=>{if(side===null||sr.length<3)return null;const own=summaries[side].setGames.map(m=>m[i]).filter(v=>v?.won===1),other=summaries[1-side].setGames.map(m=>m[i]).filter(v=>v?.won===0);if(own.length<8||other.length<8)return null;const modes=list=>{const counts=new Map();for(const x of list)counts.set(x,(counts.get(x)||0)+1);return [...counts].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};const x=modes(own.map(v=>[v.own,v.opp].join('–'))),y=modes(other.map(v=>[v.opp,v.own].join('–')));if(!x.length||!y.length||x[0][0]!==y[0][0]||x[0][1]/own.length<.35||y[0][1]/other.length<.35||x[0][1]===x[1]?.[1]||y[0][1]===y[1]?.[1])return null;return side===0?x[0][0]:x[0][0].split('–').reverse().join('–')});
  for(const s of summaries)delete s.setGames;
- return {version:VERSION,forecastId:target.id+'|'+VERSION,matchId:target.id,setScores,simulation:simulation.distribution,asOf:new Date(now).toISOString(),target,summaries,features,coverage,score,winner,sets,projected,historyCount:history.length,calibrated:false};
+ return {version:VERSION,forecastId:target.id+'|'+VERSION,matchId:target.id,setScores,simulation:simulation.distribution,asOf:new Date(now).toISOString(),target,summaries,features,coverage,score,winner,sets,projected,historyCount:history.length,supplementalWeight:extra.reduce((n,f)=>n+f.weight,0),calibrated:false};
 }
-function featureScore(features,weights=null){let total=0,weighted=0;for(const f of features){const w=finite(weights?.[f.label])?weights[f.label]:f.weight;total+=w;weighted+=w*f.value}return total?weighted/total:null}
+function featureScore(features,weights=null){let total=0,weighted=0;for(const f of features){const w=finite(weights?.[f.label])?f.provisional?clamp(weights[f.label],f.weight*.95,f.weight*1.05):weights[f.label]:f.weight;total+=w;weighted+=w*f.value}return total?weighted/total:null}
 function simulate(edges,bestOf,winner){
  const n=bestOf||3,empty=Array(n).fill(null);
  if(winner===null||![3,5].includes(bestOf)||!finite(edges[0])||!finite(edges[1]))return {sets:empty,projected:null,distribution:[]};
@@ -83,9 +93,9 @@ function backtest(rows,limit=240){
  for(const m of targets){const p=build({...m,names:m.names||m.ids,worldRanks:[null,null],ranks:[null,null]},ordered,m.stamp-1,null,2*DAY);if(p.winner!==null)fixtures.push({p,m})}
  const split=Math.floor(fixtures.length*.65),hold=fixtures.slice(split),boundary=hold[0]?.m.stamp??Infinity,train=fixtures.slice(0,split).filter(x=>x.m.stamp+2*DAY<boundary);
  const accuracy=a=>({n:a.length,correct:a.reduce((s,v)=>s+v.correct,0)});
- const weights={};for(const label of ['Serve and return','Court surface','Opponent-adjusted form','Comparable opponent strength','Historical strength','Rest interval','Deciding-set record']){
+ const weights={};for(const label of ['Serve and return','Court surface','Opponent-adjusted form','Comparable opponent strength','Historical strength','Rest interval','Deciding-set record',"Head-to-head","Official ranking","First-set form","Straight-set performance","Comeback performance","Recent workload"]){
   const samples=train.flatMap(({p,m})=>p.features.filter(f=>f.label===label&&Math.abs(f.value)>.04).map(f=>({f,correct:Number((f.value>0?0:1)===m.winner)})));
-  if(samples.length>=30){const win=samples.reduce((s,x)=>s+x.correct,0);weights[label]=samples[0].f.weight*clamp(.5+2*((win+10)/(samples.length+20)-.5),.5,1.5)}
+  if(samples.length>=30){const win=samples.reduce((s,x)=>s+x.correct,0);weights[label]=samples[0].f.weight*clamp(.5+2*((win+10)/(samples.length+20)-.5),samples[0].f.provisional?.95:.5,samples[0].f.provisional?1.05:1.5)}
  }
  const baseline=accuracy(hold.map(({p,m})=>({correct:Number(p.winner===m.winner)}))),candidate=accuracy(hold.map(({p,m})=>{const s=featureScore(p.features,weights);return {correct:Number((s>0?0:1)===m.winner)}}));
  return {method:'chronological retrospective replay; 48h result embargo; not prospective accuracy',targetCount:targets.length,eligible:fixtures.length,train:train.length,holdout:hold.length,baseline,candidate,weights,holdoutMetrics:evaluate(hold.map(({p})=>p),ordered).overall,productionEligible:false};
@@ -123,7 +133,7 @@ function render(p,report){
  const sourceTime=new Date(p.asOf),time=Number.isFinite(+sourceTime)?new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles',timeZoneName:'short'}).format(sourceTime):'—';
  return '<section class="score-card tennis-intel tennis-prediction"><h2>Match prediction</h2><div class="tennis-winner"><span>Potential winner</span><strong>'+text(win)+'</strong></div><div class="tennis-kpis"><div><small>Projected sets</small><b>'+text(p.projected||'—')+'</b></div><div><small>Model edge</small><b>'+(w===null?'—':Math.round(Math.abs(p.score)*100)+'/100')+'</b></div><div><small>Data coverage</small><b>'+p.coverage+'%</b></div></div>'+'<p class="tennis-foot">Not a probability · Set scores in player order'+(p.sets.some((s,i)=>s!==null&&i>=Math.ceil((p.target.bestOf||3)/2))?' · * If needed':'')+'</p></section>'+
  '<section class="score-card tennis-intel tennis-comparison"><h2>Key matchup factors</h2><div class="tennis-read"><div><b>Edge</b><span>'+text(why||'Not enough measured advantage')+'</span></div><div><b>Risk</b><span>'+text(risk||'Unmeasured matchup factors')+'</span></div></div><p class="tennis-foot">'+text((p.target.surface||'Surface unverified')+(p.target.surfaceInferred?' (inferred)':''))+'</p></section>'+
- '<details class="tennis-more prediction-fold" data-pred-fold="tennis-stats"><summary>Full stats &amp; set projections</summary><div class="tennis-detail-body">'+setNames+'<div class="tennis-table">'+row('Metric',a.name,b.name)+mainRows+extraRows+statRows.slice(2).join('')+'</div><details class="tennis-technical"><summary>Technical notes &amp; sources</summary><div class="tennis-technical-body"><p><b>Data gaps:</b> '+text(missing.join(' · '))+'</p><p><b>Historical samples:</b> '+a.n+' / '+b.n+' players · '+p.historyCount+' total matches</p><p>Win probability: unavailable until calibrated. Historical Elo is a rolling rating, not an official rank. Match-stat averages use observed match samples, not point totals. Rest is not a fatigue diagnosis.</p><p>ESPN completed matches; metadata source: Valuebetennis (CC BY 4.0, <a href="https://www.valuebetennis.com/en/donnees.htm" target="_blank" rel="noopener">source</a>) · '+text(time)+' · Model '+text(p.version||VERSION)+'</p><p>'+text(p.features.map(f=>f.label+': '+f.reason).join(' · '))+'</p>'+(replay&&Number.isFinite(replay.holdout)?'<p><b>Backtest:</b> '+text(replay.holdout)+' chronological holdout matches · baseline '+text(acc(replay.baseline?.correct,replay.baseline?.n))+' · candidate '+text(acc(replay.candidate?.correct,replay.candidate?.n))+' · shadow only.</p>':'')+'</div></details></div></details>';
+ '<details class="tennis-more prediction-fold" data-pred-fold="tennis-stats"><summary>Full stats &amp; set projections</summary><div class="tennis-detail-body">'+setNames+'<div class="tennis-table">'+row('Metric',a.name,b.name)+mainRows+extraRows+statRows.slice(2).join('')+'</div><details class="tennis-technical"><summary>Technical notes &amp; sources</summary><div class="tennis-technical-body"><p><b>Data gaps:</b> '+text(missing.join(' · '))+'</p><p><b>Historical samples:</b> '+a.n+' / '+b.n+' players · '+p.historyCount+' total matches</p><p>Win probability: unavailable until calibrated. Historical Elo is a rolling rating, not an official rank. Match-stat averages use observed match samples, not point totals. Rest is not a fatigue diagnosis.</p><p>ESPN completed matches; metadata source: Valuebetennis (CC BY 4.0, <a href="https://www.valuebetennis.com/en/donnees.htm" target="_blank" rel="noopener">source</a>) · '+text(time)+' · Model '+text(p.version||VERSION)+'</p><p>'+text(p.features.map(f=>f.label+(f.provisional?' (small provisional influence)':'')+': '+f.reason).join(' · '))+'</p>'+(replay&&Number.isFinite(replay.holdout)?'<p><b>Backtest:</b> '+text(replay.holdout)+' chronological holdout matches · baseline '+text(acc(replay.baseline?.correct,replay.baseline?.n))+' · candidate '+text(acc(replay.candidate?.correct,replay.candidate?.n))+' · shadow only.</p>':'')+'</div></details></div></details>';
 }
 const api={VERSION,confirmedPair,normalize,build,evaluate,render,surface,rank,stats,cleanHistory,featureScore,simulate,backtest,calibration};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennis=api;
 })(typeof window!=='undefined'?window:globalThis);

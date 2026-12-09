@@ -23,7 +23,7 @@ const read=(p,d)=>{try{return JSON.parse(fs.readFileSync(path.join(root,p),'utf8
 window.CurrentscyProductionLearning=require('../ai-core/production-learning.js');window.CURRENTSCY_PRODUCTION_POLICY=read('research-ledger/stabilization/production-policy.json',null);
 window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soccer-policy.json',null);
 window.CURRENTSCY_INDIVIDUAL_POLICY=read('research-ledger/stabilization/individual-policy.json',null);
-const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:read('research-ledger/ufc/career.json',{}).fighters||[]};
+const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:(()=>{const j=read('research-ledger/ufc/career.json',{});return (j.fighters||[]).map(f=>({...f,bioObservedAt:j.observedAt||null}))})()};
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
 const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection,forecasts:predictionCache};';
 // Headless model execution deliberately has no browser document or recent-form UI cache.

@@ -1,6 +1,6 @@
 /* V4.2.0 UFC evidence-weighted ranking. Scores are not win probabilities. */
 (function(root){'use strict';
-const VERSION='4.2.0-ufc-1',DAY=86400000,finite=Number.isFinite,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const VERSION='4.2.0-ufc-2',DAY=86400000,finite=Number.isFinite,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mean=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
 const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const WEIGHTS={'Striking':20,'Wrestling':20,'Recent form':15,'Opponent quality':15,'Late-round performance':10,'Finishing and durability':10,'Reach and stance':5,'Inactivity':5};
 function summarize(history,cutoff=Infinity){
@@ -8,12 +8,14 @@ function summarize(history,cutoff=Infinity){
  const sum=(arr,k)=>arr.reduce((s,x)=>s+(x.stats[k]||0),0),sec=sum(valid,'seconds'),metrics={};
  if(sec>0){for(const [name,k,mult] of [['strikesLandedPerMinute','sl',60],['strikesAbsorbedPerMinute','al',60],['takedownsPer15','tl',900],['submissionsPer15','sub',900],['headStrikesPerMinute','head',60],['bodyStrikesPerMinute','body',60],['legStrikesPerMinute','leg',60]])metrics[name]=sum(valid,k)*mult/sec;
  for(const [name,num,den,def] of [['strikingAccuracy','sl','sa',false],['strikingDefense','al','aa',true],['takedownAccuracy','tl','ta',false],['takedownDefense','ol','oa',true]]){const d=sum(valid,den);if(d>0)metrics[name]=def?1-sum(valid,num)/d:sum(valid,num)/d}}
+ const measured={};for(const [name,num,den,def] of [['strikingAccuracy','sl','sa',false],['strikingDefense','al','aa',true],['takedownAccuracy','tl','ta',false],['takedownDefense','ol','oa',true]]){const rows=valid.filter(x=>finite(x.stats[num])&&finite(x.stats[den])&&x.stats[num]>=0&&x.stats[den]>=x.stats[num]&&x.stats[den]>0);if(rows.length>=3&&sum(rows,den)>0)measured[name]=def?1-sum(rows,num)/sum(rows,den):sum(rows,num)/sum(rows,den)}
+ const decisions=h.filter(x=>x.method==='decision'&&typeof x.won==='boolean');
  const quality=recent.filter(x=>finite(x.opponentElo)&&x.opponentPrior>=3);
  const late=valid.filter(x=>x.stats.lateSeconds>=120&&x.stats.earlySeconds>=120);
  const finish=h.filter(x=>typeof x.won==='boolean'&&['ko','submission','decision'].includes(x.method));
- return {metrics,sampleBouts:valid.length,sampleMinutes:sec/60,lastFightDate:h.at(-1)?.date||null,recent:{n:recent.length,w:recent.filter(x=>x.won).length},opponentQuality:{n:quality.length,value:mean(quality.map(x=>x.opponentElo)),adjusted:mean(quality.map(x=>Number(x.won)-1/(1+10**((x.opponentElo-x.ownElo)/400))))},late:{n:late.length,value:mean(late.map(x=>{const s=x.stats;return 60*((s.lateSl-s.lateAl)/s.lateSeconds-(s.earlySl-s.earlyAl)/s.earlySeconds)}))},finish:{n:finish.length,w:finish.filter(x=>x.won&&x.method!=='decision').length,l:finish.filter(x=>!x.won&&x.method!=='decision').length}};
+ return {metrics,measured,decisions:{n:decisions.length,w:decisions.filter(x=>x.won).length},sampleBouts:valid.length,sampleMinutes:sec/60,lastFightDate:h.at(-1)?.date||null,recent:{n:recent.length,w:recent.filter(x=>x.won).length},opponentQuality:{n:quality.length,value:mean(quality.map(x=>x.opponentElo)),adjusted:mean(quality.map(x=>Number(x.won)-1/(1+10**((x.opponentElo-x.ownElo)/400))))},late:{n:late.length,value:mean(late.map(x=>{const s=x.stats;return 60*((s.lateSl-s.lateAl)/s.lateSeconds-(s.earlySl-s.earlyAl)/s.earlySeconds)}))},finish:{n:finish.length,w:finish.filter(x=>x.won&&x.method!=='decision').length,l:finish.filter(x=>!x.won&&x.method!=='decision').length}};
 }
-function effective(p,now){const m=p?.history?.length?summarize(p.history,now):p||{};return {...m,metrics:m.metrics||{},name:p?.name||'',fighterId:p?.fighterId||'',source:p?.source||'',verification:p?.verification||''}}
+function effective(p,now){const m=p?.history?.length?summarize(p.history,now):p||{};return {...m,metrics:m.metrics||{},name:p?.name||'',fighterId:p?.fighterId||'',source:p?.source||'',verification:p?.verification||'',bio:p?.bio,bioObservedAt:p?.bioObservedAt||p?.observedAt}}
 function project(left,right,now=Date.now(),opts={}){
  if(!left||!right||left.fighterId===right.fighterId)return null;
  const a=effective(left,now),b=effective(right,now),l=a.metrics,r=b.metrics,factors=[];
@@ -31,7 +33,12 @@ function project(left,right,now=Date.now(),opts={}){
  if(finite(da)&&finite(db))add('Inactivity',Math.tanh((Math.max(0,db-180)-Math.max(0,da-180))/365));
  const coverage=factors.reduce((s,f)=>s+f.weight,0),minBouts=Math.min(a.sampleBouts||0,b.sampleBouts||0);
  if(coverage<40||minBouts<2)return null;
- const weighted=opts.weights||WEIGHTS,den=factors.reduce((s,f)=>s+(weighted[f.label]??f.weight),0);const score=factors.reduce((s,f)=>s+(weighted[f.label]??f.weight)*f.value,0)/den;
+ const small=(label,value)=>{if(finite(value))factors.push({label,weight:Math.min(.5,coverage*.028/6),value:clamp(value,-1,1),provisional:true})};
+ for(const [label,key] of [['Striking accuracy','strikingAccuracy'],['Striking defense','strikingDefense'],['Takedown accuracy','takedownAccuracy'],['Takedown defense','takedownDefense']])if([a,b].every(x=>finite(x.measured?.[key])&&x.measured[key]>=0&&x.measured[key]<=1))small(label,a.measured[key]-b.measured[key]);
+ const verifiedReach=x=>finite(x.bio?.reachIn)&&x.bio.reachIn>=55&&x.bio.reachIn<=90&&finite(Date.parse(x.bioObservedAt))&&Date.parse(x.bioObservedAt)<=now;
+ if(verifiedReach(a)&&verifiedReach(b))small('Reach advantage',Math.tanh((a.bio.reachIn-b.bio.reachIn)/12));
+ if(a.decisions?.n>=5&&b.decisions?.n>=5)small('Decision performance',(a.decisions.w+2)/(a.decisions.n+4)-(b.decisions.w+2)/(b.decisions.n+4));
+ const weighted=opts.weights||WEIGHTS,weight=f=>f.provisional?clamp(weighted[f.label]??f.weight,f.weight*.95,f.weight*1.05):weighted[f.label]??f.weight,den=factors.reduce((s,f)=>s+weight(f),0);const score=factors.reduce((s,f)=>s+weight(f)*f.value,0)/den;
  // Small samples shrink toward no edge; unknown exposure further reduces reliability.
  const sample=minBouts/(minBouts+4),minutes=finite(a.sampleMinutes)&&finite(b.sampleMinutes)?Math.min(1,Math.min(a.sampleMinutes,b.sampleMinutes)/45):.8;
  const freshness=finite(da)&&finite(db)?Math.exp(-Math.max(0,Math.max(da,db)-180)/730):.65;
@@ -39,7 +46,7 @@ function project(left,right,now=Date.now(),opts={}){
  const rankScore=Math.abs(score)*reliability,side=score>=0?0:1,sign=side===0?1:-1;
  const strengths=factors.filter(f=>f.value*sign>0).sort((x,y)=>Math.abs(y.value*y.weight)-Math.abs(x.value*x.weight)),risks=factors.filter(f=>f.value*sign<0).sort((x,y)=>Math.abs(y.value*y.weight)-Math.abs(x.value*x.weight));
  const eligible=minBouts>=5&&coverage>=45&&finite(da)&&finite(db)&&Math.max(da,db)<=730&&Math.abs(score)>=.06&&rankScore>=.015;
- return {version:VERSION,winner:(side===0?a:b).name,side,edge:Math.abs(score),rankScore,coverage,minBouts,reliability,eligible,reason:strengths.slice(0,2).map(f=>f.label).join(' + ')+' advantage',risk:risks[0]?.label||'Unmeasured matchup factors',factors,summaries:[a,b],calibrated:false};
+ return {version:VERSION,winner:(side===0?a:b).name,side,edge:Math.abs(score),rankScore,coverage,minBouts,reliability,supplementalWeight:factors.filter(f=>f.provisional).reduce((s,f)=>s+f.weight,0),eligible,reason:strengths.slice(0,2).map(f=>f.label).join(' + ')+' advantage',risk:risks[0]?.label||'Unmeasured matchup factors',factors,summaries:[a,b],calibrated:false};
 }
 function backtest(rows){
  const sorted=[...rows].sort((a,b)=>a.date.localeCompare(b.date)),byName=new Map(),predictions=[];
@@ -47,7 +54,7 @@ function backtest(rows){
  for(let i=0;i<sorted.length;){let j=i+1;while(j<sorted.length&&sorted[j].date===sorted[i].date)j++;for(const r of sorted.slice(i,j)){const ids=r.fighters.map(f=>f.id),ps=ids.map(id=>({fighterId:id,name:id,history:byName.get(id)||[]})),p=project(ps[0],ps[1],Date.parse(r.date));if(p?.eligible&&typeof r.fighters[0].won==='boolean')predictions.push({date:r.date,correct:Number((p.side===0)===r.fighters[0].won),score:p.rankScore,coverage:p.coverage,side:p.side,winner:r.fighters[0].won?0:1,factors:p.factors})}for(const r of sorted.slice(i,j))for(const f of r.fighters){if(!byName.has(f.id))byName.set(f.id,[]);byName.get(f.id).push({...f,date:r.date})}i=j}
  const split=Math.floor(predictions.length*.7),hold=predictions.slice(split),train=predictions.slice(0,split).filter(x=>x.date<(hold[0]?.date||'9999-12-31')),bands={};for(const x of hold){const k=Math.floor(x.score*100/5)*5,b=bands[k]??={n:0,correct:0};b.n++;b.correct+=x.correct}
  const weights={...WEIGHTS};for(const label of Object.keys(WEIGHTS)){const f=train.flatMap(x=>x.factors.filter(y=>y.label===label&&Math.abs(y.value)>.04).map(y=>Number((y.value>0?0:1)===x.winner)));if(f.length>=50){const p=(f.reduce((s,v)=>s+v,0)+15)/(f.length+30);weights[label]*=clamp(.5+p,.65,1.35)}}
- const candidate=hold.reduce((n,x)=>n+Number((x.factors.reduce((s,f)=>s+weights[f.label]*f.value,0)>=0?0:1)===x.winner),0);
+ const candidate=hold.reduce((n,x)=>n+Number((x.factors.reduce((s,f)=>s+(weights[f.label]??f.weight)*f.value,0)>=0?0:1)===x.winner),0);
  return {model:VERSION,method:'Chronological replay; no same-day results used; retrospective, not live accuracy',eligible:predictions.length,train:train.length,holdout:{n:hold.length,correct:hold.reduce((s,x)=>s+x.correct,0)},candidate:{n:hold.length,correct:candidate,weights},bands,productionEligible:false,calibrated:false};
 }
 const api={VERSION,WEIGHTS,norm,summarize,project,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFC=api;

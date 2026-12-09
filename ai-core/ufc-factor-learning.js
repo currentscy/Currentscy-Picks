@@ -1,7 +1,7 @@
 /* UFC exact-native factor competition. Separate stats and career models. */
 (function(root){'use strict';
-const VERSION='ufc-factor-v1',finite=Number.isFinite,ts=Date.parse;
-const factors={'ufc:stats':['Striking','Wrestling','Recent form','Opponent quality','Late-round performance','Finishing and durability','Reach and stance','Inactivity'],'ufc:career':['Cross-promotion Elo','Recent MMA form','Opponent strength','Finish differential','UFC experience','Inactivity']};
+const VERSION='ufc-factor-v2',finite=Number.isFinite,ts=Date.parse;
+const factors={'ufc:stats':['Striking','Wrestling','Recent form','Opponent quality','Late-round performance','Finishing and durability','Reach and stance','Inactivity',"Striking accuracy","Striking defense","Takedown accuracy","Takedown defense","Reach advantage","Decision performance"],'ufc:career':['Cross-promotion Elo','Recent MMA form','Opponent strength','Finish differential','UFC experience','Inactivity',"Reach advantage","Decision performance","Recent activity"]};
 const deps=()=>({U:root.CurrentscyUFC||(typeof require==='function'?require('./ufc.js'):null),C:root.CurrentscyUFCCareer||(typeof require==='function'?require('./ufc-career.js'):null),P:root.CurrentscyFactorPolicy||(typeof require==='function'?require('./factor-policy.js'):null)});
 const compact=p=>({side:p.side,rankScore:p.rankScore,eligible:p.eligible===true,coverage:p.coverage});
 const same=(a,b)=>!!a&&!!b&&a.side===b.side&&a.eligible===b.eligible&&a.coverage===b.coverage&&finite(a.rankScore)&&Math.abs(a.rankScore-b.rankScore)<1e-12;
