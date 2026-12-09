@@ -18,11 +18,6 @@ const scope=process.argv[2]||'nba',sport=scope.split(':')[0],soccerLeague=scope.
 if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
 const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|complete/i.test(String(g.status||''));
 const read=(p,d)=>{try{return JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))}catch(_){return d}};
-window.CurrentscyNFLProductionLearning=require('../ai-core/nfl-production-learning.js');window.CURRENTSCY_NFL_LEARNING_POLICY=read('research-ledger/stabilization/nfl-policy.json',null);
-window.CURRENTSCY_SCORE_PILOT_REPORT=read('research-ledger/live-intelligence/score-validation-v453.json',null);
-window.CURRENTSCY_SCORE_PILOT_ARCHIVED=new Set();
-if(sport==='nfl'){const folder=path.join(root,'research-ledger/pick-audit/predictions/nfl');if(fs.existsSync(folder))for(const file of fs.readdirSync(folder).filter(x=>x.endsWith('.json')))for(const p of read('research-ledger/pick-audit/predictions/nfl/'+file,[]))if(p.kind==='matchup'&&Number.isFinite(Date.parse(p.kickoff)))window.CURRENTSCY_SCORE_PILOT_ARCHIVED.add(String(p.gameId)+'|'+new Date(p.kickoff).toISOString())}
-const nflWithoutTrial=f=>Object.fromEntries(Object.entries(f||{}).map(([k,p])=>[k,p.scorePilot?p.nflWeeklyBaseline:p]));
 window.CurrentscyProductionLearning=require('../ai-core/production-learning.js');window.CURRENTSCY_PRODUCTION_POLICY=read('research-ledger/stabilization/production-policy.json',null);
 window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soccer-policy.json',null);
 window.CURRENTSCY_INDIVIDUAL_POLICY=read('research-ledger/stabilization/individual-policy.json',null);
@@ -75,7 +70,6 @@ async function main(){
  if(sport==='soccer'&&future.length&&!Object.keys(predictionCache[sport]||{}).length)throw Error('Soccer forecast inputs unavailable; retry rather than declare no qualifying picks');
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');audit.teamBoard(scope,board,predictionCache[sport]||{},future);console.log(JSON.stringify({scope,day,scheduled:games.length,picks:board.entries.map(e=>e.forecast.winner)}));
 }
-function prepareNFLWeek(cohort,forecasts,games,now){const file=path.join(root,'research-ledger/stabilization/nfl-weeks.json'),rows=audit.read(file,[]),M=window.CurrentscyNFLProductionLearning,L=require('./nfl-production-learning.cjs');let record=rows.some(x=>x.weekKey===cohort.weekKey)?null:L.freezeWeek(cohort,forecasts,now),weeklyF=M.weeklyForecasts(forecasts,!!record?.activationId),selection=weekly.selectNFLWeekly(games,weeklyF,now);if(record&&JSON.stringify(selection.ranked.map(g=>String(g.id)))!==JSON.stringify(record.activationId?record.candidate:record.baseline)){record=null;weeklyF=M.weeklyForecasts(forecasts,false);selection=weekly.selectNFLWeekly(games,weeklyF,now)}return {weeklyF,selection,record,file,rows}}
 // Capture the next scheduled NFL week in shadow, without advancing the visible frozen board.
 function nextResearchWeek(games,current,now){
  return weekly.groupWeeks(games).find(w=>w.weekKey>current.weekKey&&w.slate.some(g=>Date.parse(g.date)>now&&Date.parse(g.date)<=now+7*86400000&&!isCompletedGame(g)&&!/cancel|postpon|suspend|abandon/i.test(g.status||'')))||null;
@@ -86,10 +80,10 @@ async function captureNextNFLWeek(games,current,now){
  if(!fixtures.length)return;
  try{
   window.CURRENTSCY_NFL_EVIDENCE=await require('./nfl-winner-evidence.cjs').collect(fixtures,next.weekKey);
-  // Research only: prohibit the bounded production trial from affecting early shadow captures.
-  const saved=window.CURRENTSCY_SCORE_PILOT_REPORT;window.CURRENTSCY_SCORE_PILOT_REPORT=null;
-  try{await api.buildForecasts('nfl',fixtures);const forecasts=predictionCache.nfl||{};audit.teamBoard('nfl',{weekKey:next.weekKey,observedAt:new Date().toISOString(),entries:[]},forecasts,fixtures);}
-  finally{window.CURRENTSCY_SCORE_PILOT_REPORT=saved;}
+  await api.buildForecasts('nfl',fixtures);const forecasts=predictionCache.nfl||{};
+  audit.teamBoard('nfl',{weekKey:next.weekKey,observedAt:new Date().toISOString(),entries:[]},forecasts,fixtures);
+  const evidence=window.CURRENTSCY_NFL_EVIDENCE||{},markets=Object.fromEntries(fixtures.filter(g=>window.NFLWinnerEvidence.valid(g,evidence[g.id])&&evidence[g.id]?.market).map(g=>[g.id,evidence[g.id].market]));
+  require('./unified-competition-v4535.cjs').captureFour('nfl',fixtures,forecasts,markets);
  }catch(e){console.warn('Next-week NFL research capture:',e.message)}
 }
 async function nflWeekly(){
@@ -97,11 +91,11 @@ async function nflWeekly(){
  const cohort=weekly.cohort(result.games,now);if(!cohort.weekKey||cohort.allFinal||!cohort.slate.length)return;
  const file=path.join(root,'research-ledger/weekly/nfl',cohort.weekKey+'.json');let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
  const future=cohort.slate.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g));if(future.length){try{window.CURRENTSCY_NFL_EVIDENCE=await require('./nfl-winner-evidence.cjs').collect(future,cohort.weekKey)}catch(e){console.warn('NFL evidence collection:',e.message)}}
- if(prior?.entries?.length||prior?.modelVersion==='nfl-v4.2.15'){if(future.length){await api.buildForecasts('nfl',future);audit.teamBoard('nfl',{...prior,observedAt:new Date().toISOString()},predictionCache.nfl||{},future);await upset.publish('nfl',cohort.weekKey,future,nflWithoutTrial(predictionCache.nfl),window.CURRENTSCY_NFL_EVIDENCE,predictionCache.nfl||{}).catch(e=>console.warn('Upset publication:',e.message))}else {audit.teamBoard('nfl',prior);await captureNextNFLWeek(result.games,cohort,now)}return}
+ if(prior?.entries?.length||prior?.modelVersion==='nfl-v4.2.15'){if(future.length){await api.buildForecasts('nfl',future);audit.teamBoard('nfl',{...prior,observedAt:new Date().toISOString()},predictionCache.nfl||{},future);await upset.publish('nfl',cohort.weekKey,future,predictionCache.nfl||{},window.CURRENTSCY_NFL_EVIDENCE,predictionCache.nfl||{}).catch(e=>console.warn('Upset publication:',e.message))}else {audit.teamBoard('nfl',prior);await captureNextNFLWeek(result.games,cohort,now)}return}
  if(!future.length){await captureNextNFLWeek(result.games,cohort,now);return;}
- await api.buildForecasts('nfl',future);const captured=Date.now(),f=predictionCache.nfl||{},prepared=prepareNFLWeek(cohort,f,result.games,captured),{weeklyF,selection}=prepared;if(selection.weekKey!==cohort.weekKey)return;
+ await api.buildForecasts('nfl',future);const captured=Date.now(),f=predictionCache.nfl||{},weeklyF=f,selection=weekly.selectNFLWeekly(result.games,weeklyF,captured);if(selection.weekKey!==cohort.weekKey)return;
  const board={weekKey:cohort.weekKey,weekNumber:cohort.weekNumber,scope:'nfl',modelVersion:'nfl-v4.2.15',observedAt:new Date(captured).toISOString(),entries:selection.ranked.filter(g=>weeklyF[g.id]?.winner&&g.competitors?.some(c=>c.team?.displayName===weeklyF[g.id].winner)).map(g=>({id:g.id,date:g.date,game:g,capturedAt:new Date(captured).toISOString(),forecast:weeklyF[g.id]})),calibrated:false};
- if(!board.entries.length&&!Object.keys(f).length)return;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');if(prepared.record){prepared.rows.push({...prepared.record,publishedSelection:board.entries.map(e=>String(e.id))});audit.write(prepared.file,prepared.rows)}audit.teamBoard('nfl',board,f,future);await upset.publish('nfl',cohort.weekKey,future,nflWithoutTrial(f),window.CURRENTSCY_NFL_EVIDENCE,f).catch(e=>console.warn('Upset publication:',e.message));
+ if(!board.entries.length&&!Object.keys(f).length)return;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');audit.teamBoard('nfl',board,f,future);await upset.publish('nfl',cohort.weekKey,future,f,window.CURRENTSCY_NFL_EVIDENCE,f).catch(e=>console.warn('Upset publication:',e.message));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={make,buildBoard,api,learnedSoccerThreshold,nextResearchWeek};

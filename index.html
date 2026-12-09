@@ -434,7 +434,6 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./period-score.js"></script>
 <script src="./ai-core/adaptive.js"></script>
 <script src="./ai-core/production-learning.js?v=42281"></script>
-<script src="./ai-core/nfl-production-learning.js?v=42281"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=4535-phase4"></script>
 <script src="./ai-core/soccer-production-learning.js?v=42281"></script>
 <script src="./ai-core/individual-production-learning.js?v=42281"></script>
@@ -631,7 +630,6 @@ async function buildForecasts(id,games,loadToken=0){
  const requestDay=id==='nfl'?null:pacificDay(Date.now());
  const historyAdapter=adapters[id],trendKey=id==='soccer'?'soccer:'+soccerLeague:id;
  const learning=window.CurrentscyProductionLearning;let learningPolicy=window.CURRENTSCY_PRODUCTION_POLICY||null;if(learning?.supported(id)&&typeof window.document!=='undefined'){try{learningPolicy=await evidenceJSON('./research-ledger/stabilization/production-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){learningPolicy=null}}
- const nflLearning=window.CurrentscyNFLProductionLearning;let nflPolicy=window.CURRENTSCY_NFL_LEARNING_POLICY||null;if(id==='nfl'&&nflLearning&&typeof window.document!=='undefined'){try{nflPolicy=await evidenceJSON('./research-ledger/stabilization/nfl-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){nflPolicy=null}}
  const ncaaLearning=window.CurrentscyNCAAProductionLearning;let ncaaPolicy=window.CURRENTSCY_NCAA_LEARNING_POLICY||null;if(id==='ncaa'&&ncaaLearning&&typeof window.document!=='undefined'){try{ncaaPolicy=await evidenceJSON('./research-ledger/stabilization/ncaa-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaPolicy=null}}
  const soccerLearning=window.CurrentscySoccerProductionLearning;let soccerPolicy=window.CURRENTSCY_SOCCER_LEARNING_POLICY||null;if(id==='soccer'&&soccerLearning&&typeof window.document!=='undefined'){try{soccerPolicy=await evidenceJSON('./research-ledger/stabilization/soccer-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){soccerPolicy=null}}
  const dates=[];const d=new Date();d.setHours(0,0,0,0);
@@ -751,8 +749,7 @@ async function buildForecasts(id,games,loadToken=0){
     forecasts[g.id]=ncaaLearning.apply(g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},footballLearningInput,ncaaPolicy,Date.now());
     const legacy=ncaaLearning.legacyCapture?.(g,forecasts[g.id],a,h,Date.now());if(legacy)forecasts[g.id]={...forecasts[g.id],legacyNcaa:legacy};
    }
-   if(id==='nfl'&&window.NFLWinnerEvidence){const evidence=window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)];forecasts[g.id]=nflLearning?nflLearning.apply(g,forecasts[g.id],evidence,footballLearningInput,nflPolicy,Date.now()):window.NFLWinnerEvidence.assess(g,forecasts[g.id],evidence,Date.now())}
-   if(id==='nfl'&&window.CurrentscyLive450){const p=forecasts[g.id],c=window.CurrentscyLive450.candidate(g,p,records,Date.now());if(c)p.scoreChallenger=c;const v=window.CurrentscyScore453?.candidate(g,p,records,driveResearch,window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)],Date.now());if(v){p.scoreChallenger453=v;if(typeof window.document==='undefined'&&window.CURRENTSCY_SCORE_PILOT_REPORT&&window.CurrentscyScore453.applyPilot)forecasts[g.id]=window.CurrentscyScore453.applyPilot(g,p,v,window.CURRENTSCY_SCORE_PILOT_REPORT,window.CURRENTSCY_SCORE_PILOT_ARCHIVED,m=>normalCdf(m/scale),window.NFLWinnerEvidence?.assess,window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)],Date.now());}}
+   if(id==='nfl'&&window.NFLWinnerEvidence){const evidence=window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)];forecasts[g.id]=window.NFLWinnerEvidence.assess(g,forecasts[g.id],evidence,Date.now())}
    if(soccerModel){
     const p=forecasts[g.id],m=p.soccerIntelligence,side=representative.result;
     const stress=soccerOutcome(Math.max(.15,soccerModel.awayXg+(side==='away'?-.20:.20)),Math.max(.15,soccerModel.homeXg+(side==='home'?-.20:.20)));
