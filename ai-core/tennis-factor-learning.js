@@ -1,0 +1,58 @@
+/* Tennis factor competition; immutable pre-match input, one validated change per tour. */
+(function(root){'use strict';
+const VERSION='tennis-seven-factor-v1',LABELS=Object.freeze(['Serve and return','Court surface','Opponent-adjusted form','Comparable opponent strength','Historical strength','Rest interval','Deciding-set record']),finite=Number.isFinite,ts=Date.parse;
+const deps=()=>({T:root.CurrentscyTennis||(typeof require==='function'?require('./tennis.js'):null),P:root.CurrentscyFactorPolicy||(typeof require==='function'?require('./factor-policy.js'):null)});
+function input(p){
+ const {T}=deps(),t=p?.target,f=p?.features,k=t?.id?.match(/^tennis\/(atp|wta):/)?.[1],at=ts(p?.asOf);
+ if(!T||!k||t.tourVerified!==k||p.version!==T.VERSION||p.matchId!==t.id||!finite(t.stamp)||!finite(at)||at>=t.stamp||!T.confirmedPair(t.ids,t.names)||!Array.isArray(f)||!f.length||new Set(f.map(x=>x.label)).size!==f.length||!f.every(x=>LABELS.includes(x.label)&&finite(x.weight)&&x.weight>0&&finite(x.value)&&Math.abs(x.value)<=1)||p.summaries?.length!==2||!p.summaries.every(s=>Number.isInteger(s.n)&&s.n>=10)||!finite(p.coverage)||p.coverage<50||Math.abs(f.reduce((a,x)=>a+x.weight,0)-p.coverage)>1e-9||![0,1].includes(p.winner)||!finite(p.score)||Math.abs(T.featureScore(f)-p.score)>1e-12||Math.abs(p.score)<.08||p.winner!==(p.score>0?0:1))return null;
+ return {k,at,kick:t.stamp,ids:t.ids,features:f,side:p.winner};
+}
+function candidate(p,factor,multiplier){
+ const {T,P}=deps(),i=input(p),f=i?.features.find(x=>x.label===factor);
+ if(!i||!f||!P||!P.candidateWeights({[factor]:f.weight},[factor]).some(x=>Math.abs(x.multiplier-multiplier)<1e-12))return null;
+ if(factor==='Court surface'&&(!p.target.surface||p.target.surfaceInferred))return null;
+ const weights={[factor]:f.weight*multiplier},score=T.featureScore(i.features,weights);
+ if(!finite(score))return null;
+ return Math.abs(score)<.08?{side:i.side,score:p.score,weights,retained:true}:{side:score>0?0:1,score,weights,retained:false};
+}
+function pairs(forecasts,outcomes,now){
+ const by=new Map(),bad=new Set();
+ for(const r of outcomes||[]){if(!r?.forecastId||r.exceptional||!finite(r.stamp)||!finite(ts(r.observedAt))||ts(r.observedAt)<r.stamp||ts(r.observedAt)>now||!Array.isArray(r.ids)||r.ids.length!==2||new Set(r.ids).size!==2||!r.ids.includes(r.actualWinner))continue;const old=by.get(r.forecastId);if(old&&(old.actualWinner!==r.actualWinner||old.stamp!==r.stamp))bad.add(r.forecastId);else if(!old||ts(r.observedAt)<ts(old.observedAt))by.set(r.forecastId,r)}
+ const seen=new Set(),out=[];for(const p of [...(forecasts||[])].sort((a,b)=>ts(a.asOf)-ts(b.asOf))){const i=input(p),r=by.get(p.forecastId);if(!i||!r||bad.has(p.forecastId)||seen.has(p.matchId)||r.matchId!==p.matchId||r.stamp!==i.kick||!i.ids.every(x=>r.ids.includes(x))||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+i.k+'/'))continue;seen.add(p.matchId);out.push({p,...i,observed:ts(r.observedAt),actual:i.ids.indexOf(r.actualWinner)})}
+ return out.sort((a,b)=>a.kick-b.kick||a.p.matchId.localeCompare(b.p.matchId));
+}
+function metrics(rows,factor,multiplier){let n=0,b=0,c=0;for(const x of rows){const q=candidate(x.p,factor,multiplier);if(!q)continue;n++;b+=Number(x.side===x.actual);c+=Number(q.side===x.actual)}return {n,baselineHits:b,candidateHits:c,delta:n?(c-b)/n:null}}
+function active(config,k,now){const {P}=deps(),v=config?.profiles?.[k];return config?.adapter===VERSION&&v?.profile===k&&LABELS.includes(v.factor)&&[.95,.975,1.025,1.05].includes(v.multiplier)&&P?.valid(config,v,now)?v:null}
+function report(forecasts,outcomes,prior,now){
+ const {P}=deps(),all=pairs(forecasts,outcomes,now),profiles={};
+ for(const k of ['atp','wta']){
+  const prev=prior?.adapter===VERSION?prior.profiles?.[k]:null,rows=all.filter(x=>x.k===k),base={profile:k,state:'hold',factor:null,multiplier:1,validation:null};
+  if(prev?.state==='active'){
+   const v=active({schemaVersion:1,adapter:VERSION,generatedAt:new Date(now).toISOString(),profiles:{[k]:prev}},k,now);
+   if(v){const monitor=metrics(rows.filter(x=>x.at>ts(v.activatedAt)&&candidate(x.p,v.factor,v.multiplier)).slice(-50),v.factor,v.multiplier);profiles[k]=monitor.n===50&&monitor.delta<=-.03?{...v,state:'rolled_back',monitor,rolledBackAt:new Date(now).toISOString()}: {...v,monitor};continue}
+   profiles[k]={...base,reason:'Invalid prior policy'};continue;
+  }
+  if(prev?.state==='rolled_back'){profiles[k]=prev;continue}
+  const cutoff=finite(ts(prev?.validation?.lastResultAt))&&prev?.validation?.holdout>=P.RULES.minHoldout?ts(prev.validation.lastResultAt):-Infinity;
+  const available=rows.filter(x=>x.at>cutoff),trials=[];
+  for(const factor of LABELS)for(const {multiplier} of P.candidateWeights({[factor]:1},[factor])){
+   const eligible=available.filter(x=>candidate(x.p,factor,multiplier)),train=eligible.slice(0,P.RULES.minTrain),m=metrics(train,factor,multiplier);trials.push({factor,multiplier,train,m,eligible:eligible.length})
+  }
+  const best=trials.filter(t=>t.m.n===P.RULES.minTrain&&t.m.delta>0).sort((a,b)=>b.m.delta-a.m.delta||Math.abs(a.multiplier-1)-Math.abs(b.multiplier-1)||LABELS.indexOf(a.factor)-LABELS.indexOf(b.factor)||a.multiplier-b.multiplier)[0];
+  const counts=Object.fromEntries(LABELS.map(f=>[f,Math.max(0,...trials.filter(t=>t.factor===f).map(t=>t.eligible))]));
+  // A selected challenger and its training IDs are pinned before holdout; never reselect using holdout results.
+  const pin=prev?.candidate&&prev.validation?.holdout<P.RULES.minHoldout?prev:null;
+  const pinned=pin?trials.find(t=>t.factor===pin.candidate.factor&&t.multiplier===pin.candidate.multiplier&&JSON.stringify(t.train.map(x=>x.p.matchId))===JSON.stringify(pin.validation.trainIds)):null;
+  if(pin&&!pinned){profiles[k]={...pin,state:'hold',counts,reason:'Pinned training data changed; no promotion'};continue}
+  const b=pinned||best;
+  if(!b){profiles[k]={...base,counts,validation:prev?.validation||null,reason:'Awaiting positive training evidence'};continue}
+  const ready=Math.max(...b.train.map(x=>x.observed)),hold=available.filter(x=>x.at>ready&&x.kick>ready&&candidate(x.p,b.factor,b.multiplier)).slice(0,P.RULES.minHoldout),hm=metrics(hold,b.factor,b.multiplier),validation={train:b.m.n,holdout:hm.n,trainingDelta:b.m.delta,delta:hm.delta,equalCoverage:true,productionParity:true,trainIds:b.train.map(x=>x.p.matchId),holdoutIds:hold.map(x=>x.p.matchId),lastResultAt:hold.length?new Date(Math.max(...hold.map(x=>x.observed))).toISOString():null};
+  const v={...base,counts,candidate:{factor:b.factor,multiplier:b.multiplier},factor:b.factor,multiplier:b.multiplier,validation,reason:'Awaiting independent holdout'};
+  if(hm.n===P.RULES.minHoldout){if(b.m.delta>0&&hm.delta>=P.RULES.minImprovement){v.state='active';v.activationId=VERSION+'|'+k+'|'+new Date(now).toISOString();v.activatedAt=new Date(now).toISOString();v.reason='Independent holdout passed'}else v.reason='Independent holdout failed; next trial requires new data'}
+  profiles[k]=v;
+ }
+ return {schemaVersion:1,adapter:VERSION,generatedAt:new Date(now).toISOString(),factors:LABELS,profiles,note:'Archived-input replay; ATP/WTA separate, one factor at a time; no probability claim.'}
+}
+function apply(p,rows,config,now){const {T}=deps(),i=input(p),v=i&&active(config,i.k,now);if(!v||i.kick<=now||i.at!==now)return p;const q=candidate(p,v.factor,v.multiplier);if(!q||q.retained)return p;const next=T.build(p.target,rows,now,q.weights);if(next.winner!==q.side||Math.abs(next.score-q.score)>1e-12)return p;return {...next,version:T.VERSION+'+'+VERSION,forecastId:p.matchId+'|'+T.VERSION+'+'+VERSION,tennisFactorLearning:{baseVersion:T.VERSION,profile:i.k,factor:v.factor,multiplier:v.multiplier,activationId:v.activationId,baseline:{winner:p.winner,score:p.score,projected:p.projected},candidate:{winner:next.winner,score:next.score,projected:next.projected}}}}
+const api={VERSION,LABELS,input,candidate,pairs,metrics,active,report,apply};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennisFactorLearning=api;
+})(typeof window!=='undefined'?window:globalThis);
