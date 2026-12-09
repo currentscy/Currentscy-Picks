@@ -5,6 +5,8 @@ on:
     paths:
       - 'ai-core/ncaa-production-learning.js'
       - 'scripts/pick-audit.cjs'
+      - 'matchup-parlays.js'
+      - 'scripts/matchup-parlays.test.cjs'
       - 'scripts/upset-picks.cjs'
       - 'scripts/daily-winners.cjs'
       - 'scripts/capture-prospective-shadow.cjs'
@@ -101,6 +103,17 @@ jobs:
             fi
           done
           ! grep -E 'CURRENTSCY_SCORE_PILOT_REPORT|CURRENTSCY_NFL_LEARNING_POLICY|CurrentscyNFLProductionLearning\.apply' index.html scripts/daily-winners.cjs
+      - name: Verify retired NBA and browser provider wrappers remain absent
+        shell: bash
+        run: |
+          for file in v77.js v81.js v84.js v87-layout.js v87-release.js v95-sportradar.js v95-sportsdataio.js v4-6-release.js; do
+            test ! -e "$file"
+            if git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ':!.github/workflows/unified-competition-v4535.yml'; then
+              echo "::error::Retired browser dependency: $file"; exit 1
+            else
+              test "$?" -eq 1
+            fi
+          done
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 20

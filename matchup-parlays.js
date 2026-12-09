@@ -29,7 +29,20 @@ function evaluate(p,sport){
  if(hits/values.length<.70||recent<3||adjHits/values.length<.70||score<.68||favorable<-.09)return null;
  return {score,adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
 }
-function histories(p){const out=new Map(),dups=new Set();for(const r of p.matchupInputs?.datedValues||[]){if(!r.gameId||!finite(r.value))continue;const id=String(r.gameId);if(out.has(id))dups.add(id);out.set(id,p.direction==='under'?r.value<p.line:r.value>=p.line)}for(const id of dups)out.delete(id);return out}
+function histories(p){
+ const out=new Map(),dups=new Set(),line=p.threshold??p.line,direction=p.direction||'over';
+ // Match the same threshold used by evaluate, rank and the immutable board key.
+ // Unavailable or conflicting evidence must never manufacture a historical miss.
+ if(!finite(line)||!['over','under'].includes(direction)||(finite(p.threshold)&&finite(p.line)&&p.threshold!==p.line))return out;
+ for(const r of p.matchupInputs?.datedValues||[]){
+  if(!r?.gameId||!finite(r.value))continue;
+  const id=String(r.gameId);
+  if(out.has(id))dups.add(id);
+  out.set(id,direction==='under'?r.value<line:r.value>=line);
+ }
+ for(const id of dups)out.delete(id);
+ return out;
+}
 function dependencies(legs){
  const pairs=[];
  for(let i=0;i<legs.length;i++)for(let j=i+1;j<legs.length;j++){

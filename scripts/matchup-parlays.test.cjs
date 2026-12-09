@@ -32,3 +32,12 @@ test('V4.5.3.3 reference cards preserve quote and never invent live stats or pro
  card=ctx.premiumParlayLeg({...p,direction:'under'},0,{actual:6,status:'miss'},{observation:{final:true}},'nfl',g,true);assert.match(card,/Incorrect/);assert.doesNotMatch(card,/role="progressbar"/);
  card=ctx.premiumParlayLeg(p,0,null,null,'nfl',g,false);assert.match(card,/Pregame selection/);assert.match(card,/78¢/);
 });
+
+test('NFL threshold-only and NBA line-only histories share the same correlation semantics',()=>{
+ const datedValues=Array.from({length:8},(_,i)=>({gameId:String(i+1),value:i<4?60:30}));
+ const a={playerId:'a',threshold:50,direction:'over',matchupInputs:{datedValues}},b={playerId:'b',line:50,direction:'under',matchupInputs:{datedValues}};
+ const d=P.dependencies([a,b])[0];assert.equal(d.n,8);assert.equal(d.phi,-1);assert.equal(d.jointHistorical,0);assert.equal(P.jointHistory([a,b]).hits,0);
+ assert.equal(P.dependencies([a,{...b,line:undefined}])[0].n,0);
+ assert.equal(P.dependencies([a,{...b,threshold:40}])[0].n,0);
+ assert.equal(P.dependencies([a,{...b,direction:'invalid'}])[0].n,0);
+});
