@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T03:12:07.641985+00:00",
+  "generatedAt": "2026-12-09T03:31:45.042403+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,11 +9,11 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is the concise audit:\n\n* **Factual Inconsistencies:** None identified directly in the text (the dates reflect a future timestamp of December 2026, but no conflicting box scores or factual game data are present to cross-reference).\n* **Missing Lineup/Injury Data:** The evidence completely lacks any data regarding player lineups, injuries, roster changes, or contextual game details for the listed NHL matchups (`nhl:401892917` through `nhl:401892921`). \n* **Calibration & Evaluation Issues:** \n  * There are **0** scored candidate predictions and **0** paired samples, meaning the candidate model has not generated any measurable outcomes.\n  * 50 predictions out of 311 saved forecasts are currently unscored.\n  * Across all tracked sports (NBA, NFL, NHL), none have met the criteria to be `promotionEligible` (`nba` with $n=115$, `nfl` with $n=13$, and `nhl` with $n=133$)."
+      "analysis": "Based strictly on the provided evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the provided data.\n*   **Missing Lineup / Injury Data:** The evidence contains zero data regarding player lineups, active rosters, or injury reports. None of the records mention player availability.\n*   **Calibration Issues:** \n    *   *Candidate Model Failures:* Zero candidate predictions have been scored (`scoredCandidatePredictions: 0`), resulting in an empty paired sample (`pairedSample: 0`), meaning no comparative evaluation can be made.\n    *   *Unscored Predictions:* There are 50 unscored predictions out of 311 valid pregame predictions, indicating a gap between generated forecasts and final outcome tracking.\n    *   *Sample Size / Promotion Eligibility:* All sports categories (`nba`, `nfl`, `nhl`) are explicitly marked as `promotionEligible: false`, indicating insufficient sample sizes or validation metrics to promote the model."
     },
     "groq": {
       "status": "ok",
-      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 311 forecasts were saved, 261 were scored, 50 remain unscored. | The 50 unscored entries likely lack final\u2011outcome data; they cannot be evaluated for accuracy or calibration. |\n| **Evaluation summary** | `pairedSample: 0`, `scoredCandidatePredictions: 0`. | No candidate (alternative) predictions were scored, so no comparison or improvement assessment is possible. |\n| **Baseline probability range** | All five recent NHL forecasts have probabilities between 0.476 and 0.678. | Probabilities are within a plausible range, but without outcomes we cannot judge calibration or bias. |\n| **Learning\u2011by\u2011sport counts** | NBA\u202f115, NFL\u202f13, NHL\u202f133 \u2192 total 261. | Matches the number of scored baseline predictions, indicating that all scored predictions are accounted for by the three sports. |\n| **Missing lineup/injury data** | No lineup, injury, or roster information is present for any"
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. outcomes** | 311 forecasts saved, 261 final outcomes scored. | 50 predictions lack outcome data \u2192 incomplete evaluation and potential bias in performance metrics. |\n| **Evaluation summary** | `scoredBaselinePredictions` = 261, `scoredCandidatePredictions` = 0, `pairedSample` = 0, `unscoredPredictions` = 50. | No candidate predictions were evaluated; no paired comparison between baseline and candidate models. Calibration assessment is impossible with only baseline scores. |\n| **Recent forecasts** | Five NHL games all timestamped at the same instant (`2026\u201112\u201109T01:58:04"
     }
   },
   "availableProviders": [
