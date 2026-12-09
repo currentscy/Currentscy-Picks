@@ -467,7 +467,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4535-checkpoints"></script>
 <script src="./matchup-parlays.js?v=448"></script>
 <script src="./upset-picks.js?v=phase5-market"></script><script src="./upset-explanation.js?v=453"></script>
-<script src="./upset-ui.js?v=phase5-market"></script>
+<script src="./market-favorite.js?v=1"></script><script src="./upset-ui.js?v=market-fallback-v1"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/tactical-intelligence.js?v=430"></script>
 <script src="./historical-player-research.js"></script>
@@ -551,7 +551,7 @@ async function fetchSchedule(id,todayOnly=false){if(todayOnly&&['ufc','tennis'].
    const pacific=window.CurrentscyWeeklyPicks?.pacificDate(t);
    if(!Number.isFinite(pacific)||!Number.isFinite(nflStart)||
     pacific<nflStart||pacific>=nflStart+dates.length*86400000)continue;
-  }else{const pd=window.CurrentscyWeeklyPicks.pacificDate(t);if(pd===null||pd<today||pd>=today+14*86400000)continue;}unique.set(String(e.id),{id:String(e.id),name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',completed:!!e.status?.type?.completed,week:Number(e.week?.number||e.week)||null,seasonType:e.season?.type||null,competitors:e.competitions?.[0]?.competitors||[]})}return {games:[...unique.values()].sort((a,b)=>new Date(a.date)-new Date(b.date)),failedDays:failed.map(g=>g.date),requestedDays:dates.length}}
+  }else{const pd=window.CurrentscyWeeklyPicks.pacificDate(t);if(pd===null||pd<today||pd>=today+14*86400000)continue;}unique.set(String(e.id),{id:String(e.id),name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',completed:!!e.status?.type?.completed,week:Number(e.week?.number||e.week)||null,seasonType:e.season?.type||null,sportsbookOdds:Array.isArray(e.competitions?.[0]?.odds)?e.competitions[0].odds:[],sportsbookObservedAt:new Date().toISOString(),competitors:e.competitions?.[0]?.competitors||[]})}return {games:[...unique.values()].sort((a,b)=>new Date(a.date)-new Date(b.date)),failedDays:failed.map(g=>g.date),requestedDays:dates.length}}
 // Soccer intelligence: transparent statistical layers. External LLM and lineup providers are not connected.
 function soccerPoisson(lambda,max=16){const p=[Math.exp(-lambda)];for(let k=1;k<=max;k++)p.push(p[k-1]*lambda/k);return p}
 function soccerOutcome(awayXg,homeXg){
@@ -2623,7 +2623,7 @@ function archivedForecastFromRows(sp,g,scope,rows,now=Date.now()){
  const aid=String(a.team.id),hid=String(h.team.id);
  const valid=(rows||[]).filter(x=>x.scope===scope&&['matchup','top'].includes(x.kind)&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===kick&&Number.isFinite(Date.parse(x.capturedAt))&&Date.parse(x.capturedAt)<kick&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(y=>y.side==='away'&&String(y.id)===aid)&&x.sides.some(y=>y.side==='home'&&String(y.id)===hid)&&Number.isFinite(x.projected?.[aid])&&Number.isFinite(x.projected?.[hid])&&x.projected[aid]>=0&&x.projected[hid]>=0&&(!x.sourcePath||sp!=='soccer'||x.sourcePath==='soccer/'+scope.split(':')[1]));
  const x=valid.sort((a,b)=>(a.kind==='matchup'?0:1)-(b.kind==='matchup'?0:1)||Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];if(!x)return null;
- return {awayScore:x.projected[aid],homeScore:x.projected[hid],winner:x.winner||'Not recorded',winnerId:x.winnerId,reason:x.reason||'',rankScore:x.rankScore,modelVersion:x.modelVersion,archived:true,capturedAt:x.capturedAt,probabilityUncalibrated:true,...(x.comparison?{comparison:x.comparison}:{}),...(x.scoreIntegrity?{scoreIntegrity:x.scoreIntegrity}:{}),...(x.scorePilot?{scorePilot:x.scorePilot,method:'Controlled NFL score trial; original and trial scores retained for independent review.'}:{})};
+ return {awayScore:x.projected[aid],homeScore:x.projected[hid],winner:x.winner||'Not recorded',winnerId:x.winnerId,reason:x.reason||'',rankScore:x.rankScore,modelVersion:x.modelVersion,archived:true,capturedAt:x.capturedAt,probabilityUncalibrated:true,...(x.marketComparison?{marketComparison:x.marketComparison}:{}),...(x.comparison?{comparison:x.comparison}:{}),...(x.scoreIntegrity?{scoreIntegrity:x.scoreIntegrity}:{}),...(x.scorePilot?{scorePilot:x.scorePilot,method:'Controlled NFL score trial; original and trial scores retained for independent review.'}:{})};
 }
 async function loadArchivedGameForecast(sp,g){
  if(!g||!['nba','nfl','ncaa','ncaab','nhl','mlb','soccer'].includes(sp))return;
