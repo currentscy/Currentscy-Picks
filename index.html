@@ -450,7 +450,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./soccer-game-learning.js?v=4432"></script>
 <script src="./research-ledger-bridge.js"></script>
 <script src="./basketball-picks.js?v=4225"></script>
-<script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4226"></script>
+<script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4535-checkpoints"></script>
 <script src="./matchup-parlays.js?v=448"></script>
 <script src="./upset-explanation.js?v=453"></script>
 <script src="./upset-ui.js?v=441"></script>
@@ -2450,8 +2450,9 @@ async function loadMatchupParlays(sp,g,force=false){
  if(!['nfl','nba'].includes(sp))return;
  const key=parlayKey(sp,g),old=matchupParlayBoards.get(key);if(old?.status==='loading'||!force&&old&&Date.now()-old.at<120000)return;
  const b={status:'loading',at:Date.now(),progress:'Loading the recorded pregame matchup…'};matchupParlayBoards.set(key,b);if(parlayIsVisible(sp,g))render();
+ const research=Promise.all(['research-predictions','research-results'].map(kind=>fetch('./research-ledger/matchup-decisions/'+kind+'/'+sp+'/'+encodeURIComponent(g.id)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(([rows,grades])=>{b.research=window.CurrentscyMatchupBoard.researchCheckpoints(rows,sp,g);b.researchGrades=Array.isArray(grades)?grades:[]}).catch(()=>{});
  try{const r=await fetch('./research-ledger/matchup-decisions/predictions/'+sp+'/'+encodeURIComponent(g.id)+'.json',{signal:AbortSignal.timeout(8000),cache:'no-cache'});if(!r.ok)throw Error('Recorded matchup not available yet');const rows=await r.json(),closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g),kick=Date.parse(g.date);const board=closed?(Array.isArray(rows)?rows:[]).filter(v=>{const t=Date.parse(v.capturedAt);return Number.isFinite(t)&&t<kick&&window.CurrentscyMatchupBoard.valid(v,sp,g,t)}).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]:window.CurrentscyMatchupBoard.latest(rows,sp,g);if(closed&&board){try{const rr=await fetch('./research-ledger/matchup-decisions/results/'+sp+'/'+encodeURIComponent(g.id)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(rr.ok){const results=await rr.json();b.settlement=Array.isArray(results)?results.find(x=>x.id===board.id):null}}catch{}}if(!board)throw Error('Current pregame record unavailable or stale');Object.assign(b,{status:'ready',board,precomputed:true});}
- catch(e){b.status='error';b.error=String(e.message||e).slice(0,150)}finally{b.at=Date.now();if(parlayIsVisible(sp,g))render()}
+ catch(e){b.status='error';b.error=String(e.message||e).slice(0,150)}finally{await research;b.at=Date.now();if(parlayIsVisible(sp,g))render()}
 }
 function liveLegActual(detail,p,sp){
  if(!detail?.observation||!Array.isArray(detail.players))return null;
@@ -2503,7 +2504,15 @@ function premiumParlayLeg(p,i,q,live,sp,g,closed){
  const value=target===null?stat:p.direction==='under'?stat+' / under '+target:stat+' / '+target;
  return '<article class="cp-premium-leg"><div class="cp-player">'+playerPortrait(p,sp)+'<div><b class="cp-player-name">'+esc(p.name)+'</b><small class="cp-player-role">'+esc([team,p.role||p.position].filter(Boolean).join(' · '))+'</small><strong class="cp-prop">'+esc(p.label)+'</strong></div></div><div class="cp-metrics">'+cell('Matchup score',score===null?'—':String(score),score===null?'':'/100')+cell('Kalshi price',price)+cell('History − ask',comparison===null?'—':(comparison>=0?'+':'')+comparison,comparison===null?'':' pts',comparison>0?'positive':comparison<0?'negative':'')+'</div>'+(closed?'<div class="cp-progress-title"><span>'+esc(final?'Final progress':fresh?'Live progress':'Latest verified progress')+'</span><span class="cp-leg-status '+cls+'">'+esc(status)+'</span></div><div class="cp-progress-value">'+esc(value+(unit?' '+unit:''))+'</div>'+progress+(!final?'<div class="cp-live-price">Live Kalshi '+esc(p.quote?.side||'')+' ask: '+(current?Math.round(current.ask*100)+'¢ · '+esc(new Date(current.at).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'}))+' PT':'Unavailable')+'</div>':''):'<div class="cp-progress-title"><span>Pregame selection</span><span class="cp-leg-status">Locked at kickoff</span></div>')+(brief?'<p class="cp-brief">Matchup: '+esc(brief)+'</p>':'')+'<details class="cp-fold" data-pred-fold="premium-parlay-'+esc(p.key)+'"><summary>Detailed tactical analysis</summary>'+detail+'</details></article>';
 }
-function matchupParlaysPanel(sp,g){
+function matchupParlaysPanel(sp,g){return canonicalMatchupParlaysPanel(sp,g)+researchParlayPanel(sp,g)}
+function researchParlayPanel(sp,g){
+ const b=matchupParlayBoards.get(parlayKey(sp.id,g)),rows=b?.research||[],closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g),live=closed?liveDetail(sp.id,g):null;if(!rows.length)return '';
+ const labels={'two-week':'Two-week window','one-week':'One-week window','pregame':'Final pregame window'};
+ return '<section class="panel cp-premium-board"><h2>Pregame research history</h2><p class="muted">Independent research thresholds, not verified market prices. Each checkpoint is saved separately. Game-day availability may change.</p>'+rows.map(board=>{
+ const grades=b.researchGrades?.find(x=>x.id===board.id)?.legs||[],lead=(Date.parse(board.kickoff)-Date.parse(board.capturedAt))/3600000;
+ return '<details class="cp-fold" data-pred-fold="checkpoint-'+esc(board.id)+'"><summary>'+esc(labels[board.researchStage])+' · '+board.legs.length+'/10 · '+esc(lead.toFixed(1))+'h before kickoff</summary><p class="muted">Captured '+esc(new Date(board.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · no market quote verified</p>'+board.legs.map((p,i)=>premiumParlayLeg(p,i,grades.find(x=>x.key===p.key),live,sp.id,g,closed)).join('')+'</details>'}).join('')+'</section>';
+}
+function canonicalMatchupParlaysPanel(sp,g){
  const key=parlayKey(sp.id,g),b=matchupParlayBoards.get(key);
  const closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);if(closed&&b?.status==='ready'){const board=b.board,legs=board.legs||[],grades=b.settlement?.legs||[],live=liveDetail(sp.id,g);if(live?.observation.final||isCompletedGame(g))refreshSavedParlaySettlement(sp.id,g,b);return '<section class="panel matchup-parlays cp-premium-board"><h2>Saved pregame parlays · '+legs.length+'/10</h2><p class="parlay-overview">Recorded '+esc(new Date(board.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · locked after kickoff</p>'+legs.map((p,i)=>premiumParlayLeg(p,i,grades.find(x=>x.key===p.key),live,sp.id,g,true)).join('')+'<p class="muted">Stat results, not exchange settlement. Historical comparison is not a calibrated edge. Live asks shown only when verified and available.</p><button data-parlay-retry>Refresh results</button></section>'}
  if(!b||b.status==='loading'){if(!b)queueMicrotask(()=>loadMatchupParlays(sp.id,g));return '<section class="panel matchup-parlays"><h2>Parlays · matchup only</h2><p class="muted" data-parlay-progress role="status">'+esc(b?.progress||'Checking player roles, recent results and exact Kalshi markets…')+'</p></section>'}
