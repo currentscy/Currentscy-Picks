@@ -1,4 +1,4 @@
-name: V4.5.3.5 historical ancestor ref retirement (bounded first batch)
+name: V4.5.3.5 historical ancestor ref retirement (all remaining candidate refs)
 on:
   push:
     branches: [main]
@@ -17,7 +17,7 @@ jobs:
   retire:
     if: github.repository == 'currentscy/Currentscy-Picks' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -54,26 +54,89 @@ jobs:
             git grep -n -F -e "$branch" refs/remotes/origin/main -- '.github/**' 'scripts/**' 'worker/**' 'workers/**' 'cloudflare/**' 'backend/**' 'monitor/**' '*.toml' '*.js' '*.html' ':!.github/workflows/v4535-retire-reviewed-ancestor-refs.yml' > "$RUNNER_TEMP/branch-references.txt"
             grep_status=$?
             set -e
-            if [ "$grep_status" = 0 ]; then record runtime_reference; continue; fi
+            if [ "$grep_status" = 0 ]; then record runtime_reference; cat "$RUNNER_TEMP/branch-references.txt"; continue; fi
             if [ "$grep_status" != 1 ]; then record reference_check_failed; continue; fi
             # Lease prevents deletion of a branch whose head changed after verification.
             if ! git push --force-with-lease="refs/heads/$branch:$expected" origin ":refs/heads/$branch"; then record deletion_rejected; continue; fi
             if ! remaining=$(git ls-remote --heads origin "refs/heads/$branch"); then record deletion_unverified; continue; fi
             if [ -n "$remaining" ]; then record still_present; else record deleted_verified; fi
           done <<'APPROVED'
-          v85-step1-nba-defensive-research f089bb154f22847683eda35a91bb4453d6f885c5
-          v86-step2-defender-weakness a384adafd78ec682b04ea1fc395b5eb586b5dca5
-          v87-step3-synergy-research 933abf81d645dc5c49ef0688fa05e606163cfea8
-          v79-nba-layout-backup 1bf38f7586928cb399c3d480cb1825fb34322bfb
-          v80-nba-clean-layout-backup 42db4b7a45ec17e4098bbca735e0d4dadb2d0189
-          v95-nfl-multisource bdf6e355a884accdcf67d4f27ec2c94a8bc674a0
+          backup/pre-phase12-restoration-2026-11-22 420e420768101d931998c78e29992af5ea1182da
+          backup/pre-unified-theme-2026-11-20 8feb2efb8b889071eeb894d26d471212ca096883
+          backup/pre-v4535-foundation-consolidation-20261208 954911c2dc7c4c1f06b32fc1c07a934ac6e8c8ad
+          backup/pre-v4535-unified-audit-20261207 d1d7c1ef24fc9cdefcf6aef3b340a20d10a579c3
+          backup/stages-1-3-2026-11-21 d2d7c0b22624db5531d91feb5080328eff91f8dc
+          backup/v4.1.4-before-tennis-v4.1.5 9c6bdb406a74f2e8944f4da7566e312d946ffb8f
+          backup/v4.1.5-before-compact-tennis 6aeb3c28125b0a8ce598b55252a5cc3c43b168e6
+          backup/v4.1.6-before-tennis-v4.1.7 1173e41ba078d60f9e8340bf6b094724bc541ff6
+          backup/v4.1.8-before-ufc-repair e07bdb0548c95e41a7f1d1138b1de094576e3a6c
+          backup/v4.1.9-before-ufc-v4.2.0 11ab22f5bdbd836687ebe4d80e370cf6dcec82b0
+          backup/v4.2.0-before-ufc-v4.2.1 2268606f75c8792d7fd379d5b314521d5e85d951
+          backup/v4.2.3-before-ncaa-daily 589bf3b0fee1735e9661ea4aaa23867acc71b6ee
+          backup-before-brand-layout-2026-11-22 134fc454cd4208a2dd55510964c9acaee1acd3a4
+          backup-before-clean-v98-restore 8f84b6d4b00d637d757af5526716e65032976cef
+          backup-before-collapsible-nfl-summary bc6ab7c939206b22a8d02c6ac1604fd5aa3bae8b
+          backup-before-stage2-provider-cleanup c2c02c8d75bb9511bf18c21b4e267bebf9b1d869
+          backup-before-theme-restore-20261122 82a0edfc0d0faaa24260ef9c84c752b936e223db
+          backup-before-ufc-cleanup-20261121 a14393383fa98cfe8506cf117afb3a6e85cc0181
+          backup-before-ufc-research-rewrite e1e1c2743ef44ebcfb4c71f22055a419426ad2d6
+          backup-before-unified-v2-rebuild-2026-11-22 b665c9466d225c0cffc884933b79623a32178dc9
+          backup-before-v2-1-injury-engine 6ab3cd836301d10859c7b0044c8d7d8f3c2b025c
+          backup-before-v2-1-injury-simulation 0b01bc9feed7d0aadf98929003cfdddf00b288b8
+          backup-before-v2-1-named-injury-fix 6e5574c232b8fa79b9520969f437720fa846651e
+          backup-before-v10-frontend-2026-11-22 07d6097486af550de60b44bd708fcc2a548ea097
+          backup-before-v98-nfl-cards a29df76b2a817b73fddf7ca169894a2d2981a676
+          backup-before-v99-click-fix 0f621241a8d75cc0cfda7983a5bc287bffb153ee
+          backup-before-v99-matchup-research 0f03f0d6277de030583758242f5c697847600101
+          backup-before-v100-injury-hotfix 1bf4ca5ce98242a2e6ba85353cb2fb8a262cd3a0
+          backup-before-v100-injury-panel a13778a780ac677857224325ec1332c95b034a38
+          backup-before-v362-restore-20261124 8e3fd645d51834165b06a122eb6a6d24f2c1633a
+          backup-before-visual-rollback-20261121 2af11b2375b8f3e809ac647679ca61d148749da4
+          backup-broken-v99-before-restore 002b2c95eb52e9c23d01a1017b1f0618becad083
+          backup-main-before-v97 da69de7d3be3e7b8d80f5a771b4c7cdd06497248
+          backup-preview-before-functional-restore-2026-11-22 5ce5c875b80d986c7dac7b2c2b0f695aca8e37bf
+          backup-stage4-pre-cleanup f91b52f75f549cb8ce487b3c40ca0d2fb1f7ac4c
+          backup-v3-6-2-before-nfl-rebuild 49b2f2d01649c47bf1f2b6babbf23cbd19ddaf3c
+          backup-v75 c8844e741c8c6082adaef9b62a048c2885e98a4e
+          design/game-pages-v3-6-25 50ec5803a476c71a9b6491f9b44388900f7b6673
+          fix/nba-player-evidence-stage1-stage2-20261122 66e09e28c18417ec8ebe74d0e2cdcf9926d943f8
+          fix/restore-clickable-phase12-2026-11-22 420e420768101d931998c78e29992af5ea1182da
+          fix/stages-1-3-evidence-2026-11-21 30cab812f16c9b6c095b16b127a52102bc812517
+          nfl-v362-integration 460397f5dd008b197df975ebd791e28429655671
+          preview/unified-premium-theme 0f5cb0749cac28539f34b67e991bc2d2d0aba608
+          release/v4.1.5-tennis e93c06a339865612a4aa9df18e905cb776584087
+          release/v4.1.6-compact-tennis 066c84923bb0fac98dd4c11eff3fea0d27c191ba
+          release/v4.1.7-tennis 2c8d902b8d5f365d1c6092b53f3d61d37f8f9148
+          release/v4.1.8-tennis-notes d4858ef8bef20d8398ac7f45a380de6b33c3b6eb
+          release/v4.1.9-ufc-repair 28f294340fd37564ea0c6ac36c0ee91032859001
+          release/v4.2.0-ufc aed62c4c828cb6c407ba70015d82caebf0cf4814
+          release/v4.2.1-ufc-career 5d8d235523f20ddc702be1ae3eabf1645d9258b0
+          release/v4.2.2-tennis-daily 5e79ba41afb168f85055c4ac55e27ce6c42ead46
+          release/v4.2.3-tennis-confirmed e5c6973051fb3856fa2719705fdd587787a0a548
+          release/v4.2.4-ncaa-daily ff48fe8ada9efc23c507db84190ed90748116244
+          release/v4.2.4-ncaa-today-only 32d95ab4ef96d3d1b21aa57852c1246a65b2827b
+          release/v4.2.5-ncaa-today-only f4237244bf69e77fc6be5fa9018673e9966a0c01
+          stable/v3.6.17 e1157067c798a77218146357ad00a8d4a98858d3
+          stable-v74-backup bd5f0a8a712471a8b19323719855823a578417bb
+          stage3-ml-validation 118d7b4d5152002c9f208400fec227e23800d5ce
+          v2-2-gold-theme-preview eb4cfa5f254a94d5231ba01ec6bbdb9070a009df
+          v4.1.1-adaptive-intelligence 5cdabce20278b7c12db808cb5c02cafed5565657
+          v4.1.2-event-intelligence b5fb2f1735e7e7a740e510beddbd0667bccf021a
+          v76 0477cb6af6376034df5c76c424a5f6e0a4707e9e
+          v78-backup 7babec7c90c1055e03e02ef75ba9d5e48d771d4b
+          v79-backup 6426d5f39510018ab258a12043fd318e167ca6f1
+          v81-clean-layout-backup adcfb751c18429c1b281ea238182e1575830125c
+          v87-full-website-backup 9be4e259f82965894d63de4807f4e0bfb9dd9149
+          v88-free-defender-engine 070b2615840331ca08b31b616b9d9ea497ffd091
+          v89-public-nfl-engine d06e7baeae90f299afbc4fe8897d536e226f8e78
+          v90-public-website 04bc3b9bf166a4f89be1914f00e14c3246f55df7
+          v91-modern-design 013cb0ab6d81aa2326fbfd4d80029046ac289b28
           v96-nfl-integrated e775642322ff7569f96f989f6e09dfe5391d3adb
-          backup-pre-v3.7.4-nfl-player-loading-20261204 a0252a037f313569f6bd85be6704129f43ce7a18
-          backup-before-nba-injury-names 0ace71f0de55f02abe018666e83bd51ce59523bb
+          v97-backup a29df76b2a817b73fddf7ca169894a2d2981a676
           APPROVED
           {
             echo '### Historical branch retirement results'
-            echo 'Only named ancestor refs are eligible. Historical commits remain reachable from main.'
+            echo 'Only unchanged ancestor refs without detected dependencies are eligible. Historical commits remain reachable from main.'
             echo '~~~'
             cat "$report"
             echo '~~~'
@@ -82,6 +145,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: V4.5.3.5-first-batch-ref-retirement
+          name: V4.5.3.5-remaining-ref-retirement
           path: ${{ runner.temp }}/ref-retirement.tsv
           retention-days: 30
