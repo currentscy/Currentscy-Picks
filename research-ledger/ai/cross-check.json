@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T15:40:57.166820+00:00",
+  "generatedAt": "2026-12-09T15:46:56.621585+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,13 +13,11 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored outcomes** | 312 forecasts were saved, but only 266 have scored baseline predictions. | 46 forecasts lack outcome data, preventing any calibration assessment for those games. |\n| **Evaluation summary** | `scoredCandidatePredictions` = 0, `pairedSample` = 0. | No candidate\u2011prediction performance or paired\u2011sample calibration has been evaluated. |\n| **Learning by sport** | NBA\u202f=\u202f116, NFL\u202f=\u202f13, NHL\u202f=\u202f137 \u2192 total\u202f=\u202f266. | The 266 scored baseline predictions are all accounted"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 312,
