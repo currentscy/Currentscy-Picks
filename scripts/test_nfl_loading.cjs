@@ -109,3 +109,18 @@ test('NFL Player Picks displays Week 13 from schedule metadata',()=>{
   assert.match(mainScript,/nflPlayerPageTitle\(\)/);
   assert.match(mainScript,/evidence-ranked player targets · '\+esc\(nflPlayerWeekLabel\(\)\)/);
 });
+
+test('official injury reference is available even when the NFL feed fails, without replacing player evidence',()=>{
+  const start=mainScript.indexOf('function nflOfficialInjuryReference('),end=mainScript.indexOf(" if(state.tab==='Players')return playerLogPanel",start);
+  assert.ok(start>=0&&end>start);
+  const ctx={state:{tab:'Injuries'},gameEvidenceCache:{},esc:v=>String(v??'')};
+  vm.createContext(ctx);vm.runInContext(mainScript.slice(start,end)+'\n}',ctx);
+  const g={id:'g'};
+  assert.match(ctx.gameEvidencePanel({id:'nfl'},g),/https:\/\/www\.nfl\.com\/injuries\//);
+  ctx.gameEvidenceCache['nfl:g']={status:'error',message:'Provider unavailable'};
+  assert.match(ctx.gameEvidencePanel({id:'nfl'},g),/Provider unavailable.*Official NFL injury reports/);
+  ctx.gameEvidenceCache['nfl:g']={status:'ready',injuries:[{team:'Team A',players:[{name:'Player A',status:'Out'}]}]};
+  assert.match(ctx.gameEvidencePanel({id:'nfl'},g),/Player A.*Out.*Official NFL injury reports/);
+  assert.doesNotMatch(ctx.gameEvidencePanel({id:'nba'},g),/nfl\.com/);
+  assert.equal(ctx.nflOfficialInjuryReference({id:'nfl'},'Prediction'),'');
+});

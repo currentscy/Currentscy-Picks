@@ -2054,17 +2054,22 @@ function playerPicksPanel(sp,g){
  selected.map((c,i)=>'<div class="player-projection"><div><strong><span class="projection-rank">'+(i+1)+'</span> '+esc(c.name)+'</strong><small>'+esc(c.team)+' · '+esc(c.position)+'</small></div><div class="projection-value">'+esc(c.metric)+': <b>'+c.estimate.toFixed(c.metric.includes('TD')?1:0)+'</b><small>Observed range estimate '+c.range[0].toFixed(0)+'–'+c.range[1].toFixed(0)+' · recent '+c.samples+' / season '+c.seasonSamples+' games'+(c.volume?' · attempts '+c.volume.expectedAttempts.toFixed(1)+' · low-volume scenario '+c.volume.lowScenario.toFixed(0)+' yds':'')+'</small></div></div>').join('')+
  '<p class="note">'+esc(injuryNote)+' Opponent positional defense, confirmed starters and actual Kalshi market thresholds are not integrated; these are projections, not five validated selections.</p>';
 }
+function nflOfficialInjuryReference(sp,tab){
+ if(sp.id!=='nfl'||tab!=='Injuries')return '';
+ return '<p class="note"><a href="https://www.nfl.com/injuries/" target="_blank" rel="noopener noreferrer">Official NFL injury reports</a> · Select the relevant week. Check injured reserve and final game-day inactives separately; an empty report does not confirm availability.</p>';
+}
 function gameEvidencePanel(sp,g){
+ const official=nflOfficialInjuryReference(sp,state.tab);
  const e=gameEvidenceCache[sp.id+':'+g.id];
- if(!e||e.status==='loading')return '<p class="muted">Loading verified ESPN game data…</p>';
- if(e.status==='error')return '<p class="muted">Game evidence unavailable: '+esc(e.message)+'</p>';
+ if(!e||e.status==='loading')return '<p class="muted">Loading verified ESPN game data…</p>'+official;
+ if(e.status==='error')return '<p class="muted">Game evidence unavailable: '+esc(e.message)+'</p>'+official;
  const teams=e.teamData||[];
  if(state.tab==='Matchup'){
   const p=predictionCache[sp.id]?.[g.id];
   return '<p>Offense vs opposing defense, recent opponents, venue and rest are incorporated in the current scoring baseline.</p>'+(p?'<p class="note">'+esc(p.reason)+'</p>':'')+(teams.length?teams.map(t=>'<p><strong>'+esc(t.team)+'</strong>: '+(t.avg?esc(t.avg.scored.toFixed(1))+' scored / '+esc(t.avg.allowed.toFixed(1))+' allowed over '+t.avg.n+' completed games':'Recent completed-game results unavailable')+'</p>').join(''):'<p class="muted">Loading team comparisons…</p>')+(e.related.length?'<h3>Relevant team news</h3>'+e.related.map(n=>'<p>'+esc(n)+'</p>').join(''):'')+'<p class="note">Player availability is displayed separately; it has not been assigned an unverified numerical impact.</p>';
  }
  if(state.tab==='Injuries'){
-  return e.injuries.length?e.injuries.map(t=>'<h3>'+esc(t.team)+'</h3><p class="muted">'+esc(t.source||'ESPN reported availability')+'</p>'+t.players.map(p=>'<div class="evidence-row"><strong>'+esc(p.name)+'</strong><span>'+esc(p.status)+(p.detail?' · '+esc(p.detail):'')+'</span></div>').join('')).join('')+'<p class="note">Reported status is not confirmation of game-day availability. Check final inactives.</p>':'<p>No reported player injuries were returned for these teams. Availability is unconfirmed.</p><small class="muted">Missing report does not mean a healthy lineup.</small>';
+  return (e.injuries.length?e.injuries.map(t=>'<h3>'+esc(t.team)+'</h3><p class="muted">'+esc(t.source||'ESPN reported availability')+'</p>'+t.players.map(p=>'<div class="evidence-row"><strong>'+esc(p.name)+'</strong><span>'+esc(p.status)+(p.detail?' · '+esc(p.detail):'')+'</span></div>').join('')).join('')+'<p class="note">Reported status is not confirmation of game-day availability. Check final inactives.</p>':'<p>No reported player injuries were returned for these teams. Availability is unconfirmed.</p><small class="muted">Missing report does not mean a healthy lineup.</small>')+official;
  }
  if(state.tab==='Players')return playerLogPanel(sp,g);
 

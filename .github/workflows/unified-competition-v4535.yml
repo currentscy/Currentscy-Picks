@@ -94,7 +94,7 @@ jobs:
       - name: Verify retired NFL runtime paths remain absent
         shell: bash
         run: |
-          for file in v2-1-nfl-injuries.js v3-9-nfl-layout-and-summary.js v95-espn-nfl.js v95-nfl-sources.js v95-nflverse.js v96-nfl-integrated.js .github/workflows/v95-nflverse.yml scripts/v95_nflverse_ingest.py; do
+          for file in v2-1-nfl-injuries.js v3-9-nfl-layout-and-summary.js v95-espn-nfl.js v95-nfl-sources.js v95-nflverse.js v96-nfl-integrated.js .github/workflows/v95-nflverse.yml scripts/v95_nflverse_ingest.py v97-injury-links.js v100-injury-compact.js .github/workflows/v95-sportradar.yml .github/workflows/v95-sportsdataio.yml scripts/v95_sportradar_private.py scripts/v95_sportsdataio_private.py scripts/publish-nfl-learning.cjs; do
             test ! -e "$file"
             if git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ':!.github/workflows/unified-competition-v4535.yml'; then
               echo "::error::Retired NFL dependency: $file"; exit 1
