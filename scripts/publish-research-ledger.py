@@ -33,6 +33,8 @@ IMMUTABLE={
  "live/soccer-games.json":("gameKey",),
  "live/soccer-outcomes.json":("forecastId",),
 }
+COMPACT_ARCHIVES={"stage3/game-index.json","stage3/pregame-predictions.json","stage3/verified-outcomes.json",
+                  "live/nfl-forecasts.json","live/nfl-games.json","live/nfl-outcomes.json"}
 TIME_KEYS=("generatedAt","collectedAt","updatedAt","observedAt","asOf","lastRun","timestamp","sourceObservedAt")
 
 def git(*args, check=True):
@@ -85,7 +87,43 @@ def compact_nfl_snapshots(rows):
     or (row.get("status")=="STATUS_IN_PROGRESS" and row.get("period") in (1,2))))
  return [row for row in rows if not redundant(row)]
 
+def compact_json_bytes(data):
+ # Strip only JSON whitespace outside strings: preserve original number
+ # lexemes, key ordering, escape sequences, and every record.
+ json.loads(data)
+ out=bytearray()
+ quoted=False
+ escaped=False
+ for byte in data:
+  if quoted:
+   out.append(byte)
+   if escaped:escaped=False
+   elif byte==92:escaped=True
+   elif byte==34:quoted=False
+  elif byte==34:
+   quoted=True
+   out.append(byte)
+  elif byte not in (9,10,13,32):out.append(byte)
+ return bytes(out)+b"\n"
+
 def reconcile(relative, incoming: bytes, remote: bytes|None):
+ if relative=="stage3/game-index.json":
+  # Both NBA and non-NBA writers keep first-seen fixture metadata.
+  # Preserve their disjoint fixtures across concurrent ledger publication.
+  try:
+   ours=json.loads(incoming)
+   theirs=json.loads(remote) if remote is not None else {"schemaVersion":1,"games":[]}
+   def valid_index(v):
+    return (isinstance(v,dict) and type(v.get("schemaVersion")) is int and v["schemaVersion"]==1
+            and isinstance(v.get("games"),list)
+            and all(isinstance(g,dict) and isinstance(g.get("gameKey"),str) and g["gameKey"] for g in v["games"]))
+   if not valid_index(ours) or not valid_index(theirs):raise ValueError("invalid game index")
+  except (ValueError,UnicodeDecodeError):
+   return remote if remote is not None else incoming,"game-index-invalid-schema"
+  # First-published metadata wins, including unknown fields for future rollout.
+  games=merge_immutable(theirs["games"],ours["games"],("gameKey",))
+  result={**ours,**theirs,"games":sorted(games,key=lambda g:g["gameKey"])}
+  return (json.dumps(result,separators=(",",":"),ensure_ascii=False)+"\n").encode(),"merged-game-index"
  if relative=="live/nfl-snapshots.json":
   # Reconcile first, then apply the narrow, deterministic retention policy.
   # Preserve all existing forecast-capable and final snapshots.
@@ -99,8 +137,11 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
   rows=compact_nfl_snapshots(merge_immutable(theirs,ours,("snapshotId",)))
   return (json.dumps(rows,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode(),"merged-immutable"
 
- if remote is None:return incoming, "new"
- if incoming==remote:return remote,"unchanged"
+ if remote is None or incoming==remote:
+  if relative in COMPACT_ARCHIVES:
+   try:return compact_json_bytes(incoming),"new" if remote is None else "unchanged"
+   except (ValueError,UnicodeDecodeError):pass
+  return incoming,"new" if remote is None else "unchanged"
  if not relative.endswith(".json"):return incoming,"replace-non-json"
  try: ours=json.loads(incoming);theirs=json.loads(remote)
  except (ValueError,UnicodeDecodeError):return incoming,"replace-unparsed"
@@ -140,6 +181,8 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith('weekly/nfl/') and isinstance(theirs,dict) and theirs.get('entries'):return remote,'existing-weekly-nfl-board'
  if relative in IMMUTABLE:
   merged=merge_immutable(theirs,ours,IMMUTABLE[relative])
+  if relative in COMPACT_ARCHIVES:
+   return (json.dumps(merged,separators=(",",":"),ensure_ascii=False)+"\n").encode(),"merged-immutable"
   return (json.dumps(merged,indent=2,ensure_ascii=False)+"\n").encode(),"merged-immutable"
  # Never remove snapshot objects already published under their content hash.
  if relative.startswith("stage5/snapshots/"):return remote,"existing-immutable-snapshot"

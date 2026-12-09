@@ -149,3 +149,26 @@ class NFLCompactSnapshotReconciliation(unittest.TestCase):
  def test_malformed_nfl_snapshot_archive_does_not_erase_previous(self):
   old=[{"snapshotId":"a","status":"STATUS_HALFTIME"}]
   self.assertEqual(merged("live/nfl-snapshots.json",{"bad":True},old)[0],old)
+
+class CompactPredictionLedgerTests(unittest.TestCase):
+ def test_game_index_unions_concurrent_writers(self):
+  remote={"schemaVersion":1,"futureMetadata":"retain","games":[{"gameKey":"nba:1","start":"original"},{"gameKey":"nfl:2","start":"remote"}]}
+  local={"schemaVersion":1,"games":[{"gameKey":"nba:1","start":"changed"},{"gameKey":"nba:3","start":"local"}]}
+  result,why=merged("stage3/game-index.json",local,remote)
+  self.assertEqual(why,"merged-game-index")
+  self.assertEqual(result["games"],[remote["games"][0],local["games"][1],remote["games"][1]])
+  self.assertEqual(result["futureMetadata"],"retain")
+ def test_game_index_invalid_incoming_cannot_erase_remote(self):
+  remote={"schemaVersion":1,"games":[{"gameKey":"nba:1"}]}
+  self.assertEqual(merged("stage3/game-index.json",{"games":[]},remote)[0],remote)
+ def test_compact_existing_and_new_prediction_arrays(self):
+  source=b'[ { "predictionId": "p1", "note": "a b", "value": 1.2300 } ]\n'
+  for remote in (None,source):
+   data,_=publisher.reconcile("stage3/pregame-predictions.json",source,remote)
+   self.assertEqual(data,b'[{"predictionId":"p1","note":"a b","value":1.2300}]\n')
+   self.assertEqual(json.loads(data),json.loads(source))
+ def test_nfl_archive_merge_retains_all_existing_evidence(self):
+  a={"forecastId":"a","trace":{"factor":0.75}}
+  b={"forecastId":"b","trace":{"factor":0.2}}
+  result,_=merged("live/nfl-forecasts.json",[dict(a,trace={}),b],[a])
+  self.assertEqual(result,[a,b])
