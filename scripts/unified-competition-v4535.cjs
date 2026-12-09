@@ -13,14 +13,14 @@ function family(label){
  return null;
 }
 
-function predict(p,now){
+function predict(p,now,onlyPolicy=null){
  const ts=Date.parse,ids=(p?.sides||[]).map(x=>x.id);
  if(!p?.id||!p.scope||!p.gameId||!p.modelVersion||!['top','matchup'].includes(p.kind)||ids.length!==2||ids.some(x=>typeof x!=='string'||!x)||ids[0]===ids[1]||!ids.includes(p.winnerId)||!Number.isFinite(ts(p.capturedAt))||!Number.isFinite(ts(p.kickoff))||ts(p.capturedAt)>now||now>=ts(p.kickoff))return null;
  const groups={};
  for(const f of p.factors||[]){const k=family(f.label);if(!k||!ids.includes(f.favors)||!Number.isFinite(f.strength)||f.strength<=0)continue;const pair=groups[k]||=[0,0],i=ids.indexOf(f.favors);pair[i]=Math.max(pair[i],f.strength);}
  const entries=Object.entries(groups),total=entries.reduce((s,[,a])=>s+a[0]+a[1],0);
  const variants=[['family-capped-v1',{}],['matchup-personnel-v1',{matchup:1.5,personnel:1.5,opponent:1.25,form:.65}],['defense-opponent-v1',{defense:1.5,opponent:1.5,form:.65}]];
- const candidates=variants.map(([policy,weights])=>{const edge=entries.reduce((s,[k,a])=>s+(a[0]-a[1])*(weights[k]??1),0);const supported=entries.length>=2&&total>0&&Math.abs(edge)>1e-8;return {policy,supported,pick:supported?ids[edge>0?0:1]:p.winnerId,edge:supported?edge/total:null};});
+ const candidates=variants.filter(([policy])=>!onlyPolicy||policy===onlyPolicy).map(([policy,weights])=>{const edge=entries.reduce((s,[k,a])=>s+(a[0]-a[1])*(weights[k]??1),0);const supported=entries.length>=2&&total>0&&Math.abs(edge)>1e-8;return {policy,supported,pick:supported?ids[edge>0?0:1]:p.winnerId,edge:supported?edge/total:null};});
  return {id:'factor-competition-v1|'+p.id,predictionId:p.id,scope:p.scope,kind:p.kind,gameId:p.gameId,modelVersion:p.modelVersion,kickoff:p.kickoff,originalCapturedAt:p.capturedAt,capturedAt:new Date(now).toISOString(),baseline:p.winnerId,groups,candidates};
 }
 
@@ -101,7 +101,7 @@ function legacyProspective(predictions,results,now){
 /* Four-way prospective competition, fed by the existing pregame market collection.
  * All decisions are local math on one immutable input; no network or AI calls. */
 const FOUR='shared-market-competition-v1',WEIGHTS=[0,.25,.5,.75,1],MAX_QUOTE_AGE=30*60000;
-const fourKey=p=>[p.scope,p.modelVersion,p.window].join('|');
+const fourKey=p=>[p.scope,p.modelVersion,p.window,p.mode].join('|');
 function fourWindow(kick,now){const h=(kick-now)/3600000;return h>336?null:h>168?'two-week':h>24?'one-week':h>1?'day':'hour'}
 function uniqueWinner(scores){const a=Object.entries(scores).sort((a,b)=>b[1]-a[1]);return a.length>1&&a[0][1]-a[1][1]>1e-9?a[0][0]:null}
 function fourInputs(scope,g,forecast,market,now){
@@ -128,12 +128,12 @@ function fourDecisions(input,policy=null){
  const at=Date.parse(input.capturedAt),model=input.modelScores,market=input.market.normalized,baseline=input.winnerId,ids=Object.keys(market);
  const weight=policy&&WEIGHTS.includes(policy.weight)&&policy.n>=100&&Date.parse(policy.generatedAt)<=at&&Date.parse(policy.trainingThrough)<at?policy.weight:.5;
  const grid=Object.fromEntries(WEIGHTS.map(w=>[String(w),uniqueWinner(Object.fromEntries(ids.map(id=>[id,(1-w)*model[id]+w*market[id]])))]));
- const tactical=predict({id:input.predictionId,scope:input.scope,kind:'matchup',gameId:input.gameId,modelVersion:input.modelVersion,kickoff:input.kickoff,capturedAt:input.capturedAt,sides:input.sides,winnerId:baseline,factors:input.factors},at)?.candidates.find(x=>x.policy==='matchup-personnel-v1');
+ const tactical=predict({id:input.predictionId,scope:input.scope,kind:'matchup',gameId:input.gameId,modelVersion:input.modelVersion,kickoff:input.kickoff,capturedAt:input.capturedAt,sides:input.sides,winnerId:baseline,factors:input.factors},at,'matchup-personnel-v1')?.candidates[0];
  return {independent:baseline,market:uniqueWinner(market),hybrid:grid[String(weight)],tactical:tactical?.supported?tactical.pick:null,grid,weight,policy:weight===policy?.weight&&policy?.n>=100&&Date.parse(policy.generatedAt)<=at&&Date.parse(policy.trainingThrough)<at?policy:null};
 }
 function captureFour(scope,games,forecasts,markets,now=Date.now()){
- const A=require('./pick-audit.cjs'),fs=require('node:fs'),path=require('node:path'),dir=path.join(A.root,'..','unified-competition'),prior=A.read(path.join(dir,'report.json'),null)?.fourWay?.nextPolicies||{},groups=new Map();let added=0;
- for(const g of games||[]){const input=fourInputs(scope,g,forecasts?.[g.id],markets?.[g.id],now);if(!input)continue;
+ const A=require('./pick-audit.cjs'),U=require('../upset-picks.js'),path=require('node:path'),dir=path.join(A.root,'..','unified-competition'),prior=A.read(path.join(dir,'report.json'),null)?.fourWay?.nextPolicies||{},groups=new Map();let added=0;
+ for(const g of games||[]){if(!U.uniqueDailyFixture(g,games))continue;const input=fourInputs(scope,g,forecasts?.[g.id],markets?.[g.id],now);if(!input)continue;
   const key=A.dateKey(input.kickoff),file=path.join(dir,'market-captures',A.scopePath(scope),key+'.json');if(!groups.has(file))groups.set(file,A.read(file,[]));const rows=groups.get(file);
   if(rows.some(r=>r.id===input.id))continue;const decisions=fourDecisions(input,prior[fourKey(input)]);rows.push({...input,decisions});added++;
  }
@@ -148,9 +148,14 @@ function fourReport(captures,predictions,results,now){
   const p=ps.get(c.predictionId),at=Date.parse(c.capturedAt),kick=Date.parse(c.kickoff),qAt=Date.parse(c.market?.observedAt);
   if(!p||p.scope!==c.scope||p.gameId!==c.gameId||p.kickoff!==c.kickoff||p.kind!=='matchup'||!Number.isFinite(at)||at>=kick||at>now||!Number.isFinite(qAt)||qAt>at||at-qAt>MAX_QUOTE_AGE||c.id!==FOUR+'|'+p.id+'|'+c.window||fourWindow(kick,at)!==c.window||!c.sides?.every(s=>p.sides.some(x=>x.id===s.id&&x.side===s.side))||c.sides.length!==2){invalid++;continue}
   const key=fourKey(c),physical=key+'|'+c.gameId+'|'+c.kickoff;if(seen.has(physical))continue;seen.add(physical);
-  let d;try{d=fourDecisions(c,c.decisions?.policy)}catch(_){invalid++;continue}
+  let d;try{
+   const sides=Object.fromEntries(c.sides.map(s=>[s.side,s.id])),keys=c.scope.startsWith('soccer:')?['away','home','draw']:['away','home'];sides.draw='draw';
+   const quotes=c.market.quotes,ids=keys.map(k=>sides[k]),values=Object.fromEntries(keys.map(k=>[sides[k],(quotes[k].bid+quotes[k].ask)/2])),total=Object.values(values).reduce((a,b)=>a+b,0);
+   if(!c.market.eventTicker||ids.some(id=>!id)||new Set(ids).size!==ids.length||!keys.every(k=>typeof quotes[k].ticker==='string'&&quotes[k].ticker&&Number.isFinite(quotes[k].bid)&&Number.isFinite(quotes[k].ask)&&quotes[k].bid>=0&&quotes[k].ask<=1&&quotes[k].ask>=quotes[k].bid&&quotes[k].ask-quotes[k].bid<=.12)||new Set(keys.map(k=>quotes[k].ticker)).size!==keys.length||total<.85||total>1.15||Object.keys(c.market.normalized).length!==ids.length||!ids.every(id=>Math.abs(c.market.normalized[id]-values[id]/total)<1e-10)||!ids.includes(c.winnerId)||Object.keys(c.modelScores).length!==ids.length||!ids.every(id=>Number.isFinite(c.modelScores[id])&&c.modelScores[id]>=0&&c.modelScores[id]<=1)||Math.abs(ids.reduce((n,id)=>n+c.modelScores[id],0)-1)>.01||!['raw-model-estimate','ordinal-vote'].includes(c.mode)||uniqueWinner(c.modelScores)!==c.winnerId||(c.mode==='ordinal-vote'&&!ids.every(id=>c.modelScores[id]===Number(id===c.winnerId))))throw Error('Invalid captured input');
+   d=fourDecisions(c,c.decisions?.policy)
+  }catch(_){invalid++;continue}
   if(JSON.stringify(d)!==JSON.stringify(c.decisions)){invalid++;continue}
-  const group=groups[key]||={scope:c.scope,modelVersion:c.modelVersion,window:c.window,captured:0,allFourSupported:0,settled:0,pending:0,ungraded:0,rows:[]};group.captured++;
+  const group=groups[key]||={scope:c.scope,modelVersion:c.modelVersion,window:c.window,mode:c.mode,captured:0,allFourSupported:0,settled:0,pending:0,ungraded:0,rows:[]};group.captured++;
   const supported=names.every(n=>typeof d[n]==='string');group.allFourSupported+=Number(supported);
   const r=rs.get(p.id),actual=r?.actualOutcome==='draw'?'draw':r?.actualWinnerId,observed=Date.parse(r?.observedAt);
   if(!r||conflicts.has(p.id)||!['hit','miss'].includes(r.status)||!Number.isFinite(observed)||observed<kick||observed>now||!Object.keys(c.market.normalized).includes(actual)||(r.status==='hit')!==(p.winnerId===actual)||!/^https:\/\/site\.api\.espn\.com\//.test(r.source||'')||(c.scope.startsWith('soccer:')&&r.regulationVerified!==true)){group[kick>now?'pending':'ungraded']++;continue}
