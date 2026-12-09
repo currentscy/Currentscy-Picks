@@ -96,3 +96,44 @@ test('NHL retains verified regulation lines from overtime games and rejects corr
  assert.deepEqual(r.final,{away:2,home:2});assert.equal(r.basis,'independent-regulation-profile');
  assert.equal(p.predictHistorical('nba',a,h,{kickoff:'2026-12-06T18:00:00Z'}),null);
 });
+
+test('reused history cohorts preserve the prior per-period calculation across every score sport',()=>{
+ const kickoff='2026-12-06T18:00:00Z',cutoff=Date.parse(kickoff);
+ for(const sport of ['nfl','ncaa','nba','ncaab','soccer','nhl','mlb']){
+  const n=p.config[sport].segments;
+  function history(offset){
+   return Array.from({length:15},(_,i)=>{
+    const q=Array.from({length:n},(_,j)=>(i*3+j+offset)%5);
+    const opp=Array.from({length:n},(_,j)=>(i+j*2+offset)%4);
+    const r={date:new Date(Date.UTC(2026,10,15+i)).toISOString(),quarters:q,opponentQuarters:opp,
+     scored:q.reduce((a,b)=>a+b,0),allowed:opp.reduce((a,b)=>a+b,0)};
+    if(i===12)r.scored+=100; // exclude only invalid attack sample
+    if(i===13)r.date='2026-12-10T00:00:00Z';
+    if(i===14)r.date='invalid';
+    if(sport==='nhl'&&i===10){r.hockeyRegulationVerified=true;r.regulationScored=r.scored;r.regulationAllowed=r.allowed;r.scored++;}
+    return r;
+   }).reverse();
+  }
+  const a=history(0),h=history(2);
+  function prior(rows,field,index){
+   const selected=rows.filter(r=>Number.isFinite(Date.parse(r.date))&&Date.parse(r.date)<cutoff&&p.historySegments(r,field,n,sport))
+    .sort((x,y)=>Date.parse(y.date)-Date.parse(x.date)).slice(0,10);
+   let sum=0,weight=0;
+   for(let i=0;i<selected.length;i++){
+    const w=selected.length-i;sum+=p.historySegments(selected[i],field,n,sport)[index]*w;weight+=w;
+   }
+   return {mean:sum/weight,n:selected.length};
+  }
+  const expectedAway=[],expectedHome=[],samples=[];
+  for(let i=0;i<n;i++){
+   const aa=prior(a,'quarters',i),hd=prior(h,'opponentQuarters',i);
+   const ha=prior(h,'quarters',i),ad=prior(a,'opponentQuarters',i);
+   expectedAway.push((aa.mean+hd.mean)/2);expectedHome.push((ha.mean+ad.mean)/2);
+   samples.push({awayAttack:aa.n,homeDefense:hd.n,homeAttack:ha.n,awayDefense:ad.n});
+  }
+  const result=p.predictHistorical(sport,a,h,{kickoff});
+  assert.deepEqual(result.expectedAway,expectedAway,sport);
+  assert.deepEqual(result.expectedHome,expectedHome,sport);
+  assert.deepEqual(result.sample,samples,sport);
+ }
+});
