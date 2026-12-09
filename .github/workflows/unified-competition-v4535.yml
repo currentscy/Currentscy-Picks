@@ -65,8 +65,14 @@ jobs:
         run: |
           for file in v2-1-hide-nfl-refresh.js v5-4-team-font-colors.js; do
             test ! -e "$file"
-            if git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ":!$file" ':!.github/workflows/unified-competition-v4535.yml'; then
-              echo "::error::Reference found for $file"; exit 1
+            if matches=$(git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ":!$file" ':!.github/workflows/unified-competition-v4535.yml'); then
+              while IFS= read -r line; do
+                case "$line" in
+                  scripts/system-audit-v4535.cjs:*": retired:['v2-1-hide-nfl-refresh.js','v5-4-team-font-colors.js','.github/workflows/worker-monitor-tests.yml'],") continue ;;
+                esac
+                printf '%s\n' "$line"
+                echo "::error::Reference found for $file"; exit 1
+              done <<< "$matches"
             else
               status=$?
               test "$status" -eq 1
