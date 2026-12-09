@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T01:56:35.098866+00:00",
+  "generatedAt": "2026-12-09T01:58:07.399048+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities themselves (all fall within a valid 0.0 to 1.0 range). However, there is a data integrity mismatch in the evaluation summary: `validPregamePredictions` (298) plus `unscoredPredictions` (44) equals 342, yet total `savedForecasts` is listed as 298. Additionally, `scoredCandidatePredictions` is 0 across the board, meaning zero candidate models have been evaluated or scored.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero data regarding player lineups, injuries, roster statuses, or team/player identifiers beyond basic game keys (`nba:401937113`, etc.). \n*   **Calibration Issues:** \n    *   **Candidate Model Blind Spot:** With `scoredCandidatePredictions` and `pairedSample` both sitting at 0, no candidate forecasting system has been calibrated or paired against baseline outcomes.\n    *   **Sport-Specific Volume Imbalance:** The sample size is heavily skewed toward the NHL ($N=127$) and NBA ($N=114$), while the NFL has a critically low sample size ($N=13$), which risks poor statistical calibration for football forecasts.\n    *   **Hard-Capped Probabilities:** Game `nba:401937115` lists a baseline probability of exactly `0.75`, which may indicate a ceiling or hard-coded fallback cap rather than a dynamically calibrated statistical output."
+      "analysis": "Based strictly on the provided evidence, here is the audit of the sports forecast data:\n\n*   **Factual Inconsistencies:** None identified directly within the data payload, though the timestamps project into future dates (December 2026).\n*   **Missing Lineup/Injury Data:** The entire dataset lacks any roster, lineup, or injury tracking information. Predictions rely solely on baseline probabilities without explicit context for player availability.\n*   **Calibration Issues:** \n    *   **Zero Candidate/Paired Evaluation:** While there are 311 valid pregame predictions and 254 scored baseline predictions, the candidate model has 0 scored predictions and the paired sample size is 0. This prevents comparative calibration testing against actual outcomes.\n    *   **Unscored Volume:** There are 57 unscored predictions out of 311 saved forecasts, representing an unmeasured pool of outcomes that could impact historical calibration if left pending.\n    *   **Imbalanced Sport Sample Sizes:** The evaluation data is heavily skewed toward the NHL ($n=127$) and NBA ($n=114$), with the NFL significantly underrepresented ($n=13$), limiting cross-sport calibration reliability."
     },
     "groq": {
       "status": "error",
@@ -21,15 +21,15 @@
   ],
   "crossCheckComplete": false,
   "evidence": {
-    "savedForecasts": 298,
+    "savedForecasts": 311,
     "savedFinalOutcomes": 254,
     "evaluationSummary": {
-      "gamesAvailable": 1876,
-      "validPregamePredictions": 298,
+      "gamesAvailable": 1935,
+      "validPregamePredictions": 311,
       "scoredBaselinePredictions": 254,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 44,
+      "unscoredPredictions": 57,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -48,29 +48,29 @@
     },
     "recentForecasts": [
       {
-        "gameKey": "nba:401937113",
-        "predictedAt": "2026-12-08T08:14:40.602Z",
-        "baselineProbability": 0.5442744266102734
+        "gameKey": "nhl:401892917",
+        "predictedAt": "2026-12-09T01:58:04.066789+00:00",
+        "baselineProbability": 0.5374298453437496
       },
       {
-        "gameKey": "nba:401937114",
-        "predictedAt": "2026-12-08T08:14:40.602Z",
-        "baselineProbability": 0.5435947826993248
+        "gameKey": "nhl:401892918",
+        "predictedAt": "2026-12-09T01:58:04.066789+00:00",
+        "baselineProbability": 0.5781813792021709
       },
       {
-        "gameKey": "nba:401937115",
-        "predictedAt": "2026-12-08T08:14:40.602Z",
-        "baselineProbability": 0.75
+        "gameKey": "nhl:401892919",
+        "predictedAt": "2026-12-09T01:58:04.066789+00:00",
+        "baselineProbability": 0.6388341624113318
       },
       {
-        "gameKey": "nba:401937116",
-        "predictedAt": "2026-12-08T08:14:40.602Z",
-        "baselineProbability": 0.2515690349493279
+        "gameKey": "nhl:401892920",
+        "predictedAt": "2026-12-09T01:58:04.066789+00:00",
+        "baselineProbability": 0.6778378974602681
       },
       {
-        "gameKey": "nba:401937117",
-        "predictedAt": "2026-12-08T08:14:40.602Z",
-        "baselineProbability": 0.3010231921611013
+        "gameKey": "nhl:401892921",
+        "predictedAt": "2026-12-09T01:58:04.066789+00:00",
+        "baselineProbability": 0.47634007794855693
       }
     ]
   },
