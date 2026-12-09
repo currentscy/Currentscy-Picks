@@ -211953,5 +211953,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "c6b123bae66035f7f15239d3dc55fcccef42b2417400ddb49a74ae688578322a",
+    "capturedAt": "2026-12-09T06:43:37.287890+00:00",
+    "observation": {
+      "eventKey": "nba:401937080",
+      "sport": "nba",
+      "scheduledStart": "2026-12-09T02:30Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "29",
+          "name": "Memphis Grizzlies",
+          "homeAway": "home",
+          "score": "91",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "24",
+          "name": "San Antonio Spurs",
+          "homeAway": "away",
+          "score": "109",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261208&limit=300",
+      "observedAt": "2026-12-09T06:43:27.390934+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "43c840665d3d08ab937f628c9aba81f8843e3b69a5dd0b568a88b68ac10e5f73",
+    "capturedAt": "2026-12-09T06:43:37.287890+00:00",
+    "observation": {
+      "eventKey": "nhl:401892890",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-09T03:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "18",
+          "name": "San Jose Sharks",
+          "homeAway": "home",
+          "score": "5",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "124292",
+          "name": "Seattle Kraken",
+          "homeAway": "away",
+          "score": "4",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300",
+      "observedAt": "2026-12-09T06:43:27.390934+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "b645516b70b6b3904ee749cccbdd4f33d6e6f4e19973c4a0b415fb4ffc44a1ed",
+    "capturedAt": "2026-12-09T06:43:37.287890+00:00",
+    "observation": {
+      "eventKey": "nba:401909456",
+      "sport": "nba",
+      "scheduledStart": "2026-12-12T01:00Z",
+      "status": "STATUS_SCHEDULED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "2",
+          "name": "Boston Celtics",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "24",
+          "name": "San Antonio Spurs",
+          "homeAway": "away",
+          "score": "0",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=300",
+      "observedAt": "2026-12-09T06:43:27.390934+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
