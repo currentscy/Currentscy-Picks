@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T00:31:40.709788+00:00",
+  "generatedAt": "2026-12-09T01:56:35.098866+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,7 +9,7 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** There are no direct factual inconsistencies in the data itself, but there is a structural contradiction: the metadata states there are `298` saved forecasts and `254` saved final outcomes, yet the sum of the sport sample sizes (`nba: 114`, `nfl: 13`, `nhl: 127`) equals `254`, which matches the scored baseline predictions rather than the total saved forecasts (`298`). Additionally, 44 predictions are explicitly unaccounted for in the sport-specific breakdown (`unscoredPredictions: 44`).\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, injury, or lineup data. It consists entirely of game keys, timestamps, and baseline probabilities.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The candidate prediction pipeline is completely inactive (`scoredCandidatePredictions: 0`, `pairedSample: 0`), meaning no comparative evaluation against the baseline can be performed.\n    *   **Data Sufficiency/Promotion Ineligibility:** All three tracked sports are marked as `promotionEligible: false`. Specifically, the NFL sample (`n=13`) is severely underpowered for statistical calibration or model validation. \n    *   **Probability Clustering:** The baseline probabilities include hard-coded or heavily rounded values (e.g., `0.75`), which may indicate potential clumping or lack of granular probabilistic calibration in certain matchups."
+      "analysis": "Based strictly on the provided sports forecast evidence, here is the audit:\n\n*   **Factual Inconsistencies:** None detected in the baseline probabilities themselves (all fall within a valid 0.0 to 1.0 range). However, there is a data integrity mismatch in the evaluation summary: `validPregamePredictions` (298) plus `unscoredPredictions` (44) equals 342, yet total `savedForecasts` is listed as 298. Additionally, `scoredCandidatePredictions` is 0 across the board, meaning zero candidate models have been evaluated or scored.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero data regarding player lineups, injuries, roster statuses, or team/player identifiers beyond basic game keys (`nba:401937113`, etc.). \n*   **Calibration Issues:** \n    *   **Candidate Model Blind Spot:** With `scoredCandidatePredictions` and `pairedSample` both sitting at 0, no candidate forecasting system has been calibrated or paired against baseline outcomes.\n    *   **Sport-Specific Volume Imbalance:** The sample size is heavily skewed toward the NHL ($N=127$) and NBA ($N=114$), while the NFL has a critically low sample size ($N=13$), which risks poor statistical calibration for football forecasts.\n    *   **Hard-Capped Probabilities:** Game `nba:401937115` lists a baseline probability of exactly `0.75`, which may indicate a ceiling or hard-coded fallback cap rather than a dynamically calibrated statistical output."
     },
     "groq": {
       "status": "error",
