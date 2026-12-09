@@ -54,5 +54,35 @@ class ReconcileTests(unittest.TestCase):
         o=obs()
         o.update(kind="player-stat",statName="yards",value=float("nan"))
         self.assertEqual(reconcile(fixture(),[o])["summary"]["rejectedObservations"],1)
+    def historical(self):
+        o=obs()
+        o.update(kind="player-stat", statName="points", value=20, teamId="11",
+                 historicalEventId="100", sourceSeason=2027,
+                 sourceGameStart="2026-11-18T19:00:00Z", effectiveAt="2026-11-18T19:00:00Z")
+        return o
+    def test_historical_nba_provenance_and_dedup(self):
+        a=self.historical()
+        b=dict(a,historicalEventId="99")
+        r=reconcile(fixture(),[a,a,b])
+        rows=r["games"][0]["observations"]
+        self.assertEqual(len(rows),2)
+        self.assertEqual(rows[0]["historicalEventId"],"100")
+        self.assertEqual(rows[0]["teamId"],"11")
+        self.assertFalse(rows[0]["modelEligible"])
+    def test_historical_nba_rejects_bad_evidence(self):
+        for patch in ({"teamId":"999"},{"historicalEventId":"101"},
+                      {"sourceSeason":2026},{"sourceSeason":True},
+                      {"sourceGameStart":"2026-11-20T20:00:00Z"},
+                      {"observedAt":"2026-11-20T19:00:00Z"},
+                      {"effectiveAt":"2026-11-17T00:00:00Z"},
+                      {"historicalEventId":""}):
+            with self.subTest(patch=patch):
+                self.assertEqual(reconcile(fixture(),[dict(self.historical(),**patch)])["summary"]["rejectedObservations"],1)
+    def test_other_sport_evidence_unchanged(self):
+        f=fixture()
+        f["events"][0].update(sport="nfl",eventKey="nfl:101")
+        a=obs()
+        a["gameKey"]="nfl:101"
+        self.assertEqual(reconcile(f,[a])["summary"]["verifiedObservations"],1)
 if __name__ == "__main__":
     unittest.main()

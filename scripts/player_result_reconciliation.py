@@ -14,6 +14,7 @@ METRICS = {
 def extract_player_results(summary, league, game_id):
     """Return (results, errors). Only use after independently verifying final status."""
     errors, results = [], {}
+    conflicted = set()
     header = summary.get("header") or {}
     if str(header.get("id", "")) != str(game_id):
         return {}, ["ESPN summary game ID mismatch"]
@@ -35,6 +36,8 @@ def extract_player_results(summary, league, game_id):
                 errors.append(f"Missing labels: {category}")
                 continue
             for row in group.get("athletes") or []:
+                if row.get("didNotPlay") is True:
+                    continue
                 athlete = row.get("athlete") or {}
                 athlete_id = str(athlete.get("id") or "")
                 if not athlete_id:
@@ -53,13 +56,16 @@ def extract_player_results(summary, league, game_id):
                     except (ValueError, TypeError):
                         errors.append(f"Unparseable {market}: {athlete_id}")
                         continue
-                    if not math.isfinite(n) or n < 0:
+                    if not math.isfinite(n) or (n < 0 and market == "receptions"):
                         errors.append(f"Invalid {market}: {athlete_id}")
                         continue
                     key = (league, str(game_id), athlete_id, market)
-                    if key in results and results[key]["teamId"] != team_id:
-                        errors.append(f"Conflicting athlete identity: {athlete_id}")
+                    if key in conflicted:
+                        continue
+                    if key in results and (results[key]["teamId"] != team_id or results[key]["actualValue"] != n):
+                        errors.append(f"Conflicting athlete result: {athlete_id}/{market}")
                         results.pop(key, None)
+                        conflicted.add(key)
                         continue
                     results[key] = {"actualValue": n, "teamId": team_id,
                                     "playerId": athlete_id, "market": market}
@@ -72,7 +78,7 @@ def score_pair(prediction, actual):
     if not all(isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
                for x in (p, c, threshold, actual)):
         raise ValueError("Invalid numerical inputs")
-    if not 0 <= p <= 1 or not 0 <= c <= 1 or threshold < 0 or actual < 0:
+    if not 0 <= p <= 1 or not 0 <= c <= 1 or threshold < 0:
         raise ValueError("Out-of-range inputs")
     outcome = int(actual >= threshold)
     return {"outcome": outcome, "baselineBrier": (p - outcome)**2,

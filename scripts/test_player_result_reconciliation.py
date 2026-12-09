@@ -22,5 +22,26 @@ class TestReconciliation(unittest.TestCase):
         with self.assertRaises(ValueError):
             score_pair({"baselineProbability":1.2,"coachingProbability":.5,"threshold":10},20)
 
+    def test_signed_yards_and_nonparticipants(self):
+        s={"header":{"id":"42","competitions":[{"status":{"type":{"completed":True}}}]},
+           "boxscore":{"players":[{"team":{"id":"1"},"statistics":[{"name":"rushing","labels":["YDS"],"athletes":[
+               {"athlete":{"id":"99"},"stats":["-3"]},
+               {"athlete":{"id":"100"},"didNotPlay":True,"stats":["0"]}]}]}]}}
+        data,errors=extract_player_results(s,"nfl","42")
+        self.assertEqual(errors,[])
+        self.assertEqual(data[("nfl","42","99","rushingyards")]["actualValue"],-3)
+        self.assertNotIn(("nfl","42","100","rushingyards"),data)
+        self.assertEqual(score_pair({"baselineProbability":.7,"coachingProbability":.5,"threshold":0},-3)["outcome"],0)
+    def test_conflicting_duplicate_cannot_reenter(self):
+        def team(t,y):
+            return {"team":{"id":t},"statistics":[{"name":"rushing","labels":["YDS"],"athletes":[{"athlete":{"id":"99"},"stats":[y]}]}]}
+        for teams in ([team("1","2"),team("2","2"),team("1","2")],
+                      [team("1","2"),team("1","3"),team("1","2")]):
+            s={"header":{"id":"42","competitions":[{"status":{"type":{"completed":True}}}]},
+               "boxscore":{"players":teams}}
+            data,errors=extract_player_results(s,"nfl","42")
+            self.assertEqual(data,{})
+            self.assertTrue(errors)
+
 if __name__=="__main__":
     unittest.main()

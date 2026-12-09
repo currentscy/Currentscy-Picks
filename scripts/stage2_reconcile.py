@@ -96,6 +96,28 @@ def reconcile(stage1, observations=None):
             rejected.append({"index": n, "reason": "injury status unsupported"}); continue
         if kind == "player-stat" and (not text(o.get("statName")) or type(o.get("value")) not in (int, float) or not math.isfinite(o["value"])):
             rejected.append({"index": n, "reason": "player stat missing numeric value/name"}); continue
+        # Recovered NBA historical box-score provenance. Link only distinct,
+        # same-season, pregame-observed records for an actual matchup team.
+        # This is research evidence, not authenticated lineup or model input.
+        historical_id = text(o.get("historicalEventId")) if index[game_key]["sport"] == "nba" else ""
+        historical = {}
+        if index[game_key]["sport"] == "nba" and any(k in o for k in ("historicalEventId", "sourceGameStart", "sourceSeason")):
+            team_id = text(o.get("teamId"))
+            game_start = iso(index[game_key].get("start"))
+            historical_start = iso(o.get("sourceGameStart"))
+            season = o.get("sourceSeason")
+            def nba_season(stamp):
+                return int(stamp[:4]) + (int(stamp[5:7]) >= 10)
+            if (kind != "player-stat" or provider != "espn"
+                    or not historical_id or historical_id == source_id
+                    or not team_id or not any(t["teamKey"] == f"nba:espn:{team_id}" for t in index[game_key]["teams"])
+                    or not game_start or not historical_start
+                    or not historical_start <= source_time <= as_of < game_start
+                    or type(season) is not int
+                    or season != nba_season(historical_start) or season != nba_season(game_start)):
+                rejected.append({"index": n, "reason": "historical NBA player evidence team, event, season, or time mismatch"}); continue
+            historical = {"teamId": team_id, "historicalEventId": historical_id,
+                          "sourceSeason": season, "sourceGameStart": historical_start}
         # Future-dated or out-of-order evidence must not enter the linked record.
         if source_time > as_of:
             rejected.append({"index": n, "reason": "effective time after observation"}); continue
@@ -104,12 +126,12 @@ def reconcile(stage1, observations=None):
                       "kind": kind, "entityId": entity, "entityProvider": text(o.get("entityProvider")) or provider,
                       "status": o.get("status"), "statName": o.get("statName"), "value": o.get("value"),
                       "sourceUrl": source_url, "observedAt": as_of, "effectiveAt": source_time,
-                      "verified": True, "modelEligible": False}
+                      "verified": True, "modelEligible": False, **historical}
         # Stage 2 only links evidence; supplied verification flags are not proof.
         # No model activation without authenticated sources and pregame gating.
         normalized["modelEligible"] = False
         # Historical stats are not model features until time-gated.
-        dedup = (game_key, provider, source_id, kind, entity, text(o.get("statName")), source_time, source_url)
+        dedup = (game_key, provider, source_id, kind, entity, text(o.get("statName")), source_time, source_url, historical_id, historical.get("teamId"))
         if dedup in seen:
             continue
         seen[dedup] = normalized
@@ -119,7 +141,7 @@ def reconcile(stage1, observations=None):
     for game in index.values():
         groups = {}
         for o in game["observations"]:
-            k = (o["kind"], o["entityProvider"], o["entityId"], o.get("statName"))
+            k = (o["kind"], o["entityProvider"], o["entityId"], o.get("statName"), o.get("historicalEventId"), o.get("teamId"))
             groups.setdefault(k, []).append(o)
         for k, rows in groups.items():
             # Only compare the latest observation per provider for an entity.
