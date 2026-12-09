@@ -16,6 +16,7 @@ const sections=[
  extract('gameEvidencePanel','/* All eligible game predictions'),
  src.slice(src.indexOf('const archivedGameForecasts=new Map();'),src.indexOf('function gamePage()')),
  extract('liveBanner','setInterval('),
+ extract('gameTeamColor','function premiumParlayLeg('),
  extract('gamePage','function nflTouchdownPanel('),
  extract('playerPicksSection','function predictionInsights('),
  extract('predictionFold','function technicalDetails(')

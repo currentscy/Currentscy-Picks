@@ -23,7 +23,7 @@ test('new tactical evidence is separate from existing matchup grade',()=>{const 
 test('V4.5.3.3 reference cards preserve quote and never invent live stats or probability',()=>{
  const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
  for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!/\bsrc\s*=/.test(m[1])&&!/\btype\s*=\s*["']application\/json/.test(m[1]))new vm.Script(m[2]);
- const code=html.slice(html.indexOf('function premiumParlayLeg('),html.indexOf('function matchupParlaysPanel('));
+ const code=html.slice(html.indexOf('function playerPortrait('),html.indexOf('function matchupParlaysPanel('));
  const ctx={esc:v=>String(v??'').replaceAll('<','&lt;'),liveLegActual:()=>null,liveKalshiQuote:()=>null,Date};vm.createContext(ctx);vm.runInContext(code,ctx);
  const p={key:'p',playerId:'12',teamId:'1',name:'Example Player',role:'WR1',label:'5+ receptions',metric:'receptions',line:5,direction:'over',confidence:.89,hit:9,sample:10,quote:{ask:.78,side:'YES'},reason:['Opponent sample']},g={competitors:[{team:{id:'1',abbreviation:'SEA'}}]};
  let card=ctx.premiumParlayLeg(p,0,null,null,'nfl',g,true);assert.match(card,/78¢/);assert.match(card,/Matchup score/);assert.match(card,/History − ask/);assert.match(card,/Awaiting live data/);assert.doesNotMatch(card,/role="progressbar"/);assert.doesNotMatch(card,/89%/);assert.match(card,/headshots\/nfl\/players\/full\/12\.png/);assert.match(card,/Detailed tactical analysis/);
