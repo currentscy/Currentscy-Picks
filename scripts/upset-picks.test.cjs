@@ -10,3 +10,24 @@ test('daily scope prevents next-day entries, no more than five',()=>{const list=
 test('same-day rematch is ambiguous, do not guess market identity',()=>{assert.equal(U.uniqueDailyFixture(g,[g]),true);assert.equal(U.uniqueDailyFixture(g,[g,{...g,id:'2',date:'2026-12-05T22:00:00Z'}]),false)});
 
 test('uncalibrated estimates do not publish value gaps or extreme longshot reversals',()=>{assert.equal(U.candidate(g,p,m,'nba',now).gap,null);assert.equal(U.candidate(g,p,{...m,normalized:{away:.03,home:.97}},'ncaab',now),null)});
+
+test('shared fresh market disagreement is separate from the upset rank and baseline',()=>{
+ const quote={source:'Kalshi public markets',eventTicker:'EXACT',observedAt:new Date(now).toISOString(),quotes:{away:{ticker:'A',bid:.45,ask:.47},home:{ticker:'B',bid:.53,ask:.55}}};
+ const before=JSON.stringify(p),winner={...p,winner:'Alpha'};
+ const x=U.marketDisagreement(g,winner,quote,'nfl',now);
+ assert.equal(x.disagreement,true);assert.equal(x.chosen,'away');assert.equal(x.favorite,'home');assert.equal(Math.round(x.values.away*100),46);
+ assert.equal(U.marketDisagreement(g,p,quote,'nfl',now).disagreement,false);
+ assert.equal(U.marketDisagreement(g,null,quote,'nfl',now).disagreement,false);
+ assert.equal(U.marketDisagreement(g,winner,quote,'nfl',now+91000),null);
+ assert.equal(U.marketDisagreement({...g,completed:true},winner,quote,'nfl',now),null);
+ assert.equal(U.marketDisagreement(g,winner,{...quote,quotes:{...quote.quotes,home:{ticker:'A',bid:.53,ask:.55}}},'nfl',now),null);
+ assert.equal(U.marketDisagreement(g,winner,{...quote,quotes:{away:{ticker:'A',bid:.49,ask:.51},home:{ticker:'B',bid:.49,ask:.51}}},'nfl',now).disagreement,false);
+ assert.equal(JSON.stringify(p),before);
+});
+test('soccer compares against draw without fabricating missing outcome',()=>{
+ const quote={source:'Kalshi public markets',eventTicker:'EXACT',observedAt:new Date(now).toISOString(),quotes:{away:{ticker:'A',bid:.19,ask:.21},home:{ticker:'B',bid:.29,ask:.31},draw:{ticker:'D',bid:.49,ask:.51}}};
+ assert.equal(U.marketDisagreement(g,p,quote,'soccer',now).favorite,'draw');
+ assert.equal(U.marketDisagreement(g,p,quote,'soccer',now).disagreement,true);
+ assert.equal(U.marketDisagreement(g,{winner:'Draw'},quote,'soccer',now).disagreement,false);
+ assert.equal(U.marketDisagreement(g,p,{...quote,quotes:{away:quote.quotes.away,home:quote.quotes.home}},'soccer',now),null);
+});

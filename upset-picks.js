@@ -51,5 +51,20 @@ function build(scope,key,games,forecasts,markets,now=Date.now(),limit=5){const s
  const seen=new Set(),ranked=entries.sort((a,b)=>b.rankScore-a.rankScore||a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).filter(x=>{if(seen.has(x.id))return false;seen.add(x.id);return true});
  return {schemaVersion:1,modelVersion:VERSION,scope,key,observedAt:new Date(now).toISOString(),calibrated:false,scheduled:games.length,marketMatched:Object.keys(markets||{}).length,qualified:ranked.length,entries:ranked.slice(0,limit)}
 }
-return {VERSION,SERIES,sides,day,marketFor,eligible,uniqueDailyFixture,candidate,build};
+// A live display is independent of the archived upset candidate and rank.
+function marketDisagreement(g,p,market,sport,now=Date.now()){
+ if(!eligible(g,now)||!market||!market.eventTicker||!market.source)return null;
+ const s=sides(g),at=stamp(market.observedAt),keys=sport==='soccer'?['away','home','draw']:['away','home'];
+ if(!finite(at)||at>now||now-at>90000)return null;
+ const q=market.quotes,values={};
+ for(const k of keys){const x=q?.[k];if(!x||typeof x.ticker!=='string'||!x.ticker||!finite(x.bid)||!finite(x.ask)||x.bid<0||x.ask>1||x.ask<x.bid||x.ask-x.bid>.12)return null;values[k]=(x.bid+x.ask)/2;}
+ if(new Set(keys.map(k=>q[k].ticker)).size!==keys.length)return null;
+ const sum=keys.reduce((a,k)=>a+values[k],0);if(sum<.85||sum>1.15)return null;
+ const ranked=[...keys].sort((a,b)=>values[b]-values[a]);
+ // A rounded tie is not a clear market favorite.
+ const favorite=Math.round(values[ranked[0]]*100)>Math.round(values[ranked[1]]*100)?ranked[0]:null;
+ const chosen=p?modelSide(s,p)||(sport==='soccer'&&String(p.winner||'').toLowerCase()==='draw'?'draw':null):null;
+ return {values,favorite,chosen,disagreement:!!(chosen&&favorite&&chosen!==favorite),observedAt:at};
+}
+return {VERSION,SERIES,sides,day,marketFor,eligible,uniqueDailyFixture,candidate,build,marketDisagreement};
 });
