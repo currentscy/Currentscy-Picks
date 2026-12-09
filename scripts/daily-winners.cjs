@@ -14,6 +14,7 @@ window.CurrentscySoccerEvidence=require('../soccer-evidence.js');
 window.CurrentscyMatchupRecent=require('../matchup-recent-evidence.js');
 window.CurrentscySoccerProductionLearning=require('../ai-core/soccer-production-learning.js');
 window.CurrentscyIndividualProductionLearning=require('../ai-core/individual-production-learning.js');
+window.CurrentscyUFCFactors=require('../ai-core/ufc-factor-learning.js');
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
 const scope=process.argv[2]||'nba',sport=scope.split(':')[0],soccerLeague=scope.split(':')[1]||'eng.1',soccerLoadToken=0;
 if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
@@ -24,7 +25,7 @@ window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soc
 window.CURRENTSCY_INDIVIDUAL_POLICY=read('research-ledger/stabilization/individual-policy.json',null);
 const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:read('research-ledger/ufc/career.json',{}).fighters||[]};
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
-const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(id)','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection,forecasts:predictionCache};';
+const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection,forecasts:predictionCache};';
 // Headless model execution deliberately has no browser document or recent-form UI cache.
 function make(fetcher=globalThis.fetch,Clock=Date){
  const timed=(url,opts={})=>fetcher(url,{...opts,signal:opts.signal||AbortSignal.timeout(15000)});
@@ -59,7 +60,7 @@ async function main(){
  if(sport==='soccer'&&future.length){try{window.CURRENTSCY_SOCCER_EVIDENCE=await require('./soccer-evidence.cjs').collect(soccerLeague,future)}catch(e){console.warn('Soccer evidence collection failed',e.message)}}
  // Pinned soccer board does not prevent later matchup capture.
  if(future.length){
-  if(sport==='ufc'){predictionCache.ufc=Object.fromEntries(future.map(g=>[g.id,api.ufcProjection(g)]).filter(([,p])=>p?.eligible||p?.individualLearning))}
+  if(sport==='ufc'){predictionCache.ufc=Object.fromEntries(future.map(g=>[g.id,api.ufcProjection(g)]).filter(([,p])=>p?.eligible||p?.individualLearning||p?.ufcFactorLearning))}
   else await api.buildForecasts(sport,future);
  }
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');

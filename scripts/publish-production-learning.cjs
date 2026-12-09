@@ -45,7 +45,7 @@ function publish(requested=scopes,options={}){
    }
    case 'individual':{
     file='individual-policy.json';const L=require('./individual-production-learning.cjs');
-    report=L.report(multi('predictions',['tennis','ufc']),multi('results',['tennis','ufc']),load(file),clock());
+    const prior=load(file),predictions=multi('predictions',['tennis','ufc']),results=multi('results',['tennis','ufc']),now=clock();report=L.report(predictions,results,prior,now);report.ufcFactors=require('../ai-core/ufc-factor-learning.js').report(predictions,results,prior?.ufcFactors,now);
     summary={adapter:report.adapter,comparisons:report.comparisons,activeProfiles:report.activeProfiles};break;
    }
    case 'selection':{

@@ -310,7 +310,12 @@ def main():
     previous=json.loads(target.read_text()) if target.exists() else {}
     merged={f["fighterId"]:f for f in previous.get("fighters",[]) if f.get("metrics")}
     for fighter in result["fighters"]:
-        if fighter.get("metrics"): merged[fighter["fighterId"]]=fighter
+        if not fighter.get("metrics"): continue
+        old=merged.get(fighter["fighterId"])
+        # Do not let a career-rate-only roster response replace dated, bout-level evidence.
+        if old and old.get("history") and not fighter.get("history"): continue
+        if old and old.get("lastFightDate") and fighter.get("lastFightDate") and old["lastFightDate"]>fighter["lastFightDate"]: continue
+        merged[fighter["fighterId"]]=fighter
     if not merged:
         (OUT/"health.json").write_text(json.dumps({**result,"status":"unavailable"},indent=2)+"\n")
         raise SystemExit("No fighter metrics retrieved; existing snapshot preserved")
