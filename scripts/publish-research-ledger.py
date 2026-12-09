@@ -108,7 +108,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith(('workload-standard/history/','workload-standard/captures/','workload-standard/results/')):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
- if relative.startswith(('matchup-decisions/predictions/','matchup-decisions/results/','matchup-decisions/reviews/','matchup-decisions/market-results/')) or relative.startswith('pick-audit/predictions/') or relative.startswith('pick-audit/results/') or relative.startswith('pick-audit/postgame-reviews/'):
+ if relative.startswith(('matchup-decisions/predictions/','matchup-decisions/results/','matchup-decisions/reviews/','matchup-decisions/market-results/','matchup-decisions/research-predictions/','matchup-decisions/research-results/')) or relative.startswith('pick-audit/predictions/') or relative.startswith('pick-audit/results/') or relative.startswith('pick-audit/postgame-reviews/'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
  if relative.startswith('upsets/') and isinstance(theirs,dict) and theirs.get('entries'):return remote,'existing-upset-board'
