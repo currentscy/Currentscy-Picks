@@ -7,3 +7,11 @@ test('unreported metrics remain absent; zero values are valid',()=>{const rows=[
 test('no roster inferred from squad or post-kickoff',()=>{const summary={header:{competitions:[{id:'1',date:g.date,competitors:g.competitors}]},rosters:[{team:{id:'2'},roster:Array.from({length:11},(_,i)=>({athlete:{id:String(i+1),displayName:'P'+i},starter:true}))}]};assert.equal(E.lineup(summary,g,at).away.players.length,11);assert.equal(E.lineup(summary,g,g.date),null);assert.equal(E.lineup({...summary,rosters:[]},g,at),null)});
 
 test('soccer separates attack and defense and treats possession as descriptive',()=>{const e={gameId:'1',kickoff:g.date,awayId:'2',homeId:'3',observedAt:at,history:{away:{shots:{for:13,against:6},possession:{for:60,against:40}},home:{shots:{for:10,against:12},possession:{for:45,against:55}}}};const html=E.render(g,null,e);assert.match(html,/Attacking performance/);assert.match(html,/Defensive performance/);assert.match(html,/Shots allowed/);assert.match(html,/Style &amp; activity/);assert.doesNotMatch(html,/13\.0 \/ 6\.0/)});
+
+test('rescheduled or misidentified cached evidence cannot suppress historical collection',()=>{
+ const {needsHistory}=require('./soccer-evidence.cjs'),now=Date.parse(at);
+ const prior={gameId:'1',kickoff:g.date,awayId:'2',homeId:'3',observedAt:at,history:{away:{shots:{n:3}},home:{shots:{n:3}}}};
+ assert.equal(needsHistory([g],{'1':prior},now),false);
+ for(const bad of [{...prior,kickoff:'2026-12-05T21:00:00Z'},{...prior,awayId:'99'},{...prior,observedAt:g.date},{...prior,history:{away:{},home:prior.history.home}}])
+  assert.equal(needsHistory([g],{'1':bad},now),true);
+});

@@ -4,6 +4,9 @@ const root=path.join(__dirname,'..'),BASE='https://site.api.espn.com/apis/site/v
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function marketEvents(league){const out=[];for(const series of E.SERIES[league]||[]){try{let cursor='';for(let i=0;i<3;i++){const u=new URL(K);u.searchParams.set('series_ticker',series);u.searchParams.set('status','open');u.searchParams.set('with_nested_markets','true');u.searchParams.set('limit','200');if(cursor)u.searchParams.set('cursor',cursor);const x=await json(u);out.push(...(x.events||[]));cursor=x.cursor;if(!cursor)break}}catch(err){console.log('Market source unavailable '+series+': '+err.message)}}return [...new Map(out.map(e=>[e.event_ticker,e])).values()]}
 const dayKey=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(x)).filter(p=>['year','month','day'].includes(p.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(p=>p.value).join('');
+function needsHistory(games,old,now){
+ return games.some(g=>{const e=old[g.id];return !E.validEvidence(g,e,now)||!Object.keys(e.history?.away||{}).length||!Object.keys(e.history?.home||{}).length});
+}
 async function collect(league,games){
  const now=Date.now(),day=dayKey(now),future=games.filter(g=>Date.parse(g.date)>now&&dayKey(g.date)===day&&E.sides(g));if(!future.length)return {};
  const dir=path.join(root,'research-ledger/soccer-evidence',league),file=path.join(dir,day+'.json');let old={};try{old=JSON.parse(fs.readFileSync(file,'utf8')).games||{}}catch{};
@@ -11,7 +14,7 @@ async function collect(league,games){
  const dateCode=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
  // One scoreboard request per UTC day, batched, to avoid using season endpoints with ambiguous date filters.
  const dates=Array.from({length:45},(_,i)=>dateCode(now-(i+1)*86400000));
- if(future.some(g=>!old[g.id]?.history||!Object.keys(old[g.id].history.away||{}).length||!Object.keys(old[g.id].history.home||{}).length))for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');for(const e of v.events||[]){if(e.status?.type?.completed!==true||!e.id)continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
+ if(needsHistory(future,old,now))for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');for(const e of v.events||[]){if(e.status?.type?.completed!==true||!e.id)continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
  const out={};
  for(let i=0;i<future.length;i+=3)await Promise.all(future.slice(i,i+3).map(async g=>{
   const s=E.sides(g),priorEvidence=E.validEvidence(g,old[g.id],now)?old[g.id]:null,market=E.marketFor(g,league,events,marketAt)||priorEvidence?.market||null,summary=await readSummary(g.id),hist={};
@@ -35,4 +38,4 @@ async function refreshNearKickoff(){
  }
 }
 if(require.main===module)refreshNearKickoff().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={collect,refreshNearKickoff};
+module.exports={collect,refreshNearKickoff,needsHistory};

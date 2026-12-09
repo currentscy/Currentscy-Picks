@@ -648,6 +648,8 @@ async function buildForecasts(id,games,loadToken=0){
      if(!e.id||seen.has(String(e.id))||!e.status?.type?.completed||(id==='nfl'&&Number(e.season?.type)===1))continue;
      const cs=e.competitions?.[0]?.competitors||[];
      if(cs.length!==2||cs.some(c=>(c.score===null||c.score===undefined||c.score===''||!Number.isFinite(Number(c.score)))||!c.team?.id))continue;
+     if(id==='nhl'&&(String(cs[0].team.id)===String(cs[1].team.id)||cs.some(c=>!Number.isInteger(Number(c.score))||Number(c.score)<0)||Number(cs[0].score)===Number(cs[1].score)))continue;
+     const hockeyReg=id==='nhl'?window.CurrentscyPeriodScore?.hockeyRegulation(cs):null;
      seen.add(String(e.id));
      completedForHistory.push({id:String(e.id),date:e.date,status:'Final',competitors:cs});
      for(const c of cs){
@@ -656,7 +658,8 @@ async function buildForecasts(id,games,loadToken=0){
       const q=readQuarter(c),oq=readQuarter(opp);
       const validQuarter=(arr,total)=>Array.isArray(arr)&&arr.every(x=>Number.isFinite(x)&&x>=0)&&arr.reduce((n,x)=>n+x,0)===Number(total);
       arr.push({date:e.date,gameId:String(e.id),scored:Number(c.score),allowed:Number(opp.score),opponent:opp.team?.displayName||'opponent',opponentId:String(opp.team?.id||''),teamName:c.team.displayName,venue:c.homeAway,
-       quarters:validQuarter(q,c.score)?q:null,opponentQuarters:validQuarter(oq,opp.score)?oq:null});
+       quarters:id==='nhl'?(hockeyReg?.[cs.indexOf(c)]||null):validQuarter(q,c.score)?q:null,opponentQuarters:id==='nhl'?(hockeyReg?.[cs.indexOf(opp)]||null):validQuarter(oq,opp.score)?oq:null,
+       ...(hockeyReg?{hockeyRegulationVerified:true,regulationScored:hockeyReg[cs.indexOf(c)].reduce((n,v)=>n+v,0),regulationAllowed:hockeyReg[cs.indexOf(opp)].reduce((n,v)=>n+v,0)}:{})});
       records.set(key,arr);
      }
     }

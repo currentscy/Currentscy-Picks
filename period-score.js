@@ -56,24 +56,38 @@ function nonScoreRows(sport,meta={}){
  * period records; NEVER divide the full-game projection into equal pieces.
  * Matchup-specific estimate = (team period attack + opposing period defense)/2.
  */
-function historySegments(row,field,n){
+// NHL regulation observations must not inherit a synthetic shootout goal.
+// Require integer complete scores and explicit, internally consistent linescores.
+function hockeyRegulation(competitors){
+ if(!Array.isArray(competitors)||competitors.length!==2||competitors[0].homeAway===competitors[1].homeAway||!competitors.every(c=>['away','home'].includes(c.homeAway)))return null;
+ const scores=competitors.map(c=>c.score==null||String(c.score).trim()===''?NaN:Number(c.score));
+ const lines=competitors.map(c=>Array.isArray(c.linescores)?c.linescores.map(x=>{const v=x?.value??x?.score;return v==null||String(v).trim()===''?NaN:Number(v)}):[]);
+ if(!scores.every(isInt)||scores[0]===scores[1]||lines.some(a=>a.length<3||!a.every(isInt))||lines[0].length!==lines[1].length)return null;
+ const totals=lines.map(a=>a.reduce((s,v)=>s+v,0));
+ if(totals.some((v,i)=>v!==scores[i]))return null;
+ const reg=lines.map(a=>a.slice(0,3)),sum=reg.map(a=>a.reduce((s,v)=>s+v,0));
+ if(lines[0].length===3){if(sum[0]===sum[1])return null;}
+ else if(sum[0]!==sum[1]||Math.abs(scores[0]-scores[1])!==1||scores.some((v,i)=>v<sum[i])||scores[0]+scores[1]-sum[0]-sum[1]!==1)return null;
+ return reg;
+}
+function historySegments(row,field,n,sport){
  if(!row||!Number.isFinite(row.scored)||!Number.isFinite(row.allowed))return null;
- const v=row[field],expected=field==='quarters'?row.scored:row.allowed;
+ const v=row[field],expected=sport==='nhl'&&row.hockeyRegulationVerified===true?(field==='quarters'?row.regulationScored:row.regulationAllowed):field==='quarters'?row.scored:row.allowed;
  if(!Array.isArray(v)||v.length!==n)return null;
  if(v.some(x=>!Number.isInteger(x)||x<0||x>100))return null;
  if(v.reduce((a,b)=>a+b,0)!==expected)return null;
  return v;
 }
-function recencyMean(rows,field,n,index,kickoff){
+function recencyMean(rows,field,n,index,kickoff,sport){
  const filtered=(rows||[]).filter(r=>{
   const t=Date.parse(r.date);
-  return Number.isFinite(t)&&(kickoff===null||t<kickoff)&&historySegments(r,field,n);
+  return Number.isFinite(t)&&(kickoff===null||t<kickoff)&&historySegments(r,field,n,sport);
  }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
  if(filtered.length<3)return null;
  let sum=0,weight=0;
  for(let i=0;i<filtered.length;i++){
   const w=filtered.length-i;
-  sum+=historySegments(filtered[i],field,n)[index]*w;
+  sum+=historySegments(filtered[i],field,n,sport)[index]*w;
   weight+=w;
  }
  return {mean:sum/weight,n:filtered.length};
@@ -85,10 +99,10 @@ function predictHistorical(sport,awayGames,homeGames,meta={}){
  if(meta.kickoff&&!Number.isFinite(kickoff))return null;
  const n=c.segments,away=[],home=[],sample=[];
  for(let i=0;i<n;i++){
-  const a=recencyMean(awayGames,'quarters',n,i,kickoff);
-  const hDef=recencyMean(homeGames,'opponentQuarters',n,i,kickoff);
-  const h=recencyMean(homeGames,'quarters',n,i,kickoff);
-  const aDef=recencyMean(awayGames,'opponentQuarters',n,i,kickoff);
+  const a=recencyMean(awayGames,'quarters',n,i,kickoff,sport);
+  const hDef=recencyMean(homeGames,'opponentQuarters',n,i,kickoff,sport);
+  const h=recencyMean(homeGames,'quarters',n,i,kickoff,sport);
+  const aDef=recencyMean(awayGames,'opponentQuarters',n,i,kickoff,sport);
   if(!a||!hDef||!h||!aDef)return null;
   away.push((a.mean+hDef.mean)/2);
   home.push((h.mean+aDef.mean)/2);
@@ -139,7 +153,8 @@ function build(sport,forecast=null,meta={}){
   let acc=0,prior=0;
   return expected.map((x,i)=>{acc+=x;const next=i===expected.length-1?total:Math.round(acc/sum*total);const part=next-prior;prior=next;return part});
  }
- const away=reconcile(model.expectedAway||model.periodAway,forecast.awayScore),home=reconcile(model.expectedHome||model.periodHome,forecast.homeScore);
+ // NHL regulation is independent of the final (possibly OT/SO) forecast.
+ const away=sport==='nhl'?model.periodAway:reconcile(model.expectedAway||model.periodAway,forecast.awayScore),home=sport==='nhl'?model.periodHome:reconcile(model.expectedHome||model.periodHome,forecast.homeScore);
  if(!away||!home)return {sport,kind:'unavailable',rows:[],note:'Historical period profile cannot be reconciled with the full-game forecast.'};
  // Football checkpoint paths require plausible scoring-event combinations.
  // Until verified drive/conversion probabilities exist, suppress the
@@ -156,13 +171,13 @@ function build(sport,forecast=null,meta={}){
    sourceSegments:idx+1};
  });
  let note='Historical opponent-adjusted period scoring profiles reconciled to the main full-game forecast. Quarter-only totals differ from cumulative checkpoint totals. Uncalibrated single-source estimates, not demonstrated betting edges.';
- if(sport==='nhl')note+=' Regulation-only; overtime/shootout outcomes are not predicted.';
+ if(sport==='nhl')note='Independent historical regulation-period model; not forced to equal the full-game forecast. Overtime/shootout outcomes are not predicted. Uncalibrated single-source estimates.';
  if(sport==='mlb')note+=' Nine-inning profile; extra innings, walk-offs and unplayed bottom halves are not modeled.';
- return {sport,kind:'period-model',basis:'historical-profile-reconciled-to-full-game',unit:c.unit,rows,
+ return {sport,kind:'period-model',basis:sport==='nhl'?'independent-regulation-profile':'historical-profile-reconciled-to-full-game',unit:c.unit,rows,
   final:{away:ac.at(-1),home:hc.at(-1)},
   samples:model.sample,note};
 }
-const api={config,build,predictHistorical,historySegments,allocations,validNFLQuarters};
+const api={config,build,predictHistorical,historySegments,allocations,validNFLQuarters,hockeyRegulation};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyPeriodScore=api;
 })(typeof window!=='undefined'?window:globalThis);

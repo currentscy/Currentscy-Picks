@@ -83,3 +83,16 @@ test('unrecognized sports and incomplete metadata cannot produce manufactured es
  assert.equal(p.predictHistorical('nfl',away,home,{kickoff:'not a date'}),null);
  assert.equal(p.build('nba',{periodModel:{model:'fake',periodAway:[3],periodHome:[4]}}).kind,'unavailable');
 });
+
+test('NHL retains verified regulation lines from overtime games and rejects corrupt lines',()=>{
+ const teams=[{homeAway:'away',score:'3',linescores:[1,0,1,1].map(value=>({value}))},{homeAway:'home',score:'2',linescores:[0,1,1,0].map(value=>({value}))}];
+ assert.deepEqual(p.hockeyRegulation(teams),[[1,0,1],[0,1,1]]);
+ assert.equal(p.hockeyRegulation([{...teams[0],score:'4'},teams[1]]),null);
+ assert.equal(p.hockeyRegulation([{...teams[0],linescores:[{value:1},{value:null},{value:1},{value:1}]},teams[1]]),null);
+ const a=dates.map((_,i)=>({...game([1,0,1],[0,1,1],i),scored:3,hockeyRegulationVerified:true,regulationScored:2,regulationAllowed:2}));
+ const h=dates.map((_,i)=>({...game([0,1,1],[1,0,1],i),allowed:3,hockeyRegulationVerified:true,regulationScored:2,regulationAllowed:2}));
+ const model=fit('nhl',a,h);assert.ok(model);
+ const r=p.build('nhl',{periodModel:model,awayScore:5,homeScore:3});
+ assert.deepEqual(r.final,{away:2,home:2});assert.equal(r.basis,'independent-regulation-profile');
+ assert.equal(p.predictHistorical('nba',a,h,{kickoff:'2026-12-06T18:00:00Z'}),null);
+});
