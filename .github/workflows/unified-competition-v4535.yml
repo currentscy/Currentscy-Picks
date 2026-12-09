@@ -147,6 +147,44 @@ jobs:
           name: V4.5.3.5-historical-source-inventory
           path: ${{ runner.temp }}/historical-source-inventory.json
           retention-days: 30
+      - name: Export verified historical source for offline review (explicit opt-in only)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[historical-review-export]')
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, pathlib, re, subprocess, zipfile
+          root = pathlib.Path(os.environ["RUNNER_TEMP"])
+          inventory = root / "historical-source-inventory.json"
+          report = json.loads(inventory.read_text())
+          checks = report["blobChecks"]
+          with zipfile.ZipFile(root / "historical-source-review.zip", "w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+              archive.write(inventory, "inventory.json")
+              with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
+                  for sha, expected in sorted(checks.items()):
+                      if not re.fullmatch(r"[0-9a-f]{40,64}", sha):
+                          raise RuntimeError("Invalid historical object identifier")
+                      process.stdin.write((sha+"\n").encode())
+                      process.stdin.flush()
+                      header = process.stdout.readline().decode().split()
+                      if header != [sha, "blob", str(expected["bytes"])]:
+                          raise RuntimeError("Historical object metadata mismatch")
+                      data = process.stdout.read(expected["bytes"])
+                      if process.stdout.read(1) != b"\n" or hashlib.sha256(data).hexdigest() != expected["sha256"]:
+                          raise RuntimeError("Historical object verification failed")
+                      archive.writestr("blobs/"+sha, data)
+                  process.stdin.close()
+                  if process.wait():
+                      raise RuntimeError("Historical object export failed")
+          print("Exported", len(checks), "verified historical source objects")
+          PY
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[historical-review-export]')
+        with:
+          name: historical-source-review
+          path: ${{ runner.temp }}/historical-source-review.zip
+          compression-level: 0
+          retention-days: 1
+          if-no-files-found: error
   audit:
     runs-on: ubuntu-latest
     timeout-minutes: 20
