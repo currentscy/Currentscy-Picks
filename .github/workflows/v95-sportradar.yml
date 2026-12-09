@@ -1,4 +1,4 @@
-name: V95 Sportradar private NFL validation
+name: NFL Sportradar private validation
 on:
   workflow_dispatch:
 permissions:
@@ -9,7 +9,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: v95-nfl-multisource
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
