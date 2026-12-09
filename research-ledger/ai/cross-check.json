@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-09T07:00:21.835300+00:00",
+  "generatedAt": "2026-12-09T07:31:36.139052+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,13 +13,11 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 311 pre\u2011game predictions were saved; 266 baseline predictions were scored; 45 remain unscored. | The counts match the `unscoredPredictions` field (45). No inconsistency. |\n| **Scored baseline predictions** | 266 baseline predictions were scored. | Matches the sum of `learningBySport` counts (NBA\u202f116 + NFL\u202f13 + NHL\u202f137 = 266). |\n| **Candidate predictions** | `scoredCandidatePredictions` = 0; `pairedSample` = 0. | No candidate predictions were evaluated, so no direct comparison or calibration assessment is possible. |\n| **Recent forecasts** | Five NHL games listed, all with the same `predictedAt` timestamp and only a `baselineProbability`. | No outcome data or lineup/injury details are provided for these games. |\n| **Missing lineup/injury data** | None of the records contain any roster, injury, or lineup information. | Incomplete context for interpreting the probabilities; cannot assess whether predictions accounted for key player absences. |\n| **Calibration assessment** | No actual outcomes are attached to the 266 scored baseline predictions in the evidence. | Calibration (e.g., Brier score, reliability diagram) cannot be computed from the"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 311,
