@@ -39,7 +39,13 @@ jobs:
           python-version: '3.12'
       - run: node --test scripts/calibration-backtest.test.cjs scripts/publish-calibration.test.cjs scripts/stabilize-learning.test.cjs scripts/pick-audit.test.cjs scripts/calibration-ui.test.cjs scripts/upset-explanation.test.cjs scripts/upset-picks.test.cjs scripts/test_top5_compact_cards.cjs
       - run: python -m unittest discover -s scripts -p test_publish_research.py
-      - run: node scripts/publish-calibration.cjs
+      - name: Run calibration or reuse identical recent evidence
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            node scripts/publish-calibration.cjs --reuse-recent
+          else
+            node scripts/publish-calibration.cjs
+          fi
       - run: python scripts/publish-research-ledger.py
       - name: Archive V4.4.7 source
         if: github.event_name == 'push'

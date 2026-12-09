@@ -7,3 +7,21 @@ test('forward comparison requires frozen on-time capture matching exact forecast
 test('no unvalidated promotion even when rank looks high',()=>{const v=P.evaluate([p],[r],null,[],now);assert.equal(v.groups[P.group(p)].state,'hold');assert.equal(v.rows.length,1);assert.equal(v.groups[P.group(p)].rankReliability[0].n,1)});
 
 test('recovered soccer regulation proof requires exact source identity, period, score and later observation',()=>{const sp={...p,scope:'soccer:eng.1',eventId:'1'},x=P.prediction(sp,now),s={...r,source:'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261205',actual:{a:2,b:1}},data={events:[{id:'1',date:kick,competitions:[{date:kick,status:{period:2,type:{completed:true,name:'STATUS_FULL_TIME'}},competitors:sp.sides.map(y=>({team:{id:y.id},homeAway:y.side,score:String(s.actual[y.id])}))}]}]};const q=P.regulationProof(x,s,data,now);assert.ok(q);assert.equal(P.settle(x,s,now,q).regulationVerified,true);assert.equal(P.settle(x,s,now,q).observed,now);assert.equal(P.settle(x,s,now,{...q,actual:{a:3,b:1}}).regulationVerified,false);data.events[0].competitions[0].status.period=3;assert.equal(P.regulationProof(x,s,data,now),null)});
+
+test('scheduled reuse requires exact matching evidence, valid manifests, and bounded age',()=>{
+ const digest='a'.repeat(64),at=new Date(now-30000).toISOString(),report={schemaVersion:1,version:C.VERSION,generatedAt:at,evidenceDigest:digest,policyStates:{hold:1,active:0,prospective:0},regulationRecovery:{pending:0,failed:0}},manifest={schemaVersion:1,version:C.VERSION,generatedAt:at,groups:{x:{state:'hold'}}};
+ assert.equal(P.canReuse(report,manifest,digest,now),true);
+ assert.equal(P.canReuse(report,manifest,'b'.repeat(64),now),false);
+ assert.equal(P.canReuse(report,manifest,digest,now+3600000),false);
+ assert.equal(P.canReuse(report,manifest,digest,now-60000),false);
+ assert.equal(P.canReuse(report,{...manifest,generatedAt:new Date(now).toISOString()},digest,now),false);
+ assert.equal(P.canReuse({...report,policyStates:{active:0,prospective:1}},manifest,digest,now),false);
+ assert.equal(P.canReuse(report,{...manifest,groups:{x:{state:'active'}}},digest,now),false);
+ assert.equal(P.canReuse({...report,regulationRecovery:{pending:1,failed:0}},manifest,digest,now),false);
+ assert.equal(P.canReuse({...report,regulationRecovery:{pending:1,failed:0}},manifest,digest,now,{workload:true}),true);
+ assert.equal(P.canReuse({...report,regulationRecovery:{pending:1,failed:1}},manifest,digest,now,{workload:true}),false);
+});
+test('evidence fingerprint detects changed, added, removed, and code files',()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'cp-calibration-'));
+ try{const ledger=path.join(tmp,'ledger'),src=path.join(tmp,'src'),pred=path.join(ledger,'pick-audit/predictions'),code=path.join(src,'scripts');fs.mkdirSync(pred,{recursive:true});fs.mkdirSync(code,{recursive:true});const p=path.join(pred,'p.json'),s=path.join(code,'model.cjs');fs.writeFileSync(p,'{}');fs.writeFileSync(s,'one');const a=P.evidenceDigest(ledger,src);assert.equal(a,P.evidenceDigest(ledger,src));fs.writeFileSync(p,'{"x":1}');assert.notEqual(a,P.evidenceDigest(ledger,src));fs.writeFileSync(p,'{}');assert.equal(a,P.evidenceDigest(ledger,src));const q=path.join(pred,'q.json');fs.writeFileSync(q,'{}');assert.notEqual(a,P.evidenceDigest(ledger,src));fs.unlinkSync(q);assert.equal(a,P.evidenceDigest(ledger,src));fs.writeFileSync(s,'two');assert.notEqual(a,P.evidenceDigest(ledger,src))}finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});

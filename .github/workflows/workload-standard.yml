@@ -29,7 +29,13 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/workload-standard.test.cjs scripts/stabilize-learning.test.cjs scripts/calibration-backtest.test.cjs scripts/publish-calibration.test.cjs scripts/calibration-ui.test.cjs scripts/release-readiness.test.cjs
-      - run: node scripts/publish-calibration.cjs
+      - name: Reuse matching calibration for scheduled workload when safe
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            node scripts/publish-calibration.cjs --reuse-recent-workload
+          else
+            node scripts/publish-calibration.cjs
+          fi
       - run: node scripts/workload-standard.cjs
       - run: python3 scripts/publish-research-ledger.py
       - name: Request existing Pages rebuild
