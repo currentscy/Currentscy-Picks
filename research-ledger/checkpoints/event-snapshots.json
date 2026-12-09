@@ -212058,5 +212058,60 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "ef2fd624d8986619d64c2c1f9d292bf51ed59e4e8330c74a59e7e68aec73952c",
+    "capturedAt": "2026-12-09T15:59:59.868001+00:00",
+    "observation": {
+      "eventKey": "soccer-spain:401882849",
+      "sport": "soccer-spain",
+      "scheduledStart": "2026-12-09T19:00Z",
+      "status": "STATUS_SUSPENDED",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "101",
+          "name": "Rayo Vallecano",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "93",
+          "name": "Athletic Club",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261209&limit=300",
+      "observedAt": "2026-12-09T15:59:53.627032+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "f39a439d48e24073d728b1ce07f1e5576262a58bdc8a7d1250e0367530a27534",
+    "capturedAt": "2026-12-09T15:59:59.868001+00:00",
+    "observation": {
+      "eventKey": "tennis-atp:865-2026",
+      "sport": "tennis-atp",
+      "scheduledStart": "2026-12-09T05:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard?dates=20261210&limit=300",
+      "observedAt": "2026-12-09T15:46:35.298125+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
