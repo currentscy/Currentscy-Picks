@@ -696,9 +696,15 @@ async function buildForecasts(id,games,loadToken=0){
   // Only completed pre-kickoff games are used; unavailable features remain neutral.
   const leagueGames=[...records.values()].flat().filter(x=>new Date(x.date)<new Date(g.date));
   const leagueAvg=leagueGames.length?avg(leagueGames,'allowed'):null;
+  const collegeOpponentHistory=['ncaa','ncaab'].includes(id)?new Map():null;
+  const opponentHistory=x=>{
+   if(collegeOpponentHistory?.has(x.opponentId))return collegeOpponentHistory.get(x.opponentId);
+   const rows=(records.get(x.opponentId)||[]).filter(y=>new Date(y.date)<new Date(id==='nfl'?x.date:g.date)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5);
+   collegeOpponentHistory?.set(x.opponentId,rows);return rows;
+  };
   const opponentAdjustment=arr=>{
    if(leagueAvg===null)return 0;
-   const vals=arr.map(x=>(records.get(x.opponentId)||[]).filter(y=>new Date(y.date)<new Date(id==='nfl'?x.date:g.date)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5)).filter(x=>x.length>=3).map(x=>avg(x,'allowed'));
+   const vals=arr.map(opponentHistory).filter(x=>x.length>=3).map(x=>avg(x,'allowed'));
    return vals.length>=2?Math.max(-2,Math.min(2,-0.15*(vals.reduce((n,v)=>n+v,0)/vals.length-leagueAvg))):0;
   };
   const restDays=arr=>arr[0]?Math.max(0,Math.round((new Date(g.date)-new Date(arr[0].date))/86400000)-1):null;
@@ -1758,7 +1764,8 @@ async function loadPlayerLogs(sportId,gameId){
  const urlFor=path=>researchScope?'https://site.api.espn.com/apis/site/v2/sports/'+researchPath+'/'+path:evidenceUrl(sportId,path);
  // A head-to-head historical match can occur in both teams' schedules. Reuse its
  // successful summary within this request only; a failed shared request may retry.
- const summaryRequests=new Map(),summaryFor=url=>{if(!researchScope)return evidenceJSON(url);if(summaryRequests.has(url))return summaryRequests.get(url).catch(()=>evidenceJSON(url));const pending=evidenceJSON(url);summaryRequests.set(url,pending);return pending};
+ const reuseSummaries=!!researchScope||['ncaa','ncaab'].includes(sportId);
+ const summaryRequests=new Map(),summaryFor=url=>{if(!reuseSummaries)return evidenceJSON(url);if(summaryRequests.has(url))return summaryRequests.get(url).catch(()=>evidenceJSON(url));const pending=evidenceJSON(url);summaryRequests.set(url,pending);return pending};
  try{
   const kickoff=new Date(g.date);
   const dateCode=d=>d.toISOString().slice(0,10).replace(/-/g,'');
