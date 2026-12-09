@@ -1,4 +1,71 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-09T17:16:32.343104Z"
+  "games": {
+    "soccer-ucl:401915282": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915282",
+      "events": [
+        {
+          "eventId": "56242139",
+          "kind": "goal",
+          "minute": 4,
+          "player": "Alisson Santana",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56242139",
+          "teamId": "493",
+          "text": "Goal! Slovan Bratislava 0, Shakhtar Donetsk 1. Alisson Santana (Shakhtar Donetsk) right footed shot from the centre of the box to the bottom right corner."
+        }
+      ],
+      "gameKey": "soccer-ucl:401915282",
+      "league": "uefa.champions",
+      "live": true,
+      "minute": 31,
+      "observedAt": "2026-12-09T18:17:26.247406Z",
+      "scheduledStart": "2026-12-09T17:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915282",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "493",
+          "name": "Shakhtar Donetsk",
+          "score": 1
+        },
+        "home": {
+          "id": "521",
+          "name": "Slovan Bratislava",
+          "score": 0
+        }
+      }
+    },
+    "soccer-ucl:401915283": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915283",
+      "events": [],
+      "gameKey": "soccer-ucl:401915283",
+      "league": "uefa.champions",
+      "live": true,
+      "minute": 31,
+      "observedAt": "2026-12-09T18:17:26.247406Z",
+      "scheduledStart": "2026-12-09T17:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915283",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "2572",
+          "name": "Como",
+          "score": 0
+        },
+        "home": {
+          "id": "244",
+          "name": "Real Betis",
+          "score": 0
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-09T18:17:26.247406Z"
 }
