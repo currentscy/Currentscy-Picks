@@ -7,6 +7,7 @@ Run in a full clone with every remote head available, not a shallow checkout.
 """
 import hashlib
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -43,8 +44,17 @@ def enumerate_history(refs):
         entries.setdefault(p, set()).add(sha)
     return entries
 
+SPORT_MARKER = re.compile(rb"(?i)(?:soccer|hockey|\bnhl\b|strikerapi|shootout|premier.league|uefa\.|eng\.1|esp\.1|ita\.1|ger\.1|fra\.1|usa\.1|mex\.1|power.play|faceoff)")
+ 
+def sport_line_fingerprints(data):
+    # Content fingerprints only; never emit source text. Matching lines
+    # are a triage index, not a semantic code review.
+    return {hashlib.sha256(line.strip()).hexdigest() for line in data.splitlines()
+            if SPORT_MARKER.search(line)}
+
 def inspect_blobs(blobs):
     results = {}
+    sport_lines = {}
     algorithm = git("rev-parse", "--show-object-format").decode().strip()
     # Read full bytes, not only names, sizes, or selected lines. Validate each
     # object against Git's own content ID. This does not imply code understanding.
@@ -63,12 +73,13 @@ def inspect_blobs(blobs):
             check = hashlib.new(algorithm, ("blob "+str(size)+"\0").encode()+data).hexdigest()
             if check != sha:
                 raise RuntimeError("Historical blob hash mismatch: "+sha)
+            sport_lines[sha] = sport_line_fingerprints(data)
             results[sha] = {"bytes": size, "lines": data.count(b"\n") + int(bool(data) and not data.endswith(b"\n")),
                             "sha256": hashlib.sha256(data).hexdigest()}
         proc.stdin.close()
         if proc.wait():
             raise RuntimeError("git cat-file failed")
-    return results
+    return results, sport_lines
 
 def main():
     if git("rev-parse", "--is-shallow-repository").strip() != b"false":
@@ -95,7 +106,30 @@ def main():
                          "ancestryContainedInMain": int(counts[1]) == 0,
                          "retirementApproved": False})
     entries = enumerate_history(sorted(set(refs.values())))
-    blobs = inspect_blobs(set().union(*entries.values()) if entries else set())
+    blobs, sport_lines = inspect_blobs(set().union(*entries.values()) if entries else set())
+    # Compare historical marker-bearing lines against the exact main tree.
+    # Shared files without sport markers can still affect these sports.
+    current = {}
+    for record in git("ls-tree", "-r", "-z", main_sha).split(b"\0"):
+        if not record:
+            continue
+        meta, filename = record.split(b"\t", 1)
+        mode, kind, sha = meta.decode("ascii").split()
+        if kind == "blob":
+            current[filename.decode("utf-8", "surrogateescape")] = sha
+    screening = {}
+    for path, versions in sorted(entries.items()):
+        baseline = sport_lines.get(current.get(path), set())
+        matches = {sha: {"matchedLineFingerprints": len(sport_lines[sha]),
+                         "notInMainPath": len(sport_lines[sha] - baseline)}
+                   for sha in sorted(versions) if sport_lines[sha]}
+        if matches:
+            screening[path] = {"currentBlob": current.get(path), "versions": matches}
+    screening_report = {"matchedPaths": len(screening),
+                        "matchedPathBlobPairs": sum(len(v["versions"]) for v in screening.values()),
+                        "historicalOnlyLineCandidates": sum(r["notInMainPath"] for v in screening.values() for r in v["versions"].values()),
+                        "method": "literal marker screening plus stripped-line SHA-256 comparison, not semantic equivalence",
+                        "paths": screening}
     report = {"scope": "all remote branch heads; source-like files outside generated ledger",
               "main": main_sha, "branches": branches,
               "historicalPaths": len(entries), "uniqueBlobs": len(blobs),
@@ -103,10 +137,11 @@ def main():
               "machinePasses": ["history enumeration", "full-byte read and Git hash verification"],
               "semanticReviewComplete": False, "productionParityVerified": False,
               "sourceVersions": {p: sorted(s) for p, s in sorted(entries.items())},
-              "blobChecks": blobs}
+              "blobChecks": blobs, "soccerNhlScreening": screening_report}
     output = Path(sys.argv[1])
     output.write_text(json.dumps(report, separators=(",", ":"), ensure_ascii=True)+"\n")
     print(json.dumps({k: report[k] for k in ("historicalPaths","uniqueBlobs","pathBlobPairs","semanticReviewComplete")}))
+    print(json.dumps({k: screening_report[k] for k in ("matchedPaths","matchedPathBlobPairs","historicalOnlyLineCandidates")}))
 
 if __name__ == "__main__":
     main()
