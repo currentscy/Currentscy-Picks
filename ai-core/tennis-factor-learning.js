@@ -21,15 +21,16 @@ function pairs(forecasts,outcomes,now){
  const seen=new Set(),out=[];for(const p of [...(forecasts||[])].sort((a,b)=>ts(a.asOf)-ts(b.asOf))){const i=input(p),r=by.get(p.forecastId);if(!i||!r||bad.has(p.forecastId)||seen.has(p.matchId)||r.matchId!==p.matchId||r.stamp!==i.kick||!i.ids.every(x=>r.ids.includes(x))||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+i.k+'/'))continue;seen.add(p.matchId);out.push({p,...i,observed:ts(r.observedAt),actual:i.ids.indexOf(r.actualWinner)})}
  return out.sort((a,b)=>a.kick-b.kick||a.p.matchId.localeCompare(b.p.matchId));
 }
-function metrics(rows,factor,multiplier){let n=0,b=0,c=0;for(const x of rows){const q=candidate(x.p,factor,multiplier);if(!q)continue;n++;b+=Number(x.side===x.actual);c+=Number(q.side===x.actual)}return {n,baselineHits:b,candidateHits:c,delta:n?(c-b)/n:null}}
-function active(config,k,now){const {P}=deps(),v=config?.profiles?.[k];return config?.adapter===VERSION&&v?.profile===k&&LABELS.includes(v.factor)&&[.95,.975,1.025,1.05].includes(v.multiplier)&&P?.valid(config,v,now)?v:null}
+// Squared signed-margin error is a ranking loss, not a calibrated probability or Brier score.
+function metrics(rows,factor,multiplier){let n=0,b=0,c=0,baselineLoss=0,candidateLoss=0;for(const x of rows){const q=candidate(x.p,factor,multiplier);if(!q)continue;const sign=x.actual===0?1:-1;n++;b+=Number(x.side===x.actual);c+=Number(q.side===x.actual);baselineLoss+=(1-sign*x.p.score)**2;candidateLoss+=(1-sign*q.score)**2}return {n,baselineHits:b,candidateHits:c,accuracyDelta:n?(c-b)/n:null,baselineLoss:n?baselineLoss/n:null,candidateLoss:n?candidateLoss/n:null,delta:n&&baselineLoss>1e-12?(baselineLoss-candidateLoss)/baselineLoss:null}}
+function active(config,k,now){const {P}=deps(),v=config?.profiles?.[k];return config?.adapter===VERSION&&v?.profile===k&&LABELS.includes(v.factor)&&[.95,.975,1.025,1.05].includes(v.multiplier)&&v.validation?.metric==='signed-margin-loss-relative-v1'&&v.validation?.trainAccuracyDelta>=0&&v.validation?.holdoutAccuracyDelta>=0&&P?.valid(config,v,now)?v:null}
 function report(forecasts,outcomes,prior,now){
  const {P}=deps(),all=pairs(forecasts,outcomes,now),profiles={};
  for(const k of ['atp','wta']){
   const prev=prior?.adapter===VERSION?prior.profiles?.[k]:null,rows=all.filter(x=>x.k===k),base={profile:k,state:'hold',factor:null,multiplier:1,validation:null};
   if(prev?.state==='active'){
    const v=active({schemaVersion:1,adapter:VERSION,generatedAt:new Date(now).toISOString(),profiles:{[k]:prev}},k,now);
-   if(v){const monitor=metrics(rows.filter(x=>x.at>ts(v.activatedAt)&&candidate(x.p,v.factor,v.multiplier)).slice(-50),v.factor,v.multiplier);profiles[k]=monitor.n===50&&monitor.delta<=-.03?{...v,state:'rolled_back',monitor,rolledBackAt:new Date(now).toISOString()}: {...v,monitor};continue}
+   if(v){const monitor=metrics(rows.filter(x=>x.at>ts(v.activatedAt)&&candidate(x.p,v.factor,v.multiplier)).slice(-50),v.factor,v.multiplier);profiles[k]=monitor.n===50&&(monitor.delta<=-.03||monitor.accuracyDelta<=-.03)?{...v,state:'rolled_back',monitor,rolledBackAt:new Date(now).toISOString()}: {...v,monitor};continue}
    profiles[k]={...base,reason:'Invalid prior policy'};continue;
   }
   if(prev?.state==='rolled_back'){profiles[k]=prev;continue}
@@ -38,7 +39,7 @@ function report(forecasts,outcomes,prior,now){
   for(const factor of LABELS)for(const {multiplier} of P.candidateWeights({[factor]:1},[factor])){
    const eligible=available.filter(x=>candidate(x.p,factor,multiplier)),train=eligible.slice(0,P.RULES.minTrain),m=metrics(train,factor,multiplier);trials.push({factor,multiplier,train,m,eligible:eligible.length})
   }
-  const best=trials.filter(t=>t.m.n===P.RULES.minTrain&&t.m.delta>0).sort((a,b)=>b.m.delta-a.m.delta||Math.abs(a.multiplier-1)-Math.abs(b.multiplier-1)||LABELS.indexOf(a.factor)-LABELS.indexOf(b.factor)||a.multiplier-b.multiplier)[0];
+  const best=trials.filter(t=>t.m.n===P.RULES.minTrain&&t.m.delta>0&&t.m.accuracyDelta>=0).sort((a,b)=>b.m.delta-a.m.delta||Math.abs(a.multiplier-1)-Math.abs(b.multiplier-1)||LABELS.indexOf(a.factor)-LABELS.indexOf(b.factor)||a.multiplier-b.multiplier)[0];
   const counts=Object.fromEntries(LABELS.map(f=>[f,Math.max(0,...trials.filter(t=>t.factor===f).map(t=>t.eligible))]));
   // A selected challenger and its training IDs are pinned before holdout; never reselect using holdout results.
   const pin=prev?.candidate&&prev.validation?.holdout<P.RULES.minHoldout?prev:null;
@@ -46,12 +47,12 @@ function report(forecasts,outcomes,prior,now){
   if(pin&&!pinned){profiles[k]={...pin,state:'hold',counts,reason:'Pinned training data changed; no promotion'};continue}
   const b=pinned||best;
   if(!b){profiles[k]={...base,counts,validation:prev?.validation||null,reason:'Awaiting positive training evidence'};continue}
-  const ready=Math.max(...b.train.map(x=>x.observed)),hold=available.filter(x=>x.at>ready&&x.kick>ready&&candidate(x.p,b.factor,b.multiplier)).slice(0,P.RULES.minHoldout),hm=metrics(hold,b.factor,b.multiplier),validation={train:b.m.n,holdout:hm.n,trainingDelta:b.m.delta,delta:hm.delta,equalCoverage:true,productionParity:true,trainIds:b.train.map(x=>x.p.matchId),holdoutIds:hold.map(x=>x.p.matchId),lastResultAt:hold.length?new Date(Math.max(...hold.map(x=>x.observed))).toISOString():null};
+  const ready=pin?ts(pin.validation.trainingReadyAt):Math.max(...trials.flatMap(t=>t.train.map(x=>x.observed))),hold=available.filter(x=>x.at>ready&&x.kick>ready&&candidate(x.p,b.factor,b.multiplier)).slice(0,P.RULES.minHoldout),hm=metrics(hold,b.factor,b.multiplier),validation={metric:'signed-margin-loss-relative-v1',train:b.m.n,holdout:hm.n,trainingDelta:b.m.delta,delta:hm.delta,trainAccuracyDelta:b.m.accuracyDelta,holdoutAccuracyDelta:hm.accuracyDelta,trainingReadyAt:new Date(ready).toISOString(),trainMetrics:b.m,holdoutMetrics:hm,equalCoverage:true,productionParity:true,trainIds:b.train.map(x=>x.p.matchId),holdoutIds:hold.map(x=>x.p.matchId),lastResultAt:hold.length?new Date(Math.max(...hold.map(x=>x.observed))).toISOString():null};
   const v={...base,counts,candidate:{factor:b.factor,multiplier:b.multiplier},factor:b.factor,multiplier:b.multiplier,validation,reason:'Awaiting independent holdout'};
-  if(hm.n===P.RULES.minHoldout){if(b.m.delta>0&&hm.delta>=P.RULES.minImprovement){v.state='active';v.activationId=VERSION+'|'+k+'|'+new Date(now).toISOString();v.activatedAt=new Date(now).toISOString();v.reason='Independent holdout passed'}else v.reason='Independent holdout failed; next trial requires new data'}
+  if(hm.n===P.RULES.minHoldout){if(b.m.delta>0&&b.m.accuracyDelta>=0&&hm.delta>=P.RULES.minImprovement&&hm.accuracyDelta>=0){v.state='active';v.activationId=VERSION+'|'+k+'|'+new Date(now).toISOString();v.activatedAt=new Date(now).toISOString();v.reason='Independent holdout passed'}else v.reason='Independent holdout failed; next trial requires new data'}
   profiles[k]=v;
  }
- return {schemaVersion:1,adapter:VERSION,generatedAt:new Date(now).toISOString(),factors:LABELS,profiles,note:'Archived-input replay; ATP/WTA separate, one factor at a time; no probability claim.'}
+ return {schemaVersion:1,adapter:VERSION,generatedAt:new Date(now).toISOString(),factors:LABELS,profiles,note:'Archived-input replay; ATP/WTA separate, one factor at a time; relative signed-margin loss improvement with no winner-accuracy regression; no probability claim.'}
 }
 function apply(p,rows,config,now){const {T}=deps(),i=input(p),v=i&&active(config,i.k,now);if(!v||i.kick<=now||i.at!==now)return p;const q=candidate(p,v.factor,v.multiplier);if(!q||q.retained)return p;const next=T.build(p.target,rows,now,q.weights);if(next.winner!==q.side||Math.abs(next.score-q.score)>1e-12)return p;return {...next,version:T.VERSION+'+'+VERSION,forecastId:p.matchId+'|'+T.VERSION+'+'+VERSION,tennisFactorLearning:{baseVersion:T.VERSION,profile:i.k,factor:v.factor,multiplier:v.multiplier,activationId:v.activationId,baseline:{winner:p.winner,score:p.score,projected:p.projected},candidate:{winner:next.winner,score:next.score,projected:next.projected}}}}
 const api={VERSION,LABELS,input,candidate,pairs,metrics,active,report,apply};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennisFactorLearning=api;
