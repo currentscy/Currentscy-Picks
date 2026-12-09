@@ -1,7 +1,112 @@
 {
   "games": {
-    "soccer-ucl:401915282": {
+    "soccer-spain:401882849": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401882849",
+      "events": [
+        {
+          "eventId": "56243958",
+          "kind": "substitution",
+          "minute": 25,
+          "player": "Yeray Álvarez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243958",
+          "teamId": "93",
+          "text": "Substitution, Athletic Club. Aymeric Laporte replaces Yeray Álvarez."
+        },
+        {
+          "eventId": "56243959",
+          "kind": "substitution",
+          "minute": 25,
+          "player": "Yuri Berchiche",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243959",
+          "teamId": "93",
+          "text": "Substitution, Athletic Club. Johaneko Louis-Jean replaces Yuri Berchiche."
+        },
+        {
+          "eventId": "56243960",
+          "kind": "substitution",
+          "minute": 25,
+          "player": "Peio Canales",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243960",
+          "teamId": "93",
+          "text": "Substitution, Athletic Club. Oihan Sancet replaces Peio Canales."
+        },
+        {
+          "eventId": "56243961",
+          "kind": "substitution",
+          "minute": 25,
+          "player": "Iván Balliu",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243961",
+          "teamId": "101",
+          "text": "Substitution, Rayo Vallecano. Andrei Ratiu replaces Iván Balliu."
+        },
+        {
+          "eventId": "56243962",
+          "kind": "substitution",
+          "minute": 25,
+          "player": "Pedro Díaz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243962",
+          "teamId": "101",
+          "text": "Substitution, Rayo Vallecano. Isi Palazón replaces Pedro Díaz."
+        },
+        {
+          "eventId": "56243963",
+          "kind": "substitution",
+          "minute": 25,
+          "player": "Mujaid Sadick",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243963",
+          "teamId": "101",
+          "text": "Substitution, Rayo Vallecano. Gnangoro replaces Mujaid Sadick."
+        },
+        {
+          "eventId": "56244527",
+          "kind": "goal",
+          "minute": 37,
+          "player": "Beñat Gerenabarrena",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244527",
+          "teamId": "93",
+          "text": "Goal! Rayo Vallecano 0, Athletic Club 1. Beñat Gerenabarrena (Athletic Club) right footed shot from the centre of the box to the bottom left corner. Assisted by Oihan Sancet."
+        }
+      ],
+      "gameKey": "soccer-spain:401882849",
+      "league": "esp.1",
+      "live": true,
+      "minute": 45,
+      "observedAt": "2026-12-09T19:43:48.377289Z",
+      "scheduledStart": "2026-12-09T19:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882849",
+      "status": "STATUS_HALFTIME",
+      "teams": {
+        "away": {
+          "id": "93",
+          "name": "Athletic Club",
+          "score": 2
+        },
+        "home": {
+          "id": "101",
+          "name": "Rayo Vallecano",
+          "score": 0
+        }
+      }
+    },
+    "soccer-ucl:401915282": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915282",
       "events": [
@@ -15,22 +120,154 @@
           "sourceEventId": "56242139",
           "teamId": "493",
           "text": "Goal! Slovan Bratislava 0, Shakhtar Donetsk 1. Alisson Santana (Shakhtar Donetsk) right footed shot from the centre of the box to the bottom right corner."
+        },
+        {
+          "eventId": "56243885",
+          "kind": "goal",
+          "minute": 55,
+          "player": "Marlon Gomes",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243885",
+          "teamId": "493",
+          "text": "Goal! Slovan Bratislava 0, Shakhtar Donetsk 2. Marlon Gomes (Shakhtar Donetsk) header from the centre of the box to the bottom right corner. Assisted by Yehor Nazaryna with a cross following a corner."
+        },
+        {
+          "eventId": "56243989",
+          "kind": "goal",
+          "minute": 59,
+          "player": "Luca Meirelles",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243989",
+          "teamId": "493",
+          "text": "Goal! Slovan Bratislava 0, Shakhtar Donetsk 3. Luca Meirelles (Shakhtar Donetsk) right footed shot from very close range to the centre of the goal. Assisted by Marlon Gomes."
+        },
+        {
+          "eventId": "56244042",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Adam Griger",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244042",
+          "teamId": "521",
+          "text": "Substitution, Slovan Bratislava. Roman Cerepkai replaces Adam Griger."
+        },
+        {
+          "eventId": "56244043",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Suleiman Camara",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244043",
+          "teamId": "521",
+          "text": "Substitution, Slovan Bratislava. Tigran Barseghyan replaces Suleiman Camara."
+        },
+        {
+          "eventId": "56244044",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Rahim Ibrahim",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244044",
+          "teamId": "521",
+          "text": "Substitution, Slovan Bratislava. César Blackman replaces Rahim Ibrahim."
+        },
+        {
+          "eventId": "56244381",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Gleiker Mendoza",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244381",
+          "teamId": "493",
+          "text": "Substitution, Shakhtar Donetsk. Newerton replaces Gleiker Mendoza."
+        },
+        {
+          "eventId": "56244707",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Artur Gajdos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244707",
+          "teamId": "521",
+          "text": "Substitution, Slovan Bratislava. Cristian Martínez replaces Artur Gajdos."
+        },
+        {
+          "eventId": "56244984",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Alisson Santana",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244984",
+          "teamId": "493",
+          "text": "Substitution, Shakhtar Donetsk. Isaque replaces Alisson Santana."
+        },
+        {
+          "eventId": "56245050",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Yehor Nazaryna",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56245050",
+          "teamId": "493",
+          "text": "Substitution, Shakhtar Donetsk. Prosper Obah replaces Yehor Nazaryna."
+        },
+        {
+          "eventId": "56245051",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Nino Marcelli",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56245051",
+          "teamId": "521",
+          "text": "Substitution, Slovan Bratislava. Alexej Maros replaces Nino Marcelli."
+        },
+        {
+          "eventId": "56245355",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Marlon Gomes",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56245355",
+          "teamId": "493",
+          "text": "Substitution, Shakhtar Donetsk. Dmytro Kryskiv replaces Marlon Gomes."
+        },
+        {
+          "eventId": "56245388",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Luca Meirelles",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56245388",
+          "teamId": "493",
+          "text": "Substitution, Shakhtar Donetsk. Lassina Traoré replaces Luca Meirelles."
         }
       ],
       "gameKey": "soccer-ucl:401915282",
       "league": "uefa.champions",
-      "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-09T18:32:54.669209Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-09T19:43:48.377289Z",
       "scheduledStart": "2026-12-09T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915282",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "493",
           "name": "Shakhtar Donetsk",
-          "score": 1
+          "score": 3
         },
         "home": {
           "id": "521",
@@ -40,19 +277,119 @@
       }
     },
     "soccer-ucl:401915283": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915283",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56243593",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Aitor Ruibal",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56243593",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Ángel Ortiz replaces Aitor Ruibal."
+        },
+        {
+          "eventId": "56243764",
+          "kind": "substitution",
+          "minute": 49,
+          "player": "Antony because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56243764",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Rodrigo Riquelme replaces Antony because of an injury."
+        },
+        {
+          "eventId": "56244016",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Yan Couto",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244016",
+          "teamId": "2572",
+          "text": "Substitution, Como. Tasos Douvikas replaces Yan Couto."
+        },
+        {
+          "eventId": "56244124",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Troy Parrott",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244124",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Cucho Hernández replaces Troy Parrott."
+        },
+        {
+          "eventId": "56244125",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Dani Ceballos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244125",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Pablo Fornals replaces Dani Ceballos."
+        },
+        {
+          "eventId": "56244501",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Assane Diao",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244501",
+          "teamId": "2572",
+          "text": "Substitution, Como. Ivan Smolcic replaces Assane Diao."
+        },
+        {
+          "eventId": "56244502",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Maxence Caqueret",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244502",
+          "teamId": "2572",
+          "text": "Substitution, Como. Martin Baturina replaces Maxence Caqueret."
+        },
+        {
+          "eventId": "56244971",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Natan",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56244971",
+          "teamId": "244",
+          "text": "Substitution, Real Betis. Valentín Gómez replaces Natan."
+        },
+        {
+          "eventId": "56245230",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Máximo Perrone",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56245230",
+          "teamId": "2572",
+          "text": "Substitution, Como. Samuele Ricci replaces Máximo Perrone."
+        }
+      ],
       "gameKey": "soccer-ucl:401915283",
       "league": "uefa.champions",
-      "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-09T18:32:54.669209Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-09T19:43:48.377289Z",
       "scheduledStart": "2026-12-09T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/summary?event=401915283",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "2572",
@@ -67,5 +404,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-09T18:32:54.669209Z"
+  "generatedAt": "2026-12-09T19:43:48.377289Z"
 }
