@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-08T23:33:02.792382+00:00",
+  "generatedAt": "2026-12-09T00:31:40.709788+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -9,16 +9,15 @@
     },
     "gemini": {
       "status": "ok",
-      "analysis": "Based on the provided evidence, here is a concise audit of the forecasting system:\n\n*   **Factual Inconsistencies:** None identified directly within the data payload, though temporal markers indicate future dates (`2026-12-08`), which reflect unverified system timestamps or simulated data structures.\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero fields, metadata, or logs concerning player lineups, active rosters, or injury reports. This data is entirely absent from the evaluation summary and forecast records.\n*   **Calibration Issues:** \n    *   *Candidate Model Failure:* The candidate model has zero scored predictions (`scoredCandidatePredictions: 0`) and a paired sample size of zero, indicating that candidate predictions are entirely uncalibrated or failing to output data against actual outcomes.\n    *   *Probability Clustering/Rounding:* A baseline probability of exactly `0.75` appears in one forecast (`nba:401937115`), which suggests potential artificial rounding, capping, or coarse probability assignment rather than a finely calibrated continuous model output."
+      "analysis": "Based on the provided sports forecast evidence, here is a concise audit:\n\n*   **Factual Inconsistencies:** There are no direct factual inconsistencies in the data itself, but there is a structural contradiction: the metadata states there are `298` saved forecasts and `254` saved final outcomes, yet the sum of the sport sample sizes (`nba: 114`, `nfl: 13`, `nhl: 127`) equals `254`, which matches the scored baseline predictions rather than the total saved forecasts (`298`). Additionally, 44 predictions are explicitly unaccounted for in the sport-specific breakdown (`unscoredPredictions: 44`).\n*   **Missing Lineup/Injury Data:** The provided evidence contains zero roster, injury, or lineup data. It consists entirely of game keys, timestamps, and baseline probabilities.\n*   **Calibration Issues:** \n    *   **Candidate Model Failure:** The candidate prediction pipeline is completely inactive (`scoredCandidatePredictions: 0`, `pairedSample: 0`), meaning no comparative evaluation against the baseline can be performed.\n    *   **Data Sufficiency/Promotion Ineligibility:** All three tracked sports are marked as `promotionEligible: false`. Specifically, the NFL sample (`n=13`) is severely underpowered for statistical calibration or model validation. \n    *   **Probability Clustering:** The baseline probabilities include hard-coded or heavily rounded values (e.g., `0.75`), which may indicate potential clumping or lack of granular probabilistic calibration in certain matchups."
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
   "availableProviders": [
-    "gemini",
-    "groq"
+    "gemini"
   ],
   "crossCheckComplete": false,
   "evidence": {
