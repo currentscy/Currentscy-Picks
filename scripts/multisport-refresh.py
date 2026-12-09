@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Incremental public scoreboard collector. Source failures never erase prior snapshots."""
-import datetime as dt,json,pathlib,urllib.request,hashlib
+import datetime as dt,json,pathlib
+from stage1_collect import request_json
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 OUT=ROOT/"research-ledger";OUT.mkdir(exist_ok=True)
 NOW=dt.datetime.now(dt.timezone.utc)
@@ -14,8 +15,7 @@ for league,(sport,competition) in SOURCES.items():
   date=(NOW+dt.timedelta(days=offset)).strftime("%Y%m%d")
   url=f"https://site.api.espn.com/apis/site/v2/sports/{sport}/{competition}/scoreboard?dates={date}&limit=300"
   try:
-   req=urllib.request.Request(url,headers={"User-Agent":"CurrentscyPicksResearch/1.1","Accept":"application/json"})
-   with urllib.request.urlopen(req,timeout=12) as resp: data=json.load(resp)
+   data=request_json(url,timeout=12,user_agent="CurrentscyPicksResearch/1.1")
    for event in data.get("events",[]):
     eid=str(event.get("id") or "")
     if not eid:continue

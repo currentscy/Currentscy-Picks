@@ -8,7 +8,7 @@ import json
 import math
 import os
 import pathlib
-import urllib.request
+from stage1_collect import request_json
 
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 OUT=ROOT/"research-ledger"
@@ -18,9 +18,7 @@ NOW=dt.datetime.now(UTC)
 LEAGUES={"nfl":"nfl","ncaa":"college-football"}
 
 def fetch(url):
-    req=urllib.request.Request(url,headers={"User-Agent":"CurrentscyPicksResearch/1.0","Accept":"application/json"})
-    with urllib.request.urlopen(req,timeout=18) as r:
-        return json.load(r)
+    return request_json(url,timeout=18,user_agent="CurrentscyPicksResearch/1.0")
 
 def read(name,default):
     path=OUT/name

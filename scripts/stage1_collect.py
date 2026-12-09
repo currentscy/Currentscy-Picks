@@ -3,6 +3,7 @@
 No forecasts, injury inference, or edits to website simulation inputs.
 """
 import datetime as dt
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -33,12 +34,34 @@ SPORTS = {
 MAX_EVENTS = 6000
 TIMEOUT = 12
 
-def request_json(url):
-    req = urllib.request.Request(url, headers={"User-Agent": "CurrentscyPicksStage1/1.0", "Accept": "application/json"})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
+def request_json(url, *, timeout=TIMEOUT, user_agent="CurrentscyPicksStage1/1.0"):
+    # Opt-in, runner-local cache. Never reuse a failed, empty, or stale response.
+    cache = None
+    directory = os.environ.get("CURRENTS_SCOREBOARD_CACHE")
+    if directory and url.startswith("https://site.api.espn.com/apis/site/v2/sports/") and "/scoreboard?" in url:
+        cache = Path(directory) / (hashlib.sha256(url.encode()).hexdigest() + ".json")
+        try:
+            saved = json.loads(cache.read_text())
+            age = time.time() - saved["fetchedAt"]
+            data = saved["data"]
+            if 0 <= age <= 120 and isinstance(data, dict) and isinstance(data.get("events"), list) and data["events"]:
+                return data
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            pass
+    req = urllib.request.Request(url, headers={"User-Agent": user_agent, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as response:
         if response.status != 200:
             raise ValueError("Unexpected HTTP status")
-        return json.load(response)
+        data = json.load(response)
+    if cache is not None and isinstance(data, dict) and isinstance(data.get("events"), list) and data["events"]:
+        try:
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            temp = cache.with_suffix(".tmp")
+            temp.write_text(json.dumps({"fetchedAt": time.time(), "data": data}))
+            os.replace(temp, cache)
+        except OSError:
+            pass
+    return data
 
 def normalize_event(event, sport, observed, source):
     comps = event.get("competitions") or []

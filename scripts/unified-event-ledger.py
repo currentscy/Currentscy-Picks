@@ -7,9 +7,8 @@ feeds remain explicitly uncovered rather than being marked successful.
 import datetime as dt
 import json
 import os
-import urllib.request
 from pathlib import Path
-from stage1_collect import SPORTS, normalize_event
+from stage1_collect import SPORTS, normalize_event, request_json
 
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/"research-ledger"/"unified-events.json"
@@ -26,8 +25,7 @@ def iso(s):
   return d.astimezone(UTC) if d.tzinfo else None
  except (ValueError,AttributeError):return None
 def get(url):
- req=urllib.request.Request(url,headers={"User-Agent":"CurrentscyPicksUnified/1.0","Accept":"application/json"})
- with urllib.request.urlopen(req,timeout=12) as f:return json.load(f)
+ return request_json(url,timeout=12,user_agent="CurrentscyPicksUnified/1.0")
 def merge(existing,observed):
  by={x["eventKey"]:x for x in existing if isinstance(x,dict) and x.get("eventKey")}
  for e in observed:
