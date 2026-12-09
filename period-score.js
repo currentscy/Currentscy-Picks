@@ -78,19 +78,20 @@ function historySegments(row,field,n,sport){
  if(v.reduce((a,b)=>a+b,0)!==expected)return null;
  return v;
 }
-function recencyMean(rows,field,n,index,kickoff,sport){
+function recencyMeans(rows,field,n,kickoff,sport){
  const filtered=(rows||[]).filter(r=>{
   const t=Date.parse(r.date);
   return Number.isFinite(t)&&(kickoff===null||t<kickoff)&&historySegments(r,field,n,sport);
  }).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,10);
  if(filtered.length<3)return null;
- let sum=0,weight=0;
+ const sums=Array(n).fill(0);
+ let weight=0;
  for(let i=0;i<filtered.length;i++){
-  const w=filtered.length-i;
-  sum+=historySegments(filtered[i],field,n,sport)[index]*w;
+  const w=filtered.length-i,segments=historySegments(filtered[i],field,n,sport);
+  for(let j=0;j<n;j++)sums[j]+=segments[j]*w;
   weight+=w;
  }
- return {mean:sum/weight,n:filtered.length};
+ return {means:sums.map(sum=>sum/weight),n:filtered.length};
 }
 function predictHistorical(sport,awayGames,homeGames,meta={}){
  const c=config[sport];
@@ -98,14 +99,15 @@ function predictHistorical(sport,awayGames,homeGames,meta={}){
  const kickoff=meta.kickoff?Date.parse(meta.kickoff):null;
  if(meta.kickoff&&!Number.isFinite(kickoff))return null;
  const n=c.segments,away=[],home=[],sample=[];
+ // Select each history cohort once, not once per scoring period.
+ const a=recencyMeans(awayGames,'quarters',n,kickoff,sport);
+ const hDef=recencyMeans(homeGames,'opponentQuarters',n,kickoff,sport);
+ const h=recencyMeans(homeGames,'quarters',n,kickoff,sport);
+ const aDef=recencyMeans(awayGames,'opponentQuarters',n,kickoff,sport);
+ if(!a||!hDef||!h||!aDef)return null;
  for(let i=0;i<n;i++){
-  const a=recencyMean(awayGames,'quarters',n,i,kickoff,sport);
-  const hDef=recencyMean(homeGames,'opponentQuarters',n,i,kickoff,sport);
-  const h=recencyMean(homeGames,'quarters',n,i,kickoff,sport);
-  const aDef=recencyMean(awayGames,'opponentQuarters',n,i,kickoff,sport);
-  if(!a||!hDef||!h||!aDef)return null;
-  away.push((a.mean+hDef.mean)/2);
-  home.push((h.mean+aDef.mean)/2);
+  away.push((a.means[i]+hDef.means[i])/2);
+  home.push((h.means[i]+aDef.means[i])/2);
   sample.push({awayAttack:a.n,homeDefense:hDef.n,homeAttack:h.n,awayDefense:aDef.n});
  }
  // Round cumulative expected scoring first, then difference successive
