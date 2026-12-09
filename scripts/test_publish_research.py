@@ -132,3 +132,20 @@ class ParlayCheckpointReconciliation(unittest.TestCase):
    value,why=merged('matchup-decisions/'+kind+'/nba/123.json',incoming,remote)
    self.assertEqual(why,'merged-immutable')
    self.assertEqual(value,remote+[incoming[1]])
+
+class NFLCompactSnapshotReconciliation(unittest.TestCase):
+ def test_old_writers_cannot_restore_unused_early_states(self):
+  def row(i,status,period,complete=False):
+   return {"snapshotId":str(i),"gameKey":"nfl:1","status":status,"period":period,"complete":complete}
+  early=[row(1,"STATUS_SCHEDULED",0),row(2,"STATUS_IN_PROGRESS",1),row(3,"STATUS_IN_PROGRESS",2)]
+  retained=[row(4,"STATUS_HALFTIME",2),row(5,"STATUS_IN_PROGRESS",3),row(6,"STATUS_FINAL",4,True),row(7,"UNKNOWN",1)]
+  old=early+retained
+  value,why=merged("live/nfl-snapshots.json",old,retained)
+  self.assertEqual(value,retained)
+  self.assertEqual(why,"merged-immutable")
+  self.assertEqual(merged("live/nfl-snapshots.json",retained,old)[0],retained)
+  self.assertEqual(merged("live/nfl-snapshots.json",old,None)[0],retained)
+  self.assertEqual(merged("live/soccer-snapshots.json",old,[])[0],old)
+ def test_malformed_nfl_snapshot_archive_does_not_erase_previous(self):
+  old=[{"snapshotId":"a","status":"STATUS_HALFTIME"}]
+  self.assertEqual(merged("live/nfl-snapshots.json",{"bad":True},old)[0],old)

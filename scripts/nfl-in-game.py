@@ -259,7 +259,7 @@ def read(path,default):
  except (OSError,ValueError):return default
 def write(path,data):
  p=ROOT/path;p.parent.mkdir(parents=True,exist_ok=True)
- body=json.dumps(data,sort_keys=True,indent=2,ensure_ascii=False)+"\n"
+ body=(json.dumps(data,sort_keys=True,separators=(",",":"),ensure_ascii=False) if path=="nfl-snapshots.json" else json.dumps(data,sort_keys=True,indent=2,ensure_ascii=False))+"\n"
  if p.exists() and p.read_text()==body:return False
  temp=p.with_suffix(".tmp");temp.write_text(body);os.replace(temp,p);return True
 def run(now=None,fetcher=fetch):
@@ -312,8 +312,8 @@ def run(now=None,fetcher=fetch):
  priorSnaps=read("nfl-snapshots.json",[])
  saved=read("nfl-forecasts.json",[])
  # Keep only states that support a persisted forecast or a verified final.
- # Existing historical snapshots remain untouched, including those referenced
- # by older forecasts. Live score polling itself remains unchanged.
+ # The publisher retains historical forecast-capable and final snapshots.
+ # Live score polling itself remains unchanged.
  seen_forecasts={f["forecastId"] for f in saved if isinstance(f,dict) and f.get("forecastId")}
  candidates=[]
  for g in gathered:

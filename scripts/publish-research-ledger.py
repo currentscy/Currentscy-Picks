@@ -73,7 +73,32 @@ def merge_immutable(remote, local, fields):
    out.append(item);keys.add(k)
  return out
 
+def compact_nfl_snapshots(rows):
+ # The NFL live model never creates a forecast before halftime. Remove
+ # only recognized scheduled/Q1/Q2 polling states, not unknown or final
+ # evidence. Old concurrent writers cannot restore those redundant rows.
+ if not isinstance(rows,list):return rows
+ def redundant(row):
+  return (isinstance(row,dict) and isinstance(row.get("snapshotId"),str)
+   and str(row.get("gameKey","")).startswith("nfl:") and row.get("complete") is False
+   and ((row.get("status")=="STATUS_SCHEDULED" and row.get("period")==0)
+    or (row.get("status")=="STATUS_IN_PROGRESS" and row.get("period") in (1,2))))
+ return [row for row in rows if not redundant(row)]
+
 def reconcile(relative, incoming: bytes, remote: bytes|None):
+ if relative=="live/nfl-snapshots.json":
+  # Reconcile first, then apply the narrow, deterministic retention policy.
+  # Preserve all existing forecast-capable and final snapshots.
+  try:
+   ours=json.loads(incoming)
+   theirs=json.loads(remote) if remote is not None else []
+  except (ValueError,UnicodeDecodeError):
+   return remote if remote is not None else incoming,"nfl-snapshot-unparsed"
+  if not isinstance(ours,list) or not isinstance(theirs,list):
+   return remote if remote is not None else incoming,"nfl-snapshot-invalid-schema"
+  rows=compact_nfl_snapshots(merge_immutable(theirs,ours,("snapshotId",)))
+  return (json.dumps(rows,sort_keys=True,separators=(",",":"),ensure_ascii=False)+"\n").encode(),"merged-immutable"
+
  if remote is None:return incoming, "new"
  if incoming==remote:return remote,"unchanged"
  if not relative.endswith(".json"):return incoming,"replace-non-json"
