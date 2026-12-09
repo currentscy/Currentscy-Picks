@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-09T04:48:49.223Z",
+  "generatedAt": "2026-12-09T06:10:46.586Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 1,
   "providerBudget": 20,
   "providerCalls": {
-    "Gemini": 3
+    "Gemini": 1
   },
   "providerCooldowns": {},
   "eligibleGames": 40,
-  "successfulAIReviews": 103,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -249,19 +249,19 @@
       "gameId": "401892893",
       "kickoff": "2026-12-10T02:30:00.000Z",
       "sport": "nhl",
-      "hash": "cca020056251db1eef30",
-      "reviewedAt": "2026-12-09T02:29:49.800Z",
+      "hash": "cd0cd292ce81ac98bd05",
+      "reviewedAt": "2026-12-09T06:10:46.586Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Los Angeles Kings conditional advantage",
-        "what": "The numerical baseline projects 4 goals for the home team and 3 goals for the away team, with defensive sensitivities showing Los Angeles allowed 3 goals per game and San Jose allowed 4.875 goals per game.",
-        "where": "San Jose scores 2.375 goals per game against Los Angeles allowing 3 goals per game, while Los Angeles scores 3.625 goals per game against San Jose allowing 4.875 goals per game.",
-        "when": "2026-12-10T02:30:00.000Z; period timing and quarter-specific breakdowns unavailable.",
-        "why": "Los Angeles holds a scoring average of 3.625 goals per game facing a San Jose defense that allows 4.875 goals per game, whereas San Jose averages 2.375 goals per game against a Los Angeles defense allowing 3 goals per game.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending, special teams, and independent source."
+        "who": "Los Angeles Kings",
+        "what": "The numerical baseline projects 4 goals for the home team and 3 goals for the away team, with defensive expectations of 4 for Los Angeles and 3 for San Jose.",
+        "where": "San Jose scores 2.75 goals per game against Los Angeles allowing 3 goals per game, while Los Angeles scores 3.625 goals per game against San Jose allowing 4.75 goals per game.",
+        "when": "2026-12-10T02:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "The projection aligns with the observed scoring averages where Los Angeles scores 3.625 per game and San Jose allows 4.75 per game.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "nhl",
@@ -279,13 +279,13 @@
         "sample": {
           "away": 8,
           "home": 8,
-          "awayLatest": "2026-12-06T20:00Z",
+          "awayLatest": "2026-12-09T03:00Z",
           "homeLatest": "2026-12-06T03:00Z"
         },
         "matchup": {
-          "awayScored": 2.375,
+          "awayScored": 2.75,
           "homeScored": 3.625,
-          "awayAllowed": 4.875,
+          "awayAllowed": 4.75,
           "homeAllowed": 3
         },
         "projection": {
@@ -3544,6 +3544,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/scoreboard?dates=20261212&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892893",
+      "gameId": "401892893",
+      "kickoff": "2026-12-10T02:30:00.000Z",
+      "sport": "nhl",
+      "hash": "cca020056251db1eef30",
+      "reviewedAt": "2026-12-09T02:29:49.800Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Los Angeles Kings conditional advantage",
+        "what": "The numerical baseline projects 4 goals for the home team and 3 goals for the away team, with defensive sensitivities showing Los Angeles allowed 3 goals per game and San Jose allowed 4.875 goals per game.",
+        "where": "San Jose scores 2.375 goals per game against Los Angeles allowing 3 goals per game, while Los Angeles scores 3.625 goals per game against San Jose allowing 4.875 goals per game.",
+        "when": "2026-12-10T02:30:00.000Z; period timing and quarter-specific breakdowns unavailable.",
+        "why": "Los Angeles holds a scoring average of 3.625 goals per game facing a San Jose defense that allows 4.875 goals per game, whereas San Jose averages 2.375 goals per game against a Los Angeles defense allowing 3 goals per game.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, goaltending, special teams, and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892893",
+        "gameKey": "nhl:401892893",
+        "kickoff": "2026-12-10T02:30:00.000Z",
+        "away": {
+          "id": "18",
+          "name": "San Jose Sharks"
+        },
+        "home": {
+          "id": "8",
+          "name": "Los Angeles Kings"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-06T20:00Z",
+          "homeLatest": "2026-12-06T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.375,
+          "homeScored": 3.625,
+          "awayAllowed": 4.875,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 4,
+          "defensive": {
+            "away": 3,
+            "home": 4
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-06T00:08:50.408784+00:00",
+          "homeWinBaseline": 0.6172812328773272,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261209&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261209&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8396,78 +8473,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882785",
-      "gameId": "401882785",
-      "kickoff": "2026-12-06T15:15:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "dfd6d809639aea8a236a",
-      "reviewedAt": "2026-12-04T23:05:03.546Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Real Madrid conditional advantage per numerical model",
-        "what": "Numerical baseline projects 2-1 away win with defensive projections of away 2 and home 1",
-        "where": "Real Madrid scores 2.83 goals per game and allows 0.66 goals per game against Athletic Club who scores 1.75 goals per game and allows 1.5 goals per game",
-        "when": "2026-12-06T15:15:00.000Z; quarter/half and possession timing unavailable",
-        "why": "Real Madrid shows higher scoring average and lower allowed goals compared to Athletic Club's defensive allowance",
-        "risks": "Single source scoreboard data does not establish calibrated win probabilities",
-        "missing": "Unverified injuries, lineups, individual matchups, soccer halftime patterns, and independent source"
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882785",
-        "gameKey": "soccer-spain:401882785",
-        "kickoff": "2026-12-06T15:15:00.000Z",
-        "away": {
-          "id": "86",
-          "name": "Real Madrid"
-        },
-        "home": {
-          "id": "93",
-          "name": "Athletic Club"
-        },
-        "sample": {
-          "away": 6,
-          "home": 4,
-          "awayLatest": "2026-12-02T18:00Z",
-          "homeLatest": "2026-11-28T15:15Z"
-        },
-        "matchup": {
-          "awayScored": 2.8333333333333335,
-          "homeScored": 1.75,
-          "awayAllowed": 0.6666666666666666,
-          "homeAllowed": 1.5
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261206&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
