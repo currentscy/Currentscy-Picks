@@ -90,6 +90,7 @@ async function getDailyEvents(fetcher,league,days){
  }
  return [...all.values()];
 }
+async function alreadyRecorded(db,ids){const out=new Set();for(let i=0;i<ids.length;i+=50){const chunk=ids.slice(i,i+50),rows=await db.prepare('SELECT id FROM monitor_snapshots WHERE id IN ('+chunk.map(()=>'?').join(',')+')').bind(...chunk).all();for(const r of rows.results||[])if(chunk.includes(r.id))out.add(r.id)}return out}
 export async function createPregameSnapshots(env,{fetcher=fetch,now=new Date(),leagues=AUTO_LEAGUES}={}){
  if(!env.PREDICTIONS_DB)throw Error('PREDICTIONS_DB required');
  const db=env.PREDICTIONS_DB;
@@ -101,10 +102,14 @@ export async function createPregameSnapshots(env,{fetcher=fetch,now=new Date(),l
    const pastDays=Array.from({length:60},(_,i)=>new Date(now.getTime()-(i+1)*DAY));
    const futureDays=Array.from({length:4},(_,i)=>new Date(now.getTime()+i*DAY));
    const upcoming=await getDailyEvents(fetcher,league,futureDays);
-   if(!upcoming.some(e=>!e?.status?.type?.completed)){skipped+=upcoming.length;continue}
+   const candidates=upcoming.filter(e=>e?.id!=null&&!e.status?.type?.completed&&teamIds(e)&&Date.parse(e.date)>now.getTime()+60000&&Date.parse(e.date)<=now.getTime()+3*DAY);
+   skipped+=upcoming.length-candidates.length;if(!candidates.length)continue;
+   // Existing IDs are immutable. Avoid fetching 60 historical dates or retrying writes for them.
+   const existing=await alreadyRecorded(db,candidates.map(e=>league+':'+String(e.id))),missing=candidates.filter(e=>!existing.has(league+':'+String(e.id)));
+   // Retain the old eligible count for records that already have a qualified forecast.
+   eligible+=existing.size;if(!missing.length)continue;
    const past=await getDailyEvents(fetcher,league,pastDays);
-   for(const fixture of upcoming){
-    if(fixture?.status?.type?.completed){skipped++;continue}
+   for(const fixture of missing){
     const p=forecastSoccer(past,fixture,now);
     if(!p){skipped++;continue}
     eligible++;

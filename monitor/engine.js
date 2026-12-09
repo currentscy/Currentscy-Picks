@@ -53,7 +53,8 @@ export async function monitorTick(env,{fetcher=fetch,now=new Date(),leagues=MONI
 export async function monitorStatus(env){
  const db=env.PREDICTIONS_DB;if(!db)return {ok:false,error:'PREDICTIONS_DB unavailable'};
  const run=await db.prepare('SELECT run_at,scanned,graded,failed_feeds FROM monitor_runs ORDER BY id DESC LIMIT 1').first();
- const metrics=await db.prepare('SELECT COUNT(*) AS graded,AVG(brier) AS brier,AVG(log_loss) AS logLoss,AVG(goal_mae) AS goalMae FROM monitor_snapshots WHERE graded_at IS NOT NULL').first();
- const snapshots=await db.prepare('SELECT COUNT(*) AS total, SUM(CASE WHEN graded_at IS NULL THEN 1 ELSE 0 END) AS pending FROM monitor_snapshots').first();
+ // One aggregate pass preserves the public response shape and ignores ungraded metrics.
+ const agg=await db.prepare('SELECT COUNT(*) AS total, SUM(CASE WHEN graded_at IS NULL THEN 1 ELSE 0 END) AS pending, COUNT(CASE WHEN graded_at IS NOT NULL THEN 1 END) AS graded, AVG(CASE WHEN graded_at IS NOT NULL THEN brier END) AS brier, AVG(CASE WHEN graded_at IS NOT NULL THEN log_loss END) AS logLoss, AVG(CASE WHEN graded_at IS NOT NULL THEN goal_mae END) AS goalMae FROM monitor_snapshots').first();
+ const metrics=agg?{graded:agg.graded,brier:agg.brier,logLoss:agg.logLoss,goalMae:agg.goalMae}:null,snapshots=agg?{total:agg.total,pending:agg.pending}:null;
  return {ok:true,version:MONITOR_VERSION,lastRun:run||null,metrics,snapshots};
 }

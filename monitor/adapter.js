@@ -24,7 +24,7 @@ export async function handleMonitorRequest(req,env){
  const url=new URL(req.url),path=url.pathname;
  if(path==='/monitor-status'&&req.method==='GET'){
   if(!authorized(req,env))return json({error:'Unauthorized'},401);
-  try{return json(await monitorStatus(env))}catch{return json({error:'Monitoring schema unavailable'},503)}
+  try{return json(await monitorStatus(env))}catch{return json({error:'Monitoring database unavailable'},503)}
  }
  if(path!=='/monitor-snapshot')return null;
  if(req.method!=='POST')return json({error:'Method not allowed'},405);
