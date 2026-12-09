@@ -60,10 +60,11 @@ jobs:
           node --check monitor/engine.js
           grep -q 'main = "worker/index.js"' wrangler.toml
           grep -q 'binding = "PREDICTIONS_DB"' wrangler.toml
-      - name: Verify retired UI wrapper dependencies
+      - name: Verify retired UI wrappers stay removed and unreferenced
         shell: bash
         run: |
           for file in v2-1-hide-nfl-refresh.js v5-4-team-font-colors.js; do
+            test ! -e "$file"
             if git grep -n -F "$file" -- '*.html' '*.js' '*.cjs' '*.mjs' '*.py' '*.css' '*.toml' '*.yml' ':!research-ledger/**' ":!$file" ':!.github/workflows/unified-competition-v4535.yml'; then
               echo "::error::Reference found for $file"; exit 1
             else
