@@ -1,0 +1,87 @@
+name: V4.5.3.5 historical ancestor ref retirement (bounded first batch)
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/v4535-retire-reviewed-ancestor-refs.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+  pages: read
+  deployments: read
+concurrency:
+  group: v4535-ancestor-ref-retirement
+  cancel-in-progress: false
+jobs:
+  retire:
+    if: github.repository == 'currentscy/Currentscy-Picks' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Retire only approved unchanged ancestor refs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --prune --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+          repo="$GITHUB_REPOSITORY"
+          default=$(gh api "repos/$repo" --jq .default_branch)
+          test "$default" = main
+          pages=$(gh api "repos/$repo/pages" --jq '.source.branch // ""')
+          report="$RUNNER_TEMP/ref-retirement.tsv"
+          printf 'branch\texpected_head\tstatus\n' > "$report"
+          record() { printf '%s\t%s\t%s\n' "$branch" "$expected" "$1" | tee -a "$report"; }
+          while read -r branch expected; do
+            test -n "$branch" && test "$branch" != main && test "$branch" != "$default"
+            git check-ref-format "refs/heads/$branch"
+            remote_ref="refs/remotes/origin/$branch"
+            if ! git show-ref --verify --quiet "$remote_ref"; then record already_absent; continue; fi
+            if [ "$(git rev-parse "$remote_ref")" != "$expected" ]; then record changed_head; continue; fi
+            if ! git merge-base --is-ancestor "$expected" refs/remotes/origin/main; then record unique_history; continue; fi
+            if [ "$pages" = "$branch" ]; then record pages_source; continue; fi
+            if ! metadata=$(gh api "repos/$repo/branches/$branch"); then record branch_read_failed; continue; fi
+            if ! jq -e --arg expected "$expected" '.protected == false and .commit.sha == $expected' <<<"$metadata" >/dev/null; then record protected_or_changed; continue; fi
+            if ! prs=$(gh api --paginate "repos/$repo/pulls?state=open&per_page=100" --jq '.[] | [.head.ref,.base.ref] | @tsv'); then record pr_check_failed; continue; fi
+            if awk -F '\t' -v b="$branch" '$1==b || $2==b {found=1} END {exit !found}' <<<"$prs"; then record open_pr; continue; fi
+            if ! deployments=$(gh api --paginate -X GET "repos/$repo/deployments" -f ref="$branch" -f per_page=100 --jq '.[].id'); then record deployment_check_failed; continue; fi
+            if [ -n "$deployments" ]; then record deployment_reference; continue; fi
+            set +e
+            git grep -n -F -e "$branch" refs/remotes/origin/main -- '.github/**' 'scripts/**' 'worker/**' 'workers/**' 'cloudflare/**' 'backend/**' 'monitor/**' '*.toml' '*.js' '*.html' ':!.github/workflows/v4535-retire-reviewed-ancestor-refs.yml' > "$RUNNER_TEMP/branch-references.txt"
+            grep_status=$?
+            set -e
+            if [ "$grep_status" = 0 ]; then record runtime_reference; continue; fi
+            if [ "$grep_status" != 1 ]; then record reference_check_failed; continue; fi
+            # Lease prevents deletion of a branch whose head changed after verification.
+            if ! git push --force-with-lease="refs/heads/$branch:$expected" origin ":refs/heads/$branch"; then record deletion_rejected; continue; fi
+            if ! remaining=$(git ls-remote --heads origin "refs/heads/$branch"); then record deletion_unverified; continue; fi
+            if [ -n "$remaining" ]; then record still_present; else record deleted_verified; fi
+          done <<'APPROVED'
+          v85-step1-nba-defensive-research f089bb154f22847683eda35a91bb4453d6f885c5
+          v86-step2-defender-weakness a384adafd78ec682b04ea1fc395b5eb586b5dca5
+          v87-step3-synergy-research 933abf81d645dc5c49ef0688fa05e606163cfea8
+          v79-nba-layout-backup 1bf38f7586928cb399c3d480cb1825fb34322bfb
+          v80-nba-clean-layout-backup 42db4b7a45ec17e4098bbca735e0d4dadb2d0189
+          v95-nfl-multisource bdf6e355a884accdcf67d4f27ec2c94a8bc674a0
+          v96-nfl-integrated e775642322ff7569f96f989f6e09dfe5391d3adb
+          backup-pre-v3.7.4-nfl-player-loading-20261204 a0252a037f313569f6bd85be6704129f43ce7a18
+          backup-before-nba-injury-names 0ace71f0de55f02abe018666e83bd51ce59523bb
+          APPROVED
+          {
+            echo '### Historical branch retirement results'
+            echo 'Only named ancestor refs are eligible. Historical commits remain reachable from main.'
+            echo '~~~'
+            cat "$report"
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+          cat "$report"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: V4.5.3.5-first-batch-ref-retirement
+          path: ${{ runner.temp }}/ref-retirement.tsv
+          retention-days: 30
