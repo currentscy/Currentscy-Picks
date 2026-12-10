@@ -196,3 +196,34 @@ class TestRunDefenseResearch(unittest.TestCase):
     self.assertEqual(q['matchupYpc'],4)
     self.assertEqual(q['fronts'],[])
     self.assertNotIn('runnerHeavyRate',q)
+
+
+class TestExpandedRunSources(unittest.TestCase):
+ def test_contact_stats_weighted_and_weekly_only(self):
+    players=[{'gsis_id':'g','espn_id':'1','pfr_id':'P','display_name':'Player'}]
+    games={f'2026_{i:02}_BAL_TB' for i in range(1,4)}
+    rush=[];defense=[];ngs=[]
+    for i in range(1,4):
+        g=f'2026_{i:02}_BAL_TB';c=10*i
+        rush.append(dict(game_id=g,team='BAL',pfr_player_id='P',carries=str(c),rushing_yards_before_contact=str(c),rushing_yards_after_contact=str(2*c),rushing_broken_tackles=str(i)))
+        defense.append(dict(game_id=g,team='BAL',pfr_player_id='P',def_tackles_combined=str(4*i),def_missed_tackles=str(i)))
+        ngs.append(dict(season='2026',season_type='REG',week=str(i),team_abbr='BAL',player_gsis_id='g',rush_attempts=str(c),rush_yards=str(4*c),expected_rush_yards=str(3*c),rush_yards_over_expected=str(c),percent_attempts_gte_eight_defenders='25',avg_time_to_los='2.5'))
+    ngs.append(dict(ngs[0],week='0',rush_attempts='10000'))
+    rush.append(dict(rush[0],team='TB'))
+    x=M.contact_profiles(rush,defense,ngs,players,games,'BAL',2026)['1']
+    self.assertEqual(x['beforeContactPerCarry']['value'],1)
+    self.assertEqual(x['afterContactPerCarry']['value'],2)
+    self.assertAlmostEqual(x['brokenTacklesPerCarry']['value'],.1)
+    self.assertAlmostEqual(x['missedTackleRate']['value'],.2)
+    self.assertEqual(x['rushYardsOverExpectedPerCarry']['value'],1)
+    self.assertEqual(x['ngsHeavyBoxRate']['value'],.25)
+    self.assertEqual(x['timeToLineOfScrimmage']['carries'],60)
+    self.assertEqual(M.contact_profiles([],[],[],players,games,'BAL',2026),{})
+ def test_scheme_snapshot_requires_permission_freshness_and_identity(self):
+    r={'provider':'NFL Next Gen Trends','team':'BAL','season':2026,'seasonType':'REG','source':'https://www.nfl.com/stats/ngs/trends/teams/baltimore-ravens','observedAt':'2026-12-09T12:00:00Z','dataThrough':'2026-12-07T12:00:00Z','metrics':{'insideZone':.2,'outsideZone':.3,'gap':.25,'man':.2}}
+    feed={'schemaVersion':1,'publicationAllowed':True,'rows':[r]}
+    args=('BAL',2026,'2026-12-13T18:00:00Z','2026-12-10T12:00:00Z')
+    self.assertEqual(M.verified_scheme_context(feed,*args)['NFL Next Gen Trends']['metrics']['gap'],.25)
+    self.assertEqual(M.verified_scheme_context(dict(feed,publicationAllowed=False),*args),{})
+    self.assertEqual(M.verified_scheme_context(dict(feed,rows=[dict(r,season=2025)]),*args),{})
+    self.assertEqual(M.verified_scheme_context(dict(feed,rows=[dict(r,observedAt='2026-12-14T00:00:00Z')]),*args),{})
