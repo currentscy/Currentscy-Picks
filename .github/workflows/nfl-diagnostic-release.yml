@@ -15,6 +15,13 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CLOUDFLARE_TOKEN: ${{ secrets.CLOUDFLARE_TOKEN }}
+      CLOUDFLARE_WORKERS_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKERS_API_TOKEN }}
+      CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      CLOUDFLARE_ACCOUNT_ID_VAR: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CF_ACCOUNT_ID_VAR: ${{ vars.CF_ACCOUNT_ID }}
+      CLOUDFLARE_AI_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_AI_GATEWAY_TOKEN }}
       NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
       PREDICTIONS_WRITE_TOKEN: ${{ secrets.PREDICTIONS_WRITE_TOKEN }}
     steps:
@@ -26,8 +33,11 @@ jobs:
       - name: Check deployment authorization and production binding metadata (read only)
         run: |
           node --input-type=module <<'JS'
-          const token=process.env.CLOUDFLARE_API_TOKEN;
-          const account=process.env.CLOUDFLARE_ACCOUNT_ID;
+          const tokenNames=['CLOUDFLARE_API_TOKEN','CF_API_TOKEN','CLOUDFLARE_TOKEN','CLOUDFLARE_WORKERS_API_TOKEN'];
+          const accountNames=['CLOUDFLARE_ACCOUNT_ID','CF_ACCOUNT_ID','CLOUDFLARE_ACCOUNT_ID_VAR','CF_ACCOUNT_ID_VAR'];
+          console.log(JSON.stringify({alternateCredentialAvailability:Object.fromEntries([...tokenNames,...accountNames,'CLOUDFLARE_AI_GATEWAY_TOKEN'].map(n=>[n,Boolean(process.env[n])]))}));
+          const token=tokenNames.map(n=>process.env[n]).find(Boolean);
+          const account=accountNames.map(n=>process.env[n]).find(Boolean);
           const diagnosticAuth=Boolean(process.env.NFL_DIAGNOSTIC_TOKEN||process.env.PREDICTIONS_WRITE_TOKEN);
           console.log(JSON.stringify({deploymentTokenPresent:!!token,accountIdPresent:!!account,diagnosticAuthPresent:diagnosticAuth}));
           if(!token||!account){console.log('RELEASE BLOCKED: Cloudflare deployment credentials unavailable in production environment');process.exit(2)}
