@@ -5,6 +5,11 @@ on:
     paths:
       - 'matchup-board.js'
       - 'scripts/matchup-board.cjs'
+      - 'scripts/nfl-tactical-refresh.cjs'
+      - 'scripts/nfl-tactical-refresh.test.cjs'
+      - 'scripts/nfl-tactical-data.py'
+      - 'scripts/player-tactics.py'
+      - 'scripts/test_player_tactics.py'
       - 'scripts/publish-research-ledger.py'
       - 'scripts/test_publish_research.py'
       - 'scripts/parlay-audit-v448.cjs'
@@ -39,6 +44,10 @@ jobs:
           node-version: '22'
       - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
+      - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py'
+      - name: Refresh verified NFL research evidence
+        continue-on-error: true
+        run: node scripts/nfl-tactical-refresh.cjs
       - run: node scripts/matchup-board.cjs
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
