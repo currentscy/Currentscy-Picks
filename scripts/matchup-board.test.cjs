@@ -276,3 +276,18 @@ test('licensed concepts require fresh successful exact-fixture collection',()=>{
  assert.equal(R.authorizedRouteReady(cache,fixture,e,now+6*3600000),false);
  assert.equal(R.authorizedRouteReady(cache,{...fixture,id:'wrong'},e,now),false);
 });
+
+test('offense phase 8 uses observed score-state script once, preserves missing-data and NBA behavior',()=>{
+ const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:Array(10).fill(8),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true,margin:10}};
+ const evidence={own:{offensiveTendencies:{closeEarlyPass:{value:.5,n:100},leadingEarlyPass:{value:.65,n:100},trailingEarlyPass:{value:.75,n:100}}},observedAt:new Date(now).toISOString()};
+ const baseline=P.evaluate(p,'nfl'),actual=P.evaluate({...p,tacticalEvidence:evidence},'nfl');
+ assert.ok(baseline.script<0);assert.ok(actual.script>0);assert.ok(actual.script<=.06);
+ assert.equal(actual.offensiveTrials.offensiveScriptTrial.evidence.condition,'leading early');
+ assert.equal(actual.offensiveSituationalScript.baselineN,100);
+ assert.equal(actual.offensiveTrials.offensiveScriptTrial.withoutMean,baseline.offensiveTrials.offensiveScriptTrial.withoutMean);
+ const inadequate={...evidence,own:{offensiveTendencies:{...evidence.own.offensiveTendencies,leadingEarlyPass:{value:.65,n:2}}}};
+ assert.deepEqual(P.evaluate({...p,tacticalEvidence:inadequate},'nfl'),baseline);
+ assert.deepEqual(P.evaluate({...p,tacticalEvidence:evidence},'nba'),P.evaluate(p,'nba'));
+ const rb=P.evaluate({...p,metric:'rushYds',position:'RB',tacticalEvidence:evidence},'nfl');assert.ok(rb.script<0);
+ const next=P.evaluate({...p,tacticalEvidence:evidence,offensiveWeights:{offensiveScriptTrial:1.5}},'nfl');assert.ok(next.projectedMean>actual.projectedMean);
+});
