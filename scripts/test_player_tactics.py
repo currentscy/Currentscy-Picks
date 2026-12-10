@@ -369,3 +369,33 @@ class TestMatchedPressureDenominator(unittest.TestCase):
     self.assertEqual(row['pressuresPer100DefenseSnaps']['snaps'],150)
     self.assertEqual(row['pressuresPer100DefenseSnaps']['games'],3)
     self.assertNotIn('pressuresPer100DefenseSnaps',M.front_profiles(ds[:2],snaps,players,games,games,'BAL')['1'])
+
+
+class TestSituationalDefense(unittest.TestCase):
+ def test_down_clock_field_and_score_boundaries(self):
+    ids={'q':('1','QB'),'r':('2','Receiver')}
+    rows=[];chart={}
+    for g in range(4):
+        for i in range(20):
+            early=i<15
+            rows.append(dict(game_id=str(g),play_id=str(i),play_type='pass',qtr='4',down='1' if early else '3',ydstogo='10' if early else '7',yardline_100='50' if early else '5',half_seconds_remaining='300' if early else '120',score_differential='0',pass_attempt='1',passer_player_id='q',receiver_player_id='r',complete_pass='1',passing_yards='5',first_down='0' if early else '1',pass_touchdown='0'))
+            chart[(str(g),float(i))]={'n_defense_box':'8','n_blitzers':'1'}
+    own=M.situation_plays(rows,chart,ids)
+    self.assertEqual(len(own),80)
+    v=M.situation_summary(own)
+    self.assertEqual(v['thirdLong']['plays'],20)
+    self.assertEqual(v['thirdDown']['firstDown']['value'],1)
+    self.assertEqual(v['goalLine']['box']['value'],8)
+    self.assertEqual(v['redZone']['plays'],20)
+    self.assertEqual(v['closeFinalTwoMinutes']['plays'],20)
+    self.assertEqual(v['finalFiveMinutes']['plays'],80)
+    defense=[dict(x,categories={**x['categories'],'down':'earlyDown' if i%2==0 else 'thirdLong'},recYds=4 if i%2==0 else 12) for i,x in enumerate(own)]
+    q=M.situation_signals(own,defense)['2']['recYds']
+    self.assertEqual(q['condition'],'down')
+    self.assertEqual(q['baseline'],8);self.assertEqual(q['matchup'],6)
+    self.assertEqual(M.situation_signals(own,defense[:10]),{})
+    self.assertEqual(M.situation_plays([dict(rows[0],qtr='5')],chart,ids),[])
+    self.assertEqual(M.situation_plays([dict(rows[0],qb_spike='1')],chart,ids),[])
+    unknown=M.situation_plays([dict(rows[0],score_differential='',half_seconds_remaining='')],{},ids)[0]
+    self.assertNotIn('score',unknown['categories']);self.assertNotIn('clock',unknown['categories'])
+    self.assertIsNone(unknown['blitz'])
