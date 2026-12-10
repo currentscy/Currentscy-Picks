@@ -70,3 +70,28 @@ test('Phase 10 closes the NFL defensive feedback loop from archived forecast to 
  const next={...g,id:'next',date:new Date(later+7*86400000).toISOString()};const nextRank=P.rank({sport:'nfl',gameId:next.id,candidates:[{...base,gameId:next.id,tacticalWeights:down.weights,tacticalWeightEvidence:down.evidence}]});
  const nextBoard=A.archive('nfl',next,nextRank,later);assert.equal(nextBoard.legs[0].defensiveAdaptive.weights.coachingTrial,down.weights.coachingTrial);assert.ok(Date.parse(nextBoard.capturedAt)>=Date.parse(down.evidence.coachingTrial.generatedAt));
 });
+
+
+test('NFL offense phase 1 learns workload and game script independently from real-stat settlement records',()=>{
+ const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:[10,10,10,10,10,6,6,6,6,6],opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true,margin:-10}};
+ const start=A.tacticalWeightSnapshot({},p.metric,false,now,true);
+ assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1});
+ const rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
+ const first=A.archive('nfl',g,rank(start),now),leg=first.legs[0],later=Date.parse(g.date)+4*3600000;
+ assert.ok(leg.offensiveWorkloadTrial.active);assert.ok(leg.offensiveScriptTrial.active);
+ assert.equal(leg.offensiveAdaptive.weights.offensiveWorkloadTrial,1);
+ const result=actual=>({id:first.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
+ const field='offensiveWorkloadTrial',t=leg[field],good=A.coverageTrialReport([first],[result(t.combinedMean)],later,field),bad=A.coverageTrialReport([first],[result(t.withoutMean)],later,field);
+ const up=A.tacticalWeightSnapshot({[field]:good},p.metric,false,later,true),down=A.tacticalWeightSnapshot({[field]:bad},p.metric,false,later,true);
+ assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);
+ assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);
+ assert.ok(rank(down).legs[0].context.projectedMean<leg.context.projectedMean);
+ assert.equal(up.weights.offensiveScriptTrial,1);
+ assert.equal(A.tacticalWeightSnapshot({[field]:good},p.metric,true,later,true).weights[field],1);
+ assert.equal(A.tacticalWeightSnapshot({[field]:good},p.metric,false,now,true).weights[field],1);
+ assert.equal(Object.keys(A.tacticalWeightSnapshot({},p.metric,false,now).weights).length,9);
+ const nba=P.evaluate(p,'nba'),nbaWeighted=P.evaluate({...p,offensiveWeights:up.weights},'nba');
+ assert.deepEqual(nba,nbaWeighted);assert.deepEqual(nba.offensiveTrials,{});
+ const neutral=P.evaluate({...p,matchupInputs:{...p.matchupInputs,margin:0,workloads:Array(10).fill(8)}},'nfl');
+ assert.deepEqual(neutral.offensiveTrials,{});
+});
