@@ -297,6 +297,30 @@ def defender_profiles(rows,players,game_ids,abbr,season_game_ids=None):
         v=windows[preferred]
         result.append({'id':p[0],'name':p[1],**v,'profileWindow':preferred,'windows':windows,'source':'PFR defensive charting via nflverse','status':'adequate_sample' if v['sampleAdequate'] else 'limited_sample'})
     return result
+def line_presence(rows,participation,ids,side):
+    """Historical on-field association only. No individual responsibility inferred."""
+    samples=[]
+    for r in rows:
+        if not valid(r) or bit(r.get('qb_scramble'))==1:continue
+        sack=bit(r.get('sack'))
+        if sack!=1 and bit(r.get('pass_attempt'))!=1:continue
+        p=participation.get((r.get('game_id'),num(r.get('play_id')))) or {}
+        names=set(re.findall(r'\d{2}-\d{7}',str(p.get(side+'_players') or '')))
+        if len(names)!=11:continue
+        pressure=1 if sack==1 else bit(p.get('was_pressure'))
+        samples.append((r.get('game_id'),names,sack,pressure))
+    if len(samples)<60:return {}
+    out={}
+    for player in set().union(*(x[1] for x in samples)):
+        if player not in ids:continue
+        on=[x for x in samples if player in x[1]];off=[x for x in samples if player not in x[1]]
+        if min(len(on),len(off))<30 or min(len({x[0] for x in on}),len({x[0] for x in off}))<3:continue
+        def rate(v,index):
+            known=[x[index] for x in v if x[index] is not None]
+            return mean(known) if len(known)>=.8*len(v) else None
+        out[ids[player][0]]={'onN':len(on),'offN':len(off),'onSackRate':rate(on,2),'offSackRate':rate(off,2),'onPressureRate':rate(on,3),'offPressureRate':rate(off,3),'scope':'Unadjusted team outcomes with player on/off field; not individual responsibility'}
+    return out
+
 def front_profiles(defense,snaps,players,recent_ids,season_ids,abbr):
     """Compact individual production and participation, never a pass-rush win rate."""
     ids=identities(players);mapping=defaultdict(set)
@@ -311,7 +335,7 @@ def front_profiles(defense,snaps,players,recent_ids,season_ids,abbr):
             if any(v is not None and v<0 for v in values):continue
             out[(next(iter(p)),gid)].add(values)
         return {k:next(iter(v)) for k,v in out.items() if len(v)==1}
-    rush=keyed(defense,('def_pressures','def_sacks','def_times_hitqb','def_hurries'))
+    rush=keyed(defense,('def_pressures','def_sacks','def_times_hitqb','def_times_hurried'))
     participation=keyed(snaps,('offense_snaps','defense_snaps','offense_pct','defense_pct'))
     result={}
     for pid in sorted(set(k[0] for k in rush)|set(k[0] for k in participation)):
@@ -398,6 +422,10 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            profiles=out[side]['frontProfiles']
+            for samples,direction in [(own,'offense'),(against,'defense')]:
+                for pid,v in line_presence(samples,part,ids,direction).items():
+                    if pid in profiles:profiles[pid][direction+'Presence']=v
             qb_work[side]=quarterback_situations(own,chart,part,ids,season)
             defense_work[side]=defensive_exposure(against,chart,part)
             pocket_own[side],pocket_stats=pocket_research(own,chart,part,ids)
