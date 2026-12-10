@@ -278,7 +278,7 @@ function cdf(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989422804014327*Math.exp(
 // Provisional production scoring: numerical priors, not trained or calibrated
 // probabilities. Retain source-relative budgets and outcome-driven weights.
 // The score cap is per team, not an additional independent factor.
-const SCORING_REVISION='ncaa-active-scoring-v2',GAIN=4,MAX_DELTA=1.5;
+const SCORING_REVISION='ncaa-active-scoring-v3',GAIN=4,MAX_DELTA=1.5;
 const activeDelta=x=>clamp(x*GAIN,-MAX_DELTA,MAX_DELTA);
 function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbdSnapshot=null){
  const q=profile(g,history,now,feedback,snapshot,cfbdSnapshot,p?.awayScore-p?.homeScore),s=sides(g);if(!q||!p||![p.awayScore,p.homeScore,p.rankScore].every(finite)||!finite(scale)||scale<=0||p.historySample<3)return p;
