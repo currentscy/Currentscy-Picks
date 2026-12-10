@@ -1,0 +1,28 @@
+name: NFL Phase 5 public source verification
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nfl-phase5-sources.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify current NGS receiving archive
+        run: |
+          python3 - <<'PY'
+          import datetime,runpy,json
+          m=runpy.run_path('scripts/nfl-tactical-data.py')
+          season=datetime.datetime.now(datetime.timezone.utc).year
+          rows,missing=m['ngs_archive'](season,range(1,19),stat='receiving')
+          fields=['targets','receptions','avg_cushion','avg_separation','avg_intended_air_yards','avg_yac','avg_expected_yac','avg_yac_above_expectation']
+          print(json.dumps({'source':'NFL NGS via SportsDataverse','rows':len(rows),'weeks':sorted(set(r['week'] for r in rows)),'teams':len(set(r['team_abbr'] for r in rows)),'missingWeeks':missing,'numericFields':{k:sum(r.get(k) is not None for r in rows) for k in fields}}))
+          assert rows and all(any(r.get(k) is not None for r in rows) for k in fields)
+          PY
+      - name: Regression tests
+        run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py' -v
