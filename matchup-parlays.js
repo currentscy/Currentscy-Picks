@@ -171,6 +171,10 @@ function summary(p){
   const c=q.contact||{},contactLabels=[['beforeContactPerCarry','yards before contact/carry'],['afterContactPerCarry','yards after contact/carry'],['brokenTacklesPerCarry','broken tackles/carry'],['rushYardsOverExpectedPerCarry','NGS yards over expected/carry'],['ngsHeavyBoxRate','NGS heavy-box rate'],['timeToLineOfScrimmage','NGS seconds to line of scrimmage']];
   const entries=contactLabels.filter(([k])=>finite(c[k]?.value)).map(([k,l])=>l+' '+(k==='ngsHeavyBoxRate'?rate(c[k].value):f(c[k].value))+' ('+c[k].carries+' carries)');
   if(entries.length)out.push('Runner contact/tracking context: '+entries.join('; '));
+  const scheme=q.scheme?.metrics;
+  if(scheme)out.push('NFL Next Gen Trends · team run concepts: inside zone '+rate(scheme.insideZone)+' · outside zone '+rate(scheme.outsideZone)+' · gap '+rate(scheme.gap)+' · man '+rate(scheme.man)+'; team-level tendencies, not individual blocks');
+  if(finite(q.blocking?.metrics?.runBlockWinRate))out.push('ESPN Analytics team run block win rate: '+rate(q.blocking.metrics.runBlockWinRate));
+  if(finite(q.runStop?.metrics?.runStopWinRate))out.push('ESPN Analytics opponent run stop win rate: '+rate(q.runStop.metrics.runStopWinRate));
   const tackling=(p.frontMatchup?.rushers||[]).filter(d=>finite(d.profile?.missedTackleRate?.value)).slice(0,5);
   if(tackling.length)out.push('Projected defenders, all-play PFR missed tackles: '+tackling.map(d=>d.name+' '+rate(d.profile.missedTackleRate.value)+' ('+d.profile.missedTackleRate.attempts+' opportunities)').join('; '));
   if(finite(q.defenseYpc))out.push('Run defense: '+f(q.defenseYpc)+' yds/carry allowed · '+q.defenseSample+' designed runs · '+rate(q.defenseStuffRate)+' nonpositive runs · '+rate(q.defenseExplosiveRate)+' gains of 10+');
