@@ -48,3 +48,23 @@ test('Phase 8 coaching evidence actively adjusts ranking, is sample gated and ar
  const report={policy:'coaching-adjustments-shadow-v1',generatedAt:new Date(now-1000).toISOString(),groups:{'priced|recYds':{games:1,gameWeightedDelta:-5,baselineMAE:10},'priced|receptions':{games:1,gameWeightedDelta:1,baselineMAE:2}}};
  assert.ok(A.coachingWeight(report,'recYds',false,now)>1);assert.ok(A.coachingWeight(report,'receptions',false,now)<1);assert.equal(A.coachingWeight(report,'passYds',false,now),1);assert.equal(A.coachingWeight(report,'recYds',true,now),1);assert.equal(A.coachingWeight(report,'recYds',false,now-2000),1);
  });
+
+
+test('Phase 10 closes the NFL defensive feedback loop from archived forecast to next live projection',()=>{
+ const base={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:Array(10).fill(8),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true},coachingSignal:{defense:{halftime:{recYds:{before:10,after:5,games:4,matchedN:40}}}}};
+ const initial=A.tacticalWeightSnapshot({},base.metric,false,now);
+ assert.equal(Object.keys(initial.weights).length,9);assert.ok(Object.values(initial.weights).every(w=>w===1));
+ const rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...base,tacticalWeights:s.weights,tacticalWeightEvidence:s.evidence}]});
+ const board=A.archive('nfl',g,rank(initial),now),leg=board.legs[0],later=Date.parse(g.date)+4*3600000;
+ assert.deepEqual(leg.defensiveAdaptive.weights,initial.weights);assert.equal(leg.coachingTrial.active,true);
+ const result=actual=>({id:board.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
+ const good=A.coverageTrialReport([board],[result(leg.coachingTrial.combinedMean)],later,'coachingTrial'),bad=A.coverageTrialReport([board],[result(leg.coachingTrial.withoutMean)],later,'coachingTrial');
+ const up=A.tacticalWeightSnapshot({coachingTrial:good},base.metric,false,later),down=A.tacticalWeightSnapshot({coachingTrial:bad},base.metric,false,later);
+ assert.ok(up.weights.coachingTrial>1);assert.ok(down.weights.coachingTrial<1);
+ assert.equal(down.evidence.coachingTrial.games,1);assert.equal(down.evidence.coachingTrial.method,'leave-one-factor-out');
+ assert.ok(rank(down).legs[0].context.projectedMean>leg.context.projectedMean);
+ assert.equal(A.tacticalWeightSnapshot({coachingTrial:good},base.metric,true,later).weights.coachingTrial,1);
+ assert.equal(A.tacticalWeightSnapshot({coachingTrial:good},base.metric,false,now).weights.coachingTrial,1);
+ assert.equal(A.coverageTrialReport([board],[{...result(80),source:'wrong'}],later,'coachingTrial').groups['priced|recYds'].graded,0);
+ assert.equal(A.archive('nfl',g,rank(down),now).legs[0].defensiveAdaptive.weights.coachingTrial,down.weights.coachingTrial);
+});
