@@ -20,7 +20,7 @@ function frontMatchup(own,opp,evidence){
    const rank=available[0].rank;
    for(const d of available.filter(d=>d.rank===rank)){
     const p=profiles?.[d.id],status=state(d),prior=depth.filter(x=>x.rank<rank),replacement=rank>1&&prior.length>0&&prior.every(x=>absent(state(x)));
-    const profile=p?{rushGames:p.rushGames,pressures:p.pressures??null,pressuresGames:p.pressuresGames??0,sacks:p.sacks??null,sacksGames:p.sacksGames??0,qbHits:p.qbHits??null,hurries:p.hurries??null,recentSnapGames:p.recentSnapGames,recentOffenseShare:p.recentOffenseShare??null,recentDefenseShare:p.recentDefenseShare??null,onFieldAssociation:(ol.includes(slot)?p.offensePresence:p.defensePresence)||null,runTacklePlays:p.runTacklePlays??null,nonPositiveRunTacklePlays:p.nonPositiveRunTacklePlays??null,runTackleGames:p.runTackleGames??null}:null;
+    const profile=p?{rushGames:p.rushGames,pressures:p.pressures??null,pressuresGames:p.pressuresGames??0,sacks:p.sacks??null,sacksGames:p.sacksGames??0,qbHits:p.qbHits??null,hurries:p.hurries??null,recentSnapGames:p.recentSnapGames,recentOffenseShare:p.recentOffenseShare??null,recentDefenseShare:p.recentDefenseShare??null,onFieldAssociation:(ol.includes(slot)?p.offensePresence:p.defensePresence)||null,runTacklePlays:p.runTacklePlays??null,nonPositiveRunTacklePlays:p.nonPositiveRunTacklePlays??null,runTackleGames:p.runTackleGames??null,missedTackleRate:p.missedTackleRate||null}:null;
     out.push({...d,status,availability:blocked(status)?'uncertain':'not ruled out',replacement,lineup:side.starters?.includes(d.id)?'reported starter':'depth chart only',profile});
    }
   }return out;
