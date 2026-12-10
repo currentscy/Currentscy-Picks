@@ -456,3 +456,31 @@ class TestOffensiveParticipation(unittest.TestCase):
     self.assertEqual(M.offensive_participation(snaps[:-1],players,own,part,gids,'BAL'),{})
     self.assertNotIn('dropbackPresence',M.offensive_participation(snaps,players,own,{},gids,'BAL')['123'])
     self.assertEqual(M.offensive_participation(snaps+[dict(snaps[0],offense_pct='.5')],players,own,part,gids,'BAL'),{})
+
+class TestHybridTightEnd(unittest.TestCase):
+ def test_prior_role_and_current_context(self):
+    gsis='00-0000001';ids={gsis:('123','TE')}
+    rows=[];part={};prior_chart={}
+    for g in range(5):
+        gid='g'+str(g)
+        for i in range(40):
+            drop=i<20
+            r=dict(game_id=gid,game_date='2025-11-0'+str(g+1),season='2025',season_type='REG',play_id=str(i),play_type='pass' if drop else 'run',qb_dropback='1' if drop else '0',posteam='BAL',home_team='BAL',away_team='CLE',home_coach='Old')
+            rows.append(r)
+            names=['00-%07d'%j for j in range(2,13)]
+            if (drop and i<16) or (not drop and i<28):names[0]=gsis
+            part[(gid,float(i))]={'offense_players':';'.join(names)}
+            prior_chart[(gid,float(i))]={'is_motion':'1' if i<20 else '0'}
+    prior=M.historical_te_roles(rows,part,ids,2026)
+    self.assertAlmostEqual(prior['123']['dropbackPresence'],.8)
+    self.assertAlmostEqual(prior['123']['runPresence'],.4)
+    self.assertAlmostEqual(prior['123']['overallPresence'],.6)
+    now={'123':{'recentShare':.6}}
+    q=M.hybrid_te_context(prior,now,'BAL','New',{}, {'dropbackRate':{'value':.6,'n':100},'motionRate':{'value':.7,'n':100}},rows,prior_chart,2026)['123']
+    self.assertEqual(q['coachingContinuity'],'changed')
+    self.assertAlmostEqual(q['schemeDrift']['dropbackRate'],.1)
+    self.assertAlmostEqual(q['schemeDrift']['motionRate'],.2)
+    self.assertFalse(q['teamChanged'])
+    self.assertTrue(M.hybrid_te_context(prior,now,'CHI','New',{}, {},rows,prior_chart,2026)['123']['teamChanged'])
+    self.assertEqual(M.hybrid_te_context(prior,{'123':{'recentShare':.6,'dropbackPresence':{'rate':.8}}},'BAL','New',{}, {},rows,prior_chart,2026),{})
+    self.assertEqual(M.historical_te_roles(rows,{},ids,2026),{})
