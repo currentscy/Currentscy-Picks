@@ -297,6 +297,35 @@ def defender_profiles(rows,players,game_ids,abbr,season_game_ids=None):
         v=windows[preferred]
         result.append({'id':p[0],'name':p[1],**v,'profileWindow':preferred,'windows':windows,'source':'PFR defensive charting via nflverse','status':'adequate_sample' if v['sampleAdequate'] else 'limited_sample'})
     return result
+def front_profiles(defense,snaps,players,recent_ids,season_ids,abbr):
+    """Compact individual production and participation, never a pass-rush win rate."""
+    ids=identities(players);mapping=defaultdict(set)
+    for p in players:
+        if present(p.get('pfr_id')) and p.get('gsis_id') in ids:mapping[p['pfr_id']].add(ids[p['gsis_id']][0])
+    def keyed(rows,fields):
+        out=defaultdict(set)
+        for r in rows:
+            gid=r.get('game_id');p=mapping.get(r.get('pfr_player_id'),set())
+            if gid not in season_ids or team(r.get('team'))!=abbr or len(p)!=1:continue
+            values=tuple(num(r.get(k)) for k in fields)
+            if any(v is not None and v<0 for v in values):continue
+            out[(next(iter(p)),gid)].add(values)
+        return {k:next(iter(v)) for k,v in out.items() if len(v)==1}
+    rush=keyed(defense,('def_pressures','def_sacks','def_times_hitqb','def_hurries'))
+    participation=keyed(snaps,('offense_snaps','defense_snaps','offense_pct','defense_pct'))
+    result={}
+    for pid in sorted(set(k[0] for k in rush)|set(k[0] for k in participation)):
+        rr=[v for (p,g),v in rush.items() if p==pid];ss=[v for (p,g),v in participation.items() if p==pid];recent=[v for (p,g),v in participation.items() if p==pid and g in recent_ids]
+        row={'rushGames':len(rr),'snapGames':len(ss),'recentSnapGames':len(recent)}
+        for i,k in enumerate(('pressures','sacks','qbHits','hurries')):
+            v=[x[i] for x in rr if x[i] is not None];row[k]=sum(v) if v else None;row[k+'Games']=len(v)
+        for i,k in enumerate(('offenseSnaps','defenseSnaps')):
+            v=[x[i] for x in ss if x[i] is not None];row[k]=sum(v) if v else None
+        for i,k in [(2,'recentOffenseShare'),(3,'recentDefenseShare')]:
+            v=[x[i] for x in recent if x[i] is not None and 0<=x[i]<=1];row[k]=mean(v) if v else None
+        result[pid]=row
+    return result
+
 def coach_name(row,abbr):
     return row.get('home_coach') if team(row.get('home_team'))==abbr else row.get('away_coach')
 def portable_staff(abbr,coach,season,oldrows,oldchart):
@@ -319,7 +348,7 @@ def portable_staff(abbr,coach,season,oldrows,oldchart):
             elif key=='headPriorDefense':out['headCoachDefensivePrior']=c
     if entry.get('priorOffense'):out['offensivePriorRole']=entry['priorOffense']
     return out
-def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season):
+def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=()):
     ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
     raw=defaultdict(list)
     for r in pbp:
@@ -368,7 +397,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             kickoff_day=str(f.get('kickoff') or '')[:10]
             bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
-            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
             qb_work[side]=quarterback_situations(own,chart,part,ids,season)
             defense_work[side]=defensive_exposure(against,chart,part)
             pocket_own[side],pocket_stats=pocket_research(own,chart,part,ids)
