@@ -332,3 +332,25 @@ class TestTargetAreaAlternative(unittest.TestCase):
     self.assertNotIn('pressRate',q)
     self.assertIsNone(M.target_area_signals(M.target_area_research(rows,{},ids),defense)['1']['2']['receiver']['contestedRate'])
     self.assertEqual(M.target_area_signals(own,defense[:10]),{})
+
+
+class TestDefensivePersonnelWorkload(unittest.TestCase):
+ def test_workload_and_low_share_contrast_no_missing_as_zero(self):
+    players=[{'gsis_id':'g','espn_id':'1','pfr_id':'P','display_name':'Defender'}]
+    games={};snaps=[]
+    for i in range(1,8):
+        gid='g'+str(i);day=f'2026-11-{i*3:02}'
+        games[gid]=[dict(game_id=gid,game_date=day,defteam='BAL',play_type='pass',pass_attempt='1',complete_pass='1',passing_yards='5' if i<=3 else '10',receiver_player_id='r') for _ in range(20)]
+        if i<7:snaps.append(dict(game_id=gid,team='BAL',pfr_player_id='P',defense_snaps='50' if i<=3 else '10',defense_pct='.8' if i<=3 else '.2'))
+    p=M.defensive_workload(snaps,players,games,set(games),'BAL','2026-11-23T18:00Z')['1']
+    self.assertEqual(p['seasonGamesObserved'],6)
+    self.assertEqual(p['recentGamesEligible'],7)
+    self.assertIsNone(p['snapsLast14Days'])
+    self.assertAlmostEqual(p['last2Share'],.2)
+    self.assertEqual(p['daysSinceTeamGame'],2)
+    self.assertEqual(p['daysSinceLastObservedDefensiveSnap'],5)
+    c=p['teamOutcomeContrast']['metrics']['recYds']
+    self.assertEqual(c['lowN'],60);self.assertEqual(c['highN'],60)
+    self.assertEqual(c['baseline'],7.5);self.assertEqual(c['lowShare'],10)
+    self.assertNotIn('teamOutcomeContrast',M.defensive_workload(snaps[:4],players,games,set(games),'BAL','2026-11-23T18:00Z')['1'])
+    self.assertEqual(M.defensive_workload([],players,games,set(games),'BAL','2026-11-23T18:00Z'),{})
