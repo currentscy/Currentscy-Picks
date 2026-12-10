@@ -227,6 +227,32 @@ def main():
             scheme_export=None
             sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':str(e)[:120]}
     else:sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':'No authorized dated export configured'}
-    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export,receiving,prior_ftn)
+    full_routes=None
+    route_path=os.environ.get('NFL_FULL_ROUTE_EXPORT')
+    route_url=os.environ.get('NFL_FULL_ROUTE_URL')
+    if route_path or route_url:
+        try:
+            if route_path:
+                with open(route_path,'rb') as f:raw=f.read(20_000_001)
+            else:
+                from urllib.parse import urlparse
+                u=urlparse(route_url)
+                if u.scheme!='https' or not u.hostname or u.username or u.password:raise ValueError('invalid secure endpoint')
+                class NoRedirect(urllib.request.HTTPRedirectHandler):
+                    def redirect_request(self,*args,**kwargs):return None
+                token=os.environ.get('NFL_FULL_ROUTE_TOKEN')
+                if not token:raise ValueError('missing token')
+                req=urllib.request.Request(route_url,headers={'Accept':'application/json','Authorization':'Bearer '+token})
+                with urllib.request.build_opener(NoRedirect()).open(req,timeout=30) as f:raw=f.read(20_000_001)
+            if len(raw)>20_000_000:raise ValueError('export too large')
+            full_routes=json.loads(raw)
+            valid=mod.authorized_route_index(full_routes,season,datetime.now(timezone.utc).timestamp())
+            sources['Authorized full-route charting']={'state':'provided' if valid else 'invalid_or_empty','validatedPlays':len(valid)}
+            if not valid:full_routes=None
+        except Exception:
+            full_routes=None
+            sources['Authorized full-route charting']={'state':'unavailable','reason':'Authorized export could not be retrieved or validated'}
+    else:sources['Authorized full-route charting']={'state':'not_configured','reason':'No licensed export or endpoint configured'}
+    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export,receiving,prior_ftn,full_routes)
     json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0; SportsDataverse CC BY 4.0 for its data; NFL NGS source rights retained"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()
