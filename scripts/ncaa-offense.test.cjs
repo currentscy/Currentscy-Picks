@@ -26,7 +26,7 @@ test('CFBD derived matchup evidence uses matching pregame history, fixed efficie
 
 test('expanded situational evidence influences canonical forecast without additive duplicate budgets',()=>{
  const snap={version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games:Object.fromEntries(history.map(x=>[x.id,{kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams:Object.fromEntries(x.ids.map(id=>[id,{n:60,epa:0,success:30,passN:30,passEpa:id==='a'?18:id==='h'?-18:0,rushN:30,rushEpa:id==='a'?-18:id==='h'?18:0,sacks:id==='a'?1:id==='h'?8:3,rushYardsN:30,explosiveRush:id==='a'?8:id==='h'?2:5,thirdN:12,thirdSuccess:id==='a'?10:id==='h'?2:6,players:{}}]))}]))};
- const q=O.profile(g,history,now,null,snap),s=q.sportsdataverse;assert.ok(s.eligible);assert.equal(s.components.length,5);assert.ok(s.components.find(x=>x.key==='sacks').edge>0);assert.ok(s.components.find(x=>x.key==='thirdPositiveEPA').edge>0);assert.ok(s.components.reduce((n,x)=>n+x.share,0)<=.30);assert.ok(Math.abs(O.apply(g,p,history,12,now,null,snap).ncaaOffense.combinedAdjustment)<=.75);
+ const q=O.profile(g,history,now,null,snap),s=q.sportsdataverse;assert.ok(s.eligible);assert.equal(s.components.length,5);assert.ok(s.components.find(x=>x.key==='sacks').edge>0);assert.ok(s.components.find(x=>x.key==='thirdPositiveEPA').edge>0);assert.ok(s.components.reduce((n,x)=>n+x.share,0)<=.30);assert.ok(Math.abs(O.apply(g,p,history,12,now,null,snap).ncaaOffense.combinedAdjustment)<=O.MAX_DELTA);
  const bad=JSON.parse(JSON.stringify(snap));for(const v of Object.values(bad.games))for(const t of Object.values(v.teams)){t.sacks=99;delete t.thirdN;}const b=O.profile(g,history,now,null,bad).sportsdataverse;assert.ok(!b.components.some(x=>['sacks','thirdPositiveEPA'].includes(x.key)));
 });
 test('official third down only contributes on paired recent verified samples',()=>{
@@ -39,4 +39,15 @@ test('target attribution contributes only for continuous adequately sampled reci
  const s=O.profile(g,history,now,null,snap).sportsdataverse;assert.ok(s.components.find(x=>x.key==='targetResidual').edge>0);
  for(const v of Object.values(snap.games))for(const t of Object.values(v.teams))for(const z of Object.values(t.players))z.targetN=1;
  assert.ok(!O.profile(g,history,now,null,snap).sportsdataverse.components.some(x=>x.key==='targetResidual'));
+});
+
+test('production scoring applies fourfold provisional gain to fractional expected scores and recomputes rank',()=>{
+ const q=O.profile(g,history,now),out=O.apply(g,p,history,12,now),d=Math.max(-O.MAX_DELTA,Math.min(O.MAX_DELTA,q.adjustment*O.GAIN));
+ assert.equal(out.ncaaOffense.scoringRevision,O.SCORING_REVISION);
+ assert.ok(Math.abs(out.expectedAwayScore-(p.awayScore+d))<1e-9);
+ assert.ok(Math.abs(out.expectedHomeScore-(p.homeScore-d))<1e-9);
+ assert.ok(out.rankScore>p.rankScore);
+ assert.equal(out.expectedMargin,out.expectedAwayScore-out.expectedHomeScore);
+ assert.equal(O.apply(g,p,[],12,now).rankScore,p.rankScore);
+ assert.equal(L.dailyForecasts({g:out}).g,out);
 });
