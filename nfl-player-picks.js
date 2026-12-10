@@ -124,6 +124,18 @@ function receivingRoles(players,depth){
  const shareTrend=dates.length>=8&&dates.length===player.values.size&&recentTotal>=30&&priorTotal>=30&&recentOwn>=8&&priorOwn>=8?{baselineShare:p.targets/total,recentShare:recentOwn/recentTotal,games:dates.length,recentOwn,priorOwn,recentTotal,priorTotal}:null;
  return [p.id,{rank,tied,targetsPerGame:p.targets/dates.length,share:p.targets/total,games:dates.length,receivers:ranked.length,label:'WR usage '+(tied?'T':'')+rank,...(shareTrend?{shareTrend}:{})}]}));
 }
+// TE opportunity share uses actual team pass attempts in the identical games.
+function teOpportunity(p,games){
+ const rows=p.games.slice(0,10).map(g=>{
+  const team=games.find(t=>t.gameId&&String(t.gameId)===String(g.gameId)),passers=(team?.players||[]).filter(x=>x.stats&&Object.hasOwn(x.stats,'passAtt'));
+  const attempts=passers.length&&passers.every(x=>Number.isInteger(x.stats.passAtt)&&x.stats.passAtt>=0)?passers.reduce((n,x)=>n+x.stats.passAtt,0):null;
+  return {gameId:g.gameId?String(g.gameId):null,targets:g.stats.targets,attempts};
+ });
+ if(rows.length<8||new Set(rows.map(x=>x.gameId)).size!==rows.length||rows.some(x=>!x.gameId||!Number.isInteger(x.targets)||x.targets<0||!Number.isInteger(x.attempts)||x.attempts<=0||x.targets>x.attempts))return null;
+ const recent=rows.slice(0,5),prior=rows.slice(5),sum=(a,k)=>a.reduce((n,x)=>n+x[k],0),recentOwn=sum(recent,'targets'),priorOwn=sum(prior,'targets'),recentTotal=sum(recent,'attempts'),priorTotal=sum(prior,'attempts');
+ if(recentTotal<60||priorTotal<60||recentOwn<8||priorOwn<8)return null;
+ return {baselineShare:(recentOwn+priorOwn)/(recentTotal+priorTotal),recentShare:recentOwn/recentTotal,games:rows.length,recentOwn,priorOwn,recentTotal,priorTotal,denominator:'team pass attempts'};
+}
 function candidates(input){
  const matchup=input.matchupOnly===true,minSample=matchup?7:8,minRate=matchup?.70:.80,minRecent=matchup?3:4;
  const fixtures=input.fixtures||[],teams=input.teams||new Map(),personnel=input.personnel||{},now=+new Date(input.now||Date.now());
@@ -207,7 +219,7 @@ function candidates(input){
      const leagueMean=baseline[group];
      const factor=opMean!==null&&leagueMean>0?Math.max(.85,Math.min(1.15,opMean/leagueMean)):1;
      const lower=wilson(wins,values.length);
-     const usageMetric=pos==='QB'?(metric==='rushYds'?'rushAtt':'passAtt'):(pos==='RB'||pos==='FB'||pos==='WR')?(metric==='rushYds'?'rushAtt':'targets'):'targets';
+     const usageMetric=pos==='QB'?(metric==='rushYds'?'rushAtt':'passAtt'):(pos==='RB'||pos==='FB'||pos==='WR'||pos==='TE')?(metric==='rushYds'?'rushAtt':'targets'):'targets';
      const usages=p.games.map(g=>g.stats[usageMetric]).filter(Number.isFinite).slice(0,10);
      const usageMean=usages.length>=5?usages.reduce((n,v)=>n+v,0)/usages.length:null;
      const rolePenalty=(promoted?.025:0)+(rank>=3?.03:0);
@@ -218,7 +230,7 @@ function candidates(input){
      pool.push({gameId:String(f.id),date:f.date,team:team.name,opponent:opp?.name||f.opponentName||'Opponent',teamId:pair.id,opponentId:pair.opponentId,
       playerId:p.id,name:p.name,position:pos,role:promoted?pos+rank+' → '+pos+role.effective+' opportunity':pos+rank,metric,label:direction==='under'?'Under '+threshold+' '+({recYds:'receiving yards',rushYds:'rushing yards',passYds:'passing yards',receptions:'receptions',passCmp:'completions'}[metric]||metric):label,threshold,...(matchup?{direction}:{}),promoted,originalRank:rank,effectiveRank:role.effective,
       hit:wins,sample:values.length,recentHit:recentWins,recentSample:latest.length,mean,score,lowerBound:lower,
-      opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,...(matchup?{matchupOnly:true,modelEstimate:(wins+1)/(values.length+2),modelCalibrated:false,receivingRole:receiving.get(String(p.id))||null,depthRole:pos+rank,matchupInputs:{values,datedValues:p.games.filter(g=>g.gameId&&Number.isFinite(g.stats[metric])).slice(0,10).map(g=>({gameId:String(g.gameId),value:g.stats[metric]})),workloads:usages,...(pos==='QB'&&['passYds','passCmp','rushYds'].includes(metric)?{qbEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats[usageMetric]}))}:{}),...(['RB','FB'].includes(pos)&&['rushYds','recYds','receptions'].includes(metric)?{rbEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats[usageMetric]}))}:{}),...(pos==='WR'&&['recYds','receptions'].includes(metric)?{wrEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats.targets}))}:{}),opponentAllowed:opMean,opponentBaseline:leagueMean||null,opponentGames:opponentGames.length,margin:Number.isFinite(f.awayScore)&&Number.isFinite(f.homeScore)?(pair.home?f.homeScore-f.awayScore:f.awayScore-f.homeScore):null,roleChanged:promoted||false,available:true}}:{}),
+      opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,...(matchup?{matchupOnly:true,modelEstimate:(wins+1)/(values.length+2),modelCalibrated:false,receivingRole:receiving.get(String(p.id))||null,depthRole:pos+rank,matchupInputs:{values,datedValues:p.games.filter(g=>g.gameId&&Number.isFinite(g.stats[metric])).slice(0,10).map(g=>({gameId:String(g.gameId),value:g.stats[metric]})),workloads:usages,...(pos==='QB'&&['passYds','passCmp','rushYds'].includes(metric)?{qbEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats[usageMetric]}))}:{}),...(['RB','FB'].includes(pos)&&['rushYds','recYds','receptions'].includes(metric)?{rbEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats[usageMetric]}))}:{}),...(pos==='WR'&&['recYds','receptions'].includes(metric)?{wrEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats.targets}))}:{}),...(pos==='TE'&&['recYds','receptions'].includes(metric)?{teEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats.targets})),teOpportunityShare:teOpportunity(p,games)}:{}),opponentAllowed:opMean,opponentBaseline:leagueMean||null,opponentGames:opponentGames.length,margin:Number.isFinite(f.awayScore)&&Number.isFinite(f.homeScore)?(pair.home?f.homeScore-f.awayScore:f.awayScore-f.homeScore):null,roleChanged:promoted||false,available:true}}:{}),
       availability:flaggedThisWeek?'Questionable during this week · ranking reduced':'Matchup availability checked; participation not confirmed',
       source:'ESPN game-week injury report, team depth chart and completed game logs',
       depthVerified:true,questionableThisWeek:flaggedThisWeek,
