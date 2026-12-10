@@ -63,8 +63,10 @@ test('Phase 10 closes the NFL defensive feedback loop from archived forecast to 
  assert.ok(up.weights.coachingTrial>1);assert.ok(down.weights.coachingTrial<1);
  assert.equal(down.evidence.coachingTrial.games,1);assert.equal(down.evidence.coachingTrial.method,'leave-one-factor-out');
  assert.ok(rank(down).legs[0].context.projectedMean>leg.context.projectedMean);
+ assert.ok(rank(up).legs[0].context.projectedMean<leg.context.projectedMean);
  assert.equal(A.tacticalWeightSnapshot({coachingTrial:good},base.metric,true,later).weights.coachingTrial,1);
  assert.equal(A.tacticalWeightSnapshot({coachingTrial:good},base.metric,false,now).weights.coachingTrial,1);
  assert.equal(A.coverageTrialReport([board],[{...result(80),source:'wrong'}],later,'coachingTrial').groups['priced|recYds'].graded,0);
- assert.equal(A.archive('nfl',g,rank(down),now).legs[0].defensiveAdaptive.weights.coachingTrial,down.weights.coachingTrial);
+ const next={...g,id:'next',date:new Date(later+7*86400000).toISOString()};const nextRank=P.rank({sport:'nfl',gameId:next.id,candidates:[{...base,gameId:next.id,tacticalWeights:down.weights,tacticalWeightEvidence:down.evidence}]});
+ const nextBoard=A.archive('nfl',next,nextRank,later);assert.equal(nextBoard.legs[0].defensiveAdaptive.weights.coachingTrial,down.weights.coachingTrial);assert.ok(Date.parse(nextBoard.capturedAt)>=Date.parse(down.evidence.coachingTrial.generatedAt));
 });
