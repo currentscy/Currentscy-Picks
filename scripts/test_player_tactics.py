@@ -503,3 +503,21 @@ class TestOffensiveLine(unittest.TestCase):
     bad=M.offensive_line_evidence(snaps+[dict(snaps[-1],offense_pct='.7')],players,own,chart,gids,'BAL')
     self.assertEqual(bad['games'][0]['shares'],{})
     self.assertEqual(M.offensive_line_evidence([],players,own,{},gids,'BAL')['games'][0]['shares'],{})
+
+class TestOffensiveScheme(unittest.TestCase):
+ def test_scheme_mix_and_known_flags(self):
+    rows=[];chart={};ids={'00-0000001':('1','QB'),'00-0000002':('2','WR')}
+    for g in range(5):
+        for i in range(20):
+            gid='g'+str(g);motion=i<(16 if g>=3 else 6)
+            rows.append(dict(game_id=gid,game_date='2026-11-0'+str(g+1),play_id=str(i),play_type='pass',qb_dropback='1',pass_attempt='1',sack='0',complete_pass='1',passing_yards='10' if motion else '6',receiving_yards='10' if motion else '6',passer_player_id='00-0000001',receiver_player_id='00-0000002',shotgun='1'))
+            chart[(gid,float(i))]={'is_motion':'1' if motion else '0'}
+    result=M.offensive_scheme_evidence(rows,chart,{},ids)
+    q=result['1']['passYds']['motion']
+    self.assertEqual(q['knownN'],100);self.assertEqual(q['onN'],50);self.assertEqual(q['recentRate'],.8)
+    self.assertAlmostEqual(q['baseline'],8);self.assertAlmostEqual(q['projected'],9.2)
+    self.assertEqual(result['2']['recYds']['motion']['knownN'],100)
+    self.assertNotIn('shotgun',result['1']['passYds'])
+    self.assertNotIn('multipleTE',result['1']['passYds'])
+    self.assertEqual(M.offensive_scheme_evidence(rows,{}, {},ids),{})
+    self.assertEqual(M.offensive_scheme_evidence(rows[:80],chart,{},ids),{})
