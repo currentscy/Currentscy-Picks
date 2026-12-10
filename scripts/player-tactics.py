@@ -190,6 +190,78 @@ def compact_pocket_signals(own,against,stats):
             break
     return out
 
+def run_research(rows,chart,participation,ids):
+    """Designed runs only. Run location is observed direction, not a blocking assignment."""
+    samples=[]
+    for r in rows:
+        if not valid(r) or bit(r.get('rush_attempt'))!=1 or bit(r.get('qb_scramble'))==1:continue
+        yards=num(r.get('rushing_yards'))
+        if yards is None:continue
+        key=(r.get('game_id'),num(r.get('play_id')))
+        f=chart.get(key) or {};p=participation.get(key) or {}
+        boxes=[v for x in (f.get('n_defense_box'),p.get('defenders_in_box')) if (v:=num(x)) is not None and v.is_integer() and 0<=v<=11]
+        box=boxes[0] if boxes and len(set(boxes))==1 else None
+        location=r.get('run_location');gap=r.get('run_gap')
+        personnel=str(p.get('defense_personnel') or '')
+        units=re.findall(r'(\d+)\s*(DL|LB|DB)',personnel.upper())
+        counts={k:int(v) for v,k in units}
+        front=str(counts['DL'])+'DL-'+str(counts['LB'])+'LB-'+str(counts['DB'])+'DB' if len(units)==3 and len(counts)==3 and sum(counts.values())==11 else None
+        samples.append({'game':r.get('game_id'),'runner':ids.get(r.get('rusher_player_id')),'yards':yards,'epa':num(r.get('epa')),'box':('heavy' if box>=8 else 'light') if box is not None else None,'location':location if location in ('left','middle','right') else None,'gap':gap if gap in ('end','tackle','guard') else None,'front':front,'shotgun':bit(r.get('shotgun')),'rpo':bit(f.get('is_rpo')),'tacklers':set(r.get(k) for k in ('solo_tackle_1_player_id','solo_tackle_2_player_id','assist_tackle_1_player_id','assist_tackle_2_player_id','assist_tackle_3_player_id','assist_tackle_4_player_id') if present(r.get(k)))})
+    return samples
+
+def run_stats(rows):
+    n=len(rows);ep=[r['epa'] for r in rows if r['epa'] is not None]
+    return {'n':n,'games':len(set(r['game'] for r in rows)),'ypc':mean([r['yards'] for r in rows]) if n else None,'stuffRate':mean([int(r['yards']<=0) for r in rows]) if n else None,'explosiveRate':mean([int(r['yards']>=10) for r in rows]) if n else None,'epa':mean(ep) if n and len(ep)>=.8*n else None}
+
+def compact_run_signals(own,against):
+    """Conditional box mix and direction-specific relative defense vulnerability.
+    Keep the two competing research effects separate, never sum them."""
+    overall=run_stats(against)
+    if overall['n']<40 or overall['games']<3:return {}
+    def by(rows,key):
+        bins=defaultdict(list)
+        for r in rows:
+            if r[key] is not None:bins[r[key]].append(r)
+        return {k:run_stats(v) for k,v in bins.items()}
+    boxes=by(against,'box');lanes=by(against,'location');gaps=by(against,'gap');fronts=by(against,'front')
+    runners=defaultdict(list)
+    for r in own:
+        if r['runner']:runners[r['runner'][0]].append(r)
+    out={}
+    for pid,rows in runners.items():
+        base=run_stats(rows)
+        if base['n']<30 or base['games']<3 or base['ypc']<=0:continue
+        a=by(rows,'box');b=by(rows,'location')
+        signal={'runnerSample':base['n'],'defenseSample':overall['n'],'runnerYpc':base['ypc'],'defenseYpc':overall['ypc'],'defenseStuffRate':overall['stuffRate'],'defenseExplosiveRate':overall['explosiveRate'],'defenseRushEpa':overall['epa'],'runnerStuffRate':base['stuffRate'],'runnerExplosiveRate':base['explosiveRate']}
+        # Box reweighting uses observed runner efficiency at each box count.
+        if all(k in a and k in boxes for k in ('heavy','light')):
+            h,l=a['heavy'],a['light'];dh,dl=boxes['heavy'],boxes['light']
+            nr=h['n']+l['n'];nd=dh['n']+dl['n']
+            if min(h['n'],l['n'],dh['n'],dl['n'])>=10 and min(h['games'],l['games'],dh['games'],dl['games'])>=3 and nr>=.8*base['n'] and nd>=.8*overall['n']:
+                x=h['n']/nr;y=dh['n']/nd;normal=x*h['ypc']+(1-x)*l['ypc'];expected=y*h['ypc']+(1-y)*l['ypc']
+                if normal>0:signal.update({'condition':'box','baselineYpc':normal,'matchupYpc':expected,'runnerHeavyRate':x,'defenseHeavyRate':y,'runnerMatchedN':nr,'defenseMatchedN':nd,'minCellN':min(h['n'],l['n'],dh['n'],dl['n'])})
+        # A direction contrast is relative to this defense's own observed mix,
+        # not a claim that running left is itself a defensive formation.
+        keys=set(b)&set(lanes);nr=sum(b[k]['n'] for k in keys);nd=sum(lanes[k]['n'] for k in keys)
+        if len(keys)>=2 and nr>=.8*base['n'] and nd>=.8*overall['n'] and all(min(b[k]['n'],lanes[k]['n'])>=10 and min(b[k]['games'],lanes[k]['games'])>=3 for k in keys):
+            neutral=sum(lanes[k]['n']*lanes[k]['ypc'] for k in keys)/nd;expected=sum(b[k]['n']*lanes[k]['ypc'] for k in keys)/nr
+            if neutral>0:
+                signal['directionContrast']={'baselineYpc':neutral,'matchupYpc':expected,'runnerMatchedN':nr,'defenseMatchedN':nd,'minCellN':min(min(b[k]['n'],lanes[k]['n']) for k in keys)}
+                if 'condition' not in signal:signal.update({'condition':'direction',**signal['directionContrast']})
+        signal['lanes']=[{'direction':k,'runnerN':b[k]['n'] if k in b else 0,**lanes[k]} for k in sorted(lanes) if lanes[k]['n']>=12 and lanes[k]['games']>=3]
+        signal['gaps']=[{'gap':k,**v} for k,v in sorted(gaps.items()) if v['n']>=12 and v['games']>=3]
+        signal['fronts']=[{'personnel':k,**v} for k,v in sorted(fronts.items()) if v['n']>=12 and v['games']>=3][:6]
+        out[pid]=signal
+    return out
+
+def run_tackle_events(rows,ids):
+    """Observed credited tackle events on designed runs, not missed-tackle rate."""
+    out=defaultdict(list)
+    for r in rows:
+        for pid in r['tacklers']:
+            if pid in ids:out[ids[pid][0]].append(r)
+    return {pid:{'runTacklePlays':len(v),'nonPositiveRunTacklePlays':sum(r['yards']<=0 for r in v),'runTackleGames':len(set(r['game'] for r in v))} for pid,v in out.items()}
+
 def defensive_exposure(rows,chart,participation):
     """Observed situation frequencies on targeted attempts, not future assignments."""
     eligible=[r for r in rows if bit(r.get('pass_attempt'))==1 and bit(r.get('sack'))!=1 and present(r.get('receiver_player_id'))]
@@ -401,7 +473,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
         if valid(r):oldby[team(r.get('defteam'))].append(r)
     result={}
     for f in fixtures:
-        out={};qb_work={};defense_work={};pocket_own={};pocket_against={}
+        out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={}
         for side in ('away','home'):
             abbr=team(f[side]);opp=team(f['home' if side=='away' else 'away']);gids=[]
             for g in f['history'][side]:
@@ -430,8 +502,13 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             defense_work[side]=defensive_exposure(against,chart,part)
             pocket_own[side],pocket_stats=pocket_research(own,chart,part,ids)
             pocket_against[side],_=pocket_research(against,chart,part,ids)
+            run_own[side]=run_research(own,chart,part,ids)
+            run_against[side]=run_research(against,chart,part,ids)
+            for pid,v in run_tackle_events(run_against[side],ids).items():
+                profiles.setdefault(pid,{}).update(v)
         for side,other in [('away','home'),('home','away')]:
             out[side]['qbMatchupSignals']=compact_qb_signals(qb_work[side],defense_work[other])
             out[side]['pocketMatchupSignals']=compact_pocket_signals(pocket_own[side],pocket_against[other],pocket_stats)
+            out[side]['runMatchupSignals']=compact_run_signals(run_own[side],run_against[other])
         result[f['id']]=out
     return result
