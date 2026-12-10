@@ -8,7 +8,7 @@ function scan(folder){if(!fs.existsSync(folder))return [];return fs.readdirSync(
 function collectJobs(predictions,results,boards,boardResults,now=Date.now()){
  const out=[],seen=new Set(),add=(p,r)=>{if(D.valid(p,r,now)&&!seen.has(p.id)){seen.add(p.id);out.push({p,r})}};
  const by=new Map(results.map(x=>[x.id,x]));
- for(const p of predictions){if(!['top','matchup','upset'].includes(p.kind))continue;const sport=p.scope.split(':')[0],sourcePath=p.sourcePath||(sport==='soccer'&&p.scope!=='soccer:all'?'soccer/'+p.scope.split(':')[1]:routes[sport]);const r=by.get(p.id);if(r)add({...p,sport,sourcePath},{...r,summarySource:sourcePath?BASE+sourcePath+'/summary?event='+encodeURIComponent(p.eventId):null})}
+ for(const p of predictions){if(!['top','matchup','upset','tactical_trial'].includes(p.kind))continue;const sport=p.scope.split(':')[0],sourcePath=p.sourcePath||(sport==='soccer'&&p.scope!=='soccer:all'?'soccer/'+p.scope.split(':')[1]:routes[sport]);const r=by.get(p.id);if(r)add({...p,sport,sourcePath},{...r,summarySource:sourcePath?BASE+sourcePath+'/summary?event='+encodeURIComponent(p.eventId):null})}
  const br=new Map(boardResults.map(x=>[x.id,x]));
  for(const b of boards){const result=br.get(b.id);if(!result||String(result.gameId)!==String(b.gameId)||result.sport!==b.sport)continue;
  const boardLegs=b.legs||[],validGrades=boardLegs.map(l=>{const matches=(result.legs||[]).filter(x=>x.key===l.key),x=matches[0];return matches.length===1&&Number.isFinite(x.actual)&&Number.isFinite(l.line)&&['over','under'].includes(l.direction)&&['hit','miss'].includes(x.status)&&((l.direction==='under'?x.actual<l.line:x.actual>=l.line)===(x.status==='hit'))?x.status:null});

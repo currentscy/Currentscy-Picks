@@ -40,6 +40,13 @@ function teamBoard(scope,b,forecasts={},games=[]){
   console.log(JSON.stringify({nflScoreValidation:{forecastFixtures:games.length,archivable:all.filter(Boolean).length,candidates,uncaptured,newCaptures}}));
  }
 }
+// Versioned tactical capture is separate from first-matchup accuracy and frozen
+// top/upset boards; the existing official settlement pipeline grades it.
+function ncaaTacticalCaptures(forecasts,games,now=Date.now()){
+ const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.ncaaOffense;if(!q?.active||(!q.quarterback?.active&&!q.runningBack?.active)||!['ncaa-offense-phase2-v1','ncaa-offense-phase3-v1'].includes(p.modelVersion)||!finite(stamp(q.capturedAt))||stamp(q.capturedAt)>now||stamp(q.capturedAt)>=stamp(g.date))continue;
+ const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+dateKey(g.date));if(r)rows.push(r);}
+ return rows;
+}
 function tennisRecord(p,rank=null,day=null,boardAt=null){
  const t=p?.target;if(!t||!finite(t.stamp)||![0,1].includes(p.winner)||!Array.isArray(t.ids)||!Array.isArray(t.names)||t.ids.length!==2)return null;
  const g={id:p.matchId,sourceEventId:t.eventId,sourcePath:p.matchId.split(':')[0],date:new Date(t.stamp).toISOString(),competitors:t.ids.map((id,i)=>({homeAway:i?'home':'away',team:{id,displayName:t.names[i]}}))};
@@ -48,4 +55,4 @@ function tennisRecord(p,rank=null,day=null,boardAt=null){
  const r=makeRecord('tennis',g,{...p,winner:t.names[p.winner],rankScore:rank===null?Math.abs(p.score):day.rankScore},p.asOf,kind,rank,rank===null?null:day.day);return r?{...r,boardPublishedAt:rank===null?null:iso(boardAt)}:null;
 }
 function tennisBoard(b,forecasts){const top=(b?.entries||[]).map((e,i)=>tennisRecord(e.model,i+1,{day:b.day,rankScore:e.rankScore},b.observedAt));append('tennis',[...top,...(forecasts||[]).map(p=>tennisRecord(p))])}
-module.exports={root,read,write,dateKey,scopePath,makeRecord,append,teamBoard,tennisBoard};
+module.exports={root,read,write,dateKey,scopePath,makeRecord,append,teamBoard,ncaaTacticalCaptures,tennisBoard};
