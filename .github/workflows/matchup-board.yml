@@ -15,6 +15,8 @@ on:
       - 'scripts/parlay-audit-v448.cjs'
       - 'scripts/parlay-audit-v448.test.cjs'
       - 'scripts/matchup-board.test.cjs'
+      - 'scripts/unified-nfl-integration-audit.cjs'
+      - 'scripts/unified-nfl-integration-audit.test.cjs'
       - 'scripts/matchup-quality.test.cjs'
       - 'scripts/kalshi-contract-audit.cjs'
       - 'matchup-parlays.js'
@@ -42,7 +44,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py'
       - name: Refresh verified NFL research evidence
@@ -60,6 +62,8 @@ jobs:
           COVERAGE_ASSIGNMENTS_TOKEN: ${{ secrets.COVERAGE_ASSIGNMENTS_TOKEN }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
+      - name: Audit unified NFL integration without changing scoring
+        run: node scripts/unified-nfl-integration-audit.cjs
       - run: python3 scripts/publish-research-ledger.py
       - name: Report NFL research refresh failure after independent matchup publication
         if: ${{ steps.nfl_tactical_refresh.outcome == 'failure' }}
