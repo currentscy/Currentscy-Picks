@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-uel:401915485": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915485",
       "events": [
@@ -151,13 +151,13 @@
       ],
       "gameKey": "soccer-uel:401915485",
       "league": "uefa.europa",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915485",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "5807",
@@ -171,168 +171,8 @@
         }
       }
     },
-    "soccer-uel:401915486": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915486",
-      "events": [
-        {
-          "eventId": "56296025",
-          "kind": "goal",
-          "minute": 5,
-          "player": "Yannick Agnero",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56296025",
-          "teamId": "2990",
-          "text": "Goal! Lech Poznań 1, Ferencváros 0. Yannick Agnero (Lech Poznań) header from the left side of the six yard box to the bottom left corner. Assisted by Patrik Wålemark with a cross following a corner."
-        },
-        {
-          "eventId": "56304224",
-          "kind": "goal",
-          "minute": 37,
-          "player": "Lenny Joseph",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56304224",
-          "teamId": "622",
-          "text": "Goal! Lech Poznań 1, Ferencváros 1. Lenny Joseph (Ferencváros) header from the right side of the six yard box to the top right corner. Assisted by Cadu with a cross following a corner."
-        },
-        {
-          "eventId": "56309864",
-          "kind": "goal",
-          "minute": 56,
-          "player": "Toon Raemaekers",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56309864",
-          "teamId": "2990",
-          "text": "Own Goal by Toon Raemaekers, Ferencváros. Lech Poznań 2, Ferencváros 1."
-        },
-        {
-          "eventId": "56311170",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Daniel Arzani",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56311170",
-          "teamId": "622",
-          "text": "Substitution, Ferencváros. Krisztián Lisztes replaces Daniel Arzani."
-        },
-        {
-          "eventId": "56311629",
-          "kind": "red-card",
-          "minute": 63,
-          "player": "Nathan Zohoré",
-          "playerId": "304742",
-          "reason": "unspecified",
-          "sourceEventId": "56311629",
-          "teamId": "622",
-          "text": "Second yellow card to Nathan Zohoré (Ferencváros) for a bad foul."
-        },
-        {
-          "eventId": "56312027",
-          "kind": "substitution",
-          "minute": 64,
-          "player": "Allahyar Sayyadmanesh",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56312027",
-          "teamId": "2990",
-          "text": "Substitution, Lech Poznań. Pablo Rodríguez replaces Allahyar Sayyadmanesh."
-        },
-        {
-          "eventId": "56312028",
-          "kind": "substitution",
-          "minute": 64,
-          "player": "Yannick Agnero",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56312028",
-          "teamId": "2990",
-          "text": "Substitution, Lech Poznań. Mikael Ishak replaces Yannick Agnero."
-        },
-        {
-          "eventId": "56313583",
-          "kind": "substitution",
-          "minute": 70,
-          "player": "Lenny Joseph",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56313583",
-          "teamId": "622",
-          "text": "Substitution, Ferencváros. Mariano Gómez replaces Lenny Joseph."
-        },
-        {
-          "eventId": "56313584",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Matús Bero",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56313584",
-          "teamId": "622",
-          "text": "Substitution, Ferencváros. Callum O'Dowda replaces Matús Bero."
-        },
-        {
-          "eventId": "56313585",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Patrik Wålemark",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56313585",
-          "teamId": "2990",
-          "text": "Substitution, Lech Poznań. Daniel Håkans replaces Patrik Wålemark."
-        },
-        {
-          "eventId": "56317622",
-          "kind": "substitution",
-          "minute": 86,
-          "player": "Kristoffer Zachariassen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56317622",
-          "teamId": "622",
-          "text": "Substitution, Ferencváros. Márk Kovács replaces Kristoffer Zachariassen."
-        },
-        {
-          "eventId": "56317923",
-          "kind": "substitution",
-          "minute": 86,
-          "player": "Ádám Nagy",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56317923",
-          "teamId": "622",
-          "text": "Substitution, Ferencváros. Ádám Madarász replaces Ádám Nagy."
-        }
-      ],
-      "gameKey": "soccer-uel:401915486",
-      "league": "uefa.europa",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
-      "scheduledStart": "2026-12-10T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915486",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "622",
-          "name": "Ferencvaros",
-          "score": 1
-        },
-        "home": {
-          "id": "2990",
-          "name": "Lech Poznan",
-          "score": 2
-        }
-      }
-    },
     "soccer-uel:401915488": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915488",
       "events": [
@@ -493,13 +333,13 @@
       ],
       "gameKey": "soccer-uel:401915488",
       "league": "uefa.europa",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915488",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "11706",
@@ -514,7 +354,7 @@
       }
     },
     "soccer-uel:401915489": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915489",
       "events": [
@@ -631,13 +471,13 @@
       ],
       "gameKey": "soccer-uel:401915489",
       "league": "uefa.europa",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915489",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "433",
@@ -652,7 +492,7 @@
       }
     },
     "soccer-uel:401915490": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915490",
       "events": [
@@ -824,13 +664,13 @@
       ],
       "gameKey": "soccer-uel:401915490",
       "league": "uefa.europa",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915490",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "21615",
@@ -840,12 +680,12 @@
         "home": {
           "id": "89",
           "name": "Real Sociedad",
-          "score": 4
+          "score": 3
         }
       }
     },
     "soccer-uel:401915491": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915491",
       "events": [
@@ -1028,13 +868,13 @@
       ],
       "gameKey": "soccer-uel:401915491",
       "league": "uefa.europa",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915491",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "1010",
@@ -1049,7 +889,7 @@
       }
     },
     "soccer-uel:401915492": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915492",
       "events": [
@@ -1162,17 +1002,50 @@
           "sourceEventId": "56318778",
           "teamId": "131",
           "text": "Substitution, Bayer 04 Leverkusen. Malik Tillman replaces Ibrahim Maza."
+        },
+        {
+          "eventId": "56319709",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Orkun Kökçü",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56319709",
+          "teamId": "1895",
+          "text": "Substitution, Besiktas. Semih Kiliçsoy replaces Orkun Kökçü."
+        },
+        {
+          "eventId": "56320121",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Afonso Moreira",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56320121",
+          "teamId": "131",
+          "text": "Substitution, Bayer 04 Leverkusen. Montrell Culbreath replaces Afonso Moreira."
+        },
+        {
+          "eventId": "56320195",
+          "kind": "goal",
+          "minute": 86,
+          "player": "Jarell Quansah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56320195",
+          "teamId": "131",
+          "text": "Goal! Bayer 04 Leverkusen 3, Besiktas 0. Jarell Quansah (Bayer 04 Leverkusen) right footed shot from the centre of the box to the high centre of the goal following a corner."
         }
       ],
       "gameKey": "soccer-uel:401915492",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 79,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915492",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "1895",
@@ -1182,12 +1055,12 @@
         "home": {
           "id": "131",
           "name": "Bayer Leverkusen",
-          "score": 2
+          "score": 4
         }
       }
     },
     "soccer-uel:401915493": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915493",
       "events": [
@@ -1337,13 +1210,13 @@
       ],
       "gameKey": "soccer-uel:401915493",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 89,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915493",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "366",
@@ -1358,7 +1231,7 @@
       }
     },
     "soccer-uel:401915510": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915510",
       "events": [
@@ -1508,13 +1381,13 @@
       ],
       "gameKey": "soccer-uel:401915510",
       "league": "uefa.europa",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-10T21:52:42.431287Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T22:59:39.343036Z",
       "scheduledStart": "2026-12-10T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915510",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "987",
@@ -1529,5 +1402,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-10T21:52:42.431287Z"
+  "generatedAt": "2026-12-10T22:59:39.343036Z"
 }
