@@ -13,7 +13,7 @@ test('final score cross-check verifies date, team, season and completed status',
 });
 test('all three providers are reported; only valid payloads counted and no keys emitted',async()=>{
  const fetcher=async(url,opts)=>{
-  if(url.includes('american-football.api-sports.io'))return Response.json({errors:{token:'invalid secret-a'},response:[]});
+  if(url.includes('american-football.api-sports.io'))return Response.json({errors:{token:'invalid API key secret-a'},response:[]});
   if(url.includes('espn.com'))return Response.json({events});
   if(url.includes('bigballsdata.com'))return Response.json({data:url.includes('/games?')?rows:[{private:'secret-b'}]});
   if(url.includes('/injuries?'))return Response.json({error:{message:'secret-c'}},{status:403});
