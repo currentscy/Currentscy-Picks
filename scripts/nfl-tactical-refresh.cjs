@@ -16,11 +16,16 @@ async function main(){
  const now=Date.now(),old=load(),age=now-ts(old.generatedAt);
  if(age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
  const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0);
- const upcoming=await get('scoreboard?dates='+ymd(now)+'-'+ymd(now+8*86400000)+'&limit=1000');
- const games=(upcoming.events||[]).map(convert).filter(g=>E.sides(g)&&g.state==='pre'&&g.completed!==true&&ts(g.date)>now&&ts(g.date)<now+8*86400000);
+ const upcoming=new Map();
+ const days=Array.from({length:9},(_,i)=>ymd(now+i*86400000));
+ for(let i=0;i<days.length;i+=3)await Promise.all(days.slice(i,i+3).map(async day=>{const b=await get('scoreboard?dates='+day+'&limit=100');for(const e of b.events||[])upcoming.set(String(e.id),e)}));
+ const games=[...upcoming.values()].map(convert).filter(g=>E.sides(g)&&g.state==='pre'&&g.completed!==true&&ts(g.date)>now&&ts(g.date)<now+8*86400000);
  if(!games.length){console.log('NFL research refresh: no upcoming fixtures');return}
- const past=await get('scoreboard?dates='+ymd(now-70*86400000)+'-'+ymd(now)+'&limit=1000');
- const history=(past.events||[]).map(convert).filter(g=>E.sides(g)&&g.completed===true&&ts(g.date)<now);
+ const past=new Map(),weeks=Array.from({length:18},(_,i)=>i+1),errors=[];
+ for(let i=0;i<weeks.length;i+=4)await Promise.all(weeks.slice(i,i+4).map(async week=>{try{const b=await get('scoreboard?dates='+season+'&seasontype=2&week='+week+'&limit=100');for(const e of b.events||[])past.set(String(e.id),e)}catch(e){errors.push({week,error:String(e.message)})}}));
+ const history=[...past.values()].map(convert).filter(g=>E.sides(g)&&g.completed===true&&ts(g.date)<now);
+ if(errors.length)console.warn('Some NFL history weeks unavailable',JSON.stringify(errors));
+ if(!history.length)throw Error('No completed NFL scoreboard games');
  const cache=new Map();
  async function summary(g){if(!cache.has(g.id))cache.set(g.id,get('summary?event='+encodeURIComponent(g.id)).catch(()=>null));return cache.get(g.id)}
  const fixtures=[],meta={};
