@@ -31,3 +31,20 @@ test('front slots preserve explicit offensive and defensive side',()=>{
  const d=F.depth({positions:[{position:{abbreviation:'LT'},athletes:[{athlete:{id:'1',displayName:'LT'}}]},{position:{abbreviation:'RDE'},athletes:[{athlete:{id:'2',displayName:'RDE'}}]}]});
  assert.deepEqual(d.map(x=>x.slot),['LT','RE']);
 });
+
+
+test('Phase 6 personnel distinguishes absence, uncertainty and ambiguous replacements',()=>{
+ const now=Date.parse('2026-12-09T20:00Z'),kickoff='2026-12-13T18:00Z',at=new Date(now-60000).toISOString(),p={metric:'recYds',position:'WR'};
+ const opp={reported:true,statusFetchedAt:at,players:[{id:'1',status:'Out'},{id:'3',status:'Questionable'}],defensiveDepth:[{id:'1',name:'Starter',slot:'LCB',rank:1},{id:'2',name:'Backup',slot:'LCB',rank:2},{id:'3',name:'Slot',slot:'NB',rank:1},{id:'4',name:'Slot Backup',slot:'NB',rank:2}],starters:[]};
+ const w={recentGamesObserved:4,recentGamesEligible:5,recentMeanShare:.8,teamOutcomeContrast:{metrics:{recYds:{baseline:6,lowShare:8,highShare:4,lowN:60,highN:60,lowGames:3,highGames:3}}}};
+ const cv=(id,y)=>({id,windows:{season:{sampleAdequate:true,targets:25,games:6,yardsPerTarget:y,completionRate:.6}}});
+ const e={observedAt:at,opponent:{defensiveWorkload:{'1':w,'2':{recentGamesObserved:4,recentMeanShare:.35},'3':w},defenders:[cv('1',5),cv('2',8)]}};
+ const x=F.personnelImpact(p,opp,e,now,kickoff);
+ assert.equal(x.changes.find(c=>c.original.id==='1').replacement.id,'2');
+ assert.equal(x.changes.find(c=>c.original.id==='1').coverageDelta.yardsPerTarget,3);
+ assert.equal(x.changes.find(c=>c.original.id==='3').confirmedOut,false);
+ assert.equal(x.contrast.defenderId,'1');
+ assert.equal(F.personnelImpact(p,{...opp,players:[{id:'1',status:'Questionable'}]},e,now,kickoff).contrast,null);
+ assert.equal(F.personnelImpact(p,{...opp,statusFetchedAt:new Date(now-7200000).toISOString()},e,now,kickoff),null);
+ assert.equal(F.personnelImpact(p,{...opp,defensiveDepth:[...opp.defensiveDepth,{id:'5',name:'Other',slot:'LCB',rank:2}]},e,now,kickoff).changes.find(c=>c.original.id==='1').replacement,null);
+});
