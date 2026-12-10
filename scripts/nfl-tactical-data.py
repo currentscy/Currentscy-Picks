@@ -156,7 +156,10 @@ def main():
     prior_pbp=get('Prior PBP',f'pbp/play_by_play_{season-1}.csv.gz')
     snaps=get('PFR snap counts',f'snap_counts/snap_counts_{season}.csv')
     rushing=get('PFR advanced rushing',f'pfr_advstats/advstats_week_rush_{season}.csv')
+    # The documented combined CSV can be absent; try the season-specific
+    # naming used by the upstream NGS data releases, then fail closed.
     ngs=get('NFL NGS rushing','nextgen_stats/ngs_rushing.csv')
+    if not ngs:ngs=get('NFL NGS rushing seasonal',f'nextgen_stats/ngs_{season}_rushing.csv')
     ngs=[r for r in ngs if number(r.get('season'))==season and r.get('season_type')=='REG' and (number(r.get('week')) or 0)>0]
     # Optional authorized, dated team-level export; no scraping past access controls.
     import os
