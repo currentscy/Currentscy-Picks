@@ -132,6 +132,15 @@ function situationTrial(p,sport,context){
  if(![context.projectedMean,base,trial].every(finite)||base<=0)return null;
  return {policy:'situational-defense-shadow-v1',status:'paired_shadow',active:false,condition:q.condition,baselineRate:q.baseline,matchupRate:q.matchup,playerN:q.playerN,defenseN:q.defenseN,minCellN:q.minCellN,baselineMean:context.projectedMean,trialMean:context.projectedMean*trial/base,blend,evidenceObservedAt:q.evidenceObservedAt||null,assumption:'Observed player situational mix; fixed opportunities; no predicted future score or clock; independent research only'};
 }
+function coachingTrial(p,sport,context){
+ const q=p.coachingSignal,v=q?.defense?.halftime?.[p.metric];
+ if(sport!=='nfl'||!context||!['passYds','passCmp','recYds','receptions','rushYds'].includes(p.metric)||!v||![v.before,v.after,v.games,v.matchedN].every(finite)||v.before<=0||v.after<0||v.games<3||v.matchedN<20)return null;
+ if(['passCmp','receptions'].includes(p.metric)&&[v.before,v.after].some(x=>x>1))return null;
+ const effect=clamp((v.after/v.before-1)*.5,-.10,.10),blend=.5*Math.min(v.games/(v.games+8),v.matchedN/(v.matchedN+60));
+ const base=1+context.opponent+context.workload+context.script,trial=base+effect*blend;
+ if(![base,trial,context.projectedMean].every(finite)||base<=0||trial<=0)return null;
+ return {policy:'coaching-adjustments-shadow-v1',status:'paired_shadow',active:false,before:v.before,after:v.after,games:v.games,matchedN:v.matchedN,baselineMean:context.projectedMean,trialMean:context.projectedMean*trial/base,blend,evidenceObservedAt:q.evidenceObservedAt||null,assumption:'Matched halftime team-unit efficiency contrast; fixed opportunity and half-game assumption; not causal, not a confirmed coordinator call; independent shadow'};
+}
 function histories(p){
  const out=new Map(),dups=new Set(),line=p.threshold??p.line,direction=p.direction||'over';
  // Match the same threshold used by evaluate, rank and the immutable board key.
@@ -193,7 +202,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   const context=evaluate(p,sport);if(!context)continue;const selectionQuality=quality(p,context);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
-  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,coverageTrial:coverageTrial(p,sport,context),qbTrial:qbTrial(p,sport,context),pocketTrial:pocketTrial(p,sport,context),runTrial:runTrial(p,sport,context),schemeTrial:schemeTrial(p,sport,context),targetAreaTrial:targetAreaTrial(p,sport,context),personnelTrial:personnelTrial(p,sport,context),situationTrial:situationTrial(p,sport,context),tactical:tacticalContext(p,p.tacticalEvidence)});
+  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,coverageTrial:coverageTrial(p,sport,context),qbTrial:qbTrial(p,sport,context),pocketTrial:pocketTrial(p,sport,context),runTrial:runTrial(p,sport,context),schemeTrial:schemeTrial(p,sport,context),targetAreaTrial:targetAreaTrial(p,sport,context),personnelTrial:personnelTrial(p,sport,context),situationTrial:situationTrial(p,sport,context),coachingTrial:coachingTrial(p,sport,context),tactical:tacticalContext(p,p.tacticalEvidence)});
  }
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
  const ordering=x=>x.confidence*(selectionPolicy==='stress-quality-1.05-v1'&&x.selectionQuality?.stressRate>=.9?1.05:1);
@@ -214,6 +223,7 @@ function summary(p){
  if(p.context){const c=p.context,sg=p.direction==='under'?-1:1;out.push('Context-adjusted production: '+f(c.projectedMean)+' · '+c.adjustedHits+'/'+c.sample+' historical outcomes still meet this line after adjustments');out.push('Opponent positional production vs two-team sample: '+(100*(c.opRatio-1)).toFixed(0)+'% · '+(sg*c.opponent>0?'supports this direction':sg*c.opponent<0?'works against this direction':'neutral'));out.push('Recent workload vs sample: '+(100*(c.workRatio-1)).toFixed(0)+'% · '+c.scriptText);}
  if(p.receivingTracking?.metrics){const v=p.receivingTracking.metrics,labels={cushion:'cushion',separation:'separation',targetDepth:'target depth',yac:'YAC',expectedYac:'expected YAC',yacAboveExpected:'YAC above expected'};const stats=Object.entries(labels).filter(([k])=>finite(v[k]?.value)).map(([k,l])=>l+' '+f(v[k].value)+' yd ('+v[k].n+' '+v[k].denominator+')');if(stats.length)out.push('NGS receiver tracking (qualified weekly samples; not assigned coverage): '+stats.join('; '))}
  if(p.coverageTrends?.metrics){const v=p.coverageTrends.metrics,labels={manRate:'man',zoneRate:'zone',pressRate:'press',singleHighRate:'single-high',splitSafetyRate:'split-safety',coverZeroRate:'Cover 0'};out.push('Opponent NFL Trends (team context only): '+Object.entries(labels).filter(([k])=>finite(v[k])).map(([k,l])=>l+' '+Math.round(v[k]*100)+'%').join('; '))}
+ if(p.coachingSignal){const c=p.coachingSignal.defense,v=c?.halftime?.epa,e=c?.earlyFailureResponse?.epa,h=c?.halftimeFailureResponse?.epa;if(v)out.push('Opponent halftime response: offensive EPA/play '+f(v.before)+' → '+f(v.after)+' ('+v.games+' matched games; team association)');if(e)out.push('After unsuccessful first quarter: opponent offensive EPA/play '+f(e.before)+' → '+f(e.after)+' ('+e.games+' games)');if(h)out.push('After unsuccessful first half: opponent offensive EPA/play '+f(h.before)+' → '+f(h.after)+' ('+h.games+' games)');if(c?.reportedDefensiveCoordinator)out.push('Reported defensive coordinator: '+c.reportedDefensiveCoordinator+'; historical play-caller unverified');if(p.coachingTrial)out.push('Coaching adjustment shadow: '+f(p.coachingTrial.baselineMean)+' → '+f(p.coachingTrial.trialMean)+'; official forecast unchanged');}
  if(p.situationSignal){const q=p.situationSignal,v=q.context||{},rate=x=>finite(x?.value)?Math.round(x.value*100)+'%':'unavailable';
   if(v.thirdDown)out.push('Opponent third down: '+rate(v.thirdDown.firstDown)+' first down/TD per valid scrimmage play ('+v.thirdDown.plays+' plays)');
   if(v.redZone)out.push('Opponent red zone: '+rate(v.redZone.offensiveTd)+' offensive TD per scrimmage play ('+v.redZone.plays+' plays); not per drive');
@@ -256,5 +266,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,evaluate,coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,evaluate,coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,coachingTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);

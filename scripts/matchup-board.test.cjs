@@ -28,3 +28,14 @@ test('rolling NFL tactical evidence rejects stale, mismatched and post-kickoff o
  assert.ok(board.legs[0].reason.some(x=>x.includes('NGS receiver tracking')));
  assert.equal(board.legs[0].matchupInputs,undefined);
 });
+
+
+test('Phase 8 coaching challenger is independent, sample gated and archived',()=>{
+ const base={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:Array(10).fill(8),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true}};
+ const signal={defense:{games:4,halftime:{recYds:{before:10,after:5,games:4,matchedN:40},epa:{before:.3,after:-.1,games:4,matchedN:40}}},evidenceObservedAt:new Date(now-3600000).toISOString()};
+ const a=P.rank({sport:'nfl',gameId:g.id,candidates:[base]}),b=P.rank({sport:'nfl',gameId:g.id,candidates:[{...base,coachingSignal:signal}]});
+ assert.equal(a.legs[0].confidence,b.legs[0].confidence);assert.equal(b.legs[0].coachingTrial.active,false);assert.ok(b.legs[0].coachingTrial.trialMean<b.legs[0].coachingTrial.baselineMean);
+ assert.equal(P.coachingTrial({...base,coachingSignal:{defense:{halftime:{recYds:{before:10,after:5,games:2,matchedN:40}}}}},'nfl',b.legs[0].context),null);
+ const board=A.archive('nfl',g,b,now);assert.equal(board.legs[0].coachingTrial.policy,'coaching-adjustments-shadow-v1');
+ assert.equal(board.legs[0].coachingEvidence.defense.games,4);
+});

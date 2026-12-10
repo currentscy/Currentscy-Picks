@@ -884,6 +884,71 @@ def portable_staff(abbr,coach,season,oldrows,oldchart):
             elif key=='headPriorDefense':out['headCoachDefensivePrior']=c
     if entry.get('priorOffense'):out['offensivePriorRole']=entry['priorOffense']
     return out
+def coaching_adjustments(rows,chart,part,abbr,opp,coach,lineage,kickoff):
+    """Observed unit response; score/down matched within games, never causal coaching attribution."""
+    staff=(lineage or {}).get('staff') or {}
+    # A current staff directory cannot identify the staff in historical games.
+    reported=staff.get('reportedAsOf')
+    if not reported or not kickoff or reported>=str(kickoff)[:10]:staff={}
+    grouped=defaultdict(list)
+    for r in rows:
+        if not valid(r) or team(r.get('defteam'))!=abbr or not present(coach) or coach_name(r,abbr)!=coach:continue
+        if not kickoff or not r.get('game_date') or r['game_date']>=str(kickoff)[:10]:continue
+        q=num(r.get('qtr'));d=num(r.get('down'));m=num(r.get('score_differential'));dist=num(r.get('ydstogo'))
+        if q not in (1,2,3,4) or d not in (1,2,3,4) or m is None or dist is None or dist<0:continue
+        if abs(m)>16:continue
+        x=chart.get((r.get('game_id'),num(r.get('play_id')))) or {}
+        p=part.get((r.get('game_id'),num(r.get('play_id')))) or {}
+        drop=bit(r.get('qb_dropback'));attempt=bit(r.get('pass_attempt'))==1 and bit(r.get('sack'))!=1
+        rush=bit(r.get('rush_attempt'))==1 and bit(r.get('qb_scramble'))!=1
+        comp=bit(r.get('complete_pass')) if attempt else 0 if bit(r.get('sack'))==1 else None
+        y=0 if comp==0 else num(r.get('passing_yards')) if comp==1 else None
+        target=attempt and present(r.get('receiver_player_id'))
+        bl=num(x.get('n_blitzers'));box=num(x.get('n_defense_box'))
+        shell=p.get('defense_coverage_type')
+        cell=('close' if abs(m)<=8 else 'offenseAhead' if m>8 else 'offenseBehind','early' if d<=2 else 'late','short' if dist<=3 else 'long')
+        grouped[r['game_id']].append({'q':q,'cell':cell,'opp':team(r.get('posteam')),'epa':num(r.get('epa')),'success':bit(r.get('success')),'dropback':drop,'blitz':int(bl>0) if drop==1 and bl is not None and 0<=bl<=11 else None,'box':box if box is not None and 0<=box<=11 else None,'shell':shell if drop==1 and present(shell) else None,'passYds':y,'passCmp':comp,'recYds':y if target else None,'receptions':comp if target else None,'rushYds':num(r.get('rushing_yards')) if rush else None})
+    fields=('epa','success','dropback','blitz','box','passYds','passCmp','recYds','receptions','rushYds')
+    def summarize(plays):
+        out={}
+        for k in fields:
+            v=[p[k] for p in plays if p[k] is not None]
+            if len(v)>=12:out[k]={'value':mean(v),'n':len(v)}
+        shells=Counter(p['shell'] for p in plays if p['shell'])
+        if sum(shells.values())>=12:out['coverageShells']={'counts':dict(shells),'n':sum(shells.values())}
+        return out
+    def paired(before,after,failed=False):
+        pairs=defaultdict(list);shell_changes=[]
+        for game,plays in grouped.items():
+            a=[p for p in plays if p['q'] in before];b=[p for p in plays if p['q'] in after]
+            ep=[p['epa'] for p in a if p['epa'] is not None]
+            if len(ep)<10 or len(b)<10 or failed and mean(ep)<=.15:continue
+            for k in fields:
+                cells=[]
+                for c in set(p['cell'] for p in a)&set(p['cell'] for p in b):
+                    av=[p[k] for p in a if p['cell']==c and p[k] is not None];bv=[p[k] for p in b if p['cell']==c and p[k] is not None]
+                    if len(av)>=3 and len(bv)>=3:cells.append((mean(av),mean(bv),min(len(av),len(bv))))
+                n=sum(c[2] for c in cells)
+                if n>=5:pairs[k].append((sum(x*w for x,y,w in cells)/n,sum(y*w for x,y,w in cells)/n,n))
+            sa=Counter(p['shell'] for p in a if p['shell']);sb=Counter(p['shell'] for p in b if p['shell'])
+            na=sum(sa.values());nb=sum(sb.values())
+            if min(na,nb)>=8:shell_changes.append(sum(abs(sa[k]/na-sb[k]/nb) for k in sa.keys()|sb.keys())/2)
+        out={}
+        for k,v in pairs.items():
+            if len(v)>=3:out[k]={'before':mean(x for x,y,n in v),'after':mean(y for x,y,n in v),'games':len(v),'matchedN':sum(n for x,y,n in v)}
+        if len(shell_changes)>=3:out['coverageMixShift']={'value':mean(shell_changes),'games':len(shell_changes),'scope':'unmatched charted shell distribution change; not a confirmed call change'}
+        return out
+    allplays=[p for plays in grouped.values() for p in plays]
+    by_style=defaultdict(list);style_games=Counter()
+    for plays in grouped.values():
+        early=[p['dropback'] for p in plays if p['q']<=2 and p['dropback'] is not None]
+        if len(early)<15:continue
+        style='passHeavy' if mean(early)>=.65 else 'runHeavy' if mean(early)<=.45 else 'balanced'
+        by_style[style].extend(plays);style_games[style]+=1
+    direct=[p for p in allplays if p['opp']==opp]
+    direct_games=sum(any(p['opp']==opp for p in v) for v in grouped.values())
+    return {'schemaVersion':1,'games':len(grouped),'headCoach':coach if present(coach) else None,'reportedDefensiveCoordinator':staff.get('defense'),'staffSource':staff.get('source'),'staffReportedAsOf':staff.get('reportedAsOf'),'attribution':'team under latest observed head coach; coordinator tenure and defensive play-caller not independently verified','baseline':summarize(allplays),'halftime':paired((1,2),(3,4)),'earlyFailureResponse':paired((1,),(2,),True),'halftimeFailureResponse':paired((1,2),(3,4),True),'opponentStyles':{k:{'games':style_games[k],'metrics':summarize(v)} for k,v in by_style.items() if style_games[k]>=3},'directOpponent':{'games':direct_games,'metrics':summarize(direct)} if direct_games else None,'scope':'Observed score/down/distance matched unit changes; failures defined by initial offensive EPA/play > 0.15; no causal coach effect or exact game plan claim'}
+
 def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=(),rushing=(),ngs=(),scheme_export=None,receiving=()):
     ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
     raw=defaultdict(list)
@@ -935,6 +1000,8 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            coaching_rows=[r for gid in season_ids|set(gids) for r in clean[gid] if team(r.get('defteam'))==abbr]
+            out[side]['coachingAdjustments']=coaching_adjustments(coaching_rows,chart,part,abbr,opp,coach,lineage,f.get('kickoff'))
             out[side]['schemeContext']=verified_scheme_context(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
             out[side]['coverageTrends']=verified_coverage_trends(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
             out[side]['receivingTracking']=receiving_tracking_profiles(receiving,players,set(gids),abbr,season)

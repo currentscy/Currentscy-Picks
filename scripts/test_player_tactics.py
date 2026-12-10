@@ -414,3 +414,23 @@ class TestRedZoneDrives(unittest.TestCase):
     rows.append(dict(rows[0],fixed_drive_result='Punt'))
     self.assertEqual(M.red_zone_drive_summary(rows)['drives'],11)
     self.assertIsNone(M.red_zone_drive_summary(rows[:6]))
+
+
+class TestCoachingAdjustments(unittest.TestCase):
+ def test_paired_response_and_temporal_guard(self):
+    rows=[];chart={};part={}
+    for g in range(4):
+        for q in range(1,5):
+            for i in range(12):
+                r=dict(game_id=str(g),game_date='2026-11-01',play_id=str(q*100+i),play_type='pass',defteam='BAL',posteam='PIT',home_team='BAL',home_coach='Coach',qtr=str(q),down='1',ydstogo='10',score_differential='0',qb_dropback='1',pass_attempt='1',complete_pass='1',passing_yards='10' if q==1 else '4',receiver_player_id='r',epa='.3' if q==1 else '-.1')
+                rows.append(r);chart[(str(g),float(r['play_id']))]={'n_blitzers':'1' if q>1 else '0'}
+    rows.append(dict(rows[0],game_id='future',game_date='2026-12-20'))
+    x=M.coaching_adjustments(rows,chart,part,'BAL','PIT','Coach',{},'2026-12-10')
+    self.assertEqual(x['games'],4)
+    self.assertEqual(x['earlyFailureResponse']['passYds']['before'],10)
+    self.assertEqual(x['earlyFailureResponse']['passYds']['after'],4)
+    self.assertEqual(x['earlyFailureResponse']['blitz']['after'],1)
+    self.assertEqual(x['directOpponent']['games'],4)
+    self.assertEqual(x['opponentStyles']['passHeavy']['games'],4)
+    self.assertEqual(M.coaching_adjustments(rows,{}, {},'BAL','PIT','Other',{},'2026-12-10')['games'],0)
+    self.assertEqual(M.coaching_adjustments(rows[:48],{}, {},'BAL','PIT','Coach',{},'2026-12-10')['halftime'],{})
