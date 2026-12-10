@@ -111,3 +111,13 @@ test('target area fallback remains a bounded independent shadow',()=>{
  assert.equal(P.targetAreaTrial(p,'nba',baseline.context),null);
  assert.equal(P.targetAreaTrial({...p,targetAreaSignal:{...p.targetAreaSignal,minCellN:2}},'nfl',baseline.context),null);
 });
+
+
+test('Phase 6 personnel trial is independent and requires sufficient observed team outcomes',()=>{
+ const p={...base,position:'WR',metric:'recYds',defensivePersonnel:{contrast:{defenderId:'1',defenderName:'Corner',baseline:6,lowShare:8,highShare:4,lowN:60,highN:60,lowGames:3,highGames:3}}};
+ const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,defensivePersonnel:null}]}).legs[0];
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
+ assert.equal(a.confidence,baseline.confidence);assert.ok(a.personnelTrial.trialMean>a.personnelTrial.baselineMean);assert.equal(a.personnelTrial.active,false);
+ assert.equal(P.personnelTrial(p,'nba',baseline.context),null);
+ assert.equal(P.personnelTrial({...p,defensivePersonnel:{contrast:{...p.defensivePersonnel.contrast,lowGames:1}}},'nfl',baseline.context),null);
+});
