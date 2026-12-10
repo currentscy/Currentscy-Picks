@@ -65,3 +65,14 @@ test('compact QB target mix affects only shadow and requires real evidence',()=>
  assert.equal(P.qbTrial({...base,qbMatchupSignal:{...q,targets:1}},'nfl',baseline.context),null);
  assert.equal(P.qbTrial({...base,qbMatchupSignal:q},'nba',baseline.context),null);
 });
+
+
+test('Phase 3 pass protection trial is bounded and does not change official picks',()=>{
+ const p={...base,position:'QB',metric:'passYds',pocketMatchupSignal:{condition:'pressure',qbRate:.25,opponentRate:.5,qbSample:100,opponentSample:100,highSample:25,lowSample:75,baselinePerOpportunity:8,matchupPerOpportunity:5,offenseSackRate:.05,defenseSackRate:.1,highRelease:null,lowRelease:2.5,highTimingN:0,lowTimingN:30}};
+ const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,pocketMatchupSignal:null}]}).legs[0];
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
+ assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
+ assert.ok(a.pocketTrial.trialMean<a.pocketTrial.baselineMean);assert.equal(a.pocketTrial.active,false);assert.equal(a.pocketTrial.highRelease,null);
+ assert.equal(P.pocketTrial({...p,pocketMatchupSignal:{...p.pocketMatchupSignal,highSample:5}},'nfl',baseline.context),null);
+ assert.equal(P.pocketTrial(p,'nba',baseline.context),null);
+});
