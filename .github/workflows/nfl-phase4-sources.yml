@@ -43,3 +43,6 @@ jobs:
               except Exception as e:
                   print(json.dumps({'source':name,'status':'unavailable','reason':str(e)[:160]}))
           PY
+
+      - name: Check remaining public blocking sources
+        run: python3 scripts/nfl-blocking-source-audit.py
