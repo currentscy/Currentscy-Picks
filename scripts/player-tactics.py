@@ -851,6 +851,53 @@ def hybrid_te_context(prior,current,abbr,coach,lineage,own_tendencies,old_pbp,ol
         out[pid]={**h,'currentTeam':abbr,'teamChanged':h['team']!=abbr,'coachingContinuity':continuity,'currentSnapShare':q['recentShare'],'usageDrift':abs(q['recentShare']-h['overallPresence']),'schemeDrift':drift,'source':'Prior nflverse participation and current PFR snaps / FTN charting','currentChartingMetrics':len(drift),'scope':'Supplemental historical on-field role; not measured current routes or blocks'}
     return out
 
+def offensive_scheme_evidence(rows,chart,part,ids):
+    """Observed own-offense play-type mix and individual production, not defensive exposure.
+    Match each player's opportunity to a known scheme flag; do not zero-fill unknown flags.
+    Compare recent two team games to the previous three with the same head coach."""
+    dates={r.get('game_id'):r.get('game_date') for r in rows if valid(r) and present(r.get('game_date')) and present(r.get('game_id'))}
+    ordered=sorted(dates,key=lambda g:(dates[g],g),reverse=True)[:5]
+    if len(ordered)!=5:return {}
+    recent=set(ordered[:2]);prior=set(ordered[2:]);buckets=defaultdict(list)
+    for r in rows:
+        g=r.get('game_id')
+        if g not in recent|prior or not valid(r) or bit(r.get('qb_scramble'))==1:continue
+        x=chart.get((g,num(r.get('play_id')))) or {};p=part.get((g,num(r.get('play_id')))) or {}
+        passing=bit(r.get('pass_attempt'))==1 and bit(r.get('sack'))!=1
+        rushing=bit(r.get('rush_attempt'))==1 and bit(r.get('qb_dropback'))==0
+        flags={'shotgun':bit(r.get('shotgun')),'motion':bit(x.get('is_motion')),'rpo':bit(x.get('is_rpo')),'noHuddle':bit(x.get('is_no_huddle'))}
+        if passing:flags.update({'playAction':bit(x.get('is_play_action')),'screen':bit(x.get('is_screen_pass'))})
+        personnel=re.findall(r'(\d+)\s*(RB|TE|WR)',str(p.get('offense_personnel') or '').upper())
+        counts={k:int(n) for n,k in personnel}
+        if len(personnel)==3 and len(counts)==3 and sum(counts.values())==5:
+            flags['multipleTE']=int(counts['TE']>=2)
+            flags['elevenPersonnel']=int(counts=={'RB':1,'TE':1,'WR':3})
+        opportunities=[]
+        if passing:
+            comp=bit(r.get('complete_pass'));y=0 if comp==0 else num(r.get('passing_yards')) if comp==1 else None
+            rec=0 if comp==0 else num(r.get('receiving_yards')) if comp==1 else None
+            opportunities=[(r.get('passer_player_id'),'passYds',y),(r.get('passer_player_id'),'passCmp',comp),(r.get('receiver_player_id'),'recYds',rec),(r.get('receiver_player_id'),'receptions',comp)]
+        elif rushing:opportunities=[(r.get('rusher_player_id'),'rushYds',num(r.get('rushing_yards')))]
+        for gsis,metric,y in opportunities:
+            if gsis not in ids or y is None:continue
+            for kind,flag in flags.items():
+                buckets[(ids[gsis][0],metric,kind)].append((g,flag,y))
+    output=defaultdict(dict)
+    for (pid,metric,kind),v in buckets.items():
+        known=[x for x in v if x[1] in (0,1)]
+        if len(known)<40 or len(known)/len(v)<.8:continue
+        new=[x for x in known if x[0] in recent];old=[x for x in known if x[0] in prior]
+        on=[x for x in known if x[1]==1];off=[x for x in known if x[1]==0]
+        if min(len(new),len(old),len(on),len(off))<12 or len({x[0] for x in new})!=2 or len({x[0] for x in old})!=3 or min(len({x[0] for x in on}),len({x[0] for x in off}))<2:continue
+        baseline=mean(x[2] for x in known)
+        if baseline<=0:continue
+        recent_rate=mean(x[1] for x in new);baseline_rate=mean(x[1] for x in known)
+        on_rate=mean(x[2] for x in on);off_rate=mean(x[2] for x in off)
+        projected=recent_rate*on_rate+(1-recent_rate)*off_rate
+        v={'condition':kind,'baseline':baseline,'projected':projected,'baselineRate':baseline_rate,'recentRate':recent_rate,'onMean':on_rate,'offMean':off_rate,'knownN':len(known),'eligibleN':len(v),'recentN':len(new),'priorN':len(old),'onN':len(on),'offN':len(off),'games':5,'recentGames':2,'priorGames':3,'source':'nflverse PBP / FTN weekly charting / optional current participation','scope':'Observed own scheme mix on player opportunities; fixed opportunity count; no causal or route assignment claim'}
+        output[pid].setdefault(metric,{})[kind]=v
+    return dict(output)
+
 def offensive_line_evidence(snaps,players,own,chart,gids,abbr):
     """Game-level line participation and unit production, never individual grades.
     Keep a compact five-game window, exact IDs, and explicit play denominators."""
@@ -1135,6 +1182,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
             out[side]['offensiveParticipation']=offensive_participation(snaps,players,own,part,set(gids),abbr)
             out[side]['offensiveLine']=offensive_line_evidence(snaps,players,own,chart,set(gids),abbr)
+            out[side]['offensiveScheme']=offensive_scheme_evidence(own_coach,chart,part,ids)
             out[side]['historicalTeParticipation']=hybrid_te_context(historical_roles,out[side]['offensiveParticipation'],abbr,coach,lineage,out[side]['offensiveTendencies'],old_pbp,prior_ftn_chart,season)
             out[side]['defensiveWorkload']=defensive_workload(snaps,players,{gid:clean[gid] for gid in season_ids|set(gids)},set(gids),abbr,f.get('kickoff'))
             profiles=out[side]['frontProfiles']
