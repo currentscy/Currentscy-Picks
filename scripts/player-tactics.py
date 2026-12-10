@@ -111,23 +111,42 @@ def defensive_events(rows,ids,opponent):
         for d in defenders:
             if d in ids:events[ids[rec][0]][ids[d]]+=1
     return {p:[{'defenderId':d[0],'name':d[1],'events':n} for d,n in c.most_common(8)] for p,c in events.items()}
-def defender_profiles(rows,players,game_ids,abbr):
+def defender_profiles(rows,players,game_ids,abbr,season_game_ids=None):
+    """PFR charted coverage by exact player/team/game, with explicit sample windows.
+    Never manufacture a zero or use a different team as a fallback.
+    """
     pfr=defaultdict(set)
     for p in players:
         if present(p.get('pfr_id')) and present(p.get('gsis_id')):pfr[p['pfr_id']].add(p['gsis_id'])
-    ids=identities(players);b=defaultdict(list);seen=set()
+    ids=identities(players)
+    recent=sorted(set(game_ids),reverse=True)
+    season_ids=set(season_game_ids if season_game_ids is not None else recent)|set(recent)
+    groups=defaultdict(set)
     for r in rows:
-        gid=r.get('game_id');pid=r.get('pfr_player_id');gs=pfr.get(pid,set())
-        if gid not in game_ids or team(r.get('team'))!=abbr or len(gs)!=1:continue
+        gid=r.get('game_id');gs=pfr.get(r.get('pfr_player_id'),set())
+        if gid not in season_ids or team(r.get('team'))!=abbr or len(gs)!=1:continue
         gs=next(iter(gs))
         if gs not in ids:continue
-        key=(gid,gs)
-        if key in seen:continue
-        seen.add(key)
         targets=num(r.get('def_targets'));comps=num(r.get('def_completions_allowed'));yards=num(r.get('def_yards_allowed'))
-        if targets is None or comps is None or yards is None or not 0<=comps<=targets:continue
-        b[ids[gs]].append((targets,comps,yards))
-    return [{'id':p[0],'name':p[1],'games':len(v),'targets':sum(x[0] for x in v),'completions':sum(x[1] for x in v),'yards':sum(x[2] for x in v),'yardsPerTarget':sum(x[2] for x in v)/sum(x[0] for x in v)} for p,v in b.items() if len(v)>=3 and sum(x[0] for x in v)>=8]
+        if targets is None or comps is None or yards is None or not 0<=comps<=targets or targets%1 or comps%1:continue
+        if targets==0 and (comps!=0 or yards!=0):continue
+        groups[(ids[gs],gid)].add((targets,comps,yards))
+    b=defaultdict(dict)
+    for (pid,gid),values in groups.items():
+        if len(values)==1:b[pid][gid]=next(iter(values))
+    def window(games,allowed):
+        v=[x for gid,x in games.items() if gid in allowed]
+        targets=sum(x[0] for x in v);comps=sum(x[1] for x in v);yards=sum(x[2] for x in v)
+        return {'games':len(v),'targets':targets,'completions':comps,'yards':yards,'yardsPerTarget':yards/targets if targets>0 else None,'completionRate':comps/targets if targets>0 else None,'sampleAdequate':len(v)>=3 and targets>=8}
+    result=[]
+    for p,games in sorted(b.items()):
+        windows={'last3':window(games,set(recent[:3])),'last5':window(games,set(recent[:5])),'season':window(games,season_ids)}
+        preferred=next((k for k in ('last5','season','last3') if windows[k]['sampleAdequate']),None)
+        preferred=preferred or next((k for k in ('season','last5','last3') if windows[k]['targets']>0),None)
+        if preferred is None:continue
+        v=windows[preferred]
+        result.append({'id':p[0],'name':p[1],**v,'profileWindow':preferred,'windows':windows,'source':'PFR defensive charting via nflverse','status':'adequate_sample' if v['sampleAdequate'] else 'limited_sample'})
+    return result
 def coach_name(row,abbr):
     return row.get('home_coach') if team(row.get('home_team'))==abbr else row.get('away_coach')
 def portable_staff(abbr,coach,season,oldrows,oldchart):
@@ -161,6 +180,19 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
         index[(r.get('game_date'),team(r.get('away_team')),team(r.get('home_team')))].append(gid)
         c=Counter(r.get('play_id') for r in rows)
         clean[gid]=[r for r in rows if r.get('play_id') and c[r['play_id']]==1 and valid(r)]
+    # Past-day regular-season provider games only; same-day games cannot enter the
+    # wider window until the next UTC-independent calendar date. Recent verified
+    # ESPN-matched games remain eligible immediately.
+    from datetime import datetime, timezone
+    cutoff=datetime.now(timezone.utc).date().isoformat()
+    season_by_team=defaultdict(set)
+    for gid,plays in raw.items():
+        r=plays[0];day=str(r.get('game_date') or '')
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day) or day>=cutoff or r.get('season_type') not in ('REG',None,''):continue
+        # A final play or end-of-game marker prevents partial-game season inputs.
+        if not any((num(x.get('game_seconds_remaining'))==0 and (num(x.get('qtr')) or 0)>=4) or re.search(r'\bEND GAME\b',str(x.get('desc') or ''),re.I) for x in plays):continue
+        for ab in (team(r.get('away_team')),team(r.get('home_team'))):
+            if ab:season_by_team[ab].add(gid)
     oldby=defaultdict(list)
     for r in old_pbp:
         if valid(r):oldby[team(r.get('defteam'))].append(r)
@@ -182,6 +214,6 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             latest=max(own,key=lambda r:r.get('game_date',''),default={});coach=latest.get('home_coach') if team(latest.get('home_team'))==abbr else latest.get('away_coach')
             own_coach=[r for r in own if (r.get('home_coach') if team(r.get('home_team'))==abbr else r.get('away_coach'))==coach] if present(coach) else own
             coverage_current=coverage(against,part,season,season);lineage=portable_staff(abbr,coach,season,old_pbp,oldchart)
-            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_by_team[abbr]),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
         result[f['id']]=out
     return result
