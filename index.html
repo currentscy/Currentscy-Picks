@@ -449,7 +449,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/factor-policy.js?v=1"></script>
 <script src="./ai-core/production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=offense-phase1"></script>
-<script src="./ai-core/ncaa-offense.js?v=sdv1"></script>
+<script src="./ai-core/ncaa-offense.js?v=official1"></script>
 <script src="./ai-core/soccer-production-learning.js?v=factor-policy-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script>
 <script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ufc-factor-learning.js?v=467"></script>
@@ -655,6 +655,7 @@ async function buildForecasts(id,games,loadToken=0){
  const historyAdapter=adapters[id],trendKey=id==='soccer'?'soccer:'+soccerLeague:id;
  const learning=window.CurrentscyProductionLearning;let learningPolicy=window.CURRENTSCY_PRODUCTION_POLICY||null;if(learning?.supported(id)&&typeof window.document!=='undefined'){try{learningPolicy=await evidenceJSON('./research-ledger/stabilization/production-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){learningPolicy=null}}
  const ncaaLearning=window.CurrentscyNCAAProductionLearning;let ncaaPolicy=window.CURRENTSCY_NCAA_LEARNING_POLICY||null;if(id==='ncaa'&&ncaaLearning&&typeof window.document!=='undefined'){try{ncaaPolicy=await evidenceJSON('./research-ledger/stabilization/ncaa-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaPolicy=null}}
+ let ncaaOfficial=window.CURRENTSCY_NCAA_OFFICIAL||null;if(id==='ncaa'&&typeof window.document!=='undefined'){try{ncaaOfficial=await evidenceJSON('./research-ledger/ncaa/official-stats.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaOfficial=null}}
  let ncaaSdv=window.CURRENTSCY_NCAA_SDV||null;if(id==='ncaa'&&typeof window.document!=='undefined'){try{ncaaSdv=await evidenceJSON('./research-ledger/ncaa/sportsdataverse.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaSdv=null}}
  let ncaaQbFeedback=window.CURRENTSCY_NCAA_QB_FEEDBACK||null;if(id==='ncaa'&&typeof window.document!=='undefined'){try{ncaaQbFeedback=await evidenceJSON('./research-ledger/ncaa/qb-feedback.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaQbFeedback=null}}
  const soccerLearning=window.CurrentscySoccerProductionLearning;let soccerPolicy=window.CURRENTSCY_SOCCER_LEARNING_POLICY||null;if(id==='soccer'&&soccerLearning&&typeof window.document!=='undefined'){try{soccerPolicy=await evidenceJSON('./research-ledger/stabilization/soccer-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){soccerPolicy=null}}
@@ -707,7 +708,7 @@ async function buildForecasts(id,games,loadToken=0){
   const rows=await Promise.all(recent.map(async x=>{
    if(!driveCache.has(x.id))driveCache.set(x.id,(async()=>{try{
     const res=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+historyAdapter+'/summary?event='+encodeURIComponent(x.id),{signal:AbortSignal.timeout(12000)});
-    if(!res.ok)return null;const summary=await res.json();if(id==='ncaa'&&window.CurrentscyNCAAOffense){const evidence=window.CurrentscyNCAAOffense.historical(x,summary,Date.now());if(evidence)ncaaOffenseHistory.set(x.id,evidence);}if(id==='nfl'&&window.CurrentscyScore453){const rows=window.CurrentscyScore453.drives(summary,x);for(const [key,row] of Object.entries(rows||{})){const prior=driveResearch.get(key)||[];if(!prior.some(z=>z.gameId===row.gameId))prior.push(row);driveResearch.set(key,prior)}}return window.CurrentscyEvents.footballGame(summary,x);
+    if(!res.ok)return null;const summary=await res.json();if(id==='ncaa'&&window.CurrentscyNCAAOffense){const evidence=window.CurrentscyNCAAOffense.historical(x,summary,Date.now(),ncaaOfficial);if(evidence)ncaaOffenseHistory.set(x.id,evidence);}if(id==='nfl'&&window.CurrentscyScore453){const rows=window.CurrentscyScore453.drives(summary,x);for(const [key,row] of Object.entries(rows||{})){const prior=driveResearch.get(key)||[];if(!prior.some(z=>z.gameId===row.gameId))prior.push(row);driveResearch.set(key,prior)}}return window.CurrentscyEvents.footballGame(summary,x);
    }catch(_){return null}})());
    return (await driveCache.get(x.id))?.[String(team)];
   }));

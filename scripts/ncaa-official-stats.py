@@ -1,0 +1,134 @@
+"""NCAA-origin statistics through SportsDataverse's public CC BY releases.
+Do not scrape NCAA, publish raw boxes, or assume NCAA IDs equal ESPN IDs.
+"""
+import datetime as dt, json, pathlib, re, tempfile, importlib.util
+from collections import defaultdict
+spec=importlib.util.spec_from_file_location("sdv",pathlib.Path(__file__).with_name("ncaa-sportsdataverse.py"))
+S=importlib.util.module_from_spec(spec);spec.loader.exec_module(S)
+UTC=S.UTC
+VERSION="ncaa-official-stats-v1"
+CREDIT="Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; stats.ncaa.org-derived"
+def norm(v): return re.sub(r"[^a-z0-9]","",str(v or "").lower())
+def pid(v):
+    if v is None: return None
+    x=str(v).strip()
+    return x if x and x.lower() not in ("none","nan","null","na") else None
+def integer(v):
+    if v is None or isinstance(v,bool): return None
+    m=re.fullmatch(r"-?\d+",str(v).strip())
+    return int(m[0]) if m else None
+def date(v):
+    t=S.stamp(v)
+    if t: return t.date().isoformat()
+    for fmt in ("%Y-%m-%d","%m/%d/%Y","%m/%d/%y","%Y-%m-%d %H:%M:%S"):
+        try: return dt.datetime.strptime(str(v),fmt).date().isoformat()
+        except (TypeError,ValueError): pass
+    return None
+def position(v):
+    return {"rb":"RB","runningback":"RB","hb":"RB","halfback":"RB","fb":"FB","fullback":"FB","qb":"QB","quarterback":"QB","wr":"WR","widereceiver":"WR","te":"TE","tightend":"TE"}.get(norm(v))
+def ratio(v):
+    m=re.fullmatch(r"(\d+)\s*[-/]\s*(\d+)",str(v or "").strip())
+    if m and 0<=int(m[1])<=int(m[2])<=50 and int(m[2])>0:return [int(m[1]),int(m[2])]
+    return None
+def compile_stats(schedules,lines,teams,players,rosters,season,now):
+    cutoff=(now-dt.timedelta(days=56)).date().isoformat();today=now.date().isoformat()
+    # Schedule rows provide the NCAA team-ID namespace. Resolve only reciprocal
+    # completed W/L rows with matching scores and mapped ESPN event ID.
+    contest=defaultdict(dict); bad=set()
+    for r in schedules:
+        c,g,t,o=map(pid,(r.get("contest_id"),r.get("espn_game_id"),r.get("team_id"),r.get("opponent_id")))
+        day=date(r.get("date"));score,opp=integer(r.get("team_score")),integer(r.get("opponent_score"))
+        if r.get("season")!=season or not c or not S.ident(g) or not t or not o or t==o or not day or not cutoff<=day<=today or score is None or opp is None or min(score,opp)<0 or score==opp:continue
+        if str(r.get("outcome") or "").strip().upper()!=("W" if score>opp else "L"):continue
+        name=str(r.get("team_name") or "").strip()
+        if not norm(name):continue
+        v=(g,o,day,score,opp,name)
+        if t in contest[c] and contest[c][t]!=v:bad.add(c)
+        contest[c][t]=v
+    # Linescore side and final score are independent of schedule row order.
+    final=defaultdict(dict); linebad=set()
+    for r in lines:
+        c,g=pid(r.get("contest_id")),pid(r.get("espn_game_id"));side=str(r.get("home_away") or "").lower();score=integer(r.get("final"));name=str(r.get("team") or "").strip()
+        if r.get("season")!=season or not c or not g or side not in ("home","away") or score is None or score<0 or not norm(name):continue
+        v=(g,score,name)
+        if side in final[c] and final[c][side]!=v:linebad.add(c)
+        final[c][side]=v
+    games={}; cidmap={}; duplicates=set()
+    for c,rows in contest.items():
+        if c in bad or c in linebad or len(rows)!=2 or set(final[c])!={"home","away"}:continue
+        (a,x),(b,y)=list(rows.items())
+        if x[0]!=y[0] or x[1]!=b or y[1]!=a or x[2]!=y[2] or x[3]!=y[4] or y[3]!=x[4]:continue
+        g=x[0];sideids={}
+        for side,(gid,score,name) in final[c].items():
+            choices=[t for t,z in rows.items() if gid==g and z[3]==score and norm(z[5])==norm(name)]
+            if len(choices)==1:sideids[side]=choices[0]
+        if len(sideids)!=2 or sideids["home"]==sideids["away"]:continue
+        if g in games:duplicates.add(g);continue
+        v={"contestId":c,"date":x[2],"sides":{s:{"ncaaTeamId":t,"name":rows[t][5],"score":rows[t][3],"stats":{},"runners":[]} for s,t in sideids.items()}}
+        games[g]=v;cidmap[c]=g
+    for g in duplicates:games.pop(g,None)
+    # Preserve only explicit comparable whole-game values; don't sum quarters.
+    metrics=defaultdict(dict); metricbad=set(); labels=defaultdict(int)
+    for r in teams:
+        c=pid(r.get("contest_id"));g=cidmap.get(c)
+        if g not in games or r.get("season")!=season or pid(r.get("espn_game_id"))!=g:continue
+        label=norm(r.get("stat"));period=norm(r.get("period"))
+        labels[str(r.get("stat"))[:100]+" / "+str(r.get("period"))[:30]]+=1
+        if period not in ("","total","totals","game","final","all","0"):continue
+        key={"third down conversions":"third","3rd down conversions":"third","third down efficiency":"third","3rd down efficiency":"third"}
+        if label not in set(map(norm,key)):continue
+        for side in ("away","home"):
+            if norm(r.get(side+"_team"))!=norm(games[g]["sides"][side]["name"]):continue
+            v=ratio(r.get(side+"_value"))
+            if v is None:continue
+            k=(g,side,"third")
+            if k in metrics and metrics[k]!=v:metricbad.add(k)
+            metrics[k]=v
+    for (g,side,k),v in metrics.items():
+        if (g,side,k) not in metricbad:games[g]["sides"][side]["stats"][k]=v
+    # NCAA roster identity is team-season scoped; player game row must independently
+    # match name and team, with jersey agreement when both provided. No fuzzy joins.
+    roster=defaultdict(set)
+    for r in rosters:
+        t=pid(r.get("team_id"));name=norm(r.get("player_name"));pos=position(r.get("position"));jersey=pid(r.get("jersey"));aid=pid(r.get("player_id"))
+        if r.get("season")==season and t and name and pos and aid:roster[(t,name)].add((aid,pos,jersey))
+    verified=defaultdict(dict); conflicts=set(); player_rows=0
+    for r in players:
+        c=pid(r.get("contest_id"));g=cidmap.get(c)
+        if g not in games or r.get("season")!=season or pid(r.get("espn_game_id"))!=g:continue
+        if norm(r.get("category"))!="rushing":continue
+        t=pid(r.get("team_id"));name=norm(r.get("name"));att=integer(r.get("rush_attempts"));yds=integer(r.get("yds_rush"));jersey=pid(r.get("number"))
+        side=next((s for s,z in games[g]["sides"].items() if z["ncaaTeamId"]==t),None)
+        if not side or not name or att is None or not 1<=att<=100 or yds is None or abs(yds)>1000:continue
+        player_rows+=1
+        matches=roster.get((t,name),set())
+        if len(matches)!=1:continue
+        aid,pos,rj=next(iter(matches))
+        if jersey and rj and norm(jersey)!=norm(rj):continue
+        boxpos=position(r.get("position"))
+        if boxpos and boxpos!=pos:continue
+        k=(g,side,name);v={"nameKey":name,"position":pos,"carries":att,"yards":yds}
+        if k in verified and verified[k]!=v:conflicts.add(k)
+        verified[k]=v
+    for (g,side,name),v in verified.items():
+        if (g,side,name) not in conflicts:games[g]["sides"][side]["runners"].append(v)
+    stats={"scheduleRows":len(schedules),"lineScoreRows":len(lines),"teamStatRows":len(teams),"playerStatRows":len(players),"rosterRows":len(rosters),"qualifiedGames":len(games),"matchedRushingRows":player_rows,"verifiedRushingRoles":sum(len(x["runners"]) for g in games.values() for x in g["sides"].values()),"thirdDownGameSides":sum("third" in x["stats"] for g in games.values() for x in g["sides"].values()),"teamStatLabels":sorted(labels.items(),key=lambda x:-x[1])[:35]}
+    return games,stats
+def main():
+    now=dt.datetime.now(UTC);year=now.year-(now.month<7);sources={};errors={}
+    with tempfile.TemporaryDirectory() as tmp:
+        def load(key,tag,cols):
+            try:
+                rows,meta=S.download(tag,tag+"_"+str(year)+".parquet",cols,tmp);sources[key]=meta;return rows
+            except Exception as e:errors[key]=str(e)[:400];return []
+        s=load("schedule","ncaa_mfb_schedule",["contest_id","espn_game_id","team_id","team_name","opponent_id","date","outcome","team_score","opponent_score","season"])
+        l=load("linescore","ncaa_mfb_linescore",["contest_id","espn_game_id","home_away","team","final","season"])
+        t=load("teamStats","ncaa_mfb_team_stats",["contest_id","espn_game_id","category","stat","period","away_team","home_team","away_value","home_value","season"])
+        p=load("playerStats","ncaa_mfb_player_stats",["contest_id","espn_game_id","team_id","number","name","position","category","rush_attempts","yds_rush","season"])
+        r=load("rosters","ncaa_mfb_rosters",["team_id","player_id","player_name","jersey","position","season"])
+        games,coverage=compile_stats(s,l,t,p,r,year,now)
+    out={"version":VERSION,"season":year,"generatedAt":dt.datetime.now(UTC).isoformat(),"credit":CREDIT,"sources":sources,"errors":errors,"coverage":coverage,"games":games}
+    dest=pathlib.Path(__file__).resolve().parent.parent/"research-ledger/ncaa/official-stats.json";dest.parent.mkdir(parents=True,exist_ok=True)
+    if games or not dest.exists():dest.write_text(json.dumps(out,separators=(",",":"),allow_nan=False)+"\n")
+    print(json.dumps({k:v for k,v in out.items() if k!="games"}))
+if __name__=="__main__":main()
