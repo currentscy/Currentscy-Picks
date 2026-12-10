@@ -805,6 +805,52 @@ def offensive_participation(snaps,players,own,part,gids,abbr):
             out[pid][kind+'Presence']={'onField':present_n,'chartedPlays':len(known),'eligiblePlays':len(plays),'games':len({g for g,n in known}),'rate':present_n/len(known),'source':'nflverse participation','scope':'On-field presence only; not routes, blocks or responsibilities'}
     return out
 
+def historical_te_roles(old_pbp,old_part,ids,season):
+    """Prior season observed on-field role, not routes or blocking assignments."""
+    totals=defaultdict(lambda: [0,0,0,set()]); players=defaultdict(lambda: [0,0,0,set(), ''])
+    for r in old_pbp:
+        if str(r.get('season'))!=str(season-1) or r.get('season_type')!='REG' or not valid(r):continue
+        ab=team(r.get('posteam'));g=r.get('game_id');day=str(r.get('game_date') or '')
+        if not ab or not g or not re.fullmatch(r'\d{4}-\d{2}-\d{2}',day):continue
+        drop=bit(r.get('qb_dropback'))
+        kind=0 if drop==1 else 1 if drop==0 and r.get('play_type')=='run' else None
+        if kind is None:continue
+        q=old_part.get((g,num(r.get('play_id')))) or {}
+        names=set(re.findall(r'\d{2}-\d{7}',str(q.get('offense_players') or '')))
+        t=totals[ab];t[2]+=1
+        if len(names)!=11:continue
+        t[kind]+=1;t[3].add(g)
+        for gsis in names:
+            if gsis not in ids:continue
+            p=players[(ids[gsis][0],ab)];p[kind]+=1;p[2]+=1;p[3].add(g);p[4]=max(p[4],day)
+    out={}
+    for (pid,ab),p in players.items():
+        d,r,eligible,gg=totals[ab];known=d+r
+        if min(d,r)<60 or known/eligible<.8 or len(gg)<5 or len(p[3])<5 or p[2]<60:continue
+        v={'team':ab,'season':season-1,'dropbackPresence':p[0]/d,'runPresence':p[1]/r,'overallPresence':p[2]/known,'dropbacks':d,'runs':r,'chartedPlays':known,'eligiblePlays':eligible,'games':len(p[3]),'lastDate':p[4],'scope':'Historical on-field presence; not routes or blocking'}
+        if pid not in out or v['lastDate']>out[pid]['lastDate']:out[pid]=v
+    return out
+
+def hybrid_te_context(prior,current,abbr,coach,lineage,own_tendencies,old_pbp,old_chart,season):
+    """Current data governs; prior role is a small, attenuated supplemental signal."""
+    staff=(lineage or {}).get('staff') or {};previous=(lineage or {}).get('offensivePriorRole') or {}
+    old=[r for r in old_pbp if str(r.get('season'))==str(season-1) and r.get('season_type')=='REG' and valid(r) and team(r.get('posteam'))==abbr]
+    tendencies=profile(old,old_chart);old_coaches=Counter(coach_name(r,abbr) for r in old if present(coach_name(r,abbr)))
+    previous_head=old_coaches.most_common(1)[0][0] if old_coaches else None
+    head_changed=bool(previous_head and present(coach) and previous_head!=coach)
+    # Unknown coordinator continuity is discounted, never assumed stable.
+    continuity='changed' if head_changed or previous.get('team') and team(previous['team'])!=abbr else 'verified_same' if previous.get('team')==abbr and previous.get('coach')==staff.get('offense') and previous.get('playCallerVerified') is True and (lineage or {}).get('staffVerified') else 'unknown'
+    drift={}
+    for k in ('dropbackRate','motionRate','rpoRate','playActionRate','screenRate'):
+        a=(own_tendencies or {}).get(k) or {};b=tendencies.get(k) or {}
+        if (a.get('n') or 0)>=30 and (b.get('n') or 0)>=30 and a.get('value') is not None and b.get('value') is not None:drift[k]=abs(a['value']-b['value'])
+    out={}
+    for pid,q in current.items():
+        h=prior.get(pid)
+        if not h or q.get('dropbackPresence') or q.get('designedRunPresence'):continue
+        out[pid]={**h,'currentTeam':abbr,'teamChanged':h['team']!=abbr,'coachingContinuity':continuity,'currentSnapShare':q['recentShare'],'usageDrift':abs(q['recentShare']-h['overallPresence']),'schemeDrift':drift,'source':'Prior nflverse participation and current PFR snaps / FTN charting','currentChartingMetrics':len(drift),'scope':'Supplemental historical on-field role; not measured current routes or blocks'}
+    return out
+
 def defensive_workload(snaps,players,game_rows,recent_ids,abbr,kickoff):
     """Observed game-level snap workload and team outcome associations.
     Missing player-game rows are unknown, not absences. No individual fatigue diagnosis."""
@@ -988,7 +1034,7 @@ def coaching_adjustments(rows,chart,part,abbr,opp,coach,lineage,kickoff):
     direct_games=sum(any(p['opp']==opp for p in v) for v in grouped.values())
     return {'schemaVersion':1,'games':len(grouped),'headCoach':coach if present(coach) else None,'reportedDefensiveCoordinator':staff.get('defense'),'staffSource':staff.get('source'),'staffReportedAsOf':staff.get('reportedAsOf'),'attribution':'team under latest observed head coach; coordinator tenure and defensive play-caller not independently verified','baseline':summarize(allplays),'halftime':paired((1,2),(3,4)),'earlyFailureResponse':paired((1,),(2,),True),'halftimeFailureResponse':paired((1,2),(3,4),True),'opponentStyles':{k:{'games':style_games[k],'metrics':summarize(v)} for k,v in by_style.items() if style_games[k]>=3},'directOpponent':{'games':direct_games,'metrics':summarize(direct)} if direct_games else None,'scope':'Observed score/down/distance matched unit changes; failures defined by initial offensive EPA/play > 0.15; no causal coach effect or exact game plan claim'}
 
-def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=(),rushing=(),ngs=(),scheme_export=None,receiving=()):
+def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=(),rushing=(),ngs=(),scheme_export=None,receiving=(),prior_ftn=()):
     ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
     raw=defaultdict(list)
     for r in pbp:
@@ -1016,6 +1062,8 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
     for r in old_pbp:
         if valid(r):oldby[team(r.get('defteam'))].append(r)
     prior_scheme=scheme_plays([r for r in old_pbp if str(r.get('season'))==str(season-1) and r.get('season_type')=='REG'],oldchart,ids) if oldchart else []
+    historical_roles=historical_te_roles(old_pbp,oldchart,ids,season)
+    prior_ftn_chart=join(prior_ftn,'nflverse_game_id','nflverse_play_id')
     result={}
     for f in fixtures:
         out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={};scheme_own={};scheme_against={};area_own={};area_against={};situation_own={};situation_against={}
@@ -1047,6 +1095,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
             out[side]['offensiveParticipation']=offensive_participation(snaps,players,own,part,set(gids),abbr)
+            out[side]['historicalTeParticipation']=hybrid_te_context(historical_roles,out[side]['offensiveParticipation'],abbr,coach,lineage,out[side]['offensiveTendencies'],old_pbp,prior_ftn_chart,season)
             out[side]['defensiveWorkload']=defensive_workload(snaps,players,{gid:clean[gid] for gid in season_ids|set(gids)},set(gids),abbr,f.get('kickoff'))
             profiles=out[side]['frontProfiles']
             for pid,row in contact.items():
