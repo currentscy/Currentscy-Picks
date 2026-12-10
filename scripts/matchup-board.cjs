@@ -17,7 +17,17 @@ function archive(sport,g,ranked,now,meta={}){
 }
 function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.id)){rows.push(row);write(dest,rows)}}
 function forecast(sport,g){const dir=path.join(ROOT,sport==='nfl'?'weekly/nfl':'daily/nba');if(!fs.existsSync(dir))return null;for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,4)){const board=read(path.join(dir,name),{}),e=board.entries?.find(x=>String(x.id)===String(g.id)&&ts(x.date)===ts(g.date));if(e?.forecast&&ts(e.capturedAt||board.observedAt)<ts(g.date))return e.forecast}return null}
-function tactical(g){const dir=path.join(ROOT,'nfl-winner-evidence');if(!fs.existsSync(dir))return null;for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,3)){const ev=read(path.join(dir,name),{}).games?.[String(g.id)],a=ev?.advanced,t=ts(a?.observedAt);if(E.valid(g,ev)&&finite(t)&&t<Date.now()&&Date.now()-t<72*3600000&&t<ts(g.date))return a.playerTactics?{...a.playerTactics,observedAt:a.observedAt}:null}return null}
+function tactical(g,now=Date.now()){
+ const refresh=require('./nfl-tactical-refresh.cjs'),current=refresh.load().games?.[String(g.id)],choices=[];
+ if(refresh.valid(g,current,now))choices.push({playerTactics:current.playerTactics,observedAt:current.observedAt});
+ const dir=path.join(ROOT,'nfl-winner-evidence');
+ if(fs.existsSync(dir))for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,3)){
+  const ev=read(path.join(dir,name),{}).games?.[String(g.id)],a=ev?.advanced,t=ts(a?.observedAt);
+  if(E.valid(g,ev,now)&&finite(t)&&t<=now&&now-t<72*3600000&&t<ts(g.date)&&a.playerTactics?.away&&a.playerTactics?.home)choices.push(a)
+ }
+ const a=choices.sort((x,y)=>ts(y.observedAt)-ts(x.observedAt))[0];
+ return a?{...a.playerTactics,observedAt:a.observedAt}:null
+}
 // Only the verified, available effective QB1 may supply receiver preference evidence.
 function qbSignal(p,own,evidence){
  if(!['WR','TE','RB','FB'].includes(p.position)||!['recYds','receptions'].includes(p.metric)||!own?.reported||!own.depthVerified)return null;
