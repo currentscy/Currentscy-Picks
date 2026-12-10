@@ -88,3 +88,15 @@ test('Phase 4 run defense trial changes only research and requires matched evide
  assert.equal(P.runTrial(p,'nba',baseline.context),null);
  assert.equal(P.runTrial({...p,position:'QB'},'nfl',baseline.context),null);
 });
+
+
+test('Phase 5 charted scheme mix affects research only and validates sample and normalization',()=>{
+ const p={...base,position:'WR',metric:'recYds',schemeMatchupSignal:{qbId:'q',condition:'shell',baseline:4,matchup:2.5,offenseN:80,defenseN:100,minCellN:20,mix:{COVER_1:{offense:.5,defense:.75},COVER_3:{offense:.5,defense:.25}}}};
+ const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,schemeMatchupSignal:null}]}).legs[0];
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
+ assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
+ assert.ok(a.schemeTrial.trialMean<a.schemeTrial.baselineMean);assert.equal(a.schemeTrial.active,false);
+ assert.equal(P.schemeTrial({...p,schemeMatchupSignal:{...p.schemeMatchupSignal,minCellN:3}},'nfl',baseline.context),null);
+ assert.equal(P.schemeTrial({...p,schemeMatchupSignal:{...p.schemeMatchupSignal,mix:{COVER_1:{offense:.5,defense:.75}}}},'nfl',baseline.context),null);
+ assert.equal(P.schemeTrial(p,'nba',baseline.context),null);
+});
