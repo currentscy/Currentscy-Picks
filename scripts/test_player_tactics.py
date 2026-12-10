@@ -484,3 +484,22 @@ class TestHybridTightEnd(unittest.TestCase):
     self.assertTrue(M.hybrid_te_context(prior,now,'CHI','New',{}, {},rows,prior_chart,2026)['123']['teamChanged'])
     self.assertEqual(M.hybrid_te_context(prior,{'123':{'recentShare':.6,'dropbackPresence':{'rate':.8}}},'BAL','New',{}, {},rows,prior_chart,2026),{})
     self.assertEqual(M.historical_te_roles(rows,{},ids,2026),{})
+
+class TestOffensiveLine(unittest.TestCase):
+ def test_snap_overlap_input_and_team_outcomes(self):
+    players=[{'gsis_id':'00-0000001','espn_id':'123','pfr_id':'L1'}]
+    snaps=[];own=[];chart={}
+    for g in range(5):
+        gid='g'+str(g)
+        snaps.append(dict(game_id=gid,team='BAL',position='T',pfr_player_id='L1',offense_snaps='40',offense_pct='.8'))
+        for i in range(40):
+            drop=i<20
+            r=dict(game_id=gid,game_date='2026-11-0'+str(g+1),play_id=str(i),play_type='pass' if drop else 'run',qb_dropback='1' if drop else '0',pass_attempt='1' if drop and i!=0 else '0',sack='1' if i==0 else '0',rush_attempt='0' if drop else '1',rushing_yards='4')
+            own.append(r);chart[(gid,float(i))]={'n_pass_rushers':'4','n_blitzers':'1'}
+    gids={r['game_id'] for r in own}
+    q=M.offensive_line_evidence(snaps,players,own,chart,gids,'BAL')
+    self.assertEqual(len(q['games']),5);r=q['games'][0]
+    self.assertEqual(r['shares'],{'123':.8});self.assertEqual(r['passN'],20);self.assertEqual(r['nonSackN'],19);self.assertEqual(r['runN'],20);self.assertEqual(r['runYards'],80);self.assertEqual(r['blitzRate']['value'],1)
+    bad=M.offensive_line_evidence(snaps+[dict(snaps[-1],offense_pct='.7')],players,own,chart,gids,'BAL')
+    self.assertEqual(bad['games'][0]['shares'],{})
+    self.assertEqual(M.offensive_line_evidence([],players,own,{},gids,'BAL')['games'][0]['shares'],{})
