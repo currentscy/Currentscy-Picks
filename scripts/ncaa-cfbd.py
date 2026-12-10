@@ -62,7 +62,11 @@ def derive(games,advanced,sdv,year,now):
         if not isinstance(o,dict) or not isinstance(d,dict):continue
         def get(x):
             n,p,s=x.get("plays"),x.get("ppa"),x.get("successRate")
-            if isinstance(n,int) and not isinstance(n,bool) and 20<=n<=150 and finite(p) and abs(p)<=5 and finite(s) and 0<=s<=1:return (n,p,s)
+            if isinstance(n,int) and not isinstance(n,bool) and 20<=n<=150 and finite(p) and abs(p)<=5 and finite(s) and 0<=s<=1:
+                rush=x.get("rushingPlays") or {}
+                rn,ly,st=rush.get("plays"),x.get("lineYards"),x.get("stuffRate")
+                line=(rn,ly,st) if isinstance(rn,int) and not isinstance(rn,bool) and 10<=rn<=n and finite(ly) and -5<=ly<=10 and finite(st) and 0<=st<=1 else None
+                return (n,p,s,line)
         x,y=get(o),get(d)
         if not x or not y:continue
         key=(g,tid);z=(x,y)
@@ -83,14 +87,23 @@ def derive(games,advanced,sdv,year,now):
             if len(xs)<3:return None
             def avg(i,j):return sum(x[i][0]*x[i][j] for x in xs)/sum(x[i][0] for x in xs)
             if min(sum(x[2][0] for x in xs),sum(x[3][0] for x in xs))<100:return None
-            return (len(xs),[x[1] for x in xs],avg(2,1),avg(3,1),avg(2,2),avg(3,2))
+            line_rows=[x for x in xs if x[2][3] and x[3][3]]
+            line=None
+            if len(line_rows)>=3 and min(sum(x[j][3][0] for x in line_rows) for j in (2,3))>=40:
+                def rate(j,k):return sum(x[j][3][0]*x[j][3][k] for x in line_rows)/sum(x[j][3][0] for x in line_rows)
+                line=(rate(2,1),rate(3,1),rate(2,2),rate(3,2))
+            return (len(xs),[x[1] for x in xs],avg(2,1),avg(3,1),avg(2,2),avg(3,2),line)
         x,y=profile(a),profile(h)
         if not x or not y:continue
         # PPA and success are overlapping efficiency evidence. Fixed shared budget.
         ppa=clamp(((x[2]+y[3])-(y[2]+x[3]))/.8)
         success=clamp(((x[4]+y[5])-(y[4]+x[5]))/.25)
         edge=.75*ppa+.25*success
-        fixtures[g]={"awayId":a,"homeId":h,"kickoff":k.isoformat(),"sample":[x[0],y[0]],"historyIds":[x[1],y[1]],"edge":round(edge,6)}
+        line=None
+        if x[6] and y[6]:
+            a1,a2,a3,a4=x[6];b1,b2,b3,b4=y[6]
+            line=.6*clamp(((a1+b2)-(b1+a2))/3)+.4*clamp(-((a3+b4)-(b3+a4))/.25)
+        fixtures[g]={"awayId":a,"homeId":h,"kickoff":k.isoformat(),"sample":[x[0],y[0]],"historyIds":[x[1],y[1]],"edge":round(edge,6),**({"lineEdge":round(line,6)} if line is not None else {})}
     return fixtures,{"gameRows":len(games),"advancedRows":len(advanced),"matchedFinals":matched,"qualifiedFixtures":len(fixtures)}
 def main():
     now=dt.datetime.now(UTC);year=now.year-(now.month<7)
