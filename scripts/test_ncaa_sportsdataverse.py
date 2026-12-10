@@ -10,6 +10,15 @@ class TestSDV(unittest.TestCase):
   self.assertEqual(g["1"]["teams"]["2"]["n"],25)
   self.assertEqual(g["1"]["teams"]["2"]["players"]["99"]["passN"],1)
   self.assertEqual(a["qualifiedGames"],1)
+  runs=[{**x,"pass":False,"rush":True,"yds_rushed":0 if i%2==0 else 3,"start.distance":2} for i,x in enumerate(p)]
+  z,_=M.compile_games(s,runs,2026,now)
+  v=z["1"]["teams"]["2"]
+  self.assertEqual(v["stuffedRush"],13)
+  self.assertEqual(v["shortRushN"],25)
+  self.assertEqual(v["shortRushSuccess"],12)
+  missing=[{k:v for k,v in x.items() if k!="start.distance"} for x in runs]
+  z,_=M.compile_games(s,missing,2026,now)
+  self.assertEqual(z["1"]["teams"]["2"]["shortRushN"],0)
   self.assertFalse(M.compile_games([{**s[0],"status_type_completed":False}],p,2026,now)[0])
   self.assertFalse(M.compile_games(s,[{**x,"penalty_no_play":True} for x in p],2026,now)[0])
 if __name__=="__main__":unittest.main()
