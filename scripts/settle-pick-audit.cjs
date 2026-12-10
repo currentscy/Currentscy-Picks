@@ -4,6 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),L=require('./postgame-learning.cjs');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/',DAY=86400000;
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
+const F=require('./ncaa-qb-feedback.cjs');
 const stamp=Date.parse,finite=Number.isFinite,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
 function sourcePath(p){return p.sourcePath|| (p.scope.startsWith('soccer:')?'soccer/'+p.scope.split(':')[1]:p.scope.startsWith('tennis:')?'tennis/'+p.scope.split(':')[1]:adapters[p.scope])}
 function readAll(dir){if(!fs.existsSync(dir))return [];return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?readAll(path.join(dir,d.name)):d.name.endsWith('.json')?A.read(path.join(dir,d.name),[]):[])}
@@ -25,16 +26,20 @@ function finalFrom(p,boards,now=Date.now()){
    if(ids.slice().sort().join('|')!==expected)continue;
    const t=stamp(c.date||c.startDate||e.date);if(!finite(t)||t<=stamp(p.capturedAt)||t>now||Math.abs(t-stamp(p.kickoff))>36*3600000)continue;
    const state=c.status?.type||(!special?e.status?.type:null)||{},desc=[state.name,state.description,state.detail,state.shortDetail].filter(Boolean).join(' ');
+   if(p.scope==='ncaa'&&(!F.officialSource(url)||String(c.id)!==String(id)||String(p.gameId)!==String(id)||t!==stamp(p.kickoff)||p.sides.length!==2||p.sides.some(side=>!competitors.some((x,i)=>ids[i]===side.id&&x.homeAway===side.side))))continue;
    if(/cancel|abandon|walkover|withdraw|retir|disqualif|no.contest|default/i.test(desc))return {status:'void',actualWinnerId:null,actual:null,source:url,detail:desc.slice(0,160)};
    if(state.completed!==true)continue;
+   if(p.scope==='ncaa'&&!/^STATUS_FINAL(?:_|$)/.test(state.name||''))continue;
    const scores=Object.fromEntries(competitors.map((x,i)=>[ids[i],numeric(x.score)])),hasScores=Object.values(scores).every(finite);
+   if(p.scope==='ncaa'&&(!hasScores||Object.values(scores).some(x=>!Number.isSafeInteger(x)||x<0)||scores[ids[0]]===scores[ids[1]]))continue;
    if(p.scope.startsWith('soccer:')&&(!hasScores||p.sides.some(side=>!competitors.some((x,i)=>ids[i]===side.id&&x.homeAway===side.side))))continue;
    const flagged=competitors.map((x,i)=>x.winner===true?ids[i]:null).filter(Boolean);
    let winner=flagged.length===1?flagged[0]:null;
    if(!special&&hasScores){const [a,b]=ids;const byScore=scores[a]===scores[b]?null:scores[a]>scores[b]?a:b;if(winner&&winner!==byScore)continue;winner=byScore;}
    if(!winner&&(special||!hasScores))continue;
    const actualOutcome=p.scope.startsWith('soccer:')&&!winner?'draw':winner;
-   return {status:actualOutcome===p.winnerId?'hit':'miss',actualWinnerId:winner,actualOutcome,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160),...(p.scope.startsWith('soccer:')?{regulationVerified:soccerRegulationProof(c,e)}:{})};
+   const provenance=p.scope==='ncaa'?{version:'ncaa-settlement-v1',eventId:String(e.id),competitionId:String(c.id),kickoff:new Date(t).toISOString(),awayId:ids[competitors.findIndex(x=>x.homeAway==='away')],homeId:ids[competitors.findIndex(x=>x.homeAway==='home')],status:state.name,completed:true,predictionHash:F.predictionHash(p)}:null;
+   return {status:actualOutcome===p.winnerId?'hit':'miss',actualWinnerId:winner,actualOutcome,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160),...(p.scope.startsWith('soccer:')?{regulationVerified:soccerRegulationProof(c,e)}:{}),...(provenance?{provenance}:{})};
   }
  }
  return null;
@@ -107,8 +112,8 @@ function report(predictions,results,now=Date.now()){
  return {schemaVersion:1,generatedAt:new Date(now).toISOString(),scopes:out,targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; no hindsight predictions or automatic model promotion.'}
 }
 async function json(url){const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
-async function main(){
- const predictions=readAll(path.join(A.root,'predictions')),results=readAll(path.join(A.root,'results')),settled=new Set(results.map(r=>r.id)),now=Date.now(),pending=predictions.filter(p=>!settled.has(p.id)&&finite(stamp(p.kickoff))&&stamp(p.kickoff)<now&&stamp(p.capturedAt)<stamp(p.kickoff)),groups=new Map();
+async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
+ const predictions=readAll(path.join(A.root,'predictions')),results=readAll(path.join(A.root,'results')),settled=new Set(results.map(r=>r.id)),now=Date.now(),pending=predictions.filter(p=>(!ncaaOnly||p.scope==='ncaa')&&!settled.has(p.id)&&finite(stamp(p.kickoff))&&stamp(p.kickoff)<now&&stamp(p.capturedAt)<stamp(p.kickoff)),groups=new Map();
  for(const p of pending){const sport=sourcePath(p);if(!sport)continue;const day=A.dateKey(p.kickoff),key=sport+'|'+day;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}
  let count=0;const attemptsFile=path.join(A.root,'settlement-attempts.json'),attempts=A.read(attemptsFile,{}).groups||{},ordered=[...groups].sort(([a],[b])=>(stamp(attempts[a]?.at)||0)-(stamp(attempts[b]?.at)||0)||a.localeCompare(b));
  for(const [key,picks] of ordered.slice(0,48)){const [sport,day]=key.split('|'),utc=Date.UTC(+day.slice(0,4),+day.slice(4,6)-1,+day.slice(6,8)),dates=[day,code(utc+DAY)],boards=[];
@@ -124,6 +129,7 @@ async function main(){
   }
   for(const [file,rows] of byFile)A.write(file,rows);
  }
+ if(ncaaOnly){console.log(JSON.stringify({scope:'ncaa',newSettlements:count}));return;}
  A.write(attemptsFile,{generatedAt:new Date(now).toISOString(),groups:attempts});A.write(path.join(A.root,'report.json'),report(predictions,results,now));
  // V4.2.28: dedicated postgame diagnosis workflow consumes immutable results.
  A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
