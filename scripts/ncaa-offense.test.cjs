@@ -88,3 +88,20 @@ test('phase7 observed context mix selects one condition and changes canonical sc
  for(const v of Object.values(snap.games))for(const t of Object.values(v.teams)){delete t.passContexts.standardDown;delete t.passContexts.openField;}
  assert.ok(!O.profile(g,history,now,null,snap).sportsdataverse.passingContext);
 });
+
+
+test('phase8 selects pregame score state, measures matched response and preserves exact marginal forecast',()=>{
+ const cell=(passN,rushN,pe,re)=>({n:passN+rushN,passN,rushN,passEpa:passN*pe,rushEpa:rushN*re,epa:passN*pe+rushN*re});
+ const games={};
+ for(const x of history){const teams={};for(const id of x.ids){const positive=id==='a',negative=id==='h';teams[id]={n:100,epa:0,success:50,passN:50,passEpa:0,players:{},scoreStates:{earlyClose:cell(10,10,.5,.1),earlyLead:cell(14,6,.5,.1),earlyTrail:cell(6,14,.5,.1),thirdClose:cell(10,10,positive?.8:negative?-.4:.1,.1)}};}
+ games[x.id]={kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams};}
+ const snap={version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games};
+ const out=O.apply(g,p,history,12,now,null,snap),t=out.ncaaOffense.offensiveSituation;
+ assert.ok(t.active);assert.equal(t.scenario.kind,'matchedHalftimeResponse');assert.equal(t.scenario.baselineMargin,4);
+ assert.ok(Math.abs(t.combinedExpected[0]-t.withoutExpected[0]-t.appliedAdjustment)<1e-9);
+ const lead=O.apply(g,{...p,awayScore:35},history,12,now,null,snap).ncaaOffense.offensiveSituation;
+ assert.equal(lead.scenario.awayState,'earlyLead');assert.equal(lead.scenario.homeState,'earlyTrail');
+ assert.equal(O.profile(g,history,now,null,snap).sportsdataverse.offensiveSituation,null);
+ for(const v of Object.values(games))for(const t of Object.values(v.teams))delete t.scoreStates.thirdClose;
+ assert.equal(O.profile(g,history,now,null,snap,null,4).sportsdataverse.offensiveSituation,null);
+});
