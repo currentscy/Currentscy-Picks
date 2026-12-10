@@ -10,7 +10,7 @@ function get(url){if(!cache.has(url))cache.set(url,(async()=>{try{const r=await 
 function verifiedSummary(g,j,final=false){const c=j?.header?.competitions?.[0],i=V.identity(g),v=V.identity({competitors:c?.competitors});return !!i&&!!v&&String(c.id||j.header?.id)===String(g.id)&&Math.abs(ts(c.date)-ts(g.date))<=15*60000&&v.awayId===i.awayId&&v.homeId===i.homeId&&(final?c.status?.type?.completed===true:c.status?.type?.state==='pre'&&c.status?.type?.completed!==true)}
 function archive(sport,g,ranked,now,meta={}){
  const i=V.identity(g);if(!i||!finite(now)||now>=ts(g.date))return null;
- const pack=items=>items.map((p,rank)=>({key:P.key(p),rank:rank+1,playerId:String(p.playerId),teamId:String(p.teamId),name:p.name,position:p.position,role:P.roleLabel(p),metric:p.metric,line:p.line,direction:p.direction,label:p.label,hit:p.hit,sample:p.sample,recentHit:p.recentHit,recentSample:p.recentSample,confidence:p.confidence,context:p.context,selectionQuality:p.selectionQuality||null,workloadExpectation:p.workloadExpectation||null,defenderMatchup:p.defenderMatchup||null,coverageTrial:p.coverageTrial||null,qbTrial:p.qbTrial||null,lineupStatus:p.lineupStatus||'not confirmed',quote:p.quote?{...p.quote,updated:p.quote.updated||p.quote.updatedAt||null}:null,gap:p.gap,samePlayer:p.samePlayer,reason:P.summary(p).slice(0,16).map(x=>x.slice(0,350))}));
+ const pack=items=>items.map((p,rank)=>({key:P.key(p),rank:rank+1,playerId:String(p.playerId),teamId:String(p.teamId),name:p.name,position:p.position,role:P.roleLabel(p),metric:p.metric,line:p.line,direction:p.direction,label:p.label,hit:p.hit,sample:p.sample,recentHit:p.recentHit,recentSample:p.recentSample,confidence:p.confidence,context:p.context,selectionQuality:p.selectionQuality||null,workloadExpectation:p.workloadExpectation||null,defenderMatchup:p.defenderMatchup||null,coverageTrial:p.coverageTrial||null,qbTrial:p.qbTrial||null,pocketTrial:p.pocketTrial||null,lineupStatus:p.lineupStatus||'not confirmed',quote:p.quote?{...p.quote,updated:p.quote.updated||p.quote.updatedAt||null}:null,gap:p.gap,samePlayer:p.samePlayer,reason:P.summary(p).slice(0,16).map(x=>x.slice(0,350))}));
  const baseline=pack(ranked.legs),alt=ranked.shadow?.legs,candidate=Array.isArray(alt)&&alt.length===baseline.length&&baseline.length?pack(alt):null,activationId=candidate&&ranked.shadowActivationId||null,legs=activationId?candidate:baseline;
  const capturedAt=new Date(now).toISOString(),id=crypto.createHash('sha256').update([sport,g.id,g.date,capturedAt].join('|')).digest('hex').slice(0,32);
  return {id,schemaVersion:1,modelVersion:'matchup-v4.2.26',sport,gameId:String(g.id),kickoff:g.date,capturedAt,...i,legs,dependencies:(activationId?ranked.shadow:ranked).dependencies||[],jointHistory:(activationId?ranked.shadow:ranked).jointHistory||null,dependencySummary:(activationId?ranked.shadow:ranked).dependencySummary||null,qualityRejected:ranked.qualityRejected||0,correlationRejected:ranked.correlationRejected||0,...(candidate?{selectionShadow:{policy:'stress-quality-1.05-v1',baselineKeys:baseline.map(x=>x.key),baselineLegs:baseline,candidateLegs:candidate,active:!!activationId,activationId}}:{}),correlationExclusions:ranked.correlationExclusions||[],unpriced:ranked.unpriced||0,research:(ranked.research||[]).map(p=>({name:p.name,label:p.label,confidence:p.confidence})),...meta};
@@ -28,6 +28,13 @@ function qbSignal(p,own,evidence){
  const {receivers,...summary}=signal;
  return {...summary,...receiver,qbId,evidenceObservedAt:evidence.observedAt||null};
 }
+function pocketSignal(p,own,evidence){
+ if(p.position!=='QB'||!['passYds','passCmp'].includes(p.metric)||!own?.reported||!own.depthVerified)return null;
+ const depth=own.depth||[],qbs=depth.filter(d=>d.pos==='QB'&&d.id&&F.allowed(d,own.players||[])).filter(d=>{const role=N.gameRole(depth,own,d);return role.effective===1&&!role.unverifiedAbove});
+ if(qbs.length!==1||String(qbs[0].id)!==String(p.playerId))return null;
+ const q=evidence?.own?.pocketMatchupSignals?.[String(p.playerId)],metric=q?.metrics?.[p.metric];if(!metric)return null;
+ const {metrics,...summary}=q;return {...summary,...metric,evidenceObservedAt:evidence.observedAt||null};
+}
 async function personnel(g,t,summary){
  const base=BASE+routes.nfl+'/',id=String(t.id),[d,inj,w]=await Promise.all([get(base+'teams/'+id+'/depthcharts'),get(base+'teams/'+id+'/injuries'),get(WORKER+'/nfl-week-personnel?event='+g.id+'&team='+id)]);
  const a=V.injuryRows(inj,id,true),b=V.injuryRows(summary,id),official=V.official(g,t.abbreviation),worker=w?.ok&&String(w.gameId)===String(g.id)&&String(w.teamId)===id&&finite(ts(w.fetchedAt))&&Date.now()-ts(w.fetchedAt)<60*60000&&ts(w.fetchedAt)<=Date.now()?w:null;
@@ -44,7 +51,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
   const day=M.pacificDay(g.date),context={date:g.date,awayAbbr:sides.away.abbreviation,homeAbbr:sides.home.abbreviation};
   const [ps,q]=await Promise.all([Promise.all([sides.away,sides.home].map(t=>personnel(g,t,sum))),researchOnly?Promise.resolve(null):get(WORKER+'/nfl-player-markets?date='+day)]);
   const markets=q?.ok&&q.date===day&&Array.isArray(q.markets)?q.markets:[];quotesAvailable=!!markets.length;personnelVerified=ps.every(x=>x.reported&&x.depthVerified);const ev=tactical(g);
-  if(personnelVerified)candidates=N.candidates({fixtures:[fixture],teams,personnel:{[g.id]:{teams:ps}},now:Date.now(),matchupOnly:true,linesFor:p=>M.availableLines(p,context,markets)}).pool.map(p=>{const s=String(p.teamId)===fixture.awayId?'away':'home';const evidence=ev?{own:ev[s],opponent:ev[s==='away'?'home':'away'],observedAt:ev.observedAt}:null,own=ps.find(x=>x.id===String(p.teamId)),opp=ps.find(x=>x.id!==String(p.teamId));return {...p,tacticalEvidence:evidence,qbMatchupSignal:qbSignal(p,own,evidence),defenderMatchup:F.projected(p,own,opp,evidence,charting.rows.filter(x=>ts(x.observedAt)<ts(g.date))),lineupStatus:own?.starters.includes(String(p.playerId))?'reported starter':'depth chart verified; starter not confirmed'}});
+  if(personnelVerified)candidates=N.candidates({fixtures:[fixture],teams,personnel:{[g.id]:{teams:ps}},now:Date.now(),matchupOnly:true,linesFor:p=>M.availableLines(p,context,markets)}).pool.map(p=>{const s=String(p.teamId)===fixture.awayId?'away':'home';const evidence=ev?{own:ev[s],opponent:ev[s==='away'?'home':'away'],observedAt:ev.observedAt}:null,own=ps.find(x=>x.id===String(p.teamId)),opp=ps.find(x=>x.id!==String(p.teamId));return {...p,tacticalEvidence:evidence,qbMatchupSignal:qbSignal(p,own,evidence),pocketMatchupSignal:pocketSignal(p,own,evidence),defenderMatchup:F.projected(p,own,opp,evidence,charting.rows.filter(x=>ts(x.observedAt)<ts(g.date))),lineupStatus:own?.starters.includes(String(p.playerId))?'reported starter':'depth chart verified; starter not confirmed'}});
   quoteFor=p=>M.matchPlayerStat(p,context,markets);
  }else{
   const ps=await Promise.all([sides.away,sides.home].map(async t=>{const id=String(t.id),a=V.injuryRows(sum,id),b=V.injuryRows(await get(BASE+routes.nba+'/teams/'+id+'/injuries'),id,true);return {checked:a.checked||b.checked,rows:V.merge(a.rows,b.rows,F.inactive(sum,id)).map(x=>({...x,teamId:id}))}}));
@@ -87,13 +94,13 @@ function scan(kind){const out=[];for(const sport of Object.keys(routes)){const d
 // Compare the same prospectively archived player/metric against the same final
 // box score. Select the board before checking outcomes; do not pool yards and catches.
 function coverageTrialReport(boards,results,now=Date.now(),field='coverageTrial'){
- const policy=field==='qbTrial'?'qb-target-mix-shadow-v1':'coverage-residual-shadow-v1',groups={},by=new Map();
+ const policy=field==='pocketTrial'?'pass-protection-shadow-v1':field==='qbTrial'?'qb-target-mix-shadow-v1':'coverage-residual-shadow-v1',metrics=field==='pocketTrial'?['passYds','passCmp']:['recYds','receptions'],groups={},by=new Map();
  for(const b of boards){const captured=ts(b.capturedAt),kickoff=ts(b.kickoff);if(b.sport!=='nfl'||!finite(captured)||!finite(kickoff)||captured>=kickoff||captured>now||!b.legs?.some(p=>p[field]?.policy===policy))continue;const key=[b.gameId,b.kickoff,b.researchOnly?'research':'priced'].join('|'),old=by.get(key);if(!old||captured>ts(old.capturedAt)||captured===ts(old.capturedAt)&&String(b.id)<String(old.id))by.set(key,b);}
  const indexed=new Map(results.map(r=>[r.id,r]));
  for(const b of by.values()){
   const r=indexed.get(b.id),at=ts(r?.observedAt),valid=r?.sport==='nfl'&&String(r.gameId)===String(b.gameId)&&r.source===BASE+routes.nfl+'/summary?event='+b.gameId&&finite(at)&&at>=ts(b.kickoff)&&at<=now;
   const seen=new Set();
-  for(const p of b.legs){const t=p[field];if(t?.policy!==policy||!['recYds','receptions'].includes(p.metric)||seen.has(p.playerId+'|'+p.metric))continue;seen.add(p.playerId+'|'+p.metric);const key=(b.researchOnly?'research':'priced')+'|'+p.metric,g=groups[key]??={eligible:0,paired:0,graded:0,baselineAbsError:0,trialAbsError:0,gameErrors:{}};
+  for(const p of b.legs){const t=p[field];if(t?.policy!==policy||!metrics.includes(p.metric)||seen.has(p.playerId+'|'+p.metric))continue;seen.add(p.playerId+'|'+p.metric);const key=(b.researchOnly?'research':'priced')+'|'+p.metric,g=groups[key]??={eligible:0,paired:0,graded:0,baselineAbsError:0,trialAbsError:0,gameErrors:{}};
    g.eligible++;if(t.status!=='paired_shadow'||t.active!==false||!finite(t.baselineMean)||!finite(t.trialMean))continue;g.paired++;
    const a=valid&&r.legs?.find(x=>x.key===p.key);if(!a||!finite(a.actual)||!['hit','miss'].includes(a.status)||a.marketSettlement!==false)continue;
    const ba=Math.abs(a.actual-t.baselineMean),ca=Math.abs(a.actual-t.trialMean);g.graded++;g.baselineAbsError+=ba;g.trialAbsError+=ca;const id=b.gameId+'|'+b.kickoff,z=g.gameErrors[id]??={n:0,b:0,c:0,kickoff:ts(b.kickoff)};z.n++;z.b+=ba;z.c+=ca;
@@ -134,6 +141,7 @@ async function main(){
  const allBoards=[...boards,...scan('research-predictions')],allResults=[...results,...scan('research-results')];
  write(path.join(DIR,'coverage-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now()));
  write(path.join(DIR,'qb-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'qbTrial'));
+ write(path.join(DIR,'pocket-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'pocketTrial'));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={archive,grade,learning,verifiedSummary,coverageTrialReport,qbSignal};
+module.exports={archive,grade,learning,verifiedSummary,coverageTrialReport,qbSignal,pocketSignal};
