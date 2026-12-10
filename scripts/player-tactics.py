@@ -136,6 +136,55 @@ def quarterback_situations(rows,chart,participation,ids,season):
         a.update({'targetedAttempts':targeted,'identifiedTargets':known,'readN':sum(x[6] is not None for x in v),'sampleAdequate':a['attempts']>=12 and a['games']>=3,'receivers':[{'id':k[0],'name':k[1],**stats(z),'targetShare':len(z)/targeted if targeted else None} for k,z in sorted(by.items(),key=lambda item:(-len(item[1]),item[0]))]})
         out[qb[0]]['situations'][kind]=a
     return out
+def defensive_exposure(rows,chart,participation):
+    """Observed situation frequencies on targeted attempts, not future assignments."""
+    eligible=[r for r in rows if bit(r.get('pass_attempt'))==1 and bit(r.get('sack'))!=1 and present(r.get('receiver_player_id'))]
+    out={}
+    for kind in ('pressure','blitz','man'):
+        known=[]
+        for r in eligible:
+            key=(r.get('game_id'),num(r.get('play_id')))
+            p=participation.get(key) or {};f=chart.get(key) or {}
+            if kind=='pressure':v=bit(p.get('was_pressure'))
+            elif kind=='blitz':
+                n=num(f.get('n_blitzers'));v=int(n>0) if n is not None and n>=0 else None
+            else:
+                shell=str(p.get('defense_man_zone_type') or '').upper();v=int(shell=='MAN') if shell in ('MAN','ZONE') else None
+            if v is not None:known.append((r.get('game_id'),v))
+        if len(known)>=30 and len(set(x[0] for x in known))>=3 and len(known)>=.8*len(eligible):
+            out[kind]={'rate':mean([x[1] for x in known]),'n':len(known),'games':len(set(x[0] for x in known))}
+    return out
+
+def compact_qb_signals(situations,exposure):
+    """Use the detailed situational table in memory; retain only one compact
+    non-overlapping matchup signal per QB/receiver for the separate board runner.
+    Pressure, blitz and man/zone overlap, so never sum their effects.
+    """
+    out={}
+    for qb,record in situations.items():
+        ss=record['situations'];allrow=ss.get('all',{});total=allrow.get('targetedAttempts',0)
+        if total<30:continue
+        for kind,high,low in [('pressure','pressured','cleanPocket'),('blitz','blitz','noBlitz'),('man','man','zone')]:
+            a=ss.get(high);b=ss.get(low);e=exposure.get(kind)
+            if not a or not b or not e:continue
+            na=a['targetedAttempts'];nb=b['targetedAttempts']
+            if min(na,nb)<12 or min(a['games'],b['games'])<3 or na+nb<.8*total:continue
+            if a['identifiedTargets']!=na or b['identifiedTargets']!=nb:continue
+            x=na/(na+nb);y=e['rate']
+            if not 0<=y<=1:continue
+            ar={v['id']:v for v in a['receivers']};br={v['id']:v for v in b['receivers']}
+            receivers={}
+            for rid in sorted(ar.keys()&br.keys()):
+                h=ar[rid];l=br[rid]
+                if h['attempts']+l['attempts']<8:continue
+                hs=h['targetShare'];ls=l['targetShare'];base=x*hs+(1-x)*ls;expected=y*hs+(1-y)*ls
+                if base<=0:continue
+                receivers[rid]={'baselineShare':round(base,5),'matchupShare':round(expected,5),'targets':h['attempts']+l['attempts']}
+            if receivers:
+                out[qb]={'condition':kind,'observedRate':round(x,5),'opponentRate':round(y,5),'qbSample':na+nb,'opponentSample':e['n'],'highSample':na,'lowSample':nb,'highRelease':round(a['avgTimeToThrow'],3) if a['timingN']>=8 else None,'lowRelease':round(b['avgTimeToThrow'],3) if b['timingN']>=8 else None,'highTimingN':a['timingN'],'lowTimingN':b['timingN'],'receivers':receivers}
+                break
+    return out
+
 def coverage(rows,chart,season,source_season):
     # Only known, explicitly charted pass coverage. No inference from blitz, box or formation.
     counts=Counter();games=set()
@@ -245,7 +294,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
         if valid(r):oldby[team(r.get('defteam'))].append(r)
     result={}
     for f in fixtures:
-        out={}
+        out={};qb_work={};defense_work={}
         for side in ('away','home'):
             abbr=team(f[side]);opp=team(f['home' if side=='away' else 'away']);gids=[]
             for g in f['history'][side]:
@@ -265,6 +314,10 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             kickoff_day=str(f.get('kickoff') or '')[:10]
             bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
-            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'quarterbackSituations':quarterback_situations(own,chart,part,ids,season),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            qb_work[side]=quarterback_situations(own,chart,part,ids,season)
+            defense_work[side]=defensive_exposure(against,chart,part)
+        for side,other in [('away','home'),('home','away')]:
+            out[side]['qbMatchupSignals']=compact_qb_signals(qb_work[side],defense_work[other])
         result[f['id']]=out
     return result
