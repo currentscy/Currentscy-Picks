@@ -76,8 +76,11 @@ function assess(g,p,e,now=Date.now(),agreementMultiplier=1){if(![1,1.05].include
  // Rank is not a probability: shrink unsupported extremes, reward independent tactical agreement and penalize contradictory signals.
  const personnelRisk=!!ev?.personnel?.[side]?.qb1?.flag||!!ev?.personnel?.[side]?.importantOut?.length;
  const base=.5+(model-.5)*(.72+.28*coverage),risk=personnelRisk?.08:0;
- let rank=clamp(base+(.08*agreementMultiplier)*agreement-risk,.5,.99);
- const result={...p,modelVersion:'nfl-v4.2.15',winner:s[side].displayName,winnerId:String(s[side].id),nflIntelligence:{modelWin:model,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,rawFactors,tacticalPolicy:'nfl-unified-overlap-v1',agreement,personnelRisk,eligible:false},rankScore:rank,winProbability:model,probabilityUncalibrated:true};
+ // The score-derived prior already includes some domains: retain only a residual.
+ const scored=new Set(p.scoreIntegrity?.tactical?.policy==='nfl-unified-overlap-v1'?(p.scoreIntegrity.tactical.factors||[]).map(x=>x.family):[]);
+ const den=fs.reduce((n,x)=>n+weight(x),0),rankAgreement=den?fs.reduce((n,x)=>n+sign*x.edge*weight(x)*(scored.has(x.family)?.2:1),0)/den:0;
+ let rank=clamp(base+(.08*agreementMultiplier)*rankAgreement-risk,.5,.99);
+ const result={...p,modelVersion:'nfl-v4.2.15',winner:s[side].displayName,winnerId:String(s[side].id),nflIntelligence:{modelWin:model,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,rawFactors,tacticalPolicy:'nfl-unified-overlap-v1',agreement,rankAgreement,scoreSharedFamilies:[...scored],personnelRisk,eligible:false},rankScore:rank,winProbability:model,probabilityUncalibrated:true};
  const market=ev?.market&&now-ts(ev.market.observedAt)<=48*3600000?compare(result,ev):null;if(market){result.marketComparison=market;if(market.marketFavorite!==side||market.material)rank=clamp(rank-.08,.5,.99)}
  const conflict=p.scoreIntegrity?.conflict===true,contradiction=fs.length>=3&&agreement<0;if(conflict||contradiction)rank=Math.min(rank,.60);
  result.rankScore=rank;result.nflIntelligence.scoreConflict=conflict;result.nflIntelligence.tacticalContradiction=contradiction;result.nflIntelligence.eligible=!conflict&&!contradiction&&rank>=.65&&fs.length>=3&&agreement>=0&&!personnelRisk&&!(market&&(market.marketFavorite!==side||market.material)&&!(fs.length>=5&&agreement>=.25&&ev?.personnel?.away?.reported&&ev?.personnel?.home?.reported));
