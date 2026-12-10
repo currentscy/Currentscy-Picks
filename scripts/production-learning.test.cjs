@@ -27,6 +27,9 @@ test('shared publisher preserves all six legacy report outputs and reads each ar
    individual:require('./individual-production-learning.cjs').report(only('predictions',['tennis','ufc']),only('results',['tennis','ufc']),null,now),
    selection:require('./selection-learning.cjs').report([],all('predictions').filter(Boolean),all('results').filter(Boolean),now,null)
   };
+  // New independent context reports must retain parity with direct standalone evaluation.
+  expected.soccer.context=require('../ai-core/soccer-context.js').report(only('predictions',soccer),only('results',soccer),null,now);
+  expected.individual.ufcFactors=require('../ai-core/ufc-factor-learning.js').report(only('predictions',['tennis','ufc']),only('results',['tennis','ufc']),null,now);
   const reads=new Map(),opts={auditRoot,dir,clock:()=>now,log:()=>{},read:(p,d)=>{reads.set(p,(reads.get(p)||0)+1);return A.read(p,d)}};
   const actual=P.publish(P.scopes,opts);assert.deepEqual(actual,expected);
   for(const [p,n] of reads)if(p.startsWith(auditRoot+path.sep))assert.equal(n,1,p);
