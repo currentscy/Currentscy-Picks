@@ -1,0 +1,36 @@
+name: NFL Phase 4 source availability
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nfl-phase4-sources.yml'
+permissions:
+  contents: read
+jobs:
+  source-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inspect public feed schemas and current-season coverage without publication
+        run: |
+          python3 - <<'PY'
+          import runpy,datetime,json,collections
+          m=runpy.run_path('scripts/nfl-tactical-data.py')
+          now=datetime.datetime.now(datetime.timezone.utc)
+          season=now.year-(now.month<6)
+          sources={
+            'PFR rushing':(f'pfr_advstats/advstats_week_rush_{season}.csv',['game_id','pfr_player_id','carries','rushing_yards_before_contact','rushing_yards_after_contact','rushing_broken_tackles']),
+            'PFR defense':(f'pfr_advstats/advstats_week_def_{season}.csv',['game_id','pfr_player_id','def_tackles_combined','def_missed_tackles']),
+            'NGS rushing':('nextgen_stats/ngs_rushing.csv',['season','season_type','week','player_gsis_id','team_abbr','rush_attempts','rush_yards','expected_rush_yards','rush_yards_over_expected','percent_attempts_gte_eight_defenders','avg_time_to_los'])
+          }
+          for name,(path,fields) in sources.items():
+              try:
+                  rows=list(m['read'](m['BASE']+path))
+                  current=[r for r in rows if m['number'](r.get('season'))==season and (m['number'](r.get('week')) or 0)>0 and (r.get('season_type') or r.get('game_type'))=='REG']
+                  counts={k:sum(m['number'](r.get(k)) is not None for r in current) for k in fields if k not in ('game_id','pfr_player_id','player_gsis_id','team_abbr','season_type')}
+                  print(json.dumps({'source':name,'season':season,'status':'schema_present' if rows and set(fields)<=set(rows[0]) else 'missing_fields','missingFields':[k for k in fields if not rows or k not in rows[0]],'regularSeasonRows':len(current),'lastWeek':max((m['number'](r.get('week')) or 0 for r in current),default=None),'numericFieldCounts':counts}))
+              except Exception as e:
+                  print(json.dumps({'source':name,'status':'unavailable','reason':str(e)[:160]}))
+          PY
