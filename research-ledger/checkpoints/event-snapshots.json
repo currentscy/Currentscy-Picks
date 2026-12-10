@@ -215633,5 +215633,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "ea64fd82cbcb871bffeaaac3f54edd321e7b0d44f0529b3ab405f31dc2c1efba",
+    "capturedAt": "2026-12-10T06:35:08.053525+00:00",
+    "observation": {
+      "eventKey": "nhl:401892893",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-10T02:30Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "8",
+          "name": "Los Angeles Kings",
+          "homeAway": "home",
+          "score": "6",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "18",
+          "name": "San Jose Sharks",
+          "homeAway": "away",
+          "score": "3",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261209&limit=300",
+      "observedAt": "2026-12-10T06:34:57.541373+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "dd92f1926607b3aabfad91fc55b1e6af5650b0304098c78c1f5eaaac6bbdeec0",
+    "capturedAt": "2026-12-10T06:35:08.053525+00:00",
+    "observation": {
+      "eventKey": "ncaa-basketball:401921743",
+      "sport": "ncaa-basketball",
+      "scheduledStart": "2026-12-10T03:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "252",
+          "name": "BYU Cougars",
+          "homeAway": "home",
+          "score": "82",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "328",
+          "name": "Utah State Aggies",
+          "homeAway": "away",
+          "score": "95",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261209&limit=300",
+      "observedAt": "2026-12-10T06:34:57.541373+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
