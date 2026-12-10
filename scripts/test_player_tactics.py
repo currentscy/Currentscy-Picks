@@ -354,3 +354,18 @@ class TestDefensivePersonnelWorkload(unittest.TestCase):
     self.assertEqual(c['baseline'],7.5);self.assertEqual(c['lowShare'],10)
     self.assertNotIn('teamOutcomeContrast',M.defensive_workload(snaps[:4],players,games,set(games),'BAL','2026-11-23T18:00Z')['1'])
     self.assertEqual(M.defensive_workload([],players,games,set(games),'BAL','2026-11-23T18:00Z'),{})
+
+
+class TestMatchedPressureDenominator(unittest.TestCase):
+ def test_pressure_rate_uses_matched_player_games_only(self):
+    players=[{'gsis_id':'g','espn_id':'1','pfr_id':'P','display_name':'Defender'}]
+    ds=[];snaps=[];games={'a','b','c','d'}
+    for gid in ('a','b','c'):
+        ds.append(dict(game_id=gid,team='BAL',pfr_player_id='P',def_pressures='2'))
+        snaps.append(dict(game_id=gid,team='BAL',pfr_player_id='P',defense_snaps='50',defense_pct='.8'))
+    snaps.append(dict(game_id='d',team='BAL',pfr_player_id='P',defense_snaps='60',defense_pct='.9'))
+    row=M.front_profiles(ds,snaps,players,games,games,'BAL')['1']
+    self.assertEqual(row['pressuresPer100DefenseSnaps']['value'],4)
+    self.assertEqual(row['pressuresPer100DefenseSnaps']['snaps'],150)
+    self.assertEqual(row['pressuresPer100DefenseSnaps']['games'],3)
+    self.assertNotIn('pressuresPer100DefenseSnaps',M.front_profiles(ds[:2],snaps,players,games,games,'BAL')['1'])
