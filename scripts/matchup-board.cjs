@@ -55,6 +55,7 @@ function runSignal(p,own,evidence){
  return q||contact||scheme||blocking||runStop?{...(q||{}),contact,scheme,blocking,runStop,evidenceObservedAt:evidence.observedAt||null}:null;
 }
 function hybridRouteSignal(p,own,evidence,authorized=false){
+ if(authorized&&process.env.NFL_FULL_ROUTE_ENABLED!=='true'&&!process.env.NFL_FULL_ROUTE_EXPORT&&!(process.env.NFL_FULL_ROUTE_URL&&process.env.NFL_FULL_ROUTE_TOKEN))return null;
  if(!own?.reported||!own.depthVerified||!['passYds','passCmp','recYds','receptions'].includes(p.metric))return null;
  const depth=own.depth||[],qbs=depth.filter(d=>d.pos==='QB'&&d.id&&F.allowed(d,own.players||[])).filter(d=>{const role=N.gameRole(depth,own,d);return role.effective===1&&!role.unverifiedAbove});
  if(qbs.length!==1||!depth.some(d=>String(d.id)===String(p.playerId)&&F.allowed(d,own.players||[])))return null;
