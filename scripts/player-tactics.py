@@ -136,6 +136,60 @@ def quarterback_situations(rows,chart,participation,ids,season):
         a.update({'targetedAttempts':targeted,'identifiedTargets':known,'readN':sum(x[6] is not None for x in v),'sampleAdequate':a['attempts']>=12 and a['games']>=3,'receivers':[{'id':k[0],'name':k[1],**stats(z),'targetShare':len(z)/targeted if targeted else None} for k,z in sorted(by.items(),key=lambda item:(-len(item[1]),item[0]))]})
         out[qb[0]]['situations'][kind]=a
     return out
+def pocket_research(rows,chart,participation,ids):
+    # Pass attempts and sacks only: exclude scrambles, spikes and nullified plays.
+    # Sacks are zero passing production, not zero pressure.
+    samples=[]
+    for r in rows:
+        if not valid(r) or bit(r.get('qb_scramble'))==1:continue
+        sack=bit(r.get('sack'));attempt=bit(r.get('pass_attempt'))
+        if sack!=1 and attempt!=1:continue
+        key=(r.get('game_id'),num(r.get('play_id')))
+        p=participation.get(key) or {};f=chart.get(key) or {}
+        pressure=bit(p.get('was_pressure'));blitz=num(f.get('n_blitzers'))
+        if sack==1:pressure=1
+        if blitz is not None and not 0<=blitz<=11:blitz=None
+        comp=0 if sack==1 else bit(r.get('complete_pass'))
+        yards=0 if comp==0 else num(r.get('passing_yards')) if comp==1 else None
+        if comp==1 and yards is None:yards=num(r.get('receiving_yards'))
+        t=num(p.get('time_to_throw'))
+        t=t if sack!=1 and t is not None and 0<t<=15 else None
+        rush=num(f.get('n_pass_rushers'));rush=rush if rush is not None and 0<=rush<=11 else None
+        samples.append({'game':r.get('game_id'),'qb':ids.get(r.get('passer_player_id')),'sack':sack,'pressure':pressure,'blitz':int(blitz>0) if blitz is not None else None,'yards':yards,'completions':comp,'release':t,'rushers':rush})
+    def stats(v):
+        o={'n':len(v),'games':len(set(x['game'] for x in v))}
+        for k in ('sack','pressure','blitz','yards','completions','release','rushers'):
+            a=[x[k] for x in v if x[k] is not None]
+            o[k+'N']=len(a);o[k]=mean(a) if a else None
+        return o
+    return samples,stats
+
+def compact_pocket_signals(own,against,stats):
+    """One matched pressure/blitz contrast, not additive overlapping effects."""
+    defense=stats(against)
+    if defense['n']<30 or defense['games']<3:return {}
+    qbs=defaultdict(list)
+    for x in own:
+        if x['qb']:qbs[x['qb'][0]].append(x)
+    out={}
+    for qb,rows in qbs.items():
+        base=stats(rows)
+        if base['n']<30 or base['games']<3:continue
+        for condition in ('pressure','blitz'):
+            if defense[condition+'N']<max(30,.8*defense['n']) or base[condition+'N']<.8*base['n']:continue
+            hi=stats([x for x in rows if x[condition]==1]);lo=stats([x for x in rows if x[condition]==0])
+            if min(hi['n'],lo['n'])<12 or min(hi['games'],lo['games'])<3:continue
+            x=hi['n']/(hi['n']+lo['n']);y=defense[condition]
+            metrics={}
+            for key,metric in [('yards','passYds'),('completions','passCmp')]:
+                if hi[key+'N']!=hi['n'] or lo[key+'N']!=lo['n']:continue
+                a=hi[key];b=lo[key];normal=x*a+(1-x)*b;expected=y*a+(1-y)*b
+                if normal>0:metrics[metric]={'baselinePerOpportunity':round(normal,5),'matchupPerOpportunity':round(expected,5)}
+            if not metrics:continue
+            out[qb]={'condition':condition,'qbRate':round(x,5),'opponentRate':round(y,5),'qbSample':hi['n']+lo['n'],'opponentSample':defense[condition+'N'],'highSample':hi['n'],'lowSample':lo['n'],'offenseSackRate':base['sack'] if base['sackN']==base['n'] else None,'defenseSackRate':defense['sack'] if defense['sackN']==defense['n'] else None,'defenseRushers':defense['rushers'] if defense['rushersN']>=30 else None,'highRelease':round(hi['release'],3) if hi['releaseN']>=8 else None,'lowRelease':round(lo['release'],3) if lo['releaseN']>=8 else None,'highTimingN':hi['releaseN'],'lowTimingN':lo['releaseN'],'metrics':metrics}
+            break
+    return out
+
 def defensive_exposure(rows,chart,participation):
     """Observed situation frequencies on targeted attempts, not future assignments."""
     eligible=[r for r in rows if bit(r.get('pass_attempt'))==1 and bit(r.get('sack'))!=1 and present(r.get('receiver_player_id'))]
@@ -294,7 +348,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
         if valid(r):oldby[team(r.get('defteam'))].append(r)
     result={}
     for f in fixtures:
-        out={};qb_work={};defense_work={}
+        out={};qb_work={};defense_work={};pocket_own={};pocket_against={}
         for side in ('away','home'):
             abbr=team(f[side]);opp=team(f['home' if side=='away' else 'away']);gids=[]
             for g in f['history'][side]:
@@ -317,7 +371,10 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
             qb_work[side]=quarterback_situations(own,chart,part,ids,season)
             defense_work[side]=defensive_exposure(against,chart,part)
+            pocket_own[side],pocket_stats=pocket_research(own,chart,part,ids)
+            pocket_against[side],_=pocket_research(against,chart,part,ids)
         for side,other in [('away','home'),('home','away')]:
             out[side]['qbMatchupSignals']=compact_qb_signals(qb_work[side],defense_work[other])
+            out[side]['pocketMatchupSignals']=compact_pocket_signals(pocket_own[side],pocket_against[other],pocket_stats)
         result[f['id']]=out
     return result
