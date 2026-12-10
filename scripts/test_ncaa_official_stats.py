@@ -16,3 +16,14 @@ class TestOfficial(unittest.TestCase):
   self.assertFalse(M.compile_stats(s,[dict(l[0],final=21),l[1]],t,p,r,2026,now)[0])
   self.assertEqual(M.compile_stats(s,l,t,p,[dict(r[0],jersey="6")],2026,now)[1]["verifiedRushingRoles"],0)
 if __name__=="__main__":unittest.main()
+
+class TestUnmapped(unittest.TestCase):
+ def test_optional_espn_schedule_id(self):
+  now=dt.datetime(2026,12,10,tzinfo=M.UTC)
+  s=[dict(contest_id="100",espn_game_id=None,season=2026,team_id="a",opponent_id=None,team_name="Alpha",date="12/01/2026",outcome="Win",team_score=20,opponent_score=10)]
+  l=[dict(contest_id="100",espn_game_id="200",season=2026,home_away="away",team="Alpha",final=20),dict(contest_id="100",espn_game_id="200",season=2026,home_away="home",team="Beta",final=10)]
+  g,c=M.compile_stats(s,l,[],[],[],2026,now)
+  self.assertEqual(g["200"]["sides"]["away"]["ncaaTeamId"],"a")
+  self.assertIsNone(g["200"]["sides"]["home"]["ncaaTeamId"])
+  g,c=M.compile_stats(s,[dict(x,espn_game_id=None) for x in l],[],[],[],2026,now)
+  self.assertIn("ncaa:100",g)

@@ -14,10 +14,15 @@ function historical(g,summary,now=Date.now(),official=null){const s=sides(g),k=t
 const norm=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 function integer(x){return /^\d+$/.test(String(x??'').trim())&&Number.isSafeInteger(+x)?+x:null}
 function officialEvidence(g,snapshot,now){
- const k=ts(g?.date),at=ts(snapshot?.generatedAt),s=sides(g),x=snapshot?.games?.[String(g.id)];
- if(!s||!x||snapshot.version!=='ncaa-official-stats-v1'||snapshot.season!==season(k)||!finite(at)||at>now||now-at>7*86400000||k>=at||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')||Math.abs(ts(x.date+'T12:00:00Z')-k)>36*3600000)return null;
- for(const y of s){const v=x.sides?.[y.side],c=g.competitors.find(c=>String(c.team?.id)===y.id),names=[c?.team?.school,c?.team?.location,c?.team?.displayName,c?.team?.shortDisplayName,c?.team?.name].map(norm).filter(Boolean);if(!v||!v.ncaaTeamId||!names.includes(norm(v.name))||v.score!==+c.score)return null;}
- if(x.sides.away.ncaaTeamId===x.sides.home.ncaaTeamId)return null;return x;
+ const k=ts(g?.date),at=ts(snapshot?.generatedAt),s=sides(g);
+ if(!s||snapshot?.version!=='ncaa-official-stats-v1'||snapshot.season!==season(k)||!finite(at)||at>now||now-at>7*86400000||k>=at)return null;
+ const match=x=>{if(!x||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')||Math.abs(ts(x.date+'T12:00:00Z')-k)>36*3600000||x.espnGameId&&String(x.espnGameId)!==String(g.id))return false;
+ for(const y of s){const v=x.sides?.[y.side],c=g.competitors.find(c=>String(c.team?.id)===y.id),names=[c?.team?.school,c?.team?.location,c?.team?.displayName,c?.team?.shortDisplayName].map(norm).filter(Boolean);if(!v||!names.includes(norm(v.name))||v.score!==+c.score)return false;}
+ return !x.sides.away.ncaaTeamId||!x.sides.home.ncaaTeamId||x.sides.away.ncaaTeamId!==x.sides.home.ncaaTeamId;};
+ const direct=snapshot.games?.[String(g.id)];if(direct)return match(direct)?direct:null;
+ // No fuzzy team-name matching or guessed event IDs: only unique same-day
+ // exact two-sided school aliases and final scores for unmapped NCAA contests.
+ const matches=Object.entries(snapshot.games||{}).filter(([key,x])=>key.startsWith('ncaa:')&&match(x));return matches.length===1?matches[0][1]:null;
 }
 function passingBox(summary,id,teamValues={}){
  const groups=(summary?.boxscore?.players||[]).filter(x=>String(x.team?.id)===String(id));if(groups.length!==1)return null;
