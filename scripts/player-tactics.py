@@ -851,6 +851,45 @@ def hybrid_te_context(prior,current,abbr,coach,lineage,own_tendencies,old_pbp,ol
         out[pid]={**h,'currentTeam':abbr,'teamChanged':h['team']!=abbr,'coachingContinuity':continuity,'currentSnapShare':q['recentShare'],'usageDrift':abs(q['recentShare']-h['overallPresence']),'schemeDrift':drift,'source':'Prior nflverse participation and current PFR snaps / FTN charting','currentChartingMetrics':len(drift),'scope':'Supplemental historical on-field role; not measured current routes or blocks'}
     return out
 
+def offensive_line_evidence(snaps,players,own,chart,gids,abbr):
+    """Game-level line participation and unit production, never individual grades.
+    Keep a compact five-game window, exact IDs, and explicit play denominators."""
+    ids=identities(players);mapping=defaultdict(set)
+    for p in players:
+        if present(p.get('pfr_id')) and p.get('gsis_id') in ids:mapping[p['pfr_id']].add(ids[p['gsis_id']][0])
+    by=defaultdict(list)
+    for r in own:
+        if r.get('game_id') in gids and valid(r):by[r['game_id']].append(r)
+    ordered=sorted(by,key=lambda g:(str(by[g][0].get('game_date') or ''),g),reverse=True)[:5]
+    if len(ordered)<3:return {}
+    cells=defaultdict(set)
+    for r in snaps:
+        g=r.get('game_id');p=mapping.get(r.get('pfr_player_id'),set())
+        if g not in ordered or team(r.get('team'))!=abbr or len(p)!=1 or str(r.get('position') or '').upper() not in ('OL','OT','OG','G','T','C','LT','LG','RG','RT'):continue
+        n=num(r.get('offense_snaps'));s=num(r.get('offense_pct'))
+        if n is None or s is None or not n.is_integer() or not 0<=n<=150 or not 0<=s<=1 or (n==0)!=(s==0):continue
+        cells[(g,next(iter(p)))].add((n,s))
+    games=[]
+    for g in ordered:
+        passes=[];runs=[];rushers=[];blitz=[]
+        for r in by[g]:
+            if bit(r.get('qb_scramble'))==1:continue
+            sack=bit(r.get('sack'));att=bit(r.get('pass_attempt'))
+            if sack==1 or att==1:
+                if sack==1:passes.append(0)
+                elif sack==0:passes.append(1)
+                x=chart.get((g,num(r.get('play_id')))) or {};n=num(x.get('n_pass_rushers'));b=num(x.get('n_blitzers'))
+                if n is not None and 0<=n<=11:rushers.append(n)
+                if b is not None and 0<=b<=11:blitz.append(int(b>0))
+            elif bit(r.get('rush_attempt'))==1 and bit(r.get('qb_dropback'))==0:
+                y=num(r.get('rushing_yards'))
+                if y is not None:runs.append(y)
+        row={'gameId':g,'date':by[g][0].get('game_date'),'shares':{pid:next(iter(v))[1] for (gid,pid),v in cells.items() if gid==g and len(v)==1},'passN':len(passes),'nonSackN':sum(passes),'runN':len(runs),'runYards':sum(runs)}
+        if len(rushers)>=15:row['passRushers']={'value':mean(rushers),'n':len(rushers)}
+        if len(blitz)>=15:row['blitzRate']={'value':mean(blitz),'n':len(blitz)}
+        games.append(row)
+    return {'games':games,'source':'PFR snap counts, nflverse PBP and FTN weekly charting','scope':'Team outcome association with projected line snap overlap; not simultaneous snaps or individual block assignments'}
+
 def defensive_workload(snaps,players,game_rows,recent_ids,abbr,kickoff):
     """Observed game-level snap workload and team outcome associations.
     Missing player-game rows are unknown, not absences. No individual fatigue diagnosis."""
@@ -1095,6 +1134,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
             out[side]['offensiveParticipation']=offensive_participation(snaps,players,own,part,set(gids),abbr)
+            out[side]['offensiveLine']=offensive_line_evidence(snaps,players,own,chart,set(gids),abbr)
             out[side]['historicalTeParticipation']=hybrid_te_context(historical_roles,out[side]['offensiveParticipation'],abbr,coach,lineage,out[side]['offensiveTendencies'],old_pbp,prior_ftn_chart,season)
             out[side]['defensiveWorkload']=defensive_workload(snaps,players,{gid:clean[gid] for gid in season_ids|set(gids)},set(gids),abbr,f.get('kickoff'))
             profiles=out[side]['frontProfiles']
