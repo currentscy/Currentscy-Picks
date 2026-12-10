@@ -25,6 +25,7 @@ function support(p,side,sport){const c=p.comparison||{},other=side==='away'?'hom
  if(sport==='soccer'&&m){add('Opponent-adjusted attack',m[side+'Attack'],m[other+'Attack']);add('Opponent-adjusted defense',m[side+'Defense'],m[other+'Defense'],true);for(const f of m.layer2Factors||[])if(f.side===side&&f.note)items.push(String(f.note).slice(0,110))}
  for(const f of p.nflIntelligence?.factors||[])if(finite(f.edge)&&f.edge*sign>.05&&f.label)items.push(f.label);
  if(sport==='ncaa'&&p.ncaaOffense?.policy==='ncaa-offense-phase1-v1'&&p.ncaaOffense.active&&finite(p.ncaaOffense.edge)&&p.ncaaOffense.edge*(-sign)>.05)items.push('Verified college offensive efficiency matchup');
+ if(sport==='ncaa'&&p.ncaaOffense?.quarterback?.active&&finite(p.ncaaOffense.quarterback.appliedAdjustment)&&p.ncaaOffense.quarterback.appliedAdjustment*(-sign)>0)items.push('Recent primary passer execution residual');
  if(sport==='tennis'||sport==='ufc'){const index=side==='away'?0:1;for(const f of p.factors||p.features||[])if(finite(f.value)&&f.value*(index===0?1:-1)>0&&f.label)items.push(f.label)}
  add('Recent scoring advantage',c[side+'Scored'],c[other+'Scored']);add('Recent defensive advantage',c[side+'Allowed'],c[other+'Allowed'],true);add('Rest advantage',c[side+'Rest'],c[other+'Rest']);
  return [...new Set(items)].slice(0,3)}
