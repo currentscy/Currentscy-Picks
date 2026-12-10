@@ -155,6 +155,9 @@ def main():
     prior=get('Prior participation',f'pbp_participation/pbp_participation_{season-1}.csv') if not part else []
     prior_pbp=get('Prior PBP',f'pbp/play_by_play_{season-1}.csv.gz')
     snaps=get('PFR snap counts',f'snap_counts/snap_counts_{season}.csv')
-    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps)
+    rushing=get('PFR advanced rushing',f'pfr_advstats/advstats_week_rush_{season}.csv')
+    ngs=get('NFL NGS rushing','nextgen_stats/ngs_rushing.csv')
+    ngs=[r for r in ngs if number(r.get('season'))==season and r.get('season_type')=='REG' and (number(r.get('week')) or 0)>0]
+    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs)
     json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()
