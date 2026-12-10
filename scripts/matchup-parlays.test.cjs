@@ -41,3 +41,15 @@ test('NFL threshold-only and NBA line-only histories share the same correlation 
  assert.equal(P.dependencies([a,{...b,threshold:40}])[0].n,0);
  assert.equal(P.dependencies([a,{...b,direction:'invalid'}])[0].n,0);
 });
+
+
+test('individual defender coverage changes only paired shadow, not live ranking or confidence',()=>{
+ const candidate=(rate)=>({...base,defenderMatchup:{status:'projected_not_confirmed',alignment:'LWR',candidates:[{id:'d',profile:{games:5,targets:40,yardsPerTarget:rate,completionRate:.5,sampleAdequate:true}}]},tacticalEvidence:{own:{playerSplits:{p:{'target:all':{yardsPerOpportunity:8,completionRate:.7,n:40,games:5}}}},opponent:{}}});
+ const strong=P.rank({sport:'nfl',gameId:'g',candidates:[candidate(4)]}).legs[0],weak=P.rank({sport:'nfl',gameId:'g',candidates:[candidate(12)]}).legs[0],original=P.rank({sport:'nfl',gameId:'g',candidates:[base]}).legs[0];
+ assert.equal(strong.confidence,original.confidence);assert.equal(weak.confidence,original.confidence);assert.equal(strong.context.projectedMean,original.context.projectedMean);
+ assert.ok(strong.coverageTrial.trialMean<strong.coverageTrial.baselineMean);assert.ok(weak.coverageTrial.trialMean>weak.coverageTrial.baselineMean);assert.equal(strong.coverageTrial.active,false);
+ const missing=candidate(4);missing.defenderMatchup.candidates.push({id:'unknown',profile:null});
+ assert.equal(P.coverageTrial(missing,'nfl',original.context).status,'unavailable');
+ const unknown=candidate(4);unknown.defenderMatchup.alignment='unknown';assert.equal(P.coverageTrial(unknown,'nfl',original.context).status,'unavailable');
+ assert.equal(P.coverageTrial(candidate(4),'nba',original.context),null);
+});
