@@ -14,7 +14,7 @@ const ymd=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
 function convert(e){return {id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors||[],state:e.status?.type?.state,completed:e.status?.type?.completed}}
 async function main(){
  const now=Date.now(),old=load(),age=now-ts(old.generatedAt);
- if(age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
+ if(old.researchRevision==='phase5-target-area-v1'&&age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
  const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0);
  const upcoming=new Map();
  const days=Array.from({length:9},(_,i)=>ymd(now+i*86400000));
@@ -59,7 +59,7 @@ async function main(){
   }else if(valid(g,old.games?.[g.id],end))out[g.id]=old.games[g.id];
  }
  if(!fixtureCount||!profiles)throw Error('No newly collected qualified receiving tracking profiles; existing cache preserved');
- const report={schemaVersion:1,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const report={schemaVersion:1,researchRevision:'phase5-target-area-v1',generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
