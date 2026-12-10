@@ -41,6 +41,7 @@ function coverageTrial(p,sport,context){
  const ref=p.metric==='recYds'?split?.yardsPerOpportunity:split?.completionRate;
  if(!finite(ref)||ref<=0||split.n<20||split.games<3)return unavailable('Insufficient receiver efficiency sample');
  const candidates=[...new Map(m.candidates.map(d=>[String(d.id),d])).values()];
+ if(candidates.some(d=>d.availability==='uncertain'))return unavailable('Plausible first-string defender availability unresolved');
  const rows=candidates.map(d=>{const v=d.profile,rate=p.metric==='recYds'?v?.yardsPerTarget:v?.completionRate??(finite(v?.completions)&&v.targets>0?v.completions/v.targets:null);return {id:d.id,rate,targets:v?.targets,games:v?.games,window:v?.profileWindow||'archived',adequate:v?.sampleAdequate!==false}});
  if(rows.some(x=>!x.adequate||!finite(x.rate)||x.rate<0||p.metric==='receptions'&&x.rate>1||!finite(x.targets)||x.targets<8||!finite(x.games)||x.games<3))return unavailable('One or more plausible defenders have incomplete coverage samples');
  const observed=mean(rows.map(x=>x.rate)),reliability=mean(rows.map(x=>x.targets/(x.targets+40))),effect=clamp((observed/ref-1)*.35,-.10,.10);
