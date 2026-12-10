@@ -273,3 +273,13 @@ class TestCoverageSchemeResearch(unittest.TestCase):
     self.assertEqual(x['primaryRoute'],'GO')
     self.assertIsNone(x['manZone'])
     self.assertIsNone(x['personnel'])
+
+
+class TestPriorSchemeContext(unittest.TestCase):
+ def test_prior_context_keeps_identity_and_explicit_season(self):
+    rows=[dict(game=str(g),qb='q',shell='COVER_1',manZone='man',yards=5,complete=1) for g in range(4) for i in range(12)]
+    out=M.historical_scheme_context(rows,{'q'},2025)
+    self.assertEqual(out['q']['season'],2025)
+    self.assertFalse(out['q']['currentSeason'])
+    self.assertEqual(out['q']['splits']['shell']['COVER_1']['yardsPerPassOpportunity'],5)
+    self.assertEqual(M.historical_scheme_context(rows,{'other'},2025),{})
