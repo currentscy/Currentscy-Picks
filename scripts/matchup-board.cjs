@@ -86,21 +86,21 @@ function learning(boards,results){
 function scan(kind){const out=[];for(const sport of Object.keys(routes)){const dir=path.join(DIR,kind,sport);if(fs.existsSync(dir))for(const n of fs.readdirSync(dir).filter(x=>x.endsWith('.json')))out.push(...read(path.join(dir,n),[]))}return out}
 // Compare the same prospectively archived player/metric against the same final
 // box score. Select the board before checking outcomes; do not pool yards and catches.
-function coverageTrialReport(boards,results,now=Date.now()){
- const policy='coverage-residual-shadow-v1',groups={},by=new Map();
- for(const b of boards){const captured=ts(b.capturedAt),kickoff=ts(b.kickoff);if(b.sport!=='nfl'||!finite(captured)||!finite(kickoff)||captured>=kickoff||captured>now||!b.legs?.some(p=>p.coverageTrial?.policy===policy))continue;const key=[b.gameId,b.kickoff,b.researchOnly?'research':'priced'].join('|'),old=by.get(key);if(!old||captured>ts(old.capturedAt)||captured===ts(old.capturedAt)&&String(b.id)<String(old.id))by.set(key,b);}
+function coverageTrialReport(boards,results,now=Date.now(),field='coverageTrial'){
+ const policy=field==='qbTrial'?'qb-target-mix-shadow-v1':'coverage-residual-shadow-v1',groups={},by=new Map();
+ for(const b of boards){const captured=ts(b.capturedAt),kickoff=ts(b.kickoff);if(b.sport!=='nfl'||!finite(captured)||!finite(kickoff)||captured>=kickoff||captured>now||!b.legs?.some(p=>p[field]?.policy===policy))continue;const key=[b.gameId,b.kickoff,b.researchOnly?'research':'priced'].join('|'),old=by.get(key);if(!old||captured>ts(old.capturedAt)||captured===ts(old.capturedAt)&&String(b.id)<String(old.id))by.set(key,b);}
  const indexed=new Map(results.map(r=>[r.id,r]));
  for(const b of by.values()){
   const r=indexed.get(b.id),at=ts(r?.observedAt),valid=r?.sport==='nfl'&&String(r.gameId)===String(b.gameId)&&r.source===BASE+routes.nfl+'/summary?event='+b.gameId&&finite(at)&&at>=ts(b.kickoff)&&at<=now;
   const seen=new Set();
-  for(const p of b.legs){const t=p.coverageTrial;if(t?.policy!==policy||!['recYds','receptions'].includes(p.metric)||seen.has(p.playerId+'|'+p.metric))continue;seen.add(p.playerId+'|'+p.metric);const key=(b.researchOnly?'research':'priced')+'|'+p.metric,g=groups[key]??={eligible:0,paired:0,graded:0,baselineAbsError:0,trialAbsError:0,gameErrors:{}};
+  for(const p of b.legs){const t=p[field];if(t?.policy!==policy||!['recYds','receptions'].includes(p.metric)||seen.has(p.playerId+'|'+p.metric))continue;seen.add(p.playerId+'|'+p.metric);const key=(b.researchOnly?'research':'priced')+'|'+p.metric,g=groups[key]??={eligible:0,paired:0,graded:0,baselineAbsError:0,trialAbsError:0,gameErrors:{}};
    g.eligible++;if(t.status!=='paired_shadow'||t.active!==false||!finite(t.baselineMean)||!finite(t.trialMean))continue;g.paired++;
    const a=valid&&r.legs?.find(x=>x.key===p.key);if(!a||!finite(a.actual)||!['hit','miss'].includes(a.status)||a.marketSettlement!==false)continue;
    const ba=Math.abs(a.actual-t.baselineMean),ca=Math.abs(a.actual-t.trialMean);g.graded++;g.baselineAbsError+=ba;g.trialAbsError+=ca;const id=b.gameId+'|'+b.kickoff,z=g.gameErrors[id]??={n:0,b:0,c:0,kickoff:ts(b.kickoff)};z.n++;z.b+=ba;z.c+=ca;
   }
  }
  for(const g of Object.values(groups)){const games=Object.values(g.gameErrors);g.games=games.length;g.baselineMAE=g.graded?g.baselineAbsError/g.graded:null;g.trialMAE=g.graded?g.trialAbsError/g.graded:null;g.gameWeightedDelta=games.length?games.reduce((n,x)=>n+(x.c-x.b)/x.n,0)/games.length:null;const ordered=games.sort((a,b)=>a.kickoff-b.kickoff),train=ordered.slice(0,100),hold=ordered.slice(100,150),meanDelta=x=>x.length?x.reduce((n,z)=>n+(z.c-z.b)/z.n,0)/x.length:null;g.train={games:train.length,delta:meanDelta(train)};g.holdout={games:hold.length,delta:meanDelta(hold)};delete g.gameErrors;}
- return {schemaVersion:1,policy,generatedAt:new Date(now).toISOString(),groups,productionWeightsChanged:false,activationAuthorized:false,note:'Paired same-leg mean absolute error only; not selection or parlay accuracy. No automatic promotion; estimated assignments are unconfirmed.'};
+ return {schemaVersion:1,policy,generatedAt:new Date(now).toISOString(),groups,productionWeightsChanged:false,activationAuthorized:false,note:'Paired same-leg mean absolute error only; not selection or parlay accuracy. No automatic promotion; inputs are observational and matchup estimates are unconfirmed.'};
 }
 async function researchCheckpoints(now,charting){let published=0,graded=0;const days=Array.from({length:15},(_,i)=>new Date(now+i*86400000).toISOString().slice(0,10).replace(/-/g,''));
  for(const sport of Object.keys(routes)){const games=new Map();for(let i=0;i<days.length;i+=5)await Promise.all(days.slice(i,i+5).map(async day=>{const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&V.researchStage(e.date,Date.now()))games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}));
@@ -131,7 +131,9 @@ async function main(){
  const audit=require('./parlay-audit-v448.cjs').report(boards,results,settlements,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
  write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(boards,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
  await researchCheckpoints(now,charting);
- write(path.join(DIR,'coverage-shadow-audit.json'),coverageTrialReport([...boards,...scan('research-predictions')],[...results,...scan('research-results')],Date.now()));
+ const allBoards=[...boards,...scan('research-predictions')],allResults=[...results,...scan('research-results')];
+ write(path.join(DIR,'coverage-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now()));
+ write(path.join(DIR,'qb-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'qbTrial'));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={archive,grade,learning,verifiedSummary,coverageTrialReport,qbSignal};
