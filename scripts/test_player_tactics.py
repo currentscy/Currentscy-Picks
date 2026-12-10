@@ -31,3 +31,26 @@ class TestCoachLineage(unittest.TestCase):
     self.assertEqual(bal['headCoachDefensivePrior']['priorTeam'],'LAC')
     self.assertEqual(nyg['coveragePrior']['priorTeam'],'TEN')
     self.assertIsNone(M.portable_staff('BAL','Unknown',2026,rows,chart)['coveragePrior'])
+
+
+class TestDefenderWindows(unittest.TestCase):
+ def test_season_fallback_and_recent_windows(self):
+    players=[{'gsis_id':'g','espn_id':'123','pfr_id':'P1','display_name':'Corner'}]
+    games=['2026_01_BAL_TB','2026_02_BAL_TB','2026_03_BAL_TB','2026_04_BAL_TB','2026_05_BAL_TB','2026_06_BAL_TB']
+    rows=[dict(game_id=g,team='BAL',pfr_player_id='P1',def_targets='4',def_completions_allowed='2',def_yards_allowed='24') for g in games[:3]]
+    rows.append(dict(rows[0],team='TB',def_yards_allowed='99'))
+    out=M.defender_profiles(rows,players,games[1:6],'BAL',games)[0]
+    self.assertEqual(out['profileWindow'],'season')
+    self.assertEqual(out['yardsPerTarget'],6)
+    self.assertEqual(out['windows']['last5']['targets'],8)
+    self.assertEqual(out['windows']['last3']['targets'],0)
+    self.assertIsNone(out['windows']['last3']['yardsPerTarget'])
+    self.assertEqual(out['completionRate'],.5)
+ def test_small_sample_and_conflicting_rows(self):
+    players=[{'gsis_id':'g','espn_id':'123','pfr_id':'P1','display_name':'Corner'}]
+    row=dict(game_id='2026_01_BAL_TB',team='BAL',pfr_player_id='P1',def_targets='2',def_completions_allowed='1',def_yards_allowed='8')
+    out=M.defender_profiles([row,row],players,[row['game_id']],'BAL')[0]
+    self.assertEqual(out['status'],'limited_sample')
+    self.assertEqual(out['targets'],2)
+    self.assertFalse(out['sampleAdequate'])
+    self.assertEqual(M.defender_profiles([row,dict(row,def_yards_allowed='12')],players,[row['game_id']],'BAL'),[])
