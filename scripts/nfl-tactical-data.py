@@ -187,8 +187,9 @@ def main():
     players=get('Player ID registry','players/players.csv')
     defenders=get('PFR defensive charting',f'pfr_advstats/advstats_week_def_{season}.csv')
     part=get('Current participation',f'pbp_participation/pbp_participation_{season}.csv')
-    prior=get('Prior participation',f'pbp_participation/pbp_participation_{season-1}.csv') if not part else []
+    prior=get('Prior participation',f'pbp_participation/pbp_participation_{season-1}.csv')
     prior_pbp=get('Prior PBP',f'pbp/play_by_play_{season-1}.csv.gz')
+    prior_ftn=get('Prior FTN charting',f'ftn_charting/ftn_charting_{season-1}.csv') if prior else []
     snaps=get('PFR snap counts',f'snap_counts/snap_counts_{season}.csv')
     rushing=get('PFR advanced rushing',f'pfr_advstats/advstats_week_rush_{season}.csv')
     # The documented combined CSV can be absent; try the season-specific
@@ -226,6 +227,6 @@ def main():
             scheme_export=None
             sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':str(e)[:120]}
     else:sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':'No authorized dated export configured'}
-    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export,receiving)
+    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export,receiving,prior_ftn)
     json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0; SportsDataverse CC BY 4.0 for its data; NFL NGS source rights retained"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()
