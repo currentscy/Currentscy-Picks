@@ -766,6 +766,45 @@ def contact_profiles(rushing,defense,ngs,players,games,abbr,season):
         if row:out[pid]=row
     return out
 
+def offensive_participation(snaps,players,own,part,gids,abbr):
+    """Measured snap participation and optional on-field play-type association.
+    No route, block or individual assignment is inferred from presence."""
+    ids=identities(players);mapping=defaultdict(set)
+    for p in players:
+        if present(p.get('pfr_id')) and p.get('gsis_id') in ids:mapping[p['pfr_id']].add(ids[p['gsis_id']][0])
+    dates={r['game_id']:r.get('game_date') for r in own if r.get('game_id') in gids and present(r.get('game_date'))}
+    ordered=sorted(dates,key=lambda g:(dates[g],g),reverse=True)[:5]
+    candidates=defaultdict(set)
+    for r in snaps:
+        gid=r.get('game_id');p=mapping.get(r.get('pfr_player_id'),set())
+        if gid not in ordered or team(r.get('team'))!=abbr or str(r.get('position') or '').upper()!='TE' or len(p)!=1:continue
+        n=num(r.get('offense_snaps'));s=num(r.get('offense_pct'))
+        if n is None or s is None or not n.is_integer() or not 0<=n<=150 or not 0<=s<=1 or (n==0)!=(s==0):continue
+        candidates[(next(iter(p)),gid)].add((n,s))
+    out={}
+    for pid in {k[0] for k in candidates}:
+        if len(ordered)!=5 or any(len(candidates.get((pid,g),set()))!=1 for g in ordered):continue
+        rr=[next(iter(candidates[(pid,g)])) for g in ordered]
+        if sum(n for n,s in rr)<30:continue
+        out[pid]={'games':5,'recentGames':2,'priorGames':3,'recentShare':mean(s for n,s in rr[:2]),'priorShare':mean(s for n,s in rr[2:]),'baselineShare':mean(s for n,s in rr),'totalSnaps':sum(n for n,s in rr),'source':'PFR snap counts via nflverse','scope':'Offensive snap share; not routes or blocking assignments'}
+    buckets=defaultdict(list)
+    for r in own:
+        if r.get('game_id') not in ordered or not valid(r):continue
+        drop=bit(r.get('qb_dropback'))
+        kind='dropback' if drop==1 else 'designedRun' if r.get('play_type')=='run' and drop==0 else None
+        if not kind:continue
+        q=part.get((r.get('game_id'),num(r.get('play_id')))) or {}
+        names=set(re.findall(r'\d{2}-\d{7}',str(q.get('offense_players') or '')))
+        buckets[kind].append((r['game_id'],names if len(names)==11 else None))
+    for gsis,(pid,_) in ids.items():
+        if pid not in out:continue
+        for kind,plays in buckets.items():
+            known=[(g,n) for g,n in plays if n is not None]
+            if len(known)<30 or len(known)/len(plays)<.8 or len({g for g,n in known})<3:continue
+            present_n=sum(gsis in n for g,n in known)
+            out[pid][kind+'Presence']={'onField':present_n,'chartedPlays':len(known),'eligiblePlays':len(plays),'games':len({g for g,n in known}),'rate':present_n/len(known),'source':'nflverse participation','scope':'On-field presence only; not routes, blocks or responsibilities'}
+    return out
+
 def defensive_workload(snaps,players,game_rows,recent_ids,abbr,kickoff):
     """Observed game-level snap workload and team outcome associations.
     Missing player-game rows are unknown, not absences. No individual fatigue diagnosis."""
@@ -1007,6 +1046,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['receivingTracking']=receiving_tracking_profiles(receiving,players,set(gids),abbr,season)
             contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
+            out[side]['offensiveParticipation']=offensive_participation(snaps,players,own,part,set(gids),abbr)
             out[side]['defensiveWorkload']=defensive_workload(snaps,players,{gid:clean[gid] for gid in season_ids|set(gids)},set(gids),abbr,f.get('kickoff'))
             profiles=out[side]['frontProfiles']
             for pid,row in contact.items():
