@@ -1,0 +1,49 @@
+name: NFL diagnostic production release preflight
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/nfl-diagnostic-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preflight:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
+      PREDICTIONS_WRITE_TOKEN: ${{ secrets.PREDICTIONS_WRITE_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test worker/nfl-api-sports-diagnostic.test.mjs
+      - name: Check deployment authorization and production binding metadata (read only)
+        run: |
+          node --input-type=module <<'JS'
+          const token=process.env.CLOUDFLARE_API_TOKEN;
+          const account=process.env.CLOUDFLARE_ACCOUNT_ID;
+          const diagnosticAuth=Boolean(process.env.NFL_DIAGNOSTIC_TOKEN||process.env.PREDICTIONS_WRITE_TOKEN);
+          console.log(JSON.stringify({deploymentTokenPresent:!!token,accountIdPresent:!!account,diagnosticAuthPresent:diagnosticAuth}));
+          if(!token||!account){console.log('RELEASE BLOCKED: Cloudflare deployment credentials unavailable in production environment');process.exit(2)}
+          const root='https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(account)+'/workers/scripts/currentscy-picks-api';
+          const headers={Authorization:'Bearer '+token};
+          const get=async(path)=>fetch(root+path,{headers,redirect:'error',signal:AbortSignal.timeout(20000)});
+          const settings=await get('/settings');
+          if(!settings.ok){console.log('RELEASE BLOCKED: Worker settings HTTP '+settings.status);process.exit(2)}
+          const j=await settings.json();
+          const bindings=j.result?.bindings;
+          if(!Array.isArray(bindings)){console.log('RELEASE BLOCKED: binding metadata unavailable');process.exit(2)}
+          const names=bindings.map(x=>({name:x.name,type:x.type}));
+          console.log(JSON.stringify({worker:'currentscy-picks-api',bindings:names,apiSportsSecretPresent:bindings.some(x=>x.name==='API_FOOTBALL_KEY'&&x.type==='secret_text')}));
+          const code=await get('');
+          console.log(JSON.stringify({existingCodeReadable:code.ok,codeStatus:code.status}));
+          await code.body?.cancel();
+          if(!code.ok)process.exit(2);
+          if(!diagnosticAuth){console.log('RELEASE BLOCKED: no existing authorized diagnostic caller secret in production environment');process.exit(2)}
+          JS
