@@ -19,7 +19,9 @@ const sections=[
  extract('gameTeamColor','function premiumParlayLeg('),
  extract('gamePage','function nflTouchdownPanel('),
  extract('playerPicksSection','function predictionInsights('),
- extract('predictionFold','function technicalDetails(')
+ extract('predictionFold','function technicalDetails('),
+ // Include the real cache and key dependencies introduced by cross-competition form.
+ src.slice(src.indexOf('const recentMatchupCache=new Map();'),src.indexOf('function recentMatchupComparison('))
 ];
 const state={tab:'Prediction',game:'401888888'};
 const sp={id:'nfl',name:'NFL'};
