@@ -121,3 +121,14 @@ test('Phase 6 personnel trial is independent and requires sufficient observed te
  assert.equal(P.personnelTrial(p,'nba',baseline.context),null);
  assert.equal(P.personnelTrial({...p,defensivePersonnel:{contrast:{...p.defensivePersonnel.contrast,lowGames:1}}},'nfl',baseline.context),null);
 });
+
+
+test('Phase 7 situational defense remains independent with matched samples',()=>{
+ const q={condition:'down',baseline:8,matchup:6,playerN:40,defenseN:80,minCellN:10,cells:{earlyDown:{playerN:30,defenseN:40,defenseRate:4},thirdLong:{playerN:10,defenseN:40,defenseRate:12}}};
+ const p={...base,position:'WR',metric:'recYds',situationSignal:q};
+ const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,situationSignal:null}]}).legs[0];
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
+ assert.equal(a.confidence,baseline.confidence);assert.ok(a.situationTrial.trialMean<a.situationTrial.baselineMean);assert.equal(a.situationTrial.active,false);
+ assert.equal(P.situationTrial(p,'nba',baseline.context),null);
+ assert.equal(P.situationTrial({...p,situationSignal:{...q,playerN:41}},'nfl',baseline.context),null);
+});
