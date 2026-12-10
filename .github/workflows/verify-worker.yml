@@ -32,7 +32,7 @@ jobs:
           grep -q 'main = "worker/index.js"' wrangler.toml
           grep -q 'binding = "PREDICTIONS_DB"' wrangler.toml
       - name: Test NFL API-Sports diagnostic without consuming quota
-        run: node --test worker/nfl-api-sports-diagnostic.test.mjs
+        run: node --test worker/nfl-api-sports-diagnostic.test.mjs worker/nfl-multi-provider.test.mjs
       - name: Verify existing NFL credential (sanitized status only)
         env:
           API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
@@ -58,4 +58,19 @@ jobs:
           }
           if(!report){console.log('LIVE CHECK BLOCKED: no accessible GitHub credential or authenticated deployed diagnostic');process.exit(0)}
           console.log(JSON.stringify({source,authorization:report.authorization,season:report.season,currentSeasonDataVerified:report.currentSeasonDataVerified,checks:Object.fromEntries(Object.entries(report.checks||{}).map(([k,v])=>[k,v.state]))}));
+          JS
+      - name: Run three-provider production smoke test (private diagnostic only)
+        env:
+          NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const token=process.env.NFL_DIAGNOSTIC_TOKEN;
+          if(!token){console.log('LIVE MULTI-PROVIDER BLOCKED: no diagnostic caller token in GitHub Actions');process.exit(0)}
+          const r=await fetch('https://currentscy-picks-api.johnnybawmie.workers.dev/internal/nfl-multi-provider-diagnostic',{method:'POST',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(70000)});
+          if(!r.ok){console.log('LIVE MULTI-PROVIDER BLOCKED: HTTP '+r.status);process.exit(0)}
+          const j=await r.json();
+          if(j.revision!=='nfl-multi-provider-v1'){console.log('LIVE MULTI-PROVIDER BLOCKED: revision mismatch');process.exit(0)}
+          const allowed=['verified','unverified','missing-secret','authorization-blocked','scope-or-plan-restricted','rate-limited','provider-error','network-or-timeout','invalid-json','invalid-schema','invalid-status-schema','plan-restricted','upstream-http-error','empty','payload-received','nonempty-payload','quota-exhausted','season-not-confirmed','no-matching-games'];
+          const safe=s=>allowed.includes(s)?s:'unknown';
+          console.log(JSON.stringify({season:Number.isInteger(j.season)?j.season:null,providers:Object.fromEntries(['apiSports','bigBalls','statyx'].map(n=>[n,safe(j.providers?.[n]?.authorization)]))}));
           JS
