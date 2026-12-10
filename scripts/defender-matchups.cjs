@@ -55,7 +55,7 @@ function personnelImpact(p,opp,evidence,now=Date.now(),kickoff){
    const original=profile(d);if(original.availability==='not ruled out')continue;
    const candidates=depth.filter(x=>x.rank>1&&!absent(state(x).status)),rank=candidates[0]?.rank;
    const replacements=candidates.filter(x=>x.rank===rank).map(profile),confirmedOut=original.availability==='out';
-   const replacement=replacements.length===1&&replacements[0].availability==='not ruled out'&&starters.length===1?replacements[0]:null;
+   const replacement=confirmedOut&&replacements.length===1&&replacements[0].availability==='not ruled out'&&starters.length===1?replacements[0]:null;
    const prior=changes.get(original.id);
    if(!prior||!prior.replacement&&replacement)changes.set(original.id,{original,replacement,alternatives:replacements.map(x=>({id:x.id,name:x.name,status:x.status})),confirmedOut,observedAt:opp.statusFetchedAt,coverageDelta:replacement&&original.coverage&&replacement.coverage?{yardsPerTarget:replacement.coverage.yardsPerTarget-original.coverage.yardsPerTarget,completionRate:replacement.coverage.completionRate-original.coverage.completionRate,scope:'Same season individual charting; not matchup-adjusted'}:null});
   }
