@@ -393,6 +393,34 @@ def line_presence(rows,participation,ids,side):
         out[ids[player][0]]={'onN':len(on),'offN':len(off),'onSackRate':rate(on,2),'offSackRate':rate(off,2),'onPressureRate':rate(on,3),'offPressureRate':rate(off,3),'scope':'Unadjusted team outcomes with player on/off field; not individual responsibility'}
     return out
 
+def verified_scheme_context(export,abbr,season,kickoff,now):
+    """Optional permissioned, compact provider snapshot. No guessed scheme labels."""
+    from datetime import datetime
+    def stamp(x):
+        try:
+            t=datetime.fromisoformat(str(x).replace('Z','+00:00'))
+            return t.timestamp() if t.tzinfo else None
+        except (TypeError,ValueError):return None
+    if not isinstance(export,dict) or export.get('schemaVersion')!=1 or export.get('publicationAllowed') is not True:return {}
+    k=stamp(kickoff);n=stamp(now)
+    if k is None or n is None:return {}
+    providers={'NFL Next Gen Trends':('https://www.nfl.com/stats/ngs/trends/teams/',('insideZone','outsideZone','gap','man')),'ESPN Analytics':('https://www.espn.com/nfl/story/',('runBlockWinRate','runStopWinRate'))}
+    result={}
+    for name,(prefix,fields) in providers.items():
+        rows=[r for r in export.get('rows',[]) if isinstance(r,dict) and r.get('provider')==name and r.get('team')==abbr and r.get('season')==season and r.get('seasonType')=='REG' and str(r.get('source','')).startswith(prefix)]
+        eligible=[]
+        for r in rows:
+            t=stamp(r.get('observedAt'));through=stamp(r.get('dataThrough'))
+            if t is None or through is None or not through<=t<=n or t>=k or n-t>7*86400 or n-through>21*86400:continue
+            v=r.get('metrics')
+            if not isinstance(v,dict) or any(type(v.get(f)) not in (int,float) or not 0<=v[f]<=1 for f in fields):continue
+            if name=='NFL Next Gen Trends' and sum(v[f] for f in fields)>1.04:continue
+            eligible.append((t,{'source':r['source'],'observedAt':r['observedAt'],'dataThrough':r['dataThrough'],'metrics':{f:v[f] for f in fields},'scope':'Team-level provider context; not individual blocking assignment'}))
+        if eligible:
+            latest=max(x[0] for x in eligible);matches=[v for t,v in eligible if t==latest]
+            if all(v==matches[0] for v in matches):result[name]=matches[0]
+    return result
+
 def contact_profiles(rushing,defense,ngs,players,games,abbr,season):
     """Match weekly source rows to completed, score-verified team games.
     Never aggregate week zero, ambiguous identities, or unmatched denominators."""
@@ -491,7 +519,7 @@ def portable_staff(abbr,coach,season,oldrows,oldchart):
             elif key=='headPriorDefense':out['headCoachDefensivePrior']=c
     if entry.get('priorOffense'):out['offensivePriorRole']=entry['priorOffense']
     return out
-def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=(),rushing=(),ngs=()):
+def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=(),rushing=(),ngs=(),scheme_export=None):
     ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
     raw=defaultdict(list)
     for r in pbp:
@@ -541,6 +569,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            out[side]['schemeContext']=verified_scheme_context(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
             contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
             profiles=out[side]['frontProfiles']
