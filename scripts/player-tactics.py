@@ -448,6 +448,8 @@ def contact_profiles(rushing,defense,ngs,players,games,abbr,season):
     rr=unique(rushing,('carries','rushing_yards_before_contact','rushing_yards_after_contact','rushing_broken_tackles'))
     dd=unique(defense,('def_tackles_combined','def_missed_tackles'))
     nn=unique(ngs,('rush_attempts','rush_yards','expected_rush_yards','rush_yards_over_expected','percent_attempts_gte_eight_defenders','avg_time_to_los'),True)
+    ngs_sources={r.get('ngs_source') or 'NFL NGS via nflverse' for r in ngs}
+    ngs_source='; '.join(sorted(ngs_sources))
     out={}
     for pid in sorted({p for p,g in rr}|{p for p,g in dd}|{p for p,g in nn}):
         row={}
@@ -460,11 +462,11 @@ def contact_profiles(rushing,defense,ngs,players,games,abbr,season):
         if n>=15 and len(v)>=3:row['missedTackleRate']={'value':sum(x[1] for x in v)/n,'attempts':n,'misses':sum(x[1] for x in v),'games':len(v),'scope':'all charted tackle opportunities, not run-only','source':'PFR'}
         v=[x for (p,g),x in nn.items() if p==pid and x[0] is not None and x[0]>0 and all(a is not None for a in x[1:4]) and abs(x[1]-x[2]-x[3])<=1.1]
         n=sum(x[0] for x in v)
-        if n>=20 and len(v)>=3:row['rushYardsOverExpectedPerCarry']={'value':sum(x[3] for x in v)/n,'carries':n,'games':len(v),'source':'NFL NGS via nflverse'}
+        if n>=20 and len(v)>=3:row['rushYardsOverExpectedPerCarry']={'value':sum(x[3] for x in v)/n,'carries':n,'games':len(v),'source':ngs_source}
         for i,key,upper in [(4,'ngsHeavyBoxRate',100),(5,'timeToLineOfScrimmage',15)]:
             v=[x for (p,g),x in nn.items() if p==pid and x[0] is not None and x[0]>0 and x[i] is not None and 0<=x[i]<=upper]
             n=sum(x[0] for x in v)
-            if n>=20 and len(v)>=3:row[key]={'value':sum(x[0]*x[i] for x in v)/n/(100 if i==4 else 1),'carries':n,'games':len(v),'source':'NFL NGS via nflverse'}
+            if n>=20 and len(v)>=3:row[key]={'value':sum(x[0]*x[i] for x in v)/n/(100 if i==4 else 1),'carries':n,'games':len(v),'source':ngs_source}
         if row:out[pid]=row
     return out
 
