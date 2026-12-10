@@ -399,3 +399,18 @@ class TestSituationalDefense(unittest.TestCase):
     unknown=M.situation_plays([dict(rows[0],score_differential='',half_seconds_remaining='')],{},ids)[0]
     self.assertNotIn('score',unknown['categories']);self.assertNotIn('clock',unknown['categories'])
     self.assertIsNone(unknown['blitz'])
+
+
+class TestRedZoneDrives(unittest.TestCase):
+ def test_distinct_drives_and_unknown_conflicts(self):
+    rows=[]
+    for g in range(4):
+        for d,res in [(1,'Touchdown'),(2,'Field goal'),(3,'Turnover')]:
+            for i in range(3):
+                rows.append(dict(game_id=str(g),posteam='BAL',fixed_drive=str(d),fixed_drive_result=res,qtr='4',play_type='run',yardline_100='10'))
+    out=M.red_zone_drive_summary(rows)
+    self.assertEqual(out['drives'],12);self.assertEqual(out['touchdowns'],4);self.assertEqual(out['fieldGoals'],4)
+    self.assertAlmostEqual(out['touchdownRate'],1/3);self.assertAlmostEqual(out['scoringRate'],2/3)
+    rows.append(dict(rows[0],fixed_drive_result='Punt'))
+    self.assertEqual(M.red_zone_drive_summary(rows)['drives'],11)
+    self.assertIsNone(M.red_zone_drive_summary(rows[:6]))
