@@ -46,6 +46,7 @@ jobs:
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py'
       - name: Refresh verified NFL research evidence
+        id: nfl_tactical_refresh
         continue-on-error: true
         run: node scripts/nfl-tactical-refresh.cjs
       - run: node scripts/matchup-board.cjs
@@ -53,6 +54,11 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
       - run: python3 scripts/publish-research-ledger.py
+      - name: Report NFL research refresh failure after independent matchup publication
+        if: ${{ steps.nfl_tactical_refresh.outcome == 'failure' }}
+        run: |
+          echo '::error::NFL research refresh failed; other validated sports were allowed to publish, but NFL source readiness is not complete.'
+          exit 1
       - name: Archive V4.4.8 source
         if: github.event_name == 'push'
         run: git archive --format=zip --output=Currentscy-Picks-V4.4.8.zip HEAD
