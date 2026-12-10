@@ -29,6 +29,16 @@ class TestSDV(unittest.TestCase):
   self.assertAlmostEqual(contexts["passingDown"]["passEpa"],2.6)
   z,_=M.compile_games(s,p,2026,now)
   self.assertEqual(z["1"]["teams"]["2"]["passContexts"],{})
+  situational=[{**x,"period.number":1 if i%3 else 3,"start.pos_score_diff":8 if i%3==1 else 0,"start.pos_team_score":8 if i%3==1 else 0,"start.def_pos_team_score":0} for i,x in enumerate(p)]
+  z,_=M.compile_games(s,situational,2026,now)
+  states=z["1"]["teams"]["2"]["scoreStates"]
+  self.assertEqual(states["earlyLead"]["n"],8)
+  self.assertEqual(states["earlyClose"]["n"],8)
+  self.assertEqual(states["thirdClose"]["n"],9)
+  z,_=M.compile_games(s,[{**x,"start.pos_score_diff":99} for x in situational],2026,now)
+  self.assertEqual(z["1"]["teams"]["2"]["scoreStates"],{})
+  z,_=M.compile_games(s,p,2026,now)
+  self.assertEqual(z["1"]["teams"]["2"]["scoreStates"],{})
   self.assertFalse(M.compile_games([{**s[0],"status_type_completed":False}],p,2026,now)[0])
   self.assertFalse(M.compile_games(s,[{**x,"penalty_no_play":True} for x in p],2026,now)[0])
 if __name__=="__main__":unittest.main()
