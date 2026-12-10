@@ -322,6 +322,75 @@ def coverage(rows,chart,season,source_season):
         if k not in ('COVER_0','COVER_1','COVER_2','2_MAN','COVER_3','COVER_4','COVER_6','COVER_9','COMBO','BLOWN'):continue
         counts[k]+=1;games.add(r.get('game_id'))
     return {'season':source_season,'currentSeason':source_season==season,'chartedDropbacks':sum(counts.values()),'games':len(games),'shells':dict(counts)} if sum(counts.values())>=30 and len(games)>=3 else None
+def scheme_plays(rows,part,ids):
+    """Charted current-season coverage only; primary route is not necessarily target route."""
+    shells={'COVER_0','COVER_1','COVER_2','2_MAN','COVER_3','COVER_4','COVER_6','COVER_9','COMBO','BLOWN'}
+    routes={'CORNER','DEEP OUT','GO','HITCH/CURL','IN/DIG','POST','QUICK OUT','SCREEN','SHALLOW CROSS/DRAG','SLANT','SWING','TEXAS/ANGLE','WHEEL'}
+    out=[]
+    for r in rows:
+        if not valid(r) or bit(r.get('qb_scramble'))==1:continue
+        sack=bit(r.get('sack'))==1
+        if not sack and bit(r.get('pass_attempt'))!=1:continue
+        c=part.get((r.get('game_id'),num(r.get('play_id')))) or {}
+        shell=str(c.get('defense_coverage_type') or '').upper();mz=str(c.get('defense_man_zone_type') or '').upper()
+        route=str(c.get('route') or '').upper()
+        personnel=re.findall(r'(\d+)\s*(DL|LB|DB)',str(c.get('defense_personnel') or '').upper())
+        counts={k:int(n) for n,k in personnel};db=counts.get('DB') if len(personnel)==3 and len(counts)==3 and sum(counts.values())==11 else None
+        comp=0 if sack else bit(r.get('complete_pass'))
+        y=0 if comp==0 else num(r.get('passing_yards')) if comp==1 else None
+        if comp==1 and y is None:y=num(r.get('receiving_yards'))
+        receiver=ids.get(r.get('receiver_player_id'))
+        qb=ids.get(r.get('passer_player_id'))
+        out.append({'game':r.get('game_id'),'qb':qb[0] if qb else None,'receiver':receiver[0] if receiver else None,'targeted':present(r.get('receiver_player_id')) and not sack,'shell':shell if shell in shells else None,'manZone':mz.lower() if mz in ('MAN','ZONE') else None,'personnel':('base_or_heavy' if db<=4 else 'nickel' if db==5 else 'dime_or_more') if db is not None else None,'primaryRoute':route if route in routes else None,'yards':y,'complete':comp})
+    return out
+
+def scheme_summary(rows):
+    out={}
+    for key in ('shell','manZone','personnel','primaryRoute'):
+        counts=Counter(x[key] for x in rows if x[key] is not None)
+        known=sum(counts.values())
+        if known>=30 and len({x['game'] for x in rows if x[key] is not None})>=3:
+            out[key]={'n':known,'total':len(rows),'counts':dict(sorted(counts.items()))}
+    return out
+
+def scheme_signals(own,opponent):
+    """Reweight production per pass opportunity using a single charted contrast.
+    Receiver yields include zero for other targets and sacks, avoiding target-share double counting.
+    """
+    out={};qbs=defaultdict(list)
+    for x in own:
+        if x['qb']:qbs[x['qb']].append(x)
+    for qb,rows in qbs.items():
+        if len(rows)<40 or len({x['game'] for x in rows})<3:continue
+        for kind in ('shell','manZone','personnel'):
+            a=defaultdict(list);b=defaultdict(list)
+            for x in rows:
+                if x[kind] is not None:a[x[kind]].append(x)
+            for x in opponent:
+                if x[kind] is not None:b[x[kind]].append(x)
+            keys=sorted(set(a)&set(b))
+            keys=[k for k in keys if min(len(a[k]),len(b[k]))>=12 and min(len({x['game'] for x in a[k]}),len({x['game'] for x in b[k]}))>=3]
+            na=sum(len(a[k]) for k in keys);nb=sum(len(b[k]) for k in keys)
+            if len(keys)<2 or na<40 or nb<40 or na<.8*len(rows) or nb<.8*len(opponent):continue
+            # Unknown target identity invalidates receiver contrasts, not QB yard totals.
+            receivers=Counter(x['receiver'] for x in rows if x['receiver'])
+            metrics={}
+            for pid,metric,field in [(qb,'passYds','yards'),(qb,'passCmp','complete')]+[(pid,m,f) for pid,n in receivers.items() if n>=12 for m,f in [('recYds','yards'),('receptions','complete')]]:
+                isrec=metric in ('recYds','receptions')
+                vals={}
+                if isrec and any(x['targeted'] and not x['receiver'] or not x['targeted'] and x['complete']!=0 for k in keys for x in a[k]):continue
+                for k in keys:
+                    v=[0 if isrec and x['receiver']!=pid else x[field] for x in a[k]]
+                    if any(x is None for x in v):break
+                    vals[k]=mean(v)
+                if len(vals)!=len(keys):continue
+                base=sum(len(a[k])*vals[k] for k in keys)/na;expected=sum(len(b[k])*vals[k] for k in keys)/nb
+                if base>0:metrics.setdefault(pid,{})[metric]={'baseline':base,'matchup':expected}
+            if metrics:
+                out[qb]={'condition':kind,'offenseN':na,'defenseN':nb,'minCellN':min(min(len(a[k]),len(b[k])) for k in keys),'mix':{k:{'offense':len(a[k])/na,'defense':len(b[k])/nb} for k in keys},'players':metrics}
+                break
+    return out
+
 def defensive_events(rows,ids,opponent):
     # Observed pass defended/interception events are NOT assigned coverage or targets allowed.
     events=defaultdict(Counter)
@@ -550,7 +619,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
         if valid(r):oldby[team(r.get('defteam'))].append(r)
     result={}
     for f in fixtures:
-        out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={}
+        out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={};scheme_own={};scheme_against={}
         for side in ('away','home'):
             abbr=team(f[side]);opp=team(f['home' if side=='away' else 'away']);gids=[]
             for g in f['history'][side]:
@@ -586,11 +655,15 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             pocket_against[side],_=pocket_research(against,chart,part,ids)
             run_own[side]=run_research(own,chart,part,ids)
             run_against[side]=run_research(against,chart,part,ids)
+            scheme_own[side]=scheme_plays(own,part,ids)
+            scheme_against[side]=scheme_plays(against,part,ids)
+            out[side]['chartedSchemeSummary']=scheme_summary(scheme_against[side])
             for pid,v in run_tackle_events(run_against[side],ids).items():
                 profiles.setdefault(pid,{}).update(v)
         for side,other in [('away','home'),('home','away')]:
             out[side]['qbMatchupSignals']=compact_qb_signals(qb_work[side],defense_work[other])
             out[side]['pocketMatchupSignals']=compact_pocket_signals(pocket_own[side],pocket_against[other],pocket_stats)
             out[side]['runMatchupSignals']=compact_run_signals(run_own[side],run_against[other])
+            out[side]['coverageSchemeSignals']=scheme_signals(scheme_own[side],scheme_against[other])
         result[f['id']]=out
     return result
