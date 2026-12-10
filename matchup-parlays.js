@@ -53,6 +53,17 @@ function coverageTrial(p,sport,context){
  const hit=v=>p.direction==='under'?v<line:v>=line;
  return {policy,status:'paired_shadow',active:false,metric:p.metric,alignment:m.alignment,candidateCount:rows.length,candidates:rows,receiverRate:ref,receiverTargets:split.n,observedDefenderRate:observed,reliability,blend,baselineOpponent:context.opponent,trialOpponent:opponent,baselineMean:context.projectedMean,trialMean:context.projectedMean*trialMultiplier/baselineMultiplier,baselineHits:values.filter(v=>hit(v*baselineMultiplier)).length,trialHits:values.filter(v=>hit(v*trialMultiplier)).length,sample:values.length,assumption:'Equal plausible-defender weighting; no confirmed assignment; no production score or selection change'};
 }
+// Test the conditional target redistribution without changing official weights.
+function qbTrial(p,sport,context){
+ const q=p.qbMatchupSignal;
+ if(sport!=='nfl'||!context||!['recYds','receptions'].includes(p.metric)||!q||!['pressure','blitz','man'].includes(q.condition)||!q.qbId)return null;
+ if(![q.baselineShare,q.matchupShare,q.qbSample,q.opponentSample,q.targets,q.observedRate,q.opponentRate].every(finite)||q.baselineShare<=0||q.baselineShare>1||q.matchupShare<0||q.matchupShare>1||q.qbSample<30||q.opponentSample<30||q.targets<8||q.observedRate<0||q.observedRate>1||q.opponentRate<0||q.opponentRate>1)return null;
+ const ratio=q.matchupShare/q.baselineShare,reliability=Math.min(q.qbSample/(q.qbSample+60),q.opponentSample/(q.opponentSample+60),q.targets/(q.targets+12));
+ const effect=clamp((ratio-1)*.4,-.08,.08),adjustment=effect*.5*reliability;
+ const baselineMultiplier=1+context.opponent+context.workload+context.script;
+ if(!finite(context.projectedMean)||baselineMultiplier<=0)return null;
+ return {policy:'qb-target-mix-shadow-v1',status:'paired_shadow',active:false,qbId:q.qbId,condition:q.condition,observedRate:q.observedRate,opponentRate:q.opponentRate,baselineShare:q.baselineShare,matchupShare:q.matchupShare,qbSample:q.qbSample,opponentSample:q.opponentSample,targets:q.targets,highRelease:finite(q.highRelease)&&q.highTimingN>=8?q.highRelease:null,lowRelease:finite(q.lowRelease)&&q.lowTimingN>=8?q.lowRelease:null,highTimingN:q.highTimingN,lowTimingN:q.lowTimingN,evidenceObservedAt:q.evidenceObservedAt||null,baselineMean:context.projectedMean,trialMean:context.projectedMean*(baselineMultiplier+adjustment)/baselineMultiplier,adjustment,assumption:'Conditional target-share mix; fixed passing volume; no inferred release time or causal effect; separate research only'};
+}
 function histories(p){
  const out=new Map(),dups=new Set(),line=p.threshold??p.line,direction=p.direction||'over';
  // Match the same threshold used by evaluate, rank and the immutable board key.
@@ -114,7 +125,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   const context=evaluate(p,sport);if(!context)continue;const selectionQuality=quality(p,context);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
-  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,coverageTrial:coverageTrial(p,sport,context),tactical:tacticalContext(p,p.tacticalEvidence)});
+  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,coverageTrial:coverageTrial(p,sport,context),qbTrial:qbTrial(p,sport,context),tactical:tacticalContext(p,p.tacticalEvidence)});
  }
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
  const ordering=x=>x.confidence*(selectionPolicy==='stress-quality-1.05-v1'&&x.selectionQuality?.stressRate>=.9?1.05:1);
@@ -144,5 +155,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,evaluate,coverageTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,evaluate,coverageTrial,qbTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
