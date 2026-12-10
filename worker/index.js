@@ -7,4 +7,5 @@ import {withBasketballMarkets} from './basketball-markets.js';
 import {withNFLMarkets} from './nfl-markets.js';
 import {withAIMatchup} from './ai-matchup.js';
 import {withNFLApiSportsDiagnostic} from './nfl-api-sports-diagnostic.mjs';
-export default withNFLApiSportsDiagnostic(withAIMatchup(withNFLMarkets(withBasketballMarkets(withNFLWeekPersonnel(integrateMonitoring(baseline))))));
+import {withNFLMultiProvider} from './nfl-multi-provider.mjs';
+export default withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withNFLMarkets(withBasketballMarkets(withNFLWeekPersonnel(integrateMonitoring(baseline)))))));
