@@ -158,3 +158,41 @@ class TestLinePresence(unittest.TestCase):
     self.assertEqual(x['onN'],30);self.assertEqual(x['offN'],30)
     self.assertEqual(x['onPressureRate'],1);self.assertEqual(x['offPressureRate'],0)
     self.assertEqual(M.line_presence(rows,{}, {a:('1','A')},'offense'),{})
+
+
+class TestRunDefenseResearch(unittest.TestCase):
+ def test_box_mix_excludes_scrambles_and_conflicting_box_counts(self):
+    ids={'r':('1','Runner'),'d':('2','Defender')};rows=[];chart={};part={}
+    for g in range(4):
+        for i in range(20):
+            key=(str(g),float(i));heavy=i<10
+            rows.append(dict(game_id=str(g),play_id=str(i),play_type='run',rush_attempt='1',rusher_player_id='r',rushing_yards='2' if heavy else '6',run_location='left' if heavy else 'right',run_gap='guard' if heavy else 'end',solo_tackle_1_player_id='d',epa='-.3' if heavy else '.2'))
+            chart[key]={'n_defense_box':'8' if heavy else '6'}
+            part[key]={'defenders_in_box':'8' if heavy else '6','defense_personnel':'4 DL, 3 LB, 4 DB'}
+    rows.append(dict(rows[0],play_id='100',qb_scramble='1'))
+    samples=M.run_research(rows,chart,part,ids)
+    self.assertEqual(len(samples),80)
+    defense=[dict(x,box='heavy' if i%4!=0 else 'light') for i,x in enumerate(samples)]
+    q=M.compact_run_signals(samples,defense)['1']
+    self.assertEqual(q['condition'],'box')
+    self.assertEqual(q['baselineYpc'],4)
+    self.assertEqual(q['matchupYpc'],3)
+    self.assertEqual(q['defenseHeavyRate'],.75)
+    self.assertEqual(q['fronts'][0]['personnel'],'4DL-3LB-4DB')
+    self.assertEqual(M.run_tackle_events(samples,ids)['2']['runTacklePlays'],80)
+    part[('0',0.0)]['defenders_in_box']='6'
+    self.assertIsNone(M.run_research(rows,chart,part,ids)[0]['box'])
+    self.assertEqual(M.compact_run_signals(samples,defense[:10]),{})
+ def test_direction_fallback_without_box_or_personnel(self):
+    ids={'r':('1','Runner')};rows=[]
+    for g in range(4):
+        for i in range(20):
+            rows.append(dict(game_id=str(g),play_id=str(i),play_type='run',rush_attempt='1',rusher_player_id='r',rushing_yards='3',run_location='left' if i<10 else 'right'))
+    own=M.run_research(rows,{}, {},ids)
+    defense=[dict(x,location='left' if i%4 else 'right',yards=2 if i%4 else 6) for i,x in enumerate(own)]
+    q=M.compact_run_signals(own,defense)['1']
+    self.assertEqual(q['condition'],'direction')
+    self.assertEqual(q['baselineYpc'],3)
+    self.assertEqual(q['matchupYpc'],4)
+    self.assertEqual(q['fronts'],[])
+    self.assertNotIn('runnerHeavyRate',q)
