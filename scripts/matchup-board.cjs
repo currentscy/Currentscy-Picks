@@ -17,6 +17,11 @@ function archive(sport,g,ranked,now,meta={}){
 }
 function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.id)){rows.push(row);write(dest,rows)}}
 function forecast(sport,g){const dir=path.join(ROOT,sport==='nfl'?'weekly/nfl':'daily/nba');if(!fs.existsSync(dir))return null;for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,4)){const board=read(path.join(dir,name),{}),e=board.entries?.find(x=>String(x.id)===String(g.id)&&ts(x.date)===ts(g.date));if(e?.forecast&&ts(e.capturedAt||board.observedAt)<ts(g.date))return e.forecast}return null}
+function contextForecast(g,now=Date.now(),cache=null){
+ const R=require('./nfl-tactical-refresh.cjs'),row=(cache||R.load()).games?.[String(g.id)],q=row?.scoreContext;
+ if(!R.valid(g,row,now)||q?.method!=='verified-recent-team-score-context-v1'||q.contextOnly!==true||![q.awayScore,q.homeScore].every(v=>finite(v)&&v>=0)||!['away','home'].every(k=>Number.isInteger(q.comparison?.[k]?.sample)&&q.comparison[k].sample>=3))return null;
+ return {...q,observedAt:row.observedAt};
+}
 function tactical(g,now=Date.now()){
  const refresh=require('./nfl-tactical-refresh.cjs'),cache=refresh.load(),current=cache.games?.[String(g.id)],choices=[];
  if(refresh.valid(g,current,now))choices.push({playerTactics:current.playerTactics,observedAt:current.observedAt,authorizedRouteReady:refresh.authorizedRouteReady(cache,g,current,now)});
@@ -133,7 +138,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  const now=Date.now(),hist=read(path.join(ROOT,'matchup-history',sport,g.id+'.json'),null);
  if(!H.valid(hist,sport,g,now))return null;
  const sum=await get(BASE+routes[sport]+'/summary?event='+g.id);if(!verifiedSummary(g,sum))return null;
- const sides=H.sides(g),pred=forecast(sport,g),fixture=D.fixtureFromGame(g,pred),teams=new Map(hist.teams.map(x=>[String(x.id),x]));
+ const sides=H.sides(g),pred=forecast(sport,g)||(sport==='nfl'?contextForecast(g,now):null),fixture=D.fixtureFromGame(g,pred),teams=new Map(hist.teams.map(x=>[String(x.id),x]));
  let candidates=[],quoteFor=()=>null,quotesAvailable=false,personnelVerified=false;
  if(sport==='nfl'){
   const day=M.pacificDay(g.date),context={date:g.date,awayAbbr:sides.away.abbreviation,homeAbbr:sides.home.abbreviation};
@@ -150,7 +155,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
   quoteFor=p=>p.market;
  }
  candidates=candidates.map(p=>({...p,workloadExpectation:W.expected(p,teams.get(String(p.teamId))),lineupStatus:p.lineupStatus||(F.lineup(sum,p.teamId).includes(String(p.playerId))?'reported starter':'starter not confirmed')}));
- if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,candidates,pricedOnly:false,qualityGate:true});if(!stage||!personnelVerified||!ranked.legs.length)return null;return archive(sport,g,ranked,at,{modelVersion:'matchup-v4.2.26-research-checkpoint',researchOnly:true,researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?'archived winner-board forecast':'not available'});}
+ if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,candidates,pricedOnly:false,qualityGate:true});if(!stage||!personnelVerified||!ranked.legs.length)return null;return archive(sport,g,ranked,at,{modelVersion:'matchup-v4.2.26-research-checkpoint',researchOnly:true,researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})});}
  // Validate only candidates actually selected by the research board; reject and reselect
  // when an exact market is closed, ambiguous or unavailable. No price-based ordering.
  const original=quoteFor,checked=new Map(),failed=new Set(),series=sport==='nfl'?M.SERIES:B.SERIES,token=sport==='nfl'?M.dateToken(g.date):B.marketDate(g.date);
@@ -162,7 +167,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  // No fallback to unverified cached quotes; remaining candidates are research only.
  const verifiedRank=selectionPolicy=>P.rank({sport,gameId:g.id,candidates,selectionPolicy,quoteFor:p=>{const q=original(p);return q&&!failed.has(q.ticker)?checked.get(q.ticker+'|'+q.side)||null:null},pricedOnly:true,qualityGate:true});ranked=verifiedRank(null);const shadow=verifiedRank('stress-quality-1.05-v1');if(shadow.legs.length===ranked.legs.length&&ranked.legs.length){ranked.shadow=shadow;const policy=require('./player-selection-learning.cjs').active(read(path.join(ROOT,'stabilization/player-selection-report.json'),null),sport,Date.now()),first=read(file('predictions',sport,g.id),[]).filter(x=>x.kickoff===g.date&&x.legs?.length).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt))[0];if(policy&&(!first||first.selectionShadow?.activationId===policy.activationId))ranked.shadowActivationId=policy.activationId;}
  const quoteAudit={checked:checked.size,rejected:failed.size,source:'direct public Kalshi contract details',combinedPriceVerified:false};
- return archive(sport,g,ranked,Date.now(),{personnelVerified,quotesAvailable,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?'archived winner-board forecast':'not available',historyObservedAt:hist.generatedAt});
+ return archive(sport,g,ranked,Date.now(),{personnelVerified,quotesAvailable,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt});
 }
 function grade(board,summary,now=Date.now()){
  const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
@@ -248,4 +253,4 @@ async function main(){
  refreshTacticalAudits();
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+module.exports={contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
