@@ -158,6 +158,20 @@ def main():
     rushing=get('PFR advanced rushing',f'pfr_advstats/advstats_week_rush_{season}.csv')
     ngs=get('NFL NGS rushing','nextgen_stats/ngs_rushing.csv')
     ngs=[r for r in ngs if number(r.get('season'))==season and r.get('season_type')=='REG' and (number(r.get('week')) or 0)>0]
-    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs)
+    # Optional authorized, dated team-level export; no scraping past access controls.
+    import os
+    scheme_export=None
+    export_path=os.environ.get('NFL_RUN_SCHEME_EXPORT')
+    if export_path:
+        try:
+            with open(export_path,encoding='utf-8') as file:
+                scheme_export=json.load(file)
+            if not isinstance(scheme_export,dict) or not isinstance(scheme_export.get('rows'),list):raise ValueError('invalid snapshot shape')
+            sources['NFL Trends / ESPN scheme snapshot']={'state':'provided','rows':len(scheme_export['rows']),'scope':'subject to team, date and permission checks'}
+        except Exception as e:
+            scheme_export=None
+            sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':str(e)[:120]}
+    else:sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':'No authorized dated export configured'}
+    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export)
     json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()
