@@ -43,8 +43,14 @@ test('Phase 6 personnel distinguishes absence, uncertainty and ambiguous replace
  assert.equal(x.changes.find(c=>c.original.id==='1').replacement.id,'2');
  assert.equal(x.changes.find(c=>c.original.id==='1').coverageDelta.yardsPerTarget,3);
  assert.equal(x.changes.find(c=>c.original.id==='3').confirmedOut,false);
+ assert.equal(x.changes.find(c=>c.original.id==='3').replacement,null);
  assert.equal(x.contrast.defenderId,'1');
  assert.equal(F.personnelImpact(p,{...opp,players:[{id:'1',status:'Questionable'}]},e,now,kickoff).contrast,null);
  assert.equal(F.personnelImpact(p,{...opp,statusFetchedAt:new Date(now-7200000).toISOString()},e,now,kickoff),null);
  assert.equal(F.personnelImpact(p,{...opp,defensiveDepth:[...opp.defensiveDepth,{id:'5',name:'Other',slot:'LCB',rank:2}]},e,now,kickoff).changes.find(c=>c.original.id==='1').replacement,null);
+});
+
+test('uncertain first-string coverage defender is not silently replaced',()=>{
+ const p={playerId:'r',position:'WR',metric:'recYds'},own={depthVerified:true,defensiveDepth:[{id:'r',slot:'LWR',rank:1}]},opp={reported:true,players:[{id:'1',status:'Questionable'}],defensiveDepth:[{id:'1',name:'Starter',slot:'RCB',rank:1},{id:'2',name:'Reserve',slot:'RCB',rank:2}],starters:[]};
+ const x=F.projected(p,own,opp,null);assert.deepEqual(x.candidates.map(v=>v.id),['1']);assert.equal(x.candidates[0].availability,'uncertain');
 });
