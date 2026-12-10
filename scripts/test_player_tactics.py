@@ -434,3 +434,25 @@ class TestCoachingAdjustments(unittest.TestCase):
     self.assertEqual(x['opponentStyles']['passHeavy']['games'],4)
     self.assertEqual(M.coaching_adjustments(rows,{}, {},'BAL','PIT','Other',{},'2026-12-10')['games'],0)
     self.assertEqual(M.coaching_adjustments(rows[:48],{}, {},'BAL','PIT','Coach',{},'2026-12-10')['halftime'],{})
+
+class TestOffensiveParticipation(unittest.TestCase):
+ def test_measured_te_snap_share_and_play_presence(self):
+    gsis='00-0000001'
+    players=[{'gsis_id':gsis,'espn_id':'123','pfr_id':'T1'}]
+    snaps=[];own=[];part={}
+    for g in range(5):
+        gid='g'+str(g);share=.8 if g>=3 else .4
+        snaps.append(dict(game_id=gid,team='BAL',position='TE',pfr_player_id='T1',offense_snaps=str(int(60*share)),offense_pct=str(share)))
+        for i in range(20):
+            own.append(dict(game_id=gid,game_date='2026-11-0'+str(g+1),play_id=str(i),play_type='pass' if i<10 else 'run',qb_dropback='1' if i<10 else '0'))
+            names=[gsis]+['00-%07d'%j for j in range(2,12)]
+            part[(gid,float(i))]={'offense_players':';'.join(names)}
+    gids={r['game_id'] for r in own}
+    q=M.offensive_participation(snaps,players,own,part,gids,'BAL')['123']
+    self.assertAlmostEqual(q['recentShare'],.8);self.assertAlmostEqual(q['priorShare'],.4)
+    self.assertEqual(q['dropbackPresence']['chartedPlays'],50)
+    self.assertEqual(q['designedRunPresence']['rate'],1)
+    self.assertNotIn('routes',q);self.assertNotIn('blocks',q)
+    self.assertEqual(M.offensive_participation(snaps[:-1],players,own,part,gids,'BAL'),{})
+    self.assertNotIn('dropbackPresence',M.offensive_participation(snaps,players,own,{},gids,'BAL')['123'])
+    self.assertEqual(M.offensive_participation(snaps+[dict(snaps[0],offense_pct='.5')],players,own,part,gids,'BAL'),{})
