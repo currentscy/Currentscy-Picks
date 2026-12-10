@@ -204,7 +204,7 @@ function candidates(input){
      const leagueMean=baseline[group];
      const factor=opMean!==null&&leagueMean>0?Math.max(.85,Math.min(1.15,opMean/leagueMean)):1;
      const lower=wilson(wins,values.length);
-     const usageMetric=pos==='QB'?'passAtt':(pos==='RB'||pos==='FB')?(metric==='rushYds'?'rushAtt':'targets'):'targets';
+     const usageMetric=pos==='QB'?(metric==='rushYds'?'rushAtt':'passAtt'):(pos==='RB'||pos==='FB')?(metric==='rushYds'?'rushAtt':'targets'):'targets';
      const usages=p.games.map(g=>g.stats[usageMetric]).filter(Number.isFinite).slice(0,10);
      const usageMean=usages.length>=5?usages.reduce((n,v)=>n+v,0)/usages.length:null;
      const rolePenalty=(promoted?.025:0)+(rank>=3?.03:0);
@@ -215,7 +215,7 @@ function candidates(input){
      pool.push({gameId:String(f.id),date:f.date,team:team.name,opponent:opp?.name||f.opponentName||'Opponent',teamId:pair.id,opponentId:pair.opponentId,
       playerId:p.id,name:p.name,position:pos,role:promoted?pos+rank+' → '+pos+role.effective+' opportunity':pos+rank,metric,label:direction==='under'?'Under '+threshold+' '+({recYds:'receiving yards',rushYds:'rushing yards',passYds:'passing yards',receptions:'receptions',passCmp:'completions'}[metric]||metric):label,threshold,...(matchup?{direction}:{}),promoted,originalRank:rank,effectiveRank:role.effective,
       hit:wins,sample:values.length,recentHit:recentWins,recentSample:latest.length,mean,score,lowerBound:lower,
-      opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,...(matchup?{matchupOnly:true,modelEstimate:(wins+1)/(values.length+2),modelCalibrated:false,receivingRole:receiving.get(String(p.id))||null,depthRole:pos+rank,matchupInputs:{values,datedValues:p.games.filter(g=>g.gameId&&Number.isFinite(g.stats[metric])).slice(0,10).map(g=>({gameId:String(g.gameId),value:g.stats[metric]})),workloads:usages,opponentAllowed:opMean,opponentBaseline:leagueMean||null,opponentGames:opponentGames.length,margin:Number.isFinite(f.awayScore)&&Number.isFinite(f.homeScore)?(pair.home?f.homeScore-f.awayScore:f.awayScore-f.homeScore):null,roleChanged:promoted||false,available:true}}:{}),
+      opponentAllowed:opMean,opponentGames:opponentGames.length,opponentBaseline:leagueMean||null,...(matchup?{matchupOnly:true,modelEstimate:(wins+1)/(values.length+2),modelCalibrated:false,receivingRole:receiving.get(String(p.id))||null,depthRole:pos+rank,matchupInputs:{values,datedValues:p.games.filter(g=>g.gameId&&Number.isFinite(g.stats[metric])).slice(0,10).map(g=>({gameId:String(g.gameId),value:g.stats[metric]})),workloads:usages,...(pos==='QB'&&['passYds','passCmp','rushYds'].includes(metric)?{qbEfficiencyGames:p.games.slice(0,10).map(g=>({gameId:g.gameId?String(g.gameId):null,value:g.stats[metric],opportunities:g.stats[usageMetric]}))}:{}),opponentAllowed:opMean,opponentBaseline:leagueMean||null,opponentGames:opponentGames.length,margin:Number.isFinite(f.awayScore)&&Number.isFinite(f.homeScore)?(pair.home?f.homeScore-f.awayScore:f.awayScore-f.homeScore):null,roleChanged:promoted||false,available:true}}:{}),
       availability:flaggedThisWeek?'Questionable during this week · ranking reduced':'Matchup availability checked; participation not confirmed',
       source:'ESPN game-week injury report, team depth chart and completed game logs',
       depthVerified:true,questionableThisWeek:flaggedThisWeek,
