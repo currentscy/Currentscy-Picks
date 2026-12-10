@@ -100,3 +100,29 @@ class TestCompactQuarterbackSignals(unittest.TestCase):
     self.assertEqual(M.defensive_exposure(rows,chart,{})['blitz']['rate'],.5)
     self.assertNotIn('pressure',M.defensive_exposure(rows,chart,{}))
     self.assertEqual(M.compact_qb_signals(situations,{}),{})
+
+
+class TestPocketResearch(unittest.TestCase):
+ def test_pressure_blitz_and_sack_denominators(self):
+    ids={'q':('1','QB')};rows=[];chart={};part={}
+    for g in range(4):
+        for i in range(20):
+            key=(str(g),float(i));high=i<10;sack=i==0
+            rows.append(dict(game_id=str(g),play_id=str(i),play_type='pass',passer_player_id='q',pass_attempt='0' if sack else '1',sack='1' if sack else '0',complete_pass='0' if sack else '1',passing_yards='4' if high else '12'))
+            chart[key]={'n_blitzers':'1' if high else '0','n_pass_rushers':'5' if high else '4'}
+            part[key]={'was_pressure':'1' if high else '0','time_to_throw':'2.3' if high else '3.1'}
+    own,stats=M.pocket_research(rows,chart,part,ids)
+    self.assertEqual(len(own),80)
+    self.assertAlmostEqual(stats(own)['sack'],.05)
+    self.assertEqual(stats(own)['releaseN'],76)
+    against=[dict(x,pressure=int(i%4!=0)) for i,x in enumerate(own)]
+    q=M.compact_pocket_signals(own,against,stats)['1']
+    self.assertEqual(q['condition'],'pressure')
+    self.assertAlmostEqual(q['opponentRate'],.75)
+    self.assertLess(q['metrics']['passYds']['matchupPerOpportunity'],q['metrics']['passYds']['baselinePerOpportunity'])
+    self.assertAlmostEqual(q['highRelease'],2.3)
+    missing,stats=M.pocket_research(rows,chart,{},ids)
+    q=M.compact_pocket_signals(missing,missing,stats)['1']
+    self.assertEqual(q['condition'],'blitz')
+    self.assertIsNone(q['highRelease'])
+    self.assertEqual(M.compact_pocket_signals(missing,missing[:10],stats),{})
