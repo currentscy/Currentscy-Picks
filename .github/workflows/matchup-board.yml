@@ -49,6 +49,9 @@ jobs:
         id: nfl_tactical_refresh
         continue-on-error: true
         run: node scripts/nfl-tactical-refresh.cjs
+        env:
+          NFL_FULL_ROUTE_URL: ${{ secrets.NFL_FULL_ROUTE_URL }}
+          NFL_FULL_ROUTE_TOKEN: ${{ secrets.NFL_FULL_ROUTE_TOKEN }}
       - run: node scripts/matchup-board.cjs
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
