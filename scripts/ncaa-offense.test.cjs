@@ -51,3 +51,19 @@ test('production scoring applies fourfold provisional gain to fractional expecte
  assert.equal(O.apply(g,p,[],12,now).rankScore,p.rankScore);
  assert.equal(L.dailyForecasts({g:out}).g,out);
 });
+
+
+test('phase5 distinguishes verified WR and TE, replaces generic target vote and grades exact marginal forecast',()=>{
+ const snap={version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games:Object.fromEntries(history.map(x=>[x.id,{kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams:Object.fromEntries(x.ids.map(id=>[id,{n:60,epa:0,success:30,passN:30,passEpa:0,players:{[id+'wr']:{position:'WR',targetN:12,epaTarget:id==='a'&&Number(x.id.slice(1))<2?12:0},[id+'te']:{position:'TE',targetN:8,epaTarget:id==='a'&&Number(x.id.slice(1))<2?8:0}}}]))}]))};
+ const q=O.profile(g,history,now,null,snap),s=q.sportsdataverse;
+ assert.ok(s.components.some(x=>x.key==='wideReceiver'));assert.ok(s.components.some(x=>x.key==='tightEnd'));
+ assert.ok(!s.components.some(x=>x.key==='targetResidual'));
+ const out=O.apply(g,p,history,12,now,null,snap);
+ for(const role of ['wideReceiver','tightEnd']){const t=out.ncaaOffense[role];assert.ok(t.active);assert.ok(Math.abs(t.combinedExpected[0]-t.withoutExpected[0]-t.appliedAdjustment)<1e-9);}
+ for(const v of Object.values(snap.games))for(const t of Object.values(v.teams))for(const z of Object.values(t.players))delete z.position;
+ assert.ok(!O.profile(g,history,now,null,snap).sportsdataverse.components.some(x=>['wideReceiver','tightEnd'].includes(x.key)));
+});
+test('phase5 explicit ESPN receiver role conflicts fail closed',()=>{
+ const s={boxscore:{players:[{team:{id:'a'},statistics:[{name:'receiving',athletes:[{athlete:{id:'x',position:{abbreviation:'WR'}}},{athlete:{id:'y',position:{abbreviation:'TE'}}}]}]}]},rosters:[{team:{id:'a'},roster:[{athlete:{id:'x'},position:{abbreviation:'TE'}}]}]};
+ assert.deepEqual(O.receivingRoles(s,'a'),{x:'CONFLICT',y:'TE'});
+});
