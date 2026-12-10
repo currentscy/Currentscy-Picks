@@ -214,6 +214,10 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             latest=max(own,key=lambda r:r.get('game_date',''),default={});coach=latest.get('home_coach') if team(latest.get('home_team'))==abbr else latest.get('away_coach')
             own_coach=[r for r in own if (r.get('home_coach') if team(r.get('home_team'))==abbr else r.get('away_coach'))==coach] if present(coach) else own
             coverage_current=coverage(against,part,season,season);lineage=portable_staff(abbr,coach,season,old_pbp,oldchart)
-            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_by_team[abbr]),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            # Historical replays must never access charting beyond the fixture.
+            kickoff_day=str(f.get('kickoff') or '')[:10]
+            bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
+            season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
+            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
         result[f['id']]=out
     return result
