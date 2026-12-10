@@ -64,6 +64,18 @@ function qbTrial(p,sport,context){
  if(!finite(context.projectedMean)||baselineMultiplier<=0)return null;
  return {policy:'qb-target-mix-shadow-v1',status:'paired_shadow',active:false,qbId:q.qbId,condition:q.condition,observedRate:q.observedRate,opponentRate:q.opponentRate,baselineShare:q.baselineShare,matchupShare:q.matchupShare,qbSample:q.qbSample,opponentSample:q.opponentSample,targets:q.targets,highRelease:finite(q.highRelease)&&q.highTimingN>=8?q.highRelease:null,lowRelease:finite(q.lowRelease)&&q.lowTimingN>=8?q.lowRelease:null,highTimingN:q.highTimingN,lowTimingN:q.lowTimingN,evidenceObservedAt:q.evidenceObservedAt||null,baselineMean:context.projectedMean,trialMean:context.projectedMean*(baselineMultiplier+adjustment)/baselineMultiplier,adjustment,assumption:'Conditional target-share mix; fixed passing volume; no inferred release time or causal effect; separate research only'};
 }
+function pocketTrial(p,sport,context){
+ const q=p.pocketMatchupSignal;
+ if(sport!=='nfl'||p.position!=='QB'||!context||!['passYds','passCmp'].includes(p.metric)||!q||!['pressure','blitz'].includes(q.condition))return null;
+ if(![q.baselinePerOpportunity,q.matchupPerOpportunity,q.qbSample,q.opponentSample,q.highSample,q.lowSample,q.qbRate,q.opponentRate].every(finite)||q.baselinePerOpportunity<=0||q.matchupPerOpportunity<0||q.qbSample<30||q.opponentSample<30||Math.min(q.highSample,q.lowSample)<12||q.highSample+q.lowSample!==q.qbSample||q.qbRate<0||q.qbRate>1||q.opponentRate<0||q.opponentRate>1)return null;
+ const ratio=q.matchupPerOpportunity/q.baselinePerOpportunity,reliability=Math.min(q.qbSample/(q.qbSample+60),q.opponentSample/(q.opponentSample+60),q.highSample/(q.highSample+12),q.lowSample/(q.lowSample+12));
+ // Replace part of the existing opponent adjustment rather than add overlapping pressure effects.
+ const effect=clamp((ratio-1)*.35,-.10,.10),blend=.5*reliability,opponent=context.opponent*(1-blend)+effect*blend;
+ const base=1+context.opponent+context.workload+context.script,trial=1+opponent+context.workload+context.script;
+ if(![context.projectedMean,base,trial].every(finite)||base<=0)return null;
+ const rate=x=>finite(x)&&x>=0&&x<=1?x:null;
+ return {policy:'pass-protection-shadow-v1',status:'paired_shadow',active:false,condition:q.condition,qbRate:q.qbRate,opponentRate:q.opponentRate,qbSample:q.qbSample,opponentSample:q.opponentSample,baselinePerOpportunity:q.baselinePerOpportunity,matchupPerOpportunity:q.matchupPerOpportunity,offenseSackRate:rate(q.offenseSackRate),defenseSackRate:rate(q.defenseSackRate),defenseRushers:finite(q.defenseRushers)?q.defenseRushers:null,highRelease:finite(q.highRelease)&&q.highTimingN>=8?q.highRelease:null,lowRelease:finite(q.lowRelease)&&q.lowTimingN>=8?q.lowRelease:null,highTimingN:q.highTimingN,lowTimingN:q.lowTimingN,evidenceObservedAt:q.evidenceObservedAt||null,baselineMean:context.projectedMean,trialMean:context.projectedMean*trial/base,blend,baselineOpponent:context.opponent,trialOpponent:opponent,assumption:'Observed pressure or blitz mix; fixed pass opportunities including sacks; no individual blocking attribution or inferred timing; separate research only'};
+}
 function histories(p){
  const out=new Map(),dups=new Set(),line=p.threshold??p.line,direction=p.direction||'over';
  // Match the same threshold used by evaluate, rank and the immutable board key.
@@ -125,7 +137,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   const context=evaluate(p,sport);if(!context)continue;const selectionQuality=quality(p,context);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
-  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,coverageTrial:coverageTrial(p,sport,context),qbTrial:qbTrial(p,sport,context),tactical:tacticalContext(p,p.tacticalEvidence)});
+  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,coverageTrial:coverageTrial(p,sport,context),qbTrial:qbTrial(p,sport,context),pocketTrial:pocketTrial(p,sport,context),tactical:tacticalContext(p,p.tacticalEvidence)});
  }
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
  const ordering=x=>x.confidence*(selectionPolicy==='stress-quality-1.05-v1'&&x.selectionQuality?.stressRate>=.9?1.05:1);
@@ -155,5 +167,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,evaluate,coverageTrial,qbTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,evaluate,coverageTrial,qbTrial,pocketTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
