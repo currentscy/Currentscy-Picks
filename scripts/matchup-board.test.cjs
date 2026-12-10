@@ -291,3 +291,21 @@ test('offense phase 8 uses observed score-state script once, preserves missing-d
  const rb=P.evaluate({...p,metric:'rushYds',position:'RB',tacticalEvidence:evidence},'nfl');assert.ok(rb.script<0);
  const next=P.evaluate({...p,tacticalEvidence:evidence,offensiveWeights:{offensiveScriptTrial:1.5}},'nfl');assert.ok(next.projectedMean>actual.projectedMean);
 });
+
+test('phases 9–10 trace the exact pregame forecast, verified result and later non-neutral archive',()=>{
+ const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:[10,10,10,10,10,6,6,6,6,6],opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true,margin:-10}};
+ const field='offensiveWorkloadTrial',rank=(fixture,weights)=>P.rank({sport:'nfl',gameId:fixture.id,candidates:[{...p,gameId:fixture.id,offensiveWeights:weights.weights,offensiveWeightEvidence:weights.evidence}]});
+ const initial=A.tacticalWeightSnapshot({},p.metric,false,now,true),first=A.archive('nfl',g,rank(g,initial),now),leg=first.legs[0],at=Date.parse(g.date)+4*3600000;
+ const result={id:first.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(at).toISOString(),legs:[{key:leg.key,status:'hit',actual:leg[field].combinedMean,marketSettlement:false}]};
+ const key='priced|recYds',r=A.coverageTrialReport([first],[result],at,field);
+ assert.equal(r.groups[key].feedback.latest.boardId,first.id);assert.equal(r.groups[key].feedback.latest.actual,result.legs[0].actual);
+ assert.equal(r.groups[key].feedbackStatus,'non_neutral_feedback');assert.equal(r.productionWeightsChanged,false);
+ const weights=A.tacticalWeightSnapshot({[field]:r},p.metric,false,at,true);
+ assert.equal(weights.evidence[field].feedbackBoardId,first.id);
+ const next={...g,id:'later',date:new Date(at+7*86400000).toISOString()},b=A.archive('nfl',next,rank(next,weights),at+60000);
+ const done=A.coverageTrialReport([first,b],[result],at+120000,field);
+ assert.equal(done.groups[key].feedbackStatus,'subsequent_forecast_verified');assert.equal(done.groups[key].nextForecast.boardId,b.id);assert.equal(done.productionWeightsChanged,true);
+ const wrong=A.coverageTrialReport([first,b],[{...result,source:'unverified'}],at+120000,field);
+ assert.equal(wrong.groups[key].feedback.latest,null);assert.equal(wrong.productionWeightsChanged,false);
+ assert.equal(A.coverageTrialReport([first,b],[result],at-1,field).productionWeightsChanged,false);
+});
