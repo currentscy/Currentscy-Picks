@@ -43,11 +43,11 @@ test('NFL threshold-only and NBA line-only histories share the same correlation 
 });
 
 
-test('individual defender coverage changes only paired shadow, not live ranking or confidence',()=>{
+test('individual defender coverage affects live ranking bidirectionally',()=>{
  const candidate=(rate)=>({...base,defenderMatchup:{status:'projected_not_confirmed',alignment:'LWR',candidates:[{id:'d',profile:{games:5,targets:40,yardsPerTarget:rate,completionRate:.5,sampleAdequate:true}}]},tacticalEvidence:{own:{playerSplits:{p:{'target:all':{yardsPerOpportunity:8,completionRate:.7,n:40,games:5}}}},opponent:{}}});
  const strong=P.rank({sport:'nfl',gameId:'g',candidates:[candidate(4)]}).legs[0],weak=P.rank({sport:'nfl',gameId:'g',candidates:[candidate(12)]}).legs[0],original=P.rank({sport:'nfl',gameId:'g',candidates:[base]}).legs[0];
- assert.equal(strong.confidence,original.confidence);assert.equal(weak.confidence,original.confidence);assert.equal(strong.context.projectedMean,original.context.projectedMean);
- assert.ok(strong.coverageTrial.trialMean<strong.coverageTrial.baselineMean);assert.ok(weak.coverageTrial.trialMean>weak.coverageTrial.baselineMean);assert.equal(strong.coverageTrial.active,false);
+ assert.ok(strong.confidence<original.confidence);assert.ok(weak.confidence>original.confidence);assert.ok(strong.context.projectedMean<original.context.projectedMean);
+ assert.ok(strong.coverageTrial.trialMean<strong.coverageTrial.baselineMean);assert.ok(weak.coverageTrial.trialMean>weak.coverageTrial.baselineMean);assert.equal(strong.coverageTrial.active,true);
  const missing=candidate(4);missing.defenderMatchup.candidates.push({id:'unknown',profile:null});
  assert.equal(P.coverageTrial(missing,'nfl',original.context).status,'unavailable');
  const unknown=candidate(4);unknown.defenderMatchup.alignment='unknown';assert.equal(P.coverageTrial(unknown,'nfl',original.context).status,'unavailable');
@@ -55,59 +55,55 @@ test('individual defender coverage changes only paired shadow, not live ranking 
 });
 
 
-test('compact QB target mix affects only shadow and requires real evidence',()=>{
+test('compact QB target mix affects live ranking and requires real evidence',()=>{
  const q={qbId:'qb',condition:'blitz',baselineShare:.2,matchupShare:.3,qbSample:100,opponentSample:80,targets:20,observedRate:.3,opponentRate:.6,highRelease:null,lowRelease:null,highTimingN:0,lowTimingN:0};
  const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[base]}).legs[0];
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[{...base,qbMatchupSignal:q}]}).legs[0];
- assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
- assert.ok(a.qbTrial.trialMean>a.qbTrial.baselineMean);assert.equal(a.qbTrial.active,false);assert.equal(a.qbTrial.highRelease,null);
+ assert.ok(a.confidence>baseline.confidence);assert.ok(a.context.projectedMean>baseline.context.projectedMean);assert.ok(a.qbTrial.trialMean>a.qbTrial.baselineMean);assert.equal(a.qbTrial.active,true);assert.equal(a.qbTrial.highRelease,null);
  const b=P.qbTrial({...base,qbMatchupSignal:{...q,matchupShare:.1}},'nfl',baseline.context);assert.ok(b.trialMean<b.baselineMean);
  assert.equal(P.qbTrial({...base,qbMatchupSignal:{...q,targets:1}},'nfl',baseline.context),null);
  assert.equal(P.qbTrial({...base,qbMatchupSignal:q},'nba',baseline.context),null);
 });
 
 
-test('Phase 3 pass protection trial is bounded and does not change official picks',()=>{
+test('Phase 3 pass protection adjustment is bounded',()=>{
  const p={...base,position:'QB',metric:'passYds',pocketMatchupSignal:{condition:'pressure',qbRate:.25,opponentRate:.5,qbSample:100,opponentSample:100,highSample:25,lowSample:75,baselinePerOpportunity:8,matchupPerOpportunity:5,offenseSackRate:.05,defenseSackRate:.1,highRelease:null,lowRelease:2.5,highTimingN:0,lowTimingN:30}};
  const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,pocketMatchupSignal:null}]}).legs[0];
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
- assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
- assert.ok(a.pocketTrial.trialMean<a.pocketTrial.baselineMean);assert.equal(a.pocketTrial.active,false);assert.equal(a.pocketTrial.highRelease,null);
+ assert.ok(a.confidence<baseline.confidence);assert.ok(a.context.projectedMean<baseline.context.projectedMean);assert.ok(a.pocketTrial.trialMean<a.pocketTrial.baselineMean);assert.equal(a.pocketTrial.active,true);assert.equal(a.pocketTrial.highRelease,null);
  assert.equal(P.pocketTrial({...p,pocketMatchupSignal:{...p.pocketMatchupSignal,highSample:5}},'nfl',baseline.context),null);
  assert.equal(P.pocketTrial(p,'nba',baseline.context),null);
 });
 
 
-test('Phase 4 run defense trial changes only research and requires matched evidence',()=>{
+test('Phase 4 run defense adjustment requires matched evidence',()=>{
  const p={...base,position:'RB',metric:'rushYds',runMatchupSignal:{condition:'box',baselineYpc:4,matchupYpc:3,runnerMatchedN:80,defenseMatchedN:100,minCellN:20,runnerHeavyRate:.5,defenseHeavyRate:.75,defenseStuffRate:.2,defenseExplosiveRate:.1}};
  const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,runMatchupSignal:null}]}).legs[0];
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
- assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
- assert.ok(a.runTrial.trialMean<a.runTrial.baselineMean);assert.equal(a.runTrial.active,false);
+ assert.ok(a.confidence<baseline.confidence);assert.ok(a.context.projectedMean<baseline.context.projectedMean);assert.ok(a.runTrial.trialMean<a.runTrial.baselineMean);assert.equal(a.runTrial.active,true);
  assert.equal(P.runTrial({...p,runMatchupSignal:{...p.runMatchupSignal,minCellN:3}},'nfl',baseline.context),null);
  assert.equal(P.runTrial(p,'nba',baseline.context),null);
  assert.equal(P.runTrial({...p,position:'QB'},'nfl',baseline.context),null);
 });
 
 
-test('Phase 5 charted scheme mix affects research only and validates sample and normalization',()=>{
+test('Phase 5 charted scheme mix adjusts projections and validates sample and normalization',()=>{
  const p={...base,position:'WR',metric:'recYds',schemeMatchupSignal:{qbId:'q',condition:'shell',baseline:4,matchup:2.5,offenseN:80,defenseN:100,minCellN:20,mix:{COVER_1:{offense:.5,defense:.75},COVER_3:{offense:.5,defense:.25}}}};
  const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,schemeMatchupSignal:null}]}).legs[0];
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
- assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
- assert.ok(a.schemeTrial.trialMean<a.schemeTrial.baselineMean);assert.equal(a.schemeTrial.active,false);
+ assert.ok(a.confidence<baseline.confidence);assert.ok(a.context.projectedMean<baseline.context.projectedMean);assert.ok(a.schemeTrial.trialMean<a.schemeTrial.baselineMean);assert.equal(a.schemeTrial.active,true);
  assert.equal(P.schemeTrial({...p,schemeMatchupSignal:{...p.schemeMatchupSignal,minCellN:3}},'nfl',baseline.context),null);
  assert.equal(P.schemeTrial({...p,schemeMatchupSignal:{...p.schemeMatchupSignal,mix:{COVER_1:{offense:.5,defense:.75}}}},'nfl',baseline.context),null);
  assert.equal(P.schemeTrial(p,'nba',baseline.context),null);
 });
 
 
-test('target area fallback remains a bounded independent shadow',()=>{
+test('target area fallback is a bounded active adjustment',()=>{
  const p={...base,position:'WR',metric:'recYds',targetAreaSignal:{qbId:'q',condition:'depth',baseline:10,matchup:7,receiverMatchedN:60,defenseMatchedN:80,minCellN:15}};
  const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,targetAreaSignal:null}]}).legs[0];
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
- assert.equal(a.confidence,baseline.confidence);assert.ok(a.targetAreaTrial.trialMean<a.targetAreaTrial.baselineMean);
- assert.equal(a.targetAreaTrial.active,false);
+ assert.ok(a.confidence<baseline.confidence);assert.ok(a.context.projectedMean<baseline.context.projectedMean);assert.ok(a.targetAreaTrial.trialMean<a.targetAreaTrial.baselineMean);
+ assert.equal(a.targetAreaTrial.active,true);
  assert.equal(P.targetAreaTrial(p,'nba',baseline.context),null);
  assert.equal(P.targetAreaTrial({...p,targetAreaSignal:{...p.targetAreaSignal,minCellN:2}},'nfl',baseline.context),null);
 });
@@ -117,7 +113,7 @@ test('Phase 6 personnel trial is independent and requires sufficient observed te
  const p={...base,position:'WR',metric:'recYds',defensivePersonnel:{contrast:{defenderId:'1',defenderName:'Corner',baseline:6,lowShare:8,highShare:4,lowN:60,highN:60,lowGames:3,highGames:3}}};
  const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,defensivePersonnel:null}]}).legs[0];
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
- assert.equal(a.confidence,baseline.confidence);assert.ok(a.personnelTrial.trialMean>a.personnelTrial.baselineMean);assert.equal(a.personnelTrial.active,false);
+ assert.ok(a.confidence>baseline.confidence);assert.ok(a.context.projectedMean>baseline.context.projectedMean);assert.ok(a.personnelTrial.trialMean>a.personnelTrial.baselineMean);assert.equal(a.personnelTrial.active,true);
  assert.equal(P.personnelTrial(p,'nba',baseline.context),null);
  assert.equal(P.personnelTrial({...p,defensivePersonnel:{contrast:{...p.defensivePersonnel.contrast,lowGames:1}}},'nfl',baseline.context),null);
 });
@@ -128,7 +124,12 @@ test('Phase 7 situational defense remains independent with matched samples',()=>
  const p={...base,position:'WR',metric:'recYds',situationSignal:q};
  const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,situationSignal:null}]}).legs[0];
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
- assert.equal(a.confidence,baseline.confidence);assert.ok(a.situationTrial.trialMean<a.situationTrial.baselineMean);assert.equal(a.situationTrial.active,false);
+ assert.ok(a.confidence<baseline.confidence);assert.ok(a.context.projectedMean<baseline.context.projectedMean);assert.ok(a.situationTrial.trialMean<a.situationTrial.baselineMean);assert.equal(a.situationTrial.active,true);
  assert.equal(P.situationTrial(p,'nba',baseline.context),null);
  assert.equal(P.situationTrial({...p,situationSignal:{...q,playerN:41}},'nfl',baseline.context),null);
 });
+
+ test('correlated tactical signals share a bounded budget and expose marginal contributions',()=>{
+ const p={...base,coachingSignal:{defense:{halftime:{recYds:{before:10,after:5,games:30,matchedN:300}}}},targetAreaSignal:{qbId:'q',condition:'depth',baseline:10,matchup:4,receiverMatchedN:100,defenseMatchedN:100,minCellN:30},tacticalWeights:{coachingTrial:1.75,targetAreaTrial:1.75}};
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];assert.ok(Math.abs(a.context.tacticalAdjustment)<=.08);assert.ok(a.coachingTrial.combinedMean<a.coachingTrial.withoutMean);assert.ok(a.targetAreaTrial.combinedMean<a.targetAreaTrial.withoutMean);assert.ok(Math.abs(a.context.projectedMean-a.coachingTrial.combinedMean)<1e-9);
+ });
