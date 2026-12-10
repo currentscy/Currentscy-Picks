@@ -261,3 +261,18 @@ test('authorized full-route concept takes precedence and learns independently',(
  const snapshot=actual=>A.tacticalWeightSnapshot({[field]:A.coverageTrialReport([board],[result(actual)],later,field)},p.metric,false,later,true),up=snapshot(trial.combinedMean),down=snapshot(trial.withoutMean);
  assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);assert.equal(up.weights.offensiveRouteFamilyTrial,1);
 });
+
+// Phase 10: licensed route readiness is independent of public tactical cache fallback.
+test('licensed concepts require fresh successful exact-fixture collection',()=>{
+ const R=require('./nfl-tactical-refresh.cjs');
+ const observedAt=new Date(now-3600000).toISOString(),fixture={...g,competitors:[{homeAway:'away',team:{id:'1',abbreviation:'ATL'}},{homeAway:'home',team:{id:'2',abbreviation:'SEA'}}]};
+ const e={gameId:g.id,kickoff:g.date,awayId:'1',homeId:'2',observedAt,playerTactics:{away:{},home:{}}};
+ const cache={routeConfigured:true,generatedAt:observedAt,sources:{'Authorized full-route charting':{state:'provided',validatedPlays:100}}};
+ assert.ok(R.valid(fixture,e,now));assert.equal(R.authorizedRouteReady(cache,fixture,e,now),true);
+ assert.equal(R.authorizedRouteReady({...cache,routeConfigured:false},fixture,e,now),false);
+ assert.equal(R.authorizedRouteReady({...cache,sources:{'Authorized full-route charting':{state:'unavailable'}}},fixture,e,now),false);
+ assert.equal(R.authorizedRouteReady({...cache,sources:{'Authorized full-route charting':{state:'provided',validatedPlays:0}}},fixture,e,now),false);
+ assert.equal(R.authorizedRouteReady(cache,fixture,{...e,observedAt:new Date(now-7200000).toISOString()},now),false);
+ assert.equal(R.authorizedRouteReady(cache,fixture,e,now+6*3600000),false);
+ assert.equal(R.authorizedRouteReady(cache,{...fixture,id:'wrong'},e,now),false);
+});

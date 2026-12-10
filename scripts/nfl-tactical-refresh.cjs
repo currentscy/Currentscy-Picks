@@ -10,6 +10,12 @@ function valid(g,e,now=Date.now()){
  const at=ts(e?.observedAt);
  return E.valid(g,e,now)&&Number.isFinite(at)&&now-at<72*3600000&&e?.playerTactics?.away&&e?.playerTactics?.home;
 }
+// Licensed concepts require a successful current collection for this exact fixture.
+// Public evidence may retain its independent 72-hour fallback window.
+function authorizedRouteReady(cache,g,e,now=Date.now()){
+ const at=ts(cache?.generatedAt);
+ return cache?.routeConfigured===true&&cache?.sources?.['Authorized full-route charting']?.state==='provided'&&Number(cache.sources['Authorized full-route charting'].validatedPlays)>0&&Number.isFinite(at)&&at<=now&&now-at<6*3600000&&ts(e?.observedAt)===at&&!!valid(g,e,now);
+}
 const ymd=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
 function convert(e){return {id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors||[],state:e.status?.type?.state,completed:e.status?.type?.completed}}
 async function main(){
@@ -66,4 +72,4 @@ async function main(){
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={valid,load};
+module.exports={valid,load,authorizedRouteReady};
