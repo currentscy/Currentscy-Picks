@@ -76,18 +76,28 @@ def compile_games(schedules,plays,season,now,participants=(),rosters=()):
         if r.get("scrimmage_play") is not True or r.get("penalty_no_play") is not False or r.get("isPenalty") is not False: continue
         e=r.get("EPA"); p=r.get("pass") is True; rush=r.get("rush") is True
         if not finite(e) or abs(e)>15 or p==rush: continue
-        key=(g,i); v=(t,e,p,rush,r.get("sack") is True,r.get("yds_rushed"),ident(r.get("id")),r.get("target") is True,r.get("start.down"),r.get("start.distance"))
+        key=(g,i); v=(t,e,p,rush,r.get("sack") is True,r.get("yds_rushed"),ident(r.get("id")),r.get("target") is True,r.get("start.down"),r.get("start.distance"),r.get("start.yardsToEndzone"))
         if key in unique and unique[key]!=v: conflict.add(key)
         unique[key]=v
     # numeric ESPN play IDs may be rounded upstream; collision => no player assignment.
     ids=defaultdict(int)
     for (g,i),v in unique.items():
         if v[6]: ids[(g,v[6])]+=1
-    teams=defaultdict(lambda:defaultdict(lambda:{"n":0,"epa":0.0,"success":0,"passN":0,"passEpa":0.0,"rushN":0,"rushEpa":0.0,"sacks":0,"explosiveRush":0,"rushYardsN":0,"stuffedRush":0,"shortRushN":0,"shortRushSuccess":0,"thirdN":0,"thirdSuccess":0,"players":defaultdict(lambda:{"passN":0,"rushN":0,"targetN":0,"epaPass":0.0,"epaRush":0.0,"epaTarget":0.0})}))
+    teams=defaultdict(lambda:defaultdict(lambda:{"n":0,"epa":0.0,"success":0,"passN":0,"passEpa":0.0,"rushN":0,"rushEpa":0.0,"sacks":0,"explosiveRush":0,"rushYardsN":0,"stuffedRush":0,"shortRushN":0,"shortRushSuccess":0,"thirdN":0,"thirdSuccess":0,"passContexts":defaultdict(lambda:{"n":0,"epa":0.0,"passN":0,"passEpa":0.0}),"players":defaultdict(lambda:{"passN":0,"rushN":0,"targetN":0,"epaPass":0.0,"epaRush":0.0,"epaTarget":0.0})}))
     for (g,i),v in unique.items():
         if (g,i) in conflict: continue
-        t,e,p,rush,sack,y,pid,target,down,distance=v; x=teams[g][t]
+        t,e,p,rush,sack,y,pid,target,down,distance,yte=v; x=teams[g][t]
         x["n"]+=1;x["epa"]+=e;x["success"]+=int(e>0)
+        # Mutually exclusive down-distance contexts; red zone is a separate candidate.
+        # No claim of actual routes, motion or formation based on these splits.
+        contexts=[]
+        if down in (1,2,3,4) and finite(distance) and 0<distance<=99:
+            contexts.append("passingDown" if (down==2 and distance>=8) or (down in (3,4) and distance>=5) else "standardDown")
+        if finite(yte) and 0<yte<=100:
+            contexts.append("redZone" if yte<=20 else "openField")
+        for ctx in contexts:
+            z=x["passContexts"][ctx];z["n"]+=1;z["epa"]+=e
+            if p:z["passN"]+=1;z["passEpa"]+=e
         if p: x["passN"]+=1;x["passEpa"]+=e;x["sacks"]+=int(sack)
         if rush:
             x["rushN"]+=1;x["rushEpa"]+=e
@@ -111,6 +121,7 @@ def compile_games(schedules,plays,season,now,participants=(),rosters=()):
                 z["position"]=roster.get((g,tid,aid))
                 for k in ("epaPass","epaRush","epaTarget"): z[k]=round(z[k],4)
             x["players"]=dict(x["players"])
+            x["passContexts"]={key:{**v,"epa":round(v["epa"],4),"passEpa":round(v["passEpa"],4)} for key,v in x["passContexts"].items()}
             for k in ("epa","passEpa","rushEpa"): x[k]=round(x[k],4)
         out[g]={**game,"teams":dict(t)}
     return out,{"scheduleFinals":len(games),"qualifiedGames":len(out),"playRows":len(plays),"conflictingPlays":len(conflict),"participantRows":len(participants),"rosterRows":len(rosters),"attributedPlayers":sum(len(x["players"]) for g in out.values() for x in g["teams"].values())}
@@ -124,7 +135,7 @@ def main():
             except Exception as exc: errors[key]=str(exc)[:300];return []
         s=load("schedules","cfb_schedules","cfb_schedules_{year}.parquet",["game_id","season","start_date","away_id","home_id","away_points","home_points","completed","status"])
         s=[{**r,"game_date":r["start_date"],"away_score":r["away_points"],"home_score":r["home_points"],"status_type_completed":r["completed"],"status_type_name":r["status"]} for r in s]
-        p=load("playByPlay","espn_cfb_pbp","play_by_play_{year}.parquet",["game_id","season","game_play_number","id","start.pos_team.id","start.def_pos_team.id","scrimmage_play","penalty_no_play","isPenalty","EPA","pass","rush","sack","yds_rushed","target","start.down"],["start.distance"])
+        p=load("playByPlay","espn_cfb_pbp","play_by_play_{year}.parquet",["game_id","season","game_play_number","id","start.pos_team.id","start.def_pos_team.id","scrimmage_play","penalty_no_play","isPenalty","EPA","pass","rush","sack","yds_rushed","target","start.down"],["start.distance","start.yardsToEndzone"])
         pp=load("participants","espn_cfb_play_participants","play_participants_{year}.parquet",["game_id","play_id","passer_player_id","rusher_player_id","receiver_player_id"])
         rr=load("rosters","espn_cfb_game_rosters","game_rosters_{year}.parquet",["game_id","team_id","athlete_id"],["position_abbreviation","position_abbr","position"])
         games,stats=compile_games(s,p,year,now,pp,rr)
