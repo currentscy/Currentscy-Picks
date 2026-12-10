@@ -667,6 +667,69 @@ def contact_profiles(rushing,defense,ngs,players,games,abbr,season):
         if row:out[pid]=row
     return out
 
+def defensive_workload(snaps,players,game_rows,recent_ids,abbr,kickoff):
+    """Observed game-level snap workload and team outcome associations.
+    Missing player-game rows are unknown, not absences. No individual fatigue diagnosis."""
+    from datetime import date
+    try: day=date.fromisoformat(str(kickoff)[:10])
+    except ValueError:return {}
+    ids=identities(players);mapping=defaultdict(set)
+    for p in players:
+        if present(p.get('pfr_id')) and p.get('gsis_id') in ids:mapping[p['pfr_id']].add(ids[p['gsis_id']][0])
+    dates={};outcomes={}
+    for gid,plays in game_rows.items():
+        if not plays:continue
+        try:d=date.fromisoformat(str(plays[0].get('game_date')))
+        except ValueError:continue
+        if d>=day:continue
+        dates[gid]=d
+        bins=defaultdict(list)
+        for r in plays:
+            if team(r.get('defteam'))!=abbr or not valid(r) or bit(r.get('qb_scramble'))==1:continue
+            if bit(r.get('sack'))==1:bins['passYds'].append(0);bins['passCmp'].append(0)
+            elif bit(r.get('pass_attempt'))==1:
+                c=bit(r.get('complete_pass'));y=0 if c==0 else num(r.get('passing_yards')) if c==1 else None
+                if y is not None and c is not None:
+                    bins['passYds'].append(y);bins['passCmp'].append(c)
+                    if present(r.get('receiver_player_id')):
+                        bins['recYds'].append(y);bins['receptions'].append(c)
+            elif bit(r.get('rush_attempt'))==1:
+                y=num(r.get('rushing_yards'))
+                if y is not None:bins['rushYds'].append(y)
+        outcomes[gid]=dict(bins)
+    candidates=defaultdict(set)
+    for r in snaps:
+        gid=r.get('game_id');p=mapping.get(r.get('pfr_player_id'),set())
+        if gid not in dates or team(r.get('team'))!=abbr or len(p)!=1:continue
+        n=num(r.get('defense_snaps'));share=num(r.get('defense_pct'))
+        if n is None or share is None or not n.is_integer() or not 0<=n<=150 or not 0<=share<=1 or n==0 and share!=0 or n>0 and share==0:continue
+        candidates[(next(iter(p)),gid)].add((n,share))
+    grouped=defaultdict(list)
+    for (pid,gid),v in candidates.items():
+        if len(v)==1:grouped[pid].append((gid,*next(iter(v))))
+    out={}
+    for pid,rows in grouped.items():
+        if not any(n>0 for g,n,sh in rows):continue
+        rr=sorted([x for x in rows if x[0] in recent_ids],key=lambda x:dates[x[0]],reverse=True)
+        known={g for g,n,sh in rows};last14={g for g,d in dates.items() if 0<(day-d).days<=14}
+        last2=rr[:2];older=rr[2:5]
+        latest_team=max(dates.values());latest_play=max((dates[g] for g,n,sh in rows if n>0),default=None)
+        v={'seasonGamesObserved':len(rows),'recentGamesObserved':len(rr),'recentGamesEligible':len(set(recent_ids)&set(dates)),'recentMeanShare':mean([x[2] for x in rr]) if rr else None,'recentMeanSnaps':mean([x[1] for x in rr]) if rr else None,'last2Share':mean([x[2] for x in last2]) if len(last2)==2 else None,'previous3Share':mean([x[2] for x in older]) if len(older)==3 else None,'snapsLast14Days':sum(n for g,n,sh in rows if g in last14) if last14 and last14<=known else None,'knownGamesLast14Days':len(last14&known),'teamGamesLast14Days':len(last14),'daysSinceTeamGame':(day-latest_team).days,'daysSinceLastObservedDefensiveSnap':(day-latest_play).days if latest_play else None,'scope':'Calendar-day rest and observed snaps; unknown rows are not zero; workload is not measured fatigue','source':'PFR snap counts and nflverse PBP'}
+        if len(last2)==2 and len(older)==3:v['shareChange']=v['last2Share']-v['previous3Share']
+        high=[g for g,n,sh in rows if sh>=.65];low=[g for g,n,sh in rows if sh<=.35]
+        if min(len(high),len(low))>=3:
+            metrics={}
+            for metric in ('passYds','passCmp','recYds','receptions','rushYds'):
+                a=[outcomes[g].get(metric,[]) for g in high];b=[outcomes[g].get(metric,[]) for g in low]
+                a=[z for z in a if z];b=[z for z in b if z]
+                av=[x for z in a for x in z];bv=[x for z in b for x in z]
+                if min(len(a),len(b))<3 or min(len(av),len(bv))<40:continue
+                baseline=mean(av+bv)
+                if baseline>0:metrics[metric]={'baseline':baseline,'lowShare':mean(bv),'highShare':mean(av),'lowN':len(bv),'highN':len(av),'lowGames':len(b),'highGames':len(a)}
+            if metrics:v['teamOutcomeContrast']={'metrics':metrics,'highShareMin':.65,'lowShareMax':.35,'scope':'Unadjusted team game outcomes, not player causality; low share may reflect rotation or game script'}
+        out[pid]=v
+    return out
+
 def front_profiles(defense,snaps,players,recent_ids,season_ids,abbr):
     """Compact individual production and participation, never a pass-rush win rate."""
     ids=identities(players);mapping=defaultdict(set)
@@ -774,6 +837,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['receivingTracking']=receiving_tracking_profiles(receiving,players,set(gids),abbr,season)
             contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
+            out[side]['defensiveWorkload']=defensive_workload(snaps,players,{gid:clean[gid] for gid in season_ids|set(gids)},set(gids),abbr,f.get('kickoff'))
             profiles=out[side]['frontProfiles']
             for pid,row in contact.items():
                 if 'missedTackleRate' in row:profiles.setdefault(pid,{})['missedTackleRate']=row['missedTackleRate']
