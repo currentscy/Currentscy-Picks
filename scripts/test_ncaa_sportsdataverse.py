@@ -19,6 +19,16 @@ class TestSDV(unittest.TestCase):
   missing=[{k:v for k,v in x.items() if k!="start.distance"} for x in runs]
   z,_=M.compile_games(s,missing,2026,now)
   self.assertEqual(z["1"]["teams"]["2"]["shortRushN"],0)
+  contextual=[{**x,"start.distance":8 if i%2==0 else 2,"start.yardsToEndzone":15 if i%2==0 else 50} for i,x in enumerate(p)]
+  z,_=M.compile_games(s,contextual,2026,now)
+  contexts=z["1"]["teams"]["2"]["passContexts"]
+  self.assertEqual(contexts["passingDown"]["passN"],13)
+  self.assertEqual(contexts["standardDown"]["passN"],12)
+  self.assertEqual(contexts["redZone"]["passN"],13)
+  self.assertEqual(contexts["openField"]["passN"],12)
+  self.assertAlmostEqual(contexts["passingDown"]["passEpa"],2.6)
+  z,_=M.compile_games(s,p,2026,now)
+  self.assertEqual(z["1"]["teams"]["2"]["passContexts"],{})
   self.assertFalse(M.compile_games([{**s[0],"status_type_completed":False}],p,2026,now)[0])
   self.assertFalse(M.compile_games(s,[{**x,"penalty_no_play":True} for x in p],2026,now)[0])
 if __name__=="__main__":unittest.main()
