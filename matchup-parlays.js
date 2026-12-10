@@ -168,6 +168,11 @@ function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
  if(p.context){const c=p.context,sg=p.direction==='under'?-1:1;out.push('Context-adjusted production: '+f(c.projectedMean)+' · '+c.adjustedHits+'/'+c.sample+' historical outcomes still meet this line after adjustments');out.push('Opponent positional production vs two-team sample: '+(100*(c.opRatio-1)).toFixed(0)+'% · '+(sg*c.opponent>0?'supports this direction':sg*c.opponent<0?'works against this direction':'neutral'));out.push('Recent workload vs sample: '+(100*(c.workRatio-1)).toFixed(0)+'% · '+c.scriptText);}
  if(p.runMatchupSignal){const q=p.runMatchupSignal,rate=x=>finite(x)?Math.round(x*100)+'%':'unavailable';
+  const c=q.contact||{},contactLabels=[['beforeContactPerCarry','yards before contact/carry'],['afterContactPerCarry','yards after contact/carry'],['brokenTacklesPerCarry','broken tackles/carry'],['rushYardsOverExpectedPerCarry','NGS yards over expected/carry'],['ngsHeavyBoxRate','NGS heavy-box rate'],['timeToLineOfScrimmage','NGS seconds to line of scrimmage']];
+  const entries=contactLabels.filter(([k])=>finite(c[k]?.value)).map(([k,l])=>l+' '+(k==='ngsHeavyBoxRate'?rate(c[k].value):f(c[k].value))+' ('+c[k].carries+' carries)');
+  if(entries.length)out.push('Runner contact/tracking context: '+entries.join('; '));
+  const tackling=(p.frontMatchup?.rushers||[]).filter(d=>finite(d.profile?.missedTackleRate?.value)).slice(0,5);
+  if(tackling.length)out.push('Projected defenders, all-play PFR missed tackles: '+tackling.map(d=>d.name+' '+rate(d.profile.missedTackleRate.value)+' ('+d.profile.missedTackleRate.attempts+' opportunities)').join('; '));
   if(finite(q.defenseYpc))out.push('Run defense: '+f(q.defenseYpc)+' yds/carry allowed · '+q.defenseSample+' designed runs · '+rate(q.defenseStuffRate)+' nonpositive runs · '+rate(q.defenseExplosiveRate)+' gains of 10+');
   if(q.lanes?.length)out.push('Opponent observed run direction: '+q.lanes.map(v=>v.direction+' '+f(v.ypc)+' yds/carry ('+v.n+')').join('; '));
   if(q.fronts?.length)out.push('Observed defensive personnel (not front technique): '+q.fronts.slice(0,3).map(v=>v.personnel+' '+f(v.ypc)+' yds/carry ('+v.n+')').join('; '));
