@@ -179,15 +179,18 @@ function passingContext(rows,on,off){
 // Match score-state cells within games. No attribution to individual coaches.
 function scoreStateProfile(rows,state){
  const cell=(r,z,k)=>{const t=r[z],v=t.scoreStates?.[k];return v&&Number.isInteger(v.n)&&v.n>=1&&v.n<=t.n&&Number.isInteger(v.passN)&&Number.isInteger(v.rushN)&&v.passN>=0&&v.rushN>=0&&v.passN+v.rushN===v.n&&[v.epa,v.passEpa,v.rushEpa].every(finite)&&Math.abs(v.epa)<=15*v.n&&Math.abs(v.passEpa)<=15*v.passN&&Math.abs(v.rushEpa)<=15*v.rushN&&Math.abs(v.epa-v.passEpa-v.rushEpa)<.001?v:null;};
- const opposite=state==='earlyLead'?'earlyTrail':state==='earlyTrail'?'earlyLead':state;
- const xs=rows.map(r=>({a:cell(r,'a','earlyClose'),b:cell(r,'a',state),c:cell(r,'b','earlyClose'),d:cell(r,'b',opposite)})).filter(r=>Object.values(r).every(Boolean));
- if(xs.length<3)return null;
- const sum=(z,k)=>xs.reduce((n,r)=>n+r[z][k],0),counts=['a','b','c','d'].map(z=>sum(z,'n')),min=Math.min(...counts);
+ const pair=(z,k)=>{
+ const xs=rows.map(r=>({a:cell(r,z,'earlyClose'),b:cell(r,z,k)})).filter(r=>r.a&&r.b);
+ if(xs.length<2||rows.length<3)return null;
+ const sum=(z,k)=>xs.reduce((n,r)=>n+r[z][k],0),counts=['a','b'].map(z=>sum(z,'n')),min=Math.min(...counts);
  if(min<30)return null;
- const reliability=min/(min+60),rate=(z,k,d)=>sum(z,k)/sum(z,d);
- if(state==='thirdClose')return {games:xs.length,counts,reliability,ownChange:rate('b','epa','n')-rate('a','epa','n'),allowedChange:rate('d','epa','n')-rate('c','epa','n'),definition:'First half versus third quarter in close games, matched game cells'};
- if(['a','c'].some(z=>Math.min(sum(z,'passN'),sum(z,'rushN'))<12))return null;
- return {games:xs.length,counts,reliability,baselinePass:rate('a','passN','n'),conditionedPass:rate('b','passN','n'),ownContrast:rate('a','passEpa','passN')-rate('a','rushEpa','rushN'),allowedContrast:rate('c','passEpa','passN')-rate('c','rushEpa','rushN'),definition:'Observed first-half score-state pass/run mix; not predicted play calls'};
+ // Two-game tier requires the same 30-play cells, but is heavily shrunk.
+ const reliability=min/(min+60)*(xs.length===2?.35:1),rate=(z,k,d)=>sum(z,k)/sum(z,d);
+ if(k==='thirdClose')return {games:xs.length,counts,reliability,change:rate('b','epa','n')-rate('a','epa','n')};
+ if(Math.min(sum('a','passN'),sum('a','rushN'))<12)return null;
+ return {games:xs.length,counts,reliability,baselinePass:rate('a','passN','n'),conditionedPass:rate('b','passN','n'),contrast:rate('a','passEpa','passN')-rate('a','rushEpa','rushN')};};
+ const opposite=state==='earlyLead'?'earlyTrail':state==='earlyTrail'?'earlyLead':state,own=pair('a',state),allowed=pair('b',opposite);
+ return own?{own,allowed,definition:state==='thirdClose'?'First half versus third quarter, matched close-state cells within each game':'Observed first-half score-state mix, matched cells within each game'}:null;
 }
 function sdvProfile(g,history,snapshot,now,feedback,margin=null){
  const s=sides(g),at=ts(snapshot?.generatedAt),valid=snapshot?.version==='ncaa-sdv-v1'&&snapshot.season===season(ts(g.date))&&finite(at)&&at<=now&&now-at<=7*86400000;
@@ -229,9 +232,17 @@ function sdvProfile(g,history,snapshot,now,feedback,margin=null){
  // Choose one scenario from the frozen baseline margin, not the actual result.
  let situation=null;
  if(finite(margin)){
- const lead=margin>=7?'away':margin<=-7?'home':null,ak=lead==='away'?'earlyLead':lead==='home'?'earlyTrail':'thirdClose',hk=lead==='away'?'earlyTrail':lead==='home'?'earlyLead':'thirdClose',a=away.scoreStates[ak],h=home.scoreStates[hk];
- if(a&&h){const strength=lead?Math.min(1,Math.abs(margin)/21):.5,ar=lead?(a.conditionedPass-a.baselinePass)*(a.ownContrast+h.allowedContrast)/2:(a.ownChange+h.allowedChange)/2,hr=lead?(h.conditionedPass-h.baselinePass)*(h.ownContrast+a.allowedContrast)/2:(h.ownChange+a.allowedChange)/2;
- situation={kind:lead?'scoreStateMix':'matchedHalftimeResponse',awayState:ak,homeState:hk,baselineMargin:margin,strength,away:a,home:h,edge:clamp((ar*a.reliability-hr*h.reliability)*strength/.40,-1,1)};}
+ const lead=margin>=7?'away':margin<=-7?'home':null,ak=lead==='away'?'earlyLead':lead==='home'?'earlyTrail':'thirdClose',hk=lead==='away'?'earlyTrail':lead==='home'?'earlyLead':'thirdClose';
+ const a=away.scoreStates[ak],h=home.scoreStates[hk];
+ // If the specific expected state is sparse, use only a separately qualified
+ // close-state halftime association, shrunk by projected margin. No inferred play calls.
+ const script=!!lead&&!!a&&!!h,aa=script?a:away.scoreStates.thirdClose,hh=script?h:home.scoreStates.thirdClose;
+ if(aa||hh){
+ const strength=script?Math.min(1,Math.abs(margin)/21):.5*Math.max(.25,1-Math.abs(margin)/35);
+ const effect=(x,y)=>{if(!x)return 0;const o=x.own,d=y?.allowed,contrast=script?o.contrast:o.change,other=script?d?.contrast:d?.change,blend=d?Math.min(o.reliability,d.reliability)*.5:0,base=contrast*(o.reliability-blend)+(finite(other)?other*blend:0);return script?(o.conditionedPass-o.baselinePass)*base:base;};
+ const coverage=aa&&hh?'paired':'one_side',ar=effect(aa,hh),hr=effect(hh,aa);
+ situation={kind:script?'scoreStateMix':'matchedHalftimeResponse',awayState:script?ak:'thirdClose',homeState:script?hk:'thirdClose',baselineMargin:margin,strength,coverage,fallback:!!lead&&!script,away:aa,home:hh,edge:clamp((ar-hr)*strength*(coverage==='one_side'?.5:1)/.40,-1,1)};
+ }
  }
  const sx=feedback?.offensiveSituation,sv=feedback?.version==='ncaa-qb-feedback-v1'&&finite(ts(feedback.generatedAt))&&ts(feedback.generatedAt)<=now&&now-ts(feedback.generatedAt)<=7*86400000&&Number.isInteger(sx?.games)&&sx.games>0&&finite(sx.weight)&&sx.weight>=.75&&sx.weight<=1.25&&finite(ts(sx.latestResultAt))&&ts(sx.latestResultAt)<=ts(feedback.generatedAt),situationWeight=sv?sx.weight:1;
  const situationComponent=situation?{key:'offensiveSituation',share:.04,edge:clamp(baseEdge+situation.edge*situationWeight,-1,1)}:null;
