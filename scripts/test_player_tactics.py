@@ -542,3 +542,26 @@ class TestHybridRouteFamilies(unittest.TestCase):
     self.assertEqual(M.hybrid_route_context(current,{}, {},ids,M.historical_route_library(old,{}, {},ids,2026),2026,'BAL','Coach',{}),{})
     self.assertNotIn('exactConcept',q)
     self.assertEqual(M.hybrid_route_context(current[:80],{}, {},ids,lib,2026,'BAL','Coach',{}),{})
+
+class TestAuthorizedFullRoutes(unittest.TestCase):
+ def test_complete_licensed_route_export_and_concept_join(self):
+    from datetime import datetime,timezone
+    now=datetime(2026,12,5,tzinfo=timezone.utc).timestamp()
+    export={'schemaVersion':1,'season':2026,'provider':'Synthetic test provider','generatedAt':'2026-12-04T00:00:00Z','rights':{'automatedAnalysis':True,'predictionLearning':True,'publishAggregates':True},'plays':[]}
+    ids={'00-0000001':('1','QB'),'00-0000002':('2','WR')};rows=[]
+    for g in range(5):
+        for i in range(20):
+            gid='game'+str(g);mesh=i<(16 if g>=3 else 6)
+            rows.append(dict(game_id=gid,game_date='2026-11-0'+str(g+1),play_id=str(i),play_type='pass',pass_attempt='1',sack='0',complete_pass='1',passing_yards='10' if mesh else '6',receiving_yards='10' if mesh else '6',passer_player_id='00-0000001',receiver_player_id='00-0000002',posteam='BAL'))
+            export['plays'].append({'gameId':gid,'playId':i,'team':'BAL','observedAt':'2026-11-20T00:00:00Z','complete':True,'eligibleCount':5,'concept':'Mesh' if mesh else 'Other','eligible':[{'gsisId':'00-0000002','disposition':'route','route':'CROSS'},{'gsisId':'00-0000003','disposition':'route','route':'FLAT'},{'gsisId':'00-0000004','disposition':'block'},{'gsisId':'00-0000005','disposition':'route','route':'GO'},{'gsisId':'00-0000006','disposition':'route','route':'CURL'}]})
+    index=M.authorized_route_index(export,2026,now);self.assertEqual(len(index),100)
+    self.assertEqual(M.authorized_route_index(dict(export,rights={}),2026,now),{})
+    self.assertEqual(M.authorized_route_index(dict(export,generatedAt='2026-12-06T00:00:00Z'),2026,now),{})
+    bad=dict(export['plays'][0],eligibleCount=4)
+    self.assertEqual(M.authorized_route_index(dict(export,plays=[bad]),2026,now),{})
+    self.assertEqual(M.authorized_route_index(dict(export,plays=[export['plays'][0]]*2),2026,now),{})
+    q=M.authorized_concept_evidence(rows,index,ids,'2026-12-06T18:00:00Z')['1']['passYds']
+    self.assertAlmostEqual(q['baseline'],8);self.assertAlmostEqual(q['projected'],9.2)
+    self.assertNotIn('members',q);self.assertEqual(q['knownN'],100)
+    self.assertEqual(M.authorized_concept_evidence(rows,index,ids,'2026-11-19T18:00:00Z'),{})
+    self.assertEqual(M.authorized_concept_evidence(rows,{k:v for k,v in list(index.items())[:20]},ids,'2026-12-06T18:00:00Z'),{})
