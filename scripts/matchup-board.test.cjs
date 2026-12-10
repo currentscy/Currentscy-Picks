@@ -75,7 +75,7 @@ test('Phase 10 closes the NFL defensive feedback loop from archived forecast to 
 test('NFL offense phase 1 learns workload and game script independently from real-stat settlement records',()=>{
  const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:[10,10,10,10,10,6,6,6,6,6],opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true,margin:-10}};
  const start=A.tacticalWeightSnapshot({},p.metric,false,now,true);
- assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1});
+ assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1,offensiveQbEfficiencyTrial:1});
  const rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
  const first=A.archive('nfl',g,rank(start),now),leg=first.legs[0],later=Date.parse(g.date)+4*3600000;
  assert.ok(leg.offensiveWorkloadTrial.active);assert.ok(leg.offensiveScriptTrial.active);
@@ -94,4 +94,19 @@ test('NFL offense phase 1 learns workload and game script independently from rea
  assert.deepEqual(nba,nbaWeighted);assert.deepEqual(nba.offensiveTrials,{});
  const neutral=P.evaluate({...p,matchupInputs:{...p.matchupInputs,margin:0,workloads:Array(10).fill(8)}},'nfl');
  assert.deepEqual(neutral.offensiveTrials,{});
+});
+
+test('NFL offense phase 2 learns QB efficiency without counting extra pass attempts or fabricating timing',()=>{
+ const games=Array.from({length:10},(_,i)=>({gameId:String(i+1),value:i<5?270:210,opportunities:30}));
+ const p={gameId:g.id,playerId:'q',teamId:'1',name:'QB',position:'QB',metric:'passYds',threshold:180,direction:'over',label:'180+ passing yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:games.map(x=>x.value),workloads:games.map(x=>x.opportunities),qbEfficiencyGames:games,opponentAllowed:250,opponentBaseline:250,opponentGames:10,available:true,margin:0}};
+ const field='offensiveQbEfficiencyTrial',initial=A.tacticalWeightSnapshot({},p.metric,false,now,true),rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
+ const board=A.archive('nfl',g,rank(initial),now),leg=board.legs[0],trial=leg[field];assert.ok(trial.active);assert.equal(trial.evidence.baseline,8);assert.equal(trial.evidence.latest,9);assert.equal(leg.context.workload,0);assert.ok(trial.combinedMean>trial.withoutMean);
+ const later=Date.parse(g.date)+4*3600000,result=actual=>({id:board.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
+ const snapshot=actual=>A.tacticalWeightSnapshot({[field]:A.coverageTrialReport([board],[result(actual)],later,field)},p.metric,false,later,true),up=snapshot(trial.combinedMean),down=snapshot(trial.withoutMean);
+ assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);assert.ok(rank(down).legs[0].context.projectedMean<leg.context.projectedMean);
+ assert.equal(up.weights.offensiveWorkloadTrial,1);assert.equal(P.qbEfficiency(p,'nba'),null);
+ const bad=rows=>P.qbEfficiency({...p,matchupInputs:{...p.matchupInputs,qbEfficiencyGames:rows}},'nfl');
+ assert.equal(bad(games.slice(0,5)),null);assert.equal(bad(games.map((x,i)=>i===0?{...x,opportunities:null}:x)),null);assert.equal(bad(games.map(x=>({...x,gameId:'duplicate'}))),null);
+ assert.equal(P.qbEfficiency({...p,metric:'passCmp'},'nfl'),null);
+ assert.equal(P.qbEfficiency({...p,position:'WR'},'nfl'),null);
 });
