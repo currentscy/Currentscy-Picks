@@ -75,7 +75,7 @@ test('Phase 10 closes the NFL defensive feedback loop from archived forecast to 
 test('NFL offense phase 1 learns workload and game script independently from real-stat settlement records',()=>{
  const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:[10,10,10,10,10,6,6,6,6,6],opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true,margin:-10}};
  const start=A.tacticalWeightSnapshot({},p.metric,false,now,true);
- assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1,offensiveQbEfficiencyTrial:1,offensiveRbEfficiencyTrial:1,offensiveWrEfficiencyTrial:1,offensiveWrShareTrial:1,offensiveTeEfficiencyTrial:1,offensiveTeShareTrial:1});
+ assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1,offensiveQbEfficiencyTrial:1,offensiveRbEfficiencyTrial:1,offensiveWrEfficiencyTrial:1,offensiveWrShareTrial:1,offensiveTeEfficiencyTrial:1,offensiveTeShareTrial:1,offensiveTeParticipationTrial:1});
  const rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
  const first=A.archive('nfl',g,rank(start),now),leg=first.legs[0],later=Date.parse(g.date)+4*3600000;
  assert.ok(leg.offensiveWorkloadTrial.active);assert.ok(leg.offensiveScriptTrial.active);
@@ -159,4 +159,14 @@ test('NFL offense phase 5 learns TE receiving efficiency and opportunity share i
  assert.equal(P.teEfficiency({...p,position:'WR'},'nfl'),null);assert.equal(P.teEfficiency(p,'nba'),null);assert.equal(P.teShare({...p,matchupInputs:{...p.matchupInputs,teOpportunityShare:{...p.matchupInputs.teOpportunityShare,denominator:'routes'}}},'nfl'),null);
  const broken=rows.map((r,i)=>i===0?{...r,opportunities:null}:r);assert.equal(P.teEfficiency({...p,matchupInputs:{...p.matchupInputs,teEfficiencyGames:broken}},'nfl'),null);
  const catches=rows.map((r,i)=>({...r,value:i<5?6:4}));assert.equal(P.teEfficiency({...p,metric:'receptions',matchupInputs:{...p.matchupInputs,teEfficiencyGames:catches}},'nfl').latest,.75);
+});
+
+test('expanded phase 5 learns measured TE snap participation without double counting workload',()=>{
+ const p={gameId:g.id,playerId:'te',teamId:'1',name:'TE',position:'TE',metric:'recYds',threshold:40,direction:'over',label:'40+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(70),workloads:Array(10).fill(8),opponentAllowed:80,opponentBaseline:80,opponentGames:10,available:true,margin:0},tacticalEvidence:{own:{offensiveParticipation:{te:{games:5,recentGames:2,priorGames:3,recentShare:.8,priorShare:.4,baselineShare:.56,totalSnaps:168,source:'PFR snap counts via nflverse'}}}}};
+ const field='offensiveTeParticipationTrial',initial=A.tacticalWeightSnapshot({},p.metric,false,now,true),rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
+ const board=A.archive('nfl',g,rank(initial),now),leg=board.legs[0],trial=leg[field];assert.ok(trial.active);assert.equal(leg.context.workload,0);assert.equal(leg.context.projectedMean,P.evaluate({...p,tacticalEvidence:null},'nfl').projectedMean);assert.ok(trial.combinedMean>trial.withoutMean);
+ const later=Date.parse(g.date)+4*3600000,result=actual=>({id:board.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
+ const snapshot=actual=>A.tacticalWeightSnapshot({[field]:A.coverageTrialReport([board],[result(actual)],later,field)},p.metric,false,later,true),up=snapshot(trial.combinedMean),down=snapshot(trial.withoutMean);
+ assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);assert.ok(rank(down).legs[0].context.projectedMean<leg.context.projectedMean);assert.equal(up.weights.offensiveTeShareTrial,1);
+ assert.equal(P.teParticipation({...p,position:'WR'},'nfl'),null);assert.equal(P.teParticipation(p,'nba'),null);assert.equal(P.teParticipation({...p,tacticalEvidence:null},'nfl'),null);
 });
