@@ -756,6 +756,10 @@ def front_profiles(defense,snaps,players,recent_ids,season_ids,abbr):
             v=[x[i] for x in ss if x[i] is not None];row[k]=sum(v) if v else None
         for i,k in [(2,'recentOffenseShare'),(3,'recentDefenseShare')]:
             v=[x[i] for x in recent if x[i] is not None and 0<=x[i]<=1];row[k]=mean(v) if v else None
+        # Same player-games for both numerator and denominator; not pass-rush snaps.
+        paired=[(v[0],participation[(p,g)][1]) for (p,g),v in rush.items() if p==pid and (p,g) in participation and v[0] is not None and participation[(p,g)][1] is not None and participation[(p,g)][1]>0]
+        total=sum(x[1] for x in paired)
+        if len(paired)>=3 and total>=100:row['pressuresPer100DefenseSnaps']={'value':100*sum(x[0] for x in paired)/total,'snaps':total,'games':len(paired),'scope':'All defensive snaps, not pass-rush win rate'}
         result[pid]=row
     return result
 
