@@ -54,3 +54,29 @@ test('uncertain first-string coverage defender is not silently replaced',()=>{
  const p={playerId:'r',position:'WR',metric:'recYds'},own={depthVerified:true,defensiveDepth:[{id:'r',slot:'LWR',rank:1}]},opp={reported:true,players:[{id:'1',status:'Questionable'}],defensiveDepth:[{id:'1',name:'Starter',slot:'RCB',rank:1},{id:'2',name:'Reserve',slot:'RCB',rank:2}],starters:[]};
  const x=F.projected(p,own,opp,null);assert.deepEqual(x.candidates.map(v=>v.id),['1']);assert.equal(x.candidates[0].availability,'uncertain');
 });
+
+test('coverage roles preserve CB1 CB2 nickel safety and LB; historical pair must match current teams',()=>{
+ const p={playerId:'11',position:'WR',metric:'recYds'},own={id:'1',depthVerified:true,defensiveDepth:[]},opp={id:'2',reported:true,players:[{id:'6',status:'Out'}],defensiveDepth:[{id:'21',name:'CB1',slot:'CB1',rank:1},{id:'22',name:'CB2',slot:'CB2',rank:1},{id:'23',name:'Nickel',slot:'NB',rank:1},{id:'24',name:'Safety',slot:'FS',rank:1},{id:'25',name:'Linebacker',slot:'LB',rank:1},{id:'6',name:'Inactive',slot:'SS',rank:1}],starters:[]};
+ const row={receiverId:'11',defenderId:'24',gameId:'100',offenseTeamId:'1',defenseTeamId:'2',yards:7,complete:true,source:'https://provider.example/chart'};
+ const e={opponent:{defensiveWorkload:{'24':{recentMeanShare:.9,recentGamesObserved:5}}}};
+ const x=F.projected(p,own,opp,e,[row,{...row,gameId:'101',defenseTeamId:'3'}]);
+ assert.equal(x.assignmentStatus,'future_assignment_unconfirmed');assert.equal(x.status,'projected_not_confirmed');
+ assert.deepEqual(x.coverageRoles.map(d=>d.id),['21','22','23','24','25']);assert.equal(x.coverageRoles.find(d=>d.id==='24').recentSnapShare,.9);assert.equal(x.coverageRoles.find(d=>d.id==='24').primaryCandidate,false);
+ assert.equal(x.historical.length,1);assert.equal(x.historical[0].targets,1);assert.equal(x.historical[0].status,'provider_charted_historical');
+ assert.deepEqual(F.depth({positions:[{position:{abbreviation:'CB1'},athletes:[{athlete:{id:'21',displayName:'One'},rank:1}]},{position:{abbreviation:'CB2'},athletes:[{athlete:{id:'22',displayName:'Two'},rank:1}]}]}).map(x=>x.slot),['CB1','CB2']);
+});
+test('line evidence bounds simultaneous participation without calling it measured or individual grade',()=>{
+ const now=Date.parse('2026-12-10T18:00Z'),kickoff='2026-12-13T18:00Z',at=new Date(now-60000).toISOString();
+ const own={reported:true,statusFetchedAt:at,players:[],starters:[],defensiveDepth:['LT','LG','C','RG','RT'].map((slot,i)=>({id:String(i+1),slot,rank:1,name:slot}))};
+ const game={gameId:'a',date:'2026-12-06',shares:{'1':1,'2':.9,'3':.8,'4':.9,'5':1},passN:40,nonSackN:38,runN:20,runYards:100};
+ const e={observedAt:at,own:{offensiveLine:{games:[game,{...game,gameId:'b',shares:{'1':1,'2':.9,'3':.8,'4':.9}},{...game,gameId:'future',date:'2026-12-20'}]}}};
+ const x=F.offensiveLine(own,e,now,kickoff);assert.equal(x.status,'projected_five');assert.equal(x.unitOverlapBounds.games,1);assert.ok(x.unitOverlapBounds.meanLowerBound<.6&&x.unitOverlapBounds.meanLowerBound>.57);assert.equal(x.unitOverlapBounds.meanUpperBound,.805);assert.equal(x.playerEvidence.find(p=>p.id==='5').observedGames,1);assert.equal(x.playerEvidence[0].individualBlockingGrade,null);assert.equal(x.unitOutcomes.dropbacks,80);assert.equal(x.unitOutcomes.sacks,4);assert.equal(x.unitOutcomes.yardsPerDesignedRun,5);
+});
+test('coverage HTTPS connector fails closed without credentials and never follows redirects',async()=>{
+ const now=Date.parse('2026-12-05T20:00Z'),x={gameId:'1',playId:'2',receiverId:'3',defenderId:'4',offenseTeamId:'5',defenseTeamId:'6',kickoff:'2026-12-01T20:00Z',observedAt:'2026-12-02T20:00Z',assignmentType:'primary_target_coverage',source:'https://provider.example/chart',complete:true,yards:10},d={schemaVersion:1,provider:'Licensed test',licenseAllowsPublication:true,generatedAt:'2026-12-03T20:00Z',assignments:[x]},env={COVERAGE_ASSIGNMENTS_URL:'https://provider.example/export',COVERAGE_ASSIGNMENTS_TOKEN:'test-token'};
+ const summary=async()=>({header:{competitions:[{id:'1',date:x.kickoff,status:{type:{completed:true}},competitors:[{team:{id:'5'}},{team:{id:'6'}}]}]},boxscore:{players:[{team:{id:'5'},statistics:[{athletes:[{athlete:{id:'3'}}]}]},{team:{id:'6'},statistics:[{athletes:[{athlete:{id:'4'}}]}]}]}});
+ assert.equal((await F.loadExact(now,summary,{env:{},fetchExport:()=>{throw Error('must not fetch')}})).status,'not_configured');
+ const ok=await F.loadExact(now,summary,{env,fetchExport:async(url,opts)=>{assert.equal(url,env.COVERAGE_ASSIGNMENTS_URL);assert.equal(opts.redirect,'error');assert.equal(opts.headers.Authorization,'Bearer test-token');return new Response(JSON.stringify(d))}});
+ assert.equal(ok.status,'verified_historical_rows');assert.equal(ok.rows.length,1);assert.equal(JSON.stringify(ok).includes('test-token'),false);
+ const denied=await F.loadExact(now,summary,{env:{...env,COVERAGE_ASSIGNMENTS_URL:'http://provider.example'},fetchExport:()=>{throw Error('must not fetch')}});assert.equal(denied.status,'invalid_or_unavailable_export');assert.equal(denied.rows.length,0);
+});
