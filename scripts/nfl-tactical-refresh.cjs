@@ -16,12 +16,24 @@ function authorizedRouteReady(cache,g,e,now=Date.now()){
  const at=ts(cache?.generatedAt);
  return cache?.routeConfigured===true&&cache?.sources?.['Authorized full-route charting']?.state==='provided'&&Number(cache.sources['Authorized full-route charting'].validatedPlays)>0&&Number.isFinite(at)&&at<=now&&now-at<6*3600000&&ts(e?.observedAt)===at&&!!valid(g,e,now);
 }
+// A non-ranked fixture can still have a bounded score-context baseline.
+ // Input histories are independently verified final ESPN games, never market prices.
+function gameScriptContext(fixture){
+ const means={};
+ for(const side of ['away','home']){
+  const team=fixture?.[side],rows=fixture?.history?.[side];if(!team||!Array.isArray(rows))return null;
+  const by=new Map();for(const g of rows){if(!g?.id||!Number.isFinite(g.awayScore)||g.awayScore<0||!Number.isFinite(g.homeScore)||g.homeScore<0||(g.away===team)===(g.home===team))continue;if(by.has(String(g.id)))by.set(String(g.id),null);else by.set(String(g.id),{scored:g.away===team?g.awayScore:g.homeScore,allowed:g.away===team?g.homeScore:g.awayScore,id:String(g.id)})}
+  const v=[...by.values()].filter(Boolean);if(v.length<3)return null;
+  means[side]={scored:v.reduce((n,g)=>n+g.scored,0)/v.length,allowed:v.reduce((n,g)=>n+g.allowed,0)/v.length,sample:v.length,gameIds:v.map(g=>g.id)};
+ }
+ const a=means.away,h=means.home;return {method:'verified-recent-team-score-context-v1',contextOnly:true,awayScore:(a.scored+h.allowed)/2,homeScore:(h.scored+a.allowed)/2,comparison:means,source:'Verified final ESPN team scores; context only, not an official winner forecast or calibrated score'};
+}
 const ymd=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
 function convert(e){return {id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors||[],state:e.status?.type?.state,completed:e.status?.type?.completed}}
 async function main(){
  const now=Date.now(),old=load(),age=now-ts(old.generatedAt);
  const routeConfigured=!!(process.env.NFL_FULL_ROUTE_EXPORT||process.env.NFL_FULL_ROUTE_URL&&process.env.NFL_FULL_ROUTE_TOKEN);
- if(old.researchRevision==='phase7-authorized-route-v1'&&old.routeConfigured===routeConfigured&&age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
+ if(old.researchRevision==='phase8-score-context-v1'&&old.routeConfigured===routeConfigured&&age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
  const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0);
  const upcoming=new Map();
  const days=Array.from({length:9},(_,i)=>ymd(now+i*86400000));
@@ -51,7 +63,7 @@ async function main(){
   }
   if(historyBy.away.length<3||historyBy.home.length<3)return;
   fixtures.push({id:g.id,kickoff:g.date,away:s.away.abbreviation,home:s.home.abbreviation,history:historyBy});
-  meta[g.id]={gameId:g.id,kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id)};
+  meta[g.id]={gameId:g.id,kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),scoreContext:gameScriptContext(fixtures.at(-1))};
  }));
  if(!fixtures.length)throw Error('No score-verified pregame tactical fixtures');
  const result=JSON.parse(execFileSync('python3',[path.join(__dirname,'nfl-tactical-data.py')],{input:JSON.stringify({season,fixtures}),encoding:'utf8',timeout:360000,maxBuffer:24*1024*1024}));
@@ -67,9 +79,9 @@ async function main(){
  }
  if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
  if(!coachingTeams)console.warn('Phase 8 coaching evidence unavailable; no coaching effects emitted');
- const report={schemaVersion:1,researchRevision:'phase7-authorized-route-v1',routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const report={schemaVersion:1,researchRevision:'phase8-score-context-v1',routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={valid,load,authorizedRouteReady};
+module.exports={valid,load,authorizedRouteReady,gameScriptContext};
