@@ -29,6 +29,30 @@ function evaluate(p,sport){
  if(hits/values.length<.70||recent<3||adjHits/values.length<.70||score<.68||favorable<-.09)return null;
  return {score,adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
 }
+// Prospective research only: compare role-candidate coverage with the receiver's
+// observed per-target efficiency. Blend with (rather than add to) the existing
+// positional opponent effect. Never interpret depth roles as confirmed assignments.
+function coverageTrial(p,sport,context){
+ const policy='coverage-residual-shadow-v1',unavailable=reason=>({policy,status:'unavailable',reason,active:false});
+ if(sport!=='nfl'||!['recYds','receptions'].includes(p.metric)||!context)return null;
+ const m=p.defenderMatchup,split=p.tacticalEvidence?.own?.playerSplits?.[String(p.playerId)]?.['target:all'];
+ if(m?.status!=='projected_not_confirmed'||!Array.isArray(m.candidates)||!m.candidates.length)return unavailable('No eligible projected defenders');
+ if(p.position==='WR'&&!['LWR','RWR','SWR'].includes(m.alignment))return unavailable('Receiver alignment not established');
+ const ref=p.metric==='recYds'?split?.yardsPerOpportunity:split?.completionRate;
+ if(!finite(ref)||ref<=0||split.n<20||split.games<3)return unavailable('Insufficient receiver efficiency sample');
+ const candidates=[...new Map(m.candidates.map(d=>[String(d.id),d])).values()];
+ const rows=candidates.map(d=>{const v=d.profile,rate=p.metric==='recYds'?v?.yardsPerTarget:v?.completionRate??(finite(v?.completions)&&v.targets>0?v.completions/v.targets:null);return {id:d.id,rate,targets:v?.targets,games:v?.games,window:v?.profileWindow||'archived',adequate:v?.sampleAdequate!==false}});
+ if(rows.some(x=>!x.adequate||!finite(x.rate)||x.rate<0||p.metric==='receptions'&&x.rate>1||!finite(x.targets)||x.targets<8||!finite(x.games)||x.games<3))return unavailable('One or more plausible defenders have incomplete coverage samples');
+ const observed=mean(rows.map(x=>x.rate)),reliability=mean(rows.map(x=>x.targets/(x.targets+40))),effect=clamp((observed/ref-1)*.35,-.10,.10);
+ // Equal candidate weighting is an explicit uncertainty assumption, not a route share.
+ const blend=.5*reliability,opponent=context.opponent*(1-blend)+effect*blend;
+ const baselineMultiplier=1+context.opponent+context.workload+context.script,trialMultiplier=1+opponent+context.workload+context.script;
+ if(!finite(context.projectedMean)||baselineMultiplier<=0)return unavailable('Invalid baseline');
+ const values=p.matchupInputs?.values?.slice(0,10),line=p.threshold??p.line;
+ if(!Array.isArray(values)||!values.every(finite)||!finite(line))return unavailable('Missing matched historical values');
+ const hit=v=>p.direction==='under'?v<line:v>=line;
+ return {policy,status:'paired_shadow',active:false,metric:p.metric,alignment:m.alignment,candidateCount:rows.length,candidates:rows,receiverRate:ref,receiverTargets:split.n,observedDefenderRate:observed,reliability,blend,baselineOpponent:context.opponent,trialOpponent:opponent,baselineMean:context.projectedMean,trialMean:context.projectedMean*trialMultiplier/baselineMultiplier,baselineHits:values.filter(v=>hit(v*baselineMultiplier)).length,trialHits:values.filter(v=>hit(v*trialMultiplier)).length,sample:values.length,assumption:'Equal plausible-defender weighting; no confirmed assignment; no production score or selection change'};
+}
 function histories(p){
  const out=new Map(),dups=new Set(),line=p.threshold??p.line,direction=p.direction||'over';
  // Match the same threshold used by evaluate, rank and the immutable board key.
@@ -90,7 +114,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   const context=evaluate(p,sport);if(!context)continue;const selectionQuality=quality(p,context);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
-  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,tactical:tacticalContext(p,p.tacticalEvidence)});
+  pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,coverageTrial:coverageTrial(p,sport,context),tactical:tacticalContext(p,p.tacticalEvidence)});
  }
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
  const ordering=x=>x.confidence*(selectionPolicy==='stress-quality-1.05-v1'&&x.selectionQuality?.stressRate>=.9?1.05:1);
@@ -120,5 +144,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,evaluate,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,evaluate,coverageTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
