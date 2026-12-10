@@ -851,6 +851,92 @@ def hybrid_te_context(prior,current,abbr,coach,lineage,own_tendencies,old_pbp,ol
         out[pid]={**h,'currentTeam':abbr,'teamChanged':h['team']!=abbr,'coachingContinuity':continuity,'currentSnapShare':q['recentShare'],'usageDrift':abs(q['recentShare']-h['overallPresence']),'schemeDrift':drift,'source':'Prior nflverse participation and current PFR snaps / FTN charting','currentChartingMetrics':len(drift),'scope':'Supplemental historical on-field role; not measured current routes or blocks'}
     return out
 
+# Primary-route families are not multi-receiver concepts or assigned target routes.
+ROUTE_FAMILIES={'GO':'vertical','POST':'vertical','WHEEL':'vertical','CORNER':'outsideBreak','DEEP OUT':'outsideBreak','QUICK OUT':'outsideBreak','IN/DIG':'insideBreak','SLANT':'insideBreak','SHALLOW CROSS/DRAG':'insideBreak','HITCH/CURL':'settle','SCREEN':'screen','SWING':'backfield','TEXAS/ANGLE':'backfield'}
+def route_context(r,chart):
+    air=num(r.get('air_yards'));side=r.get('pass_location')
+    if air is None or side not in ('left','middle','right'):return None
+    depth='behind' if air<0 else 'short' if air<10 else 'intermediate' if air<20 else 'deep'
+    x=chart.get((r.get('game_id'),num(r.get('play_id')))) or {}
+    # Unknown FTN flag stays unknown, not false. Coarse fallback uses only observed depth/area.
+    flags=tuple(bit(x.get(k)) for k in ('is_screen_pass','is_motion','is_play_action','is_rpo'))
+    return (depth,'middle' if side=='middle' else 'outside',flags)
+def route_examples(rows,chart,part,ids):
+    out=[];seen=Counter((r.get('game_id'),r.get('play_id')) for r in rows)
+    for r in rows:
+        g=r.get('game_id');k=r.get('play_id')
+        if not g or not k or seen[(g,k)]!=1 or not valid(r) or bit(r.get('pass_attempt'))!=1 or bit(r.get('sack'))==1:continue
+        qb=ids.get(r.get('passer_player_id'));rec=ids.get(r.get('receiver_player_id'));ctx=route_context(r,chart);comp=bit(r.get('complete_pass'))
+        y=0 if comp==0 else num(r.get('passing_yards')) if comp==1 else None
+        ry=0 if comp==0 else num(r.get('receiving_yards')) if comp==1 else None
+        if not qb or not ctx or comp is None or y is None:continue
+        tag=ROUTE_FAMILIES.get(str((part.get((g,num(k))) or {}).get('route') or '').strip().upper())
+        out.append({'game':g,'date':str(r.get('game_date') or ''),'team':team(r.get('posteam')),'coach':coach_name(r,team(r.get('posteam'))),'qb':qb[0],'receiver':rec[0] if rec else None,'ctx':ctx,'family':tag,'passYds':y,'passCmp':comp,'recYds':ry,'receptions':comp})
+    return out
+def historical_route_library(rows,chart,part,ids,season):
+    examples=route_examples([r for r in rows if str(r.get('season'))==str(season-1) and r.get('season_type')=='REG'],chart,part,ids)
+    tagged=[r for r in examples if r['family']]
+    cells=defaultdict(list);groups=defaultdict(list)
+    for r in tagged:
+        depth,side,flags=r['ctx']
+        for key in ((depth,side,flags),(depth,side)):
+            cells[key].append(r)
+        groups[(r['team'],r['qb'],r['qb'],'passYds')].append(r)
+        groups[(r['team'],r['qb'],r['qb'],'passCmp')].append(r)
+        if r['receiver'] and r['recYds'] is not None:
+            for m in ('recYds','receptions'):groups[(r['team'],r['qb'],r['receiver'],m)].append(r)
+    mix={}
+    for key,v in cells.items():
+        if len(v)>=40 and len({r['game'] for r in v})>=5:
+            counts=Counter(r['family'] for r in v);mix[key]={'n':len(v),'games':len({r['game'] for r in v}),'probabilities':{k:n/len(v) for k,n in counts.items()}}
+    return mix,groups
+def hybrid_route_context(rows,chart,part,ids,library,season,abbr,coach,lineage):
+    mix,groups=library
+    if not mix:return {}
+    examples=route_examples(rows,chart,part,ids);dates={r['game']:r['date'] for r in examples if present(r['date'])}
+    ordered=sorted(dates,key=lambda g:(dates[g],g),reverse=True)[:5]
+    if len(ordered)!=5:return {}
+    current=defaultdict(list)
+    for r in examples:
+        if r['game'] not in ordered:continue
+        for pid,m in [(r['qb'],'passYds'),(r['qb'],'passCmp'),(r['receiver'],'recYds'),(r['receiver'],'receptions')]:
+            if pid and r[m] is not None:current[(abbr,r['qb'],pid,m)].append(r)
+    out=defaultdict(dict);staff=(lineage or {}).get('staff') or {};previous=(lineage or {}).get('offensivePriorRole') or {}
+    for key,v in current.items():
+        _,qb,pid,metric=key;history=groups.get(key,[])
+        if len(history)<40 or len({r['game'] for r in history})<5 or len(v)<25:continue
+        bins=defaultdict(list)
+        for r in history:bins[r['family']].append(r)
+        supported={k:{'mean':mean(r[metric] for r in rr),'n':len(rr),'games':len({r['game'] for r in rr})} for k,rr in bins.items() if len(rr)>=8 and len({r['game'] for r in rr})>=3}
+        if len(supported)<2:continue
+        def estimate(rr):
+            known=[];direct=0
+            for r in rr:
+                depth,side,flags=r['ctx']
+                if r['family']:probs={r['family']:1}
+                else:probs=(mix.get((depth,side,flags)) or mix.get((depth,side)) or {}).get('probabilities',{})
+                coverage=sum(p for k,p in probs.items() if k in supported)
+                if coverage<.8:continue
+                known.append(({k:p/coverage for k,p in probs.items() if k in supported},r['game']))
+                if r['family']:direct+=1
+            if len(known)<10 or len(known)<.8*len(rr):return None
+            weights={k:sum(p.get(k,0) for p,g in known)/len(known) for k in supported}
+            return {'n':len(known),'eligible':len(rr),'games':len({g for p,g in known}),'direct':direct,'mix':weights,'yield':sum(weights[k]*supported[k]['mean'] for k in weights)}
+        recent=estimate([r for r in v if r['game'] in ordered[:2]]);prior=estimate([r for r in v if r['game'] in ordered[2:]])
+        if not recent or not prior or recent['games']!=2 or prior['games']!=3:continue
+        baseline=(recent['yield']*recent['n']+prior['yield']*prior['n'])/(recent['n']+prior['n'])
+        if baseline<=0:continue
+        old_coaches=Counter(r['coach'] for r in history if present(r['coach']))
+        old_coach=old_coaches.most_common(1)[0][0] if old_coaches else None
+        continuity='changed' if old_coach and present(coach) and old_coach!=coach or previous.get('team') and team(previous['team'])!=abbr else 'verified_same' if previous.get('team')==abbr and previous.get('coach')==staff.get('offense') and previous.get('playCallerVerified') is True and (lineage or {}).get('staffVerified') else 'unknown'
+        # The current QB and receiver must both be matched to the prior same-team pair.
+        # Do not transfer prior-team efficiency after trades or QB changes.
+        entry={'season':season-1,'team':abbr,'qbId':qb,'playerId':pid,'metric':metric,'historyN':len(history),'historyGames':len({r['game'] for r in history}),'families':supported,'recent':recent,'prior':prior,'baseline':baseline,'projected':recent['yield'],'coachingContinuity':continuity,'source':'nflverse prior primary-route tags / current PBP and FTN','scope':'Estimated primary-route family mix on observed target/pass context, not named multi-receiver concepts, exact routes or assignments'}
+        # Retain the best sampled current passer pairing; board verifies the current starter.
+        prev=out[pid].get(metric)
+        if not prev or recent['n']+prior['n']>prev['recent']['n']+prev['prior']['n']:out[pid][metric]=entry
+    return dict(out)
+
 def offensive_scheme_evidence(rows,chart,part,ids):
     """Observed own-offense play-type mix and individual production, not defensive exposure.
     Match each player's opportunity to a known scheme flag; do not zero-fill unknown flags.
@@ -1150,6 +1236,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
     prior_scheme=scheme_plays([r for r in old_pbp if str(r.get('season'))==str(season-1) and r.get('season_type')=='REG'],oldchart,ids) if oldchart else []
     historical_roles=historical_te_roles(old_pbp,oldchart,ids,season)
     prior_ftn_chart=join(prior_ftn,'nflverse_game_id','nflverse_play_id')
+    route_library=historical_route_library(old_pbp,prior_ftn_chart,oldchart,ids,season)
     result={}
     for f in fixtures:
         out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={};scheme_own={};scheme_against={};area_own={};area_against={};situation_own={};situation_against={}
@@ -1183,6 +1270,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['offensiveParticipation']=offensive_participation(snaps,players,own,part,set(gids),abbr)
             out[side]['offensiveLine']=offensive_line_evidence(snaps,players,own,chart,set(gids),abbr)
             out[side]['offensiveScheme']=offensive_scheme_evidence(own_coach,chart,part,ids)
+            out[side]['hybridRouteFamilies']=hybrid_route_context(own_coach,chart,part,ids,route_library,season,abbr,coach,lineage)
             out[side]['historicalTeParticipation']=hybrid_te_context(historical_roles,out[side]['offensiveParticipation'],abbr,coach,lineage,out[side]['offensiveTendencies'],old_pbp,prior_ftn_chart,season)
             out[side]['defensiveWorkload']=defensive_workload(snaps,players,{gid:clean[gid] for gid in season_ids|set(gids)},set(gids),abbr,f.get('kickoff'))
             profiles=out[side]['frontProfiles']
