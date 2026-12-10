@@ -335,7 +335,7 @@ def situation_plays(rows,chart,ids):
             elif distance is not None and distance>=0:categories['down']=('third' if down==3 else 'fourth')+('Short' if distance<=2 else 'Medium' if distance<=6 else 'Long')
         if field is not None and 0<field<=100:categories['field']='goalLine' if field<=5 else 'redZoneOther' if field<=20 else 'openField'
         if clock is not None and 0<=clock<=1800:categories['clock']='twoMinuteFirstHalf' if q==2 and clock<=120 else 'twoMinuteSecondHalf' if q==4 and clock<=120 else 'lateFourth' if q==4 and clock<=300 else 'otherClock'
-        if margin is not None:categories['score']='offenseTrailing' if margin<=-8 else 'offenseLeading' if margin>=8 else 'oneScoreOrTied'
+        if margin is not None:categories['score']='offenseTrailing' if margin<-8 else 'offenseLeading' if margin>8 else 'oneScoreOrTied'
         sack=bit(r.get('sack'))==1;scramble=bit(r.get('qb_scramble'))==1
         attempt=bit(r.get('pass_attempt'))==1 and not sack and not scramble
         rush=bit(r.get('rush_attempt'))==1 and not scramble and not sack and not attempt
@@ -375,6 +375,24 @@ def situation_summary(rows):
         if len(passes)>=8:cell['sackRate']={'value':mean(passes),'n':len(passes)}
         out[k]=cell
     return out
+
+def red_zone_drive_summary(rows):
+    """Count distinct regulation drives reaching the opponent 20 on valid scrimmage plays.
+    Only recognized, consistent provider drive results enter the denominator."""
+    recognized={'Touchdown','Opp touchdown','Field goal','Missed field goal','Safety','Punt','Turnover','Turnover on downs','End of half'}
+    drives=defaultdict(set)
+    for r in rows:
+        field=num(r.get('yardline_100'));drive=num(r.get('fixed_drive'))
+        if not valid(r) or num(r.get('qtr')) not in (1,2,3,4) or field is None or not 0<field<=20 or drive is None or not drive.is_integer() or not present(r.get('posteam')):continue
+        key=(r.get('game_id'),team(r.get('posteam')),drive)
+        result=r.get('fixed_drive_result')
+        if present(result):drives[key].add(result)
+        else:drives.setdefault(key,set())
+    known=[(k,next(iter(v))) for k,v in drives.items() if len(v)==1 and next(iter(v)) in recognized]
+    n=len(known);games=len({k[0] for k,v in known})
+    if n<8 or games<3 or n<.8*len(drives):return None
+    td=sum(v=='Touchdown' for k,v in known);fg=sum(v=='Field goal' for k,v in known)
+    return {'drives':n,'games':games,'observedDrives':len(drives),'touchdowns':td,'fieldGoals':fg,'touchdownRate':td/n,'scoringRate':(td+fg)/n,'scope':'Regulation drives with valid scrimmage snap inside opponent 20 and verified consistent nflfastR fixed drive result; excludes unknown outcomes'}
 
 def situation_signals(own,against):
     """One matched situational partition; observed player exposure, not forecast game state."""
@@ -942,6 +960,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             situation_own[side]=situation_plays(own,chart,ids)
             situation_against[side]=situation_plays(against,chart,ids)
             out[side]['situationalDefense']=situation_summary(situation_against[side])
+            out[side]['redZoneDrives']=red_zone_drive_summary(against)
             out[side]['chartedSchemeSummary']=scheme_summary(scheme_against[side])
             out[side]['priorQbSchemeContext']=historical_scheme_context(prior_scheme,{x['qb'] for x in scheme_own[side] if x['qb']},season-1) if not out[side]['chartedSchemeSummary'] else {}
             for pid,v in run_tackle_events(run_against[side],ids).items():
