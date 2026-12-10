@@ -44,6 +44,7 @@ function candidate(g,p,market,sport,now){if(!eligible(g,now)||!p||!market)return
   // Extreme market disagreements require independent tactical evidence, not raw form/rest.
   if(q[side]<.10&&estimate-q[side]>.20)return null;
   rank=estimate;
+  if(sport==='nfl'&&p.nflIntelligence?.tacticalPolicy==='nfl-unified-overlap-v1'){const fs=p.nflIntelligence.factors||[],w=fs.map(f=>f.provisional?.35:1),total=w.reduce((a,b)=>a+b,0),signed=total?fs.reduce((a,f,i)=>a+(finite(f.edge)?f.edge:0)*w[i],0)/total*(side==='home'?1:-1):0;rank=Math.max(0,Math.min(1,estimate+Math.max(-.02,Math.min(.02,signed*.02))));}
  }
  return {id:String(g.id),date:g.date,side,underdogId:String(s[side].id),underdog:s[side].displayName,favorite:s[other].displayName,rankScore:rank,modelEstimate:estimate,marketProbability:q[side],marketDraw:soccer?q.draw:null,gap:null,calibrated:false,signals,reason:signals.join(' · '),market:{source:market.source,eventTicker:market.eventTicker,observedAt:market.observedAt,quote:market.quotes?.[side]||null},capturedAt:new Date(now).toISOString(),modelVersion:VERSION,sourceModel:p.modelVersion||p.version||'existing-forecast',game:g,forecast:p}
 }

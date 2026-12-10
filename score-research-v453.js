@@ -56,10 +56,10 @@ function driveMatchup(g,rows,now=Date.now()){
 function tacticalAdjustment(g,e,now=Date.now()){
  const E=root.NFLWinnerEvidence||(typeof require==='function'?require('./nfl-winner-evidence.js'):null);
  if(!E?.valid(g,e,now))return null;
- const factors=E.factors(e).filter(x=>/sacks|pressure|coverage|run defense/i.test(x.label)&&x.sample>=3&&f(x.edge));
+ const factors=E.factorFamilies(E.factors(e)).filter(x=>['protection','pass','run','situation'].includes(x.family)&&x.sample>=3&&f(x.edge));
  if(factors.length<2)return null;
- const edge=clamp(mean(factors.map(x=>x.edge))*2,-2,2);
- return {away:-edge,home:edge,factors,method:'Team-level trench and coverage proxies, not individual assignments'};
+ const edge=clamp(factors.reduce((n,x)=>n+x.edge*(x.provisional?.35:1),0)/factors.length*1.5,-1.5,1.5);
+ return {away:-edge,home:edge,factors,policy:'nfl-unified-overlap-v1',method:'One bounded contribution per offensive/defensive matchup domain; no inferred individual assignments'};
 }
 function matchupGuard(comparison,adjustments,simulation){
  const c=comparison||{},t=adjustments||{},vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];

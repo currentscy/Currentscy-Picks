@@ -48,14 +48,36 @@ function factors(e){const a=e?.history?.away||{},h=e?.history?.home||{},out=[];c
  // QB identity must be corroborated by depth and availability; historic passers are not assumed to start.
  const qa=a.qb,qh=h.qb,pa=e?.personnel?.away,ph=e?.personnel?.home;
  if(qa&&qh&&pa?.qb1?.id===qa.id&&ph?.qb1?.id===qh.id&&pa.depthVerified&&ph.depthVerified&&pa.reported&&ph.reported&&!pa.qb1.flag&&!ph.qb1.flag&&finite(qa.ypa)&&finite(qh.ypa))out.push({label:'Reported QB1 passing efficiency',edge:clamp((qh.ypa-qa.ypa)/3,-1,1),sample:Math.min(qa.n,qh.n)});
+ // Add direction-bearing advanced unit performance only. Scheme frequencies,
+ // formations and raw blitz rates are descriptive, not automatic advantages.
+ if(finite(at)&&at<=ts(e.observedAt)&&at<ts(e.kickoff)){
+  for(const [key,label,scale,lower] of [['epaDropback','Passing EPA matchup',.45,false],['epaRush','Rushing EPA matchup',.35,false],['qbHitRate','QB hit / pass protection matchup',.20,true],['cpoe','Completion above expectation matchup',15,false],['successRate','Play success matchup',.20,false],['secondHalfEpa','Second-half adjustment matchup',.45,false],['fourthDownConversion','Fourth-down execution matchup',.50,false]]){
+   const a=adv.metrics?.away?.[key],h=adv.metrics?.home?.[key];if(![a,h].every(x=>x&&Number.isInteger(x.n)&&x.n>=3&&[x.for,x.against].every(finite)&&x.playsFor>=20&&x.playsAgainst>=20))continue;
+   out.push({label,edge:clamp((h.for+a.against-a.for-h.against)*(lower?-1:1)/scale,-1,1)*.35,sample:Math.min(a.n,h.n),provisional:true});
+  }
+ }
  return out
 }
-function assess(g,p,e,now=Date.now(),agreementMultiplier=1){if(![1,1.05].includes(agreementMultiplier))return p;const s=sides(g);if(!s||!p||!finite(p.rankScore)||p.awayScore===p.homeScore)return p;const side=p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1,model=clamp(p.rankScore,.5,.99),ev=valid(g,e,now)?e:null,fs=factors(ev),weight=x=>/pressure|sacks|coverage|run defense/i.test(x.label)?2:1,agreement=fs.length?fs.reduce((n,x)=>n+sign*x.edge*weight(x),0)/fs.reduce((n,x)=>n+weight(x),0):0,coverage=Math.min(1,fs.length/5);
+function factorFamily(label){
+ if(/sacks|pressure|QB hit|protection/i.test(label))return 'protection';
+ if(/rush/i.test(label))return 'run';
+ if(/passing|coverage|completion above/i.test(label))return 'pass';
+ if(/down|red.zone|second.half/i.test(label))return 'situation';
+ if(/turnover/i.test(label))return 'turnovers';
+ return 'overall';
+}
+// One vote per domain. Multiple proxies for the same underlying performance
+// cannot gain weight just because additional sources report them.
+function factorFamilies(rows){
+ const groups={};for(const x of rows||[]){if(!finite(x.edge)||!finite(x.sample)||x.sample<3)continue;const k=factorFamily(x.label),g=groups[k]??=[];if(!g.some(y=>y.label===x.label))g.push(x);}
+ return Object.entries(groups).map(([family,items])=>{const weights=items.map(x=>x.provisional?.35:1),total=weights.reduce((s,x)=>s+x,0);return {family,label:'NFL '+family+' matchup',edge:items.reduce((s,x,i)=>s+x.edge*weights[i],0)/total,sample:Math.min(...items.map(x=>x.sample)),components:items.map(x=>x.label),provisional:items.every(x=>x.provisional===true)};});
+}
+function assess(g,p,e,now=Date.now(),agreementMultiplier=1){if(![1,1.05].includes(agreementMultiplier))return p;const s=sides(g);if(!s||!p||!finite(p.rankScore)||p.awayScore===p.homeScore)return p;const side=p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1,model=clamp(p.rankScore,.5,.99),ev=valid(g,e,now)?e:null,rawFactors=factors(ev),fs=factorFamilies(rawFactors),weight=x=>x.provisional?.35:1,agreement=fs.length?fs.reduce((n,x)=>n+sign*x.edge*weight(x),0)/fs.reduce((n,x)=>n+weight(x),0):0,coverage=Math.min(1,fs.filter(x=>!x.provisional).length/5);
  // Rank is not a probability: shrink unsupported extremes, reward independent tactical agreement and penalize contradictory signals.
  const personnelRisk=!!ev?.personnel?.[side]?.qb1?.flag||!!ev?.personnel?.[side]?.importantOut?.length;
  const base=.5+(model-.5)*(.72+.28*coverage),risk=personnelRisk?.08:0;
  let rank=clamp(base+(.08*agreementMultiplier)*agreement-risk,.5,.99);
- const result={...p,modelVersion:'nfl-v4.2.15',winner:s[side].displayName,winnerId:String(s[side].id),nflIntelligence:{modelWin:model,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,agreement,personnelRisk,eligible:false},rankScore:rank,winProbability:model,probabilityUncalibrated:true};
+ const result={...p,modelVersion:'nfl-v4.2.15',winner:s[side].displayName,winnerId:String(s[side].id),nflIntelligence:{modelWin:model,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,rawFactors,tacticalPolicy:'nfl-unified-overlap-v1',agreement,personnelRisk,eligible:false},rankScore:rank,winProbability:model,probabilityUncalibrated:true};
  const market=ev?.market&&now-ts(ev.market.observedAt)<=48*3600000?compare(result,ev):null;if(market){result.marketComparison=market;if(market.marketFavorite!==side||market.material)rank=clamp(rank-.08,.5,.99)}
  const conflict=p.scoreIntegrity?.conflict===true,contradiction=fs.length>=3&&agreement<0;if(conflict||contradiction)rank=Math.min(rank,.60);
  result.rankScore=rank;result.nflIntelligence.scoreConflict=conflict;result.nflIntelligence.tacticalContradiction=contradiction;result.nflIntelligence.eligible=!conflict&&!contradiction&&rank>=.65&&fs.length>=3&&agreement>=0&&!personnelRisk&&!(market&&(market.marketFavorite!==side||market.material)&&!(fs.length>=5&&agreement>=.25&&ev?.personnel?.away?.reported&&ev?.personnel?.home?.reported));
@@ -108,5 +130,5 @@ function render(g,p,e){
  if(advancedBody)out+='<details class="tc-subfold"><summary>Advanced efficiency &amp; scheme</summary>'+advancedBody+'<small class="muted">nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0 (derived FTN metrics same license); PFR via nflverse. Research evidence, not newly weighted into the score.</small></details>';
  return out
 }
-const api={sides,marketFor,liveContracts,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
+const api={factorFamily,factorFamilies,sides,marketFor,liveContracts,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);

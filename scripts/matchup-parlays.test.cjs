@@ -143,3 +143,5 @@ test('Phase 9 prepares settled NFL feedback before forecast generation without t
  const n=await prepareNflFeedback(now,{scanRows:k=>rows[k],fetchSummary:async b=>{fetched.push(b.id);return b.id==='unverified'?null:{id:b.id}},gradeBoard:(b,s)=>s?{id:b.id}:null,saveResult:(k,b,r)=>{rows[k].push(r);order.push(b.id)},refresh:()=>{assert.ok(rows.results.some(r=>r.id==='priced'));assert.ok(rows['research-results'].some(r=>r.id==='research'));order.push('refresh')}});
  assert.equal(n,2);assert.deepEqual(fetched,['priced','unverified','research']);assert.deepEqual(order,['priced','research','refresh']);
 });
+
+test('cross-side overlap retains a bounded residual and preserves contradictory evidence',()=>{assert.ok(Math.abs(P.sharedResidual(.05,.05)-.01)<1e-9);assert.ok(Math.abs(P.sharedResidual(-.05,-.05)+.01)<1e-9);assert.equal(P.sharedResidual(.05,-.05),-.05);assert.equal(P.sharedResidual(0,.05),.05);});

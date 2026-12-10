@@ -136,6 +136,20 @@ function teOpportunity(p,games){
  if(recentTotal<60||priorTotal<60||recentOwn<8||priorOwn<8)return null;
  return {baselineShare:(recentOwn+priorOwn)/(recentTotal+priorTotal),recentShare:recentOwn/recentTotal,games:rows.length,recentOwn,priorOwn,recentTotal,priorTotal,denominator:'team pass attempts'};
 }
+// Standalone board may consume an exact, fresh canonical pregame projection.
+ // Only the incremental tactical delta is used, not odds or repeated baseline
+ // matchup evidence. Missing or mismatched boards leave the original rank alone.
+function sharedTacticalRank(p,boards,now){
+ if(!p||p.questionableThisWeek||!Array.isArray(boards))return p;
+ const exact=boards.filter(b=>b?.sport==='nfl'&&b.schemaVersion===1&&b.personnelVerified===true&&String(b.gameId)===String(p.gameId)&&Date.parse(b.kickoff)===Date.parse(p.date)&&[b.awayId,b.homeId].includes(String(p.teamId))&&[b.awayId,b.homeId].includes(String(p.opponentId))&&b.awayId!==b.homeId&&Number.isFinite(Date.parse(b.capturedAt))&&Date.parse(b.capturedAt)<=now&&Date.parse(b.capturedAt)<Date.parse(b.kickoff)&&now<Date.parse(b.kickoff)&&now-Date.parse(b.capturedAt)<95*60000).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt));
+ for(const b of exact){
+  const matches=(b.legs||[]).filter(x=>String(x.playerId)===String(p.playerId)&&String(x.teamId)===String(p.teamId)&&x.metric===p.metric&&x.line===p.threshold&&x.direction==='over'),t=matches[0]?.context?.unifiedTactical;
+  if(matches.length!==1||t?.policy!=='nfl-unified-overlap-v1'||![t.baselineMean,t.combinedMean,p.score].every(Number.isFinite)||t.baselineMean<=0||t.combinedMean<=0||Math.abs(t.combinedMean-matches[0].context.projectedMean)>1e-6)continue;
+  const adjustment=Math.max(-.02,Math.min(.02,(t.combinedMean/t.baselineMean-1)*.2));
+  return {...p,score:Math.max(0,Math.min(1,p.score+adjustment)),sharedTactical:{policy:t.policy,boardId:b.id,capturedAt:b.capturedAt,adjustment,baselineMean:t.baselineMean,combinedMean:t.combinedMean}};
+ }
+ return p;
+}
 function candidates(input){
  const matchup=input.matchupOnly===true,minSample=matchup?7:8,minRate=matchup?.70:.80,minRecent=matchup?3:4;
  const fixtures=input.fixtures||[],teams=input.teams||new Map(),personnel=input.personnel||{},now=+new Date(input.now||Date.now());
@@ -240,6 +254,7 @@ function candidates(input){
    }
   }
  }
+ if(!matchup&&input.tacticalBoards)for(let i=0;i<pool.length;i++)pool[i]=sharedTacticalRank(pool[i],input.tacticalBoards[pool[i].gameId],now);
  pool.sort((a,b)=>b.score-a.score||b.hit/b.sample-a.hit/a.sample||a.name.localeCompare(b.name));
  const picks=[],usedPlayers=new Set(),perTeam=new Map(),perGame=new Map();
  for(const p of pool){
@@ -249,7 +264,7 @@ function candidates(input){
  }
  return {picks,pool,qualified:pool.length,fixtures:fixtures.length,mode:'observed-frequency-ranking-not-calibrated'};
 }
-const api={RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules,receivingRoles};
+const api={sharedTacticalRank,RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules,receivingRoles};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.NFLPlayerPicks=api;
 })(typeof window!=='undefined'?window:globalThis);

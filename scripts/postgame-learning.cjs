@@ -10,6 +10,7 @@ function evidence(p,r,summary){
  const verified=c&&String(c.id||summary.header?.id)===String(p.eventId)&&c.status?.type?.completed===true&&Math.abs(ts(c.date)-ts(p.kickoff))<=36*3600000&&p.sides.every(t=>cs.some(x=>String(x.team?.id||x.athlete?.id||x.id)===t.id&&(!t.side||x.homeAway===t.side)));
  const rows=[{id:'P1',type:'forecast',text:p.winner+' predicted; '+String(p.reason||'').slice(0,350)},{id:'F1',type:'result',text:r.review.slice(0,900)}];
  if(!verified)return rows;
+ if(p.scope==='nfl'&&p.nflIntelligence?.tacticalPolicy==='nfl-unified-overlap-v1')for(const [i,f] of (p.nflIntelligence.factors||[]).slice(0,6).entries())if(finite(f.edge))rows.push({id:'T'+(i+1),type:'forecast',text:'Frozen '+f.label+' signed home edge '+f.edge.toFixed(3)+' from '+(f.components||[]).join(', ')+'. Provisional domain budget; challenge against actual evidence, not proof of causation.'});
  if(p.playerId&&p.playerWorkload&&finite(p.playerWorkload.actual)){const w=p.playerWorkload;rows.push({id:'W1',type:'player_workload',text:String(p.playerName)+' '+w.metric+' actual '+w.actual+'; historical expectation '+(w.expected??'unavailable')+'; actual production per opportunity '+(w.actualEfficiency??'unavailable')+'; historical efficiency '+(w.expectedEfficiency??'unavailable')+'; observed pattern '+(w.pattern||'unknown')+'. Not proof of cause.'})}
  const games=summary?.boxscore?.teams||[];
  const wanted=/turnover|interception|fumble|sack|thirdDown|redZone|rushingYards|totalYards|shotsOnTarget|expectedGoals|threePointFieldGoalPct|totalRebounds|freeThrow/i;
