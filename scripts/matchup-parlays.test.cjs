@@ -76,3 +76,15 @@ test('Phase 3 pass protection trial is bounded and does not change official pick
  assert.equal(P.pocketTrial({...p,pocketMatchupSignal:{...p.pocketMatchupSignal,highSample:5}},'nfl',baseline.context),null);
  assert.equal(P.pocketTrial(p,'nba',baseline.context),null);
 });
+
+
+test('Phase 4 run defense trial changes only research and requires matched evidence',()=>{
+ const p={...base,position:'RB',metric:'rushYds',runMatchupSignal:{condition:'box',baselineYpc:4,matchupYpc:3,runnerMatchedN:80,defenseMatchedN:100,minCellN:20,runnerHeavyRate:.5,defenseHeavyRate:.75,defenseStuffRate:.2,defenseExplosiveRate:.1}};
+ const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,runMatchupSignal:null}]}).legs[0];
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
+ assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
+ assert.ok(a.runTrial.trialMean<a.runTrial.baselineMean);assert.equal(a.runTrial.active,false);
+ assert.equal(P.runTrial({...p,runMatchupSignal:{...p.runMatchupSignal,minCellN:3}},'nfl',baseline.context),null);
+ assert.equal(P.runTrial(p,'nba',baseline.context),null);
+ assert.equal(P.runTrial({...p,position:'QB'},'nfl',baseline.context),null);
+});
