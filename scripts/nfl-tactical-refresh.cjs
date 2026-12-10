@@ -14,7 +14,7 @@ const ymd=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
 function convert(e){return {id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors||[],state:e.status?.type?.state,completed:e.status?.type?.completed}}
 async function main(){
  const now=Date.now(),old=load(),age=now-ts(old.generatedAt);
- if(old.researchRevision==='phase6-personnel-v2'&&age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
+ if(old.researchRevision==='phase7-situational-v1'&&age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
  const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0);
  const upcoming=new Map();
  const days=Array.from({length:9},(_,i)=>ymd(now+i*86400000));
@@ -50,18 +50,18 @@ async function main(){
  const result=JSON.parse(execFileSync('python3',[path.join(__dirname,'nfl-tactical-data.py')],{input:JSON.stringify({season,fixtures}),encoding:'utf8',timeout:360000,maxBuffer:24*1024*1024}));
  const collected=ts(result.observedAt),end=Date.now(),out={};
  if(!Number.isFinite(collected)||collected>end)throw Error('Invalid collector observation time');
- let profiles=0,fixtureCount=0,defensiveProfiles=0;
+ let profiles=0,fixtureCount=0,defensiveProfiles=0,situationalTeams=0,situationalProfiles=0;
  for(const g of games){
   const t=result.playerTactics?.[g.id],m=meta[g.id];
   if(m&&collected<ts(g.date)&&t?.away?.games>=3&&t?.home?.games>=3&&t.away.team===E.sides(g).away.abbreviation.replace(/^LAR$/,'LA').replace(/^WSH$/,'WAS').replace(/^JAC$/,'JAX')&&t.home.team===E.sides(g).home.abbreviation.replace(/^LAR$/,'LA').replace(/^WSH$/,'WAS').replace(/^JAC$/,'JAX')){
    out[g.id]={...m,observedAt:result.observedAt,playerTactics:t};fixtureCount++;
-   for(const side of ['away','home']){profiles+=Object.keys(t[side].receivingTracking||{}).length;defensiveProfiles+=Object.keys(t[side].defensiveWorkload||{}).length;}
+   for(const side of ['away','home']){profiles+=Object.keys(t[side].receivingTracking||{}).length;defensiveProfiles+=Object.keys(t[side].defensiveWorkload||{}).length;if(t[side].situationalDefense?.thirdDown&&t[side].situationalDefense?.redZone)situationalTeams++;situationalProfiles+=Object.keys(t[side].situationalMatchupSignals||{}).length;}
   }else if(valid(g,old.games?.[g.id],end))out[g.id]=old.games[g.id];
  }
- if(!fixtureCount||!profiles||!defensiveProfiles)throw Error('Missing newly collected receiving or defensive workload evidence; existing cache preserved');
- const report={schemaVersion:1,researchRevision:'phase6-personnel-v2',generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
+ const report={schemaVersion:1,researchRevision:'phase7-situational-v1',generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
- console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
+ console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={valid,load};
