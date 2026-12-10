@@ -74,9 +74,21 @@ def compile_stats(schedules,lines,teams,players,rosters,season,now):
             other=final[c]["home" if side=="away" else "away"][1]
             choices=[t for t,z in rows.items() if z[3]==score and z[4]==other and norm(z[5])==norm(name)]
             if len(choices)==1:sideids[side]=choices[0]
-        # Require at least one exact reciprocal-score schedule row and both
-        # final sides. Missing official team IDs prevent player-role attribution,
-        # but do not invalidate an otherwise exact game/final-score cross-check.
+        # Schedule and linescore school labels can use different display names.
+        # A mapped contest with two reciprocal NCAA team IDs, opposite W/L scores,
+        # and unique final-score orientation provides an exact namespace join.
+        # The consumer STILL checks both linescore school names and final scores
+        # against the verified ESPN final; no fuzzy name matching is introduced.
+        if len(rows)==2 and gid:
+            a=[t for t,z in rows.items() if z[3]==aw[1] and z[4]==ho[1]]
+            h=[t for t,z in rows.items() if z[3]==ho[1] and z[4]==aw[1]]
+            if len(a)==len(h)==1 and a[0]!=h[0] and rows[a[0]][1]==h[0] and rows[h[0]][1]==a[0]:
+                pair={"away":a[0],"home":h[0]}
+                if any(pair[k]!=v for k,v in sideids.items()):
+                    diagnostics["conflictingScheduleSide"]+=1;continue
+                if len(sideids)<2:diagnostics["reciprocalScoreIdentity"]+=1
+                sideids=pair
+        # One-sided schedules still require the existing exact school alias.
         if not sideids:
             diagnostics["noExactScheduleSide"]+=1;continue
         if len(sideids)==2 and sideids["away"]==sideids["home"]:continue
