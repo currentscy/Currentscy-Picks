@@ -1,0 +1,27 @@
+name: NFL defender coverage validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/player-tactics.py'
+      - 'scripts/test_player_tactics.py'
+      - 'scripts/defender-matchups.cjs'
+      - 'scripts/defender-matchups.test.cjs'
+      - 'scripts/nfl-winner-evidence.cjs'
+      - 'matchup-parlays.js'
+      - 'index.html'
+      - '.github/workflows/nfl-defender-coverage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py' -v
+      - run: node --test scripts/defender-matchups.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs scripts/matchup-quality.test.cjs
