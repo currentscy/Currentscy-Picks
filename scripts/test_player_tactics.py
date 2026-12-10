@@ -227,3 +227,20 @@ class TestExpandedRunSources(unittest.TestCase):
     self.assertEqual(M.verified_scheme_context(dict(feed,publicationAllowed=False),*args),{})
     self.assertEqual(M.verified_scheme_context(dict(feed,rows=[dict(r,season=2025)]),*args),{})
     self.assertEqual(M.verified_scheme_context(dict(feed,rows=[dict(r,observedAt='2026-12-14T00:00:00Z')]),*args),{})
+
+
+class TestNGSArchiveFallback(unittest.TestCase):
+ def test_normalize_week_validates_team_player_and_week(self):
+    import runpy
+    m=runpy.run_path(str(pathlib.Path(__file__).with_name('nfl-tactical-data.py')))
+    teams=[{'season':2026,'teamId':'100','abbr':'BAL'}]
+    raw={'season':2026,'seasonType':'REG','week':13,'stats':[{'teamId':'100','player':{'gsisId':'00-0000001','season':2026,'seasonType':'REG','week':13,'currentTeamId':'100'},'rushAttempts':12,'rushYards':60,'expectedRushYards':48,'rushYardsOverExpected':12,'percentAttemptsGteEightDefenders':25,'avgTimeToLos':2.7}]}
+    rows=m['normalize_ngs_week'](raw,teams,2026,13)
+    self.assertEqual(len(rows),1)
+    self.assertEqual(rows[0]['team_abbr'],'BAL')
+    self.assertEqual(rows[0]['rush_yards_over_expected'],12)
+    self.assertEqual(rows[0]['avg_time_to_los'],2.7)
+    self.assertIn('SportsDataverse',rows[0]['ngs_source'])
+    self.assertEqual(m['normalize_ngs_week'](raw,teams,2026,12),[])
+    self.assertEqual(m['normalize_ngs_week'](raw,teams+[dict(teams[0],abbr='TB')],2026,13),[])
+    self.assertEqual(m['normalize_ngs_week'](raw,[],2026,13),[])
