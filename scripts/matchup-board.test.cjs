@@ -309,3 +309,17 @@ test('phases 9–10 trace the exact pregame forecast, verified result and later 
  assert.equal(wrong.groups[key].feedback.latest,null);assert.equal(wrong.productionWeightsChanged,false);
  assert.equal(A.coverageTrialReport([first,b],[result],at-1,field).productionWeightsChanged,false);
 });
+
+test('non-ranked NFL fixture obtains separate verified score context without future or mismatched evidence',()=>{
+ const R=require('./nfl-tactical-refresh.cjs'),fixture={...g,competitors:[{homeAway:'away',team:{id:'1',abbreviation:'ATL'}},{homeAway:'home',team:{id:'2',abbreviation:'SEA'}}]};
+ const recent=(team,scored,allowed)=>[1,2,3].map(i=>({id:team+i,away:team,home:'OPP',awayScore:scored,homeScore:allowed}));
+ const inputs={away:'ATL',home:'SEA',history:{away:recent('ATL',28,20),home:recent('SEA',14,24)}};
+ const q=R.gameScriptContext(inputs);assert.equal(q.awayScore,26);assert.equal(q.homeScore,17);assert.equal(q.contextOnly,true);
+ assert.equal(R.gameScriptContext({...inputs,history:{...inputs.history,away:inputs.history.away.slice(0,2)}}),null);
+ const row={gameId:g.id,kickoff:g.date,awayId:'1',homeId:'2',observedAt:new Date(now-60000).toISOString(),playerTactics:{away:{},home:{}},scoreContext:q};
+ const cache={games:{[g.id]:row}};
+ assert.equal(A.contextForecast(fixture,now,cache).awayScore,26);
+ assert.equal(A.contextForecast({...fixture,id:'wrong'},now,cache),null);
+ assert.equal(A.contextForecast(fixture,now-120000,cache),null);
+ assert.equal(A.contextForecast(fixture,now,{games:{[g.id]:{...row,observedAt:new Date(now-73*3600000).toISOString()}}}),null);
+});
