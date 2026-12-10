@@ -66,7 +66,7 @@ must(inline.includes('refreshNFLWeekAfterFinal'),'automatic last-game status ver
 must(!inline.includes('refreshNFLWeeklyAtMonday'),'no premature clock-based rollover');
 must(inline.includes('mergeNFLWeekResults'),'source-verified game update');
 must(inline.includes('const nflStartKey'),'NFL schedule includes previous and next weeks');
-must(inline.includes("id==='nfl'?23:14"),'extended NFL schedule to include last week Monday night');
+must(inline.includes("id==='nfl'?23:scheduleDays+1")&&inline.includes("Date.parse(nflStartKey+'T00:00:00Z')-7*86400000"),'extended NFL schedule to include last week Monday night');
 must(inline.includes('pacific>=nflStart+dates.length*86400000'),'NFL schedule includes entire next gameweek after Monday final');
 must(!inline.includes('pacific>=nflStart+16*86400000'),'no truncated NFL fetch window');
 must(!inline.includes('up to five highest-ranked games today'),'old NFL daily heading removed');
