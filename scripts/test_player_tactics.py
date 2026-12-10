@@ -54,3 +54,27 @@ class TestDefenderWindows(unittest.TestCase):
     self.assertEqual(out['targets'],2)
     self.assertFalse(out['sampleAdequate'])
     self.assertEqual(M.defender_profiles([row,dict(row,def_yards_allowed='12')],players,[row['game_id']],'BAL'),[])
+
+
+class TestQuarterbackSituations(unittest.TestCase):
+ def test_release_time_and_target_preferences(self):
+    ids={'q':('1','QB'),'a':('2','WR'),'b':('3','TE')}
+    rows=[dict(game_id='g',play_id=str(i),pass_attempt='1',passer_player_id='q',receiver_player_id=rec,complete_pass='1',receiving_yards='8',air_yards='3',down='3',ydstogo='8',yardline_100='15',score_differential='-7') for i,rec in enumerate(('a','b','a','unknown'))]
+    chart={('g',0.0):{'n_blitzers':'1','read_thrown':'0'},('g',1.0):{'n_blitzers':'0','read_thrown':'CHK'}}
+    part={('g',0.0):{'time_to_throw':'2.2','was_pressure':'true','defense_man_zone_type':'MAN'},('g',1.0):{'time_to_throw':'3.1','was_pressure':'false','defense_man_zone_type':'ZONE'}}
+    x=M.quarterback_situations(rows,chart,part,ids,2026)['1']['situations']
+    self.assertEqual(x['all']['attempts'],4)
+    self.assertEqual(x['all']['timingN'],2)
+    self.assertAlmostEqual(x['all']['avgTimeToThrow'],2.65)
+    self.assertEqual(x['all']['identifiedTargets'],3)
+    self.assertEqual(x['all']['receivers'][0]['targetShare'],.5)
+    self.assertEqual(x['pressuredBlitz']['receivers'][0]['id'],'2')
+    self.assertEqual(x['read:CHK']['receivers'][0]['id'],'3')
+    self.assertEqual(x['thirdLong']['attempts'],4)
+    self.assertEqual(x['redZone']['attempts'],4)
+    self.assertFalse(x['all']['sampleAdequate'])
+    y=M.quarterback_situations(rows,chart,{},ids,2026)['1']['situations']
+    self.assertIsNone(y['all']['avgTimeToThrow'])
+    self.assertNotIn('cleanPocket',y)
+    self.assertNotIn('pressured',y)
+    self.assertEqual(y['blitz']['attempts'],1)
