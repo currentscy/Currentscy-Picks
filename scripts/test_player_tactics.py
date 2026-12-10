@@ -312,3 +312,23 @@ class TestExpandedCoverageSources(unittest.TestCase):
     self.assertIsNone(M.verified_coverage_trends(dict(f,publicationAllowed=False),*args))
     self.assertIsNone(M.verified_coverage_trends(dict(f,rows=[dict(row,dataThrough=None)]),*args))
     self.assertIsNone(M.verified_coverage_trends(dict(f,rows=[dict(row,team='TB')]),*args))
+
+
+class TestTargetAreaAlternative(unittest.TestCase):
+ def test_depth_mix_and_contested_evidence_not_press(self):
+    ids={'q':('1','QB'),'r':('2','Receiver')};rows=[];chart={}
+    for g in range(4):
+        for i in range(20):
+            short=i<15
+            rows.append(dict(game_id=str(g),play_id=str(i),play_type='pass',pass_attempt='1',passer_player_id='q',receiver_player_id='r',complete_pass='1',receiving_yards='5' if short else '15',air_yards='5' if short else '25',pass_location='middle'))
+            chart[(str(g),float(i))]={'is_contested_ball':'1' if i%4==0 else '0'}
+    own=M.target_area_research(rows,chart,ids)
+    defense=[dict(x,depth='short' if i%2==0 else 'deep',area='short:middle' if i%2==0 else 'deep:middle',yards=4 if i%2==0 else 16) for i,x in enumerate(own)]
+    q=M.target_area_signals(own,defense)['1']['2']
+    self.assertEqual(q['condition'],'area')
+    self.assertEqual(q['metrics']['recYds']['baseline'],10)
+    self.assertEqual(q['metrics']['recYds']['matchup'],7)
+    self.assertEqual(q['receiver']['contestedRate'],.25)
+    self.assertNotIn('pressRate',q)
+    self.assertIsNone(M.target_area_signals(M.target_area_research(rows,{},ids),defense)['1']['2']['receiver']['contestedRate'])
+    self.assertEqual(M.target_area_signals(own,defense[:10]),{})
