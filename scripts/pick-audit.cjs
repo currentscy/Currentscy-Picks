@@ -43,7 +43,7 @@ function teamBoard(scope,b,forecasts={},games=[]){
 // Versioned tactical capture is separate from first-matchup accuracy and frozen
 // top/upset boards; the existing official settlement pipeline grades it.
 function ncaaTacticalCaptures(forecasts,games,now=Date.now()){
- const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.ncaaOffense;if(!q?.active||(!q.quarterback?.active&&!q.runningBack?.active)||!['ncaa-offense-phase2-v1','ncaa-offense-phase3-v1'].includes(p.modelVersion)||!finite(stamp(q.capturedAt))||stamp(q.capturedAt)>now||stamp(q.capturedAt)>=stamp(g.date))continue;
+ const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.ncaaOffense;if(!q?.active||(!q.quarterback?.active&&!q.runningBack?.active&&!q.sportsdataverse?.active)||!['ncaa-offense-phase2-v1','ncaa-offense-phase3-v1','ncaa-sdv-efficiency-v1'].includes(p.modelVersion)||!finite(stamp(q.capturedAt))||stamp(q.capturedAt)>now||stamp(q.capturedAt)>=stamp(g.date))continue;
  const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+dateKey(g.date));if(r)rows.push(r);}
  return rows;
 }
