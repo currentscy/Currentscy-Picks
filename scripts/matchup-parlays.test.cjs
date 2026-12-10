@@ -133,3 +133,13 @@ test('Phase 7 situational defense remains independent with matched samples',()=>
  const p={...base,coachingSignal:{defense:{halftime:{recYds:{before:10,after:5,games:30,matchedN:300}}}},targetAreaSignal:{qbId:'q',condition:'depth',baseline:10,matchup:4,receiverMatchedN:100,defenseMatchedN:100,minCellN:30},tacticalWeights:{coachingTrial:1.75,targetAreaTrial:1.75}};
  const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];assert.ok(Math.abs(a.context.tacticalAdjustment)<=.08);assert.ok(a.coachingTrial.combinedMean<a.coachingTrial.withoutMean);assert.ok(a.targetAreaTrial.combinedMean<a.targetAreaTrial.withoutMean);assert.ok(Math.abs(a.context.projectedMean-a.coachingTrial.combinedMean)<1e-9);
  });
+
+
+test('Phase 9 prepares settled NFL feedback before forecast generation without touching NBA or duplicate results',async()=>{
+ const {prepareNflFeedback}=require('./matchup-board.cjs'),now=Date.parse('2026-12-10T12:00:00Z'),old='2026-12-09T12:00:00Z',future='2026-12-11T12:00:00Z';
+ const board=(id,sport='nfl',kickoff=old)=>({id,sport,kickoff,gameId:id,legs:[{}]});
+ const rows={predictions:[board('priced'),board('priced'),board('already'),board('nba','nba'),board('future','nfl',future),board('unverified')],results:[{id:'already'}],'research-predictions':[board('research')],'research-results':[]};
+ const fetched=[],order=[];
+ const n=await prepareNflFeedback(now,{scanRows:k=>rows[k],fetchSummary:async b=>{fetched.push(b.id);return b.id==='unverified'?null:{id:b.id}},gradeBoard:(b,s)=>s?{id:b.id}:null,saveResult:(k,b,r)=>{rows[k].push(r);order.push(b.id)},refresh:()=>{assert.ok(rows.results.some(r=>r.id==='priced'));assert.ok(rows['research-results'].some(r=>r.id==='research'));order.push('refresh')}});
+ assert.equal(n,2);assert.deepEqual(fetched,['priced','unverified','research']);assert.deepEqual(order,['priced','research','refresh']);
+});
