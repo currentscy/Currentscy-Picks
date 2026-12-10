@@ -283,3 +283,32 @@ class TestPriorSchemeContext(unittest.TestCase):
     self.assertFalse(out['q']['currentSeason'])
     self.assertEqual(out['q']['splits']['shell']['COVER_1']['yardsPerPassOpportunity'],5)
     self.assertEqual(M.historical_scheme_context(rows,{'other'},2025),{})
+
+
+class TestExpandedCoverageSources(unittest.TestCase):
+ def test_receiving_archive_and_weighted_profile(self):
+    import runpy
+    m=runpy.run_path(str(pathlib.Path(__file__).with_name('nfl-tactical-data.py')))
+    teams=[{'season':2026,'teamId':'100','abbr':'BAL'}]
+    players=[{'gsis_id':'g','espn_id':'1','display_name':'Receiver'}]
+    rows=[]
+    for i in range(1,4):
+        payload={'season':2026,'seasonType':'REG','week':i,'stats':[{'teamId':'100','player':{'gsisId':'g','season':2026,'seasonType':'REG','week':i,'currentTeamId':'100'},'targets':10*i,'receptions':5*i,'yards':50*i,'avgCushion':2*i,'avgSeparation':i,'avgIntendedAirYards':8,'avgYAC':3,'avgExpectedYAC':2,'avgYACAboveExpectation':1}]}
+        rows+=m['normalize_ngs_week'](payload,teams,2026,i,'receiving')
+    self.assertEqual(len(rows),3)
+    games={f'2026_{i:02}_BAL_TB' for i in range(1,4)}
+    p=M.receiving_tracking_profiles(rows,players,games,'BAL',2026)['1']['metrics']
+    self.assertAlmostEqual(p['separation']['value'],140/60)
+    self.assertEqual(p['separation']['n'],60)
+    self.assertEqual(p['yacAboveExpected']['n'],30)
+    self.assertEqual(p['yacAboveExpected']['value'],1)
+    self.assertEqual(M.receiving_tracking_profiles(rows,players,games,'TB',2026),{})
+    self.assertEqual(M.receiving_tracking_profiles(rows,players,{'2026_01_BAL_TB'},'BAL',2026),{})
+ def test_coverage_trends_requires_date_permission_and_correct_team(self):
+    row={'provider':'NFL Next Gen Trends','team':'BAL','season':2026,'seasonType':'REG','source':'https://www.nfl.com/stats/ngs/trends/teams/baltimore-ravens','observedAt':'2026-12-09T12:00:00Z','dataThrough':'2026-12-07T12:00:00Z','metrics':{'manRate':.3,'zoneRate':.7,'pressRate':.5,'singleHighRate':.45,'splitSafetyRate':.5,'coverZeroRate':.05,'baseRate':.3,'nickelRate':.6,'dimeRate':.1}}
+    f={'schemaVersion':1,'publicationAllowed':True,'rows':[row]}
+    args=('BAL',2026,'2026-12-13T18:00:00Z','2026-12-10T12:00:00Z')
+    self.assertEqual(M.verified_coverage_trends(f,*args)['metrics']['pressRate'],.5)
+    self.assertIsNone(M.verified_coverage_trends(dict(f,publicationAllowed=False),*args))
+    self.assertIsNone(M.verified_coverage_trends(dict(f,rows=[dict(row,dataThrough=None)]),*args))
+    self.assertIsNone(M.verified_coverage_trends(dict(f,rows=[dict(row,team='TB')]),*args))
