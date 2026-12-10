@@ -12,3 +12,22 @@ test('coverage profiles retain season fallback, sample counts and missing status
  const x=F.projected(p,own,opp,evidence),by=Object.fromEntries(x.candidates.map(d=>[d.id,d]));
  assert.equal(by['1'].profile.profileWindow,'season');assert.equal(by['1'].profile.completionRate,.5);assert.equal(by['1'].profileStatus,'adequate_sample');assert.equal(by['2'].profile,null);assert.equal(by['2'].profileStatus,'missing_charted_profile');assert.equal(by['3'].profileStatus,'limited_sample');
 });
+
+
+test('front projections distinguish confirmed replacements from uncertain starters and generic alignment',()=>{
+ const own={reported:true,players:[{id:'1',status:'Out'},{id:'3',status:'Questionable'}],defensiveDepth:[{id:'1',name:'Starter',slot:'LT',rank:1},{id:'2',name:'Replacement',slot:'LT',rank:2},{id:'3',name:'Right',slot:'RT',rank:1},{id:'4',name:'Reserve',slot:'RT',rank:2}],starters:[]};
+ const opp={reported:true,players:[],defensiveDepth:[{id:'5',name:'Right edge',slot:'RE',rank:1},{id:'6',name:'Left edge',slot:'LE',rank:1}],starters:[]};
+ const x=F.frontMatchup(own,opp,{own:{frontProfiles:{'2':{recentSnapGames:3,recentOffenseShare:.8}}},opponent:{frontProfiles:{'5':{pressures:12,pressuresGames:4}}}});
+ assert.equal(x.blockers.find(d=>d.id==='2').replacement,true);
+ assert.equal(x.blockers.find(d=>d.id==='3').availability,'uncertain');
+ assert.equal(x.blockers.some(d=>d.id==='4'),false);
+ assert.deepEqual(x.pairs.find(d=>d.slot==='LT').rusherIds,['5']);
+ assert.equal(x.rushers.find(d=>d.id==='5').profile.pressures,12);
+ assert.equal(x.individualBlockingEfficiency,null);
+ assert.equal(x.exactAssignments,false);
+ assert.equal(F.frontMatchup({...own,reported:false},opp,null),null);
+});
+test('front slots preserve explicit offensive and defensive side',()=>{
+ const d=F.depth({positions:[{position:{abbreviation:'LT'},athletes:[{athlete:{id:'1',displayName:'LT'}}]},{position:{abbreviation:'RDE'},athletes:[{athlete:{id:'2',displayName:'RDE'}}]}]});
+ assert.deepEqual(d.map(x=>x.slot),['LT','RE']);
+});
