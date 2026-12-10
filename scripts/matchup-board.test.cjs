@@ -75,7 +75,7 @@ test('Phase 10 closes the NFL defensive feedback loop from archived forecast to 
 test('NFL offense phase 1 learns workload and game script independently from real-stat settlement records',()=>{
  const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:[10,10,10,10,10,6,6,6,6,6],opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true,margin:-10}};
  const start=A.tacticalWeightSnapshot({},p.metric,false,now,true);
- assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1,offensiveQbEfficiencyTrial:1,offensiveRbEfficiencyTrial:1,offensiveWrEfficiencyTrial:1,offensiveWrShareTrial:1,offensiveTeEfficiencyTrial:1,offensiveTeShareTrial:1,offensiveTeParticipationTrial:1,offensiveTeHistoricalRoleTrial:1,offensiveLinePassTrial:1,offensiveLineRunTrial:1,offensiveSchemeTrial:1,offensiveRouteFamilyTrial:1});
+ assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1,offensiveQbEfficiencyTrial:1,offensiveRbEfficiencyTrial:1,offensiveWrEfficiencyTrial:1,offensiveWrShareTrial:1,offensiveTeEfficiencyTrial:1,offensiveTeShareTrial:1,offensiveTeParticipationTrial:1,offensiveTeHistoricalRoleTrial:1,offensiveLinePassTrial:1,offensiveLineRunTrial:1,offensiveSchemeTrial:1,offensiveRouteFamilyTrial:1,offensiveFullRouteTrial:1});
  const rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
  const first=A.archive('nfl',g,rank(start),now),leg=first.legs[0],later=Date.parse(g.date)+4*3600000;
  assert.ok(leg.offensiveWorkloadTrial.active);assert.ok(leg.offensiveScriptTrial.active);
@@ -245,4 +245,19 @@ test('expanded phase 7 learns estimated primary-route families separately from m
  const later=Date.parse(g.date)+4*3600000,result=actual=>({id:board.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
  const snapshot=actual=>A.tacticalWeightSnapshot({[field]:A.coverageTrialReport([board],[result(actual)],later,field)},p.metric,false,later,true),up=snapshot(trial.combinedMean),down=snapshot(trial.withoutMean);
  assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);assert.ok(rank(down).legs[0].context.projectedMean<leg.context.projectedMean);assert.equal(up.weights.offensiveSchemeTrial,1);
+});
+
+test('authorized full-route concept takes precedence and learns independently',()=>{
+ const q={concept:'Mesh',provider:'Synthetic test provider',qbId:'qb',playerId:'qb',metric:'passYds',baseline:8,projected:9.2,baselineRate:.5,recentRate:.8,onMean:10,offMean:6,knownN:100,eligibleN:100,recentN:40,priorN:60,onN:50,offN:50,games:5,source:'authorized complete-route charting'};
+ const p={gameId:g.id,date:g.date,playerId:'qb',teamId:'1',name:'QB',position:'QB',depthVerified:true,metric:'passYds',threshold:180,direction:'over',label:'180+ passing yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(250),workloads:Array(10).fill(30),opponentAllowed:250,opponentBaseline:250,opponentGames:10,available:true,margin:0},authorizedRouteSignal:q};
+ assert.ok(P.authorizedRouteForm(p,'nfl').nominal>0);assert.equal(P.authorizedRouteForm(p,'nba'),null);
+ assert.equal(P.authorizedRouteForm({...p,authorizedRouteSignal:{...q,eligibleN:150}},'nfl'),null);
+ assert.equal(P.authorizedRouteForm({...p,authorizedRouteSignal:{...q,qbId:'other'}},'nfl'),null);
+ const hybrid={season:2025,team:'BAL',qbId:'qb',playerId:'qb',metric:'passYds',historyN:100,historyGames:10,coachingContinuity:'verified_same',families:{vertical:{mean:10,n:50,games:5},settle:{mean:6,n:50,games:5}},recent:{n:40,eligible:40,games:2,direct:0,mix:{vertical:.8,settle:.2},yield:9.2},prior:{n:60,eligible:60,games:3,direct:0,mix:{vertical:.3,settle:.7},yield:7.2},baseline:8,projected:9.2,source:'nflverse prior primary-route tags / current PBP and FTN'};
+ const field='offensiveFullRouteTrial',initial=A.tacticalWeightSnapshot({},p.metric,false,now,true),rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,hybridRouteSignal:hybrid,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
+ const board=A.archive('nfl',g,rank(initial),now),leg=board.legs[0],trial=leg[field];assert.ok(trial.active);assert.equal(leg.offensiveRouteFamilyTrial,undefined);
+ assert.ok(P.evaluate({...p,authorizedRouteSignal:null,hybridRouteSignal:hybrid},'nfl').offensiveTrials.offensiveRouteFamilyTrial.active);
+ const later=Date.parse(g.date)+4*3600000,result=actual=>({id:board.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
+ const snapshot=actual=>A.tacticalWeightSnapshot({[field]:A.coverageTrialReport([board],[result(actual)],later,field)},p.metric,false,later,true),up=snapshot(trial.combinedMean),down=snapshot(trial.withoutMean);
+ assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);assert.equal(up.weights.offensiveRouteFamilyTrial,1);
 });
