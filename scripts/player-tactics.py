@@ -322,6 +322,87 @@ def coverage(rows,chart,season,source_season):
         if k not in ('COVER_0','COVER_1','COVER_2','2_MAN','COVER_3','COVER_4','COVER_6','COVER_9','COMBO','BLOWN'):continue
         counts[k]+=1;games.add(r.get('game_id'))
     return {'season':source_season,'currentSeason':source_season==season,'chartedDropbacks':sum(counts.values()),'games':len(games),'shells':dict(counts)} if sum(counts.values())>=30 and len(games)>=3 else None
+def situation_plays(rows,chart,ids):
+    """Regulation scrimmage plays, observed pre-snap situation only."""
+    out=[]
+    for r in rows:
+        if not valid(r):continue
+        q=num(r.get('qtr'));down=num(r.get('down'));distance=num(r.get('ydstogo'));field=num(r.get('yardline_100'));clock=num(r.get('half_seconds_remaining'));margin=num(r.get('score_differential'))
+        if q not in (1,2,3,4):continue
+        categories={}
+        if down in (1,2,3,4):
+            if down in (1,2):categories['down']='earlyDown'
+            elif distance is not None and distance>=0:categories['down']=('third' if down==3 else 'fourth')+('Short' if distance<=2 else 'Medium' if distance<=6 else 'Long')
+        if field is not None and 0<field<=100:categories['field']='goalLine' if field<=5 else 'redZoneOther' if field<=20 else 'openField'
+        if clock is not None and 0<=clock<=1800:categories['clock']='twoMinuteFirstHalf' if q==2 and clock<=120 else 'twoMinuteSecondHalf' if q==4 and clock<=120 else 'lateFourth' if q==4 and clock<=300 else 'otherClock'
+        if margin is not None:categories['score']='offenseTrailing' if margin<=-8 else 'offenseLeading' if margin>=8 else 'oneScoreOrTied'
+        sack=bit(r.get('sack'))==1;scramble=bit(r.get('qb_scramble'))==1
+        attempt=bit(r.get('pass_attempt'))==1 and not sack and not scramble
+        rush=bit(r.get('rush_attempt'))==1 and not scramble and not sack and not attempt
+        if not (sack or scramble or attempt or rush):continue
+        comp=0 if sack else bit(r.get('complete_pass')) if attempt else None
+        y=0 if sack or comp==0 else num(r.get('passing_yards')) if comp==1 else None
+        if comp==1 and y is None:y=num(r.get('receiving_yards'))
+        target=attempt and present(r.get('receiver_player_id'))
+        qb=ids.get(r.get('passer_player_id'));receiver=ids.get(r.get('receiver_player_id'));runner=ids.get(r.get('rusher_player_id'))
+        f=chart.get((r.get('game_id'),num(r.get('play_id')))) or {}
+        box=num(f.get('n_defense_box'));blitz=num(f.get('n_blitzers'))
+        td=bit(r.get('pass_touchdown')) if attempt else bit(r.get('rush_touchdown')) if rush or scramble else 0
+        first=bit(r.get('first_down'))
+        out.append({'game':r.get('game_id'),'categories':categories,'qb':qb[0] if qb else None,'receiver':receiver[0] if receiver else None,'runner':runner[0] if runner else None,'pass':attempt or sack,'target':target,'rush':rush,'sack':int(sack),'firstDown':1 if td==1 else first,'offensiveTd':td,'epa':num(r.get('epa')),'success':bit(r.get('success')),'passYds':y,'passCmp':comp,'recYds':y if target else None,'receptions':comp if target else None,'rushYds':num(r.get('rushing_yards')) if rush else None,'box':box if box is not None and 0<=box<=11 else None,'blitz':int(blitz>0) if blitz is not None and 0<=blitz<=11 and (attempt or sack) else None})
+    return out
+
+def situation_summary(rows):
+    """Explicit play-level denominators; red-zone TD/play is not TD/drive."""
+    bins=defaultdict(list)
+    for x in rows:
+        cats=x['categories'];keys=list(cats.values())
+        if str(cats.get('down','')).startswith('third'):keys.append('thirdDown')
+        if str(cats.get('down','')).startswith('fourth'):keys.append('fourthDown')
+        if cats.get('field') in ('goalLine','redZoneOther'):keys.append('redZone')
+        if cats.get('clock') in ('lateFourth','twoMinuteSecondHalf'):keys.append('finalFiveMinutes')
+        if cats.get('clock')=='twoMinuteSecondHalf' and cats.get('score')=='oneScoreOrTied':keys.append('closeFinalTwoMinutes')
+        for k in keys:bins[k].append(x)
+    out={}
+    for k,v in bins.items():
+        games=len({x['game'] for x in v})
+        if len(v)<8 or games<3:continue
+        cell={'plays':len(v),'games':games}
+        for key in ('firstDown','offensiveTd','epa','success','box','blitz','passYds','passCmp','recYds','receptions','rushYds'):
+            z=[x[key] for x in v if x[key] is not None]
+            if len(z)>=8:cell[key]={'value':mean(z),'n':len(z)}
+        passes=[x['sack'] for x in v if x['pass']]
+        if len(passes)>=8:cell['sackRate']={'value':mean(passes),'n':len(passes)}
+        out[k]=cell
+    return out
+
+def situation_signals(own,against):
+    """One matched situational partition; observed player exposure, not forecast game state."""
+    out={}
+    for metric,role,flag in [('passYds','qb','pass'),('passCmp','qb','pass'),('recYds','receiver','target'),('receptions','receiver','target'),('rushYds','runner','rush')]:
+        defense=[x for x in against if x[flag] and x[metric] is not None]
+        if len(defense)<40 or len({x['game'] for x in defense})<3:continue
+        players=defaultdict(list)
+        for x in own:
+            if x[flag] and x[role] and x[metric] is not None:players[x[role]].append(x)
+        for pid,rows in players.items():
+            if len(rows)<20 or len({x['game'] for x in rows})<3:continue
+            for kind in ('down','field','clock','score'):
+                a=defaultdict(list);b=defaultdict(list)
+                for x in rows:
+                    if kind in x['categories']:a[x['categories'][kind]].append(x)
+                for x in defense:
+                    if kind in x['categories']:b[x['categories'][kind]].append(x)
+                keys=sorted(k for k in set(a)&set(b) if len(a[k])>=5 and len(b[k])>=10 and len({x['game'] for x in a[k]})>=2 and len({x['game'] for x in b[k]})>=3)
+                na=sum(len(a[k]) for k in keys);nb=sum(len(b[k]) for k in keys)
+                if len(keys)<2 or na<20 or nb<40 or na<.8*len(rows) or nb<.8*len(defense):continue
+                cells={k:{'playerN':len(a[k]),'defenseN':len(b[k]),'defenseRate':mean([x[metric] for x in b[k]])} for k in keys}
+                base=sum(c['defenseN']*c['defenseRate'] for c in cells.values())/nb;expected=sum(c['playerN']*c['defenseRate'] for c in cells.values())/na
+                if base<=0:continue
+                out.setdefault(pid,{})[metric]={'condition':kind,'baseline':base,'matchup':expected,'playerN':na,'defenseN':nb,'minCellN':min(min(len(a[k]),len(b[k])) for k in keys),'cells':cells,'scope':'Observed historical player opportunity mix against opponent situational efficiency; not a predicted game state'}
+                break
+    return out
+
 def target_area_research(rows,chart,ids):
     """Observed targeted passes, not inferred route or safety assignments."""
     out=[]
@@ -815,7 +896,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
     prior_scheme=scheme_plays([r for r in old_pbp if str(r.get('season'))==str(season-1) and r.get('season_type')=='REG'],oldchart,ids) if oldchart else []
     result={}
     for f in fixtures:
-        out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={};scheme_own={};scheme_against={};area_own={};area_against={}
+        out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={};scheme_own={};scheme_against={};area_own={};area_against={};situation_own={};situation_against={}
         for side in ('away','home'):
             abbr=team(f[side]);opp=team(f['home' if side=='away' else 'away']);gids=[]
             for g in f['history'][side]:
@@ -858,6 +939,9 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             scheme_against[side]=scheme_plays(against,part,ids)
             area_own[side]=target_area_research(own,chart,ids)
             area_against[side]=target_area_research(against,chart,ids)
+            situation_own[side]=situation_plays(own,chart,ids)
+            situation_against[side]=situation_plays(against,chart,ids)
+            out[side]['situationalDefense']=situation_summary(situation_against[side])
             out[side]['chartedSchemeSummary']=scheme_summary(scheme_against[side])
             out[side]['priorQbSchemeContext']=historical_scheme_context(prior_scheme,{x['qb'] for x in scheme_own[side] if x['qb']},season-1) if not out[side]['chartedSchemeSummary'] else {}
             for pid,v in run_tackle_events(run_against[side],ids).items():
@@ -868,5 +952,6 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['runMatchupSignals']=compact_run_signals(run_own[side],run_against[other])
             out[side]['coverageSchemeSignals']=scheme_signals(scheme_own[side],scheme_against[other])
             out[side]['targetAreaSignals']=target_area_signals(area_own[side],area_against[other])
+            out[side]['situationalMatchupSignals']=situation_signals(situation_own[side],situation_against[other])
         result[f['id']]=out
     return result
