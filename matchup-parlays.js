@@ -321,8 +321,10 @@ function adaptiveTactics(p,sport,context){
   // The combined 8-point cap still applies to the published projection.
   effects.push({key,t,weight,nominal,value:nominal*weight});
  }
- const divisor=Math.sqrt(Math.max(1,effects.length)),family=key=>key==='pocketTrial'?'protection':key==='runTrial'||key==='personnelTrial'&&p.metric==='rushYds'?'run':key==='situationTrial'||key==='coachingTrial'?'situation':'coverage';
- const budget=excluded=>{const grouped={};for(const x of effects)if(x.key!==excluded){const k=family(x.key);grouped[k]=(grouped[k]||0)+x.value/divisor;}
+ const family=key=>key==='pocketTrial'?'protection':key==='runTrial'||key==='personnelTrial'&&p.metric==='rushYds'?'run':key==='situationTrial'||key==='coachingTrial'?'situation':'coverage';
+ // Fixed family budgets prevent multiple proxies inflating the same signal.
+ const counts={};for(const x of effects){const k=family(x.key);counts[k]=(counts[k]||0)+1;}const divisor=Math.sqrt(Math.max(1,Object.keys(counts).length));
+ const budget=excluded=>{const grouped={};for(const x of effects)if(x.key!==excluded){const k=family(x.key);grouped[k]=(grouped[k]||0)+x.value/(divisor*counts[k]);}
  const detail=Object.fromEntries(Object.entries(grouped).map(([k,d])=>{const o=context.offensiveOverlap?.[k]||0;return [k,{offense:o,defenseBefore:d,defenseAfter:sharedResidual(o,d)}]}));
  return {adjustment:clamp(Object.values(detail).reduce((n,x)=>n+x.defenseAfter,0),-.08,.08),detail};};
  const full=budget(null),adjustment=full.adjustment;
