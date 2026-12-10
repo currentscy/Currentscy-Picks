@@ -217,6 +217,7 @@ function summary(p){
  if(p.situationSignal){const q=p.situationSignal,v=q.context||{},rate=x=>finite(x?.value)?Math.round(x.value*100)+'%':'unavailable';
   if(v.thirdDown)out.push('Opponent third down: '+rate(v.thirdDown.firstDown)+' first down/TD per valid scrimmage play ('+v.thirdDown.plays+' plays)');
   if(v.redZone)out.push('Opponent red zone: '+rate(v.redZone.offensiveTd)+' offensive TD per scrimmage play ('+v.redZone.plays+' plays); not per drive');
+  if(q.redZoneDrives?.drives>=8)out.push('Opponent red-zone drives: '+Math.round(q.redZoneDrives.touchdownRate*100)+'% TD and '+Math.round(q.redZoneDrives.scoringRate*100)+'% scoring ('+q.redZoneDrives.drives+' known drives)');
   if(v.goalLine?.box)out.push('Goal-line box: '+f(v.goalLine.box.value)+' defenders on '+v.goalLine.box.n+' charted plays');
   if(v.closeFinalTwoMinutes?.efficiency)out.push('Close final two minutes: '+f(v.closeFinalTwoMinutes.efficiency.value)+' '+(['passCmp','receptions'].includes(p.metric)?'completion fraction':'yards per opportunity')+' ('+v.closeFinalTwoMinutes.efficiency.n+' opportunities)');
   if(p.situationTrial)out.push('Situational defense shadow: '+q.condition+' mix; '+f(p.situationTrial.baselineMean)+' → '+f(p.situationTrial.trialMean)+'; official forecast unchanged');
