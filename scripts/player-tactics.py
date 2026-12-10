@@ -513,6 +513,32 @@ def verified_scheme_context(export,abbr,season,kickoff,now):
             if all(v==matches[0] for v in matches):result[name]=matches[0]
     return result
 
+def verified_coverage_trends(export,abbr,season,kickoff,now):
+    """Accept only dated, authorized current-season team tendencies, never rotations or assignments."""
+    from datetime import datetime
+    def stamp(v):
+        try:
+            t=datetime.fromisoformat(str(v).replace('Z','+00:00'))
+            return t.timestamp() if t.tzinfo else None
+        except (ValueError,TypeError):return None
+    if not isinstance(export,dict) or export.get('schemaVersion')!=1 or export.get('publicationAllowed') is not True:return None
+    k,n=stamp(kickoff),stamp(now)
+    if k is None or n is None:return None
+    fields=('manRate','zoneRate','pressRate','singleHighRate','splitSafetyRate','coverZeroRate','baseRate','nickelRate','dimeRate')
+    matches=[]
+    for r in export.get('rows',[]):
+        if not isinstance(r,dict) or r.get('provider')!='NFL Next Gen Trends' or r.get('team')!=abbr or r.get('season')!=season or r.get('seasonType')!='REG' or not str(r.get('source','')).startswith('https://www.nfl.com/stats/ngs/trends/teams/'):continue
+        t,d=stamp(r.get('observedAt')),stamp(r.get('dataThrough'))
+        if t is None or d is None or not d<=t<=n or t>=k or n-t>7*86400 or n-d>21*86400:continue
+        v=r.get('metrics')
+        if not isinstance(v,dict):continue
+        metrics={f:v[f] for f in fields if f in v and type(v[f]) in (int,float) and 0<=v[f]<=1}
+        if len(metrics)!=len(fields) or abs(metrics['manRate']+metrics['zoneRate']-1)>.04 or sum(metrics[f] for f in ('singleHighRate','splitSafetyRate','coverZeroRate'))>1.04 or sum(metrics[f] for f in ('baseRate','nickelRate','dimeRate'))>1.04:continue
+        matches.append((t,{'source':r['source'],'observedAt':r['observedAt'],'dataThrough':r['dataThrough'],'metrics':metrics,'scope':'Team coverage tendencies only; no individual assignments or pre-to-post-snap rotations'}))
+    if not matches:return None
+    latest=max(t for t,v in matches);v=[v for t,v in matches if t==latest]
+    return v[0] if all(x==v[0] for x in v) else None
+
 def receiving_tracking_profiles(rows,players,games,abbr,season):
     """Target-weighted spacing and catch-weighted YAC; observed, not assigned coverage."""
     ids=identities(players);weeks=defaultdict(set)
@@ -694,6 +720,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
             out[side]['schemeContext']=verified_scheme_context(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
+            out[side]['coverageTrends']=verified_coverage_trends(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
             out[side]['receivingTracking']=receiving_tracking_profiles(receiving,players,set(gids),abbr,season)
             contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
