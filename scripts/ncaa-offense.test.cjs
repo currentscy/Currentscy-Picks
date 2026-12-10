@@ -81,7 +81,7 @@ test('phase6 paired line signals use one budget, exact marginal score, neutral m
 
 
 test('phase7 observed context mix selects one condition and changes canonical score without double counting',()=>{
- const snap={version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games:Object.fromEntries(history.map(x=>[x.id,{kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams:Object.fromEntries(x.ids.map(id=>{const passN=40,on=id==='a'&&Number(x.id.slice(1))<2?25:15,off=passN-on,ctx={passingDown:{n:on+5,passN:on,passEpa:on*.7},standardDown:{n:off+5,passN:off,passEpa:off*.1}};return [id,{n:60,epa:0,success:30,passN,passEpa:on*.7+off*.1,players:{},passContexts:{...ctx,redZone:ctx.passingDown,openField:ctx.standardDown}}}]}))}]))};
+ const snap={version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games:Object.fromEntries(history.map(x=>[x.id,{kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams:Object.fromEntries(x.ids.map(id=>{const passN=40,on=id==='a'&&Number(x.id.slice(1))<2?25:15,off=passN-on,ctx={passingDown:{n:on+5,passN:on,passEpa:on*.7},standardDown:{n:off+5,passN:off,passEpa:off*.1}};return [id,{n:60,epa:0,success:30,passN,passEpa:on*.7+off*.1,players:{},passContexts:{...ctx,redZone:ctx.passingDown,openField:ctx.standardDown}}]}))}]))};
  const out=O.apply(g,p,history,12,now,null,snap),t=out.ncaaOffense.passingContext;
  assert.ok(t.active);assert.equal(t.condition.key,'downDistance');assert.equal(out.ncaaOffense.sportsdataverse.components.filter(x=>x.key==='passingContext').length,1);
  assert.ok(Math.abs(t.combinedExpected[0]-t.withoutExpected[0]-t.appliedAdjustment)<1e-9);
