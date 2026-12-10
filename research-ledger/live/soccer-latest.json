@@ -1,7 +1,85 @@
 {
   "games": {
-    "soccer-uel:401915487": {
+    "soccer-uel:401915485": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915485",
+      "events": [
+        {
+          "eventId": "56300520",
+          "kind": "goal",
+          "minute": 22,
+          "player": "Guilherme Smith",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56300520",
+          "teamId": "5807",
+          "text": "Goal! Lyon 0, Union Saint-Gilloise 1. Guilherme Smith (Union Saint-Gilloise) right footed shot from the centre of the box to the bottom right corner. Assisted by Relebohile Mofokeng."
+        }
+      ],
+      "gameKey": "soccer-uel:401915485",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 28,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915485",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "5807",
+          "name": "Union St.-Gilloise",
+          "score": 1
+        },
+        "home": {
+          "id": "167",
+          "name": "Lyon",
+          "score": 0
+        }
+      }
+    },
+    "soccer-uel:401915486": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915486",
+      "events": [
+        {
+          "eventId": "56296025",
+          "kind": "goal",
+          "minute": 5,
+          "player": "Yannick Agnero",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56296025",
+          "teamId": "2990",
+          "text": "Goal! Lech Poznań 1, Ferencváros 0. Yannick Agnero (Lech Poznań) header from the left side of the six yard box to the bottom left corner. Assisted by Patrik Wålemark with a cross following a corner."
+        }
+      ],
+      "gameKey": "soccer-uel:401915486",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 29,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915486",
+      "status": "STATUS_IN_PROGRESS",
+      "teams": {
+        "away": {
+          "id": "622",
+          "name": "Ferencvaros",
+          "score": 0
+        },
+        "home": {
+          "id": "2990",
+          "name": "Lech Poznan",
+          "score": 1
+        }
+      }
+    },
+    "soccer-uel:401915487": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915487",
       "events": [
@@ -25,18 +103,117 @@
           "reason": "unspecified",
           "sourceEventId": "56281760",
           "teamId": "435",
-          "text": "Goal! Celje 1, Olympiakos 1. Jota Silva (Olympiakos) right footed shot from the centre of the box to the high centre of the goal. Assisted by Roman Yaremchuk."
+          "text": "Goal! Celje 1, Olympiakos 1. Jota Silva (Olympiakos) right footed shot from very close range to the high centre of the goal. Assisted by Roman Yaremchuk."
+        },
+        {
+          "eventId": "56284509",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Benjamin Verbic because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56284509",
+          "teamId": "3362",
+          "text": "Substitution, Celje. Yaya Dukuly replaces Benjamin Verbic because of an injury."
+        },
+        {
+          "eventId": "56287812",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Armandas Kucys",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287812",
+          "teamId": "3362",
+          "text": "Substitution, Celje. Blaz Kramer replaces Armandas Kucys."
+        },
+        {
+          "eventId": "56288687",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Roman Yaremchuk",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288687",
+          "teamId": "435",
+          "text": "Substitution, Olympiakos. Armando González replaces Roman Yaremchuk."
+        },
+        {
+          "eventId": "56289086",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Gelson Martins",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56289086",
+          "teamId": "435",
+          "text": "Substitution, Olympiakos. Santiago Hezze replaces Gelson Martins."
+        },
+        {
+          "eventId": "56290708",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Matic Ivansek",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290708",
+          "teamId": "3362",
+          "text": "Substitution, Celje. Alpha Diounkou replaces Matic Ivansek."
+        },
+        {
+          "eventId": "56290709",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Mario Kvesic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290709",
+          "teamId": "3362",
+          "text": "Substitution, Celje. Papa Daniel replaces Mario Kvesic."
+        },
+        {
+          "eventId": "56290948",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Veton Tusha",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290948",
+          "teamId": "3362",
+          "text": "Substitution, Celje. Darko Hrka replaces Veton Tusha."
+        },
+        {
+          "eventId": "56291323",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Nayair Tiknizyan",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291323",
+          "teamId": "435",
+          "text": "Substitution, Olympiakos. Bruno Onyemaechi replaces Nayair Tiknizyan."
+        },
+        {
+          "eventId": "56292495",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Panagiotis Retsos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56292495",
+          "teamId": "435",
+          "text": "Substitution, Olympiakos. Zinedin Smajlovic replaces Panagiotis Retsos."
         }
       ],
       "gameKey": "soccer-uel:401915487",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 53,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915487",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "435",
@@ -50,8 +227,239 @@
         }
       }
     },
-    "soccer-uel:401915494": {
+    "soccer-uel:401915488": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915488",
+      "events": [
+        {
+          "eventId": "56296472",
+          "kind": "goal",
+          "minute": 7,
+          "player": "Junior Kroupi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56296472",
+          "teamId": "349",
+          "text": "Goal! Bournemouth 1, Viktoria Plzen 0. Junior Kroupi (Bournemouth) right footed shot from the centre of the box to the bottom left corner. Assisted by David Brooks with a through ball following a corner."
+        },
+        {
+          "eventId": "56299017",
+          "kind": "goal",
+          "minute": 17,
+          "player": "Christophe Kabongo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56299017",
+          "teamId": "11706",
+          "text": "Goal! Bournemouth 1, Viktoria Plzen 1. Christophe Kabongo (Viktoria Plzen) right footed shot from the centre of the box to the bottom left corner."
+        }
+      ],
+      "gameKey": "soccer-uel:401915488",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 29,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915488",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "11706",
+          "name": "Viktoria Plzen",
+          "score": 1
+        },
+        "home": {
+          "id": "349",
+          "name": "AFC Bournemouth",
+          "score": 1
+        }
+      }
+    },
+    "soccer-uel:401915489": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915489",
+      "events": [],
+      "gameKey": "soccer-uel:401915489",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 28,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915489",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "433",
+          "name": "Sparta Prague",
+          "score": 0
+        },
+        "home": {
+          "id": "2790",
+          "name": "RB Salzburg",
+          "score": 0
+        }
+      }
+    },
+    "soccer-uel:401915490": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915490",
+      "events": [],
+      "gameKey": "soccer-uel:401915490",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 28,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915490",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "21615",
+          "name": "Torreense",
+          "score": 0
+        },
+        "home": {
+          "id": "89",
+          "name": "Real Sociedad",
+          "score": 0
+        }
+      }
+    },
+    "soccer-uel:401915491": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915491",
+      "events": [
+        {
+          "eventId": "56296312",
+          "kind": "goal",
+          "minute": 6,
+          "player": "Vangelis Pavlidis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56296312",
+          "teamId": "1929",
+          "text": "Goal! Benfica 1, OFI 0. Vangelis Pavlidis (Benfica) right footed shot from the centre of the box to the bottom left corner."
+        },
+        {
+          "eventId": "56297941",
+          "kind": "goal",
+          "minute": 12,
+          "player": "Claudio Echeverri",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56297941",
+          "teamId": "1929",
+          "text": "Goal! Benfica 2, OFI 0. Claudio Echeverri (Benfica) right footed shot from the centre of the box to the bottom left corner. Assisted by Andreas Schjelderup."
+        }
+      ],
+      "gameKey": "soccer-uel:401915491",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 28,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915491",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "1010",
+          "name": "OFI Crete",
+          "score": 0
+        },
+        "home": {
+          "id": "1929",
+          "name": "Benfica",
+          "score": 2
+        }
+      }
+    },
+    "soccer-uel:401915492": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915492",
+      "events": [],
+      "gameKey": "soccer-uel:401915492",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 14,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915492",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "1895",
+          "name": "Besiktas",
+          "score": 0
+        },
+        "home": {
+          "id": "131",
+          "name": "Bayer Leverkusen",
+          "score": 0
+        }
+      }
+    },
+    "soccer-uel:401915493": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915493",
+      "events": [
+        {
+          "eventId": "56297272",
+          "kind": "substitution",
+          "minute": 9,
+          "player": "Noah Sadiki because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56297272",
+          "teamId": "366",
+          "text": "Substitution, Sunderland. Trai Hume replaces Noah Sadiki because of an injury."
+        },
+        {
+          "eventId": "56298099",
+          "kind": "goal",
+          "minute": 12,
+          "player": "Gonçalo Ramos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56298099",
+          "teamId": "103",
+          "text": "Goal! AC Milan 1, Sunderland 0. Gonçalo Ramos (AC Milan) left footed shot from outside the box to the top left corner. Assisted by Ardon Jashari."
+        }
+      ],
+      "gameKey": "soccer-uel:401915493",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 27,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915493",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "366",
+          "name": "Sunderland",
+          "score": 0
+        },
+        "home": {
+          "id": "103",
+          "name": "AC Milan",
+          "score": 1
+        }
+      }
+    },
+    "soccer-uel:401915494": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915494",
       "events": [
@@ -75,18 +483,128 @@
           "reason": "unspecified",
           "sourceEventId": "56283123",
           "teamId": "140",
-          "text": "Ro-Zangelo Daal (AZ Alkmaar) Red Card at 51'"
+          "text": "Second yellow card to Ro-Zangelo Daal (AZ) for a bad foul."
+        },
+        {
+          "eventId": "56286627",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Calvin Stengs",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286627",
+          "teamId": "140",
+          "text": "Substitution, AZ. Elijah Dijkstra replaces Calvin Stengs."
+        },
+        {
+          "eventId": "56286985",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Valdemar Byskov",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286985",
+          "teamId": "140",
+          "text": "Substitution, AZ. Mateo Chávez replaces Valdemar Byskov."
+        },
+        {
+          "eventId": "56286986",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Jacob Hödl",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286986",
+          "teamId": "3746",
+          "text": "Substitution, Sturm Graz. Otar Kiteishvili replaces Jacob Hödl."
+        },
+        {
+          "eventId": "56288770",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Valmir Matoshi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288770",
+          "teamId": "3746",
+          "text": "Substitution, Sturm Graz. Filip Rózga replaces Valmir Matoshi."
+        },
+        {
+          "eventId": "56289157",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Oumar Diakité",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56289157",
+          "teamId": "3746",
+          "text": "Substitution, Sturm Graz. Nelson Weiper replaces Oumar Diakité."
+        },
+        {
+          "eventId": "56289394",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Luís Balbo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56289394",
+          "teamId": "3746",
+          "text": "Substitution, Sturm Graz. Emran Soglo replaces Luís Balbo."
+        },
+        {
+          "eventId": "56291167",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Denso Kasius",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291167",
+          "teamId": "140",
+          "text": "Substitution, AZ. Jasper Hartog replaces Denso Kasius."
+        },
+        {
+          "eventId": "56291168",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Mexx Meerdink",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291168",
+          "teamId": "140",
+          "text": "Substitution, AZ. Bendegúz Kovács replaces Mexx Meerdink."
+        },
+        {
+          "eventId": "56291169",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Mees de Wit",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291169",
+          "teamId": "140",
+          "text": "Substitution, AZ. Tycho de Wit replaces Mees de Wit."
+        },
+        {
+          "eventId": "56291215",
+          "kind": "goal",
+          "minute": 82,
+          "player": "Bendegúz Kovács",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291215",
+          "teamId": "140",
+          "text": "Goal! AZ 1, Sturm Graz 0. Bendegúz Kovács (AZ) header from the left side of the six yard box to the top left corner. Assisted by Peer Koopmeiners with a cross following a corner."
         }
       ],
       "gameKey": "soccer-uel:401915494",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 52,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915494",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "3746",
@@ -96,12 +614,12 @@
         "home": {
           "id": "140",
           "name": "AZ Alkmaar",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-uel:401915495": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915495",
       "events": [
@@ -126,32 +644,120 @@
           "sourceEventId": "56281739",
           "teamId": "85",
           "text": "Substitution, Celta Vigo. Hugo Álvarez replaces Williot Swedberg."
+        },
+        {
+          "eventId": "56287879",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Amine Gouiri",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287879",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Neal Maupay replaces Amine Gouiri."
+        },
+        {
+          "eventId": "56287880",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Nayef Aguerd",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287880",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Bamo Meïté replaces Nayef Aguerd."
+        },
+        {
+          "eventId": "56287881",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Amine Harit",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287881",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Igor Paixão replaces Amine Harit."
+        },
+        {
+          "eventId": "56288251",
+          "kind": "goal",
+          "minute": 70,
+          "player": "Hugo Álvarez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288251",
+          "teamId": "85",
+          "text": "Goal! Marseille 0, Celta Vigo 1. Hugo Álvarez (Celta Vigo) right footed shot from the centre of the box to the top left corner. Assisted by Pablo Durán with a through ball."
+        },
+        {
+          "eventId": "56291164",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Pablo Durán",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291164",
+          "teamId": "85",
+          "text": "Substitution, Celta Vigo. Andrés Antañón replaces Pablo Durán."
+        },
+        {
+          "eventId": "56291165",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Sergio Carreira",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291165",
+          "teamId": "85",
+          "text": "Substitution, Celta Vigo. Javi Rueda replaces Sergio Carreira."
+        },
+        {
+          "eventId": "56291998",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Keyliane Abdallah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291998",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Timothy Weah replaces Keyliane Abdallah."
+        },
+        {
+          "eventId": "56293095",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Himad Abdelli",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56293095",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Ugo Lamare El Kadmiri replaces Himad Abdelli."
         }
       ],
       "gameKey": "soccer-uel:401915495",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 51,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915495",
-      "status": "STATUS_IN_PROGRESS",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "85",
           "name": "Celta Vigo",
-          "score": 0
+          "score": 1
         },
         "home": {
           "id": "176",
           "name": "Marseille",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-uel:401915496": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915496",
       "events": [
@@ -176,22 +782,143 @@
           "sourceEventId": "56274399",
           "teamId": "11505",
           "text": "Goal! Jagiellonia Białystok 1, Crystal Palace 1. Ousmane Sow (Jagiellonia Białystok) header from the centre of the box to the top left corner. Assisted by Kamil Józwiak with a cross."
+        },
+        {
+          "eventId": "56286091",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Jørgen Strand Larsen because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56286091",
+          "teamId": "384",
+          "text": "Substitution, Crystal Palace. Jean-Philippe Mateta replaces Jørgen Strand Larsen because of an injury."
+        },
+        {
+          "eventId": "56286705",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Darío Osorio",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286705",
+          "teamId": "384",
+          "text": "Substitution, Crystal Palace. Daichi Kamada replaces Darío Osorio."
+        },
+        {
+          "eventId": "56286706",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Takehiro Tomiyasu",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286706",
+          "teamId": "384",
+          "text": "Substitution, Crystal Palace. Chris Richards replaces Takehiro Tomiyasu."
+        },
+        {
+          "eventId": "56287014",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Kamil Józwiak",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287014",
+          "teamId": "11505",
+          "text": "Substitution, Jagiellonia Białystok. Rodrigo Conceição replaces Kamil Józwiak."
+        },
+        {
+          "eventId": "56287987",
+          "kind": "goal",
+          "minute": 64,
+          "player": "Eddie Nketiah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287987",
+          "teamId": "384",
+          "text": "Goal! Jagiellonia Białystok 2, Crystal Palace 2. Eddie Nketiah (Crystal Palace) header from the centre of the box to the top left corner. Assisted by Jean-Philippe Mateta with a cross."
+        },
+        {
+          "eventId": "56291037",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Norbert Wojtuszek",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291037",
+          "teamId": "11505",
+          "text": "Substitution, Jagiellonia Białystok. Jeremy Agbonifo replaces Norbert Wojtuszek."
+        },
+        {
+          "eventId": "56291038",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Ousmane Sow",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291038",
+          "teamId": "11505",
+          "text": "Substitution, Jagiellonia Białystok. Jesús Imaz replaces Ousmane Sow."
+        },
+        {
+          "eventId": "56291039",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Guilherme Montóia",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291039",
+          "teamId": "11505",
+          "text": "Substitution, Jagiellonia Białystok. Bartlomiej Wdowik replaces Guilherme Montóia."
+        },
+        {
+          "eventId": "56291166",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Dwight McNeil",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291166",
+          "teamId": "384",
+          "text": "Substitution, Crystal Palace. Óscar Mingueza replaces Dwight McNeil."
+        },
+        {
+          "eventId": "56291368",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Quinten Timber",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291368",
+          "teamId": "384",
+          "text": "Substitution, Crystal Palace. Adam Wharton replaces Quinten Timber."
+        },
+        {
+          "eventId": "56292212",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Anders Klynge",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56292212",
+          "teamId": "11505",
+          "text": "Substitution, Jagiellonia Białystok. Eryk Kozlowski replaces Anders Klynge."
         }
       ],
       "gameKey": "soccer-uel:401915496",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 47,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915496",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "384",
           "name": "Crystal Palace",
-          "score": 1
+          "score": 2
         },
         "home": {
           "id": "11505",
@@ -201,7 +928,7 @@
       }
     },
     "soccer-uel:401915497": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915497",
       "events": [
@@ -215,17 +942,127 @@
           "sourceEventId": "56272655",
           "teamId": "597",
           "text": "Goal! Rennes 0, Dinamo Zagreb 1. Dani Rodríguez (Dinamo Zagreb) right footed shot from the right side of the six yard box to the centre of the goal."
+        },
+        {
+          "eventId": "56285409",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Arnaud Nordin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56285409",
+          "teamId": "169",
+          "text": "Substitution, Rennes. Eliezer Mayenda replaces Arnaud Nordin."
+        },
+        {
+          "eventId": "56285839",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Boulaye Dia",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56285839",
+          "teamId": "169",
+          "text": "Substitution, Rennes. Elías Legendre replaces Boulaye Dia."
+        },
+        {
+          "eventId": "56285811",
+          "kind": "goal",
+          "minute": 60,
+          "player": "Sebastian Szymanski",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56285811",
+          "teamId": "169",
+          "text": "Goal! Rennes 1, Dinamo Zagreb 1. Sebastian Szymanski (Rennes) left footed shot from outside the box to the bottom left corner. Assisted by Aboubakar Nagida."
+        },
+        {
+          "eventId": "56286198",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Kirill Kravtsov",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286198",
+          "teamId": "597",
+          "text": "Substitution, Dinamo Zagreb. Sergi Domínguez replaces Kirill Kravtsov."
+        },
+        {
+          "eventId": "56286199",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Luka Stojkovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286199",
+          "teamId": "597",
+          "text": "Substitution, Dinamo Zagreb. Josip Misic replaces Luka Stojkovic."
+        },
+        {
+          "eventId": "56286197",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Matteo Pérez Vinlöf",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286197",
+          "teamId": "597",
+          "text": "Substitution, Dinamo Zagreb. Bruno Goda replaces Matteo Pérez Vinlöf."
+        },
+        {
+          "eventId": "56289802",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Adrien Thomasson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56289802",
+          "teamId": "169",
+          "text": "Substitution, Rennes. Djaoui Cissé replaces Adrien Thomasson."
+        },
+        {
+          "eventId": "56290060",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Lukas Kacavenda",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290060",
+          "teamId": "597",
+          "text": "Substitution, Dinamo Zagreb. Luka Ivanusec replaces Lukas Kacavenda."
+        },
+        {
+          "eventId": "56291853",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Niko Galesic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291853",
+          "teamId": "597",
+          "text": "Substitution, Dinamo Zagreb. Mislav Orsic replaces Niko Galesic."
+        },
+        {
+          "eventId": "56292581",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Sebastian Szymanski",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56292581",
+          "teamId": "169",
+          "text": "Substitution, Rennes. Ludovic Blas replaces Sebastian Szymanski."
         }
       ],
       "gameKey": "soccer-uel:401915497",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 51,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915497",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "597",
@@ -235,12 +1072,12 @@
         "home": {
           "id": "169",
           "name": "Stade Rennais",
-          "score": 0
+          "score": 2
         }
       }
     },
     "soccer-uel:401915498": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915498",
       "events": [
@@ -287,22 +1124,110 @@
           "sourceEventId": "56282230",
           "teamId": "256",
           "text": "Goal! Omonia Nicosia 2, Celtic 2. Yang Hyun-Jun (Celtic) header from the right side of the six yard box to the top right corner. Assisted by Kieran Tierney with a cross."
+        },
+        {
+          "eventId": "56287524",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Jota",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287524",
+          "teamId": "256",
+          "text": "Substitution, Celtic. Sebastian Tounekti replaces Jota."
+        },
+        {
+          "eventId": "56287525",
+          "kind": "substitution",
+          "minute": 68,
+          "player": "Alex Oxlade-Chamberlain",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287525",
+          "teamId": "256",
+          "text": "Substitution, Celtic. Oliver Sørensen replaces Alex Oxlade-Chamberlain."
+        },
+        {
+          "eventId": "56289329",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Muamer Tankovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56289329",
+          "teamId": "617",
+          "text": "Substitution, Omonia Nicosia. Angelos Neophytou replaces Muamer Tankovic."
+        },
+        {
+          "eventId": "56289520",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Loïs Diony",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56289520",
+          "teamId": "617",
+          "text": "Substitution, Omonia Nicosia. Andronikos Kakoullis replaces Loïs Diony."
+        },
+        {
+          "eventId": "56290083",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Jaden Montnor",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290083",
+          "teamId": "617",
+          "text": "Substitution, Omonia Nicosia. Mihlali Mayambela replaces Jaden Montnor."
+        },
+        {
+          "eventId": "56290668",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Benjamin Nygren",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290668",
+          "teamId": "256",
+          "text": "Substitution, Celtic. Luke McCowan replaces Benjamin Nygren."
+        },
+        {
+          "eventId": "56290669",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Kieran Tierney",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290669",
+          "teamId": "256",
+          "text": "Substitution, Celtic. Auston Trusty replaces Kieran Tierney."
+        },
+        {
+          "eventId": "56291322",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Camilo Durán",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291322",
+          "teamId": "256",
+          "text": "Substitution, Celtic. Kasper Høgh replaces Camilo Durán."
         }
       ],
       "gameKey": "soccer-uel:401915498",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 51,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915498",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "256",
           "name": "Celtic",
-          "score": 2
+          "score": 3
         },
         "home": {
           "id": "617",
@@ -312,7 +1237,7 @@
       }
     },
     "soccer-uel:401915499": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915499",
       "events": [
@@ -359,32 +1284,164 @@
           "sourceEventId": "56281973",
           "teamId": "13083",
           "text": "Substitution, Hapoel Be'er Sheva. Jonas Malede replaces Eliel Peretz."
+        },
+        {
+          "eventId": "56284023",
+          "kind": "goal",
+          "minute": 53,
+          "player": "Jeff Ekhator",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56284023",
+          "teamId": "111",
+          "text": "Goal! Hapoel Be'er Sheva 0, Juventus 4. Jeff Ekhator (Juventus) right footed shot from the centre of the box to the bottom right corner. Assisted by Zeki Çelik."
+        },
+        {
+          "eventId": "56285889",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Miguel Vítor",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56285889",
+          "teamId": "13083",
+          "text": "Substitution, Hapoel Be'er Sheva. Djibril Diop replaces Miguel Vítor."
+        },
+        {
+          "eventId": "56286390",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Pedro Amador",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286390",
+          "teamId": "13083",
+          "text": "Substitution, Hapoel Be'er Sheva. Matan Baltaxa replaces Pedro Amador."
+        },
+        {
+          "eventId": "56286391",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Igor Zlatanovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286391",
+          "teamId": "13083",
+          "text": "Substitution, Hapoel Be'er Sheva. Javon East replaces Igor Zlatanovic."
+        },
+        {
+          "eventId": "56286943",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Bremer",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286943",
+          "teamId": "111",
+          "text": "Substitution, Juventus. Lloyd Kelly replaces Bremer."
+        },
+        {
+          "eventId": "56286944",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Nico González",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286944",
+          "teamId": "111",
+          "text": "Substitution, Juventus. Jérémie Boga replaces Nico González."
+        },
+        {
+          "eventId": "56290734",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Zeki Çelik",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290734",
+          "teamId": "111",
+          "text": "Substitution, Juventus. Stefano Turco replaces Zeki Çelik."
+        },
+        {
+          "eventId": "56290735",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Andrea Cambiaso",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290735",
+          "teamId": "111",
+          "text": "Substitution, Juventus. Filippo Pagnucco replaces Andrea Cambiaso."
+        },
+        {
+          "eventId": "56291212",
+          "kind": "goal",
+          "minute": 80,
+          "player": "Randal Kolo Muani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291212",
+          "teamId": "111",
+          "text": "Goal! Hapoel Be'er Sheva 0, Juventus 5. Randal Kolo Muani (Juventus) right footed shot from the centre of the box to the bottom right corner. Assisted by Jeff Ekhator following a fast break."
+        },
+        {
+          "eventId": "56291369",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Muhammad Abu Rumi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291369",
+          "teamId": "13083",
+          "text": "Substitution, Hapoel Be'er Sheva. João Victor replaces Muhammad Abu Rumi."
+        },
+        {
+          "eventId": "56292945",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Jeff Ekhator",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56292945",
+          "teamId": "111",
+          "text": "Substitution, Juventus. Francisco Conceição replaces Jeff Ekhator."
+        },
+        {
+          "eventId": "56292943",
+          "kind": "goal",
+          "minute": 87,
+          "player": "João Victor",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56292943",
+          "teamId": "13083",
+          "text": "Goal! Hapoel Be'er Sheva 1, Juventus 5. João Victor (Hapoel Be'er Sheva) right footed shot from the left side of the box to the bottom left corner. Assisted by Zahi Ahmed."
         }
       ],
       "gameKey": "soccer-uel:401915499",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 50,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915499",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "111",
           "name": "Juventus",
-          "score": 3
+          "score": 5
         },
         "home": {
           "id": "13083",
           "name": "Hapoel Be'er",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-uel:401915500": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915500",
       "events": [
@@ -420,22 +1477,154 @@
           "sourceEventId": "56278002",
           "teamId": "20024",
           "text": "Goal! Ararat-Armenia 2, NEC 1. Franca (Ararat-Armenia) left footed shot from the left side of the box to the top left corner following a set piece situation."
+        },
+        {
+          "eventId": "56283676",
+          "kind": "substitution",
+          "minute": 53,
+          "player": "Tjaronn Chery",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56283676",
+          "teamId": "147",
+          "text": "Substitution, NEC. Kaj Sierhuis replaces Tjaronn Chery."
+        },
+        {
+          "eventId": "56285645",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Dusan Tadic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56285645",
+          "teamId": "147",
+          "text": "Substitution, NEC. Almugera Kabar replaces Dusan Tadic."
+        },
+        {
+          "eventId": "56285907",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Clement Bischoff",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56285907",
+          "teamId": "147",
+          "text": "Substitution, NEC. Kevin Kers replaces Clement Bischoff."
+        },
+        {
+          "eventId": "56286818",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Bruno Pereira",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286818",
+          "teamId": "20024",
+          "text": "Substitution, Ararat-Armenia. Edgar Grigoryan replaces Bruno Pereira."
+        },
+        {
+          "eventId": "56287305",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Franca",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287305",
+          "teamId": "20024",
+          "text": "Substitution, Ararat-Armenia. Zhirayr Shaghoyan replaces Franca."
+        },
+        {
+          "eventId": "56287306",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Kamo Hovhannisyan",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287306",
+          "teamId": "20024",
+          "text": "Substitution, Ararat-Armenia. Hugo Oliveira replaces Kamo Hovhannisyan."
+        },
+        {
+          "eventId": "56287505",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Ahmetcan Kaplan",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56287505",
+          "teamId": "147",
+          "text": "Substitution, NEC. Dennis Geiger replaces Ahmetcan Kaplan."
+        },
+        {
+          "eventId": "56288149",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Deveron Fonville",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288149",
+          "teamId": "147",
+          "text": "Substitution, NEC. Yassin Moslih replaces Deveron Fonville."
+        },
+        {
+          "eventId": "56288843",
+          "kind": "goal",
+          "minute": 72,
+          "player": "Kaj Sierhuis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288843",
+          "teamId": "147",
+          "text": "Goal! Ararat-Armenia 2, NEC 2. Kaj Sierhuis (NEC) left footed shot from the left side of the six yard box to the bottom right corner. Assisted by Jamiro Monteiro with a through ball following a fast break."
+        },
+        {
+          "eventId": "56291430",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Luís Felipe",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56291430",
+          "teamId": "20024",
+          "text": "Substitution, Ararat-Armenia. Alexandros Malis replaces Luís Felipe."
+        },
+        {
+          "eventId": "56292934",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Artur Serobyan",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56292934",
+          "teamId": "20024",
+          "text": "Substitution, Ararat-Armenia. Benny replaces Artur Serobyan."
+        },
+        {
+          "eventId": "56293011",
+          "kind": "goal",
+          "minute": 89,
+          "player": "Bryan Linssen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56293011",
+          "teamId": "147",
+          "text": "Goal! Ararat-Armenia 2, NEC 3. Bryan Linssen (NEC) right footed shot from outside the box to the top right corner. Assisted by Kevin Kers."
         }
       ],
       "gameKey": "soccer-uel:401915500",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 51,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915500",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "147",
           "name": "NEC Nijmegen",
-          "score": 1
+          "score": 3
         },
         "home": {
           "id": "20024",
@@ -444,8 +1633,58 @@
         }
       }
     },
-    "soccer-uel:401915511": {
+    "soccer-uel:401915510": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401915510",
+      "events": [
+        {
+          "eventId": "56296620",
+          "kind": "goal",
+          "minute": 7,
+          "player": "Serginho",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56296620",
+          "teamId": "490",
+          "text": "Goal! Levski Sofia 1, Lillestrøm 0. Serginho (Levski Sofia) right footed shot from the centre of the box to the centre of the goal."
+        },
+        {
+          "eventId": "56300245",
+          "kind": "goal",
+          "minute": 21,
+          "player": "Thomas Lehne Olsen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56300245",
+          "teamId": "987",
+          "text": "Goal! Levski Sofia 1, Lillestrøm 1. Thomas Lehne Olsen (Lillestrøm) left footed shot from very close range to the top right corner. Assisted by Ruben Gabrielsen following a corner."
+        }
+      ],
+      "gameKey": "soccer-uel:401915510",
+      "league": "uefa.europa",
+      "live": true,
+      "minute": 28,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
+      "scheduledStart": "2026-12-10T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915510",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "987",
+          "name": "Lillestrom",
+          "score": 1
+        },
+        "home": {
+          "id": "490",
+          "name": "Levski Sofia",
+          "score": 1
+        }
+      }
+    },
+    "soccer-uel:401915511": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915511",
       "events": [
@@ -492,30 +1731,140 @@
           "sourceEventId": "56281550",
           "teamId": "441",
           "text": "Substitution, Anderlecht. Enric Llansana replaces Danylo Sikan."
+        },
+        {
+          "eventId": "56284080",
+          "kind": "goal",
+          "minute": 55,
+          "player": "Fisnik Asllani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56284080",
+          "teamId": "7911",
+          "text": "Goal! Anderlecht 0, Hoffenheim 4. Fisnik Asllani (Hoffenheim) left footed shot from the centre of the box to the centre of the goal. Assisted by Alexander Prass following a fast break.Goal awarded following VAR Review."
+        },
+        {
+          "eventId": "56285571",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Ludwig Augustinsson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56285571",
+          "teamId": "441",
+          "text": "Substitution, Anderlecht. Jayden Onia-Seke replaces Ludwig Augustinsson."
+        },
+        {
+          "eventId": "56286703",
+          "kind": "substitution",
+          "minute": 64,
+          "player": "Adam Hlozek",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286703",
+          "teamId": "7911",
+          "text": "Substitution, Hoffenheim. Tim Lemperle replaces Adam Hlozek."
+        },
+        {
+          "eventId": "56286704",
+          "kind": "substitution",
+          "minute": 64,
+          "player": "Adam Daghim",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56286704",
+          "teamId": "7911",
+          "text": "Substitution, Hoffenheim. Patrick Wimmer replaces Adam Daghim."
+        },
+        {
+          "eventId": "56288857",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Lukás Ambros",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288857",
+          "teamId": "441",
+          "text": "Substitution, Anderlecht. Oliver Antman replaces Lukás Ambros."
+        },
+        {
+          "eventId": "56288858",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Mihajlo Cvetkovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288858",
+          "teamId": "441",
+          "text": "Substitution, Anderlecht. Adriano Bertaccini replaces Mihajlo Cvetkovic."
+        },
+        {
+          "eventId": "56288859",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Koki Machida",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288859",
+          "teamId": "7911",
+          "text": "Substitution, Hoffenheim. Robin Hranác replaces Koki Machida."
+        },
+        {
+          "eventId": "56288860",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Bambasé Conté",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56288860",
+          "teamId": "7911",
+          "text": "Substitution, Hoffenheim. Wouter Burger replaces Bambasé Conté."
+        },
+        {
+          "eventId": "56290624",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Fisnik Asllani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290624",
+          "teamId": "7911",
+          "text": "Substitution, Hoffenheim. Max Moerstedt replaces Fisnik Asllani."
+        },
+        {
+          "eventId": "56290879",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Thelo Aasgaard",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56290879",
+          "teamId": "441",
+          "text": "Substitution, Anderlecht. Marco Kana replaces Thelo Aasgaard."
         }
       ],
       "gameKey": "soccer-uel:401915511",
       "league": "uefa.europa",
-      "live": true,
-      "minute": 53,
-      "observedAt": "2026-12-10T18:54:48.685670Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-10T20:29:36.764183Z",
       "scheduledStart": "2026-12-10T17:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa/summary?event=401915511",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "7911",
           "name": "TSG Hoffenheim",
-          "score": 3
+          "score": 4
         },
         "home": {
           "id": "441",
           "name": "Anderlecht",
-          "score": 0
+          "score": 1
         }
       }
     }
   },
-  "generatedAt": "2026-12-10T18:54:48.685670Z"
+  "generatedAt": "2026-12-10T20:29:36.764183Z"
 }
