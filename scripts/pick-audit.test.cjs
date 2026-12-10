@@ -12,3 +12,12 @@ test('candidate threshold is chronological and remains inactive',()=>{const rows
 test('soccer draw archived and reversed venue rejected',()=>{const p2={...p,winner:'Draw most likely',winnerId:'draw',rankScore:.4,awayScore:1,homeScore:1,modelVersion:'soccer-v4.2.11',soccerIntelligence:{awayWin:.3,homeWin:.3,draw:.4}};const rec=A.makeRecord('soccer:eng.1',g,p2,before);assert.equal(rec.winnerId,'draw');assert.equal(S.finalFrom(rec,source(1,1),now).status,'hit');const wrong=source(1,1);wrong[0].data.events[0].competitions[0].competitors[0].homeAway='home';assert.equal(S.finalFrom(rec,wrong,now),null);assert.equal(S.finalFrom(rec,source(2,1),now).status,'miss')});
 
 test('older soccer picks cannot train the current model threshold',()=>{const scope='soccer:eng.1';const old=Array.from({length:120},(_,i)=>({...r,id:'old'+i,scope,modelVersion:'website-v4.2.9',kickoff:new Date(Date.UTC(2025,0,i+1)).toISOString()}));const results=old.map(x=>({id:x.id,status:'hit',actualWinnerId:'1'}));const x=S.report(old,results,now).scopes[scope];assert.equal(x.currentModel.total,0);assert.equal(x.currentModelThreshold.threshold,null)});
+
+
+test('NCAA phase9 settlement requires exact event, competition, kickoff, venue and completed final status',()=>{
+ const F=require('./ncaa-qb-feedback.cjs'),q={id:'ncaa-test',scope:'ncaa',kind:'matchup',gameId:'123',eventId:'123',kickoff:'2026-12-05T18:00:00Z',capturedAt:'2026-12-05T16:00:00Z',winnerId:'a',sides:[{id:'a',side:'away'},{id:'h',side:'home'}]},time=Date.parse('2026-12-05T23:00Z'),url='https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261205';
+ const c={id:'123',date:q.kickoff,status:{type:{name:'STATUS_FINAL',completed:true}},competitors:[{team:{id:'a'},homeAway:'away',score:'31',winner:true},{team:{id:'h'},homeAway:'home',score:'24',winner:false}]},board=(c,url2=url)=>[{url:url2,data:{events:[{id:'123',competitions:[c]}]}}];
+ const x=S.finalFrom(q,board(c),time);assert.equal(x.status,'hit');assert.equal(x.provenance.predictionHash,F.predictionHash(q));assert.equal(x.provenance.awayId,'a');
+ for(const bad of [{...c,id:'124'},{...c,date:'2026-12-05T19:00:00Z'},{...c,status:{type:{name:'STATUS_IN_PROGRESS',completed:true}}},{...c,competitors:c.competitors.map(t=>({...t,homeAway:t.homeAway==='away'?'home':'away'}))},{...c,competitors:c.competitors.map(t=>({...t,score:'24'}))}])assert.equal(S.finalFrom(q,board(bad),time),null);
+ assert.equal(S.finalFrom(q,board(c,'https://example.com'),time),null);
+});
