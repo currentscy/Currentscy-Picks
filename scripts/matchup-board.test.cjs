@@ -15,3 +15,16 @@ test('research horizons are independent, pregame-only and never exchange verifie
  assert.equal(early.legs[0].quote,null);assert.equal(V.valid(early,'nfl',g,kick-13*day),false);assert.equal(V.researchValid(early,'nfl',g,kick+day),true);assert.equal(V.researchValid({...early,researchStage:'pregame'},'nfl',g,kick+day),false);assert.deepEqual(V.researchCheckpoints([second,late,week,early],'nfl',g,kick+day).map(b=>b.id),[early.id,week.id,late.id]);
  const at=new Date(kick+4*3600000).toISOString(),results=[{id:early.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:at,legs:[{key:early.legs[0].key,status:'hit',actual:60,marketSettlement:false,observedAt:at}]}];const audit=require('./parlay-audit-v448.cjs').researchReport([early,second,week,late],results,kick+day);assert.equal(audit.sports.nfl['two-week'].boards,1);assert.equal(audit.sports.nfl['two-week'].hits,1);assert.equal(audit.sports.nfl['one-week'].graded,0);assert.equal(audit.marketVerified,false);
 });
+
+
+test('rolling NFL tactical evidence rejects stale, mismatched and post-kickoff observations',()=>{
+ const R=require('./nfl-tactical-refresh.cjs'),ev={gameId:g.id,kickoff:g.date,awayId:'1',homeId:'2',observedAt:new Date(now-3600000).toISOString(),playerTactics:{away:{receivingTracking:{p:{metrics:{separation:{value:3,n:24,games:3,denominator:'targets'}}}}},home:{}}};
+ assert.ok(R.valid(g,ev,now));assert.ok(!R.valid(g,{...ev,awayId:'9'},now));assert.ok(!R.valid(g,{...ev,observedAt:new Date(now-73*3600000).toISOString()},now));assert.ok(!R.valid(g,{...ev,observedAt:g.date},Date.parse(g.date)+1));assert.ok(!R.valid(g,{...ev,playerTactics:{away:{}}},now));
+ const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:Array(10).fill(8),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true}};
+ const orig=P.rank({sport:'nfl',gameId:g.id,candidates:[p],pricedOnly:false}),ranked=P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,receivingTracking:ev.playerTactics.away.receivingTracking.p}],pricedOnly:false});
+ assert.equal(ranked.legs[0].confidence,orig.legs[0].confidence);
+ const board=A.archive('nfl',g,ranked,now,{researchOnly:true,researchStage:'one-week',personnelVerified:true,quotesAvailable:false});
+ assert.equal(board.legs[0].receivingTracking.metrics.separation.value,3);
+ assert.ok(board.legs[0].reason.some(x=>x.includes('NGS receiver tracking')));
+ assert.equal(board.legs[0].matchupInputs,undefined);
+});
