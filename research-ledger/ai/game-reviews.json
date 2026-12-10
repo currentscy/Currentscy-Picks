@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-10T03:19:25.111Z",
+  "generatedAt": "2026-12-10T03:44:58.910Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -3705,10 +3705,19 @@
       "kickoff": "2026-12-13T18:00:00.000Z",
       "sport": "nfl",
       "hash": "441ae104d60c4bec7048",
-      "reviewedAt": "2026-12-10T03:19:25.110Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-10T03:44:55.443Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Cleveland Browns (projection advantage 23 to 18)",
+        "what": "Numerical baseline projects 23 points for Cleveland and 18 for Atlanta, matching the defensive projection of 23 and 18 respectively.",
+        "where": "Atlanta averages 16.375 points scored and allows 26.75 points per game, while Cleveland averages 18.375 points scored and allows 18.875 points per game.",
+        "when": "Kickoff is scheduled for 2026-12-13T18:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Cleveland allows 18.875 points per game against Atlanta scoring 16.375, and Atlanta allows 26.75 points per game against Cleveland scoring 18.375 based on 8 sampled games each.",
+        "risks": "Atlanta lost 1 halftime lead in 1 halftime lead game (0 regulation, 1 overtime) out of 8 games, and lost 1 Q3 lead in 2 Q3 lead games. Cleveland lost 1 halftime lead in 3 halftime lead games (1 regulation, 1 overtime) and 1 Q3 lead in 4 Q3 lead games.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
       "evidence": {
         "sport": "nfl",
         "gameId": "401873110",
@@ -3775,6 +3784,220 @@
             "q3LeadGames": 4,
             "q3Comebacks": 1,
             "q3DeficitGames": 3
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873111",
+      "gameId": "401873111",
+      "kickoff": "2026-12-13T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "8abee275550af7103cac",
+      "reviewedAt": "2026-12-10T03:44:57.757Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Bears",
+        "what": "Baseline 27-19; Defensive sensitivity 27-19",
+        "where": "Bears 27 points scored, 22 allowed; Dolphins 16.6 scored, 26.6 allowed",
+        "when": "Quarter/half possession timing unavailable",
+        "why": "Bears have higher scoring and better defense; Dolphins have negative second‑half margin",
+        "risks": "Dolphins lost a halftime lead once in 2 games; negative second‑half margin of -4.38",
+        "missing": "unverified injuries, lineups, independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873111",
+        "gameKey": "nfl:401873111",
+        "kickoff": "2026-12-13T18:00:00.000Z",
+        "away": {
+          "id": "3",
+          "name": "Chicago Bears"
+        },
+        "home": {
+          "id": "15",
+          "name": "Miami Dolphins"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-06T18:00Z",
+          "homeLatest": "2026-12-06T21:05Z"
+        },
+        "matchup": {
+          "awayScored": 27,
+          "homeScored": 16.625,
+          "awayAllowed": 22,
+          "homeAllowed": 26.625
+        },
+        "projection": {
+          "awayScore": 27,
+          "homeScore": 19,
+          "defensive": {
+            "away": 27,
+            "home": 19
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 1.75,
+            "recentFourthQuarterMargin": -1,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 6,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 6,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 2
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -4.38,
+            "recentFourthQuarterMargin": 0.75,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 2,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 6,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 1,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 7
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873112",
+      "gameId": "401873112",
+      "kickoff": "2026-12-13T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "86d02bc13644862da596",
+      "reviewedAt": "2026-12-10T03:44:58.910Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Denver Broncos",
+        "what": "Numerical projection models a baseline score of 26-20 for the away team, with a defensive projection of 26-19.",
+        "where": "Denver averages 26.0 points scored per game against opponents allowing 19.125 points per game, while New York Jets average 21.0 points scored per game against opponents allowing 25.75 points per game.",
+        "when": "Kickoff is scheduled for 2026-12-13T18:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Denver's scoring average of 26.0 points per game exceeds the New York Jets' defensive allowance of 25.75 points per game, while the Jets' 21.0 points scored per game trail Denver's defensive allowance of 19.125 points per game.",
+        "risks": "New York Jets exhibit negative second-half margins (-4.38) and fourth-quarter margins (-2.88) over 8 recent games, with 1 regulation halftime lead lost out of 4 halftime lead games and 1 Q3 lead lost out of 4 Q3 lead games.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873112",
+        "gameKey": "nfl:401873112",
+        "kickoff": "2026-12-13T18:00:00.000Z",
+        "away": {
+          "id": "7",
+          "name": "Denver Broncos"
+        },
+        "home": {
+          "id": "20",
+          "name": "New York Jets"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-06T21:05Z",
+          "homeLatest": "2026-11-29T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 26,
+          "homeScored": 21,
+          "awayAllowed": 19.125,
+          "homeAllowed": 25.75
+        },
+        "projection": {
+          "awayScore": 26,
+          "homeScore": 20,
+          "defensive": {
+            "away": 26,
+            "home": 19
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 2.5,
+            "recentFourthQuarterMargin": 3.38,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 6,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 1,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 4,
+            "q3Comebacks": 3,
+            "q3DeficitGames": 4
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -4.38,
+            "recentFourthQuarterMargin": -2.88,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 4,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 4
           },
           "source": "Completed pregame ESPN quarter scoring only; single provider",
           "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
@@ -8267,230 +8490,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-04T22:03:46.039470+00:00",
           "homeWinBaseline": 0.49868006797028147,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873105",
-      "gameId": "401873105",
-      "kickoff": "2026-12-06T21:25:00.000Z",
-      "sport": "nfl",
-      "hash": "0eaf09268b3a34156651",
-      "reviewedAt": "2026-12-06T20:28:40.578Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Buffalo Bills conditional advantage",
-        "what": "The numerical baseline projects Buffalo to score 27 and New England to score 23, with defensive sensitivities projecting 26 for Buffalo and 19 for New England.",
-        "where": "Buffalo averages 28.125 points scored per game against New England allowing 25.125 points per game, while New England averages 27.5 points scored per game against Buffalo allowing 17.5 points per game.",
-        "when": "2026-12-06T21:25:00.000Z; quarter/half and possession timing unavailable beyond provided late-game tendencies.",
-        "why": "Buffalo's scoring average of 28.125 matches well against New England's higher allowance of 25.125 points per game, while Buffalo's defense allows only 17.5 points per game compared to New England's 27.5 scored.",
-        "risks": "Buffalo lost 1 regulation halftime lead out of 7 halftime lead games (with 1 overtime game total across 8 recent games), and late game tendencies reflect observed correlations without verified causes.",
-        "missing": "unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873105",
-        "gameKey": "nfl:401873105",
-        "kickoff": "2026-12-06T21:25:00.000Z",
-        "away": {
-          "id": "2",
-          "name": "Buffalo Bills"
-        },
-        "home": {
-          "id": "17",
-          "name": "New England Patriots"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-11-27T01:20Z",
-          "homeLatest": "2026-11-29T21:05Z"
-        },
-        "matchup": {
-          "awayScored": 28.125,
-          "homeScored": 27.5,
-          "awayAllowed": 17.5,
-          "homeAllowed": 25.125
-        },
-        "projection": {
-          "awayScore": 27,
-          "homeScore": 23,
-          "defensive": {
-            "away": 26,
-            "home": 19
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 4.75,
-            "recentFourthQuarterMargin": 3.88,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 7,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 0,
-            "overtimeGames": 1,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 6,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 2
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 3,
-            "recentFourthQuarterMargin": 2,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 3,
-            "halftimeComebacks": 2,
-            "halftimeDeficitGames": 5,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 5,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 3
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-04T22:03:46.039470+00:00",
-          "homeWinBaseline": 0.4180499545703926,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873106",
-      "gameId": "401873106",
-      "kickoff": "2026-12-06T21:25:00.000Z",
-      "sport": "nfl",
-      "hash": "447c2736d016824fecb2",
-      "reviewedAt": "2026-12-06T20:28:41.738Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Carolina Panthers conditional on numerical model",
-        "what": "The projection models a baseline score of 21 for Carolina and 22 for Minnesota, with a defensive projection of 18 for away and 22 for home.",
-        "where": "Carolina averages 25.375 points scored and 25.75 points allowed per game against Minnesota, which averages 17.875 points scored and 16.75 points allowed.",
-        "when": "Kickoff is scheduled for 2026-12-06T21:25:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Carolina exhibits an observed scoring average of 25.375 points per game while allowing 25.75, compared to Minnesota's 17.875 points scored and 16.75 allowed.",
-        "risks": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873106",
-        "gameKey": "nfl:401873106",
-        "kickoff": "2026-12-06T21:25:00.000Z",
-        "away": {
-          "id": "29",
-          "name": "Carolina Panthers"
-        },
-        "home": {
-          "id": "16",
-          "name": "Minnesota Vikings"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-01T01:15Z",
-          "homeLatest": "2026-11-29T18:00Z"
-        },
-        "matchup": {
-          "awayScored": 25.375,
-          "homeScored": 17.875,
-          "awayAllowed": 25.75,
-          "homeAllowed": 16.75
-        },
-        "projection": {
-          "awayScore": 21,
-          "homeScore": 22,
-          "defensive": {
-            "away": 18,
-            "home": 22
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 3,
-            "recentFourthQuarterMargin": 0.5,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 3,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 6,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 2
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 0.25,
-            "recentFourthQuarterMargin": 3.88,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 4,
-            "halftimeComebacks": 2,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 2,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 4
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-04T22:03:46.039470+00:00",
-          "homeWinBaseline": 0.5646662324034346,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=300"
         },
         "quality": {
