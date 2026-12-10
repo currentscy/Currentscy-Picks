@@ -78,3 +78,25 @@ class TestQuarterbackSituations(unittest.TestCase):
     self.assertNotIn('cleanPocket',y)
     self.assertNotIn('pressured',y)
     self.assertEqual(y['blitz']['attempts'],1)
+
+
+class TestCompactQuarterbackSignals(unittest.TestCase):
+ def test_matchup_mix_is_compact_and_missing_timing_stays_unknown(self):
+    ids={'q':('1','QB'),'a':('2','WR'),'b':('3','TE')}
+    rows=[];chart={}
+    for g in range(4):
+        for i in range(20):
+            high=i<10;rec='a' if (i<6 if high else i<12) else 'b'
+            r=dict(game_id=str(g),play_id=str(i),pass_attempt='1',passer_player_id='q',receiver_player_id=rec,complete_pass='1',receiving_yards='8')
+            rows.append(r);chart[(str(g),float(i))]={'n_blitzers':'1' if high else '0'}
+    situations=M.quarterback_situations(rows,chart,{},ids,2026)
+    # Opponent exposure can differ from the QB's historical exposure.
+    out=M.compact_qb_signals(situations,{'blitz':{'rate':.75,'n':80,'games':4}})
+    q=out['1'];self.assertEqual(q['condition'],'blitz')
+    self.assertAlmostEqual(q['receivers']['2']['baselineShare'],.4)
+    self.assertAlmostEqual(q['receivers']['2']['matchupShare'],.5)
+    self.assertIsNone(q['highRelease']);self.assertIsNone(q['lowRelease'])
+    self.assertNotIn('situations',q)
+    self.assertEqual(M.defensive_exposure(rows,chart,{})['blitz']['rate'],.5)
+    self.assertNotIn('pressure',M.defensive_exposure(rows,chart,{}))
+    self.assertEqual(M.compact_qb_signals(situations,{}),{})
