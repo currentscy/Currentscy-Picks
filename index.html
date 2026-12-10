@@ -448,7 +448,8 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/adaptive.js"></script>
 <script src="./ai-core/factor-policy.js?v=1"></script>
 <script src="./ai-core/production-learning.js?v=factor-policy-v1"></script>
-<script src="./ai-core/ncaa-production-learning.js?v=factor-policy-v1"></script>
+<script src="./ai-core/ncaa-production-learning.js?v=offense-phase1"></script>
+<script src="./ai-core/ncaa-offense.js?v=1"></script>
 <script src="./ai-core/soccer-production-learning.js?v=factor-policy-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script>
 <script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ufc-factor-learning.js?v=467"></script>
@@ -698,13 +699,13 @@ async function buildForecasts(id,games,loadToken=0){
  const near=games.filter(g=>!isCompletedGame(g)&&Date.parse(g.date)>Date.now()&&Date.parse(g.date)-Date.now()<=48*3600000);
  for(let i=0;i<near.length;i+=2)await Promise.all(near.slice(i,i+2).map(async g=>{try{const now=Date.now(),form=await window.CurrentscyMatchupRecent.load('soccer',g,soccerLeague,now,fetch);crossByGame.set(String(g.id),form);for(const [id,rs] of form){const old=crossPool.get(id)||[];crossPool.set(id,[...new Map([...old,...rs].map(r=>[r.gameId,r])).values()])}}catch(_){}}));
  }
- const driveCache=new Map(),driveResearch=new Map();
+ const driveCache=new Map(),driveResearch=new Map(),ncaaOffenseHistory=new Map();
  async function driveHistory(team,kickoff){
   const recent=completedForHistory.filter(x=>Date.parse(x.date)<Date.parse(kickoff)&&x.competitors.some(c=>String(c.team?.id)===String(team))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5);
   const rows=await Promise.all(recent.map(async x=>{
    if(!driveCache.has(x.id))driveCache.set(x.id,(async()=>{try{
     const res=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+historyAdapter+'/summary?event='+encodeURIComponent(x.id),{signal:AbortSignal.timeout(12000)});
-    if(!res.ok)return null;const summary=await res.json();if(id==='nfl'&&window.CurrentscyScore453){const rows=window.CurrentscyScore453.drives(summary,x);for(const [key,row] of Object.entries(rows||{})){const prior=driveResearch.get(key)||[];if(!prior.some(z=>z.gameId===row.gameId))prior.push(row);driveResearch.set(key,prior)}}return window.CurrentscyEvents.footballGame(summary,x);
+    if(!res.ok)return null;const summary=await res.json();if(id==='ncaa'&&window.CurrentscyNCAAOffense){const evidence=window.CurrentscyNCAAOffense.historical(x,summary,Date.now());if(evidence)ncaaOffenseHistory.set(x.id,evidence);}if(id==='nfl'&&window.CurrentscyScore453){const rows=window.CurrentscyScore453.drives(summary,x);for(const [key,row] of Object.entries(rows||{})){const prior=driveResearch.get(key)||[];if(!prior.some(z=>z.gameId===row.gameId))prior.push(row);driveResearch.set(key,prior)}}return window.CurrentscyEvents.footballGame(summary,x);
    }catch(_){return null}})());
    return (await driveCache.get(x.id))?.[String(team)];
   }));
@@ -798,6 +799,7 @@ async function buildForecasts(id,games,loadToken=0){
     forecasts[g.id]=ncaaLearning.apply(g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},footballLearningInput,ncaaPolicy,Date.now());
     const legacy=ncaaLearning.legacyCapture?.(g,forecasts[g.id],a,h,Date.now());if(legacy)forecasts[g.id]={...forecasts[g.id],legacyNcaa:legacy};
    }
+   if(id==='ncaa'&&window.CurrentscyNCAAOffense)forecasts[g.id]=window.CurrentscyNCAAOffense.apply(g,forecasts[g.id],[...ncaaOffenseHistory.values()],scale,Date.now());
    if(id==='nfl'&&window.NFLWinnerEvidence){const evidence=window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)];forecasts[g.id]=window.NFLWinnerEvidence.assess(g,forecasts[g.id],evidence,Date.now())}
    if(soccerModel){
     const p=forecasts[g.id],m=p.soccerIntelligence,side=representative.result;

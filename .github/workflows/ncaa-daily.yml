@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'ai-core/ncaa-daily.js'
+      - 'ai-core/ncaa-offense.js'
+      - 'scripts/ncaa-offense.test.cjs'
       - 'ai-core/ncaa-production-learning.js'
       - 'scripts/ncaa-production-learning*'
       - 'scripts/ncaa-daily*'
@@ -31,6 +33,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test scripts/ncaa-daily.test.cjs scripts/ncaa-production-learning.test.cjs
+      - run: node --test scripts/ncaa-daily.test.cjs scripts/ncaa-production-learning.test.cjs scripts/ncaa-offense.test.cjs
       - run: node scripts/ncaa-daily.cjs
       - run: python scripts/publish-research-ledger.py
