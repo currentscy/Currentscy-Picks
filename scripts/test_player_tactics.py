@@ -521,3 +521,24 @@ class TestOffensiveScheme(unittest.TestCase):
     self.assertNotIn('multipleTE',result['1']['passYds'])
     self.assertEqual(M.offensive_scheme_evidence(rows,{}, {},ids),{})
     self.assertEqual(M.offensive_scheme_evidence(rows[:80],chart,{},ids),{})
+
+class TestHybridRouteFamilies(unittest.TestCase):
+ def test_historical_route_tags_and_current_context(self):
+    ids={'00-0000001':('1','QB'),'00-0000002':('2','WR')};old=[];current=[];part={}
+    for g in range(5):
+        for i in range(20):
+            gid='old'+str(g);deep=i<10
+            base=dict(game_id=gid,game_date='2025-11-0'+str(g+1),season='2025',season_type='REG',play_id=str(i),play_type='pass',pass_attempt='1',sack='0',complete_pass='1',air_yards='22' if deep else '5',pass_location='right',passing_yards='10' if deep else '6',receiving_yards='10' if deep else '6',passer_player_id='00-0000001',receiver_player_id='00-0000002',posteam='BAL',home_team='BAL',home_coach='Coach')
+            old.append(base);part[(gid,float(i))]={'route':'GO' if deep else 'HITCH/CURL'}
+            deep=i<(16 if g>=3 else 6)
+            current.append(dict(base,game_id='new'+str(g),game_date='2026-11-0'+str(g+1),season='2026',air_yards='22' if deep else '5'))
+    lib=M.historical_route_library(old,{},part,ids,2026)
+    q=M.hybrid_route_context(current,{}, {},ids,lib,2026,'BAL','Coach',{})['1']['passYds']
+    self.assertAlmostEqual(q['recent']['mix']['vertical'],.8);self.assertAlmostEqual(q['prior']['mix']['vertical'],.3)
+    self.assertAlmostEqual(q['baseline'],8);self.assertAlmostEqual(q['projected'],9.2);self.assertEqual(q['recent']['direct'],0)
+    self.assertEqual(q['coachingContinuity'],'unknown')
+    self.assertEqual(M.hybrid_route_context(current,{}, {},ids,lib,2026,'BAL','New',{})['1']['passYds']['coachingContinuity'],'changed')
+    self.assertEqual(M.hybrid_route_context([dict(r,posteam='CHI') for r in current],{}, {},ids,lib,2026,'CHI','Coach',{}),{})
+    self.assertEqual(M.hybrid_route_context(current,{}, {},ids,M.historical_route_library(old,{}, {},ids,2026),2026,'BAL','Coach',{}),{})
+    self.assertNotIn('exactConcept',q)
+    self.assertEqual(M.hybrid_route_context(current[:80],{}, {},ids,lib,2026,'BAL','Coach',{}),{})
