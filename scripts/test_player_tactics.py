@@ -244,3 +244,32 @@ class TestNGSArchiveFallback(unittest.TestCase):
     self.assertEqual(m['normalize_ngs_week'](raw,teams,2026,12),[])
     self.assertEqual(m['normalize_ngs_week'](raw,teams+[dict(teams[0],abbr='TB')],2026,13),[])
     self.assertEqual(m['normalize_ngs_week'](raw,[],2026,13),[])
+
+
+class TestCoverageSchemeResearch(unittest.TestCase):
+ def test_charted_mix_includes_target_allocation_and_excludes_unknown(self):
+    ids={'q':('1','QB'),'r':('2','Receiver'),'s':('3','Slot')}
+    rows=[];part={}
+    for g in range(4):
+        for i in range(20):
+            high=i<10;rec='r' if (i<8 if high else i<12) else 's'
+            rows.append(dict(game_id=str(g),play_id=str(i),play_type='pass',pass_attempt='1',qb_dropback='1',passer_player_id='q',receiver_player_id=rec,complete_pass='1',passing_yards='4' if high else '12'))
+            part[(str(g),float(i))]={'defense_coverage_type':'COVER_1' if high else 'COVER_3','defense_man_zone_type':'MAN' if high else 'ZONE','defense_personnel':'4 DL, 2 LB, 5 DB','route':'SLANT'}
+    own=M.scheme_plays(rows,part,ids)
+    defense=[dict(x,shell='COVER_1' if i%4!=0 else 'COVER_3') for i,x in enumerate(own)]
+    q=M.scheme_signals(own,defense)['1']
+    self.assertEqual(q['condition'],'shell')
+    self.assertEqual(q['players']['1']['passYds']['baseline'],8)
+    self.assertEqual(q['players']['1']['passYds']['matchup'],6)
+    self.assertAlmostEqual(q['players']['2']['receptions']['baseline'],.5)
+    self.assertAlmostEqual(q['players']['2']['receptions']['matchup'],.65)
+    self.assertEqual(M.scheme_summary(own)['primaryRoute']['counts'],{'SLANT':80})
+    self.assertEqual(M.scheme_summary(own)['personnel']['counts'],{'nickel':80})
+    self.assertEqual(M.scheme_signals(M.scheme_plays(rows,{},ids),defense),{})
+    self.assertEqual(M.scheme_signals(own,defense[:8]),{})
+ def test_primary_route_does_not_imply_target_route(self):
+    row={'game_id':'g','play_id':'1','play_type':'pass','pass_attempt':'1','receiver_player_id':'r','passer_player_id':'q','complete_pass':'0'}
+    x=M.scheme_plays([row],{('g',1.0):{'route':'GO','defense_coverage_type':'COVER_1'}},{'q':('1','QB'),'r':('2','Receiver')})[0]
+    self.assertEqual(x['primaryRoute'],'GO')
+    self.assertIsNone(x['manZone'])
+    self.assertIsNone(x['personnel'])
