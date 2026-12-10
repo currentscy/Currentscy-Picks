@@ -8,6 +8,8 @@ on:
       - 'scripts/ncaa-offense.test.cjs'
       - 'scripts/ncaa-qb-feedback*'
       - 'scripts/ncaa-sportsdataverse.py'
+      - 'scripts/ncaa-cfbd.py'
+      - 'scripts/test_ncaa_cfbd.py'
       - 'scripts/ncaa-official-stats.py'
       - 'scripts/test_ncaa_official_stats.py'
       - 'scripts/test_ncaa_sportsdataverse.py'
@@ -46,5 +48,9 @@ jobs:
       - run: python -m unittest discover -s scripts -p 'test_ncaa_official_stats.py' -v
       - run: python scripts/ncaa-sportsdataverse.py
       - run: python scripts/ncaa-official-stats.py
+      - run: python -m unittest discover -s scripts -p 'test_ncaa_cfbd.py' -v
+      - run: python scripts/ncaa-cfbd.py
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
       - run: node scripts/ncaa-daily.cjs
       - run: python scripts/publish-research-ledger.py

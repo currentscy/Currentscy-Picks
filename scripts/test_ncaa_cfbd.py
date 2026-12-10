@@ -1,0 +1,15 @@
+import unittest,datetime as dt,importlib.util,pathlib
+spec=importlib.util.spec_from_file_location("cfbd",pathlib.Path(__file__).with_name("ncaa-cfbd.py"));M=importlib.util.module_from_spec(spec);spec.loader.exec_module(M)
+class TestCFBD(unittest.TestCase):
+ def test_derived_only_and_identity(self):
+  now=dt.datetime(2026,12,10,tzinfo=M.UTC);games=[];adv=[];sdv={"version":"ncaa-sdv-v1","season":2026,"generatedAt":now.isoformat(),"games":{}}
+  for team in [1,2]:
+   for i in range(4):
+    gid=team*100+i;other=team*1000+i;k=(now-dt.timedelta(days=2+i)).isoformat()
+    games.append(dict(id=gid,season=2026,seasonType="regular",week=i+1,awayId=team,homeId=other,awayTeam=str(team),homeTeam=str(other),startDate=k,completed=True,awayPoints=20,homePoints=10))
+    sdv["games"][str(gid)]=dict(kickoff=k,awayId=str(team),homeId=str(other),scores=[20,10])
+    o=dict(plays=50,ppa=.3 if team==1 else -.2,successRate=.5 if team==1 else .4);d=dict(plays=50,ppa=0,successRate=.45)
+    for a,b,x,y in [(team,other,o,d),(other,team,d,o)]:adv.append(dict(gameId=gid,season=2026,seasonType="regular",week=i+1,team=str(a),opponent=str(b),offense=x,defense=y))
+  games.append(dict(id=999,season=2026,awayId=1,homeId=2,startDate=(now+dt.timedelta(days=2)).isoformat(),completed=False))
+  f,c=M.derive(games,adv,sdv,2026,now);self.assertEqual(c["matchedFinals"],8);self.assertGreater(f["999"]["edge"],0);self.assertNotIn("ppa",f["999"]);self.assertEqual(M.derive(games,adv,{**sdv,"games":{}},2026,now)[0],{})
+if __name__=="__main__":unittest.main()
