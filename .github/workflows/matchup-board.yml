@@ -50,6 +50,7 @@ jobs:
         continue-on-error: true
         run: node scripts/nfl-tactical-refresh.cjs
         env:
+          NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
           NFL_FULL_ROUTE_URL: ${{ secrets.NFL_FULL_ROUTE_URL }}
           NFL_FULL_ROUTE_TOKEN: ${{ secrets.NFL_FULL_ROUTE_TOKEN }}
       - run: node scripts/matchup-board.cjs
