@@ -37,28 +37,30 @@ def read_json(url):
         data=response.read(4_000_001)
     if len(data)>4_000_000:raise ValueError("JSON source too large")
     return json.loads(data)
-def normalize_ngs_week(payload,teams,season,week):
+def normalize_ngs_week(payload,teams,season,week,stat='rushing'):
     if not isinstance(payload,dict) or payload.get('season')!=season or payload.get('seasonType')!='REG' or payload.get('week')!=week:return []
     mapping=defaultdict(set)
     for t in teams:
         if t.get('season')==season and t.get('teamId') and t.get('abbr'):mapping[str(t['teamId'])].add(team(t['abbr']))
     rows=[]
     fields={'rushAttempts':'rush_attempts','rushYards':'rush_yards','expectedRushYards':'expected_rush_yards','rushYardsOverExpected':'rush_yards_over_expected','percentAttemptsGteEightDefenders':'percent_attempts_gte_eight_defenders','avgTimeToLos':'avg_time_to_los'}
+    if stat=='receiving':fields={'targets':'targets','receptions':'receptions','yards':'yards','avgCushion':'avg_cushion','avgSeparation':'avg_separation','avgIntendedAirYards':'avg_intended_air_yards','avgYAC':'avg_yac','avgExpectedYAC':'avg_expected_yac','avgYACAboveExpectation':'avg_yac_above_expectation'}
+    elif stat!='rushing':return []
     for x in payload.get('stats',[]):
         p=x.get('player') or {};tid=str(x.get('teamId') or '')
         if p.get('season')!=season or p.get('seasonType')!='REG' or p.get('week')!=week or str(p.get('currentTeamId'))!=tid or len(mapping[tid])!=1 or not p.get('gsisId'):continue
         r={'season':season,'season_type':'REG','week':week,'team_abbr':next(iter(mapping[tid])),'player_gsis_id':p['gsisId'],'ngs_source':'NFL NGS via SportsDataverse (CC BY 4.0 for SportsDataverse data)'}
         r.update({dest:number(x.get(src)) for src,dest in fields.items()})
-        if (r['rush_attempts'] or 0)>0:rows.append(r)
+        if (r.get('rush_attempts' if stat=='rushing' else 'targets') or 0)>0:rows.append(r)
     return rows
-def ngs_archive(season,weeks,fetch=read_json):
+def ngs_archive(season,weeks,fetch=read_json,stat='rushing'):
     teams=fetch(NGS_RAW+f'teams/json/{season}.json')
     if not isinstance(teams,list):raise ValueError("invalid team directory")
     rows=[];missing=[]
     for week in sorted(set(weeks)):
         if not 1<=week<=18:continue
         try:
-            data=normalize_ngs_week(fetch(NGS_RAW+f'statboard/rushing/{season}/REG_{week}.json'),teams,season,week)
+            data=normalize_ngs_week(fetch(NGS_RAW+f'statboard/{stat}/{season}/REG_{week}.json'),teams,season,week,stat)
             if data:rows.extend(data)
             else:missing.append(week)
         except Exception:missing.append(week)
@@ -202,6 +204,14 @@ def main():
         except Exception as e:
             sources['NFL NGS via SportsDataverse']={'url':NGS_RAW,'state':'unavailable','reason':str(e)[:160]}
     ngs=[r for r in ngs if number(r.get('season'))==season and r.get('season_type')=='REG' and (number(r.get('week')) or 0)>0]
+    days={g['day'] for f in payload['fixtures'] for side in ('away','home') for g in f['history'][side]}
+    weeks={int(w) for r in pbp if r.get('game_date') in days and r.get('season_type')=='REG' and (w:=number(r.get('week'))) is not None and w.is_integer() and 1<=w<=18}
+    receiving=[]
+    try:
+        receiving,missing=ngs_archive(season,weeks,stat='receiving')
+        sources['NFL NGS receiving via SportsDataverse']={'url':NGS_RAW,'state':'available' if receiving else 'empty','rows':len(receiving),'missingWeeks':missing,'attribution':'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; NFL NGS source rights retained'}
+    except Exception as e:
+        sources['NFL NGS receiving via SportsDataverse']={'url':NGS_RAW,'state':'unavailable','reason':str(e)[:160]}
     # Optional authorized, dated team-level export; no scraping past access controls.
     import os
     scheme_export=None
@@ -216,6 +226,6 @@ def main():
             scheme_export=None
             sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':str(e)[:120]}
     else:sources['NFL Trends / ESPN scheme snapshot']={'state':'unavailable','reason':'No authorized dated export configured'}
-    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export)
+    tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export,receiving)
     json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0; SportsDataverse CC BY 4.0 for its data; NFL NGS source rights retained"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()
