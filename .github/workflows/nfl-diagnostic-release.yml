@@ -21,6 +21,7 @@ jobs:
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       CLOUDFLARE_ACCOUNT_ID_VAR: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CF_ACCOUNT_ID_VAR: ${{ vars.CF_ACCOUNT_ID }}
+      CLOUDFLARE_AI_GATEWAY_URL: ${{ vars.CLOUDFLARE_AI_GATEWAY_URL || secrets.CLOUDFLARE_AI_GATEWAY_URL }}
       CLOUDFLARE_AI_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_AI_GATEWAY_TOKEN }}
       NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
       PREDICTIONS_WRITE_TOKEN: ${{ secrets.PREDICTIONS_WRITE_TOKEN }}
@@ -30,6 +31,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --test worker/nfl-api-sports-diagnostic.test.mjs
+      - name: Check existing gateway credential scope without deploying
+        run: node scripts/cloudflare-gateway-token-audit.mjs
       - name: Check deployment authorization and production binding metadata (read only)
         run: |
           node --input-type=module <<'JS'
