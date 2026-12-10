@@ -353,6 +353,29 @@ def scheme_summary(rows):
             out[key]={'n':known,'total':len(rows),'counts':dict(sorted(counts.items()))}
     return out
 
+def historical_scheme_context(rows,current_qbs,source_season):
+    """Prior-season QB-specific production only, never current scheme exposure."""
+    groups=defaultdict(list)
+    for r in rows:
+        if r['qb'] in current_qbs:groups[r['qb']].append(r)
+    out={}
+    for pid,v in groups.items():
+        if len(v)<40 or len({x['game'] for x in v})<3:continue
+        kinds={}
+        for key in ('shell','manZone'):
+            bins=defaultdict(list)
+            for x in v:
+                if x[key] is not None:bins[x[key]].append(x)
+            cells={}
+            for k,rr in sorted(bins.items()):
+                if len(rr)<20 or len({x['game'] for x in rr})<3:continue
+                ys=[x['yards'] for x in rr if x['yards'] is not None];cs=[x['complete'] for x in rr if x['complete'] is not None]
+                if len(ys)!=len(rr) or len(cs)!=len(rr):continue
+                cells[k]={'n':len(rr),'games':len({x['game'] for x in rr}),'yardsPerPassOpportunity':mean(ys),'completionsPerPassOpportunity':mean(cs)}
+            if cells:kinds[key]=cells
+        if kinds:out[pid]={'season':source_season,'currentSeason':False,'source':'FTN participation via nflverse','scope':'Same QB prior-season outcomes; personnel and scheme may have changed; not used for scoring','splits':kinds}
+    return out
+
 def scheme_signals(own,opponent):
     """Reweight production per pass opportunity using a single charted contrast.
     Receiver yields include zero for other targets and sacks, avoiding target-share double counting.
@@ -617,6 +640,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
     oldby=defaultdict(list)
     for r in old_pbp:
         if valid(r):oldby[team(r.get('defteam'))].append(r)
+    prior_scheme=scheme_plays([r for r in old_pbp if str(r.get('season'))==str(season-1) and r.get('season_type')=='REG'],oldchart,ids) if oldchart else []
     result={}
     for f in fixtures:
         out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={};scheme_own={};scheme_against={}
@@ -658,6 +682,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             scheme_own[side]=scheme_plays(own,part,ids)
             scheme_against[side]=scheme_plays(against,part,ids)
             out[side]['chartedSchemeSummary']=scheme_summary(scheme_against[side])
+            out[side]['priorQbSchemeContext']=historical_scheme_context(prior_scheme,{x['qb'] for x in scheme_own[side] if x['qb']},season-1) if not out[side]['chartedSchemeSummary'] else {}
             for pid,v in run_tackle_events(run_against[side],ids).items():
                 profiles.setdefault(pid,{}).update(v)
         for side,other in [('away','home'),('home','away')]:
