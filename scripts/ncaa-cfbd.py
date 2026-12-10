@@ -63,9 +63,10 @@ def derive(games,advanced,sdv,year,now):
         def get(x):
             n,p,s=x.get("plays"),x.get("ppa"),x.get("successRate")
             if isinstance(n,int) and not isinstance(n,bool) and 20<=n<=150 and finite(p) and abs(p)<=5 and finite(s) and 0<=s<=1:
-                rush=x.get("rushingPlays") or {}
-                rn,ly,st=rush.get("plays"),x.get("lineYards"),x.get("stuffRate")
-                line=(rn,ly,st) if isinstance(rn,int) and not isinstance(rn,bool) and 10<=rn<=n and finite(ly) and -5<=ly<=10 and finite(st) and 0<=st<=1 else None
+                ly,st=x.get("lineYards"),x.get("stuffRate")
+                # The advanced endpoint does not expose matching rush counts.
+                # Equal-weight game rates, not fabricated per-rush denominators.
+                line=(ly,st) if finite(ly) and -5<=ly<=10 and finite(st) and 0<=st<=1 else None
                 return (n,p,s,line)
         x,y=get(o),get(d)
         if not x or not y:continue
@@ -89,9 +90,9 @@ def derive(games,advanced,sdv,year,now):
             if min(sum(x[2][0] for x in xs),sum(x[3][0] for x in xs))<100:return None
             line_rows=[x for x in xs if x[2][3] and x[3][3]]
             line=None
-            if len(line_rows)>=3 and min(sum(x[j][3][0] for x in line_rows) for j in (2,3))>=40:
-                def rate(j,k):return sum(x[j][3][0]*x[j][3][k] for x in line_rows)/sum(x[j][3][0] for x in line_rows)
-                line=(rate(2,1),rate(3,1),rate(2,2),rate(3,2))
+            if len(line_rows)>=3:
+                def rate(j,k):return sum(x[j][3][k] for x in line_rows)/len(line_rows)
+                line=(rate(2,0),rate(3,0),rate(2,1),rate(3,1))
             return (len(xs),[x[1] for x in xs],avg(2,1),avg(3,1),avg(2,2),avg(3,2),line)
         x,y=profile(a),profile(h)
         if not x or not y:continue
