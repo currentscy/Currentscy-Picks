@@ -75,7 +75,7 @@ test('Phase 10 closes the NFL defensive feedback loop from archived forecast to 
 test('NFL offense phase 1 learns workload and game script independently from real-stat settlement records',()=>{
  const p={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:[10,10,10,10,10,6,6,6,6,6],opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true,margin:-10}};
  const start=A.tacticalWeightSnapshot({},p.metric,false,now,true);
- assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1,offensiveQbEfficiencyTrial:1,offensiveRbEfficiencyTrial:1,offensiveWrEfficiencyTrial:1,offensiveWrShareTrial:1,offensiveTeEfficiencyTrial:1,offensiveTeShareTrial:1,offensiveTeParticipationTrial:1,offensiveTeHistoricalRoleTrial:1});
+ assert.deepEqual(start.weights,{offensiveWorkloadTrial:1,offensiveScriptTrial:1,offensiveQbEfficiencyTrial:1,offensiveRbEfficiencyTrial:1,offensiveWrEfficiencyTrial:1,offensiveWrShareTrial:1,offensiveTeEfficiencyTrial:1,offensiveTeShareTrial:1,offensiveTeParticipationTrial:1,offensiveTeHistoricalRoleTrial:1,offensiveLinePassTrial:1,offensiveLineRunTrial:1});
  const rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
  const first=A.archive('nfl',g,rank(start),now),leg=first.legs[0],later=Date.parse(g.date)+4*3600000;
  assert.ok(leg.offensiveWorkloadTrial.active);assert.ok(leg.offensiveScriptTrial.active);
@@ -189,4 +189,26 @@ test('hybrid TE prior role is bounded, discounted and learns from verified resul
  const later=Date.parse(g.date)+4*3600000,result=actual=>({id:board.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
  const snapshot=actual=>A.tacticalWeightSnapshot({[field]:A.coverageTrialReport([board],[result(actual)],later,field)},p.metric,false,later,true),up=snapshot(trial.combinedMean),down=snapshot(trial.withoutMean);
  assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);assert.ok(rank(down).legs[0].context.projectedMean<leg.context.projectedMean);assert.equal(up.weights.offensiveTeParticipationTrial,1);
+});
+
+test('phase 6 projects five distinct line roles and learns pass/run associations separately',()=>{
+ const F=require('./defender-matchups.cjs'),slots=['LT','LG','C','RG','RT'],depth=slots.map((slot,i)=>({slot,id:String(i+1),name:'Lineman '+i,rank:1})),at=new Date(now).toISOString();
+ const games=Array.from({length:5},(_,i)=>({gameId:'line'+i,shares:Object.fromEntries(depth.map(x=>[x.id,i<2?.95:.4])),passN:40,nonSackN:i<2?39:30,runN:20,runYards:i<2?120:60}));
+ const evidence={observedAt:at,own:{offensiveLine:{games,source:'PFR snap counts, nflverse PBP and FTN weekly charting'}}},own={reported:true,statusFetchedAt:at,defensiveDepth:depth,players:[]};
+ const line=F.offensiveLine(own,evidence,now,g.date);assert.equal(line.status,'projected_five');assert.equal(line.projected.length,5);
+ assert.equal(F.offensiveLine({...own,players:[{id:'1',status:'Questionable'}]},evidence,now,g.date).status,'unresolved_line');
+ assert.equal(F.offensiveLine({...own,defensiveDepth:depth.slice(1)},evidence,now,g.date).status,'unresolved_line');
+ assert.equal(F.offensiveLine({...own,defensiveDepth:depth.map((x,i)=>i===1?{...x,id:'1'}:x)},evidence,now,g.date).status,'unresolved_line');
+ const replacement=F.offensiveLine({...own,players:[{id:'1',status:'Out'}],defensiveDepth:[...depth,{slot:'LT',id:'6',name:'Backup',rank:2}]},evidence,now,g.date);assert.equal(replacement.changes[0].replacement,'6');
+ assert.equal(F.offensiveLine(own,evidence,now+2*3600000,g.date),null);
+ const p={gameId:g.id,playerId:'qb',teamId:'1',name:'QB',position:'QB',metric:'passYds',threshold:180,direction:'over',label:'180+ passing yards',hit:10,sample:10,recentHit:5,recentSample:5,offensiveLine:line,matchupInputs:{values:Array(10).fill(250),workloads:Array(10).fill(30),opponentAllowed:250,opponentBaseline:250,opponentGames:10,available:true,margin:0}};
+ const form=P.offensiveLineForm(p,'nfl');assert.ok(form.nominal>0);assert.equal(form.field,'offensiveLinePassTrial');
+ assert.equal(P.offensiveLineForm({...p,offensiveLine:replacement},'nfl'),null);assert.equal(P.offensiveLineForm(p,'nba'),null);
+ assert.equal(P.offensiveLineForm({...p,position:'WR',metric:'recYds'},'nfl').field,'offensiveLinePassTrial');
+ assert.equal(P.offensiveLineForm({...p,position:'RB',metric:'rushYds'},'nfl').field,'offensiveLineRunTrial');
+ const field=form.field,initial=A.tacticalWeightSnapshot({},p.metric,false,now,true),rank=s=>P.rank({sport:'nfl',gameId:g.id,candidates:[{...p,offensiveWeights:s.weights,offensiveWeightEvidence:s.evidence}]});
+ const board=A.archive('nfl',g,rank(initial),now),leg=board.legs[0],trial=leg[field];assert.ok(trial.active);assert.ok(trial.combinedMean>trial.withoutMean);
+ const later=Date.parse(g.date)+4*3600000,result=actual=>({id:board.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:[{key:leg.key,status:'hit',actual,marketSettlement:false}]});
+ const snapshot=actual=>A.tacticalWeightSnapshot({[field]:A.coverageTrialReport([board],[result(actual)],later,field)},p.metric,false,later,true),up=snapshot(trial.combinedMean),down=snapshot(trial.withoutMean);
+ assert.ok(up.weights[field]>1);assert.ok(down.weights[field]<1);assert.ok(rank(up).legs[0].context.projectedMean>leg.context.projectedMean);assert.ok(rank(down).legs[0].context.projectedMean<leg.context.projectedMean);assert.equal(up.weights.offensiveLineRunTrial,1);
 });
