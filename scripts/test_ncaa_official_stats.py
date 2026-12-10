@@ -27,3 +27,18 @@ class TestUnmapped(unittest.TestCase):
   self.assertIsNone(g["200"]["sides"]["home"]["ncaaTeamId"])
   g,c=M.compile_stats(s,[dict(x,espn_game_id=None) for x in l],[],[],[],2026,now)
   self.assertIn("ncaa:100",g)
+
+
+class TestReciprocalIdentity(unittest.TestCase):
+ def test_mapped_reciprocal_score_join_with_different_display_labels(self):
+  now=dt.datetime(2026,12,10,tzinfo=M.UTC)
+  common=dict(contest_id="100",espn_game_id="200",season=2026)
+  s=[dict(common,team_id="a",opponent_id="b",team_name="Alpha College",date="12/01/2026",outcome="W",team_score=20,opponent_score=10),dict(common,team_id="b",opponent_id="a",team_name="Beta College",date="12/01/2026",outcome="L",team_score=10,opponent_score=20)]
+  l=[dict(common,home_away="away",team="Alpha",final=20),dict(common,home_away="home",team="Beta",final=10)]
+  g,c=M.compile_stats(s,l,[],[],[],2026,now)
+  self.assertEqual(g["200"]["sides"]["away"]["ncaaTeamId"],"a")
+  self.assertEqual(g["200"]["sides"]["home"]["ncaaTeamId"],"b")
+  self.assertEqual(c["identityDiagnostics"]["reciprocalScoreIdentity"],1)
+  self.assertFalse(M.compile_stats([s[0],dict(s[1],opponent_id="wrong")],l,[],[],[],2026,now)[0])
+  self.assertFalse(M.compile_stats(s,[dict(l[0],final=21),l[1]],[],[],[],2026,now)[0])
+  self.assertFalse(M.compile_stats(s[:1],l,[],[],[],2026,now)[0])
