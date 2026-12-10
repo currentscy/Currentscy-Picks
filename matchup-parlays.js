@@ -9,7 +9,7 @@ function evaluate(p,sport){
  const values=x.values.slice(0,10),work=x.workloads.slice(0,10),w=mean(work);if(w<=0||mean(values)<=0)return null;
  const recentWork=mean(work.slice(0,5)),workRatio=recentWork/w,opRatio=x.opponentAllowed/x.opponentBaseline;
  // Conservative bounded production adjustments, using a two-team historical positional baseline, not a league-wide or individual defender grade.
- const opponent=clamp((opRatio-1)*.35,-.10,.10),workload=clamp((workRatio-1)*.4,-.08,.08);
+ const opponent=clamp((opRatio-1)*.35,-.10,.10),nominalWorkload=clamp((workRatio-1)*.4,-.08,.08);
  let script=0,scriptText='Game script not quantified';
  if(finite(x.margin)){
   const big=sport==='nfl'?7:10;
@@ -21,15 +21,24 @@ function evaluate(p,sport){
   }else if(sport==='nba'&&Math.abs(x.margin)>=big){script=-.035;scriptText='Projected wide margin may reduce starter minutes'}
   else scriptText='Projected close game; no script adjustment';
  }
+ const nominalScript=script,offenseWeights=sport==='nfl'?p.offensiveWeights||{}:{},offenseWeight=key=>clamp(finite(offenseWeights[key])?offenseWeights[key]:1,.25,1.75),workload=clamp(nominalWorkload*offenseWeight('offensiveWorkloadTrial'),-.12,.12);
+ script=clamp(nominalScript*offenseWeight('offensiveScriptTrial'),-.10,.10);
  const baselineMultiplier=1+opponent+workload+script,baselineMean=mean(values)*baselineMultiplier;
  const adaptive=adaptiveTactics(p,sport,{opponent,workload,script,projectedMean:baselineMean}),coachingAdjustment=adaptive.trials.coachingTrial?.contribution||0;
  const multiplier=baselineMultiplier+adaptive.adjustment,hit=v=>direction==='under'?v<line:v>=line,adjusted=values.map(v=>v*multiplier);
+ // Compare each offensive factor with its removal while recomputing the existing defensive interaction.
+ const offensiveTrials={};
+ if(sport==='nfl')for(const [field,nominal,applied,policy] of [['offensiveWorkloadTrial',nominalWorkload,workload,'nfl-offensive-workload-v1'],['offensiveScriptTrial',nominalScript,script,'nfl-offensive-script-v1']]){
+  if(!nominal)continue;
+  const w=field==='offensiveWorkloadTrial'?0:workload,s=field==='offensiveScriptTrial'?0:script,base=1+opponent+w+s,without=adaptiveTactics(p,sport,{opponent,workload:w,script:s,projectedMean:mean(values)*base}),withoutMean=mean(values)*(base+without.adjustment),combinedMean=mean(adjusted);
+  offensiveTrials[field]={policy,status:'paired_active',active:true,weight:offenseWeight(field),nominalAdjustment:nominal,adjustment:applied,baselineMean:withoutMean,trialMean:combinedMean,appliedMean:combinedMean,combinedMean,withoutMean,assumption:'Observed volume trend or projected game script; leave-one-factor-out with defensive interaction recomputed'};
+ }
  const hits=values.filter(hit).length,recent=values.slice(0,5).filter(hit).length,adjHits=adjusted.filter(hit).length,adjRecent=adjusted.slice(0,5).filter(hit).length;
  const favorable=sign*(opponent+workload+script+adaptive.adjustment),rate=shrink(adjHits,values.length),recentRate=shrink(adjRecent,5);
  // Weighted likelihood evidence, not a calibrated win probability. Market data is deliberately absent.
  const score=clamp(.65*rate+.25*recentRate+.10*shrink(hits,values.length)+clamp(favorable*.30,-.04,.04),0,1);
  if(hits/values.length<.70||recent<3||adjHits/values.length<.70||score<.68||favorable<-.09)return null;
- return {score,adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),baselineMean,coachingAdjustment,tacticalAdjustment:adaptive.adjustment,tacticalTrials:adaptive.trials,coachingTrial:adaptive.trials.coachingTrial||null,opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
+ return {score,adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),baselineMean,coachingAdjustment,tacticalAdjustment:adaptive.adjustment,tacticalTrials:adaptive.trials,offensiveTrials,coachingTrial:adaptive.trials.coachingTrial||null,opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
 }
 // Prospective research only: compare role-candidate coverage with the receiver's
 // observed per-target efficiency. Blend with (rather than add to) the existing
@@ -244,6 +253,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
 }
 function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
+ if(p.context?.offensiveTrials&&Object.keys(p.context.offensiveTrials).length)out.push('Adaptive offensive volume / game script: '+Object.entries(p.context.offensiveTrials).map(([k,v])=>(k==='offensiveWorkloadTrial'?'workload':'script')+' weight '+v.weight.toFixed(3)).join('; '));
  if(p.context?.tacticalAdjustment)out.push('Combined adaptive tactical adjustment: '+(100*p.context.tacticalAdjustment).toFixed(2)+' percentage points of production multiplier; correlated signals capped');
  if(p.context){const c=p.context,sg=p.direction==='under'?-1:1;out.push('Context-adjusted production: '+f(c.projectedMean)+' · '+c.adjustedHits+'/'+c.sample+' historical outcomes still meet this line after adjustments');out.push('Opponent positional production vs two-team sample: '+(100*(c.opRatio-1)).toFixed(0)+'% · '+(sg*c.opponent>0?'supports this direction':sg*c.opponent<0?'works against this direction':'neutral'));out.push('Recent workload vs sample: '+(100*(c.workRatio-1)).toFixed(0)+'% · '+c.scriptText);}
  if(p.receivingTracking?.metrics){const v=p.receivingTracking.metrics,labels={cushion:'cushion',separation:'separation',targetDepth:'target depth',yac:'YAC',expectedYac:'expected YAC',yacAboveExpected:'YAC above expected'};const stats=Object.entries(labels).filter(([k])=>finite(v[k]?.value)).map(([k,l])=>l+' '+f(v[k].value)+' yd ('+v[k].n+' '+v[k].denominator+')');if(stats.length)out.push('NGS receiver tracking (qualified weekly samples; not assigned coverage): '+stats.join('; '))}
