@@ -142,3 +142,19 @@ class TestFrontProfiles(unittest.TestCase):
     y=M.front_profiles([d,dict(d,def_pressures='4')],[snap],players,{'g1'},{'g1'},'BAL')['1']
     self.assertIsNone(y['pressures'])
     self.assertEqual(y['rushGames'],0)
+
+
+class TestLinePresence(unittest.TestCase):
+ def test_presence_requires_full_lineup_and_multiple_games(self):
+    common=['00-'+str(i).zfill(7) for i in range(1,11)]
+    a='00-0000011';b='00-0000012'
+    rows=[];part={}
+    for g in range(3):
+        for i in range(20):
+            on=i<10
+            rows.append(dict(game_id=str(g),play_id=str(i),play_type='pass',pass_attempt='1',sack='0'))
+            part[(str(g),float(i))]={'offense_players':';'.join(common+[a if on else b]),'was_pressure':'1' if on else '0'}
+    x=M.line_presence(rows,part,{a:('1','A'),b:('2','B')},'offense')['1']
+    self.assertEqual(x['onN'],30);self.assertEqual(x['offN'],30)
+    self.assertEqual(x['onPressureRate'],1);self.assertEqual(x['offPressureRate'],0)
+    self.assertEqual(M.line_presence(rows,{}, {a:('1','A')},'offense'),{})
