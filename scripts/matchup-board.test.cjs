@@ -30,12 +30,21 @@ test('rolling NFL tactical evidence rejects stale, mismatched and post-kickoff o
 });
 
 
-test('Phase 8 coaching challenger is independent, sample gated and archived',()=>{
+test('Phase 8 coaching evidence actively adjusts ranking, is sample gated and archived',()=>{
  const base={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(80),workloads:Array(10).fill(8),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true}};
  const signal={defense:{games:4,halftime:{recYds:{before:10,after:5,games:4,matchedN:40},epa:{before:.3,after:-.1,games:4,matchedN:40}}},evidenceObservedAt:new Date(now-3600000).toISOString()};
  const a=P.rank({sport:'nfl',gameId:g.id,candidates:[base]}),b=P.rank({sport:'nfl',gameId:g.id,candidates:[{...base,coachingSignal:signal}]});
- assert.equal(a.legs[0].confidence,b.legs[0].confidence);assert.equal(b.legs[0].coachingTrial.active,false);assert.ok(b.legs[0].coachingTrial.trialMean<b.legs[0].coachingTrial.baselineMean);
+ assert.ok(b.legs[0].confidence<a.legs[0].confidence);assert.equal(b.legs[0].coachingTrial.active,true);assert.ok(b.legs[0].context.projectedMean<a.legs[0].context.projectedMean);assert.ok(Math.abs(b.legs[0].context.projectedMean-b.legs[0].coachingTrial.appliedMean)<1e-9);
+ const up={...signal,defense:{...signal.defense,halftime:{recYds:{before:5,after:10,games:4,matchedN:40}}}};
+ const stronger=P.rank({sport:'nfl',gameId:g.id,candidates:[{...base,coachingSignal:up,coachingWeight:1.5}]});
+ assert.ok(stronger.legs[0].confidence>a.legs[0].confidence);assert.ok(stronger.legs[0].context.projectedMean>a.legs[0].context.projectedMean);
+ const weaker=P.rank({sport:'nfl',gameId:g.id,candidates:[{...base,coachingSignal:signal,coachingWeight:.25}]});assert.ok(weaker.legs[0].context.projectedMean>b.legs[0].context.projectedMean);
  assert.equal(P.coachingTrial({...base,coachingSignal:{defense:{halftime:{recYds:{before:10,after:5,games:2,matchedN:40}}}}},'nfl',b.legs[0].context),null);
  const board=A.archive('nfl',g,b,now);assert.equal(board.legs[0].coachingTrial.policy,'coaching-adjustments-shadow-v1');
  assert.equal(board.legs[0].coachingEvidence.defense.games,4);
 });
+
+ test('Coaching weights adapt up or down without a promotion gate, default to one',()=>{
+ const report={policy:'coaching-adjustments-shadow-v1',generatedAt:new Date(now-1000).toISOString(),groups:{'priced|recYds':{games:1,gameWeightedDelta:-5,baselineMAE:10},'priced|receptions':{games:1,gameWeightedDelta:1,baselineMAE:2}}};
+ assert.ok(A.coachingWeight(report,'recYds',false,now)>1);assert.ok(A.coachingWeight(report,'receptions',false,now)<1);assert.equal(A.coachingWeight(report,'passYds',false,now),1);assert.equal(A.coachingWeight(report,'recYds',true,now),1);assert.equal(A.coachingWeight(report,'recYds',false,now-2000),1);
+ });
