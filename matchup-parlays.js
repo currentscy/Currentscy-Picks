@@ -154,7 +154,9 @@ function adaptiveTactics(p,sport,context){
   if(!t||!finite(t.baselineMean)||t.baselineMean<=0||!finite(t.trialMean))continue;
   const weight=clamp(finite(p.tacticalWeights?.[key])?p.tacticalWeights[key]:key==='coachingTrial'&&finite(p.coachingWeight)?p.coachingWeight:1,.25,1.75);
   const nominal=clamp((t.trialMean/t.baselineMean-1)*base,-.05,.05);
-  effects.push({key,t,weight,nominal,value:clamp(nominal*weight,-.05,.05)});
+  // Nominal evidence remains capped at 5 points; learning can strengthen or weaken it.
+  // The combined 8-point cap still applies to the published projection.
+  effects.push({key,t,weight,nominal,value:nominal*weight});
  }
  const divisor=Math.sqrt(Math.max(1,effects.length)),raw=effects.reduce((n,x)=>n+x.value/divisor,0),adjustment=clamp(raw,-.08,.08);
  for(const x of effects){
