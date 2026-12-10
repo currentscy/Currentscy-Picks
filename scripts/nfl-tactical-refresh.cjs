@@ -1,0 +1,62 @@
+/* Refresh research evidence independently of official daily publication.
+ * One rolling compact cache, no raw data, no Cloudflare calls, no pick writes.
+ */
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),E=require('../nfl-winner-evidence.js');
+const file=path.join(__dirname,'../research-ledger/matchup-decisions/nfl-tactical-current.json');
+const BASE='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',ts=Date.parse;
+const get=async u=>{const r=await fetch(BASE+u,{signal:AbortSignal.timeout(18000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('ESPN '+r.status);return r.json()};
+function load(){try{return JSON.parse(fs.readFileSync(file,'utf8'))}catch{return {games:{}}}}
+function valid(g,e,now=Date.now()){
+ const at=ts(e?.observedAt);
+ return E.valid(g,e,now)&&Number.isFinite(at)&&now-at<72*3600000&&e?.playerTactics?.away&&e?.playerTactics?.home;
+}
+const ymd=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
+function convert(e){return {id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors||[],state:e.status?.type?.state,completed:e.status?.type?.completed}}
+async function main(){
+ const now=Date.now(),old=load(),age=now-ts(old.generatedAt);
+ if(age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
+ const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0);
+ const upcoming=await get('scoreboard?dates='+ymd(now)+'-'+ymd(now+8*86400000)+'&limit=1000');
+ const games=(upcoming.events||[]).map(convert).filter(g=>E.sides(g)&&g.state==='pre'&&g.completed!==true&&ts(g.date)>now&&ts(g.date)<now+8*86400000);
+ if(!games.length){console.log('NFL research refresh: no upcoming fixtures');return}
+ const past=await get('scoreboard?dates='+ymd(now-70*86400000)+'-'+ymd(now)+'&limit=1000');
+ const history=(past.events||[]).map(convert).filter(g=>E.sides(g)&&g.completed===true&&ts(g.date)<now);
+ const cache=new Map();
+ async function summary(g){if(!cache.has(g.id))cache.set(g.id,get('summary?event='+encodeURIComponent(g.id)).catch(()=>null));return cache.get(g.id)}
+ const fixtures=[],meta={};
+ for(let i=0;i<games.length;i+=3)await Promise.all(games.slice(i,i+3).map(async g=>{
+  const j=await summary(g),c=j?.header?.competitions?.[0],s=E.sides(g);
+  if(!E.identity(g,j)||c.status?.type?.state!=='pre'||c.status?.type?.completed===true)return;
+  const historyBy={};
+  for(const side of ['away','home']){
+   const rows=history.filter(x=>x.competitors.some(y=>String(y.team?.id)===String(s[side].id))).sort((a,b)=>ts(b.date)-ts(a.date)).slice(0,5);
+   const verified=await Promise.all(rows.map(async x=>{
+    const h=await summary(x);if(!E.historical(x,h,s[side].id,Date.now(),ts(g.date)))return null;
+    const a=h.header.competitions[0].competitors.find(z=>z.homeAway==='away'),b=h.header.competitions[0].competitors.find(z=>z.homeAway==='home');
+    const as=E.sides(x);if(a?.score==null||b?.score==null||!Number.isFinite(Number(a.score))||!Number.isFinite(Number(b.score)))return null;
+    return {id:x.id,day:new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.date)),away:as.away.abbreviation,home:as.home.abbreviation,awayScore:Number(a.score),homeScore:Number(b.score)}
+   }));historyBy[side]=verified.filter(Boolean);
+  }
+  if(historyBy.away.length<3||historyBy.home.length<3)return;
+  fixtures.push({id:g.id,kickoff:g.date,away:s.away.abbreviation,home:s.home.abbreviation,history:historyBy});
+  meta[g.id]={gameId:g.id,kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id)};
+ }));
+ if(!fixtures.length)throw Error('No score-verified pregame tactical fixtures');
+ const result=JSON.parse(execFileSync('python3',[path.join(__dirname,'nfl-tactical-data.py')],{input:JSON.stringify({season,fixtures}),encoding:'utf8',timeout:360000,maxBuffer:24*1024*1024}));
+ const collected=ts(result.observedAt),end=Date.now(),out={};
+ if(!Number.isFinite(collected)||collected>end)throw Error('Invalid collector observation time');
+ let profiles=0,fixtureCount=0;
+ for(const g of games){
+  const t=result.playerTactics?.[g.id],m=meta[g.id];
+  if(m&&collected<ts(g.date)&&t?.away?.games>=3&&t?.home?.games>=3&&t.away.team===E.sides(g).away.abbreviation.replace(/^LAR$/,'LA').replace(/^WSH$/,'WAS').replace(/^JAC$/,'JAX')&&t.home.team===E.sides(g).home.abbreviation.replace(/^LAR$/,'LA').replace(/^WSH$/,'WAS').replace(/^JAC$/,'JAX')){
+   out[g.id]={...m,observedAt:result.observedAt,playerTactics:t};fixtureCount++;
+   for(const side of ['away','home'])profiles+=Object.keys(t[side].receivingTracking||{}).length;
+  }else if(valid(g,old.games?.[g.id],end))out[g.id]=old.games[g.id];
+ }
+ if(!fixtureCount||!profiles)throw Error('No newly collected qualified receiving tracking profiles; existing cache preserved');
+ const report={schemaVersion:1,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
+ console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
+}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={valid,load};
