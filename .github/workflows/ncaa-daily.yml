@@ -7,6 +7,8 @@ on:
       - 'ai-core/ncaa-offense.js'
       - 'scripts/ncaa-offense.test.cjs'
       - 'scripts/ncaa-qb-feedback*'
+      - 'scripts/settle-pick-audit.cjs'
+      - 'scripts/pick-audit.test.cjs'
       - 'scripts/ncaa-sportsdataverse.py'
       - 'scripts/ncaa-cfbd.py'
       - 'scripts/test_ncaa_cfbd.py'
@@ -42,7 +44,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test scripts/ncaa-daily.test.cjs scripts/ncaa-production-learning.test.cjs scripts/ncaa-offense.test.cjs scripts/ncaa-qb-feedback.test.cjs
+      - run: node --test scripts/ncaa-daily.test.cjs scripts/ncaa-production-learning.test.cjs scripts/ncaa-offense.test.cjs scripts/ncaa-qb-feedback.test.cjs scripts/pick-audit.test.cjs
       - run: python -m unittest discover -s scripts -p 'test_ncaa_sportsdataverse.py' -v
       - run: python -m pip install pyarrow==20.0.0
       - run: python -m unittest discover -s scripts -p 'test_ncaa_official_stats.py' -v
@@ -52,5 +54,6 @@ jobs:
       - run: python scripts/ncaa-cfbd.py
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+      - run: node scripts/settle-pick-audit.cjs --ncaa-only
       - run: node scripts/ncaa-daily.cjs
       - run: python scripts/publish-research-ledger.py
