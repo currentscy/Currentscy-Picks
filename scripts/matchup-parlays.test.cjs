@@ -53,3 +53,15 @@ test('individual defender coverage changes only paired shadow, not live ranking 
  const unknown=candidate(4);unknown.defenderMatchup.alignment='unknown';assert.equal(P.coverageTrial(unknown,'nfl',original.context).status,'unavailable');
  assert.equal(P.coverageTrial(candidate(4),'nba',original.context),null);
 });
+
+
+test('compact QB target mix affects only shadow and requires real evidence',()=>{
+ const q={qbId:'qb',condition:'blitz',baselineShare:.2,matchupShare:.3,qbSample:100,opponentSample:80,targets:20,observedRate:.3,opponentRate:.6,highRelease:null,lowRelease:null,highTimingN:0,lowTimingN:0};
+ const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[base]}).legs[0];
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[{...base,qbMatchupSignal:q}]}).legs[0];
+ assert.equal(a.confidence,baseline.confidence);assert.equal(a.context.projectedMean,baseline.context.projectedMean);
+ assert.ok(a.qbTrial.trialMean>a.qbTrial.baselineMean);assert.equal(a.qbTrial.active,false);assert.equal(a.qbTrial.highRelease,null);
+ const b=P.qbTrial({...base,qbMatchupSignal:{...q,matchupShare:.1}},'nfl',baseline.context);assert.ok(b.trialMean<b.baselineMean);
+ assert.equal(P.qbTrial({...base,qbMatchupSignal:{...q,targets:1}},'nfl',baseline.context),null);
+ assert.equal(P.qbTrial({...base,qbMatchupSignal:q},'nba',baseline.context),null);
+});
