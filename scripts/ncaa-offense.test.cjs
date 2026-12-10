@@ -67,3 +67,14 @@ test('phase5 explicit ESPN receiver role conflicts fail closed',()=>{
  const s={boxscore:{players:[{team:{id:'a'},statistics:[{name:'receiving',athletes:[{athlete:{id:'x',position:{abbreviation:'WR'}}},{athlete:{id:'y',position:{abbreviation:'TE'}}}]}]}]},rosters:[{team:{id:'a'},roster:[{athlete:{id:'x'},position:{abbreviation:'TE'}}]}]};
  assert.deepEqual(O.receivingRoles(s,'a'),{x:'CONFLICT',y:'TE'});
 });
+
+
+test('phase6 paired line signals use one budget, exact marginal score, neutral missing short yardage',()=>{
+ const snap={version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games:Object.fromEntries(history.map(x=>[x.id,{kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams:Object.fromEntries(x.ids.map(id=>[id,{n:60,epa:0,success:30,passN:30,passEpa:0,rushN:30,rushEpa:0,sacks:id==='a'?1:id==='h'?5:3,rushYardsN:30,stuffedRush:id==='a'?2:id==='h'?10:6,shortRushN:4,shortRushSuccess:id==='a'?4:id==='h'?1:2,players:{}}]))}]))};
+ const out=O.apply(g,p,history,12,now,null,snap),l=out.ncaaOffense.offensiveLine;
+ assert.ok(l.active);assert.equal(l.terms.length,3);assert.ok(l.terms.every(v=>v.edge>0));
+ assert.ok(Math.abs(l.combinedExpected[0]-l.withoutExpected[0]-l.appliedAdjustment)<1e-9);
+ assert.ok(out.ncaaOffense.sportsdataverse.components.reduce((n,x)=>n+x.share,0)<=.35+1e-9);
+ for(const v of Object.values(snap.games))for(const t of Object.values(v.teams))delete t.shortRushSuccess;
+ assert.ok(!O.profile(g,history,now,null,snap).sportsdataverse.lineTerms.some(x=>x.key==='shortRush'));
+});
