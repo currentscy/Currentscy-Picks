@@ -184,8 +184,25 @@ async function researchCheckpoints(now,charting){let published=0,graded=0;const 
  for(let i=0;i<due.length;i+=3)await Promise.all(due.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting,true);if(b&&V.researchValid(b,sport,g)&&!V.researchCheckpoints(read(file('research-predictions',sport,g.id),[]),sport,g).some(x=>x.researchStage===b.researchStage)){append(file('research-predictions',sport,g.id),b);published++}}catch(e){console.warn('Research checkpoint unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
  const boards=scan('research-predictions'),results=scan('research-results'),done=new Set(results.map(r=>r.id));for(const b of boards.filter(x=>x.legs?.length&&ts(x.kickoff)+3*3600000<now&&!done.has(x.id)).slice(0,120)){const j=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,j);if(r){append(file('research-results',b.sport,b.gameId),r);results.push(r);graded++}}
  write(path.join(DIR,'research-checkpoint-audit.json'),require('./parlay-audit-v448.cjs').researchReport(boards,results,Date.now()));console.log(JSON.stringify({researchPublished:published,researchGraded:graded,researchBoards:boards.length,researchResults:results.length}));}
+// Phase 9: settle due NFL boards before generating new predictions so fresh
+// game-level feedback can affect the next board in the same scheduled run.
+async function prepareNflFeedback(now,{scanRows=scan,fetchSummary=b=>get(BASE+routes.nfl+'/summary?event='+b.gameId),gradeBoard=grade,saveResult=(kind,b,r)=>append(file(kind,b.sport,b.gameId),r),refresh=refreshTacticalAudits}={}){
+ let graded=0;
+ for(const [boardKind,resultKind] of [['predictions','results'],['research-predictions','research-results']]){
+  const done=new Set(scanRows(resultKind).map(r=>r.id));
+  const due=scanRows(boardKind).filter(b=>b.sport==='nfl'&&b.legs?.length&&ts(b.kickoff)+3*3600000<now&&!done.has(b.id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,120);
+  for(const b of due){if(done.has(b.id))continue;const r=gradeBoard(b,await fetchSummary(b),now);if(r){saveResult(resultKind,b,r);done.add(b.id);graded++}}
+ }
+ await refresh(now);
+ return graded;
+}
+function refreshTacticalAudits(now=Date.now()){
+ const allBoards=[...scan('predictions'),...scan('research-predictions')],allResults=[...scan('results'),...scan('research-results')];
+ for(const [field,name] of Object.entries(TACTICAL_AUDITS))write(path.join(DIR,name+'.json'),coverageTrialReport(allBoards,allResults,now,field));
+}
 async function main(){
  let published=0,graded=0,reviews=0;const now=Date.now(),charting=await F.loadExact(now,id=>get(BASE+routes.nfl+'/summary?event='+encodeURIComponent(id))),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
+ graded+=await prepareNflFeedback(Date.now());
  for(const sport of Object.keys(routes)){const games=new Map();for(const day of [code(now),code(now+86400000)]){const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&ts(e.date)>now&&ts(e.date)<now+36*3600000)games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}
  const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b){append(file('predictions',sport,g.id),b);published++}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
  const boards=scan('predictions'),results=scan('results'),done=new Set(results.map(r=>r.id)),reviewed=new Set(scan('reviews').map(x=>x.id));
@@ -207,16 +224,7 @@ async function main(){
  const audit=require('./parlay-audit-v448.cjs').report(boards,results,settlements,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
  write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(boards,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
  await researchCheckpoints(now,charting);
- const allBoards=[...boards,...scan('research-predictions')],allResults=[...results,...scan('research-results')];
- write(path.join(DIR,'coverage-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now()));
- write(path.join(DIR,'qb-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'qbTrial'));
- write(path.join(DIR,'pocket-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'pocketTrial'));
- write(path.join(DIR,'run-defense-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'runTrial'));
- write(path.join(DIR,'coverage-scheme-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'schemeTrial'));
- write(path.join(DIR,'target-area-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'targetAreaTrial'));
- write(path.join(DIR,'defensive-personnel-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'personnelTrial'));
- write(path.join(DIR,'situational-defense-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'situationTrial'));
- write(path.join(DIR,'coaching-adjustments-shadow-audit.json'),coverageTrialReport(allBoards,allResults,Date.now(),'coachingTrial'));
+ refreshTacticalAudits();
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+module.exports={prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
