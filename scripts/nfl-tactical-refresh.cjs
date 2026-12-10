@@ -30,6 +30,23 @@ function gameScriptContext(fixture){
 }
 const ymd=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
 function convert(e){return {id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors||[],state:e.status?.type?.state,completed:e.status?.type?.completed}}
+// Private Worker returns only compact diagnostic metadata, never provider datasets.
+async function providerReadiness(season,now=Date.now(),fetcher=fetch){
+ const token=process.env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token)return {state:'not-configured',modelEffects:'none'};
+ try{
+  const r=await fetcher('https://currentscy-picks-api.johnnybawmie.workers.dev/internal/nfl-multi-provider-diagnostic',{method:'POST',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(65000)});
+  if(!r.ok)return {state:'unavailable',httpStatus:r.status,modelEffects:'none'};
+  const j=await r.json(),at=ts(j.checkedAt);
+  if(j.revision!=='nfl-multi-provider-v1'||j.season!==season||!Number.isFinite(at)||at<now-600000||at>Date.now()+10000)return {state:'unverified-response',modelEffects:'none'};
+  const states=['verified','unverified','missing-secret','authorization-blocked','scope-or-plan-restricted','rate-limited','provider-error','network-or-timeout','invalid-json','invalid-schema','invalid-status-schema','plan-restricted','upstream-http-error','empty','payload-received','nonempty-payload','quota-exhausted','season-not-confirmed','no-matching-games'];
+  const safe=x=>states.includes(x)?x:'unverified';
+  const providers=Object.fromEntries(['apiSports','bigBalls','statyx'].map(n=>[n,{authorization:safe(j.providers?.[n]?.authorization)}]));
+  const counts=j.crossSource?.bigBallsVsESPN;
+  const crossCheck=counts&&['matched','conflicts','unmatched'].every(k=>Number.isInteger(counts[k])&&counts[k]>=0&&counts[k]<1000)?{matched:counts.matched,conflicts:counts.conflicts,unmatched:counts.unmatched}:null;
+  return {state:'diagnostic-received',checkedAt:new Date(at).toISOString(),providers,crossCheck,modelEffects:'none'};
+ }catch{return {state:'unavailable',modelEffects:'none'}}
+}
 async function main(){
  const now=Date.now(),old=load(),age=now-ts(old.generatedAt);
  const routeConfigured=!!(process.env.NFL_FULL_ROUTE_EXPORT||process.env.NFL_FULL_ROUTE_URL&&process.env.NFL_FULL_ROUTE_TOKEN);
@@ -79,9 +96,10 @@ async function main(){
  }
  if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
  if(!coachingTeams)console.warn('Phase 8 coaching evidence unavailable; no coaching effects emitted');
- const report={schemaVersion:1,researchRevision:'phase8-score-context-v1',routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const multiProviderReadiness=await providerReadiness(season);
+ const report={multiProviderReadiness,schemaVersion:1,researchRevision:'phase8-score-context-v1',routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={valid,load,authorizedRouteReady,gameScriptContext};
+module.exports={valid,load,authorizedRouteReady,gameScriptContext,providerReadiness};
