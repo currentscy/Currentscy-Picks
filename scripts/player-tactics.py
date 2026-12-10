@@ -89,6 +89,53 @@ def splits(rows,chart,ids):
         if len(v)<8 or games<2:continue
         result[pid][role+':'+kind]={'n':len(v),'games':games,'yardsPerOpportunity':mean(ys) if len(ys)==len(v) else None,'epaPerOpportunity':mean(ep) if len(ep)>=8 else None,'epaN':len(ep),'completionRate':mean(cs) if len(cs)==len(v) and cs else None}
     return dict(result)
+def quarterback_situations(rows,chart,participation,ids,season):
+    """Observed passer-to-receiver tendencies, with measured timing kept separate.
+    Denominators are explicit; unknown pressure, timing and reads stay unknown.
+    """
+    buckets=defaultdict(list)
+    for r in rows:
+        if bit(r.get('pass_attempt'))!=1 or bit(r.get('sack'))==1:continue
+        q=r.get('passer_player_id')
+        if q not in ids:continue
+        key=(r.get('game_id'),num(r.get('play_id')))
+        f=chart.get(key) or {};p=participation.get(key) or {}
+        rec=r.get('receiver_player_id');receiver=ids.get(rec)
+        t=num(p.get('time_to_throw'));t=t if t is not None and 0<t<=15 else None
+        pressure=bit(p.get('was_pressure'));blitz=num(f.get('n_blitzers'))
+        air=num(r.get('air_yards'));comp=bit(r.get('complete_pass'))
+        yards=0 if comp==0 else num(r.get('receiving_yards')) if comp==1 else None
+        read=str(f.get('read_thrown') or '').upper()
+        if read in ('0.0','1.0','2.0'):read=read[0]
+        read=read if read in ('0','1','2','CHK','DES','SD') else None
+        down=num(r.get('down'));distance=num(r.get('ydstogo'));field=num(r.get('yardline_100'));margin=num(r.get('score_differential'))
+        kinds=['all']
+        if pressure is not None:kinds.append('pressured' if pressure else 'cleanPocket')
+        if blitz is not None and blitz>=0:kinds.append('blitz' if blitz>0 else 'noBlitz')
+        shell=str(p.get('defense_man_zone_type') or '').upper()
+        if shell in ('MAN','ZONE'):kinds.append(shell.lower())
+        if down in (1,2,3,4):kinds.append('down'+str(int(down)))
+        if down==3 and distance is not None:kinds.append('thirdLong' if distance>=7 else 'thirdShortMedium')
+        if field is not None and 0<field<=20:kinds.append('redZone')
+        if margin is not None:kinds.append('leading' if margin>0 else 'trailing' if margin<0 else 'tied')
+        for name,fieldname in [('playAction','is_play_action'),('screen','is_screen_pass'),('rpo','is_rpo')]:
+            if bit(f.get(fieldname))==1:kinds.append(name)
+        if t is not None:kinds.append('quickRelease' if t<=2.5 else 'extendedRelease')
+        if pressure is not None and blitz is not None and blitz>=0:kinds.append(('pressured' if pressure else 'cleanPocket')+('Blitz' if blitz>0 else 'NoBlitz'))
+        if read is not None:kinds.append('read:'+read)
+        for kind in kinds:buckets[(ids[q],kind)].append((r.get('game_id'),receiver,t,comp,yards,air,read,bool(rec and present(rec))))
+    def stats(v):
+        timing=[x[2] for x in v if x[2] is not None];comps=[x[3] for x in v if x[3] is not None];ys=[x[4] for x in v if x[4] is not None];air=[x[5] for x in v if x[5] is not None]
+        return {'attempts':len(v),'games':len(set(x[0] for x in v)),'timingN':len(timing),'avgTimeToThrow':mean(timing) if timing else None,'completionN':len(comps),'completionRate':mean(comps) if comps else None,'yardsN':len(ys),'yardsPerAttempt':mean(ys) if ys else None,'airYardsN':len(air),'avgAirYards':mean(air) if air else None}
+    out={}
+    for (qb,kind),v in sorted(buckets.items()):
+        if qb[0] not in out:out[qb[0]]={'name':qb[1],'season':season,'situations':{},'source':'nflverse PBP; FTN charted read/blitz via nflverse; participation timing/pressure when available'}
+        a=stats(v);targeted=sum(x[7] for x in v);known=sum(x[1] is not None for x in v);by=defaultdict(list)
+        for x in v:
+            if x[1] is not None:by[x[1]].append(x)
+        a.update({'targetedAttempts':targeted,'identifiedTargets':known,'readN':sum(x[6] is not None for x in v),'sampleAdequate':a['attempts']>=12 and a['games']>=3,'receivers':[{'id':k[0],'name':k[1],**stats(z),'targetShare':len(z)/targeted if targeted else None} for k,z in sorted(by.items(),key=lambda item:(-len(item[1]),item[0]))]})
+        out[qb[0]]['situations'][kind]=a
+    return out
 def coverage(rows,chart,season,source_season):
     # Only known, explicitly charted pass coverage. No inference from blitz, box or formation.
     counts=Counter();games=set()
@@ -218,6 +265,6 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             kickoff_day=str(f.get('kickoff') or '')[:10]
             bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
-            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'quarterbackSituations':quarterback_situations(own,chart,part,ids,season),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
         result[f['id']]=out
     return result
