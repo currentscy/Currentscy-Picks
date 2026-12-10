@@ -27,7 +27,12 @@ jobs:
           }
           for name,(path,fields) in sources.items():
               try:
-                  rows=list(m['read'](m['BASE']+path))
+                  try:
+                      rows=list(m['read'](m['BASE']+path))
+                  except Exception:
+                      if name!='NGS rushing':raise
+                      path=f'nextgen_stats/ngs_{season}_rushing.csv'
+                      rows=list(m['read'](m['BASE']+path))
                   current=[r for r in rows if m['number'](r.get('season'))==season and (m['number'](r.get('week')) or 0)>0 and (r.get('season_type') or r.get('game_type'))=='REG']
                   counts={k:sum(m['number'](r.get(k)) is not None for r in current) for k in fields if k not in ('game_id','pfr_player_id','player_gsis_id','team_abbr','season_type')}
                   print(json.dumps({'source':name,'season':season,'status':'schema_present' if rows and set(fields)<=set(rows[0]) else 'missing_fields','missingFields':[k for k in fields if not rows or k not in rows[0]],'regularSeasonRows':len(current),'lastWeek':max((m['number'](r.get('week')) or 0 for r in current),default=None),'numericFieldCounts':counts}))
