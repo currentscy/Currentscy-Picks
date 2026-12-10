@@ -31,3 +31,31 @@ jobs:
         run: |
           grep -q 'main = "worker/index.js"' wrangler.toml
           grep -q 'binding = "PREDICTIONS_DB"' wrangler.toml
+      - name: Test NFL API-Sports diagnostic without consuming quota
+        run: node --test worker/nfl-api-sports-diagnostic.test.mjs
+      - name: Verify existing NFL credential (sanitized status only)
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
+          PREDICTIONS_WRITE_TOKEN: ${{ secrets.PREDICTIONS_WRITE_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          import {diagnoseNFL} from './worker/nfl-api-sports-diagnostic.mjs';
+          const token=process.env.NFL_DIAGNOSTIC_TOKEN||process.env.PREDICTIONS_WRITE_TOKEN;
+          let report=null,source=null;
+          if(token){
+            try{
+              const r=await fetch('https://currentscy-picks-api.johnnybawmie.workers.dev/internal/nfl-api-sports-diagnostic',{method:'POST',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(70000)});
+              if(r.ok){
+                const j=await r.json();
+                if(j.revision==='nfl-api-sports-diagnostic-v1'){report=j;source='deployed-worker'}
+              }
+              if(!report)console.log('Production diagnostic not verified; HTTP '+r.status);
+            }catch{console.log('Production diagnostic network failure')}
+          }
+          if(!report&&process.env.API_FOOTBALL_KEY){
+            report=await diagnoseNFL(process.env.API_FOOTBALL_KEY);source='github-actions-secret';
+          }
+          if(!report){console.log('LIVE CHECK BLOCKED: no accessible GitHub credential or authenticated deployed diagnostic');process.exit(0)}
+          console.log(JSON.stringify({source,authorization:report.authorization,season:report.season,currentSeasonDataVerified:report.currentSeasonDataVerified,checks:Object.fromEntries(Object.entries(report.checks||{}).map(([k,v])=>[k,v.state]))}));
+          JS
