@@ -31,3 +31,5 @@ test('soccer compares against draw without fabricating missing outcome',()=>{
  assert.equal(U.marketDisagreement(g,{winner:'Draw'},quote,'soccer',now).disagreement,false);
  assert.equal(U.marketDisagreement(g,p,{...quote,quotes:{away:quote.quotes.away,home:quote.quotes.home}},'soccer',now),null);
 });
+
+test('hybrid NFL upset uses the exact shared directional estimate with no extra tactical bonus',()=>{const q={...p,winner:'Beta',winnerId:String(g.competitors.find(x=>x.homeAway==='home').team.id),nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',factorCount:3,modelWin:.6,outcome:{away:.4,home:.6},factors:[{family:'pass',label:'Pass matchup',edge:-.8}]}};const a=U.candidate(g,q,m,'nfl',now);assert.ok(a);assert.equal(a.rankScore,a.modelEstimate);assert.equal(a.modelEstimate,.4);});

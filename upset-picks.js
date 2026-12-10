@@ -37,7 +37,7 @@ function candidate(g,p,market,sport,now){if(!eligible(g,now)||!p||!market)return
   if(ms!==side)return null;rank=p.rankScore;
  }else{
   if(soccer){if(!m||m.awayGames<8||m.homeGames<8||m.awayVenueGames<3||m.homeVenueGames<3||![m.awayWin,m.homeWin,m.draw,m.awayGames,m.homeGames,m.awayVenueGames,m.homeVenueGames].every(finite)||Math.abs(m.awayWin+m.homeWin+m.draw-1)>.01)return null;estimate=m[side+'Win']}
-  else if(sport==='nfl'&&p.nflIntelligence){if(p.nflIntelligence.factorCount<3||!ms||!finite(p.nflIntelligence.modelWin))return null;estimate=ms===side?p.nflIntelligence.modelWin:1-p.nflIntelligence.modelWin}
+  else if(sport==='nfl'&&p.nflIntelligence){const n=p.nflIntelligence;if(n.factorCount<3||!ms||!finite(n.modelWin))return null;if(n.tacticalPolicy==='nfl-hybrid-team-v1'){const o=n.outcome;if(!o||![o.away,o.home].every(x=>finite(x)&&x>=0&&x<=1)||Math.abs(o.away+o.home-1)>1e-9||Math.abs(o[ms]-n.modelWin)>1e-9)return null;estimate=o[side]}else estimate=ms===side?n.modelWin:1-n.modelWin}
   else if(finite(sim?.[side+'Win']))estimate=sim[side+'Win'];
   else if(ms&&finite(p.winProbability)&&p.historySample>=3)estimate=ms===side?p.winProbability:1-p.winProbability;
   if(!finite(estimate)||estimate< (soccer?.20:.25)||estimate>1||!signals.length)return null;

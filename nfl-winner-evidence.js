@@ -72,7 +72,26 @@ function factorFamilies(rows){
  const groups={};for(const x of rows||[]){if(!finite(x.edge)||!finite(x.sample)||x.sample<3)continue;const k=factorFamily(x.label),g=groups[k]??=[];if(!g.some(y=>y.label===x.label))g.push(x);}
  return Object.entries(groups).map(([family,items])=>{const weights=items.map(x=>x.provisional?.35:1),total=weights.reduce((s,x)=>s+x,0);return {family,label:'NFL '+family+' matchup',edge:items.reduce((s,x,i)=>s+x.edge*weights[i],0)/total,sample:Math.min(...items.map(x=>x.sample)),components:items.map(x=>x.label),provisional:items.every(x=>x.provisional===true)};});
 }
-function assess(g,p,e,now=Date.now(),agreementMultiplier=1){if(![1,1.05].includes(agreementMultiplier))return p;const s=sides(g);if(!s||!p||!finite(p.rankScore)||p.awayScore===p.homeScore)return p;const side=p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1,model=clamp(p.rankScore,.5,.99),ev=valid(g,e,now)?e:null,rawFactors=factors(ev),fs=factorFamilies(rawFactors),weight=x=>x.provisional?.35:1,agreement=fs.length?fs.reduce((n,x)=>n+sign*x.edge*weight(x),0)/fs.reduce((n,x)=>n+weight(x),0):0,coverage=Math.min(1,fs.filter(x=>!x.provisional).length/5);
+// The guarded score is the only directional team forecast. Winner ranks
+// express reliability/selection quality, not a second directional estimate.
+function assessHybrid(g,p,e,now){
+ const s=sides(g),h=p?.scoreIntegrity?.hybrid;
+ if(!s||h?.policy!=='nfl-hybrid-team-v1'||!finite(now)||now>=ts(g.date)||![p.awayScore,p.homeScore,p.rankScore].every(finite)||h.combined?.away!==p.awayScore||h.combined?.home!==p.homeScore)return null;
+ const ev=valid(g,e,now)?e:null,fs=h.factors||[],tie=p.awayScore===p.homeScore,side=tie?null:p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1;
+ const model=tie?.5:clamp(p.rankScore,.5,.99),outcome={away:tie?.5:side==='away'?model:1-model,home:tie?.5:side==='home'?model:1-model,conditionalOnDecisiveResult:true,calibrated:false};
+ const weights=fs.map(x=>x.provisional?.35:1),den=weights.reduce((a,b)=>a+b,0),agreement=side&&den?fs.reduce((n,x,i)=>n+sign*x.edge*weights[i],0)/den:0,coverage=Math.min(1,fs.filter(x=>!x.provisional).length/5);
+ const personnelRisk=!!side&&(!!ev?.personnel?.[side]?.qb1?.flag||!!ev?.personnel?.[side]?.importantOut?.length);
+ let rank=clamp(.5+(model-.5)*(.72+.28*coverage)-(personnelRisk?.08:0),.5,.99);
+ const result={...p,modelVersion:'nfl-v4.2.15',winner:side?s[side].displayName:'Too close to call',winnerId:side?String(s[side].id):null,winProbability:side?model:null,probabilityUncalibrated:true,rankScore:rank,nflIntelligence:{modelWin:side?model:null,margin:Math.abs(p.homeScore-p.awayScore),factorCount:fs.length,factors:fs,tacticalPolicy:'nfl-hybrid-team-v1',outcome,agreement,rankAgreement:0,scoreSharedFamilies:fs.map(x=>x.family),personnelRisk,eligible:false}};
+ const market=side&&ev?.market&&now-ts(ev.market.observedAt)<=48*3600000?compare(result,ev):null;if(market){result.marketComparison=market;if(market.marketFavorite!==side||market.material)rank=clamp(rank-.08,.5,.99);}
+ const conflict=p.scoreIntegrity?.conflict===true,contradiction=!!side&&fs.length>=3&&agreement<0;if(conflict||contradiction)rank=Math.min(rank,.60);
+ result.rankScore=rank;Object.assign(result.nflIntelligence,{scoreConflict:conflict,tacticalContradiction:contradiction,eligible:!!side&&!conflict&&!contradiction&&rank>=.65&&fs.length>=3&&agreement>=0&&!personnelRisk&&!(market&&(market.marketFavorite!==side||market.material)&&!(fs.length>=5&&agreement>=.25&&ev?.personnel?.away?.reported&&ev?.personnel?.home?.reported))});
+ result.nflEvidence=ev?{observedAt:ev.observedAt,history:ev.history,personnel:ev.personnel,advanced:ev.advanced||null,coverage:ev.coverage||null}:null;
+ if(fs.length&&side)result.reason=(p.reason||'')+' Hybrid matchup domains: '+fs.filter(x=>sign*x.edge>.05).sort((a,b)=>Math.abs(b.edge)-Math.abs(a.edge)).slice(0,3).map(x=>x.label).join('; ')+'.';
+ result.method='Unified NFL team hybrid: guarded score, one outcome estimate, quality-only winner rank, independent market comparison. Uncalibrated.';
+ return result;
+}
+function assess(g,p,e,now=Date.now(),agreementMultiplier=1){const hybrid=assessHybrid(g,p,e,now);if(hybrid)return hybrid;if(![1,1.05].includes(agreementMultiplier))return p;const s=sides(g);if(!s||!p||!finite(p.rankScore)||p.awayScore===p.homeScore)return p;const side=p.homeScore>p.awayScore?'home':'away',sign=side==='home'?1:-1,model=clamp(p.rankScore,.5,.99),ev=valid(g,e,now)?e:null,rawFactors=factors(ev),fs=factorFamilies(rawFactors),weight=x=>x.provisional?.35:1,agreement=fs.length?fs.reduce((n,x)=>n+sign*x.edge*weight(x),0)/fs.reduce((n,x)=>n+weight(x),0):0,coverage=Math.min(1,fs.filter(x=>!x.provisional).length/5);
  // Rank is not a probability: shrink unsupported extremes, reward independent tactical agreement and penalize contradictory signals.
  const personnelRisk=!!ev?.personnel?.[side]?.qb1?.flag||!!ev?.personnel?.[side]?.importantOut?.length;
  const base=.5+(model-.5)*(.72+.28*coverage),risk=personnelRisk?.08:0;
@@ -133,5 +152,5 @@ function render(g,p,e){
  if(advancedBody)out+='<details class="tc-subfold"><summary>Advanced efficiency &amp; scheme</summary>'+advancedBody+'<small class="muted">nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0 (derived FTN metrics same license); PFR via nflverse. Research evidence, not newly weighted into the score.</small></details>';
  return out
 }
-const api={factorFamily,factorFamilies,sides,marketFor,liveContracts,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
+const api={assessHybrid,factorFamily,factorFamilies,sides,marketFor,liveContracts,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);

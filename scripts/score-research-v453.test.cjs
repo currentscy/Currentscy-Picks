@@ -50,3 +50,5 @@ test('historical replay rejects future results and reports retrospective coverag
  const R=require('./nfl-score-replay-v4534.cjs'),now=Date.parse('2026-12-08T00:00Z');assert.equal(R.replay([{id:'future',date:'2026-12-09T00:00Z',awayId:'a',homeId:'b',away:1,home:2}],now).games,0);
  assert.equal(R.replay([],now).prospectiveSamplesAdded,0);assert.equal(R.replay([],now).productionEligible,false);
 });
+
+test('hybrid guard freezes baseline and factor-removal scores without stacking directions',()=>{const c={awayScored:22,homeScored:23,awayAllowed:23,homeAllowed:22},t={policy:'nfl-hybrid-team-v1',away:-.2,home:.2,factors:[{family:'pass',contribution:.2,weight:1}]};const x=M.matchupGuard(c,{hybrid:true,tactical:t},null);assert.equal(x.hybrid.policy,'nfl-hybrid-team-v1');assert.deepEqual(x.hybrid.factors[0].without,x.hybrid.baseline);assert.ok(x.hybrid.combined.expected[1]>x.hybrid.baseline.expected[1]);assert.equal(x.hybrid.combined.home,x.home);assert.equal(x.hybrid.combined.away,x.away);});

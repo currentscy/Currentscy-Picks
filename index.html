@@ -431,7 +431,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./matchup-history.js?v=4220"></script>
 <script src="./nfl-player-picks.js?v=unified-nfl1"></script>
 <script src="./tactical-comparison.js?v=4218"></script>
-<script src="./nfl-winner-evidence.js?v=unified-nfl1"></script><script src="./live-intelligence-v450.js?v=450"></script><script src="./score-research-v453.js?v=unified-nfl1"></script><script src="./live-intelligence-v450-ui.js?v=453"></script>
+<script src="./nfl-winner-evidence.js?v=hybrid-team1"></script><script src="./live-intelligence-v450.js?v=450"></script><script src="./score-research-v453.js?v=hybrid-team1"></script><script src="./live-intelligence-v450-ui.js?v=453"></script>
 <script src="./nfl-matchup-intelligence.js"></script>
 <script src="./nfl-market-compare.js?v=4221"></script>
 <script src="./ai-matchup-ui.js?v=4412"></script><script src="./fixture-data-recovery.js?v=4412"></script>
@@ -466,7 +466,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./basketball-picks.js?v=4225"></script>
 <script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4535-checkpoints"></script>
 <script src="./matchup-parlays.js?v=unified-nfl1"></script>
-<script src="./upset-picks.js?v=phase5-market"></script><script src="./upset-explanation.js?v=453"></script>
+<script src="./upset-picks.js?v=hybrid-team1"></script><script src="./upset-explanation.js?v=453"></script>
 <script src="./market-favorite.js?v=1"></script><script src="./upset-ui.js?v=market-fallback-v1"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/tactical-intelligence.js?v=430"></script>
@@ -769,7 +769,7 @@ async function buildForecasts(id,games,loadToken=0){
   const tacticalScore=id==='nfl'?window.CurrentscyScore453?.tacticalAdjustment(g,window.CURRENTSCY_NFL_EVIDENCE?.[String(g.id)],Date.now()):null;
   const driveScore=id==='nfl'?window.CurrentscyScore453?.driveMatchup(g,driveResearch,Date.now()):null;
   const defensiveStrength=arr=>{if(leagueAvg===null)return 0;const vals=arr.map(x=>(records.get(x.opponentId)||[]).filter(y=>Date.parse(y.date)<Date.parse(x.date)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5)).filter(x=>x.length>=3).map(x=>avg(x,'scored'));return vals.length>=2?Math.max(-2,Math.min(2,-.15*(avg(vals.map(scored=>({scored})),'scored')-leagueAvg))):0;};
-  const scoreIntegrity=id==='nfl'&&window.CurrentscyScore453?.matchupGuard({awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha},{away:venueA+restA+strengthA+defensiveStrength(h)+(tacticalScore?.away||0),home:venueH-restA+strengthH+defensiveStrength(a)+(tacticalScore?.home||0),drive:driveScore,tactical:tacticalScore},eventSimulation);
+  const scoreIntegrity=id==='nfl'&&window.CurrentscyScore453?.matchupGuard({awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha},{away:venueA+restA+strengthA+defensiveStrength(h),home:venueH-restA+strengthH+defensiveStrength(a),drive:driveScore,tactical:tacticalScore,hybrid:true},eventSimulation);
   if(scoreIntegrity){eventSimulation=null;footballLearningInput=null;}
   const finalAway=scoreIntegrity?.away??eventSimulation?.away??(representative?representative.away:awayScore);
   const finalHome=scoreIntegrity?.home??eventSimulation?.home??(representative?representative.home:homeScore);

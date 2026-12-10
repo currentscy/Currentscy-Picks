@@ -56,13 +56,29 @@ function driveMatchup(g,rows,now=Date.now()){
 function tacticalAdjustment(g,e,now=Date.now()){
  const E=root.NFLWinnerEvidence||(typeof require==='function'?require('./nfl-winner-evidence.js'):null);
  if(!E?.valid(g,e,now))return null;
- const factors=E.factorFamilies(E.factors(e)).filter(x=>['protection','pass','run','situation'].includes(x.family)&&x.sample>=3&&f(x.edge));
- if(factors.length<2)return null;
- const edge=clamp(factors.reduce((n,x)=>n+x.edge*(x.provisional?.35:1),0)/factors.length*1.5,-1.5,1.5);
- return {away:-edge,home:edge,factors,policy:'nfl-unified-overlap-v1',method:'One bounded contribution per offensive/defensive matchup domain; no inferred individual assignments'};
+ const factors=E.factorFamilies(E.factors(e)).filter(x=>x.sample>=3&&f(x.edge));
+ if(!factors.length)return null;
+ // Fixed six-domain budget: adding another proxy cannot enlarge its family's allocation.
+ // Overall efficiency overlaps the passing/rushing domains, so it receives only a residual.
+ const families=['protection','pass','run','situation','turnovers','overall'],policy=e.hybridFeedback;
+ const validPolicy=policy?.version==='nfl-hybrid-feedback-v1'&&f(ts(policy.generatedAt))&&ts(policy.generatedAt)<=ts(e.observedAt)&&ts(policy.generatedAt)<=now&&now-ts(policy.generatedAt)<=7*86400000;
+ const terms=factors.filter(x=>families.includes(x.family)).map(x=>{const r=validPolicy?policy.families?.[x.family]:null,w=r&&f(r.weight)&&r.weight>=.75&&r.weight<=1.25&&Number.isInteger(r.games)&&r.games>0&&f(ts(r.latestResultAt))&&ts(r.latestResultAt)<=ts(policy.generatedAt)?r.weight:1;
+ const reliability=x.sample/(x.sample+3),residual=x.family==='overall'&&factors.some(y=>['pass','run'].includes(y.family))?.2:1;
+ return {...x,weight:w,feedbackGames:w!==1?r.games:0,feedbackResultAt:w!==1?r.latestResultAt:null,contribution:clamp(x.edge,-1,1)*reliability*(x.provisional?.35:1)*residual*w*(1.5/6)};});
+ const edge=clamp(terms.reduce((n,x)=>n+x.contribution,0),-1.5,1.5);
+ return {away:-edge,home:edge,factors:terms,policy:'nfl-hybrid-team-v1',feedbackGeneratedAt:validPolicy?policy.generatedAt:null,method:'One fixed-budget contribution per matchup family; market excluded; no inferred individual assignments'};
 }
 function matchupGuard(comparison,adjustments,simulation){
- const c=comparison||{},t=adjustments||{},vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
+ const c=comparison||{},t=adjustments||{};
+ if(t.hybrid===true){
+  const tactical=t.tactical?.policy==='nfl-hybrid-team-v1'?t.tactical:null,edge=tactical?.home||0;
+  const calc=delta=>matchupGuard(c,{...t,hybrid:false,away:(f(t.away)?t.away:0)-delta,home:(f(t.home)?t.home:0)+delta,tactical:null},simulation);
+  const base=calc(0),combined=calc(edge);if(!base||!combined)return null;
+  const snapshot=x=>({away:x.away,home:x.home,expected:x.expected});
+  const factors=(tactical?.factors||[]).map(x=>({...x,without:snapshot(calc(clamp(edge-x.contribution,-1.5,1.5)))}));
+  return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',baseline:snapshot(base),combined:snapshot(combined),factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
+ }
+ const vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
  if(!vals.every(x=>f(x)&&x>=0&&x<=80))return null;
  const base=[.45*c.awayScored+.55*c.homeAllowed,.45*c.homeScored+.55*c.awayAllowed];
  const adjustment=[t.away,t.home].map(x=>f(x)?clamp(x,-4,4):0);
@@ -72,8 +88,8 @@ function matchupGuard(comparison,adjustments,simulation){
  const delta=available?(s[0]-s[1])-(anchor[0]-anchor[1]):null;
  const conflict=available&&(Math.abs(delta)>=14||Math.sign(s[0]-s[1])!==Math.sign(anchor[0]-anchor[1])&&Math.abs(s[0]-s[1])>=7);
  // Every forecast remains anchored to the actual opposing defense. Extreme divergence cannot select a blowout.
- const next=anchor.map((x,i)=>Math.max(0,Math.round(x+(available&&!conflict?clamp((s[i]-x)*.35,-4,4):0))));
- return {version:'nfl-v4534-integrity-guard-v1',away:next[0],home:next[1],anchor:anchor.map(x=>+x.toFixed(2)),rawSimulation:available?s:null,marginDeviation:delta,conflict,simulationWeight:available&&!conflict?.35:0,offenseWeight:.45,defenseWeight:.55,drive:driveOK?drive:null,tactical:t.tactical||null,uncalibrated:true};
+ const expected=anchor.map((x,i)=>Math.max(0,x+(available&&!conflict?clamp((s[i]-x)*.35,-4,4):0))),next=expected.map(Math.round);
+ return {version:'nfl-v4534-integrity-guard-v1',away:next[0],home:next[1],expected,anchor:anchor.map(x=>+x.toFixed(2)),rawSimulation:available?s:null,marginDeviation:delta,conflict,simulationWeight:available&&!conflict?.35:0,offenseWeight:.45,defenseWeight:.55,drive:driveOK?drive:null,tactical:t.tactical||null,uncalibrated:true};
 }
 function liveProjection(v,comparison,now=Date.now()){
  const at=ts(v?.observedAt),kick=ts(v?.kickoff),q=v?.period,match=String(v?.clock||'').match(/^(\d{1,2}):(\d\d)$/);
