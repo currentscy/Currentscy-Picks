@@ -81,7 +81,7 @@ function situationSignal(p,own,evidence){
  const q=evidence.own.situationalMatchupSignals?.[String(p.playerId)]?.[p.metric]||null;
  const all=evidence.opponent.situationalDefense||{},keys=['thirdDown','thirdShort','thirdMedium','thirdLong','fourthDown','redZone','goalLine','twoMinuteFirstHalf','twoMinuteSecondHalf','finalFiveMinutes','closeFinalTwoMinutes','offenseTrailing','offenseLeading','oneScoreOrTied'];
  const context=Object.fromEntries(keys.filter(k=>all[k]).map(k=>{const v=all[k];return [k,{plays:v.plays,games:v.games,efficiency:v[p.metric]||null,firstDown:v.firstDown||null,offensiveTd:v.offensiveTd||null,epa:v.epa||null,success:v.success||null,box:v.box||null,blitz:v.blitz||null,sackRate:v.sackRate||null}]}));
- return q||Object.keys(context).length?{...(q||{}),context,evidenceObservedAt:evidence.observedAt||null}:null;
+ return q||Object.keys(context).length?{...(q||{}),context,redZoneDrives:evidence.opponent.redZoneDrives||null,evidenceObservedAt:evidence.observedAt||null}:null;
 }
 async function personnel(g,t,summary){
  const base=BASE+routes.nfl+'/',id=String(t.id),[d,inj,w]=await Promise.all([get(base+'teams/'+id+'/depthcharts'),get(base+'teams/'+id+'/injuries'),get(WORKER+'/nfl-week-personnel?event='+g.id+'&team='+id)]);
