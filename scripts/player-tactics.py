@@ -393,6 +393,53 @@ def line_presence(rows,participation,ids,side):
         out[ids[player][0]]={'onN':len(on),'offN':len(off),'onSackRate':rate(on,2),'offSackRate':rate(off,2),'onPressureRate':rate(on,3),'offPressureRate':rate(off,3),'scope':'Unadjusted team outcomes with player on/off field; not individual responsibility'}
     return out
 
+def contact_profiles(rushing,defense,ngs,players,games,abbr,season):
+    """Match weekly source rows to completed, score-verified team games.
+    Never aggregate week zero, ambiguous identities, or unmatched denominators."""
+    ids=identities(players);pfr=defaultdict(set)
+    for p in players:
+        if present(p.get('pfr_id')) and p.get('gsis_id') in ids:pfr[p['pfr_id']].add(ids[p['gsis_id']][0])
+    def unique(rows,fields,ng=False):
+        grouped=defaultdict(set)
+        weeks=defaultdict(set)
+        for g in games:
+            parts=g.split('_')
+            if len(parts)==4 and parts[0]==str(season):weeks[num(parts[1])].add(g)
+        for r in rows:
+            if ng:
+                if num(r.get('season'))!=season or r.get('season_type')!='REG' or team(r.get('team_abbr'))!=abbr:continue
+                matches=weeks.get(num(r.get('week')),set());player=ids.get(r.get('player_gsis_id'))
+                if len(matches)!=1 or not player:continue
+                gid=next(iter(matches));pid=player[0]
+            else:
+                gid=r.get('game_id');matches=pfr.get(r.get('pfr_player_id'),set())
+                if gid not in games or team(r.get('team'))!=abbr or len(matches)!=1:continue
+                pid=next(iter(matches))
+            grouped[(pid,gid)].add(tuple(num(r.get(k)) for k in fields))
+        return {k:next(iter(v)) for k,v in grouped.items() if len(v)==1}
+    rr=unique(rushing,('carries','rushing_yards_before_contact','rushing_yards_after_contact','rushing_broken_tackles'))
+    dd=unique(defense,('def_tackles_combined','def_missed_tackles'))
+    nn=unique(ngs,('rush_attempts','rush_yards','expected_rush_yards','rush_yards_over_expected','percent_attempts_gte_eight_defenders','avg_time_to_los'),True)
+    out={}
+    for pid in sorted({p for p,g in rr}|{p for p,g in dd}|{p for p,g in nn}):
+        row={}
+        for i,key in [(1,'beforeContactPerCarry'),(2,'afterContactPerCarry'),(3,'brokenTacklesPerCarry')]:
+            v=[x for (p,g),x in rr.items() if p==pid and x[0] is not None and x[0]>0 and x[i] is not None and (i!=3 or x[i]>=0)]
+            n=sum(x[0] for x in v)
+            if n>=20 and len(v)>=3:row[key]={'value':sum(x[i] for x in v)/n,'carries':n,'games':len(v),'source':'PFR'}
+        v=[x for (p,g),x in dd.items() if p==pid and all(a is not None and a>=0 for a in x)]
+        n=sum(sum(x) for x in v)
+        if n>=15 and len(v)>=3:row['missedTackleRate']={'value':sum(x[1] for x in v)/n,'attempts':n,'misses':sum(x[1] for x in v),'games':len(v),'scope':'all charted tackle opportunities, not run-only','source':'PFR'}
+        v=[x for (p,g),x in nn.items() if p==pid and x[0] is not None and x[0]>0 and all(a is not None for a in x[1:4]) and abs(x[1]-x[2]-x[3])<=1.1]
+        n=sum(x[0] for x in v)
+        if n>=20 and len(v)>=3:row['rushYardsOverExpectedPerCarry']={'value':sum(x[3] for x in v)/n,'carries':n,'games':len(v),'source':'NFL NGS via nflverse'}
+        for i,key,upper in [(4,'ngsHeavyBoxRate',100),(5,'timeToLineOfScrimmage',15)]:
+            v=[x for (p,g),x in nn.items() if p==pid and x[0] is not None and x[0]>0 and x[i] is not None and 0<=x[i]<=upper]
+            n=sum(x[0] for x in v)
+            if n>=20 and len(v)>=3:row[key]={'value':sum(x[0]*x[i] for x in v)/n/(100 if i==4 else 1),'carries':n,'games':len(v),'source':'NFL NGS via nflverse'}
+        if row:out[pid]=row
+    return out
+
 def front_profiles(defense,snaps,players,recent_ids,season_ids,abbr):
     """Compact individual production and participation, never a pass-rush win rate."""
     ids=identities(players);mapping=defaultdict(set)
@@ -444,7 +491,7 @@ def portable_staff(abbr,coach,season,oldrows,oldchart):
             elif key=='headPriorDefense':out['headCoachDefensivePrior']=c
     if entry.get('priorOffense'):out['offensivePriorRole']=entry['priorOffense']
     return out
-def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=()):
+def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=(),rushing=(),ngs=()):
     ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
     raw=defaultdict(list)
     for r in pbp:
@@ -494,7 +541,11 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             bound=min(cutoff,kickoff_day) if re.fullmatch(r'\d{4}-\d{2}-\d{2}',kickoff_day) else max((str(raw[gid][0].get('game_date') or '') for gid in gids),default='')
             season_ids={gid for gid in season_by_team[abbr] if str(raw[gid][0].get('game_date') or '')<bound}
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
+            contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
+            out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
             profiles=out[side]['frontProfiles']
+            for pid,row in contact.items():
+                if 'missedTackleRate' in row:profiles.setdefault(pid,{})['missedTackleRate']=row['missedTackleRate']
             for samples,direction in [(own,'offense'),(against,'defense')]:
                 for pid,v in line_presence(samples,part,ids,direction).items():
                     if pid in profiles:profiles[pid][direction+'Presence']=v
