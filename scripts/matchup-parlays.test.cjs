@@ -100,3 +100,14 @@ test('Phase 5 charted scheme mix affects research only and validates sample and 
  assert.equal(P.schemeTrial({...p,schemeMatchupSignal:{...p.schemeMatchupSignal,mix:{COVER_1:{offense:.5,defense:.75}}}},'nfl',baseline.context),null);
  assert.equal(P.schemeTrial(p,'nba',baseline.context),null);
 });
+
+
+test('target area fallback remains a bounded independent shadow',()=>{
+ const p={...base,position:'WR',metric:'recYds',targetAreaSignal:{qbId:'q',condition:'depth',baseline:10,matchup:7,receiverMatchedN:60,defenseMatchedN:80,minCellN:15}};
+ const baseline=P.rank({sport:'nfl',gameId:'g',candidates:[{...p,targetAreaSignal:null}]}).legs[0];
+ const a=P.rank({sport:'nfl',gameId:'g',candidates:[p]}).legs[0];
+ assert.equal(a.confidence,baseline.confidence);assert.ok(a.targetAreaTrial.trialMean<a.targetAreaTrial.baselineMean);
+ assert.equal(a.targetAreaTrial.active,false);
+ assert.equal(P.targetAreaTrial(p,'nba',baseline.context),null);
+ assert.equal(P.targetAreaTrial({...p,targetAreaSignal:{...p.targetAreaSignal,minCellN:2}},'nfl',baseline.context),null);
+});
