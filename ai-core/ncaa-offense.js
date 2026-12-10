@@ -7,7 +7,7 @@ function historical(g,summary,now=Date.now(),official=null){const s=sides(g),k=t
  if(!s.every(y=>summary.boxscore?.teams?.filter(z=>String(z.team?.id)===y.id).length===1))return null;
  const row=t.historical(x,summary,now);if(!row)return null;
  const officialGame=officialEvidence(g,official,now);const runners=Object.fromEntries(s.map(y=>[y.id,rushingBox(summary,y.id)]));let verifiedRoles=0;for(const y of s){const box=runners[y.id],v=officialGame?.sides?.[y.side];if(!box||!v)continue;for(const back of box.backs){const matches=v.runners?.filter(x=>x.nameKey===norm(back.name)&&x.carries===back.carries&&x.yards===back.yards)||[];if(matches.length===1&&['RB','FB'].includes(matches[0].position)){back.role='position_verified';back.officialRole=true;verifiedRoles++;}}}
- return {...row,official:officialGame?{contestId:officialGame.contestId,verifiedRoles,observedAt:official.generatedAt,credit:official.credit}:null,scores:Object.fromEntries(s.map(y=>[y.id,+g.competitors.find(c=>String(c.team?.id)===y.id).score])),quarterbacks:Object.fromEntries(s.map(y=>[y.id,passingBox(summary,y.id,row.values[y.id])])),runners};
+ return {...row,official:officialGame?{contestId:officialGame.contestId,verifiedRoles,thirdDown:Object.fromEntries(s.flatMap(y=>{const v=officialGame.sides[y.side]?.stats?.third;return validCount(v)?[[y.id,v]]:[]})),observedAt:official.generatedAt,credit:official.credit}:null,scores:Object.fromEntries(s.map(y=>[y.id,+g.competitors.find(c=>String(c.team?.id)===y.id).score])),quarterbacks:Object.fromEntries(s.map(y=>[y.id,passingBox(summary,y.id,row.values[y.id])])),runners};
 }
 // Only explicit athlete IDs and labeled passing box-score columns. No name matching,
  // inferred pressure splits, or substitution of missing values with zero.
@@ -131,25 +131,53 @@ function runningBack(g,history,now,feedback){
  const weight=valid?x.weight:1,adjustment=eligible?clamp(((away.eligible?away.edge:0)-(home.eligible?home.edge:0))*.25*weight*(coverage==='one_side'?.5:1),-.25,.25):0;
  return {policy:RB_VERSION,eligible,coverage,active:eligible&&Math.abs(adjustment)>1e-9,away,home,adjustment,weight,feedbackGames:valid?x.games:0,feedbackResultAt:valid?x.latestResultAt:null,source:'Identity-checked ESPN final college rushing/receiving box scores from shared cache'};
 }
+// Separate denominators and paired minimum samples; never treat missing stats as zero.
+function validCount(v){return Array.isArray(v)&&v.length===2&&v.every(Number.isInteger)&&v[0]>=0&&v[1]>0&&v[1]<=50&&v[0]<=v[1]}
+function pairedRate(rows,key,den,min,limit=1){
+ const valid=x=>Number.isInteger(x?.[den])&&x[den]>0&&x[den]<=x.n&&finite(x[key])&&Math.abs(x[key])<=limit*x[den]&&(limit!==1||Number.isInteger(x[key])&&x[key]>=0);
+ const xs=rows.filter(r=>valid(r.a)&&valid(r.b));if(xs.length<3)return null;
+ const sum=(z,k)=>xs.reduce((n,r)=>n+r[z][k],0),a=sum('a',den),b=sum('b',den);
+ return Math.min(a,b)>=min?{for:sum('a',key)/a,against:sum('b',key)/b,games:xs.length,sample:[a,b]}:null;
+}
+function officialThird(g,history,now){
+ const s=sides(g),side=id=>{const xs=history.filter(r=>r.ids.includes(id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,5).filter(r=>finite(ts(r.official?.observedAt))&&ts(r.official.observedAt)<=now&&now-ts(r.official.observedAt)<=7*86400000&&ts(r.official.observedAt)>ts(r.kickoff)).map(r=>({a:r.official.thirdDown?.[id],b:r.official.thirdDown?.[r.ids.find(k=>k!==id)]})).filter(r=>validCount(r.a)&&validCount(r.b));
+ if(xs.length<3)return null;const sum=(k,i)=>xs.reduce((n,r)=>n+r[k][i],0),a=sum('a',1),b=sum('b',1);return Math.min(a,b)>=25?{for:sum('a',0)/a,against:sum('b',0)/b,games:xs.length,sample:[a,b]}:null};
+ const away=side(s[0].id),home=side(s[1].id);return away&&home?{eligible:true,away,home,edge:clamp(((away.for+home.against)-(home.for+away.against))/.25,-1,1),definition:'Actual NCAA-origin third-down conversions'}:{eligible:false,away,home};
+}
+// Stable observed target recipients, not WR1/WR2, routes, or starting status.
+function targetResidual(rows){
+ const xs=rows.filter(r=>{const x=r.a,p=Object.values(x.players||{}),total=p.reduce((n,y)=>n+(Number.isInteger(y.targetN)&&y.targetN>=0?y.targetN:0),0);return Number.isInteger(x.passN)&&x.passN>=15&&x.passN<=x.n&&finite(x.passEpa)&&Math.abs(x.passEpa)<=15*x.passN&&total>=.5*x.passN&&total<=x.passN;});
+ if(xs.length<3||xs[0]!==rows[0]||xs[1]!==rows[1])return null;
+ const player=(r,id)=>r.a.players?.[id],valid=(r,id)=>{const p=player(r,id);return p&&Number.isInteger(p.targetN)&&p.targetN>=3&&p.targetN<=r.a.passN&&finite(p.epaTarget)&&Math.abs(p.epaTarget)<=15*p.targetN};
+ const ids=Object.keys(xs[0].a.players||{}).filter(id=>valid(xs[0],id)&&valid(xs[1],id)).sort((a,b)=>player(xs[0],b).targetN-player(xs[0],a).targetN).slice(0,2),out=[];
+ for(const id of ids){const same=xs.filter(r=>valid(r,id)),recent=same.slice(0,2),prior=same.slice(2);if(!prior.length)continue;
+ const n=rs=>rs.reduce((v,r)=>v+player(r,id).targetN,0),epa=rs=>rs.reduce((v,r)=>v+player(r,id).epaTarget,0)/n(rs),team=rs=>rs.reduce((v,r)=>v+r.a.passEpa,0)/rs.reduce((v,r)=>v+r.a.passN,0);
+ const a=n(recent),b=n(prior);if(a<10||b<8)continue;out.push({playerId:id,recentTargets:a,priorTargets:b,games:same.length,edge:clamp(((epa(recent)-epa(prior))-(team(recent)-team(prior)))/1.5,-1,1)*same.length/(same.length+5)*(prior.length===1?.5:1)});}
+ if(!out.length)return null;return {edge:out.reduce((n,p)=>n+p.edge*p.recentTargets,0)/out.reduce((n,p)=>n+p.recentTargets,0),players:out,definition:'Observed target EPA trend residual; not route or positional attribution'};
+}
 function sdvProfile(g,history,snapshot,now,feedback){
  const s=sides(g),at=ts(snapshot?.generatedAt),valid=snapshot?.version==='ncaa-sdv-v1'&&snapshot.season===season(ts(g.date))&&finite(at)&&at<=now&&now-at<=7*86400000;
  const result={policy:SDV_VERSION,eligible:false,active:false,adjustment:0,credit:'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; ESPN-derived',observedAt:valid?snapshot.generatedAt:null};
  if(!valid)return result;
  const side=id=>{const rows=history.filter(x=>x.ids.includes(id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,5),matched=[];
- for(const r of rows){const v=snapshot.games?.[r.id];if(!v||ts(v.kickoff)!==ts(r.kickoff)||ts(r.kickoff)>=at||![v.awayId,v.homeId].every(k=>r.ids.includes(k))||r.scores?.[v.awayId]!==v.scores?.[0]||r.scores?.[v.homeId]!==v.scores?.[1])continue;
+ for(const r of rows){const v=snapshot.games?.[r.id];if(!v||ts(v.kickoff)!==ts(r.kickoff)||ts(r.kickoff)>=at||v.awayId===v.homeId||![v.awayId,v.homeId].every(k=>r.ids.includes(k))||r.scores?.[v.awayId]!==v.scores?.[0]||r.scores?.[v.homeId]!==v.scores?.[1])continue;
  const a=v.teams?.[id],b=v.teams?.[r.ids.find(x=>x!==id)],ok=x=>x&&Number.isInteger(x.n)&&x.n>=20&&x.n<=150&&finite(x.epa)&&Math.abs(x.epa)<=15*x.n&&Number.isInteger(x.success)&&x.success>=0&&x.success<=x.n;
  if(ok(a)&&ok(b))matched.push({id:r.id,a,b});}
  if(matched.length<3)return {games:matched.length,eligible:false};
  const avg=(k,z)=>matched.reduce((n,r)=>n+r[z][k],0)/matched.reduce((n,r)=>n+r[z].n,0);
  const plays=matched.reduce((n,r)=>n+r.a.n,0),allowedPlays=matched.reduce((n,r)=>n+r.b.n,0);
  if(Math.min(plays,allowedPlays)<100)return {games:matched.length,eligible:false};
- return {games:matched.length,eligible:true,ids:matched.map(x=>x.id),plays,allowedPlays,epa:avg('epa','a'),epaAllowed:avg('epa','b'),success:avg('success','a'),successAllowed:avg('success','b'),playerAttributions:matched.reduce((n,r)=>n+Object.keys(r.a.players||{}).length,0)};};
+ return {games:matched.length,eligible:true,ids:matched.map(x=>x.id),plays,allowedPlays,epa:avg('epa','a'),epaAllowed:avg('epa','b'),success:avg('success','a'),successAllowed:avg('success','b'),playerAttributions:matched.reduce((n,r)=>n+Object.keys(r.a.players||{}).length,0),splits:{passEPA:pairedRate(matched,'passEpa','passN',50,15),rushEPA:pairedRate(matched,'rushEpa','rushN',50,15),sacks:pairedRate(matched,'sacks','passN',50),explosiveRush:pairedRate(matched,'explosiveRush','rushYardsN',40),thirdPositiveEPA:pairedRate(matched,'thirdSuccess','thirdN',25)},targetResidual:targetResidual(matched)};};
  const away=side(s[0].id),home=side(s[1].id);Object.assign(result,{away,home});if(!away.eligible||!home.eligible)return result;
  // The same offensive and opponent defensive quantities feed one shared budget;
  // EPA and success are correlated, not independent additive scoring terms.
- const epa=clamp(((away.epa+home.epaAllowed)-(home.epa+away.epaAllowed))/.8,-1,1),success=clamp(((away.success+home.successAllowed)-(home.success+away.successAllowed))/.25,-1,1),edge=.75*epa+.25*success,n=Math.min(away.games,home.games),x=feedback?.sportsdataverse;
+ const epa=clamp(((away.epa+home.epaAllowed)-(home.epa+away.epaAllowed))/.8,-1,1),success=clamp(((away.success+home.successAllowed)-(home.success+away.successAllowed))/.25,-1,1),baseEdge=.75*epa+.25*success,n=Math.min(away.games,home.games),x=feedback?.sportsdataverse;
+ const components=[],add=(key,share,scale,sign=1)=>{const a=away.splits[key],h=home.splits[key];if(a&&h)components.push({key,share,edge:clamp(sign*((a.for+h.against)-(h.for+a.against))/scale,-1,1)});};
+ add('passEPA',.08,.8);add('rushEPA',.08,.8);add('sacks',.04,.15,-1);add('explosiveRush',.04,.20);add('thirdPositiveEPA',.03,.25);
+ if(away.targetResidual&&home.targetResidual)components.push({key:'targetResidual',share:.03,edge:clamp(away.targetResidual.edge-home.targetResidual.edge,-1,1)});
+ const edge=baseEdge*(1-components.reduce((n,v)=>n+v.share,0))+components.reduce((n,v)=>n+v.share*v.edge,0);
  const w=feedback?.version==='ncaa-qb-feedback-v1'&&finite(ts(feedback.generatedAt))&&ts(feedback.generatedAt)<=now&&now-ts(feedback.generatedAt)<=7*86400000&&x?.games>0&&finite(x.weight)&&x.weight>=.75&&x.weight<=1.25&&ts(x.latestResultAt)<=ts(feedback.generatedAt)?x.weight:1;
- return {...result,eligible:true,edge,epaEdge:epa,successEdge:success,weight:w,adjustment:clamp(edge*n/(n+4)*.75*w,-.75,.75)};
+ return {...result,eligible:true,edge,baseEdge,components,epaEdge:epa,successEdge:success,weight:w,adjustment:clamp(edge*n/(n+4)*.75*w,-.75,.75)};
 }
 function cfbdProfile(g,history,snapshot,now,feedback){
  const s=sides(g),at=ts(snapshot?.generatedAt),v=snapshot?.fixtures?.[String(g.id)],q={policy:CFBD_VERSION,eligible:false,active:false,adjustment:0,source:'Data provided by CollegeFootballData.com; derived matchup evidence only'};
@@ -167,11 +195,11 @@ function profile(g,history,now=Date.now(),feedback=null,snapshot=null,cfbdSnapsh
  // A fixed efficiency budget: pass/rush split is corroboration, never three independent votes.
  const overall=metrics.find(x=>x.key==='yp'),parts=metrics.filter(x=>x.key!=='yp'),mean=v=>v.reduce((a,b)=>a+b,0)/v.length;
  const edge=overall?(parts.length?.8*overall.edge+.2*mean(parts.map(x=>x.edge)):overall.edge):parts.length?mean(parts.map(x=>x.edge)):0;
- const n=metrics.length?Math.min(...metrics.flatMap(x=>x.sample)):0,reliability=n/(n+4),adjustment=clamp(edge*reliability*.75,-.75,.75);
- const officialRows=clean.filter(x=>x.official&&x.ids.some(id=>s.some(y=>y.id===id))),officialStats={policy:'ncaa-official-stats-v1',matchedGames:officialRows.length,verifiedRoles:officialRows.reduce((n,x)=>n+x.official.verifiedRoles,0),contestIds:officialRows.map(x=>x.official.contestId),credit:'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; stats.ncaa.org-derived'};
+ const n=metrics.length?Math.min(...metrics.flatMap(x=>x.sample)):0,reliability=n/(n+4),baseAdjustment=clamp(edge*reliability*.75,-.75,.75),third=officialThird(g,clean,now),thirdWeight=third.eligible?.05:0,thirdEstimate=third.eligible?third.edge*Math.min(third.away.games,third.home.games)/(Math.min(third.away.games,third.home.games)+4)*.75:0,adjustment=(1-thirdWeight)*baseAdjustment+thirdWeight*thirdEstimate;
+ const officialRows=clean.filter(x=>x.official&&x.ids.some(id=>s.some(y=>y.id===id))),officialStats={policy:'ncaa-official-stats-v1',thirdDown:third,thirdDownWeight:thirdWeight,thirdDownAdjustment:adjustment-baseAdjustment,matchedGames:officialRows.length,verifiedRoles:officialRows.reduce((n,x)=>n+x.official.verifiedRoles,0),contestIds:officialRows.map(x=>x.official.contestId),credit:'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; stats.ncaa.org-derived'};
  const qb=quarterback(g,clean,now,feedback),rb=runningBack(g,clean,now,feedback),sdv=sdvProfile(g,clean,snapshot,now,feedback);if(sdv.eligible){sdv.adjustment=.2*(sdv.adjustment-adjustment);sdv.active=Math.abs(sdv.adjustment)>1e-9;}
  const cfbd=cfbdProfile(g,clean,cfbdSnapshot,now,feedback);if(cfbd.eligible){cfbd.adjustment=.1*(cfbd.adjustment-(adjustment+sdv.adjustment));cfbd.active=Math.abs(cfbd.adjustment)>1e-9;}
- return {policy:VERSION,officialStats,quarterback:qb,runningBack:rb,sportsdataverse:sdv,cfbd,gameId:String(g.id),kickoff:new Date(k).toISOString(),capturedAt:new Date(now).toISOString(),awayId:s[0].id,homeId:s[1].id,season:season(k),metrics,profiles:aggregates,eligible:metrics.length>0,edge,adjustment,weight:1,reliability,conflictingHistory:bad.size,source:'ESPN college-football verified final summaries; shared tactical parser; no extra fetches',limitations:['Team efficiency only; no individual routes, blocking or availability inference','Recent opponents are not identical; provisional matchup contrast, not causal or calibrated']};
+ return {policy:VERSION,officialStats,quarterback:qb,runningBack:rb,sportsdataverse:sdv,cfbd,gameId:String(g.id),kickoff:new Date(k).toISOString(),capturedAt:new Date(now).toISOString(),awayId:s[0].id,homeId:s[1].id,season:season(k),metrics,profiles:aggregates,eligible:metrics.length>0||third.eligible,edge,adjustment,weight:1,reliability,conflictingHistory:bad.size,source:'ESPN college-football verified final summaries; shared tactical parser; no extra fetches',limitations:['Team efficiency only; no individual routes, blocking or availability inference','Recent opponents are not identical; provisional matchup contrast, not causal or calibrated']};
 }
 function cdf(x){const t=1/(1+.2316419*Math.abs(x)),d=.3989422804014327*Math.exp(-x*x/2),v=1-d*(.319381530*t-.356563782*t*t+1.781477937*t**3-1.821255978*t**4+1.330274429*t**5);return x>=0?v:1-v}
 function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbdSnapshot=null){
@@ -185,7 +213,7 @@ function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbd
  const remove=term=>clamp(q.adjustment+q.quarterback.adjustment+q.runningBack.adjustment+q.sportsdataverse.adjustment+q.cfbd.adjustment-term,-.75,.75),pack=t=>{const d=remove(t.adjustment);return {...t,appliedAdjustment:delta-d,active:t.active&&Math.abs(delta-d)>1e-9,withoutExpected:[Math.max(0,base.away+d),Math.max(0,base.home-d)],combinedExpected:expected}};
  const qb=pack(q.quarterback),rb=pack(q.runningBack),sdv=pack(q.sportsdataverse),cfbd=pack(q.cfbd),version=cfbd.active?CFBD_VERSION:sdv.active?SDV_VERSION:rb.active?RB_VERSION:qb.active?QB_VERSION:VERSION;
  const trace={...q,quarterback:qb,runningBack:rb,sportsdataverse:sdv,cfbd,combinedAdjustment:delta,active:true,baseline:base,combined:{away:a,home:h,rank,expected},outcome:{away:side===null?.5:side===0?rank:1-rank,home:side===null?.5:side===1?rank:1-rank,calibrated:false},priorPolicy:p.ncaaLearning||null};
- const out={...p,awayScore:a,homeScore:h,margin:Math.abs(a-h),winner:side===null?'Too close to call':s[side].name,winnerId:side===null?null:s[side].id,rankScore:rank,winProbability:rank,probabilityUncalibrated:true,version,modelVersion:version,ncaaOffense:trace,eventSimulation:null,periodModel:a===base.away&&h===base.home?p.periodModel:null,reason:(p.reason||'')+' · NCAA offense efficiency: '+(delta>=0?'+':'')+delta.toFixed(2)+' away points / '+(-delta).toFixed(2)+' home points before rounding.',method:(p.method||'')+' NCAA bounded team efficiency and eligible QB/RB residuals; uncalibrated.'};
+ const out={...p,awayScore:a,homeScore:h,margin:Math.abs(a-h),winner:side===null?'Too close to call':s[side].name,winnerId:side===null?null:s[side].id,rankScore:rank,winProbability:rank,probabilityUncalibrated:true,version,modelVersion:version,ncaaOffense:trace,eventSimulation:null,periodModel:a===base.away&&h===base.home?p.periodModel:null,reason:(p.reason||'')+' · NCAA offense efficiency: '+(delta>=0?'+':'')+delta.toFixed(2)+' away points / '+(-delta).toFixed(2)+' home points before rounding.',method:(p.method||'')+' NCAA bounded team efficiency, QB/RB residuals and verified situational/target evidence; uncalibrated.'};
  // Old exact-replay learning traces describe the prior formula, not this forecast.
  delete out.ncaaLearning;delete out.ncaaDailyBaseline;return out;
 }
