@@ -126,3 +126,19 @@ class TestPocketResearch(unittest.TestCase):
     self.assertEqual(q['condition'],'blitz')
     self.assertIsNone(q['highRelease'])
     self.assertEqual(M.compact_pocket_signals(missing,missing[:10],stats),{})
+
+
+class TestFrontProfiles(unittest.TestCase):
+ def test_front_profiles_identity_samples_and_missing_stats(self):
+    players=[{'gsis_id':'g','espn_id':'1','pfr_id':'P','display_name':'Linemen'}]
+    d=dict(game_id='g1',team='BAL',pfr_player_id='P',def_pressures='3',def_sacks='1',def_times_hitqb='1')
+    snap=dict(game_id='g1',team='BAL',pfr_player_id='P',offense_snaps='0',defense_snaps='40',offense_pct='0',defense_pct='.8')
+    x=M.front_profiles([d,d,dict(d,team='TB')],[snap],players,{'g1'},{'g1'},'BAL')['1']
+    self.assertEqual(x['pressures'],3)
+    self.assertEqual(x['pressuresGames'],1)
+    self.assertEqual(x['sacks'],1)
+    self.assertIsNone(x['hurries'])
+    self.assertEqual(x['recentDefenseShare'],.8)
+    y=M.front_profiles([d,dict(d,def_pressures='4')],[snap],players,{'g1'},{'g1'},'BAL')['1']
+    self.assertIsNone(y['pressures'])
+    self.assertEqual(y['rushGames'],0)
