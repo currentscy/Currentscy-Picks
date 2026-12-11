@@ -110,6 +110,9 @@ async function main(){
  }
  const report=D.report(all,records,Date.now());
  report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'all-misses-required-stable-10-percent-win-controls-max-20-percent-slots-v2',reviewAllocation,depthUpgradeRequested:upgrades.length,depthUpgraded,attributionUpgradeRequested:attributionUpgrades.length,attributionUpgraded,initialProcessed,reviewProcessed,quotaSkipped,repaired,repairAttempts,packetCacheHits,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ const memory=require('./contextual-learning-memory.cjs').build(all,records,Date.now());
+ A.write(path.join(dir,'learning-memory.json'),memory);
+ report.learningMemory={version:memory.version,...memory.stats,activeModelChanged:false};
  A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
