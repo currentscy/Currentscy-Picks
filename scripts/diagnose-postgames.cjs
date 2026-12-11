@@ -33,7 +33,7 @@ function evidenceQueue(all,prior,now,limit){return priorityQueue(all.filter(x=>!
 function repairQueue(all,prior,now,limit){
  return fair(all.filter(x=>{const d=prior.get(x.p.id);return d?.verifiedSummary===false&&now-Date.parse(d.diagnosedAt)>=30*60000}).sort((a,b)=>Date.parse(prior.get(a.p.id).diagnosedAt)-Date.parse(prior.get(b.p.id).diagnosedAt)),limit)
 }
-function packetKey(p,r){return createHash('sha256').update(JSON.stringify([p,r])).digest('hex')}
+function packetKey(p,r){return createHash('sha256').update(JSON.stringify([D.DEPTH_VERSION,p,r])).digest('hex')}
 function cachedPacket(cache,p,r){
  const item=cache.get(packetKey(p,r));
  return item?.verifiedSummary===true&&Array.isArray(item.rows)&&item.rows.some(e=>e.id==='P1'&&e.type==='forecast')&&item.rows.some(e=>e.id==='F1'&&e.type==='result')?item:null
@@ -58,6 +58,7 @@ function reviewQueue(all,prior,now,limit){
  }
  return out
 }
+function depthUpgradeQueue(all,prior,now,limit=12){return fair(all.filter(({p,r})=>{const d=prior.get(p.id),kick=Date.parse(p.kickoff);return r.status==='miss'&&d?.aiStatus==='reviewed'&&d.verifiedSummary===true&&d.depth?.version!==D.DEPTH_VERSION&&kick<=now&&now-kick<7*86400000}).sort((a,b)=>Date.parse(b.p.kickoff)-Date.parse(a.p.kickoff)),limit)}
 async function main(){
  const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();
  for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
@@ -90,22 +91,22 @@ async function main(){
   batch.forEach(({p,r},j)=>{repairAttempts++;if(packets[j].verifiedSummary){persist(p,r,packets[j],{status:D.requiresAI(p,r)?'queued':'evidence_only',attempts:[]});repaired++}});flush()
  }
  // AI review is a separate lane; never let cooldowns prevent an initial diagnosis.
- const queue=reviewQueue(all,prior,Date.now(),limit);
+ const upgrades=depthUpgradeQueue(all,prior,Date.now(),Math.min(12,Math.floor(limit/5))),upgradeIds=new Set(upgrades.map(x=>x.p.id)),queue=[...upgrades,...reviewQueue(all,prior,Date.now(),limit).filter(x=>!upgradeIds.has(x.p.id))].slice(0,limit);let depthUpgraded=0;
  for(let i=0;i<queue.length;){
   if(Date.now()>=deadline||attempts>=aiLimit||providerFailures>=5||!D.providerReady(session))break;
   const batch=queue.slice(i,i+4);i+=batch.length;
   const items=(await Promise.all(batch.map(async({p,r})=>({p,r,previous:prior.get(p.id),packet:await packetFor(p,r)})))).filter(({previous,packet})=>!((previous?.verifiedSummary||previous?.aiStatus==='reviewed')&&!packet.verifiedSummary));
   // Never spend AI quota on an unchanged completed review or on missing match evidence.
-  for(let j=items.length-1;j>=0;j--){const {previous,packet}=items[j];if(!packet.verifiedSummary||previous?.aiStatus==='reviewed'){items.splice(j,1);quotaSkipped++;}}
+  for(let j=items.length-1;j>=0;j--){const {p,previous,packet}=items[j];if(!packet.verifiedSummary||previous?.aiStatus==='reviewed'&&!upgradeIds.has(p.id)){items.splice(j,1);quotaSkipped++;}}
   if(!items.length)continue;
   attempts++;for(const {p,r} of items){reviewAllocation[r.status]++;if(r.status==='miss')reviewAllocation[p.kind==='top'?'topMiss':p.kind==='player_leg'?'playerLegMiss':'otherMiss']++}const reviews=await D.aiBatch(items,fetch,process.env,session);
   providerFailures=reviews.some(x=>x.status==='reviewed'||x.status==='invalid_review')?0:providerFailures+1;
-  items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed')reviewed++;persist(p,r,packet,review);reviewProcessed++});flush();
+  items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed'){reviewed++;if(upgradeIds.has(p.id))depthUpgraded++;}persist(p,r,packet,review);reviewProcessed++});flush();
  }
  const report=D.report(all,records,Date.now());
- report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'all-misses-required-stable-10-percent-win-controls-max-20-percent-slots-v2',reviewAllocation,initialProcessed,reviewProcessed,quotaSkipped,repaired,repairAttempts,packetCacheHits,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'all-misses-required-stable-10-percent-win-controls-max-20-percent-slots-v2',reviewAllocation,depthUpgradeRequested:upgrades.length,depthUpgraded,initialProcessed,reviewProcessed,quotaSkipped,repaired,repairAttempts,packetCacheHits,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
  A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair,repairQueue,packetKey,cachedPacket};
+module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair,repairQueue,packetKey,cachedPacket,depthUpgradeQueue};
