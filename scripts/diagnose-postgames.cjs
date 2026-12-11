@@ -116,6 +116,11 @@ async function main(){
  const retrieval=require('./contextual-learning-memory.cjs').retrievalReport(memory,scan(path.join(A.root,'predictions')),scan(path.join(root,'tactical-intelligence','fixtures')),Date.now());
  A.write(path.join(dir,'lesson-retrieval.json'),retrieval);
  report.lessonRetrieval={version:retrieval.version,...retrieval.stats,automaticModelChange:false};
+ const trialFile=path.join(dir,'contextual-trials.json'),trials=A.read(trialFile,[]),seenTrials=new Set(trials.map(x=>x.id));for(const x of retrieval.applications||[])if(x.application.shadow&&!seenTrials.has(x.id)){trials.push(x);seenTrials.add(x.id);}
+ A.write(trialFile,trials);
+ const application={version:'stage2-phase5-v1',generatedAt:new Date().toISOString(),stats:{...retrieval.applicationStats,frozenTrials:trials.length},current:retrieval.applications||[],productionChanged:false,validation:'Shadow-only until independent prospective validation; unmatched and unmapped lessons remain neutral.'};
+ A.write(path.join(dir,'lesson-application.json'),application);
+ report.lessonApplication={version:application.version,...application.stats,productionChanged:false};
  A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
