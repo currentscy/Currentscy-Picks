@@ -1,3 +1,4 @@
+import {v47Response} from './football-v47-evidence.mjs';
 import {outboundFetch,transportFailure,transportSignal,transportControl} from './provider-transport.mjs';
 // Private NFL provider evidence. No raw feeds, credentials, or scoring changes.
 import {diagnoseNFL} from './nfl-api-sports-diagnostic.mjs';
@@ -70,6 +71,7 @@ export async function collectNFLProviders(env,{fetcher=outboundFetch,now=new Dat
 }
 export function withNFLMultiProvider(next){
  return {...next,async fetch(request,env,ctx){
+  if(new URL(request.url).pathname==='/internal/football-v47-evidence')return v47Response(request,env);
   if(new URL(request.url).pathname!=='/internal/nfl-multi-provider-diagnostic')return next.fetch(request,env,ctx);
   const reply=(data,status)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
   if(request.method!=='POST')return reply({error:'method-not-allowed'},405);
