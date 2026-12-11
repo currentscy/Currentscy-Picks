@@ -454,7 +454,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ufc-factor-learning.js?v=467"></script>
 <script src="./ai-core/tennis.js?v=4614"></script>
-<script src="./ai-core/tennis-daily.js?v=423"></script>
+<script src="./ai-core/tennis-daily.js?v=4614"></script>
 <script src="./ai-core/ufc.js?v=467"></script>
 <script src="./ai-core/ufc-career.js?v=467"></script>
 <link rel="stylesheet" href="./ai-core/tennis.css?v=418">
@@ -1014,9 +1014,9 @@ function tennisResult(g){
  const final=isCompletedGame(g),status=[g.status,g.statusName,g.statusDetail].filter(Boolean).join(' '),exceptional=/retir|walkover|withdraw|abandon|cancel|default|disqualif/i.test(status);
  const n=x=>{const v=x&&typeof x==='object'?x.value??x.displayValue:x;return (typeof v==='number'||typeof v==='string'&&/^\d+$/.test(v.trim()))&&Number.isInteger(Number(v))&&Number(v)>=0&&Number(v)<=99?Number(v):null};
  const lines=cs.map(c=>(Array.isArray(c.linescores)?c.linescores:[]).map(n)),pairs=Array.from({length:Math.max(...lines.map(a=>a.length))},(_,i)=>[lines[0][i]??null,lines[1][i]??null]);
- const wins=[0,0],sets=[];for(const pair of pairs){const [a,b]=pair;if(a===null||b===null)continue;const hi=Math.max(a,b),lo=Math.min(a,b);const complete=hi===6&&lo<=4||hi===7&&[5,6].includes(lo);if(complete){wins[a>b?0:1]++;sets.push(pair)}}
+ const wins=[0,0],sets=[];for(const pair of pairs){const [a,b]=pair;if(a===null||b===null)continue;const hi=Math.max(a,b),lo=Math.min(a,b);const complete=window.CurrentscyTennis?.eventFormat(g)==='short4'?hi===4&&lo<=3:hi===6&&lo<=4||hi===7&&[5,6].includes(lo);if(complete){wins[a>b?0:1]++;sets.push(pair)}}
  const flagged=cs.map((c,i)=>c.winner===true?i:null).filter(i=>i!==null),winner=final&&flagged.length===1?flagged[0]:null;
- const direct=cs.map(c=>n(c.score)),knownFormat=[3,5].includes(g.bestOf),needed=knownFormat?(g.bestOf+1)/2:null;
+ const direct=cs.map(c=>n(c.score)),format=window.CurrentscyTennis?.eventFormat(g)==='short4'?5:g.bestOf,knownFormat=[3,5].includes(format),needed=knownFormat?(format+1)/2:null;
  // Do not turn incomplete sets or an exceptional finish into a fabricated final score.
  const completeLines=final&&!exceptional&&pairs.length>0&&pairs.length===sets.length&&winner!==null&&wins[winner]>wins[1-winner]&&(!knownFormat||wins[winner]===needed)&&[2,3].includes(wins[winner]);
  const directValid=final&&!exceptional&&winner!==null&&direct.every(v=>v!==null&&v<=3)&&direct[winner]>direct[1-winner]&&[2,3].includes(direct[winner])&&(!knownFormat||direct[winner]===needed);
@@ -2632,7 +2632,7 @@ function tennisSportPage(){
  const board=D.current(tennisDailyState.board,now)?tennisDailyState.board:null;
  const active=games.filter(g=>!isCompletedGame(g));
  const time=x=>new Date(x).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
- const cards=top?(board?.entries||[]).map((e,i)=>{const g=games.find(x=>x.id===e.matchId);const opponent=e.names[e.names[0]===e.winner?1:0];return '<button class="game-row tennis-daily-card" data-game="'+esc(e.matchId)+'"><div class="rowtop"><span class="rank">'+(i+1)+'</span><span class="team"><strong style="color:#f4c66b">'+esc(e.winner)+'</strong><div>vs '+esc(opponent)+'</div><div class="date">'+esc(time(e.stamp))+(g?' · '+esc(Date.now()>=e.stamp&&!isCompletedGame(g)&&/scheduled|pre|upcoming/i.test(g.status)?'Start time passed':g.status):'')+'</div></span><span class="prob">'+(e.rankScore*100).toFixed(1)+'/100</span></div></button>'}).join(''):active.map((g,i)=>'<button class="game-row" data-game="'+esc(g.id)+'"><div class="rowtop"><span class="rank">'+(i+1)+'</span><span class="team">'+matchupTeams(g)+'<div class="date">'+esc(time(g.date))+' · '+esc(g.status)+'</div></span><span class="prob">View →</span></div></button>').join('');
+ const cards=top?(board?.entries||[]).map((e,i)=>{const g=games.find(x=>x.id===e.matchId);const opponent=e.names[e.names[0]===e.winner?1:0];return '<button class="game-row tennis-daily-card" data-game="'+esc(e.matchId)+'"><div class="rowtop"><span class="rank">'+(i+1)+'</span><span class="team"><strong style="color:#f4c66b">'+esc(e.winner)+'</strong><div>vs '+esc(opponent)+'</div><div class="date">'+esc(time(e.stamp))+(g?' · '+esc(Date.now()>=e.stamp&&!isCompletedGame(g)&&/scheduled|pre|upcoming/i.test(g.status)?'Start time passed':g.status):'')+'</div></span><span class="prob">'+(e.rankScore*100).toFixed(1)+'/100 rank · '+Math.round(e.coverage)+'% data</span></div></button>'}).join(''):active.map((g,i)=>'<button class="game-row" data-game="'+esc(g.id)+'"><div class="rowtop"><span class="rank">'+(i+1)+'</span><span class="team">'+matchupTeams(g)+'<div class="date">'+esc(time(g.date))+' · '+esc(g.status)+'</div></span><span class="prob">View →</span></div></button>').join('');
  const label=top?'Top 10 Match Winners':'All Games';
  const sub=top?(board?board.entries.length+' of 10 qualified · '+new Date(now).toLocaleDateString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric'}):'Today · Pacific time'):'Next 14 days · Pacific time';
  return '<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' Tennis</strong></section><div class="tabs">'+['All Games','Top Winners'].map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+(t==='Top Winners'?'Top 10 Winners':t)+'</button>').join('')+'</div><h2 class="section-title">Tennis · '+label+'</h2><p class="subtitle" id="status">'+esc(sub)+'</p>'+(cards||'<section class="panel">'+(top?tennisDailyState.status==='loading'||!board&&tennisDailyState.day!==today?'Loading today’s tennis rankings…':tennisDailyState.status==='failed'?'Tennis rankings unavailable; retrying.':'No supported matches for today yet.':'No ESPN-confirmed upcoming matches.')+'</section>')+(top?'':tennisDiscoveryPanel(active,now))+(top?'<p class="note" style="font-size:11px">Daily reset · midnight PT · ranking score, not a win probability'+(board&&tennisDailyState.status==='fallback'?' · provisional daily list':'')+'</p>':'');
@@ -2643,11 +2643,11 @@ function tennisDailyLoad(){
  const s=tennisDailyState;if(s.status==='loading'||s.status==='ready'||now<s.retryAt)return;
  s.status='loading';
  (async()=>{
-  const published=await evidenceJSON('./research-ledger/tennis/daily-top.json?day='+day).catch(()=>null);
+  const published=await evidenceJSON('./research-ledger/tennis/daily-top-v3.json?day='+day+'&minute='+Math.floor(now/60000)).catch(()=>null);
   if(s!==tennisDailyState||D.day(Date.now())!==day)return;
-  if(D.current(published)&&published.entries.length){s.board=published;s.status='ready';tennisReportPromise??=evidenceJSON('./research-ledger/tennis/evaluation.json').catch(()=>null);const report=await tennisReportPromise;if(s!==tennisDailyState)return;
+  if(D.current(published)&&published.modelVersion===window.CurrentscyTennis.VERSION&&published.entries.length){s.board=published;s.status='ready';tennisReportPromise??=evidenceJSON('./research-ledger/tennis/evaluation.json').catch(()=>null);const report=await tennisReportPromise;if(s!==tennisDailyState)return;
    // Keep scheduled or finished daily matches navigable even when the generic feed omits them.
-   const games=scheduleCache.tennis||[];for(const e of published.entries){if(!games.some(g=>g.id===e.matchId)){const t=e.model.target;games.push({id:e.matchId,sourcePath:e.matchId.split(':')[0],date:new Date(e.stamp).toISOString(),name:t.tournament||'',surface:t.surface,bestOf:t.bestOf,status:Date.now()>=e.stamp?'Started / status unverified':'Scheduled',completed:false,competitors:t.ids.map((id,i)=>({homeAway:i?'home':'away',team:{id,displayName:t.names[i]}}))})}tennisModels[e.matchId]={status:'ready',model:e.model,report:e.model.version===window.CurrentscyTennis.VERSION?report:null}}
+   const games=scheduleCache.tennis||[];for(const e of published.entries){if(!games.some(g=>g.id===e.matchId)){const t=e.model.target;games.push({id:e.matchId,sourcePath:e.matchId.split(':')[0],date:new Date(e.stamp).toISOString(),name:t.tournament||'',surface:t.surface,bestOf:t.bestOf,status:Date.now()>=e.stamp?'Started / status unverified':'Scheduled',completed:false,competitors:t.ids.map((id,i)=>({homeAway:i?'home':'away',team:{id,displayName:t.names[i]}}))})}tennisModels[e.matchId]={status:'ready',archived:true,model:e.model,report:e.model.version===window.CurrentscyTennis.VERSION?report:null}}
    scheduleCache.tennis=games;return;
   }
   if(scheduleHealth.tennis?.status==='loading'){s.status='idle';s.retryAt=Date.now()+1000;return}
