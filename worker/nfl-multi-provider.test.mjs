@@ -44,3 +44,17 @@ test('protected route needs dedicated diagnostic token; other routes unaffected'
  assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');
  assert.equal(await (await w.fetch(new Request('https://example.com/health'),{})).text(),'old');
 });
+
+
+test('uses documented provider authentication and checks advanced Statyx scopes without exposing payloads',async()=>{
+ const seen=[];const fetcher=async(url,opts)=>{seen.push(url);
+  if(url.includes('bigballsdata.com')){assert.equal(opts.headers.Authorization,'Bearer big');assert.equal(opts.headers['x-api-key'],undefined);return Response.json({data:[]})}
+  if(url.includes('statyx.io')){assert.equal(opts.headers['x-api-key'],'stat');assert.equal(opts.headers.Authorization,undefined);if(url.includes('/route-participation'))return new Response('denied',{status:403});return Response.json({data:[{sensitive:'never publish'}]})}
+  throw Error('unexpected');
+ };
+ const r=await collectNFLProviders({BIGBALLS_API_KEY:'big',STATYX_API_KEY:'stat'},{now,fetcher});
+ assert.equal(r.providers.statyx.checks.routeParticipation.state,'scope-or-plan-restricted');
+ for(const k of ['defenderCoverage','teamDefense','teamCoverage','cfbSchedule'])assert.equal(r.providers.statyx.checks[k].state,'nonempty-payload');
+ assert.equal(JSON.stringify(r).includes('never publish'),false);
+ assert.ok(seen.some(u=>u.includes('/v1/nfl/route-participation?season=2026')));
+});
