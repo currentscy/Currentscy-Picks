@@ -1,0 +1,6 @@
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),I=require('./feature-interactions.cjs');
+test('positive, negative and undefined constant effect correlations',()=>{assert.equal(I.pearson([1,2,3],[2,4,6]),1);assert.equal(I.pearson([1,2,3],[6,4,2]),-1);assert.equal(I.pearson([1,1,1],[1,2,3]),null);assert.equal(I.pearson([1,2],[1,2]),null);});
+test('joint loss is never inferred from single omissions',()=>{const row={a:1,b:2,la:.1,lb:.2,joint:null};assert.equal(I.summarize([row]).interactionLoss,null);assert.equal(I.summarize([row]).jointN,0);const s=I.summarize([{...row,joint:.6}]);assert.equal(s.jointN,1);assert.ok(Math.abs(s.interactionLoss-.3)<1e-9);});
+test('chronological holdout excludes forecast made before development results observed',()=>{const rows=Array.from({length:10},(_,i)=>({fixture:String(i),kick:i*10+5,cap:i*10,observed:i===6?75:i*10+6,a:i,b:i,la:0,lb:0,joint:null}));const s=I.split(rows);assert.equal(s.development.n,7);assert.equal(s.holdout.n,2);assert.equal(s.excludedOverlap,1);});
+test('empty archive fails closed and never activates production',()=>{const a=I.audit([],[],[],[],1000);assert.equal(a.stats.pairObservations,0);assert.equal(a.stats.productionEligible,0);assert.equal(a.productionChanged,false);assert.deepEqual(a.cohorts,[]);});
