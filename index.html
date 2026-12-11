@@ -450,7 +450,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=offense-phase1"></script>
 <script src="./ai-core/ncaa-offense.js?v=phase10-v5"></script>
-<script src="./soccer-competition-registry.js?v=4612"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script>
+<script src="./soccer-competition-registry.js?v=4612"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script>
 <script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ufc-factor-learning.js?v=467"></script>
 <script src="./ai-core/tennis.js?v=467"></script>
@@ -769,7 +769,7 @@ async function buildForecasts(id,games,loadToken=0){
  const now=Date.now(),ctx=contextEngine.context(records,crossForm,crossPool,soccerTeamStrength(records,new Date(Math.min(now,Date.parse(g.date)))).teams,g,now,historyAdapter);
  const bf=baseline.boundedFactors,raw=(t,def)=>[t[0],t[1],def,t[3],t[4],t[5],1,1,t[8]],input={away:raw(baseline.awayTerms,bf.rawAwayDefense),home:raw(baseline.homeTerms,bf.rawHomeDefense),layerAway:layer2.away,layerHome:layer2.home,restVerified:bf.restVerified,domesticAway:ctx.domesticAway,domesticHome:ctx.domesticHome,leagueEdge:ctx.leagueEdge,tournamentAway:ctx.tournamentAway,tournamentHome:ctx.tournamentHome,loadAway:ctx.loadAway,loadHome:ctx.loadHome};
  const policy=contextEngine.active(soccerPolicy?.context,soccerLeague,now),q=contextEngine.predict(input,policy?{[policy.factor]:contextEngine.weights[policy.factor]*policy.multiplier}:{});if(!q)return null;
- return {...baseline,awayXg:q.awayXg,homeXg:q.homeXg,outcome:q,contextTrace:{adapter:contextEngine.ADAPTER,league:soccerLeague,gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),awayId:String(away.team.id),homeId:String(home.team.id),input,coverage:ctx.coverage,activationId:policy?.activationId||null,factor:policy?.factor||null,multiplier:policy?.multiplier||null},contextScore:{away:q.awayScore,home:q.homeScore,result:q.side}};
+ return {...baseline,awayXg:q.awayXg,homeXg:q.homeXg,outcome:q,contextTrace:{recoveryAux:window.CurrentscySoccerRecoveryCore?{version:window.CurrentscySoccerRecoveryCore.VERSION,input:window.CurrentscySoccerRecoveryCore.inputs(records,away.team.id,home.team.id,g.date)}:null,adapter:contextEngine.ADAPTER,league:soccerLeague,gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),awayId:String(away.team.id),homeId:String(home.team.id),input,coverage:ctx.coverage,activationId:policy?.activationId||null,factor:policy?.factor||null,multiplier:policy?.multiplier||null},contextScore:{away:q.awayScore,home:q.homeScore,result:q.side}};
  })():null;
   if(id==='soccer'&&!soccerModel)continue;
    const representative=soccerModel?soccerModel.contextScore:null;
