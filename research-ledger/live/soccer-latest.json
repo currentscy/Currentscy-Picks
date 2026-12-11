@@ -1,4 +1,132 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-11T18:25:00.813748Z"
+  "games": {
+    "soccer-france:401876375": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876375",
+      "events": [],
+      "gameKey": "soccer-france:401876375",
+      "league": "fra.1",
+      "live": true,
+      "minute": 14,
+      "observedAt": "2026-12-11T19:59:43.923469Z",
+      "scheduledStart": "2026-12-11T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876375",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "179",
+          "name": "Toulouse",
+          "score": 0
+        },
+        "home": {
+          "id": "172",
+          "name": "AJ Auxerre",
+          "score": 0
+        }
+      }
+    },
+    "soccer-germany:401884704": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884704",
+      "events": [
+        {
+          "eventId": "56329312",
+          "kind": "goal",
+          "minute": 10,
+          "player": "Kenan Karaman",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56329312",
+          "teamId": "133",
+          "text": "Goal! Hamburger SV 0, Schalke 04 1. Kenan Karaman (Schalke 04) right footed shot from the centre of the box to the high centre of the goal. Assisted by Nikola Katic with a headed pass following a set piece situation."
+        },
+        {
+          "eventId": "56329369",
+          "kind": "goal",
+          "minute": 11,
+          "player": "Moussa Sylla",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56329369",
+          "teamId": "133",
+          "text": "Goal! Hamburger SV 0, Schalke 04 2. Moussa Sylla (Schalke 04) right footed shot from very close range to the bottom right corner. Assisted by Robin Gosens."
+        }
+      ],
+      "gameKey": "soccer-germany:401884704",
+      "league": "ger.1",
+      "live": true,
+      "minute": 30,
+      "observedAt": "2026-12-11T19:59:43.923469Z",
+      "scheduledStart": "2026-12-11T19:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884704",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "133",
+          "name": "Schalke 04",
+          "score": 2
+        },
+        "home": {
+          "id": "127",
+          "name": "Hamburg SV",
+          "score": 0
+        }
+      }
+    },
+    "soccer-italy:401874775": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401874775",
+      "events": [
+        {
+          "eventId": "56329878",
+          "kind": "goal",
+          "minute": 3,
+          "player": "Farès Ghedjemis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56329878",
+          "teamId": "4057",
+          "text": "Goal! Udinese 0, Frosinone 1. Farès Ghedjemis (Frosinone) right footed shot from the centre of the box to the centre of the goal. Assisted by Alessio Zerbin."
+        },
+        {
+          "eventId": "56330236",
+          "kind": "goal",
+          "minute": 10,
+          "player": "Romano Schmid",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56330236",
+          "teamId": "4057",
+          "text": "Goal! Udinese 0, Frosinone 2. Romano Schmid (Frosinone) right footed shot from the right side of the box to the bottom left corner. Assisted by Farès Ghedjemis following a fast break."
+        }
+      ],
+      "gameKey": "soccer-italy:401874775",
+      "league": "ita.1",
+      "live": true,
+      "minute": 13,
+      "observedAt": "2026-12-11T19:59:43.923469Z",
+      "scheduledStart": "2026-12-11T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874775",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "4057",
+          "name": "Frosinone",
+          "score": 2
+        },
+        "home": {
+          "id": "118",
+          "name": "Udinese",
+          "score": 0
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-11T19:59:43.923469Z"
 }
