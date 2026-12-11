@@ -1,11 +1,21 @@
 // Explicit receiver for Cloudflare runtime fetch. Never leak URLs, headers or exception text.
-export const outboundFetch=(input,init)=>globalThis.fetch(input,init);
+// Older Worker compatibility dates reject redirect:"error" before any network call.
+// Manual mode is supported; reject redirect responses ourselves, without forwarding credentials.
+export async function outboundFetch(input,init={}){
+ const r=await globalThis.fetch(input,{...init,redirect:'manual'});
+ if([301,302,303,307,308].includes(r.status)||r.type==='opaqueredirect'){
+  try{await r.body?.cancel();}catch{}
+  const e=new Error('Upstream redirect blocked');e.name='ProviderRedirectError';e.status=r.status;throw e;
+ }
+ return r;
+}
 export function transportFailure(error){
  const name=String(error?.name||''),message=String(error?.message||'');
  if(/illegal invocation|incorrect this|incompatible receiver/i.test(message))return 'invalid-fetch-receiver';
  if(name==='TimeoutError'||name==='AbortError'||/timed? ?out|deadline/i.test(message))return 'timeout';
  if(/subrequest|too many requests|resource limit/i.test(message))return 'worker-resource-limit';
- if(/redirect/i.test(message))return 'redirect-rejected';
+ if(name==='ProviderRedirectError')return 'upstream-redirect-blocked';
+ if(/redirect/i.test(message))return 'redirect-mode-rejected';
  if(/dns|resolve|enotfound/i.test(message))return 'dns-error';
  if(/tls|ssl|certificate/i.test(message))return 'tls-error';
  return 'network-or-runtime-error';
