@@ -189,7 +189,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  # Never remove snapshot objects already published under their content hash.
  if relative.startswith("stage5/snapshots/"):return remote,"existing-immutable-snapshot"
  # Keep the first published daily tennis ranking for the Pacific date.
- if relative=='tennis/daily-top.json' and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('entries'):return remote,'existing-daily-tennis-board'
+ if relative in ('tennis/daily-top.json','tennis/daily-top-v3.json') and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('entries'):return remote,'existing-daily-tennis-board'
  if relative.startswith('daily/') and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('entries'):return remote,'existing-daily-sport-board'
  # Retain the first nonempty NCAA daily board through the same Pacific day.
  if relative=='ncaa/daily-top.json' and isinstance(ours,dict) and isinstance(theirs,dict) and ours.get('day')==theirs.get('day') and theirs.get('days')==1 and (theirs.get('entries') or ours.get('days')!=1):return remote,'existing-daily-ncaa-board'
