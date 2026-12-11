@@ -1,28 +1,22 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-11T02:19:26.833850+00:00",
+  "asOf": "2026-12-11T02:22:18.401643+00:00",
   "pipeline": {
     "stage1Events": 216,
-    "stage2Games": 195,
-    "legacyMultisportGames": 802,
+    "stage2Games": 216,
+    "legacyMultisportGames": 828,
     "legacyFootballGames": 268,
-    "stage5Snapshots": 21044,
-    "unifiedEventHistory": 1995,
+    "stage5Snapshots": 21102,
+    "unifiedEventHistory": 2032,
     "sportsWithCoverageChecks": 18,
-    "liveModelForecasts": 324,
+    "liveModelForecasts": 329,
     "ESPNFinalOutcomes": 270,
     "stage3Scored": 270,
     "stage4Scored": 270
   },
   "verification": {
     "sameProviderGamesCompared": 140,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "nba:401938680",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
