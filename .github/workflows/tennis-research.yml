@@ -8,6 +8,8 @@ on:
       - 'scripts/individual-production-learning.test.cjs'
       - 'scripts/tennis-research.cjs'
       - 'scripts/tennis-provider-integration.cjs'
+      - 'scripts/tennis-evidence-impact.cjs'
+      - 'scripts/tennis-evidence-impact.test.cjs'
       - 'scripts/tennis-provider-integration.test.cjs'
       - 'scripts/tennis-recovery-v453.cjs'
       - 'scripts/tennis-recovery-v453.test.cjs'
@@ -43,7 +45,7 @@ jobs:
       - name: Verify tennis model and integration
         run: |
           node --check scripts/tennis-research.cjs
-          node --test scripts/tennis-provider-integration.test.cjs scripts/tennis-valuebetennis-audit.test.cjs scripts/tennis-fixture-discovery.test.cjs scripts/tennis-recovery-v453.test.cjs ai-core/tennis.test.cjs ai-core/tennis-sources.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis-factor-learning.test.cjs scripts/individual-production-learning.test.cjs
+          node --test scripts/tennis-evidence-impact.test.cjs scripts/tennis-provider-integration.test.cjs scripts/tennis-valuebetennis-audit.test.cjs scripts/tennis-fixture-discovery.test.cjs scripts/tennis-recovery-v453.test.cjs ai-core/tennis.test.cjs ai-core/tennis-sources.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis-factor-learning.test.cjs scripts/individual-production-learning.test.cjs
       - name: Collect and settle tennis evidence
         run: node scripts/tennis-research.cjs
       - name: Publish research on current main
