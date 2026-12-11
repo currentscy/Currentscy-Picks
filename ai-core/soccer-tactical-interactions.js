@@ -22,7 +22,7 @@ const style=r=>{const p=r?.stats?.possession;if(!finite(p)||p<0||p>100)return nu
 function profile(rows,current,kick){
  const rs=[...new Map((rows||[]).filter(r=>r?.gameId&&finite(ts(r.date))&&ts(r.date)<ts(kick)).map(r=>[r.gameId,r])).values()].sort((a,b)=>ts(b.date)-ts(a.date));
  const coach=current?.coach?.id,matched=coach?rs.filter(r=>r.own?.coach?.id===coach):[],base=coach?matched:rs,formation=current?.formation,formed=formation?base.filter(r=>r.own?.formation===formation):[];
- const stable=formed.length>=3?formed:base,scope=formed.length>=3?'same-coach-and-formation':coach?'same-reported-coach':'team-history-coach-unknown';
+ const stable=formed.length>=3?formed:base,scope=formed.length>=3?(coach?'same-coach-and-formation':'same-formation-coach-unknown'):coach?'same-reported-coach':'team-history-coach-unknown';
  const styles=stable.map(style).filter(Boolean),counts=Object.fromEntries(['possession-heavy','low-possession','balanced'].map(k=>[k,styles.filter(x=>x===k).length])),rank=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
  const dominant=styles.length>=3&&counts[rank[0]]/styles.length>=.6?rank[0]:null;
  const usage={};for(const p of current?.starters||[]){const known=stable.filter(r=>r.own?.starters),n=known.filter(r=>r.own.starters.some(x=>x.id===p.id)).length;if(known.length>=3)usage[p.id]={starts:n,observedMatches:known.length,position:p.position}}
