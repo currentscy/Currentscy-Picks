@@ -51,6 +51,7 @@ function evaluate(trials,predictions,results,jobs,records,memory,now=Date.now())
  const x={scope:g.scope,modelVersion:g.modelVersion,lessonId:g.lessonId,state,training,holdout,monitoring,pending:g.pending,unverified:g.unverified,sourceMissFixtures:l?.independentFixtures||0,validationEndedAt:finite(holdEnd)?new Date(holdEnd).toISOString():null};
  report.push(x);if(qualified)entries[[g.scope,g.modelVersion,g.lessonId].join('|')]={...x,policy:'contextual-margin-shrink-5pct-v1',scoreOnly:true};
  }
+ for(const l of memory.lessons){if(report.some(x=>x.lessonId===l.id))continue;report.push({scope:l.trigger.scope,modelVersion:l.trigger.modelVersion,lessonId:l.id,state:l.testPlan.requiresFeatureMapping?'held_feature_mapping':l.independentFixtures<5?'awaiting_source_misses':'awaiting_independent_samples',sourceMissFixtures:l.independentFixtures,training:metrics([]),holdout:metrics([]),monitoring:metrics([]),pending:0,unverified:0,validationEndedAt:null});}
  return {version:VERSION,generatedAt:new Date(now).toISOString(),expiresAt:new Date(now+48*3600000).toISOString(),stats,lessons:report,entries,activePolicies:Object.keys(entries).length,source:'Exact archived ESPN finals; chronological disjoint fixture cohorts, not independent provider verification',thresholds:{sourceMisses:5,training:20,holdout:20,relativeMAEImprovement:.02,monitorMinimum:10},productionScope:'Score-only generic team adapters; probability and winner unchanged; NFL/NCAA/soccer specialized score parity not certified'};
 }
 module.exports={VERSION,strictFinal,baseline,freeze,evaluate};
