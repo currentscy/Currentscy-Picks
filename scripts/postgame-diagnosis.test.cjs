@@ -247,3 +247,14 @@ test('Phase 9 screens both hits and misses using first frozen advisory snapshots
  const invalid={...rs[0],contextualSettlement:{...rs[0].contextualSettlement,predictionHash:'bad'}};assert.equal(V.final(ps[0],invalid,now),null);assert.equal(V.audit(ps,[invalid,...rs.slice(1)],packets,now).stats.rejectedFinals,1);
  const late={...packets[0],capturedAt:ps[0].kickoff};assert.equal(V.audit([ps[0]],[rs[0]],[late],now).stats.featureObservations,0);
 });
+
+
+test('Phase 10 compares identical baseline plus bounded feature overlays, selects weights on development only and preserves production',()=>{
+ const C=require('./contextual-contribution.cjs'),T=require('../ai-core/tactical-intelligence.js'),F=require('./ncaa-qb-feedback.cjs'),hour=3600000,iso=t=>new Date(t).toISOString(),start=now-2000*hour,ps=[],rs=[],packets=[];
+ assert.deepEqual(C.candidate([100,95],-.5,'nba',1),[99,96]);assert.deepEqual(C.candidate([0,1],-1,'nba',1),[0,1]);assert.equal(C.candidate([100,95],.5,'nba',2),null);
+ for(let i=0;i<80;i++){const id='contribution-'+i,k=start+i*4*hour,q={...p,id,scope:'nba',sport:'nba',kind:'matchup',sourcePath:'basketball/nba',eventId:id,gameId:id,kickoff:iso(k),capturedAt:iso(k-hour),projected:{a:100,b:95}},actual={a:99,b:96},r={id,status:'hit',actualWinnerId:'a',actualOutcome:'a',actual,source:T.BASE+'basketball/nba/scoreboard',observedAt:iso(k+hour),contextualSettlement:{version:'contextual-final-v1',eventId:id,competitionId:id,kickoff:q.kickoff,awayId:'a',homeId:'b',completed:true,status:'STATUS_FINAL',predictionHash:F.predictionHash(q)}},m={key:'orb',label:'Offensive rebounds',mode:'high',away:5,home:15,awayAgainst:15,homeAgainst:5,awayMatchup:5,homeMatchup:15,edge:-.5,sample:[3,4],sources:[T.BASE+'basketball/nba/summary?event=prior'],usage:'advisory',status:'identity-checked historical ESPN summaries'},x={id:'packet-'+id,version:T.VERSION,schemaVersion:1,scope:q.scope,gameId:id,eventId:id,kickoff:q.kickoff,capturedAt:iso(k-hour+1000),sides:q.sides,baseline:{id,modelVersion:q.modelVersion,winnerId:q.winnerId,capturedAt:q.capturedAt,projected:q.projected},metrics:[m],productionChanged:false};ps.push(q);rs.push(r);packets.push(x);}
+ const original=JSON.stringify(ps),a=C.audit(ps,rs,packets,now);assert.equal(a.stats.featureObservations,80);assert.equal(a.stats.developmentQualified,1);assert.equal(a.stats.holdoutQualified,1);assert.equal(a.stats.productionEligible,0);assert.equal(a.cohorts[0].chosenWeight,1);assert.equal(a.cohorts[0].holdout.candidateMAE,0);assert.equal(JSON.stringify(ps),original);
+ const altered=rs.map((r,i)=>i<56?r:{...r,actual:{a:100,b:95}}),b=C.audit(ps,altered,packets,now);assert.equal(b.cohorts[0].chosenWeight,1);assert.equal(b.stats.holdoutQualified,0);
+ assert.equal(C.snapshot(ps[0],[{...packets[0],baseline:{...packets[0].baseline,projected:{a:101,b:95}}}],now),null);
+ assert.equal(C.snapshot(ps[0],[{...packets[0],capturedAt:ps[0].kickoff}],now),null);
+});
