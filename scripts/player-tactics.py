@@ -966,6 +966,67 @@ def authorized_route_index(export,season,now):
         out[key]={'concept':concept,'members':members,'observed':observed,'team':team(row.get('team')),'provider':export['provider']}
     return out
 
+def authorized_block_index(export,season,now):
+    """Provider-attested assignments, never inferred from snaps or team outcomes."""
+    from datetime import datetime
+    def stamp(x):
+        try:
+            d=datetime.fromisoformat(str(x).replace('Z','+00:00'))
+            return d.timestamp() if d.tzinfo else None
+        except (ValueError,TypeError,OverflowError):return None
+    if not isinstance(export,dict) or export.get('schemaVersion')!=1 or export.get('season')!=season or not isinstance(export.get('provider'),str) or not re.fullmatch(r'[A-Za-z0-9 ._&-]{1,80}',export['provider']) or not isinstance(export.get('rights'),dict) or not all(export['rights'].get(k) is True for k in ('automatedAnalysis','predictionLearning','publishAggregates')):return {}
+    generated=stamp(export.get('generatedAt'))
+    if generated is None or generated>now or now-generated>7*86400 or not isinstance(export.get('blockingPlays'),list):return {}
+    out={};seen=set()
+    for row in export['blockingPlays']:
+        if not isinstance(row,dict):continue
+        g=row.get('gameId');p=num(row.get('playId'))
+        if not isinstance(g,str) or p is None or not p.is_integer():continue
+        key=(g,p)
+        if key in seen:out.pop(key,None);continue
+        seen.add(key)
+        observed=stamp(row.get('observedAt'));members=row.get('assignments')
+        if observed is None or observed>generated or row.get('complete') is not True or row.get('kind') not in ('pass','run') or not isinstance(members,list) or not 1<=len(members)<=16 or row.get('assignmentCount')!=len(members):continue
+        if not all(isinstance(x,dict) and all(re.fullmatch(r'\d{2}-\d{7}',str(x.get(k) or '')) for k in ('blockerId','defenderId')) and x['blockerId']!=x['defenderId'] and x.get('outcome') in ('win','loss','neutral') for x in members):continue
+        if len({(x['blockerId'],x['defenderId']) for x in members})!=len(members):continue
+        offense=team(row.get('offenseTeam'));defense=team(row.get('defenseTeam'))
+        if not offense or not defense or offense==defense:continue
+        out[key]={'kind':row['kind'],'offense':offense,'defense':defense,'observed':observed,'assignments':members,'provider':export['provider']}
+    return out
+
+def authorized_block_evidence(own,against,index,ids,kickoff):
+    """Historical provider outcomes with independent PBP/team/play joins; aggregates only."""
+    from datetime import datetime
+    try:cut=datetime.fromisoformat(str(kickoff).replace('Z','+00:00')).timestamp()
+    except (ValueError,TypeError):return {}
+    def collect_side(rows):
+        buckets=defaultdict(list);by=defaultdict(list);opportunities=Counter();charted=Counter()
+        games=sorted({(str(r.get('game_date') or ''),r.get('game_id')) for r in rows if r.get('game_id')},reverse=True)[:5]
+        recent={g for _,g in games[:2]};allowed={g for _,g in games}
+        for r in rows:
+            gid=r.get('game_id');kind='pass' if bit(r.get('qb_dropback'))==1 or bit(r.get('pass_attempt'))==1 or bit(r.get('sack'))==1 else 'run' if bit(r.get('rush_attempt'))==1 and bit(r.get('qb_scramble'))!=1 else None
+            if not kind or gid not in allowed or not valid(r):continue
+            opportunities[kind]+=1
+            q=index.get((gid,num(r.get('play_id'))))
+            if not q or q['kind']!=kind or q['observed']>=cut or q['offense']!=team(r.get('posteam')) or q['defense']!=team(r.get('defteam')):continue
+            if any(x['blockerId'] not in ids or x['defenderId'] not in ids for x in q['assignments']):continue
+            charted[kind]+=1
+            for x in q['assignments']:
+                if x['outcome']=='neutral':continue
+                item=(gid,int(x['outcome']=='win'));buckets[kind].append(item);by[(ids[x['blockerId']][0],kind)].append(item)
+        def report(v,kind):
+            if len(v)<20 or len({x[0] for x in v})<3 or opportunities[kind]<20 or charted[kind]/opportunities[kind]<.8:return None
+            rec=[x for x in v if x[0] in recent];prior=[x for x in v if x[0] not in recent]
+            return {'n':len(v),'games':len({x[0] for x in v}),'winRate':mean(x[1] for x in v),'recentN':len(rec),'priorN':len(prior),'recentRate':mean(x[1] for x in rec) if len(rec)>=8 else None,'priorRate':mean(x[1] for x in prior) if len(prior)>=8 else None,'chartedPlays':charted[kind],'eligiblePlays':opportunities[kind],'source':'authorized individual blocking outcomes'}
+        team_rows={k:z for k,v in buckets.items() if (z:=report(v,k))}
+        players=defaultdict(dict)
+        for (pid,k),v in by.items():
+            z=report(v,k)
+            if z:players[pid][k]=z
+        return team_rows,dict(players)
+    off,players=collect_side(own);allowed,_=collect_side(against)
+    return {'own':off,'against':allowed,'blockers':players,'scope':'Historical provider-charted assignments and outcomes; not a confirmed future block or assignment'} if off or allowed else {}
+
 def authorized_concept_evidence(rows,index,ids,kickoff):
     """Derive aggregate concept effects from full-roster charted plays joined to PBP.
     The provider supplies concept labels; no named concept is inferred from route tags."""
@@ -1307,6 +1368,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
     prior_ftn_chart=join(prior_ftn,'nflverse_game_id','nflverse_play_id')
     route_library=historical_route_library(old_pbp,prior_ftn_chart,oldchart,ids,season)
     route_index=authorized_route_index(full_routes,season,datetime.now(timezone.utc).timestamp())
+    block_index=authorized_block_index(full_routes,season,datetime.now(timezone.utc).timestamp())
     result={}
     for f in fixtures:
         out={};qb_work={};defense_work={};pocket_own={};pocket_against={};run_own={};run_against={};scheme_own={};scheme_against={};area_own={};area_against={};situation_own={};situation_against={}
@@ -1342,6 +1404,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['offensiveScheme']=offensive_scheme_evidence(own_coach,chart,part,ids)
             out[side]['hybridRouteFamilies']=hybrid_route_context(own_coach,chart,part,ids,route_library,season,abbr,coach,lineage)
             out[side]['authorizedRouteConcepts']=authorized_concept_evidence(own_coach,route_index,ids,f.get('kickoff')) if route_index else {}
+            out[side]['authorizedBlocking']=authorized_block_evidence(own,against,block_index,ids,f.get('kickoff')) if block_index else {}
             out[side]['historicalTeParticipation']=hybrid_te_context(historical_roles,out[side]['offensiveParticipation'],abbr,coach,lineage,out[side]['offensiveTendencies'],old_pbp,prior_ftn_chart,season)
             out[side]['defensiveWorkload']=defensive_workload(snaps,players,{gid:clean[gid] for gid in season_ids|set(gids)},set(gids),abbr,f.get('kickoff'))
             profiles=out[side]['frontProfiles']
