@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T05:39:04.146963+00:00",
-  "scoredPredictions": 292,
+  "generatedAt": "2026-12-11T07:19:27.488556+00:00",
+  "scoredPredictions": 294,
   "bySport": {
     "nba": {
-      "n": 127,
-      "trainCount": 97,
+      "n": 129,
+      "trainCount": 99,
       "holdoutCount": 30,
       "actualArchivedShadow": {
         "n": 0,
@@ -13,18 +13,18 @@
         "shadow": null
       },
       "originalBrier": {
-        "n": 127,
-        "brier": 0.232824,
-        "logLoss": 0.657086,
+        "n": 129,
+        "brier": 0.234278,
+        "logLoss": 0.660421,
         "calibrationBins": [
           {
             "range": [
               0.2,
               0.4
             ],
-            "n": 13,
-            "meanPrediction": 0.3221,
-            "observedRate": 0.4615
+            "n": 14,
+            "meanPrediction": 0.3206,
+            "observedRate": 0.4286
           },
           {
             "range": [
@@ -40,39 +40,39 @@
               0.6,
               0.8
             ],
-            "n": 47,
-            "meanPrediction": 0.6779,
-            "observedRate": 0.7234
+            "n": 48,
+            "meanPrediction": 0.6794,
+            "observedRate": 0.7083
           }
         ]
       },
       "candidate": {
         "offset": 0,
-        "slope": 1.0
+        "slope": 1.1
       },
       "holdout": {
         "baseline": {
           "n": 30,
-          "brier": 0.24478,
-          "logLoss": 0.681993,
+          "brier": 0.255455,
+          "logLoss": 0.70609,
           "calibrationBins": [
             {
               "range": [
                 0.2,
                 0.4
               ],
-              "n": 1,
-              "meanPrediction": 0.2516,
-              "observedRate": 1.0
+              "n": 2,
+              "meanPrediction": 0.2763,
+              "observedRate": 0.5
             },
             {
               "range": [
                 0.4,
                 0.6
               ],
-              "n": 20,
-              "meanPrediction": 0.5102,
-              "observedRate": 0.35
+              "n": 19,
+              "meanPrediction": 0.5097,
+              "observedRate": 0.3684
             },
             {
               "range": [
@@ -81,48 +81,46 @@
               ],
               "n": 9,
               "meanPrediction": 0.6759,
-              "observedRate": 0.6667
+              "observedRate": 0.5556
             }
           ]
         },
         "candidate": {
           "n": 30,
-          "brier": 0.24478,
-          "logLoss": 0.681993,
+          "brier": 0.257365,
+          "logLoss": 0.710876,
           "calibrationBins": [
             {
               "range": [
                 0.2,
                 0.4
               ],
-              "n": 1,
-              "meanPrediction": 0.2516,
-              "observedRate": 1.0
+              "n": 2,
+              "meanPrediction": 0.2576,
+              "observedRate": 0.5
             },
             {
               "range": [
                 0.4,
                 0.6
               ],
-              "n": 20,
-              "meanPrediction": 0.5102,
-              "observedRate": 0.35
+              "n": 18,
+              "meanPrediction": 0.5053,
+              "observedRate": 0.3889
             },
             {
               "range": [
                 0.6,
                 0.8
               ],
-              "n": 9,
-              "meanPrediction": 0.6759,
-              "observedRate": 0.6667
+              "n": 10,
+              "meanPrediction": 0.6829,
+              "observedRate": 0.5
             }
           ]
         },
         "improvesBoth": false,
         "holdoutGameKeys": [
-          "nba:401910087",
-          "nba:401910089",
           "nba:401909450",
           "nba:401909451",
           "nba:401909452",
@@ -150,7 +148,9 @@
           "nba:401938765",
           "nba:401937113",
           "nba:401937114",
-          "nba:401937116"
+          "nba:401937115",
+          "nba:401937116",
+          "nba:401937117"
         ]
       },
       "promotionEligible": false,
