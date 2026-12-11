@@ -1,0 +1,26 @@
+name: V4.7 football hybrid API deployment verification
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/football-v47.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: football-v47-verification
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test worker/football-v47-evidence.test.mjs worker/nfl-multi-provider.test.mjs scripts/nfl-winner-evidence.test.cjs scripts/matchup-board.test.cjs
+      - name: Verify deployed private route and derived provider matches
+        env:
+          NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
+        run: node scripts/verify-football-v47.mjs
