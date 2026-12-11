@@ -32,7 +32,7 @@ function teamBoard(scope,b,forecasts={},games=[]){
  const day=typeof b.day==='number'?new Date(b.day).toISOString().slice(0,10).replace(/-/g,''):b.day||b.weekKey,now=b.observedAt;
  const top=(b.entries||[]).map((e,i)=>makeRecord(scope,e.game,e.forecast,e.capturedAt||e.forecast?.capturedAt||now,'top',i+1,day));
  const actualCapture=Date.now();const all=games.map(g=>makeRecord(scope,g,forecasts[g.id],actualCapture,'matchup'));
- append(scope,[...top,...all]);
+ append(scope,[...top,...all,...(scope==='nfl'?nflTacticalCaptures(forecasts,games,actualCapture):[])]);
  if(scope==='nfl'){
   const C=require('./score-validation-capture.cjs'),groups=new Map();let candidates=0,uncaptured=0,newCaptures=0;
   for(const p of all.filter(Boolean)){const day=dateKey(p.kickoff),file=path.join(root,'..','live-intelligence','score-captures',day+'.json');if(!groups.has(day))groups.set(day,{file,rows:read(file,[]),originals:new Map(read(path.join(root,'predictions','nfl',day+'.json'),[]).map(r=>[r.id,r]))});const group=groups.get(day),captures=C.capture(group.originals.get(p.id),p,actualCapture);if(!captures.length)uncaptured++;for(const x of captures){candidates++;if(!group.rows.some(r=>r.id===x.id)){group.rows.push(x);newCaptures++}}}
@@ -42,13 +42,19 @@ function teamBoard(scope,b,forecasts={},games=[]){
 }
 // Versioned tactical capture is separate from first-matchup accuracy and frozen
 // top/upset boards; the existing official settlement pipeline grades it.
+function nflTacticalCaptures(forecasts,games,now=Date.now()){
+ const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.scoreIntegrity?.hybrid;
+ if(q?.policy!=='nfl-hybrid-team-v1'||q.jointRemovalPolicy!=='nfl-fixed-family-replay-v1'||!Array.isArray(q.jointRemovals)||!q.jointRemovals.length||q.combined?.away!==p.awayScore||q.combined?.home!==p.homeScore||!finite(stamp(g.date))||now>=stamp(g.date))continue;
+ const r=makeRecord('nfl',g,p,now,'tactical_trial',null,q.jointRemovalPolicy+'|'+dateKey(g.date));if(r)rows.push(r);
+ }return rows;
+}
 function ncaaTacticalCaptures(forecasts,games,now=Date.now()){
  const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.ncaaOffense;if(!q?.active||(!q.scoringRevision&&!q.quarterback?.active&&!q.runningBack?.active&&!q.sportsdataverse?.active&&!q.cfbd?.active)||!['ncaa-offense-phase1-v1','ncaa-offense-phase2-v1','ncaa-offense-phase3-v1','ncaa-sdv-efficiency-v1','ncaa-cfbd-efficiency-v1'].includes(p.modelVersion)||!finite(stamp(q.capturedAt))||stamp(q.capturedAt)>now||stamp(q.capturedAt)>=stamp(g.date))continue;
  // Distinct non-neutral feedback cohorts need a new immutable record even if
  // the scoring formula is unchanged. Stable keys avoid hourly duplicate captures.
  const used=Object.entries(q.weightTrace?.used||{}).filter(([,v])=>v.scoreChanged===true).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,v.weight,v.games,v.sourcePredictionId,v.sourcePredictionHash,v.latestResultAt]);
  const feedbackKey=used.length?'feedback-'+crypto.createHash('sha256').update(JSON.stringify(used)).digest('hex').slice(0,16)+'|':'';
- const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+(q.scoringRevision?q.scoringRevision+'|':'')+feedbackKey+dateKey(g.date));if(r)rows.push(r);}
+ const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+(q.scoringRevision?q.scoringRevision+'|':'')+(q.jointRemovalPolicy?q.jointRemovalPolicy+'|':'')+feedbackKey+dateKey(g.date));if(r)rows.push(r);}
  return rows;
 }
 function tennisRecord(p,rank=null,day=null,boardAt=null){
@@ -59,4 +65,4 @@ function tennisRecord(p,rank=null,day=null,boardAt=null){
  const r=makeRecord('tennis',g,{...p,winner:t.names[p.winner],rankScore:rank===null?Math.abs(p.score):day.rankScore},p.asOf,kind,rank,rank===null?null:day.day);return r?{...r,boardPublishedAt:rank===null?null:iso(boardAt)}:null;
 }
 function tennisBoard(b,forecasts){const top=(b?.entries||[]).map((e,i)=>tennisRecord(e.model,i+1,{day:b.day,rankScore:e.rankScore},b.observedAt));append('tennis',[...top,...(forecasts||[]).map(p=>tennisRecord(p))])}
-module.exports={root,read,write,dateKey,scopePath,makeRecord,append,teamBoard,ncaaTacticalCaptures,tennisBoard};
+module.exports={root,read,write,dateKey,scopePath,makeRecord,append,teamBoard,nflTacticalCaptures,ncaaTacticalCaptures,tennisBoard};
