@@ -15,7 +15,7 @@ function compute(predictions,results,now=Date.now()){
  }
  const out={};for(const family of families){const v=rows[family].sort((a,b)=>a.kick-b.kick).slice(-60),n=v.length,delta=n?v.reduce((s,x)=>s+x.delta,0)/n:0,base=n?v.reduce((s,x)=>s+x.baselineError,0)/n:0;
  const strength=Math.max(-1,Math.min(1,-delta/Math.max(1,base)));out[family]={games:n,weight:1+.25*strength*n/(n+10),meanErrorDelta:n?delta:null,latestResultAt:n?new Date(Math.max(...v.map(x=>x.at))).toISOString():null};}
- return {version:VERSION,generatedAt:new Date(now).toISOString(),families:out,scope:'Actual prospective NFL matchup score error; fixed bounded shrinkage, no AI causal labels; no calibrated accuracy claim'};
+ return {version:VERSION,generatedAt:new Date(now).toISOString(),families:out,pairWeights:require('./football-pair-feedback.cjs').compute('nfl',predictions,results,now),scope:'Actual prospective NFL matchup score error; fixed bounded shrinkage, no AI causal labels; no calibrated accuracy claim'};
 }
 function scan(dir){if(!fs.existsSync(dir))return [];return fs.readdirSync(dir).filter(n=>n.endsWith('.json')).flatMap(n=>{const x=JSON.parse(fs.readFileSync(path.join(dir,n),'utf8'));return Array.isArray(x)?x:[]});}
 function fromLedger(now=Date.now()){const root=path.join(__dirname,'../research-ledger/pick-audit');try{return compute(scan(path.join(root,'predictions/nfl')),scan(path.join(root,'results/nfl')),now)}catch(e){console.warn('NFL hybrid feedback unavailable:',e.message);return compute([],[],now);}}
