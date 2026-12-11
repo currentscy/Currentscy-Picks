@@ -36,12 +36,13 @@ async function providerReadiness(season,now=Date.now(),fetcher=fetch){
  if(!token)return {state:'not-configured',modelEffects:'none'};
  try{
   const r=await fetcher('https://currentscy-picks-api.johnnybawmie.workers.dev/internal/nfl-multi-provider-diagnostic',{method:'POST',headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(65000)});
-  if(!r.ok)return {state:'unavailable',httpStatus:r.status,modelEffects:'none'};
+  if(!r.ok)return {state:r.status===401?'diagnostic-authentication-blocked':'unavailable',httpStatus:r.status,modelEffects:'none'};
   const j=await r.json(),at=ts(j.checkedAt);
   if(j.revision!=='nfl-multi-provider-v1'||j.season!==season||!Number.isFinite(at)||at<now-600000||at>Date.now()+10000)return {state:'unverified-response',modelEffects:'none'};
   const states=['verified','unverified','missing-secret','authorization-blocked','scope-or-plan-restricted','rate-limited','provider-error','network-or-timeout','invalid-json','invalid-schema','invalid-status-schema','plan-restricted','upstream-http-error','empty','payload-received','nonempty-payload','quota-exhausted','season-not-confirmed','no-matching-games'];
   const safe=x=>states.includes(x)?x:'unverified';
-  const providers=Object.fromEntries(['apiSports','bigBalls','statyx'].map(n=>[n,{authorization:safe(j.providers?.[n]?.authorization)}]));
+  const names={apiSports:['status','league','games','events','teamStatistics','playerStatistics'],bigBalls:['games','rosters','identity','plays','weeklyStats'],statyx:['schedule','depthCharts','injuries','routeParticipation','weeklyUsage','defenderCoverage','teamDefense','teamDefenseGames','teamCoverage','cfbSchedule']};
+  const providers=Object.fromEntries(Object.entries(names).map(([n,keys])=>{const p=j.providers?.[n]||{};return [n,{authorization:safe(p.authorization),checks:Object.fromEntries(keys.filter(k=>p.checks?.[k]).map(k=>[k,{state:safe(p.checks[k].state),httpStatus:Number.isInteger(p.checks[k].httpStatus)?p.checks[k].httpStatus:null,records:Number.isInteger(p.checks[k].records)&&p.checks[k].records>=0?p.checks[k].records:null}]))}];}));
   const counts=j.crossSource?.bigBallsVsESPN;
   const crossCheck=counts&&['matched','conflicts','unmatched'].every(k=>Number.isInteger(counts[k])&&counts[k]>=0&&counts[k]<1000)?{matched:counts.matched,conflicts:counts.conflicts,unmatched:counts.unmatched}:null;
   return {state:'diagnostic-received',checkedAt:new Date(at).toISOString(),providers,crossCheck,modelEffects:'none'};
