@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-11T08:30:00.000Z",
+  "source": "OpenFootball public-domain football.json",
+  "leagues": {
+    "eng.1": {
+      "validated": true,
+      "n": 380,
+      "holdoutN": 353,
+      "drawRate": 0.24585365853658536,
+      "homeRate": 0.41170731707317076,
+      "awayRate": 0.34243902439024393,
+      "trainingEnd": "2025-05-25",
+      "holdoutStart": "2025-08-15",
+      "holdoutEnd": "2026-05-24",
+      "baselineBrier": 0.6411127478753545,
+      "candidateBrier": 0.6408920684942353,
+      "method": "league outcome prevalence only; not validation of the live hybrid",
+      "sourceBlobs": [
+        "504f2e732fbc3c9caeb98e4382b13b094453b840",
+        "41e223ee5954e6b634beb4bc70d7188b3183c665"
+      ]
+    },
+    "esp.1": {
+      "validated": false,
+      "n": 380,
+      "holdoutN": 365,
+      "drawRate": 0.255609756097561,
+      "homeRate": 0.4458536585365854,
+      "awayRate": 0.29853658536585365,
+      "trainingEnd": "2025-05-25",
+      "holdoutStart": "2025-08-15",
+      "holdoutEnd": "2026-05-24",
+      "baselineBrier": 0.6226958904109599,
+      "candidateBrier": 0.6243772314261733,
+      "method": "league outcome prevalence only; not validation of the live hybrid",
+      "sourceBlobs": [
+        "775505b9e30785ecca8a9070345cecaf1bc03660",
+        "ca95ceb8861f8f1ae876eb066e71148ff773425b"
+      ]
+    },
+    "ger.1": {
+      "validated": false,
+      "n": 306,
+      "holdoutN": 294,
+      "drawRate": 0.2523809523809524,
+      "homeRate": 0.3922619047619048,
+      "awayRate": 0.35535714285714287,
+      "trainingEnd": "2025-05-17",
+      "holdoutStart": "2025-08-22",
+      "holdoutEnd": "2026-05-16",
+      "baselineBrier": 0.6420897959183679,
+      "candidateBrier": 0.6436215379008731,
+      "method": "league outcome prevalence only; not validation of the live hybrid",
+      "sourceBlobs": [
+        "9921b1d8485429913ff6d161500beb519d8b0e51",
+        "320994ff4b376c0aa7abe7929f9b9740cfc0eff5"
+      ]
+    },
+    "ita.1": {
+      "validated": false,
+      "n": 370,
+      "holdoutN": 344,
+      "drawRate": 0.2895,
+      "homeRate": 0.40700000000000003,
+      "awayRate": 0.3035,
+      "trainingEnd": "2025-05-18",
+      "holdoutStart": "2025-08-23",
+      "holdoutEnd": "2026-05-24",
+      "baselineBrier": 0.6500418604651161,
+      "candidateBrier": 0.650641267441857,
+      "method": "league outcome prevalence only; not validation of the live hybrid",
+      "sourceBlobs": [
+        "5c1cb89a7b676eee1db06d79b65773220b599e96",
+        "00c57db6aa94737d6f965a67d1b89de58fcf3746"
+      ]
+    },
+    "fra.1": {
+      "validated": true,
+      "n": 306,
+      "holdoutN": 282,
+      "drawRate": 0.20773809523809522,
+      "homeRate": 0.4666666666666667,
+      "awayRate": 0.3255952380952381,
+      "trainingEnd": "2025-05-17",
+      "holdoutStart": "2025-08-15",
+      "holdoutEnd": "2026-05-17",
+      "baselineBrier": 0.6248340425531925,
+      "candidateBrier": 0.617312427630627,
+      "method": "league outcome prevalence only; not validation of the live hybrid",
+      "sourceBlobs": [
+        "8bc6ec90c62fa423386ec60473cfa6236419a636",
+        "b6eec1251b125725d32efe85c8a969b68765d26a"
+      ]
+    }
+  },
+  "unavailable": []
+}
