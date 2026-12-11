@@ -356,12 +356,12 @@ def run(now=None,provider=fetch):
  dates=[now.date()+dt.timedelta(days=i) for i in (-2,-1,0,1)]
  # Extend live collection only for verified competitions with nearby fixtures.
  registry=read("soccer-registry/latest.json",{})
- observed=parse_date(registry.get("observedAt"))
- if observed and 0 <= (utcnow()-observed).total_seconds() < 86400:
+ registry_observed=parse_date(registry.get("observedAt"))
+ if registry_observed and 0 <= (now-registry_observed).total_seconds() < 86400:
   for row in registry.get("competitions",[]):
    code=row.get("id","")
    if not re.fullmatch(r"[a-z0-9]+(?:\.[a-z0-9]+)+",code):continue
-   if any((kick:=parse_date(g.get("date"))) and abs((kick-utcnow()).total_seconds())<=30*3600 for g in row.get("games",[])):
+   if any((kick:=parse_date(g.get("date"))) and abs((kick-now).total_seconds())<=30*3600 for g in row.get("games",[])):
     if code not in LEAGUES.values():LEAGUES["soccer-"+code]=code
  requests=[(key,code,day) for key,code in LEAGUES.items() for day in dates]
  with ThreadPoolExecutor(max_workers=6) as pool:
