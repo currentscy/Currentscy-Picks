@@ -1,0 +1,32 @@
+name: Football provider authentication recovery
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/football-provider-recovery.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: football-provider-recovery
+  cancel-in-progress: false
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify adapter regression
+        run: node --test worker/nfl-multi-provider.test.mjs worker/nfl-api-sports-diagnostic.test.mjs
+      - name: Restore only dedicated diagnostic secret when authorized and verify provider capabilities
+        env:
+          NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID }}
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          BIGBALLS_API_KEY: ${{ secrets.BIGBALLS_API_KEY }}
+          STATYX_API_KEY: ${{ secrets.STATYX_API_KEY }}
+        run: node scripts/football-provider-recovery.mjs
