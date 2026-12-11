@@ -40,6 +40,7 @@ async function provider(key,base,paths,fetcher){
     const state=status===401?'authorization-blocked':status===403?'scope-or-plan-restricted':status===429?'rate-limited':status>=400?'upstream-http-error':'provider-error';
     report.checks[name]={state,httpStatus:status};if(status===401)report.authorization=state;if(status===429)break;continue;
    }
+   if(name==='account'&&base===BBS){const a=j?.data;if(!a||Array.isArray(a)||typeof a.plan!=='string'||typeof a.paused!=='boolean'){report.checks[name]={state:'invalid-schema',httpStatus:status};continue;}report.authorization='verified';report.subscription={plan:['free','pro','starter','basic','premium','enterprise','scale','growth'].includes(a.plan.toLowerCase())?a.plan.toLowerCase():'other',active:!a.paused};report.checks[name]={state:'verified',httpStatus:status};if(a.paused)break;continue;}
    if(!Array.isArray(j?.data)){report.checks[name]={state:'invalid-schema',httpStatus:status};continue}
    report.authorization='verified';
    const valid=j.data.filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
@@ -49,12 +50,12 @@ async function provider(key,base,paths,fetcher){
  }
  return {report,payloads};
 }
-export async function collectNFLProviders(env,{fetcher=outboundFetch,now=new Date()}={}){
+export async function collectNFLProviders(env,{fetcher=outboundFetch,now=new Date(),verifyAccount=false}={}){
  const season=now.getUTCMonth()<6?now.getUTCFullYear()-1:now.getUTCFullYear();
  const [apiSports,big,stat]=await Promise.all([
   diagnoseNFL(env.API_FOOTBALL_KEY,{fetcher,now}),
-  provider(env.BIGBALLS_API_KEY,BBS,{games:'/v1/nfl/games?season='+season,rosters:'/v1/nfl/rosters?season='+season},fetcher),
-  provider(env.STATYX_API_KEY,ST,{schedule:'/v1/nfl/schedule?season='+season+'&season_type=REG&limit=200',depthCharts:'/v1/nfl/depth-charts?limit=200',injuries:'/v1/nfl/injuries?limit=200',routeParticipation:'/v1/nfl/route-participation?season='+season+'&limit=1',defenderCoverage:'/v1/nfl/defender-coverage?season='+season+'&limit=1',teamDefense:'/v1/nfl/team-defense?season='+season+'&limit=1',teamCoverage:'/v1/nfl/team-coverage?season='+season+'&season_type=REG&limit=1',cfbSchedule:'/v1/cfb/schedule?season='+season+'&limit=1'},fetcher)
+  provider(env.BIGBALLS_API_KEY,BBS,{...(verifyAccount?{account:'/v1/user/me'}:{}),games:'/v1/nfl/games?season='+season,rosters:'/v1/nfl/rosters?season='+season},fetcher),
+  provider(env.STATYX_API_KEY,ST,{schedule:'/v1/nfl/schedule?season='+season+'&season_type=REG&limit=200',depthCharts:'/v1/nfl/depth-charts?limit=200',injuries:'/v1/nfl/injuries?limit=200',routeParticipation:'/v1/nfl/route-participation?season='+season+'&limit=1',weeklyUsage:'/v1/nfl/weekly-usage?season='+season+'&limit=1',defenderCoverage:'/v1/nfl/defender-coverage?season='+season+'&limit=1',teamDefense:'/v1/nfl/team-defense?season='+season+'&limit=1',teamDefenseGames:'/v1/nfl/team-defense/games?season='+season+'&limit=1',teamCoverage:'/v1/nfl/team-coverage?season='+season+'&season_type=REG&limit=1',cfbSchedule:'/v1/cfb/schedule?season='+season+'&limit=1'},fetcher)
  ]);
  let finals=null;
  if(big.payloads.games?.length){
@@ -77,6 +78,6 @@ export function withNFLMultiProvider(next){
   const expected='Bearer '+(token||'');let diff=auth.length^expected.length;
   if(auth.length===expected.length)for(let i=0;i<auth.length;i++)diff|=auth.charCodeAt(i)^expected.charCodeAt(i);
   if(!token||diff)return reply({error:'unauthorized'},401);
-  const control=await transportControl();const report=await collectNFLProviders(env);return reply({...report,transportRevision:'bound-fetch-v2',control},200);
+  const control=env.API_FOOTBALL_KEY||env.BIGBALLS_API_KEY||env.STATYX_API_KEY?await transportControl():{state:'not-configured'};const report=await collectNFLProviders(env,{verifyAccount:true});return reply({...report,transportRevision:'bound-fetch-v2',control},200);
  }};
 }
