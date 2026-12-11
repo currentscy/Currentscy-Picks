@@ -17,8 +17,8 @@ function rows(predictions,results,now=Date.now()){
   if(!chosen||r.actualOutcome!==(actual==='draw'?'draw':actual==='away'?a:h)||(chosen===actual)!==(r.status==='hit'))continue;
   seen.add(group);
   const prob=valid(p.outcomeModel)?Object.fromEntries(K.map(k=>[k,p.outcomeModel[k]])):null,m=prob?market(p,kick,at):null;
-  const cov=p.soccerEvidence?.coverage,ctx=p.soccerContextLearning?.coverage;
-  out.push({id:p.id,league:l,version:p.modelVersion,gameId:p.gameId,kick,at,settled,actual,chosen,prob,market:m,actualA:r.actual[a],actualH:r.actual[h],projectedA:p.projected?.[a],projectedH:p.projected?.[h],lineups:p.soccerEvidence?.lineupsReported===true,tactical:Array.isArray(cov?.available)?cov.available:[],crossDomestic:!!(ctx?.awayLeague&&ctx?.homeLeague),crossBridge:(ctx?.bridgeAway||0)>=6&&(ctx?.bridgeHome||0)>=6,trace:p.soccerContextLearning||null});
+  const cov=p.soccerEvidence?.coverage,ctx=p.soccerContextLearning?.coverage,t=p.soccerEvidence?.tactical,ta=ts(t?.observedAt),tacticalTrace=t?.version==='soccer-tactical-interactions-v1'&&String(t.gameId)===String(p.gameId)&&t.awayId===a&&t.homeId===h&&ts(t.kickoff)===kick&&finite(ta)&&ta<=at&&ta<kick?t:null;
+  out.push({id:p.id,league:l,version:p.modelVersion,gameId:p.gameId,kick,at,settled,actual,chosen,prob,market:m,actualA:r.actual[a],actualH:r.actual[h],projectedA:p.projected?.[a],projectedH:p.projected?.[h],lineups:p.soccerEvidence?.lineupsReported===true,tactical:Array.isArray(cov?.available)?cov.available:[],crossDomestic:!!(ctx?.awayLeague&&ctx?.homeLeague),crossBridge:(ctx?.bridgeAway||0)>=6&&(ctx?.bridgeHome||0)>=6,trace:p.soccerContextLearning||null,tacticalTrace});
  }return out.sort((a,b)=>a.kick-b.kick||String(a.id).localeCompare(String(b.id)))
 }
 function candidates(r,context){
@@ -29,6 +29,11 @@ function candidates(r,context){
  const x=r.trace,b=x&&context&&x.adapter===context.ADAPTER&&r.version===context.VERSION&&!x.activationId?context.predict(x.input):null;
  if(b&&K.every(k=>Math.abs(b[k]-p[k])<1e-9)){
   for(const f of ['defense','venue','leagueStrength','domesticForm','tournamentForm','rest']){const q=context.ablate(x.input,f);if(valid(q))out['omit_'+f]=q}
+  const core=typeof require==='function'?require('./soccer-recovery-core.js'):root.CurrentscySoccerRecoveryCore;
+  if(core&&x.recoveryAux?.version===core.VERSION){for(const name of core.choices){const q=core.predict(x.input,x.recoveryAux.input,b,context,name);if(valid(q))out['core_'+name]=q}}
+  // Conditional xG residuals only, shrink small samples and avoid counting overlapping splits twice.
+  const t=r.tacticalTrace,edge=side=>{const own=t?.[side],opp=t?.[side==='away'?'home':'away'];if(!own?.coach?.id||!opp?.coach?.id||own.n<3||opp.n<3)return null;const matches=(t.interactions||[]).filter(z=>z.side===side&&z.metric==='xg'&&z.n>=3&&z.opponentN>=3&&finite(z.attackRelative)&&finite(z.defenseRelative));const z=matches.sort((a,b)=>Number(b.condition.startsWith('formation:'))-Number(a.condition.startsWith('formation:'))||b.n-a.n)[0];return z?{attack:z.attackRelative*z.n/(z.n+10),concede:z.defenseRelative*z.n/(z.n+10)}:null};
+  const a=edge('away'),h=edge('home'),cap=v=>Math.max(.15,Math.min(4.8,v)),bound=v=>Math.max(-.3,Math.min(.3,v));if(a&&h)for(const w of [.5,1]){const q=context.distribution(cap(b.awayXg+bound(w*(a.attack+h.concede)/2)),cap(b.homeXg+bound(w*(h.attack+a.concede)/2)));if(valid(q))out['tactical'+(w*100)]=q}
  }
  return out
 }
@@ -44,7 +49,7 @@ function compare(rs,context){const mapped=rs.map(r=>({...r,c:candidates(r,contex
 // both captured and played after the freeze. Never use the holdout to re-select a candidate.
 function prospective(rs,context,prior,now){
  const profiles={},keys=[...new Set(rs.map(r=>r.league+'|'+r.version))];
- const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest'];
+ const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest','core_elo25','core_elo50','core_elo75','core_elo100','core_poisson50','core_poisson100','core_hybrid','tactical50','tactical100'];
  for(const key of keys){
   const all=rs.filter(r=>r.league+'|'+r.version===key),old=prior?.version===VERSION?prior.prospective?.[key]:null;
   const pairs=(a,name)=>a.map(r=>({...r,c:candidates(r,context)})).filter(r=>valid(r.c.archived)&&valid(r.c[name]));
