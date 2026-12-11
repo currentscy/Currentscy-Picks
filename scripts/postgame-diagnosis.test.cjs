@@ -222,3 +222,17 @@ test('Phase 7 quota-free recovery has no historical age cutoff and skips pending
  assert.equal(legacyEvidenceQueue([{p:q,r:result}],prior,{},now,24,{[q.id]:{reviewId:d.id}}).length,0);
  assert.equal(legacyEvidenceQueue([{p:q,r:result}],prior,{[q.id]:new Date(now-1000).toISOString()},now,24).length,0);
 });
+
+
+test('Phase 8 maps measurement aliases, keeps rates and totals separate and prioritizes fresh exact questions',()=>{
+ const Map=require('./contextual-metric-map.cjs'),E=require('./learning-evidence-audit.cjs'),Q=require('./diagnose-postgames.cjs');
+ assert.ok(Map.same('nfl','Yards/play','yards per play'));assert.ok(Map.same('ncaab','Three-point percentage','three-point %'));assert.ok(!Map.same('nfl','Passing yards/attempt','passing yards'));assert.ok(!Map.same('nba','Offensive rebounds','rebounds'));
+ const q={...p,scope:'nfl',sport:'nfl',kind:'matchup',sourcePath:'football/nfl',factors:[{label:'Passing yards/attempt',favors:'a',strength:.3}]},z={...summary,boxscore:{teams:[{team:{id:'a'},statistics:[{name:'passingYards',displayValue:'150'},{name:'yardsPerPass',displayValue:'4'}]},{team:{id:'b'},statistics:[{name:'passingYards',displayValue:'300'},{name:'yardsPerPass',displayValue:'8'}]}]}};
+ const packet=D.evidence(q,r,z),opts=D.optionsFor(packet,q,r);assert.ok(opts.some(x=>x.diagnostic?.key==='paired_domain_passing_yards_per_attempt'));assert.ok(!opts.some(x=>x.diagnostic?.key==='paired_domain_passing_yards'));
+ const findings=D.deterministic(q,r,packet).slice(0,1),d=D.record(q,r,packet,{status:'reviewed',findings},now);assert.equal(d.attribution.eligibleForComparableTest,false);
+ const prior=new globalThis.Map([[q.id,d]]),jobs=[{p:q,r}],queue=Q.featureReviewQueue(jobs,prior,{},now);assert.equal(E.opportunities(q,r,d).length,1);assert.equal(queue.length,1);
+ assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{completed:true}},now).length,0);
+ assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{attemptedAt:new Date(now-1000).toISOString()}},now).length,0);
+ assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{attemptedAt:new Date(now-7*3600000).toISOString()}},now).length,1);
+ assert.equal(E.audit(jobs,[d],now).stats.exactMetricOpportunities,1);
+});
