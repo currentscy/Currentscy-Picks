@@ -59,15 +59,34 @@ async function loadGlobalGames(force=false){
  const previous=globalGames.day===day?globalGames.rows:[];
  const current={day,at:now,pending:true,rows:previous,coverage:globalGames.day===day?globalGames.coverage:0,failed:globalGames.day===day?globalGames.failed:[]};
  globalGames=current;
+ // One shared published catalog supplies every verified competition without per-browser fan-out.
+ try{
+  const registry=window.CurrentscySoccerRegistry;
+  const snapshot=await evidenceJSON('./research-ledger/soccer-registry/latest.json?minute='+Math.floor(now/60000));
+  if(!registry?.validSnapshot(snapshot,now)||snapshot.day!==day)throw Error('Stale competition registry');
+  if(globalGames!==current||pacificDay(Date.now())!==day)return;
+  window.CurrentscySoccerEvidence?.applyRegistry(snapshot);
+  const labels=new Map([...soccerLeagues,...snapshot.competitions.map(c=>[c.id,c.label])]);
+  soccerLeagues.splice(0,soccerLeagues.length,...labels);
+  current.rows=snapshot.competitions.flatMap(c=>c.games).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.league.localeCompare(b.league)||a.id.localeCompare(b.id));
+  current.coverage=snapshot.competitions.length;current.failed=snapshot.failed.map(c=>c.id);current.pending=false;
+  if(state.page==='sport'&&state.sport==='soccer'){
+   if(!soccerGlobal&&!visibleSoccerLeagues().some(([id])=>id===soccerLeague)){soccerGlobal=true;soccerLoadToken++}
+   render();
+  }
+  return;
+ }catch(_){}
  const results=[];
- for(let i=0;i<soccerLeagues.length;i+=3){
-  results.push(...await Promise.allSettled(soccerLeagues.slice(i,i+3).map(([league])=>globalLeagueGames(league,start))));
+ const legacy=new Set(window.CurrentscySoccerRegistry?.legacy||soccerLeagues.map(([id])=>id));
+ const fallbackLeagues=soccerLeagues.filter(([id])=>legacy.has(id));
+ for(let i=0;i<fallbackLeagues.length;i+=3){
+  results.push(...await Promise.allSettled(fallbackLeagues.slice(i,i+3).map(([league])=>globalLeagueGames(league,start))));
   if(globalGames!==current||pacificDay(Date.now())!==day)return;
  }
  if(globalGames!==current||pacificDay(Date.now())!==day)return;
  const rows=new Map(),failed=[];
  results.forEach((result,i)=>{
-  const league=soccerLeagues[i][0];
+  const league=fallbackLeagues[i][0];
   const incomplete=result.status==='rejected'||result.value.partial;
   if(incomplete)failed.push(league);
   const entries=result.status==='fulfilled'?[...(incomplete?previous.filter(e=>e.league===league):[]),...result.value.rows]:previous.filter(e=>e.league===league);
