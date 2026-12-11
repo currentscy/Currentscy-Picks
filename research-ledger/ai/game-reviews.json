@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T03:59:07.014Z",
+  "generatedAt": "2026-12-11T03:59:46.806Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -3037,18 +3037,18 @@
       "kickoff": "2026-12-13T01:00:00.000Z",
       "sport": "nba",
       "hash": "e021a25be2b95ce06dfb",
-      "reviewedAt": "2026-12-11T03:59:07.014Z",
+      "reviewedAt": "2026-12-11T03:59:46.806Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "uncertain",
         "who": "Cleveland Cavaliers (conditional slight model edge)",
-        "what": "The numerical baseline projects a close matchup with Cleveland at 114 points and Golden State at 113 points, while defensive projections sit at 114 for home and 113 for away.",
-        "where": "Golden State averages 105.5 points scored and 114.875 points allowed over 8 games, while Cleveland averages 113.25 points scored and 119.5 points allowed over 8 games.",
-        "when": "Scheduled for 2026-12-13T01:00:00.000Z; specific quarter, half, and possession timing details are unavailable from scoreboard data.",
-        "why": "The projection reflects recent scoring history where Cleveland scores 113.25 per game against an opponent allowing 114.875, and Golden State scores 105.5 against a defense allowing 119.5.",
-        "risks": "Single-source scoreboard dependency, lack of calibrated win probabilities, and close projected margins indicating high volatility.",
-        "missing": "Unverified injuries, starting lineups, individual matchups, and independent source verification."
+        "what": "The model projects a close home baseline with Cleveland at 114 points and Golden State at 113 points, while defensive metrics project identical figures for both teams.",
+        "where": "Golden State averages 105.5 points scored and allows 114.875 points over 8 games, while Cleveland averages 113.25 points scored and allows 119.5 points over 8 games.",
+        "when": "Kickoff is scheduled for 2026-12-13T01:00:00.000Z; quarter/half and possession timing are otherwise unavailable.",
+        "why": "Cleveland holds a higher recent scoring average (113.25) compared to Golden State (105.5), though both allow high point totals near or above 114 per game.",
+        "risks": "Cleveland allows 119.5 points per game and the projected score difference is only 1 point, indicating high volatility.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "nba",
