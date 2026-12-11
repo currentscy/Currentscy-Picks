@@ -162,6 +162,8 @@ async function main(){
  report.featureContribution={version:contribution.version,...contribution.stats,productionChanged:false};
  const nativeAblation=require('./native-ablation.cjs').audit(predictions,results,A.read(path.join(root,'tennis','forecasts.json'),[]),A.read(path.join(root,'tennis','outcomes.json'),[]),Date.now());
  A.write(path.join(dir,'native-ablation.json'),nativeAblation);report.nativeAblation={version:nativeAblation.version,...nativeAblation.stats,coverage:nativeAblation.coverage,productionChanged:false};
+ const interactions=require('./feature-interactions.cjs').audit(predictions,results,A.read(path.join(root,'tennis','forecasts.json'),[]),A.read(path.join(root,'tennis','outcomes.json'),[]),Date.now());
+ A.write(path.join(dir,'feature-interactions.json'),interactions);report.featureInteractions={version:interactions.version,...interactions.stats,coverage:interactions.coverage,productionChanged:false};
  const validation=V.evaluate(trials,predictions,results,all,records,memory,Date.now());
  A.write(path.join(dir,'contextual-validation.json'),validation);report.contextualValidation={version:validation.version,...validation.stats,activePolicies:validation.activePolicies};
  A.write(trialFile,trials);
