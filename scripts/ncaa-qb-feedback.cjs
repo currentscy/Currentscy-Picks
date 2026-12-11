@@ -30,9 +30,9 @@ function grade(rows,field,policy){
  const x=f.withoutExpected,err=a=>a.reduce((n,z,i)=>n+Math.abs(z-actual[i]),0)/2,base=err(x),combined=err(y);
  seen.add(key);samples.push({kick,cap,at,delta:combined-base,base,trace:{predictionId:p.id,gameId:p.gameId,kickoff:p.kickoff,capturedAt:p.capturedAt,observedAt:r.observedAt,scoringRevision:q.scoringRevision||'legacy',policy,source:r.source,predictionHash:r.provenance.predictionHash,withoutExpected:x,combinedExpected:y,actual,withoutError:base,combinedError:combined}});
  }
- const v=samples.sort((a,b)=>a.kick-b.kick||a.cap-b.cap).slice(-60),n=v.length,delta=n?v.reduce((s,x)=>s+x.delta,0)/n:0,base=n?v.reduce((s,x)=>s+x.base,0)/n:0,weight=field==='combinedOffense'||field==='teamEfficiency'?1:1+.25*Math.max(-1,Math.min(1,-delta/Math.max(1,base)))*n/(n+10),cohorts={};
+ const v=samples.sort((a,b)=>a.kick-b.kick||a.cap-b.cap).slice(-60),n=v.length,delta=n?v.reduce((s,x)=>s+x.delta,0)/n:0,base=n?v.reduce((s,x)=>s+x.base,0)/n:0,weight=field==='combinedOffense'?1:1+.25*Math.max(-1,Math.min(1,-delta/Math.max(1,base)))*n/(n+10),cohorts={};
  for(const x of v){const k=x.trace.scoringRevision,z=cohorts[k]||={games:0,meanErrorDelta:0,latest:null};z.games++;z.meanErrorDelta+=(x.delta-z.meanErrorDelta)/z.games;if(!z.latest||ts(z.latest.observedAt)<x.at)z.latest=x.trace;}
- return {games:n,weight,meanErrorDelta:n?delta:null,latestResultAt:n?new Date(Math.max(...v.map(x=>x.at))).toISOString():null,cohorts};
+ return {games:n,weight,meanErrorDelta:n?delta:null,meanBaseError:n?base:null,latestResultAt:n?new Date(Math.max(...v.map(x=>x.at))).toISOString():null,cohorts};
 }
 function compute(predictions,results,now=Date.now()){const {rows,stats}=collect(predictions,results,now);return {version:VERSION,provenanceVersion:'ncaa-phase9-v1',generatedAt:new Date(now).toISOString(),...Object.fromEntries(Object.entries(POLICIES).map(([k,v])=>[k,grade(rows,k,v)])),settlement:stats,scope:'Prospective official college football final score error; earliest qualifying frozen forecast per factor/fixture, compact representative trace per revision; not AI causal labels'};}
 function scan(dir){return fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>x.endsWith('.json')).flatMap(x=>{const v=JSON.parse(fs.readFileSync(path.join(dir,x),'utf8'));return Array.isArray(v)?v:[]}):[]}
