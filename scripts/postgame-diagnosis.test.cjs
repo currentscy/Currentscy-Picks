@@ -159,3 +159,14 @@ test('Phase 4 retrieves only same-feature same-origin lessons for a distinct pre
  assert.equal(L.retrieve(advisory,target,at).lessons.length,0);assert.equal(L.retrieve(advisory,target,at,t).lessons.length,1);assert.equal(L.retrieve(advisory,target,at,{...t,baseline:{...t.baseline,id:'wrong'}}).lessons.length,0);
  const rep=M.retrievalReport(advisory,[target,target],[t],at);assert.equal(rep.stats.upcomingForecasts,1);assert.equal(rep.stats.advisoryOriginMatches,1);
 });
+
+
+test('Phase 5 applies a capped shadow score sensitivity only to exact mapped production features',()=>{
+ const M=require('./contextual-learning-memory.cjs'),L=require('../ai-core/contextual-lesson-retrieval.js'),q={...p,factors:[{label:'Recent defensive advantage',favors:'a'}]},packet=D.evidence(q,r,summary),opts=D.optionsFor(packet,q,r),pick=opts.find(x=>x.diagnostic?.key==='defense_vs_chances'),findings=D.selection({selected:[pick.id]},opts,packet,q,r),d=D.record(q,r,packet,{status:'reviewed',findings},now),memory=M.build([{p:q,r}],[d],now),at=now+1000,target={...q,id:'next',gameId:'next',eventId:'next',kickoff:new Date(at+86400000).toISOString(),capturedAt:new Date(at).toISOString(),kind:'matchup',projected:{a:2,b:0},factors:[{label:'Recent defensive advantage',favors:'a',strength:.3}]};
+ assert.equal(L.application(memory,target,at).status,'reasoning_only_mapping_required');
+ const mapped={...memory,lessons:memory.lessons.map(l=>({...l,trigger:{...l.trigger,observedMetric:l.trigger.signalLabel,metricKey:l.trigger.signalKey},testPlan:{...l.testPlan,requiresFeatureMapping:false}}))};
+ const original=JSON.stringify(target),a=L.application(mapped,target,at);assert.equal(a.status,'shadow_candidate');assert.deepEqual(a.shadow.baselineExpected,[2,0]);assert.deepEqual(a.shadow.candidateExpected,[1.95,.05]);assert.equal(a.shadow.active,false);assert.equal(a.productionChanged,false);assert.equal(JSON.stringify(target),original);
+ assert.equal(L.application(mapped,{...target,projected:{a:0,b:2}},at).shadow,null);
+ assert.equal(L.application(mapped,{...target,gameId:q.gameId},at).shadow,null);
+ const report=M.retrievalReport(mapped,[target,target],[],at);assert.equal(report.applicationStats.shadowCandidates,1);assert.equal(report.applications.length,1);assert.equal(report.applicationStats.actualProductionChanges,0);
+});
