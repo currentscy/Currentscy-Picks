@@ -164,7 +164,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative in ('calibration/captures.json','calibration/regulation-proofs.json') or relative.startswith(('tactical-intelligence/fixtures/','tactical-intelligence/history/')):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
- if relative.startswith('postgame-diagnosis/records/'):
+ if relative.startswith('postgame-diagnosis/records/') or relative=='postgame-diagnosis/contextual-trials.json':
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
  if relative.startswith(('live-intelligence/history/','live-intelligence/score-captures/')):
