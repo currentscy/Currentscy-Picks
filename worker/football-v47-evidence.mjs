@@ -1,0 +1,53 @@
+// V4.7: private, bounded derived evidence. No raw provider rows leave this module.
+import {outboundFetch,transportSignal} from './provider-transport.mjs';
+const finite=Number.isFinite,ts=Date.parse,normal=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,''),abbr=x=>({LAR:'LA',WSH:'WAS',JAC:'JAX'}[x]||x),day=x=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x));
+const teams=new Set('ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LA LAC LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS'.split(' '));
+const date=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x),id=x=>typeof x==='string'&&/^\d{1,12}$/.test(x),pos=x=>String(x||'').toUpperCase();
+const risk=x=>/^(out|doubtful|questionable|ir|injured reserve|inactive)$/i.test(String(x||'').trim());
+export function validFixtures(rows,now){
+ if(!Array.isArray(rows)||rows.length>16)return [];
+ const seen=new Set(),out=[];
+ for(const g of rows){if(!id(g?.gameId)||seen.has(g.gameId)||!finite(ts(g.kickoff))||ts(g.kickoff)<=now||ts(g.kickoff)>now+14*86400000||!teams.has(abbr(g.away))||!teams.has(abbr(g.home))||abbr(g.away)===abbr(g.home)||!id(g.awayId)||!id(g.homeId)||g.awayId===g.homeId)continue;
+  const history={},players={};for(const side of ['away','home']){
+   history[side]=(Array.isArray(g.history?.[side])?g.history[side]:[]).slice(0,5).filter(x=>id(x?.id)&&date(x.day)&&x.day<day(g.kickoff)&&teams.has(abbr(x.away))&&teams.has(abbr(x.home))&&abbr(x.away)!==abbr(x.home)&&[x.awayScore,x.homeScore].every(v=>Number.isInteger(v)&&v>=0&&v<=150)&&[abbr(x.away),abbr(x.home)].includes(abbr(g[side])));
+   players[side]=(Array.isArray(g.players?.[side])?g.players[side]:[]).slice(0,40).filter(x=>id(x?.id)&&typeof x.name==='string'&&x.name.length<=100&&normal(x.name).length>=4&&/^[A-Z0-9]{1,4}$/.test(pos(x.pos))&&Number.isInteger(x.rank)&&x.rank>=1&&x.rank<=4);
+  }seen.add(g.gameId);out.push({...g,history,players});
+ }return out;
+}
+function unique(rows,key){const m=new Map();for(const r of rows){const k=key(r);if(k)m.set(k,m.has(k)?null:r);}return m;}
+function fresh(row,now,kick,max){const at=ts(row?.updated_at);return finite(at)&&at<=now&&at<kick&&now-at<=max;}
+const rowTeam=r=>abbr(String(r?.team??r?.team_abbr??r?.team_abbreviation??'').toUpperCase()),rowName=r=>normal(r?.player_name),rowPos=r=>pos(r?.position);
+export function derive(fixtures,{games=[],rosters=[],depth=[],injuries=[]},season,now){
+ const gi=unique(games.filter(r=>Number(r.season)===season&&r.game_type==='REG'&&date(r.game_date)&&typeof r.game_id==='string'&&teams.has(abbr(r.away_team))&&teams.has(abbr(r.home_team))),r=>[r.game_date,abbr(r.away_team),abbr(r.home_team)].join('|'));
+ const d=unique(depth.filter(r=>fresh(r,now,Infinity,36*3600000)&&Number.isInteger(r.depth)&&r.depth>=1&&r.depth<=4&&rowName(r)&&teams.has(rowTeam(r))),r=>[rowTeam(r),rowName(r),rowPos(r)].join('|'));
+ const inj=unique(injuries.filter(r=>fresh(r,now,Infinity,6*3600000)&&rowName(r)&&teams.has(rowTeam(r))&&risk(r.status)),r=>[rowTeam(r),rowName(r)].join('|'));
+ const roster=unique(rosters.filter(r=>Number(r.season)===season&&rowName(r)&&teams.has(rowTeam(r))),r=>[rowTeam(r),rowName(r),rowPos(r)].join('|'));
+ const out={};for(const g of fixtures){const kickoff=ts(g.kickoff),sides={};
+  for(const side of ['away','home']){
+   let matched=0,conflicts=0,depthMatched=0,depthDisputed=0,rosterMatched=0;const risky=[];
+   for(const h of unique(g.history[side],x=>x.id).values()){if(!h)continue;const r=gi.get([h.day,abbr(h.away),abbr(h.home)].join('|'));if(!r||![r.away_score,r.home_score].every(Number.isInteger))continue;if(r.away_score===h.awayScore&&r.home_score===h.homeScore)matched++;else conflicts++;}
+   const byName=unique(g.players[side],x=>normal(x.name));for(const p of byName.values()){if(!p)continue;const k=[abbr(g[side]),normal(p.name),pos(p.pos)].join('|'),chart=d.get(k),rr=roster.get(k);if(rr)rosterMatched++;
+    if(!chart||!fresh(chart,now,kickoff,36*3600000))continue;
+    if(chart.depth===p.rank)depthMatched++;else depthDisputed++;
+    const i=inj.get([abbr(g[side]),normal(p.name)].join('|'));if(i&&fresh(i,now,kickoff,6*3600000)&&String(i.player_id)===String(chart.player_id)&&i.player_id!=null&&chart.player_id!=null&&p.rank===1)risky.push(p.id);
+   }
+   sides[side]={matchedFinals:matched,conflictingFinals:conflicts,depthMatched,depthDisputed,rosterMatched,riskyStarterIds:[...new Set(risky)]};
+  }
+  out[g.gameId]={gameId:g.gameId,kickoff:g.kickoff,awayId:g.awayId,homeId:g.homeId,observedAt:new Date(now).toISOString(),sides};
+ }return out;
+}
+async function read(base,key,path,fetcher){if(!key)return {state:'missing-secret',rows:[]};try{const r=await fetcher(base+path,{headers:{...(base.includes('bigballsdata')?{Authorization:'Bearer '+key}:{'x-api-key':key}),Accept:'application/json'},signal:transportSignal(),redirect:'manual'});if(!r.ok)return {state:r.status===403?'restricted':r.status===429?'rate-limited':r.status===401?'unauthorized':'unavailable',rows:[]};const j=await r.json();if(!Array.isArray(j?.data)||j.error)return {state:'invalid-schema',rows:[]};return {state:'received',rows:j.data.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)),remaining:r.headers.get('RateLimit-Remaining')};}catch{return {state:'unavailable',rows:[]}}}
+export async function collectV47(env,fixtures,{fetcher=outboundFetch,now=Date.now()}={}){
+ const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0),b='https://api.bigballsdata.com',s='https://api.statyx.io';
+ const [games,depth]=await Promise.all([read(b,env.BIGBALLS_API_KEY,'/v1/nfl/games?season='+season+'&limit=100',fetcher),read(s,env.STATYX_API_KEY,'/v1/nfl/depth-charts?limit=200',fetcher)]);
+ const [rosters,injuries]=await Promise.all([games.state==='received'&&games.remaining!=='0'?read(b,env.BIGBALLS_API_KEY,'/v1/nfl/rosters?season='+season+'&limit=100',fetcher):{state:'skipped',rows:[]},depth.state==='received'&&depth.remaining!=='0'?read(s,env.STATYX_API_KEY,'/v1/nfl/injuries?limit=200',fetcher):{state:'skipped',rows:[]}]);
+ const raw={games,rosters,depth,injuries},rows=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,v.rows]));
+ return {version:'football-hybrid-v4.7',season,generatedAt:new Date(now).toISOString(),checks:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,{state:v.state,records:v.rows.length}])),games:derive(fixtures,rows,season,now)};
+}
+export async function v47Response(req,env){const token=env.NFL_DIAGNOSTIC_TOKEN,auth=req.headers.get('Authorization')||'',expected='Bearer '+(token||'');let diff=auth.length^expected.length;if(auth.length===expected.length)for(let i=0;i<auth.length;i++)diff|=auth.charCodeAt(i)^expected.charCodeAt(i);
+ const reply=(x,status)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
+ if(req.method!=='POST')return reply({error:'method-not-allowed'},405);if(!token||diff)return reply({error:'unauthorized'},401);
+ let body;try{const raw=await req.text();if(raw.length>100000)return reply({error:'too-large'},413);body=JSON.parse(raw);}catch{return reply({error:'invalid-json'},400);}
+ const now=Date.now(),fixtures=validFixtures(body?.fixtures,now);if(!fixtures.length)return reply({error:'no-valid-fixtures'},400);
+ return reply(await collectV47(env,fixtures,{now}),200);
+}
