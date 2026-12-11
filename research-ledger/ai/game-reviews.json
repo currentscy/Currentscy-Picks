@@ -1,285 +1,24 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T18:34:56.860Z",
+  "generatedAt": "2026-12-11T19:47:45.243Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 0,
   "providerBudget": 4,
   "providerCalls": {},
-  "providerCooldowns": {},
+  "providerCooldowns": {
+    "Groq": "2026-12-11T20:05:57.114Z",
+    "Gemini": "2026-12-11T20:06:30.566Z"
+  },
   "eligibleGames": 48,
   "successfulAIReviews": 100,
   "providersUsed": [
-    "Gemini",
-    "Groq"
+    "Groq",
+    "Gemini"
   ],
   "reviews": [
-    {
-      "gameKey": "soccer-germany:401884704",
-      "gameId": "401884704",
-      "kickoff": "2026-12-11T19:30:00.000Z",
-      "sport": "soccer-germany",
-      "hash": "4a6fe68d8958b0848f89",
-      "reviewedAt": "2026-12-08T02:18:00.676Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Hamburg SV conditional advantage",
-        "what": "Numerical baseline projects 1 to 1 with defensive ratings of 1 for both sides.",
-        "where": "Hamburg SV scores 0.6 goals per game and allows 1.8 against Schalke 04 scoring 0.25 and allowing 2.25 goals per game.",
-        "when": "Scheduled for 2026-12-11T19:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Observed scoring history shows Hamburg SV averaging 0.6 goals and Schalke 04 averaging 0.25 goals against respective opponent defenses.",
-        "risks": "Low sample sizes of 4 for away and 5 for home matches.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-germany",
-        "gameId": "401884704",
-        "gameKey": "soccer-germany:401884704",
-        "kickoff": "2026-12-11T19:30:00.000Z",
-        "away": {
-          "id": "133",
-          "name": "Schalke 04"
-        },
-        "home": {
-          "id": "127",
-          "name": "Hamburg SV"
-        },
-        "sample": {
-          "away": 4,
-          "home": 5,
-          "awayLatest": "2026-12-06T14:30Z",
-          "homeLatest": "2026-12-05T14:30Z"
-        },
-        "matchup": {
-          "awayScored": 0.25,
-          "homeScored": 0.6,
-          "awayAllowed": 2.25,
-          "homeAllowed": 1.8
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261211&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-france:401876375",
-      "gameId": "401876375",
-      "kickoff": "2026-12-11T19:45:00.000Z",
-      "sport": "soccer-france",
-      "hash": "06dddd464dea96875a8f",
-      "reviewedAt": "2026-12-08T02:18:01.952Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Toulouse conditional advantage",
-        "what": "Numerical baseline projects Toulouse to score 2 and AJ Auxerre to score 1, with defensive ratings of 2 for Toulouse and 1 for AJ Auxerre.",
-        "where": "Toulouse scores 1.4 goals per game and allows 1.4 against AJ Auxerre which allows 1.8333333333333333 goals per game. AJ Auxerre scores 1.0 goals per game against Toulouse which allows 1.4 goals per game.",
-        "when": "2026-12-11T19:45:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Toulouse holds higher scoring averages (1.4 goals per game) compared to AJ Auxerre (1.0 goals per game) while facing an AJ Auxerre defense allowing 1.8333333333333333 goals per game.",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-france",
-        "gameId": "401876375",
-        "gameKey": "soccer-france:401876375",
-        "kickoff": "2026-12-11T19:45:00.000Z",
-        "away": {
-          "id": "179",
-          "name": "Toulouse"
-        },
-        "home": {
-          "id": "172",
-          "name": "AJ Auxerre"
-        },
-        "sample": {
-          "away": 5,
-          "home": 6,
-          "awayLatest": "2026-12-04T19:45Z",
-          "homeLatest": "2026-12-05T16:15Z"
-        },
-        "matchup": {
-          "awayScored": 1.4,
-          "homeScored": 1,
-          "awayAllowed": 1.4,
-          "homeAllowed": 1.8333333333333333
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261211&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-italy:401874775",
-      "gameId": "401874775",
-      "kickoff": "2026-12-11T19:45:00.000Z",
-      "sport": "soccer-italy",
-      "hash": "b87773a2e5ae2ce7fe1c",
-      "reviewedAt": "2026-12-08T02:18:03.103Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Frosinone conditional advantage",
-        "what": "Numerical baseline projects 2-1 for Frosinone with defensive sensitivity showing 2 goals allowed for away and 1 for home",
-        "where": "Frosinone averages 2.333 goals scored per game against Udinese defense allowing 1.6 goals per game, while Udinese averages 0.4 goals scored per game against Frosinone defense allowing 2 goals per game",
-        "when": "Kickoff is 2026-12-11T19:45:00.000Z; quarter/half and possession timing unavailable",
-        "why": "Frosinone has higher scoring output (2.333 per game) compared to Udinese (0.4 per game) across the sampled matches",
-        "risks": "Udinese home defensive metrics and second-half patterns showing 3 halftime deficits with 0 comebacks across 5 games",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "soccer-italy",
-        "gameId": "401874775",
-        "gameKey": "soccer-italy:401874775",
-        "kickoff": "2026-12-11T19:45:00.000Z",
-        "away": {
-          "id": "4057",
-          "name": "Frosinone"
-        },
-        "home": {
-          "id": "118",
-          "name": "Udinese"
-        },
-        "sample": {
-          "away": 6,
-          "home": 5,
-          "awayLatest": "2026-12-05T17:00Z",
-          "homeLatest": "2026-12-06T17:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.3333333333333335,
-          "homeScored": 0.4,
-          "awayAllowed": 2,
-          "homeAllowed": 1.6
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "118",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 3,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 1,
-            "secondHalfGoalsAgainst": 4,
-            "secondHalfGoalDiff": -0.6,
-            "examples": [
-              {
-                "gameKey": "soccer-italy:401875006",
-                "halfMargin": -1,
-                "finalMargin": -4,
-                "opponent": "Juventus"
-              },
-              {
-                "gameKey": "soccer-italy:401875031",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Fiorentina"
-              },
-              {
-                "gameKey": "soccer-italy:401875047",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Bologna"
-              },
-              {
-                "gameKey": "soccer-italy:401874965",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Parma"
-              },
-              {
-                "gameKey": "soccer-italy:401874771",
-                "halfMargin": -2,
-                "finalMargin": -3,
-                "opponent": "Lecce"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261211&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "soccer-spain:401882773",
       "gameId": "401882773",
@@ -4344,6 +4083,270 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-germany:401884704",
+      "gameId": "401884704",
+      "kickoff": "2026-12-11T19:30:00.000Z",
+      "sport": "soccer-germany",
+      "hash": "4a6fe68d8958b0848f89",
+      "reviewedAt": "2026-12-08T02:18:00.676Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Hamburg SV conditional advantage",
+        "what": "Numerical baseline projects 1 to 1 with defensive ratings of 1 for both sides.",
+        "where": "Hamburg SV scores 0.6 goals per game and allows 1.8 against Schalke 04 scoring 0.25 and allowing 2.25 goals per game.",
+        "when": "Scheduled for 2026-12-11T19:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Observed scoring history shows Hamburg SV averaging 0.6 goals and Schalke 04 averaging 0.25 goals against respective opponent defenses.",
+        "risks": "Low sample sizes of 4 for away and 5 for home matches.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-germany",
+        "gameId": "401884704",
+        "gameKey": "soccer-germany:401884704",
+        "kickoff": "2026-12-11T19:30:00.000Z",
+        "away": {
+          "id": "133",
+          "name": "Schalke 04"
+        },
+        "home": {
+          "id": "127",
+          "name": "Hamburg SV"
+        },
+        "sample": {
+          "away": 4,
+          "home": 5,
+          "awayLatest": "2026-12-06T14:30Z",
+          "homeLatest": "2026-12-05T14:30Z"
+        },
+        "matchup": {
+          "awayScored": 0.25,
+          "homeScored": 0.6,
+          "awayAllowed": 2.25,
+          "homeAllowed": 1.8
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261211&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-france:401876375",
+      "gameId": "401876375",
+      "kickoff": "2026-12-11T19:45:00.000Z",
+      "sport": "soccer-france",
+      "hash": "06dddd464dea96875a8f",
+      "reviewedAt": "2026-12-08T02:18:01.952Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Toulouse conditional advantage",
+        "what": "Numerical baseline projects Toulouse to score 2 and AJ Auxerre to score 1, with defensive ratings of 2 for Toulouse and 1 for AJ Auxerre.",
+        "where": "Toulouse scores 1.4 goals per game and allows 1.4 against AJ Auxerre which allows 1.8333333333333333 goals per game. AJ Auxerre scores 1.0 goals per game against Toulouse which allows 1.4 goals per game.",
+        "when": "2026-12-11T19:45:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Toulouse holds higher scoring averages (1.4 goals per game) compared to AJ Auxerre (1.0 goals per game) while facing an AJ Auxerre defense allowing 1.8333333333333333 goals per game.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-france",
+        "gameId": "401876375",
+        "gameKey": "soccer-france:401876375",
+        "kickoff": "2026-12-11T19:45:00.000Z",
+        "away": {
+          "id": "179",
+          "name": "Toulouse"
+        },
+        "home": {
+          "id": "172",
+          "name": "AJ Auxerre"
+        },
+        "sample": {
+          "away": 5,
+          "home": 6,
+          "awayLatest": "2026-12-04T19:45Z",
+          "homeLatest": "2026-12-05T16:15Z"
+        },
+        "matchup": {
+          "awayScored": 1.4,
+          "homeScored": 1,
+          "awayAllowed": 1.4,
+          "homeAllowed": 1.8333333333333333
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261211&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401874775",
+      "gameId": "401874775",
+      "kickoff": "2026-12-11T19:45:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "b87773a2e5ae2ce7fe1c",
+      "reviewedAt": "2026-12-08T02:18:03.103Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Frosinone conditional advantage",
+        "what": "Numerical baseline projects 2-1 for Frosinone with defensive sensitivity showing 2 goals allowed for away and 1 for home",
+        "where": "Frosinone averages 2.333 goals scored per game against Udinese defense allowing 1.6 goals per game, while Udinese averages 0.4 goals scored per game against Frosinone defense allowing 2 goals per game",
+        "when": "Kickoff is 2026-12-11T19:45:00.000Z; quarter/half and possession timing unavailable",
+        "why": "Frosinone has higher scoring output (2.333 per game) compared to Udinese (0.4 per game) across the sampled matches",
+        "risks": "Udinese home defensive metrics and second-half patterns showing 3 halftime deficits with 0 comebacks across 5 games",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401874775",
+        "gameKey": "soccer-italy:401874775",
+        "kickoff": "2026-12-11T19:45:00.000Z",
+        "away": {
+          "id": "4057",
+          "name": "Frosinone"
+        },
+        "home": {
+          "id": "118",
+          "name": "Udinese"
+        },
+        "sample": {
+          "away": 6,
+          "home": 5,
+          "awayLatest": "2026-12-05T17:00Z",
+          "homeLatest": "2026-12-06T17:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.3333333333333335,
+          "homeScored": 0.4,
+          "awayAllowed": 2,
+          "homeAllowed": 1.6
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "118",
+            "games": 5,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 3,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 1,
+            "secondHalfGoalsAgainst": 4,
+            "secondHalfGoalDiff": -0.6,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401875006",
+                "halfMargin": -1,
+                "finalMargin": -4,
+                "opponent": "Juventus"
+              },
+              {
+                "gameKey": "soccer-italy:401875031",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Fiorentina"
+              },
+              {
+                "gameKey": "soccer-italy:401875047",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Bologna"
+              },
+              {
+                "gameKey": "soccer-italy:401874965",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Parma"
+              },
+              {
+                "gameKey": "soccer-italy:401874771",
+                "halfMargin": -2,
+                "finalMargin": -3,
+                "opponent": "Lecce"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261211&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
