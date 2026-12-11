@@ -1,3 +1,4 @@
+import {outboundFetch,transportFailure,transportSignal,transportControl} from './provider-transport.mjs';
 // Private NFL provider evidence. No raw feeds, credentials, or scoring changes.
 import {diagnoseNFL} from './nfl-api-sports-diagnostic.mjs';
 const BBS='https://api.bigballsdata.com',ST='https://api.statyx.io';
@@ -31,7 +32,7 @@ async function provider(key,base,paths,fetcher){
   if(report.authorization==='authorization-blocked'||report.rateRemaining===0)break;
   report.requestsAttempted++;
   try{
-   const r=await fetcher(base+path,{headers:{...(base===BBS?{Authorization:'Bearer '+key}:{'x-api-key':key}),Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
+   const r=await fetcher(base+path,{headers:{...(base===BBS?{Authorization:'Bearer '+key}:{'x-api-key':key}),Accept:'application/json'},redirect:'error',signal:transportSignal()});
    const q=num(r.headers.get('ratelimit-remaining')??r.headers.get('x-ratelimit-remaining'));if(q!==null)report.rateRemaining=q;
    const limit=num(r.headers.get('ratelimit-limit')??r.headers.get('x-ratelimit-limit'));if(limit!==null)report.rateLimit=limit;
    const status=r.status;if(!r.ok){const state=status===401?'authorization-blocked':status===403?'scope-or-plan-restricted':status===429?'rate-limited':'upstream-http-error';report.checks[name]={state,httpStatus:status};if(status===401)report.authorization=state;if(status===429)break;continue;}let j;try{j=await r.json()}catch{report.checks[name]={state:'invalid-json',httpStatus:status};continue}
@@ -44,11 +45,11 @@ async function provider(key,base,paths,fetcher){
    const valid=j.data.filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
    report.checks[name]={state:valid.length?'nonempty-payload':'empty',httpStatus:status,records:valid.length};
    payloads[name]=valid;
-  }catch{report.checks[name]={state:'network-or-timeout'}}
+  }catch(e){report.checks[name]={state:'network-or-timeout',transport:transportFailure(e)}}
  }
  return {report,payloads};
 }
-export async function collectNFLProviders(env,{fetcher=fetch,now=new Date()}={}){
+export async function collectNFLProviders(env,{fetcher=outboundFetch,now=new Date()}={}){
  const season=now.getUTCMonth()<6?now.getUTCFullYear()-1:now.getUTCFullYear();
  const [apiSports,big,stat]=await Promise.all([
   diagnoseNFL(env.API_FOOTBALL_KEY,{fetcher,now}),
@@ -59,7 +60,7 @@ export async function collectNFLProviders(env,{fetcher=fetch,now=new Date()}={})
  if(big.payloads.games?.length){
   try{
    const start=new Date(now.getTime()-7*86400000),ymd=x=>eastDay(x).replaceAll('-','');
-   const r=await fetcher('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates='+ymd(start)+'-'+ymd(now)+'&limit=100',{redirect:'error',signal:AbortSignal.timeout(8000)});
+   const r=await fetcher('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates='+ymd(start)+'-'+ymd(now)+'&limit=100',{redirect:'error',signal:transportSignal()});
    const j=await r.json();
    if(r.ok&&Array.isArray(j.events))finals=compareFinals(big.payloads.games,j.events,season,now);
   }catch{}
@@ -76,6 +77,6 @@ export function withNFLMultiProvider(next){
   const expected='Bearer '+(token||'');let diff=auth.length^expected.length;
   if(auth.length===expected.length)for(let i=0;i<auth.length;i++)diff|=auth.charCodeAt(i)^expected.charCodeAt(i);
   if(!token||diff)return reply({error:'unauthorized'},401);
-  return reply(await collectNFLProviders(env),200);
+  const control=await transportControl();const report=await collectNFLProviders(env);return reply({...report,transportRevision:'bound-fetch-v2',control},200);
  }};
 }
