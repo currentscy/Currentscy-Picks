@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gameEvidence,recentGames,sanitizeAI,pregameBudget,fetchJSON} from './research-ai-review.mjs';
+import {gameEvidence,recentGames,sanitizeAI,pregameBudget,fetchJSON,contextualEvidence} from './research-ai-review.mjs';
 const now=Date.parse('2026-12-04T18:00:00Z');
 const game={sport:'nfl',source:{eventId:'401222333',url:'https://site.api.espn.com/game'},
  gameKey:'nfl:401222333',start:'2026-12-06T18:00:00Z',
@@ -117,3 +117,15 @@ test('structured AI reviews require every 5W plus risk/limitations and valid sce
 
 test('pregame quota is reduced for unreviewed misses or stale diagnosis, restored for fresh cleared backlog',()=>{const report={generatedAt:new Date(now).toISOString(),progress:{pendingMissAI:1}};assert.equal(pregameBudget(report,now),4);assert.equal(pregameBudget({...report,progress:{pendingMissAI:0}},now),20);assert.equal(pregameBudget({...report,progress:{pendingMissAI:0}},now+91*60000),4);assert.equal(pregameBudget({},now),4);assert.equal(pregameBudget({...report,generatedAt:new Date(now+1000).toISOString(),progress:{pendingMissAI:0}},now),4)});
 test('rate limited pregame provider immediately enters shared cooldown and all attempts count toward budget',async()=>{const session={calls:{},cooldowns:{},budget:2};let calls=0;const f=async()=>{calls++;return {ok:false,status:429,headers:{get:()=> '3600'}}};await assert.rejects(fetchJSON('https://example.com',{},'Groq',session,f),/429/);assert.equal(calls,1);assert.ok(session.cooldowns.Groq>Date.now()+3500000);await assert.rejects(fetchJSON('https://example.com',{},'Groq',session,f),/cooldown/);const good=async()=>{calls++;return {ok:true,json:async()=>({ok:true})}};assert.deepEqual(await fetchJSON('https://example.com',{},'Gemini',session,good),{ok:true});await assert.rejects(fetchJSON('https://example.com',{},'Gemini',session,good),/budget/);assert.equal(calls,2)});
+
+
+test('Phase 5 pregame AI receives only matching archived contextual questions and must acknowledge exact lesson IDs',()=>{
+ const e=gameEvidence(game,history,[],quality,now)?.evidence;
+ const p={id:'p1',kind:'matchup',scope:'nfl',gameId:e.gameId,kickoff:e.kickoff,capturedAt:new Date(now-1000).toISOString(),modelVersion:'v1',winnerId:'1',sides:[{id:'1',side:'away'},{id:'2',side:'home'}],projected:{'1':24,'2':20},factors:[{label:'Passing yards',favors:'1',strength:.3}]};
+ const prior=new Date(now-86400000).toISOString(),memory={version:'stage2-phase3-v1',activeModelChanged:false,generatedAt:prior,lessons:[{id:'lesson-1',status:'unvalidated_hypothesis',active:false,automaticModelChange:false,validation:{status:'not_tested'},firstObservedAt:prior,lastObservedAt:prior,independentFixtures:1,trigger:{scope:'nfl',sport:'nfl',modelVersion:'v1',selectionClass:'team',relationship:'signal_favors_selected_side',signalLabel:'Passing yards',signalKey:'passing yards',observedMetric:'passing yards',signalOrigin:'archived_forecast_factor',diagnosticKey:'paired_domain_passing_yards'},testPlan:{requiresFeatureMapping:false},examples:[{gameId:'old',capturedAt:new Date(now-4*86400000).toISOString(),kickoff:new Date(now-3*86400000).toISOString(),resultObservedAt:new Date(now-2*86400000).toISOString(),diagnosedAt:prior,diagnosisId:'old-review'}]}]};
+ const readFn=(path,fallback)=>path.includes('/predictions/')?[p]:fallback,c=contextualEvidence(e,memory,now,readFn);assert.equal(c.questions[0].lessonId,'lesson-1');assert.equal(c.shadow.active,false);assert.equal(c.productionChanged,false);
+ assert.equal(contextualEvidence({...e,home:{...e.home,id:'wrong'}},memory,now,readFn),null);
+ const answer={who:'Away',what:'Review',where:'Matchup',when:'Pregame',why:'Evidence',risks:'Uncertainty',missing:'Lineup',scenario:'uncertain'},ev={...e,contextualLessons:c};
+ assert.equal(sanitizeAI(answer,ev),null);assert.equal(sanitizeAI({...answer,contextualChecks:[{lessonId:'other',status:'recheck'}]},ev),null);
+ assert.deepEqual(sanitizeAI({...answer,contextualChecks:[{lessonId:'lesson-1',status:'insufficient_current_evidence'}]},ev).contextualChecks,[{lessonId:'lesson-1',status:'insufficient_current_evidence'}]);
+});
