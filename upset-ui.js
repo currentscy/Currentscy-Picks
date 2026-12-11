@@ -47,7 +47,7 @@ async function globalLeagueGames(league,start){
  for(const e of events){
   const ms=Date.parse(e.date),day=window.CurrentscyWeeklyPicks.pacificDate(ms),cs=e.competitions?.[0]?.competitors;
   if(e.id==null||!Number.isFinite(ms)||!Number.isFinite(day)||day<start||day>=start+14*86400000||!Array.isArray(cs)||cs.length!==2)continue;
-  const id=String(e.id),game={id,name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',completed:!!e.status?.type?.completed,competitors:cs,sportsbookOdds:Array.isArray(e.competitions?.[0]?.odds)?e.competitions[0].odds:[],sportsbookObservedAt:new Date().toISOString()};
+  const id=String(e.id),game={id,name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',statusState:e.status?.type?.state||null,completed:!!e.status?.type?.completed,competitors:cs,sportsbookOdds:Array.isArray(e.competitions?.[0]?.odds)?e.competitions[0].odds:[],sportsbookObservedAt:new Date().toISOString()};
   unique.set(id,{id,date:game.date,league,game});
  }
  return {rows:[...unique.values()],partial};
@@ -75,7 +75,10 @@ async function loadGlobalGames(force=false){
  });
  current.rows=[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.league.localeCompare(b.league)||a.id.localeCompare(b.id));
  current.coverage=results.length-failed.length;current.failed=failed;current.pending=false;
- if(globalGamesActive())render();
+ if(state.page==='sport'&&state.sport==='soccer'){
+  if(!soccerGlobal&&!visibleSoccerLeagues().some(([id])=>id===soccerLeague)){soccerGlobal=true;soccerLoadToken++;}
+  render();
+ }
 }
 function globalGamesPage(){
  const sp=getSport(),day=pacificDay(Date.now()),b=globalGames.day===day?globalGames:null;
@@ -85,13 +88,36 @@ function globalGamesPage(){
  const card=(e,i)=>{const g=e.game,done=isCompletedGame(g),score=c=>c?.score!=null&&c.score!==''&&Number.isFinite(Number(c.score))?String(c.score):'—',away=g.competitors.find(c=>c.homeAway==='away'),home=g.competitors.find(c=>c.homeAway==='home');
  return '<button type="button" class="game-row" data-game="'+esc(e.id)+'" data-upset-entry="'+i+'"><div class="rowtop"><span class="team"><small class="muted">'+esc(label(e.league))+'</small>'+matchupTeams(g)+'<div class="date">'+esc(date(g)+' · '+g.status)+'</div></span><span class="prob">'+(done?esc(score(away)+'–'+score(home)):'View →')+'</span></div></button>'};
  const upcoming=[],completed=[];
- shown.forEach((e,i)=>{if(isCompletedGame(e.game)){if(pacificDay(e.date)===day&&!/cancel|postpon|abandon|suspend/i.test(e.game.status))completed.push(card(e,i))}else upcoming.push(card(e,i))});
+ shown.forEach((e,i)=>{if(isCompletedGame(e.game)){if(pacificDay(e.date)===day&&!/cancel|postpon|abandon|suspend/i.test(e.game.status))completed.push(card(e,i))}else if(visibleSoccerFixture(e))upcoming.push(card(e,i))});
  const tabs=['All Games','Top Winners','Top Upsets'];
  const status=!b||b.pending&&!shown.length?'Loading all league schedules…':b.coverage+'/'+soccerLeagues.length+' league schedules available · '+upcoming.length+' upcoming or in progress';
  return '<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' '+esc(sp.name)+'</strong></section>'+chooser()+'<div class="tabs">'+tabs.map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+esc(t==='Top Winners'?'Top 5 Winners':t==='Top Upsets'?'Top 5 Upsets':t)+'</button>').join('')+'</div><h2 class="section-title">Soccer · All Games</h2><p class="subtitle" id="status">Next 14 days · Pacific time · '+esc(status)+'</p>'+(b?.failed.length?'<p class="note">Incomplete coverage: '+esc(b.failed.map(label).join(', '))+'. Previously loaded fixtures may be shown. <button type="button" data-global-soccer-retry>Retry</button></p>':'')+(completed.length?'<details class="prediction-disclosure"><summary>Completed games · '+completed.length+' today</summary>'+completed.join('')+'</details>':'')+(upcoming.length?upcoming.join(''):'<section class="panel">'+esc(!b||b.pending?'Loading matchups…':b.failed.length?'No matchups available from the loaded schedules.':'No upcoming or in-progress games found.')+'</section>');
 }
 
-function chooser(){return '<div class="soccer-league-picker"><label for="soccer-league-select">Competition</label><select id="soccer-league-select"><option value="all"'+(soccerGlobal?' selected':'')+'>All Leagues</option>'+soccerLeagues.map(([id,label])=>'<option value="'+esc(id)+'"'+(!soccerGlobal&&soccerLeague===id?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></div>'}
+// Selector visibility is based on observed fixtures, not the competition registry.
+function visibleSoccerFixture(e,now=Date.now()){
+ const g=e?.game,t=Date.parse(e?.date||g?.date),start=window.CurrentscyWeeklyPicks.pacificDate(now),day=window.CurrentscyWeeklyPicks.pacificDate(t);
+ if(!g||!Number.isFinite(t)||!Number.isFinite(start)||!Number.isFinite(day)||day<start||day>=start+14*86400000||isCompletedGame(g)||/cancel|postpon|abandon|suspend|forfeit|walkover/i.test(g.status||''))return false;
+ return t>=now||g.statusState==='in'||/in progress|half.?time|live|extra time|penalt/i.test(g.status||'');
+}
+function visibleSoccerLeagues(now=Date.now()){
+ const rows=globalGames.day===pacificDay(now)?globalGames.rows:[];
+ const active=new Set(rows.filter(e=>visibleSoccerFixture(e,now)).map(e=>e.league));
+ return soccerLeagues.filter(([id])=>active.has(id)).sort((a,b)=>a[1].localeCompare(b[1]));
+}
+function filterSoccerPicker(picker){
+ if(!picker||state.sport!=='soccer')return;
+ const now=Date.now(),options=visibleSoccerLeagues(now),chosen=soccerGlobal?'all':soccerLeague;
+ // Keep a selected competition during initial loading, never advertise unverified alternatives.
+ const checking=globalGames.day!==pacificDay(now)||globalGames.pending;
+ if(checking&&chosen!=='all'&&!options.some(([id])=>id===chosen)){
+  const selected=soccerLeagues.find(([id])=>id===chosen);if(selected)options.push(selected);
+ }
+ const all=document.createElement('option');all.value='all';all.textContent='All Leagues';
+ const nodes=[all,...options.map(([id,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;return o})];
+ picker.replaceChildren(...nodes);picker.value=nodes.some(o=>o.value===chosen)?chosen:'all';
+}
+function chooser(){return '<div class="soccer-league-picker"><label for="soccer-league-select">Competition</label><select id="soccer-league-select"><option value="all"'+(soccerGlobal?' selected':'')+'>All Leagues</option>'+visibleSoccerLeagues().map(([id,label])=>'<option value="'+esc(id)+'"'+(!soccerGlobal&&soccerLeague===id?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></div>'}
 function page(){if(globalGamesActive())return globalGamesPage();const sp=getSport(),c=context(),b=cache.get(c.id);shown=b?.entries||[];const upset=c.kind==='upsets',label=upset?'Top 5 Potential Upsets':'Top 5 Game Winners',weekly=c.sport==='nfl',tabs=['All Games','Top Winners','Top Upsets',...(['ufc','tennis','ncaa','ncaab','soccer'].includes(sp.id)?[]:['Player Picks'])];
  const top='<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' '+esc(sp.name)+'</strong></section>'+(sp.id==='soccer'?chooser():'')+'<div class="tabs">'+tabs.map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+esc(t==='Top Upsets'?'Top 5 Upsets':t==='Top Winners'?'Top 5 Winners':t)+'</button>').join('')+'</div><h2 class="section-title">'+label+'</h2><p class="subtitle" id="status">'+(weekly?'Weekly · official NFL week':'Daily · midnight Pacific')+(b?.coverage!=null?' · '+b.coverage+'/'+b.total+' league boards available':'')+'</p>';
  const cards=shown.map((e,i)=>{if(upset)return window.CurrentscyUpsetExplanation.card(e,i,c.sport,e.league?(soccerLeagues.find(x=>x[0]===e.league)?.[1]||e.league):'');const p=e.forecast||{},g=e.game,chosen=upset?e.underdog:p.winner,opponent=upset?e.favorite:g.competitors?.find(x=>x.team?.displayName!==chosen)?.team?.displayName||'',t=g.competitors?.find(x=>x.team?.displayName===chosen)?.team,rank=upset?e.rankScore:p.rankScore,date=new Date(e.date).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT',source=e.league?(soccerLeagues.find(x=>x[0]===e.league)?.[1]||e.league):'';
@@ -183,9 +209,9 @@ function paintMarkets(view){
  }
 }
 
-setInterval(()=>{if(!document.hidden)paintMarkets(document.getElementById('view'))},15000);
+setInterval(()=>{if(!document.hidden){paintMarkets(document.getElementById('view'));if(state.page==='sport'&&state.sport==='soccer')loadGlobalGames()}},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintMarkets(document.getElementById('view'))});
 
-function decorate(view){queueMicrotask(()=>paintMarkets(view));if(state.page!=='sport')return;const tabs=view.querySelector('.tabs');if(tabs&&!tabs.querySelector('[data-stab="Top Upsets"]')){const b=document.createElement('button');b.dataset.stab='Top Upsets';b.textContent='Top 5 Upsets';const winner=tabs.querySelector('[data-stab="Top Winners"]');if(winner)winner.after(b);else tabs.append(b)}const picker=view.querySelector('#soccer-league-select');if(picker&&!picker.querySelector('option[value="all"]')){const o=document.createElement('option');o.value='all';o.textContent='All Leagues';picker.prepend(o)}if(globalGamesActive()){const retry=view.querySelector('[data-global-soccer-retry]');if(retry)retry.onclick=()=>loadGlobalGames(true)}if(state.sportTab==='Top Winners')queueMicrotask(()=>warnings(view));if(active()){queueMicrotask(load);if(state.sportTab==='Top Upsets')queueMicrotask(loadPickAudit)}}
+function decorate(view){queueMicrotask(()=>paintMarkets(view));if(state.page!=='sport')return;const tabs=view.querySelector('.tabs');if(tabs&&!tabs.querySelector('[data-stab="Top Upsets"]')){const b=document.createElement('button');b.dataset.stab='Top Upsets';b.textContent='Top 5 Upsets';const winner=tabs.querySelector('[data-stab="Top Winners"]');if(winner)winner.after(b);else tabs.append(b)}const picker=view.querySelector('#soccer-league-select');if(picker&&!picker.querySelector('option[value="all"]')){const o=document.createElement('option');o.value='all';o.textContent='All Leagues';picker.prepend(o)}if(state.sport==='soccer'){filterSoccerPicker(picker);queueMicrotask(()=>loadGlobalGames())}if(globalGamesActive()){const retry=view.querySelector('[data-global-soccer-retry]');if(retry)retry.onclick=()=>loadGlobalGames(true)}if(state.sportTab==='Top Winners')queueMicrotask(()=>warnings(view));if(active()){queueMicrotask(load);if(state.sportTab==='Top Upsets')queueMicrotask(loadPickAudit)}}
 return {active,page,decorate,activate,load};
 })();
