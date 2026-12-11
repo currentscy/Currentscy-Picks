@@ -205,3 +205,12 @@ test('Evidence optimization prefers exact offensive rebounds and never equates t
  assert.equal(queue([{p:q,r}],prior,{[q.id]:new Date(now-1000).toISOString()},now,24).length,0);
  assert.equal(queue([{p:q,r}],new Map([[q.id,d]]),{},now,24).length,0);
 });
+
+
+test('Phase 7 changed-evidence recovery remains queued across cooldowns and never downgrades a completed review',()=>{
+ const {legacyReReviewQueue}=require('./diagnose-postgames.cjs'),q={...p,id:'old-review',kickoff:new Date(now-40*86400000).toISOString()},result={...r,id:q.id},d={id:'review-original',aiStatus:'reviewed',verifiedSummary:true,depth:{version:D.DEPTH_VERSION}},prior=new Map([[q.id,d]]),pending={[q.id]:{reviewId:d.id,queuedAt:new Date(now-86400000).toISOString()}};
+ assert.equal(legacyReReviewQueue([{p:q,r:result}],prior,pending,now).length,1);
+ assert.equal(legacyReReviewQueue([{p:q,r:result}],prior,{[q.id]:{...pending[q.id],lastAIAt:new Date(now-1000).toISOString()}},now).length,0);
+ assert.equal(legacyReReviewQueue([{p:q,r:result}],new Map([[q.id,{...d,id:'newer-review'}]]),pending,now).length,0);
+ assert.equal(legacyReReviewQueue([{p:q,r:result}],new Map([[q.id,{...d,attribution:{version:D.ATTRIBUTION_VERSION,fullPacket:true}}]]),pending,now).length,0);
+});
