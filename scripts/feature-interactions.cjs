@@ -25,6 +25,35 @@ function footballJoint(p,z,a,b){
  const y=nfl?rows[0].without?.expected:rows[0].withoutExpected;
  return validPair(y)&&y.every(v=>v>=0&&v<=150)?y:null;
 }
+// Phase 13: actual native combined traces, never reconstruct an omitted score by
+// summing rounded or single-removal scores. Strict football settlement only.
+function footballTriple(p,z,keys){
+ const nfl=p.scope==='nfl',q=nfl?p.scoreIntegrity?.hybrid:p.ncaaOffense,policy=nfl?'nfl-fixed-family-triple-v1':'ncaa-disjoint-marginal-triple-v1';
+ if(!Array.isArray(keys)||keys.length!==3||new Set(keys).size!==3||q?.tripleRemovalPolicy!==policy||!Array.isArray(q.tripleRemovals)||!validPair(q.combined?.expected)||!validPair(z.base)||q.combined.expected.some((v,i)=>Math.abs(v-z.base[i])>EPS))return null;
+ const rows=q.tripleRemovals.filter(x=>Array.isArray(x.factors)&&x.factors.length===3&&keys.every(k=>x.factors.includes(k)));
+ if(rows.length!==1)return null;const y=nfl?rows[0].without?.expected:rows[0].withoutExpected;
+ return validPair(y)&&y.every(v=>v>=0&&v<=150)?y:null;
+}
+function combinedFootball(predictions,results,now){
+ const V=require('./contextual-validation.cjs'),ps=unique(predictions),rs=unique(results),groups=new Map(),seen=new Set(),coverage={};
+ for(const p of [...ps.values()].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||a.id.localeCompare(b.id))){
+  if(!['nfl','ncaa'].includes(p.scope)||!['matchup','tactical_trial'].includes(p.kind)||!finite(ts(p.capturedAt))||ts(p.capturedAt)>=ts(p.kickoff)||ts(p.capturedAt)>now)continue;
+  const q=p.scope==='nfl'?p.scoreIntegrity?.hybrid:p.ncaaOffense;if(!q?.tripleRemovals?.length)continue;
+  const fixture=JSON.stringify([p.scope,p.gameId,ts(p.kickoff)]),v=coverage[p.scope]||={captured:new Set(),settled:new Set(),verified:new Set()};
+  v.captured.add(fixture);const r=rs.get(p.id);if(!r)continue;v.settled.add(fixture);
+  const z=N.football(p,r,now);if(!z||p.scope==='nfl'&&!V.strictFinal(p,r,now))continue;
+  const full=mae(z.base,z.actual),factors=new Map(z.factors.map(x=>[x.factor,x.without]));
+  for(const row of q.tripleRemovals){if(!Array.isArray(row.factors)||row.factors.length!==3||new Set(row.factors).size!==3)continue;const keys=[...row.factors].sort(),triple=footballTriple(p,z,keys);
+   const singles=keys.map(k=>factors.get(k)),pairs=[[0,1],[0,2],[1,2]].map(([i,j])=>footballJoint(p,z,keys[i],keys[j]));if(!triple||!singles.every(validPair)||!pairs.every(validPair))continue;
+   const cohort=JSON.stringify([p.scope,p.modelVersion,q.tripleRemovalPolicy,keys]),k=cohort+'|'+fixture;if(seen.has(k))continue;seen.add(k);v.verified.add(fixture);
+   const x=groups.get(cohort)||{scope:p.scope,modelVersion:p.modelVersion,policy:q.tripleRemovalPolicy,factors:keys,rows:[]};
+   x.rows.push({fixture,kick:ts(p.kickoff),cap:ts(p.capturedAt),observed:ts(r.observedAt),full,singles:singles.map(y=>mae(y,z.actual)),pairs:pairs.map(y=>mae(y,z.actual)),triple:mae(triple,z.actual)});groups.set(cohort,x);
+  }
+ }
+ const summary=rows=>({n:rows.length,fullMAE:avg(rows.map(x=>x.full)),tripleMAE:avg(rows.map(x=>x.triple)),delta:avg(rows.map(x=>x.triple-x.full)),wins:rows.filter(x=>x.triple<Math.min(x.full,...x.singles,...x.pairs)-EPS).length,losses:rows.filter(x=>x.triple>Math.min(x.full,...x.singles,...x.pairs)+EPS).length,thirdOrderContrast:avg(rows.map(x=>x.triple-x.pairs.reduce((n,v)=>n+v,0)+x.singles.reduce((n,v)=>n+v,0)-x.full))});
+ const cohorts=[...groups.values()].map(({rows,...g})=>{rows.sort((a,b)=>a.kick-b.kick||a.cap-b.cap);const dev=rows.slice(0,Math.floor(rows.length*.7)),cut=dev.length?Math.max(...dev.map(x=>x.observed)):Infinity,hold=rows.slice(dev.length).filter(x=>x.cap>cut);return {...g,all:summary(rows),development:summary(dev),holdout:summary(hold),excludedOverlap:rows.length-dev.length-hold.length,productionEligible:false};});
+ return {version:'stage2-phase13-native-combined-v1',coverage:Object.fromEntries(Object.entries(coverage).map(([k,v])=>[k,Object.fromEntries(Object.entries(v).map(([a,b])=>[a,b.size]))])),cohorts,productionChanged:false};
+}
 function audit(predictions,results,tennisForecasts=[],tennisOutcomes=[],now=Date.now()){
  const ps=unique(predictions),rs=unique(results),groups=new Map(),seen=new Set(),fixtureSeen=new Set(),coverage={},stats={fixtures:0,metricCohortFixtures:0,pairObservations:0,jointObservations:0,groups:0,productionEligible:0};
  function record(scope,model,proof,metric,fixture,kick,cap,observed,factors,joint){
@@ -46,6 +75,6 @@ function audit(predictions,results,tennisForecasts=[],tennisOutcomes=[],now=Date
  for(const x of TF.pairs(tennisForecasts,tennisOutcomes,now)){const sign=x.actual===0?1:-1,loss=q=>Math.abs(q)<.08?1:(1-sign*q)**2,base=x.p.score,omit=(...keys)=>T.featureScore(x.features.filter(f=>!keys.includes(f.label))),factors=x.features.map(f=>{const q=omit(f.label);return {key:f.label,effect:q-base,delta:finite(q)?loss(q)-loss(base):null};});record('tennis:'+x.k,x.p.version,'native_frozen_tennis_inputs','signed_margin_loss',String(x.p.matchId),x.kick,x.at,x.observed,factors,(a,b)=>{const q=omit(a,b);return finite(q)?loss(q)-loss(base):null;});}
  for(const x of U.pairs([...ps.values()],[...rs.values()],now)){const b=U.baseline(x.input,x.key,x.at);if(!b||x.activationId)continue;const signed=q=>(q.side===0?1:-1)*q.rankScore,loss=q=>(1-(q.side===x.actual?1:-1)*q.rankScore)**2;const factors=b.p.factors.map(f=>{const q=b.model.project(x.input.left,x.input.right,x.at,{researchOmit:f.label}),usable=q&&finite(q.rankScore)&&(x.key==='ufc:career'||q.eligible);return {key:f.label,effect:usable?signed(q)-signed(b.p):-signed(b.p),delta:(usable?loss(q):1)-loss(b.p)};});record(x.key,b.p.version,'native_frozen_ufc_inputs','signed_rank_loss',String(x.id),x.kick,x.at,x.observed,factors,(a,d)=>{const q=b.model.project(x.input.left,x.input.right,x.at,{researchOmit:[a,d]}),usable=q&&finite(q.rankScore)&&(x.key==='ufc:career'||q.eligible);return (usable?loss(q):1)-loss(b.p);});}
  const cohorts=[...groups.values()].map(({rows,...g})=>({...g,...split(rows),state:'research_only',productionEligible:false})).sort((a,b)=>b.all.n-a.all.n||a.factors.join('|').localeCompare(b.factors.join('|')));stats.groups=cohorts.length;
- return {version:VERSION,generatedAt:new Date(now).toISOString(),stats,coverage,cohorts,productionChanged:false,method:'Same frozen fixture and native model/proof/metric; signed single-removal effect correlation and loss correlation are descriptive, not proof of redundancy. Actual joint removal for eligible generic team, soccer, tennis and UFC scorers; unavailable combinations have null joint metrics. Football new native paired traces are used; legacy single-only traces never fabricate joint replay. NCAA nested overlapping source terms are excluded from joint removal. Fixture counts deduplicate score and probability metric cohorts. Chronological disjoint holdout, no weight activation.'};
+ return {version:VERSION,generatedAt:new Date(now).toISOString(),stats,coverage,cohorts,combinedFootball:combinedFootball(predictions,results,now),productionChanged:false,method:'Same frozen fixture and native model/proof/metric; signed single-removal effect correlation and loss correlation are descriptive, not proof of redundancy. Actual joint removal for eligible generic team, soccer, tennis and UFC scorers; unavailable combinations have null joint metrics. Football new native paired traces are used; legacy single-only traces never fabricate joint replay. NCAA nested overlapping source terms are excluded from joint removal. Fixture counts deduplicate score and probability metric cohorts. Chronological disjoint holdout, no weight activation.'};
 }
-module.exports={VERSION,pearson,summarize,split,screenJoint,jointReview,footballJoint,audit};
+module.exports={VERSION,pearson,summarize,split,screenJoint,jointReview,footballJoint,footballTriple,combinedFootball,audit};
