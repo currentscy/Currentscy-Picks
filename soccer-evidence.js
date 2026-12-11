@@ -1,7 +1,7 @@
 /* V4.2.14 source-attributed soccer evidence. No orders, keys or invented tactical data. */
 (function(root){
 'use strict';
-const SERIES={'eng.1':['KXEPLGAME'],'esp.1':['KXLALIGA','KXLALIGAGAME'],'ger.1':['KXBUNDESLIGA','KXBUNDESLIGAGAME'],'ita.1':['KXSERIEA','KXSERIEAGAME'],'fra.1':['KXLIGUE1','KXLIGUE1GAME'],'uefa.champions':['KXUCL','KXUEFAGAME'],'uefa.europa':['KXUEL','KXUELGAME'],'usa.1':['KXMLSGAME'],'mex.1':['KXLIGAMXGAME']};
+const SERIES={'eng.1':['KXEPLGAME'],'esp.1':['KXLALIGA','KXLALIGAGAME'],'ger.1':['KXBUNDESLIGA','KXBUNDESLIGAGAME'],'ita.1':['KXSERIEA','KXSERIEAGAME'],'fra.1':['KXLIGUE1','KXLIGUE1GAME'],'uefa.champions':['KXUCLGAME','KXUCL','KXUEFAGAME'],'uefa.europa':['KXUEL','KXUELGAME'],'usa.1':['KXMLSGAME'],'mex.1':['KXLIGAMXGAME']};
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|afc|cf|sc|football club)\b/g,'').replace(/[^a-z0-9]/g,'');
 const finite=Number.isFinite,stamp=Date.parse;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
