@@ -2,7 +2,7 @@
 (function(root){
 'use strict';
 const sharedPolicy=()=>root.CurrentscyFactorPolicy||(typeof require==='function'?require('./factor-policy.js'):null);
-const VERSION='soccer-production-v1',BASE='soccer-v4.2.14',POLICY='attack-defense-1.05-v1',leagues=['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','uefa.europa','usa.1','mex.1'],finite=Number.isFinite,ts=Date.parse,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const VERSION='soccer-production-v1',BASE='soccer-v4.2.14',POLICY='attack-defense-1.05-v1',leagues=(root.CurrentscySoccerRegistry||(typeof require==='function'?require('../soccer-competition-registry.js'):null))?.candidates.map(c=>c.id)||['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','uefa.europa','usa.1','mex.1'],finite=Number.isFinite,ts=Date.parse,clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function soccerPoisson(lambda,max=16){const p=[Math.exp(-lambda)];for(let k=1;k<=max;k++)p.push(p[k-1]*lambda/k);return p}
 function soccerOutcome(awayXg,homeXg){
  const a=soccerPoisson(awayXg),h=soccerPoisson(homeXg);let away=0,draw=0,home=0,mode=0,modeA=0,modeH=0;
