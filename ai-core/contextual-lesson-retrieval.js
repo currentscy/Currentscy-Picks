@@ -12,7 +12,7 @@ function target(scope,g,p,now=Date.now()){
  if(scope==='nfl'&&p.nflIntelligence)for(const f of p.nflIntelligence.factors||[])add(f.label,f.edge);
  if(soc){add('Projected goal advantage',soc.homeXg-soc.awayXg);add('Opponent-adjusted attack',soc.homeAttack-soc.awayAttack);add('Opponent-adjusted defense',soc.awayDefense-soc.homeDefense);}
  add('Recent scoring advantage',c.homeScored-c.awayScored);add('Recent defensive advantage',c.awayAllowed-c.homeAllowed);add('Rest advantage',c.homeRest-c.awayRest);}
- return {scope,sport:scope.split(':')[0],gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),modelVersion:String(p.version||p.modelVersion||'website-v4.2.9'),sides,winnerId:winner.id,factors,nflIntelligence:p.nflIntelligence};
+ return {scope,sport:scope.split(':')[0],gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),modelVersion:String(p.version||p.modelVersion||'website-v4.2.9'),sides,winnerId:winner.id,factors,projected:a&&h&&finite(p.awayScore)&&finite(p.homeScore)?{[a.id]:p.awayScore,[h.id]:p.homeScore}:null,nflIntelligence:p.nflIntelligence};
 }
 function retrieve(memory,p,now=Date.now(),packet=null){
  const base={version:VERSION,status:'no_match',memoryGeneratedAt:memory?.generatedAt||null,retrievedAt:new Date(now).toISOString(),gameId:p?.gameId||null,scope:p?.scope||null,modelVersion:p?.modelVersion||null,lessons:[],automaticModelChange:false};
@@ -30,5 +30,25 @@ function retrieve(memory,p,now=Date.now(),packet=null){
  base.lessons.push({lessonId:l.id,diagnosticKey:t.diagnosticKey,signalLabel:t.signalLabel,signalOrigin:t.signalOrigin,observedMetric:t.observedMetric,signalObservedAt:s.at,packetId:s.packetId||null,independentFixtures:l.independentFixtures,sourceDiagnosisId:l.examples[0].diagnosisId,requiresFeatureMapping:l.testPlan?.requiresFeatureMapping===true,status:'research_only',question:'Recheck this exact pregame feature against comparable independent fixtures; do not alter the forecast.'});}
  base.lessons.sort((a,b)=>b.independentFixtures-a.independentFixtures||a.lessonId.localeCompare(b.lessonId));base.lessons=base.lessons.slice(0,3);base.status=base.lessons.length?'matched_research_only':'no_match';return base;
 }
-return {VERSION,target,retrieve};
+// Phase 5 fixed experimental scenario. Preserve the canonical prediction and
+// original confidence. Only exact mapped production features may enter a
+// numerical trial; advisory and mismatched metrics remain questions for AI.
+const APPLICATION_VERSION='stage2-phase5-v1';
+function application(memory,p,now=Date.now(),packet=null){
+ const trace=retrieve(memory,p,now,packet),base={version:APPLICATION_VERSION,scope:p?.scope||null,gameId:p?.gameId||null,modelVersion:p?.modelVersion||null,capturedAt:new Date(now).toISOString(),status:trace.status,lessonIds:trace.lessons.map(x=>x.lessonId),reviewQuestions:[],shadow:null,productionChanged:false,automaticModelChange:false};
+ if(!trace.lessons.length)return base;
+ base.reviewQuestions=trace.lessons.map(x=>({lessonId:x.lessonId,signalLabel:x.signalLabel,signalOrigin:x.signalOrigin,observedMetric:x.observedMetric,independentFixtures:x.independentFixtures,sourceDiagnosisId:x.sourceDiagnosisId,requiresFeatureMapping:x.requiresFeatureMapping,question:'Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner.'}));
+ const eligible=trace.lessons.filter(x=>!x.requiresFeatureMapping&&x.signalOrigin==='archived_forecast_factor'&&norm(x.signalLabel)===norm(x.observedMetric));
+ if(!eligible.length)return {...base,status:'reasoning_only_mapping_required'};
+ const away=p.sides.find(x=>x.side==='away'),home=p.sides.find(x=>x.side==='home'),a=p.projected?.[away?.id],h=p.projected?.[home?.id],winner=a>h?away?.id:h>a?home?.id:null;
+ if(!away||!home||![a,h].every(x=>finite(x)&&x>=0&&x<=250)||winner!==p.winnerId||!['nba','ncaab','nfl','ncaa','nhl','mlb','soccer'].includes(p.scope.split(':')[0]))return {...base,status:'reasoning_only_no_score_mapping'};
+ // Predeclared conservative sensitivity test, not a learned effect estimate.
+ // Shrink the selected-side margin by 5%, capped at one point per side
+ // (0.05 goals for soccer/hockey). No stacking of correlated lessons.
+ const sport=p.scope.split(':')[0],cap=['soccer','nhl'].includes(sport)?.05:sport==='mlb'?.15:1,d=(a-h),shift=Math.sign(d)*Math.min(Math.abs(d)*.025,cap),candidate=[a-shift,h+shift];
+ if(Math.abs(shift)<1e-9)return {...base,status:'reasoning_only_no_score_effect'};
+ const x=eligible[0];
+ return {...base,status:'shadow_candidate',shadow:{policy:'contextual-margin-shrink-5pct-v1',lessonId:x.lessonId,sourceDiagnosisId:x.sourceDiagnosisId,signalLabel:x.signalLabel,signalOrigin:x.signalOrigin,baselineExpected:[a,h],candidateExpected:candidate,baselineWinnerId:p.winnerId,candidateWinnerId:candidate[0]>candidate[1]?away.id:home.id,awayId:away.id,homeId:home.id,marginShrink:.05,perSideCap:cap,rankScoreUnchanged:true,calibrated:false,active:false}};
+}
+return {VERSION,APPLICATION_VERSION,target,retrieve,application};
 });
