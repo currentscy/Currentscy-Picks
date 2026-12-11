@@ -31,10 +31,10 @@ async function provider(key,base,paths,fetcher){
   if(report.authorization==='authorization-blocked'||report.rateRemaining===0)break;
   report.requestsAttempted++;
   try{
-   const r=await fetcher(base+path,{headers:{'x-api-key':key,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
+   const r=await fetcher(base+path,{headers:{...(base===BBS?{Authorization:'Bearer '+key}:{'x-api-key':key}),Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(8000)});
    const q=num(r.headers.get('ratelimit-remaining')??r.headers.get('x-ratelimit-remaining'));if(q!==null)report.rateRemaining=q;
    const limit=num(r.headers.get('ratelimit-limit')??r.headers.get('x-ratelimit-limit'));if(limit!==null)report.rateLimit=limit;
-   const status=r.status;let j;try{j=await r.json()}catch{report.checks[name]={state:'invalid-json',httpStatus:status};continue}
+   const status=r.status;if(!r.ok){const state=status===401?'authorization-blocked':status===403?'scope-or-plan-restricted':status===429?'rate-limited':'upstream-http-error';report.checks[name]={state,httpStatus:status};if(status===401)report.authorization=state;if(status===429)break;continue;}let j;try{j=await r.json()}catch{report.checks[name]={state:'invalid-json',httpStatus:status};continue}
    if(!r.ok||j?.error||j?.errors&&Object.keys(j.errors).length||j?.success===false){
     const state=status===401?'authorization-blocked':status===403?'scope-or-plan-restricted':status===429?'rate-limited':status>=400?'upstream-http-error':'provider-error';
     report.checks[name]={state,httpStatus:status};if(status===401)report.authorization=state;if(status===429)break;continue;
@@ -53,7 +53,7 @@ export async function collectNFLProviders(env,{fetcher=fetch,now=new Date()}={})
  const [apiSports,big,stat]=await Promise.all([
   diagnoseNFL(env.API_FOOTBALL_KEY,{fetcher,now}),
   provider(env.BIGBALLS_API_KEY,BBS,{games:'/v1/nfl/games?season='+season,rosters:'/v1/nfl/rosters?season='+season},fetcher),
-  provider(env.STATYX_API_KEY,ST,{schedule:'/v1/nfl/schedule?season='+season+'&season_type=REG&limit=200',depthCharts:'/v1/nfl/depth-charts?limit=200',injuries:'/v1/nfl/injuries?limit=200'},fetcher)
+  provider(env.STATYX_API_KEY,ST,{schedule:'/v1/nfl/schedule?season='+season+'&season_type=REG&limit=200',depthCharts:'/v1/nfl/depth-charts?limit=200',injuries:'/v1/nfl/injuries?limit=200',routeParticipation:'/v1/nfl/route-participation?season='+season+'&limit=1',defenderCoverage:'/v1/nfl/defender-coverage?season='+season+'&limit=1',teamDefense:'/v1/nfl/team-defense?season='+season+'&limit=1',teamCoverage:'/v1/nfl/team-coverage?season='+season+'&season_type=REG&limit=1',cfbSchedule:'/v1/cfb/schedule?season='+season+'&limit=1'},fetcher)
  ]);
  let finals=null;
  if(big.payloads.games?.length){
