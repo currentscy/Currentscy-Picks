@@ -56,4 +56,17 @@ function build(jobs,records,now=Date.now()){
  stats.retainedLessons=lessons.length;stats.eligibleFixtureHypotheses=lessons.reduce((n,x)=>n+x.independentFixtures,0);
  return {version:VERSION,generatedAt:new Date(now).toISOString(),source:'Existing verified diagnosis and settlement archives; latest review only',stats,heldDispositionCounts:statusCounts,lessons,activeModelChanged:false,scope:'Unvalidated transferable hypotheses only; no retrieval or prediction application until later phases'};
 }
-module.exports={VERSION,build,featureFor};
+// Audit current pregame retrieval without any new data fetch.
+function retrievalReport(memory,predictions,packets,now=Date.now()){
+ const L=require('../ai-core/contextual-lesson-retrieval.js'),T=require('../ai-core/tactical-intelligence.js'),future=new Map(),packetIndex=new Map();
+ for(const p of predictions||[]){if(p.kind!=='matchup'||!p.id||!finite(ts(p.capturedAt))||ts(p.capturedAt)>now||!finite(ts(p.kickoff))||ts(p.kickoff)<=now||ts(p.kickoff)>now+7*86400000)continue;
+ const k=[p.scope,p.gameId,ts(p.kickoff)].join('|'),old=future.get(k);if(!old||ts(p.capturedAt)<ts(old.capturedAt))future.set(k,p);}
+ for(const x of packets||[]){if(!x?.baseline?.id||!finite(ts(x.capturedAt))||ts(x.capturedAt)>now||ts(x.kickoff)<=now)continue;const a=packetIndex.get(x.baseline.id)||[];a.push(x);packetIndex.set(x.baseline.id,a);}
+ const scopes={},examples=[],stats={upcomingForecasts:future.size,validTargets:0,withAdvisoryPacket:0,matchingFixtures:0,matchedLessons:0,forecastOriginMatches:0,advisoryOriginMatches:0};
+ for(const p of future.values()){const list=(packetIndex.get(p.id)||[]).filter(x=>T.valid(x,{...p,scope:T.scopeOf(p)},now)&&x.baseline?.id===p.id).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt)),packet=list[0]||null,trace=L.retrieve(memory,p,now,packet);
+ const s=scopes[p.scope]||={evaluated:0,matching:0,withAdvisoryPacket:0,statuses:{}};s.evaluated++;s.statuses[trace.status]=(s.statuses[trace.status]||0)+1;if(trace.status!=='invalid_target')stats.validTargets++;if(packet){stats.withAdvisoryPacket++;s.withAdvisoryPacket++;}
+ if(trace.lessons.length){s.matching++;stats.matchingFixtures++;stats.matchedLessons+=trace.lessons.length;stats.advisoryOriginMatches+=trace.lessons.filter(x=>x.signalOrigin==='advisory_snapshot').length;stats.forecastOriginMatches+=trace.lessons.filter(x=>x.signalOrigin!=='advisory_snapshot').length;if(examples.length<30)examples.push({predictionId:p.id,gameId:p.gameId,kickoff:p.kickoff,capturedAt:p.capturedAt,trace});}
+ }
+ return {version:L.VERSION,generatedAt:new Date(now).toISOString(),memoryGeneratedAt:memory?.generatedAt||null,stats,scopes,examples,automaticModelChange:false,scope:'Current pregame archive retrieval, distinct from changing a forecast; exact feature origin and model version required.'};
+}
+module.exports={VERSION,build,featureFor,retrievalReport};
