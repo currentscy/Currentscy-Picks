@@ -1,0 +1,32 @@
+'use strict';
+// Stage 2 Phase 12: matched native ablation effects; research only.
+const N=require('./native-ablation.cjs'),G=require('../ai-core/production-learning.js'),
+ T=require('../ai-core/tennis.js'),TF=require('../ai-core/tennis-factor-learning.js'),
+ U=require('../ai-core/ufc-factor-learning.js'),F=require('./ncaa-qb-feedback.cjs');
+const VERSION='stage2-phase12-v1',finite=Number.isFinite,ts=Date.parse,EPS=1e-9;
+const avg=a=>a.length?a.reduce((s,x)=>s+x,0)/a.length:null;
+const mae=(x,y)=>(Math.abs(x[0]-y[0])+Math.abs(x[1]-y[1]))/2;
+const margin=x=>x[0]-x[1];
+const validPair=x=>Array.isArray(x)&&x.length===2&&x.every(finite);
+function unique(rows){const m=new Map(),bad=new Set();for(const x of rows||[]){if(!x?.id)continue;if(m.has(x.id)&&F.predictionHash(m.get(x.id))!==F.predictionHash(x))bad.add(x.id);else m.set(x.id,x);}for(const k of bad)m.delete(k);return m;}
+function pearson(a,b){if(a.length!==b.length||a.length<3||!a.every(finite)||!b.every(finite))return null;const x=avg(a),y=avg(b),da=a.map(v=>v-x),db=b.map(v=>v-y),d=Math.sqrt(da.reduce((s,v)=>s+v*v,0)*db.reduce((s,v)=>s+v*v,0));return d>EPS?Math.max(-1,Math.min(1,da.reduce((s,v,i)=>s+v*db[i],0)/d)):null;}
+function summarize(rows){const n=rows.length,j=rows.filter(x=>finite(x.joint)),a=rows.map(x=>x.a),b=rows.map(x=>x.b);return {n,effectCorrelation:pearson(a,b),lossCorrelation:pearson(rows.map(x=>x.la),rows.map(x=>x.lb)),meanEffectA:avg(a),meanEffectB:avg(b),meanLossDeltaA:avg(rows.map(x=>x.la)),meanLossDeltaB:avg(rows.map(x=>x.lb)),bothChanged:rows.filter(x=>Math.abs(x.a)>EPS&&Math.abs(x.b)>EPS).length,jointN:j.length,jointLossDelta:avg(j.map(x=>x.joint)),interactionLoss:avg(j.map(x=>x.joint-x.la-x.lb))};}
+function split(rows){const s=[...rows].sort((a,b)=>a.kick-b.kick||a.cap-b.cap||a.fixture.localeCompare(b.fixture)),i=Math.floor(s.length*.7),dev=s.slice(0,i),cut=dev.length?Math.max(...dev.map(x=>x.observed)):Infinity,hold=s.slice(i).filter(x=>x.cap>cut);return {all:summarize(s),development:summarize(dev),holdout:summarize(hold),excludedOverlap:s.length-dev.length-hold.length};}
+function audit(predictions,results,tennisForecasts=[],tennisOutcomes=[],now=Date.now()){
+ const ps=unique(predictions),rs=unique(results),groups=new Map(),seen=new Set(),coverage={},stats={fixtures:0,pairObservations:0,jointObservations:0,groups:0,productionEligible:0};
+ function record(scope,model,proof,metric,fixture,kick,cap,observed,factors,joint){
+  if(![kick,cap,observed].every(finite)||cap>=kick||observed<kick||observed>now||typeof model!=='string')return;
+  const fs=[...new Map(factors.filter(f=>typeof f.key==='string'&&finite(f.effect)&&finite(f.delta)).map(f=>[f.key,f])).values()].sort((a,b)=>a.key.localeCompare(b.key));if(fs.length<2)return;
+  const fid=JSON.stringify([scope,model,proof,metric,fixture]);if(seen.has(fid))return;seen.add(fid);stats.fixtures++;coverage[scope]=(coverage[scope]||0)+1;
+  for(let i=0;i<fs.length;i++)for(let k=i+1;k<fs.length;k++){const a=fs[i],b=fs[k],key=JSON.stringify([scope,model,proof,metric,a.key,b.key]),g=groups.get(key)||{scope,modelVersion:model,proof,metric,factors:[a.key,b.key],rows:[]};const j=joint?joint(a.key,b.key):null;g.rows.push({fixture,kick,cap,observed,a:a.effect,b:b.effect,la:a.delta,lb:b.delta,joint:finite(j)?j:null});groups.set(key,g);stats.pairObservations++;if(finite(j))stats.jointObservations++;}
+ }
+ for(const p of [...ps.values()].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||a.id.localeCompare(b.id))){const r=rs.get(p.id);if(!r||typeof p.scope!=='string'||!['matchup','tactical_trial'].includes(p.kind))continue;const scope=p.scope,sp=scope.split(':')[0],z=G.supported(scope)?N.generic(p,r,now):sp==='soccer'?N.soccer(p,r,now):['nfl','ncaa'].includes(sp)?N.football(p,r,now):null;if(!z||!validPair(z.base)||!validPair(z.actual))continue;
+ const loss=mae(z.base,z.actual),fixture=JSON.stringify([p.gameId,ts(p.kickoff)]),factors=z.factors.filter(f=>validPair(f.without)).map(f=>({key:f.factor,effect:margin(f.without)-margin(z.base),delta:mae(f.without,z.actual)-loss}));
+ record(scope,p.modelVersion,z.proof,'score_mae',fixture,ts(p.kickoff),ts(p.capturedAt),ts(r.observedAt),factors,null);
+ }
+ for(const x of TF.pairs(tennisForecasts,tennisOutcomes,now)){const sign=x.actual===0?1:-1,loss=q=>Math.abs(q)<.08?1:(1-sign*q)**2,base=x.p.score,omit=(...keys)=>T.featureScore(x.features.filter(f=>!keys.includes(f.label))),factors=x.features.map(f=>{const q=omit(f.label);return {key:f.label,effect:q-base,delta:finite(q)?loss(q)-loss(base):null};});record('tennis:'+x.k,x.p.version,'native_frozen_tennis_inputs','signed_margin_loss',String(x.p.matchId),x.kick,x.at,x.observed,factors,(a,b)=>{const q=omit(a,b);return finite(q)?loss(q)-loss(base):null;});}
+ for(const x of U.pairs([...ps.values()],[...rs.values()],now)){const b=U.baseline(x.input,x.key,x.at);if(!b||x.activationId)continue;const signed=q=>(q.side===0?1:-1)*q.rankScore,loss=q=>(1-(q.side===x.actual?1:-1)*q.rankScore)**2;const factors=b.p.factors.map(f=>{const q=b.model.project(x.input.left,x.input.right,x.at,{researchOmit:f.label}),usable=q&&finite(q.rankScore)&&(x.key==='ufc:career'||q.eligible);return {key:f.label,effect:usable?signed(q)-signed(b.p):-signed(b.p),delta:(usable?loss(q):1)-loss(b.p)};});record(x.key,b.p.version,'native_frozen_ufc_inputs','signed_rank_loss',String(x.id),x.kick,x.at,x.observed,factors,null);}
+ const cohorts=[...groups.values()].map(({rows,...g})=>({...g,...split(rows),state:'research_only',productionEligible:false})).sort((a,b)=>b.all.n-a.all.n||a.factors.join('|').localeCompare(b.factors.join('|')));stats.groups=cohorts.length;
+ return {version:VERSION,generatedAt:new Date(now).toISOString(),stats,coverage,cohorts,productionChanged:false,method:'Same frozen fixture and native model/proof/metric; signed single-removal effect correlation and loss correlation are descriptive, not proof of redundancy. Actual joint removal only where supported (tennis); other pairs have null joint metrics. Chronological disjoint holdout, no weight activation.'};
+}
+module.exports={VERSION,pearson,summarize,split,audit};
