@@ -67,6 +67,11 @@ function legacyEvidenceQueue(all,prior,attempts,now,limit=24){
  const eligible=all.filter(({p,r})=>{const d=prior.get(p.id),kick=Date.parse(p.kickoff),last=Date.parse(attempts[p.id]);return r.status==='miss'&&d?.aiStatus==='reviewed'&&d.verifiedSummary===true&&!(d.attribution?.version===D.ATTRIBUTION_VERSION&&d.attribution.fullPacket===true)&&Number.isFinite(kick)&&kick<=now&&now-kick<30*86400000&&(!Number.isFinite(last)||now-last>=24*3600000);});
  return fair(eligible.sort((a,b)=>Number(b.p.kind==='matchup')-Number(a.p.kind==='matchup')||Date.parse(b.p.kickoff)-Date.parse(a.p.kickoff)||a.p.id.localeCompare(b.p.id)),limit);
 }
+// Pending changed-evidence reviews remain eligible even after the legacy
+// fetch cooldown and the recent-depth upgrade window. Never downgrade a review.
+function legacyReReviewQueue(all,prior,pending,now,limit=12){
+ return fair(all.filter(({p,r})=>{const d=prior.get(p.id),v=pending[p.id];return r.status==='miss'&&d?.aiStatus==='reviewed'&&d.verifiedSummary===true&&!(d.attribution?.version===D.ATTRIBUTION_VERSION&&d.attribution.fullPacket===true)&&v?.reviewId===d.id&&Number.isFinite(Date.parse(v.queuedAt))&&Date.parse(v.queuedAt)<=now&&(!Number.isFinite(Date.parse(v.lastAIAt))||now-Date.parse(v.lastAIAt)>=6*3600000);}).sort((a,b)=>Date.parse(pending[a.p.id].queuedAt)-Date.parse(pending[b.p.id].queuedAt)||a.p.id.localeCompare(b.p.id)),limit);
+}
 async function main(){
  const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();
  for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
@@ -104,10 +109,10 @@ async function main(){
  // Separate quota-free legacy lane; only re-use a review when every selected
  // evidence row and diagnostic identity matches the newly verified packet.
  const previousCoverage=A.read(path.join(dir,'evidence-optimization.json'),{}),legacyAttempts=Object.fromEntries(Object.entries(previousCoverage.retryAfter||{}).filter(([,v])=>Number.isFinite(Date.parse(v))&&now-Date.parse(v)<24*36000000));
- const legacy=legacyEvidenceQueue(all,prior,legacyAttempts,Date.now(),24);let legacyChecked=0,legacyReused=0,legacyNeedsReview=0,legacyUnavailable=0;
- for(let i=0;i<legacy.length&&Date.now()<evidenceDeadline;i+=4){const batch=legacy.slice(i,i+4),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));batch.forEach(({p,r},j)=>{legacyChecked++;legacyAttempts[p.id]=new Date().toISOString();if(!packets[j].verifiedSummary){legacyUnavailable++;return;}const review=reuseVerifiedReview(p,r,packets[j],prior.get(p.id));if(review){persist(p,r,packets[j],review);legacyReused++;delete legacyAttempts[p.id];}else legacyNeedsReview++;});flush();}
+ const pendingLegacy=Object.fromEntries(Object.entries(previousCoverage.pendingReview||{}).filter(([id,v])=>prior.get(id)?.id===v?.reviewId&&!(prior.get(id)?.attribution?.version===D.ATTRIBUTION_VERSION&&prior.get(id)?.attribution?.fullPacket===true)));const legacy=legacyEvidenceQueue(all,prior,legacyAttempts,Date.now(),recovery?72:32);let legacyChecked=0,legacyReused=0,legacyNeedsReview=0,legacyUnavailable=0,legacyAIReviewed=0;
+ for(let i=0;i<legacy.length&&Date.now()<evidenceDeadline;i+=4){const batch=legacy.slice(i,i+4),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));batch.forEach(({p,r},j)=>{legacyChecked++;legacyAttempts[p.id]=new Date().toISOString();if(!packets[j].verifiedSummary){legacyUnavailable++;return;}const review=reuseVerifiedReview(p,r,packets[j],prior.get(p.id));if(review){persist(p,r,packets[j],review);legacyReused++;delete legacyAttempts[p.id];delete pendingLegacy[p.id];}else{legacyNeedsReview++;const d=prior.get(p.id);pendingLegacy[p.id]||={reviewId:d.id,queuedAt:new Date().toISOString()};}});flush();}
  // AI review is a separate lane; never let cooldowns prevent an initial diagnosis.
- const upgrades=depthUpgradeQueue(all,prior,Date.now(),Math.min(12,Math.floor(limit/5))),upgradeIds=new Set(upgrades.map(x=>x.p.id)),queue=[...upgrades,...reviewQueue(all,prior,Date.now(),limit).filter(x=>!upgradeIds.has(x.p.id))].slice(0,limit);let depthUpgraded=0;
+ const legacyAI=legacyReReviewQueue(all,prior,pendingLegacy,Date.now(),12),legacyAIIds=new Set(legacyAI.map(x=>x.p.id)),upgrades=depthUpgradeQueue(all,prior,Date.now(),Math.min(12,Math.floor(limit/5))).filter(x=>!legacyAIIds.has(x.p.id)),upgradeIds=new Set([...legacyAI,...upgrades].map(x=>x.p.id)),queue=[...legacyAI,...upgrades,...reviewQueue(all,prior,Date.now(),limit).filter(x=>!upgradeIds.has(x.p.id))].slice(0,limit);let depthUpgraded=0;
  for(let i=0;i<queue.length;){
   if(Date.now()>=deadline||attempts>=aiLimit||providerFailures>=5||!D.providerReady(session))break;
   const batch=queue.slice(i,i+4);i+=batch.length;
@@ -115,15 +120,15 @@ async function main(){
   // Never spend AI quota on an unchanged completed review or on missing match evidence.
   for(let j=items.length-1;j>=0;j--){const {p,previous,packet}=items[j];if(!packet.verifiedSummary||previous?.aiStatus==='reviewed'&&!upgradeIds.has(p.id)){items.splice(j,1);quotaSkipped++;}}
   if(!items.length)continue;
-  attempts++;for(const {p,r} of items){reviewAllocation[r.status]++;if(r.status==='miss')reviewAllocation[p.kind==='top'?'topMiss':p.kind==='player_leg'?'playerLegMiss':'otherMiss']++}const reviews=await D.aiBatch(items,fetch,process.env,session);
+  attempts++;for(const {p,r} of items){if(pendingLegacy[p.id])pendingLegacy[p.id].lastAIAt=new Date().toISOString();reviewAllocation[r.status]++;if(r.status==='miss')reviewAllocation[p.kind==='top'?'topMiss':p.kind==='player_leg'?'playerLegMiss':'otherMiss']++}const reviews=await D.aiBatch(items,fetch,process.env,session);
   providerFailures=reviews.some(x=>x.status==='reviewed'||x.status==='invalid_review')?0:providerFailures+1;
-  items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed'){reviewed++;if(upgradeIds.has(p.id))depthUpgraded++;}persist(p,r,packet,review);reviewProcessed++});flush();
+  items.forEach(({p,r,packet,previous},j)=>{const review=reviews[j];if(previous?.aiStatus==='reviewed'&&review.status!=='reviewed')return;if(review.status==='reviewed'){reviewed++;if(upgradeIds.has(p.id))depthUpgraded++;if(pendingLegacy[p.id]){legacyAIReviewed++;delete pendingLegacy[p.id];delete legacyAttempts[p.id];}}persist(p,r,packet,review);reviewProcessed++});flush();
  }
  const report=D.report(all,records,Date.now());
  report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'all-misses-required-stable-10-percent-win-controls-max-20-percent-slots-v2',reviewAllocation,depthUpgradeRequested:upgrades.length,depthUpgraded,attributionUpgradeRequested:attributionUpgrades.length,attributionUpgraded,initialProcessed,reviewProcessed,quotaSkipped,repaired,repairAttempts,packetCacheHits,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
  const optimization=require('./learning-evidence-audit.cjs').audit(all,records,Date.now());
  optimization.recovery={requested:legacy.length,checked:legacyChecked,reused:legacyReused,needsNewReview:legacyNeedsReview,unavailable:legacyUnavailable,newAIRequests:0};
- optimization.retryAfter=legacyAttempts;
+ optimization.retryAfter=legacyAttempts;optimization.pendingReview=pendingLegacy;optimization.recovery.pendingNewReview=Object.keys(pendingLegacy).length;optimization.recovery.completedNewReview=legacyAIReviewed;optimization.recovery.newAIRequests=undefined;optimization.recovery.quotaFreeLaneAIRequests=0;
  A.write(path.join(dir,'evidence-optimization.json'),optimization);
  report.evidenceOptimization={version:optimization.version,...optimization.stats,recovery:optimization.recovery};
  const memory=require('./contextual-learning-memory.cjs').build(all,records,Date.now());
@@ -144,4 +149,4 @@ async function main(){
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair,repairQueue,packetKey,cachedPacket,depthUpgradeQueue,attributionUpgradeQueue,reuseVerifiedReview,legacyEvidenceQueue};
+module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair,repairQueue,packetKey,cachedPacket,depthUpgradeQueue,attributionUpgradeQueue,reuseVerifiedReview,legacyEvidenceQueue,legacyReReviewQueue};
