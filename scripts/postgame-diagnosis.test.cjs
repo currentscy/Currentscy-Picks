@@ -147,3 +147,15 @@ test('Phase 3 retains transferable hypotheses, deduplicates the fixture, and rem
  assert.equal(M.build([{p:q,r}],[d,{...d,pick:'different'}],now).lessons.length,0);
  assert.equal(M.build([{p:q,r}],[{...d,diagnosedAt:new Date(now+100).toISOString()}],now).lessons.length,0);
 });
+
+
+test('Phase 4 retrieves only same-feature same-origin lessons for a distinct pregame fixture, without mutation',()=>{
+ const M=require('./contextual-learning-memory.cjs'),L=require('../ai-core/contextual-lesson-retrieval.js'),q={...p,factors:[{label:'Recent defensive advantage',favors:'a'}]},packet=D.evidence(q,r,summary),opts=D.optionsFor(packet,q,r),pick=opts.find(x=>x.diagnostic?.key==='defense_vs_chances'),findings=D.selection({selected:[pick.id]},opts,packet,q,r),d=D.record(q,r,packet,{status:'reviewed',findings},now),memory=M.build([{p:q,r}],[d],now),at=now+1000,target={...q,id:'next',gameId:'next',eventId:'next',kickoff:new Date(at+86400000).toISOString(),capturedAt:new Date(at).toISOString(),kind:'matchup',factors:[{label:'Recent defensive advantage',favors:'a',strength:.3}]};
+ const before=JSON.stringify(target),result=L.retrieve(memory,target,at);assert.equal(result.status,'matched_research_only');assert.equal(result.lessons[0].lessonId,memory.lessons[0].id);assert.equal(result.automaticModelChange,false);assert.equal(JSON.stringify(target),before);
+ for(const bad of [{...target,modelVersion:'different'},{...target,scope:'soccer:esp.1'},{...target,gameId:q.gameId},{...target,factors:[{label:'Recent defensive advantage',favors:'b',strength:.3}]},{...target,factors:[{label:'Attack',favors:'a',strength:.3}]}])assert.equal(L.retrieve(memory,bad,at).lessons.length,0);
+ assert.equal(L.retrieve(memory,target,at-2000).lessons.length,0);
+ assert.equal(L.retrieve(memory,target,Date.parse(target.kickoff)).lessons.length,0);
+ const advisory={...memory,lessons:memory.lessons.map(l=>({...l,trigger:{...l.trigger,signalOrigin:'advisory_snapshot'}}))},T=require('../ai-core/tactical-intelligence.js'),t={schemaVersion:1,version:T.VERSION,id:'packet',scope:target.scope,gameId:target.gameId,kickoff:target.kickoff,capturedAt:target.capturedAt,sides:target.sides,baseline:{id:target.id,modelVersion:target.modelVersion,winnerId:target.winnerId,capturedAt:target.capturedAt},productionChanged:false,metrics:[{label:'Recent defensive advantage',edge:.1}]};
+ assert.equal(L.retrieve(advisory,target,at).lessons.length,0);assert.equal(L.retrieve(advisory,target,at,t).lessons.length,1);assert.equal(L.retrieve(advisory,target,at,{...t,baseline:{...t.baseline,id:'wrong'}}).lessons.length,0);
+ const rep=M.retrievalReport(advisory,[target,target],[t],at);assert.equal(rep.stats.upcomingForecasts,1);assert.equal(rep.stats.advisoryOriginMatches,1);
+});
