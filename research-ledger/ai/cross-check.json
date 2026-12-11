@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T04:13:15.540326+00:00",
+  "generatedAt": "2026-12-11T08:34:22.438542+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,37 +13,35 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Counts** | `savedForecasts`\u202f=\u202f329, `savedFinalOutcomes`\u202f=\u202f285. Evaluation summary shows 329 valid pre\u2011game predictions, 285 scored baseline predictions, 44 unscored predictions. | Numbers are internally consistent; no arithmetic errors. |\n| **Sport breakdown** | `learningBySport` lists 124 NBA, 13 NFL, 148 NHL predictions. Recent forecasts (5 entries) are all NHL. | The recent sample is heavily skewed toward NHL; other sports are under\u2011represented in the latest batch."
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 329,
-    "savedFinalOutcomes": 285,
+    "savedFinalOutcomes": 294,
     "evaluationSummary": {
       "gamesAvailable": 2032,
       "validPregamePredictions": 329,
-      "scoredBaselinePredictions": 285,
+      "scoredBaselinePredictions": 294,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 44,
+      "unscoredPredictions": 35,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 124,
+        "n": 129,
         "promotionEligible": false
       },
       "nfl": {
-        "n": 13,
+        "n": 14,
         "promotionEligible": false
       },
       "nhl": {
-        "n": 148,
+        "n": 151,
         "promotionEligible": false
       }
     },

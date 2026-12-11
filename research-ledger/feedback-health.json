@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-11T07:19:26.726827+00:00",
+  "asOf": "2026-12-11T08:34:20.825488+00:00",
   "pipeline": {
     "stage1Events": 216,
     "stage2Games": 216,
     "legacyMultisportGames": 828,
     "legacyFootballGames": 268,
-    "stage5Snapshots": 21125,
+    "stage5Snapshots": 21136,
     "unifiedEventHistory": 2032,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 329,
@@ -16,53 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 140,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "nfl:401873109",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401937113",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892902",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892903",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892904",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401937114",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401937115",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401937116",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401937117",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
