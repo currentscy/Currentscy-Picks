@@ -1,0 +1,31 @@
+name: Soccer historical calibration (OpenFootball)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '25 6 1 * *'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/soccer-openfootball.cjs'
+      - '.github/workflows/soccer-openfootball.yml'
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-soccer-historical-prior
+  cancel-in-progress: false
+jobs:
+  calibrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node scripts/soccer-openfootball.cjs
+      - run: python scripts/publish-research-ledger.py
