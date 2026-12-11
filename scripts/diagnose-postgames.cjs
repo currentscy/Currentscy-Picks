@@ -154,6 +154,9 @@ async function main(){
  report.lessonRetrieval={version:retrieval.version,...retrieval.stats,automaticModelChange:false};
  const V=require('./contextual-validation.cjs'),predictions=scan(path.join(A.root,'predictions')),results=scan(path.join(A.root,'results')),byId=new Map(predictions.map(p=>[p.id,p]));
  const trialFile=path.join(dir,'contextual-trials.json'),trials=A.read(trialFile,[]),seenTrials=new Set(trials.map(x=>x.id));for(const x of retrieval.applications||[])if(x.application.shadow&&!seenTrials.has(x.id)&&memory.lessons.some(l=>l.id===x.application.shadow.lessonId&&l.independentFixtures>=5&&!l.testPlan.requiresFeatureMapping)){const c=V.freeze(x,byId.get(x.predictionId),memory);if(c){trials.push(c);seenTrials.add(x.id);}}
+ const featureValidation=require('./contextual-feature-validation.cjs').audit(predictions,results,scan(path.join(root,'tactical-intelligence','fixtures')),Date.now());
+ A.write(path.join(dir,'feature-validation.json'),featureValidation);
+ report.featureValidation={version:featureValidation.version,...featureValidation.stats,productionChanged:false};
  const validation=V.evaluate(trials,predictions,results,all,records,memory,Date.now());
  A.write(path.join(dir,'contextual-validation.json'),validation);report.contextualValidation={version:validation.version,...validation.stats,activePolicies:validation.activePolicies};
  A.write(trialFile,trials);
