@@ -36,13 +36,43 @@ export function derive(fixtures,{games=[],rosters=[],depth=[],injuries=[]},seaso
   out[g.gameId]={gameId:g.gameId,kickoff:g.kickoff,awayId:g.awayId,homeId:g.homeId,observedAt:new Date(now).toISOString(),sides};
  }return out;
 }
-async function read(base,key,path,fetcher){if(!key)return {state:'missing-secret',rows:[]};try{const r=await fetcher(base+path,{headers:{...(base.includes('bigballsdata')?{Authorization:'Bearer '+key}:{'x-api-key':key}),Accept:'application/json'},signal:transportSignal(),redirect:'manual'});if(!r.ok)return {state:r.status===403?'restricted':r.status===429?'rate-limited':r.status===401?'unauthorized':'unavailable',rows:[]};const j=await r.json();if(!Array.isArray(j?.data)||j.error)return {state:'invalid-schema',rows:[]};return {state:'received',rows:j.data.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)),remaining:r.headers.get('RateLimit-Remaining')};}catch{return {state:'unavailable',rows:[]}}}
+async function read(base,key,path,fetcher){if(!key)return {state:'missing-secret',rows:[]};try{const r=await fetcher(base+path,{headers:{...(base.includes('bigballsdata')?{Authorization:'Bearer '+key}:{'x-api-key':key}),Accept:'application/json'},signal:transportSignal(),redirect:'manual'});if(!r.ok)return {state:r.status===403?'restricted':r.status===429?'rate-limited':r.status===401?'unauthorized':'unavailable',rows:[]};const j=await r.json();if(!Array.isArray(j?.data)||j.error)return {state:'invalid-schema',rows:[]};return {state:'received',rows:j.data.filter(x=>x&&typeof x==='object'&&!Array.isArray(x)),remaining:r.headers.get('RateLimit-Remaining')??r.headers.get('X-RateLimit-Remaining'),page:j.pagination??j.meta};}catch{return {state:'unavailable',rows:[]}}}
+// Each provider has a fixed request ceiling; use the documented offsets, not first-page samples.
+export async function paged(base,key,path,limit,maxPages,fetcher,budget){
+ const rows=[],seen=new Set();let state='skipped',pages=0,offset=0,complete=false;
+ for(let i=0;i<maxPages&&budget.left>0;i++){
+  budget.left--;
+  const r=await read(base,key,path+'&limit='+limit+'&offset='+offset,fetcher);
+  state=r.state;if(r.remaining!=null&&/^\d+$/.test(r.remaining))budget.left=Math.min(budget.left,Number(r.remaining));
+  if(r.state!=='received'){if(['rate-limited','unauthorized','missing-secret'].includes(r.state))budget.left=0;break;}
+  pages++;
+  const fingerprint=JSON.stringify(r.rows);if(seen.has(fingerprint)&&r.rows.length){state='repeated-page';break;}seen.add(fingerprint);
+  const applied=r.page?.offset;if(Number.isInteger(applied)&&applied!==offset){state='offset-mismatch';break;}
+  rows.push(...r.rows);
+  const pageSize=Number.isInteger(r.page?.limit)&&r.page.limit>0?r.page.limit:limit;
+  if(r.rows.length<pageSize||Number.isInteger(r.page?.total)&&offset+r.rows.length>=r.page.total){complete=true;break;}
+  offset+=r.rows.length;if(!r.rows.length){complete=true;break;}
+ }
+ return {state:rows.length?'received':state,rows,pages,complete};
+}
 export async function collectV47(env,fixtures,{fetcher=outboundFetch,now=Date.now()}={}){
  const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0),b='https://api.bigballsdata.com',s='https://api.statyx.io';
- const [games,depth]=await Promise.all([read(b,env.BIGBALLS_API_KEY,'/v1/nfl/games?season='+season+'&limit=100',fetcher),read(s,env.STATYX_API_KEY,'/v1/nfl/depth-charts?limit=200',fetcher)]);
- const [rosters,injuries]=await Promise.all([games.state==='received'&&games.remaining!=='0'?read(b,env.BIGBALLS_API_KEY,'/v1/nfl/rosters?season='+season+'&limit=100',fetcher):{state:'skipped',rows:[]},depth.state==='received'&&depth.remaining!=='0'?read(s,env.STATYX_API_KEY,'/v1/nfl/injuries?limit=200',fetcher):{state:'skipped',rows:[]}]);
- const raw={games,rosters,depth,injuries},rows=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,v.rows]));
- return {version:'football-hybrid-v4.7',season,generatedAt:new Date(now).toISOString(),checks:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,{state:v.state,records:v.rows.length}])),games:derive(fixtures,rows,season,now)};
+ const bb={left:12},st={left:16};
+ const [big,stat]=await Promise.all([
+  (async()=>{const games=await paged(b,env.BIGBALLS_API_KEY,'/v1/nfl/games?season='+season+'&type=REG',200,3,fetcher,bb);
+   const rosters=await paged(b,env.BIGBALLS_API_KEY,'/v1/nfl/rosters?season='+season,500,8,fetcher,bb);return {games,rosters};})(),
+  (async()=>{const depth=await paged(s,env.STATYX_API_KEY,'/v1/nfl/depth-charts?position=QB',200,1,fetcher,st);
+   const more=await paged(s,env.STATYX_API_KEY,'/v1/nfl/depth-charts?position=WR',200,3,fetcher,st);
+   const rb=await paged(s,env.STATYX_API_KEY,'/v1/nfl/depth-charts?position=RB',200,2,fetcher,st);
+   const te=await paged(s,env.STATYX_API_KEY,'/v1/nfl/depth-charts?position=TE',200,2,fetcher,st);
+   const charts=[depth,more,rb,te],injuries=await paged(s,env.STATYX_API_KEY,'/v1/nfl/injuries?status=Out,Doubtful,Questionable,IR',200,5,fetcher,st);
+   return {depth:{state:charts.some(x=>x.rows.length)?'received':depth.state,rows:charts.flatMap(x=>x.rows),pages:charts.reduce((n,x)=>n+x.pages,0),complete:charts.every(x=>x.complete)},injuries};})()
+ ]);
+ const raw={...big,...stat},rows=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,v.rows]));
+ const games=derive(fixtures,rows,season,now);
+ // Aggregate schema coverage only; no player names, source records, or keys.
+ const schema={gameSeason:rows.games.filter(x=>Number(x.season)===season).length,gameIdentity:rows.games.filter(x=>date(x.game_date)&&teams.has(abbr(x.away_team))&&teams.has(abbr(x.home_team))).length,rosterIdentity:rows.rosters.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,depthIdentity:rows.depth.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,depthFresh:rows.depth.filter(x=>fresh(x,now,Infinity,36*3600000)).length,injuryIdentity:rows.injuries.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,historyInputs:fixtures.reduce((n,g)=>n+g.history.away.length+g.history.home.length,0),playerInputs:fixtures.reduce((n,g)=>n+g.players.away.length+g.players.home.length,0)};
+ return {version:'football-hybrid-v4.7',collectionRevision:'paged-v2',season,generatedAt:new Date(now).toISOString(),checks:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,{state:v.state,records:v.rows.length,pages:v.pages,complete:v.complete}])),schema,games};
 }
 export async function v47Response(req,env){const token=env.NFL_DIAGNOSTIC_TOKEN,auth=req.headers.get('Authorization')||'',expected='Bearer '+(token||'');let diff=auth.length^expected.length;if(auth.length===expected.length)for(let i=0;i<auth.length;i++)diff|=auth.charCodeAt(i)^expected.charCodeAt(i);
  const reply=(x,status)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
