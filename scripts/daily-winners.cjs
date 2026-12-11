@@ -15,6 +15,7 @@ window.CurrentscySoccerEvidence=require('../soccer-evidence.js');
 window.CurrentscyMatchupRecent=require('../matchup-recent-evidence.js');
 window.CurrentscySoccerProductionLearning=require('../ai-core/soccer-production-learning.js');
 window.CurrentscySoccerContext=require('../ai-core/soccer-context.js');
+window.CurrentscySoccerRecoveryCore=require('../ai-core/soccer-recovery-core.js');
 window.CurrentscyIndividualProductionLearning=require('../ai-core/individual-production-learning.js');
 window.CurrentscyUFCFactors=require('../ai-core/ufc-factor-learning.js');
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
