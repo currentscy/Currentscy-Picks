@@ -214,3 +214,11 @@ test('Phase 7 changed-evidence recovery remains queued across cooldowns and neve
  assert.equal(legacyReReviewQueue([{p:q,r:result}],new Map([[q.id,{...d,id:'newer-review'}]]),pending,now).length,0);
  assert.equal(legacyReReviewQueue([{p:q,r:result}],new Map([[q.id,{...d,attribution:{version:D.ATTRIBUTION_VERSION,fullPacket:true}}]]),pending,now).length,0);
 });
+
+
+test('Phase 7 quota-free recovery has no historical age cutoff and skips pending changed-evidence reviews',()=>{
+ const {legacyEvidenceQueue}=require('./diagnose-postgames.cjs'),q={...p,id:'historical',kickoff:new Date(now-90*86400000).toISOString()},result={...r,id:q.id},d={id:'old-review',aiStatus:'reviewed',verifiedSummary:true},prior=new Map([[q.id,d]]);
+ assert.equal(legacyEvidenceQueue([{p:q,r:result}],prior,{},now,24).length,1);
+ assert.equal(legacyEvidenceQueue([{p:q,r:result}],prior,{},now,24,{[q.id]:{reviewId:d.id}}).length,0);
+ assert.equal(legacyEvidenceQueue([{p:q,r:result}],prior,{[q.id]:new Date(now-1000).toISOString()},now,24).length,0);
+});
