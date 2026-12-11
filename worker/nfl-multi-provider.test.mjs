@@ -78,3 +78,14 @@ test('account probe verifies plan without exposing account identity, weekly usag
  assert.ok(!JSON.stringify(r).includes('private-account-id'));
  assert.ok(seen.some(x=>x.includes('/weekly-usage?season=2026&week=1')));
 });
+
+test('manual mode works without newer compatibility flag and never follows redirects',async()=>{
+ const {outboundFetch,transportFailure}=await import('./provider-transport.mjs');
+ const saved=globalThis.fetch;let calls=0;
+ try{globalThis.fetch=async function(url,init){calls++;assert.equal(this,globalThis);assert.equal(init.redirect,'manual');assert.equal(init.headers['x-api-key'],'test-secret');return new Response(null,{status:302,headers:{Location:'https://untrusted.example/collect'}});};
+ await assert.rejects(outboundFetch('https://api.statyx.io/v1/nfl/schedule',{redirect:'error',headers:{'x-api-key':'test-secret'}}),e=>transportFailure(e)==='upstream-redirect-blocked');
+ assert.equal(calls,1);
+ globalThis.fetch=async function(url,init){assert.equal(init.redirect,'manual');return Response.json({data:[]});};
+ assert.equal((await outboundFetch('https://api.statyx.io/v1/nfl/schedule',{redirect:'error'})).status,200);
+ }finally{globalThis.fetch=saved;}
+});
