@@ -13,7 +13,7 @@ async function collect(league,games){
  const events=await marketEvents(league),marketAt=new Date().toISOString(),history=new Map(),summaryCache=new Map(),readSummary=id=>{if(!summaryCache.has(id))summaryCache.set(id,json(BASE+league+'/summary?event='+encodeURIComponent(id)).catch(()=>null));return summaryCache.get(id)};
  const dateCode=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
  // One scoreboard request per UTC day, batched, to avoid using season endpoints with ambiguous date filters.
- const dates=Array.from({length:45},(_,i)=>dateCode(now-(i+1)*86400000));
+ const dates=Array.from({length:/^(uefa\.|concacaf\.|conmebol\.|afc\.|caf\.|fifa\.)/.test(league)?90:45},(_,i)=>dateCode(now-(i+1)*86400000));
  if(needsHistory(future,old,now))for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');for(const e of v.events||[]){if(e.status?.type?.completed!==true||!e.id)continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
  const out={};
  for(let i=0;i<future.length;i+=3)await Promise.all(future.slice(i,i+3).map(async g=>{
