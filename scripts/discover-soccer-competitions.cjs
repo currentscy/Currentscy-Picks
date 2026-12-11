@@ -19,15 +19,23 @@ function fixtures(data,c,start,now){
 async function main(){
  const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  const series=await json(K+'series?category=Sports&tags=Soccer');if(!Array.isArray(series.series)||!series.series.length)throw Error('Empty Kalshi catalog');
- const {mapped,unmapped}=R.crosswalk(series.series),competitions=[],failed=[];
- const candidates=R.candidates.filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
+  // Discover previously unseen leagues only when a unique provider name and slug are available.
+ let extra=[],providerCatalogStatus='unavailable';
+ try{
+  const catalog=await json(E);
+  const leagues=[...(catalog.leagues||[]),...(catalog.sports||[]).flatMap(s=>s.leagues||[])];
+  extra=leagues.filter(l=>/^[a-z0-9]+(?:\.[a-z0-9]+)+$/.test(l.slug||'')&&typeof l.name==='string').map(l=>({id:l.slug,label:l.name,aliases:[l.abbreviation,l.shortName].filter(x=>typeof x==='string'&&x.length>2)}));
+  extra=[...new Map(extra.map(c=>[c.id,c])).values()];providerCatalogStatus=extra.length?'available':'empty';
+ }catch(_){}
+ const {mapped,unmapped}=R.crosswalk(series.series,extra),competitions=[],failed=[];
+ const candidates=[...R.candidates,...extra.filter(c=>!R.candidates.some(r=>r.id===c.id))].filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
   try{const data=await json(E+'/'+c.id+'/scoreboard?dates='+date(0)+'-'+date(14)+'&limit=500');const games=fixtures(data,c,start,now);competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],games})}
   catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
  }));
  if(!competitions.length)throw Error('No verified competition schedules; preserve previous snapshot');
  const today=competitions.filter(c=>c.games.some(e=>W.pacificDate(Date.parse(e.date))===start)).map(c=>c.id);
- const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,seriesCount:series.series.length,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,today};
+ const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,providerCatalogStatus,seriesCount:series.series.length,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidates.filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
  // Keep existing nine daily publishers while adding only verified leagues with fixtures today.
