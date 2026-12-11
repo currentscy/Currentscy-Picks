@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-mexico:401938871": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401938871",
       "events": [
@@ -151,13 +151,13 @@
       ],
       "gameKey": "soccer-mexico:401938871",
       "league": "mex.1",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-11T04:11:41.222271Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-11T05:21:03.604959Z",
       "scheduledStart": "2026-12-11T02:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=401938871",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "219",
@@ -172,5 +172,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-11T04:11:41.222271Z"
+  "generatedAt": "2026-12-11T05:21:03.604959Z"
 }
