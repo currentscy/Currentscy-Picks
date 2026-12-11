@@ -26,7 +26,7 @@ function candidates(r,context){
  const p=r.prob,out={archived:p,draw120:normalize({...p,draw:p.draw*1.2}),draw150:normalize({...p,draw:p.draw*1.5}),draw180:normalize({...p,draw:p.draw*1.8}),shrink25:mix(p,{home:1/3,away:1/3,draw:1/3},.25)};
  if(r.market){out.market=r.market;out.market25=mix(p,r.market,.25);out.market50=mix(p,r.market,.5)}
  // Replay only exact-version trace verified against the archived probabilities.
- const x=r.trace,b=x?.adapter===context?.ADAPTER&&r.version===context.VERSION&&!x.activationId?context.predict(x.input):null;
+ const x=r.trace,b=x&&context&&x.adapter===context.ADAPTER&&r.version===context.VERSION&&!x.activationId?context.predict(x.input):null;
  if(b&&K.every(k=>Math.abs(b[k]-p[k])<1e-9)){
   for(const f of ['defense','venue','leagueStrength','domesticForm','tournamentForm','rest']){const q=context.ablate(x.input,f);if(valid(q))out['omit_'+f]=q}
  }
