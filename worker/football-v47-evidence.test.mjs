@@ -17,3 +17,13 @@ test('expanded identity bridge accepts numeric depth strings and position aliase
  const y=derive(fixtures,{...expanded,injuries:[{...rows.injuries[0],player_id:456}]},2026,now)[g.gameId].sides.away;
  assert.equal(y.injuryIdentityMatched,0);
 });
+
+test('position filter provenance and corroborated name bridge do not substitute for conflicting positions',async()=>{
+ const {paged}=await import('./football-v47-evidence.mjs');
+ const source=await paged('https://api.statyx.io','key','/v1/nfl/depth-charts?position=QB',200,1,async()=>Response.json({data:[{...rows.depth[0],position:undefined}],meta:{position:'QB',limit:200,offset:0}}),{left:1});
+ assert.equal(source.rows[0].verifiedPositionFilter,'QB');
+ const x=derive(validFixtures([g],now),{...rows,depth:source.rows},2026,now)[g.gameId].sides.away;
+ assert.equal(x.depthMatched,1);assert.equal(x.injuryIdentityMatched,1);
+ const y=derive(validFixtures([g],now),{...rows,depth:[{...rows.depth[0],position:'RB',position_code:'QB'}]},2026,now)[g.gameId].sides.away;
+ assert.equal(y.depthIdentityMatched,0);assert.deepEqual(y.riskyStarterIds,[]);
+});
