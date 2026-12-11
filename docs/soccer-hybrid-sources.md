@@ -1,0 +1,6 @@
+# V4.6.13.1 source registry and rights
+- OpenFootball: public-domain results. `scripts/soccer-openfootball.cjs` generates league outcome priors; independent later-season comparison, no player identity matching.
+- StatsBomb Open Data: https://github.com/hudl/open-data. Selected historical competitions, event and selected 360 data. Research runner only; no commercial/production use or redistribution until permission and attribution (including logo) verified. It uses local authorized source data, not a live tracking feed.
+- socceraction: https://socceraction.readthedocs.io/ — SPADL conversion and xT, not a data provider. `scripts/soccer-action-research.py /path/to/authorized/statsbomb/data` with socceraction 1.5.3, Python 3.11, dependencies installed. Historical xT research, no fabricated current individual player ratings.
+- Football-Data.co.uk: https://football-data.co.uk/contact.php and https://football-data.co.uk/data — free files restricted to personal use; automated AI/product training not authorized by the free terms. Disabled pending written permission/licensed feed; no data fetched.
+- Current ESPN evidence: exact fixture/team IDs, reported XI and positional roles; historical starter activity is only a provisional proxy, not confirmed player-v-player duel outcomes. No fabricated markings.
