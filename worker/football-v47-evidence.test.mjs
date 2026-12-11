@@ -9,3 +9,11 @@ test('bounded offset retrieval reaches late-season rows and refuses repeated pag
  const result=await paged('https://api.bigballsdata.com','test','/v1/nfl/games?season=2026',2,3,fetcher,{left:3});assert.deepEqual(calls,[0,2]);assert.equal(result.rows.length,3);assert.equal(result.complete,true);
  const repeated=await paged('https://api.bigballsdata.com','test','/v1/nfl/games?season=2026',2,3,async()=>Response.json({data:[{id:1},{id:2}]}),{left:3});assert.equal(repeated.rows.length,2);assert.equal(repeated.complete,false);
 });
+
+test('expanded identity bridge accepts numeric depth strings and position aliases without using mismatched injury ids',()=>{
+ const fixtures=validFixtures([g],now),expanded={...rows,depth:[{...rows.depth[0],position:'Quarterback',depth:'1',player_id:'123'}]};
+ const x=derive(fixtures,expanded,2026,now)[g.gameId].sides.away;
+ assert.equal(x.depthMatched,1);assert.equal(x.depthIdentityMatched,1);assert.equal(x.injuryIdentityMatched,1);assert.deepEqual(x.riskyStarterIds,['1234']);
+ const y=derive(fixtures,{...expanded,injuries:[{...rows.injuries[0],player_id:456}]},2026,now)[g.gameId].sides.away;
+ assert.equal(y.injuryIdentityMatched,0);
+});
