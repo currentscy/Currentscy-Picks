@@ -16,6 +16,8 @@ window.CurrentscyMatchupRecent=require('../matchup-recent-evidence.js');
 window.CurrentscySoccerProductionLearning=require('../ai-core/soccer-production-learning.js');
 window.CurrentscySoccerContext=require('../ai-core/soccer-context.js');
 window.CurrentscySoccerRecoveryCore=require('../ai-core/soccer-recovery-core.js');
+window.CurrentscySoccerTactics=require('../ai-core/soccer-tactical-interactions.js');
+window.CurrentscySoccerHybrid=require('../ai-core/soccer-hybrid.js');
 window.CurrentscyIndividualProductionLearning=require('../ai-core/individual-production-learning.js');
 window.CurrentscyUFCFactors=require('../ai-core/ufc-factor-learning.js');
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
@@ -25,6 +27,8 @@ const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|comp
 const read=(p,d)=>{try{return JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))}catch(_){return d}};
 window.CurrentscyProductionLearning=require('../ai-core/production-learning.js');window.CURRENTSCY_PRODUCTION_POLICY=read('research-ledger/stabilization/production-policy.json',null);
 window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soccer-policy.json',null);
+window.CURRENTSCY_SOCCER_HISTORICAL_PRIOR=read('research-ledger/stabilization/soccer-historical-prior.json',null);
+window.CURRENTSCY_SOCCER_HYBRID_POLICY=read('research-ledger/stabilization/soccer-hybrid-policy.json',null);
 window.CURRENTSCY_INDIVIDUAL_POLICY=read('research-ledger/stabilization/individual-policy.json',null);
 const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:(()=>{const j=read('research-ledger/ufc/career.json',{});return (j.fighters||[]).map(f=>({...f,bioObservedAt:j.observedAt||null}))})()};
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
@@ -47,7 +51,7 @@ function learnedSoccerThreshold(report,scope,now){
 function buildBoard(games,forecasts,now,report=null,limit=5){
  const minRank=sport==='soccer'?.65:null; // New provisional baseline must not inherit old-model learned thresholds.
  const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner&&(minRank===null||forecasts[g.id].rankScore>=minRank)),forecasts,now,sport,limit);
- return {day,scope,...(sport==='soccer'?{modelVersion:window.CurrentscySoccerContext.VERSION,selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
+ return {day,scope,...(sport==='soccer'?{modelVersion:ranked.some(g=>forecasts[g.id]?.modelVersion===window.CurrentscySoccerHybrid.VERSION)?window.CurrentscySoccerHybrid.VERSION:window.CurrentscySoccerContext.VERSION,selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
