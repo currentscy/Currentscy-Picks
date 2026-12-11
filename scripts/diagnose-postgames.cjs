@@ -113,6 +113,9 @@ async function main(){
  const memory=require('./contextual-learning-memory.cjs').build(all,records,Date.now());
  A.write(path.join(dir,'learning-memory.json'),memory);
  report.learningMemory={version:memory.version,...memory.stats,activeModelChanged:false};
+ const retrieval=require('./contextual-learning-memory.cjs').retrievalReport(memory,scan(path.join(A.root,'predictions')),scan(path.join(root,'tactical-intelligence','fixtures')),Date.now());
+ A.write(path.join(dir,'lesson-retrieval.json'),retrieval);
+ report.lessonRetrieval={version:retrieval.version,...retrieval.stats,automaticModelChange:false};
  A.write(path.join(dir,'report.json'),report);
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
