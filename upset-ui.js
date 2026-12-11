@@ -18,19 +18,39 @@ async function load(){if(globalGamesActive())return loadGlobalGames();if(!active
 let globalGames={day:null,at:0,pending:false,rows:[],coverage:0,failed:[]};
 async function globalLeagueGames(league,start){
  const date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
- const url='https://site.api.espn.com/apis/site/v2/sports/soccer/'+league+'/scoreboard?dates='+date(0)+'-'+date(14)+'&limit=500';
- const response=await fetch(url,{signal:AbortSignal.timeout(10000)});
- if(!response.ok)throw Error('Schedule HTTP '+response.status);
- const json=await response.json();
- if(!Array.isArray(json.events)||json.events.length>=500)throw Error('Invalid or truncated schedule');
+ const path='/apis/site/v2/sports/soccer/'+league+'/scoreboard?dates=';
+ async function read(host,dates){
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
+  try{
+   const response=await fetch('https://'+host+path+dates+'&limit=500',{signal:controller.signal});
+   if(!response.ok)throw Error('Schedule HTTP '+response.status);
+   const json=await response.json();
+   if(!Array.isArray(json.events)||json.events.length>=500)throw Error('Invalid or truncated schedule');
+   return json.events;
+  }finally{clearTimeout(timer)}
+ }
+ let events,partial=false;
+ try{events=await read('site.api.espn.com',date(0)+'-'+date(14))}
+ catch(_){
+  try{events=await read('site.web.api.espn.com',date(0)+'-'+date(14))}
+  catch(_){
+   // Match the existing single-competition date strategy when range requests fail.
+   const dates=Array.from({length:15},(_,i)=>date(i));events=[];let success=0;
+   for(let i=0;i<dates.length;i+=3){
+    const results=await Promise.allSettled(dates.slice(i,i+3).map(d=>read('site.api.espn.com',d)));
+    for(const r of results){if(r.status==='fulfilled'){success++;events.push(...r.value)}else partial=true}
+   }
+   if(!success)throw Error('All daily schedule requests failed');
+  }
+ }
  const unique=new Map();
- for(const e of json.events){
+ for(const e of events){
   const ms=Date.parse(e.date),day=window.CurrentscyWeeklyPicks.pacificDate(ms),cs=e.competitions?.[0]?.competitors;
   if(e.id==null||!Number.isFinite(ms)||!Number.isFinite(day)||day<start||day>=start+14*86400000||!Array.isArray(cs)||cs.length!==2)continue;
   const id=String(e.id),game={id,name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',completed:!!e.status?.type?.completed,competitors:cs,sportsbookOdds:Array.isArray(e.competitions?.[0]?.odds)?e.competitions[0].odds:[],sportsbookObservedAt:new Date().toISOString()};
   unique.set(id,{id,date:game.date,league,game});
  }
- return [...unique.values()];
+ return {rows:[...unique.values()],partial};
 }
 async function loadGlobalGames(force=false){
  const now=Date.now(),day=pacificDay(now),start=window.CurrentscyWeeklyPicks.pacificDate(now);
@@ -39,13 +59,18 @@ async function loadGlobalGames(force=false){
  const previous=globalGames.day===day?globalGames.rows:[];
  const current={day,at:now,pending:true,rows:previous,coverage:globalGames.day===day?globalGames.coverage:0,failed:globalGames.day===day?globalGames.failed:[]};
  globalGames=current;
- const results=await Promise.allSettled(soccerLeagues.map(([league])=>globalLeagueGames(league,start)));
+ const results=[];
+ for(let i=0;i<soccerLeagues.length;i+=3){
+  results.push(...await Promise.allSettled(soccerLeagues.slice(i,i+3).map(([league])=>globalLeagueGames(league,start))));
+  if(globalGames!==current||pacificDay(Date.now())!==day)return;
+ }
  if(globalGames!==current||pacificDay(Date.now())!==day)return;
  const rows=new Map(),failed=[];
  results.forEach((result,i)=>{
   const league=soccerLeagues[i][0];
-  if(result.status==='rejected')failed.push(league);
-  const entries=result.status==='fulfilled'?result.value:previous.filter(e=>e.league===league);
+  const incomplete=result.status==='rejected'||result.value.partial;
+  if(incomplete)failed.push(league);
+  const entries=result.status==='fulfilled'?[...(incomplete?previous.filter(e=>e.league===league):[]),...result.value.rows]:previous.filter(e=>e.league===league);
   for(const e of entries)rows.set(e.league+'|'+e.id,e);
  });
  current.rows=[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.league.localeCompare(b.league)||a.id.localeCompare(b.id));
