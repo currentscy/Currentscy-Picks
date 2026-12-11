@@ -1,0 +1,14 @@
+/* Public-domain match results only; dates grouped to avoid same-day leakage. */
+const fs=require('node:fs'),path=require('node:path'),BASE='https://raw.githubusercontent.com/openfootball/football.json/master/';
+const leagues={'eng.1':'en.1','esp.1':'es.1','ger.1':'de.1','ita.1':'it.1','fra.1':'fr.1','ned.1':'nl.1','por.1':'pt.1','bel.1':'be.1','eng.2':'en.2','ger.2':'de.2','esp.2':'es.2','ita.2':'it.2','fra.2':'fr.2'};
+const K=['home','away','draw'];
+function rows(data){const seen=new Map(),bad=new Set();for(const m of data?.matches||[]){if(!/^\d{4}-\d{2}-\d{2}$/.test(m.date)||!m.team1||!m.team2||m.team1===m.team2||m.score?.ft?.length!==2||!m.score.ft.every(x=>Number.isInteger(x)&&x>=0))continue;const key=[m.date,m.team1,m.team2].join('|'),[h,a]=m.score.ft,outcome=h>a?'home':a>h?'away':'draw';if(seen.has(key)&&seen.get(key).outcome!==outcome)bad.add(key);else seen.set(key,{date:m.date,home:m.team1,away:m.team2,h,a,outcome})}return [...seen].filter(([k])=>!bad.has(k)).map(([,v])=>v).sort((a,b)=>a.date.localeCompare(b.date))}
+function calibrate(train,holdout){
+ const count=x=>Object.fromEntries(K.map(k=>[k,x.filter(r=>r.outcome===k).length]));
+ if(train.length<150||holdout.length<150||train.at(-1).date>=holdout[0].date)return null;
+ const n=count(train),base={home:.46,away:.28,draw:.26},q=Object.fromEntries(K.map(k=>[k,(n[k]+30*base[k])/(train.length+30)]));
+ const brier=p=>holdout.reduce((s,r)=>s+K.reduce((n,k)=>n+(p[k]-Number(k===r.outcome))**2,0),0)/holdout.length;
+ return {validated:brier(q)<=brier(base),n:train.length,holdoutN:holdout.length,drawRate:q.draw,homeRate:q.home,awayRate:q.away,trainingEnd:train.at(-1).date,holdoutStart:holdout[0].date,holdoutEnd:holdout.at(-1).date,baselineBrier:brier(base),candidateBrier:brier(q),method:'league outcome prevalence only; not validation of the live hybrid'};
+}
+async function main(){const out={schemaVersion:1,generatedAt:new Date().toISOString(),source:'OpenFootball public-domain football.json',leagues:{},unavailable:[]};for(const [league,file] of Object.entries(leagues)){try{const data=await Promise.all(['2024-25','2025-26'].map(async season=>{const r=await fetch(BASE+season+'/'+file+'.json',{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return rows(await r.json())}));const q=calibrate(...data);if(q)out.leagues[league]=q;else out.unavailable.push(league)}catch(e){out.unavailable.push(league);console.warn(league,e.message)}}if(!Object.keys(out.leagues).length)throw Error('No eligible OpenFootball historical seasons');const dest=path.join(__dirname,'../research-ledger/stabilization/soccer-historical-prior.json');fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(out,null,2)+'\n');console.log(JSON.stringify({leagues:Object.keys(out.leagues),unavailable:out.unavailable}));}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});module.exports={rows,calibrate};
