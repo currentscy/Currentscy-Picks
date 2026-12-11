@@ -1,19 +1,20 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T05:38:41.337Z",
+  "generatedAt": "2026-12-11T06:52:23.593Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
-  "providerCalls": {},
+  "providerCalls": {
+    "Groq": 1
+  },
   "providerCooldowns": {
-    "Groq": "2026-12-11T06:05:23.986Z",
-    "Gemini": "2026-12-11T06:05:39.897Z"
+    "Gemini": "2026-12-11T07:11:14.948Z"
   },
   "eligibleGames": 48,
-  "successfulAIReviews": 100,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -4199,6 +4200,169 @@
       "gameId": "401938872",
       "kickoff": "2026-12-14T02:07:00.000Z",
       "sport": "soccer-mexico",
+      "hash": "9734b8d4dc31c6febe3a",
+      "reviewedAt": "2026-12-11T06:52:23.593Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Guadalajara",
+        "what": "Baseline projection equal 1-1; away scores 2.00 per game vs home 1.29; home allows 0.57 vs away 1.14; defensive sensitivity shows home defense stronger but away attack higher.",
+        "where": "Away attack vs home defense: 2.00 vs 0.57; Home attack vs away defense: 1.29 vs 1.14.",
+        "when": "Kickoff 2026-12-14; possession timing unavailable.",
+        "why": "Away has 1 comeback in 5 games, 8 second‑half goals for vs 1 against; Home holds leads 3/5, 1 lost; home second‑half goals for 1 vs 2 against; indicates home better at holding leads, away better at second‑half scoring.",
+        "risks": "Away may fail to convert second‑half advantage; home may lose lead; both teams have similar projections; small sample size limits certainty.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
+      "evidence": {
+        "sport": "soccer-mexico",
+        "gameId": "401938872",
+        "gameKey": "soccer-mexico:401938872",
+        "kickoff": "2026-12-14T02:07:00.000Z",
+        "away": {
+          "id": "218",
+          "name": "Cruz Azul"
+        },
+        "home": {
+          "id": "219",
+          "name": "Guadalajara"
+        },
+        "sample": {
+          "away": 7,
+          "home": 7,
+          "awayLatest": "2026-12-06T03:00Z",
+          "homeLatest": "2026-12-07T02:07Z"
+        },
+        "matchup": {
+          "awayScored": 2,
+          "homeScored": 1.2857142857142858,
+          "awayAllowed": 1.1428571428571428,
+          "homeAllowed": 0.5714285714285714
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "218",
+            "games": 5,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 3,
+            "comebacks": 1,
+            "secondHalfGoalsFor": 8,
+            "secondHalfGoalsAgainst": 1,
+            "secondHalfGoalDiff": 1.4,
+            "examples": [
+              {
+                "gameKey": "soccer-mexico:401938871",
+                "halfMargin": -1,
+                "finalMargin": 1,
+                "opponent": "Guadalajara"
+              },
+              {
+                "gameKey": "soccer-mexico:401931985",
+                "halfMargin": 0,
+                "finalMargin": 2,
+                "opponent": "Toluca"
+              },
+              {
+                "gameKey": "soccer-mexico:401932000",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "León"
+              },
+              {
+                "gameKey": "soccer-mexico:401931995",
+                "halfMargin": 2,
+                "finalMargin": 4,
+                "opponent": "León"
+              },
+              {
+                "gameKey": "soccer-mexico:401877047",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Guadalajara"
+              }
+            ],
+            "qualified": true
+          },
+          "home": {
+            "teamId": "219",
+            "games": 5,
+            "halftimeLeads": 3,
+            "leadsLost": 1,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 1,
+            "secondHalfGoalsAgainst": 2,
+            "secondHalfGoalDiff": -0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-mexico:401938871",
+                "halfMargin": 1,
+                "finalMargin": -1,
+                "opponent": "Cruz Azul"
+              },
+              {
+                "gameKey": "soccer-mexico:401931999",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Monterrey"
+              },
+              {
+                "gameKey": "soccer-mexico:401877047",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Cruz Azul"
+              },
+              {
+                "gameKey": "soccer-mexico:401876925",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Monterrey"
+              },
+              {
+                "gameKey": "soccer-mexico:401876934",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Necaxa"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-mexico:401938872",
+      "gameId": "401938872",
+      "kickoff": "2026-12-14T02:07:00.000Z",
+      "sport": "soccer-mexico",
       "hash": "9d0243bf4f8a3d9e7064",
       "reviewedAt": "2026-12-10T05:58:54.139Z",
       "provider": "Gemini",
@@ -8183,83 +8347,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892885",
-      "gameId": "401892885",
-      "kickoff": "2026-12-09T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "dd8c13a0dfd335559ac2",
-      "reviewedAt": "2026-12-08T00:09:39.553Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Carolina Hurricanes conditional advantage",
-        "what": "The numerical model projects a baseline score of 3 goals for Carolina and 2 for New York, with defensive projections of 3 for Carolina and 2 for away.",
-        "where": "Carolina averages 3.75 goals scored per game against New York allowing 3.125 goals per game, while New York averages 2.625 goals scored per game against Carolina allowing 2.125 goals per game.",
-        "when": "Kickoff is 2026-12-09T00:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Carolina's higher scoring average of 3.75 goals per game paired with a strong defensive allowance of 2.125 goals per game supports the model projection against New York's 2.625 goals scored and 3.125 goals allowed.",
-        "risks": "Single source data limitations, unverified defensive matchups, and lack of verified independent probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892885",
-        "gameKey": "nhl:401892885",
-        "kickoff": "2026-12-09T00:00:00.000Z",
-        "away": {
-          "id": "13",
-          "name": "New York Rangers"
-        },
-        "home": {
-          "id": "7",
-          "name": "Carolina Hurricanes"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-06T00:00Z",
-          "homeLatest": "2026-12-06T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.625,
-          "homeScored": 3.75,
-          "awayAllowed": 3.125,
-          "homeAllowed": 2.125
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 3,
-          "defensive": {
-            "away": 2,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-05T02:10:50.793876+00:00",
-          "homeWinBaseline": 0.6484556408691018,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
