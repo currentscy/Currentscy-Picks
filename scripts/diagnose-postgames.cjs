@@ -61,6 +61,12 @@ function reviewQueue(all,prior,now,limit){
 function depthUpgradeQueue(all,prior,now,limit=12){return fair(all.filter(({p,r})=>{const d=prior.get(p.id),kick=Date.parse(p.kickoff);return r.status==='miss'&&d?.aiStatus==='reviewed'&&d.verifiedSummary===true&&d.depth?.version!==D.DEPTH_VERSION&&kick<=now&&now-kick<7*86400000}).sort((a,b)=>Date.parse(b.p.kickoff)-Date.parse(a.p.kickoff)),limit)}
 function attributionUpgradeQueue(all,prior,now,limit=16){return fair(all.filter(({p,r})=>{const d=prior.get(p.id),kick=Date.parse(p.kickoff);return r.status==='miss'&&d?.aiStatus==='reviewed'&&d.verifiedSummary===true&&d.depth?.version===D.DEPTH_VERSION&&d.attribution?.version!==D.ATTRIBUTION_VERSION&&kick<=now&&now-kick<7*86400000}).sort((a,b)=>Date.parse(b.p.kickoff)-Date.parse(a.p.kickoff)),limit)}
 function reuseVerifiedReview(p,r,packet,previous){if(!packet.verifiedSummary||previous?.aiStatus!=='reviewed'||!previous.findings?.length)return null;const options=D.optionsFor(packet,p,r),ids=[];for(const f of previous.findings){const o=options.find(x=>x.category===f.category&&(x.diagnostic?.key||null)===(f.diagnostic?.key||null)&&JSON.stringify(x.evidenceIds)===JSON.stringify(f.evidenceIds));if(!o||!o.evidenceIds.every(id=>{const old=previous.evidence?.find(x=>x.id===id),fresh=packet.rows.find(x=>x.id===id);return old&&fresh&&JSON.stringify(old)===JSON.stringify(fresh)}))return null;ids.push(o.id)}const findings=D.selection({selected:ids},options,packet,p,r);return findings?{status:'reviewed',provider:previous.provider,model:previous.providerModel,findings,attempts:[],reusedReviewId:previous.id}:null}
+// Recover legacy reviews without requesting another AI response. A failed
+// evidence match preserves the original review and is retried only after cooldown.
+function legacyEvidenceQueue(all,prior,attempts,now,limit=24){
+ const eligible=all.filter(({p,r})=>{const d=prior.get(p.id),kick=Date.parse(p.kickoff),last=Date.parse(attempts[p.id]);return r.status==='miss'&&d?.aiStatus==='reviewed'&&d.verifiedSummary===true&&!(d.attribution?.version===D.ATTRIBUTION_VERSION&&d.attribution.fullPacket===true)&&Number.isFinite(kick)&&kick<=now&&now-kick<30*86400000&&(!Number.isFinite(last)||now-last>=24*3600000);});
+ return fair(eligible.sort((a,b)=>Number(b.p.kind==='matchup')-Number(a.p.kind==='matchup')||Date.parse(b.p.kickoff)-Date.parse(a.p.kickoff)||a.p.id.localeCompare(b.p.id)),limit);
+}
 async function main(){
  const now=Date.now(),all=jobs(now),records=scan(path.join(dir,'records')),prior=new Map();
  for(const r of records){const p=prior.get(r.predictionId);if(!p||Date.parse(r.diagnosedAt)>Date.parse(p.diagnosedAt))prior.set(r.predictionId,r)}
@@ -95,6 +101,11 @@ async function main(){
  // Upgrade existing specific reviews against the exact same evidence; no new AI call.
  const attributionUpgrades=attributionUpgradeQueue(all,prior,Date.now());let attributionUpgraded=0;
  for(let i=0;i<attributionUpgrades.length&&Date.now()<deadline-60000;i+=4){const batch=attributionUpgrades.slice(i,i+4),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));batch.forEach(({p,r},j)=>{const review=reuseVerifiedReview(p,r,packets[j],prior.get(p.id));if(review){persist(p,r,packets[j],review);attributionUpgraded++}});flush()}
+ // Separate quota-free legacy lane; only re-use a review when every selected
+ // evidence row and diagnostic identity matches the newly verified packet.
+ const previousCoverage=A.read(path.join(dir,'evidence-optimization.json'),{}),legacyAttempts=Object.fromEntries(Object.entries(previousCoverage.retryAfter||{}).filter(([,v])=>Number.isFinite(Date.parse(v))&&now-Date.parse(v)<24*36000000));
+ const legacy=legacyEvidenceQueue(all,prior,legacyAttempts,Date.now(),24);let legacyChecked=0,legacyReused=0,legacyNeedsReview=0,legacyUnavailable=0;
+ for(let i=0;i<legacy.length&&Date.now()<evidenceDeadline;i+=4){const batch=legacy.slice(i,i+4),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));batch.forEach(({p,r},j)=>{legacyChecked++;legacyAttempts[p.id]=new Date().toISOString();if(!packets[j].verifiedSummary){legacyUnavailable++;return;}const review=reuseVerifiedReview(p,r,packets[j],prior.get(p.id));if(review){persist(p,r,packets[j],review);legacyReused++;delete legacyAttempts[p.id];}else legacyNeedsReview++;});flush();}
  // AI review is a separate lane; never let cooldowns prevent an initial diagnosis.
  const upgrades=depthUpgradeQueue(all,prior,Date.now(),Math.min(12,Math.floor(limit/5))),upgradeIds=new Set(upgrades.map(x=>x.p.id)),queue=[...upgrades,...reviewQueue(all,prior,Date.now(),limit).filter(x=>!upgradeIds.has(x.p.id))].slice(0,limit);let depthUpgraded=0;
  for(let i=0;i<queue.length;){
@@ -110,6 +121,11 @@ async function main(){
  }
  const report=D.report(all,records,Date.now());
  report.recovery={version:'V4.5.3.2',mode:recovery?'backlog':'scheduled',aiAttemptLimit:aiLimit,initialLimit:limit,reviewBatchSize:4,reviewPolicy:'all-misses-required-stable-10-percent-win-controls-max-20-percent-slots-v2',reviewAllocation,depthUpgradeRequested:upgrades.length,depthUpgraded,attributionUpgradeRequested:attributionUpgrades.length,attributionUpgraded,initialProcessed,reviewProcessed,quotaSkipped,repaired,repairAttempts,packetCacheHits,providerCircuitOpen:providerFailures>=5||!D.providerReady(session),providerCalls:session.calls,providerCooldowns:Object.fromEntries(Object.entries(session.cooldowns).map(([k,v])=>[k,new Date(v).toISOString()]))};
+ const optimization=require('./learning-evidence-audit.cjs').audit(all,records,Date.now());
+ optimization.recovery={requested:legacy.length,checked:legacyChecked,reused:legacyReused,needsNewReview:legacyNeedsReview,unavailable:legacyUnavailable,newAIRequests:0};
+ optimization.retryAfter=legacyAttempts;
+ A.write(path.join(dir,'evidence-optimization.json'),optimization);
+ report.evidenceOptimization={version:optimization.version,...optimization.stats,recovery:optimization.recovery};
  const memory=require('./contextual-learning-memory.cjs').build(all,records,Date.now());
  A.write(path.join(dir,'learning-memory.json'),memory);
  report.learningMemory={version:memory.version,...memory.stats,activeModelChanged:false};
@@ -128,4 +144,4 @@ async function main(){
  console.log(JSON.stringify({version:D.VERSION,recoveryVersion:'V4.5.3.2',eligible:all.length,initialProcessed,reviewProcessed,aiAttempts:attempts,aiReviewed:reviewed,scopes:Object.keys(report.scopes),activeModelChanged:false}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair,repairQueue,packetKey,cachedPacket,depthUpgradeQueue,attributionUpgradeQueue,reuseVerifiedReview};
+module.exports={jobs,collectJobs,priorityQueue,evidenceQueue,reviewQueue,fair,repairQueue,packetKey,cachedPacket,depthUpgradeQueue,attributionUpgradeQueue,reuseVerifiedReview,legacyEvidenceQueue};
