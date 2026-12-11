@@ -44,7 +44,11 @@ function teamBoard(scope,b,forecasts={},games=[]){
 // top/upset boards; the existing official settlement pipeline grades it.
 function ncaaTacticalCaptures(forecasts,games,now=Date.now()){
  const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.ncaaOffense;if(!q?.active||(!q.scoringRevision&&!q.quarterback?.active&&!q.runningBack?.active&&!q.sportsdataverse?.active&&!q.cfbd?.active)||!['ncaa-offense-phase1-v1','ncaa-offense-phase2-v1','ncaa-offense-phase3-v1','ncaa-sdv-efficiency-v1','ncaa-cfbd-efficiency-v1'].includes(p.modelVersion)||!finite(stamp(q.capturedAt))||stamp(q.capturedAt)>now||stamp(q.capturedAt)>=stamp(g.date))continue;
- const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+(q.scoringRevision?q.scoringRevision+'|':'')+dateKey(g.date));if(r)rows.push(r);}
+ // Distinct non-neutral feedback cohorts need a new immutable record even if
+ // the scoring formula is unchanged. Stable keys avoid hourly duplicate captures.
+ const used=Object.entries(q.weightTrace?.used||{}).filter(([,v])=>v.scoreChanged===true).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,v.weight,v.games,v.sourcePredictionId,v.sourcePredictionHash,v.latestResultAt]);
+ const feedbackKey=used.length?'feedback-'+crypto.createHash('sha256').update(JSON.stringify(used)).digest('hex').slice(0,16)+'|':'';
+ const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+(q.scoringRevision?q.scoringRevision+'|':'')+feedbackKey+dateKey(g.date));if(r)rows.push(r);}
  return rows;
 }
 function tennisRecord(p,rank=null,day=null,boardAt=null){
