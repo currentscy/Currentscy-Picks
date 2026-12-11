@@ -157,6 +157,9 @@ async function main(){
  const featureValidation=require('./contextual-feature-validation.cjs').audit(predictions,results,scan(path.join(root,'tactical-intelligence','fixtures')),Date.now());
  A.write(path.join(dir,'feature-validation.json'),featureValidation);
  report.featureValidation={version:featureValidation.version,...featureValidation.stats,productionChanged:false};
+ const contribution=require('./contextual-contribution.cjs').audit(predictions,results,scan(path.join(root,'tactical-intelligence','fixtures')),Date.now());
+ A.write(path.join(dir,'feature-contribution.json'),contribution);
+ report.featureContribution={version:contribution.version,...contribution.stats,productionChanged:false};
  const validation=V.evaluate(trials,predictions,results,all,records,memory,Date.now());
  A.write(path.join(dir,'contextual-validation.json'),validation);report.contextualValidation={version:validation.version,...validation.stats,activePolicies:validation.activePolicies};
  A.write(trialFile,trials);
