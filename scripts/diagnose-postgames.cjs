@@ -116,7 +116,10 @@ async function main(){
  const retrieval=require('./contextual-learning-memory.cjs').retrievalReport(memory,scan(path.join(A.root,'predictions')),scan(path.join(root,'tactical-intelligence','fixtures')),Date.now());
  A.write(path.join(dir,'lesson-retrieval.json'),retrieval);
  report.lessonRetrieval={version:retrieval.version,...retrieval.stats,automaticModelChange:false};
- const trialFile=path.join(dir,'contextual-trials.json'),trials=A.read(trialFile,[]),seenTrials=new Set(trials.map(x=>x.id));for(const x of retrieval.applications||[])if(x.application.shadow&&!seenTrials.has(x.id)){trials.push(x);seenTrials.add(x.id);}
+ const V=require('./contextual-validation.cjs'),predictions=scan(path.join(A.root,'predictions')),results=scan(path.join(A.root,'results')),byId=new Map(predictions.map(p=>[p.id,p]));
+ const trialFile=path.join(dir,'contextual-trials.json'),trials=A.read(trialFile,[]),seenTrials=new Set(trials.map(x=>x.id));for(const x of retrieval.applications||[])if(x.application.shadow&&!seenTrials.has(x.id)&&memory.lessons.some(l=>l.id===x.application.shadow.lessonId&&l.independentFixtures>=5&&!l.testPlan.requiresFeatureMapping)){const c=V.freeze(x,byId.get(x.predictionId),memory);if(c){trials.push(c);seenTrials.add(x.id);}}
+ const validation=V.evaluate(trials,predictions,results,all,records,memory,Date.now());
+ A.write(path.join(dir,'contextual-validation.json'),validation);report.contextualValidation={version:validation.version,...validation.stats,activePolicies:validation.activePolicies};
  A.write(trialFile,trials);
  const application={version:'stage2-phase5-v1',generatedAt:new Date().toISOString(),stats:{...retrieval.applicationStats,frozenTrials:trials.length},current:retrieval.applications||[],productionChanged:false,validation:'Shadow-only until independent prospective validation; unmatched and unmapped lessons remain neutral.'};
  A.write(path.join(dir,'lesson-application.json'),application);
