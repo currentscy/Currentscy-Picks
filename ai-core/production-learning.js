@@ -6,13 +6,15 @@ const VERSION='team-score-defense-v1',BASE_VERSION='website-v4.2.9',POLICY='defe
 function supported(scope){return sports.includes(scope)}
 function inputValid(x){return x&&[x.as,x.aa,x.hs,x.ha,x.venueA,x.venueH,x.restA,x.strengthA,x.strengthH,x.scale].every(finite)&&x.scale>0&&[x.as,x.aa,x.hs,x.ha].every(v=>v>=0)}
 function normalCdf(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2),v=1-d*(0.319381530*t-0.356563782*t*t+1.781477937*t*t*t-1.821255978*t*t*t*t+1.330274429*t*t*t*t*t);return x>=0?v:1-v}
-function predict(x,multiplier=1){
+function predict(x,multiplier=1,omit=null){
  if(!inputValid(x)||![1,1.05].includes(multiplier))return null;
  // Identical arithmetic to the production formula at multiplier 1.
- const baselineAway=multiplier===1?(x.as+x.ha)/2:(x.as+multiplier*x.ha)/(1+multiplier),baselineHome=multiplier===1?(x.hs+x.aa)/2:(x.hs+multiplier*x.aa)/(1+multiplier);
- const adjAway=baselineAway+x.venueA+x.restA+x.strengthA,adjHome=baselineHome+x.venueH-x.restA+x.strengthH,awayScore=Math.max(0,Math.round(adjAway)),homeScore=Math.max(0,Math.round(adjHome)),homeChance=normalCdf((adjHome-adjAway)/x.scale),rankScore=Math.max(homeChance,1-homeChance);
+ const baselineAway=omit==='offense'?x.ha:omit==='defense'?x.as:multiplier===1?(x.as+x.ha)/2:(x.as+multiplier*x.ha)/(1+multiplier),baselineHome=omit==='offense'?x.aa:omit==='defense'?x.hs:multiplier===1?(x.hs+x.aa)/2:(x.hs+multiplier*x.aa)/(1+multiplier);
+ const adjAway=baselineAway+(omit==='venue'?0:x.venueA)+(omit==='rest'?0:x.restA)+(omit==='opponentStrength'?0:x.strengthA),adjHome=baselineHome+(omit==='venue'?0:x.venueH)-(omit==='rest'?0:x.restA)+(omit==='opponentStrength'?0:x.strengthH),awayScore=Math.max(0,Math.round(adjAway)),homeScore=Math.max(0,Math.round(adjHome)),homeChance=normalCdf((adjHome-adjAway)/x.scale),rankScore=Math.max(homeChance,1-homeChance);
  return {awayScore,homeScore,margin:Math.abs(homeScore-awayScore),side:awayScore===homeScore?null:awayScore>homeScore?'away':'home',rankScore};
 }
+const ABLATION_FACTORS=Object.freeze(['offense','defense','venue','rest','opponentStrength']);
+function ablate(x,factor,multiplier=1){return ABLATION_FACTORS.includes(factor)?predict(x,multiplier,factor):null;}
 function same(a,b){return !!a&&!!b&&a.awayScore===b.awayScore&&a.homeScore===b.homeScore&&Math.abs(a.rankScore-b.rankScore)<1e-12}
 function paired(x){const baseline=predict(x,1),raw=predict(x,1.05);if(!baseline?.side||!raw)return null;const candidate=raw.side?raw:baseline;return {baseline,candidate,retainedForCoverage:!raw.side}}
 function activation(config,scope,now){
@@ -30,6 +32,6 @@ function apply(scope,g,p,x,config,now=Date.now()){
  if(!active)return {...p,productionLearning:trace,productionBoardBaseline:p};
  return {...p,productionBoardBaseline:p,awayScore:chosen.awayScore,homeScore:chosen.homeScore,margin:chosen.margin,rankScore:chosen.rankScore,winProbability:chosen.rankScore,winner:team.displayName,winnerId:String(team.id),modelVersion:BASE_VERSION+'+'+POLICY,productionLearning:trace,reason:p.reason+' · Validated defense-weight policy '+POLICY+'.'};
 }
-const api={VERSION,BASE_VERSION,POLICY,sports,supported,predict,paired,same,activation,apply};
+const api={VERSION,BASE_VERSION,POLICY,sports,supported,predict,ABLATION_FACTORS,ablate,paired,same,activation,apply};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionLearning=api;
 })(typeof window!=='undefined'?window:globalThis);
