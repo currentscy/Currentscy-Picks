@@ -470,6 +470,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./upset-picks.js?v=ncaa-offense1"></script><script src="./upset-explanation.js?v=453"></script>
 <script src="./market-favorite.js?v=1"></script><script src="./upset-ui.js?v=market-fallback-v1"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
+<script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase4-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=430"></script>
 <script src="./historical-player-research.js"></script>
 <script src="./tactical-intelligence-ui.js?v=442"></script>
@@ -653,6 +654,7 @@ async function buildForecasts(id,games,loadToken=0){
  const ncaaBuildDay=window.CurrentscyWeeklyPicks.pacificDate(Date.now());
  const requestDay=id==='nfl'?null:pacificDay(Date.now());
  const historyAdapter=adapters[id],trendKey=id==='soccer'?'soccer:'+soccerLeague:id;
+ const contextual=window.CurrentscyContextualLessons;let lessonMemory=window.CURRENTSCY_CONTEXTUAL_MEMORY||null;if(contextual&&typeof window.document!=='undefined'){try{lessonMemory=await evidenceJSON('./research-ledger/postgame-diagnosis/learning-memory.json?minute='+Math.floor(Date.now()/60000))}catch(_){lessonMemory=null}}
  const learning=window.CurrentscyProductionLearning;let learningPolicy=window.CURRENTSCY_PRODUCTION_POLICY||null;if(learning?.supported(id)&&typeof window.document!=='undefined'){try{learningPolicy=await evidenceJSON('./research-ledger/stabilization/production-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){learningPolicy=null}}
  const ncaaLearning=window.CurrentscyNCAAProductionLearning;let ncaaPolicy=window.CURRENTSCY_NCAA_LEARNING_POLICY||null;if(id==='ncaa'&&ncaaLearning&&typeof window.document!=='undefined'){try{ncaaPolicy=await evidenceJSON('./research-ledger/stabilization/ncaa-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaPolicy=null}}
  let ncaaOfficial=window.CURRENTSCY_NCAA_OFFICIAL||null;if(id==='ncaa'&&typeof window.document!=='undefined'){try{ncaaOfficial=await evidenceJSON('./research-ledger/ncaa/official-stats.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaOfficial=null}}
@@ -820,6 +822,7 @@ async function buildForecasts(id,games,loadToken=0){
  }
  if(id==='soccer'&&loadToken!==soccerLoadToken)return;
  if(requestDay!==null&&requestDay!==pacificDay(Date.now()))return;
+ if(contextual)for(const g of games){const p=forecasts[g.id],now=Date.now();if(!p||Date.parse(g.date)<=now)continue;const t=contextual.target(trendKey,g,p,now);if(t)p.contextualLessons=contextual.retrieve(lessonMemory,t,now);}
  predictionCache[id]=forecasts;
  if(id==='ncaa'&&typeof ncaaDailyApply==='function')ncaaDailyApply();
  savePregameForecasts(id,games,forecasts);
