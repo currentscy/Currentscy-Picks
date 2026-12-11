@@ -6,7 +6,7 @@ const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js')
 const U=require('../ai-core/ufc.js'),C=require('../ai-core/ufc-career.js');
 const window={CurrentscyWeeklyPicks:weekly,CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period,CurrentscyUFC:U,CurrentscyUFCCareer:C};
 window.CurrentscyFixtureRecovery=require('../fixture-data-recovery.js');
-window.CurrentscyContextualLessons=require('../ai-core/contextual-lesson-retrieval.js');window.CURRENTSCY_CONTEXTUAL_MEMORY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/learning-memory.json'),null);
+window.CurrentscyContextualLessons=require('../ai-core/contextual-lesson-retrieval.js');window.CURRENTSCY_CONTEXTUAL_MEMORY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/learning-memory.json'),null);window.CURRENTSCY_CONTEXTUAL_POLICY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/contextual-validation.json'),null);
 window.NFLMatchupIntelligence=require('../nfl-matchup-intelligence.js');
 window.NFLWinnerEvidence=require('../nfl-winner-evidence.js');
 window.CurrentscyLive450=require('../live-intelligence-v450.js');
