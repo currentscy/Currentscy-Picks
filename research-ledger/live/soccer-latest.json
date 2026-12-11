@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-france:401876375": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876375",
       "events": [
@@ -59,17 +59,61 @@
           "sourceEventId": "56336773",
           "teamId": "179",
           "text": "Substitution, Toulouse. Ilyas Azizi replaces Aron Dønnum."
+        },
+        {
+          "eventId": "56337338",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Pierre Ekwah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337338",
+          "teamId": "172",
+          "text": "Substitution, Auxerre. Fredrik Oppegård replaces Pierre Ekwah."
+        },
+        {
+          "eventId": "56337910",
+          "kind": "goal",
+          "minute": 79,
+          "player": "Christ Tapé",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337910",
+          "teamId": "172",
+          "text": "Own Goal by Christ Tapé, Toulouse. Auxerre 1, Toulouse 1."
+        },
+        {
+          "eventId": "56338435",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Ismaïl Diallo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338435",
+          "teamId": "179",
+          "text": "Substitution, Toulouse. Rafik Messali replaces Ismaïl Diallo."
+        },
+        {
+          "eventId": "56338436",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Thomas Jørgensen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338436",
+          "teamId": "179",
+          "text": "Substitution, Toulouse. Santiago Hidalgo replaces Thomas Jørgensen."
         }
       ],
       "gameKey": "soccer-france:401876375",
       "league": "fra.1",
-      "live": true,
-      "minute": 67,
-      "observedAt": "2026-12-11T21:08:20.209323Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-11T22:28:26.013899Z",
       "scheduledStart": "2026-12-11T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876375",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "179",
@@ -79,12 +123,12 @@
         "home": {
           "id": "172",
           "name": "AJ Auxerre",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-germany:401884704": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401884704",
       "events": [
@@ -158,34 +202,78 @@
           "eventId": "56336997",
           "kind": "substitution",
           "minute": 76,
-          "player": null,
+          "player": "Dejan Ljubicic",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56336997",
           "teamId": "133",
-          "text": "Timo Becker (Schalke 04) Substitution at 76'"
+          "text": "Substitution, Schalke 04. Timo Becker replaces Dejan Ljubicic."
         },
         {
           "eventId": "56336998",
           "kind": "substitution",
           "minute": 76,
-          "player": null,
+          "player": "Kenan Karaman",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56336998",
           "teamId": "133",
-          "text": "Janik Bachmann (Schalke 04) Substitution at 76'"
+          "text": "Substitution, Schalke 04. Janik Bachmann replaces Kenan Karaman."
+        },
+        {
+          "eventId": "56337357",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Robin Gosens",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337357",
+          "teamId": "133",
+          "text": "Substitution, Schalke 04. Adrian Gantenbein replaces Robin Gosens."
+        },
+        {
+          "eventId": "56337384",
+          "kind": "goal",
+          "minute": 83,
+          "player": "Sebastiaan Bornauw",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337384",
+          "teamId": "127",
+          "text": "Goal! Hamburger SV 1, Schalke 04 3. Sebastiaan Bornauw (Hamburger SV) header from very close range to the centre of the goal. Assisted by Fábio Vieira with a cross following a corner."
+        },
+        {
+          "eventId": "56337436",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Alexander Røssing-Lelesiit",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337436",
+          "teamId": "127",
+          "text": "Substitution, Hamburger SV. Jannes von Diczelski replaces Alexander Røssing-Lelesiit."
+        },
+        {
+          "eventId": "56337437",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Sebastiaan Bornauw",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337437",
+          "teamId": "127",
+          "text": "Substitution, Hamburger SV. Albert Sambi Lokonga replaces Sebastiaan Bornauw."
         }
       ],
       "gameKey": "soccer-germany:401884704",
       "league": "ger.1",
-      "live": true,
-      "minute": 78,
-      "observedAt": "2026-12-11T21:08:20.209323Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-11T22:28:26.013899Z",
       "scheduledStart": "2026-12-11T19:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884704",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "133",
@@ -195,12 +283,12 @@
         "home": {
           "id": "127",
           "name": "Hamburg SV",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-italy:401874775": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401874775",
       "events": [
@@ -258,32 +346,98 @@
           "sourceEventId": "56336954",
           "teamId": "118",
           "text": "Substitution, Udinese. Lazar Jovanovic replaces Hassane Kamara."
+        },
+        {
+          "eventId": "56337546",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Alessio Zerbin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337546",
+          "teamId": "4057",
+          "text": "Substitution, Frosinone. Seydou Fini replaces Alessio Zerbin."
+        },
+        {
+          "eventId": "56337547",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Tomás Bobcek",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337547",
+          "teamId": "4057",
+          "text": "Substitution, Frosinone. Antonio Raimondo replaces Tomás Bobcek."
+        },
+        {
+          "eventId": "56337885",
+          "kind": "goal",
+          "minute": 75,
+          "player": "Nicolò Zaniolo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337885",
+          "teamId": "118",
+          "text": "Goal! Udinese 2, Frosinone 2. Nicolò Zaniolo (Udinese) right footed shot from the right side of the box to the bottom left corner. Assisted by Mërgim Vojvoda."
+        },
+        {
+          "eventId": "56338422",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "James Abankwah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338422",
+          "teamId": "118",
+          "text": "Substitution, Udinese. Juan Arizala replaces James Abankwah."
+        },
+        {
+          "eventId": "56338736",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Nicolò Zaniolo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338736",
+          "teamId": "118",
+          "text": "Substitution, Udinese. Giulio Vinciati replaces Nicolò Zaniolo."
+        },
+        {
+          "eventId": "56338737",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Sandi Lovric",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338737",
+          "teamId": "118",
+          "text": "Substitution, Udinese. Lennon Miller replaces Sandi Lovric."
         }
       ],
       "gameKey": "soccer-italy:401874775",
       "league": "ita.1",
-      "live": true,
-      "minute": 63,
-      "observedAt": "2026-12-11T21:08:20.209323Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-11T22:28:26.013899Z",
       "scheduledStart": "2026-12-11T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874775",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "4057",
           "name": "Frosinone",
-          "score": 2
+          "score": 3
         },
         "home": {
           "id": "118",
           "name": "Udinese",
-          "score": 1
+          "score": 2
         }
       }
     },
     "soccer-spain:401882773": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882773",
       "events": [
@@ -291,23 +445,111 @@
           "eventId": "56336771",
           "kind": "substitution",
           "minute": 45,
-          "player": null,
+          "player": "Pedro Bigas",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56336771",
           "teamId": "3751",
-          "text": "Federico Redondo (Elche) Substitution at 45'"
+          "text": "Substitution, Elche. Federico Redondo replaces Pedro Bigas."
+        },
+        {
+          "eventId": "56337868",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Gonzalo Villar",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56337868",
+          "teamId": "3751",
+          "text": "Substitution, Elche. Javi Morcillo replaces Gonzalo Villar."
+        },
+        {
+          "eventId": "56338031",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Lucas Stassin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338031",
+          "teamId": "243",
+          "text": "Substitution, Sevilla. Isaac Romero replaces Lucas Stassin."
+        },
+        {
+          "eventId": "56338854",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Giorgi Kochorashvili",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338854",
+          "teamId": "243",
+          "text": "Substitution, Sevilla. Jon Guridi replaces Giorgi Kochorashvili."
+        },
+        {
+          "eventId": "56338974",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Rubén Vargas",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338974",
+          "teamId": "243",
+          "text": "Substitution, Sevilla. Chidera Ejuke replaces Rubén Vargas."
+        },
+        {
+          "eventId": "56338975",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Fer Niño",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338975",
+          "teamId": "3751",
+          "text": "Substitution, Elche. Abiel Osorio replaces Fer Niño."
+        },
+        {
+          "eventId": "56338976",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Buba Sangaré",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56338976",
+          "teamId": "3751",
+          "text": "Substitution, Elche. Josan replaces Buba Sangaré."
+        },
+        {
+          "eventId": "56339422",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Marc Aguado",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56339422",
+          "teamId": "3751",
+          "text": "Substitution, Elche. Grady Diangana replaces Marc Aguado."
+        },
+        {
+          "eventId": "56339536",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Félix Correia",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56339536",
+          "teamId": "243",
+          "text": "Substitution, Sevilla. Peque Fernández replaces Félix Correia."
         }
       ],
       "gameKey": "soccer-spain:401882773",
       "league": "esp.1",
-      "live": true,
-      "minute": 48,
-      "observedAt": "2026-12-11T21:08:20.209323Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-11T22:28:26.013899Z",
       "scheduledStart": "2026-12-11T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882773",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "243",
@@ -322,5 +564,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-11T21:08:20.209323Z"
+  "generatedAt": "2026-12-11T22:28:26.013899Z"
 }
