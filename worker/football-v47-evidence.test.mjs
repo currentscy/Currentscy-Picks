@@ -27,3 +27,11 @@ test('position filter provenance and corroborated name bridge do not substitute 
  const y=derive(validFixtures([g],now),{...rows,depth:[{...rows.depth[0],position:'RB',position_code:'QB'}]},2026,now)[g.gameId].sides.away;
  assert.equal(y.depthIdentityMatched,0);assert.deepEqual(y.riskyStarterIds,[]);
 });
+
+test('stable directory IDs resolve missing depth positions and reject directory conflicts',()=>{
+ const input=validFixtures([g],now),d={...rows.depth[0],position:undefined};
+ const x=derive(input,{...rows,depth:[d],directory:[{id:123,player_name:d.player_name,team:d.team,position:'QB'}]},2026,now)[g.gameId].sides.away;
+ assert.equal(x.depthIdentityMatched,1);assert.equal(x.depthMatched,1);assert.equal(x.injuryIdentityMatched,1);
+ const y=derive(input,{...rows,depth:rows.depth,directory:[{id:123,player_name:d.player_name,team:d.team,position:'RB'}]},2026,now)[g.gameId].sides.away;
+ assert.equal(y.depthIdentityMatched,0);assert.equal(y.injuryIdentityMatched,0);
+});
