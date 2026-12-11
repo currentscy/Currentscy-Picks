@@ -93,3 +93,21 @@ test('compact learning decision distinguishes variance from repeatable hypothese
  assert.equal(make('variance_possible').calibrationIncludesOutcome,true);
  assert.equal(D.record(p,r,packet,{status:'queued'},now).learningDecision.disposition,'retain_pending_evidence');
 });
+
+
+test('Stage 2 phase 1 identifies frozen context gaps and defensive divergence without asserting cause',()=>{
+ const q={...p,marketComparison:{observedAt:p.capturedAt,model:{away:.46,home:.29,draw:.25},market:{away:.32,home:.43,draw:.25}},soccerContextLearning:{gameId:p.gameId,capturedAt:p.capturedAt,awayId:'a',homeId:'b',coverage:{away:12,home:0,awayLeague:'soccer/eng.1',homeLeague:null,awayOpponentN:1,homeOpponentN:0},input:{leagueEdge:0}},soccerEvidence:{observedAt:p.capturedAt,coverage:{missing:['pressing','xg']}},factors:[{label:'Recent defensive advantage',favors:'a'}]},z={...summary,boxscore:{teams:[{team:{id:'a'},statistics:[{name:'shotsOnTarget',displayValue:'2'}]},{team:{id:'b'},statistics:[{name:'shotsOnTarget',displayValue:'15'}]}]}},packet=D.evidence(q,r,z),opts=D.optionsFor(packet,q,r);
+ const keys=['market_disagreement','opponent_context_gap','defense_vs_chances'],selected=keys.map(k=>opts.find(x=>x.diagnostic?.key===k).id),findings=D.selection({selected},opts,packet,q,r);
+ assert.equal(findings.length,3);assert.ok(findings.every(x=>x.causalStatus==='hypothesis_not_verified'));
+ const d=D.record(q,r,packet,{status:'reviewed',findings},now);assert.equal(d.depth.status,'ai_specific_review');assert.equal(d.depth.selected.length,3);assert.ok(d.depth.selected.every(x=>x.evidenceIds.every(id=>d.evidence.some(y=>y.id===id))));assert.equal(d.automaticModelChange,false);
+ assert.equal(D.report([{p:q,r}],[d],now).depthProgress.reviewedSpecific,1);
+ assert.equal(D.selection({selected:['Dfake']},opts,packet,q,r),null);
+ const late={...q,marketComparison:{...q.marketComparison,observedAt:'2026-12-05T21:00:00Z'}};
+ assert.ok(!D.evidence(late,r,z).rows.some(x=>x.id==='D1'));
+ const bad={...z,header:{competitions:[{...z.header.competitions[0],competitors:[{team:{id:'a'},homeAway:'away',score:'9'},{team:{id:'b'},homeAway:'home',score:'1'}]}]}};
+ assert.equal(D.evidence(q,r,bad).verifiedSummary,false);assert.equal(D.depthCandidates(D.evidence(q,r,bad),q,r).length,0);
+});
+test('Stage 2 phase 1 upgrade lane is bounded, recent and does not repeatedly review new versions',()=>{
+ const {depthUpgradeQueue}=require('./diagnose-postgames.cjs'),rows=[{p,r},{p:{...p,id:'old',kickoff:'2026-11-01T00:00:00Z'},r:{...r,id:'old'}},{p:{...p,id:'new'},r:{...r,id:'new'}}],prior=new Map(rows.map(({p})=>[p.id,{aiStatus:'reviewed',verifiedSummary:true,...(p.id==='new'?{depth:{version:D.DEPTH_VERSION}}:{})}]));
+ assert.deepEqual(depthUpgradeQueue(rows,prior,now,2).map(x=>x.p.id),['p']);
+});
