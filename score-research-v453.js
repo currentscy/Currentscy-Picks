@@ -57,7 +57,8 @@ function tacticalAdjustment(g,e,now=Date.now()){
  const E=root.NFLWinnerEvidence||(typeof require==='function'?require('./nfl-winner-evidence.js'):null);
  if(!E?.valid(g,e,now))return null;
  const factors=E.factorFamilies(E.factors(e)).filter(x=>x.sample>=3&&f(x.edge));
- if(!factors.length)return null;
+ const R=root.CurrentscyNFLReplacement||(typeof require==='function'?require('./ai-core/nfl-replacement-impact.js'):null),replacement={};for(const s of ['away','home']){const r=e.replacementImpact?.[s];if(R?.validImpact(r,g.date,now)&&ts(r.observedAt)<=ts(e.observedAt)&&r.changes.length)replacement[s]=r;}
+ if(!factors.length&&!Object.keys(replacement).length)return null;
  // Fixed six-domain budget: adding another proxy cannot enlarge its family's allocation.
  // Overall efficiency overlaps the passing/rushing domains, so it receives only a residual.
  const families=['protection','pass','run','situation','turnovers','overall'],policy=e.hybridFeedback;
@@ -67,19 +68,20 @@ function tacticalAdjustment(g,e,now=Date.now()){
  return {...x,weight:w,feedbackGames:w!==1?r.games:0,feedbackResultAt:w!==1?r.latestResultAt:null,contribution:clamp(x.edge,-1,1)*reliability*(x.provisional?.35:1)*residual*w*(1.5/6)};});
  const W=root.CurrentscyFootballPairWeights||(typeof require==='function'?require('./ai-core/football-pair-weights.js'):null),termMap=Object.fromEntries(terms.map(x=>[x.family,x.contribution])),selected=validPolicy&&W?W.choose(policy.pairWeights,'nfl',termMap,now,g.date):null,extra=selected?W.extra(selected,termMap):0;
  const edge=clamp(terms.reduce((n,x)=>n+x.contribution,0)+extra,-1.5,1.5);
- return {away:-edge,home:edge,factors:terms,pairWeight:selected?{selected,extra}:null,policy:'nfl-hybrid-team-v1',feedbackGeneratedAt:validPolicy?policy.generatedAt:null,method:'One fixed-budget contribution per matchup family; market excluded; no inferred individual assignments'};
+ return {away:-edge,home:edge,replacement:{away:replacement.away?.teamDelta||0,home:replacement.home?.teamDelta||0,details:replacement},factors:terms,pairWeight:selected?{selected,extra}:null,policy:'nfl-hybrid-team-v1',feedbackGeneratedAt:validPolicy?policy.generatedAt:null,method:'One fixed-budget contribution per matchup family; market excluded; no inferred individual assignments'};
 }
 function matchupGuard(comparison,adjustments,simulation){
  const c=comparison||{},t=adjustments||{};
  if(t.hybrid===true){
   const tactical=t.tactical?.policy==='nfl-hybrid-team-v1'?t.tactical:null,edge=tactical?.home||0;
-  const calc=delta=>matchupGuard(c,{...t,hybrid:false,away:(f(t.away)?t.away:0)-delta,home:(f(t.home)?t.home:0)+delta,tactical:null},simulation);
-  const base=calc(0),combined=calc(edge);if(!base||!combined)return null;
+  const replacement=tactical?.replacement,ra=f(replacement?.away)?clamp(replacement.away,-1,1):0,rh=f(replacement?.home)?clamp(replacement.home,-1,1):0;
+  const calc=(delta,withReplacement=true)=>matchupGuard(c,{...t,hybrid:false,away:(f(t.away)?t.away:0)-delta+(withReplacement?ra:0),home:(f(t.home)?t.home:0)+delta+(withReplacement?rh:0),tactical:null},simulation);
+  const base=calc(0,false),combined=calc(edge);if(!base||!combined)return null;
   const snapshot=x=>({away:x.away,home:x.home,expected:x.expected});
   const rawTerms=tactical?.factors||[],rawEdge=rawTerms.reduce((n,x)=>n+x.contribution,0),selected=tactical?.pairWeight?.selected,extra=tactical?.pairWeight?.extra||0,pairedDelta=excluded=>selected&&selected.factors.every(k=>!excluded.includes(k))?extra:0;
   const factors=rawTerms.map(x=>({...x,without:snapshot(calc(clamp(rawEdge-x.contribution+pairedDelta([x.family]),-1.5,1.5)))}));
   const jointRemovals=[];for(let i=0;i<factors.length;i++)for(let j=i+1;j<factors.length;j++){const a=factors[i],b=factors[j];jointRemovals.push({factors:[a.family,b.family],without:snapshot(calc(clamp(rawEdge-a.contribution-b.contribution+pairedDelta([a.family,b.family]),-1.5,1.5)))});}
-  return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',jointRemovals,pairWeight:selected?{selected,extra,neutralExpected:calc(clamp(rawEdge,-1.5,1.5)).expected}:null,baseline:snapshot(base),combined:snapshot(combined),factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
+  return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',jointRemovals,pairWeight:selected?{selected,extra,neutralExpected:calc(clamp(rawEdge,-1.5,1.5)).expected}:null,baseline:snapshot(base),combined:snapshot(combined),replacementImpact:{policy:'nfl-replacement-impact-v1',away:ra,home:rh,without:snapshot(calc(edge,false)),with:snapshot(combined),details:replacement?.details||{}},factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
  }
  const vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
  if(!vals.every(x=>f(x)&&x>=0&&x<=80))return null;
