@@ -5,13 +5,14 @@ const T=require('../ai-core/tactical-intelligence.js'),V=require('./contextual-v
 const VERSION='stage2-phase9-v1',ts=Date.parse,finite=Number.isFinite;
 function unique(rows){const index=new Map(),bad=new Set();for(const x of rows||[]){if(!x?.id)continue;if(index.has(x.id)&&F.predictionHash(index.get(x.id))!==F.predictionHash(x))bad.add(x.id);else index.set(x.id,x);}for(const id of bad)index.delete(id);return index;}
 function final(p,r,now){
- if(!D.valid(p,r,now)||p.playerId||p.kind!=='matchup')return null;
+ const nflTrial=p.scope==='nfl'&&p.kind==='tactical_trial'&&p.scoreIntegrity?.hybrid?.jointRemovalPolicy==='nfl-fixed-family-replay-v1';
+ if(!D.valid(p,r,now)||p.playerId||p.kind!=='matchup'&&!nflTrial)return null;
  const a=p.sides.find(s=>s.side==='away'),h=p.sides.find(s=>s.side==='home'),route=T.route(p.scope);if(!a||!h||!route)return null;
  if(!['nba','ncaab','nhl','mlb','nfl','ncaa','soccer'].includes(p.scope.split(':')[0]))return null;
  const strict=V.strictFinal(p,r,now);if(strict)return {actual:strict,proof:'exact_final'};
  // Legacy outcomes are useful for screening only. Do not accept a present
  // but invalid strict proof as legacy, or mix legacy and strict cohorts.
- if(r.contextualSettlement)return null;
+ if(r.contextualSettlement||nflTrial)return null;
  const url=T.BASE+route+'/scoreboard',actual=[r.actual?.[a.id],r.actual?.[h.id]];
  if(!(r.source===url||r.source?.startsWith(url+'?'))||Object.keys(r.actual||{}).length!==2||!actual.every(x=>Number.isSafeInteger(x)&&x>=0)||p.scope.startsWith('soccer:')&&r.regulationVerified!==true)return null;
  const winner=actual[0]>actual[1]?a.id:actual[1]>actual[0]?h.id:'draw';
