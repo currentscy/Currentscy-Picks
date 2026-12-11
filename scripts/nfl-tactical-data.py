@@ -248,11 +248,14 @@ def main():
             full_routes=json.loads(raw)
             valid=mod.authorized_route_index(full_routes,season,datetime.now(timezone.utc).timestamp())
             sources['Authorized full-route charting']={'state':'provided' if valid else 'invalid_or_empty','validatedPlays':len(valid)}
-            if not valid:full_routes=None
+            blocks=mod.authorized_block_index(full_routes,season,datetime.now(timezone.utc).timestamp())
+            sources['Authorized individual blocking']={'state':'provided' if blocks else 'invalid_or_empty','validatedPlays':len(blocks)}
+            if not valid and not blocks:full_routes=None
         except Exception:
             full_routes=None
             sources['Authorized full-route charting']={'state':'unavailable','reason':'Authorized export could not be retrieved or validated'}
     else:sources['Authorized full-route charting']={'state':'not_configured','reason':'No licensed export or endpoint configured'}
+    if 'Authorized individual blocking' not in sources:sources['Authorized individual blocking']={'state':'unavailable' if route_path or route_url else 'not_configured','reason':'No validated licensed blocking export'}
     tactical=mod.collect(payload['fixtures'],pbp,ftn,players,defenders,part,prior_pbp,prior,season,snaps,rushing,ngs,scheme_export,receiving,prior_ftn,full_routes)
     json.dump({"observedAt":datetime.now(timezone.utc).isoformat(),"sources":sources,"games":result,"playerTactics":tactical,"license":"nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0; derived FTN metrics CC BY-SA 4.0; SportsDataverse CC BY 4.0 for its data; NFL NGS source rights retained"},sys.stdout,allow_nan=False)
 if __name__=="__main__":main()
