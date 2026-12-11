@@ -32,7 +32,21 @@ function audit(predictions,results,tennisForecasts=[],tennisOutcomes=[],now=Date
  for(const f of b.p.factors){const q=b.model.project(x.input.left,x.input.right,x.at,{researchOmit:f.label});const usable=q&&finite(q.rankScore)&&(scope==='ufc:career'||q.eligible);add(scope,b.p.version,'native_frozen_ufc_inputs',x.id,x.kick,x.at,x.observed,f.label,loss(b.p),usable?loss(q):1,!usable||!eq(q.rankScore,b.p.rankScore)||q.side!==b.p.side,Number(b.p.side===x.actual),Number(!!usable&&q.side===x.actual),'signed_rank_loss',!usable);}}
  function summary(rows){const n=rows.length,avg=k=>n?rows.reduce((s,x)=>s+x[k],0)/n:null;return {n,changed:rows.filter(x=>x.changed).length,withoutAbstentions:rows.filter(x=>x.abstained).length,fullLoss:avg('full'),withoutLoss:avg('without'),nativeContribution:n?avg('without')-avg('full'):null,fullHits:rows.reduce((s,x)=>s+x.fullHit,0),withoutHits:rows.reduce((s,x)=>s+x.withoutHit,0)};}
  const cohorts=[];for(const g of groups.values()){const rows=g.rows.sort((a,b)=>a.kick-b.kick||a.cap-b.cap),train=rows.slice(0,Math.floor(rows.length*.7)),cut=train.length?Math.max(...train.map(x=>x.observed)):Infinity,hold=rows.slice(train.length).filter(x=>x.cap>cut);cohorts.push({...Object.fromEntries(Object.entries(g).filter(([k])=>k!=='rows')),all:summary(rows),development:summary(train),holdout:summary(hold),excludedOverlap:rows.length-train.length-hold.length,productionEligible:false});}
- const captureCoverage={};const seenCaptures=new Set();for(const p of ps.values()){if(p.kind!=='matchup'||!finite(ts(p.capturedAt))||ts(p.capturedAt)>=ts(p.kickoff)||ts(p.capturedAt)>now)continue;const scope=p.scope,k=[scope,p.gameId,ts(p.kickoff)].join('|');if(seenCaptures.has(k))continue;seenCaptures.add(k);const q=captureCoverage[scope]||={fixtures:0,withNativeInput:0,upcomingWithNativeInput:0};q.fixtures++;const has=!!(p.productionLearning?.input||p.soccerContextLearning?.input||p.scoreIntegrity?.hybrid||p.ncaaOffense?.active||p.ufcFactorLearning?.input||p.individualLearning?.input||p.tacticalInputs?.factors?.length);if(has){q.withNativeInput++;if(ts(p.kickoff)>now)q.upcomingWithNativeInput++;}}
+ // A later immutable tactical trial can supply a native trace absent from the first
+ // matchup record. Aggregate by fixture, not the first archive row encountered.
+ const captureCoverage={},captures=new Map();for(const p of ps.values()){
+  const cap=ts(p.capturedAt),kick=ts(p.kickoff);
+  if(!['matchup','tactical_trial'].includes(p.kind)||!finite(cap)||!finite(kick)||cap>=kick||cap>now)continue;
+  const k=JSON.stringify([p.scope,p.gameId,kick]),q=captures.get(k)||{scope:p.scope,kick,native:false,trace:false,settled:false,verified:false,trial:false};
+  const native=!!(p.productionLearning?.input||p.soccerContextLearning?.input||p.scoreIntegrity?.hybrid||p.ncaaOffense?.active||p.ufcFactorLearning?.input||p.individualLearning?.input);
+  q.native||=native;q.trace||=!!(p.scoreIntegrity?.hybrid?.jointRemovals?.length||p.ncaaOffense?.jointRemovals?.length);
+  q.trial||=p.kind==='tactical_trial';const r=rs.get(p.id);q.settled||=!!r;
+  if(native&&r&&['nfl','ncaa'].includes(p.scope))q.verified||=!!football(p,r,now);
+  captures.set(k,q);
+ }
+ for(const x of captures.values()){const q=captureCoverage[x.scope]||={fixtures:0,withNativeInput:0,upcomingWithNativeInput:0,withCombinedTrace:0,withTacticalTrial:0,settledFixtures:0,verifiedFootballFixtures:0,completedWithoutNativeInput:0};
+  q.fixtures++;q.withNativeInput+=Number(x.native);q.upcomingWithNativeInput+=Number(x.native&&x.kick>now);q.withCombinedTrace+=Number(x.trace);q.withTacticalTrial+=Number(x.trial);q.settledFixtures+=Number(x.settled);q.verifiedFootballFixtures+=Number(x.verified);q.completedWithoutNativeInput+=Number(x.settled&&!x.native);
+ }
  stats.groups=cohorts.length;cohorts.sort((a,b)=>b.all.n-a.all.n||a.factor.localeCompare(b.factor));
  return {version:VERSION,generatedAt:new Date(now).toISOString(),stats,coverage,captureCoverage,cohorts,productionChanged:false,method:'Actual native scorer replay, or immutable native football ablation trace with provenance; one factor omitted, frozen same-game baseline; loss metrics separated, historical research only. No automatic weight updates.'};
 }
