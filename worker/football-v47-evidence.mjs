@@ -40,7 +40,7 @@ export function derive(fixtures,{games=[],rosters=[],depth=[],injuries=[],direct
  const roster=unique(rosters.filter(r=>Number(r.season)===season&&rowName(r)&&teams.has(rowTeam(r))),r=>[rowTeam(r),rowName(r),rowPos(r)].join('|'));
  const out={};for(const g of fixtures){const kickoff=ts(g.kickoff),sides={};
   for(const side of ['away','home']){
-   let matched=0,conflicts=0,depthMatched=0,depthDisputed=0,rosterMatched=0,depthIdentityMatched=0,injuryIdentityMatched=0;const risky=[];
+   let matched=0,conflicts=0,depthMatched=0,depthDisputed=0,rosterMatched=0,depthIdentityMatched=0,injuryIdentityMatched=0;const risky=[],availability=[];
    for(const h of unique(g.history[side],x=>x.id).values()){if(!h)continue;const r=gi.get([h.day,abbr(h.away),abbr(h.home)].join('|'));if(!r||![r.away_score,r.home_score].every(Number.isInteger))continue;if(r.away_score===h.awayScore&&r.home_score===h.homeScore)matched++;else conflicts++;}
    const byName=unique(g.players[side],x=>normal(x.name));for(const p of byName.values()){if(!p)continue;const nameKey=[abbr(g[side]),normal(p.name)].join('|'),k=[nameKey,role(p.pos)].join('|'),chart=d.get(k),rr=roster.get(k);if(rr)rosterMatched++;
     // Use the existing exact position/name/team join for depth; a roster-confirmed
@@ -48,13 +48,13 @@ export function derive(fixtures,{games=[],rosters=[],depth=[],injuries=[],direct
     const bridge=chart|| (rr?depthNames.get(nameKey):null);
     if(bridge&&providerId(bridge.player_id)&&fresh(bridge,now,kickoff,36*3600000)&&(rowPos(bridge)===role(p.pos)||(!rowPos(bridge)&&!!rr))){
      depthIdentityMatched++;
-     const i=inj.get([nameKey,providerId(bridge.player_id)].join('|'));if(i&&fresh(i,now,kickoff,6*3600000)){injuryIdentityMatched++;if(p.rank===1)risky.push(p.id);}
+     const i=inj.get([nameKey,providerId(bridge.player_id)].join('|'));if(i&&fresh(i,now,kickoff,6*3600000)){injuryIdentityMatched++;const status=/^(out|ir|injured reserve|inactive)$/i.test(String(i.status).trim())?'out':/^doubtful$/i.test(String(i.status).trim())?'doubtful':'questionable';availability.push({id:p.id,position:role(p.pos),rank:p.rank,status,observedAt:i.updated_at});if(p.rank===1)risky.push(p.id);}
     }
     if(!chart||!fresh(chart,now,kickoff,36*3600000))continue;
     // WR alignment-slot ranks aren't necessarily comparable to ESPN WR group ranks.
     if(rank(chart.depth)===p.rank)depthMatched++;else if(role(p.pos)!=='WR')depthDisputed++;
    }
-   sides[side]={matchedFinals:matched,conflictingFinals:conflicts,depthMatched,depthDisputed,rosterMatched,depthIdentityMatched,injuryIdentityMatched,riskyStarterIds:[...new Set(risky)]};
+   sides[side]={matchedFinals:matched,conflictingFinals:conflicts,depthMatched,depthDisputed,rosterMatched,depthIdentityMatched,injuryIdentityMatched,riskyStarterIds:[...new Set(risky)],availability};
   }
   out[g.gameId]={gameId:g.gameId,kickoff:g.kickoff,awayId:g.awayId,homeId:g.homeId,observedAt:new Date(now).toISOString(),sides};
  }return out;
