@@ -4,13 +4,14 @@ const candidates=[{"id":"eng.1","label":"Premier League","aliases":["EPL","Engli
 const legacy=["eng.1","esp.1","ita.1","ger.1","fra.1","uefa.champions","uefa.europa","usa.1","mex.1"];
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const aliases=r=>new Set([r.label,...r.aliases].map(norm));
-function crosswalk(series){
+function crosswalk(series,providerCandidates=[]){
+ const pool=[...candidates,...providerCandidates.filter(r=>!candidates.some(c=>c.id===r.id))];
  const mapped={},unmapped=[];
  for(const s of series||[]){
   if(!Array.isArray(s.tags)||!s.tags.some(t=>/^(soccer|football \(soccer\))$/i.test(t)))continue;
   const title=String(s.title||'');if(!/\b(?:game|match)(?: winner)?$/i.test(title)||!/^KX[A-Z0-9]+$/.test(s.ticker||''))continue;
   const name=title.replace(/\s+(?:game|match)(?: winner)?$/i,'');
-  const matches=candidates.filter(r=>aliases(r).has(norm(name)));
+  const matches=pool.filter(r=>aliases(r).has(norm(name)));
   if(matches.length!==1){unmapped.push({ticker:s.ticker,title:s.title});continue}
   (mapped[matches[0].id]??=[]).push(s.ticker);
  }
@@ -18,7 +19,7 @@ function crosswalk(series){
 }
 function validSnapshot(x,now=Date.now()){
  const t=Date.parse(x?.observedAt);
- return x?.schemaVersion===1&&Number.isFinite(t)&&t<=now&&now-t<24*3600000&&Array.isArray(x.competitions)&&x.competitions.every(r=>candidates.some(c=>c.id===r.id)&&Array.isArray(r.series)&&r.series.every(t=>/^KX[A-Z0-9]+$/.test(t))&&Array.isArray(r.games)&&r.games.every(e=>e.league===r.id&&e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.date))));
+ return x?.schemaVersion===1&&Number.isFinite(t)&&t<=now&&now-t<24*3600000&&Array.isArray(x.competitions)&&x.competitions.every(r=>/^[a-z0-9]+(?:\.[a-z0-9]+)+$/.test(r.id)&&typeof r.label==='string'&&Array.isArray(r.series)&&r.series.every(t=>/^KX[A-Z0-9]+$/.test(t))&&Array.isArray(r.games)&&r.games.every(e=>e.league===r.id&&e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.date))));
 }
 const api={candidates,legacy,norm,crosswalk,validSnapshot};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRegistry=api;
 })(typeof window!=='undefined'?window:globalThis);
