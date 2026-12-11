@@ -38,7 +38,7 @@ function project(left,right,now=Date.now(),opts={}){
  const verifiedReach=x=>finite(x.bio?.reachIn)&&x.bio.reachIn>=55&&x.bio.reachIn<=90&&finite(Date.parse(x.bioObservedAt))&&Date.parse(x.bioObservedAt)<=now;
  if(verifiedReach(a)&&verifiedReach(b))small('Reach advantage',Math.tanh((a.bio.reachIn-b.bio.reachIn)/12));
  if(a.decisions?.n>=5&&b.decisions?.n>=5)small('Decision performance',(a.decisions.w+2)/(a.decisions.n+4)-(b.decisions.w+2)/(b.decisions.n+4));
- const weighted=opts.weights||WEIGHTS,weight=f=>f.provisional?clamp(weighted[f.label]??f.weight,f.weight*.95,f.weight*1.05):weighted[f.label]??f.weight,den=factors.reduce((s,f)=>s+weight(f),0);const score=factors.reduce((s,f)=>s+weight(f)*f.value,0)/den;
+ const weighted=opts.weights||WEIGHTS,weight=f=>opts.researchOmit===f.label?0:f.provisional?clamp(weighted[f.label]??f.weight,f.weight*.95,f.weight*1.05):weighted[f.label]??f.weight,den=factors.reduce((s,f)=>s+weight(f),0);const score=factors.reduce((s,f)=>s+weight(f)*f.value,0)/den;
  // Small samples shrink toward no edge; unknown exposure further reduces reliability.
  const sample=minBouts/(minBouts+4),minutes=finite(a.sampleMinutes)&&finite(b.sampleMinutes)?Math.min(1,Math.min(a.sampleMinutes,b.sampleMinutes)/45):.8;
  const freshness=finite(da)&&finite(db)?Math.exp(-Math.max(0,Math.max(da,db)-180)/730):.65;
