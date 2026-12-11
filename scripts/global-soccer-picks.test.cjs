@@ -5,3 +5,18 @@ test('independently rank all available league boards, limit to five',()=>{const 
 test('missing league remains partial, no stale or post-kickoff data',()=>{const b={'eng.1':{scope:'soccer:eng.1',key:day,entries:[entry('1',.4)]},'ita.1':{scope:'soccer:ita.1',key:day,entries:[{...entry('2',.8),capturedAt:date}]}};const x=G.combine('upsets',day,b,now);assert.equal(x.status,'partial');assert.equal(x.coverage,1);assert.equal(x.entries.length,1)});
 
 test('global picks cannot be backdated from a league board after kickoff',()=>{const b={'eng.1':{scope:'soccer:eng.1',day,entries:[entry('1',.8)]}};assert.equal(G.combine('daily',day,b,Date.parse(date)).entries.length,0);const x=G.combine('daily',day,b,now+60000);assert.equal(x.entries[0].capturedAt,new Date(now+60000).toISOString());assert.equal(x.entries[0].sourceCapturedAt,new Date(now).toISOString())});
+
+const Registry=require('../soccer-competition-registry.js'), Discovery=require('./discover-soccer-competitions.cjs'), Weekly=require('../weekly-picks.js');
+test('global registry maps only soccer match series and flags unknown competitions',()=>{
+ const r=Registry.crosswalk([{ticker:'KXSAUDIGAME',title:'Saudi Pro League Game',tags:['Soccer']},{ticker:'KXFUT',title:'Saudi Pro League Champion',tags:['Soccer']},{ticker:'KXUNKNOWNGAME',title:'Unknown League Game',tags:['Soccer']}]);
+ assert.equal(Registry.candidates.length,100);assert.deepEqual(r.mapped['ksa.1'],['KXSAUDIGAME']);assert.equal(r.unmapped.length,1);
+});
+test('global fixtures require explicit league identity, correct date window and distinct teams',()=>{
+ const c=Registry.candidates.find(x=>x.id==='ksa.1'),start=Weekly.pacificDate(now),league={slug:c.id,name:c.label},e={id:'1',date:new Date(now+3600000).toISOString(),status:{type:{state:'pre',description:'Scheduled'}},competitions:[{competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]}]};
+ const rows=Discovery.fixtures({leagues:[league],events:[e,e,{...e,id:'2',date:new Date(now+15*86400000).toISOString()},{...e,id:'3',status:{type:{description:'Canceled'}}}]},c,start,now);
+ assert.equal(rows.length,1);assert.equal(rows[0].league,c.id);assert.throws(()=>Discovery.fixtures({leagues:[{slug:'eng.1',name:'Premier League'}],events:[e]},c,start,now));
+});
+test('global ranking accepts a verified expanded league scope without changing legacy defaults',()=>{
+ const league='ksa.1',b={[league]:{scope:'soccer:'+league,day,entries:[entry('saudi',.8)]}};
+ const r=G.combine('daily',day,b,now,5,[league]);assert.equal(r.status,'ready');assert.equal(r.entries[0].league,league);assert.equal(G.LEAGUES.length,9);
+});
