@@ -57,6 +57,7 @@ function lineup(summary,g,observedAt){
 }
 function historical(summary,g,teamId,observedAt,kickoff){
  if(!identity(summary,g)||summary.header.competitions[0].status?.type?.completed!==true||stamp(g.date)>=stamp(kickoff)||stamp(g.date)>=stamp(observedAt))return null;
+ const st=summary.header.competitions[0].status.type,desc=[st.name,st.description,st.detail,st.shortDetail].filter(Boolean).join(' ');if(/extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test(desc)||summary.header.competitions[0].competitors?.some(c=>Number(c.shootoutScore)>0))return null;
  const s=sides(g),side=String(s.away.id)===String(teamId)?'away':String(s.home.id)===String(teamId)?'home':null;if(!side)return null;
  const other=side==='away'?'home':'away',groups=summary.boxscore?.teams||[],team=groups.find(x=>String(x.team?.id)===String(s[side].id)),opp=groups.find(x=>String(x.team?.id)===String(s[other].id));if(!team||!opp)return null;
  return {gameId:String(g.id),date:g.date,stats:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(team,v)])),against:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(opp,v)]))};
