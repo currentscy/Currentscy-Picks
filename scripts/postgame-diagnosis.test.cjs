@@ -170,3 +170,24 @@ test('Phase 5 applies a capped shadow score sensitivity only to exact mapped pro
  assert.equal(L.application(mapped,{...target,gameId:q.gameId},at).shadow,null);
  const report=M.retrievalReport(mapped,[target,target],[],at);assert.equal(report.applicationStats.shadowCandidates,1);assert.equal(report.applications.length,1);assert.equal(report.applicationStats.actualProductionChanges,0);
 });
+
+
+test('Phase 6 chronological prospective validation, safe score activation, and rollback on regression',()=>{
+ const M=require('./contextual-learning-memory.cjs'),L=require('../ai-core/contextual-lesson-retrieval.js'),V=require('./contextual-validation.cjs'),F=require('./ncaa-qb-feedback.cjs'),iso=t=>new Date(t).toISOString(),hour=3600000,start=now+hour,source='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard';
+ const q={...p,scope:'nba',sport:'nba',kind:'matchup',sourcePath:'basketball/nba',factors:[{label:'Rebounds',favors:'a',strength:.4}],projected:{a:100,b:60}};
+ const jobs=[],records=[];
+ for(let i=0;i<5;i++){const k=now-(10-i)*hour,g={...q,id:'src'+i,gameId:'src'+i,eventId:'src'+i,kickoff:iso(k),capturedAt:iso(k-hour)},result={...r,id:g.id,actual:{a:60,b:100},observedAt:iso(k+hour),source},z={header:{competitions:[{id:g.gameId,date:g.kickoff,status:{type:{completed:true}},competitors:[{team:{id:'a'},homeAway:'away'},{team:{id:'b'},homeAway:'home'}]}]},boxscore:{teams:[{team:{id:'a'},statistics:[{name:'totalRebounds',displayValue:'20'}]},{team:{id:'b'},statistics:[{name:'totalRebounds',displayValue:'45'}]}]}};
+ const packet=D.evidence(g,result,z),opts=D.optionsFor(packet,g,result),pick=opts.find(x=>x.diagnostic?.key==='paired_domain_rebounds');assert.ok(pick);const findings=D.selection({selected:[pick.id]},opts,packet,g,result);jobs.push({p:g,r:result});records.push(D.record(g,result,packet,{status:'reviewed',findings},k+2*hour));}
+ const preds=[],results=[],trials=[];
+ function batch(n,cap,good){for(let i=0;i<n;i++){const id='trial'+preds.length,k=cap+hour,g={...q,id,gameId:id,eventId:id,kickoff:iso(k),capturedAt:iso(cap-1000)},mem=M.build(jobs,records,cap);assert.equal(mem.lessons[0].independentFixtures,5);assert.equal(mem.lessons[0].testPlan.requiresFeatureMapping,false);const a=L.application(mem,g,cap);assert.equal(a.status,'shadow_candidate');const trial=V.freeze({id:L.APPLICATION_VERSION+'|'+g.scope+'|'+g.gameId+'|'+g.kickoff+'|'+a.shadow.lessonId,predictionId:id,scope:g.scope,gameId:id,kickoff:g.kickoff,originalCapturedAt:g.capturedAt,memoryGeneratedAt:mem.generatedAt,application:a},g,mem);preds.push(g);trials.push(trial);results.push({id,status:'hit',actualWinnerId:'a',actualOutcome:'a',actual:good?{a:99,b:61}:{a:100,b:60},observedAt:iso(k+hour),source,contextualSettlement:{version:'contextual-final-v1',eventId:id,competitionId:id,kickoff:g.kickoff,awayId:'a',homeId:'b',completed:true,status:'STATUS_FINAL',predictionHash:F.predictionHash(g)}});}}
+ batch(20,start,true);const check=t=>V.evaluate(trials,preds,results,jobs,records,M.build(jobs,records,t),t);
+ assert.equal(check(start+3*hour).activePolicies,0);
+ batch(20,start+4*hour,true);const at=start+7*hour,policy=check(at);assert.equal(policy.stats.settled,40);assert.equal(policy.activePolicies,1);assert.equal(policy.lessons[0].holdout.n,20);
+ const target={...q,id:'future',gameId:'future',eventId:'future',kickoff:iso(at+hour),capturedAt:iso(at)},a=L.application(M.build(jobs,records,at),target,at),original={awayScore:100,homeScore:60,rankScore:.7},active=L.activate(original,target,a,policy,at);
+ assert.equal(active.awayScore,99);assert.equal(active.homeScore,61);assert.equal(active.rankScore,.7);assert.equal(active.contextualProduction.productionChanged,true);
+ assert.equal(L.activate(original,target,a,{...policy,expiresAt:iso(at)},at),original);
+ assert.equal(L.activate({...original,ncaaOffense:{}},target,a,policy,at).contextualProduction,undefined);
+ assert.equal(V.strictFinal(preds[0],{...results[0],contextualSettlement:{...results[0].contextualSettlement,predictionHash:'bad'}},at),null);
+ assert.equal(V.evaluate(trials,preds,results.slice(1),jobs,records,M.build(jobs,records,at),at).activePolicies,0);
+ batch(10,start+8*hour,false);const after=check(start+11*hour);assert.equal(after.activePolicies,0);assert.equal(after.lessons[0].state,'suspended_regression');assert.equal(L.activate(original,target,a,after,at),original);
+});
