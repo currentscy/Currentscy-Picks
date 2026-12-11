@@ -111,3 +111,26 @@ test('Stage 2 phase 1 upgrade lane is bounded, recent and does not repeatedly re
  const {depthUpgradeQueue}=require('./diagnose-postgames.cjs'),rows=[{p,r},{p:{...p,id:'old',kickoff:'2026-11-01T00:00:00Z'},r:{...r,id:'old'}},{p:{...p,id:'new'},r:{...r,id:'new'}}],prior=new Map(rows.map(({p})=>[p.id,{aiStatus:'reviewed',verifiedSummary:true,...(p.id==='new'?{depth:{version:D.DEPTH_VERSION}}:{})}]));
  assert.deepEqual(depthUpgradeQueue(rows,prior,now,2).map(x=>x.p.id),['p']);
 });
+
+
+test('Stage 2 phase 2 distinguishes a supported pregame mismatch from a possible game event, without declaring cause',()=>{
+ const q={...p,factors:[{label:'Recent defensive advantage',favors:'a'}]},z={...summary,boxscore:{teams:[{team:{id:'a'},statistics:[{name:'shotsOnTarget',displayValue:'2'}]},{team:{id:'b'},statistics:[{name:'shotsOnTarget',displayValue:'15'}]}]}};
+ const packet=D.evidence(q,r,z),opts=D.optionsFor(packet,q,r),pick=opts.find(x=>x.diagnostic?.key==='defense_vs_chances'),f=D.selection({selected:[pick.id]},opts,packet,q,r);
+ const a=D.classifyAttribution(q,r,packet,f,true);assert.equal(a.disposition,'candidate_for_comparable_test');assert.equal(a.avoidableErrorProven,false);assert.equal(a.randomnessProven,false);assert.equal(a.automaticTacticalChange,false);assert.equal(a.calibrationIncludesOutcome,true);
+ const mixed={...packet,rows:[...packet.rows,{id:'I1',type:'reported_event',category:'availability_event',text:'Player left the game with injury'}]},b=D.classifyAttribution(q,r,mixed,f,true);assert.equal(b.disposition,'mixed_evidence_hold');assert.equal(b.eligibleForComparableTest,false);assert.equal(b.confounds[0].timing,'reported_in_game_prior_knowledge_unknown');
+ assert.equal(D.classifyAttribution(q,r,packet,f,false).disposition,'awaiting_ai_confirmation');assert.equal(D.classifyAttribution(q,r,packet,f,true,false).disposition,'legacy_partial_hold');
+ const rec=D.record(q,r,mixed,{status:'reviewed',findings:f},now);assert.equal(rec.learningDecision.eligibleForComparableTest,false);assert.ok(rec.evidence.some(x=>x.id==='I1'));
+ const variance=D.optionsFor(packet,q,r).find(x=>x.category==='variance_possible');const vf=D.selection({selected:[variance.id]},D.optionsFor(packet,q,r),packet,q,r);assert.equal(D.classifyAttribution(q,r,packet,vf,true).disposition,'event_or_variance_hold');assert.equal(D.classifyAttribution(q,r,packet,vf,true).randomnessProven,false);
+ assert.equal(D.classifyAttribution(q,{...r,status:'hit'},packet,f,true).disposition,'control_only');
+ const report=D.report([{p:q,r}],[D.record(q,r,packet,{status:'reviewed',findings:f},now)],now);assert.equal(report.attributionProgress.eligibleForComparableTest,1);assert.equal(report.candidates.find(x=>x.category==='pregame_assumption').eligible,1);
+});
+test('Phase 2 reuses identical previously selected evidence without another AI request; refuses changed evidence',()=>{
+ const {reuseVerifiedReview,attributionUpgradeQueue}=require('./diagnose-postgames.cjs'),q={...p,factors:[{label:'Recent defensive advantage',favors:'a'}]},packet=D.evidence(q,r,summary),opts=D.optionsFor(packet,q,r),pick=opts.find(x=>x.diagnostic?.key==='defense_vs_chances'),f=D.selection({selected:[pick.id]},opts,packet,q,r),old=D.record(q,r,packet,{status:'reviewed',provider:'Groq',findings:f},now);delete old.attribution;
+ assert.equal(reuseVerifiedReview(q,r,packet,old).reusedReviewId,old.id);
+ assert.equal(reuseVerifiedReview(q,r,{...packet,rows:packet.rows.map(x=>x.id===pick.evidenceIds[0]?{...x,text:'changed'}:x)},old),null);
+ assert.equal(attributionUpgradeQueue([{p:q,r}],new Map([[q.id,old]]),now).length,1);
+});
+test('Phase 2 archived information gaps and score discrepancies are not sufficient to infer a repeatable model flaw',()=>{
+ const q={...p,soccerContextLearning:{gameId:p.gameId,capturedAt:p.capturedAt,awayId:'a',homeId:'b',coverage:{away:12,home:0,awayLeague:'soccer/eng.1',homeLeague:null,awayOpponentN:1,homeOpponentN:0},input:{leagueEdge:0}}},packet=D.evidence(q,r,summary),opts=D.optionsFor(packet,q,r),pick=opts.find(x=>x.diagnostic?.key==='opponent_context_gap'),f=D.selection({selected:[pick.id]},opts,packet,q,r),a=D.classifyAttribution(q,r,packet,f,true);
+ assert.equal(a.disposition,'pregame_evidence_review');assert.equal(a.findings[0].knowability,'gap_known_input_availability_unknown');assert.equal(a.eligibleForComparableTest,false);
+});
