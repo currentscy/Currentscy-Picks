@@ -37,4 +37,27 @@ function grade(rows,field,policy){
 function compute(predictions,results,now=Date.now()){const {rows,stats}=collect(predictions,results,now);return {version:VERSION,provenanceVersion:'ncaa-phase9-v1',generatedAt:new Date(now).toISOString(),...Object.fromEntries(Object.entries(POLICIES).map(([k,v])=>[k,grade(rows,k,v)])),settlement:stats,scope:'Prospective official college football final score error; earliest qualifying frozen forecast per factor/fixture, compact representative trace per revision; not AI causal labels'};}
 function scan(dir){return fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>x.endsWith('.json')).flatMap(x=>{const v=JSON.parse(fs.readFileSync(path.join(dir,x),'utf8'));return Array.isArray(v)?v:[]}):[]}
 function fromLedger(now=Date.now()){const root=path.join(__dirname,'../research-ledger/pick-audit');try{return compute(scan(path.join(root,'predictions/ncaa')),scan(path.join(root,'results/ncaa')),now)}catch(e){console.warn('NCAA QB feedback unavailable:',e.message);return compute([],[],now)}}
-module.exports={compute,fromLedger,VERSION,officialSource,predictionHash,identity,collect,POLICIES};
+// Operational proof is distinct from outcome effectiveness. Only archived,
+// chronological captures with a reproducible non-neutral weight are counted.
+function usageReport(predictions,results,now=Date.now()){
+ const O=require('../ai-core/ncaa-offense.js'),f=compute(predictions,results,now),{rows}=collect(predictions,results,now),sources=new Map(rows.map(x=>[x.p.id,x])),snapshots=new Map(),by={},bad=new Set(),unique=new Map();
+ for(const p of predictions){if(!p?.id)continue;if(unique.has(p.id)&&predictionHash(unique.get(p.id))!==predictionHash(p))bad.add(p.id);else unique.set(p.id,p);}
+ const fields=Object.keys(O.FEEDBACK_POLICIES);for(const k of fields)by[k]={gradedGames:f[k].games,currentWeight:f[k].weight,verifiedApplications:0,latest:null};
+ const counted=new Set();let captures=0,rejectedClaims=0;
+ for(const p of [...unique.values()].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt))){
+ const q=p.ncaaOffense,t=q?.weightTrace,cap=ts(q?.capturedAt),kick=ts(p.kickoff),y=q?.combined?.expected,a=p.sides?.find(x=>x.side==='away'),h=p.sides?.find(x=>x.side==='home');
+ if(bad.has(p.id)||p.scope!=='ncaa'||!['matchup','tactical_trial'].includes(p.kind)||!q?.active||t?.version!=='ncaa-phase10-v1'||String(p.gameId)!==String(q.gameId)||String(p.eventId)!==String(p.gameId)||!a||!h||a.id===h.id||q.awayId!==a.id||q.homeId!==h.id||!finite(cap)||cap>ts(p.capturedAt)||ts(p.capturedAt)>=kick||cap>now||ts(q.kickoff)!==kick||!validPair(y)||p.projected?.[a.id]!==Math.round(y[0])||p.projected?.[h.id]!==Math.round(y[1]))continue;
+ captures++;
+ for(const [k,u] of Object.entries(t.used||{})){
+ if(!u.scoreChanged)continue;const source=sources.get(u.sourcePredictionId),at=ts(u.feedbackGeneratedAt),key=k+'|'+p.gameId+'|'+kick;
+ if(!fields.includes(k)||!source||source.p.gameId===p.gameId||!finite(at)||at>cap||source.at>at||!samePair(u.combinedExpected,y)||!validPair(u.withoutWeightExpected)||samePair(u.withoutWeightExpected,y)||Math.abs(u.weight-1)<=1e-12){rejectedClaims++;continue;}
+ if(!snapshots.has(at))snapshots.set(at,compute(predictions,results,at));
+ const v=O.qualifyFeedback(snapshots.get(at),{id:p.gameId,date:p.kickoff},cap).accepted[k];
+ if(!v||Object.keys(v).some(key=>v[key]!==u[key])){rejectedClaims++;continue;}
+ if(counted.has(key))continue;counted.add(key);const z=by[k];z.verifiedApplications++;z.latest={predictionId:p.id,gameId:p.gameId,kickoff:p.kickoff,capturedAt:q.capturedAt,scoringRevision:q.scoringRevision,...u};
+ }
+ }
+ return {version:'ncaa-phase10-v1',generatedAt:new Date(now).toISOString(),settlement:f.settlement,archivedPhase10Captures:captures,verifiedApplications:counted.size,rejectedClaims,fields:by,combinedOffense:f.combinedOffense,scope:'Chronologically verified distinct future fixture use of non-neutral weights; not proof of improved accuracy. Counterfactuals recorded by canonical forecast; no raw plays.'};
+}
+function usageFromLedger(now=Date.now()){const root=path.join(__dirname,'../research-ledger/pick-audit');return usageReport(scan(path.join(root,'predictions/ncaa')),scan(path.join(root,'results/ncaa')),now);}
+module.exports={compute,fromLedger,VERSION,officialSource,predictionHash,identity,collect,POLICIES,usageReport,usageFromLedger};
