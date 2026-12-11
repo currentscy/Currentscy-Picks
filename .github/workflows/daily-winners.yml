@@ -141,4 +141,6 @@ jobs:
         with:
           python-version: '3.12'
       - run: node scripts/global-soccer-picks.cjs
+      - name: Publish soccer recovery audit and prospective validation
+        run: node scripts/publish-production-learning.cjs --scope soccer
       - run: python scripts/publish-research-ledger.py
