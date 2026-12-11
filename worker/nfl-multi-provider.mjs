@@ -78,6 +78,6 @@ export function withNFLMultiProvider(next){
   const expected='Bearer '+(token||'');let diff=auth.length^expected.length;
   if(auth.length===expected.length)for(let i=0;i<auth.length;i++)diff|=auth.charCodeAt(i)^expected.charCodeAt(i);
   if(!token||diff)return reply({error:'unauthorized'},401);
-  const control=env.API_FOOTBALL_KEY||env.BIGBALLS_API_KEY||env.STATYX_API_KEY?await transportControl():{state:'not-configured'};const report=await collectNFLProviders(env,{verifyAccount:true});return reply({...report,transportRevision:'bound-fetch-v2',control},200);
+  const control=env.API_FOOTBALL_KEY||env.BIGBALLS_API_KEY||env.STATYX_API_KEY?await transportControl():{state:'not-configured'};const report=await collectNFLProviders(env,{verifyAccount:true});return reply({...report,transportRevision:'manual-redirect-v3',control},200);
  }};
 }
