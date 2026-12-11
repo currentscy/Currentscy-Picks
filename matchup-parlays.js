@@ -75,7 +75,11 @@ function teHistoricalRole(p,sport){
 function offensiveLineForm(p,sport){
  const passing=['passYds','passCmp','recYds','receptions'].includes(p.metric),rushing=p.metric==='rushYds'&&['RB','FB'].includes(p.position);
  if(sport!=='nfl'||!passing&&!rushing)return null;
- const q=p.offensiveLine;
+ const q=p.offensiveLine,kind=passing?'pass':'run',charted=q?.projected?.map(x=>q.authorizedBlocking?.[x.id]?.[kind])||[];
+ if(q?.status==='projected_five'&&q.projected?.length===5&&new Set(q.projected.map(x=>x.id)).size===5&&charted.length===5&&charted.every(x=>x?.source==='authorized individual blocking outcomes'&&x.games>=3&&x.n>=20&&x.recentN>=8&&x.priorN>=8&&[x.recentRate,x.priorRate,x.winRate].every(v=>finite(v)&&v>=0&&v<=1)&&x.eligiblePlays>=20&&x.chartedPlays/x.eligiblePlays>=.8)){
+  const baseline=mean(charted.map(x=>x.priorRate)),matched=mean(charted.map(x=>x.recentRate)),total=charted.reduce((n,x)=>n+x.n,0),reliability=Math.min(...charted.map(x=>x.n/(x.n+40)));
+  if(baseline>0)return {field:passing?'offensiveLinePassTrial':'offensiveLineRunTrial',policy:passing?'nfl-offensive-line-pass-v1':'nfl-offensive-line-run-v1',baseline,matched,metric:'provider-charted individual block win rate',games:Math.min(...charted.map(x=>x.games)),total,reliability,nominal:clamp((matched-baseline)*.2*reliability,-.035,.035),projected:q.projected,scope:'Historical authorized blocker outcomes; replaces snap-overlap proxy, not confirmed future assignment'};
+ }
  if(q?.status!=='projected_five'||q.source!=='PFR snap counts, nflverse PBP and FTN weekly charting'||q.projected?.length!==5||new Set(q.projected.map(x=>x.id)).size!==5||new Set(q.projected.map(x=>x.slot)).size!==5||!Array.isArray(q.games)||q.games.length<3||q.games.length>5)return null;
  const rows=q.games.map(g=>{
   const shares=q.projected.map(x=>g.shares?.[x.id]),n=passing?g.passN:g.runN,y=passing?g.nonSackN:g.runYards;
