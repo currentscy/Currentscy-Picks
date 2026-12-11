@@ -1,0 +1,34 @@
+/* Stage 2 phase 4: exact pregame retrieval, advisory only. */
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CurrentscyContextualLessons=api;})(typeof window==='object'?window:globalThis,function(){
+'use strict';
+const VERSION='stage2-phase4-v1',finite=Number.isFinite,ts=Date.parse,norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const DAY=86400000,MAX_AGE=7*DAY,MAX_LESSON_AGE=90*DAY;
+function target(scope,g,p,now=Date.now()){
+ const sides=(g?.competitors||[]).map(x=>({id:String(x.team?.id||''),name:x.team?.displayName,side:x.homeAway})),winner=sides.find(x=>p?.winnerId!=null?x.id===String(p.winnerId):x.name===p?.winner);
+ if(!winner||sides.length!==2||!sides.every(x=>x.id)||new Set(sides.map(x=>x.id)).size!==2||!finite(ts(g.date))||now>=ts(g.date))return null;
+ const factors=(p.factors||p.features||[]).filter(f=>f.label&&finite(f.value)&&finite(f.weight)).map(f=>({label:String(f.label).slice(0,80),direction:f.value>0?0:1,weight:Math.abs(f.value*f.weight)})).filter(f=>f.weight>0).sort((a,b)=>b.weight-a.weight).slice(0,6).map(f=>({label:f.label,favors:sides[f.direction]?.id,strength:+f.weight.toFixed(4)}));
+ const a=sides.find(s=>s.side==='away'),h=sides.find(s=>s.side==='home'),c=p.comparison||{},soc=p.soccerIntelligence;
+ if(a&&h&&!factors.length){const add=(label,d)=>{if(finite(d)&&Math.abs(d)>.00001)factors.push({label,favors:d>0?h.id:a.id,strength:+Math.abs(d).toFixed(4)})};
+ if(scope==='nfl'&&p.nflIntelligence)for(const f of p.nflIntelligence.factors||[])add(f.label,f.edge);
+ if(soc){add('Projected goal advantage',soc.homeXg-soc.awayXg);add('Opponent-adjusted attack',soc.homeAttack-soc.awayAttack);add('Opponent-adjusted defense',soc.awayDefense-soc.homeDefense);}
+ add('Recent scoring advantage',c.homeScored-c.awayScored);add('Recent defensive advantage',c.awayAllowed-c.homeAllowed);add('Rest advantage',c.homeRest-c.awayRest);}
+ return {scope,sport:scope.split(':')[0],gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),modelVersion:String(p.version||p.modelVersion||'website-v4.2.9'),sides,winnerId:winner.id,factors,nflIntelligence:p.nflIntelligence};
+}
+function retrieve(memory,p,now=Date.now(),packet=null){
+ const base={version:VERSION,status:'no_match',memoryGeneratedAt:memory?.generatedAt||null,retrievedAt:new Date(now).toISOString(),gameId:p?.gameId||null,scope:p?.scope||null,modelVersion:p?.modelVersion||null,lessons:[],automaticModelChange:false};
+ const cut=ts(p?.capturedAt),kick=ts(p?.kickoff),at=ts(memory?.generatedAt);
+ if(!p?.gameId||!p?.modelVersion||!finite(cut)||!finite(kick)||cut>now||now>=kick||cut>=kick||p.sides?.length!==2||new Set(p.sides.map(x=>x.id)).size!==2||!p.sides.some(x=>x.id===p.winnerId))return {...base,status:'invalid_target'};
+ if(memory?.version!=='stage2-phase3-v1'||memory.activeModelChanged!==false||!finite(at)||at>now||now-at>MAX_AGE||!Array.isArray(memory.lessons))return {...base,status:'memory_unavailable_or_stale'};
+ const signals=[];
+ for(const f of (p.factors||[]).slice(0,6))if(f.favors===p.winnerId&&finite(f.strength)&&f.strength>0)signals.push({key:norm(f.label),origin:'archived_forecast_factor',at:p.capturedAt});
+ if(p.scope==='nfl'&&['nfl-unified-overlap-v1','nfl-hybrid-team-v1'].includes(p.nflIntelligence?.tacticalPolicy))for(const f of (p.nflIntelligence.factors||[]).slice(0,6)){if(!finite(f.edge)||Math.abs(f.edge)<.00001)continue;const side=p.sides.find(s=>s.side===(f.edge>0?'home':'away'));if(side?.id===p.winnerId)signals.push({key:norm(f.label),origin:'production_tactical_trace',at:p.capturedAt});}
+ const pt=ts(packet?.capturedAt);
+ if(packet?.productionChanged===false&&packet.scope===p.scope&&String(packet.gameId)===String(p.gameId)&&ts(packet.kickoff)===kick&&finite(pt)&&pt<=now&&pt<kick&&pt>=cut&&now-pt<=2*DAY&&packet.baseline?.id===p.id&&packet.baseline.modelVersion===p.modelVersion&&packet.baseline.winnerId===p.winnerId&&ts(packet.baseline.capturedAt)===cut&&packet.sides?.length===2&&p.sides.every(s=>packet.sides.some(t=>t.id===s.id&&t.side===s.side))){
+ for(const f of (packet.metrics||[]).filter(x=>finite(x.edge)&&Math.abs(x.edge)>.025).sort((a,b)=>Math.abs(b.edge)-Math.abs(a.edge)).slice(0,4)){const side=p.sides.find(s=>s.side===(f.edge>0?'away':'home'));if(side?.id===p.winnerId)signals.push({key:norm(f.label),origin:'advisory_snapshot',at:packet.capturedAt,packetId:packet.id});}}
+ for(const l of memory.lessons){const t=l.trigger,first=ts(l.firstObservedAt),last=ts(l.lastObservedAt);if(l.status!=='unvalidated_hypothesis'||l.active!==false||l.automaticModelChange!==false||l.validation?.status!=='not_tested'||!t||t.scope!==p.scope||t.sport!==p.scope.split(':')[0]||t.modelVersion!==p.modelVersion||t.selectionClass!==(p.playerId?'player':'team')||t.relationship!=='signal_favors_selected_side'||!finite(first)||!finite(last)||first>at||last>at||first>now||last>now||now-last>MAX_LESSON_AGE||!Number.isInteger(l.independentFixtures)||l.independentFixtures<1||!Array.isArray(l.examples)||!l.examples.length||l.examples.some(x=>String(x.gameId)===String(p.gameId)||!finite(ts(x.kickoff))||!finite(ts(x.capturedAt))||!finite(ts(x.resultObservedAt))||!finite(ts(x.diagnosedAt))||ts(x.capturedAt)>=ts(x.kickoff)||ts(x.kickoff)>ts(x.resultObservedAt)||ts(x.resultObservedAt)>ts(x.diagnosedAt)||ts(x.diagnosedAt)>at||ts(x.diagnosedAt)>=kick))continue;
+ const s=signals.find(x=>x.key===t.signalKey&&x.origin===t.signalOrigin);if(!s)continue;
+ base.lessons.push({lessonId:l.id,diagnosticKey:t.diagnosticKey,signalLabel:t.signalLabel,signalOrigin:t.signalOrigin,observedMetric:t.observedMetric,signalObservedAt:s.at,packetId:s.packetId||null,independentFixtures:l.independentFixtures,sourceDiagnosisId:l.examples[0].diagnosisId,requiresFeatureMapping:l.testPlan?.requiresFeatureMapping===true,status:'research_only',question:'Recheck this exact pregame feature against comparable independent fixtures; do not alter the forecast.'});}
+ base.lessons.sort((a,b)=>b.independentFixtures-a.independentFixtures||a.lessonId.localeCompare(b.lessonId));base.lessons=base.lessons.slice(0,3);base.status=base.lessons.length?'matched_research_only':'no_match';return base;
+}
+return {VERSION,target,retrieve};
+});
