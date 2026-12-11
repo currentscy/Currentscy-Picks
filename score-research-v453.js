@@ -76,7 +76,8 @@ function matchupGuard(comparison,adjustments,simulation){
   const base=calc(0),combined=calc(edge);if(!base||!combined)return null;
   const snapshot=x=>({away:x.away,home:x.home,expected:x.expected});
   const factors=(tactical?.factors||[]).map(x=>({...x,without:snapshot(calc(clamp(edge-x.contribution,-1.5,1.5)))}));
-  return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',baseline:snapshot(base),combined:snapshot(combined),factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
+  const jointRemovals=[];for(let i=0;i<factors.length;i++)for(let j=i+1;j<factors.length;j++){const a=factors[i],b=factors[j];jointRemovals.push({factors:[a.family,b.family],without:snapshot(calc(clamp(edge-a.contribution-b.contribution,-1.5,1.5)))});}
+  return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',jointRemovals,baseline:snapshot(base),combined:snapshot(combined),factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
  }
  const vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
  if(!vals.every(x=>f(x)&&x>=0&&x<=80))return null;
