@@ -40,12 +40,36 @@ function compare(rs,context){const mapped=rs.map(r=>({...r,c:candidates(r,contex
  for(const k of names){const paired=mapped.filter(r=>valid(r.c[k])&&valid(r.c.archived));out[k]={baseline:metrics(paired,r=>r.c.archived,(_,r)=>r.chosen),candidate:metrics(paired,r=>r.c[k])}}
  return out
 }
-function report(predictions,results,now=Date.now(),context=null){
+// Freeze a candidate using only earlier verified results; future observations must be
+// both captured and played after the freeze. Never use the holdout to re-select a candidate.
+function prospective(rs,context,prior,now){
+ const profiles={},keys=[...new Set(rs.map(r=>r.league+'|'+r.version))];
+ const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest'];
+ for(const key of keys){
+  const all=rs.filter(r=>r.league+'|'+r.version===key),old=prior?.version===VERSION?prior.prospective?.[key]:null;
+  const pairs=(a,name)=>a.map(r=>({...r,c:candidates(r,context)})).filter(r=>valid(r.c.archived)&&valid(r.c[name]));
+  const evaluate=(a,name)=>({baseline:metrics(a,r=>r.c.archived,(_,r)=>r.chosen),candidate:metrics(a,r=>r.c[name])});
+  const improvement=(m,threshold)=>m.baseline.n>0&&m.candidate.accuracy>=m.baseline.accuracy&&m.candidate.drawHits>=m.baseline.drawHits&&m.candidate.brier<=m.baseline.brier*(1-threshold)&&m.candidate.logloss<=m.baseline.logloss;
+  if(old?.candidate&&approved.includes(old.candidate)&&finite(ts(old.frozenAt))&&ts(old.frozenAt)<=now&&Array.isArray(old.trainingIds)&&old.trainingIds.length===100){
+   const training=pairs(all,old.candidate).filter(r=>old.trainingIds.includes(r.id)&&r.settled<=ts(old.frozenAt));
+   if(training.length!==100){profiles[key]={...old,state:'invalid-training-cohort',promotion:false};continue}
+   const hold=pairs(all,old.candidate).filter(r=>r.at>ts(old.frozenAt)&&r.kick>ts(old.frozenAt)&&!old.trainingIds.includes(r.id)).slice(0,50);
+   const hm=evaluate(hold,old.candidate),ready=hold.length===50&&hm.baseline.draws>=5&&improvement(hm,.05);
+   profiles[key]={...old,holdout:hm,holdoutIds:hold.map(r=>r.id),state:hold.length<50?'awaiting-prospective-holdout':ready?'eligible-for-review':'holdout-failed',promotion:false};
+   continue;
+  }
+  const trials=approved.map(name=>{const a=pairs(all,name).filter(r=>r.settled<=now).slice(0,100);return {name,a,m:evaluate(a,name)}});
+  const best=trials.filter(t=>t.a.length===100&&t.m.baseline.draws>=5&&improvement(t.m,.03)).sort((a,b)=>a.m.candidate.brier/a.m.baseline.brier-b.m.candidate.brier/b.m.baseline.brier||a.name.localeCompare(b.name))[0];
+  profiles[key]=best?{state:'awaiting-prospective-holdout',candidate:best.name,frozenAt:new Date(now).toISOString(),trainingIds:best.a.map(r=>r.id),training:best.m,holdoutIds:[],promotion:false}:{state:'insufficient-training-or-no-improvement',available:all.length,promotion:false};
+ }
+ return profiles
+}
+function report(predictions,results,now=Date.now(),context=null,prior=null){
  const rs=rows(predictions,results,now),leagues={},versions={};
  for(const l of [...new Set(rs.map(r=>r.league))]){const a=rs.filter(r=>r.league===l);leagues[l]={...summary(a),comparisons:compare(a,context)}}
  for(const v of [...new Set(rs.map(r=>r.version))]){const a=rs.filter(r=>r.version===v);versions[v]={...summary(a),comparisons:compare(a,context)}}
  // No historical tuning/holdout claims: these archived comparisons are exploratory.
- return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,overall:summary(rs),comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
+ return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,prospective:prospective(rs,context,prior,now),overall:summary(rs),comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
 }
-const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
+const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,prospective,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
 })(typeof window!=='undefined'?window:globalThis);
