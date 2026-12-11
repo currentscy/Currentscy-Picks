@@ -1,3 +1,4 @@
+import {outboundFetch,transportFailure,transportSignal} from './provider-transport.mjs';
 // Read-only API-Sports NFL credential diagnostic. Never return upstream raw bodies.
 const BASE='https://v1.american-football.api-sports.io';
 const num=x=>x!==null&&x!==undefined&&x!==''&&Number.isFinite(Number(x))&&Number(x)>=0?Number(x):null;
@@ -12,7 +13,7 @@ function errorCode(status,errors){
 }
 function quota(headers){return {dailyLimit:num(headers.get('x-ratelimit-requests-limit')),dailyRemaining:num(headers.get('x-ratelimit-requests-remaining')),minuteRemaining:num(headers.get('x-ratelimit-remaining'))}}
 function flags(c){const g=c?.games, s=g?.statistics??g?.statisitcs;return {gameEvents:g?.events===true,teamGameStats:s?.teams===true,playerGameStats:s?.players===true,seasonPlayerStats:c?.statistics?.season?.players===true,injuries:c?.injuries===true,standings:c?.standings===true}}
-export async function diagnoseNFL(key,{fetcher=fetch,now=new Date()}={}){
+export async function diagnoseNFL(key,{fetcher=outboundFetch,now=new Date()}={}){
  const year=now.getUTCMonth()<3?now.getUTCFullYear()-1:now.getUTCFullYear();
  const result={revision:'nfl-api-sports-diagnostic-v1',checkedAt:now.toISOString(),season:year,credentialConfigured:!!key,authorization:'unverified',subscription:null,quota:null,coverage:null,checks:{},sampleGameId:null,currentSeasonDataVerified:false,liveInGameVerified:false,chargedRequestsAttempted:0};
  if(!key){result.authorization='missing-secret';return result}
@@ -22,7 +23,7 @@ export async function diagnoseNFL(key,{fetcher=fetch,now=new Date()}={}){
   if(charged){result.chargedRequestsAttempted++;if(left!==null)left--;if(minute!==null)minute--}
   const u=new URL(BASE+path);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));
   try{
-   const r=await fetcher(u.toString(),{method:'GET',headers:{'x-apisports-key':key},redirect:'error',signal:AbortSignal.timeout(8000)});
+   const r=await fetcher(u.toString(),{method:'GET',headers:{'x-apisports-key':key},redirect:'error',signal:transportSignal()});
    const q=quota(r.headers);if(q.dailyRemaining!==null)left=q.dailyRemaining;if(q.minuteRemaining!==null)minute=q.minuteRemaining;
    result.quota={dailyLimit:q.dailyLimit??result.quota?.dailyLimit??null,dailyRemaining:left,minuteRemaining:minute};
    let j;try{j=await r.json()}catch{result.checks[name]={state:'invalid-json',httpStatus:r.status};return null}
@@ -30,7 +31,7 @@ export async function diagnoseNFL(key,{fetcher=fetch,now=new Date()}={}){
    if(!object(j)||!Object.hasOwn(j,'errors')||!(Array.isArray(j.response)||object(j.response))){result.checks[name]={state:'invalid-schema',httpStatus:r.status};return null}
    result.checks[name]={state:Array.isArray(j.response)&&!j.response.length?'empty':'payload-received',httpStatus:r.status,records:Array.isArray(j.response)?j.response.length:null};
    return j.response;
-  }catch{result.checks[name]={state:'network-or-timeout'};return null}
+  }catch(e){result.checks[name]={state:'network-or-timeout',transport:transportFailure(e)};return null}
  }
  const status=await get('status','/status',{},false);
  if(!object(status)||!object(status.subscription)||!object(status.requests)){
