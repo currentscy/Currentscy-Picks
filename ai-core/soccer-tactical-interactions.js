@@ -21,10 +21,12 @@ function scoreState(summary,id){
  const a=halves(own),b=halves(opp);if(!a||!b)return null;
  return {state:a[0]>b[0]?'leading':a[0]<b[0]?'trailing':'level',firstFor:a[0],firstAgainst:b[0],secondFor:a[1],secondAgainst:b[1]}
 }
+function observedPlayers(summary,id){const r=roster(summary,id);return (r?.roster||[]).filter(p=>p.starter===true&&p.athlete?.id).map(p=>{const stats=p.stats||[],get=names=>{const v=stats.find(x=>names.includes(String(x.name||'').toLowerCase()));return num(v?.value??v?.displayValue)};return {id:String(p.athlete.id),minutes:get(['minutesplayed','minutes']),shots:get(['shotsontarget']),tackles:get(['tackles','totaltackles']),interceptions:get(['interceptions']),clearances:get(['clearances'])}}).filter(p=>p.minutes>=60&&p.minutes<=90)}
+function playerProfiles(rows){const groups={};for(const r of rows||[])for(const p of r?.players||[])(groups[p.id]??=[]).push(p);return Object.fromEntries(Object.entries(groups).flatMap(([id,rs])=>{const a=rs.filter(x=>finite(x.shots)),d=rs.filter(x=>[x.tackles,x.interceptions,x.clearances].every(finite));if(a.length<3&&d.length<3)return [];const rate=(xs,fn)=>xs.reduce((s,x)=>s+fn(x)*90/x.minutes,0)/xs.length;return [[id,{n:rs.length,attack:a.length>=3?Math.min(1,rate(a,x=>x.shots)/3):null,defense:d.length>=3?Math.min(1,rate(d,x=>x.tackles+x.interceptions+x.clearances)/10):null,source:'ESPN observed starter activity; proxy not direct duel success',attackN:a.length,defenseN:d.length}]]}))}
 function snapshot(summary,g,id,at,target){
  const stats=E().historical(summary,g,id,at,target);if(!stats)return null;
  const s=E().sides(g),other=String(s.away.id)===String(id)?s.home.id:s.away.id;
- return {...stats,own:personnel(summary,id),opponent:personnel(summary,other),scoreState:scoreState(summary,id)};
+ return {...stats,own:personnel(summary,id),opponent:personnel(summary,other),scoreState:scoreState(summary,id),players:observedPlayers(summary,id)};
 }
 const style=r=>{const p=r?.stats?.possession;if(!finite(p)||p<0||p>100)return null;return p>=55?'possession-heavy':p<=45?'low-possession':'balanced'};
 function profile(rows,current,kick){
@@ -62,5 +64,5 @@ function simulate(t,base){
  }
  return {...out,scenarios,method:'coach-conditioned halftime state simulation',productionChanged:false}
 }
-const api={VERSION,personnel,environment,scoreState,snapshot,profile,matchup,build,simulate};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerTactics=api;
+const api={VERSION,personnel,environment,scoreState,snapshot,profile,matchup,build,simulate,playerProfiles};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerTactics=api;
 })(typeof window!=='undefined'?window:globalThis);
