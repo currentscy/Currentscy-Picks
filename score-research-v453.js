@@ -75,8 +75,9 @@ function matchupGuard(comparison,adjustments,simulation){
   const calc=delta=>matchupGuard(c,{...t,hybrid:false,away:(f(t.away)?t.away:0)-delta,home:(f(t.home)?t.home:0)+delta,tactical:null},simulation);
   const base=calc(0),combined=calc(edge);if(!base||!combined)return null;
   const snapshot=x=>({away:x.away,home:x.home,expected:x.expected});
-  const factors=(tactical?.factors||[]).map(x=>({...x,without:snapshot(calc(clamp(edge-x.contribution,-1.5,1.5)))}));
-  const jointRemovals=[];for(let i=0;i<factors.length;i++)for(let j=i+1;j<factors.length;j++){const a=factors[i],b=factors[j];jointRemovals.push({factors:[a.family,b.family],without:snapshot(calc(clamp(edge-a.contribution-b.contribution,-1.5,1.5)))});}
+  const rawTerms=tactical?.factors||[],rawEdge=rawTerms.reduce((n,x)=>n+x.contribution,0);
+  const factors=rawTerms.map(x=>({...x,without:snapshot(calc(clamp(rawEdge-x.contribution,-1.5,1.5)))}));
+  const jointRemovals=[];for(let i=0;i<factors.length;i++)for(let j=i+1;j<factors.length;j++){const a=factors[i],b=factors[j];jointRemovals.push({factors:[a.family,b.family],without:snapshot(calc(clamp(rawEdge-a.contribution-b.contribution,-1.5,1.5)))});}
   return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',jointRemovals,baseline:snapshot(base),combined:snapshot(combined),factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
  }
  const vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
