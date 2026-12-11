@@ -7,6 +7,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/live-tennis-evidence.yml'
+      # Revalidate adapters when their parsing or matching rules change.
+      - 'scripts/live-tennis-evidence.cjs'
 permissions:
   contents: write
 concurrency:
