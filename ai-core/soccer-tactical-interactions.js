@@ -1,0 +1,36 @@
+/* Fixture intelligence: observed formation/manager/usage, conditional attack-defense matchups.
+   No formation implies a pressing system, no unknown injuries or pitch conditions inferred. */
+(function(root){'use strict';
+const VERSION='soccer-tactical-interactions-v1',ts=Date.parse,finite=Number.isFinite,keys=['xg','shots','sot','corners','possession','ppda','pressures','counterShots','setPieceXg','crosses','tackles','interceptions','clearances','saves'];
+const E=()=>root.CurrentscySoccerEvidence||(typeof require==='function'?require('../soccer-evidence.js'):null);
+const num=x=>x!=null&&x!==''&&typeof x!=='boolean'&&finite(Number(x))?Number(x):null;
+function roster(summary,id){const rs=(summary?.rosters||[]).filter(r=>String(r.team?.id)===String(id));return rs.length===1?rs[0]:null}
+function personnel(summary,id){
+ const r=roster(summary,id);if(!r)return null;
+ const c=r.coach||r.manager||r.headCoach,coach=c?.id?{id:String(c.id),name:String(c.displayName||c.fullName||c.name||'')}:null;
+ const starters=(r.roster||[]).filter(p=>p.starter===true).map(p=>({id:String(p.athlete?.id||''),position:String(p.position?.abbreviation||p.position?.name||p.position?.displayName||''),place:p.formationPlace??null}));
+ const formation=typeof r.formation==='string'&&/^\d(?:-\d){1,4}$/.test(r.formation)&&r.formation.split('-').reduce((s,n)=>s+Number(n),0)===10?r.formation:null;
+ return {coach,formation,starters:starters.length===11&&starters.every(p=>p.id)&&new Set(starters.map(p=>p.id)).size===11?starters:null}
+}
+function environment(summary,g,at){if(!E().identity(summary,g)||ts(at)>=ts(g.date)||!finite(ts(at)))return null;const v=summary.gameInfo?.venue||{},c=summary.header.competitions[0],w=summary.gameInfo?.weather||c.weather||{};return {venueId:v.id?String(v.id):null,venueName:v.fullName||null,neutral:c.neutralSite===true?true:c.neutralSite===false?false:null,surface:typeof v.surface==='string'?v.surface:null,roof:typeof v.roof==='string'?v.roof:null,weather:typeof w.description==='string'?w.description:null,temperature:num(w.temperature),windSpeed:num(w.windSpeed),windUnit:typeof w.windUnit==='string'?w.windUnit:null}}
+function snapshot(summary,g,id,at,target){
+ const stats=E().historical(summary,g,id,at,target);if(!stats)return null;
+ const s=E().sides(g),other=String(s.away.id)===String(id)?s.home.id:s.away.id;
+ return {...stats,own:personnel(summary,id),opponent:personnel(summary,other)};
+}
+const style=r=>{const p=r?.stats?.possession;if(!finite(p)||p<0||p>100)return null;return p>=55?'possession-heavy':p<=45?'low-possession':'balanced'};
+function profile(rows,current,kick){
+ const rs=[...new Map((rows||[]).filter(r=>r?.gameId&&finite(ts(r.date))&&ts(r.date)<ts(kick)).map(r=>[r.gameId,r])).values()].sort((a,b)=>ts(b.date)-ts(a.date));
+ const coach=current?.coach?.id,matched=coach?rs.filter(r=>r.own?.coach?.id===coach):[],base=coach?matched:rs,formation=current?.formation,formed=formation?base.filter(r=>r.own?.formation===formation):[];
+ const stable=formed.length>=3?formed:base,scope=formed.length>=3?'same-coach-and-formation':coach?'same-reported-coach':'team-history-coach-unknown';
+ const styles=stable.map(style).filter(Boolean),counts=Object.fromEntries(['possession-heavy','low-possession','balanced'].map(k=>[k,styles.filter(x=>x===k).length])),rank=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]);
+ const dominant=styles.length>=3&&counts[rank[0]]/styles.length>=.6?rank[0]:null;
+ const usage={};for(const p of current?.starters||[]){const known=stable.filter(r=>r.own?.starters),n=known.filter(r=>r.own.starters.some(x=>x.id===p.id)).length;if(known.length>=3)usage[p.id]={starts:n,observedMatches:known.length,position:p.position}}
+ const bins={};for(const r of stable){const f=r.opponent?.formation,p=r.against?.possession,oppStyle=finite(p)&&p>=0&&p<=100?p>=55?'possession-heavy':p<=45?'low-possession':'balanced':null;for(const k of [f?'formation:'+f:null,oppStyle?'style:'+oppStyle:null].filter(Boolean))(bins[k]??=[]).push(r)}
+ const compare=rows=>Object.fromEntries(keys.flatMap(k=>{const a=rows.filter(r=>finite(r.stats?.[k])&&finite(r.against?.[k]));return a.length>=3?[[k,{for:a.reduce((s,r)=>s+r.stats[k],0)/a.length,against:a.reduce((s,r)=>s+r.against[k],0)/a.length,n:a.length}]]:[]}));
+ return {scope,n:stable.length,coach:current?.coach||null,formation:formation||null,dominantStyle:dominant,styleN:styles.length,usage,baseline:compare(stable),splits:Object.fromEntries(Object.entries(bins).filter(([,r])=>r.length>=3).map(([k,r])=>[k,compare(r)]))};
+}
+function matchup(a,h){const out=[];for(const [side,p,o] of [['away',a,h],['home',h,a]]){for(const key of [o.formation?'formation:'+o.formation:null,o.dominantStyle?'style:'+o.dominantStyle:null].filter(Boolean)){const own=p.splits[key];if(!own)continue;for(const metric of ['xg','sot','counterShots','setPieceXg','crosses']){const x=own[metric],b=p.baseline[metric],d=o.baseline[metric];if(!x||!b||!d)continue;out.push({side,condition:key,metric,n:x.n,opponentN:d.n,attackRelative:x.for-b.for,defenseRelative:x.against-b.against,opponentAllows:d.against,scope:p.scope})}}}return out}
+function build(summary,g,history,at){if(!E().identity(summary,g)||!finite(ts(at))||ts(at)>=ts(g.date))return null;const s=E().sides(g),a=profile(history.away,personnel(summary,s.away.id),g.date),h=profile(history.home,personnel(summary,s.home.id),g.date);return {version:VERSION,gameId:String(g.id),kickoff:g.date,observedAt:at,awayId:String(s.away.id),homeId:String(s.home.id),away:a,home:h,interactions:matchup(a,h),environment:environment(summary,g,at),productionChanged:false,limitations:'Observed formation and possession categories are not proof of pressing, individual marking or coaching instructions. Interaction estimates are research-only pending chronological validation.'}}
+const api={VERSION,personnel,environment,snapshot,profile,matchup,build};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerTactics=api;
+})(typeof window!=='undefined'?window:globalThis);
