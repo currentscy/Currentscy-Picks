@@ -58,3 +58,23 @@ test('uses documented provider authentication and checks advanced Statyx scopes 
  assert.equal(JSON.stringify(r).includes('never publish'),false);
  assert.ok(seen.some(u=>u.includes('/v1/nfl/route-participation?season=2026')));
 });
+
+test('runtime fetch keeps its required global receiver and errors are sanitized',async()=>{
+ const {outboundFetch,transportFailure}=await import('./provider-transport.mjs');
+ const saved=globalThis.fetch;
+ try{globalThis.fetch=function(input,init){assert.equal(this,globalThis);return Promise.resolve(Response.json({data:[]}));};assert.equal((await outboundFetch('https://example.com',{})).status,200);}
+ finally{globalThis.fetch=saved;}
+ assert.equal(transportFailure(new TypeError('Illegal invocation: confidential detail')),'invalid-fetch-receiver');
+ assert.equal(transportFailure(new DOMException('x','TimeoutError')),'timeout');
+ assert.equal(transportFailure(new Error('DNS resolution failed')),'dns-error');
+});
+test('account probe verifies plan without exposing account identity, weekly usage has required week',async()=>{
+ const seen=[];const fetcher=async(url,opts)=>{seen.push(url);
+ if(url.endsWith('/v1/user/me'))return Response.json({data:{key_id:'private-account-id',plan:'free',paused:false}});
+ return Response.json({data:[]});
+ };
+ const r=await collectNFLProviders({BIGBALLS_API_KEY:'b',STATYX_API_KEY:'s'},{now,fetcher,verifyAccount:true});
+ assert.deepEqual(r.providers.bigBalls.subscription,{plan:'free',active:true});
+ assert.ok(!JSON.stringify(r).includes('private-account-id'));
+ assert.ok(seen.some(x=>x.includes('/weekly-usage?season=2026&week=1')));
+});
