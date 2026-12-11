@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T14:23:26.776732+00:00",
+  "generatedAt": "2026-12-11T20:01:23.834011+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,11 +13,13 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Counts** | `savedForecasts`\u202f=\u202f335, `validPregamePredictions`\u202f=\u202f335, `scoredBaseline"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 335,
