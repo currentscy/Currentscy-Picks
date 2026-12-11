@@ -1,21 +1,20 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T08:36:05.008Z",
+  "generatedAt": "2026-12-11T08:37:04.535Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2,
-    "Groq": 2
+    "Groq": 1
   },
   "providerCooldowns": {
     "Gemini": "2026-12-11T08:41:02.170Z"
   },
   "eligibleGames": 48,
-  "successfulAIReviews": 101,
+  "successfulAIReviews": 100,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -4202,10 +4201,19 @@
       "kickoff": "2026-12-14T02:07:00.000Z",
       "sport": "soccer-mexico",
       "hash": "30a74ea11866cb919eaf",
-      "reviewedAt": "2026-12-11T08:36:05.007Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-11T08:37:04.535Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Guadalajara",
+        "what": "Baseline: Away scores 2 per game vs Home 1.25; Home allows 0.75 per game vs Away 1.125. Defensive sensitivity equal (both 1).",
+        "where": "Away attack vs Home defense: 2 vs 0.75. Home attack vs Away defense: 1.25 vs 1.125.",
+        "when": "Kickoff 2026-12-14; possession timing unavailable.",
+        "why": "Home leads at half 3/5 and maintains; Away leads 1/5 but often comes back. Home second half goals for 1 vs Away 2, but Home defense better vs Away attack.",
+        "risks": "Unverified injuries, lineups, individual matchups, independent source.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
       "evidence": {
         "sport": "soccer-mexico",
         "gameId": "401938872",
