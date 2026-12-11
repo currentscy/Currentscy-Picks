@@ -41,7 +41,7 @@ function publish(requested=scopes,options={}){
    case 'soccer':{
     file='soccer-policy.json';const L=require('./soccer-production-learning.cjs'),M=require('../ai-core/soccer-production-learning.js'),ss=M.leagues.map(k=>'soccer-'+k);
     const predictions=multi('predictions',ss),results=multi('results',ss),prior=load(file),now=clock();report=L.report(predictions,results,prior,now);report.context=require('../ai-core/soccer-context.js').report(predictions,results,prior?.context,now);
-    const recovery=require('../ai-core/soccer-accuracy-recovery.js').report(predictions,results,now,require('../ai-core/soccer-context.js'));write(path.join(dir,'soccer-accuracy-recovery.json'),recovery);
+    const recovery=require('../ai-core/soccer-accuracy-recovery.js').report(predictions,results,now,require('../ai-core/soccer-context.js'),load('soccer-accuracy-recovery.json'));write(path.join(dir,'soccer-accuracy-recovery.json'),recovery);
     summary={adapter:report.adapter,comparisons:report.comparisons,activeLeagues:report.activeLeagues};break;
    }
    case 'individual':{
