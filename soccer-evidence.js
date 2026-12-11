@@ -2,6 +2,13 @@
 (function(root){
 'use strict';
 const SERIES={'eng.1':['KXEPLGAME'],'esp.1':['KXLALIGA','KXLALIGAGAME'],'ger.1':['KXBUNDESLIGA','KXBUNDESLIGAGAME'],'ita.1':['KXSERIEA','KXSERIEAGAME'],'fra.1':['KXLIGUE1','KXLIGUE1GAME'],'uefa.champions':['KXUCLGAME','KXUCL','KXUEFAGAME'],'uefa.europa':['KXUEL','KXUELGAME'],'usa.1':['KXMLSGAME'],'mex.1':['KXLIGAMXGAME']};
+function applyRegistry(snapshot){
+ const R=root.CurrentscySoccerRegistry||(typeof require==='function'?require('./soccer-competition-registry.js'):null);
+ if(!R?.validSnapshot(snapshot))return false;
+ for(const c of snapshot.competitions)SERIES[c.id]=[...new Set([...(SERIES[c.id]||[]),...c.series])];
+ return true;
+}
+if(typeof module!=='undefined'&&module.exports){try{applyRegistry(require('./research-ledger/soccer-registry/latest.json'))}catch(_){}}
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|afc|cf|sc|football club)\b/g,'').replace(/[^a-z0-9]/g,'');
 const finite=Number.isFinite,stamp=Date.parse;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -79,5 +86,5 @@ function render(g,p,ev){
  let roles='';if(ev.lineups?.away&&ev.lineups?.home){const position=x=>{const v=String(x.position||'').toLowerCase();return /^(f|fw|st|cf|lw|rw|fwd)$|forward|striker/.test(v)?'attack':/^(d|df|cb|lb|rb|def|lwb|rwb)$|defender|back/.test(v)?'defense':/^(m|mf|cm|dm|am|mid|lm|rm)$|midfield/.test(v)?'midfield':null};const names=(side,role)=>ev.lineups[side].players.filter(x=>position(x)===role).map(x=>x.name).join(', ');const pairs=[['Away attack vs home defense',names('away','attack'),names('home','defense')],['Midfield matchup',names('away','midfield'),names('home','midfield')],['Away defense vs home attack',names('away','defense'),names('home','attack')]].filter(x=>x[1]&&x[2]);if(pairs.length)roles='<details class="v328-panel"><summary>Positional matchups</summary>'+pairs.map(x=>'<p><b>'+esc(x[0])+'</b><br>'+esc(x[1])+' vs '+esc(x[2])+'</p>').join('')+'<small class="muted">Position groups, not confirmed individual marking assignments.</small></details>'}
  return market+hist+xi+roles;
 }
-const api={SERIES,sides,marketFor,identity,lineup,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
+const api={SERIES,applyRegistry,sides,marketFor,identity,lineup,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);
