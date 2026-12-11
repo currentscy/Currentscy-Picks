@@ -1,19 +1,16 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T03:12:55.979Z",
+  "generatedAt": "2026-12-11T03:13:29.425Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 1,
-    "Groq": 2
+    "Gemini": 2
   },
-  "providerCooldowns": {
-    "Gemini": "2026-12-11T03:17:53.685Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 48,
   "successfulAIReviews": 102,
   "providersUsed": [
@@ -3038,18 +3035,18 @@
       "kickoff": "2026-12-13T00:30:00.000Z",
       "sport": "nba",
       "hash": "0a862a7b6ee4ae86e8bd",
-      "reviewedAt": "2026-12-11T03:12:54.666Z",
-      "provider": "Groq",
+      "reviewedAt": "2026-12-11T03:13:27.419Z",
+      "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Magic",
-        "what": "Magic's offense (109.5) outpaces 76ers defense (108.375) and 76ers offense (104.875) is below Magic defense (104.25).",
-        "where": "Magic 109.5 vs 76ers 104.875; Magic allowed 104.25 vs 76ers allowed 108.375.",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Scoring history shows Magic outscoring 76ers and 76ers scoring less than Magic's defense.",
-        "risks": "Unverified injuries, lineups, defensive matchups.",
-        "missing": "Injury, lineup, defender verification."
+        "who": "Orlando Magic conditional model advantage",
+        "what": "Numerical baseline projects Orlando 109, Philadelphia 105; defensive sensitivity projects Orlando 109, Philadelphia 105",
+        "where": "Orlando averages 109.5 points scored against Philadelphia's 108.375 points allowed; Philadelphia averages 104.875 points scored against Orlando's 104.25 points allowed",
+        "when": "2026-12-13T00:30:00.000Z kickoff; quarter/half and possession timing unavailable",
+        "why": "Orlando scored 109.5 PPG across 8 sampled games against an opponent allowing 108.375 PPG, while Philadelphia scored 104.875 PPG against a defense allowing 104.25 PPG",
+        "risks": "Single-source scoreboard data lacks independent provider verification",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
       },
       "evidence": {
         "sport": "nba",
@@ -3951,18 +3948,18 @@
       "kickoff": "2026-12-13T18:00:00.000Z",
       "sport": "nfl",
       "hash": "349752eb37b6b7508664",
-      "reviewedAt": "2026-12-11T03:12:55.979Z",
-      "provider": "Groq",
+      "reviewedAt": "2026-12-11T03:13:29.425Z",
+      "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "uncertain",
-        "who": "Eagles",
-        "what": "Baseline: Home 21.125 pts/game, Away 17.375. Defensive sensitivity: Home allowed 27.625, Away allowed 28.375.",
-        "where": "Colts attack vs Eagles defense: 17.375 vs 27.625. Eagles attack vs Colts defense: 21.125 vs 28.375.",
-        "when": "Kickoff 2026-12-13. Colts last game 2026-11-29 (14 days rest). Eagles last game 2026-12-06 (7 days rest).",
-        "why": "Both teams have recent negative second‑half margins (-7.38 Colts, -6.5 Eagles) and have lost 3 of 4 halftime leads, indicating late‑game vulnerability.",
-        "risks": "Late‑game collapses: Colts lost 3 of 4 halftime leads, 3 of 4 Q3 leads; Eagles lost 3 of 4 halftime leads, 2 of 3 Q3 leads. No recorded comeback wins in these periods.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+        "who": "Philadelphia Eagles conditional advantage in the projection",
+        "what": "The projection models Philadelphia scoring 25 and Indianapolis 23, with defensive projections at 25 for home and 23 for away.",
+        "where": "Indianapolis averages 17.375 points scored against 28.375 allowed, while Philadelphia averages 21.125 points scored against 27.625 allowed based on 8 sample games each.",
+        "when": "Kickoff is scheduled for 2026-12-13T18:00:00.000Z; quarter/half and possession timing unavailable beyond provided data.",
+        "why": "Derived from observed scoring history where Indianapolis allows 28.375 points and Philadelphia allows 27.625 points per game.",
+        "risks": "Both teams display late-game vulnerability across recent samples, with Indianapolis losing 3 of 4 halftime leads (3 of 4 Q3 leads) and Philadelphia losing 3 of 4 halftime leads (2 of 3 Q3 leads).",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "nfl",
