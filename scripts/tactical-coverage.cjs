@@ -24,6 +24,12 @@ function report(e,sport){
   transitions:paired(e,'counterShots'),setPieces:paired(e,'setPieceXg'),
   starters:['away','home'].every(s=>e?.lineups?.[s]?.players?.length===11),
   formations:['away','home'].every(s=>!!e?.lineups?.[s]?.formation),
+  coachIdentity:['away','home'].every(s=>!!e?.tactical?.[s]?.coach?.id),
+  coachConditionedHistory:['away','home'].every(s=>e?.tactical?.[s]?.n>=3&&!!e?.tactical?.[s]?.coach?.id),
+  tacticalInteractions:(e?.tactical?.interactions||[]).length>0,
+  playerUsage:['away','home'].every(s=>Object.keys(e?.tactical?.[s]?.usage||{}).length>0),
+  fieldSurface:!!e?.tactical?.environment?.surface,
+  weather:!!e?.tactical?.environment?.weather||Number.isFinite(e?.tactical?.environment?.windSpeed),
   individualMatchups:false,injuryReplacements:false,
   market:!!e?.market?.normalized
  };
