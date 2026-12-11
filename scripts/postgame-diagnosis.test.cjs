@@ -191,3 +191,17 @@ test('Phase 6 chronological prospective validation, safe score activation, and r
  assert.equal(V.evaluate(trials,preds,results.slice(1),jobs,records,M.build(jobs,records,at),at).activePolicies,0);
  batch(10,start+8*hour,false);const after=check(start+11*hour);assert.equal(after.activePolicies,0);assert.equal(after.lessons[0].state,'suspended_regression');assert.equal(L.activate(original,target,a,after,at),original);
 });
+
+
+test('Evidence optimization prefers exact offensive rebounds and never equates them to total rebounds',()=>{
+ const q={...p,scope:'ncaab',sport:'ncaab',kind:'matchup',sourcePath:'basketball/mens-college-basketball',factors:[{label:'Offensive rebounds',favors:'a',strength:.3}]},z={...summary,boxscore:{teams:[{team:{id:'a'},statistics:[{name:'totalRebounds',displayValue:'23'},{name:'offensiveRebounds',displayValue:'5'}]},{team:{id:'b'},statistics:[{name:'totalRebounds',displayValue:'42'},{name:'offensiveRebounds',displayValue:'14'}]}]}};
+ const packet=D.evidence(q,r,z),opts=D.optionsFor(packet,q,r),exact=opts.find(x=>x.diagnostic?.key==='paired_domain_offensive_rebounds');
+ assert.ok(exact);assert.ok(!opts.some(x=>x.diagnostic?.key==='paired_domain_rebounds'));const findings=D.selection({selected:[exact.id]},opts,packet,q,r),d=D.record(q,r,packet,{status:'reviewed',findings},now),A=require('./learning-evidence-audit.cjs'),report=A.audit([{p:q,r},{p:q,r}],[d],now);
+ assert.equal(report.stats.misses,1);assert.equal(report.stats.exactMetricOpportunities,1);assert.equal(report.stats.qualifiedMapped,1);assert.equal(report.productionChanged,false);
+ const broad=D.evidence(q,r,{...z,boxscore:{teams:z.boxscore.teams.map(t=>({...t,statistics:t.statistics.slice(0,1)}))}});assert.ok(D.optionsFor(broad,q,r).some(x=>x.diagnostic?.key==='paired_domain_rebounds'));
+ assert.ok(!D.optionsFor(broad,q,r).some(x=>x.diagnostic?.key==='paired_domain_offensive_rebounds'));
+ const legacy={...d,attribution:undefined},queue=require('./diagnose-postgames.cjs').legacyEvidenceQueue,prior=new Map([[q.id,legacy]]);
+ assert.equal(queue([{p:q,r}],prior,{},now,24).length,1);
+ assert.equal(queue([{p:q,r}],prior,{[q.id]:new Date(now-1000).toISOString()},now,24).length,0);
+ assert.equal(queue([{p:q,r}],new Map([[q.id,d]]),{},now,24).length,0);
+});
