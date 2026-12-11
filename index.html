@@ -450,7 +450,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./ai-core/production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=offense-phase1"></script>
 <script src="./ai-core/ncaa-offense.js?v=phase10-v5"></script>
-<script src="./soccer-competition-registry.js?v=4612"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script>
+<script src="./soccer-competition-registry.js?v=4612"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=46131"></script><script src="./ai-core/soccer-hybrid.js?v=46131"></script>
 <script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ufc-factor-learning.js?v=467"></script>
 <script src="./ai-core/tennis.js?v=467"></script>
@@ -591,7 +591,7 @@ function soccerSides(g){
 }
 function soccerQuality(g,p){
  const s=soccerSides(g),m=p?.soccerIntelligence;
- if(!s||!m||!['soccer-v4.2.11','soccer-v4.2.14','soccer-v4.2.14+bounded-rest-defense-v1','soccer-v4.6.10-context-v1','soccer-v4.6.11-context-v2'].includes(p.modelVersion)||!['away','home'].includes(m.outcomeSide))return false;
+ if(!s||!m||!['soccer-v4.2.11','soccer-v4.2.14','soccer-v4.2.14+bounded-rest-defense-v1','soccer-v4.6.10-context-v1','soccer-v4.6.11-context-v2','soccer-v4.6.13.1-hybrid-v1'].includes(p.modelVersion)||!['away','home'].includes(m.outcomeSide))return false;
  const own=m.outcomeSide==='away'?m.awayWin:m.homeWin,other=m.outcomeSide==='away'?m.homeWin:m.awayWin;
  return [own,other,m.draw,m.awayGames,m.homeGames,m.awayVenueGames,m.homeVenueGames,m.sensitivityFloor,p.rankScore].every(Number.isFinite)&&Math.abs(own+other+m.draw-1)<.001&&m.awayGames>=8&&m.homeGames>=8&&m.awayVenueGames>=3&&m.homeVenueGames>=3&&own>=.65&&m.draw<=.25&&own-Math.max(other,m.draw)>=.20&&m.sensitivityFloor>=.55&&Math.abs(p.rankScore-own)<.001&&String(p.winnerId)===String(s[m.outcomeSide].team.id)&&!(p.modelVersion!=='soccer-v4.2.11'&&p.marketComparison?.material&&!p.marketComparison.corroborated)&&p.recoverySelection?.eligible!==false;
 }
@@ -662,6 +662,12 @@ async function buildForecasts(id,games,loadToken=0){
  let ncaaSdv=window.CURRENTSCY_NCAA_SDV||null;if(id==='ncaa'&&typeof window.document!=='undefined'){try{ncaaSdv=await evidenceJSON('./research-ledger/ncaa/sportsdataverse.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaSdv=null}}
  let ncaaQbFeedback=window.CURRENTSCY_NCAA_QB_FEEDBACK||null;if(id==='ncaa'&&typeof window.document!=='undefined'){try{ncaaQbFeedback=await evidenceJSON('./research-ledger/ncaa/qb-feedback.json?minute='+Math.floor(Date.now()/60000))}catch(_){ncaaQbFeedback=null}}
  const soccerLearning=window.CurrentscySoccerProductionLearning;let soccerPolicy=window.CURRENTSCY_SOCCER_LEARNING_POLICY||null;if(id==='soccer'&&soccerLearning&&typeof window.document!=='undefined'){try{soccerPolicy=await evidenceJSON('./research-ledger/stabilization/soccer-policy.json?minute='+Math.floor(Date.now()/60000))}catch(_){soccerPolicy=null}}
+ let hybridPrior=window.CURRENTSCY_SOCCER_HISTORICAL_PRIOR||null,hybridPolicy=window.CURRENTSCY_SOCCER_HYBRID_POLICY||null;
+ if(id==='soccer'&&typeof window.document!=='undefined'){
+  const day=pacificDay(Date.now());try{const v=await evidenceJSON('./research-ledger/soccer-evidence/'+encodeURIComponent(soccerLeague)+'/'+day+'.json?minute='+Math.floor(Date.now()/60000));if(v?.league===soccerLeague&&v.schemaVersion===1)Object.assign(window.CURRENTSCY_SOCCER_EVIDENCE||={},v.games||{})}catch(_){}
+  try{hybridPrior=await evidenceJSON('./research-ledger/stabilization/soccer-historical-prior.json')}catch(_){}
+  try{hybridPolicy=await evidenceJSON('./research-ledger/stabilization/soccer-hybrid-policy.json')}catch(_){}
+ }
  const dates=[];const d=new Date();d.setHours(0,0,0,0);
  for(let i=1;i<=(id==='soccer'?120:42);i+=1){if(id!=='nfl'){dates.push(new Date(ncaaBuildDay-i*86400000).toISOString().slice(0,10).replace(/-/g,''));continue;}const x=new Date(d);x.setDate(d.getDate()-i);dates.push(String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'))}
  // Older NFL game-day requests supply opponent history; skip low-coverage Wednesdays in the extension.
@@ -768,7 +774,9 @@ async function buildForecasts(id,games,loadToken=0){
   const soccerModel=baseline&&contextEngine?(()=>{
  const now=Date.now(),ctx=contextEngine.context(records,crossForm,crossPool,soccerTeamStrength(records,new Date(Math.min(now,Date.parse(g.date)))).teams,g,now,historyAdapter);
  const bf=baseline.boundedFactors,raw=(t,def)=>[t[0],t[1],def,t[3],t[4],t[5],1,1,t[8]],input={away:raw(baseline.awayTerms,bf.rawAwayDefense),home:raw(baseline.homeTerms,bf.rawHomeDefense),layerAway:layer2.away,layerHome:layer2.home,restVerified:bf.restVerified,domesticAway:ctx.domesticAway,domesticHome:ctx.domesticHome,leagueEdge:ctx.leagueEdge,tournamentAway:ctx.tournamentAway,tournamentHome:ctx.tournamentHome,loadAway:ctx.loadAway,loadHome:ctx.loadHome};
- const policy=contextEngine.active(soccerPolicy?.context,soccerLeague,now),q=contextEngine.predict(input,policy?{[policy.factor]:contextEngine.weights[policy.factor]*policy.multiplier}:{});if(!q)return null;
+ const policy=contextEngine.active(soccerPolicy?.context,soccerLeague,now),base=contextEngine.predict(input,policy?{[policy.factor]:contextEngine.weights[policy.factor]*policy.multiplier}:{});if(!base)return null;
+ const rawEv=window.CURRENTSCY_SOCCER_EVIDENCE?.[String(g.id)],ev=window.CurrentscySoccerEvidence?.validEvidence(g,rawEv,now)?rawEv:null,aux=window.CurrentscySoccerRecoveryCore?.inputs(records,away.team.id,home.team.id,g.date),H=window.CurrentscySoccerHybrid;
+ const q=H?H.blend(base,contextEngine,input,aux,ev,hybridPrior,now,soccerLeague,hybridPolicy?.leagues?.[soccerLeague]):base;
  return {...baseline,awayXg:q.awayXg,homeXg:q.homeXg,outcome:q,contextTrace:{recoveryAux:window.CurrentscySoccerRecoveryCore?{version:window.CurrentscySoccerRecoveryCore.VERSION,input:window.CurrentscySoccerRecoveryCore.inputs(records,away.team.id,home.team.id,g.date)}:null,adapter:contextEngine.ADAPTER,league:soccerLeague,gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),awayId:String(away.team.id),homeId:String(home.team.id),input,coverage:ctx.coverage,activationId:policy?.activationId||null,factor:policy?.factor||null,multiplier:policy?.multiplier||null},contextScore:{away:q.awayScore,home:q.homeScore,result:q.side}};
  })():null;
   if(id==='soccer'&&!soccerModel)continue;
@@ -817,12 +825,13 @@ async function buildForecasts(id,games,loadToken=0){
     const p=forecasts[g.id],m=p.soccerIntelligence,side=representative.result;
     const stress={[side]:soccerModel.outcome.sensitivityFloor};
     Object.assign(m,{outcomeSide:side,awayVenueGames:soccerModel.awayVenueGames,homeVenueGames:soccerModel.homeVenueGames,sensitivityFloor:stress[side]});
-    p.modelVersion=contextEngine.VERSION;p.soccerContextLearning=soccerModel.contextTrace;p.soccerBoundedFactors={...baseline.boundedFactors,awayTerms:baseline.awayTerms,homeTerms:baseline.homeTerms,layerAway:layer2.away,layerHome:layer2.home};p.comparison.awayRest=baseline.boundedFactors.awayRest;p.comparison.homeRest=baseline.boundedFactors.homeRest;p.winnerId=side==='draw'?'draw':String((side==='away'?away:home).team.id);
+    p.modelVersion=soccerModel.outcome.hybrid?.parts?.length?window.CurrentscySoccerHybrid.VERSION:contextEngine.VERSION;p.soccerHybrid=soccerModel.outcome.hybrid||null;p.soccerContextLearning=soccerModel.contextTrace;p.soccerBoundedFactors={...baseline.boundedFactors,awayTerms:baseline.awayTerms,homeTerms:baseline.homeTerms,layerAway:layer2.away,layerHome:layer2.home};p.comparison.awayRest=baseline.boundedFactors.awayRest;p.comparison.homeRest=baseline.boundedFactors.homeRest;p.winnerId=side==='draw'?'draw':String((side==='away'?away:home).team.id);
     p.reason='Away '+away.team.displayName+' vs home '+home.team.displayName+': modeled goals '+m.awayXg.toFixed(2)+'–'+m.homeXg.toFixed(2)+'. Last five goals scored/allowed: '+soccerModel.awayRecent.toFixed(1)+'/'+soccerModel.awayAllowed.toFixed(1)+' vs '+soccerModel.homeRecent.toFixed(1)+'/'+soccerModel.homeAllowed.toFixed(1)+'. Opponent-adjusted attack and bounded defense; domestic and tournament form, opponent strength and fixture congestion when supported; draw correction and evidence-gated rest; '+(layer2.factors.length?layer2.factors.map(f=>f.type+': '+f.note).join('; '):'no verified formation, pressing or lineup adjustment')+'.';
     p.risk='Draw model '+Math.round(m.draw*100)+'%; adverse-goal scenario '+Math.round(m.sensitivityFloor*100)+'% (uncalibrated).';
     const source=window.CurrentscySoccerEvidence,ev=window.CURRENTSCY_SOCCER_EVIDENCE?.[String(g.id)];
-    if(source?.validEvidence(g,ev,Date.now())){const q=source.compare(p,ev);if(q&&Date.now()-Date.parse(ev.market.observedAt)<=30*60000)p.marketComparison={...q,corroborated:source.corroboration(p,ev),observedAt:ev.market.observedAt,eventTicker:ev.market.eventTicker};p.soccerEvidence={observedAt:ev.observedAt,history:ev.history,coverage:ev.coverage||null,lineupsReported:!!(ev.lineups?.away&&ev.lineups?.home),tactical:ev.tactical||null};}
+    if(source?.validEvidence(g,ev,Date.now())){const q=source.compare(p,ev);if(q&&Date.now()-Date.parse(ev.market.observedAt)<=30*60000)p.marketComparison={...q,corroborated:source.corroboration(p,ev),observedAt:ev.market.observedAt,eventTicker:ev.market.eventTicker};p.soccerEvidence={observedAt:ev.observedAt,history:ev.history,coverage:ev.coverage||null,lineupsReported:!!(ev.lineups?.away&&ev.lineups?.home),tactical:ev.tactical||null,playerProfiles:ev.playerProfiles||null};}
     if(p.marketComparison){const q=p.marketComparison.market,marketSide=['away','home','draw'].sort((a,b)=>q[b]-q[a])[0];p.recoverySelection={version:'v4.6.13',eligible:marketSide===side||p.marketComparison.material&&p.marketComparison.corroborated===true,marketSide,reason:marketSide===side?'Market and model agree':'Independent corroboration required for market disagreement'};}else p.recoverySelection={version:'v4.6.13',eligible:true,marketSide:null,reason:'No verified market comparison; statistical quality gates still apply'};
+    if(p.soccerHybrid?.parts?.length)p.reason+=' Hybrid pilot: '+p.soccerHybrid.parts.map(x=>x.name+' '+Math.round(x.w*100)+'%').join(', ')+'.';
     p.method='Soccer context v2: bidirectional domestic and tournament form ±3%; combined rest and tournament workload ±2%; defense ±10%, continental league-strength bridge ±2%, low-score draw correction. Provisional, uncalibrated; missing context neutral. Tactical adjustments evidence-gated.';
     // Old league-specific learned policies remain archived; never apply a policy validated against a different baseline.
    }
@@ -883,7 +892,7 @@ function soccerAuditForGame(game){
 function soccerBoardNotice(){
  const b=publishedDailyBoards.get('soccer:'+soccerLeague);
  if(!b||b.day!==pacificDay(Date.now()))return 'Waiting for shared pregame selections.';
- return ['soccer-v4.2.11','soccer-v4.2.14','soccer-v4.2.14+bounded-rest-defense-v1','soccer-v4.6.10-context-v1','soccer-v4.6.11-context-v2'].includes(b.modelVersion)?'Current model · up to 5 qualified · min 65/100.':'Archived pre-upgrade picks · new quality rules apply to newly published boards.';
+ return ['soccer-v4.2.11','soccer-v4.2.14','soccer-v4.2.14+bounded-rest-defense-v1','soccer-v4.6.10-context-v1','soccer-v4.6.11-context-v2','soccer-v4.6.13.1-hybrid-v1'].includes(b.modelVersion)?'Current model · up to 5 qualified · min 65/100.':'Archived pre-upgrade picks · new quality rules apply to newly published boards.';
 }
 function pickAuditPanel(sport,gameId=null){
  if(sport!=='soccer')return legacyPickAuditPanel(sport,gameId);
@@ -1444,7 +1453,7 @@ async function loadPublishedDaily(){
  try{
   const b=await evidenceJSON('./research-ledger/daily/'+encodeURIComponent(scope.replace(':','-'))+'/'+day+'.json?minute='+Math.floor(Date.now()/60000));
   if(pacificDay(Date.now())!==day||b.day!==day||b.scope!==scope||!Array.isArray(b.entries)||b.entries.length>5||!Number.isFinite(Date.parse(b.observedAt))||Date.parse(b.observedAt)>Date.now()||!b.entries.every(e=>e.game&&String(e.game.id)===String(e.id)&&e.game.date===e.date&&dailyIdentity(e.game)===e.identity&&pacificDay(e.date)===day&&Number.isFinite(Date.parse(e.capturedAt))&&Date.parse(e.capturedAt)<=Date.now()&&Date.parse(e.capturedAt)<Date.parse(e.date)&&Number.isFinite(e.forecast?.rankScore)&&e.forecast.winner))return;
-  if(sport==='soccer'&&['soccer-v4.2.11','soccer-v4.2.14','soccer-v4.2.14+bounded-rest-defense-v1','soccer-v4.6.10-context-v1','soccer-v4.6.11-context-v2'].includes(b.modelVersion)&&!b.entries.every(e=>soccerQuality(e.game,e.forecast)&&(!e.venueIdentity||e.venueIdentity===soccerVenueIdentity(e.game))))return;
+  if(sport==='soccer'&&['soccer-v4.2.11','soccer-v4.2.14','soccer-v4.2.14+bounded-rest-defense-v1','soccer-v4.6.10-context-v1','soccer-v4.6.11-context-v2','soccer-v4.6.13.1-hybrid-v1'].includes(b.modelVersion)&&!b.entries.every(e=>soccerQuality(e.game,e.forecast)&&(!e.venueIdentity||e.venueIdentity===soccerVenueIdentity(e.game))))return;
    if(!b.entries.length&&sport!=='soccer')return;publishedDailyBoards.set(scope,b);request.retryAt=b.entries.length?Infinity:Date.now()+120000;
   if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Top Winners'&&(sport!=='soccer'||scope==='soccer:'+soccerLeague))render();
  }catch(_){}finally{request.busy=false}
