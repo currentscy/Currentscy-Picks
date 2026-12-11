@@ -50,7 +50,7 @@ async function providerReadiness(season,now=Date.now(),fetcher=fetch){
 async function main(){
  const now=Date.now(),old=load(),age=now-ts(old.generatedAt);
  const routeConfigured=!!(process.env.NFL_FULL_ROUTE_EXPORT||process.env.NFL_FULL_ROUTE_URL&&process.env.NFL_FULL_ROUTE_TOKEN);
- if(old.researchRevision==='phase8-score-context-v1'&&old.routeConfigured===routeConfigured&&age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
+ if(old.researchRevision==='football-charting-v2'&&old.routeConfigured===routeConfigured&&age>=0&&age<6*3600000&&Object.values(old.games||{}).some(e=>ts(e.kickoff)>now)){console.log('NFL research refresh: current cache within six hours');return}
  const season=new Date(now).getUTCFullYear()-(new Date(now).getUTCMonth()<6?1:0);
  const upcoming=new Map();
  const days=Array.from({length:9},(_,i)=>ymd(now+i*86400000));
@@ -97,7 +97,7 @@ async function main(){
  if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
  if(!coachingTeams)console.warn('Phase 8 coaching evidence unavailable; no coaching effects emitted');
  const multiProviderReadiness=await providerReadiness(season);
- const report={multiProviderReadiness,schemaVersion:1,researchRevision:'phase8-score-context-v1',routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const report={multiProviderReadiness,schemaVersion:1,researchRevision:'football-charting-v2',routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
