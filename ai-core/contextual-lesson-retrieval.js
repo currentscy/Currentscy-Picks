@@ -50,5 +50,17 @@ function application(memory,p,now=Date.now(),packet=null){
  const x=eligible[0];
  return {...base,status:'shadow_candidate',shadow:{policy:'contextual-margin-shrink-5pct-v1',lessonId:x.lessonId,sourceDiagnosisId:x.sourceDiagnosisId,signalLabel:x.signalLabel,signalOrigin:x.signalOrigin,baselineExpected:[a,h],candidateExpected:candidate,baselineWinnerId:p.winnerId,candidateWinnerId:candidate[0]>candidate[1]?away.id:home.id,awayId:away.id,homeId:home.id,marginShrink:.05,perSideCap:cap,rankScoreUnchanged:true,calibrated:false,active:false}};
 }
-return {VERSION,APPLICATION_VERSION,target,retrieve,application};
+const PRODUCTION_VERSION='stage2-phase6-v1';
+function activate(p,t,a,policy,now=Date.now()){
+ const s=a?.shadow,at=ts(policy?.generatedAt),expiry=ts(policy?.expiresAt),kick=ts(t?.kickoff);
+ if(!p||!t||!s||!['nba','ncaab','nhl','mlb'].includes(t.scope)||p.productionLearning?.chosen==='candidate'||p.ncaaOffense||p.scoreIntegrity||p.soccerIntelligence||p.scoreChallenger||p.scoreChallenger453||p.scorePilot||!finite(kick)||now>=kick||policy?.version!==PRODUCTION_VERSION||!finite(at)||at>now||!finite(expiry)||expiry!==at+48*3600000||now>=expiry)return p;
+ const entry=policy.entries?.[[t.scope,t.modelVersion,s.lessonId].join('|')],valid=m=>m&&Number.isInteger(m.n)&&m.n>=20&&finite(m.relativeImprovement)&&m.relativeImprovement>=.02&&finite(m.baselineMarginMAE)&&finite(m.candidateMarginMAE)&&m.candidateMarginMAE<=m.baselineMarginMAE+1e-9&&Number.isInteger(m.wins)&&Number.isInteger(m.losses)&&m.wins>m.losses&&finite(m.baselineRoundedMAE)&&finite(m.candidateRoundedMAE)&&m.candidateRoundedMAE<=m.baselineRoundedMAE+1e-9;
+ if(entry?.state!=='active_score_only'||entry.policy!==s.policy||entry.scoreOnly!==true||entry.scope!==t.scope||entry.modelVersion!==t.modelVersion||entry.lessonId!==s.lessonId||entry.sourceMissFixtures<5||entry.unverified!==0||!valid(entry.training)||!valid(entry.holdout)||!finite(ts(entry.validationEndedAt))||ts(entry.validationEndedAt)>at||!entry.monitoring||entry.monitoring.n>=10&&(entry.monitoring.relativeImprovement<0||entry.monitoring.candidateMarginMAE>entry.monitoring.baselineMarginMAE+1e-9||entry.monitoring.candidateRoundedMAE>entry.monitoring.baselineRoundedMAE+1e-9))return p;
+ if(s.baselineExpected[0]!==p.awayScore||s.baselineExpected[1]!==p.homeScore)return p;
+ const [away,home]=s.candidateExpected.map(Math.round),winner=away>home?s.awayId:home>away?s.homeId:null;
+ if(winner!==t.winnerId)return p;
+ const trace={version:PRODUCTION_VERSION,policy:s.policy,lessonId:s.lessonId,scope:t.scope,modelVersion:t.modelVersion,gameId:t.gameId,kickoff:t.kickoff,appliedAt:new Date(now).toISOString(),policyGeneratedAt:policy.generatedAt,validationEndedAt:entry.validationEndedAt,awayId:s.awayId,homeId:s.homeId,baselineExpected:s.baselineExpected,candidateExpected:s.candidateExpected,rankScoreUnchanged:true,productionChanged:away!==p.awayScore||home!==p.homeScore,expectedScoreChanged:true};
+ return {...p,awayScore:away,homeScore:home,expectedAwayScore:s.candidateExpected[0],expectedHomeScore:s.candidateExpected[1],margin:Math.abs(away-home),contextualProduction:trace};
+}
+return {VERSION,APPLICATION_VERSION,PRODUCTION_VERSION,target,retrieve,application,activate};
 });
