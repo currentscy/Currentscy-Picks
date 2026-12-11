@@ -1,18 +1,21 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T08:35:13.376Z",
+  "generatedAt": "2026-12-11T08:36:05.008Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2
+    "Gemini": 2,
+    "Groq": 2
   },
-  "providerCooldowns": {},
+  "providerCooldowns": {
+    "Gemini": "2026-12-11T08:41:02.170Z"
+  },
   "eligibleGames": 48,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -3035,18 +3038,18 @@
       "kickoff": "2026-12-13T01:00:00.000Z",
       "sport": "nba",
       "hash": "6996ead07f42425fec99",
-      "reviewedAt": "2026-12-11T08:35:08.224Z",
+      "reviewedAt": "2026-12-11T08:36:00.841Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Golden State Warriors hold a conditional advantage according to the numerical model baseline projection.",
-        "what": "The numerical baseline projects an away score of 116 and a home score of 112, reflecting defensive sensitivity where the away team allows 115.125 and the home team allows 121.375 points per game over their respective 8-game samples.",
-        "where": "Golden State Warriors score 111.5 points per game against Cleveland Cavaliers defense allowing 121.375 points per game, while Cleveland Cavaliers score 109.25 points per game against Golden State Warriors defense allowing 115.125 points per game.",
-        "when": "Game kickoff is scheduled for 2026-12-13T01:00:00.000Z; quarter or half and possession timing specifics are unavailable from scoreboard data.",
-        "why": "The projection aligns with observed scoring averages where both teams allow more points per game than they score, favoring the team with the higher baseline scoring rate and more favorable defensive matchup comparison.",
-        "risks": "Scoreboard data has a single source and does not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+        "who": "Golden State Warriors hold a conditional numerical model advantage",
+        "what": "The numerical baseline projects Golden State Warriors to score 116 points and Cleveland Cavaliers to score 112 points, with defensive projections aligned at 116 and 112 respectively",
+        "where": "Golden State Warriors average 111.5 points scored and 115.125 allowed over 8 games, while Cleveland Cavaliers average 109.25 points scored and 121.375 allowed over 8 games",
+        "when": "Game kickoff is scheduled for 2026-12-13T01:00:00.000Z; quarter/half and possession timing unavailable",
+        "why": "The projection reflects recent scoring averages where Golden State scores 111.5 against an opponent allowing 121.375 (Cleveland), and Cleveland scores 109.25 against an opponent allowing 115.125 (Golden State)",
+        "risks": "Single-source data limitation and lack of verified observations may skew scoring baseline expectations",
+        "missing": "unverified injuries, lineups, individual matchups and independent source"
       },
       "evidence": {
         "sport": "nba",
@@ -4199,19 +4202,10 @@
       "kickoff": "2026-12-14T02:07:00.000Z",
       "sport": "soccer-mexico",
       "hash": "30a74ea11866cb919eaf",
-      "reviewedAt": "2026-12-11T08:35:13.376Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Cruz Azul or Guadalajara conditionally",
-        "what": "The projection models equal scoring outcomes with awayScore 1 and homeScore 1, alongside balanced defensive metrics of 1 for both sides.",
-        "where": "Cruz Azul averages 2 goals scored and 1.125 goals allowed per game, facing Guadalajara who allows 0.75 goals and scores 1.25 per game.",
-        "when": "Kickoff is scheduled for 2026-12-14T02:07:00.000Z; specific possession timing within halves is unavailable.",
-        "why": "Observed scoring history shows Cruz Azul averaging 2 goals per game against opponents who allow 1.125, while Guadalajara scores 1.25 against defenses allowing 0.75.",
-        "risks": "Single-source data dependency with no independent verification of observations.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
+      "reviewedAt": "2026-12-11T08:36:05.007Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
       "evidence": {
         "sport": "soccer-mexico",
         "gameId": "401938872",
