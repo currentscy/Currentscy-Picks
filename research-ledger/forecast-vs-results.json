@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T00:30:29.212209+00:00",
+  "generatedAt": "2026-12-11T02:19:27.387602+00:00",
   "totalForecastsWithFixtures": 324,
-  "scored": 244,
+  "scored": 245,
   "games": [
     {
       "gameKey": "nhl:401892925",
@@ -519,7 +519,7 @@
       "sport": "nhl",
       "home": "Seattle Kraken",
       "away": "Washington Capitals",
-      "scheduledStart": "2026-12-11T02:30Z",
+      "scheduledStart": "2026-12-11T02:50Z",
       "predictedAt": "2026-12-07T00:13:50.035660+00:00",
       "predictedWinner": "Seattle Kraken",
       "predictedWinnerProbability": 0.5059,
@@ -781,8 +781,15 @@
       "homeWinProbability": 0.6119533680172401,
       "modelVersion": "nba-record-home-v1",
       "captureMethod": "GitHub Actions server-side using exact NBA website shared model",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "93",
+        "awayScore": "110",
+        "homeWon": false,
+        "verifiedAt": "2026-12-11T02:19:12.848Z",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100",
+        "brier": 0.374487
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nba:401937109",
