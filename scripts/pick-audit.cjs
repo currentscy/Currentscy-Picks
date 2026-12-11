@@ -45,7 +45,7 @@ function teamBoard(scope,b,forecasts={},games=[]){
 function nflTacticalCaptures(forecasts,games,now=Date.now()){
  const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.scoreIntegrity?.hybrid;
  if(q?.policy!=='nfl-hybrid-team-v1'||q.jointRemovalPolicy!=='nfl-fixed-family-replay-v1'||!Array.isArray(q.jointRemovals)||!q.jointRemovals.length||q.combined?.away!==p.awayScore||q.combined?.home!==p.homeScore||!finite(stamp(g.date))||now>=stamp(g.date))continue;
- const r=makeRecord('nfl',g,p,now,'tactical_trial',null,q.jointRemovalPolicy+'|'+dateKey(g.date));if(r)rows.push(r);
+ const r=makeRecord('nfl',g,p,now,'tactical_trial',null,q.jointRemovalPolicy+'|'+(q.tripleRemovalPolicy&&q.tripleRemovals?.length?q.tripleRemovalPolicy+'|':'')+dateKey(g.date));if(r)rows.push(r);
  }return rows;
 }
 function ncaaTacticalCaptures(forecasts,games,now=Date.now()){
@@ -54,7 +54,7 @@ function ncaaTacticalCaptures(forecasts,games,now=Date.now()){
  // the scoring formula is unchanged. Stable keys avoid hourly duplicate captures.
  const used=Object.entries(q.weightTrace?.used||{}).filter(([,v])=>v.scoreChanged===true).sort(([a],[b])=>a.localeCompare(b)).map(([k,v])=>[k,v.weight,v.games,v.sourcePredictionId,v.sourcePredictionHash,v.latestResultAt]);
  const feedbackKey=used.length?'feedback-'+crypto.createHash('sha256').update(JSON.stringify(used)).digest('hex').slice(0,16)+'|':'';
- const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+(q.scoringRevision?q.scoringRevision+'|':'')+(q.jointRemovalPolicy?q.jointRemovalPolicy+'|':'')+feedbackKey+dateKey(g.date));if(r)rows.push(r);}
+ const r=makeRecord('ncaa',g,p,q.capturedAt,'tactical_trial',null,p.modelVersion+'|'+(q.scoringRevision?q.scoringRevision+'|':'')+(q.jointRemovalPolicy?q.jointRemovalPolicy+'|':'')+(q.tripleRemovalPolicy&&q.tripleRemovals?.length?q.tripleRemovalPolicy+'|':'')+feedbackKey+dateKey(g.date));if(r)rows.push(r);}
  return rows;
 }
 function tennisRecord(p,rank=null,day=null,boardAt=null){
