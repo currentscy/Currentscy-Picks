@@ -16,22 +16,35 @@ export function validFixtures(rows,now){
 }
 function unique(rows,key){const m=new Map();for(const r of rows){const k=key(r);if(k)m.set(k,m.has(k)?null:r);}return m;}
 function fresh(row,now,kick,max){const at=ts(row?.updated_at);return finite(at)&&at<=now&&at<kick&&now-at<=max;}
-const rowTeam=r=>abbr(String(r?.team??r?.team_abbr??r?.team_abbreviation??'').toUpperCase()),rowName=r=>normal(r?.player_name),rowPos=r=>pos(r?.position);
+// Provider ranks can be serialized as numeric strings. Explicit position aliases
+// retain a distinction between depth-slot rank and broad position-group rank.
+const rank=x=>typeof x==='number'&&Number.isInteger(x)&&x>=1&&x<=4?x:typeof x==='string'&&/^[1-4]$/.test(x.trim())?Number(x):null;
+const role=x=>{const k=String(x??'').toUpperCase().replace(/[^A-Z0-9]/g,'');return ({QUARTERBACK:'QB',RUNNINGBACK:'RB',HALFBACK:'RB',HB:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',FULLBACK:'FB',LEFTWIDERECEIVER:'WR',RIGHTWIDERECEIVER:'WR',SLOTRECEIVER:'WR',LWR:'WR',RWR:'WR',SLWR:'WR',SWR:'WR',WR1:'WR',WR2:'WR',WR3:'WR'})[k]||k;};
+const providerId=x=>typeof x==='number'&&Number.isSafeInteger(x)&&x>0?String(x):typeof x==='string'&&/^\d{1,16}$/.test(x)?x:null;
+const rowTeam=r=>abbr(String(r?.team??r?.team_abbr??r?.team_abbreviation??'').toUpperCase()),rowName=r=>normal(r?.player_name),rowPos=r=>role(r?.position);
 export function derive(fixtures,{games=[],rosters=[],depth=[],injuries=[]},season,now){
  const gi=unique(games.filter(r=>Number(r.season)===season&&r.game_type==='REG'&&date(r.game_date)&&typeof r.game_id==='string'&&teams.has(abbr(r.away_team))&&teams.has(abbr(r.home_team))),r=>[r.game_date,abbr(r.away_team),abbr(r.home_team)].join('|'));
- const d=unique(depth.filter(r=>fresh(r,now,Infinity,36*3600000)&&Number.isInteger(r.depth)&&r.depth>=1&&r.depth<=4&&rowName(r)&&teams.has(rowTeam(r))),r=>[rowTeam(r),rowName(r),rowPos(r)].join('|'));
- const inj=unique(injuries.filter(r=>fresh(r,now,Infinity,6*3600000)&&rowName(r)&&teams.has(rowTeam(r))&&risk(r.status)),r=>[rowTeam(r),rowName(r)].join('|'));
+ const d=unique(depth.filter(r=>fresh(r,now,Infinity,36*3600000)&&rank(r.depth)!==null&&rowName(r)&&teams.has(rowTeam(r))),r=>[rowTeam(r),rowName(r),rowPos(r)].join('|'));
+ const inj=unique(injuries.filter(r=>fresh(r,now,Infinity,6*3600000)&&rowName(r)&&teams.has(rowTeam(r))&&providerId(r.player_id)&&risk(r.status)),r=>[rowTeam(r),rowName(r),providerId(r.player_id)].join('|'));
+ const depthNames=unique(depth.filter(r=>fresh(r,now,Infinity,36*3600000)&&rowName(r)&&teams.has(rowTeam(r))&&providerId(r.player_id)),r=>[rowTeam(r),rowName(r)].join('|'));
  const roster=unique(rosters.filter(r=>Number(r.season)===season&&rowName(r)&&teams.has(rowTeam(r))),r=>[rowTeam(r),rowName(r),rowPos(r)].join('|'));
  const out={};for(const g of fixtures){const kickoff=ts(g.kickoff),sides={};
   for(const side of ['away','home']){
-   let matched=0,conflicts=0,depthMatched=0,depthDisputed=0,rosterMatched=0;const risky=[];
+   let matched=0,conflicts=0,depthMatched=0,depthDisputed=0,rosterMatched=0,depthIdentityMatched=0,injuryIdentityMatched=0;const risky=[];
    for(const h of unique(g.history[side],x=>x.id).values()){if(!h)continue;const r=gi.get([h.day,abbr(h.away),abbr(h.home)].join('|'));if(!r||![r.away_score,r.home_score].every(Number.isInteger))continue;if(r.away_score===h.awayScore&&r.home_score===h.homeScore)matched++;else conflicts++;}
-   const byName=unique(g.players[side],x=>normal(x.name));for(const p of byName.values()){if(!p)continue;const k=[abbr(g[side]),normal(p.name),pos(p.pos)].join('|'),chart=d.get(k),rr=roster.get(k);if(rr)rosterMatched++;
+   const byName=unique(g.players[side],x=>normal(x.name));for(const p of byName.values()){if(!p)continue;const nameKey=[abbr(g[side]),normal(p.name)].join('|'),k=[nameKey,role(p.pos)].join('|'),chart=d.get(k),rr=roster.get(k);if(rr)rosterMatched++;
+    // Use the existing exact position/name/team join for depth; a roster-confirmed
+    // unique Statyx identity can additionally support an injury join when rank is unavailable.
+    const bridge=chart|| (rr?depthNames.get(nameKey):null);
+    if(bridge&&providerId(bridge.player_id)&&fresh(bridge,now,kickoff,36*3600000)&&rowPos(bridge)===role(p.pos)){
+     depthIdentityMatched++;
+     const i=inj.get([nameKey,providerId(bridge.player_id)].join('|'));if(i&&fresh(i,now,kickoff,6*3600000)){injuryIdentityMatched++;if(p.rank===1)risky.push(p.id);}
+    }
     if(!chart||!fresh(chart,now,kickoff,36*3600000))continue;
-    if(chart.depth===p.rank)depthMatched++;else depthDisputed++;
-    const i=inj.get([abbr(g[side]),normal(p.name)].join('|'));if(i&&fresh(i,now,kickoff,6*3600000)&&String(i.player_id)===String(chart.player_id)&&i.player_id!=null&&chart.player_id!=null&&p.rank===1)risky.push(p.id);
+    // WR alignment-slot ranks aren't necessarily comparable to ESPN WR group ranks.
+    if(rank(chart.depth)===p.rank)depthMatched++;else if(role(p.pos)!=='WR')depthDisputed++;
    }
-   sides[side]={matchedFinals:matched,conflictingFinals:conflicts,depthMatched,depthDisputed,rosterMatched,riskyStarterIds:[...new Set(risky)]};
+   sides[side]={matchedFinals:matched,conflictingFinals:conflicts,depthMatched,depthDisputed,rosterMatched,depthIdentityMatched,injuryIdentityMatched,riskyStarterIds:[...new Set(risky)]};
   }
   out[g.gameId]={gameId:g.gameId,kickoff:g.kickoff,awayId:g.awayId,homeId:g.homeId,observedAt:new Date(now).toISOString(),sides};
  }return out;
@@ -71,8 +84,8 @@ export async function collectV47(env,fixtures,{fetcher=outboundFetch,now=Date.no
  const raw={...big,...stat},rows=Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,v.rows]));
  const games=derive(fixtures,rows,season,now);
  // Aggregate schema coverage only; no player names, source records, or keys.
- const schema={gameSeason:rows.games.filter(x=>Number(x.season)===season).length,gameIdentity:rows.games.filter(x=>date(x.game_date)&&teams.has(abbr(x.away_team))&&teams.has(abbr(x.home_team))).length,rosterIdentity:rows.rosters.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,depthIdentity:rows.depth.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,depthFresh:rows.depth.filter(x=>fresh(x,now,Infinity,36*3600000)).length,injuryIdentity:rows.injuries.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,historyInputs:fixtures.reduce((n,g)=>n+g.history.away.length+g.history.home.length,0),playerInputs:fixtures.reduce((n,g)=>n+g.players.away.length+g.players.home.length,0)};
- return {version:'football-hybrid-v4.7',collectionRevision:'paged-v2',season,generatedAt:new Date(now).toISOString(),checks:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,{state:v.state,records:v.rows.length,pages:v.pages,complete:v.complete}])),schema,games};
+ const schema={gameSeason:rows.games.filter(x=>Number(x.season)===season).length,gameIdentity:rows.games.filter(x=>date(x.game_date)&&teams.has(abbr(x.away_team))&&teams.has(abbr(x.home_team))).length,rosterIdentity:rows.rosters.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,depthIdentity:rows.depth.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,depthFresh:rows.depth.filter(x=>fresh(x,now,Infinity,36*3600000)).length,depthRankValid:rows.depth.filter(x=>rank(x.depth)!==null).length,depthRankNumericString:rows.depth.filter(x=>typeof x.depth==='string'&&rank(x.depth)!==null).length,depthPlayerIdValid:rows.depth.filter(x=>providerId(x.player_id)).length,depthPositionValid:rows.depth.filter(x=>['QB','RB','FB','WR','TE'].includes(rowPos(x))).length,injuryPlayerIdValid:rows.injuries.filter(x=>providerId(x.player_id)).length,injuryFresh:rows.injuries.filter(x=>fresh(x,now,Infinity,6*3600000)).length,injuryRiskStatus:rows.injuries.filter(x=>risk(x.status)).length,injuryIdentity:rows.injuries.filter(x=>rowName(x)&&teams.has(rowTeam(x))).length,historyInputs:fixtures.reduce((n,g)=>n+g.history.away.length+g.history.home.length,0),playerInputs:fixtures.reduce((n,g)=>n+g.players.away.length+g.players.home.length,0)};
+ return {version:'football-hybrid-v4.7',collectionRevision:'identity-v3',season,generatedAt:new Date(now).toISOString(),checks:Object.fromEntries(Object.entries(raw).map(([k,v])=>[k,{state:v.state,records:v.rows.length,pages:v.pages,complete:v.complete}])),schema,games};
 }
 export async function v47Response(req,env){const token=env.NFL_DIAGNOSTIC_TOKEN,auth=req.headers.get('Authorization')||'',expected='Bearer '+(token||'');let diff=auth.length^expected.length;if(auth.length===expected.length)for(let i=0;i<auth.length;i++)diff|=auth.charCodeAt(i)^expected.charCodeAt(i);
  const reply=(x,status)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
