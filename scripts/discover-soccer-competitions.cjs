@@ -1,0 +1,39 @@
+/* Read-only discovery and fixture cache; one shared GitHub collection, no Cloudflare writes. */
+const fs=require('node:fs'),path=require('node:path'),R=require('../soccer-competition-registry.js'),W=require('../weekly-picks.js');
+const K='https://external-api.kalshi.com/trade-api/v2/',E='https://site.api.espn.com/apis/site/v2/sports/soccer';
+const output=path.join(__dirname,'../research-ledger/soccer-registry/latest.json');
+async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+function leagueIdentity(l,c){return l?.slug===c.id&&[l.name,l.abbreviation,l.shortName].some(n=>[c.label,...c.aliases].map(R.norm).includes(R.norm(n)))}
+function fixtures(data,c,start,now){
+ if(!Array.isArray(data.events)||data.events.length>=500||!data.leagues?.some(l=>leagueIdentity(l,c)))throw Error('Competition identity or schedule unavailable');
+ const rows=new Map();
+ for(const e of data.events){
+  const t=Date.parse(e.date),pd=W.pacificDate(t),cs=e.competitions?.[0]?.competitors,st=e.status?.type;
+  if(!e.id||!Number.isFinite(t)||pd<start||pd>=start+14*86400000||!Array.isArray(cs)||cs.length!==2||!['away','home'].every(k=>cs.filter(x=>x.homeAway===k&&x.team?.id).length===1)||String(cs[0].team.id)===String(cs[1].team.id))continue;
+  if(/cancel|postpon|abandon|suspend|forfeit|walkover/i.test(st?.description||''))continue;
+  const id=String(e.id),game={id,date:e.date,name:e.name,status:st?.description||'Scheduled',statusState:st?.state||null,completed:st?.completed===true,competitors:cs,sportsbookOdds:e.competitions[0].odds||[],sportsbookObservedAt:new Date(now).toISOString()};
+  rows.set(id,{id,date:e.date,league:c.id,game});
+ }
+ return [...rows.values()];
+}
+async function main(){
+ const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
+ const series=await json(K+'series?category=Sports&tags=Soccer');if(!Array.isArray(series.series)||!series.series.length)throw Error('Empty Kalshi catalog');
+ const {mapped,unmapped}=R.crosswalk(series.series),competitions=[],failed=[];
+ const candidates=R.candidates.filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
+ for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
+  try{const data=await json(E+'/'+c.id+'/scoreboard?dates='+date(0)+'-'+date(14)+'&limit=500');const games=fixtures(data,c,start,now);competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],games})}
+  catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
+ }));
+ if(!competitions.length)throw Error('No verified competition schedules; preserve previous snapshot');
+ const today=competitions.filter(c=>c.games.some(e=>W.pacificDate(Date.parse(e.date))===start)).map(c=>c.id);
+ const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,seriesCount:series.series.length,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,today};
+ if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
+ fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
+ // Keep existing nine daily publishers while adding only verified leagues with fixtures today.
+ const scopes=['nfl','nba','ncaab','nhl','mlb','ufc',...[...new Set([...R.legacy,...today])].map(x=>'soccer:'+x)];
+ if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'scopes='+JSON.stringify(scopes)+'\n');
+ console.log(JSON.stringify({candidates:R.candidates.length,verified:competitions.length,failed:failed.length,unmapped:unmapped.length,today:today.length}));
+}
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
+module.exports={leagueIdentity,fixtures};
