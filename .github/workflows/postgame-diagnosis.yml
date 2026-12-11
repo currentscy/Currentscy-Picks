@@ -10,6 +10,12 @@ on:
       - 'scripts/contextual-metric-map.cjs'
       - 'scripts/contextual-feature-validation.cjs'
       - 'scripts/contextual-contribution.cjs'
+      - 'scripts/native-ablation.cjs'
+      - 'ai-core/production-learning.js'
+      - 'ai-core/soccer-context.js'
+      - 'ai-core/ufc.js'
+      - 'ai-core/ufc-career.js'
+      - 'ai-core/tennis.js'
       - 'scripts/settle-pick-audit.cjs'
       - 'ai-core/contextual-lesson-retrieval.js'
       - 'scripts/diagnose-postgames.cjs'
@@ -40,7 +46,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --check scripts/diagnose-postgames.cjs && node --check postgame-diagnosis-ui.js
-      - run: node --test scripts/postgame-diagnosis.test.cjs scripts/postgame-learning.test.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs scripts/test_game_tabs.cjs
+      - run: node --test scripts/postgame-diagnosis.test.cjs scripts/postgame-learning.test.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs scripts/test_game_tabs.cjs scripts/production-learning.test.cjs ai-core/soccer-context.test.cjs ai-core/tennis.test.cjs ai-core/ufc.test.cjs ai-core/ufc-career.test.cjs ai-core/tennis-factor-learning.test.cjs ai-core/ufc-factor-learning.test.cjs
       - run: node scripts/diagnose-postgames.cjs
         env:
           DIAGNOSIS_RECOVERY: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
