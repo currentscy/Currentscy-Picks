@@ -27,4 +27,18 @@ function report(rows,now=Date.now()){
  for(const z of Object.values(benchmark)){z.overallBrier/=z.n;z.surfaceBlendBrier/=z.n}
  return {schemaVersion:1,source:SOURCE,license:'CC BY 4.0',observedAt:new Date(now).toISOString(),sourceRows:rows.length,usableRows:data.length,conflictingIds:bad.size,coverage,benchmark,method:'Native source IDs; fixed Elo vs 50/50 overall and surface Elo; 48h embargo; 2021–2023 warmup, 2024 onward chronological evaluation; matched sample; no odds; not the live model',productionChanged:false}
 }
-module.exports={report};
+// Research refreshes are deliberately infrequent; the regular forecast collector
+// uses only recent source files. The output of research is an aggregate, never raw matches.
+function researchPlan(prior,now=Date.now()){
+ const year=new Date(now).getUTCFullYear(),at=Date.parse(prior?.observedAt);
+ const usable=prior?.schemaVersion===1&&prior.source===SOURCE&&Number.isFinite(prior.usableRows)&&prior.usableRows>0&&Object.keys(prior.benchmark||{}).length>0&&Number.isFinite(at)&&at<=now&&now-at<30*DAY;
+ const liveYears=[year,year-1,year-2].filter(y=>y>=2021);
+ return {fullResearch:!usable,liveYears,years:usable?liveYears:Array.from({length:Math.max(0,year-2021+1)},(_,i)=>year-i)};
+}
+function findings(audit){
+ const groups={};for(const [key,x] of Object.entries(audit?.benchmark||{})){const tour=key.split('|')[1];if(!['atp','wta'].includes(tour)||!Number.isFinite(x.n)||x.n<=0||![x.overallHits,x.surfaceBlendHits,x.overallBrier,x.surfaceBlendBrier].every(Number.isFinite))continue;
+ const z=groups[tour]??={n:0,overallHits:0,surfaceBlendHits:0,overallBrier:0,surfaceBlendBrier:0,seasons:0,allSeasonsImprove:true};z.n+=x.n;z.overallHits+=x.overallHits;z.surfaceBlendHits+=x.surfaceBlendHits;z.overallBrier+=x.n*x.overallBrier;z.surfaceBlendBrier+=x.n*x.surfaceBlendBrier;z.seasons++;z.allSeasonsImprove&&=x.surfaceBlendBrier<x.overallBrier&&x.surfaceBlendHits>=x.overallHits;}
+ for(const z of Object.values(groups)){z.overallBrier/=z.n;z.surfaceBlendBrier/=z.n;z.decision=z.seasons>=2&&z.allSeasonsImprove?'candidate-for-live-model-validation':'retain-reference-no-promotion';}
+ return {schemaVersion:1,observedAt:audit?.observedAt,source:SOURCE,license:'CC BY 4.0',usableRows:audit?.usableRows,tours:groups,method:'Source-only matched chronological benchmark; not proof of live-model improvement',productionChanged:false};
+}
+module.exports={report,researchPlan,findings};
