@@ -14,9 +14,10 @@ function distribution(a,h,draw=1,omitDraw=false){
 function validInput(x){return !!x&&[x.away,x.home].every(a=>Array.isArray(a)&&a.length===9&&a.every(v=>finite(v)&&v>0))&&[x.layerAway,x.layerHome].every(v=>finite(v)&&Math.abs(v)<=2)&&[x.domesticAway,x.domesticHome,x.leagueEdge].every(v=>finite(v)&&Math.abs(v)<=.03)&&[x.tournamentAway??0,x.tournamentHome??0].every(v=>finite(v)&&Math.abs(v)<=.03)&&[x.loadAway??0,x.loadHome??0].every(v=>finite(v)&&v>=-.015&&v<=0)&&typeof x.restVerified==='boolean'}
 function predict(x,override={},omit=null){
  if(!validInput(x))return null;
- const w=Object.fromEntries(Object.entries(weights).map(([k,v])=>[k,k===omit?0:cap(finite(override[k])?override[k]:v,v*.95,v*1.05)]));
+ const omitted=k=>Array.isArray(omit)?omit.includes(k):omit===k;
+ const w=Object.fromEntries(Object.entries(weights).map(([k,v])=>[k,omitted(k)?0:cap(finite(override[k])?override[k]:v,v*.95,v*1.05)]));
  const goal=(t,layer,form,bridge,tournament=0,load=0)=>{const attack=cap(1+w.attack*(t[1]-1),.4,2.4),def=cap(1+w.defense*(t[2]*t[6]*t[7]-1),.90,1.10),trend=cap(1+w.form*(t[4]-1),.85,1.15),venue=cap(1+w.venue*(t[3]*t[5]-1),.75,1.25),rest=x.restVerified?cap(1+w.rest*(t[8]-1),.98,1.02):1;return cap(cap(t[0]*attack*def*trend*venue*cap(rest*(1+cap(load*w.tournamentLoad,-.015,0)),.98,1.02)*(1+cap(form*w.domesticForm+tournament*w.tournamentForm,-.03,.03))*(1+cap(bridge*w.leagueStrength,-.02,.02)),.15,4.8)+layer,.15,4.8)};
- const awayXg=goal(x.away,x.layerAway,x.domesticAway,x.leagueEdge,x.tournamentAway,x.loadAway),homeXg=goal(x.home,x.layerHome,x.domesticHome,-x.leagueEdge,x.tournamentHome,x.loadHome),o=distribution(awayXg,homeXg,w.draw,omit==='draw'),stress=distribution(cap(awayXg+(o.side==='away'?-.2:.2),.15,4.8),cap(homeXg+(o.side==='home'?-.2:.2),.15,4.8),w.draw,omit==='draw');
+ const awayXg=goal(x.away,x.layerAway,x.domesticAway,x.leagueEdge,x.tournamentAway,x.loadAway),homeXg=goal(x.home,x.layerHome,x.domesticHome,-x.leagueEdge,x.tournamentHome,x.loadHome),o=distribution(awayXg,homeXg,w.draw,omitted('draw')),stress=distribution(cap(awayXg+(o.side==='away'?-.2:.2),.15,4.8),cap(homeXg+(o.side==='home'?-.2:.2),.15,4.8),w.draw,omitted('draw'));
  return {...o,awayXg,homeXg,rankScore:o[o.side],sensitivityFloor:stress[o.side],weights:w};
 }
 const domesticPath=p=>/^soccer\/[a-z]{3}\.\d+$/.test(p||'');
