@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-10T22:41:18.038Z",
+  "generatedAt": "2026-12-11T00:30:35.687Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 13,
@@ -277,21 +277,25 @@
     }
   },
   "teamCoverage": {
-    "uniqueTeams": 30,
+    "uniqueTeams": 28,
     "expected": 32,
     "missingTeamIds": [
       "6",
+      "16",
+      "17",
       "22"
     ],
-    "snapshotFixtures": 16,
-    "observedAt": "2026-12-10T17:28:00.184261+00:00",
+    "snapshotFixtures": 15,
+    "observedAt": "2026-12-11T00:30:30.484985+00:00",
     "scope": "rolling tactical fixture snapshot, not all-team browser acceptance"
   },
   "providers": {
     "fullRoute": "not_configured",
     "currentParticipation": "unavailable",
     "privateDiagnostics": {
-      "state": "not-reported"
+      "state": "unavailable",
+      "httpStatus": 401,
+      "modelEffects": "none"
     }
   },
   "crossEngine": {
