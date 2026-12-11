@@ -4,19 +4,19 @@ const VERSION='soccer-v4.6.11-context-v2',ADAPTER='soccer-context-v2',finite=Num
 const weights=Object.freeze({attack:.85,defense:.25,form:1,venue:1,rest:1,domesticForm:1,tournamentForm:1,tournamentLoad:1,leagueStrength:1,draw:1});
 const deps=()=>root.CurrentscyFactorPolicy||(typeof require==='function'?require('./factor-policy.js'):null);
 const side=o=>['home','away','draw'].sort((a,b)=>o[b]-o[a])[0];
-function distribution(a,h,draw=1){
- const poisson=x=>{const p=[Math.exp(-x)];for(let i=1;i<=16;i++)p.push(p[i-1]*x/i);return p},ap=poisson(a),hp=poisson(h),rho=-.04*cap(draw,.95,1.05);
+function distribution(a,h,draw=1,omitDraw=false){
+ const poisson=x=>{const p=[Math.exp(-x)];for(let i=1;i<=16;i++)p.push(p[i-1]*x/i);return p},ap=poisson(a),hp=poisson(h),rho=omitDraw?0:-.04*cap(draw,.95,1.05);
  const out={away:0,home:0,draw:0},cells=[];let total=0,mode=-1,modeAway=0,modeHome=0;
  for(let i=0;i<ap.length;i++)for(let j=0;j<hp.length;j++){let f=i===0&&j===0?1-a*h*rho:i===0&&j===1?1+a*rho:i===1&&j===0?1+h*rho:i===1&&j===1?1-rho:1;const p=ap[i]*hp[j]*Math.max(.01,f),s=i>j?'away':i<j?'home':'draw';out[s]+=p;total+=p;cells.push({i,j,p,s});if(p>mode){mode=p;modeAway=i;modeHome=j}}
  for(const k of Object.keys(out))out[k]/=total;const chosen=side(out),best=cells.filter(x=>x.s===chosen).sort((x,y)=>y.p-x.p)[0];
  return {...out,side:chosen,awayScore:best.i,homeScore:best.j,modeAway,modeHome};
 }
 function validInput(x){return !!x&&[x.away,x.home].every(a=>Array.isArray(a)&&a.length===9&&a.every(v=>finite(v)&&v>0))&&[x.layerAway,x.layerHome].every(v=>finite(v)&&Math.abs(v)<=2)&&[x.domesticAway,x.domesticHome,x.leagueEdge].every(v=>finite(v)&&Math.abs(v)<=.03)&&[x.tournamentAway??0,x.tournamentHome??0].every(v=>finite(v)&&Math.abs(v)<=.03)&&[x.loadAway??0,x.loadHome??0].every(v=>finite(v)&&v>=-.015&&v<=0)&&typeof x.restVerified==='boolean'}
-function predict(x,override={}){
+function predict(x,override={},omit=null){
  if(!validInput(x))return null;
- const w=Object.fromEntries(Object.entries(weights).map(([k,v])=>[k,cap(finite(override[k])?override[k]:v,v*.95,v*1.05)]));
+ const w=Object.fromEntries(Object.entries(weights).map(([k,v])=>[k,k===omit?0:cap(finite(override[k])?override[k]:v,v*.95,v*1.05)]));
  const goal=(t,layer,form,bridge,tournament=0,load=0)=>{const attack=cap(1+w.attack*(t[1]-1),.4,2.4),def=cap(1+w.defense*(t[2]*t[6]*t[7]-1),.90,1.10),trend=cap(1+w.form*(t[4]-1),.85,1.15),venue=cap(1+w.venue*(t[3]*t[5]-1),.75,1.25),rest=x.restVerified?cap(1+w.rest*(t[8]-1),.98,1.02):1;return cap(cap(t[0]*attack*def*trend*venue*cap(rest*(1+cap(load*w.tournamentLoad,-.015,0)),.98,1.02)*(1+cap(form*w.domesticForm+tournament*w.tournamentForm,-.03,.03))*(1+cap(bridge*w.leagueStrength,-.02,.02)),.15,4.8)+layer,.15,4.8)};
- const awayXg=goal(x.away,x.layerAway,x.domesticAway,x.leagueEdge,x.tournamentAway,x.loadAway),homeXg=goal(x.home,x.layerHome,x.domesticHome,-x.leagueEdge,x.tournamentHome,x.loadHome),o=distribution(awayXg,homeXg,w.draw),stress=distribution(cap(awayXg+(o.side==='away'?-.2:.2),.15,4.8),cap(homeXg+(o.side==='home'?-.2:.2),.15,4.8),w.draw);
+ const awayXg=goal(x.away,x.layerAway,x.domesticAway,x.leagueEdge,x.tournamentAway,x.loadAway),homeXg=goal(x.home,x.layerHome,x.domesticHome,-x.leagueEdge,x.tournamentHome,x.loadHome),o=distribution(awayXg,homeXg,w.draw,omit==='draw'),stress=distribution(cap(awayXg+(o.side==='away'?-.2:.2),.15,4.8),cap(homeXg+(o.side==='home'?-.2:.2),.15,4.8),w.draw,omit==='draw');
  return {...o,awayXg,homeXg,rankScore:o[o.side],sensitivityFloor:stress[o.side],weights:w};
 }
 const domesticPath=p=>/^soccer\/[a-z]{3}\.\d+$/.test(p||'');
@@ -82,5 +82,6 @@ function report(predictions,results,prior,now){
  if(hm.n===50){if(hm.delta>=.05&&hm.accuracyDelta>=0&&hm.drawDelta>=0&&hm.draws>=5&&hm.errorDelta<=0){v.state='active';v.activationId=ADAPTER+'|'+l+'|'+new Date(now).toISOString();v.activatedAt=new Date(now).toISOString();v.reason='Independent holdout passed'}else v.reason='Holdout failed; new evidence required'}profiles[l]=v;
  }return {schemaVersion:1,adapter:ADAPTER,generatedAt:new Date(now).toISOString(),profiles,note:'League-specific three-outcome Brier validation; no probability calibration claim.'};
 }
-const api={VERSION,ADAPTER,weights,distribution,predict,context,active,pairs,metrics,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerContext=api;
+function ablate(x,factor,override={}){return Object.hasOwn(weights,factor)?predict(x,override,factor):null;}
+const api={VERSION,ADAPTER,weights,distribution,predict,ablate,context,active,pairs,metrics,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerContext=api;
 })(typeof window!=='undefined'?window:globalThis);
