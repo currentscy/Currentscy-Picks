@@ -231,7 +231,8 @@ test('Phase 8 maps measurement aliases, keeps rates and totals separate and prio
  const packet=D.evidence(q,r,z),opts=D.optionsFor(packet,q,r);assert.ok(opts.some(x=>x.diagnostic?.key==='paired_domain_passing_yards_per_attempt'));assert.ok(!opts.some(x=>x.diagnostic?.key==='paired_domain_passing_yards'));
  const findings=D.deterministic(q,r,packet).slice(0,1),d=D.record(q,r,packet,{status:'reviewed',findings},now);assert.equal(d.attribution.eligibleForComparableTest,false);
  const prior=new globalThis.Map([[q.id,d]]),jobs=[{p:q,r}],queue=Q.featureReviewQueue(jobs,prior,{},now);assert.equal(E.opportunities(q,r,d).length,1);assert.equal(queue.length,1);
- assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{completed:true}},now).length,0);
+ assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{completed:true}},now).length,1);
+ assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{protocol:'explicit-v2',completed:true,checks:queue[0].keys.map(key=>({key,status:'insufficient_evidence'}))}},now).length,0);
  assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{attemptedAt:new Date(now-1000).toISOString()}},now).length,0);
  assert.equal(Q.featureReviewQueue(jobs,prior,{[queue[0].fingerprint]:{attemptedAt:new Date(now-7*3600000).toISOString()}},now).length,1);
  assert.equal(E.audit(jobs,[d],now).stats.exactMetricOpportunities,1);
@@ -257,4 +258,15 @@ test('Phase 10 compares identical baseline plus bounded feature overlays, select
  const altered=rs.map((r,i)=>i<56?r:{...r,actual:{a:100,b:95}}),b=C.audit(ps,altered,packets,now);assert.equal(b.cohorts[0].chosenWeight,1);assert.equal(b.stats.holdoutQualified,0);
  assert.equal(C.snapshot(ps[0],[{...packets[0],baseline:{...packets[0].baseline,projected:{a:101,b:95}}}],now),null);
  assert.equal(C.snapshot(ps[0],[{...packets[0],capturedAt:ps[0].kickoff}],now),null);
+});
+
+
+test('Phase 8 explicit feature review rejects generic responses, checks every requested key and preserves prior diagnosis on hold',async()=>{
+ const q={...p,scope:'nfl',sport:'nfl',kind:'matchup',sourcePath:'football/nfl',factors:[{label:'Passing yards/attempt',favors:'a',strength:.3}]},z={...summary,boxscore:{teams:[{team:{id:'a'},statistics:[{name:'yardsPerPass',displayValue:'4'}]},{team:{id:'b'},statistics:[{name:'yardsPerPass',displayValue:'8'}]}]}};
+ const packet=D.evidence(q,r,z),key='paired_domain_passing_yards_per_attempt',prior=D.record(q,r,packet,{status:'reviewed',findings:D.deterministic(q,r,packet).slice(0,1)},now),item={p:q,r,packet,previous:prior,featureKeys:[key]},env={GROQ_API_KEY:'test'};
+ const fetcher=reply=>async(_url,options)=>{const body=JSON.parse(options.body),entries=JSON.parse(body.messages[1].content);assert.equal(entries[0].options[0].key,key);return {ok:true,json:async()=>({choices:[{message:{content:JSON.stringify(reply(entries))}}]})}};
+ const generic=await D.aiFeatureBatch([item],fetcher(()=>({selected:['C1']})),env);assert.equal(generic[0].status,'invalid_review');
+ const missing=await D.aiFeatureBatch([item],fetcher(()=>({reviews:[{id:'R0',checks:[]}]})),env);assert.equal(missing[0].status,'invalid_review');
+ const held=await D.aiFeatureBatch([item],fetcher(e=>({reviews:[{id:'R0',checks:[{id:e[0].options[0].id,status:'hold_confounded'}]}]})),env);assert.equal(held[0].status,'reviewed');assert.deepEqual(held[0].featureChecks,[{key,status:'hold_confounded'}]);assert.equal(held[0].findings,null);
+ const confounded={...packet,rows:[...packet.rows,{id:'I99',type:'reported_event',category:'availability_event',text:'Reported event'}]},checked=await D.aiFeatureBatch([{...item,packet:confounded}],fetcher(e=>({reviews:[{id:'R0',checks:[{id:e[0].options[0].id,status:'test_hypothesis'}]}]})),env);assert.equal(checked[0].featureChecks[0].status,'hold_confounded');assert.equal(checked[0].findings,null);
 });
