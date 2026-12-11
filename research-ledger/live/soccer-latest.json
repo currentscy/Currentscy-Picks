@@ -1,4 +1,66 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-11T02:03:20.057699Z"
+  "games": {
+    "soccer-mexico:401938871": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401938871",
+      "events": [
+        {
+          "eventId": "56320607",
+          "kind": "goal",
+          "minute": 11,
+          "player": "José Castillo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56320607",
+          "teamId": "219",
+          "text": "Goal! Cruz Azul 0, Guadalajara 1. José Castillo Pérez (Guadalajara) left footed shot from the left side of the six yard box to the centre of the goal."
+        },
+        {
+          "eventId": "56321343",
+          "kind": "goal",
+          "minute": 55,
+          "player": "Gabriel Fernandez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56321343",
+          "teamId": "218",
+          "text": "Goal! Cruz Azul 1, Guadalajara 1. Gabriel Fernández (Cruz Azul) right footed shot from the centre of the box to the bottom left corner. Assisted by Carlos Rotondi."
+        },
+        {
+          "eventId": "56321350",
+          "kind": "substitution",
+          "minute": 57,
+          "player": "Gonzalo Piovi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56321350",
+          "teamId": "218",
+          "text": "Substitution, Cruz Azul. Jesús Orozco replaces Gonzalo Piovi."
+        }
+      ],
+      "gameKey": "soccer-mexico:401938871",
+      "league": "mex.1",
+      "live": true,
+      "minute": 65,
+      "observedAt": "2026-12-11T03:38:57.897086Z",
+      "scheduledStart": "2026-12-11T02:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=401938871",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "219",
+          "name": "Guadalajara",
+          "score": 1
+        },
+        "home": {
+          "id": "218",
+          "name": "Cruz Azul",
+          "score": 1
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-11T03:38:57.897086Z"
 }
