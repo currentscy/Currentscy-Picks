@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T02:59:20.581Z",
+  "generatedAt": "2026-12-11T03:06:45.246Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -18,237 +18,6 @@
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nba:401937114",
-      "gameId": "401937114",
-      "kickoff": "2026-12-11T03:00:00.000Z",
-      "sport": "nba",
-      "hash": "f1fa1b3fd1c37662ad9d",
-      "reviewedAt": "2026-12-11T02:59:17.410Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Denver Nuggets conditional advantage",
-        "what": "Numerical baseline projects Denver scoring 113 and Golden State 109, with defensive projections aligning at 113 for away and 109 for home.",
-        "where": "Denver averages 110.125 points scored and allows 112.875, facing Golden State which averages 105.5 points scored and allows 114.875.",
-        "when": "Kickoff is 2026-12-11T03:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Denver's scoring history of 110.125 points per game and allowance of 112.875 matches up against Golden State allowing 114.875 points per game.",
-        "risks": "Single-source scoreboard data only, unverified independent source, and lack of calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401937114",
-        "gameKey": "nba:401937114",
-        "kickoff": "2026-12-11T03:00:00.000Z",
-        "away": {
-          "id": "7",
-          "name": "Denver Nuggets"
-        },
-        "home": {
-          "id": "9",
-          "name": "Golden State Warriors"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-07T02:00Z",
-          "homeLatest": "2026-12-08T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 110.125,
-          "homeScored": 105.5,
-          "awayAllowed": 112.875,
-          "homeAllowed": 114.875
-        },
-        "projection": {
-          "awayScore": 113,
-          "homeScore": 109,
-          "defensive": {
-            "away": 113,
-            "home": 109
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-08T08:14:40.602Z",
-          "homeWinBaseline": 0.5435947826993248,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401937115",
-      "gameId": "401937115",
-      "kickoff": "2026-12-11T03:00:00.000Z",
-      "sport": "nba",
-      "hash": "ab033f4d63a97107a089",
-      "reviewedAt": "2026-12-11T02:59:18.546Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Los Angeles Lakers conditional advantage",
-        "what": "The numerical model projects a home score of 109 and an away score of 108, with a homewinbaseline of 0.75, backed by defensive projections of 109 for the home side and 107 for the away side.",
-        "where": "Utah Jazz averages 110.25 points scored and 109.875 allowed against Los Angeles Lakers averaging 107.75 points scored and 105.875 allowed.",
-        "when": "Game scheduled for 2026-12-11T03:00:00.000Z; quarter and half possession timing unavailable.",
-        "why": "Projection aligns with observed home scoring of 107.75 and allowed of 105.875 against Utah's 110.25 scoring and 109.875 allowed history.",
-        "risks": "Single source data limitations, unverified independent provider status, and lack of calibrated win probability guarantees.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401937115",
-        "gameKey": "nba:401937115",
-        "kickoff": "2026-12-11T03:00:00.000Z",
-        "away": {
-          "id": "26",
-          "name": "Utah Jazz"
-        },
-        "home": {
-          "id": "13",
-          "name": "Los Angeles Lakers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-06T22:00Z",
-          "homeLatest": "2026-12-07T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 110.25,
-          "homeScored": 107.75,
-          "awayAllowed": 109.875,
-          "homeAllowed": 105.875
-        },
-        "projection": {
-          "awayScore": 108,
-          "homeScore": 109,
-          "defensive": {
-            "away": 107,
-            "home": 109
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-08T08:14:40.602Z",
-          "homeWinBaseline": 0.75,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401937116",
-      "gameId": "401937116",
-      "kickoff": "2026-12-11T03:00:00.000Z",
-      "sport": "nba",
-      "hash": "0124b889f1341542d13d",
-      "reviewedAt": "2026-12-11T02:59:19.485Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Minnesota Timberwolves",
-        "what": "The numerical model projects an away score of 115 and a home score of 105, with defensive projections of 115 for away and 105 for home, yielding a baseline home win probability of 0.2515.",
-        "where": "Minnesota averages 115.75 points scored and allows 107.375 per game over 8 samples, while Sacramento averages 103 points scored and allows 114.25 per game over 8 samples.",
-        "when": "Kickoff is 2026-12-11T03:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Minnesota's higher scoring average of 115.75 points aligns with facing a Sacramento defense allowing 114.25 points per game.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401937116",
-        "gameKey": "nba:401937116",
-        "kickoff": "2026-12-11T03:00:00.000Z",
-        "away": {
-          "id": "16",
-          "name": "Minnesota Timberwolves"
-        },
-        "home": {
-          "id": "23",
-          "name": "Sacramento Kings"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-07T00:00Z",
-          "homeLatest": "2026-12-07T02:00Z"
-        },
-        "matchup": {
-          "awayScored": 115.75,
-          "homeScored": 103,
-          "awayAllowed": 107.375,
-          "homeAllowed": 114.25
-        },
-        "projection": {
-          "awayScore": 115,
-          "homeScore": 105,
-          "defensive": {
-            "away": 115,
-            "home": 105
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-08T08:14:40.602Z",
-          "homeWinBaseline": 0.2515690349493279,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nba:401937117",
       "gameId": "401937117",
@@ -652,6 +421,314 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261211&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892905",
+      "gameId": "401892905",
+      "kickoff": "2026-12-12T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "0e6cdb23e4cd5e6bc764",
+      "reviewedAt": "2026-12-11T03:06:33.925Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Conditional lean favoring New York Rangers or Detroit Red Wings based on model projection",
+        "what": "The numerical baseline projects an equal 3-3 score with both defenses rated at 3",
+        "where": "New York averages 2.25 goals scored per game against Detroit allowing 3.375 goals per game; Detroit averages 2 goals scored per game against New York allowing 4.25 goals per game",
+        "when": "Scheduled for 2026-12-12T00:00:00.000Z; period and possession timing unavailable from scoreboard data",
+        "why": "The projection balances New York's higher goals allowed rate against Detroit's lower scoring rate, resulting in a predicted even matchup",
+        "risks": "Single source scoreboard data, unverified independent source, and lack of goalie or advanced metrics",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892905",
+        "gameKey": "nhl:401892905",
+        "kickoff": "2026-12-12T00:00:00.000Z",
+        "away": {
+          "id": "13",
+          "name": "New York Rangers"
+        },
+        "home": {
+          "id": "5",
+          "name": "Detroit Red Wings"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-09T00:00Z",
+          "homeLatest": "2026-12-10T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.25,
+          "homeScored": 2,
+          "awayAllowed": 4.25,
+          "homeAllowed": 3.375
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+          "homeWinBaseline": 0.4961720219962129,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892906",
+      "gameId": "401892906",
+      "kickoff": "2026-12-12T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "e76a2ed7f1cecf443090",
+      "reviewedAt": "2026-12-11T03:06:37.480Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Calgary Flames or Philadelphia Flyers",
+        "what": "The numerical baseline projects an even 3 to 3 score with matching defensive ratings of 3, while defensive sensitivity reflects tight scoring margins based on the provided team averages.",
+        "where": "Calgary scores 2.75 goals per game against Philadelphia's 3.25 allowed, while Philadelphia scores 2.625 goals per game against Calgary's 3.875 allowed based on 8 sample games for each team.",
+        "when": "Game kickoff is scheduled for 2026-12-12T00:00:00.000Z; period timing and halftime patterns are unavailable for hockey.",
+        "why": "The projection is tied to Calgary's observed scoring of 2.75 and allowance of 3.875 goals per game alongside Philadelphia's observed scoring of 2.625 and allowance of 3.25 goals per game.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, goaltending details, special teams, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892906",
+        "gameKey": "nhl:401892906",
+        "kickoff": "2026-12-12T00:00:00.000Z",
+        "away": {
+          "id": "3",
+          "name": "Calgary Flames"
+        },
+        "home": {
+          "id": "15",
+          "name": "Philadelphia Flyers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-09T01:00Z",
+          "homeLatest": "2026-12-09T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.75,
+          "homeScored": 2.625,
+          "awayAllowed": 3.875,
+          "homeAllowed": 3.25
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+          "homeWinBaseline": 0.5374298453437496,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892907",
+      "gameId": "401892907",
+      "kickoff": "2026-12-12T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "1ec5ebf5375ac65c91de",
+      "reviewedAt": "2026-12-11T03:06:42.675Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Carolina Hurricanes",
+        "what": "The numerical baseline projects a 4 to 2 score favoring the home side, with defensive projections set at 3 for Carolina and 2 for the New York Islanders based on 8 sampled games each.",
+        "where": "Carolina averages 4.375 goals scored and 1.875 goals allowed per game, facing a New York Islanders attack that averages 2.125 goals scored while allowing 2.875 goals per game.",
+        "when": "Game kickoff is scheduled for 2026-12-12T00:00:00.000Z; exact quarter/half and possession timing are unavailable from scoreboard data.",
+        "why": "The projection reflects Carolina's stronger observed scoring rate of 4.375 goals per game and superior defensive allowance of 1.875 goals compared to the Islanders' 2.125 goals scored and 2.875 goals allowed.",
+        "risks": "Scoreboard data originates from a single source without independent provider verification, and goal figures reflect overall scoring rather than validated goaltending, special teams, or shot shares.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source verification, and late-game tendencies."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892907",
+        "gameKey": "nhl:401892907",
+        "kickoff": "2026-12-12T00:00:00.000Z",
+        "away": {
+          "id": "12",
+          "name": "New York Islanders"
+        },
+        "home": {
+          "id": "7",
+          "name": "Carolina Hurricanes"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-07T18:00Z",
+          "homeLatest": "2026-12-09T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.125,
+          "homeScored": 4.375,
+          "awayAllowed": 2.875,
+          "homeAllowed": 1.875
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 4,
+          "defensive": {
+            "away": 2,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+          "homeWinBaseline": 0.657385275699167,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401909456",
+      "gameId": "401909456",
+      "kickoff": "2026-12-12T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "35027d1dc4df5a9826b9",
+      "reviewedAt": "2026-12-11T03:06:45.245Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "San Antonio Spurs (conditional baseline advantage)",
+        "what": "The numerical baseline projects San Antonio to score 111 points and Boston 110 points, while the defensive projections show away at 106 and home at 110.",
+        "where": "San Antonio averages 117.75 points scored and 109.75 allowed against Boston's 109.5 points scored and 103.25 allowed.",
+        "when": "Date is 2026-12-12T01:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "San Antonio's observed scoring history of 117.75 points per game aligns with the projected output against Boston's defense which allows 103.25 points per game.",
+        "risks": "Single source data limitations and minor differences in projected scores.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401909456",
+        "gameKey": "nba:401909456",
+        "kickoff": "2026-12-12T01:00:00.000Z",
+        "away": {
+          "id": "24",
+          "name": "San Antonio Spurs"
+        },
+        "home": {
+          "id": "2",
+          "name": "Boston Celtics"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-09T02:30Z",
+          "homeLatest": "2026-12-09T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 117.75,
+          "homeScored": 109.5,
+          "awayAllowed": 109.75,
+          "homeAllowed": 103.25
+        },
+        "projection": {
+          "awayScore": 111,
+          "homeScore": 110,
+          "defensive": {
+            "away": 106,
+            "home": 110
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-09T08:52:29.908Z",
+          "homeWinBaseline": 0.4835680947278536,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -3686,6 +3763,237 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937114",
+      "gameId": "401937114",
+      "kickoff": "2026-12-11T03:00:00.000Z",
+      "sport": "nba",
+      "hash": "f1fa1b3fd1c37662ad9d",
+      "reviewedAt": "2026-12-11T02:59:17.410Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Denver Nuggets conditional advantage",
+        "what": "Numerical baseline projects Denver scoring 113 and Golden State 109, with defensive projections aligning at 113 for away and 109 for home.",
+        "where": "Denver averages 110.125 points scored and allows 112.875, facing Golden State which averages 105.5 points scored and allows 114.875.",
+        "when": "Kickoff is 2026-12-11T03:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Denver's scoring history of 110.125 points per game and allowance of 112.875 matches up against Golden State allowing 114.875 points per game.",
+        "risks": "Single-source scoreboard data only, unverified independent source, and lack of calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937114",
+        "gameKey": "nba:401937114",
+        "kickoff": "2026-12-11T03:00:00.000Z",
+        "away": {
+          "id": "7",
+          "name": "Denver Nuggets"
+        },
+        "home": {
+          "id": "9",
+          "name": "Golden State Warriors"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-07T02:00Z",
+          "homeLatest": "2026-12-08T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 110.125,
+          "homeScored": 105.5,
+          "awayAllowed": 112.875,
+          "homeAllowed": 114.875
+        },
+        "projection": {
+          "awayScore": 113,
+          "homeScore": 109,
+          "defensive": {
+            "away": 113,
+            "home": 109
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-08T08:14:40.602Z",
+          "homeWinBaseline": 0.5435947826993248,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937115",
+      "gameId": "401937115",
+      "kickoff": "2026-12-11T03:00:00.000Z",
+      "sport": "nba",
+      "hash": "ab033f4d63a97107a089",
+      "reviewedAt": "2026-12-11T02:59:18.546Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Los Angeles Lakers conditional advantage",
+        "what": "The numerical model projects a home score of 109 and an away score of 108, with a homewinbaseline of 0.75, backed by defensive projections of 109 for the home side and 107 for the away side.",
+        "where": "Utah Jazz averages 110.25 points scored and 109.875 allowed against Los Angeles Lakers averaging 107.75 points scored and 105.875 allowed.",
+        "when": "Game scheduled for 2026-12-11T03:00:00.000Z; quarter and half possession timing unavailable.",
+        "why": "Projection aligns with observed home scoring of 107.75 and allowed of 105.875 against Utah's 110.25 scoring and 109.875 allowed history.",
+        "risks": "Single source data limitations, unverified independent provider status, and lack of calibrated win probability guarantees.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937115",
+        "gameKey": "nba:401937115",
+        "kickoff": "2026-12-11T03:00:00.000Z",
+        "away": {
+          "id": "26",
+          "name": "Utah Jazz"
+        },
+        "home": {
+          "id": "13",
+          "name": "Los Angeles Lakers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-06T22:00Z",
+          "homeLatest": "2026-12-07T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 110.25,
+          "homeScored": 107.75,
+          "awayAllowed": 109.875,
+          "homeAllowed": 105.875
+        },
+        "projection": {
+          "awayScore": 108,
+          "homeScore": 109,
+          "defensive": {
+            "away": 107,
+            "home": 109
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-08T08:14:40.602Z",
+          "homeWinBaseline": 0.75,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401937116",
+      "gameId": "401937116",
+      "kickoff": "2026-12-11T03:00:00.000Z",
+      "sport": "nba",
+      "hash": "0124b889f1341542d13d",
+      "reviewedAt": "2026-12-11T02:59:19.485Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Minnesota Timberwolves",
+        "what": "The numerical model projects an away score of 115 and a home score of 105, with defensive projections of 115 for away and 105 for home, yielding a baseline home win probability of 0.2515.",
+        "where": "Minnesota averages 115.75 points scored and allows 107.375 per game over 8 samples, while Sacramento averages 103 points scored and allows 114.25 per game over 8 samples.",
+        "when": "Kickoff is 2026-12-11T03:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Minnesota's higher scoring average of 115.75 points aligns with facing a Sacramento defense allowing 114.25 points per game.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401937116",
+        "gameKey": "nba:401937116",
+        "kickoff": "2026-12-11T03:00:00.000Z",
+        "away": {
+          "id": "16",
+          "name": "Minnesota Timberwolves"
+        },
+        "home": {
+          "id": "23",
+          "name": "Sacramento Kings"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-07T00:00Z",
+          "homeLatest": "2026-12-07T02:00Z"
+        },
+        "matchup": {
+          "awayScored": 115.75,
+          "homeScored": 103,
+          "awayAllowed": 107.375,
+          "homeAllowed": 114.25
+        },
+        "projection": {
+          "awayScore": 115,
+          "homeScore": 105,
+          "defensive": {
+            "away": 115,
+            "home": 105
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-08T08:14:40.602Z",
+          "homeWinBaseline": 0.2515690349493279,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261210&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -7979,392 +8287,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261207&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892881",
-      "gameId": "401892881",
-      "kickoff": "2026-12-09T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "6b099824c62b7f0c9b7c",
-      "reviewedAt": "2026-12-07T01:36:11.441Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Vegas Golden Knights conditional advantage according to numerical model",
-        "what": "Numerical baseline projects 4 goals for Vegas and 2 for Montreal, with defensive sensitivity set at 3 for Vegas and 2 for Montreal.",
-        "where": "Vegas scores 4 goals per game and allows 3, while Montreal scores 1.625 goals per game and allows 3.",
-        "when": "2026-12-09T00:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Vegas shows higher observed scoring history at 4 goals per game compared to Montreal's 1.625 goals per game against matching 3 goals allowed defenses.",
-        "risks": "Single-source scoreboard data limitation, unverified independent source, and lack of calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892881",
-        "gameKey": "nhl:401892881",
-        "kickoff": "2026-12-09T00:00:00.000Z",
-        "away": {
-          "id": "37",
-          "name": "Vegas Golden Knights"
-        },
-        "home": {
-          "id": "10",
-          "name": "Montreal Canadiens"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-06T00:00Z",
-          "homeLatest": "2026-12-05T18:00Z"
-        },
-        "matchup": {
-          "awayScored": 4,
-          "homeScored": 1.625,
-          "awayAllowed": 3,
-          "homeAllowed": 3
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 2,
-          "defensive": {
-            "away": 3,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-05T02:10:50.793876+00:00",
-          "homeWinBaseline": 0.5575823951244333,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401937102",
-      "gameId": "401937102",
-      "kickoff": "2026-12-07T02:00:00.000Z",
-      "sport": "nba",
-      "hash": "da1f6f9c3315a68ba1cb",
-      "reviewedAt": "2026-12-06T22:01:39.760Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Denver Nuggets conditional advantage",
-        "what": "The numerical baseline projects Denver to score 112 points and allow 112, while Sacramento is projected to score 109 and allow 109.",
-        "where": "Sacramento averages 103.625 points scored and 115.875 allowed against Denver's defense allowing 114.75; Denver averages 108.875 points scored against Sacramento's defense allowing 115.875.",
-        "when": "Game kickoff is scheduled for 2026-12-07T02:00:00.000Z; quarter and half possession timing unavailable.",
-        "why": "Denver holds a slightly higher scoring average (108.875) compared to Sacramento (103.625), supported by home defensive metrics allowing 114.75 points per game.",
-        "risks": "Baseline projection model version nba-record-home-v1 shows a home win baseline of 0.75, but scoreboard data relies on a single source without calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401937102",
-        "gameKey": "nba:401937102",
-        "kickoff": "2026-12-07T02:00:00.000Z",
-        "away": {
-          "id": "23",
-          "name": "Sacramento Kings"
-        },
-        "home": {
-          "id": "7",
-          "name": "Denver Nuggets"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-03T02:00Z",
-          "homeLatest": "2026-12-03T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 103.625,
-          "homeScored": 108.875,
-          "awayAllowed": 115.875,
-          "homeAllowed": 114.75
-        },
-        "projection": {
-          "awayScore": 109,
-          "homeScore": 112,
-          "defensive": {
-            "away": 109,
-            "home": 112
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-04T08:16:12.790Z",
-          "homeWinBaseline": 0.75,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-mexico:401931987",
-      "gameId": "401931987",
-      "kickoff": "2026-12-07T02:07:00.000Z",
-      "sport": "soccer-mexico",
-      "hash": "048ad3667774bf714003",
-      "reviewedAt": "2026-12-05T04:27:31.320Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Guadalajara conditional advantage on projected scoring profile",
-        "what": "Projection expects a 1-1 draw with equal defensive ratings of 1",
-        "where": "Guadalajara scores 1.33 goals per game and allows 0.5 goals per game against Monterrey scoring 0.857 goals per game and allowing 0.857 goals per game",
-        "when": "2026-12-07T02:07:00.000Z kickoff; second-half and possession timing unavailable",
-        "why": "Guadalajara exhibits higher scoring average per game (1.33) and lower goals allowed per game (0.5) compared to Monterrey",
-        "risks": "Monterrey second-half patterns show 3 second-half goals against and 0 second-half goals for across 5 games",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "soccer-mexico",
-        "gameId": "401931987",
-        "gameKey": "soccer-mexico:401931987",
-        "kickoff": "2026-12-07T02:07:00.000Z",
-        "away": {
-          "id": "220",
-          "name": "Monterrey"
-        },
-        "home": {
-          "id": "219",
-          "name": "Guadalajara"
-        },
-        "sample": {
-          "away": 7,
-          "home": 6,
-          "awayLatest": "2026-12-04T03:00Z",
-          "homeLatest": "2026-12-04T03:00Z"
-        },
-        "matchup": {
-          "awayScored": 0.8571428571428571,
-          "homeScored": 1.3333333333333333,
-          "awayAllowed": 0.8571428571428571,
-          "homeAllowed": 0.5
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "220",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 2,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 0,
-            "secondHalfGoalsAgainst": 3,
-            "secondHalfGoalDiff": -0.6,
-            "examples": [
-              {
-                "gameKey": "soccer-mexico:401931999",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Guadalajara"
-              },
-              {
-                "gameKey": "soccer-mexico:401931998",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "América"
-              },
-              {
-                "gameKey": "soccer-mexico:401876905",
-                "halfMargin": -2,
-                "finalMargin": -4,
-                "opponent": "Toluca"
-              },
-              {
-                "gameKey": "soccer-mexico:401876925",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Guadalajara"
-              },
-              {
-                "gameKey": "soccer-mexico:401876938",
-                "halfMargin": 2,
-                "finalMargin": 1,
-                "opponent": "Pachuca"
-              }
-            ],
-            "qualified": true
-          },
-          "home": null,
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261206&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873109",
-      "gameId": "401873109",
-      "kickoff": "2026-12-11T01:15:00.000Z",
-      "sport": "nfl",
-      "hash": "e852154fbf4de360873b",
-      "reviewedAt": "2026-12-07T01:36:12.578Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Minnesota Vikings or New England Patriots conditionally depending on projections",
-        "what": "The numerical baseline projects an even score of 22 to 22, while the defensive sensitivity projection gives Minnesota 22 and New England 19.",
-        "where": "Minnesota averages 17.875 points scored and allows 16.75 points per game against New England averaging 27.5 points scored and allowing 25.125 points per game.",
-        "when": "Kickoff is scheduled for 2026-12-11T01:15:00.000Z; quarter or half and possession timing unavailable.",
-        "why": "Minnesota's scoring history of 17.875 points per game and allowed average of 16.75 contrasts with New England scoring 27.5 and allowing 25.125 points per game, influencing the baseline projection of 22-22 and defensive projection of 22-19.",
-        "risks": "Minnesota lost 1 regulation halftime lead out of 4 halftime lead games (with 0 overtime losses across 0 overtime games), while New England lost 0 regulation halftime leads out of 4 halftime lead games; late collapses and comebacks are observed correlation with",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873109",
-        "gameKey": "nfl:401873109",
-        "kickoff": "2026-12-11T01:15:00.000Z",
-        "away": {
-          "id": "16",
-          "name": "Minnesota Vikings"
-        },
-        "home": {
-          "id": "17",
-          "name": "New England Patriots"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-11-29T18:00Z",
-          "homeLatest": "2026-11-29T21:05Z"
-        },
-        "matchup": {
-          "awayScored": 17.875,
-          "homeScored": 27.5,
-          "awayAllowed": 16.75,
-          "homeAllowed": 25.125
-        },
-        "projection": {
-          "awayScore": 22,
-          "homeScore": 22,
-          "defensive": {
-            "away": 22,
-            "home": 19
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -0.12,
-            "recentFourthQuarterMargin": 2.12,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 4,
-            "halftimeComebacks": 2,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 2,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 4
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 1.25,
-            "recentFourthQuarterMargin": 1.62,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 4,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 5,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 3
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-07T00:13:50.035660+00:00",
-          "homeWinBaseline": 0.49696264767219067,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261210&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261210&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
