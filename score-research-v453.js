@@ -65,8 +65,9 @@ function tacticalAdjustment(g,e,now=Date.now()){
  const terms=factors.filter(x=>families.includes(x.family)).map(x=>{const r=validPolicy?policy.families?.[x.family]:null,w=r&&f(r.weight)&&r.weight>=.75&&r.weight<=1.25&&Number.isInteger(r.games)&&r.games>0&&f(ts(r.latestResultAt))&&ts(r.latestResultAt)<=ts(policy.generatedAt)?r.weight:1;
  const reliability=x.sample/(x.sample+3),residual=x.family==='overall'&&factors.some(y=>['pass','run'].includes(y.family))?.2:1;
  return {...x,weight:w,feedbackGames:w!==1?r.games:0,feedbackResultAt:w!==1?r.latestResultAt:null,contribution:clamp(x.edge,-1,1)*reliability*(x.provisional?.35:1)*residual*w*(1.5/6)};});
- const edge=clamp(terms.reduce((n,x)=>n+x.contribution,0),-1.5,1.5);
- return {away:-edge,home:edge,factors:terms,policy:'nfl-hybrid-team-v1',feedbackGeneratedAt:validPolicy?policy.generatedAt:null,method:'One fixed-budget contribution per matchup family; market excluded; no inferred individual assignments'};
+ const W=root.CurrentscyFootballPairWeights||(typeof require==='function'?require('./ai-core/football-pair-weights.js'):null),termMap=Object.fromEntries(terms.map(x=>[x.family,x.contribution])),selected=validPolicy&&W?W.choose(policy.pairWeights,'nfl',termMap,now,g.date):null,extra=selected?W.extra(selected,termMap):0;
+ const edge=clamp(terms.reduce((n,x)=>n+x.contribution,0)+extra,-1.5,1.5);
+ return {away:-edge,home:edge,factors:terms,pairWeight:selected?{selected,extra}:null,policy:'nfl-hybrid-team-v1',feedbackGeneratedAt:validPolicy?policy.generatedAt:null,method:'One fixed-budget contribution per matchup family; market excluded; no inferred individual assignments'};
 }
 function matchupGuard(comparison,adjustments,simulation){
  const c=comparison||{},t=adjustments||{};
@@ -75,10 +76,10 @@ function matchupGuard(comparison,adjustments,simulation){
   const calc=delta=>matchupGuard(c,{...t,hybrid:false,away:(f(t.away)?t.away:0)-delta,home:(f(t.home)?t.home:0)+delta,tactical:null},simulation);
   const base=calc(0),combined=calc(edge);if(!base||!combined)return null;
   const snapshot=x=>({away:x.away,home:x.home,expected:x.expected});
-  const rawTerms=tactical?.factors||[],rawEdge=rawTerms.reduce((n,x)=>n+x.contribution,0);
-  const factors=rawTerms.map(x=>({...x,without:snapshot(calc(clamp(rawEdge-x.contribution,-1.5,1.5)))}));
-  const jointRemovals=[];for(let i=0;i<factors.length;i++)for(let j=i+1;j<factors.length;j++){const a=factors[i],b=factors[j];jointRemovals.push({factors:[a.family,b.family],without:snapshot(calc(clamp(rawEdge-a.contribution-b.contribution,-1.5,1.5)))});}
-  return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',jointRemovals,baseline:snapshot(base),combined:snapshot(combined),factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
+  const rawTerms=tactical?.factors||[],rawEdge=rawTerms.reduce((n,x)=>n+x.contribution,0),selected=tactical?.pairWeight?.selected,extra=tactical?.pairWeight?.extra||0,pairedDelta=excluded=>selected&&selected.factors.every(k=>!excluded.includes(k))?extra:0;
+  const factors=rawTerms.map(x=>({...x,without:snapshot(calc(clamp(rawEdge-x.contribution+pairedDelta([x.family]),-1.5,1.5)))}));
+  const jointRemovals=[];for(let i=0;i<factors.length;i++)for(let j=i+1;j<factors.length;j++){const a=factors[i],b=factors[j];jointRemovals.push({factors:[a.family,b.family],without:snapshot(calc(clamp(rawEdge-a.contribution-b.contribution+pairedDelta([a.family,b.family]),-1.5,1.5)))});}
+  return {...combined,tactical,hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',jointRemovals,pairWeight:selected?{selected,extra,neutralExpected:calc(clamp(rawEdge,-1.5,1.5)).expected}:null,baseline:snapshot(base),combined:snapshot(combined),factors,feedbackGeneratedAt:tactical?.feedbackGeneratedAt||null,uncalibrated:true}};
  }
  const vals=[c.awayScored,c.homeScored,c.awayAllowed,c.homeAllowed];
  if(!vals.every(x=>f(x)&&x>=0&&x<=80))return null;
