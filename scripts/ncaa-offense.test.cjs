@@ -105,3 +105,20 @@ test('phase8 selects pregame score state, measures matched response and preserve
  for(const v of Object.values(games))for(const t of Object.values(v.teams))delete t.scoreStates.thirdClose;
  assert.equal(O.profile(g,history,now,null,snap,null,4).sportsdataverse.offensiveSituation,null);
 });
+
+
+test('phase10 verified settlement produces a real non-neutral team weight on a later canonical fixture and archived application',()=>{
+ const F=require('./ncaa-qb-feedback.cjs'),kickoff='2026-12-06T18:00:00Z',capturedAt='2026-12-06T16:00:00Z',observedAt='2026-12-06T23:00:00Z',old={id:'prior-phase10',scope:'ncaa',kind:'tactical_trial',gameId:'prior-game',eventId:'prior-game',kickoff,capturedAt,winnerId:'b',sides:[{id:'c',side:'away'},{id:'b',side:'home'}],projected:{c:20,b:24},ncaaOffense:{active:true,gameId:'prior-game',awayId:'c',homeId:'b',kickoff,capturedAt,scoringRevision:'ncaa-active-scoring-v4',baseline:{away:21,home:23},combined:{away:20,home:24,expected:[20,24]},teamEfficiency:{policy:'ncaa-offense-phase1-team-v1',active:true,withoutExpected:[21,23],combinedExpected:[20,24]}}};
+ const result={id:old.id,status:'hit',actualWinnerId:'b',actualOutcome:'b',actual:{c:20,b:24},observedAt,source:'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard',provenance:{version:'ncaa-settlement-v1',completed:true,status:'STATUS_FINAL',eventId:old.eventId,competitionId:old.eventId,kickoff,awayId:'c',homeId:'b',predictionHash:F.predictionHash(old)}};
+ const feed=F.compute([old],[result],now-500),base=O.apply(g,p,history,12,now),out=O.apply(g,p,history,12,now,feed);
+ assert.ok(feed.teamEfficiency.weight>1);assert.ok(out.ncaaOffense.weightTrace.used.teamEfficiency.scoreChanged);assert.notEqual(out.expectedAwayScore,base.expectedAwayScore);
+ assert.deepEqual(out.ncaaOffense.weightTrace.used.teamEfficiency.withoutWeightExpected,[base.expectedAwayScore,base.expectedHomeScore]);
+ const rec=A.ncaaTacticalCaptures({[g.id]:out},[g],now)[0],neutral=A.ncaaTacticalCaptures({[g.id]:base},[g],now)[0];
+ assert.ok(rec);assert.notEqual(rec.id,neutral.id);
+ const proof=F.usageReport([old,rec],[result],now);assert.equal(proof.fields.teamEfficiency.verifiedApplications,1);assert.equal(proof.verifiedApplications,1);
+ assert.equal(F.usageReport([old,rec],[],now).verifiedApplications,0);
+ assert.equal(O.apply(g,p,history,12,now,{...feed,provenanceVersion:'bad'}).expectedAwayScore,base.expectedAwayScore);
+ assert.equal(O.apply(g,p,history,12,now,{...feed,teamEfficiency:{...feed.teamEfficiency,weight:1.2}}).expectedAwayScore,base.expectedAwayScore);
+ assert.equal(O.apply(g,p,history,12,now,{...feed,generatedAt:new Date(now+1).toISOString()}).expectedAwayScore,base.expectedAwayScore);
+ assert.equal(F.usageReport([old,{...rec,ncaaOffense:{...rec.ncaaOffense,weightTrace:{...rec.ncaaOffense.weightTrace,used:{teamEfficiency:{...rec.ncaaOffense.weightTrace.used.teamEfficiency,sourcePredictionHash:'bad'}}}}}],[result],now).verifiedApplications,0);
+});
