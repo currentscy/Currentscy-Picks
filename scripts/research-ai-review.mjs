@@ -12,6 +12,7 @@ import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
 const soccerResearch=createRequire(import.meta.url)('../soccer-research.js');
 const D=createRequire(import.meta.url)('./postgame-diagnosis.cjs');
+const require=createRequire(import.meta.url),L=require('../ai-core/contextual-lesson-retrieval.js'),T=require('../ai-core/tactical-intelligence.js'),A=require('./pick-audit.cjs');
 const PREFIX='research-ledger/';
 const INPUTS={
  history:PREFIX+'unified-events.json',slate:PREFIX+'stage2/latest.json',
@@ -21,6 +22,17 @@ const INPUTS={
 };
 function read(path,defaultValue){
  try{return JSON.parse(readFileSync(path,'utf8'))}catch{return defaultValue}
+}
+// Reuse only same-fixture frozen predictions and identity-checked advisory
+// packets. Adding a question changes the evidence hash once, not every poll.
+function contextualEvidence(e,memory,now,readFn=read){
+ const codes={'ncaa-football':'ncaa','ncaa-basketball':'ncaab','soccer-england':'soccer:eng.1','soccer-spain':'soccer:esp.1','soccer-italy':'soccer:ita.1','soccer-germany':'soccer:ger.1','soccer-france':'soccer:fra.1','soccer-ucl':'soccer:uefa.champions','soccer-uel':'soccer:uefa.europa','soccer-mls':'soccer:usa.1','soccer-mexico':'soccer:mex.1'},scope=codes[e.sport]||e.sport;
+ if(!/^[a-z0-9]+(?::[a-z0-9.]+)?$/.test(scope)||!Number.isFinite(Date.parse(e.kickoff))||Date.parse(e.kickoff)<=now)return null;
+ const rows=readFn(PREFIX+'pick-audit/predictions/'+A.scopePath(scope)+'/'+A.dateKey(e.kickoff)+'.json',[]),p=rows.filter(x=>x.kind==='matchup'&&x.scope===scope&&String(x.gameId)===e.gameId&&Date.parse(x.kickoff)===Date.parse(e.kickoff)&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(s=>s.side==='away'&&s.id===e.away.id)&&x.sides.some(s=>s.side==='home'&&s.id===e.home.id)).sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];
+ if(!p)return null;
+ const packets=readFn(PREFIX+'tactical-intelligence/fixtures/'+A.scopePath(scope)+'/'+T.safeId(p.gameId)+'.json',[]),packet=packets.filter(x=>T.valid(x,p,now)&&x.baseline?.id===p.id).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]||null;
+ const a=L.application(memory,p,now,packet);if(!a.reviewQuestions.length)return null;
+ return {version:L.APPLICATION_VERSION,sourcePredictionId:p.id,sourceModelVersion:p.modelVersion,questions:a.reviewQuestions,shadow:a.shadow,productionChanged:false};
 }
 function mean(values){return values.reduce((a,b)=>a+b,0)/values.length}
 function recentGames(events,sport,teamId,before,asOf=Date.now()){
@@ -139,6 +151,7 @@ const system=[
  'Do not invent player props, TD/first TD scorers, quarter winner, scores, injuries, calibrated odds, or probabilities.',
  'NFL: WHEN a supplied lateGameTendencies record has adequate samples, evaluate whether repeated halftime leads or Q3 leads were lost, whether the opponent has observed comeback success, and how second-half/Q4 margins differ. Cite denominators explicitly and challenge a strong pregame favorite if the game script has repeated late weakness. Fourth-quarter margins exclude overtime; total lead losses can include overtime, which should be called out separately. These are correlations, not proven coaching, conditioning, fatigue, player or tactical causes.',
  'SOCCER: When real soccerHalftimePatterns are present, account for observed second-half scoring, blown halftime leads and comeback frequency WITH proper denominators; never invent fatigue, scheme or substitution causes. If absent, do not imply halftime trends were verified.',
+ 'If contextualLessons is supplied, inspect each question against current supplied evidence; it is a hypothesis, not established causation. Advisory metrics are not production inputs, and mismatched feature definitions cannot justify a score adjustment. Return contextualChecks, exactly one per lesson ID, with status recheck, insufficient_current_evidence, or not_applicable. Do not claim it has improved predictions or change scores because of a lesson.',
  'Do not propose wagers or guaranteed edges.'
 ].join('\n');
 function sportGuidance(sport){
@@ -149,12 +162,14 @@ function sportGuidance(sport){
  if(sport==='mlb')return 'BASEBALL: do not invent starting pitchers, bullpens, lineups, park factors, handedness or inning scoring. Current matchup uses only observed runs scored/allowed.';
  return 'Do not invent sport-specific tactical evidence.';
 }
-function sanitizeAI(value){
+function sanitizeAI(value,evidence=null){
  if(!value||typeof value!=='object')return null;
  const keys=['who','what','where','when','why','risks','missing'];
  if(!['baseline','defensive','uncertain'].includes(value.scenario))return null;
  if(keys.some(k=>typeof value[k]!=='string'||!value[k].trim()||value[k].length>500))return null;
- return {scenario:value.scenario,...Object.fromEntries(keys.map(k=>[k,value[k].replace(/[\u0000-\u001f<>]/g,' ').slice(0,260)]))};
+ const expected=evidence?.contextualLessons?.questions||[],checks=value.contextualChecks;
+ if(expected.length&&(!Array.isArray(checks)||checks.length!==expected.length||new Set(checks.map(x=>x?.lessonId)).size!==expected.length||checks.some(x=>!expected.some(q=>q.lessonId===x?.lessonId)||!['recheck','insufficient_current_evidence','not_applicable'].includes(x.status))))return null;
+ return {scenario:value.scenario,...Object.fromEntries(keys.map(k=>[k,value[k].replace(/[\u0000-\u001f<>]/g,' ').slice(0,260)])),...(expected.length?{contextualChecks:checks.map(x=>({lessonId:x.lessonId,status:x.status}))}:{})};
 }
 // Existing postgame provider circuit is the authoritative cooldown policy.
 // Calls, not just successful answers, consume the pregame budget.
@@ -185,7 +200,7 @@ async function gemini(evidence,session){
  },'Gemini',session);
  const content=(r.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
  let parsed;try{parsed=JSON.parse(content)}catch{return null}
- return sanitizeAI(parsed);
+ return sanitizeAI(parsed,evidence);
 }
 async function groq(evidence,session){
  const key=process.env.GROQ_API_KEY;
@@ -209,7 +224,7 @@ async function groq(evidence,session){
   let parsed;
   try{parsed=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
   catch{if(structured)continue;return null}
-  const accepted=sanitizeAI(parsed);
+  const accepted=sanitizeAI(parsed,evidence);
   if(accepted)return accepted;
  }
  return null;
@@ -228,7 +243,8 @@ async function run(now=Date.now()){
  const quality=read(INPUTS.quality,{}),before=read(INPUTS.prior,{reviews:[]});
  const nflTendencies=read(PREFIX+'live/nfl-tendencies.json',{teams:{}});
  const soccerHistory=read(PREFIX+'live/soccer-games.json',[]);
- const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory))
+ const memory=read(PREFIX+'postgame-diagnosis/learning-memory.json',null);
+ const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory)).map(x=>{if(!x)return x;const c=contextualEvidence(x.evidence,memory,now);if(!c)return x;const evidence={...x.evidence,contextualLessons:c};return {evidence,hash:createHash('sha256').update(JSON.stringify(evidence)).digest('hex').slice(0,20)};})
   .filter(Boolean).sort((a,b)=>Date.parse(a.evidence.kickoff)-Date.parse(b.evidence.kickoff));
  // Fairly cover sports/leagues rather than exhausting the hourly AI budget on NBA.
  const sportCounts=new Map(),pool=all.filter(g=>{
@@ -292,4 +308,4 @@ if(process.argv[1]?.endsWith('research-ai-review.mjs'))run().catch(e=>{
  console.error('Research AI batch could not be completed: '+String(e.message||e).slice(0,160));
  process.exitCode=1;
 });
-export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON};
+export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON,contextualEvidence};
