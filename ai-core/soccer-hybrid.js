@@ -18,9 +18,9 @@ function players(lineups,profiles){
 }
 function blend(base,ctx,input,aux,ev,prior,now,league,policy){
  if(!valid(base)||!ctx||![base.awayXg,base.homeXg].every(x=>finite(x)&&x>0))return base;
- const parts=[],add=(name,q,reliability)=>{if(valid(q)&&finite(reliability)&&reliability>0){const learned=policy?.[name];const mult=finite(learned)?cap(learned,.5,1.25):1;parts.push({name,p:Object.fromEntries(K.map(k=>[k,q[k]])),w:Math.min(.12,nominal[name]*cap(reliability,0,1)*.5*mult)})}};
+ const parts=[],add=(name,q,reliability)=>{if(valid(q)&&finite(reliability)&&reliability>0){const learned=policy?.[name];const mult=finite(learned)?cap(learned,0,1.25):1;if(mult===0)return;parts.push({name,p:Object.fromEntries(K.map(k=>[k,q[k]])),w:Math.min(.12,nominal[name]*cap(reliability,0,1)*.5*mult)})}};
  const dist=(a,h)=>ctx.distribution(cap(a,.15,4.8),cap(h,.15,4.8));
- const tactical=ev?.tactical,core=root.CurrentscySoccerRecoveryCore||(typeof require==='function'?require('./soccer-recovery-core.js'):null),T=root.CurrentscySoccerTactics||(typeof require==='function'?require('./soccer-tactical-interactions.js'):null);
+ const tactical=ev?.tactical&&ts(ev.tactical.observedAt)<=now&&ts(ev.tactical.observedAt)<ts(ev.kickoff)&&String(ev.tactical.gameId)===String(ev.gameId)&&ev.tactical.awayId===ev.awayId&&ev.tactical.homeId===ev.homeId?ev.tactical:null,core=root.CurrentscySoccerRecoveryCore||(typeof require==='function'?require('./soccer-recovery-core.js'):null),T=root.CurrentscySoccerTactics||(typeof require==='function'?require('./soccer-tactical-interactions.js'):null);
  const pairs=players(ev?.lineups,ev?.playerProfiles);
  const goalEdge=side=>{const q=pairs.filter(x=>x.side===side&&finite(x.edge));return q.length?cap(q.reduce((s,x)=>s+x.edge,0)/q.length*.18,-.18,.18):0};
  if(pairs.some(x=>finite(x.edge)))add('players',dist(base.awayXg+goalEdge('away'),base.homeXg+goalEdge('home')),.5);
