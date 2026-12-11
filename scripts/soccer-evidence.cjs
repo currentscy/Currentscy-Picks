@@ -1,5 +1,5 @@
 /* Read-only collection; historical details are never future or post-kickoff. */
-const fs=require('node:fs'),path=require('node:path'),E=require('../soccer-evidence.js');
+const fs=require('node:fs'),path=require('node:path'),E=require('../soccer-evidence.js'),T=require('../ai-core/soccer-tactical-interactions.js');
 const root=path.join(__dirname,'..'),BASE='https://site.api.espn.com/apis/site/v2/sports/soccer/',K='https://external-api.kalshi.com/trade-api/v2/events';
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function marketEvents(league){const out=[];for(const series of E.SERIES[league]||[]){try{let cursor='';for(let i=0;i<3;i++){const u=new URL(K);u.searchParams.set('series_ticker',series);u.searchParams.set('status','open');u.searchParams.set('with_nested_markets','true');u.searchParams.set('limit','200');if(cursor)u.searchParams.set('cursor',cursor);const x=await json(u);out.push(...(x.events||[]));cursor=x.cursor;if(!cursor)break}}catch(err){console.log('Market source unavailable '+series+': '+err.message)}}return [...new Map(out.map(e=>[e.event_ticker,e])).values()]}
@@ -14,18 +14,20 @@ async function collect(league,games){
  const dateCode=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
  // One scoreboard request per UTC day, batched, to avoid using season endpoints with ambiguous date filters.
  const dates=Array.from({length:/^(uefa\.|concacaf\.|conmebol\.|afc\.|caf\.|fifa\.)/.test(league)?90:45},(_,i)=>dateCode(now-(i+1)*86400000));
- if(needsHistory(future,old,now))for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');for(const e of v.events||[]){if(e.status?.type?.completed!==true||!e.id)continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
+ if(needsHistory(future,old,now)||future.some(g=>old[g.id]?.tactical?.version!==T.VERSION))for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');for(const e of v.events||[]){if(e.status?.type?.completed!==true||!e.id)continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
  const out={};
  for(let i=0;i<future.length;i+=3)await Promise.all(future.slice(i,i+3).map(async g=>{
-  const s=E.sides(g),priorEvidence=E.validEvidence(g,old[g.id],now)?old[g.id]:null,market=E.marketFor(g,league,events,marketAt)||priorEvidence?.market||null,summary=await readSummary(g.id),hist={};
+  const s=E.sides(g),priorEvidence=E.validEvidence(g,old[g.id],now)?old[g.id]:null,market=E.marketFor(g,league,events,marketAt)||priorEvidence?.market||null,summary=await readSummary(g.id),hist={},tacticalRows={away:[],home:[]};
   for(const side of ['away','home']){
-   if(Object.keys(priorEvidence?.history?.[side]||{}).length){hist[side]=priorEvidence.history[side];continue}
-   const id=String(s[side].id),prior=[...history.values()].filter(x=>Date.parse(x.date)<now&&x.competitors.some(c=>String(c.team?.id)===id)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5);
-   const rs=await Promise.all(prior.map(async x=>E.historical(await readSummary(x.id),x,id,new Date().toISOString(),g.date)));hist[side]=E.aggregate(rs);
+   if(Object.keys(priorEvidence?.history?.[side]||{}).length&&priorEvidence?.tactical?.version===T.VERSION&&!history.size){hist[side]=priorEvidence.history[side];continue}
+   const id=String(s[side].id),prior=[...history.values()].filter(x=>Date.parse(x.date)<now&&x.competitors.some(c=>String(c.team?.id)===id)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,8);
+   const rs=await Promise.all(prior.map(async x=>T.snapshot(await readSummary(x.id),x,id,new Date().toISOString(),g.date)));tacticalRows[side]=rs.filter(Boolean);hist[side]=E.aggregate(rs.slice(0,5));
   }
   const observedAt=new Date().toISOString();if(Date.parse(observedAt)>=Date.parse(g.date))return;
   const latestXi=E.lineup(summary,g,observedAt),xi=latestXi||priorEvidence?.lineups||null;
-  out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market,lineups:xi,history:hist,source:'ESPN summary + Kalshi public events'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
+  const tactics=tacticalRows.away.length||tacticalRows.home.length?T.build(summary,g,tacticalRows,observedAt):null;
+  const tactical=tactics||priorEvidence?.tactical||T.build(summary,g,tacticalRows,observedAt);
+  out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market,lineups:xi,history:hist,tactical,source:'ESPN summary + Kalshi public events'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
  }));
  fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,league,day,generatedAt:new Date().toISOString(),games:{...old,...out}})+'\n');console.log(JSON.stringify({league,fixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,lineups:Object.values(out).filter(x=>x.lineups?.away&&x.lineups?.home).length,xg:Object.values(out).filter(x=>x.history.away.xg&&x.history.home.xg).length}));return out;
 }
