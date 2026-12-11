@@ -1,21 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-11T20:38:34.626Z",
+  "generatedAt": "2026-12-11T21:10:18.158Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 1,
-    "Groq": 3
+    "Gemini": 1
   },
-  "providerCooldowns": {
-    "Gemini": "2026-12-11T20:43:30.170Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 48,
-  "successfulAIReviews": 103,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -3435,6 +3432,126 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882774",
+      "gameId": "401882774",
+      "kickoff": "2026-12-13T15:15:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "f5d21def407c1ab93ad8",
+      "reviewedAt": "2026-12-11T21:10:18.158Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Athletic Club conditional numerical advantage based on scoring and defense metrics",
+        "what": "The numerical baseline projects an away score of 2 and home score of 1, with defensive ratings of 2 for away and 1 for home.",
+        "where": "Athletic Club averages 2.16 goals scored and 1.16 goals allowed per game, while Deportivo averages 0.83 goals scored and 1.83 goals allowed per game.",
+        "when": "Kickoff is scheduled for 2026-12-13T15:15:00.000Z; exact quarter/half and possession timing unavailable.",
+        "why": "Athletic Club's higher scoring average of 2.16 goals per game contrasts with Deportivo's high allowed average of 1.83 goals per game.",
+        "risks": "Deportivo exhibits second-half struggles with 2 goals for and 4 goals against across 5 games, while overall data relies on a single source.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882774",
+        "gameKey": "soccer-spain:401882774",
+        "kickoff": "2026-12-13T15:15:00.000Z",
+        "away": {
+          "id": "93",
+          "name": "Athletic Club"
+        },
+        "home": {
+          "id": "90",
+          "name": "Deportivo"
+        },
+        "sample": {
+          "away": 6,
+          "home": 6,
+          "awayLatest": "2026-12-09T19:00Z",
+          "homeLatest": "2026-12-05T13:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.1666666666666665,
+          "homeScored": 0.8333333333333334,
+          "awayAllowed": 1.1666666666666667,
+          "homeAllowed": 1.8333333333333333
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "90",
+            "games": 5,
+            "halftimeLeads": 0,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 2,
+            "secondHalfGoalsAgainst": 4,
+            "secondHalfGoalDiff": -0.4,
+            "examples": [
+              {
+                "gameKey": "soccer-spain:401882780",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Racing Santander"
+              },
+              {
+                "gameKey": "soccer-spain:401882806",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Alavés"
+              },
+              {
+                "gameKey": "soccer-spain:401882813",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Espanyol"
+              },
+              {
+                "gameKey": "soccer-spain:401882834",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Atlético Madrid"
+              },
+              {
+                "gameKey": "soccer-spain:401882844",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Levante"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261213&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8396,83 +8513,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-05T02:10:50.793876+00:00",
           "homeWinBaseline": 0.5974161211908986,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892883",
-      "gameId": "401892883",
-      "kickoff": "2026-12-09T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "321a8ccb6beace53090e",
-      "reviewedAt": "2026-12-08T00:09:38.546Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Conditional lean Florida Panthers according to numerical model",
-        "what": "The numerical baseline projects an equal score of 3 for both teams, while the defensive sensitivity projection also sets both at 3.",
-        "where": "Boston Bruins average 3.375 goals scored and 3.5 allowed per game, compared to Florida Panthers who average 3.125 goals scored and 2.875 allowed per game.",
-        "when": "Scheduled for 2026-12-09T00:00:00.000Z; exact quarter/half and possession timing unavailable.",
-        "why": "Boston's scoring history of 3.375 goals per game matches up against Florida's defense allowing 2.875 goals, while Florida's 3.125 goals scored face Boston's defense allowing 3.5 goals.",
-        "risks": "Scoreboard data comes from a single source and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source, goaltending, and special teams details."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892883",
-        "gameKey": "nhl:401892883",
-        "kickoff": "2026-12-09T00:00:00.000Z",
-        "away": {
-          "id": "1",
-          "name": "Boston Bruins"
-        },
-        "home": {
-          "id": "26",
-          "name": "Florida Panthers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-05T18:00Z",
-          "homeLatest": "2026-12-05T18:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.375,
-          "homeScored": 3.125,
-          "awayAllowed": 3.5,
-          "homeAllowed": 2.875
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-05T02:10:50.793876+00:00",
-          "homeWinBaseline": 0.5674376357628558,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
         },
         "quality": {
