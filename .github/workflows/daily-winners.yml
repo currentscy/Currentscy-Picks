@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/daily-winners.cjs'
+      - 'soccer-competition-registry.js'
+      - 'scripts/discover-soccer-competitions.cjs'
       - 'scripts/unified-competition-v4535.cjs'
       - 'ai-core/nfl-production-learning.js'
       - 'ai-core/soccer-production-learning.js'
@@ -73,15 +75,39 @@ jobs:
         with:
           name: Currentscy-Picks-V4.2.27-Backup
           path: Currentscy-Picks-V4.2.27.zip
-  daily:
+  discover-soccer:
     needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      scopes: ${{ steps.catalog.outputs.scopes }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - id: catalog
+        run: |
+          if node scripts/discover-soccer-competitions.cjs; then
+            python scripts/publish-research-ledger.py
+          else
+            echo '::warning::Soccer discovery unavailable; retaining legacy daily scopes'
+            node -e 'const r=require("./soccer-competition-registry.js"); console.log("scopes="+JSON.stringify(["nfl","nba","ncaab","nhl","mlb","ufc",...r.legacy.map(x=>"soccer:"+x)]))' >> "$GITHUB_OUTPUT"
+          fi
+  daily:
+    needs: [validate, discover-soccer]
     runs-on: ubuntu-latest
     timeout-minutes: 35
     strategy:
       fail-fast: false
       max-parallel: 4
       matrix:
-        scope: [nfl, nba, ncaab, nhl, mlb, ufc, 'soccer:eng.1', 'soccer:esp.1', 'soccer:ita.1', 'soccer:ger.1', 'soccer:fra.1', 'soccer:uefa.champions', 'soccer:uefa.europa', 'soccer:usa.1', 'soccer:mex.1']
+        scope: ${{ fromJSON(needs.discover-soccer.outputs.scopes) }}
     steps:
       - uses: actions/checkout@v4
         with:
