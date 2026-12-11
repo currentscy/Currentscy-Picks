@@ -453,7 +453,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 <script src="./soccer-competition-registry.js?v=4612"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=46131"></script><script src="./ai-core/soccer-hybrid.js?v=46131"></script>
 <script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ufc-factor-learning.js?v=467"></script>
-<script src="./ai-core/tennis.js?v=467"></script>
+<script src="./ai-core/tennis.js?v=4614"></script>
 <script src="./ai-core/tennis-daily.js?v=423"></script>
 <script src="./ai-core/ufc.js?v=467"></script>
 <script src="./ai-core/ufc-career.js?v=467"></script>
@@ -2549,6 +2549,7 @@ function tennisHistory(path){
   const base='https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates=',ranges=[];
   for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+7)){const e=new Date(Math.min(+end,+d+6*86400000));ranges.push(code(d)+'-'+code(e))}
   const rows=[];
+  try{const r=await evidenceJSON('./research-ledger/tennis/supplement-'+path.split('/')[1]+'.json');if(Array.isArray(r.rows)&&Date.parse(r.observedAt)<=Date.now()&&Date.now()-Date.parse(r.observedAt)<24*3600000)rows.push(...r.rows)}catch{}
   try{const r=await evidenceJSON('./research-ledger/tennis/history-'+path.split('/')[1]+'.json');if(Array.isArray(r.rows)){rows.push(...r.rows);if(Date.now()-Date.parse(r.observedAt)<12*3600000&&rows.length)return rows}}catch{}
   for(let i=0;i<ranges.length;i+=4)await Promise.allSettled(ranges.slice(i,i+4).map(async range=>{
    const url=base+range+'&limit=500',j=await evidenceJSON(url);rows.push(...window.CurrentscyTennis.normalize(j,path,url));
@@ -2569,9 +2570,9 @@ function tennisLoad(g){
   const validArchive=f=>f?.matchId===g.id&&Number.isFinite(Date.parse(f.asOf))&&Date.parse(f.asOf)<target.stamp&&Date.parse(f.asOf)<=Date.now()&&f.target?.stamp===target.stamp&&f.target?.ids?.length===2&&f.target.ids.every((id,i)=>String(id)===target.ids[i]);
   const saved=Array.isArray(archive)?archive.filter(f=>validArchive(f)&&[0,1].includes(f.winner)).sort((a,b)=>Date.parse(a.asOf)-Date.parse(b.asOf))[0]:null;
   if(g.completed||target.stamp<=Date.now()){let historical=saved||(Array.isArray(archive)?archive.find(validArchive):null),deviceSaved=false;if(!historical){try{const local=JSON.parse(localStorage.getItem('currentscy-tennis-prematch-v1:'+g.id+':'+target.stamp)||'null');if(validArchive(local)&&[0,1].includes(local.winner)){historical=local;deviceSaved=true}}catch(_){}}tennisModels[g.id]=historical?{status:'ready',archived:true,deviceSaved,model:historical,report:historical.version===window.CurrentscyTennis.VERSION?report:null}:{status:'closed'};return}
-  const current=saved?.individualLearning?.activationId&&!window.CurrentscyIndividualProductionLearning.active(window.CURRENTSCY_INDIVIDUAL_POLICY,saved.individualLearning.profile,Date.now())?archive.find(f=>validArchive(f)&&f.version===window.CurrentscyTennis.VERSION&&!f.individualLearning):saved;
+  const current=saved?.version!==window.CurrentscyTennis.VERSION&&saved?.version?.split('+')[0]!==window.CurrentscyTennis.VERSION?null:saved?.individualLearning?.activationId&&!window.CurrentscyIndividualProductionLearning.active(window.CURRENTSCY_INDIVIDUAL_POLICY,saved.individualLearning.profile,Date.now())?archive.find(f=>validArchive(f)&&f.version===window.CurrentscyTennis.VERSION&&!f.individualLearning):saved;
   const localKey='currentscy-tennis-prematch-v1:'+g.id+':'+target.stamp;
-  let local=null;try{local=JSON.parse(localStorage.getItem(localKey)||'null');if(!validArchive(local))local=null}catch(_){}
+  let local=null;try{local=JSON.parse(localStorage.getItem(localKey)||'null');if(!validArchive(local)||local.version!==window.CurrentscyTennis.VERSION)local=null}catch(_){}
   const fresh=current||local||window.CurrentscyTennis.build(target,rows);
   if(!current&&!local&&[0,1].includes(fresh.winner)&&validArchive(fresh)&&Date.now()<target.stamp){try{localStorage.setItem(localKey,JSON.stringify(fresh));local=fresh}catch(_){}}
   tennisModels[g.id]={status:'ready',model:fresh,report,archived:!!current,deviceSaved:!!local&&!current};
