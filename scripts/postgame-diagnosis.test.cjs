@@ -134,3 +134,16 @@ test('Phase 2 archived information gaps and score discrepancies are not sufficie
  const q={...p,soccerContextLearning:{gameId:p.gameId,capturedAt:p.capturedAt,awayId:'a',homeId:'b',coverage:{away:12,home:0,awayLeague:'soccer/eng.1',homeLeague:null,awayOpponentN:1,homeOpponentN:0},input:{leagueEdge:0}}},packet=D.evidence(q,r,summary),opts=D.optionsFor(packet,q,r),pick=opts.find(x=>x.diagnostic?.key==='opponent_context_gap'),f=D.selection({selected:[pick.id]},opts,packet,q,r),a=D.classifyAttribution(q,r,packet,f,true);
  assert.equal(a.disposition,'pregame_evidence_review');assert.equal(a.findings[0].knowability,'gap_known_input_availability_unknown');assert.equal(a.eligibleForComparableTest,false);
 });
+
+
+test('Phase 3 retains transferable hypotheses, deduplicates the fixture, and removes superseded or held diagnoses',()=>{
+ const M=require('./contextual-learning-memory.cjs'),q={...p,factors:[{label:'Recent defensive advantage',favors:'a'}]},packet=D.evidence(q,r,summary),opts=D.optionsFor(packet,q,r),pick=opts.find(x=>x.diagnostic?.key==='defense_vs_chances'),findings=D.selection({selected:[pick.id]},opts,packet,q,r),d=D.record(q,r,packet,{status:'reviewed',findings},now);
+ const one=M.build([{p:q,r}],[d],now);assert.equal(one.lessons.length,1);const l=one.lessons[0];assert.equal(l.independentFixtures,1);assert.equal(l.trigger.signalOrigin,'archived_forecast_factor');assert.equal(l.trigger.signalKey,'recent defensive advantage');assert.equal(l.status,'unvalidated_hypothesis');assert.equal(l.active,false);assert.equal(l.examples[0].diagnosisId,d.id);
+ const q2={...q,id:'second',kind:'matchup'},r2={...r,id:q2.id},d2=D.record(q2,r2,packet,{status:'reviewed',findings},now),two=M.build([{p:q,r},{p:q2,r:r2}],[d,d2],now);assert.equal(two.lessons.length,1);assert.equal(two.lessons[0].id,l.id);assert.equal(two.lessons[0].independentFixtures,1);
+ const held={...d,diagnosedAt:new Date(now+1).toISOString(),attribution:{...d.attribution,eligibleForComparableTest:false,disposition:'mixed_evidence_hold'}};
+ assert.equal(M.build([{p:q,r}],[d,held],now+1).lessons.length,0);
+ assert.equal(M.build([{p:q,r}],[{...d,attribution:{...d.attribution,fullPacket:false}}],now).lessons.length,0);
+ assert.equal(M.build([{p:q,r}],[{...d,evidence:d.evidence.filter(x=>x.id!=='B1')}],now).lessons.length,0);
+ assert.equal(M.build([{p:q,r}],[d,{...d,pick:'different'}],now).lessons.length,0);
+ assert.equal(M.build([{p:q,r}],[{...d,diagnosedAt:new Date(now+100).toISOString()}],now).lessons.length,0);
+});
