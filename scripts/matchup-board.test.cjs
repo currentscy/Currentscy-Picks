@@ -363,3 +363,20 @@ test('Phase 2 independently reduces older coaching and coverage source reliabili
  assert.ok(A.coachingWeight(report,'recYds',false,now)>A.coachingWeight(report,'recYds',false,now+90*86400000));
  assert.equal(A.coachingWeight({...report,generatedAt:new Date(now-2000).toISOString()},'recYds',false,now),1);
 });
+
+
+test('Phase 3 score-state volume scenario adjusts receiving and rushing opportunities using one script factor',()=>{
+ const date='2026-12-13T18:00Z',observedAt='2026-12-12T18:00Z',states={leading:{plays:100,games:4,dropbacks:35,attempts:30,designedCarries:65},neutral:{plays:100,games:4,dropbacks:60,attempts:55,designedCarries:40},trailing:{plays:100,games:4,dropbacks:80,attempts:75,designedCarries:20}},profile={policy:'nfl-observed-game-script-v1',games:5,plays:300,states};
+ const p={date,position:'WR',metric:'receptions',matchupInputs:{margin:14,workloads:[8,8,8,8,8]},tacticalEvidence:{observedAt,own:{gameScriptProfile:profile}}};
+ const lead=P.quantifiedGameScript(p,'nfl'),trail=P.quantifiedGameScript({...p,matchupInputs:{...p.matchupInputs,margin:-14}},'nfl'),neutral=P.quantifiedGameScript({...p,matchupInputs:{...p.matchupInputs,margin:0}},'nfl');
+ assert.ok(lead.scenarioTeamVolume.attempts<trail.scenarioTeamVolume.attempts);assert.ok(lead.scenarioPlayerOpportunities<8);assert.ok(trail.scenarioPlayerOpportunities>8);assert.equal(neutral.adjustment,0);
+ assert.ok(lead.adjustment<0);assert.ok(trail.adjustment>0);assert.ok(Math.abs(lead.adjustment)<=.06);
+ const rush=P.quantifiedGameScript({...p,position:'RB',metric:'rushYds'},'nfl');assert.ok(rush.adjustment>0);assert.ok(rush.scenarioPlayerOpportunities>8);
+ assert.ok(Math.abs(Object.values(lead.stateMix).reduce((n,r)=>n+r.scenario,0)-1)<1e-9);
+ assert.equal(P.quantifiedGameScript({...p,tacticalEvidence:{...p.tacticalEvidence,observedAt:date}},'nfl'),null);
+ assert.equal(P.quantifiedGameScript({...p,matchupInputs:{...p.matchupInputs,margin:null}},'nfl'),null);
+ assert.equal(P.quantifiedGameScript({...p,tacticalEvidence:{observedAt,own:{gameScriptProfile:{...profile,plays:999}}}},'nfl'),null);
+ assert.equal(P.quantifiedGameScript(p,'nba'),null);
+ const candidate={...p,gameId:g.id,playerId:'p',teamId:'1',threshold:3,direction:'over',matchupInputs:{...p.matchupInputs,values:Array(10).fill(8),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true}};
+ const evaluated=P.evaluate(candidate,'nfl');assert.ok(evaluated);assert.equal(evaluated.offensiveSituationalScript.policy,'nfl-score-state-volume-v1');assert.equal(evaluated.script,lead.adjustment);assert.equal(evaluated.offensiveTrials.offensiveScriptTrial.evidence.policy,'nfl-score-state-volume-v1');
+});
