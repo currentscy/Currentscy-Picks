@@ -77,6 +77,41 @@ def merge_immutable(remote, local, fields):
    out.append(item);keys.add(k)
  return out
 
+def merge_matchup_grades(remote, local):
+ # Only an unresolved individual result may gain verified evidence. Never
+ # replace a verified leg or change a prediction's identity.
+ if not isinstance(remote,list) or not isinstance(local,list):
+  return merge_immutable(remote,local,('id',))
+ import math
+ def resolved(x):
+  return isinstance(x,dict) and x.get('status') in ('hit','miss') and x.get('marketSettlement') is False and type(x.get('actual')) in (int,float) and math.isfinite(x['actual']) and parse_time(x.get('observedAt')) is not None
+ def legs(old,new):
+  out=list(old or []);seen={}
+  for x in new or []:
+   if isinstance(x,dict) and x.get('key'):seen.setdefault(x['key'],[]).append(x)
+  for k,items in seen.items():
+   if len(items)!=1:continue
+   x=items[0];matches=[i for i,v in enumerate(out) if isinstance(v,dict) and v.get('key')==k]
+   if not matches:out.append(x)
+   elif len(matches)==1 and not resolved(out[matches[0]]) and resolved(x):out[matches[0]]=x
+  return out
+ out=list(remote);idx={x.get('id'):i for i,x in enumerate(out) if isinstance(x,dict) and x.get('id')}
+ for row in local:
+  if not isinstance(row,dict) or not row.get('id'):continue
+  k=row['id']
+  if k not in idx:idx[k]=len(out);out.append(row);continue
+  old=out[idx[k]]
+  if any(old.get(a)!=row.get(a) for a in ('sport','gameId','source')):continue
+  at=parse_time(row.get('observedAt'));prev=parse_time(old.get('observedAt'))
+  if at is None:continue
+  merged={**old,'legs':legs(old.get('legs'),row.get('legs'))}
+  s=old.get('selectionShadow') or {};n=row.get('selectionShadow') or {}
+  if n.get('policy')=='stress-quality-1.05-v1' and (not s or s.get('policy')==n['policy']):
+   merged['selectionShadow']={'policy':n['policy'],'legs':legs(s.get('legs'),n.get('legs')),'baselineLegs':legs(s.get('baselineLegs'),n.get('baselineLegs'))}
+  if prev is None or at>prev:merged['observedAt']=row['observedAt']
+  out[idx[k]]=merged
+ return out
+
 def compact_nfl_snapshots(rows):
  # The NFL live model never creates a forecast before halftime. Remove
  # only recognized scheduled/Q1/Q2 polling states, not unknown or final
@@ -176,6 +211,9 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if relative.startswith(('workload-standard/history/','workload-standard/captures/','workload-standard/results/')):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
+ if relative.startswith(('matchup-decisions/results/','matchup-decisions/research-results/')):
+  merged=merge_matchup_grades(theirs,ours)
+  return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-independent-grades'
  if relative.startswith(('matchup-decisions/predictions/','matchup-decisions/results/','matchup-decisions/reviews/','matchup-decisions/market-results/','matchup-decisions/research-predictions/','matchup-decisions/research-results/')) or relative.startswith('pick-audit/predictions/') or relative.startswith('pick-audit/results/') or relative.startswith('pick-audit/postgame-reviews/'):
   merged=merge_immutable(theirs,ours,('id',))
   return (json.dumps(merged,separators=(',',':'))+'\n').encode(),'merged-immutable'
