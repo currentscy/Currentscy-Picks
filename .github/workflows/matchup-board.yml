@@ -4,6 +4,9 @@ on:
     branches: [main]
     paths:
       - 'matchup-board.js'
+      - 'scripts/player-probability-calibration.cjs'
+      - 'scripts/player-probability-calibration.test.cjs'
+      - 'ai-core/probability-calibration.js'
       - 'nfl-market-compare.js'
       - 'scripts/matchup-board.cjs'
       - 'scripts/nfl-tactical-refresh.cjs'
@@ -45,7 +48,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: node --test scripts/player-probability-calibration.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py'
       - name: Refresh verified NFL research evidence
