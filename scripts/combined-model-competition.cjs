@@ -4,7 +4,7 @@
 // No policy activation, and no API calls: reuse existing frozen forecasts/results.
 const VERSION='stage2-phase14-combined-competition-v1',finite=Number.isFinite,EPS=1e-9;
 const avg=a=>a.length?a.reduce((n,v)=>n+v,0)/a.length:null;
-const exactProof=p=>typeof p==='string'&&(p==='ncaa_exact_archived_trace'||p==='exact_final'||p.startsWith('exact_final:')||p.startsWith('exact_final_archived_trace'));
+const exactProof=p=>typeof p==='string'&&((p==='ncaa_exact_archived_trace'||p.startsWith('ncaa_exact_archived_trace:'))||p==='exact_final'||p.startsWith('exact_final:')||p.startsWith('exact_final_archived_trace'));
 function clean(rows){
  const by=new Map(),bad=new Set();
  for(const r of rows||[]){
