@@ -259,12 +259,13 @@ function refreshTacticalAudits(now=Date.now()){
  write(path.join(DIR,'football-player-pair-feedback.json'),require('./football-player-pair-feedback.cjs').compute(allBoards,allResults,now));
 }
 async function main(){
+ const PC=require('./player-probability-calibration.cjs'),probabilityPath=path.join(DIR,'player-probability-calibration.json'),probabilityManifest=read(probabilityPath,null);
  let published=0,graded=0,reviews=0;const now=Date.now(),charting=await F.loadExact(now,id=>get(BASE+routes.nfl+'/summary?event='+encodeURIComponent(id))),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
  // Time-sensitive final snapshots must run before expensive market generation or historical settlement.
  await researchCheckpoints(Date.now(),charting,'final');
  graded+=await prepareNflFeedback(Date.now());
  for(const sport of Object.keys(routes)){const games=new Map();for(const day of [code(now),code(now+86400000)]){const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&ts(e.date)>now&&ts(e.date)<now+36*3600000)games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}
- const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b){append(file('predictions',sport,g.id),b);published++}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
+ const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b){b.probabilityCohort=PC.VERSION;PC.capture(b,probabilityManifest,Date.now());append(file('predictions',sport,g.id),b);published++}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
  const boards=scan('predictions'),results=scan('results'),done=new Set(results.map(r=>r.id)),reviewed=new Set(scan('reviews').map(x=>x.id));
  for(const b of boards.filter(x=>x.legs.length&&ts(x.kickoff)+3*3600000<now&&!done.has(x.id)).slice(0,120)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){append(file('results',b.sport,b.gameId),r);results.push(r);graded++}}
  // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.
@@ -281,6 +282,7 @@ async function main(){
   append(file('market-results',b.sport,b.gameId),row);settlements.push(row);
  }));
  write(path.join(DIR,'market-accuracy.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),overall:K.metrics(settlements),sports:Object.fromEntries(Object.keys(routes).map(s=>[s,K.metrics(settlements.filter(x=>x.sport===s))])),scope:'Unique ticker and side; first archived quote, official finalized contract result, no combo settlement or profit claim'});
+ write(probabilityPath,PC.build(boards,results,probabilityManifest,Date.now()));
  const audit=require('./parlay-audit-v448.cjs').report(boards,results,settlements,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
  write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(boards,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
  await researchCheckpoints(Date.now(),charting,'final');
