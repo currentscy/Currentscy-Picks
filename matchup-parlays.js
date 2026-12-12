@@ -318,6 +318,31 @@ function sharedResidual(offense,defense){
  if(!finite(offense)||!finite(defense)||offense*defense<=0)return defense;
  return defense-Math.sign(defense)*.8*Math.min(Math.abs(offense),Math.abs(defense));
 }
+// Source recency is independent of outcome-learned model weights.
+function tacticalSourceWeight(p,key){
+ const kickoff=Date.parse(p.date),day=86400000;
+ const recency=dates=>{
+  if(!finite(kickoff)||!Array.isArray(dates)||!dates.length)return null;
+  const ages=dates.map(d=>(kickoff-Date.parse(d))/day);
+  if(ages.some(a=>!finite(a)||a<=0))return 0;
+  return mean(ages.map(a=>Math.max(.25,2**(-a/90))));
+ };
+ if(key==='coverageTrial'){
+  const rows=p.defenderMatchup?.candidates||[];
+  if(!rows.length)return {factor:0,reason:'no defender profile'};
+  const weights=rows.map(d=>{const v=d.profile||{},age=recency(v.gameDates);
+   if(v.currentSeason===false)return Math.min(.45,age??.35);
+   if(age!==null)return age;
+   return v.profileWindow==='last3'||v.profileWindow==='last5'?1:v.profileWindow==='season'?.85:v.profileWindow==='licensed receiver-defender history'?.45:.65;
+  });
+  return {factor:weights.includes(0)?0:mean(weights),reason:'defender sample window, season and observed game dates'};
+ }
+ if(key==='coachingTrial'){
+  const v=p.coachingSignal?.defense?.halftime?.[p.metric],age=recency(v?.gameDates);
+  return {factor:age===null?.65:age,reason:age===null?'matched coaching dates unavailable; reduced influence':'matched coaching game recency; coordinator attribution unconfirmed'};
+ }
+ return {factor:1,reason:'existing source eligibility'};
+}
 function adaptiveTactics(p,sport,context){
  const models={coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,coachingTrial};
  const trials={},effects=[],base=1+context.opponent+context.workload+context.script;
@@ -328,7 +353,9 @@ function adaptiveTactics(p,sport,context){
   const nominal=clamp((t.trialMean/t.baselineMean-1)*base,-.05,.05);
   // Nominal evidence remains capped at 5 points; learning can strengthen or weaken it.
   // The combined 8-point cap still applies to the published projection.
-  effects.push({key,t,weight,nominal,value:nominal*weight});
+  const source=tacticalSourceWeight(p,key);
+  if(source.factor<=0){trials[key]={...t,status:'unavailable',active:false,sourceWeight:source.factor,sourceWeightReason:source.reason};continue;}
+  effects.push({key,t,weight,source,nominal,value:nominal*weight*source.factor});
  }
  const family=key=>key==='pocketTrial'?'protection':key==='runTrial'||key==='personnelTrial'&&p.metric==='rushYds'?'run':key==='situationTrial'||key==='coachingTrial'?'situation':'coverage';
  // Fixed family budgets prevent multiple proxies inflating the same signal.
@@ -341,7 +368,7 @@ function adaptiveTactics(p,sport,context){
  for(let i=0;i<names.length;i++)for(let j=i+1;j<names.length;j++){const a=names[i],b=names[j];pairRemovals.push({factors:[a,b],withoutA:projectedMean(weighted(budget(null,[a]))),withoutB:projectedMean(weighted(budget(null,[b]))),withoutBoth:projectedMean(weighted(budget(null,[a,b])))});}
  for(const x of effects){
   const without=weighted(budget(x.key));
-  trials[x.key]={...x.t,status:'paired_active',active:true,weight:x.weight,nominalAdjustment:x.nominal,adjustment:x.value,contribution:adjustment-without,appliedMean:context.projectedMean*(base+adjustment)/base,combinedMean:context.projectedMean*(base+adjustment)/base,withoutMean:context.projectedMean*(base+without)/base,assumption:'Observed bounded evidence; no confirmed causal or defender assignment; correlated effects share a capped budget'};
+  trials[x.key]={...x.t,status:'paired_active',active:true,weight:x.weight,sourceWeight:x.source.factor,sourceWeightReason:x.source.reason,effectiveWeight:x.weight*x.source.factor,nominalAdjustment:x.nominal,adjustment:x.value,contribution:adjustment-without,appliedMean:context.projectedMean*(base+adjustment)/base,combinedMean:context.projectedMean*(base+adjustment)/base,withoutMean:context.projectedMean*(base+without)/base,assumption:'Observed bounded evidence; no confirmed causal or defender assignment; correlated effects share a capped budget'};
  }
  return {adjustment,trials,overlap:full.detail,pairWeightTrace:{policy:'nfl-player-residual-pairs-v1',selected,neutralMean:projectedMean(full.adjustment),combinedMean:projectedMean(adjustment),pairRemovals}};
 }
@@ -461,7 +488,7 @@ function summary(p){
   if(q.fronts?.length)out.push('Observed defensive personnel (not front technique): '+q.fronts.slice(0,3).map(v=>v.personnel+' '+f(v.ypc)+' yds/carry ('+v.n+')').join('; '));
   if(p.runTrial)out.push('Run defense evidence: '+f(p.runTrial.baselineMean)+' → '+f(p.runTrial.trialMean)+' rushing yards; '+p.runTrial.condition+' contrast; included in the bounded tactical forecast when evidence qualifies');
  }
- if(p.tactical){const t=p.tactical,rate=x=>Math.round(x*100)+'%';if(t.coach&&t.coachGames>=3)out.push('Observed head coach: '+t.coach+' · '+t.coachGames+' games (not necessarily play caller)');for(const [k,l] of [['leadingEarlyPass','Early-down pass rate while leading by 8+'],['trailingEarlyPass','Early-down pass rate while trailing by 8+'],['neutralEarlyPass','Neutral early-down pass rate'],['playActionRate','Play-action rate'],['motionRate','Motion rate']]){const v=t.tendencies[k];if(v?.n>=12)out.push(l+': '+rate(v.value)+' ('+v.n+' plays)')}if(t.coachLineage?.staff)out.push('Reported coaching roles: '+t.coachLineage.staff.head+' HC · '+t.coachLineage.staff.offense+' OC · '+t.coachLineage.staff.defense+' DC');if(t.coachLineage?.headCoachPrior)out.push('Head coach prior context: '+t.coachLineage.headCoachPrior.teams.join('/')+' · '+t.coachLineage.headCoachPrior.games+' games; not coordinator play calling');if(t.coverage){const c=t.coverage;out.push('Opponent charted coverage · '+(c.coach?c.coach+' / '+c.priorTeam+' · ':'')+c.season+(c.currentSeason?' current season':' prior season, not current assignment')+' · '+c.chartedDropbacks+' dropbacks: '+Object.entries(c.shells).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,n])=>k+' '+rate(n/c.chartedDropbacks)).join(', '))}else out.push('Coverage shells unavailable');for(const [k,v] of Object.entries(t.splits).sort((a,b)=>b[1].n-a[1].n).slice(0,7))out.push(k.replace(':',' · ')+': '+(finite(v.yardsPerOpportunity)?f(v.yardsPerOpportunity)+' yds/opportunity · ':'')+(finite(v.epaPerOpportunity)?f(v.epaPerOpportunity)+' EPA · ':'')+v.n+' plays / '+v.games+' games');for(const d of t.directEvents)out.push('Observed pass defense/interception vs this receiver: '+d.name+' · '+d.events+' events; not assigned coverage');if(t.defenders.length)out.push('Opponent named defender profiles (not confirmed assignments): '+t.defenders.sort((a,b)=>b.targets-a.targets).slice(0,4).map(d=>d.name+' '+f(d.yardsPerTarget)+' yds/target ('+d.targets+' targets)').join('; '));out.push('Eligible tactical layers adjust the forecast jointly; missing evidence is neutral.');}
+ if(p.tactical){const t=p.tactical,rate=x=>Math.round(x*100)+'%';if(t.coach&&t.coachGames>=3)out.push('Observed head coach: '+t.coach+' · '+t.coachGames+' games (not necessarily play caller)');for(const [k,l] of [['leadingEarlyPass','Early-down pass rate while leading by 8+'],['trailingEarlyPass','Early-down pass rate while trailing by 8+'],['neutralEarlyPass','Neutral early-down pass rate'],['playActionRate','Play-action rate'],['motionRate','Motion rate']]){const v=t.tendencies[k];if(v?.n>=12)out.push(l+': '+rate(v.value)+' ('+v.n+' plays)')}if(t.coachLineage?.staff)out.push('Reported coaching roles: '+t.coachLineage.staff.head+' HC · '+t.coachLineage.staff.offense+' OC · '+t.coachLineage.staff.defense+' DC');if(t.coachLineage?.headCoachPrior)out.push('Head coach prior context: '+t.coachLineage.headCoachPrior.teams.join('/')+' · '+t.coachLineage.headCoachPrior.games+' games; not coordinator play calling');if(t.coverage){const c=t.coverage;out.push('Opponent charted coverage · '+(c.coach?c.coach+' / '+c.priorTeam+' · ':'')+c.season+(c.currentSeason?' current season':' prior season, not current assignment')+' · '+c.chartedDropbacks+' dropbacks: '+Object.entries(c.shells).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([k,n])=>k+' '+rate(n/c.chartedDropbacks)).join(', '))}else out.push('Coverage shells unavailable');for(const [k,v] of Object.entries(t.splits).sort((a,b)=>b[1].n-a[1].n).slice(0,7))out.push(k.replace(':',' · ')+': '+(finite(v.yardsPerOpportunity)?f(v.yardsPerOpportunity)+' yds/opportunity · ':'')+(finite(v.epaPerOpportunity)?f(v.epaPerOpportunity)+' EPA · ':'')+v.n+' plays / '+v.games+' games');for(const d of t.directEvents)out.push('Observed pass defense/interception vs this receiver: '+d.name+' · '+d.events+' events; not assigned coverage');if(t.defenders.length)out.push('Opponent named defender profiles (not confirmed assignments): '+t.defenders.sort((a,b)=>b.targets-a.targets).slice(0,4).map(d=>d.name+' '+f(d.yardsPerTarget)+' yds/target ('+d.targets+' targets)').join('; '));out.push('Eligible tactical layers adjust the forecast jointly; missing evidence is neutral. Prior-season coordinator coverage is descriptive only.');}
  if(p.receivingRole){const r=p.receivingRole;out.push(f(r.targetsPerGame)+' targets/game · '+Math.round(r.share*100)+'% of tracked WR targets ('+r.games+' common games)')}
  else if(finite(p.usageMean))out.push(f(p.usageMean)+' '+({targets:'targets',passAtt:'pass attempts',rushAtt:'carries'}[p.usageMetric]||'usage')+'/game');
  else if(finite(p.minutes))out.push(f(p.minutes)+' minutes/game');
@@ -472,5 +499,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,evaluate,sharedResidual,qbEfficiency,rbEfficiency,wrEfficiency,wrShare,teEfficiency,teShare,teParticipation,teHistoricalRole,offensiveLineForm,offensiveSchemeForm,offensiveRouteForm,authorizedRouteForm,adaptiveTactics,coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,coachingTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,evaluate,sharedResidual,tacticalSourceWeight,qbEfficiency,rbEfficiency,wrEfficiency,wrShare,teEfficiency,teShare,teParticipation,teHistoricalRole,offensiveLineForm,offensiveSchemeForm,offensiveRouteForm,authorizedRouteForm,adaptiveTactics,coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,coachingTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
