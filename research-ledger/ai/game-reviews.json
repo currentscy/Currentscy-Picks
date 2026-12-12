@@ -1,17 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-12T01:59:59.295Z",
+  "generatedAt": "2026-12-12T03:45:15.789Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 1,
-    "Groq": 1
+    "Gemini": 1
   },
-  "providerCooldowns": {},
+  "providerCooldowns": {
+    "Groq": "2026-12-12T04:09:09.962Z"
+  },
   "eligibleGames": 48,
   "successfulAIReviews": 101,
   "providersUsed": [
@@ -19,83 +20,6 @@
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nhl:401892908",
-      "gameId": "401892908",
-      "kickoff": "2026-12-12T03:00:00.000Z",
-      "sport": "nhl",
-      "hash": "aec6cc5b784e433c7c8a",
-      "reviewedAt": "2026-12-11T03:07:35.616Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Los Angeles Kings (conditional baseline advantage)",
-        "what": "The numerical baseline projects Los Angeles to score 4 goals and San Jose to score 3 goals, with defensive projections of 4 for away and 3 for home.",
-        "where": "Los Angeles averages 3.875 goals scored per game against San Jose's defense allowing 4.625 goals per game, while San Jose averages 3.125 goals scored per game against Los Angeles's defense allowing 3 goals per game.",
-        "when": "Game kickoff is 2026-12-12T03:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "The projection aligns with Los Angeles scoring 3.875 goals per game and allowing 3, paired with San Jose scoring 3.125 goals per game and allowing 4.625.",
-        "risks": "Scoreboard data has one source only; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892908",
-        "gameKey": "nhl:401892908",
-        "kickoff": "2026-12-12T03:00:00.000Z",
-        "away": {
-          "id": "8",
-          "name": "Los Angeles Kings"
-        },
-        "home": {
-          "id": "18",
-          "name": "San Jose Sharks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-10T02:30Z",
-          "homeLatest": "2026-12-10T02:30Z"
-        },
-        "matchup": {
-          "awayScored": 3.875,
-          "homeScored": 3.125,
-          "awayAllowed": 3,
-          "homeAllowed": 4.625
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-08T01:57:25.633935+00:00",
-          "homeWinBaseline": 0.45561109736310573,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "soccer-spain:401882771",
       "gameId": "401882771",
@@ -2661,6 +2585,83 @@
       }
     },
     {
+      "gameKey": "nhl:401892913",
+      "gameId": "401892913",
+      "kickoff": "2026-12-13T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "44752c8fa115dff219ba",
+      "reviewedAt": "2026-12-12T03:45:15.789Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Conditional projection edge for Anaheim Ducks or Buffalo Sabres based on model prior",
+        "what": "The numerical baseline projects 4 goals for Anaheim and 4 goals for Buffalo, with defensive projections of 3 for away and 4 for home.",
+        "where": "Anaheim scores 4.25 and allows 3.875 goals per game across 8 samples, while Buffalo scores 3.75 and allows 3 goals per game across 8 samples.",
+        "when": "Game kickoff is 2026-12-13T00:00:00.000Z; exact quarter/half and possession timing unavailable.",
+        "why": "Anaheim's 4.25 goals scored and 3.875 allowed meet a Buffalo defense allowing 3 goals per game; Buffalo's 3.75 goals scored and 3 allowed face an Anaheim defense allowing 3.875 goals.",
+        "risks": "Single source scoreboard data without independent authentication.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892913",
+        "gameKey": "nhl:401892913",
+        "kickoff": "2026-12-13T00:00:00.000Z",
+        "away": {
+          "id": "25",
+          "name": "Anaheim Ducks"
+        },
+        "home": {
+          "id": "2",
+          "name": "Buffalo Sabres"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-11T00:00Z",
+          "homeLatest": "2026-12-11T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 4.25,
+          "homeScored": 3.75,
+          "awayAllowed": 3.875,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 4,
+          "defensive": {
+            "away": 3,
+            "home": 4
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-09T01:58:04.066789+00:00",
+          "homeWinBaseline": 0.5374298453437496,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261212&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261212&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nba:401910092",
       "gameId": "401910092",
       "kickoff": "2026-12-13T00:30:00.000Z",
@@ -4395,6 +4396,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892908",
+      "gameId": "401892908",
+      "kickoff": "2026-12-12T03:00:00.000Z",
+      "sport": "nhl",
+      "hash": "aec6cc5b784e433c7c8a",
+      "reviewedAt": "2026-12-11T03:07:35.616Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Los Angeles Kings (conditional baseline advantage)",
+        "what": "The numerical baseline projects Los Angeles to score 4 goals and San Jose to score 3 goals, with defensive projections of 4 for away and 3 for home.",
+        "where": "Los Angeles averages 3.875 goals scored per game against San Jose's defense allowing 4.625 goals per game, while San Jose averages 3.125 goals scored per game against Los Angeles's defense allowing 3 goals per game.",
+        "when": "Game kickoff is 2026-12-12T03:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "The projection aligns with Los Angeles scoring 3.875 goals per game and allowing 3, paired with San Jose scoring 3.125 goals per game and allowing 4.625.",
+        "risks": "Scoreboard data has one source only; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892908",
+        "gameKey": "nhl:401892908",
+        "kickoff": "2026-12-12T03:00:00.000Z",
+        "away": {
+          "id": "8",
+          "name": "Los Angeles Kings"
+        },
+        "home": {
+          "id": "18",
+          "name": "San Jose Sharks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-10T02:30Z",
+          "homeLatest": "2026-12-10T02:30Z"
+        },
+        "matchup": {
+          "awayScored": 3.875,
+          "homeScored": 3.125,
+          "awayAllowed": 3,
+          "homeAllowed": 4.625
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-08T01:57:25.633935+00:00",
+          "homeWinBaseline": 0.45561109736310573,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8442,83 +8520,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-05T02:10:50.793876+00:00",
           "homeWinBaseline": 0.4559374093297159,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892889",
-      "gameId": "401892889",
-      "kickoff": "2026-12-09T01:00:00.000Z",
-      "sport": "nhl",
-      "hash": "f93085f905edbdbe56b4",
-      "reviewedAt": "2026-12-09T00:19:00.885Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Minnesota Wild conditional advantage based on research-prior20-v1 model baseline",
-        "what": "The model projection indicates a baseline score of 3 goals for Edmonton Oilers and 3 goals for Minnesota Wild, with defensive projections at 3 goals allowed for both teams.",
-        "where": "Edmonton Oilers average 3 goals scored and 3.375 goals allowed per game, facing Minnesota Wild who average 3.5 goals scored and 3.125 goals allowed per game.",
-        "when": "Game date is 2026-12-09T01:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Minnesota Wild score 3.5 goals per game while allowing 3.125, against an Edmonton Oilers attack averaging 3 goals scored and 3.375 goals allowed.",
-        "risks": "Scoreboard data has one source only; not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892889",
-        "gameKey": "nhl:401892889",
-        "kickoff": "2026-12-09T01:00:00.000Z",
-        "away": {
-          "id": "6",
-          "name": "Edmonton Oilers"
-        },
-        "home": {
-          "id": "30",
-          "name": "Minnesota Wild"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-07T00:00Z",
-          "homeLatest": "2026-12-06T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 3,
-          "homeScored": 3.5,
-          "awayAllowed": 3.375,
-          "homeAllowed": 3.125
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-05T02:10:50.793876+00:00",
-          "homeWinBaseline": 0.5790030794469562,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
         },
         "quality": {
