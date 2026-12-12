@@ -1,21 +1,19 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-12T17:55:08.809Z",
+  "generatedAt": "2026-12-12T17:59:15.558Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 3
-  },
+  "providerCalls": {},
   "providerCooldowns": {
     "Groq": "2026-12-12T18:13:13.362Z",
     "Gemini": "2026-12-12T18:00:08.808Z"
   },
   "eligibleGames": 46,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 99,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -3514,117 +3512,6 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401875028",
-      "gameId": "401875028",
-      "kickoff": "2026-12-13T19:45:00.000Z",
-      "sport": "soccer-italy",
-      "hash": "85e3a3356388b300eea5",
-      "reviewedAt": "2026-12-12T17:55:08.808Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
-      "evidence": {
-        "sport": "soccer-italy",
-        "gameId": "401875028",
-        "gameKey": "soccer-italy:401875028",
-        "kickoff": "2026-12-13T19:45:00.000Z",
-        "away": {
-          "id": "103",
-          "name": "AC Milan"
-        },
-        "home": {
-          "id": "114",
-          "name": "Napoli"
-        },
-        "sample": {
-          "away": 5,
-          "home": 6,
-          "awayLatest": "2026-12-06T19:45Z",
-          "homeLatest": "2026-12-05T19:45Z"
-        },
-        "matchup": {
-          "awayScored": 2.4,
-          "homeScored": 1.3333333333333333,
-          "awayAllowed": 1.4,
-          "homeAllowed": 1.1666666666666667
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "114",
-            "games": 6,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 6,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": 0.17,
-            "examples": [
-              {
-                "gameKey": "soccer-italy:401874788",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Lecce"
-              },
-              {
-                "gameKey": "soccer-italy:401874992",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Sassuolo"
-              },
-              {
-                "gameKey": "soccer-italy:401875067",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Torino"
-              },
-              {
-                "gameKey": "soccer-italy:401874949",
-                "halfMargin": 0,
-                "finalMargin": -2,
-                "opponent": "Juventus"
-              },
-              {
-                "gameKey": "soccer-italy:401874799",
-                "halfMargin": 0,
-                "finalMargin": 3,
-                "opponent": "Monza"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
       "gameKey": "ncaa-basketball:401921705",
       "gameId": "401921705",
       "kickoff": "2026-12-13T20:30:00.000Z",
@@ -3849,6 +3736,117 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401875028",
+      "gameId": "401875028",
+      "kickoff": "2026-12-13T19:45:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "85e3a3356388b300eea5",
+      "reviewedAt": "2026-12-12T17:55:08.808Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401875028",
+        "gameKey": "soccer-italy:401875028",
+        "kickoff": "2026-12-13T19:45:00.000Z",
+        "away": {
+          "id": "103",
+          "name": "AC Milan"
+        },
+        "home": {
+          "id": "114",
+          "name": "Napoli"
+        },
+        "sample": {
+          "away": 5,
+          "home": 6,
+          "awayLatest": "2026-12-06T19:45Z",
+          "homeLatest": "2026-12-05T19:45Z"
+        },
+        "matchup": {
+          "awayScored": 2.4,
+          "homeScored": 1.3333333333333333,
+          "awayAllowed": 1.4,
+          "homeAllowed": 1.1666666666666667
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "114",
+            "games": 6,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 6,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": 0.17,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401874788",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Lecce"
+              },
+              {
+                "gameKey": "soccer-italy:401874992",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Sassuolo"
+              },
+              {
+                "gameKey": "soccer-italy:401875067",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Torino"
+              },
+              {
+                "gameKey": "soccer-italy:401874949",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Juventus"
+              },
+              {
+                "gameKey": "soccer-italy:401874799",
+                "halfMargin": 0,
+                "finalMargin": 3,
+                "opponent": "Monza"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261213&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
