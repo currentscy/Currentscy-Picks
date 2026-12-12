@@ -1277,7 +1277,7 @@ def coaching_adjustments(rows,chart,part,abbr,opp,coach,lineage,kickoff):
     # A current staff directory cannot identify the staff in historical games.
     reported=staff.get('reportedAsOf')
     if not reported or not kickoff or reported>=str(kickoff)[:10]:staff={}
-    grouped=defaultdict(list)
+    grouped=defaultdict(list);game_dates={}
     for r in rows:
         if not valid(r) or team(r.get('defteam'))!=abbr or not present(coach) or coach_name(r,abbr)!=coach:continue
         if not kickoff or not r.get('game_date') or r['game_date']>=str(kickoff)[:10]:continue
@@ -1294,6 +1294,7 @@ def coaching_adjustments(rows,chart,part,abbr,opp,coach,lineage,kickoff):
         bl=num(x.get('n_blitzers'));box=num(x.get('n_defense_box'))
         shell=p.get('defense_coverage_type')
         cell=('close' if abs(m)<=8 else 'offenseAhead' if m>8 else 'offenseBehind','early' if d<=2 else 'late','short' if dist<=3 else 'long')
+        game_dates[r['game_id']]=r['game_date']
         grouped[r['game_id']].append({'q':q,'cell':cell,'opp':team(r.get('posteam')),'epa':num(r.get('epa')),'success':bit(r.get('success')),'dropback':drop,'blitz':int(bl>0) if drop==1 and bl is not None and 0<=bl<=11 else None,'box':box if box is not None and 0<=box<=11 else None,'shell':shell if drop==1 and present(shell) else None,'passYds':y,'passCmp':comp,'recYds':y if target else None,'receptions':comp if target else None,'rushYds':num(r.get('rushing_yards')) if rush else None})
     fields=('epa','success','dropback','blitz','box','passYds','passCmp','recYds','receptions','rushYds')
     def summarize(plays):
@@ -1316,13 +1317,13 @@ def coaching_adjustments(rows,chart,part,abbr,opp,coach,lineage,kickoff):
                     av=[p[k] for p in a if p['cell']==c and p[k] is not None];bv=[p[k] for p in b if p['cell']==c and p[k] is not None]
                     if len(av)>=3 and len(bv)>=3:cells.append((mean(av),mean(bv),min(len(av),len(bv))))
                 n=sum(c[2] for c in cells)
-                if n>=5:pairs[k].append((sum(x*w for x,y,w in cells)/n,sum(y*w for x,y,w in cells)/n,n))
+                if n>=5:pairs[k].append((sum(x*w for x,y,w in cells)/n,sum(y*w for x,y,w in cells)/n,n,game_dates[game]))
             sa=Counter(p['shell'] for p in a if p['shell']);sb=Counter(p['shell'] for p in b if p['shell'])
             na=sum(sa.values());nb=sum(sb.values())
             if min(na,nb)>=8:shell_changes.append(sum(abs(sa[k]/na-sb[k]/nb) for k in sa.keys()|sb.keys())/2)
         out={}
         for k,v in pairs.items():
-            if len(v)>=3:out[k]={'before':mean(x for x,y,n in v),'after':mean(y for x,y,n in v),'games':len(v),'matchedN':sum(n for x,y,n in v)}
+            if len(v)>=3:out[k]={'before':mean(x for x,y,n,d in v),'after':mean(y for x,y,n,d in v),'games':len(v),'matchedN':sum(n for x,y,n,d in v),'gameDates':sorted(d for x,y,n,d in v)}
         if len(shell_changes)>=3:out['coverageMixShift']={'value':mean(shell_changes),'games':len(shell_changes),'scope':'unmatched charted shell distribution change; not a confirmed call change'}
         return out
     allplays=[p for plays in grouped.values() for p in plays]
@@ -1394,6 +1395,8 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
             coaching_rows=[r for gid in season_ids|set(gids) for r in clean[gid] if team(r.get('defteam'))==abbr]
             out[side]['coachingAdjustments']=coaching_adjustments(coaching_rows,chart,part,abbr,opp,coach,lineage,f.get('kickoff'))
+            for defender in out[side]['defenders']:
+                defender.update({'sourceSeason':season,'currentSeason':True})
             out[side]['schemeContext']=verified_scheme_context(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
             out[side]['coverageTrends']=verified_coverage_trends(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
             out[side]['receivingTracking']=receiving_tracking_profiles(receiving,players,set(gids),abbr,season)
