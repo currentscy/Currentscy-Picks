@@ -21,3 +21,13 @@ test('archive publisher reads actual immutable files and writes a report without
  const q=A.publishArchive(dir,now);assert.equal(q.sports.nba.statHits,9);assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'parlay-audit.json'),'utf8')),q);
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
+
+
+test('audit separates future, result-window and due unresolved legs without changing graded accuracy',()=>{
+ const at=Date.parse(cap)+60000,future=A.report([b],[],[],at).sports.nba;
+ assert.equal(future.scheduledLegs,10);assert.equal(future.dueUnverifiedLegs,0);
+ const waiting=A.report([b],[],[],Date.parse(kick)+3600000).sports.nba;
+ assert.equal(waiting.awaitingResultWindowLegs,10);assert.equal(waiting.dueUnverifiedLegs,0);
+ const due=A.report([b],[{...r,legs:r.legs.slice(1)}],[],now).sports.nba;
+ assert.equal(due.dueUnverifiedLegs,1);assert.equal(due.statHits,9);assert.equal(due.dueMarketPending,10);
+});
