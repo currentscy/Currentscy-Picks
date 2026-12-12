@@ -323,3 +323,28 @@ test('non-ranked NFL fixture obtains separate verified score context without fut
  assert.equal(A.contextForecast(fixture,now-120000,cache),null);
  assert.equal(A.contextForecast(fixture,now,{games:{[g.id]:{...row,observedAt:new Date(now-73*3600000).toISOString()}}}),null);
 });
+
+
+test('Phase 1 NFL market matching distinguishes exact threshold and side from unavailable evidence',()=>{
+ const M=require('../nfl-market-compare.js'),fixture={date:'2026-12-13T18:00:00Z',awayAbbr:'BAL',homeAbbr:'TB'},now=Date.parse('2026-12-13T17:00:00Z');
+ const p={name:'Cade Otton',metric:'receptions',date:fixture.date,threshold:5,direction:'under',hit:8,sample:10},ticker='KXNFLREC-26DEC13BALTB-OTTON-5',market={ticker,event_ticker:'KXNFLREC-26DEC13BALTB',status:'active',yes_sub_title:'Cade Otton 5+ receptions',yes_ask_dollars:'0.42',no_ask_dollars:'0.61'};
+ const snap={ok:true,date:M.pacificDay(fixture.date),fetchedAt:new Date(now).toISOString(),markets:[market],partial:false};
+ const inspect=(x=p,s=snap)=>M.inspectPlayerStat(x,fixture,s,now);
+ assert.equal(inspect().state,'snapshot_quote');assert.equal(inspect().quote.side,'NO');assert.equal(inspect().quote.ask,.61);
+ assert.equal(inspect({...p,direction:'over'}).quote.ask,.42);
+ assert.equal(inspect({...p,threshold:4}).state,'no_exact_market');
+ assert.equal(inspect({...p,name:'Cade Ott'}).state,'no_exact_market');
+ assert.equal(inspect({...p,date:'2026-12-14T18:00:00Z'}).state,'invalid_selection');
+ assert.equal(inspect(p,{...snap,markets:[{...market,event_ticker:'KXNFLREC-26DEC13BALCIN'}]}).state,'no_exact_market');
+ assert.equal(inspect(p,{...snap,markets:[{...market,no_ask_dollars:null}]}).state,'no_side_quote');
+ assert.equal(inspect(p,{...snap,markets:[market,{...market,ticker:ticker+'-ALT'}]}).state,'ambiguous_market');
+ assert.equal(inspect(p,{...snap,markets:[{...market,yes_sub_title:'Cade Otton 5+ or 6+ receptions'}]}).state,'no_exact_market');
+ assert.equal(inspect(p,{...snap,markets:[],partial:true,issues:['KXNFLREC: unavailable']}).state,'incomplete_series');
+ assert.equal(inspect(p,{...snap,markets:[],partial:true,issues:['KXNFLTD: unavailable']}).state,'no_exact_market');
+ assert.equal(inspect(p,{...snap,fetchedAt:new Date(now-301000).toISOString()}).state,'stale_snapshot');
+ assert.equal(inspect(p,{status:'unavailable'}).state,'source_unavailable');
+ assert.equal(inspect(p,null).state,'not_checked');
+ assert.equal(inspect({...p,sample:0}).quote.historicalDifference,null);
+ assert.equal(inspect({...p,metric:'passCmp'}).state,'unsupported_metric');
+ assert.equal(M.numericStrike('Cade Otton over 4.50 receptions'),5);
+});
