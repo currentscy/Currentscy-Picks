@@ -48,6 +48,21 @@ def profile(rows,chart):
                 bl=num(x.get('n_blitzers'));add('blitzFacedRate',int(bl>0) if bl is not None else None)
             add('boxDefenders',num(x.get('n_defense_box')))
     return {k:{'value':mean(v),'n':len(v)} for k,v in vals.items() if len(v)>=12}
+def game_script_profile(rows):
+    """Current-team observed play/opportunity mix, mutually exclusive score states."""
+    states={k:{'plays':0,'dropbacks':0,'attempts':0,'designedCarries':0,'games':set()} for k in ('leading','neutral','trailing')}
+    games=set();seen=set()
+    for r in rows:
+        gid=r.get('game_id');pid=num(r.get('play_id'));margin=num(r.get('score_differential'))
+        drop=bit(r.get('qb_dropback'));attempt=bit(r.get('pass_attempt'));rush=bit(r.get('rush_attempt'));scramble=bit(r.get('qb_scramble'));sack=bit(r.get('sack'))
+        if not valid(r) or not gid or pid is None or margin is None or None in (drop,attempt,rush,scramble,sack) or (gid,pid) in seen:continue
+        if attempt and not drop or sack and not drop or scramble and not drop or rush and not scramble and drop:continue
+        seen.add((gid,pid));games.add(gid)
+        k='leading' if margin>=8 else 'trailing' if margin<=-8 else 'neutral'
+        v=states[k];v['plays']+=1;v['dropbacks']+=drop;v['attempts']+=int(attempt==1 and sack==0);v['designedCarries']+=int(rush==1 and scramble==0);v['games'].add(gid)
+    n=sum(v['plays'] for v in states.values())
+    if len(games)<3 or n<100:return None
+    return {'policy':'nfl-observed-game-script-v1','games':len(games),'plays':n,'states':{k:{**v,'games':len(v['games'])} for k,v in states.items()},'scope':'Current-team completed-game valid offensive plays, mutually exclusive score states; not a future score-state probability'}
 def identities(players):
     pairs=defaultdict(set);info={}
     for r in players:
@@ -1395,6 +1410,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]={'team':abbr,'games':len(set(gids)),'coach':coach if present(coach) else None,'coachGames':len(set(r['game_id'] for r in own_coach)),'offensiveTendencies':profile(own_coach,chart),'defensiveTendencies':profile(against,chart),'playerSplits':splits(own,chart,ids),'observedDefenderEvents':defensive_events(own,ids,opp),'defenders':defender_profiles(defense,players,set(gids),abbr,season_ids),'frontProfiles':front_profiles(defense,snaps,players,set(gids),season_ids|set(gids),abbr),'coverage':coverage_current or lineage['coveragePrior'],'coachLineage':lineage,'assignmentStatus':'unavailable: source has no assigned primary defender per target'}
             coaching_rows=[r for gid in season_ids|set(gids) for r in clean[gid] if team(r.get('defteam'))==abbr]
             out[side]['coachingAdjustments']=coaching_adjustments(coaching_rows,chart,part,abbr,opp,coach,lineage,f.get('kickoff'))
+            out[side]['gameScriptProfile']=game_script_profile(own_coach)
             for defender in out[side]['defenders']:
                 defender.update({'sourceSeason':season,'currentSeason':True})
             out[side]['schemeContext']=verified_scheme_context(scheme_export,abbr,season,f.get('kickoff'),datetime.now(timezone.utc).isoformat())
