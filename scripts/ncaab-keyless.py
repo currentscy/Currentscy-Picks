@@ -43,8 +43,8 @@ def team_summary(data,day):
         seen.add(k)
         fga,fgm,tpm,fta,orb,to=[num(x.get(y)) for y in ("field_goals_attempted","field_goals_made","three_point_field_goals_made","free_throws_attempted","offensive_rebounds","total_turnovers")]
         poss=fga+.44*fta-orb+to if all(v is not None for v in (fga,fta,orb,to)) else None
-        teams[k[1]].append({"date":date,"points":pts,"allowed":opp,"poss":poss if poss and poss>0 else None,"efg":(fgm+.5*tpm)/fga if fga and fgm is not None and tpm is not None else None,"turnovers":to,"offRebounds":orb,"freeThrows":fta})
-    return {k:{"games":len(v),"through":max(x["date"] for x in v),**{m:average([x[m] for x in v]) for m in ("points","allowed","poss","efg","turnovers","offRebounds","freeThrows")}} for k,v in teams.items()}
+        teams[k[1]].append({"aliases":[x.get(y) for y in ("team_location","team_display_name","team_short_display_name") if x.get(y)],"date":date,"points":pts,"allowed":opp,"poss":poss if poss and poss>0 else None,"efg":(fgm+.5*tpm)/fga if fga and fgm is not None and tpm is not None else None,"turnovers":to,"offRebounds":orb,"freeThrows":fta})
+    return {k:{"aliases":sorted({a for x in v for a in x["aliases"]}),"games":len(v),"through":max(x["date"] for x in v),**{m:average([x[m] for x in v]) for m in ("points","allowed","poss","efg","turnovers","offRebounds","freeThrows")}} for k,v in teams.items()}
 def player_summary(data,day):
     if not data or not {"game_id","team_id","athlete_id","game_date","minutes"}.issubset(data[0]): raise ValueError("unexpected player box schema")
     players=defaultdict(list);seen=set()
