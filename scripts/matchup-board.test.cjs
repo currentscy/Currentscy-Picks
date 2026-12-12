@@ -348,3 +348,18 @@ test('Phase 1 NFL market matching distinguishes exact threshold and side from un
  assert.equal(inspect({...p,metric:'passCmp'}).state,'unsupported_metric');
  assert.equal(M.numericStrike('Cade Otton over 4.50 receptions'),5);
 });
+
+
+test('Phase 2 independently reduces older coaching and coverage source reliability',()=>{
+ const date='2026-12-13T18:00:00Z',p={date,metric:'receptions'};
+ const profile=(currentSeason,profileWindow,gameDates)=>({...p,defenderMatchup:{candidates:[{profile:{currentSeason,profileWindow,gameDates}}]}});
+ const recent=P.tacticalSourceWeight(profile(true,'last5'), 'coverageTrial').factor,prior=P.tacticalSourceWeight(profile(false,'licensed receiver-defender history',['2025-11-01']), 'coverageTrial').factor;
+ assert.equal(recent,1);assert.ok(prior<recent);assert.ok(prior<=.45);
+ const coach=gameDates=>({...p,coachingSignal:{defense:{halftime:{receptions:{gameDates}}}}});
+ assert.ok(P.tacticalSourceWeight(coach(['2026-12-06','2026-11-29']), 'coachingTrial').factor>P.tacticalSourceWeight(coach(['2026-09-13','2026-09-20']), 'coachingTrial').factor);
+ assert.equal(P.tacticalSourceWeight(coach(['2026-12-14']), 'coachingTrial').factor,0);
+ assert.equal(P.tacticalSourceWeight(coach(undefined), 'coachingTrial').factor,.65);
+ const report={policy:'coaching-adjustments-shadow-v1',generatedAt:new Date(now).toISOString(),groups:{'priced|recYds':{games:20,gameWeightedDelta:-5,baselineMAE:10,latest:{observedAt:new Date(now-1000).toISOString()}}}};
+ assert.ok(A.coachingWeight(report,'recYds',false,now)>A.coachingWeight(report,'recYds',false,now+90*86400000));
+ assert.equal(A.coachingWeight({...report,generatedAt:new Date(now-2000).toISOString()},'recYds',false,now),1);
+});
