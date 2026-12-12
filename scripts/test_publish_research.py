@@ -96,6 +96,22 @@ class PublisherTests(unittest.TestCase):
   self.assertEqual(why,"new")
   self.assertIn("collectedAt",value)
 
+
+class MatchupGradeRecoveryTests(unittest.TestCase):
+ def test_recover_missing_legs_preserve_verified_and_merge_concurrent_attempts(self):
+  at="2026-12-09T22:00:00Z"
+  base={"id":"board","sport":"nfl","gameId":"game","source":"official","observedAt":at}
+  def hit(key,actual):return {"key":key,"status":"hit","actual":actual,"observedAt":at,"marketSettlement":False}
+  old={**base,"legs":[hit("a",4),{"key":"b","status":"unverified"}]}
+  next={**base,"observedAt":"2026-12-10T00:00:00Z","legs":[hit("a",0),hit("b",0),hit("c",5)]}
+  for path in ("matchup-decisions/results/nfl/game.json","matchup-decisions/research-results/nfl/game.json"):
+   rows,reason=merged(path,[next],[old])
+   self.assertEqual(reason,"merged-independent-grades")
+   self.assertEqual([x["actual"] for x in rows[0]["legs"]],[4,0,5])
+   self.assertEqual(merged(path,[old],rows)[0],rows)
+   self.assertEqual(merged(path,[{**next,"source":"wrong"}],[old])[0],[old])
+  self.assertEqual(merged("matchup-decisions/predictions/nfl/game.json",[next],[old])[0],[old])
+
 if __name__=="__main__":unittest.main()
 
 class CoverageReconciliation451(unittest.TestCase):
