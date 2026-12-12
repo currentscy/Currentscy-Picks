@@ -1,0 +1,42 @@
+name: NCAA basketball provider entitlement audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ncaab-provider-entitlement.py'
+      - '.github/workflows/ncaab-provider-entitlement.yml'
+permissions:
+  contents: write
+concurrency:
+  group: ncaab-provider-entitlement-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate syntax
+        run: python -m py_compile scripts/ncaab-provider-entitlement.py
+      - name: Probe authorized basketball endpoints
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+          SPORTRADAR_API_KEY: ${{ secrets.SPORTRADAR_API_KEY }}
+          SPORTSDATAIO_API_KEY: ${{ secrets.SPORTSDATAIO_API_KEY }}
+          SPORTSDATA_API_KEY: ${{ secrets.SPORTSDATA_API_KEY }}
+          SYNERGY_API_KEY: ${{ secrets.SYNERGY_API_KEY }}
+        run: python scripts/ncaab-provider-entitlement.py
+      - name: Publish sanitized audit only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add research-ledger/ncaab/provider-entitlement-audit.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Record NCAA basketball provider entitlement audit"
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 2
+          done
+          exit 1
