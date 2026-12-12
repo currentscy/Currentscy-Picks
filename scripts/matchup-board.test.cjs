@@ -396,3 +396,15 @@ test('Phase 5 evaluates independent selection identity before admitting verified
  assert.equal(V.valid({...b,legs:[{...b.legs[0],key:'wrong'}]},'nfl',g,now),false);
  assert.equal(V.valid({...b,selectionAudit:{...b.selectionAudit,candidates:[]}},'nfl',g,now),false);
 });
+
+
+test('Phase 6 verified zero is distinct from missing and conflicting NFL statistics',()=>{
+ const at=Date.parse(g.date)+4*3600000,p={key:'leg',playerId:'p',teamId:'1',metric:'receptions',line:3,direction:'under'},b={id:'board',sport:'nfl',gameId:g.id,kickoff:g.date,awayId:'1',homeId:'2',legs:[p]};
+ const athlete={id:'p',displayName:'Player Name',position:{abbreviation:'WR'}},row=value=>({athlete,stats:[value]}),summary=values=>({header:{competitions:[{id:g.id,date:g.date,competitors:g.competitors,status:{type:{completed:true}}}]},boxscore:{players:[{team:{id:'1'},statistics:[{name:'receiving',labels:['REC'],athletes:values.map(row)}]}]}});
+ assert.equal(A.grade(b,summary(['0']),at).legs[0].status,'hit');
+ assert.equal(A.grade(b,summary(['0']),at).legs[0].actual,0);
+ assert.equal(A.grade(b,summary(['—']),at).legs[0].status,'unverified');
+ assert.equal(A.grade(b,summary(['0','4']),at).legs[0].status,'unverified');
+ assert.equal(A.grade(b,summary(['-1']),at).legs[0].status,'unverified');
+ assert.equal(A.grade(b,summary([]),at).legs[0].status,'unverified');
+});
