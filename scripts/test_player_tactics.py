@@ -565,3 +565,23 @@ class TestAuthorizedFullRoutes(unittest.TestCase):
     self.assertNotIn('members',q);self.assertEqual(q['knownN'],100)
     self.assertEqual(M.authorized_concept_evidence(rows,index,ids,'2026-11-19T18:00:00Z'),{})
     self.assertEqual(M.authorized_concept_evidence(rows,{k:v for k,v in list(index.items())[:20]},ids,'2026-12-06T18:00:00Z'),{})
+
+
+class TestScoreStateVolume(unittest.TestCase):
+ def test_score_states_are_exclusive_and_only_known_plays_count(self):
+    rows=[]
+    for game in range(4):
+      for i in range(45):
+        state=i//15
+        passing=i%15 < (5,8,12)[state]
+        rows.append(dict(game_id=str(game),play_id=str(i),play_type='pass' if passing else 'run',score_differential=str((10,0,-10)[state]),qb_dropback=str(int(passing)),pass_attempt=str(int(passing)),rush_attempt=str(int(not passing)),qb_scramble='0',sack='0'))
+    rows.append(dict(rows[0],play_id='999',score_differential='NA'))
+    rows.append(dict(rows[0],play_id='998',pass_attempt='NA'))
+    out=M.game_script_profile(rows)
+    self.assertEqual(out['plays'],180)
+    self.assertEqual(out['games'],4)
+    self.assertEqual(out['states']['leading']['attempts'],20)
+    self.assertEqual(out['states']['neutral']['attempts'],32)
+    self.assertEqual(out['states']['trailing']['attempts'],48)
+    self.assertEqual(out['states']['leading']['designedCarries'],40)
+    self.assertIsNone(M.game_script_profile(rows[:45]))
