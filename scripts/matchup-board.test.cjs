@@ -380,3 +380,19 @@ test('Phase 3 score-state volume scenario adjusts receiving and rushing opportun
  const candidate={...p,gameId:g.id,playerId:'p',teamId:'1',threshold:3,direction:'over',matchupInputs:{...p.matchupInputs,values:Array(10).fill(8),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true}};
  const evaluated=P.evaluate(candidate,'nfl');assert.ok(evaluated);assert.equal(evaluated.offensiveSituationalScript.policy,'nfl-score-state-volume-v1');assert.equal(evaluated.script,lead.adjustment);assert.equal(evaluated.offensiveTrials.offensiveScriptTrial.evidence.policy,'nfl-score-state-volume-v1');
 });
+
+
+test('Phase 5 evaluates independent selection identity before admitting verified legs',()=>{
+ const fixture={date:g.date,awayId:'1',homeId:'2'},p={gameId:g.id,date:g.date,playerId:'p',teamId:'1',name:'Player Name',position:'WR',metric:'receptions',threshold:3,direction:'over',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(7),workloads:Array(10).fill(8),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true}},q={ticker:'market',source:'Kalshi public market endpoint',side:'YES',ask:.7,checkedAt:new Date(now).toISOString(),closeTime:g.date};
+ const rank=candidates=>P.rank({sport:'nfl',gameId:g.id,fixture,candidates,pricedOnly:true,qualityGate:true,quoteFor:x=>x.playerId==='p'?q:null});
+ const r=rank([p,{...p,playerId:'q'},{...p,playerId:'x',teamId:'3'},{...p,playerId:'z',date:'2026-12-07T18:00Z'},{...p,playerId:'y',line:4}]);
+ assert.equal(r.legs.length,1);assert.equal(r.unpriced,1);assert.equal(r.selectionAudit.identityRejected,3);assert.equal(r.selectionAudit.candidates.length,2);assert.equal(r.selectionAudit.candidates.find(x=>x.playerId==='q').status,'research_only');
+ assert.equal(rank([p,{...p,teamId:'2'}]).legs.length,0);
+ const b=A.archive('nfl',g,r,now,{selectionValidation:'independent-selection-v1',personnelVerified:true,quotesAvailable:true});
+ assert.equal(V.valid(b,'nfl',g,now),true);
+ assert.equal(V.valid({...b,legs:[...b.legs,b.legs[0]]},'nfl',g,now),false);
+ assert.equal(V.valid({...b,legs:[{...b.legs[0],quote:{...q,checkedAt:g.date}}]},'nfl',g,now),false);
+ assert.equal(V.valid({...b,legs:[{...b.legs[0],quote:{...q,source:'snapshot'}}]},'nfl',g,now),false);
+ assert.equal(V.valid({...b,legs:[{...b.legs[0],key:'wrong'}]},'nfl',g,now),false);
+ assert.equal(V.valid({...b,selectionAudit:{...b.selectionAudit,candidates:[]}},'nfl',g,now),false);
+});
