@@ -1,4 +1,115 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-12T12:44:06.527203Z"
+  "games": {
+    "soccer-italy:401874820": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401874820",
+      "events": [],
+      "gameKey": "soccer-italy:401874820",
+      "league": "ita.1",
+      "live": true,
+      "minute": 9,
+      "observedAt": "2026-12-12T14:09:37.334777Z",
+      "scheduledStart": "2026-12-12T14:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874820",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "17530",
+          "name": "Venezia",
+          "score": 0
+        },
+        "home": {
+          "id": "2925",
+          "name": "Cagliari",
+          "score": 0
+        }
+      }
+    },
+    "soccer-spain:401882771": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401882771",
+      "events": [
+        {
+          "eventId": "56349516",
+          "kind": "goal",
+          "minute": 5,
+          "player": "Petar Ratkov",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56349516",
+          "teamId": "1538",
+          "text": "Goal! Levante 1, Alaves 0. Petar Ratkov (Levante) left footed shot from outside the box to the top right corner. Assisted by Adrián de la Fuente following a fast break."
+        },
+        {
+          "eventId": "56350482",
+          "kind": "goal",
+          "minute": 18,
+          "player": "Petar Ratkov",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56350482",
+          "teamId": "1538",
+          "text": "Goal! Levante 2, Alaves 0. Petar Ratkov (Levante) right footed shot from the centre of the box to the centre of the goal."
+        },
+        {
+          "eventId": "56352973",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Mariano Díaz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56352973",
+          "teamId": "96",
+          "text": "Substitution, Alaves. Abde Rebbach replaces Mariano Díaz."
+        },
+        {
+          "eventId": "56352974",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Youssef Enriquez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56352974",
+          "teamId": "96",
+          "text": "Substitution, Alaves. Jonny Otto replaces Youssef Enriquez."
+        },
+        {
+          "eventId": "56352975",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Ander Guevara",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56352975",
+          "teamId": "96",
+          "text": "Substitution, Alaves. Carles Aleñá replaces Ander Guevara."
+        }
+      ],
+      "gameKey": "soccer-spain:401882771",
+      "league": "esp.1",
+      "live": true,
+      "minute": 49,
+      "observedAt": "2026-12-12T14:09:37.334777Z",
+      "scheduledStart": "2026-12-12T13:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882771",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "96",
+          "name": "Alavés",
+          "score": 0
+        },
+        "home": {
+          "id": "1538",
+          "name": "Levante",
+          "score": 2
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-12T14:09:37.334777Z"
 }
