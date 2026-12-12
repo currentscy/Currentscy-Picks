@@ -80,3 +80,16 @@ test('coverage HTTPS connector fails closed without credentials and never follow
  assert.equal(ok.status,'verified_historical_rows');assert.equal(ok.rows.length,1);assert.equal(JSON.stringify(ok).includes('test-token'),false);
  const denied=await F.loadExact(now,summary,{env:{...env,COVERAGE_ASSIGNMENTS_URL:'http://provider.example'},fetchExport:()=>{throw Error('must not fetch')}});assert.equal(denied.status,'invalid_or_unavailable_export');assert.equal(denied.rows.length,0);
 });
+
+
+test('Phase 2 current-season defender profile takes precedence over prior charted pair; prior stays supplementary',()=>{
+ const p={playerId:'3',position:'WR',metric:'recYds',date:'2026-12-13T18:00Z'},own={id:'5',depthVerified:true,defensiveDepth:[{id:'3',slot:'LWR',rank:1}]},opp={id:'6',reported:true,players:[],defensiveDepth:[{id:'4',name:'Corner',slot:'RCB',rank:1}],starters:[]};
+ const profile={id:'4',games:5,targets:20,completions:10,yards:100,yardsPerTarget:5,completionRate:.5,profileWindow:'last5',sampleAdequate:true,currentSeason:true,sourceSeason:2026};
+ const rows=season=>Array.from({length:9},(_,i)=>({gameId:String(Math.floor(i/3)+100),playId:String(i),receiverId:'3',defenderId:'4',offenseTeamId:'5',defenseTeamId:'6',kickoff:season+'-11-'+String(Math.floor(i/3)+10)+'T18:00Z',observedAt:season+'-11-20T18:00Z',source:'https://provider.example/chart',scoringAuthorized:true,complete:true,yards:10}));
+ const x=F.projected(p,own,opp,{opponent:{defenders:[profile]}},rows(2025));
+ assert.equal(x.candidates[0].profile.profileWindow,'last5');assert.equal(x.historical[0].targets,9);
+ const fallback=F.projected(p,own,opp,{opponent:{defenders:[]}},rows(2025)).candidates[0].profile;
+ assert.equal(fallback.currentSeason,false);assert.equal(fallback.gameDates.length,3);
+ const current=F.projected(p,own,opp,{opponent:{defenders:[profile]}},rows(2026)).candidates[0].profile;
+ assert.equal(current.currentSeason,true);assert.equal(current.profileWindow,'licensed receiver-defender history');
+});
