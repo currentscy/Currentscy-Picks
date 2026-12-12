@@ -129,7 +129,10 @@ function tacticalWeight(report,field,metric,researchOnly,now=Date.now()){
  const g=report.groups?.[(researchOnly?'research':'priced')+'|'+metric],r=g?.feedback||g;
  if(!r||!finite(r.games)||r.games<=0||!finite(r.gameWeightedDelta)||!finite(r.baselineMAE)||r.baselineMAE<0)return 1;
  const strength=Math.max(-1,Math.min(1,-r.gameWeightedDelta/Math.max(r.baselineMAE,1e-6)));
- return 1+.75*strength*r.games/(r.games+10);
+ const latest=ts(r.latest?.observedAt),generated=ts(report.generatedAt),observed=finite(latest)?latest:generated;
+ if(observed>now||observed>generated)return 1;
+ const recency=2**(-(now-observed)/(45*86400000));
+ return 1+.75*strength*r.games/(r.games+10)*recency;
 }
 // Phase 10: trace the exact nine weights used by each immutable NFL forecast.
 function tacticalWeightSnapshot(reports,metric,researchOnly,now=Date.now(),offensive=false){
