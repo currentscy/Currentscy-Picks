@@ -146,7 +146,7 @@ class ParlayCheckpointReconciliation(unittest.TestCase):
    remote=[{'id':'early','value':1}]
    incoming=[{'id':'early','value':2},{'id':'late','value':3}]
    value,why=merged('matchup-decisions/'+kind+'/nba/123.json',incoming,remote)
-   self.assertEqual(why,'merged-immutable')
+   self.assertEqual(why,'merged-independent-grades' if kind=='research-results' else 'merged-immutable')
    self.assertEqual(value,remote+[incoming[1]])
 
 class NFLCompactSnapshotReconciliation(unittest.TestCase):
