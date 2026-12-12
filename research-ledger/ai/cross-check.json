@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T13:57:11.489793+00:00",
+  "generatedAt": "2026-12-12T19:53:43.075348+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,11 +13,13 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Prediction\u2013outcome alignment** | 357 pre\u2011game predictions, 299 scored baseline predictions, 58 unscored predictions. | The 58 unscored predictions prevent a full calibration assessment; any performance metrics are incomplete. |\n| **Baseline vs. candidate scoring** | 299 baseline predictions scored, 0 candidate predictions scored, paired\u2011sample count = 0. | No comparative evaluation between baseline and candidate models can be performed; calibration can only be assessed for the baseline. |\n| **Lineup / injury data** | No lineup or injury information is present for any of the 357 predictions. | Missing contextual data that could explain prediction errors or improve model accuracy. |\n| **Timestamp consistency** | All five recent NBA forecasts share the exact same `predictedAt` timestamp. | While not a factual error, it suggests batch\u2011generation rather than real\u2011time updates; could affect perceived freshness of the data. |\n| **Coverage** | 2054 games available, 357 predictions made (~17\u202f% coverage). | Limited sample may bias evaluation; coverage uneven across sports (NBA 130, NFL"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 357,
