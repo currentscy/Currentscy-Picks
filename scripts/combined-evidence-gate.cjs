@@ -7,9 +7,9 @@ const exact=p=>typeof p==='string'&&(/^(exact_final(?::|$)|exact_final_archived_
 const integer=x=>Number.isInteger(x)&&x>=0;
 function signP(w,l){
  if(!integer(w)||!integer(l)||w+l>20||!w||w<=l)return 1;
- let term=2**(-(w+l)),sum=0;
- for(let k=0;k<=w+l;k++){if(k>=w)sum+=term;term*=((w+l)-k)/(k+1);}
- return Math.min(1,sum);
+ const n=w+l;let coefficient=1,sum=0;
+ for(let k=0;k<=n;k++){if(k>=w)sum+=coefficient;coefficient=coefficient*(n-k)/(k+1);}
+ return Math.min(1,sum/2**n);
 }
 function build(report,gate,now=Date.now()){
  const blockers=[],entries=[],coverage={},at=Date.parse(report?.generatedAt);
