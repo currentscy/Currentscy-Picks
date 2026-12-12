@@ -225193,5 +225193,40 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "54b0df2a6754e5bc5648628ff5945e95bfc515178bba4d505e4a7a7fb66bc90a",
+    "capturedAt": "2026-12-12T05:54:16.999289+00:00",
+    "observation": {
+      "eventKey": "nhl:401892908",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-12T03:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "18",
+          "name": "San Jose Sharks",
+          "homeAway": "home",
+          "score": "5",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "8",
+          "name": "Los Angeles Kings",
+          "homeAway": "away",
+          "score": "2",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
+      "observedAt": "2026-12-12T05:54:13.796355+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
