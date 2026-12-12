@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-11T20:01:23.834011+00:00",
+  "generatedAt": "2026-12-12T02:23:37.836956+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -14,7 +14,7 @@
     },
     "groq": {
       "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Counts** | `savedForecasts`\u202f=\u202f335, `validPregamePredictions`\u202f=\u202f335, `scoredBaseline"
+      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 346 forecasts were saved; 294 baseline predictions were scored, leaving 52 unscored. | The 52 unscored entries likely lack outcome data or belong to sports not covered in the learningBySport breakdown. |\n| **Learning\u2011by\u2011sport counts** | NBA\u202f129 + NFL\u202f14 + NHL\u202f151 = 294, matching the number of scored baseline predictions. | All scored predictions come from these three sports; the remaining 52 forecasts are from other sports or missing outcomes. |\n| **Candidate predictions** | `scoredCandidatePredictions` = 0, `pairedSample` = 0. | No candidate model has been evaluated; calibration or comparative performance cannot be assessed. |\n| **Calibration evidence** | No accuracy, Brier score, or calibration plot data are provided. | Baseline predictions have been scored, but"
     }
   },
   "availableProviders": [
@@ -22,15 +22,15 @@
   ],
   "crossCheckComplete": false,
   "evidence": {
-    "savedForecasts": 335,
+    "savedForecasts": 346,
     "savedFinalOutcomes": 294,
     "evaluationSummary": {
-      "gamesAvailable": 2032,
-      "validPregamePredictions": 335,
+      "gamesAvailable": 2054,
+      "validPregamePredictions": 346,
       "scoredBaselinePredictions": 294,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 41,
+      "unscoredPredictions": 52,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -49,29 +49,29 @@
     },
     "recentForecasts": [
       {
-        "gameKey": "nba:401910099",
-        "predictedAt": "2026-12-11T08:47:18.564Z",
-        "baselineProbability": 0.5842622238673872
+        "gameKey": "nhl:401892937",
+        "predictedAt": "2026-12-12T02:23:34.499493+00:00",
+        "baselineProbability": 0.516993868014631
       },
       {
-        "gameKey": "nba:401910100",
-        "predictedAt": "2026-12-11T08:47:18.564Z",
-        "baselineProbability": 0.42571488733554363
+        "gameKey": "nhl:401892938",
+        "predictedAt": "2026-12-12T02:23:34.499493+00:00",
+        "baselineProbability": 0.6169703950062003
       },
       {
-        "gameKey": "nba:401910101",
-        "predictedAt": "2026-12-11T08:47:18.564Z",
-        "baselineProbability": 0.3644587000973732
+        "gameKey": "nhl:401892939",
+        "predictedAt": "2026-12-12T02:23:34.499493+00:00",
+        "baselineProbability": 0.6756083660919401
       },
       {
-        "gameKey": "nba:401910102",
-        "predictedAt": "2026-12-11T08:47:18.564Z",
-        "baselineProbability": 0.75
+        "gameKey": "nhl:401892940",
+        "predictedAt": "2026-12-12T02:23:34.499493+00:00",
+        "baselineProbability": 0.5374298453437496
       },
       {
-        "gameKey": "nba:401910103",
-        "predictedAt": "2026-12-11T08:47:18.564Z",
-        "baselineProbability": 0.47665766971767504
+        "gameKey": "nhl:401892941",
+        "predictedAt": "2026-12-12T02:23:34.499493+00:00",
+        "baselineProbability": 0.5781813792021709
       }
     ]
   },
