@@ -15,6 +15,8 @@ on:
       - 'scripts/feature-interactions.test.cjs'
       - 'scripts/combined-model-competition.cjs'
       - 'scripts/combined-model-competition.test.cjs'
+      - 'scripts/combined-policy-readiness.cjs'
+      - 'scripts/combined-policy-readiness.test.cjs'
       - 'scripts/publish-combined-competition.cjs'
       - 'scripts/pick-audit.cjs'
       - 'scripts/football-pair-feedback.cjs'
@@ -74,7 +76,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: node --check scripts/feature-interactions.cjs && node --check scripts/diagnose-postgames.cjs && node --check postgame-diagnosis-ui.js
-      - run: node --test scripts/combined-model-competition.test.cjs scripts/football-pair-feedback.test.cjs scripts/feature-interactions.test.cjs scripts/score-research-v453.test.cjs scripts/ncaa-offense.test.cjs scripts/postgame-diagnosis.test.cjs scripts/postgame-learning.test.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs scripts/test_game_tabs.cjs scripts/production-learning.test.cjs ai-core/soccer-context.test.cjs ai-core/tennis.test.cjs ai-core/ufc.test.cjs ai-core/ufc-career.test.cjs ai-core/tennis-factor-learning.test.cjs ai-core/ufc-factor-learning.test.cjs
+      - run: node --test scripts/combined-policy-readiness.test.cjs scripts/combined-model-competition.test.cjs scripts/football-pair-feedback.test.cjs scripts/feature-interactions.test.cjs scripts/score-research-v453.test.cjs scripts/ncaa-offense.test.cjs scripts/postgame-diagnosis.test.cjs scripts/postgame-learning.test.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs scripts/test_game_tabs.cjs scripts/production-learning.test.cjs ai-core/soccer-context.test.cjs ai-core/tennis.test.cjs ai-core/ufc.test.cjs ai-core/ufc-career.test.cjs ai-core/tennis-factor-learning.test.cjs ai-core/ufc-factor-learning.test.cjs
       - run: python -m unittest discover -s scripts -p 'test_authorized_blocking.py' -v
       - name: Evaluate combined model competition using existing immutable archives
         run: node scripts/publish-combined-competition.cjs
