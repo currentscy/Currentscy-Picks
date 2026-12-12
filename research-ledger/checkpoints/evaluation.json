@@ -4,11 +4,11 @@
     "nba": {
       "early": {
         "metrics": {
-          "count": 293,
-          "brier": 0.2382592559586631,
-          "logLoss": 0.6689060762405175,
-          "actualWinRate": 0.5358361774744027,
-          "meanPredicted": 0.5429877617370643
+          "count": 295,
+          "brier": 0.23832511796682349,
+          "logLoss": 0.6690420529341927,
+          "actualWinRate": 0.5322033898305085,
+          "meanPredicted": 0.5426548155656511
         },
         "calibrationBins": [
           {
@@ -57,11 +57,11 @@
               0.5
             ],
             "metrics": {
-              "count": 76,
-              "brier": 0.24313147098525228,
-              "logLoss": 0.6792863703416695,
-              "actualWinRate": 0.4605263157894737,
-              "meanPredicted": 0.45927694314910594
+              "count": 77,
+              "brier": 0.24237716197209241,
+              "logLoss": 0.6777686803576475,
+              "actualWinRate": 0.45454545454545453,
+              "meanPredicted": 0.4588989829495439
             }
           },
           {
@@ -70,11 +70,11 @@
               0.6
             ],
             "metrics": {
-              "count": 114,
-              "brier": 0.24725335288563355,
-              "logLoss": 0.6876091024916453,
-              "actualWinRate": 0.5263157894736842,
-              "meanPredicted": 0.5484554512488417
+              "count": 115,
+              "brier": 0.2478067857070863,
+              "logLoss": 0.6887212062573115,
+              "actualWinRate": 0.5217391304347826,
+              "meanPredicted": 0.5485348159781945
             }
           },
           {
@@ -224,5 +224,5 @@
   "rejected": {},
   "liveModelPromoted": false,
   "limitations": "No causal injury/lineup attribution without matched same-state counterfactuals; no model promotion or automatic live deployment.",
-  "generatedAt": "2026-12-12T20:04:33.586618+00:00"
+  "generatedAt": "2026-12-12T21:06:27.696074+00:00"
 }
