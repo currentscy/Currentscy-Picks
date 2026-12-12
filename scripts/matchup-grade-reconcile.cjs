@@ -25,8 +25,10 @@ function due(boards,results,now,limit=120){
 }
 function coverage(boards,results,now){
  const map=new Map(results.map(x=>[x.id,x])),sports={};
- for(const b of boards){if(!b.legs?.length||!finite(ts(b.kickoff))||ts(b.kickoff)+3*3600000>=now)continue;const x=sports[b.sport]||={boards:0,completeBoards:0,missingBoards:0,legs:0,resolved:0,unverified:0,missing:0};x.boards++;const r=map.get(b.id);if(!r)x.missingBoards++;if(complete(b,r))x.completeBoards++;
-  for(const p of b.legs){x.legs++;const q=(r?.legs||[]).filter(v=>v.key===p.key);if(q.length===1&&resolved(q[0]))x.resolved++;else if(q.length)x.unverified++;else x.missing++;}
+ for(const b of boards){if(!b.legs?.length||!finite(ts(b.kickoff))||ts(b.kickoff)+3*3600000>=now)continue;const x=sports[b.sport]||={boards:0,completeBoards:0,missingBoards:0,legs:0,resolved:0,unverified:0,missing:0,overdueFixtures:[]};x.boards++;const r=map.get(b.id);if(!r)x.missingBoards++;if(complete(b,r))x.completeBoards++;
+  const pending=[];
+  for(const p of b.legs){x.legs++;const q=(r?.legs||[]).filter(v=>v.key===p.key);if(q.length===1&&resolved(q[0]))x.resolved++;else {if(q.length)x.unverified++;else x.missing++;pending.push({key:p.key,playerId:p.playerId||null,metric:p.metric||null,line:p.line??null,direction:p.direction||null,state:q.length>1?'conflicting_records':q.length?'unverified':'missing',reason:q.length===1?q[0].reason||null:null});}}
+  if(pending.length)x.overdueFixtures.push({boardId:b.id,gameId:b.gameId,kickoff:b.kickoff,observedAt:r?.observedAt||null,pending});
  }return sports;
 }
 module.exports={merge,complete,due,coverage,resolved};
