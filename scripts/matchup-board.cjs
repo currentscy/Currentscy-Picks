@@ -205,7 +205,22 @@ function grade(board,summary,now=Date.now()){
  const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
  if(!verifiedSummary(g,summary,true)||now<ts(board.kickoff))return null;
  const nfl=board.sport==='nfl',all=nfl?N.parseBox(summary):null;
- const gradeLegs=items=>items.map(p=>{const players=nfl?all.find(x=>x.teamId===p.teamId)?.players:B.parseBox(summary,p.teamId),person=players?.find(x=>String(x.id)===p.playerId),v=person?.stats,actual=p.metric==='pra'&&v&&['pts','reb','ast'].every(k=>finite(v[k]))?v.pts+v.reb+v.ast:v?.[p.metric];if(!finite(actual)||!person||!nfl&&!(v.minutes>0))return {key:p.key,status:'unverified',reason:'Participation or metric not established; never infer zero'};
+ const conflicts=(p,keys)=>{
+  const sides=(summary?.boxscore?.players||[]).filter(x=>String(x.team?.id)===String(p.teamId));
+  if(sides.length!==1)return true;
+  const values=new Map(keys.map(k=>[k,new Set()]));
+  for(const section of sides[0].statistics||[])for(const row of section.athletes||[]){
+   if(String(row.athlete?.id)!==String(p.playerId))continue;
+   const one={boxscore:{players:[{...sides[0],statistics:[{...section,athletes:[row]}]}]}};
+   const parsed=nfl?N.parseBox(one)[0]?.players:B.parseBox(one,p.teamId);
+   const stats=parsed?.[0]?.stats||{};
+   for(const k of keys)if(finite(stats[k]))values.get(k).add(stats[k]);
+  }
+  return [...values.values()].some(x=>x.size>1);
+ };
+ const gradeLegs=items=>items.map(p=>{const players=nfl?all.find(x=>x.teamId===p.teamId)?.players:B.parseBox(summary,p.teamId),person=players?.find(x=>String(x.id)===p.playerId),v=person?.stats,actual=p.metric==='pra'&&v&&['pts','reb','ast'].every(k=>finite(v[k]))?v.pts+v.reb+v.ast:v?.[p.metric];const yardage=['passYds','rushYds','recYds'].includes(p.metric),fields=p.metric==='pra'?['pts','reb','ast']: [p.metric];
+ if(!person||!nfl&&!(v?.minutes>0))return {key:p.key,status:'unverified',reason:'Participation not established; never infer zero',observedAt:new Date(now).toISOString()};
+ if(!finite(actual)||!Number.isInteger(actual)||!yardage&&actual<0||conflicts(p,fields))return {key:p.key,status:'unverified',reason:'Metric missing, invalid or conflicting; never infer zero',observedAt:new Date(now).toISOString()};
  const hit=p.direction==='under'?actual<p.line:actual>=p.line;return {key:p.key,status:hit?'hit':'miss',actual,workload:W.compare(p,v),observedAt:new Date(now).toISOString(),reason:'Official box score '+(hit?'met':'missed')+' archived threshold',marketSettlement:false}});
  return {id:board.id,sport:board.sport,gameId:board.gameId,observedAt:new Date(now).toISOString(),source:BASE+routes[board.sport]+'/summary?event='+board.gameId,legs:gradeLegs(board.legs),...(board.selectionShadow?.policy==='stress-quality-1.05-v1'?{selectionShadow:{policy:board.selectionShadow.policy,legs:gradeLegs(board.selectionShadow.candidateLegs),baselineLegs:gradeLegs(board.selectionShadow.baselineLegs||board.legs)}}:{})};
 }
