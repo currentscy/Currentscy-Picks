@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-12T17:28:14.235956+00:00",
+  "providers": {
+    "CollegeBasketballData": {
+      "credential": "CFBD_API_KEY",
+      "configured": true,
+      "checks": {
+        "games": {
+          "status": "verified_payload",
+          "http": 200,
+          "records": 32
+        },
+        "team_box": {
+          "status": "verified_payload",
+          "http": 200,
+          "records": 10
+        },
+        "player_box": {
+          "status": "verified_payload",
+          "http": 200,
+          "records": 10
+        },
+        "play_by_play": {
+          "status": "verified_payload",
+          "http": 200,
+          "records": 471
+        },
+        "substitutions": {
+          "status": "verified_payload",
+          "http": 200,
+          "records": 70
+        },
+        "lineups": {
+          "status": "verified_payload",
+          "http": 200,
+          "records": 34
+        }
+      }
+    },
+    "Sportradar": {
+      "credential": "SPORTRADAR_API_KEY",
+      "configured": false,
+      "checks": {
+        "trial_schedule": {
+          "status": "secret_missing"
+        }
+      }
+    },
+    "SportsDataIO": {
+      "credential": "SPORTSDATA_API_KEY",
+      "configured": false,
+      "checks": {
+        "players": {
+          "status": "secret_missing"
+        },
+        "injuries": {
+          "status": "secret_missing"
+        },
+        "team_game_stats": {
+          "status": "secret_missing"
+        },
+        "player_game_stats": {
+          "status": "secret_missing"
+        }
+      }
+    },
+    "Synergy": {
+      "credential": "SPORTRADAR_API_KEY",
+      "configured": false,
+      "checks": {
+        "seasons": {
+          "status": "secret_missing"
+        }
+      }
+    }
+  }
+}
