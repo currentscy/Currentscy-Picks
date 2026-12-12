@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T02:23:37.836956+00:00",
+  "generatedAt": "2026-12-12T08:23:15.083060+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -14,7 +14,7 @@
     },
     "groq": {
       "status": "ok",
-      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored predictions** | 346 forecasts were saved; 294 baseline predictions were scored, leaving 52 unscored. | The 52 unscored entries likely lack outcome data or belong to sports not covered in the learningBySport breakdown. |\n| **Learning\u2011by\u2011sport counts** | NBA\u202f129 + NFL\u202f14 + NHL\u202f151 = 294, matching the number of scored baseline predictions. | All scored predictions come from these three sports; the remaining 52 forecasts are from other sports or missing outcomes. |\n| **Candidate predictions** | `scoredCandidatePredictions` = 0, `pairedSample` = 0. | No candidate model has been evaluated; calibration or comparative performance cannot be assessed. |\n| **Calibration evidence** | No accuracy, Brier score, or calibration plot data are provided. | Baseline predictions have been scored, but"
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Counts of predictions** | 346 valid pre\u2011game predictions, 299 scored baseline predictions, 47 unscored predictions. | The split is mathematically consistent (299\u202f+\u202f47\u202f=\u202f346). |\n| **Scored candidate predictions** | 0 | No candidate model has been evaluated; calibration cannot be assessed. |\n| **Paired\u2011sample evaluation** | 0 | No direct comparison between baseline and candidate predictions; no evidence of relative performance. |\n| **Lineup/ injury data** | None of the recent forecasts include any roster, injury, or lineup information. | Missing contextual data that could explain prediction accuracy or bias. |\n| **Final outcomes for recent games** | Not provided in the recent\u2011forecast list. | Unable to verify the 299 scored baseline predictions against actual results for these specific games. |\n| **Baseline probabilities** | All five recent predictions are >\u202f0.5 (0.517, 0.617, 0.676, 0.537, 0.578). | Suggests a systematic bias toward the favored side; without outcome data, the bias cannot be quantified. |\n| **Game keys** | Format \u201cnhl:401892937\u201d etc. | No cross\u2011check against an external database is possible here; assume they are valid NHL identifiers. |\n| **Overall dataset** | 2054 games available, 346 pre\u2011"
     }
   },
   "availableProviders": [
@@ -23,19 +23,19 @@
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 346,
-    "savedFinalOutcomes": 294,
+    "savedFinalOutcomes": 299,
     "evaluationSummary": {
       "gamesAvailable": 2054,
       "validPregamePredictions": 346,
-      "scoredBaselinePredictions": 294,
+      "scoredBaselinePredictions": 299,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 52,
+      "unscoredPredictions": 47,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 129,
+        "n": 130,
         "promotionEligible": false
       },
       "nfl": {
@@ -43,7 +43,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 151,
+        "n": 155,
         "promotionEligible": false
       }
     },

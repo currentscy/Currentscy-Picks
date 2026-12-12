@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-12T07:32:40.852393+00:00",
+  "asOf": "2026-12-12T08:23:13.215365+00:00",
   "pipeline": {
     "stage1Events": 174,
     "stage2Games": 174,
     "legacyMultisportGames": 863,
     "legacyFootballGames": 269,
-    "stage5Snapshots": 21162,
+    "stage5Snapshots": 21168,
     "unifiedEventHistory": 2054,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 346,
@@ -16,33 +16,7 @@
   },
   "verification": {
     "sameProviderGamesCompared": 130,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "nhl:401892905",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892906",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892907",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401909456",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nhl:401892908",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
