@@ -15,6 +15,8 @@ function archive(sport,g,ranked,now,meta={}){
  const capturedAt=new Date(now).toISOString(),id=crypto.createHash('sha256').update([sport,g.id,g.date,capturedAt].join('|')).digest('hex').slice(0,32);
  return {id,schemaVersion:1,modelVersion:'matchup-v4.2.26',sport,gameId:String(g.id),kickoff:g.date,capturedAt,...i,legs,dependencies:(activationId?ranked.shadow:ranked).dependencies||[],jointHistory:(activationId?ranked.shadow:ranked).jointHistory||null,dependencySummary:(activationId?ranked.shadow:ranked).dependencySummary||null,qualityRejected:ranked.qualityRejected||0,correlationRejected:ranked.correlationRejected||0,...(candidate?{selectionShadow:{policy:'stress-quality-1.05-v1',baselineKeys:baseline.map(x=>x.key),baselineLegs:baseline,candidateLegs:candidate,active:!!activationId,activationId}}:{}),selectionAudit:(activationId?ranked.shadow:ranked).selectionAudit||null,correlationExclusions:ranked.correlationExclusions||[],unpriced:ranked.unpriced||0,research:(ranked.research||[]).map(p=>({name:p.name,label:p.label,confidence:p.confidence,...(p.marketStatus?{marketStatus:p.marketStatus}:{})})),...meta};
 }
+const GR=require('./matchup-grade-reconcile.cjs');
+function saveGrade(dest,row){const rows=read(dest,[]),i=rows.findIndex(x=>x.id===row.id);if(i<0)rows.push(row);else rows[i]=GR.merge(rows[i],row);write(dest,rows);}
 function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.id)){rows.push(row);write(dest,rows)}}
 // Use the same frozen canonical team score for ranked and non-ranked games.
 function canonicalFootballForecast(g,now=Date.now(),records=null){
@@ -239,16 +241,15 @@ async function researchCheckpoints(now,charting,phase='all'){let published=0,gra
  const priority=g=>V.researchStage(g.date)==='pregame'?0:V.researchStage(g.date)==='one-week'?1:2;const pending=[...games.values()].filter(g=>!V.researchCheckpoints(read(file('research-predictions',sport,g.id),[]),sport,g).some(b=>b.researchStage===V.researchStage(g.date))).sort((a,b)=>priority(a)-priority(b)||ts(a.date)-ts(b.date));const final=pending.filter(g=>priority(g)===0),due=phase==='final'?final:phase==='early'?pending.filter(g=>priority(g)!==0).slice(0,18):[...final,...pending.filter(g=>priority(g)!==0).slice(0,18)];
  for(let i=0;i<due.length;i+=3)await Promise.all(due.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting,true);if(b&&V.researchValid(b,sport,g)&&!V.researchCheckpoints(read(file('research-predictions',sport,g.id),[]),sport,g).some(x=>x.researchStage===b.researchStage)){append(file('research-predictions',sport,g.id),b);published++}}catch(e){console.warn('Research checkpoint unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
  if(phase==='final'||phase==='early'){console.log(JSON.stringify({researchPhase:phase,researchPublished:published}));return;}
- const boards=scan('research-predictions'),results=scan('research-results'),done=new Set(results.map(r=>r.id));for(const b of boards.filter(x=>x.legs?.length&&ts(x.kickoff)+3*3600000<now&&!done.has(x.id)).slice(0,120)){const j=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,j);if(r){append(file('research-results',b.sport,b.gameId),r);results.push(r);graded++}}
+ const boards=scan('research-predictions');let results=scan('research-results');for(const b of GR.due(boards,results,now)){const j=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,j);if(r){saveGrade(file('research-results',b.sport,b.gameId),r);graded++}}results=scan('research-results');
  write(path.join(DIR,'research-checkpoint-audit.json'),require('./parlay-audit-v448.cjs').researchReport(boards,results,Date.now()));console.log(JSON.stringify({researchPublished:published,researchGraded:graded,researchBoards:boards.length,researchResults:results.length}));}
 // Phase 9: settle due NFL boards before generating new predictions so fresh
 // game-level feedback can affect the next board in the same scheduled run.
-async function prepareNflFeedback(now,{scanRows=scan,fetchSummary=b=>get(BASE+routes.nfl+'/summary?event='+b.gameId),gradeBoard=grade,saveResult=(kind,b,r)=>append(file(kind,b.sport,b.gameId),r),refresh=refreshTacticalAudits}={}){
+async function prepareNflFeedback(now,{scanRows=scan,fetchSummary=b=>get(BASE+routes.nfl+'/summary?event='+b.gameId),gradeBoard=grade,saveResult=(kind,b,r)=>saveGrade(file(kind,b.sport,b.gameId),r),refresh=refreshTacticalAudits}={}){
  let graded=0;
  for(const [boardKind,resultKind] of [['predictions','results'],['research-predictions','research-results']]){
-  const done=new Set(scanRows(resultKind).map(r=>r.id));
-  const due=scanRows(boardKind).filter(b=>b.sport==='nfl'&&b.legs?.length&&ts(b.kickoff)+3*3600000<now&&!done.has(b.id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,120);
-  for(const b of due){if(done.has(b.id))continue;const r=gradeBoard(b,await fetchSummary(b),now);if(r){saveResult(resultKind,b,r);done.add(b.id);graded++}}
+  const due=GR.due(scanRows(boardKind).filter(b=>b.sport==='nfl'),scanRows(resultKind),now);
+  for(const b of due){const r=gradeBoard(b,await fetchSummary(b),now);if(r){saveResult(resultKind,b,r);graded++}}
  }
  await refresh(now);
  return graded;
@@ -266,8 +267,8 @@ async function main(){
  graded+=await prepareNflFeedback(Date.now());
  for(const sport of Object.keys(routes)){const games=new Map();for(const day of [code(now),code(now+86400000)]){const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&ts(e.date)>now&&ts(e.date)<now+36*3600000)games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}
  const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b&&V.valid(b,sport,g,Date.now())){b.probabilityCohort=PC.VERSION;PC.capture(b,probabilityManifest,Date.now());append(file('predictions',sport,g.id),b);published++}else if(b){console.warn('Board withheld by independent selection gate',sport,g.id)}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
- const boards=scan('predictions'),results=scan('results'),done=new Set(results.map(r=>r.id)),reviewed=new Set(scan('reviews').map(x=>x.id));
- for(const b of boards.filter(x=>x.legs.length&&ts(x.kickoff)+3*3600000<now&&!done.has(x.id)).slice(0,120)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){append(file('results',b.sport,b.gameId),r);results.push(r);graded++}}
+ const boards=scan('predictions');let results=scan('results');const reviewed=new Set(scan('reviews').map(x=>x.id));
+ for(const b of GR.due(boards,results,now)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){saveGrade(file('results',b.sport,b.gameId),r);graded++}}results=scan('results');
  // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.
  // Contract settlement is separate from the ESPN stat result. Recheck unresolved
  // tickers in later scheduled runs; preserve earlier observations.
@@ -289,6 +290,7 @@ async function main(){
  await researchCheckpoints(Date.now(),charting,'early');
  await researchCheckpoints(Date.now(),charting,'grade');
  refreshTacticalAudits();
+ write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(scan('research-predictions'),scan('research-results'),Date.now())});
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
