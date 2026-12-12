@@ -1,0 +1,193 @@
+{
+  "version": "stage2-phase16-evidence-gate-v1",
+  "generatedAt": "2026-12-12T01:34:29.013Z",
+  "sourceGeneratedAt": "2026-12-12T01:34:28.682Z",
+  "engineeringReady": true,
+  "blockers": [],
+  "familySize": 600,
+  "alpha": 0.00008333333333333334,
+  "counts": {
+    "retrospective_only": 4
+  },
+  "sports": {
+    "nfl": {
+      "cohorts": 0,
+      "exactCohorts": 0,
+      "matchedObservations": 0,
+      "exactObservations": 0,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": {
+        "captured": 13,
+        "settled": 0,
+        "verified": 0
+      },
+      "state": "verify_and_settle_frozen_traces"
+    },
+    "ncaa": {
+      "cohorts": 0,
+      "exactCohorts": 0,
+      "matchedObservations": 0,
+      "exactObservations": 0,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": {
+        "captured": 4,
+        "settled": 0,
+        "verified": 0
+      },
+      "state": "verify_and_settle_frozen_traces"
+    },
+    "nba": {
+      "cohorts": 20,
+      "exactCohorts": 10,
+      "matchedObservations": 207,
+      "exactObservations": 36,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": null,
+      "state": "exact_evidence_available"
+    },
+    "ncaab": {
+      "cohorts": 20,
+      "exactCohorts": 10,
+      "matchedObservations": 1314,
+      "exactObservations": 18,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": null,
+      "state": "exact_evidence_available"
+    },
+    "nhl": {
+      "cohorts": 20,
+      "exactCohorts": 10,
+      "matchedObservations": 198,
+      "exactObservations": 18,
+      "pinned": 4,
+      "exactPinned": 0,
+      "capture": null,
+      "state": "exact_evidence_available"
+    },
+    "mlb": {
+      "cohorts": 0,
+      "exactCohorts": 0,
+      "matchedObservations": 0,
+      "exactObservations": 0,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": null,
+      "state": "no_eligible_matched_evidence"
+    },
+    "soccer": {
+      "cohorts": 540,
+      "exactCohorts": 0,
+      "matchedObservations": 2070,
+      "exactObservations": 0,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": null,
+      "state": "retrospective_evidence_only"
+    },
+    "tennis": {
+      "cohorts": 0,
+      "exactCohorts": 0,
+      "matchedObservations": 0,
+      "exactObservations": 0,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": null,
+      "state": "no_eligible_matched_evidence"
+    },
+    "ufc": {
+      "cohorts": 0,
+      "exactCohorts": 0,
+      "matchedObservations": 0,
+      "exactObservations": 0,
+      "pinned": 0,
+      "exactPinned": 0,
+      "capture": null,
+      "state": "no_eligible_matched_evidence"
+    }
+  },
+  "entries": [
+    {
+      "id": "4ff49b17deaf2ed358dd54b4386e1fbcd20aec7d2a89b483a7073c0188b73f60",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "legacy_scoreboard_screen_only",
+      "metric": "score_mae",
+      "factors": [
+        "defense",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "retrospective_only",
+      "pValue": null,
+      "adjustedAlpha": 0.00008333333333333334,
+      "productionEligible": false
+    },
+    {
+      "id": "ae118b7f1aea4256cfafb4750e4cb4f87d179060f1c1f2844959c3f4aee7e32a",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "legacy_scoreboard_screen_only",
+      "metric": "score_mae",
+      "factors": [
+        "offense",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "retrospective_only",
+      "pValue": null,
+      "adjustedAlpha": 0.00008333333333333334,
+      "productionEligible": false
+    },
+    {
+      "id": "175296b69be482d8c26e3584c1076c1d686f79358ade08c54bb50988f7bc830d",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "legacy_scoreboard_screen_only",
+      "metric": "score_mae",
+      "factors": [
+        "opponentStrength",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "retrospective_only",
+      "pValue": null,
+      "adjustedAlpha": 0.00008333333333333334,
+      "productionEligible": false
+    },
+    {
+      "id": "e2e0a5e9c47ea7b7e39e88722bb75cedeb46ccc3e034d25be90556cb2fabb079",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "legacy_scoreboard_screen_only",
+      "metric": "score_mae",
+      "factors": [
+        "rest",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "retrospective_only",
+      "pValue": null,
+      "adjustedAlpha": 0.00008333333333333334,
+      "productionEligible": false
+    }
+  ],
+  "productionChanged": false,
+  "productionActivations": 0,
+  "method": "Exact-proof candidates only; fixed 20 independent fixtures, paired one-sided sign test ignoring ties, Bonferroni correction over screened cohorts. Test assumes independent fixture signs; review must assess clustering, calibration and drift. Review is not activation; existing production validators remain authoritative."
+}
