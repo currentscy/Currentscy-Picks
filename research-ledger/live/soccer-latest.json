@@ -26,17 +26,28 @@
           "sourceEventId": "56385935",
           "teamId": "363",
           "text": "Substitution, Chelsea. Danny Welbeck replaces Emmanuel Emegha because of an injury."
+        },
+        {
+          "eventId": "56388934",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Antoine Semenyo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388934",
+          "teamId": "382",
+          "text": "Substitution, Manchester City. Iliman Ndiaye replaces Antoine Semenyo."
         }
       ],
       "gameKey": "soccer-england:401878742",
       "league": "eng.1",
       "live": true,
-      "minute": 35,
-      "observedAt": "2026-12-12T18:06:51.398509Z",
+      "minute": 49,
+      "observedAt": "2026-12-12T18:41:31.586349Z",
       "scheduledStart": "2026-12-12T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878742",
-      "status": "STATUS_IN_PROGRESS",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "363",
@@ -51,7 +62,7 @@
       }
     },
     "soccer-france:401876370": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876370",
       "events": [
@@ -179,13 +190,13 @@
       ],
       "gameKey": "soccer-france:401876370",
       "league": "fra.1",
-      "live": true,
-      "minute": 89,
-      "observedAt": "2026-12-12T18:06:51.398509Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-12T18:41:31.586349Z",
       "scheduledStart": "2026-12-12T16:15Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876370",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "6851",
@@ -230,12 +241,12 @@
       "gameKey": "soccer-germany:401884705",
       "league": "ger.1",
       "live": true,
-      "minute": 37,
-      "observedAt": "2026-12-12T18:06:51.398509Z",
+      "minute": 52,
+      "observedAt": "2026-12-12T18:41:31.586349Z",
       "scheduledStart": "2026-12-12T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884705",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "125",
@@ -275,13 +286,79 @@
           "sourceEventId": "56386395",
           "teamId": "113",
           "text": "Substitution, Lecce. Amar Fatah replaces Joël Monteiro."
+        },
+        {
+          "eventId": "56388476",
+          "kind": "substitution",
+          "minute": 69,
+          "player": "Oumar Ngom",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388476",
+          "teamId": "113",
+          "text": "Substitution, Lecce. Sadik Fofana replaces Oumar Ngom."
+        },
+        {
+          "eventId": "56388669",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Rafa Obrador",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388669",
+          "teamId": "3997",
+          "text": "Substitution, Sassuolo. Josh Doig replaces Rafa Obrador."
+        },
+        {
+          "eventId": "56388670",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Armand Laurienté",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388670",
+          "teamId": "3997",
+          "text": "Substitution, Sassuolo. Benja Domínguez replaces Armand Laurienté."
+        },
+        {
+          "eventId": "56388742",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Lassana Coulibaly",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388742",
+          "teamId": "113",
+          "text": "Substitution, Lecce. Paco Esteban replaces Lassana Coulibaly."
+        },
+        {
+          "eventId": "56388811",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Willem Geubbels",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388811",
+          "teamId": "113",
+          "text": "Substitution, Lecce. Nikola Stulic replaces Willem Geubbels."
+        },
+        {
+          "eventId": "56388966",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Domenico Berardi because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56388966",
+          "teamId": "3997",
+          "text": "Substitution, Sassuolo. Simone Cinquegrano replaces Domenico Berardi because of an injury."
         }
       ],
       "gameKey": "soccer-italy:401874982",
       "league": "ita.1",
       "live": true,
-      "minute": 46,
-      "observedAt": "2026-12-12T18:06:51.398509Z",
+      "minute": 82,
+      "observedAt": "2026-12-12T18:41:31.586349Z",
       "scheduledStart": "2026-12-12T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874982",
@@ -324,23 +401,45 @@
           "reason": "unspecified",
           "sourceEventId": "56386591",
           "teamId": "83",
-          "text": "Goal! Malaga 0, Barcelona 2. Fermín López (Barcelona) header from very close range to the bottom left corner. Assisted by Rodri."
+          "text": "Goal! Malaga 0, Barcelona 2. Fermín López (Barcelona) header from very close range to the bottom left corner. Assisted by Gerard Martín with a headed pass."
+        },
+        {
+          "eventId": "56388936",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Rodri",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388936",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. Marc Bernal replaces Rodri."
+        },
+        {
+          "eventId": "56388968",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Dani Lorenzo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56388968",
+          "teamId": "99",
+          "text": "Substitution, Malaga. Joaquín Muñoz replaces Dani Lorenzo."
         }
       ],
       "gameKey": "soccer-spain:401882770",
       "league": "esp.1",
       "live": true,
-      "minute": 34,
-      "observedAt": "2026-12-12T18:06:51.398509Z",
+      "minute": 48,
+      "observedAt": "2026-12-12T18:41:31.586349Z",
       "scheduledStart": "2026-12-12T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882770",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "83",
           "name": "Barcelona",
-          "score": 2
+          "score": 3
         },
         "home": {
           "id": "99",
@@ -350,5 +449,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-12T18:06:51.398509Z"
+  "generatedAt": "2026-12-12T18:41:31.586349Z"
 }
