@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-england:401878742": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401878742",
       "events": [
@@ -37,181 +37,251 @@
           "sourceEventId": "56388934",
           "teamId": "382",
           "text": "Substitution, Manchester City. Iliman Ndiaye replaces Antoine Semenyo."
+        },
+        {
+          "eventId": "56389529",
+          "kind": "goal",
+          "minute": 52,
+          "player": "Erling Haaland",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56389529",
+          "teamId": "382",
+          "text": "Goal! Manchester City 1, Chelsea 1. Erling Haaland (Manchester City) left footed shot from the centre of the box to the bottom left corner. Assisted by Jérémy Doku."
+        },
+        {
+          "eventId": "56390256",
+          "kind": "goal",
+          "minute": 62,
+          "player": "Iliman Ndiaye",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390256",
+          "teamId": "382",
+          "text": "Goal! Manchester City 2, Chelsea 1. Iliman Ndiaye (Manchester City) right footed shot from very close range to the centre of the goal. Assisted by Elliot Anderson following a corner."
+        },
+        {
+          "eventId": "56390465",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Danny Welbeck",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390465",
+          "teamId": "363",
+          "text": "Substitution, Chelsea. Jordan Henderson replaces Danny Welbeck."
+        },
+        {
+          "eventId": "56391105",
+          "kind": "goal",
+          "minute": 74,
+          "player": "Morgan Rogers",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391105",
+          "teamId": "363",
+          "text": "Goal! Manchester City 2, Chelsea 2. Morgan Rogers (Chelsea) header from the right side of the six yard box to the bottom left corner. Assisted by Pedro Neto with a cross following a corner."
+        },
+        {
+          "eventId": "56391210",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Moisés Caicedo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391210",
+          "teamId": "363",
+          "text": "Substitution, Chelsea. Estêvão replaces Moisés Caicedo."
+        },
+        {
+          "eventId": "56391211",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Marco Palestra",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391211",
+          "teamId": "363",
+          "text": "Substitution, Chelsea. Malo Gusto replaces Marco Palestra."
+        },
+        {
+          "eventId": "56391490",
+          "kind": "goal",
+          "minute": 78,
+          "player": "Cole Palmer",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391490",
+          "teamId": "363",
+          "text": "Goal! Manchester City 2, Chelsea 3. Cole Palmer (Chelsea) left footed shot from the centre of the box to the bottom left corner.Goal awarded following VAR Review."
+        },
+        {
+          "eventId": "56391579",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Ayyoub Bouaddi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391579",
+          "teamId": "382",
+          "text": "Substitution, Manchester City. Rayan Cherki replaces Ayyoub Bouaddi."
+        },
+        {
+          "eventId": "56391615",
+          "kind": "goal",
+          "minute": 84,
+          "player": "Levi Colwill",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391615",
+          "teamId": "382",
+          "text": "Own Goal by Levi Colwill, Chelsea. Manchester City 3, Chelsea 3.Goal confirmed following VAR Review."
         }
       ],
       "gameKey": "soccer-england:401878742",
       "league": "eng.1",
-      "live": true,
-      "minute": 49,
-      "observedAt": "2026-12-12T18:41:31.586349Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
       "scheduledStart": "2026-12-12T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878742",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "363",
           "name": "Chelsea",
-          "score": 1
+          "score": 3
         },
         "home": {
           "id": "382",
           "name": "Manchester City",
+          "score": 3
+        }
+      }
+    },
+    "soccer-france:401876371": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876371",
+      "events": [
+        {
+          "eventId": "56393888",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Florian Sotoca",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56393888",
+          "teamId": "175",
+          "text": "Goal! Nice 0, Lens 1. Florian Sotoca (Lens) header from the centre of the box to the bottom left corner. Assisted by Florian Thauvin with a cross."
+        }
+      ],
+      "gameKey": "soccer-france:401876371",
+      "league": "fra.1",
+      "live": true,
+      "minute": 19,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
+      "scheduledStart": "2026-12-12T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876371",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "175",
+          "name": "Lens",
+          "score": 1
+        },
+        "home": {
+          "id": "2502",
+          "name": "Nice",
           "score": 0
         }
       }
     },
-    "soccer-france:401876370": {
-      "complete": true,
+    "soccer-france:401876373": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401876370",
-      "events": [
-        {
-          "eventId": "56381838",
-          "kind": "goal",
-          "minute": 42,
-          "player": "Quentin Ndjantou",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56381838",
-          "teamId": "160",
-          "text": "Goal! Paris Saint Germain 2, Paris FC 0. Quentin Ndjantou (Paris Saint Germain) right footed shot from the right side of the box to the bottom left corner. Assisted by Ferran Torres.Goal confirmed following VAR Review."
-        },
-        {
-          "eventId": "56383161",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Rudy Matondo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56383161",
-          "teamId": "6851",
-          "text": "Substitution, Paris FC. Patrick Zabi replaces Rudy Matondo."
-        },
-        {
-          "eventId": "56383200",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Ilan Kebbal",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56383200",
-          "teamId": "6851",
-          "text": "Substitution, Paris FC. Jonathan Ikoné replaces Ilan Kebbal."
-        },
-        {
-          "eventId": "56383741",
-          "kind": "substitution",
-          "minute": 56,
-          "player": "Adama Camara because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56383741",
-          "teamId": "6851",
-          "text": "Substitution, Paris FC. Moustapha Mbow replaces Adama Camara because of an injury."
-        },
-        {
-          "eventId": "56384396",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Quentin Ndjantou",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56384396",
-          "teamId": "160",
-          "text": "Substitution, Paris Saint Germain. Ousmane Dembélé replaces Quentin Ndjantou."
-        },
-        {
-          "eventId": "56384397",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Lucas Hernández",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56384397",
-          "teamId": "160",
-          "text": "Substitution, Paris Saint Germain. Nuno Mendes replaces Lucas Hernández."
-        },
-        {
-          "eventId": "56384929",
-          "kind": "substitution",
-          "minute": 69,
-          "player": "Dro Fernández",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56384929",
-          "teamId": "160",
-          "text": "Substitution, Paris Saint Germain. Fabián Ruiz replaces Dro Fernández."
-        },
-        {
-          "eventId": "56385046",
-          "kind": "substitution",
-          "minute": 70,
-          "player": "Ferran Torres",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56385046",
-          "teamId": "160",
-          "text": "Substitution, Paris Saint Germain. Maghnes Akliouche replaces Ferran Torres."
-        },
-        {
-          "eventId": "56385555",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Vitinha",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56385555",
-          "teamId": "160",
-          "text": "Substitution, Paris Saint Germain. João Neves replaces Vitinha."
-        },
-        {
-          "eventId": "56385556",
-          "kind": "substitution",
-          "minute": 77,
-          "player": "Pierre Lees-Melou",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56385556",
-          "teamId": "6851",
-          "text": "Substitution, Paris FC. Vincent Marchetti replaces Pierre Lees-Melou."
-        },
-        {
-          "eventId": "56386215",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Lassine Sinayoko",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56386215",
-          "teamId": "6851",
-          "text": "Substitution, Paris FC. Omar Sissoko replaces Lassine Sinayoko."
-        }
-      ],
-      "gameKey": "soccer-france:401876370",
+      "eventId": "401876373",
+      "events": [],
+      "gameKey": "soccer-france:401876373",
       "league": "fra.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-12T18:41:31.586349Z",
-      "scheduledStart": "2026-12-12T16:15Z",
+      "live": true,
+      "minute": 18,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
+      "scheduledStart": "2026-12-12T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876370",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876373",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "6851",
-          "name": "Paris FC",
+          "id": "2697",
+          "name": "Le Mans",
           "score": 0
         },
         "home": {
-          "id": "160",
-          "name": "Paris Saint-Germain",
-          "score": 2
+          "id": "3236",
+          "name": "Le Havre AC",
+          "score": 0
+        }
+      }
+    },
+    "soccer-france:401876374": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876374",
+      "events": [],
+      "gameKey": "soccer-france:401876374",
+      "league": "fra.1",
+      "live": true,
+      "minute": 18,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
+      "scheduledStart": "2026-12-12T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876374",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "170",
+          "name": "Troyes",
+          "score": 0
+        },
+        "home": {
+          "id": "6997",
+          "name": "Brest",
+          "score": 0
+        }
+      }
+    },
+    "soccer-france:401876376": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876376",
+      "events": [],
+      "gameKey": "soccer-france:401876376",
+      "league": "fra.1",
+      "live": true,
+      "minute": 18,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
+      "scheduledStart": "2026-12-12T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876376",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "180",
+          "name": "Strasbourg",
+          "score": 0
+        },
+        "home": {
+          "id": "7868",
+          "name": "Angers",
+          "score": 0
         }
       }
     },
     "soccer-germany:401884705": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401884705",
       "events": [
@@ -236,32 +306,125 @@
           "sourceEventId": "56386601",
           "teamId": "125",
           "text": "Goal! Borussia M'gladbach 1, Eintracht Frankfurt 1. Younes Ebnoutalib (Eintracht Frankfurt) right footed shot from the centre of the box to the bottom left corner following a corner."
+        },
+        {
+          "eventId": "56390126",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Shuto Machino",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390126",
+          "teamId": "268",
+          "text": "Substitution, Borussia M'gladbach. Tim Kleindienst replaces Shuto Machino."
+        },
+        {
+          "eventId": "56390127",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Franck Honorat",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390127",
+          "teamId": "268",
+          "text": "Substitution, Borussia M'gladbach. Hugo Bolin replaces Franck Honorat."
+        },
+        {
+          "eventId": "56390367",
+          "kind": "goal",
+          "minute": 67,
+          "player": "Wael Mohya",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390367",
+          "teamId": "268",
+          "text": "Goal! Borussia M'gladbach 2, Eintracht Frankfurt 1. Wael Mohya (Borussia M'gladbach) right footed shot from the centre of the box to the bottom left corner following a fast break."
+        },
+        {
+          "eventId": "56390920",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Raphael Onyedika",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390920",
+          "teamId": "125",
+          "text": "Substitution, Eintracht Frankfurt. Niko Ilicevic replaces Raphael Onyedika."
+        },
+        {
+          "eventId": "56390921",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Farès Chaïbi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390921",
+          "teamId": "125",
+          "text": "Substitution, Eintracht Frankfurt. Ritsu Doan replaces Farès Chaïbi."
+        },
+        {
+          "eventId": "56391209",
+          "kind": "goal",
+          "minute": 79,
+          "player": "Jeremiaha Maluze",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391209",
+          "teamId": "125",
+          "text": "Goal! Borussia M'gladbach 2, Eintracht Frankfurt 2. Jeremiaha Maluze (Eintracht Frankfurt) header from very close range to the bottom left corner. Assisted by Can Uzun with a cross following a corner."
         }
       ],
       "gameKey": "soccer-germany:401884705",
       "league": "ger.1",
-      "live": true,
-      "minute": 52,
-      "observedAt": "2026-12-12T18:41:31.586349Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
       "scheduledStart": "2026-12-12T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884705",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "125",
           "name": "Eintracht Frankfurt",
-          "score": 1
+          "score": 2
         },
         "home": {
           "id": "268",
           "name": "Borussia Mönchengladbach",
-          "score": 1
+          "score": 2
+        }
+      }
+    },
+    "soccer-italy:401874821": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401874821",
+      "events": [],
+      "gameKey": "soccer-italy:401874821",
+      "league": "ita.1",
+      "live": true,
+      "minute": 17,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
+      "scheduledStart": "2026-12-12T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874821",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "107",
+          "name": "Bologna",
+          "score": 0
+        },
+        "home": {
+          "id": "2572",
+          "name": "Como",
+          "score": 0
         }
       }
     },
     "soccer-italy:401874982": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401874982",
       "events": [
@@ -346,23 +509,34 @@
           "eventId": "56388966",
           "kind": "substitution",
           "minute": 78,
-          "player": "Domenico Berardi because of an injury",
+          "player": "Domenico Berardi",
           "playerId": null,
-          "reason": "injury-explicit-in-source",
+          "reason": "unspecified",
           "sourceEventId": "56388966",
           "teamId": "3997",
-          "text": "Substitution, Sassuolo. Simone Cinquegrano replaces Domenico Berardi because of an injury."
+          "text": "Substitution, Sassuolo. Simone Cinquegrano replaces Domenico Berardi."
+        },
+        {
+          "eventId": "56389779",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Nemanja Matic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56389779",
+          "teamId": "3997",
+          "text": "Substitution, Sassuolo. Luca Lipani replaces Nemanja Matic."
         }
       ],
       "gameKey": "soccer-italy:401874982",
       "league": "ita.1",
-      "live": true,
-      "minute": 82,
-      "observedAt": "2026-12-12T18:41:31.586349Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
       "scheduledStart": "2026-12-12T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874982",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "3997",
@@ -377,7 +551,7 @@
       }
     },
     "soccer-spain:401882770": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882770",
       "events": [
@@ -424,22 +598,143 @@
           "sourceEventId": "56388968",
           "teamId": "99",
           "text": "Substitution, Malaga. Joaquín Muñoz replaces Dani Lorenzo."
+        },
+        {
+          "eventId": "56389723",
+          "kind": "substitution",
+          "minute": 55,
+          "player": "Juan Cruz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56389723",
+          "teamId": "99",
+          "text": "Substitution, Malaga. David Larrubia replaces Juan Cruz."
+        },
+        {
+          "eventId": "56389849",
+          "kind": "substitution",
+          "minute": 55,
+          "player": "Rafa Rodríguez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56389849",
+          "teamId": "99",
+          "text": "Substitution, Malaga. Jens Cajuste replaces Rafa Rodríguez."
+        },
+        {
+          "eventId": "56389970",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Fermín López",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56389970",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. João Cancelo replaces Fermín López."
+        },
+        {
+          "eventId": "56389971",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Anthony Gordon",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56389971",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. Gabriel Jesus replaces Anthony Gordon."
+        },
+        {
+          "eventId": "56390055",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Eric García",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56390055",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. Alejandro Balde replaces Eric García."
+        },
+        {
+          "eventId": "56391006",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Adrián Niño",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391006",
+          "teamId": "99",
+          "text": "Substitution, Malaga. Eneko Jauregi replaces Adrián Niño."
+        },
+        {
+          "eventId": "56391072",
+          "kind": "substitution",
+          "minute": 74,
+          "player": "Raphinha",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391072",
+          "teamId": "83",
+          "text": "Substitution, Barcelona. Gavi replaces Raphinha."
+        },
+        {
+          "eventId": "56391217",
+          "kind": "goal",
+          "minute": 76,
+          "player": "Gabriel Jesus",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391217",
+          "teamId": "83",
+          "text": "Goal! Malaga 0, Barcelona 4. Gabriel Jesus (Barcelona) right footed shot from the right side of the six yard box to the high centre of the goal. Assisted by João Cancelo with a cross."
+        },
+        {
+          "eventId": "56391350",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Pablo Martínez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391350",
+          "teamId": "99",
+          "text": "Substitution, Malaga. Izan Merino replaces Pablo Martínez."
+        },
+        {
+          "eventId": "56391403",
+          "kind": "goal",
+          "minute": 80,
+          "player": "Gabriel Jesus",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391403",
+          "teamId": "83",
+          "text": "Goal! Malaga 0, Barcelona 5. Gabriel Jesus (Barcelona) right footed shot from the centre of the box to the bottom left corner. Assisted by Karim Adeyemi."
+        },
+        {
+          "eventId": "56391690",
+          "kind": "goal",
+          "minute": 85,
+          "player": "Karim Adeyemi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56391690",
+          "teamId": "83",
+          "text": "Goal! Malaga 0, Barcelona 6. Karim Adeyemi (Barcelona) left footed shot from the left side of the box to the centre of the goal. Assisted by Alejandro Balde."
         }
       ],
       "gameKey": "soccer-spain:401882770",
       "league": "esp.1",
-      "live": true,
-      "minute": 48,
-      "observedAt": "2026-12-12T18:41:31.586349Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-12T20:03:02.349735Z",
       "scheduledStart": "2026-12-12T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882770",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "83",
           "name": "Barcelona",
-          "score": 3
+          "score": 6
         },
         "home": {
           "id": "99",
@@ -449,5 +744,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-12T18:41:31.586349Z"
+  "generatedAt": "2026-12-12T20:03:02.349735Z"
 }
