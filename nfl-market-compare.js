@@ -42,7 +42,7 @@ function numericStrike(label){
 function marketPrice(m,side='yes'){
  if(m.status!=='open'&&m.status!=='active')return null;
  const raw=side==='yes'?m.yes_ask_dollars:m.no_ask_dollars;
- if(typeof raw!=='number'&&(typeof raw!=='string'||!/^\d+(?:\.\d+)?$/.test(raw.trim())))return null;
+ if(typeof raw!=='number'&&(typeof raw!=='string'||!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(raw.trim())))return null;
  const x=Number(raw);
  return Number.isFinite(x)&&x>0&&x<1?x:null;
 }
