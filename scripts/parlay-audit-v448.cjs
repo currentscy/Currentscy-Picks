@@ -17,11 +17,13 @@ function uniqueRows(rows){const m=new Map(),bad=new Set();for(const r of rows){i
 function report(boards,results,markets,now=Date.now()){
  const rs=uniqueRows(results),ms=uniqueRows(markets),first=firstBoards(boards,now),sports={};
  for(const sport of Object.keys(routes)){
-  const group=first.filter(b=>b.sport===sport),out={boards:group.length,fullTenBoards:0,fullTenSettled:0,fullTenPerfect:0,statSettledBoards:0,statPerfectBoards:0,statLegs:0,statHits:0,unverifiedLegs:0,qualityBands:{'70–89%':{n:0,hits:0},'90–100%':{n:0,hits:0}},pairs:0,estimablePairs:0,unresolvedPairs:0,marketPending:0,marketNonbinary:0,marketSettledBoards:0,marketPerfectBoards:0},marketRows=[],boardRows=[];
+  const group=first.filter(b=>b.sport===sport),out={boards:group.length,fullTenBoards:0,fullTenSettled:0,fullTenPerfect:0,statSettledBoards:0,statPerfectBoards:0,statLegs:0,statHits:0,unverifiedLegs:0,scheduledLegs:0,awaitingResultWindowLegs:0,dueUnverifiedLegs:0,dueMarketPending:0,qualityBands:{'70–89%':{n:0,hits:0},'90–100%':{n:0,hits:0}},pairs:0,estimablePairs:0,unresolvedPairs:0,marketPending:0,marketNonbinary:0,marketSettledBoards:0,marketPerfectBoards:0},marketRows=[],boardRows=[];
   for(const b of group){
    const stats=b.legs.map(p=>stat(b,p,rs.get(b.id),now)),quotes=b.legs.map(p=>contract(b,p,ms.get(b.id+'|'+p.key),now));
    const n=b.legs.length,graded=stats.filter(Boolean).length,hits=stats.filter(x=>x==='hit').length,settled=quotes.filter(x=>['hit','miss'].includes(x?.status)).length,mh=quotes.filter(x=>x?.status==='hit').length;
    out.fullTenBoards+=Number(n===10);out.statLegs+=graded;out.statHits+=hits;out.unverifiedLegs+=n-graded;
+   const due=now>ts(b.kickoff)+3*3600000;
+   if(now<ts(b.kickoff))out.scheduledLegs+=n-graded;else if(!due)out.awaitingResultWindowLegs+=n-graded;else {out.dueUnverifiedLegs+=n-graded;out.dueMarketPending+=quotes.filter(x=>!x).length;}
    if(graded===n){out.statSettledBoards++;out.statPerfectBoards+=Number(hits===n);if(n===10){out.fullTenSettled++;out.fullTenPerfect+=Number(hits===n)}}
    if(settled===n){out.marketSettledBoards++;out.marketPerfectBoards+=Number(mh===n)}
    out.marketPending+=quotes.filter(x=>!x).length;out.marketNonbinary+=quotes.filter(x=>x?.status==='nonbinary_or_void').length;
@@ -36,8 +38,8 @@ function report(boards,results,markets,now=Date.now()){
 function researchReport(boards,results,now=Date.now()){
  const V=require('../matchup-board.js'),rs=uniqueRows(results),groups=new Map(),sports={};
  for(const b of boards){const g={id:b.gameId,date:b.kickoff,competitors:[{homeAway:'away',team:{id:b.awayId}},{homeAway:'home',team:{id:b.homeId}}]};if(!V.researchValid(b,b.sport,g,now))continue;const key=[b.sport,b.gameId,b.kickoff].join('|');if(!groups.has(key))groups.set(key,{g,sport:b.sport,rows:[]});groups.get(key).rows.push(b)}
- for(const sport of Object.keys(routes)){sports[sport]={};for(const stage of ['two-week','one-week','pregame']){const out={boards:0,settledBoards:0,perfectBoards:0,fullTenSettled:0,fullTenPerfect:0,legs:0,graded:0,hits:0,meanLeadHours:null};let lead=0;
- for(const g of groups.values()){if(g.sport!==sport)continue;const b=V.researchCheckpoints(g.rows,sport,g.g,now).find(x=>x.researchStage===stage);if(!b)continue;out.boards++;lead+=(ts(b.kickoff)-ts(b.capturedAt))/3600000;out.legs+=b.legs.length;const grades=b.legs.map(p=>stat(b,p,rs.get(b.id),now));const n=grades.filter(Boolean).length,h=grades.filter(x=>x==='hit').length;out.graded+=n;out.hits+=h;if(n===b.legs.length){out.settledBoards++;out.perfectBoards+=Number(h===n);if(n===10){out.fullTenSettled++;out.fullTenPerfect+=Number(h===n)}}}
+ for(const sport of Object.keys(routes)){sports[sport]={};for(const stage of ['two-week','one-week','pregame']){const out={boards:0,settledBoards:0,perfectBoards:0,fullTenSettled:0,fullTenPerfect:0,legs:0,graded:0,hits:0,scheduledLegs:0,awaitingResultWindowLegs:0,dueUnverifiedLegs:0,meanLeadHours:null};let lead=0;
+ for(const g of groups.values()){if(g.sport!==sport)continue;const b=V.researchCheckpoints(g.rows,sport,g.g,now).find(x=>x.researchStage===stage);if(!b)continue;out.boards++;lead+=(ts(b.kickoff)-ts(b.capturedAt))/3600000;out.legs+=b.legs.length;const grades=b.legs.map(p=>stat(b,p,rs.get(b.id),now));const n=grades.filter(Boolean).length,h=grades.filter(x=>x==='hit').length;out.graded+=n;out.hits+=h;const missing=b.legs.length-n;if(now<ts(b.kickoff))out.scheduledLegs+=missing;else if(now<=ts(b.kickoff)+3*3600000)out.awaitingResultWindowLegs+=missing;else out.dueUnverifiedLegs+=missing;if(n===b.legs.length){out.settledBoards++;out.perfectBoards+=Number(h===n);if(n===10){out.fullTenSettled++;out.fullTenPerfect+=Number(h===n)}}}
  out.meanLeadHours=out.boards?lead/out.boards:null;out.statAccuracy=out.graded?out.hits/out.graded:null;sports[sport][stage]=out}}
  return {schemaVersion:1,generatedAt:new Date(now).toISOString(),sports,marketVerified:false,productionWeightsChanged:false,note:'First immutable quality-screened research checkpoint per fixture and window; separate from exchange-verified boards. Actual lead times retained; no hindsight, market or joint probability claims.'};
 }
