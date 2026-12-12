@@ -408,3 +408,16 @@ test('Phase 6 verified zero is distinct from missing and conflicting NFL statist
  assert.equal(A.grade(b,summary(['-1']),at).legs[0].status,'unverified');
  assert.equal(A.grade(b,summary([]),at).legs[0].status,'unverified');
 });
+
+
+test('revised boards preserve independent player feedback and original leg observation time',()=>{
+ const field='coachingTrial',trial={policy:'coaching-adjustments-shadow-v1',status:'paired_active',active:true,baselineMean:75,trialMean:80,withoutMean:75,combinedMean:80,appliedMean:80,weight:1},kick='2026-12-06T18:00:00Z',at='2026-12-06T22:00:00Z',later='2026-12-07T00:00:00Z',now=Date.parse(later)+1000;
+ const leg=(id)=>({key:id,playerId:id,metric:'recYds',[field]:trial}),board=(id,capturedAt,legs)=>({id,sport:'nfl',gameId:'g',kickoff:kick,capturedAt,legs}),a=board('a','2026-12-06T14:00:00Z',[leg('p')]),b=board('b','2026-12-06T15:00:00Z',[leg('q')]);
+ const result=(board,legs)=>({id:board.id,sport:'nfl',gameId:'g',source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=g',observedAt:later,legs:legs.map(key=>({key,status:'hit',actual:80,marketSettlement:false,observedAt:at}))});
+ const r=A.coverageTrialReport([a,b],[result(a,['p']),result(b,['q'])],now,field).groups['priced|recYds'];
+ assert.equal(r.graded,2);assert.equal(r.games,1);assert.equal(r.feedback.latest.observedAt,at);
+ const c=board('c','2026-12-06T16:00:00Z',[leg('p')]),missing=A.coverageTrialReport([a,b,c],[result(a,['p']),result(b,['q'])],now,field).groups['priced|recYds'];
+ assert.equal(missing.eligible,2);assert.equal(missing.graded,1);assert.equal(missing.feedback.latest.boardId,'b');
+ const future={...result(a,['p']),legs:[{...result(a,['p']).legs[0],observedAt:'2026-12-08T00:00:00Z'}]};
+ assert.equal(A.coverageTrialReport([a],[future],now,field).groups['priced|recYds'].graded,0);
+});
