@@ -1,0 +1,32 @@
+'use strict';
+const finite=Number.isFinite,ts=Date.parse;
+const resolved=x=>!!x&&['hit','miss'].includes(x.status)&&x.marketSettlement===false&&finite(x.actual)&&finite(ts(x.observedAt));
+function mergeLegs(old=[],next=[]){
+ const out=old.slice(),counts=new Map();for(const x of next)counts.set(x.key,(counts.get(x.key)||0)+1);
+ for(const x of next){if(!x.key||counts.get(x.key)!==1)continue;const i=out.findIndex(y=>y.key===x.key);if(i<0)out.push(x);else if(!resolved(out[i])&&resolved(x))out[i]=x;}return out;
+}
+function merge(old,next){
+ if(!old)return next;
+ if(!next||['id','sport','gameId','source'].some(k=>old[k]!==next[k])||!finite(ts(next.observedAt)))return old;
+ const legs=mergeLegs(old.legs,next.legs),s=old.selectionShadow,n=next.selectionShadow;
+ const shadow=n?.policy==='stress-quality-1.05-v1'&&(!s||s.policy===n.policy)?{policy:n.policy,legs:mergeLegs(s?.legs,n.legs),baselineLegs:mergeLegs(s?.baselineLegs,n.baselineLegs)}:s;
+ const merged={...old,legs,...(shadow?{selectionShadow:shadow}:{})};
+ return {...merged,observedAt:ts(next.observedAt)>ts(old.observedAt)?next.observedAt:old.observedAt};
+}
+function complete(b,r){
+ if(!r)return false;
+ const all=(picks,rows)=>Array.isArray(picks)&&picks.every(p=>{const q=(rows||[]).filter(x=>x.key===p.key);return q.length===1&&resolved(q[0])});
+ const s=b.selectionShadow;return all(b.legs,r.legs)&&(!s||all(s.candidateLegs,r.selectionShadow?.legs)&&all(s.baselineLegs||b.legs,r.selectionShadow?.baselineLegs));
+}
+function due(boards,results,now,limit=120){
+ const map=new Map(results.map(x=>[x.id,x])),unique=new Map();
+ for(const b of boards)if(b.legs?.length&&ts(b.kickoff)+3*3600000<now&&!complete(b,map.get(b.id)))unique.set(b.id,b);
+ return [...unique.values()].sort((a,b)=>Number(map.has(a.id))-Number(map.has(b.id))||(ts(map.get(a.id)?.observedAt)||ts(a.kickoff))-(ts(map.get(b.id)?.observedAt)||ts(b.kickoff))).slice(0,limit);
+}
+function coverage(boards,results,now){
+ const map=new Map(results.map(x=>[x.id,x])),sports={};
+ for(const b of boards){if(!b.legs?.length||!finite(ts(b.kickoff))||ts(b.kickoff)+3*3600000>=now)continue;const x=sports[b.sport]||={boards:0,completeBoards:0,missingBoards:0,legs:0,resolved:0,unverified:0,missing:0};x.boards++;const r=map.get(b.id);if(!r)x.missingBoards++;if(complete(b,r))x.completeBoards++;
+  for(const p of b.legs){x.legs++;const q=(r?.legs||[]).filter(v=>v.key===p.key);if(q.length===1&&resolved(q[0]))x.resolved++;else if(q.length)x.unverified++;else x.missing++;}
+ }return sports;
+}
+module.exports={merge,complete,due,coverage,resolved};
