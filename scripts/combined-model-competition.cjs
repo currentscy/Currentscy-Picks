@@ -2,6 +2,8 @@
 // Stage 2 Phase 14: compare all native alternatives on identical fixtures.
 // Retrospective screening and independent prospective validation are separate.
 // No policy activation, and no API calls: reuse existing frozen forecasts/results.
+const crypto=require('node:crypto');
+const fingerprint=rows=>crypto.createHash('sha256').update(JSON.stringify(rows)).digest('hex');
 const VERSION='stage2-phase14-combined-competition-v1',finite=Number.isFinite,EPS=1e-9;
 const avg=a=>a.length?a.reduce((n,v)=>n+v,0)/a.length:null;
 const exactProof=p=>typeof p==='string'&&((p==='ncaa_exact_archived_trace'||p.startsWith('ncaa_exact_archived_trace:'))||p==='exact_final'||p.startsWith('exact_final:')||p.startsWith('exact_final_archived_trace'));
@@ -32,7 +34,7 @@ function compete(rows,alternatives,proof,{developmentSize=20,holdoutSize=20,mini
  const holdout=best?later.slice(0,holdoutSize):[],validation=best?metrics(holdout,best.index):null;
  const validated=!!(validation&&validation.n===holdoutSize&&validation.relativeImprovement>=minimumGain&&validation.wins>validation.losses&&validation.beatsAllAlternatives);
  return {version:VERSION,proof,observations:cleanRows.length,development:development.length,holdout:holdout.length,excludedChronology:Number.isFinite(ready)?cleanRows.slice(developmentSize).length-later.length:0,
- candidate:best?.name||null,developmentMetrics:best?.metrics||null,holdoutMetrics:validation,
+ candidate:best?.name||null,developmentFingerprint:development.length===developmentSize?fingerprint(development):null,holdoutFingerprint:holdout.length===holdoutSize?fingerprint(holdout):null,developmentMetrics:best?.metrics||null,holdoutMetrics:validation,
  state:!best?'held_development':!validated?'held_independent_validation':exactProof(proof)?'validated_exact_research_only':'validated_retrospective_only',
  trainingReadyAt:Number.isFinite(ready)?new Date(ready).toISOString():null,productionEligible:false,productionChanged:false};
 }
