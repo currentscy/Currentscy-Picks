@@ -137,8 +137,8 @@ test('Phase 7 situational defense remains independent with matched samples',()=>
 
 test('Phase 9 prepares settled NFL feedback before forecast generation without touching NBA or duplicate results',async()=>{
  const {prepareNflFeedback}=require('./matchup-board.cjs'),now=Date.parse('2026-12-10T12:00:00Z'),old='2026-12-09T12:00:00Z',future='2026-12-11T12:00:00Z';
- const board=(id,sport='nfl',kickoff=old)=>({id,sport,kickoff,gameId:id,legs:[{}]});
- const rows={predictions:[board('priced'),board('priced'),board('already'),board('nba','nba'),board('future','nfl',future),board('unverified')],results:[{id:'already'}],'research-predictions':[board('research')],'research-results':[]};
+ const board=(id,sport='nfl',kickoff=old)=>({id,sport,kickoff,gameId:id,legs:[{key:'leg'}]});
+ const rows={predictions:[board('priced'),board('priced'),board('already'),board('nba','nba'),board('future','nfl',future),board('unverified')],results:[{id:'already',legs:[{key:'leg',status:'hit',actual:1,marketSettlement:false,observedAt:'2026-12-09T16:00:00Z'}]}],'research-predictions':[board('research')],'research-results':[]};
  const fetched=[],order=[];
  const n=await prepareNflFeedback(now,{scanRows:k=>rows[k],fetchSummary:async b=>{fetched.push(b.id);return b.id==='unverified'?null:{id:b.id}},gradeBoard:(b,s)=>s?{id:b.id}:null,saveResult:(k,b,r)=>{rows[k].push(r);order.push(b.id)},refresh:()=>{assert.ok(rows.results.some(r=>r.id==='priced'));assert.ok(rows['research-results'].some(r=>r.id==='research'));order.push('refresh')}});
  assert.equal(n,2);assert.deepEqual(fetched,['priced','unverified','research']);assert.deepEqual(order,['priced','research','refresh']);
