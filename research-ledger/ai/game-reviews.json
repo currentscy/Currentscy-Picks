@@ -1,16 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-12T05:47:51.849Z",
+  "generatedAt": "2026-12-12T11:23:27.378Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
-  "providerCalls": {},
+  "providerCalls": {
+    "Gemini": 2
+  },
   "providerCooldowns": {},
   "eligibleGames": 48,
-  "successfulAIReviews": 100,
+  "successfulAIReviews": 102,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -2508,19 +2510,25 @@
       "gameId": "401910091",
       "kickoff": "2026-12-13T00:00:00.000Z",
       "sport": "nba",
-      "hash": "50a7e6aa99eb017a73c3",
-      "reviewedAt": "2026-12-11T05:03:09.995Z",
+      "hash": "3ad69f8a71a629bede55",
+      "reviewedAt": "2026-12-12T11:23:25.988Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "uncertain",
-        "who": "Washington Wizards conditional on home numerical model baseline",
-        "what": "The numerical baseline projects Washington scoring 109 and Charlotte 110, with home defensive projection at 109 and away at 110.",
-        "where": "Charlotte averages 107.125 points scored and allows 111.5 points per game against Washington allowing 112.125 points per game; Washington averages 106.625 points scored and allows 112.125 against Charlotte allowing 111.5 points per game.",
-        "when": "Kickoff date is 2026-12-13T00:00:00.000Z; exact quarter or half and possession timing unavailable from scoreboard data.",
-        "why": "Observed scoring history shows Charlotte scoring 107.125 while allowing 111.5 and Washington scoring 106.625 while allowing 112.125, reflecting closely matched offensive and defensive averages.",
-        "risks": "Single-source scoreboard data, unverified injuries, lineups, opponent defenders, and lack of independent source verification.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+        "who": "Charlotte Hornets or Washington Wizards conditional advantage according to numerical model",
+        "what": "The numerical baseline projects Charlotte Hornets to score 110 points and Washington Wizards to score 109 points, with defensive projections at 110 for Charlotte and 109 for Washington.",
+        "where": "Charlotte Hornets average 107.125 points scored and 111.5 points allowed per game, facing a Washington Wizards defense allowing 112.125 points while scoring 106.625 points per game.",
+        "when": "Game kickoff is scheduled for 2026-12-13T00:00:00.000Z; quarter and half timing and possession timing are unavailable.",
+        "why": "Based on observed scoring history where Charlotte averages 107.125 points scored against opponents allowing 112.125 points (Washington), and Washington averages 106.625 points scored against opponents allowing 111.5 points (Charlotte).",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
       },
       "evidence": {
         "sport": "nba",
@@ -2577,7 +2585,26 @@
           "Individual injury, lineup and defensive matchups are not verified",
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "ad18f11a0d704a2f8d0d856232a59588",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 1,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -2662,19 +2689,25 @@
       "gameId": "401910092",
       "kickoff": "2026-12-13T00:30:00.000Z",
       "sport": "nba",
-      "hash": "8e041b538a2394728b55",
-      "reviewedAt": "2026-12-11T05:03:11.285Z",
+      "hash": "4576ea87153e64bfec37",
+      "reviewedAt": "2026-12-12T11:23:27.378Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Philadelphia 76ers conditional model baseline or Orlando Magic defensive counter",
-        "what": "The numerical model projects Orlando Magic scoring 108 points against Philadelphia 76ers allowing 108.375, and Philadelphia 76ers scoring 105 points against Orlando Magic allowing 104.375.",
-        "where": "Orlando Magic average 107.75 points scored per game against Philadelphia 76ers allowing 108.375; Philadelphia 76ers average 104.875 points scored per game against Orlando Magic allowing 104.375.",
-        "when": "Game kickoff is scheduled for 2026-12-13T00:30:00.000Z; quarter and half possession timing are unavailable.",
-        "why": "Observed scoring averages show Orlando Magic scoring 107.75 and allowing 104.375 over 8 samples, while Philadelphia 76ers score 104.875 and allow 108.375 over 8 samples.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+        "who": "Orlando Magic conditional advantage",
+        "what": "The numerical baseline projects Orlando scoring 108 points to Philadelphia's 105, with defensive projections aligning at 108 for away and 105 for home.",
+        "where": "Orlando averages 107.75 points scored and 104.375 allowed across 8 games, facing a Philadelphia defense allowing 108.375 points while scoring 104.875.",
+        "when": "Kickoff is scheduled for 2026-12-13T00:30:00.000Z; specific quarter and possession timing details are unavailable from scoreboard data.",
+        "why": "Orlando's scoring average of 107.75 and lower allowed points of 104.375 compare favorably against Philadelphia's allowed average of 108.375 and scored average of 104.875.",
+        "risks": "Single-source scoreboard data without independent verification or detailed game-flow metrics creates uncertainty.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
       },
       "evidence": {
         "sport": "nba",
@@ -2731,7 +2764,26 @@
           "Individual injury, lineup and defensive matchups are not verified",
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "181b6e4eeebdbae2fd291a8d55a12e06",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 1,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -4392,6 +4444,160 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910091",
+      "gameId": "401910091",
+      "kickoff": "2026-12-13T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "50a7e6aa99eb017a73c3",
+      "reviewedAt": "2026-12-11T05:03:09.995Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Washington Wizards conditional on home numerical model baseline",
+        "what": "The numerical baseline projects Washington scoring 109 and Charlotte 110, with home defensive projection at 109 and away at 110.",
+        "where": "Charlotte averages 107.125 points scored and allows 111.5 points per game against Washington allowing 112.125 points per game; Washington averages 106.625 points scored and allows 112.125 against Charlotte allowing 111.5 points per game.",
+        "when": "Kickoff date is 2026-12-13T00:00:00.000Z; exact quarter or half and possession timing unavailable from scoreboard data.",
+        "why": "Observed scoring history shows Charlotte scoring 107.125 while allowing 111.5 and Washington scoring 106.625 while allowing 112.125, reflecting closely matched offensive and defensive averages.",
+        "risks": "Single-source scoreboard data, unverified injuries, lineups, opponent defenders, and lack of independent source verification.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910091",
+        "gameKey": "nba:401910091",
+        "kickoff": "2026-12-13T00:00:00.000Z",
+        "away": {
+          "id": "30",
+          "name": "Charlotte Hornets"
+        },
+        "home": {
+          "id": "27",
+          "name": "Washington Wizards"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-11T00:00Z",
+          "homeLatest": "2026-12-11T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 107.125,
+          "homeScored": 106.625,
+          "awayAllowed": 111.5,
+          "homeAllowed": 112.125
+        },
+        "projection": {
+          "awayScore": 110,
+          "homeScore": 109,
+          "defensive": {
+            "away": 110,
+            "home": 109
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-10T08:51:36.946Z",
+          "homeWinBaseline": 0.6038128146936774,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261212&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261212&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910092",
+      "gameId": "401910092",
+      "kickoff": "2026-12-13T00:30:00.000Z",
+      "sport": "nba",
+      "hash": "8e041b538a2394728b55",
+      "reviewedAt": "2026-12-11T05:03:11.285Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Philadelphia 76ers conditional model baseline or Orlando Magic defensive counter",
+        "what": "The numerical model projects Orlando Magic scoring 108 points against Philadelphia 76ers allowing 108.375, and Philadelphia 76ers scoring 105 points against Orlando Magic allowing 104.375.",
+        "where": "Orlando Magic average 107.75 points scored per game against Philadelphia 76ers allowing 108.375; Philadelphia 76ers average 104.875 points scored per game against Orlando Magic allowing 104.375.",
+        "when": "Game kickoff is scheduled for 2026-12-13T00:30:00.000Z; quarter and half possession timing are unavailable.",
+        "why": "Observed scoring averages show Orlando Magic scoring 107.75 and allowing 104.375 over 8 samples, while Philadelphia 76ers score 104.875 and allow 108.375 over 8 samples.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910092",
+        "gameKey": "nba:401910092",
+        "kickoff": "2026-12-13T00:30:00.000Z",
+        "away": {
+          "id": "19",
+          "name": "Orlando Magic"
+        },
+        "home": {
+          "id": "20",
+          "name": "Philadelphia 76ers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-11T00:00Z",
+          "homeLatest": "2026-12-11T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 107.75,
+          "homeScored": 104.875,
+          "awayAllowed": 104.375,
+          "homeAllowed": 108.375
+        },
+        "projection": {
+          "awayScore": 108,
+          "homeScore": 105,
+          "defensive": {
+            "away": 108,
+            "home": 105
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-10T08:51:36.946Z",
+          "homeWinBaseline": 0.6598814111168495,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261212&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261212&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8362,160 +8568,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-05T02:10:50.793876+00:00",
           "homeWinBaseline": 0.5254354792877988,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892886",
-      "gameId": "401892886",
-      "kickoff": "2026-12-09T01:00:00.000Z",
-      "sport": "nhl",
-      "hash": "f6d1c5d960b9acfcbf8d",
-      "reviewedAt": "2026-12-09T00:18:57.733Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Colorado Avalanche",
-        "what": "The numerical baseline projects an away score of 4 and a home score of 3, with defensive projections of 3 for the away side and 2 for the home side.",
-        "where": "Colorado averages 4.5 goals scored and 1.625 goals allowed per game across 8 games, facing a St. Louis defense allowing 3.125 goals per game while scoring 4. St. Louis allows 3.125 goals per game across 8 games against Colorado's defense allowing 1.625.",
-        "when": "Game scheduled for 2026-12-09T01:00:00.000Z; period and possession timing unavailable from scoreboard data.",
-        "why": "Colorado's strong observed scoring history of 4.5 goals per game and lower goals allowed of 1.625 support the projected edge over St. Louis, which allows 3.125 goals per game.",
-        "risks": "Scoreboard data has one source only and does not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892886",
-        "gameKey": "nhl:401892886",
-        "kickoff": "2026-12-09T01:00:00.000Z",
-        "away": {
-          "id": "17",
-          "name": "Colorado Avalanche"
-        },
-        "home": {
-          "id": "19",
-          "name": "St. Louis Blues"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-07T18:00Z",
-          "homeLatest": "2026-12-06T22:00Z"
-        },
-        "matchup": {
-          "awayScored": 4.5,
-          "homeScored": 4,
-          "awayAllowed": 1.625,
-          "homeAllowed": 3.125
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-05T02:10:50.793876+00:00",
-          "homeWinBaseline": 0.4758517385030836,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892888",
-      "gameId": "401892888",
-      "kickoff": "2026-12-09T01:00:00.000Z",
-      "sport": "nhl",
-      "hash": "4a65a937d72c61faa710",
-      "reviewedAt": "2026-12-09T00:18:58.849Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Nashville Predators (conditional advantage based on model projection)",
-        "what": "The numerical baseline projects an away score of 4 and a home score of 3, while the defensive projection lists away at 4 and home at 3.",
-        "where": "Nashville averages 3.5 goals scored per game against Calgary's 3.75 goals allowed per game, while Calgary averages 2.375 goals scored per game against Nashville's 2.75 goals allowed per game.",
-        "when": "2026-12-09T01:00:00.000Z; period and possession timing unavailable.",
-        "why": "The projection aligns with Nashville's higher goals scored average (3.5) compared to Calgary's lower goals scored average (2.375), alongside Calgary's higher goals allowed average (3.75).",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending, special teams, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892888",
-        "gameKey": "nhl:401892888",
-        "kickoff": "2026-12-09T01:00:00.000Z",
-        "away": {
-          "id": "27",
-          "name": "Nashville Predators"
-        },
-        "home": {
-          "id": "3",
-          "name": "Calgary Flames"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-06T22:00Z",
-          "homeLatest": "2026-12-05T20:30Z"
-        },
-        "matchup": {
-          "awayScored": 3.5,
-          "homeScored": 2.375,
-          "awayAllowed": 2.75,
-          "homeAllowed": 3.75
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-05T02:10:50.793876+00:00",
-          "homeWinBaseline": 0.4559374093297159,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261208&limit=300"
         },
         "quality": {
