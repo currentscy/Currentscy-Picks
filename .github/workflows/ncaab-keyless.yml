@@ -1,0 +1,30 @@
+name: NCAA basketball keyless data foundation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/ncaab-keyless.py'
+      - 'scripts/test_ncaab_keyless.py'
+      - '.github/workflows/ncaab-keyless.yml'
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: currentscy-ncaab-keyless
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s scripts -p test_ncaab_keyless.py
+      - run: python scripts/ncaab-keyless.py
+      - run: python scripts/publish-research-ledger.py
