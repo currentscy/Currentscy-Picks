@@ -84,19 +84,21 @@ def inspect_blobs(blobs):
 def main():
     if git("rev-parse", "--is-shallow-repository").strip() != b"false":
         raise RuntimeError("Full Git history required")
+    # Pin the advertised heads before fetching. A normal fast-forward during
+    # ledger publication must not invalidate a complete historical snapshot.
     refs = {}
-    for line in git("for-each-ref", "--format=%(refname) %(objectname)", "refs/remotes/origin").decode().splitlines():
-        name, sha = line.split(" ", 1)
-        if name != "refs/remotes/origin/HEAD":
-            refs[name] = sha
-    if "refs/remotes/origin/main" not in refs:
-        raise RuntimeError("Remote main missing")
-    remote = {}
     for line in git("ls-remote", "--heads", "origin").decode().splitlines():
         sha, name = line.split()
-        remote[name.replace("refs/heads/", "refs/remotes/origin/", 1)] = sha
-    if refs != remote:
-        raise RuntimeError("Remote heads changed or are missing; rerun after fetching all heads")
+        refs[name.replace("refs/heads/", "refs/remotes/origin/", 1)] = sha
+    if "refs/remotes/origin/main" not in refs:
+        raise RuntimeError("Remote main missing")
+    git("fetch", "--no-tags", "origin", "+refs/heads/*:refs/remotes/origin/*")
+    for name, sha in refs.items():
+        fetched = git("rev-parse", "--verify", name).decode().strip()
+        if subprocess.run(["git", "merge-base", "--is-ancestor", sha, fetched],
+                          capture_output=True).returncode != 0:
+            raise RuntimeError("Advertised head missing or rewritten: " + name)
+    # Enumerate the exact advertised snapshot, not moving remote-tracking refs.
     main_sha = refs["refs/remotes/origin/main"]
     branches = []
     for name, sha in sorted(refs.items()):
@@ -130,7 +132,7 @@ def main():
                         "historicalOnlyLineCandidates": sum(r["notInMainPath"] for v in screening.values() for r in v["versions"].values()),
                         "method": "literal marker screening plus stripped-line SHA-256 comparison, not semantic equivalence",
                         "paths": screening}
-    report = {"scope": "all remote branch heads; source-like files outside generated ledger",
+    report = {"scope": "all advertised remote branch heads pinned before fetch; source-like files outside generated ledger",
               "main": main_sha, "branches": branches,
               "historicalPaths": len(entries), "uniqueBlobs": len(blobs),
               "pathBlobPairs": sum(map(len, entries.values())),
