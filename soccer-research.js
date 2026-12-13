@@ -176,25 +176,41 @@ async function fetchMatchHistory(league,game,archive=[],fetcher=fetch){
  const existing=historic(archive,league,new Date(cutoff).toISOString());
  const counts=id=>existing.filter(g=>[g.teams.home.id,g.teams.away.id].map(String).includes(id)).length;
  if(ids.every(id=>counts(id)>=10))return archive;
- const events=new Map(),add=rows=>{for(const e of rows||[]){const cs=e.competitions?.[0]?.competitors||[];if(e.id&&e.status?.type?.completed===true&&Date.parse(e.date)<cutoff&&cs.some(c=>ids.includes(String(c.team?.id))))events.set(String(e.id),e)}};
- // Only the league-specific scoreboard is accepted: team schedules may contain other competitions.
- const sufficient=id=>[...events.values()].filter(e=>e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)===id)).length>=10;
- if(!ids.every(sufficient)){
-  const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
-  for(let offset=0;offset<120&&!ids.every(sufficient);offset+=10){
-   const days=Array.from({length:Math.min(10,120-offset)},(_,i)=>code(cutoff-(offset+i)*86400000));
-   const pages=await Promise.all(days.map(d=>read(base+'scoreboard?dates='+d+'&limit=500')));pages.forEach(x=>add(x?.events));
-  }
- }
- const selected=new Map();
- for(const id of ids)for(const e of [...events.values()].filter(e=>e.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)===id)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,12))selected.set(String(e.id),e);
- const known=new Set(existing.map(g=>String(g.eventId||g.gameKey.split(':').at(-1))));
- const needed=[...selected.values()].filter(e=>!known.has(String(e.id)));
- const added=[];
- for(let i=0;i<needed.length;i+=5){const batch=await Promise.all(needed.slice(i,i+5).map(async e=>normalizedFinal(league,e,await read(base+'summary?event='+encodeURIComponent(e.id)))));added.push(...batch.filter(Boolean))}
- // Prefer source-reconciled rows; do not mix fixtures, competitions or post-kickoff records.
+ // Recover against reconciled coverage, not raw scoreboard event counts.
  const merged=new Map(existing.map(g=>[String(g.eventId||g.gameKey.split(':').at(-1)),g]));
- for(const g of added)merged.set(g.eventId,g);
+ const tried=new Set(merged.keys()),attempts=new Map(ids.map(id=>[id,0]));
+ const target=10,perTeamLimit=24;
+ const teamIds=e=>(e.competitions?.[0]?.competitors||[]).map(c=>String(c.team?.id||''));
+ const verified=id=>[...merged.values()].filter(g=>[g.teams.home.id,g.teams.away.id].map(String).includes(id)).length;
+ const needs=id=>verified(id)<target&&(attempts.get(id)||0)<perTeamLimit;
+ const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
+ // Same league-only, 120-day scoreboard budget; at most 24 summary attempts
+ // per undercovered team. Invalid timelines do not count toward the target.
+ for(let offset=0;offset<120&&ids.some(needs);offset+=10){
+  const days=Array.from({length:Math.min(10,120-offset)},(_,i)=>code(cutoff-(offset+i)*86400000));
+  const pages=await Promise.all(days.map(d=>read(base+'scoreboard?dates='+d+'&limit=500')));
+  const events=new Map();
+  for(const page of pages)for(const e of page?.events||[]){
+   const teams=teamIds(e),at=Date.parse(e.date);
+   if(e.id&&e.status?.type?.completed===true&&Number.isFinite(at)&&at<cutoff&&teams.some(id=>ids.includes(id)))events.set(String(e.id),e);
+  }
+  const sorted=[...events.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+  let batch=[];
+  const flush=async()=>{
+   const rows=await Promise.all(batch.map(async e=>normalizedFinal(league,e,await read(base+'summary?event='+encodeURIComponent(e.id)))));
+   for(const g of rows.filter(Boolean))merged.set(g.eventId,g);
+   batch=[];
+  };
+  for(const e of sorted){
+   const key=String(e.id),relevant=teamIds(e).filter(id=>ids.includes(id));
+   if(tried.has(key)||!relevant.some(needs))continue;
+   tried.add(key);
+   for(const id of relevant)attempts.set(id,(attempts.get(id)||0)+1);
+   batch.push(e);
+   if(batch.length>=5)await flush();
+  }
+  if(batch.length)await flush();
+ }
  return [...merged.values()];
 }
 function loadFixture(league,game,archive,onReady){
