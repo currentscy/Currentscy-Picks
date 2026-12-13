@@ -1,4 +1,55 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-13T11:00:14.246185Z"
+  "games": {
+    "soccer-italy:401875007": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401875007",
+      "events": [
+        {
+          "eventId": "56413120",
+          "kind": "goal",
+          "minute": 4,
+          "player": "Tijjani Noslin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56413120",
+          "teamId": "112",
+          "text": "Goal! Lazio 1, Roma 0. Tijjani Noslin (Lazio) right footed shot from the centre of the box to the bottom left corner. Assisted by Gustav Isaksen with a cross."
+        },
+        {
+          "eventId": "56414041",
+          "kind": "goal",
+          "minute": 31,
+          "player": "Donyell Malen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56414041",
+          "teamId": "104",
+          "text": "Goal! Lazio 1, Roma 1. Donyell Malen (Roma) header from the centre of the box to the bottom right corner. Assisted by Bryan Cristante with a cross."
+        }
+      ],
+      "gameKey": "soccer-italy:401875007",
+      "league": "ita.1",
+      "live": true,
+      "minute": 34,
+      "observedAt": "2026-12-13T12:05:45.475860Z",
+      "scheduledStart": "2026-12-13T11:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875007",
+      "status": "STATUS_IN_PROGRESS",
+      "teams": {
+        "away": {
+          "id": "104",
+          "name": "AS Roma",
+          "score": 1
+        },
+        "home": {
+          "id": "112",
+          "name": "Lazio",
+          "score": 1
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-13T12:05:45.475860Z"
 }
