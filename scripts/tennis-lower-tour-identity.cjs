@@ -1,0 +1,76 @@
+/* Lower-tour identity bridge: provider IDs plus repeated independently recorded results. Shadow only. */
+'use strict';
+const M=require('../ai-core/tennis.js'),DAY=86400000,ts=Date.parse,finite=Number.isFinite;
+const BASE='https://api.livetennisapi.com/api/public/v1',SOURCE='https://www.valuebetennis.com/en/donnees.htm';
+const name=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).sort().join(' ');
+const pair=ns=>ns.map(name).sort().join('|'),gender=s=>['male','men'].includes(s)?'atp':['female','women'].includes(s)?'wta':null;
+const iso=t=>new Date(t).toISOString(),goodIds=a=>Array.isArray(a)&&a.length===2&&a.every(x=>typeof x==='string'&&x.length>0)&&a[0]!==a[1];
+const validNames=a=>Array.isArray(a)&&a.length===2&&a.every(x=>name(x).split(' ').length>=2)&&name(a[0])!==name(a[1]);
+const push=(m,k,v)=>{if(!m.has(k))m.set(k,new Set());m.get(k).add(v)};
+function historyPlan(rows,prior,now){
+ const month=iso(now).slice(0,7),same=prior?.month===month,calls=same?prior.callsThisMonth||0:0,last=ts(prior?.lastAttemptAt);
+ if(calls>=8||finite(last)&&now-last<3*DAY||same&&[401,403,429].includes(prior?.status))return null;
+ const seen=new Set(),counts=new Map();for(const r of prior?.rows||[])for(const id of r.ids||[])counts.set(id,(counts.get(id)||0)+1);
+ for(const r of rows||[])if(['challenger','itf'].includes(r.tour)&&gender(r.gender)&&goodIds(r.ids))for(const id of r.ids)if(/^\d+$/.test(id))seen.add(id);
+ const ids=[...seen].sort((a,b)=>(counts.get(a)||0)-(counts.get(b)||0)||a.localeCompare(b)).slice(0,50);
+ if(!ids.length)return null;
+ const from=iso(now-120*DAY).slice(0,10),to=iso(now-2*DAY).slice(0,10);
+ return {month,calls:calls+1,ids,from,to,route:'/matches?status=completed&draw=singles&limit=200&from='+from+'&to='+to+ids.map(id=>'&player='+encodeURIComponent(id)).join('')};
+}
+function normalizeFinal(x,now){
+ const ids=[x?.players?.p1,x?.players?.p2].map(p=>String(p?.id??'')),names=[x?.players?.p1?.name,x?.players?.p2?.name],stamp=ts(x?.scheduled_time),id=String(x?.id??''),g=gender(x?.gender);
+ if(!id||!goodIds(ids)||!validNames(names)||!g||!['atp','wta','challenger','itf'].includes(x?.tour)||x.draw!=='singles'||x.status!=='completed'||x.outcome!=='completed'||![1,2].includes(x.winner)||!finite(stamp)||stamp>=now-2*DAY)return null;
+ return {id,ids,names,stamp,gender:g,winner:x.winner-1,tour:x.tour,version:Number.isInteger(x.result_version)&&x.result_version>=1?x.result_version:1,observedAt:iso(now)};
+}
+function mergeHistory(prior,plan,response,now){
+ const by=new Map(),bad=new Set(prior?.conflicts||[]);for(const x of prior?.rows||[])if(finite(x.stamp)&&x.stamp>=now-365*DAY)by.set(x.id,x);
+ const data=response.status===200&&Array.isArray(response.body?.data)?response.body.data:null;
+ for(const x of data||[]){const r=normalizeFinal(x,now);if(!r||!r.ids.some(id=>plan.ids.includes(id)))continue;const old=by.get(r.id);
+  if(old&&old.version===r.version&&(old.gender!==r.gender||old.stamp!==r.stamp||old.ids[old.winner]!==r.ids[r.winner]||old.ids.slice().sort().join('|')!==r.ids.slice().sort().join('|'))){bad.add(r.id);continue}
+  if(!old||r.version>old.version)by.set(r.id,r);
+ }
+ return {schemaVersion:1,month:plan.month,callsThisMonth:plan.calls,lastAttemptAt:iso(now),status:response.status,schemaValid:!!data,capped:!!data&&data.length>=200,rows:[...by.values()].filter(r=>!bad.has(r.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,2000),conflicts:[...bad].slice(0,2000),complete:false};
+}
+function historyIndex(rows,now){
+ const unique=new Map(),bad=new Set();
+ for(const r of rows||[]){
+  const g=String(r.genre||'').toLowerCase(),ids=[r.joueur1_id,r.joueur2_id].map(x=>String(x||'')),names=[r.joueur1,r.joueur2],stamp=ts(String(r.date||'').trim().replace(' ','T')+(/Z$|[+-]\d\d:\d\d$/.test(String(r.date||''))?'':'Z')),winner=ids.indexOf(String(r.vainqueur_id||'')),id=String(r.match_id||'');
+  if(!['atp','wta'].includes(g)||!id||!goodIds(ids)||!validNames(names)||!finite(stamp)||stamp>=now-2*DAY||stamp<now-365*DAY||winner<0||!/^\d/.test(String(r.score||'').trim())||/ret|walkover|w\/o|abandon|default/i.test(r.score))continue;
+  const k=g+':'+id,x={id:'valuebetennis/'+k,stamp,ids:ids.map(v=>'valuebetennis:'+g+':'+v),names,winner,completed:true,exceptional:false,sets:[[],[]],stats:[{},{}],surface:/terre|clay/i.test(r.surface)?'Clay':/dur|hard/i.test(r.surface)?'Hard':/grass|gazon/i.test(r.surface)?'Grass':null,tier:r.categorie||null,bestOf:null,source:SOURCE,gender:g};
+  if(unique.has(k)&&JSON.stringify(unique.get(k))!==JSON.stringify(x))bad.add(k);else unique.set(k,x);
+ }
+ const list=[],byPair=new Map(),byPlayer=new Map(),byName=new Map();
+ for(const [k,r] of unique){if(bad.has(k))continue;list.push(r);const pk=r.gender+'|'+pair(r.names);if(!byPair.has(pk))byPair.set(pk,[]);byPair.get(pk).push(r);for(let i=0;i<2;i++){const id=r.ids[i];push(byName,r.gender+'|'+name(r.names[i]),id);if(!byPlayer.has(id))byPlayer.set(id,[]);byPlayer.get(id).push(r)}}
+ return {list,byPair,byPlayer,byName};
+}
+function bridge(index,finals,now){
+ const forward=new Map(),reverse=new Map(),anchors=new Map(),matches=new Map(),bad=new Set();
+ for(const r of finals||[]){
+  if(!r?.id||!goodIds(r.ids)||!validNames(r.names)||!['atp','wta'].includes(r.gender)||![0,1].includes(r.winner)||!finite(r.stamp)||r.stamp>=now-2*DAY||!(ts(r.observedAt)<=now))continue;
+  const options=(index.byPair.get(r.gender+'|'+pair(r.names))||[]).filter(x=>Math.abs(x.stamp-r.stamp)<DAY&&name(x.names[x.winner])===name(r.names[r.winner]));
+  if(options.length!==1)continue;const x=options[0];if(matches.has(x.id)&&matches.get(x.id)!==r.id)bad.add(x.id);else matches.set(x.id,r.id);
+  for(let i=0;i<2;i++){const j=x.names.findIndex(n=>name(n)===name(r.names[i]));if(j<0||index.byName.get(r.gender+'|'+name(r.names[i]))?.size!==1)continue;const pid=r.gender+':'+r.ids[i],sid=x.ids[j],k=pid+'|'+sid;push(forward,pid,sid);push(reverse,sid,pid);const a=anchors.get(k)||{pid,sid,proof:new Map()};a.proof.set(x.id,{providerMatchId:r.id,historyMatchId:x.id,opponent:x.ids[1-j],stamp:r.stamp});anchors.set(k,a)}
+ }
+ const linked=new Map();for(const a of anchors.values()){const proofs=[...a.proof.values()].filter(x=>!bad.has(x.historyMatchId));if(proofs.length>=2&&new Set(proofs.map(x=>x.opponent)).size>=2&&new Set(proofs.map(x=>x.providerMatchId)).size>=2&&forward.get(a.pid).size===1&&reverse.get(a.sid).size===1)linked.set(a.pid,{historyId:a.sid,proofs:proofs.slice(0,5)})}
+ return linked;
+}
+function report(secondary,fixtures,source,prior,now){
+ const index=historyIndex(secondary,now),links=bridge(index,source?.rows,now),old=Array.isArray(prior?.forecasts)?prior.forecasts:[],forecasts=old.slice(),seen=new Set(old.map(p=>p.matchId)),coverage=[];
+ for(const f of fixtures||[]){
+  const stamp=ts(f.providerStart),at=ts(f.observedAt),g=gender(f.providerGender),pid=f.providerPlayerIds,matchId='live-tennis:'+f.sourceMatchId;
+  if(!['itf','challenger'].includes(f.providerTour)||!f.sourceMatchId||!g||!goodIds(pid)||!validNames(f.playerNames)||!finite(stamp)||stamp<=now||!finite(at)||at>now||now-at>6*3600000||at>=stamp)continue;
+  const a=pid.map(id=>links.get(g+':'+id)),row={matchId,fixtureId:f.id,tour:f.tour,stamp,linkedPlayers:a.filter(Boolean).length,modelEligible:false};
+  coverage.push(row);if(a.some(x=>!x)){row.state='awaiting-independent-identity-anchors';continue}
+  const ids=a.map(x=>x.historyId);if(!goodIds(ids)||ids.some((id,i)=>index.byName.get(g+'|'+name(f.playerNames[i]))?.size!==1||!index.byName.get(g+'|'+name(f.playerNames[i]))?.has(id))){row.state='identity-conflict';continue}
+  const direct=ids.flatMap(id=>index.byPlayer.get(id)||[]),opps=new Set(direct.flatMap(r=>r.ids)),pool=new Map();for(const id of opps)for(const r of index.byPlayer.get(id)||[])pool.set(r.id,r);
+  row.historySamples=ids.map(id=>(index.byPlayer.get(id)||[]).length);row.identityProof=a;row.state='verified-history-linked';
+  if(seen.has(matchId)){row.state='shadow-forecast-frozen';continue}
+  const capture=Date.now();if(capture>=stamp||capture<now)continue;
+  const target={id:matchId,stamp,ids,names:f.playerNames,providerIds:pid,providerGender:g,sourceMatchId:String(f.sourceMatchId),surface:f.surface||null,bestOf:[3,5].includes(f.bestOf)?f.bestOf:null,tier:f.tier||null,tournament:f.tournament||null,source:f.sourceURL||BASE+'/matches/'+f.sourceMatchId,tourVerified:g,completed:false,exceptional:false};
+  const p=M.build(target,[...pool.values()],capture,null,2*DAY);
+  if(p.winner===null||Date.now()>=stamp){row.state='insufficient-model-evidence';row.modelCoverage=p.coverage;continue}
+  forecasts.push({...p,identityProof:a,shadowOnly:true});seen.add(matchId);row.state='shadow-forecast-frozen';row.modelCoverage=p.coverage;
+ }
+ return {schemaVersion:1,version:'lower-tour-identity-v1',observedAt:iso(now),sourceRows:source?.rows?.length||0,verifiedPlayerLinks:links.size,coverage,forecasts,productionChanged:false,calibrated:false,limitations:'Two distinct cross-source opponent/result anchors required; same-provider IDs retained; no name-only promotion, no invented statistics. Separate shadow forecasts.'};
+}
+module.exports={historyPlan,normalizeFinal,mergeHistory,historyIndex,bridge,report};
