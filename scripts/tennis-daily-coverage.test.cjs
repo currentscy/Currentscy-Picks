@@ -12,3 +12,9 @@ test('reject conflicting finals and preserve missing settlement explicitly',()=>
  assert.equal(A.report([base],[f],[],{atp:{dailyOK:true}},now).tours.atp.missingSettlement,1);
  assert.equal(A.eligible({...f,asOf:'2026-12-12T18:10Z'},base,now),false);
 });
+
+
+test('empty late scoreboard never erases retained same-day finals',()=>{
+ const x=A.report([base],[f],[],{atp:{dailyOK:true,dailySourceEvents:0,dailyNormalized:0}},now).tours.atp;
+ assert.equal(x.sourceState,'empty_daily_feed_retained_history');assert.equal(x.discovered,1);assert.equal(x.miss,1);
+});
