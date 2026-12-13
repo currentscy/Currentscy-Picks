@@ -290,7 +290,7 @@ function schemeTrial(p,sport,context){
  const effect=clamp((q.matchup/q.baseline-1)*.35,-.10,.10),blend=.5*Math.min(q.offenseN/(q.offenseN+80),q.defenseN/(q.defenseN+80),q.minCellN/(q.minCellN+20));
  const opponent=context.opponent*(1-blend)+effect*blend,base=1+context.opponent+context.workload+context.script,trial=1+opponent+context.workload+context.script;
  if(![context.projectedMean,base,trial].every(finite)||base<=0)return null;
- return {policy:'coverage-scheme-shadow-v1',status:'paired_shadow',active:false,qbId:q.qbId,condition:q.condition,offenseN:q.offenseN,defenseN:q.defenseN,minCellN:q.minCellN,mix:q.mix,baselinePerPassOpportunity:q.baseline,matchupPerPassOpportunity:q.matchup,baselineMean:context.projectedMean,trialMean:context.projectedMean*trial/base,blend,baselineOpponent:context.opponent,trialOpponent:opponent,evidenceObservedAt:q.evidenceObservedAt||null,assumption:'Observed charted coverage or personnel mix; fixed pass opportunities; receiver target allocation included; not combined with other shadow effects'};
+ return {policy:'coverage-scheme-shadow-v1',status:'paired_shadow',active:false,qbId:q.qbId,condition:q.condition,sourceSeason:q.sourceSeason??null,currentSeason:q.currentSeason??null,source:q.source||null,offenseHeadCoach:q.offenseHeadCoach||null,opponentCoordinator:q.opponentCoordinator||null,opponentPriorTeam:q.opponentPriorTeam||null,offenseN:q.offenseN,defenseN:q.defenseN,minCellN:q.minCellN,mix:q.mix,baselinePerPassOpportunity:q.baseline,matchupPerPassOpportunity:q.matchup,baselineMean:context.projectedMean,trialMean:context.projectedMean*trial/base,blend,baselineOpponent:context.opponent,trialOpponent:opponent,evidenceObservedAt:q.evidenceObservedAt||null,assumption:'Observed charted coverage or personnel mix; fixed pass opportunities; receiver target allocation included; not combined with other shadow effects'};
 }
 function targetAreaTrial(p,sport,context){
  const q=p.targetAreaSignal;
@@ -361,6 +361,10 @@ function tacticalSourceWeight(p,key){
    return v.profileWindow==='last3'||v.profileWindow==='last5'?1:v.profileWindow==='season'?.85:v.profileWindow==='licensed receiver-defender history'?.45:.65;
   });
   return {factor:weights.includes(0)?0:mean(weights),reason:'defender sample window, season and observed game dates'};
+ }
+ if(key==='schemeTrial'&&p.schemeMatchupSignal?.currentSeason===false){
+  const s=p.schemeMatchupSignal;
+  return s.source==='historical charted coverage with verified coordinator lineage'&&s.offenseHeadCoach&&s.opponentCoordinator&&s.opponentPriorTeam?{factor:.35,reason:'prior-season charted coverage; same offense head coach and documented opposing coordinator; not current coverage'}:{factor:0,reason:'unverified historical scheme lineage'};
  }
  if(key==='coachingTrial'){
   const v=p.coachingSignal?.defense?.halftime?.[p.metric],age=recency(v?.gameDates);
@@ -507,7 +511,7 @@ function summary(p){
   if(p.personnelTrial)out.push('Confirmed-out defender research: '+p.personnelTrial.defenderName+'; '+f(p.personnelTrial.baselineMean)+' → '+f(p.personnelTrial.trialMean)+'; team association, not causal; included in the bounded tactical forecast when evidence qualifies');
  }
  if(p.targetAreaSignal){const q=p.targetAreaSignal,rate=v=>finite(v)?Math.round(v*100)+'%':'unavailable';if(finite(q.receiver?.contestedRate))out.push('FTN charted contested target rate: '+rate(q.receiver.contestedRate)+' ('+q.receiver.contestedN+' charted targets; not press frequency)');if(q.areas)out.push('Opponent target-area results: '+Object.entries(q.areas).map(([k,v])=>k+' '+f(v.yardsPerTarget)+' yd/target ('+v.n+')').join('; '));if(p.targetAreaTrial)out.push('Target-area evidence: '+f(p.targetAreaTrial.baselineMean)+' → '+f(p.targetAreaTrial.trialMean)+'; included in the bounded tactical forecast when evidence qualifies')}
- if(p.schemeTrial){const q=p.schemeTrial;out.push('Charted '+q.condition+' matchup research: '+f(q.baselineMean)+' → '+f(q.trialMean)+'; '+q.offenseN+' offensive / '+q.defenseN+' defensive pass opportunities; included in the bounded tactical forecast when evidence qualifies')}
+ if(p.schemeTrial){const q=p.schemeTrial;out.push((q.currentSeason===false?'Prior-season charted '+q.condition+' matchup (reduced weight; not current assignments): ':'Charted '+q.condition+' matchup research: ')+f(q.baselineMean)+' → '+f(q.trialMean)+'; '+q.offenseN+' offensive / '+q.defenseN+' defensive pass opportunities; included in the bounded tactical forecast when evidence qualifies')}
  if(p.tacticalEvidence?.opponent?.chartedSchemeSummary){const t=p.tacticalEvidence.opponent.chartedSchemeSummary;for(const k of ['manZone','personnel','shell']){const v=t[k];if(v?.n>=30)out.push('Observed defensive '+k+': '+Object.entries(v.counts).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([label,n])=>label+' '+Math.round(n/v.n*100)+'%').join(', ')+' ('+v.n+'/'+v.total+' charted)')}}
  if(p.runMatchupSignal){const q=p.runMatchupSignal,rate=x=>finite(x)?Math.round(x*100)+'%':'unavailable';
   const c=q.contact||{},contactLabels=[['beforeContactPerCarry','yards before contact/carry'],['afterContactPerCarry','yards after contact/carry'],['brokenTacklesPerCarry','broken tackles/carry'],['rushYardsOverExpectedPerCarry','NGS yards over expected/carry'],['ngsHeavyBoxRate','NGS heavy-box rate'],['timeToLineOfScrimmage','NGS seconds to line of scrimmage']];
