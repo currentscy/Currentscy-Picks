@@ -26,17 +26,127 @@
           "sourceEventId": "56414041",
           "teamId": "104",
           "text": "Goal! Lazio 1, Roma 1. Donyell Malen (Roma) header from the centre of the box to the bottom right corner. Assisted by Bryan Cristante with a cross."
+        },
+        {
+          "eventId": "56415916",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Nahuel Molina",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56415916",
+          "teamId": "104",
+          "text": "Substitution, Roma. Daniele Ghilardi replaces Nahuel Molina."
+        },
+        {
+          "eventId": "56415954",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Diogo Leite",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56415954",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Danilho Doekhi replaces Diogo Leite."
+        },
+        {
+          "eventId": "56416921",
+          "kind": "substitution",
+          "minute": 68,
+          "player": "Kenneth Taylor",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56416921",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Nicolò Rovella replaces Kenneth Taylor."
+        },
+        {
+          "eventId": "56417015",
+          "kind": "substitution",
+          "minute": 68,
+          "player": "Gustav Isaksen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56417015",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Matteo Cancellieri replaces Gustav Isaksen."
+        },
+        {
+          "eventId": "56417646",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Nuno Tavares",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56417646",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Luca Pellegrini replaces Nuno Tavares."
+        },
+        {
+          "eventId": "56417647",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Mattia Zaccagni",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56417647",
+          "teamId": "112",
+          "text": "Substitution, Lazio. Albert Gudmundsson replaces Mattia Zaccagni."
+        },
+        {
+          "eventId": "56417648",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Emanuele Lulli",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56417648",
+          "teamId": "104",
+          "text": "Substitution, Roma. Niccolò Pisilli replaces Emanuele Lulli."
+        },
+        {
+          "eventId": "56417649",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Manu Koné",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56417649",
+          "teamId": "104",
+          "text": "Substitution, Roma. Marten de Roon replaces Manu Koné."
+        },
+        {
+          "eventId": "56417839",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Mario Hermoso",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56417839",
+          "teamId": "104",
+          "text": "Substitution, Roma. Rodrigo Mora replaces Mario Hermoso."
+        },
+        {
+          "eventId": "56418077",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Paulo Dybala",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56418077",
+          "teamId": "104",
+          "text": "Substitution, Roma. Santiago Castro replaces Paulo Dybala."
         }
       ],
       "gameKey": "soccer-italy:401875007",
       "league": "ita.1",
       "live": true,
-      "minute": 34,
-      "observedAt": "2026-12-13T12:05:45.475860Z",
+      "minute": 89,
+      "observedAt": "2026-12-13T13:23:49.735504Z",
       "scheduledStart": "2026-12-13T11:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875007",
-      "status": "STATUS_IN_PROGRESS",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "104",
@@ -46,10 +156,49 @@
         "home": {
           "id": "112",
           "name": "Lazio",
+          "score": 2
+        }
+      }
+    },
+    "soccer-spain:401882776": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401882776",
+      "events": [
+        {
+          "eventId": "56418062",
+          "kind": "goal",
+          "minute": 18,
+          "player": "Copete",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56418062",
+          "teamId": "1068",
+          "text": "Own Goal by Copete, Valencia. Atletico Madrid 1, Valencia 0."
+        }
+      ],
+      "gameKey": "soccer-spain:401882776",
+      "league": "esp.1",
+      "live": true,
+      "minute": 22,
+      "observedAt": "2026-12-13T13:23:49.735504Z",
+      "scheduledStart": "2026-12-13T13:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882776",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "94",
+          "name": "Valencia",
+          "score": 0
+        },
+        "home": {
+          "id": "1068",
+          "name": "Atlético Madrid",
           "score": 1
         }
       }
     }
   },
-  "generatedAt": "2026-12-13T12:05:45.475860Z"
+  "generatedAt": "2026-12-13T13:23:49.735504Z"
 }
