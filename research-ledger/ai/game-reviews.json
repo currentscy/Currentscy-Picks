@@ -1,14 +1,19 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-13T21:33:46.076Z",
+  "generatedAt": "2026-12-13T22:29:23.749Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
-  "providerCalls": {},
-  "providerCooldowns": {},
+  "providerCalls": {
+    "Gemini": 1
+  },
+  "providerCooldowns": {
+    "Groq": "2026-12-13T22:51:57.210Z",
+    "Gemini": "2026-12-13T22:34:23.748Z"
+  },
   "eligibleGames": 17,
   "successfulAIReviews": 100,
   "providersUsed": [
@@ -16,108 +21,6 @@
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nba:401910100",
-      "gameId": "401910100",
-      "kickoff": "2026-12-13T22:00:00.000Z",
-      "sport": "nba",
-      "hash": "0c7b55e6a56161f85ef4",
-      "reviewedAt": "2026-12-13T20:04:38.698Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Detroit Pistons or Indiana Pacers conditional advantage according to numerical model",
-        "what": "The numerical baseline projects Detroit scoring 109 and Indiana scoring 108, with defensive baselines of 109 for away and 103 for home.",
-        "where": "Detroit averages 104.625 points scored and 99.625 allowed, facing an Indiana defense allowing 113.625 points per game. Indiana averages 116.5 points scored and 113.625 allowed, facing a Detroit defense allowing 99.625 points per game.",
-        "when": "Game date is 2026-12-13T22:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
-        "why": "Detroit scores 104.625 PPG against opponents while allowing 99.625 PPG, while Indiana scores 116.5 PPG and allows 113.625 PPG based on supplied sample data.",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source.",
-        "contextualChecks": [
-          {
-            "lessonId": "lesson-4842ded99bcf487313942962",
-            "status": "insufficient_current_evidence"
-          }
-        ]
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910100",
-        "gameKey": "nba:401910100",
-        "kickoff": "2026-12-13T22:00:00.000Z",
-        "away": {
-          "id": "8",
-          "name": "Detroit Pistons"
-        },
-        "home": {
-          "id": "11",
-          "name": "Indiana Pacers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-11T00:00Z",
-          "homeLatest": "2026-12-11T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 104.625,
-          "homeScored": 116.5,
-          "awayAllowed": 99.625,
-          "homeAllowed": 113.625
-        },
-        "projection": {
-          "awayScore": 109,
-          "homeScore": 108,
-          "defensive": {
-            "away": 109,
-            "home": 103
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-11T08:47:18.564Z",
-          "homeWinBaseline": 0.42571488733554363,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "contextualLessons": {
-          "version": "stage2-phase5-v1",
-          "sourcePredictionId": "48b6d57d7410f7d0132c26d3e3a8d4b7",
-          "sourceModelVersion": "website-v4.2.9",
-          "questions": [
-            {
-              "lessonId": "lesson-4842ded99bcf487313942962",
-              "signalLabel": "Offensive rebounds",
-              "signalOrigin": "advisory_snapshot",
-              "observedMetric": "offensive rebounds",
-              "independentFixtures": 1,
-              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
-              "requiresFeatureMapping": true,
-              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
-            }
-          ],
-          "shadow": null,
-          "productionChanged": false
-        }
-      }
-    },
     {
       "gameKey": "nba:401910101",
       "gameId": "401910101",
@@ -1389,6 +1292,74 @@
       }
     },
     {
+      "gameKey": "nba:401910105",
+      "gameId": "401910105",
+      "kickoff": "2026-12-15T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "1a68dbdb864b23ef0bc1",
+      "reviewedAt": "2026-12-13T22:29:23.748Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910105",
+        "gameKey": "nba:401910105",
+        "kickoff": "2026-12-15T00:00:00.000Z",
+        "away": {
+          "id": "17",
+          "name": "Brooklyn Nets"
+        },
+        "home": {
+          "id": "8",
+          "name": "Detroit Pistons"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-11T00:30Z",
+          "homeLatest": "2026-12-11T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 112.125,
+          "homeScored": 104.625,
+          "awayAllowed": 113.25,
+          "homeAllowed": 99.625
+        },
+        "projection": {
+          "awayScore": 106,
+          "homeScore": 109,
+          "defensive": {
+            "away": 102,
+            "home": 109
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-12T09:00:53.485Z",
+          "homeWinBaseline": 0.6873267648548305,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nhl:401892927",
       "gameId": "401892927",
       "kickoff": "2026-12-15T00:00:00.000Z",
@@ -1570,6 +1541,108 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
+      }
+    },
+    {
+      "gameKey": "nba:401910100",
+      "gameId": "401910100",
+      "kickoff": "2026-12-13T22:00:00.000Z",
+      "sport": "nba",
+      "hash": "0c7b55e6a56161f85ef4",
+      "reviewedAt": "2026-12-13T20:04:38.698Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Detroit Pistons or Indiana Pacers conditional advantage according to numerical model",
+        "what": "The numerical baseline projects Detroit scoring 109 and Indiana scoring 108, with defensive baselines of 109 for away and 103 for home.",
+        "where": "Detroit averages 104.625 points scored and 99.625 allowed, facing an Indiana defense allowing 113.625 points per game. Indiana averages 116.5 points scored and 113.625 allowed, facing a Detroit defense allowing 99.625 points per game.",
+        "when": "Game date is 2026-12-13T22:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
+        "why": "Detroit scores 104.625 PPG against opponents while allowing 99.625 PPG, while Indiana scores 116.5 PPG and allows 113.625 PPG based on supplied sample data.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910100",
+        "gameKey": "nba:401910100",
+        "kickoff": "2026-12-13T22:00:00.000Z",
+        "away": {
+          "id": "8",
+          "name": "Detroit Pistons"
+        },
+        "home": {
+          "id": "11",
+          "name": "Indiana Pacers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-11T00:00Z",
+          "homeLatest": "2026-12-11T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 104.625,
+          "homeScored": 116.5,
+          "awayAllowed": 99.625,
+          "homeAllowed": 113.625
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 108,
+          "defensive": {
+            "away": 109,
+            "home": 103
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-11T08:47:18.564Z",
+          "homeWinBaseline": 0.42571488733554363,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "48b6d57d7410f7d0132c26d3e3a8d4b7",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 1,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -8820,83 +8893,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261212&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892908",
-      "gameId": "401892908",
-      "kickoff": "2026-12-12T03:00:00.000Z",
-      "sport": "nhl",
-      "hash": "aec6cc5b784e433c7c8a",
-      "reviewedAt": "2026-12-11T03:07:35.616Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Los Angeles Kings (conditional baseline advantage)",
-        "what": "The numerical baseline projects Los Angeles to score 4 goals and San Jose to score 3 goals, with defensive projections of 4 for away and 3 for home.",
-        "where": "Los Angeles averages 3.875 goals scored per game against San Jose's defense allowing 4.625 goals per game, while San Jose averages 3.125 goals scored per game against Los Angeles's defense allowing 3 goals per game.",
-        "when": "Game kickoff is 2026-12-12T03:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "The projection aligns with Los Angeles scoring 3.875 goals per game and allowing 3, paired with San Jose scoring 3.125 goals per game and allowing 4.625.",
-        "risks": "Scoreboard data has one source only; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892908",
-        "gameKey": "nhl:401892908",
-        "kickoff": "2026-12-12T03:00:00.000Z",
-        "away": {
-          "id": "8",
-          "name": "Los Angeles Kings"
-        },
-        "home": {
-          "id": "18",
-          "name": "San Jose Sharks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-10T02:30Z",
-          "homeLatest": "2026-12-10T02:30Z"
-        },
-        "matchup": {
-          "awayScored": 3.875,
-          "homeScored": 3.125,
-          "awayAllowed": 3,
-          "homeAllowed": 4.625
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-08T01:57:25.633935+00:00",
-          "homeWinBaseline": 0.45561109736310573,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
