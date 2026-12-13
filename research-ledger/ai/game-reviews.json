@@ -1,240 +1,21 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-13T21:16:52.275Z",
+  "generatedAt": "2026-12-13T21:33:46.076Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 1,
+  "newReviewsAttempted": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 1,
-    "Groq": 1
-  },
-  "providerCooldowns": {
-    "Gemini": "2026-12-13T21:21:51.018Z"
-  },
-  "eligibleGames": 19,
-  "successfulAIReviews": 101,
+  "providerCalls": {},
+  "providerCooldowns": {},
+  "eligibleGames": 17,
+  "successfulAIReviews": 100,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nfl:401873120",
-      "gameId": "401873120",
-      "kickoff": "2026-12-13T21:25:00.000Z",
-      "sport": "nfl",
-      "hash": "14ddd8c6f616d8c821e0",
-      "reviewedAt": "2026-12-13T19:29:48.374Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Conditional advantage according to numerical model: none; projected tie score.",
-        "what": "The numerical baseline projects equal scores at 24 for both teams, while defensive projections stand at 23 for Los Angeles Rams and 19 for San Francisco 49ers.",
-        "where": "Los Angeles Rams average 24.875 points scored and 16.75 allowed against San Francisco 49ers averaging 30.875 points scored and 22.75 allowed.",
-        "when": "Kickoff is 2026-12-13T21:25:00.000Z; quarter/half and possession timing unavailable beyond provided kickoff and sample dates.",
-        "why": "San Francisco 49ers score 30.875 points per game and allow 22.75, while Los Angeles Rams score 24.875 and allow 16.75 over their samples.",
-        "risks": "Home regulation halftime leads lost 1 out of 7 halftime lead games (with 0 overtime games); away Q3 leads lost 1 out of 5 Q3 lead games (with 1 overtime game and 1 overtime loss).",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873120",
-        "gameKey": "nfl:401873120",
-        "kickoff": "2026-12-13T21:25:00.000Z",
-        "away": {
-          "id": "14",
-          "name": "Los Angeles Rams"
-        },
-        "home": {
-          "id": "25",
-          "name": "San Francisco 49ers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-04T01:15Z",
-          "homeLatest": "2026-12-06T18:00Z"
-        },
-        "matchup": {
-          "awayScored": 24.875,
-          "homeScored": 30.875,
-          "awayAllowed": 16.75,
-          "homeAllowed": 22.75
-        },
-        "projection": {
-          "awayScore": 24,
-          "homeScore": 24,
-          "defensive": {
-            "away": 23,
-            "home": 19
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 5.75,
-            "recentFourthQuarterMargin": 0.75,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 3,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 3,
-            "overtimeGames": 1,
-            "overtimeLosses": 1,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 5,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 2
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 2.25,
-            "recentFourthQuarterMargin": 1.75,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 7,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 1,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 5,
-            "q3Comebacks": 2,
-            "q3DeficitGames": 3
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873121",
-      "gameId": "401873121",
-      "kickoff": "2026-12-13T21:25:00.000Z",
-      "sport": "nfl",
-      "hash": "46167f4f251e273ae8d4",
-      "reviewedAt": "2026-12-13T19:29:49.765Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Seattle Seahawks conditional advantage according to numerical projection of 23 to 21",
-        "what": "The numerical baseline projects a close home win with a home defensive rating of 23 and away defensive rating of 18",
-        "where": "New York Giants average 25.125 points scored and allow 24.75 points per game, facing a Seattle Seahawks defense that allows 16.5 points per game. Seattle averages 21.375 points scored and faces a New York defense allowing 24.75 points per game.",
-        "when": "Kickoff is scheduled for 2026-12-13T21:25:00.000Z; quarter and half possession timing unavailable.",
-        "why": "Seattle allows fewer points per game (16.5) than New York (24.75), supporting the home projection despite New York scoring slightly more per game (25.125 to 21.375).",
-        "risks": "Seattle lost 1 regulation halftime lead out of 4 halftime lead games (with 1 total halftime lead loss across 8 games), and lost 2 Q3 leads out of 6 Q3 lead games (sample N=8).",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873121",
-        "gameKey": "nfl:401873121",
-        "kickoff": "2026-12-13T21:25:00.000Z",
-        "away": {
-          "id": "19",
-          "name": "New York Giants"
-        },
-        "home": {
-          "id": "26",
-          "name": "Seattle Seahawks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-06T18:00Z",
-          "homeLatest": "2026-12-08T01:15Z"
-        },
-        "matchup": {
-          "awayScored": 25.125,
-          "homeScored": 21.375,
-          "awayAllowed": 24.75,
-          "homeAllowed": 16.5
-        },
-        "projection": {
-          "awayScore": 21,
-          "homeScore": 23,
-          "defensive": {
-            "away": 18,
-            "home": 23
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 0.5,
-            "recentFourthQuarterMargin": 1.75,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 1,
-            "halftimeComebacks": 2,
-            "halftimeDeficitGames": 5,
-            "overtimeGames": 2,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 2,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 5
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 1.62,
-            "recentFourthQuarterMargin": -0.38,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 4,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 1,
-            "overtimeLosses": 1,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 2,
-            "q3LeadGames": 6,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 2
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nba:401910100",
       "gameId": "401910100",
@@ -1781,6 +1562,220 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873120",
+      "gameId": "401873120",
+      "kickoff": "2026-12-13T21:25:00.000Z",
+      "sport": "nfl",
+      "hash": "14ddd8c6f616d8c821e0",
+      "reviewedAt": "2026-12-13T19:29:48.374Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Conditional advantage according to numerical model: none; projected tie score.",
+        "what": "The numerical baseline projects equal scores at 24 for both teams, while defensive projections stand at 23 for Los Angeles Rams and 19 for San Francisco 49ers.",
+        "where": "Los Angeles Rams average 24.875 points scored and 16.75 allowed against San Francisco 49ers averaging 30.875 points scored and 22.75 allowed.",
+        "when": "Kickoff is 2026-12-13T21:25:00.000Z; quarter/half and possession timing unavailable beyond provided kickoff and sample dates.",
+        "why": "San Francisco 49ers score 30.875 points per game and allow 22.75, while Los Angeles Rams score 24.875 and allow 16.75 over their samples.",
+        "risks": "Home regulation halftime leads lost 1 out of 7 halftime lead games (with 0 overtime games); away Q3 leads lost 1 out of 5 Q3 lead games (with 1 overtime game and 1 overtime loss).",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873120",
+        "gameKey": "nfl:401873120",
+        "kickoff": "2026-12-13T21:25:00.000Z",
+        "away": {
+          "id": "14",
+          "name": "Los Angeles Rams"
+        },
+        "home": {
+          "id": "25",
+          "name": "San Francisco 49ers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-04T01:15Z",
+          "homeLatest": "2026-12-06T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 24.875,
+          "homeScored": 30.875,
+          "awayAllowed": 16.75,
+          "homeAllowed": 22.75
+        },
+        "projection": {
+          "awayScore": 24,
+          "homeScore": 24,
+          "defensive": {
+            "away": 23,
+            "home": 19
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 5.75,
+            "recentFourthQuarterMargin": 0.75,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 3,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 3,
+            "overtimeGames": 1,
+            "overtimeLosses": 1,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 5,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 2
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 2.25,
+            "recentFourthQuarterMargin": 1.75,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 7,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 1,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 5,
+            "q3Comebacks": 2,
+            "q3DeficitGames": 3
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873121",
+      "gameId": "401873121",
+      "kickoff": "2026-12-13T21:25:00.000Z",
+      "sport": "nfl",
+      "hash": "46167f4f251e273ae8d4",
+      "reviewedAt": "2026-12-13T19:29:49.765Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Seattle Seahawks conditional advantage according to numerical projection of 23 to 21",
+        "what": "The numerical baseline projects a close home win with a home defensive rating of 23 and away defensive rating of 18",
+        "where": "New York Giants average 25.125 points scored and allow 24.75 points per game, facing a Seattle Seahawks defense that allows 16.5 points per game. Seattle averages 21.375 points scored and faces a New York defense allowing 24.75 points per game.",
+        "when": "Kickoff is scheduled for 2026-12-13T21:25:00.000Z; quarter and half possession timing unavailable.",
+        "why": "Seattle allows fewer points per game (16.5) than New York (24.75), supporting the home projection despite New York scoring slightly more per game (25.125 to 21.375).",
+        "risks": "Seattle lost 1 regulation halftime lead out of 4 halftime lead games (with 1 total halftime lead loss across 8 games), and lost 2 Q3 leads out of 6 Q3 lead games (sample N=8).",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873121",
+        "gameKey": "nfl:401873121",
+        "kickoff": "2026-12-13T21:25:00.000Z",
+        "away": {
+          "id": "19",
+          "name": "New York Giants"
+        },
+        "home": {
+          "id": "26",
+          "name": "Seattle Seahawks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-06T18:00Z",
+          "homeLatest": "2026-12-08T01:15Z"
+        },
+        "matchup": {
+          "awayScored": 25.125,
+          "homeScored": 21.375,
+          "awayAllowed": 24.75,
+          "homeAllowed": 16.5
+        },
+        "projection": {
+          "awayScore": 21,
+          "homeScore": 23,
+          "defensive": {
+            "away": 18,
+            "home": 23
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 0.5,
+            "recentFourthQuarterMargin": 1.75,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 1,
+            "halftimeComebacks": 2,
+            "halftimeDeficitGames": 5,
+            "overtimeGames": 2,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 2,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 5
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 1.62,
+            "recentFourthQuarterMargin": -0.38,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 1,
+            "overtimeLosses": 1,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 2,
+            "q3LeadGames": 6,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 2
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
