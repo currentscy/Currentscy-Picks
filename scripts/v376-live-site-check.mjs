@@ -14,7 +14,8 @@ async function get(url){
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function run(){
- const expectedHTML=readFileSync('index.html','utf8'),expectedVersion=expectedHTML.match(/BUILD (V[\d.]+)/)?.[1];
+ const expectedHTML=readFileSync('index.html','utf8'),readBuild=html=>html.match(/<div class="build-number">BUILD (V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/)?.[1]||null,expectedVersion=readBuild(expectedHTML);
+ if(!expectedVersion)throw Error('Missing or invalid checked-out build label');
  const recentAsset=expectedHTML.match(/src="\.\/(matchup-recent-evidence\.js\?v=[^"\s]+)"/)?.[1];if(!recentAsset)throw Error('Expected recent-matchup asset missing from checked-out HTML');
  const revisionBlocks=[['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
@@ -26,7 +27,7 @@ async function run(){
    get(website+'index.html?verify='+Date.now()),get(website+'research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=451&verify='+Date.now()),get(website+'workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now()),get(website+'historical-player-research.js?verify='+Date.now())
   ]);
-  if(page.status===200&&/BUILD V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*\.\d+)\b/.test(page.text)&&
+  if(page.status===200&&readBuild(page.text)===expectedVersion&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&workloadUI.status===200&&workloadUI.text===expectedWorkload&&workloadReport.status===200&&workloadReport.text.includes('"revision":"participation-v2"')&&page.text.includes('CurrentscyWorkloadUI.mount')&&page.text.includes('src="./'+recentAsset+'"')&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&playerResearch.status===200&&playerResearch.text===expectedPlayerResearch&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
@@ -34,8 +35,8 @@ async function run(){
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={
-  version:page?.text.match(/BUILD (V4\.(?:[1-9]\d*)\.\d+(?:\.\d+)*)\b/)?.[1]||null,publicSiteStatus:page?.status,
-  versionVisible:/BUILD V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*\.\d+)\b/.test(page?.text||''),
+  version:readBuild(page?.text||''),publicSiteStatus:page?.status,
+  versionVisible:readBuild(page?.text||'')===expectedVersion,
   browserBridgeStatus:client?.status,archivedAIReportStatus:reviews?.status,
   archiveVersion:review?.version||null,
   successfulAIReviews:review?.successfulAIReviews??null,
