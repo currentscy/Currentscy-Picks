@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-12T19:53:43.075348+00:00",
+  "generatedAt": "2026-12-13T02:21:39.383899+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,29 +13,27 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Prediction\u2013outcome alignment** | 357 pre\u2011game predictions, 299 scored baseline predictions, 58 unscored predictions. | The 58 unscored predictions prevent a full calibration assessment; any performance metrics are incomplete. |\n| **Baseline vs. candidate scoring** | 299 baseline predictions scored, 0 candidate predictions scored, paired\u2011sample count = 0. | No comparative evaluation between baseline and candidate models can be performed; calibration can only be assessed for the baseline. |\n| **Lineup / injury data** | No lineup or injury information is present for any of the 357 predictions. | Missing contextual data that could explain prediction errors or improve model accuracy. |\n| **Timestamp consistency** | All five recent NBA forecasts share the exact same `predictedAt` timestamp. | While not a factual error, it suggests batch\u2011generation rather than real\u2011time updates; could affect perceived freshness of the data. |\n| **Coverage** | 2054 games available, 357 predictions made (~17\u202f% coverage). | Limited sample may bias evaluation; coverage uneven across sports (NBA 130, NFL"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
-    "savedForecasts": 357,
-    "savedFinalOutcomes": 299,
+    "savedForecasts": 361,
+    "savedFinalOutcomes": 304,
     "evaluationSummary": {
-      "gamesAvailable": 2054,
-      "validPregamePredictions": 357,
-      "scoredBaselinePredictions": 299,
+      "gamesAvailable": 2076,
+      "validPregamePredictions": 361,
+      "scoredBaselinePredictions": 304,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 58,
+      "unscoredPredictions": 57,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 130,
+        "n": 131,
         "promotionEligible": false
       },
       "nfl": {
@@ -43,35 +41,35 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 155,
+        "n": 159,
         "promotionEligible": false
       }
     },
     "recentForecasts": [
       {
-        "gameKey": "nba:401910110",
-        "predictedAt": "2026-12-12T09:00:53.485Z",
-        "baselineProbability": 0.5909271282718935
-      },
-      {
-        "gameKey": "nba:401910111",
-        "predictedAt": "2026-12-12T09:00:53.485Z",
-        "baselineProbability": 0.6719082363953213
-      },
-      {
-        "gameKey": "nba:401910112",
-        "predictedAt": "2026-12-12T09:00:53.485Z",
-        "baselineProbability": 0.47460371605800744
-      },
-      {
-        "gameKey": "nba:401910113",
-        "predictedAt": "2026-12-12T09:00:53.485Z",
-        "baselineProbability": 0.34562046472941477
-      },
-      {
         "gameKey": "nba:401910114",
         "predictedAt": "2026-12-12T09:00:53.485Z",
         "baselineProbability": 0.75
+      },
+      {
+        "gameKey": "nhl:401892942",
+        "predictedAt": "2026-12-13T02:21:36.245631+00:00",
+        "baselineProbability": 0.5169938680146311
+      },
+      {
+        "gameKey": "nhl:401892943",
+        "predictedAt": "2026-12-13T02:21:36.245631+00:00",
+        "baselineProbability": 0.655971092373925
+      },
+      {
+        "gameKey": "nhl:401892944",
+        "predictedAt": "2026-12-13T02:21:36.245631+00:00",
+        "baselineProbability": 0.6598211453997088
+      },
+      {
+        "gameKey": "nhl:401892945",
+        "predictedAt": "2026-12-13T02:21:36.245631+00:00",
+        "baselineProbability": 0.5974161211908986
       }
     ]
   },
