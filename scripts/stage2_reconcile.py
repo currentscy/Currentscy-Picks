@@ -30,6 +30,88 @@ def iso(value):
 def text(value):
     return value.strip() if isinstance(value, str) else ""
 
+# Reuse the existing identity-checked NBA history packets rather than making
+# another provider request or creating a second raw observation archive.
+HISTORY = ROOT / "research-ledger" / "matchup-history" / "nba"
+NBA_HISTORY_STATS = ("minutes", "pts", "reb", "ast", "threes")
+
+def history_observations(stage1, load):
+    cutoff = iso(stage1.get("collectedAt"))
+    if not cutoff:
+        return []
+    def stamp(value):
+        return dt.datetime.fromisoformat(value)
+    def season(value):
+        return int(value[:4]) + (int(value[5:7]) >= 10)
+    output = []
+    for game in stage1.get("events") or []:
+        if game.get("sport") != "nba" or game.get("completed") is True:
+            continue
+        eid = text(game.get("sourceEventId"))
+        start = iso(game.get("scheduledStart"))
+        if not eid.isdigit() or not start or game.get("eventKey") != "nba:" + eid:
+            continue
+        sides = {t.get("homeAway"): text(t.get("sourceTeamId")) for t in game.get("teams") or []}
+        if len(game.get("teams") or []) != 2 or set(sides) != {"home", "away"} or not all(sides.values()) or sides["home"] == sides["away"]:
+            continue
+        packet = load(eid)
+        if not isinstance(packet, dict):
+            continue
+        observed = iso(packet.get("generatedAt"))
+        if (packet.get("schemaVersion") != 1 or packet.get("sport") != "nba"
+                or text(packet.get("gameId")) != eid or iso(packet.get("kickoff")) != start
+                or packet.get("homeId") != sides["home"] or packet.get("awayId") != sides["away"]
+                or not observed or not observed <= cutoff < start
+                or stamp(cutoff) - stamp(observed) > dt.timedelta(hours=8)):
+            continue
+        teams = packet.get("teams")
+        if not isinstance(teams, list) or len(teams) != 2 or any(not isinstance(t, dict) for t in teams):
+            continue
+        if {text(t.get("id")) for t in teams} != set(sides.values()):
+            continue
+        for team in teams:
+            tid = text(team.get("id"))
+            rows = team.get("games")
+            if not isinstance(rows, list) or not 7 <= len(rows) <= 12 or any(not isinstance(x, dict) for x in rows):
+                continue
+            ids = [text(x.get("gameId")) for x in rows]
+            if len(set(ids)) != len(ids) or any(not x.isdigit() or x == eid for x in ids):
+                continue
+            for row in rows:
+                hist = iso(row.get("date"))
+                if (not hist or not hist < observed or season(hist) != season(start)
+                        or not text(row.get("opponentId")) or text(row.get("opponentId")) == tid):
+                    continue
+                players = row.get("players")
+                if not isinstance(players, list):
+                    continue
+                player_ids = [text(p.get("id")) for p in players if isinstance(p, dict)]
+                if len(player_ids) != len(players) or len(set(player_ids)) != len(player_ids):
+                    continue
+                for player in players:
+                    pid, stats = text(player.get("id")), player.get("stats")
+                    if not pid or not isinstance(stats, dict):
+                        continue
+                    for metric in NBA_HISTORY_STATS:
+                        value = stats.get(metric)
+                        if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
+                            continue
+                        output.append({"provider": "espn", "gameKey": "nba:" + eid,
+                            "sourceEventId": eid, "kind": "player-stat", "entityId": pid,
+                            "teamId": tid, "historicalEventId": row["gameId"],
+                            "sourceSeason": season(hist), "sourceGameStart": hist,
+                            "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=" + row["gameId"],
+                            "observedAt": observed, "effectiveAt": observed,
+                            "statName": metric, "value": value, "verified": True,
+                            "verificationScope": "single-source-identity-reconciled-history"})
+    return output
+
+def load_history(eid):
+    try:
+        return json.loads((HISTORY / (eid + ".json")).read_text())
+    except (OSError, ValueError):
+        return None
+
 def reconcile(stage1, observations=None):
     observations = observations or []
     events = stage1.get("events") or []
@@ -126,7 +208,8 @@ def reconcile(stage1, observations=None):
                       "kind": kind, "entityId": entity, "entityProvider": text(o.get("entityProvider")) or provider,
                       "status": o.get("status"), "statName": o.get("statName"), "value": o.get("value"),
                       "sourceUrl": source_url, "observedAt": as_of, "effectiveAt": source_time,
-                      "verified": True, "modelEligible": False, **historical}
+                      "verified": True, "modelEligible": False,
+                      "verificationScope": "single-source-identity-reconciled-history" if historical and o.get("verificationScope") == "single-source-identity-reconciled-history" else "supplied-verification-unconfirmed", **historical}
         # Stage 2 only links evidence; supplied verification flags are not proof.
         # No model activation without authenticated sources and pregame gating.
         normalized["modelEligible"] = False
@@ -175,7 +258,9 @@ def main():
         observations = json.loads(EXTERNAL.read_text())
         if not isinstance(observations, list):
             raise SystemExit("Provider observations must be a JSON array")
-    result = reconcile(stage1, observations)
+    history = history_observations(stage1, load_history)
+    result = reconcile(stage1, observations + history)
+    result["summary"]["historyBridgeObservations"] = len(history)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     temp = OUT.with_suffix(".json.tmp")
     temp.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n")
