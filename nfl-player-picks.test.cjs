@@ -133,7 +133,7 @@ test('standalone NFL ranking applies only exact fresh canonical tactical residua
 
 
 test('passing volume survives machine-key aliases and displayed C/ATT; invalid pair is not a zero',()=>{
- const make=(key,label,value)=>({boxscore:{players:[{team:{id:'A'},statistics:[{name:'passing',keys:[key,'passingYards'],labels:[label,'YDS'],athletes:[{athlete:{id:'q',displayName:'Q',position:{abbreviation:'QB'}},stats:[value,'245']}]}]}]}),stat=(k,l,v)=>parseBox(make(k,l,v))[0].players[0].stats;
+ const make=(key,label,value)=>{const row={athlete:{id:'q',displayName:'Q',position:{abbreviation:'QB'}},stats:[value,'245']};const section={name:'passing',keys:[key,'passingYards'],labels:[label,'YDS'],athletes:[row]};return {boxscore:{players:[{team:{id:'A'},statistics:[section]}]}}};const stat=(k,l,v)=>parseBox(make(k,l,v))[0].players[0].stats;
  assert.deepEqual(stat('completions/passingAttempts','C/ATT','22/32'),{passCmp:22,passAtt:32,passYds:245});
  assert.deepEqual(stat('unrecognizedMachineKey','C/ATT','22-32'),{passCmp:22,passAtt:32,passYds:245});
  assert.deepEqual(stat('completionsPassingAttempts','',' 22 / 32 '),{passCmp:22,passAtt:32,passYds:245});
