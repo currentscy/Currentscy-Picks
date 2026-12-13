@@ -12,6 +12,8 @@ async function main(){
  const factorPolicy=read('factor-policy.json',null);
  const Surface=require('../ai-core/tennis-surface.js'),surfacePrior=read('surface-shadow.json',null),surfaceCaptures=(surfacePrior?.captures||[]).slice(),surfaceSeen=new Set(surfaceCaptures.map(p=>p.matchId));
  const Serve=require('../ai-core/tennis-serve-return.js'),servePrior=read('serve-return-shadow.json',null),serveCaptures=(servePrior?.captures||[]).slice(),serveSeen=new Set(serveCaptures.map(p=>p.matchId)),serveCoverage={},serveArchive=read('cito-serve-return-archive.json',null);
+ const Format=require('../ai-core/tennis-format.js'),formatPrior=read('format-shadow.json',null),formatCaptures=(formatPrior?.captures||[]).slice(),formatSeen=new Set(formatCaptures.map(p=>p.matchId)),formatCoverage={};
+
 
 
  const policy=audit.read(path.join(root,'../stabilization/individual-policy.json'),null),matchups=read('learning-matchups.json',[]),matchSeen=new Set(matchups.map(x=>x.matchId));
@@ -35,6 +37,8 @@ async function main(){
   const upcoming=rows.filter(m=>!m.completed&&!m.exceptional&&m.stamp>now&&m.stamp<=now+14*DAY);
   if(citoEnriched&&succeeded)for(const m of upcoming){const capture=Date.now(),comparison=Impact.compare(m,baselineRows,read('cito-match-stats.json',null),capture);if(comparison&&Date.now()<m.stamp)evidenceComparisons.push(comparison)}
   const serveRows=modelRows.map(r=>({...r,stats:r.stats?.map(x=>({...x}))}));const archivedServeMatches=require('./cito-evidence.cjs').apply(serveRows,serveArchive,now,true);serveCoverage[tour]={...Serve.audit(serveRows,now),archiveEnriched:archivedServeMatches,primaryAndFresh:Serve.audit(modelRows,now)};
+  formatCoverage[tour]=Format.audit(serveRows,now);
+  if(succeeded)for(const m of upcoming){if(formatSeen.has(m.id))continue;const at=Date.now();if(at>=m.stamp)continue;const baseline=M.build(m,modelRows,at,null,2*DAY),q=Format.challenge(m,serveRows,at,baseline);if(q&&Date.now()<m.stamp){formatCaptures.push(q);formatSeen.add(m.id)}}
   if(succeeded)for(const m of upcoming){if(serveSeen.has(m.id))continue;const at=Date.now();if(at>=m.stamp)continue;const baseline=M.build(m,modelRows,at,null,2*DAY),q=Serve.challenge(m,serveRows,at,baseline);if(q&&Date.now()<m.stamp){serveCaptures.push(q);serveSeen.add(m.id)}}
   if(succeeded)for(const m of upcoming){if(surfaceSeen.has(m.id))continue;const at=Date.now();if(at>=m.stamp)continue;const q=Surface.challenge(m,modelRows,at);if(q&&Date.now()<m.stamp){surfaceCaptures.push(q);surfaceSeen.add(m.id)}}
   if(succeeded)for(const m of upcoming){const capture=Date.now();if(m.stamp<=capture||m.completed)continue;const key=m.id+'|'+M.VERSION;let p=forecast.find(f=>f.version===M.VERSION&&f.matchId===m.id&&f.target?.stamp===m.stamp&&Date.parse(f.asOf)<m.stamp&&f.target?.ids?.every((id,i)=>id===m.ids[i]));if(!p){p=M.build(m,modelRows,capture);if(p.winner!==null&&Date.now()<m.stamp){forecast.push(p);seen.add(key)}}if(!matchSeen.has(m.id)&&p.winner!==null&&Date.parse(p.asOf)===capture&&Date.now()<m.stamp){const adapted=F.apply(p,modelRows,factorPolicy,capture),q=adapted!==p?adapted:I.tennis(m,modelRows,capture,policy,p);if((q.tennisFactorLearning||q.individualLearning)&&Date.now()<m.stamp){matchups.push(q);matchSeen.add(m.id)}}}
@@ -64,6 +68,8 @@ async function main(){
  const surfaceReport={schemaVersion:1,version:Surface.VERSION,observedAt:asOf,captures:surfaceCaptures,benchmark:surfaceBenchmark,prospective:Surface.evaluate(surfaceCaptures,all),productionChanged:false};
  write('surface-shadow.json',surfaceReport);
  write('serve-return-shadow.json',{schemaVersion:1,version:Serve.VERSION,observedAt:asOf,coverage:serveCoverage,captures:serveCaptures,prospective:Serve.evaluate(serveCaptures,all),productionChanged:false,calibrated:false});
+ write('format-shadow.json',{schemaVersion:1,version:Format.VERSION,observedAt:asOf,coverage:formatCoverage,captures:formatCaptures,prospective:Format.evaluate(formatCaptures,all),productionChanged:false,calibrated:false});
+
 
  const current=forecast.filter(f=>f.version===M.VERSION);const report={...M.evaluate(current,all),sevenFactorActivated:M.evaluate(matchups.filter(f=>f.tennisFactorLearning),all),backtest:{atp:M.backtest(all.filter(m=>m.id.startsWith('tennis/atp:')),240),wta:M.backtest(all.filter(m=>m.id.startsWith('tennis/wta:')),240)},calibration:M.calibration(current,all)};write('evaluation.json',{observedAt:asOf,...report});write('history-recovery.json',{schemaVersion:1,generatedAt:asOf,tours:recovery.tours,coverage:Object.fromEntries(Object.entries(health).map(([k,v])=>[k,v.historicalRecovery])),secondaryYears,calendarCompletenessVerified:false});write('health.json',{observedAt:asOf,tours:health,secondary:{rows:secondary.length,error:secondaryError,source:S.SOURCE,years:secondaryYears,research:{fullRefresh:plan.fullResearch,temporaryRowsReleased:temporaryResearchRows,retainedRawResearchRows:0,lastCompletedAt:research?.observedAt||null,refreshIntervalDays:30,liveYears:plan.liveYears}},model:M.VERSION,forecastCount:forecast.length,outcomeCount:outcomes.length});
  console.log(JSON.stringify({health,report}));if(Object.values(health).every(h=>!h.successfulRanges))process.exitCode=1;
