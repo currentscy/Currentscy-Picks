@@ -31,9 +31,9 @@ function priorityQueue(all,prior,now,limit){
 function evidenceQueue(all,prior,now,limit){return priorityQueue(all.filter(x=>!prior.has(x.p.id)),prior,now,limit)}
 // Repair incomplete evidence independently of AI availability, including legacy reviewed rows.
 function repairQueue(all,prior,now,limit){
- return fair(all.filter(x=>{const d=prior.get(x.p.id);return d?.verifiedSummary===false&&now-Date.parse(d.diagnosedAt)>=30*60000}).sort((a,b)=>Date.parse(prior.get(a.p.id).diagnosedAt)-Date.parse(prior.get(b.p.id).diagnosedAt)),limit)
+ return fair(all.filter(x=>{const d=prior.get(x.p.id);return !!d&&(d.verifiedSummary===false&&now-Date.parse(d.diagnosedAt)>=30*60000||x.p.sport==='tennis'&&d.tennisEvidenceRevision!=='tennis-final-evidence-v2'&&now-Date.parse(x.p.kickoff)<14*86400000)}).sort((a,b)=>Date.parse(prior.get(a.p.id).diagnosedAt)-Date.parse(prior.get(b.p.id).diagnosedAt)),limit)
 }
-function packetKey(p,r){return createHash('sha256').update(JSON.stringify([D.DEPTH_VERSION,p,r])).digest('hex')}
+function packetKey(p,r){return createHash('sha256').update(JSON.stringify([D.DEPTH_VERSION,p.sport==='tennis'?'tennis-final-evidence-v2':null,p,r])).digest('hex')}
 function cachedPacket(cache,p,r){
  const item=cache.get(packetKey(p,r));
  return item?.verifiedSummary===true&&Array.isArray(item.rows)&&item.rows.some(e=>e.id==='P1'&&e.type==='forecast')&&item.rows.some(e=>e.id==='F1'&&e.type==='result')?item:null
@@ -111,7 +111,7 @@ async function main(){
  const repairs=repairQueue(all,prior,Date.now(),24);
  for(let i=0;i<repairs.length&&Date.now()<evidenceDeadline;i+=6){
   const batch=repairs.slice(i,i+6),packets=await Promise.all(batch.map(({p,r})=>packetFor(p,r)));
-  batch.forEach(({p,r},j)=>{repairAttempts++;if(packets[j].verifiedSummary){persist(p,r,packets[j],{status:D.requiresAI(p,r)?'queued':'evidence_only',attempts:[]});repaired++}});flush()
+  batch.forEach(({p,r},j)=>{repairAttempts++;if(packets[j].verifiedSummary){const reused=reuseVerifiedReview(p,r,packets[j],prior.get(p.id));persist(p,r,packets[j],reused||{status:D.requiresAI(p,r)?'queued':'evidence_only',attempts:[]});repaired++}});flush()
  }
  // Upgrade existing specific reviews against the exact same evidence; no new AI call.
  const attributionUpgrades=attributionUpgradeQueue(all,prior,Date.now());let attributionUpgraded=0;
