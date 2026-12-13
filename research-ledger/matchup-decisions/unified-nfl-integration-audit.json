@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T05:32:17.308Z",
+  "generatedAt": "2026-12-13T05:56:06.337Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 22,
@@ -12,9 +12,9 @@
       "audit": "offensive-workload-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 118,
+      "eligible": 127,
       "graded": 8,
-      "effectiveArchivedLegs": 580,
+      "effectiveArchivedLegs": 593,
       "effectiveArchivedGames": 17,
       "verifiedLaterFeedback": true
     },
@@ -22,20 +22,20 @@
       "audit": "offensive-script-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 54,
+      "eligible": 64,
       "graded": 0,
-      "effectiveArchivedLegs": 73,
-      "effectiveArchivedGames": 10,
+      "effectiveArchivedLegs": 84,
+      "effectiveArchivedGames": 11,
       "verifiedLaterFeedback": false
     },
     "offensiveQbEfficiencyTrial": {
       "audit": "offensive-qb-efficiency-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 2,
+      "eligible": 10,
       "graded": 0,
-      "effectiveArchivedLegs": 2,
-      "effectiveArchivedGames": 2,
+      "effectiveArchivedLegs": 10,
+      "effectiveArchivedGames": 7,
       "verifiedLaterFeedback": false
     },
     "offensiveRbEfficiencyTrial": {
@@ -44,7 +44,7 @@
       "reportApplied": true,
       "eligible": 16,
       "graded": 1,
-      "effectiveArchivedLegs": 69,
+      "effectiveArchivedLegs": 72,
       "effectiveArchivedGames": 13,
       "verifiedLaterFeedback": true
     },
@@ -112,9 +112,9 @@
       "audit": "offensive-line-pass-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 12,
+      "eligible": 15,
       "graded": 0,
-      "effectiveArchivedLegs": 21,
+      "effectiveArchivedLegs": 24,
       "effectiveArchivedGames": 2,
       "verifiedLaterFeedback": false
     },
@@ -124,7 +124,7 @@
       "reportApplied": true,
       "eligible": 1,
       "graded": 0,
-      "effectiveArchivedLegs": 4,
+      "effectiveArchivedLegs": 5,
       "effectiveArchivedGames": 1,
       "verifiedLaterFeedback": false
     },
@@ -132,20 +132,20 @@
       "audit": "offensive-scheme-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 17,
+      "eligible": 25,
       "graded": 3,
-      "effectiveArchivedLegs": 99,
-      "effectiveArchivedGames": 7,
+      "effectiveArchivedLegs": 110,
+      "effectiveArchivedGames": 9,
       "verifiedLaterFeedback": true
     },
     "offensiveRouteFamilyTrial": {
       "audit": "offensive-route-family-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 9,
+      "eligible": 16,
       "graded": 0,
-      "effectiveArchivedLegs": 16,
-      "effectiveArchivedGames": 4,
+      "effectiveArchivedLegs": 23,
+      "effectiveArchivedGames": 6,
       "verifiedLaterFeedback": false
     },
     "offensiveFullRouteTrial": {
@@ -182,10 +182,10 @@
       "audit": "pocket-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 3,
+      "eligible": 12,
       "graded": 0,
-      "effectiveArchivedLegs": 3,
-      "effectiveArchivedGames": 1,
+      "effectiveArchivedLegs": 12,
+      "effectiveArchivedGames": 7,
       "verifiedLaterFeedback": false
     },
     "runTrial": {
@@ -194,7 +194,7 @@
       "reportApplied": true,
       "eligible": 8,
       "graded": 2,
-      "effectiveArchivedLegs": 117,
+      "effectiveArchivedLegs": 120,
       "effectiveArchivedGames": 7,
       "verifiedLaterFeedback": true
     },
@@ -222,9 +222,9 @@
       "audit": "defensive-personnel-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 4,
+      "eligible": 5,
       "graded": 0,
-      "effectiveArchivedLegs": 6,
+      "effectiveArchivedLegs": 7,
       "effectiveArchivedGames": 1,
       "verifiedLaterFeedback": false
     },
@@ -232,37 +232,37 @@
       "audit": "situational-defense-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 45,
+      "eligible": 54,
       "graded": 5,
-      "effectiveArchivedLegs": 287,
-      "effectiveArchivedGames": 12,
+      "effectiveArchivedLegs": 298,
+      "effectiveArchivedGames": 13,
       "verifiedLaterFeedback": true
     },
     "coachingTrial": {
       "audit": "coaching-adjustments-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 92,
+      "eligible": 101,
       "graded": 10,
-      "effectiveArchivedLegs": 661,
+      "effectiveArchivedLegs": 674,
       "effectiveArchivedGames": 13,
       "verifiedLaterFeedback": true
     }
   },
   "overlap": {
     "passProtection": {
-      "sameLegs": 0,
-      "maxMarginalSum": 0,
+      "sameLegs": 3,
+      "maxMarginalSum": 0.007539471461961339,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "runFront": {
-      "sameLegs": 55,
-      "maxMarginalSum": 0.054633595025350014,
+      "sameLegs": 58,
+      "maxMarginalSum": 0.054636736231918975,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "coverageAndRoutes": {
-      "sameLegs": 34,
-      "maxMarginalSum": 0.013011229987907252,
+      "sameLegs": 41,
+      "maxMarginalSum": 0.01776028970632809,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "qbTargets": {
@@ -271,7 +271,7 @@
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "opportunityAndScript": {
-      "sameLegs": 328,
+      "sameLegs": 340,
       "maxMarginalSum": 0.1381960074169556,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     }
