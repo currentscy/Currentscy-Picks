@@ -1,5 +1,5 @@
 import unittest
-from stage2_reconcile import reconcile
+from stage2_reconcile import reconcile, history_observations
 
 def fixture():
     return {"collectedAt": "2026-11-20T10:00:00Z", "events": [{
@@ -84,5 +84,38 @@ class ReconcileTests(unittest.TestCase):
         a=obs()
         a["gameKey"]="nfl:101"
         self.assertEqual(reconcile(f,[a])["summary"]["verifiedObservations"],1)
+
+class HistoryBridgeTests(unittest.TestCase):
+    def packet(self):
+        rows = [{"gameId": str(80+i), "date": "2026-11-%02dT19:00:00Z" % (i+10),
+                 "opponentId": "99", "players": [{"id": "123", "stats": {"pts": 0, "reb": 5, "ast": None}}]}
+                for i in range(7)]
+        return {"schemaVersion": 1, "sport": "nba", "gameId": "101",
+                "kickoff": "2026-11-20T19:00:00Z", "generatedAt": "2026-11-20T09:00:00Z",
+                "homeId": "11", "awayId": "12",
+                "teams": [{"id": "11", "games": rows}, {"id": "12", "games": rows}]}
+    def test_existing_packet_links_without_authentication_or_activation(self):
+        rows = history_observations(fixture(), lambda eid: self.packet())
+        self.assertEqual(len(rows), 28)
+        self.assertTrue(any(r["value"] == 0 for r in rows))
+        r = reconcile(fixture(), rows)
+        self.assertEqual(r["summary"]["verifiedObservations"], 28)
+        self.assertTrue(all(not x["modelEligible"] and x["verificationScope"] == "single-source-identity-reconciled-history"
+                            for x in r["games"][0]["observations"]))
+    def test_missing_stale_wrong_identity_or_future_packets_rejected(self):
+        self.assertEqual(history_observations(fixture(), lambda eid: None), [])
+        for patch in ({"gameId":"999"}, {"homeId":"999"}, {"generatedAt":"2026-11-20T01:00:00Z"},
+                      {"generatedAt":"2026-11-20T11:00:00Z"}, {"kickoff":"2026-11-21T19:00:00Z"}):
+            with self.subTest(patch=patch):
+                self.assertEqual(history_observations(fixture(), lambda eid: dict(self.packet(), **patch)), [])
+    def test_duplicate_games_and_future_history_not_linked(self):
+        p = self.packet()
+        p["teams"][0]["games"][1]["gameId"] = p["teams"][0]["games"][0]["gameId"]
+        # Test fixture shares the historical array across teams.
+        self.assertEqual(history_observations(fixture(), lambda eid: p), [])
+        p = self.packet()
+        p["teams"][0]["games"][0]["date"] = "2026-11-20T11:00:00Z"
+        self.assertEqual(len(history_observations(fixture(), lambda eid: p)), 24)
+
 if __name__ == "__main__":
     unittest.main()
