@@ -58,15 +58,24 @@ function simulateMatch(r,p0,p1,decidingEdge=0){
  const distribution=Object.entries(dist).map(([score,mass])=>({score,mass})).sort((a,b)=>b.mass-a.mass),mass0=distribution.filter(x=>+x.score.split('–')[0]===need).reduce((n,x)=>n+x.mass,0);
  return {distribution,matchMass0:mass0,sets:sets.map(z=>({...z,conditionalSide0:z.playedMass?z.side0Mass/z.playedMass:null,conditionalTiebreak:z.playedMass?z.tiebreakMass/z.playedMass:null})),winner:mass0>.5?0:mass0<.5?1:null,projected:distribution[0]?.score||null,calibrated:false};
 }
+function empiricalMatch(r,players){
+ if(!players.every(p=>p.matches>=8&&p.sets.n>=16))return null;
+ const rate=q=>(q.w+5)/(q.n+10),edge=(x,y)=>clamp(.5+(rate(x)-rate(y))/2,.1,.9),[a,b]=players,base=edge(a.sets,b.sets),first=a.first.n>=8&&b.first.n>=8?.65*base+.35*edge(a.first,b.first):base,dec=a.deciding.n>=5&&b.deciding.n>=5?.8*base+.2*edge(a.deciding,b.deciding):base;
+ const need=(r.bestOf+1)/2,dist={},sets=Array.from({length:r.bestOf},()=>({playedMass:0,side0Mass:0,tiebreakMass:null}));
+ function walk(a,b,mass){if(a===need||b===need){const k=a+'–'+b;dist[k]=(dist[k]||0)+mass;return}const i=a+b,p=i===0?first:i===r.bestOf-1?dec:base;sets[i].playedMass+=mass;sets[i].side0Mass+=mass*p;walk(a+1,b,mass*p);walk(a,b+1,mass*(1-p))}
+ walk(0,0,1);const distribution=Object.entries(dist).map(([score,mass])=>({score,mass})).sort((a,b)=>b.mass-a.mass),matchMass0=distribution.filter(x=>+x.score.split('–')[0]===need).reduce((n,x)=>n+x.mass,0);
+ return {distribution,matchMass0,sets:sets.map(z=>({...z,conditionalSide0:z.playedMass?z.side0Mass/z.playedMass:null,conditionalTiebreak:null})),winner:Math.abs(matchMass0-.5)<1e-12?null:matchMass0>.5?0:1,projected:distribution[0]?.score||null,calibrated:false};
+}
 function challenge(target,rows,now,baseline=null,embargo=2*DAY){
  const evidence=histories(target,rows,now,embargo),b=baseline||M.build(target,rows,now,null,embargo);if(!evidence||![0,1].includes(b.winner))return null;
- const p=R.profiles(target,rows,now,embargo);if(!p)return null;
- const [a,z]=p.players;if(![a,z].every(x=>['servePoints','returnPoints'].every(k=>x[k].all.n>=5&&valid(x[k].value))))return null;
+ const p=R.profiles(target,rows,now,embargo),pointReady=p&&p.players.every(x=>['servePoints','returnPoints'].every(k=>x[k].all.n>=5&&valid(x[k].value)));
+ if(!pointReady){const sim=empiricalMatch(evidence.rules,evidence.players);if(!sim)return null;return {version:VERSION,method:'format-matched-set-history',matchId:target.id,stamp:target.stamp,ids:target.ids,names:target.names,asOf:new Date(now).toISOString(),baselineVersion:b.version,baselineWinner:b.winner,baselineProjected:b.projected,baselineSets:b.sets,baselineScore:b.score,winner:sim.winner,score:2*sim.matchMass0-1,evidence:{...evidence,surface:S.getCourt(target)||'Unknown',servePointInputs:null,decidingPointAdjustment:null,firstServer:'not modeled'},simulation:sim,shadowOnly:true,calibrated:false}}
+ const [a,z]=p.players;
  // Blend server's observed point win rate with opponent's return-point loss rate.
  const p0=(a.servePoints.value+1-z.returnPoints.value)/2,p1=(z.servePoints.value+1-a.returnPoints.value)/2;
  const [x,y]=evidence.players,shrunk=q=>(q.w+5)/(q.n+10),edge=x.deciding.n>=5&&y.deciding.n>=5?clamp(((shrunk(x.deciding)-shrunk(x.sets))-(shrunk(y.deciding)-shrunk(y.sets)))*.05,-.02,.02):0;
  const sim=simulateMatch(evidence.rules,p0,p1,edge);if(!sim)return null;
- return {version:VERSION,matchId:target.id,stamp:target.stamp,ids:target.ids,names:target.names,asOf:new Date(now).toISOString(),baselineVersion:b.version,baselineWinner:b.winner,baselineProjected:b.projected,baselineSets:b.sets,baselineScore:b.score,winner:sim.winner,score:2*sim.matchMass0-1,evidence:{...evidence,surface:p.surface,servePointInputs:[p0,p1],decidingPointAdjustment:edge,firstServer:'unknown; equally weighted'},simulation:sim,shadowOnly:true,calibrated:false};
+ return {version:VERSION,method:'serve-point-scoring',matchId:target.id,stamp:target.stamp,ids:target.ids,names:target.names,asOf:new Date(now).toISOString(),baselineVersion:b.version,baselineWinner:b.winner,baselineProjected:b.projected,baselineSets:b.sets,baselineScore:b.score,winner:sim.winner,score:2*sim.matchMass0-1,evidence:{...evidence,surface:p.surface,servePointInputs:[p0,p1],decidingPointAdjustment:edge,firstServer:'unknown; equally weighted'},simulation:sim,shadowOnly:true,calibrated:false};
 }
 function evaluate(captures,rows){
  const map=new Map(),bad=new Set();for(const m of rows||[]){const v=result(m);if(!v)continue;const old=map.get(m.id);if(old&&JSON.stringify(old.v)!==JSON.stringify(v))bad.add(m.id);else map.set(m.id,{m,v})}
@@ -74,9 +83,9 @@ function evaluate(captures,rows){
  for(const c of captures||[]){const hit=map.get(c.matchId);if(!hit||bad.has(c.matchId)||seen.has(c.matchId)||!(Date.parse(c.asOf)<hit.m.stamp)||c.stamp!==hit.m.stamp||c.ids?.length!==2||!c.ids.every(id=>hit.m.ids.includes(id))||rules(hit.m)?.key!==c.evidence.rules.key)continue;
  const actual=c.ids.indexOf(hit.m.ids[hit.m.winner]);if(actual<0||![0,1].includes(c.winner))continue;seen.add(c.matchId);
  const score=hit.v.score[c.ids[0]===hit.m.ids[0]?0:1]+'–'+hit.v.score[c.ids[0]===hit.m.ids[0]?1:0];
- const g=byFormat[c.evidence.rules.key]??=Object.fromEntries(Object.keys(totals).map(k=>[k,0]));for(const z of [totals,g]){z.paired++;z.baselineHits+=Number(c.baselineWinner===actual);z.candidateHits+=Number(c.winner===actual);if(c.baselineProjected&&c.simulation.projected){z.exactScorePaired++;z.baselineExact+=Number(c.baselineProjected===score);z.candidateExact+=Number(c.simulation.projected===score)}for(let i=0;i<hit.v.sets.length;i++){const s=c.simulation.sets[i],v=hit.v.sets[i];if(valid(s?.conditionalSide0)){z.setN++;z.setBrier+=(s.conditionalSide0-Number(c.ids[0]===hit.m.ids[v.winner]))**2}if(valid(s?.conditionalTiebreak)){z.tiebreakN++;z.tiebreakBrier+=(s.conditionalTiebreak-Number(v.tiebreak))**2}}}}
+ const g=byFormat[c.evidence.rules.key+'|'+(c.method||'unknown')]??=Object.fromEntries(Object.keys(totals).map(k=>[k,0]));for(const z of [totals,g]){z.paired++;z.baselineHits+=Number(c.baselineWinner===actual);z.candidateHits+=Number(c.winner===actual);if(c.baselineProjected&&c.simulation.projected){z.exactScorePaired++;z.baselineExact+=Number(c.baselineProjected===score);z.candidateExact+=Number(c.simulation.projected===score)}for(let i=0;i<hit.v.sets.length;i++){const s=c.simulation.sets[i],v=hit.v.sets[i];if(valid(s?.conditionalSide0)){z.setN++;z.setBrier+=(s.conditionalSide0-Number(c.ids[0]===hit.m.ids[v.winner]))**2}if(valid(s?.conditionalTiebreak)){z.tiebreakN++;z.tiebreakBrier+=(s.conditionalTiebreak-Number(v.tiebreak))**2}}}}
  for(const z of [totals,...Object.values(byFormat)]){z.setBrier=z.setN?z.setBrier/z.setN:null;z.tiebreakBrier=z.tiebreakN?z.tiebreakBrier/z.tiebreakN:null}
  return {totals,byFormat,promotion:false,calibrated:false};
 }
 function audit(rows,now){const groups={};for(const m of S.clean(rows,now-2*DAY)){const r=rules(m),k=r?.key||'unsupported',z=groups[k]??={matches:0,validCompletedScores:0,sets:0,tiebreaks:0,deciders:0};z.matches++;const v=result(m,r);if(!v)continue;z.validCompletedScores++;z.sets+=v.sets.length;z.tiebreaks+=v.sets.filter(x=>x.tiebreak).length;z.deciders+=v.sets.filter(x=>x.deciding).length}return groups}
-module.exports={VERSION,rules,validSet,result,hold,tie,setMass,histories,simulateMatch,challenge,evaluate,audit};
+module.exports={VERSION,rules,validSet,result,hold,tie,setMass,histories,simulateMatch,empiricalMatch,challenge,evaluate,audit};
