@@ -1,11 +1,11 @@
 {
   "version": "stage2-phase16-evidence-gate-v1",
-  "generatedAt": "2026-12-13T00:52:54.548Z",
-  "sourceGeneratedAt": "2026-12-13T00:52:54.242Z",
+  "generatedAt": "2026-12-13T02:57:04.031Z",
+  "sourceGeneratedAt": "2026-12-13T02:57:03.719Z",
   "engineeringReady": true,
   "blockers": [],
-  "familySize": 600,
-  "alpha": 0.00008333333333333334,
+  "familySize": 636,
+  "alpha": 0.00007861635220125787,
   "counts": {
     "retrospective_only": 4
   },
@@ -25,24 +25,24 @@
       "state": "verify_and_settle_frozen_traces"
     },
     "ncaa": {
-      "cohorts": 0,
-      "exactCohorts": 0,
-      "matchedObservations": 0,
-      "exactObservations": 0,
+      "cohorts": 8,
+      "exactCohorts": 8,
+      "matchedObservations": 4,
+      "exactObservations": 4,
       "pinned": 0,
       "exactPinned": 0,
       "capture": {
         "captured": 7,
-        "settled": 0,
-        "verified": 0
+        "settled": 1,
+        "verified": 1
       },
-      "state": "verify_and_settle_frozen_traces"
+      "state": "exact_evidence_available"
     },
     "nba": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 216,
-      "exactObservations": 45,
+      "matchedObservations": 225,
+      "exactObservations": 54,
       "pinned": 0,
       "exactPinned": 0,
       "capture": null,
@@ -51,8 +51,8 @@
     "ncaab": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 1890,
-      "exactObservations": 576,
+      "matchedObservations": 2061,
+      "exactObservations": 738,
       "pinned": 0,
       "exactPinned": 0,
       "capture": null,
@@ -61,8 +61,8 @@
     "nhl": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 261,
-      "exactObservations": 81,
+      "matchedObservations": 270,
+      "exactObservations": 90,
       "pinned": 4,
       "exactPinned": 0,
       "capture": null,
@@ -99,14 +99,14 @@
       "state": "no_eligible_matched_evidence"
     },
     "ufc": {
-      "cohorts": 0,
+      "cohorts": 28,
       "exactCohorts": 0,
-      "matchedObservations": 0,
+      "matchedObservations": 28,
       "exactObservations": 0,
       "pinned": 0,
       "exactPinned": 0,
       "capture": null,
-      "state": "no_eligible_matched_evidence"
+      "state": "retrospective_evidence_only"
     }
   },
   "entries": [
@@ -126,7 +126,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.00008333333333333334,
+      "adjustedAlpha": 0.00007861635220125787,
       "productionEligible": false
     },
     {
@@ -145,7 +145,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.00008333333333333334,
+      "adjustedAlpha": 0.00007861635220125787,
       "productionEligible": false
     },
     {
@@ -164,7 +164,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.00008333333333333334,
+      "adjustedAlpha": 0.00007861635220125787,
       "productionEligible": false
     },
     {
@@ -183,7 +183,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.00008333333333333334,
+      "adjustedAlpha": 0.00007861635220125787,
       "productionEligible": false
     }
   ],
