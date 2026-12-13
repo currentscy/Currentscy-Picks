@@ -283,3 +283,13 @@ test('Phase 11 soccer neutralization bypasses production coefficient bounds only
  const S=require('../ai-core/soccer-context.js'),x={away:[1.2,1.4,1.1,1.1,1.1,1.0,1,1,1.01],home:[1.5,.9,.9,1.2,1,1,1,1,.99],layerAway:0,layerHome:0,restVerified:true,domesticAway:.02,domesticHome:-.01,leagueEdge:.01},b=S.predict(x);
  const q=S.ablate(x,'attack');assert.equal(q.weights.attack,0);assert.notEqual(q.awayXg,b.awayXg);assert.deepEqual(S.predict(x),b);assert.equal(S.predict(x,{attack:0}).weights.attack,S.weights.attack*.95);assert.equal(S.ablate(x,'draw').draw,S.distribution(b.awayXg,b.homeXg,1,true).draw);assert.equal(S.ablate(x,'unknown'),null);
 });
+
+
+test('tennis delayed starts preserve exact fixture identity and set evidence without inventing serve stats',()=>{
+ const p={id:'t',scope:'tennis',sport:'tennis',kind:'matchup',eventId:'event',gameId:'tennis/atp:match',sourcePath:'tennis/atp',kickoff:'2026-12-12T19:30Z',capturedAt:'2026-12-12T08:00Z',winner:'B',winnerId:'b',rankScore:.4,sides:[{id:'a',name:'A'},{id:'b',name:'B'}]},r={id:p.id,status:'miss',actualWinnerId:'a',actualOutcome:'a',observedAt:'2026-12-13T01:00Z',source:'official scoreboard'},c={id:'match',date:'2026-12-12T20:10Z',status:{type:{completed:true,name:'STATUS_FINAL'}},competitors:[{athlete:{id:'a'},winner:true,linescores:[1,4,4,4].map(value=>({value}))},{athlete:{id:'b'},winner:false,linescores:[4,1,3,2].map(value=>({value}))}]};
+ const s={events:[{groupings:[{competitions:[c]}]}]},e=D.evidence(p,r,s);
+ assert.equal(e.verifiedSummary,true);assert.ok(e.rows.some(x=>x.id==='TS1'&&x.text.includes('A sets won 3')));assert.ok(e.rows.some(x=>x.id==='TG1'));assert.equal(e.rows.some(x=>x.type==='paired_metric'),false);
+ assert.equal(D.evidence(p,{...r,actualWinnerId:'b'},s).verifiedSummary,false);assert.equal(D.evidence({...p,gameId:'tennis/atp:wrong'},r,s).verifiedSummary,false);
+ assert.equal(D.evidence({...p,capturedAt:'2026-12-12T19:40Z'},r,s).verifiedSummary,false);
+ const d=D.record(p,r,e,{status:'queued',attempts:[]},Date.parse(r.observedAt));assert.equal(d.tennisSetsVerified,true);assert.equal(d.tennisStatisticsAvailable,false);assert.ok(d.evidence.some(x=>x.id==='TS1'));
+});
