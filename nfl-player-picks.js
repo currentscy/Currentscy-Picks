@@ -34,11 +34,12 @@ function parseBox(score){
     const p=people.get(id)||{id,name:a.displayName||a.fullName||'',pos:position(a.position?.abbreviation||a.position?.name),stats:{}};
     if(!p.pos)p.pos=position(a.position?.abbreviation||a.position?.name);
     row.stats.forEach((value,i)=>{
-     const k=String(labels[i]||section.labels?.[i]||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+     const k=String(labels[i]||section.labels?.[i]||'').toLowerCase().replace(/[^a-z0-9]/g,''),display=String(section.labels?.[i]||'').toLowerCase().replace(/[^a-z0-9]/g,''),has=(...keys)=>keys.includes(k)||keys.includes(display);
      if(kind.includes('pass')){
-      if(['catt','cmpatt','compatt','completionsattempts'].includes(k)&&/^\d+\/\d+$/.test(String(value))){const [cmp,att]=String(value).split('/').map(Number);p.stats.passCmp=cmp;p.stats.passAtt=att;}
-      else if(['cmp','comp','completions'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passCmp=n}
-      else if(['att','attempts','passingattempts','passatt'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passAtt=n}
+      if(has('catt','cmpatt','compatt','completionsattempts','completionspassingattempts','passingcompletionspassingattempts','passingcompletionsattempts','passcmpatt','completionattempts','completionattempt','completionsandattempts')){
+       const m=/^\s*(\d+)\s*[-/]\s*(\d+)\s*$/.exec(String(value));if(m){const cmp=Number(m[1]),att=Number(m[2]);if(Number.isSafeInteger(cmp)&&Number.isSafeInteger(att)&&cmp<=att){p.stats.passCmp=cmp;p.stats.passAtt=att;}}
+      }else if(has('cmp','comp','completions','passingcompletions','passcmp')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)p.stats.passCmp=n}
+      else if(has('att','attempts','passingattempts','passatt')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)p.stats.passAtt=n}
       else if(['yds','yards','passingyards','passyds','passyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passYds=n}
      }else if(kind.includes('rush')){
      if(['yds','yards','rushingyards','rushyds','rushyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.rushYds=n}
