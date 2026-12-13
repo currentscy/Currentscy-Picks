@@ -24,3 +24,14 @@ test('NCAA phase9 settlement requires exact event, competition, kickoff, venue a
 
 
 test('NFL paired research capture is immutable, separate from matchup and requires strict settlement identity',()=>{const V=require('./contextual-feature-validation.cjs'),F=require('./ncaa-qb-feedback.cjs'),at=Date.parse(before),q={...p,awayScore:24,homeScore:20,scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',combined:{away:24,home:20,expected:[24,20]},jointRemovals:[{factors:['pass','run'],without:{expected:[23,21]}}]}}},[trial]=A.nflTacticalCaptures({g1:q},[g],at);assert.ok(trial);assert.notEqual(trial.id,A.makeRecord('nfl',g,q,at).id);assert.equal(trial.id,A.nflTacticalCaptures({g1:q},[g],at+1000)[0].id);assert.equal(A.nflTacticalCaptures({g1:q},[g],Date.parse(date)).length,0);const b=source(24,20,{name:'STATUS_FINAL',completed:true});b[0].url='https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard';b[0].data.events[0].competitions[0].id='g1';const r={...S.finalFrom(trial,b,now),id:trial.id,observedAt:new Date(now).toISOString()};assert.equal(r.contextualSettlement.predictionHash,F.predictionHash(trial));assert.equal(V.final(trial,r,now).proof,'exact_final');const legacy={...r};delete legacy.contextualSettlement;assert.equal(V.final(trial,legacy,now),null);assert.equal(V.final({...trial,rankScore:.51},r,now),null);});
+
+
+test('Pacific daily audit counts all immutable prediction records and only the first matchup per fixture',()=>{
+ const day='20261212',now=Date.parse('2026-12-13T04:00Z'),p={id:'a',scope:'tennis',sourcePath:'tennis/atp',gameId:'tennis/atp:1',kind:'matchup',kickoff:'2026-12-12T18:00Z',capturedAt:'2026-12-12T08:00Z',winner:'A'};
+ const rows=[p,{...p,id:'b',capturedAt:'2026-12-12T10:00Z'},{...p,id:'c',kind:'top'},{...p,id:'d',gameId:'tennis/atp:2',kickoff:'2026-12-13T05:00Z'},{...p,id:'e',gameId:'tennis/atp:3'},{...p,id:'f',gameId:'tennis/atp:4',capturedAt:p.kickoff}];
+ const r=[{id:'a',status:'miss',actualWinnerId:'B',observedAt:'2026-12-12T22:00Z'},{id:'b',status:'hit',actualWinnerId:'A',observedAt:'2026-12-12T22:00Z'},{id:'c',status:'miss',observedAt:'2026-12-12T22:00Z'}];
+ const x=S.dailyAudit(rows,r,day,now).scopes.tennis;
+ assert.equal(x.kinds.matchup.records,4);assert.equal(x.kinds.matchup.hit,1);assert.equal(x.firstMatchups.records,3);assert.equal(x.firstMatchups.miss,1);assert.equal(x.firstMatchups.scheduled,1);assert.equal(x.firstMatchups.unresolved,1);assert.equal(x.firstMatchups.accuracy,0);assert.equal(x.kinds.top.miss,1);
+ const y=S.dailyAudit(rows,[...r,{...r[0],status:'hit'}],day,now).scopes.tennis;
+ assert.equal(y.firstMatchups.conflict,1);assert.equal(y.firstMatchups.graded,0);
+});
