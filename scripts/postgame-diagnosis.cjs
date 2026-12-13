@@ -16,7 +16,23 @@ const M={
 const MetricMap=require('./contextual-metric-map.cjs');
 M.nfl.push(['passing yards per attempt','yardsPerPass,yardsPerPassAttempt','tactical_mismatch',1],['rushing yards per attempt','yardsPerRushAttempt,yardsPerRush','tactical_mismatch',1]);
 function valid(p,r,now=Date.now()){return !!(p?.id&&r?.id===p.id&&['hit','miss'].includes(r.status)&&finite(ts(p.capturedAt))&&finite(ts(p.kickoff))&&ts(p.capturedAt)<ts(p.kickoff)&&finite(ts(r.observedAt))&&ts(r.observedAt)>=ts(p.kickoff)&&ts(r.observedAt)<=now&&p.sides?.length===2&&new Set(p.sides.map(x=>String(x.id))).size===2)}
-function competition(p,s){const special=['tennis','ufc'].includes(p.sport),target=special?String(p.gameId).split(':').at(-1):String(p.eventId);return [...(s?.header?.competitions||[]),...(s?.competitions||[])].find(c=>String(c.id||(!special?s.header?.id:'')||'')===target&&c.status?.type?.completed===true&&Math.abs(ts(c.date||c.startDate)-ts(p.kickoff))<=15*60000&&c.competitors?.length===2&&p.sides.every(t=>c.competitors.some(x=>String(x.team?.id||x.athlete?.id||x.id)===String(t.id)&&(special||!t.side||x.homeAway===t.side))))||null}
+function competition(p,s){
+ const special=['tennis','ufc'].includes(p.sport),target=special?String(p.gameId).split(':').at(-1):String(p.eventId),kick=ts(p.kickoff),cap=ts(p.capturedAt);
+ const rows=[...(s?.header?.competitions||[]),...(s?.competitions||[]),...(s?.events||[]).flatMap(e=>[...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])])];
+ const id=x=>String(x.team?.id||x.athlete?.id||x.id||'');
+ const matches=rows.filter(c=>{const at=ts(c.date||c.startDate),state=c.status?.type;
+  if(String(c.id||(!special?s.header?.id:'')||'')!==target||state?.completed!==true||!finite(at)||c.competitors?.length!==2||!p.sides.every(t=>c.competitors.some(x=>id(x)===String(t.id)&&(special||!t.side||x.homeAway===t.side))))return false;
+  if(p.sport!=='tennis')return Math.abs(at-kick)<=15*60000;
+  // Individual contests can start late. Require exact match and player IDs,
+  // both timestamps after capture, and a bounded same-day schedule shift.
+  if(!/^tennis\/(atp|wta):/.test(String(p.gameId))||p.sourcePath!==String(p.gameId).split(':')[0]||!finite(cap)||cap>=kick||cap>=at||Math.abs(at-kick)>12*3600000)return false;
+  const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t));
+  return day(at)===day(kick)&&!/(retir|walkover|withdraw|cancel|abandon|default|disqualif)/i.test([state.name,state.description,state.detail,state.shortDetail].join(' '))&&c.competitors.filter(x=>x.winner===true).length===1;
+ });
+ if(p.sport!=='tennis')return matches[0]||null;
+ const winners=new Set(matches.map(c=>id(c.competitors.find(x=>x.winner===true))));
+ return winners.size===1?matches[0]:null;
+}
 function value(group,keys){const names=keys.split(',').map(norm),v=(group?.statistics||[]).find(x=>[x.name,x.label,x.abbreviation].some(k=>names.includes(norm(k))));if(!v)return null;const raw=v.displayValue??v.value;if(keys.includes('sacksYardsLost')&&/^\d+-\d+$/.test(String(raw)))return Number(String(raw).split('-')[0]);return num(raw)}
 function evidence(p,r,summary,tactical=null){const rows=[],add=(id,type,text,extra={})=>rows.push({id,type,text:str(text,700),...extra});
  add('P1','forecast',p.winner+' · '+str(p.reason,400)+' · archived rank '+(finite(p.rankScore)?Math.round(p.rankScore*100)+'/100':'unavailable'));
@@ -57,11 +73,21 @@ function evidence(p,r,summary,tactical=null){const rows=[],add=(id,type,text,ext
  // If the official summary exposes final scores, reject disagreement with the
  // settled result before using any postgame evidence.
  if(!p.playerId&&r.actual&&c.competitors.some(x=>x.score!=null)){const ok=p.sides.every(t=>{const x=c.competitors.find(z=>String(z.team?.id||z.athlete?.id||z.id)===String(t.id)),v=num(x?.score?.value??x?.score?.displayValue??x?.score);return finite(v)&&v===r.actual[t.id]});if(!ok)return {rows,verifiedSummary:false};}
- const sides=p.sides,groups=summary?.boxscore?.teams||[],find=t=>groups.find(g=>String(g.team?.id||g.teamId||g.athlete?.id)===String(t.id)),a=find(sides[0]),b=find(sides[1]);let i=0;
+ const sides=p.sides,groups=summary?.boxscore?.teams||[],find=t=>groups.find(g=>String(g.team?.id||g.teamId||g.athlete?.id)===String(t.id))||(p.sport==='tennis'?c.competitors.find(x=>String(x.athlete?.id||x.team?.id||x.id)===String(t.id)):null),a=find(sides[0]),b=find(sides[1]);let i=0;
+ if(p.sport==='tennis'){
+  const actual=c.competitors.find(x=>x.winner===true),winner=String(actual?.athlete?.id||actual?.team?.id||actual?.id||'');
+  if(!winner||winner!==String(r.actualWinnerId))return {rows,verifiedSummary:false};
+  const sets=sides.map(t=>c.competitors.find(x=>String(x.athlete?.id||x.team?.id||x.id)===String(t.id))?.linescores?.map(x=>num(x.value??x.displayValue)));
+  if(sets.every(x=>Array.isArray(x)&&x.length>=2&&x.every(v=>Number.isInteger(v)&&v>=0&&v<=7))&&sets[0].length===sets[1].length&&sets[0].every((x,i)=>x!==sets[1][i])){
+   const wins=sets.map((x,k)=>x.filter((v,i)=>v>sets[1-k][i]).length);
+   if(wins[0]!==wins[1]&&String(sides[wins[0]>wins[1]?0:1].id)===winner)add('TS1','tennis_sets',sides.map((t,i)=>t.name+' sets won '+wins[i]+'; games by set '+sets[i].join(', ')).join(' · '),{source:r.summarySource||r.source||null});
+  }
+  if(![a,b].every(x=>Array.isArray(x?.statistics)&&x.statistics.length))add('TG1','pregame_gap','Final set result verified; detailed serve/return statistics unavailable from this source. Do not infer a decisive tactical cause.',{source:r.summarySource||r.source||null});
+ }
  for(const [label,keys,category,dir] of M[p.sport]||[]){const x=value(a,keys),y=value(b,keys);if(finite(x)&&finite(y))add('B'+(++i),'paired_metric',sides[0].name+' '+x+' vs '+sides[1].name+' '+y+' · '+label,{category,favors:x===y?null:dir*(x-y)>0?sides[0].id:sides[1].id,source:r.summarySource||null})}
  if(p.sport==='soccer'&&r.actualWinnerId&&r.actual){const loser=sides.find(t=>t.id!==r.actualWinnerId),winner=sides.find(t=>t.id===r.actualWinnerId),lx=value(find(loser),'expectedGoals,xG'),wx=value(find(winner),'expectedGoals,xG');if(finite(lx)&&finite(wx)&&lx>wx&&finite(r.actual[loser.id])&&finite(r.actual[winner.id])&&r.actual[loser.id]<r.actual[winner.id])add('C1','conversion_gap',loser.name+' generated '+lx+' xG but scored '+r.actual[loser.id]+'; '+winner.name+' generated '+wx+' xG and scored '+r.actual[winner.id]+'. Conversion gap observed; cause not established.',{category:'finishing_or_conversion',source:r.summarySource||null})}
  const lines=sides.map(t=>c.competitors.find(x=>String(x.team?.id||x.athlete?.id||x.id)===String(t.id))?.linescores?.map(x=>num(x.value??x.displayValue)));
- if(lines.every(a=>Array.isArray(a)&&a.length>=2&&a.every(finite))&&lines[0].length===lines[1].length&&!p.playerId){const sums=lines.map(a=>a.reduce((x,y)=>x+y,0));if(!r.actual||sides.every((t,i)=>!finite(r.actual[t.id])||r.actual[t.id]===sums[i])){const split=Math.floor(lines[0].length/2),first=lines.map(a=>a.slice(0,split).reduce((x,y)=>x+y,0));if(Math.sign(first[0]-first[1])!==0&&Math.sign(first[0]-first[1])!==Math.sign(sums[0]-sums[1]))add('Q1','period_scores',sides.map((t,i)=>t.name+' periods '+lines[i].join(', ')).join(' · '),{category:'game_script_change',source:r.summarySource||null})}}
+ if(p.sport!=='tennis'&&lines.every(a=>Array.isArray(a)&&a.length>=2&&a.every(finite))&&lines[0].length===lines[1].length&&!p.playerId){const sums=lines.map(a=>a.reduce((x,y)=>x+y,0));if(!r.actual||sides.every((t,i)=>!finite(r.actual[t.id])||r.actual[t.id]===sums[i])){const split=Math.floor(lines[0].length/2),first=lines.map(a=>a.slice(0,split).reduce((x,y)=>x+y,0));if(Math.sign(first[0]-first[1])!==0&&Math.sign(first[0]-first[1])!==Math.sign(sums[0]-sums[1]))add('Q1','period_scores',sides.map((t,i)=>t.name+' periods '+lines[i].join(', ')).join(' · '),{category:'game_script_change',source:r.summarySource||null})}}
  const plays=[...(summary?.plays||[]),...(summary?.drives?.previous||[]).flatMap(d=>d.plays||[]),...(summary?.keyEvents||[])];let j=0,seen=new Set();for(const play of plays){const t=str(play.text||play.shortText,240);if(!t||seen.has(t)||j>=5||!/\b(injured|injury|left the game|did not return|red card|sent off|ejected)\b/i.test(t))continue;if(p.playerId&&!(play.participants||[]).some(x=>String(x.athlete?.id||x.player?.id||'')===String(p.playerId)))continue;seen.add(t);add('I'+(++j),'reported_event',t,{category:/red card|sent off|ejected/i.test(t)?'game_script_change':'availability_event',source:r.summarySource||null})}
  return {rows,verifiedSummary:true}}
 function supports(c,row,p,r){
