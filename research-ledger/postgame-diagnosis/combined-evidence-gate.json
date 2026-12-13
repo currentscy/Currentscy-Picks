@@ -1,28 +1,28 @@
 {
   "version": "stage2-phase16-evidence-gate-v1",
-  "generatedAt": "2026-12-13T21:10:59.787Z",
-  "sourceGeneratedAt": "2026-12-13T21:10:59.245Z",
+  "generatedAt": "2026-12-13T21:34:20.571Z",
+  "sourceGeneratedAt": "2026-12-13T21:34:20.159Z",
   "engineeringReady": true,
   "blockers": [],
-  "familySize": 714,
-  "alpha": 0.0000700280112044818,
+  "familySize": 764,
+  "alpha": 0.00006544502617801048,
   "counts": {
     "retrospective_only": 4
   },
   "sports": {
     "nfl": {
-      "cohorts": 0,
-      "exactCohorts": 0,
-      "matchedObservations": 0,
-      "exactObservations": 0,
+      "cohorts": 50,
+      "exactCohorts": 50,
+      "matchedObservations": 350,
+      "exactObservations": 350,
       "pinned": 0,
       "exactPinned": 0,
       "capture": {
         "captured": 14,
-        "settled": 0,
-        "verified": 0
+        "settled": 7,
+        "verified": 7
       },
-      "state": "verify_and_settle_frozen_traces"
+      "state": "exact_evidence_available"
     },
     "ncaa": {
       "cohorts": 8,
@@ -51,8 +51,8 @@
     "ncaab": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 2268,
-      "exactObservations": 945,
+      "matchedObservations": 2295,
+      "exactObservations": 972,
       "pinned": 0,
       "exactPinned": 0,
       "capture": null,
@@ -61,8 +61,8 @@
     "nhl": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 324,
-      "exactObservations": 144,
+      "matchedObservations": 333,
+      "exactObservations": 153,
       "pinned": 4,
       "exactPinned": 0,
       "capture": null,
@@ -126,7 +126,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000700280112044818,
+      "adjustedAlpha": 0.00006544502617801048,
       "productionEligible": false
     },
     {
@@ -145,7 +145,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000700280112044818,
+      "adjustedAlpha": 0.00006544502617801048,
       "productionEligible": false
     },
     {
@@ -164,7 +164,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000700280112044818,
+      "adjustedAlpha": 0.00006544502617801048,
       "productionEligible": false
     },
     {
@@ -183,7 +183,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000700280112044818,
+      "adjustedAlpha": 0.00006544502617801048,
       "productionEligible": false
     }
   ],
