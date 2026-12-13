@@ -1,21 +1,20 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-13T20:05:35.475Z",
+  "generatedAt": "2026-12-13T20:06:05.511Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 4
+    "Gemini": 2
   },
   "providerCooldowns": {
-    "Groq": "2026-12-13T20:28:26.094Z",
-    "Gemini": "2026-12-13T20:10:35.474Z"
+    "Groq": "2026-12-13T20:28:26.094Z"
   },
   "eligibleGames": 21,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -497,18 +496,18 @@
       "kickoff": "2026-12-13T22:00:00.000Z",
       "sport": "nba",
       "hash": "0c7b55e6a56161f85ef4",
-      "reviewedAt": "2026-12-13T20:05:27.766Z",
+      "reviewedAt": "2026-12-13T20:04:38.698Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
-        "scenario": "uncertain",
+        "scenario": "baseline",
         "who": "Detroit Pistons or Indiana Pacers conditional advantage according to numerical model",
-        "what": "The numerical baseline projects Detroit Pistons to score 109 and Indiana Pacers to score 108, with defensive baselines of away 109 and home 103.",
-        "where": "Detroit Pistons average 104.625 points scored and 99.625 points allowed over 8 games, while Indiana Pacers average 116.5 points scored and 113.625 points allowed over 8 games.",
-        "when": "Scheduled for kickoff on 2026-12-13T22:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Detroit Pistons allow 99.625 points per game against opponents while scoring 104.625, and Indiana Pacers allow 113.625 points per game while scoring 116.5 based on the supplied 8-game samples.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source, player event props, period markets, and tactical assignments.",
+        "what": "The numerical baseline projects Detroit scoring 109 and Indiana scoring 108, with defensive baselines of 109 for away and 103 for home.",
+        "where": "Detroit averages 104.625 points scored and 99.625 allowed, facing an Indiana defense allowing 113.625 points per game. Indiana averages 116.5 points scored and 113.625 allowed, facing a Detroit defense allowing 99.625 points per game.",
+        "when": "Game date is 2026-12-13T22:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
+        "why": "Detroit scores 104.625 PPG against opponents while allowing 99.625 PPG, while Indiana scores 116.5 PPG and allows 113.625 PPG based on supplied sample data.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source.",
         "contextualChecks": [
           {
             "lessonId": "lesson-4842ded99bcf487313942962",
@@ -984,18 +983,18 @@
       "kickoff": "2026-12-14T01:20:00.000Z",
       "sport": "nfl",
       "hash": "85ffc39e35872ee35bcd",
-      "reviewedAt": "2026-12-13T20:05:33.760Z",
+      "reviewedAt": "2026-12-13T20:04:46.660Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Buffalo Bills conditional advantage",
-        "what": "Numerical projection favors Buffalo Bills 24 to 21 with a defensive baseline of 22 and Green Bay Packers defensive projection of 18",
-        "where": "Buffalo scores 27.875 points per game and allows 17.125 against Green Bay scoring 24.875 and allowing 20.25",
-        "when": "Kickoff is scheduled for 2026-12-14T01:20:00.000Z; quarter and half possession timing unavailable",
-        "why": "Buffalo averages more points scored and fewer allowed compared to Green Bay's scoring profile across 8 sampled games each",
-        "risks": "Green Bay home advantage and close defensive projections narrowing the margin",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+        "who": "Buffalo Bills conditional advantage based on numerical model projection",
+        "what": "The numerical model projects 24 points for the away team and 21 for the home team, with baseline projections and defensive sensitivities of 22 for the away side and 18 for the home side.",
+        "where": "Buffalo averages 27.875 points scored and allows 17.125 points per game, while Green Bay averages 24.875 points scored and allows 20.25 points per game based on supplied sample data.",
+        "when": "Kickoff is scheduled for 2026-12-14T01:20:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
+        "why": "Buffalo's scoring average of 27.875 and lower points allowed (17.125) position them favorably against Green Bay's defensive allowance of 20.25 points per game.",
+        "risks": "Green Bay is at home, and late-game second half or fourth quarter margins can fluctuate as seen in historical samples.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "nfl",
@@ -1091,17 +1090,17 @@
       "kickoff": "2026-12-14T02:00:00.000Z",
       "sport": "nba",
       "hash": "68d9fd91e488c589d90b",
-      "reviewedAt": "2026-12-13T20:05:34.930Z",
+      "reviewedAt": "2026-12-13T20:06:04.403Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
         "who": "New Orleans Pelicans",
-        "what": "The numerical baseline projects New Orleans to score 113 points against Sacramento's 110 projected points, while the defensive projections align at 113 for the away side and 110 for the home side based on 8 sampled games each.",
-        "where": "New Orleans averages 111.875 points scored per game against Sacramento allowing 114.25 points per game, while Sacramento averages 103.625 points scored per game against New Orleans allowing 116 points per game.",
-        "when": "Game date is 2026-12-14T02:00:00.000Z; quarter and half possession timing unavailable.",
-        "why": "The projection relies on New Orleans scoring 111.875 points per game against a Sacramento defense allowing 114.25 points per game, while Sacramento scores 103.625 points per game against a New Orleans defense allowing 116 points per game.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "what": "The numerical baseline projects New Orleans to score 113 points and Sacramento to score 110 points, with defensive projections set at 113 for the away side and 110 for the home side.",
+        "where": "New Orleans averages 111.875 points scored per game against an opponent allowance of 116 points allowed by Sacramento. Sacramento averages 103.625 points scored per game against New Orleans allowing 114.25 points per game.",
+        "when": "Kickoff is scheduled for 2026-12-14T02:00:00.000Z; exact quarter or half timing and possession timing are unavailable from the scoreboard source.",
+        "why": "The projection favors New Orleans slightly based on their higher scoring average of 111.875 compared to Sacramento's 103.625 points per game, supported by Sacramento allowing 114.25 points.",
+        "risks": "Single-source scoreboard data may not capture full roster context, and projected margins are narrow.",
         "missing": "Unverified injuries, lineups, individual matchups, and independent source."
       },
       "evidence": {
@@ -1792,10 +1791,19 @@
       "kickoff": "2026-12-15T00:00:00.000Z",
       "sport": "nhl",
       "hash": "cc6d673be69267279965",
-      "reviewedAt": "2026-12-13T20:05:35.474Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-13T20:04:48.892Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Florida Panthers or Philadelphia Flyers conditionally",
+        "what": "The numerical baseline projects an even 3 to 3 game, with defensive metrics at 3 for both teams.",
+        "where": "Florida averages 3.5 goals scored and 2.375 goals allowed over 8 games, facing a Philadelphia defense allowing 2.875 goals per game while scoring 2.625 over 8 games against Florida's 2.375 goals allowed.",
+        "when": "Game date is 2026-12-15; quarter/half and possession timing unavailable.",
+        "why": "Florida's higher scoring average of 3.5 goals per game contrasts with Philadelphia's 2.625 goals scored, while Philadelphia allows 2.875 goals compared to Florida's 2.375 allowed.",
+        "risks": "Single source scoreboard data lacks independent authentication and calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
       "evidence": {
         "sport": "nhl",
         "gameId": "401892927",
@@ -1844,6 +1852,113 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873123",
+      "gameId": "401873123",
+      "kickoff": "2026-12-15T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "a309433a3378dda123d3",
+      "reviewedAt": "2026-12-13T20:06:05.510Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Jacksonville Jaguars conditional advantage based on model projection",
+        "what": "The numerical baseline projects Jacksonville to score 22 points and Pittsburgh 21 points, while defensive projections stand at 18 for Jacksonville and 20 for Pittsburgh.",
+        "where": "Pittsburgh averages 22.125 points scored and 16.125 allowed per game against Jacksonville, which averages 28.625 points scored and 20.125 allowed per game.",
+        "when": "Kickoff is scheduled for 2026-12-15T01:15:00.000Z; quarter and half possession timing unavailable.",
+        "why": "Jacksonville's higher scoring average of 28.625 points per game supports the narrow baseline edge over Pittsburgh's 22.125 points per game.",
+        "risks": "Late game tendencies show Pittsburgh with 0 regulation halftime leads lost in 5 halftime lead games and 0 Q3 leads lost in 4 Q3 lead games (out of 8 recent games), while Jacksonville shows 0 regulation halftime leads lost in 4 halftime lead games and 0 Q3 lead",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873123",
+        "gameKey": "nfl:401873123",
+        "kickoff": "2026-12-15T01:15:00.000Z",
+        "away": {
+          "id": "23",
+          "name": "Pittsburgh Steelers"
+        },
+        "home": {
+          "id": "30",
+          "name": "Jacksonville Jaguars"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-07T01:20Z",
+          "homeLatest": "2026-12-06T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 22.125,
+          "homeScored": 28.625,
+          "awayAllowed": 16.125,
+          "homeAllowed": 20.125
+        },
+        "projection": {
+          "awayScore": 21,
+          "homeScore": 22,
+          "defensive": {
+            "away": 20,
+            "home": 18
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 4.75,
+            "recentFourthQuarterMargin": 4.75,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 5,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 3,
+            "overtimeGames": 1,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 4,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 3
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 3.38,
+            "recentFourthQuarterMargin": 4.25,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 4,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 4
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261214&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8786,83 +8901,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892905",
-      "gameId": "401892905",
-      "kickoff": "2026-12-12T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "0e6cdb23e4cd5e6bc764",
-      "reviewedAt": "2026-12-11T03:06:33.925Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Conditional lean favoring New York Rangers or Detroit Red Wings based on model projection",
-        "what": "The numerical baseline projects an equal 3-3 score with both defenses rated at 3",
-        "where": "New York averages 2.25 goals scored per game against Detroit allowing 3.375 goals per game; Detroit averages 2 goals scored per game against New York allowing 4.25 goals per game",
-        "when": "Scheduled for 2026-12-12T00:00:00.000Z; period and possession timing unavailable from scoreboard data",
-        "why": "The projection balances New York's higher goals allowed rate against Detroit's lower scoring rate, resulting in a predicted even matchup",
-        "risks": "Single source scoreboard data, unverified independent source, and lack of goalie or advanced metrics",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892905",
-        "gameKey": "nhl:401892905",
-        "kickoff": "2026-12-12T00:00:00.000Z",
-        "away": {
-          "id": "13",
-          "name": "New York Rangers"
-        },
-        "home": {
-          "id": "5",
-          "name": "Detroit Red Wings"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-09T00:00Z",
-          "homeLatest": "2026-12-10T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.25,
-          "homeScored": 2,
-          "awayAllowed": 4.25,
-          "homeAllowed": 3.375
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-08T01:57:25.633935+00:00",
-          "homeWinBaseline": 0.4961720219962129,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
