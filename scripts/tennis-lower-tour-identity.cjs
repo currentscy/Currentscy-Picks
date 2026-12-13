@@ -25,11 +25,11 @@ function normalizeFinal(x,now){
 function mergeHistory(prior,plan,response,now){
  const by=new Map(),bad=new Set(prior?.conflicts||[]);for(const x of prior?.rows||[])if(finite(x.stamp)&&x.stamp>=now-365*DAY)by.set(x.id,x);
  const data=response.status===200&&Array.isArray(response.body?.data)?response.body.data:null;
- for(const x of data||[]){const r=normalizeFinal(x,now);if(!r||!r.ids.some(id=>plan.ids.includes(id)))continue;const old=by.get(r.id);
+ for(const x of data||[]){const r=normalizeFinal(x,now);if(!r){const old=by.get(String(x?.id??''));if(old&&x?.status==='completed'&&x.outcome&&x.outcome!=='completed'&&Number.isInteger(x.result_version)&&x.result_version>=old.version)bad.add(old.id);continue}if(!r.ids.some(id=>plan.ids.includes(id)))continue;const old=by.get(r.id);
   if(old&&old.version===r.version&&(old.gender!==r.gender||old.stamp!==r.stamp||old.ids[old.winner]!==r.ids[r.winner]||old.ids.slice().sort().join('|')!==r.ids.slice().sort().join('|'))){bad.add(r.id);continue}
   if(!old||r.version>old.version)by.set(r.id,r);
  }
- return {schemaVersion:1,month:plan.month,callsThisMonth:plan.calls,lastAttemptAt:iso(now),status:response.status,schemaValid:!!data,capped:!!data&&data.length>=200,rows:[...by.values()].filter(r=>!bad.has(r.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,2000),conflicts:[...bad].slice(0,2000),complete:false};
+ return {schemaVersion:1,month:plan.month,callsThisMonth:plan.calls,lastAttemptAt:iso(now),observedAt:iso(now),status:response.status,schemaValid:!!data,capped:!!data&&data.length>=200,rows:[...by.values()].filter(r=>!bad.has(r.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,2000),conflicts:[...bad].slice(0,2000),complete:false};
 }
 function historyIndex(rows,now){
  const unique=new Map(),bad=new Set();
