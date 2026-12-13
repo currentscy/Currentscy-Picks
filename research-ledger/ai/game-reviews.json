@@ -1,281 +1,26 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-13T20:06:05.511Z",
+  "generatedAt": "2026-12-13T21:16:52.275Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2
+    "Gemini": 1,
+    "Groq": 1
   },
   "providerCooldowns": {
-    "Groq": "2026-12-13T20:28:26.094Z"
+    "Gemini": "2026-12-13T21:21:51.018Z"
   },
-  "eligibleGames": 21,
+  "eligibleGames": 19,
   "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nba:401910099",
-      "gameId": "401910099",
-      "kickoff": "2026-12-13T20:30:00.000Z",
-      "sport": "nba",
-      "hash": "8ed5b925255032e35f0a",
-      "reviewedAt": "2026-12-13T04:35:30.603Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Toronto Raptors conditional advantage",
-        "what": "The numerical model projects Toronto scoring 116 points against Oklahoma City allowing 115.125 points per game, while Oklahoma City is projected for 112 points against Toronto allowing 111.5 points per game.",
-        "where": "Toronto averages 116 points scored against Oklahoma City's 115.125 points allowed per game, whereas Oklahoma City averages 113.25 points scored against Toronto's 111.5 points allowed per game based on the supplied samples.",
-        "when": "Kickoff is scheduled for 2026-12-13T20:30:00.000Z with away sample latest at 2026-12-11T01:00Z and home sample latest at 2026-12-11T02:00Z; quarter/half and possession timing unavailable.",
-        "why": "Toronto's scoring average of 116 points per game aligns closely with Oklahoma City's 115.125 defensive points allowed, while Oklahoma City's 113.25 points scored compares against Toronto's 111.5 points allowed.",
-        "risks": "Single-source scoreboard data with unverified independent provider status, unverified injuries, unverified lineups, and unverified individual matchups.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910099",
-        "gameKey": "nba:401910099",
-        "kickoff": "2026-12-13T20:30:00.000Z",
-        "away": {
-          "id": "28",
-          "name": "Toronto Raptors"
-        },
-        "home": {
-          "id": "25",
-          "name": "Oklahoma City Thunder"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-11T01:00Z",
-          "homeLatest": "2026-12-11T02:00Z"
-        },
-        "matchup": {
-          "awayScored": 116,
-          "homeScored": 113.25,
-          "awayAllowed": 111.5,
-          "homeAllowed": 115.125
-        },
-        "projection": {
-          "awayScore": 116,
-          "homeScore": 112,
-          "defensive": {
-            "away": 115,
-            "home": 112
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-11T08:47:18.564Z",
-          "homeWinBaseline": 0.5842622238673872,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "ncaa-basketball:401921705",
-      "gameId": "401921705",
-      "kickoff": "2026-12-13T20:30:00.000Z",
-      "sport": "ncaa-basketball",
-      "hash": "1f86c7db39c095ea6586",
-      "reviewedAt": "2026-12-10T05:58:53.162Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Houston Cougars conditional advantage",
-        "what": "Numerical baseline projects Houston Cougars to score 81 points and allow 72, with defensive projections at 81 for home and 61 for away.",
-        "where": "Houston Cougars average 81.2 points scored and allow 54.6 points per game against LSU Tigers scoring 89.75 and allowing 80.25 points per game.",
-        "when": "Scheduled for 2026-12-13T20:30:00.000Z; quarter, half, and possession timing unavailable.",
-        "why": "Houston Cougars hold a significant defensive advantage allowing only 54.6 points per game compared to LSU Tigers allowing 80.25 points per game based on observed scoring history.",
-        "risks": "Single-source scoreboard data with limited sample sizes of 4 for away and 5 for home.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "ncaa-basketball",
-        "gameId": "401921705",
-        "gameKey": "ncaa-basketball:401921705",
-        "kickoff": "2026-12-13T20:30:00.000Z",
-        "away": {
-          "id": "99",
-          "name": "LSU Tigers"
-        },
-        "home": {
-          "id": "248",
-          "name": "Houston Cougars"
-        },
-        "sample": {
-          "away": 4,
-          "home": 5,
-          "awayLatest": "2026-12-05T19:00Z",
-          "homeLatest": "2026-12-08T23:30Z"
-        },
-        "matchup": {
-          "awayScored": 89.75,
-          "homeScored": 81.2,
-          "awayAllowed": 80.25,
-          "homeAllowed": 54.6
-        },
-        "projection": {
-          "awayScore": 72,
-          "homeScore": 81,
-          "defensive": {
-            "away": 61,
-            "home": 81
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873118",
-      "gameId": "401873118",
-      "kickoff": "2026-12-13T21:05:00.000Z",
-      "sport": "nfl",
-      "hash": "1b78d26301efe5490f4a",
-      "reviewedAt": "2026-12-13T19:29:47.059Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Los Angeles Chargers or Las Vegas Raiders conditional on model projection parity",
-        "what": "The numerical baseline projects an equal score of 24 to 24, with defensive projections also tied at 24 for both teams.",
-        "where": "Los Angeles scores 15.375 points per game against Las Vegas allowing 32 points per game, while Las Vegas scores 22 points per game against Los Angeles allowing 26.875 points per game.",
-        "when": "Kickoff is scheduled for 2026-12-13T21:05:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
-        "why": "Los Angeles averages 15.375 points scored versus 26.875 allowed, and Las Vegas averages 22 points scored versus 32 allowed in their respective samples.",
-        "risks": "Los Angeles recorded a -3.62 recent second-half margin and -2.62 fourth-quarter margin over 8 games, while Las Vegas recorded a -1.62 second-half margin and 2.25 fourth-quarter margin over 8 games.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873118",
-        "gameKey": "nfl:401873118",
-        "kickoff": "2026-12-13T21:05:00.000Z",
-        "away": {
-          "id": "24",
-          "name": "Los Angeles Chargers"
-        },
-        "home": {
-          "id": "13",
-          "name": "Las Vegas Raiders"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-06T18:00Z",
-          "homeLatest": "2026-11-30T01:20Z"
-        },
-        "matchup": {
-          "awayScored": 15.375,
-          "homeScored": 22,
-          "awayAllowed": 26.875,
-          "homeAllowed": 32
-        },
-        "projection": {
-          "awayScore": 24,
-          "homeScore": 24,
-          "defensive": {
-            "away": 24,
-            "home": 24
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -3.62,
-            "recentFourthQuarterMargin": -2.62,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 1,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 7,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 2,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 6
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -1.62,
-            "recentFourthQuarterMargin": 2.25,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 1,
-            "halftimeComebacks": 2,
-            "halftimeDeficitGames": 6,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 0,
-            "q3Comebacks": 2,
-            "q3DeficitGames": 8
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nfl:401873120",
       "gameId": "401873120",
@@ -1786,6 +1531,83 @@
       }
     },
     {
+      "gameKey": "nba:401910104",
+      "gameId": "401910104",
+      "kickoff": "2026-12-15T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "d6b6517082efb78dac59",
+      "reviewedAt": "2026-12-13T21:16:52.274Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Toronto Raptors",
+        "what": "Projected score 112-109 gives Toronto a 3‑point advantage. Defensive baseline 110-109 shows Toronto’s defense slightly better than Charlotte’s.",
+        "where": "Toronto’s 116 points per game outpace Charlotte’s 108.875 allowed. Charlotte’s 107 points per game fall short of Toronto’s 111.5 allowed.",
+        "when": "Game on 2026‑12‑15. Toronto last game 2026‑12‑11 (4‑day rest). Charlotte last game 2026‑12‑13 (2‑day rest).",
+        "why": "Toronto has higher scoring average (116 vs 107) and better defensive average (111.5 vs 108.875), giving them a statistical edge.",
+        "risks": "Injuries, lineups, and individual matchups are unverified; source is single scoreboard; no independent confirmation.",
+        "missing": "No verified injury or lineup data, no advanced defensive metrics, no player‑level stats."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910104",
+        "gameKey": "nba:401910104",
+        "kickoff": "2026-12-15T00:00:00.000Z",
+        "away": {
+          "id": "28",
+          "name": "Toronto Raptors"
+        },
+        "home": {
+          "id": "30",
+          "name": "Charlotte Hornets"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-11T01:00Z",
+          "homeLatest": "2026-12-13T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 116,
+          "homeScored": 107,
+          "awayAllowed": 111.5,
+          "homeAllowed": 108.875
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 109,
+          "defensive": {
+            "away": 110,
+            "home": 109
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-12T09:00:53.485Z",
+          "homeWinBaseline": 0.4561072542452214,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nhl:401892927",
       "gameId": "401892927",
       "kickoff": "2026-12-15T00:00:00.000Z",
@@ -1959,6 +1781,262 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910099",
+      "gameId": "401910099",
+      "kickoff": "2026-12-13T20:30:00.000Z",
+      "sport": "nba",
+      "hash": "8ed5b925255032e35f0a",
+      "reviewedAt": "2026-12-13T04:35:30.603Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Toronto Raptors conditional advantage",
+        "what": "The numerical model projects Toronto scoring 116 points against Oklahoma City allowing 115.125 points per game, while Oklahoma City is projected for 112 points against Toronto allowing 111.5 points per game.",
+        "where": "Toronto averages 116 points scored against Oklahoma City's 115.125 points allowed per game, whereas Oklahoma City averages 113.25 points scored against Toronto's 111.5 points allowed per game based on the supplied samples.",
+        "when": "Kickoff is scheduled for 2026-12-13T20:30:00.000Z with away sample latest at 2026-12-11T01:00Z and home sample latest at 2026-12-11T02:00Z; quarter/half and possession timing unavailable.",
+        "why": "Toronto's scoring average of 116 points per game aligns closely with Oklahoma City's 115.125 defensive points allowed, while Oklahoma City's 113.25 points scored compares against Toronto's 111.5 points allowed.",
+        "risks": "Single-source scoreboard data with unverified independent provider status, unverified injuries, unverified lineups, and unverified individual matchups.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910099",
+        "gameKey": "nba:401910099",
+        "kickoff": "2026-12-13T20:30:00.000Z",
+        "away": {
+          "id": "28",
+          "name": "Toronto Raptors"
+        },
+        "home": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-11T01:00Z",
+          "homeLatest": "2026-12-11T02:00Z"
+        },
+        "matchup": {
+          "awayScored": 116,
+          "homeScored": 113.25,
+          "awayAllowed": 111.5,
+          "homeAllowed": 115.125
+        },
+        "projection": {
+          "awayScore": 116,
+          "homeScore": 112,
+          "defensive": {
+            "away": 115,
+            "home": 112
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-11T08:47:18.564Z",
+          "homeWinBaseline": 0.5842622238673872,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "ncaa-basketball:401921705",
+      "gameId": "401921705",
+      "kickoff": "2026-12-13T20:30:00.000Z",
+      "sport": "ncaa-basketball",
+      "hash": "1f86c7db39c095ea6586",
+      "reviewedAt": "2026-12-10T05:58:53.162Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Houston Cougars conditional advantage",
+        "what": "Numerical baseline projects Houston Cougars to score 81 points and allow 72, with defensive projections at 81 for home and 61 for away.",
+        "where": "Houston Cougars average 81.2 points scored and allow 54.6 points per game against LSU Tigers scoring 89.75 and allowing 80.25 points per game.",
+        "when": "Scheduled for 2026-12-13T20:30:00.000Z; quarter, half, and possession timing unavailable.",
+        "why": "Houston Cougars hold a significant defensive advantage allowing only 54.6 points per game compared to LSU Tigers allowing 80.25 points per game based on observed scoring history.",
+        "risks": "Single-source scoreboard data with limited sample sizes of 4 for away and 5 for home.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "ncaa-basketball",
+        "gameId": "401921705",
+        "gameKey": "ncaa-basketball:401921705",
+        "kickoff": "2026-12-13T20:30:00.000Z",
+        "away": {
+          "id": "99",
+          "name": "LSU Tigers"
+        },
+        "home": {
+          "id": "248",
+          "name": "Houston Cougars"
+        },
+        "sample": {
+          "away": 4,
+          "home": 5,
+          "awayLatest": "2026-12-05T19:00Z",
+          "homeLatest": "2026-12-08T23:30Z"
+        },
+        "matchup": {
+          "awayScored": 89.75,
+          "homeScored": 81.2,
+          "awayAllowed": 80.25,
+          "homeAllowed": 54.6
+        },
+        "projection": {
+          "awayScore": 72,
+          "homeScore": 81,
+          "defensive": {
+            "away": 61,
+            "home": 81
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261213&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873118",
+      "gameId": "401873118",
+      "kickoff": "2026-12-13T21:05:00.000Z",
+      "sport": "nfl",
+      "hash": "1b78d26301efe5490f4a",
+      "reviewedAt": "2026-12-13T19:29:47.059Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Los Angeles Chargers or Las Vegas Raiders conditional on model projection parity",
+        "what": "The numerical baseline projects an equal score of 24 to 24, with defensive projections also tied at 24 for both teams.",
+        "where": "Los Angeles scores 15.375 points per game against Las Vegas allowing 32 points per game, while Las Vegas scores 22 points per game against Los Angeles allowing 26.875 points per game.",
+        "when": "Kickoff is scheduled for 2026-12-13T21:05:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
+        "why": "Los Angeles averages 15.375 points scored versus 26.875 allowed, and Las Vegas averages 22 points scored versus 32 allowed in their respective samples.",
+        "risks": "Los Angeles recorded a -3.62 recent second-half margin and -2.62 fourth-quarter margin over 8 games, while Las Vegas recorded a -1.62 second-half margin and 2.25 fourth-quarter margin over 8 games.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873118",
+        "gameKey": "nfl:401873118",
+        "kickoff": "2026-12-13T21:05:00.000Z",
+        "away": {
+          "id": "24",
+          "name": "Los Angeles Chargers"
+        },
+        "home": {
+          "id": "13",
+          "name": "Las Vegas Raiders"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-06T18:00Z",
+          "homeLatest": "2026-11-30T01:20Z"
+        },
+        "matchup": {
+          "awayScored": 15.375,
+          "homeScored": 22,
+          "awayAllowed": 26.875,
+          "homeAllowed": 32
+        },
+        "projection": {
+          "awayScore": 24,
+          "homeScore": 24,
+          "defensive": {
+            "away": 24,
+            "home": 24
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -3.62,
+            "recentFourthQuarterMargin": -2.62,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 1,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 7,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 2,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 6
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -1.62,
+            "recentFourthQuarterMargin": 2.25,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 1,
+            "halftimeComebacks": 2,
+            "halftimeDeficitGames": 6,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 0,
+            "q3Comebacks": 2,
+            "q3DeficitGames": 8
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8824,83 +8902,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261211&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401909456",
-      "gameId": "401909456",
-      "kickoff": "2026-12-12T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "35027d1dc4df5a9826b9",
-      "reviewedAt": "2026-12-11T03:06:45.245Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "San Antonio Spurs (conditional baseline advantage)",
-        "what": "The numerical baseline projects San Antonio to score 111 points and Boston 110 points, while the defensive projections show away at 106 and home at 110.",
-        "where": "San Antonio averages 117.75 points scored and 109.75 allowed against Boston's 109.5 points scored and 103.25 allowed.",
-        "when": "Date is 2026-12-12T01:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "San Antonio's observed scoring history of 117.75 points per game aligns with the projected output against Boston's defense which allows 103.25 points per game.",
-        "risks": "Single source data limitations and minor differences in projected scores.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401909456",
-        "gameKey": "nba:401909456",
-        "kickoff": "2026-12-12T01:00:00.000Z",
-        "away": {
-          "id": "24",
-          "name": "San Antonio Spurs"
-        },
-        "home": {
-          "id": "2",
-          "name": "Boston Celtics"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-09T02:30Z",
-          "homeLatest": "2026-12-09T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 117.75,
-          "homeScored": 109.5,
-          "awayAllowed": 109.75,
-          "homeAllowed": 103.25
-        },
-        "projection": {
-          "awayScore": 111,
-          "homeScore": 110,
-          "defensive": {
-            "away": 106,
-            "home": 110
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-09T08:52:29.908Z",
-          "homeWinBaseline": 0.4835680947278536,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261211&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
