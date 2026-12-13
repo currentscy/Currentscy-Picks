@@ -1,0 +1,26 @@
+const test=require('node:test'),assert=require('node:assert/strict'),B=require('./tennis-lower-tour-identity.cjs');
+const now=Date.parse('2026-12-13T05:00Z'),DAY=86400000,iso=t=>new Date(t).toISOString();
+const row=(id,opponent,oppId,t)=>({match_id:id,date:iso(t),joueur1:'Alpha Player',joueur2:opponent,joueur1_id:'a',joueur2_id:oppId,vainqueur_id:'a',genre:'atp',score:'6-3 6-4',surface:'Hard'});
+const h=[row('m1','Beta Player','b',now-5*DAY),row('m2','Gamma Player','c',now-8*DAY)];
+const final=(id,opp,oid,t)=>({id,ids:['100',oid],names:['Alpha Player',opp],stamp:t,gender:'atp',winner:0,observedAt:iso(now)});
+const finals=[final('1','Beta Player','200',now-5*DAY),final('2','Gamma Player','300',now-8*DAY)];
+test('two distinct opponent results required; name-only and ambiguous links rejected',()=>{
+ const i=B.historyIndex(h,now);
+ assert.equal(B.bridge(i,finals.slice(0,1),now).size,0);
+ const v=B.bridge(i,finals,now).get('atp:100');assert.equal(v.historyId,'valuebetennis:atp:a');assert.equal(v.proofs.length,2);
+ assert.equal(B.bridge(i,[...finals,{...finals[1],ids:['101','300']}],now).has('atp:100'),false);
+ const ambiguous=B.historyIndex([...h,{...row('m3','Delta Player','d',now-10*DAY),joueur1_id:'other',vainqueur_id:'other'}],now);
+ assert.equal(B.bridge(ambiguous,finals,now).has('atp:100'),false);
+});
+test('provider normal finals only; quota history plan preserves monthly limit',()=>{
+ const x={id:1,players:{p1:{id:100,name:'Alpha Player'},p2:{id:200,name:'Beta Player'}},scheduled_time:iso(now-5*DAY),gender:'men',tour:'itf',draw:'singles',status:'completed',outcome:'completed',winner:1};
+ assert.equal(B.normalizeFinal(x,now).winner,0);assert.equal(B.normalizeFinal({...x,outcome:'retired'},now),null);assert.equal(B.normalizeFinal({...x,scheduled_time:iso(now-DAY)},now),null);
+ const fixtures=[{ids:['100','200'],gender:'men',tour:'itf'}],plan=B.historyPlan(fixtures,null,now);
+ assert.match(plan.route,/status=completed/);assert.match(plan.route,/player=100/);assert.equal(B.historyPlan(fixtures,{month:plan.month,callsThisMonth:8},now),null);
+ const cache=B.mergeHistory(null,plan,{status:200,body:{data:[x]}},now);assert.equal(cache.rows.length,1);assert.equal(cache.callsThisMonth,1);assert.equal(B.historyPlan(fixtures,cache,now+DAY),null);
+ assert.equal(B.mergeHistory(cache,plan,{status:403},now).rows.length,1);
+});
+test('missing provider identities cannot create a forecast',()=>{
+ const f={id:'live-tennis:9',sourceMatchId:'9',providerTour:'itf',providerGender:'men',providerPlayerIds:['100','999'],playerNames:['Alpha Player','Other Player'],providerStart:iso(now+DAY),observedAt:iso(now),tour:'ITF'};
+ const r=B.report(h,[f],{rows:finals},null,now);assert.equal(r.coverage[0].linkedPlayers,1);assert.equal(r.forecasts.length,0);assert.equal(r.productionChanged,false);
+});
