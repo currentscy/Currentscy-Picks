@@ -5,7 +5,28 @@ function eligible(f,m,now){
  const cap=ts(f?.asOf),start=f?.target?.stamp;
  return f?.matchId===m.id&&[0,1].includes(f.winner)&&finite(cap)&&finite(start)&&cap<start&&cap<m.stamp&&cap<=now&&Math.abs(start-m.stamp)<=12*3600000&&D.day(start)===D.day(m.stamp)&&f.target.ids?.length===2&&m.ids?.length===2&&new Set(f.target.ids).size===2&&f.target.ids.every(id=>m.ids.includes(id));
 }
-function report(matches,forecasts,outcomes,health,now=Date.now()){
+// Keep discovery-only fixtures separate from verified primary match results.
+function discoveryCoverage(snapshots,prior,now){
+ const day=D.day(now),by=new Map();
+ const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+ function accept(x,feed,observedAt){
+  const start=ts(x?.start),at=ts(observedAt),names=x?.playerNames;
+  if(!['liveTennis','kalshi'].includes(feed)||!x?.id||!finite(start)||D.day(start)!==day||!finite(at)||at>now||!Array.isArray(names)||names.length!==2||!names.every(n=>key(n))||key(names[0])===key(names[1]))return;
+  const k=feed+'|'+x.id,old=by.get(k);if(old&&ts(old.observedAt)>at)return;
+  by.set(k,{id:String(x.id),feed,playerNames:names,tour:x.tour||'Unknown',start:x.start,observedAt,modelEligible:x.modelEligible===true,surface:x.surface||null,bestOf:[3,5].includes(x.bestOf)?x.bestOf:null});
+ }
+ if(prior?.day===day)for(const x of prior.matches||[])accept(x,x.feed,x.observedAt);
+ for(const feed of ['liveTennis','kalshi']){
+  const s=snapshots?.[feed],at=ts(s?.observedAt);
+  if(!finite(at)||at>now||now-at>36*3600000)continue;
+  for(const x of s.matches||[])accept(x,feed,s.observedAt);
+ }
+ const matches=[...by.values()].sort((a,b)=>ts(a.start)-ts(b.start)||a.id.localeCompare(b.id)||a.feed.localeCompare(b.feed)),feeds={},tours={};
+ const pairs=new Map();for(const x of matches){feeds[x.feed]=(feeds[x.feed]||0)+1;const k=x.playerNames.map(key).sort().join('|');const p=pairs.get(k)||{tours:new Set(),eligible:false};p.tours.add(x.tour);p.eligible||=x.modelEligible;pairs.set(k,p)}
+ for(const p of pairs.values())for(const t of p.tours)tours[t]=(tours[t]||0)+1;
+ return {day,sourceRows:matches.length,feeds,distinctExactNamePairs:pairs.size,pairingsByTour:tours,discoveryOnlyPairs:[...pairs.values()].filter(p=>!p.eligible).length,modelEligiblePairs:[...pairs.values()].filter(p=>p.eligible).length,matches,verifiedFinals:null,calendarCompletenessVerified:false,note:'Source snapshots retained for this Pacific day. Exact name pair counts are approximate, not verified distinct matches or outcomes; discovery eligibility is not forecast or result coverage.'};
+}
+function report(matches,forecasts,outcomes,health,now=Date.now(),snapshots=null,prior=null){
  const day=D.day(now),tours={};
  for(const tour of ['atp','wta']){
   const h=health[tour]||{},by=new Map(),conflicts=new Set(),rows=[];
@@ -27,6 +48,6 @@ function report(matches,forecasts,outcomes,health,now=Date.now()){
   const evaluation=rows.reduce((a,r)=>{for(const k of ['setN','setCorrect','scoreN','scoreCorrect','gameScoreN','gameScoreCorrect'])a[k]=(a[k]||0)+(r.evaluation?.[k]||0);return a;},{});
   tours[tour]={sourceState:h.dailyOK===true?h.dailyCapped?'capped':h.dailySourceEvents===0&&rows.length?'empty_daily_feed_retained_history':'retrieved':'unavailable',source:h.dailySource||null,normalizedSinglesOnly:true,sourceEventCount:h.dailySourceEvents??null,sourceNormalizedCount:h.dailyNormalized??null,...totals,evaluation,matches:rows.sort((a,b)=>a.stamp-b.stamp)};
  }
- return {schemaVersion:1,generatedAt:new Date(now).toISOString(),day,tours,calendarCompletenessVerified:false,note:'Pacific date; union of normalized confirmed singles from daily source queries and verified retained source history. Forecast selection is frozen by capture time; missing predictions or statistics are not invented. Not proof of global tour, doubles or ITF coverage.'};
+ return {schemaVersion:1,generatedAt:new Date(now).toISOString(),day,tours,discoveryCoverage:discoveryCoverage(snapshots,prior?.discoveryCoverage,now),calendarCompletenessVerified:false,note:'Pacific date; union of normalized confirmed singles from daily source queries and verified retained source history. Forecast selection is frozen by capture time; missing predictions or statistics are not invented. Not proof of global tour, doubles or ITF coverage.'};
 }
-module.exports={report,eligible};
+module.exports={report,eligible,discoveryCoverage};
