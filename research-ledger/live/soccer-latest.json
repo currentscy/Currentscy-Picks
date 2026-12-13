@@ -1,4 +1,55 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-12T23:19:54.066717Z"
+  "games": {
+    "soccer-mls:401938766": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401938766",
+      "events": [
+        {
+          "eventId": "56406674",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Alhassan Yusuf",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56406674",
+          "teamId": "189",
+          "text": "Goal! New England Revolution 1, Charlotte FC 0. Alhassan Yusuf (New England Revolution) left footed shot from very close range to the bottom right corner. Assisted by Jack Harrison."
+        },
+        {
+          "eventId": "56407253",
+          "kind": "goal",
+          "minute": 35,
+          "player": "Peyton Miller",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56407253",
+          "teamId": "189",
+          "text": "Goal! New England Revolution 2, Charlotte FC 0. Peyton Miller (New England Revolution) header from the centre of the box to the centre of the goal. Assisted by Jack Harrison with a cross."
+        }
+      ],
+      "gameKey": "soccer-mls:401938766",
+      "league": "usa.1",
+      "live": true,
+      "minute": 42,
+      "observedAt": "2026-12-13T00:25:54.082336Z",
+      "scheduledStart": "2026-12-12T23:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401938766",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "21300",
+          "name": "Charlotte FC",
+          "score": 0
+        },
+        "home": {
+          "id": "189",
+          "name": "New England Revolution",
+          "score": 2
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-13T00:25:54.082336Z"
 }
