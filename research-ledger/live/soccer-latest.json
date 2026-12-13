@@ -1,156 +1,7 @@
 {
   "games": {
-    "soccer-england:401879207": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401879207",
-      "events": [
-        {
-          "eventId": "56453754",
-          "kind": "goal",
-          "minute": 35,
-          "player": "Jean-Philippe Mateta",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56453754",
-          "teamId": "384",
-          "text": "Goal! Crystal Palace 1, Manchester United 0. Jean-Philippe Mateta (Crystal Palace) left footed shot from very close range to the centre of the goal. Assisted by Darío Osorio following a fast break."
-        },
-        {
-          "eventId": "56455413",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Joshua Zirkzee",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56455413",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Marcus Rashford replaces Joshua Zirkzee."
-        },
-        {
-          "eventId": "56456701",
-          "kind": "goal",
-          "minute": 59,
-          "player": "Jean-Philippe Mateta",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56456701",
-          "teamId": "384",
-          "text": "Goal! Crystal Palace 2, Manchester United 0. Jean-Philippe Mateta (Crystal Palace) right footed shot from the centre of the box to the centre of the goal. Assisted by Darío Osorio."
-        },
-        {
-          "eventId": "56457034",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Youri Tielemans",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56457034",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Kobbie Mainoo replaces Youri Tielemans."
-        },
-        {
-          "eventId": "56457145",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Ayden Heaven",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56457145",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Patrick Dorgu replaces Ayden Heaven."
-        },
-        {
-          "eventId": "56457892",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Andrey Santos",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56457892",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Shea Lacey replaces Andrey Santos."
-        },
-        {
-          "eventId": "56457972",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Óscar Mingueza because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56457972",
-          "teamId": "384",
-          "text": "Substitution, Crystal Palace. Anan Khalaili replaces Óscar Mingueza because of an injury."
-        },
-        {
-          "eventId": "56458277",
-          "kind": "substitution",
-          "minute": 77,
-          "player": "Darío Osorio",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56458277",
-          "teamId": "384",
-          "text": "Substitution, Crystal Palace. Jefferson Lerma replaces Darío Osorio."
-        },
-        {
-          "eventId": "56458438",
-          "kind": "goal",
-          "minute": 81,
-          "player": "Bryan Mbeumo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56458438",
-          "teamId": "360",
-          "text": "Goal! Crystal Palace 2, Manchester United 1. Bryan Mbeumo (Manchester United) right footed shot from very close range to the bottom left corner. Assisted by Marcus Rashford."
-        },
-        {
-          "eventId": "56458894",
-          "kind": "substitution",
-          "minute": 86,
-          "player": "Yéremy Pino",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56458894",
-          "teamId": "384",
-          "text": "Substitution, Crystal Palace. Dwight McNeil replaces Yéremy Pino."
-        },
-        {
-          "eventId": "56458895",
-          "kind": "substitution",
-          "minute": 87,
-          "player": "Diogo Dalot",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56458895",
-          "teamId": "360",
-          "text": "Substitution, Manchester United. Amad Diallo replaces Diogo Dalot."
-        }
-      ],
-      "gameKey": "soccer-england:401879207",
-      "league": "eng.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-13T20:56:28.225921Z",
-      "scheduledStart": "2026-12-13T19:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879207",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "360",
-          "name": "Manchester United",
-          "score": 1
-        },
-        "home": {
-          "id": "384",
-          "name": "Crystal Palace",
-          "score": 2
-        }
-      }
-    },
     "soccer-france:401876368": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876368",
       "events": [
@@ -175,17 +26,83 @@
           "sourceEventId": "56456512",
           "teamId": "167",
           "text": "Goal! Lyon 1, Marseille 1. Zachary Athekame (Lyon) right footed shot from outside the box to the bottom left corner following a corner."
+        },
+        {
+          "eventId": "56460380",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Nicolás Tagliafico",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56460380",
+          "teamId": "167",
+          "text": "Substitution, Lyon. Noah Nartey replaces Nicolás Tagliafico."
+        },
+        {
+          "eventId": "56460759",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Ulisses Garcia because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56460759",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Alexi Koum replaces Ulisses Garcia because of an injury."
+        },
+        {
+          "eventId": "56461330",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Ernest Nuamah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56461330",
+          "teamId": "167",
+          "text": "Substitution, Lyon. Kaïl Boudache replaces Ernest Nuamah."
+        },
+        {
+          "eventId": "56461420",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Felix Bacher",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56461420",
+          "teamId": "167",
+          "text": "Substitution, Lyon. Ruben Kluivert replaces Felix Bacher."
+        },
+        {
+          "eventId": "56462075",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Khalis Merah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462075",
+          "teamId": "167",
+          "text": "Substitution, Lyon. Rémi Himbert replaces Khalis Merah."
+        },
+        {
+          "eventId": "56462409",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Amine Harit",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462409",
+          "teamId": "176",
+          "text": "Substitution, Marseille. Kelyann Bezahaf replaces Amine Harit."
         }
       ],
       "gameKey": "soccer-france:401876368",
       "league": "fra.1",
-      "live": true,
-      "minute": 51,
-      "observedAt": "2026-12-13T20:56:28.225921Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T22:04:45.301579Z",
       "scheduledStart": "2026-12-13T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876368",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "176",
@@ -199,168 +116,8 @@
         }
       }
     },
-    "soccer-germany:401884702": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401884702",
-      "events": [
-        {
-          "eventId": "56451403",
-          "kind": "goal",
-          "minute": 26,
-          "player": "Christian Kofane",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56451403",
-          "teamId": "131",
-          "text": "Goal! Werder Bremen 0, Bayer 04 Leverkusen 1. Christian Kofane (Bayer 04 Leverkusen) right footed shot from the centre of the box to the bottom right corner. Assisted by Moussa Diaby following a fast break."
-        },
-        {
-          "eventId": "56451557",
-          "kind": "substitution",
-          "minute": 31,
-          "player": "Youri Regeer because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56451557",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Senne Lynen replaces Youri Regeer because of an injury."
-        },
-        {
-          "eventId": "56454236",
-          "kind": "goal",
-          "minute": 51,
-          "player": "Afonso Moreira",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56454236",
-          "teamId": "131",
-          "text": "Goal! Werder Bremen 0, Bayer 04 Leverkusen 2. Afonso Moreira (Bayer 04 Leverkusen) right footed shot from the left side of the six yard box to the high centre of the goal. Assisted by Ibrahim Maza."
-        },
-        {
-          "eventId": "56454823",
-          "kind": "substitution",
-          "minute": 60,
-          "player": "Arthur",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56454823",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Cedric Itten replaces Arthur."
-        },
-        {
-          "eventId": "56455228",
-          "kind": "substitution",
-          "minute": 66,
-          "player": "Moussa Diaby",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56455228",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Nathan Tella replaces Moussa Diaby."
-        },
-        {
-          "eventId": "56455746",
-          "kind": "red-card",
-          "minute": 74,
-          "player": "Marco Friedl",
-          "playerId": "232477",
-          "reason": "unspecified",
-          "sourceEventId": "56455746",
-          "teamId": "137",
-          "text": "Second yellow card to Marco Friedl (Werder Bremen) for a bad foul."
-        },
-        {
-          "eventId": "56456551",
-          "kind": "substitution",
-          "minute": 82,
-          "player": "Chuki",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56456551",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Oskar Wójcik replaces Chuki."
-        },
-        {
-          "eventId": "56456552",
-          "kind": "substitution",
-          "minute": 82,
-          "player": "Marco Grüll",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56456552",
-          "teamId": "137",
-          "text": "Substitution, Werder Bremen. Justin Njinmah replaces Marco Grüll."
-        },
-        {
-          "eventId": "56456735",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Ibrahim Maza",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56456735",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Malik Tillman replaces Ibrahim Maza."
-        },
-        {
-          "eventId": "56456736",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Jarell Quansah",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56456736",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Guéla Doué replaces Jarell Quansah."
-        },
-        {
-          "eventId": "56457069",
-          "kind": "goal",
-          "minute": 88,
-          "player": "Malik Tillman",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56457069",
-          "teamId": "131",
-          "text": "Goal! Werder Bremen 0, Bayer 04 Leverkusen 3. Malik Tillman (Bayer 04 Leverkusen) right footed shot from the centre of the box to the centre of the goal. Assisted by Aleix García following a corner."
-        },
-        {
-          "eventId": "56457238",
-          "kind": "substitution",
-          "minute": 89,
-          "player": "Afonso Moreira",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56457238",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Montrell Culbreath replaces Afonso Moreira."
-        }
-      ],
-      "gameKey": "soccer-germany:401884702",
-      "league": "ger.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-13T20:56:28.225921Z",
-      "scheduledStart": "2026-12-13T18:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884702",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "131",
-          "name": "Bayer Leverkusen",
-          "score": 3
-        },
-        "home": {
-          "id": "137",
-          "name": "Werder Bremen",
-          "score": 0
-        }
-      }
-    },
     "soccer-italy:401875028": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401875028",
       "events": [
@@ -407,17 +164,94 @@
           "sourceEventId": "56459806",
           "teamId": "114",
           "text": "Goal! Napoli 1, AC Milan 1. Scott McTominay (Napoli) right footed shot from the centre of the box to the bottom left corner. Assisted by Kevin De Bruyne with a through ball following a fast break."
+        },
+        {
+          "eventId": "56460409",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Kevin De Bruyne",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56460409",
+          "teamId": "114",
+          "text": "Substitution, Napoli. Frank Anguissa replaces Kevin De Bruyne."
+        },
+        {
+          "eventId": "56460736",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Omari Hutchinson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56460736",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Alphadjo Cisse replaces Omari Hutchinson."
+        },
+        {
+          "eventId": "56460737",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Fikayo Tomori",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56460737",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Davide Bartesaghi replaces Fikayo Tomori."
+        },
+        {
+          "eventId": "56461178",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Billy Gilmour",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56461178",
+          "teamId": "114",
+          "text": "Substitution, Napoli. Stanislav Lobotka replaces Billy Gilmour."
+        },
+        {
+          "eventId": "56461326",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Noa Lang",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56461326",
+          "teamId": "114",
+          "text": "Substitution, Napoli. Alisson Santos replaces Noa Lang."
+        },
+        {
+          "eventId": "56461848",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Mario Gila",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56461848",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Sankhoun Diawara replaces Mario Gila."
+        },
+        {
+          "eventId": "56461849",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Yunus Musah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56461849",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Ardon Jashari replaces Yunus Musah."
         }
       ],
       "gameKey": "soccer-italy:401875028",
       "league": "ita.1",
-      "live": true,
-      "minute": 53,
-      "observedAt": "2026-12-13T20:56:28.225921Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T22:04:45.301579Z",
       "scheduledStart": "2026-12-13T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875028",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "103",
@@ -432,19 +266,174 @@
       }
     },
     "soccer-spain:401882769": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882769",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56460394",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Valentin Rosier",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56460394",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Iñigo Arguibide replaces Valentin Rosier."
+        },
+        {
+          "eventId": "56460908",
+          "kind": "goal",
+          "minute": 51,
+          "player": "Bernardo Silva",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56460908",
+          "teamId": "86",
+          "text": "Goal! Real Madrid 2, Osasuna 0. Bernardo Silva (Real Madrid) left footed shot from very close range to the high centre of the goal. Assisted by Arda Güler."
+        },
+        {
+          "eventId": "56461548",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Jon Moncayola",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56461548",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Romain Del Castillo replaces Jon Moncayola."
+        },
+        {
+          "eventId": "56462138",
+          "kind": "goal",
+          "minute": 69,
+          "player": "Arda Güler",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462138",
+          "teamId": "86",
+          "text": "Goal! Real Madrid 3, Osasuna 0. Arda Güler (Real Madrid) left footed shot from outside the box to the bottom right corner. Assisted by Jude Bellingham."
+        },
+        {
+          "eventId": "56462410",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Ante Budimir",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462410",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Raúl García replaces Ante Budimir."
+        },
+        {
+          "eventId": "56462411",
+          "kind": "substitution",
+          "minute": 73,
+          "player": "Enzo Boyomo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462411",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Rockson Yeboah replaces Enzo Boyomo."
+        },
+        {
+          "eventId": "56462620",
+          "kind": "goal",
+          "minute": 77,
+          "player": "Vinícius Júnior",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462620",
+          "teamId": "86",
+          "text": "Goal! Real Madrid 4, Osasuna 0. Vinícius Júnior (Real Madrid) right footed shot from outside the box to the top right corner. Assisted by Jude Bellingham."
+        },
+        {
+          "eventId": "56462651",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Kylian Mbappé",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462651",
+          "teamId": "86",
+          "text": "Substitution, Real Madrid. Brahim Díaz replaces Kylian Mbappé."
+        },
+        {
+          "eventId": "56462652",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Jude Bellingham",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462652",
+          "teamId": "86",
+          "text": "Substitution, Real Madrid. Carlos Espí replaces Jude Bellingham."
+        },
+        {
+          "eventId": "56462717",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Arda Güler",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462717",
+          "teamId": "86",
+          "text": "Substitution, Real Madrid. Endrick replaces Arda Güler."
+        },
+        {
+          "eventId": "56462741",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Bernardo Silva",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462741",
+          "teamId": "86",
+          "text": "Substitution, Real Madrid. Thiago Pitarch replaces Bernardo Silva."
+        },
+        {
+          "eventId": "56462787",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Álvaro Carreras",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462787",
+          "teamId": "86",
+          "text": "Substitution, Real Madrid. Ferland Mendy replaces Álvaro Carreras."
+        },
+        {
+          "eventId": "56462851",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Raúl Moro",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56462851",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Jonathan Dubasin replaces Raúl Moro."
+        },
+        {
+          "eventId": "56463050",
+          "kind": "goal",
+          "minute": 87,
+          "player": "Carlos Espí",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56463050",
+          "teamId": "86",
+          "text": "Goal! Real Madrid 5, Osasuna 0. Carlos Espí (Real Madrid) right footed shot from the centre of the box to the bottom left corner.Goal awarded following VAR Review."
+        }
+      ],
       "gameKey": "soccer-spain:401882769",
       "league": "esp.1",
-      "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-13T20:56:28.225921Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T22:04:45.301579Z",
       "scheduledStart": "2026-12-13T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882769",
-      "status": "STATUS_HALFTIME",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "97",
@@ -454,10 +443,10 @@
         "home": {
           "id": "86",
           "name": "Real Madrid",
-          "score": 1
+          "score": 5
         }
       }
     }
   },
-  "generatedAt": "2026-12-13T20:56:28.225921Z"
+  "generatedAt": "2026-12-13T22:04:45.301579Z"
 }
