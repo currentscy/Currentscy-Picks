@@ -1475,6 +1475,18 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             historical=prior_scheme_signals(oldoff[out[side]['team']],oldby[prior_team],oldchart,ids,season,out[side],out[other],f.get('kickoff')) if prior_team else {}
             # Current charting wins per QB; never merge past and present cells as one sample.
             out[side]['coverageSchemeSignals']={**historical,**{qb:{**q,'sourceSeason':season,'currentSeason':True,'source':'current-season charted coverage'} for qb,q in current.items()}}
+            def known_cells(rows):
+                return {kind:sum(x.get(kind) is not None for x in rows) for kind in ('shell','manZone','personnel')}
+            opponent_lineage=out[other].get('coachLineage') or {}
+            out[side]['coverageSchemeReadiness']={
+                'state':'current_charted' if current else 'historical_lineage' if historical else 'insufficient_qualified_evidence',
+                'currentPassOpportunities':len(scheme_own[side]),'opponentPassOpportunities':len(scheme_against[other]),
+                'currentCharted':known_cells(scheme_own[side]),'opponentCharted':known_cells(scheme_against[other]),
+                'currentQbs':len(current),'historicalQbs':len(historical),
+                'historicalChartAvailable':bool(oldchart),'opponentStaffVerified':opponent_lineage.get('staffVerified') is True,
+                'documentedPriorCoordinatorUnit':bool(prior_team),
+                'reason':None if current or historical else 'current matched samples failed coverage/cell gates; historical sample or documented coach continuity insufficient'
+            }
             out[side]['targetAreaSignals']=target_area_signals(area_own[side],area_against[other])
             out[side]['situationalMatchupSignals']=situation_signals(situation_own[side],situation_against[other])
         result[f['id']]=out
