@@ -40,7 +40,7 @@ function inspect(target,rows,now,embargo=2*DAY){
 function challenge(target,rows,now,baseline=null,embargo=2*DAY){
  const evidence=inspect(target,rows,now,embargo),b=baseline||M.build(target,rows,now,null,embargo);
  if(!evidence?.eligible||![0,1].includes(b.winner)||!b.features?.some(f=>f.label==='Court surface')||!finite(b.score))return null;
- const [a,z]=evidence.players,delta=(x,y)=>x.value-y.value;
+ const [a,z]=evidence.players,delta=(x,y)=>finite(x.value)&&finite(y.value)?x.value-y.value:0;
  // Replace correlated features rather than add duplicate weight. Existing weights stay fixed.
  const features=b.features.map(f=>{
   if(f.label==='Court surface')return {...f,value:clamp((a.blended-z.blended-(a.overall-z.overall))/180+delta(a.surfaceAdjusted,z.surfaceAdjusted),-1,1)};
@@ -65,7 +65,7 @@ function evaluate(captures,results){
  const finals=new Map(),bad=new Set();for(const r of results||[]){if(!r?.completed||r.exceptional||![0,1].includes(r.winner)||!r.id||!r.ids?.[r.winner])continue;const old=finals.get(r.id);if(old&&old.ids[old.winner]!==r.ids[r.winner])bad.add(r.id);else finals.set(r.id,r)}
  const total={settled:0,paired:0,baselineHits:0,candidateHits:0,abstentions:0,baselineLoss:0,candidateLoss:0},groups={},seen=new Set();
  for(const p of captures||[]){const r=finals.get(p.matchId);if(!r||bad.has(p.matchId)||seen.has(p.matchId)||!finite(Date.parse(p.asOf))||Date.parse(p.asOf)>=r.stamp||p.stamp!==r.stamp||p.ids?.length!==2||r.ids?.length!==2||!p.ids.every(x=>r.ids.includes(x))||![0,1].includes(p.baselineWinner))continue;seen.add(p.matchId);const actual=p.ids.indexOf(r.ids[r.winner]);if(actual<0)continue;
- const g=groups[p.evidence.surface]??={...total,settled:0,paired:0,baselineHits:0,candidateHits:0,abstentions:0,baselineLoss:0,candidateLoss:0};for(const z of [total,g]){z.settled++;if(![0,1].includes(p.winner)){z.abstentions++;continue}z.paired++;z.baselineHits+=Number(p.baselineWinner===actual);z.candidateHits+=Number(p.winner===actual);const sign=actual===0?1:-1;z.baselineLoss+=(1-sign*p.baselineScore)**2;z.candidateLoss+=(1-sign*p.score)**2}}
+ const g=groups[p.evidence.surface]??={settled:0,paired:0,baselineHits:0,candidateHits:0,abstentions:0,baselineLoss:0,candidateLoss:0};for(const z of [total,g]){z.settled++;if(![0,1].includes(p.winner)){z.abstentions++;continue}z.paired++;z.baselineHits+=Number(p.baselineWinner===actual);z.candidateHits+=Number(p.winner===actual);const sign=actual===0?1:-1;z.baselineLoss+=(1-sign*p.baselineScore)**2;z.candidateLoss+=(1-sign*p.score)**2}}
  return {total,groups,promotion:false,method:'Matched frozen pregame signed-margin loss (not Brier); abstentions explicit'};
 }
 const api={VERSION,court,tier,getCourt,clean,state,rating,ingest,inspect,challenge,benchmark,evaluate};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennisSurface=api;
