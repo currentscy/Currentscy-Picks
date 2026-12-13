@@ -53,6 +53,16 @@ function reusable(cache,routeConfigured,now=Date.now()){
  const age=now-ts(cache?.generatedAt);
  return cache?.researchRevision===RESEARCH_REVISION&&cache.routeConfigured===routeConfigured&&Number.isFinite(age)&&age>=0&&age<6*3600000&&Object.values(cache.games||{}).some(e=>ts(e.kickoff)>now);
 }
+function schemeReadiness(games){
+ const counts={teamSides:0,currentCharted:0,historicalLineage:0,insufficient:0,notReported:0,documentedPriorUnit:0};
+ for(const g of Object.values(games||{}))for(const side of ['away','home']){
+  const x=g?.playerTactics?.[side];if(!x)continue;counts.teamSides++;const r=x.coverageSchemeReadiness;
+  if(!r){counts.notReported++;continue;}
+  if(r.state==='current_charted')counts.currentCharted++;else if(r.state==='historical_lineage')counts.historicalLineage++;else counts.insufficient++;
+  if(r.documentedPriorCoordinatorUnit===true)counts.documentedPriorUnit++;
+ }
+ return counts;
+}
 async function main(){
  const now=Date.now(),old=load();
  const routeConfigured=!!(process.env.NFL_FULL_ROUTE_EXPORT||process.env.NFL_FULL_ROUTE_URL&&process.env.NFL_FULL_ROUTE_TOKEN);
@@ -103,9 +113,9 @@ async function main(){
  if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
  if(!coachingTeams)console.warn('Phase 8 coaching evidence unavailable; no coaching effects emitted');
  const multiProviderReadiness=await providerReadiness(season);
- const report={multiProviderReadiness,schemaVersion:1,researchRevision:RESEARCH_REVISION,routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const report={multiProviderReadiness,schemaVersion:1,researchRevision:RESEARCH_REVISION,schemeReadiness:schemeReadiness(out),routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={RESEARCH_REVISION,reusable,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness};
+module.exports={RESEARCH_REVISION,reusable,schemeReadiness,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness};
