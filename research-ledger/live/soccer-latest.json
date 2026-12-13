@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-mls:401938766": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401938766",
       "events": [
@@ -26,17 +26,105 @@
           "sourceEventId": "56407253",
           "teamId": "189",
           "text": "Goal! New England Revolution 2, Charlotte FC 0. Peyton Miller (New England Revolution) header from the centre of the box to the centre of the goal. Assisted by Jack Harrison with a cross."
+        },
+        {
+          "eventId": "56408065",
+          "kind": "substitution",
+          "minute": 64,
+          "player": "Djibril Diani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408065",
+          "teamId": "21300",
+          "text": "Substitution, Charlotte FC. Brandt Bronico replaces Djibril Diani."
+        },
+        {
+          "eventId": "56408087",
+          "kind": "substitution",
+          "minute": 64,
+          "player": "Liel Abada",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408087",
+          "teamId": "21300",
+          "text": "Substitution, Charlotte FC. Rodolfo Aloko replaces Liel Abada."
+        },
+        {
+          "eventId": "56408088",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Nathan Byrne",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408088",
+          "teamId": "21300",
+          "text": "Substitution, Charlotte FC. Will Cleary replaces Nathan Byrne."
+        },
+        {
+          "eventId": "56408303",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Ilay Feingold",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408303",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Dániel Gazdag replaces Ilay Feingold."
+        },
+        {
+          "eventId": "56408304",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Joshua Wynder",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408304",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Mamadou Fofana replaces Joshua Wynder."
+        },
+        {
+          "eventId": "56408340",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Ashley Westwood",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408340",
+          "teamId": "21300",
+          "text": "Substitution, Charlotte FC. Luca de la Torre replaces Ashley Westwood."
+        },
+        {
+          "eventId": "56408341",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "David Schnegg",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408341",
+          "teamId": "21300",
+          "text": "Substitution, Charlotte FC. Harry Toffolo replaces David Schnegg."
+        },
+        {
+          "eventId": "56408422",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Jack Harrison",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56408422",
+          "teamId": "189",
+          "text": "Substitution, New England Revolution. Jackson Yueill replaces Jack Harrison."
         }
       ],
       "gameKey": "soccer-mls:401938766",
       "league": "usa.1",
-      "live": true,
-      "minute": 42,
-      "observedAt": "2026-12-13T00:25:54.082336Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T02:19:42.423814Z",
       "scheduledStart": "2026-12-12T23:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401938766",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "21300",
@@ -49,7 +137,34 @@
           "score": 2
         }
       }
+    },
+    "soccer-mls:401938810": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401938810",
+      "events": [],
+      "gameKey": "soccer-mls:401938810",
+      "league": "usa.1",
+      "live": true,
+      "minute": 3,
+      "observedAt": "2026-12-13T02:19:42.423814Z",
+      "scheduledStart": "2026-12-13T02:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/usa.1/summary?event=401938810",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "21812",
+          "name": "St. Louis CITY SC",
+          "score": 0
+        },
+        "home": {
+          "id": "9727",
+          "name": "Vancouver Whitecaps",
+          "score": 0
+        }
+      }
     }
   },
-  "generatedAt": "2026-12-13T00:25:54.082336Z"
+  "generatedAt": "2026-12-13T02:19:42.423814Z"
 }
