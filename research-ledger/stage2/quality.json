@@ -1,22 +1,32 @@
 {
   "schemaVersion": 1,
   "games": 232,
-  "linkedObservations": 22046,
+  "linkedObservations": 20701,
   "kinds": {
-    "player-stat": 22046
+    "player-stat": 20701
   },
   "providers": {
-    "espn": 22046
+    "espn": 20701
   },
   "verificationScopes": {
-    "single-source-identity-reconciled-history": 22046
+    "single-source-identity-reconciled-history": 20701
   },
-  "singleSourceHistoryObservations": 22046,
+  "singleSourceHistoryObservations": 20701,
   "unresolvedConflicts": 0,
   "modelEligibleObservations": 0,
   "nbaNonfinalGames": 32,
-  "nbaGamesWithBothOpponentsCovered": 17,
+  "nbaGamesWithBothOpponentsCovered": 16,
   "nbaMissingTeamEvidence": [
+    {
+      "gameKey": "nba:401910098",
+      "teamsExpected": 2,
+      "teamsWithHistoricalPlayerEvidence": 0,
+      "missingTeamKeys": [
+        "nba:espn:17",
+        "nba:espn:2"
+      ],
+      "bothOpponentsCovered": false
+    },
     {
       "gameKey": "nba:401910115",
       "teamsExpected": 2,
