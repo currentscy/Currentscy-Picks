@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-england:401878741": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401878741",
       "events": [
@@ -107,13 +107,13 @@
       ],
       "gameKey": "soccer-england:401878741",
       "league": "eng.1",
-      "live": true,
+      "live": false,
       "minute": 90,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
+      "observedAt": "2026-12-13T16:48:25.229307Z",
       "scheduledStart": "2026-12-13T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878741",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "393",
@@ -128,7 +128,7 @@
       }
     },
     "soccer-england:401878745": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401878745",
       "events": [
@@ -256,13 +256,13 @@
       ],
       "gameKey": "soccer-england:401878745",
       "league": "eng.1",
-      "live": true,
+      "live": false,
       "minute": 90,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
+      "observedAt": "2026-12-13T16:48:25.229307Z",
       "scheduledStart": "2026-12-13T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878745",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "368",
@@ -277,7 +277,7 @@
       }
     },
     "soccer-england:401878746": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401878746",
       "events": [
@@ -427,13 +427,13 @@
       ],
       "gameKey": "soccer-england:401878746",
       "league": "eng.1",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
       "scheduledStart": "2026-12-13T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878746",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "349",
@@ -447,8 +447,108 @@
         }
       }
     },
-    "soccer-france:401876372": {
+    "soccer-england:401879208": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401879208",
+      "events": [
+        {
+          "eventId": "56440975",
+          "kind": "substitution",
+          "minute": 7,
+          "player": "Leon Goretzka because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56440975",
+          "teamId": "362",
+          "text": "Substitution, Aston Villa. João Gomes replaces Leon Goretzka because of an injury."
+        },
+        {
+          "eventId": "56441596",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Nicolas Jackson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56441596",
+          "teamId": "362",
+          "text": "Goal! Coventry City 0, Aston Villa 1. Nicolas Jackson (Aston Villa) right footed shot from outside the box to the bottom left corner. Assisted by John McGinn with a through ball."
+        }
+      ],
+      "gameKey": "soccer-england:401879208",
+      "league": "eng.1",
+      "live": true,
+      "minute": 18,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
+      "scheduledStart": "2026-12-13T16:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879208",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "362",
+          "name": "Aston Villa",
+          "score": 1
+        },
+        "home": {
+          "id": "388",
+          "name": "Coventry City",
+          "score": 0
+        }
+      }
+    },
+    "soccer-france:401876369": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401876369",
+      "events": [
+        {
+          "eventId": "56441312",
+          "kind": "goal",
+          "minute": 25,
+          "player": "Eliezer Mayenda",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56441312",
+          "teamId": "169",
+          "text": "Goal! Rennes 1, Monaco 0. Eliezer Mayenda (Rennes) right footed shot from the right side of the six yard box to the bottom right corner. Assisted by Aboubakar Nagida with a cross."
+        },
+        {
+          "eventId": "56441528",
+          "kind": "goal",
+          "minute": 29,
+          "player": "Folarin Balogun",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56441528",
+          "teamId": "174",
+          "text": "Goal! Rennes 1, Monaco 1. Folarin Balogun (Monaco) right footed shot from the right side of the box to the bottom left corner. Assisted by Matthis Abline with a through ball following a fast break."
+        }
+      ],
+      "gameKey": "soccer-france:401876369",
+      "league": "fra.1",
+      "live": true,
+      "minute": 33,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
+      "scheduledStart": "2026-12-13T16:15Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876369",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "174",
+          "name": "AS Monaco",
+          "score": 1
+        },
+        "home": {
+          "id": "169",
+          "name": "Stade Rennais",
+          "score": 1
+        }
+      }
+    },
+    "soccer-france:401876372": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401876372",
       "events": [
@@ -587,13 +687,13 @@
       ],
       "gameKey": "soccer-france:401876372",
       "league": "fra.1",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
       "scheduledStart": "2026-12-13T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/summary?event=401876372",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "166",
@@ -608,7 +708,7 @@
       }
     },
     "soccer-germany:401884706": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401884706",
       "events": [
@@ -655,22 +755,121 @@
           "sourceEventId": "56436958",
           "teamId": "2950",
           "text": "Substitution, Mainz. Sheraldo Becker replaces Ransford Königsdörffer."
+        },
+        {
+          "eventId": "56438510",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Igor Matanovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56438510",
+          "teamId": "126",
+          "text": "Substitution, Freiburg. Keisuke Goto replaces Igor Matanovic."
+        },
+        {
+          "eventId": "56438614",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Silvan Widmer",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56438614",
+          "teamId": "2950",
+          "text": "Substitution, Mainz. Phillipp Mwene replaces Silvan Widmer."
+        },
+        {
+          "eventId": "56438616",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Danny da Costa",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56438616",
+          "teamId": "2950",
+          "text": "Substitution, Mainz. Paul Nebel replaces Danny da Costa."
+        },
+        {
+          "eventId": "56438981",
+          "kind": "goal",
+          "minute": 79,
+          "player": "Niklas Beste",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56438981",
+          "teamId": "126",
+          "text": "Goal! Mainz 1, Freiburg 3. Niklas Beste (Freiburg) from a free kick with a left footed shot to the bottom left corner."
+        },
+        {
+          "eventId": "56439114",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Kaishu Sano because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56439114",
+          "teamId": "2950",
+          "text": "Substitution, Mainz. Lee Jae-Sung replaces Kaishu Sano because of an injury."
+        },
+        {
+          "eventId": "56439234",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Phillip Tietz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56439234",
+          "teamId": "2950",
+          "text": "Substitution, Mainz. Benedict Hollerbach replaces Phillip Tietz."
+        },
+        {
+          "eventId": "56439235",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Lucas Höler",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56439235",
+          "teamId": "126",
+          "text": "Substitution, Freiburg. Vincenzo Grifo replaces Lucas Höler."
+        },
+        {
+          "eventId": "56439236",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Lukas Kübler",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56439236",
+          "teamId": "126",
+          "text": "Substitution, Freiburg. Max Rosenfelder replaces Lukas Kübler."
+        },
+        {
+          "eventId": "56439396",
+          "kind": "goal",
+          "minute": 86,
+          "player": "Yuito Suzuki",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56439396",
+          "teamId": "126",
+          "text": "Goal! Mainz 1, Freiburg 4. Yuito Suzuki (Freiburg) right footed shot from the centre of the box to the centre of the goal. Assisted by Vincenzo Grifo."
         }
       ],
       "gameKey": "soccer-germany:401884706",
       "league": "ger.1",
-      "live": true,
-      "minute": 61,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
       "scheduledStart": "2026-12-13T14:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884706",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "126",
           "name": "SC Freiburg",
-          "score": 2
+          "score": 4
         },
         "home": {
           "id": "2950",
@@ -679,8 +878,35 @@
         }
       }
     },
-    "soccer-italy:401874766": {
+    "soccer-germany:401884707": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401884707",
+      "events": [],
+      "gameKey": "soccer-germany:401884707",
+      "league": "ger.1",
+      "live": true,
+      "minute": 18,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
+      "scheduledStart": "2026-12-13T16:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884707",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "132",
+          "name": "Bayern Munich",
+          "score": 0
+        },
+        "home": {
+          "id": "7911",
+          "name": "TSG Hoffenheim",
+          "score": 0
+        }
+      }
+    },
+    "soccer-italy:401874766": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401874766",
       "events": [
@@ -863,13 +1089,13 @@
       ],
       "gameKey": "soccer-italy:401874766",
       "league": "ita.1",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
       "scheduledStart": "2026-12-13T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874766",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "239",
@@ -898,17 +1124,61 @@
           "sourceEventId": "56434581",
           "teamId": "90",
           "text": "Goal! Deportivo de A Coruña 1, Athletic Club 0. Bil Nsongo (Deportivo de A Coruña) right footed shot from outside the box to the bottom left corner. Assisted by Miguel Loureiro."
+        },
+        {
+          "eventId": "56441199",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Aitor Paredes",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56441199",
+          "teamId": "93",
+          "text": "Substitution, Athletic Club. Peio Canales replaces Aitor Paredes."
+        },
+        {
+          "eventId": "56441200",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Beñat Prados",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56441200",
+          "teamId": "93",
+          "text": "Substitution, Athletic Club. Alejandro Rego replaces Beñat Prados."
+        },
+        {
+          "eventId": "56441202",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Jesús Areso",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56441202",
+          "teamId": "93",
+          "text": "Substitution, Athletic Club. Robert Navarro replaces Jesús Areso."
+        },
+        {
+          "eventId": "56441511",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Marc Casadó",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56441511",
+          "teamId": "90",
+          "text": "Substitution, Deportivo de A Coruña. Luismi Cruz replaces Marc Casadó."
         }
       ],
       "gameKey": "soccer-spain:401882774",
       "league": "esp.1",
       "live": true,
-      "minute": 33,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
+      "minute": 73,
+      "observedAt": "2026-12-13T16:48:25.229307Z",
       "scheduledStart": "2026-12-13T15:15Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882774",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "93",
@@ -921,200 +1191,7 @@
           "score": 1
         }
       }
-    },
-    "soccer-spain:401882776": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401882776",
-      "events": [
-        {
-          "eventId": "56418062",
-          "kind": "goal",
-          "minute": 18,
-          "player": "Copete",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56418062",
-          "teamId": "1068",
-          "text": "Own Goal by Copete, Valencia. Atletico Madrid 1, Valencia 0."
-        },
-        {
-          "eventId": "56418668",
-          "kind": "goal",
-          "minute": 29,
-          "player": "Umar Sadiq",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56418668",
-          "teamId": "94",
-          "text": "Goal! Atletico Madrid 1, Valencia 1. Umar Sadiq (Valencia) right footed shot from the right side of the box to the bottom right corner. Assisted by Luis Rioja with a through ball following a fast break."
-        },
-        {
-          "eventId": "56418988",
-          "kind": "goal",
-          "minute": 34,
-          "player": "Alejandro Grimaldo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56418988",
-          "teamId": "1068",
-          "text": "Goal! Atletico Madrid 2, Valencia 1. Alejandro Grimaldo (Atletico Madrid) from a free kick with a left footed shot to the top left corner."
-        },
-        {
-          "eventId": "56419595",
-          "kind": "goal",
-          "minute": 44,
-          "player": "Arnaut Danjuma",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56419595",
-          "teamId": "94",
-          "text": "Goal! Atletico Madrid 2, Valencia 2. Arnaut Danjuma (Valencia) right footed shot from very close range to the top left corner following a set piece situation."
-        },
-        {
-          "eventId": "56423194",
-          "kind": "substitution",
-          "minute": 54,
-          "player": "Marcos Llorente",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56423194",
-          "teamId": "1068",
-          "text": "Substitution, Atletico Madrid. Arnau Ortiz replaces Marcos Llorente."
-        },
-        {
-          "eventId": "56423409",
-          "kind": "substitution",
-          "minute": 55,
-          "player": "Cristian Romero",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56423409",
-          "teamId": "1068",
-          "text": "Substitution, Atletico Madrid. Robin Le Normand replaces Cristian Romero."
-        },
-        {
-          "eventId": "56423410",
-          "kind": "substitution",
-          "minute": 55,
-          "player": "Giuliano Simeone",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56423410",
-          "teamId": "1068",
-          "text": "Substitution, Atletico Madrid. Marc Pubill replaces Giuliano Simeone."
-        },
-        {
-          "eventId": "56424785",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Koke",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56424785",
-          "teamId": "1068",
-          "text": "Substitution, Atletico Madrid. Rodrigo Mendoza replaces Koke."
-        },
-        {
-          "eventId": "56424786",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Javi Guerra",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56424786",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Pepelu replaces Javi Guerra."
-        },
-        {
-          "eventId": "56424787",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Umar Sadiq",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56424787",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Hugo Duro replaces Umar Sadiq."
-        },
-        {
-          "eventId": "56426474",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Filip Ugrinic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56426474",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Aaron Mayol replaces Filip Ugrinic."
-        },
-        {
-          "eventId": "56426475",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Pablo Barrios",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56426475",
-          "teamId": "1068",
-          "text": "Substitution, Atletico Madrid. Morten Hjulmand replaces Pablo Barrios."
-        },
-        {
-          "eventId": "56426476",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Luis Rioja",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56426476",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Pablo Maffeo replaces Luis Rioja."
-        },
-        {
-          "eventId": "56428219",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Arnaut Danjuma",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56428219",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Dani Raba replaces Arnaut Danjuma."
-        },
-        {
-          "eventId": "56428541",
-          "kind": "red-card",
-          "minute": 87,
-          "player": "Hugo Duro",
-          "playerId": "267477",
-          "reason": "unspecified",
-          "sourceEventId": "56428541",
-          "teamId": "94",
-          "text": "Hugo Duro (Valencia) is shown the red card."
-        }
-      ],
-      "gameKey": "soccer-spain:401882776",
-      "league": "esp.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-13T15:49:42.479677Z",
-      "scheduledStart": "2026-12-13T13:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882776",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "94",
-          "name": "Valencia",
-          "score": 2
-        },
-        "home": {
-          "id": "1068",
-          "name": "Atlético Madrid",
-          "score": 2
-        }
-      }
     }
   },
-  "generatedAt": "2026-12-13T15:49:42.479677Z"
+  "generatedAt": "2026-12-13T16:48:25.229307Z"
 }
