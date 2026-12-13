@@ -15,6 +15,7 @@ def evaluate(data):
     providers=Counter(o.get("provider","unknown") for o in observations)
     conflicts=sum(len(g.get("conflicts") or []) for g in games if isinstance(g,dict))
     eligible=sum(o.get("modelEligible") is True for o in observations)
+    verification_scopes=Counter(o.get("verificationScope","legacy-unconfirmed") for o in observations)
     # Coverage is descriptive only: historical observations are not lineups.
     nba_coverage=[]
     for game in games:
@@ -34,6 +35,8 @@ def evaluate(data):
     ready=False
     return {"schemaVersion":1,"games":len(games),"linkedObservations":len(observations),
             "kinds":dict(kinds),"providers":dict(providers),
+            "verificationScopes":dict(verification_scopes),
+            "singleSourceHistoryObservations":verification_scopes.get("single-source-identity-reconciled-history",0),
             "unresolvedConflicts":conflicts,"modelEligibleObservations":eligible,
             "nbaNonfinalGames":len(nba_coverage),
             "nbaGamesWithBothOpponentsCovered":sum(x["bothOpponentsCovered"] for x in nba_coverage),
