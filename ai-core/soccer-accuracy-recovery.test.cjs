@@ -33,3 +33,9 @@ test('frozen candidate cannot use matches captured before freeze or promote auto
  const later=R.prospective([...training,stale,...next],null,prior,now+10000)[key];
  assert.equal(later.candidate,first[key].candidate);assert.equal(later.holdoutIds.length,50);assert.ok(!later.holdoutIds.includes('stale'));assert.equal(later.promotion,false);assert.equal(later.state,'eligible-for-review');
 });
+
+test('draw reliability distinguishes missed draw calls from probability bias and excludes invalid rows',()=>{
+ const rows=[{actual:'draw',prob:{home:.45,away:.25,draw:.30}},{actual:'home',prob:{home:.6,away:.2,draw:.2}},{actual:'draw',prob:{home:.5,away:.5,draw:.5}}];
+ const q=R.drawReliability(rows);assert.equal(q.n,2);assert.equal(q.meanForecast,.25);assert.equal(q.observedRate,.5);assert.equal(q.bias,-.25);assert.equal(q.drawRecall,0);assert.equal(q.drawPrecision,null);assert.ok(Math.abs(q.brier-.265)<1e-12);
+ const d=R.drawCalibration(rows);assert.equal(d.state,'insufficient-training');assert.equal(d.promotion,false);
+});
