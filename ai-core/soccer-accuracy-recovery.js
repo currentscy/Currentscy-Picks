@@ -70,12 +70,31 @@ function prospective(rs,context,prior,now){
  }
  return profiles
 }
+// Reliability diagnostics use frozen three-way forecasts, never realized goals as a feature.
+function drawReliability(rs,get=r=>r.prob){
+ const bins=Array.from({length:10},(_,i)=>({lower:i/10,upper:(i+1)/10,n:0,expected:0,actual:0}));
+ let n=0,expected=0,actual=0,loss=0,called=0,correct=0;
+ for(const r of rs){const p=get(r);if(!valid(p))continue;const y=Number(r.actual==='draw'),b=bins[Math.min(9,Math.floor(p.draw*10))];n++;expected+=p.draw;actual+=y;loss+=(p.draw-y)**2;b.n++;b.expected+=p.draw;b.actual+=y;called+=Number(pick(p)==='draw');correct+=Number(y&&pick(p)==='draw')}
+ return {n,meanForecast:n?expected/n:null,observedRate:n?actual/n:null,bias:n?(expected-actual)/n:null,brier:n?loss/n:null,drawCalls:called,drawPrecision:called?correct/called:null,drawRecall:actual?correct/actual:null,bins:bins.filter(b=>b.n).map(b=>({...b,meanForecast:b.expected/b.n,observedRate:b.actual/b.n}))};
+}
+function drawCalibration(rs){
+ const eligible=rs.filter(r=>valid(r.prob)).sort((a,b)=>a.at-b.at||String(a.id).localeCompare(String(b.id)));
+ const train=eligible.slice(0,100),ready=train.length===100?Math.max(...train.map(r=>r.settled)):Infinity;
+ const hold=eligible.filter(r=>r.at>ready&&r.kick>ready).slice(0,50);
+ const adjust=(p,m)=>normalize({...p,draw:p.draw*m});
+ const baseline=drawReliability(eligible);
+ if(train.length<100||train.filter(r=>r.actual==='draw').length<10)return {state:'insufficient-training',baseline,train:train.length,holdout:hold.length,promotion:false};
+ const trials=[.7,.85,1,1.15,1.3,1.5,1.8].map(m=>({m,loss:drawReliability(train,r=>adjust(r.prob,m)).brier})).sort((a,b)=>a.loss-b.loss||Math.abs(a.m-1)-Math.abs(b.m-1));
+ const m=trials[0].m,b=metrics(hold,r=>r.prob),c=metrics(hold,r=>adjust(r.prob,m)),db=drawReliability(hold),dc=drawReliability(hold,r=>adjust(r.prob,m));
+ const pass=hold.length===50&&b.draws>=5&&dc.brier<db.brier&&c.brier<=b.brier&&c.logloss<=b.logloss&&c.hits>=b.hits&&c.drawHits>=b.drawHits;
+ return {state:hold.length<50?'awaiting-chronological-holdout':pass?'retrospective-review-only':'holdout-failed',baseline,multiplier:m,train:train.length,trainingReadyAt:new Date(ready).toISOString(),holdout:hold.length,holdoutBaseline:b,holdoutCandidate:c,holdoutDrawBaseline:db,holdoutDrawCandidate:dc,promotion:false};
+}
 function report(predictions,results,now=Date.now(),context=null,prior=null){
  const rs=rows(predictions,results,now),leagues={},versions={};
  for(const l of [...new Set(rs.map(r=>r.league))]){const a=rs.filter(r=>r.league===l);leagues[l]={...summary(a),comparisons:compare(a,context)}}
  for(const v of [...new Set(rs.map(r=>r.version))]){const a=rs.filter(r=>r.version===v);versions[v]={...summary(a),comparisons:compare(a,context)}}
  // No historical tuning/holdout claims: these archived comparisons are exploratory.
- return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,prospective:prospective(rs,context,prior,now),overall:summary(rs),comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
+ return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,prospective:prospective(rs,context,prior,now),overall:summary(rs),drawCalibration:{overall:drawReliability(rs),byVersion:Object.fromEntries(Object.keys(versions).map(v=>[v,drawCalibration(rs.filter(r=>r.version===v))])),byLeagueVersion:Object.fromEntries([...new Set(rs.map(r=>r.league+'|'+r.version))].map(k=>[k,drawCalibration(rs.filter(r=>r.league+'|'+r.version===k))]))},comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
 }
-const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,prospective,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
+const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,prospective,drawReliability,drawCalibration,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
 })(typeof window!=='undefined'?window:globalThis);
