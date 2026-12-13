@@ -182,6 +182,10 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if not relative.endswith(".json"):return incoming,"replace-non-json"
  try: ours=json.loads(incoming);theirs=json.loads(remote)
  except (ValueError,UnicodeDecodeError):return incoming,"replace-unparsed"
+ if relative=='tennis/lower-tour-shadow.json' and isinstance(ours,dict) and isinstance(theirs,dict):
+  latest=theirs if latest_time(theirs) and (not latest_time(ours) or latest_time(theirs)>latest_time(ours)) else ours
+  forecasts=merge_immutable(theirs.get('forecasts',[]),ours.get('forecasts',[]),('matchId',))
+  return (json.dumps({**latest,'forecasts':forecasts},separators=(',',':'),ensure_ascii=False)+'\n').encode(),'merged-lower-tour-shadow'
  if relative=='stabilization/coverage.json' and isinstance(ours,dict) and isinstance(theirs,dict):
   checks=dict(theirs.get('checks',{}))
   for key,item in ours.get('checks',{}).items():
