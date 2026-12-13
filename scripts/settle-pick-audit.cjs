@@ -99,6 +99,22 @@ function target(rows){
  const selected=hold.filter(r=>r.rankScore>=best.t),s=counts(selected),lower=wilson(s.hits,s.graded);
  return {threshold:best.t,target:.9,trainCount:best.n,trainAccuracy:best.accuracy,holdoutCount:s.graded,holdoutHits:s.hits,holdoutAccuracy:s.accuracy,holdoutCoverage:s.graded/hold.length,holdoutLower95:lower,baselineHoldoutAccuracy:baseline.accuracy,eligible:s.graded>=30&&s.accuracy>=.9&&s.accuracy>baseline.accuracy&&lower>=.8,active:false};
 }
+// Keep every archived selection visible, but count each physical matchup only once.
+function dailyAudit(predictions,results,day,now=Date.now()){
+ const resultById=new Map(),conflicts=new Set();
+ for(const r of results||[]){if(!r?.id)continue;const old=resultById.get(r.id);if(old&&(old.status!==r.status||String(old.actualOutcome??old.actualWinnerId??'')!==String(r.actualOutcome??r.actualWinnerId??'')))conflicts.add(r.id);else if(!old)resultById.set(r.id,r);}
+ const scopes={},valid=p=>p?.id&&p.scope&&p.gameId&&finite(stamp(p.kickoff))&&finite(stamp(p.capturedAt))&&stamp(p.capturedAt)<stamp(p.kickoff)&&stamp(p.capturedAt)<=now&&A.dateKey(p.kickoff)===day;
+ const status=p=>{const r=resultById.get(p.id);if(conflicts.has(p.id))return 'conflict';if(r&&finite(stamp(r.observedAt))&&stamp(r.observedAt)>=stamp(p.kickoff)&&stamp(r.observedAt)<=now&&['hit','miss','void'].includes(r.status))return r.status;return stamp(p.kickoff)>now?'scheduled':'unresolved';};
+ const counts=()=>({records:0,hit:0,miss:0,void:0,scheduled:0,unresolved:0,conflict:0});
+ const add=(x,s)=>{x.records++;x[s]++};
+ const seen=new Set(),ordered=(predictions||[]).filter(valid).sort((a,b)=>stamp(a.capturedAt)-stamp(b.capturedAt)||String(a.id).localeCompare(String(b.id)));
+ for(const p of ordered){if(seen.has(p.id))continue;seen.add(p.id);const x=scopes[p.scope]??={kinds:{},firstMatchups:counts(),fixtures:[],_seen:new Set()};const s=status(p);add(x.kinds[p.kind]??=counts(),s);
+  if(p.kind!=='matchup')continue;const key=(p.sourcePath||p.scope)+'|'+p.gameId;if(x._seen.has(key))continue;x._seen.add(key);add(x.firstMatchups,s);
+  const r=resultById.get(p.id);x.fixtures.push({gameId:p.gameId,sourcePath:p.sourcePath||null,kickoff:p.kickoff,predictionId:p.id,pick:p.winner,status:s,actualWinnerId:['hit','miss'].includes(s)?r.actualWinnerId??null:null});
+ }
+ for(const x of Object.values(scopes)){delete x._seen;for(const b of [...Object.values(x.kinds),x.firstMatchups]){b.graded=b.hit+b.miss;b.accuracy=b.graded?b.hit/b.graded:null;}x.fixtures.sort((a,b)=>stamp(a.kickoff)-stamp(b.kickoff));}
+ return {day,generatedAt:new Date(now).toISOString(),scope:'archived pregame predictions; not a complete external schedule audit',scopes};
+}
 function report(predictions,results,now=Date.now()){
  const by=new Map(results.map(r=>[r.id,r])),scopes={};
  for(const p of predictions){const r=by.get(p.id),x={...p,status:r?.status||'pending',actual:r?.actual||null,review:r?.review||null,actualWinnerId:r?.actualWinnerId||null,actualOutcome:r?.actualOutcome||null};(scopes[p.scope]||=[]).push(x)}
@@ -111,7 +127,7 @@ function report(predictions,results,now=Date.now()){
   const upsetRows=rows.filter(r=>r.kind==='upset');
   out[scope]={top:counts(top),matchup:counts(matchup),upsets:counts(upsetRows),recentUpsets:upsetRows.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)).slice(0,20),...(scope==='nfl'?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows)}:{}),...(scope.startsWith('soccer:')?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows),exactScore:{graded:exact.length,hits:exact.filter(r=>r.sides.every(x=>r.projected[x.id]===r.actual[x.id])).length},drawMisses:top.filter(r=>r.status==='miss'&&r.actualOutcome==='draw').length}:{}),factors:[...signals.values()].map(s=>({...s,accuracy:s.correct/s.n})).sort((a,b)=>b.n-a.n||b.accuracy-a.accuracy),target:target(top),recent:rows.filter(r=>r.kind==='top'||r.kind==='matchup').sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)||Number(b.kind==='top')-Number(a.kind==='top')).slice(0,100).map(({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion})=>({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion}))};
  }
- return {schemaVersion:1,generatedAt:new Date(now).toISOString(),scopes:out,targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; no hindsight predictions or automatic model promotion.'}
+ return {schemaVersion:1,generatedAt:new Date(now).toISOString(),scopes:out,daily:[A.dateKey(now),A.dateKey(now-86400000)].map(day=>dailyAudit(predictions,results,day,now)),targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; no hindsight predictions or automatic model promotion.'}
 }
 async function json(url){const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
 async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
@@ -137,4 +153,4 @@ async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
  A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={finalFrom,makeReview,report,target,soccerRegulationProof};
+module.exports={finalFrom,makeReview,report,dailyAudit,target,soccerRegulationProof};
