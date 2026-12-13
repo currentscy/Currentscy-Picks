@@ -130,3 +130,13 @@ test('multiple WR depth starters have unique observed target usage labels withou
 test('matchup allows unders without changing standalone overs and rejects questionable players',()=>{const a=team('A',[athlete('w','WR',{recYds:45,receptions:4,targets:8})]),chart=depth('WR',['w']),input={now:NOW,fixtures:[event],teams:new Map([['A',a],['B',quiet]]),personnel:{[event.id]:{teams:[entry('A',chart),entry('B',[])]}},linesFor:p=>p.metric==='recYds'?[60]:[]};assert.ok(candidates({...input,matchupOnly:true}).pool.some(p=>p.direction==='under'&&p.threshold===60));assert.ok(candidates(input).pool.every(p=>p.direction!=='under'));assert.equal(candidates({...input,matchupOnly:true,personnel:{[event.id]:{teams:[entry('A',chart,[{id:'w',name:'Player w',status:'Questionable'}]),entry('B',[])]}}}).pool.length,0)});
 
 test('standalone NFL ranking applies only exact fresh canonical tactical residual',()=>{const M=require('./nfl-player-picks.js'),now=Date.parse('2026-12-10T18:00:00Z'),p={gameId:'g',date:'2026-12-10T23:00:00Z',playerId:'p',teamId:'1',opponentId:'2',metric:'recYds',threshold:50,score:.8};const b={id:'b',schemaVersion:1,sport:'nfl',personnelVerified:true,gameId:'g',kickoff:p.date,awayId:'1',homeId:'2',capturedAt:'2026-12-10T17:50:00Z',legs:[{playerId:'p',teamId:'1',metric:'recYds',line:50,direction:'over',context:{projectedMean:60,unifiedTactical:{policy:'nfl-unified-overlap-v1',baselineMean:50,combinedMean:60}}}]};assert.ok(Math.abs(M.sharedTacticalRank(p,[b],now).score-.82)<1e-9);assert.equal(M.sharedTacticalRank({...p,threshold:51},[b],now).score,.8);assert.equal(M.sharedTacticalRank(p,[{...b,capturedAt:'2026-12-10T14:00:00Z'}],now).score,.8);assert.equal(M.sharedTacticalRank({...p,questionableThisWeek:true},[b],now).score,.8);});
+
+
+test('passing volume survives machine-key aliases and displayed C/ATT; invalid pair is not a zero',()=>{
+ const make=(key,label,value)=>({boxscore:{players:[{team:{id:'A'},statistics:[{name:'passing',keys:[key,'passingYards'],labels:[label,'YDS'],athletes:[{athlete:{id:'q',displayName:'Q',position:{abbreviation:'QB'}},stats:[value,'245']}]}]}]}),stat=(k,l,v)=>parseBox(make(k,l,v))[0].players[0].stats;
+ assert.deepEqual(stat('completions/passingAttempts','C/ATT','22/32'),{passCmp:22,passAtt:32,passYds:245});
+ assert.deepEqual(stat('unrecognizedMachineKey','C/ATT','22-32'),{passCmp:22,passAtt:32,passYds:245});
+ assert.deepEqual(stat('completionsPassingAttempts','',' 22 / 32 '),{passCmp:22,passAtt:32,passYds:245});
+ assert.deepEqual(stat('completionsPassingAttempts','C/ATT','33/32'),{passYds:245});
+ assert.deepEqual(stat('completionsPassingAttempts','C/ATT','—'),{passYds:245});
+});
