@@ -18,3 +18,13 @@ test('empty late scoreboard never erases retained same-day finals',()=>{
  const x=A.report([base],[f],[],{atp:{dailyOK:true,dailySourceEvents:0,dailyNormalized:0}},now).tours.atp;
  assert.equal(x.sourceState,'empty_daily_feed_retained_history');assert.equal(x.discovered,1);assert.equal(x.miss,1);
 });
+
+test('discovery audit counts feeds separately, deduplicates exact pairings and retains earlier observations',()=>{
+ const t='2026-12-12T20:00Z',x={id:'live:1',start:t,playerNames:['Aoi Ito','Yuka Naito'],tour:'ITF',modelEligible:false},y={...x,id:'KX1',playerNames:['Yuka Naito','Aoi Ito']};
+ const s={liveTennis:{observedAt:'2026-12-12T19:00Z',matches:[x]},kalshi:{observedAt:'2026-12-12T19:00Z',matches:[y,{...x,id:'tomorrow',start:'2026-12-13T20:00Z'}]}};
+ const r=A.report([base],[f],[],{},now,s);
+ assert.equal(r.discoveryCoverage.sourceRows,2);assert.equal(r.discoveryCoverage.distinctExactNamePairs,1);assert.equal(r.discoveryCoverage.discoveryOnlyPairs,1);assert.equal(r.discoveryCoverage.verifiedFinals,null);assert.equal(r.tours.atp.graded,1);
+ const next=A.report([],[],[],{},now+1000,{liveTennis:{observedAt:new Date(now).toISOString(),matches:[]}},r);
+ assert.equal(next.discoveryCoverage.sourceRows,2);assert.equal(next.discoveryCoverage.distinctExactNamePairs,1);
+ assert.equal(A.report([],[],[],{},now+86400000,null,r).discoveryCoverage.sourceRows,0);
+});
