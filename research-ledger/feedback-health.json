@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-13T02:21:37.285479+00:00",
+  "asOf": "2026-12-13T04:04:41.348517+00:00",
   "pipeline": {
     "stage1Events": 186,
     "stage2Games": 186,
@@ -10,13 +10,59 @@
     "unifiedEventHistory": 2076,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 361,
-    "ESPNFinalOutcomes": 304,
-    "stage3Scored": 304,
-    "stage4Scored": 304
+    "ESPNFinalOutcomes": 313,
+    "stage3Scored": 313,
+    "stage4Scored": 313
   },
   "verification": {
     "sameProviderGamesCompared": 139,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "nba:401910091",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892913",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892914",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892915",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892916",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892917",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910092",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910093",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401892918",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
