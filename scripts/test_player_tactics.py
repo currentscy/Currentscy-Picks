@@ -18,6 +18,26 @@ class TestTactics(unittest.TestCase):
  def test_defender_events_are_not_assignments(self):
     row=dict(defteam='DET',pass_attempt='1',receiver_player_id='r',pass_defense_1_player_id='d',pass_defense_2_player_id='d')
     self.assertEqual(M.defensive_events([row],{'r':('1','Receiver'),'d':('2','Defender')},'DET')['1'][0]['events'],1)
+
+class TestPriorCoverageLineage(unittest.TestCase):
+ def test_prior_scheme_requires_verified_lineage_same_team_and_coach(self):
+    own=[];defense=[];chart={};ids={'q':('1','QB'),'r':('2','Receiver')}
+    for g in range(4):
+        for i in range(20):
+            row=dict(game_id='o'+str(g),game_date='2025-10-01',season='2025',season_type='REG',play_id=str(i),play_type='pass',pass_attempt='1',qb_dropback='1',passer_player_id='q',receiver_player_id='r',complete_pass='1',passing_yards='4' if i<10 else '12',posteam='BAL',defteam='CLE',home_team='BAL',home_coach='Coach')
+            own.append(row);chart[(row['game_id'],float(i))]={'defense_coverage_type':'COVER_1' if i<10 else 'COVER_3'}
+            d=dict(row,game_id='d'+str(g),posteam='PIT',defteam='DEN');defense.append(d);chart[(d['game_id'],float(i))]={'defense_coverage_type':'COVER_1' if i<15 else 'COVER_3'}
+    side={'team':'BAL','coach':'Coach'};opp={'coachLineage':{'staffVerified':True,'staff':{'defense':'DC'},'coveragePrior':{'season':2025,'priorTeam':'DEN','coach':'DC'}}}
+    args=(own,defense,chart,ids,2026)
+    signal=M.prior_scheme_signals(*args,side,opp,'2026-12-13T18:00Z')['1']
+    self.assertFalse(signal['currentSeason'])
+    self.assertEqual(signal['sourceSeason'],2025)
+    self.assertEqual(signal['players']['1']['passYds']['baseline'],8)
+    self.assertEqual(signal['players']['1']['passYds']['matchup'],6)
+    self.assertEqual(M.prior_scheme_signals(*args,dict(side,coach='Other'),opp,'2026-12-13T18:00Z'),{})
+    self.assertEqual(M.prior_scheme_signals(*args,side,{'coachLineage':dict(opp['coachLineage'],staffVerified=False)},'2026-12-13T18:00Z'),{})
+    self.assertEqual(M.prior_scheme_signals(*args,side,opp,'2025-09-30T18:00Z'),{})
+
 if __name__=='__main__':unittest.main()
 
 class TestCoachLineage(unittest.TestCase):
