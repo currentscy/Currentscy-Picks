@@ -71,3 +71,20 @@ test('team labels and source player names are escaped',()=>{
  assert.doesNotMatch(html,/<img /);
  assert.match(html,/&lt;img/);
 });
+
+test('history recovery continues past raw scoreboard counts until timelines reconcile',async()=>{
+ const cutoff=Date.now()-86400000;
+ const fixture={id:'target',date:new Date(cutoff).toISOString(),competitors:[{team:{id:'1'}},{team:{id:'2'}}]};
+ const events=Array.from({length:22},(_,i)=>({id:String(i),date:new Date(cutoff-(i+1)*4*86400000).toISOString(),status:{type:{completed:true}},competitions:[{competitors:[{homeAway:'home',team:{id:'1'},score:i<12?'1':'0'},{homeAway:'away',team:{id:'2'},score:'0'}]}]}));
+ const requested=[];
+ const result=await form.fetchMatchHistory('eng.1',fixture,[],async url=>({ok:true,json:async()=>{
+  const day=url.match(/dates=(\d+)/)?.[1];
+  if(day)return {events:events.filter(e=>e.date.slice(0,10).replace(/-/g,'')===day)};
+  requested.push(url);return {keyEvents:[]};
+ }}));
+ assert.equal(result.length,10);
+ assert.equal(new Set(requested).size,22);
+ assert.equal(requested.length,22);
+ assert.ok(result.every(x=>Number(x.eventId)>=12));
+ assert.equal(form.teamTrend(result,'eng.1',fixture.date,'1').games,10);
+});
