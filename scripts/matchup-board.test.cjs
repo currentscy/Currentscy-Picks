@@ -421,3 +421,11 @@ test('revised boards preserve independent player feedback and original leg obser
  const future={...result(a,['p']),legs:[{...result(a,['p']).legs[0],observedAt:'2026-12-08T00:00:00Z'}]};
  assert.equal(A.coverageTrialReport([a],[future],now,field).groups['priced|recYds'].graded,0);
 });
+
+
+test('historical scheme evidence is bounded and cannot imply current assignments',()=>{
+ const p={schemeMatchupSignal:{currentSeason:false,source:'historical charted coverage with verified coordinator lineage',offenseHeadCoach:'HC',opponentCoordinator:'DC',opponentPriorTeam:'DEN'}};
+ assert.equal(P.tacticalSourceWeight(p,'schemeTrial').factor,.35);
+ assert.equal(P.tacticalSourceWeight({schemeMatchupSignal:{...p.schemeMatchupSignal,opponentCoordinator:null}},'schemeTrial').factor,0);
+ assert.equal(P.tacticalSourceWeight({schemeMatchupSignal:{currentSeason:true}},'schemeTrial').factor,1);
+});
