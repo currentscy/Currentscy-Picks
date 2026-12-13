@@ -1352,6 +1352,21 @@ def coaching_adjustments(rows,chart,part,abbr,opp,coach,lineage,kickoff):
     direct_games=sum(any(p['opp']==opp for p in v) for v in grouped.values())
     return {'schemaVersion':1,'games':len(grouped),'headCoach':coach if present(coach) else None,'reportedDefensiveCoordinator':staff.get('defense'),'staffSource':staff.get('source'),'staffReportedAsOf':staff.get('reportedAsOf'),'attribution':'team under latest observed head coach; coordinator tenure and defensive play-caller not independently verified','baseline':summarize(allplays),'halftime':paired((1,2),(3,4)),'earlyFailureResponse':paired((1,),(2,),True),'halftimeFailureResponse':paired((1,2),(3,4),True),'opponentStyles':{k:{'games':style_games[k],'metrics':summarize(v)} for k,v in by_style.items() if style_games[k]>=3},'directOpponent':{'games':direct_games,'metrics':summarize(direct)} if direct_games else None,'scope':'Observed score/down/distance matched unit changes; failures defined by initial offensive EPA/play > 0.15; no causal coach effect or exact game plan claim'}
 
+def prior_scheme_signals(own_rows,defense_rows,oldchart,ids,season,own_side,defense_side,kickoff):
+    """Historical prior only: same team/head coach, documented opponent coordinator lineage."""
+    own_coach=own_side.get('coach');own_team=own_side.get('team')
+    lineage=defense_side.get('coachLineage') or {};prior=lineage.get('coveragePrior') or {};staff=lineage.get('staff') or {}
+    if not present(own_coach) or not own_team or not lineage.get('staffVerified') or not prior.get('priorTeam') or not prior.get('coach') or prior.get('coach')!=staff.get('defense') or prior.get('season')!=season-1 or not oldchart:return {}
+    bound=str(kickoff or '')[:10]
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',bound):return {}
+    def unique(rows):
+        counts=Counter((r.get('game_id'),num(r.get('play_id'))) for r in rows)
+        return [r for r in rows if r.get('game_id') and num(r.get('play_id')) is not None and counts[(r.get('game_id'),num(r.get('play_id')))]==1 and str(r.get('season'))==str(season-1) and r.get('season_type')=='REG' and re.fullmatch(r'\d{4}-\d{2}-\d{2}',str(r.get('game_date') or '')) and r['game_date']<bound and valid(r)]
+    own=unique([r for r in own_rows if team(r.get('posteam'))==own_team and coach_name(r,own_team)==own_coach])
+    defense=unique([r for r in defense_rows if team(r.get('defteam'))==prior['priorTeam']])
+    signals=scheme_signals(scheme_plays(own,oldchart,ids),scheme_plays(defense,oldchart,ids))
+    return {qb:{**q,'sourceSeason':season-1,'currentSeason':False,'source':'historical charted coverage with verified coordinator lineage','offenseHeadCoach':own_coach,'opponentCoordinator':prior['coach'],'opponentPriorTeam':prior['priorTeam']} for qb,q in signals.items()}
+
 def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,season,snaps=(),rushing=(),ngs=(),scheme_export=None,receiving=(),prior_ftn=(),full_routes=None):
     ids=identities(players);chart=join(ftn,'nflverse_game_id','nflverse_play_id');part=join(participation,'nflverse_game_id','play_id');oldchart=join(old_part,'nflverse_game_id','play_id')
     raw=defaultdict(list)
@@ -1376,9 +1391,10 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
         if not any((num(x.get('game_seconds_remaining'))==0 and (num(x.get('qtr')) or 0)>=4) or re.search(r'\bEND GAME\b',str(x.get('desc') or ''),re.I) for x in plays):continue
         for ab in (team(r.get('away_team')),team(r.get('home_team'))):
             if ab:season_by_team[ab].add(gid)
-    oldby=defaultdict(list)
+    oldby=defaultdict(list);oldoff=defaultdict(list)
     for r in old_pbp:
-        if valid(r):oldby[team(r.get('defteam'))].append(r)
+        if valid(r):
+            oldby[team(r.get('defteam'))].append(r);oldoff[team(r.get('posteam'))].append(r)
     prior_scheme=scheme_plays([r for r in old_pbp if str(r.get('season'))==str(season-1) and r.get('season_type')=='REG'],oldchart,ids) if oldchart else []
     historical_roles=historical_te_roles(old_pbp,oldchart,ids,season)
     prior_ftn_chart=join(prior_ftn,'nflverse_game_id','nflverse_play_id')
@@ -1454,7 +1470,11 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['qbMatchupSignals']=compact_qb_signals(qb_work[side],defense_work[other])
             out[side]['pocketMatchupSignals']=compact_pocket_signals(pocket_own[side],pocket_against[other],pocket_stats)
             out[side]['runMatchupSignals']=compact_run_signals(run_own[side],run_against[other])
-            out[side]['coverageSchemeSignals']=scheme_signals(scheme_own[side],scheme_against[other])
+            current=scheme_signals(scheme_own[side],scheme_against[other])
+            prior_team=(out[other].get('coachLineage',{}).get('coveragePrior') or {}).get('priorTeam')
+            historical=prior_scheme_signals(oldoff[out[side]['team']],oldby[prior_team],oldchart,ids,season,out[side],out[other],f.get('kickoff')) if prior_team else {}
+            # Current charting wins per QB; never merge past and present cells as one sample.
+            out[side]['coverageSchemeSignals']={**historical,**{qb:{**q,'sourceSeason':season,'currentSeason':True,'source':'current-season charted coverage'} for qb,q in current.items()}}
             out[side]['targetAreaSignals']=target_area_signals(area_own[side],area_against[other])
             out[side]['situationalMatchupSignals']=situation_signals(situation_own[side],situation_against[other])
         result[f['id']]=out
