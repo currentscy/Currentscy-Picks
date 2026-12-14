@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T22:32:21.377Z",
+  "generatedAt": "2026-12-14T00:21:33.519Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 23,
@@ -13,7 +13,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 429,
-      "graded": 138,
+      "graded": 149,
       "effectiveArchivedLegs": 904,
       "effectiveArchivedGames": 42,
       "verifiedLaterFeedback": true
@@ -23,7 +23,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 254,
-      "graded": 100,
+      "graded": 111,
       "effectiveArchivedLegs": 284,
       "effectiveArchivedGames": 26,
       "verifiedLaterFeedback": true
@@ -33,7 +33,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 63,
-      "graded": 23,
+      "graded": 24,
       "effectiveArchivedLegs": 65,
       "effectiveArchivedGames": 25,
       "verifiedLaterFeedback": true
@@ -43,7 +43,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 37,
-      "graded": 13,
+      "graded": 15,
       "effectiveArchivedLegs": 94,
       "effectiveArchivedGames": 25,
       "verifiedLaterFeedback": true
@@ -53,7 +53,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 115,
-      "graded": 44,
+      "graded": 46,
       "effectiveArchivedLegs": 227,
       "effectiveArchivedGames": 38,
       "verifiedLaterFeedback": true
@@ -83,7 +83,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 76,
-      "graded": 15,
+      "graded": 17,
       "effectiveArchivedLegs": 78,
       "effectiveArchivedGames": 34,
       "verifiedLaterFeedback": true
@@ -93,7 +93,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 68,
-      "graded": 28,
+      "graded": 31,
       "effectiveArchivedLegs": 146,
       "effectiveArchivedGames": 27,
       "verifiedLaterFeedback": true
@@ -103,7 +103,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 61,
-      "graded": 24,
+      "graded": 27,
       "effectiveArchivedLegs": 100,
       "effectiveArchivedGames": 27,
       "verifiedLaterFeedback": true
@@ -163,7 +163,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 334,
-      "graded": 21,
+      "graded": 23,
       "effectiveArchivedLegs": 161,
       "effectiveArchivedGames": 24,
       "verifiedLaterFeedback": true
@@ -173,7 +173,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 183,
-      "graded": 83,
+      "graded": 91,
       "effectiveArchivedLegs": 638,
       "effectiveArchivedGames": 26,
       "verifiedLaterFeedback": true
@@ -183,7 +183,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 58,
-      "graded": 27,
+      "graded": 28,
       "effectiveArchivedLegs": 60,
       "effectiveArchivedGames": 22,
       "verifiedLaterFeedback": true
@@ -233,7 +233,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 154,
-      "graded": 85,
+      "graded": 86,
       "effectiveArchivedLegs": 402,
       "effectiveArchivedGames": 28,
       "verifiedLaterFeedback": true
@@ -243,7 +243,7 @@
       "reportAvailable": true,
       "reportApplied": true,
       "eligible": 313,
-      "graded": 142,
+      "graded": 153,
       "effectiveArchivedLegs": 896,
       "effectiveArchivedGames": 28,
       "verifiedLaterFeedback": true
@@ -277,13 +277,14 @@
     }
   },
   "teamCoverage": {
-    "uniqueTeams": 31,
+    "uniqueTeams": 30,
     "expected": 32,
     "missingTeamIds": [
+      "12",
       "17"
     ],
-    "snapshotFixtures": 29,
-    "observedAt": "2026-12-13T17:30:58.237062+00:00",
+    "snapshotFixtures": 16,
+    "observedAt": "2026-12-14T00:21:13.102090+00:00",
     "scope": "rolling tactical fixture snapshot, not all-team browser acceptance"
   },
   "providers": {
@@ -291,12 +292,17 @@
     "currentParticipation": "unavailable",
     "privateDiagnostics": {
       "state": "diagnostic-received",
-      "checkedAt": "2026-12-13T17:30:59.125Z",
+      "checkedAt": "2026-12-14T00:21:14.091Z",
       "providers": {
         "apiSports": {
-          "authorization": "rate-limited",
+          "authorization": "verified",
           "checks": {
             "status": {
+              "state": "verified",
+              "httpStatus": 200,
+              "records": null
+            },
+            "league": {
               "state": "rate-limited",
               "httpStatus": 200,
               "records": null
