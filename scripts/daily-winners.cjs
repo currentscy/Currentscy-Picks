@@ -18,6 +18,7 @@ window.CurrentscySoccerContext=require('../ai-core/soccer-context.js');
 window.CurrentscySoccerRecoveryCore=require('../ai-core/soccer-recovery-core.js');
 window.CurrentscySoccerTactics=require('../ai-core/soccer-tactical-interactions.js');
 window.CurrentscySoccerHybrid=require('../ai-core/soccer-hybrid.js');
+window.CurrentscySoccerDrawRisk=require('../ai-core/soccer-draw-risk.js');
 window.CurrentscyIndividualProductionLearning=require('../ai-core/individual-production-learning.js');
 window.CurrentscyUFCFactors=require('../ai-core/ufc-factor-learning.js');
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
@@ -29,6 +30,7 @@ window.CurrentscyProductionLearning=require('../ai-core/production-learning.js')
 window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soccer-policy.json',null);
 window.CURRENTSCY_SOCCER_HISTORICAL_PRIOR=read('research-ledger/stabilization/soccer-historical-prior.json',null);
 window.CURRENTSCY_SOCCER_HYBRID_POLICY=read('research-ledger/stabilization/soccer-hybrid-policy.json',null);
+window.CURRENTSCY_SOCCER_DRAW_POLICY=read('research-ledger/stabilization/soccer-draw-policy.json',null);
 window.CURRENTSCY_INDIVIDUAL_POLICY=read('research-ledger/stabilization/individual-policy.json',null);
 const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters||[],careers:(()=>{const j=read('research-ledger/ufc/career.json',{});return (j.fighters||[]).map(f=>({...f,bioObservedAt:j.observedAt||null}))})()};
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
