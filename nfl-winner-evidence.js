@@ -76,8 +76,8 @@ function factorFamilies(rows){
 }
 // The guarded score is the only directional team forecast. Winner ranks
 // express reliability/selection quality, not a second directional estimate.
-function providerQuality(g,e,now){const r=e?.providerEvidence,s=sides(g),at=ts(r?.observedAt);if(r?.version!=='football-hybrid-v4.7'||!s||String(g.id)!==r.gameId||ts(r.kickoff)!==ts(g.date)||r.awayId!==String(s.away.id)||r.homeId!==String(s.home.id)||!finite(at)||at>now||at>=ts(g.date)||now-at>6*3600000)return null;
- if(!['away','home'].every(k=>{const q=r.sides?.[k];return q&&['matchedFinals','conflictingFinals','depthMatched','depthDisputed','rosterMatched'].every(n=>Number.isInteger(q[n])&&q[n]>=0&&q[n]<=100)&&Array.isArray(q.riskyStarterIds)&&q.riskyStarterIds.every(x=>typeof x==='string'&&/^\d{1,12}$/.test(x));}))return null;
+function providerQuality(g,e,now){const r=e?.providerEvidence,s=sides(g),at=ts(r?.observedAt);if(r?.version!=='football-hybrid-v4.7'||!s||String(g.id)!==r.gameId||ts(r.kickoff)!==ts(g.date)||r.awayId!==String(s.away.id)||r.homeId!==String(s.home.id)||!finite(now)||now>=ts(g.date)||!finite(at)||at>now||at>=ts(g.date)||now-at>6*3600000)return null;
+ if(!['away','home'].every(k=>{const q=r.sides?.[k];return q&&['matchedFinals','conflictingFinals','depthMatched','depthDisputed','rosterMatched'].every(n=>Number.isInteger(q[n])&&q[n]>=0&&q[n]<=100)&&Array.isArray(q.riskyStarterIds)&&q.riskyStarterIds.length<=40&&q.riskyStarterIds.every(x=>typeof x==='string'&&/^\d{1,12}$/.test(x));}))return null;
  return r;
 }
 function assessHybrid(g,p,e,now){
@@ -159,5 +159,5 @@ function render(g,p,e){
  if(advancedBody)out+='<details class="tc-subfold"><summary>Advanced efficiency &amp; scheme</summary>'+advancedBody+'<small class="muted">nflverse CC BY 4.0; FTN via nflverse CC BY-SA 4.0 (derived FTN metrics same license); PFR via nflverse. Research evidence, not newly weighted into the score.</small></details>';
  return out
 }
-const api={assessHybrid,factorFamily,factorFamilies,sides,marketFor,liveContracts,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
+const api={providerQuality,assessHybrid,factorFamily,factorFamilies,sides,marketFor,liveContracts,identity,historical,aggregate,seasonPassing,seasonPassingFromGames,valid,compare,factors,assess,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.NFLWinnerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);
