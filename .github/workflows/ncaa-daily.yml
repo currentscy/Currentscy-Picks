@@ -18,6 +18,7 @@ on:
       - 'scripts/ncaa-fbs-opponent-adjusted.py'
       - 'scripts/ncaa-fbs-adaptive-weights.py'
       - 'scripts/ncaa-fbs-evidence-recovery.py'
+      - 'scripts/ncaa-fbs-comprehensive-backtest.py'
       - 'scripts/test_ncaa_cfbd.py'
       - 'scripts/ncaa-official-stats.py'
       - 'scripts/test_ncaa_official_stats.py'
@@ -79,6 +80,8 @@ jobs:
       - run: python scripts/ncaa-fbs-adaptive-weights.py
       - run: python scripts/ncaa-fbs-evidence-recovery.py --self-test
       - run: python scripts/ncaa-fbs-evidence-recovery.py
+      - run: python scripts/ncaa-fbs-comprehensive-backtest.py --self-test
+      - run: python scripts/ncaa-fbs-comprehensive-backtest.py
       - run: node scripts/settle-pick-audit.cjs --ncaa-only
       - run: node scripts/ncaa-daily.cjs
       - run: python scripts/publish-research-ledger.py
