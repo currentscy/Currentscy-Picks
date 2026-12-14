@@ -13,3 +13,9 @@ test('scheme readiness distinguishes missing diagnostics from evaluated insuffic
  const games={a:{playerTactics:{away:side('current_charted'),home:side('historical_lineage',true)}},b:{playerTactics:{away:side('insufficient_qualified_evidence'),home:{}}}};
  assert.deepEqual(R.schemeReadiness(games),{teamSides:4,currentCharted:1,historicalLineage:1,insufficient:1,notReported:1,documentedPriorUnit:1});
 });
+
+test('extend schedule only to uncovered NFL teams, reject past and duplicate fixtures',()=>{
+ const g=(id,a,b,d,extra={})=>({id,date:new Date(now+d*86400000).toISOString(),state:'pre',completed:false,competitors:[{homeAway:'away',team:{id:String(a)}},{homeAway:'home',team:{id:String(b)}}],...extra});
+ const games=[g('a',1,2,1),g('a',1,2,1),g('b',1,2,9),g('c',12,17,9),g('d',3,4,-1),g('e',5,6,10,{completed:true}),g('f',7,8,15),g('g',999,3,3)];
+ const r=R.coveragePlan(games,now);assert.deepEqual(r.games.map(x=>x.id),['a','c']);assert.equal(r.extendedFixtures,1);assert.equal(r.scheduledTeams.length,4);assert.ok(!r.missingTeamIds.includes('12'));assert.ok(!r.missingTeamIds.includes('17'));assert.ok(r.missingTeamIds.includes('3'));
+});
