@@ -16,7 +16,9 @@ function outcomeRows(outcomes,forecasts,now){
  const by=new Map((forecasts||[]).map(f=>[f.forecastId||f.matchId+'|'+f.version,f])),rows=new Map(),bad=new Set();
  for(const o of outcomes||[]){
   const f=by.get(o.forecastId),t=f?.target,at=Date.parse(o.observedAt);
-  if(!t||o.matchId!==f.matchId||o.stamp!==t.stamp||!finite(at)||at<t.stamp||at>now||Date.parse(f.asOf)>=t.stamp||o.exceptional||o.ids?.length!==2||!t.ids?.every(id=>o.ids.includes(id))||!o.ids.includes(o.actualWinner))continue;
+  if(!t||o.exceptional)continue;
+  const verified=/^tennis\/(atp|wta):/.test(f.matchId)?require('../ai-core/tennis.js').settlementMatch({...f,forecastId:o.forecastId},o,now):o.matchId===f.matchId&&o.stamp===t.stamp&&finite(at)&&at>=t.stamp&&at<=now&&finite(Date.parse(f.asOf))&&Date.parse(f.asOf)<t.stamp&&o.ids?.length===2&&new Set(o.ids).size===2&&t.ids?.length===2&&t.ids.every(id=>o.ids.includes(id))&&o.ids.includes(o.actualWinner);
+  if(!verified)continue;
   const r={...t,id:o.matchId,stamp:o.stamp,ids:o.ids,names:o.ids.map(id=>t.names[t.ids.indexOf(id)]),completed:true,exceptional:false,winner:o.ids.indexOf(o.actualWinner),sets:o.actualSets||[[],[]],stats:[{},{}],source:o.source};
   const old=rows.get(r.id);if(old&&old.ids[old.winner]!==r.ids[r.winner])bad.add(r.id);else rows.set(r.id,r);
  }
