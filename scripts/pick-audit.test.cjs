@@ -35,3 +35,10 @@ test('Pacific daily audit counts all immutable prediction records and only the f
  const y=S.dailyAudit(rows,[...r,{...r[0],status:'hit'}],day,now).scopes.tennis;
  assert.equal(y.firstMatchups.conflict,1);assert.equal(y.firstMatchups.graded,0);
 });
+
+test('NFL tactical revisions retain distinct verified adaptive weights without rewriting baseline or duplicating unchanged feedback',()=>{
+ const at=Date.parse(before),t=new Date(at-3600000).toISOString(),f={family:'pass',weight:1.04,feedbackGames:5,feedbackResultAt:t,contribution:.02},q={...p,awayScore:24,homeScore:20,scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',jointRemovalPolicy:'nfl-fixed-family-replay-v1',combined:{away:24,home:20},jointRemovals:[{factors:['pass','run']}],feedbackGeneratedAt:t,factors:[f]}}};
+ const capture=x=>A.nflTacticalCaptures({g1:x},[g],at)[0].id,old={...q,scoreIntegrity:{hybrid:{...q.scoreIntegrity.hybrid,factors:[{...f,weight:1}]}}};
+ assert.notEqual(capture(q),capture(old));assert.equal(capture(q),capture(q));
+ const future={...q,scoreIntegrity:{hybrid:{...q.scoreIntegrity.hybrid,factors:[{...f,feedbackResultAt:date}]}}};assert.equal(capture(future),capture(old));
+});
