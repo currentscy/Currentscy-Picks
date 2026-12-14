@@ -143,7 +143,32 @@ def compact_json_bytes(data):
   elif byte not in (9,10,13,32):out.append(byte)
  return bytes(out)+b"\n"
 
+TENNIS_HISTORY_CACHE={"tennis/history-atp.json","tennis/history-wta.json"}
+TENNIS_SUPPLEMENT_CACHE={"tennis/supplement-atp.json","tennis/supplement-wta.json"}
+def tennis_retention(relative,incoming,remote):
+ # Reject pre-retention writers, even when an old job races with a cleanup.
+ def valid(data):
+  try:
+   v=json.loads(data) if data is not None else {}
+   return v if isinstance(v,dict) else {}
+  except (ValueError,UnicodeDecodeError):return {}
+ ours,theirs=valid(incoming),valid(remote)
+ policy="fixture-and-prediction-proofs-only" if relative in TENNIS_HISTORY_CACHE else "summary-only"
+ options=[v for v in (ours,theirs) if v.get("retention")==policy]
+ v=max(options,key=lambda x:str(x.get('observedAt') or '')) if options else {}
+ if relative in TENNIS_SUPPLEMENT_CACHE:
+  out={k:v.get(k) for k in ("observedAt","linked","processedRows")}
+  out.update(retention=policy,rows=[])
+ else:
+  rows=[x for x in v.get("rows",[]) if isinstance(x,dict) and isinstance(x.get("id"),str) and type(x.get("stamp")) in (int,float)]
+  unique={x["id"]:x for x in rows}
+  upcoming=sorted((x for x in unique.values() if x.get("completed") is False and not x.get("exceptional")),key=lambda x:x["stamp"])[:128]
+  proofs=sorted((x for x in unique.values() if x.get("completed") is True),key=lambda x:-x["stamp"])[:128]
+  out={"observedAt":v.get("observedAt"),"retention":policy,"rows":[{**x,"stats":[{},{}]} for x in upcoming+proofs]}
+ return (json.dumps(out,separators=(",",":"),ensure_ascii=False)+"\n").encode(),"tennis-retention"
+
 def reconcile(relative, incoming: bytes, remote: bytes|None):
+ if relative in TENNIS_HISTORY_CACHE or relative in TENNIS_SUPPLEMENT_CACHE:return tennis_retention(relative,incoming,remote)
  if relative=="stage3/game-index.json":
   # Both NBA and non-NBA writers keep first-seen fixture metadata.
   # Preserve their disjoint fixtures across concurrent ledger publication.
