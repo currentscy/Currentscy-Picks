@@ -58,7 +58,7 @@ test('prospective calibration locks training before independent forecasts and ne
 });
 test('calibration accepts only matching immutable settlements and rejects contradictory outcomes',()=>{
  const C=require('./tennis-calibration-learning.js'),p=forecast(),r={forecastId:p.forecastId,matchId:p.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:'a',observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
- const rows=C.pairs([p,p],[r,r],now);assert.equal(rows.length,1);assert.equal(rows[0].correct,1);assert.equal(C.pairs([p],[r,{...r,actualWinner:'b'}],now).length,0);assert.equal(C.pairs([p],[{...r,stamp:r.stamp+1}],now).length,0);assert.equal(C.pairs([p],[{...r,exceptional:true}],now).length,0);
+ const rows=C.pairs([p,p],[r,r],now);assert.equal(rows.length,1);assert.equal(rows[0].correct,1);assert.equal(C.pairs([p],[r,{...r,actualWinner:'b'}],now).length,0);assert.equal(C.pairs([p],[{...r,stamp:r.stamp-60000}],now).length,1);assert.equal(C.pairs([p],[{...r,stamp:r.stamp-4*day}],now).length,0);assert.equal(C.pairs([{...p,asOf:new Date(r.stamp-30000).toISOString()}],[{...r,stamp:r.stamp-60000}],now).length,0);assert.equal(C.pairs([p],[{...r,exceptional:true}],now).length,0);
  const diag=C.diagnostics(Array.from({length:10},()=>({...rows[0],actual:1,correct:0,winner:0,features:[{label:'Court surface',value:.5,weight:20}]})));assert.equal(diag.alerts[0].factor,'Court surface');assert.equal(diag.factors['Court surface'].wrongDirection,10);
 });
 test('rollback cannot reuse pre-rollback training samples',()=>{
