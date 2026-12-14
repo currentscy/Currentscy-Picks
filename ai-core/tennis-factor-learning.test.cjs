@@ -37,3 +37,10 @@ test('paired checkpoints retain only compact settled proofs, ignore pending fixt
  const conflict=C.pairedEvidence([c],[{...result,winner:1}],prior,now);assert.equal(conflict.results.length,0);assert.deepEqual(conflict.excluded,[c.matchId]);assert.equal(conflict.proofs.length,2);
  const tooRecent=C.pairedEvidence([{...c,stamp:now-day}],[{...result,stamp:now-day}],null,now);assert.equal(tooRecent.results.length,0);
 });
+
+test('pinned challenger resumes holdout using only its original training trial',()=>{
+ const ps=Array.from({length:151},(_,i)=>{const p=forecast(i),features=p.features.map(f=>({...f,value:f.label==='Rest interval'?-1:.98}));return {...p,features,score:T.featureScore(features)}}),rs=ps.map(p=>({forecastId:p.forecastId,matchId:p.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:'a',observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'}));
+ const first=F.report(ps.slice(0,100),rs.slice(0,100),null,now),v=first.profiles.atp;assert.equal(v.state,'hold');assert.equal(v.trainingTrials,F.LABELS.length*4);assert.equal(v.validation.holdout,0);
+ const resumed=F.report(ps.slice(0,110),rs.slice(0,110),first,now),w=resumed.profiles.atp;assert.equal(w.state,'hold');assert.equal(w.trainingTrials,1);assert.equal(w.validation.holdout,10);assert.deepEqual(w.candidate,v.candidate);assert.deepEqual(w.validation.trainIds,v.validation.trainIds);
+ const final=F.report(ps,rs,resumed,now).profiles.atp;assert.equal(final.state,'active');assert.equal(final.trainingTrials,1);assert.equal(final.validation.holdout,50);assert.deepEqual(final.validation.trainIds,v.validation.trainIds);
+});
