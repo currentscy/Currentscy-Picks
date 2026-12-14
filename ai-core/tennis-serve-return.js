@@ -25,8 +25,9 @@ function profiles(target,rows,now,embargo=2*DAY){
  return {surface:court||'Unknown',cutoff:new Date(cutoff).toISOString(),historyCount:data.length,players};
 }
 function challenge(target,rows,now,baseline=null,embargo=2*DAY){
- const evidence=profiles(target,rows,now,embargo),b=baseline||M.build(target,rows,now,null,embargo);
- if(!evidence||![0,1].includes(b.winner)||!finite(b.score))return null;
+ const b=baseline||M.build(target,rows,now,null,embargo);
+ if(![0,1].includes(b.winner)||!finite(b.score))return null;
+ const evidence=profiles(target,rows,now,embargo);if(!evidence)return null;
  const [a,z]=evidence.players,eligible=k=>[a,z].every(p=>p[k].all.n>=5&&valid(p[k].value));
  const family=(s,r)=>eligible(s)&&eligible(r)?(a[s].value-z[s].value+a[r].value-z[r].value)/2:null;
  const first=family('firstServe','firstReturn'),second=family('secondServe','secondReturn'),points=family('servePoints','returnPoints'),games=family('hold','return'),breaks=family('breakSave','breakConvert');
