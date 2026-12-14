@@ -36,3 +36,9 @@ test('skill participation readiness separates measured snaps from charted play p
  const games={g:{playerTactics:{away:{skillParticipation:{a:q,b:{...q,dropbackPresence:{source:'nflverse participation'}},c:{...q,totalSnaps:0}}},home:{}}}};
  assert.deepEqual(R.skillParticipationReadiness(games),{teamSides:2,coveredSides:1,profiles:2,measuredDropbackProfiles:1,measuredRunProfiles:0});
 });
+
+test('route recovery summary rejects inconsistent source totals and reports scoring profiles separately',()=>{
+ const q={eligible:10,direct:0,fine:4,coarse:5,unsupported:1};
+ const games={g:{playerTactics:{away:{routeRecoveryReadiness:{a:q,b:{...q,eligible:11}},hybridRouteFamilies:{a:{passYds:{}}}},home:{}}}};
+ assert.deepEqual(R.routeRecoverySummary(games),{teamSides:2,coveredSides:1,playerContexts:1,eligible:10,direct:0,fine:4,coarse:5,unsupported:1,scoringProfiles:1});
+});
