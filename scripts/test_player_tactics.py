@@ -582,6 +582,27 @@ class TestHybridRouteFamilies(unittest.TestCase):
     self.assertNotIn('exactConcept',q)
     self.assertEqual(M.hybrid_route_context(current[:80],{}, {},ids,lib,2026,'BAL','Coach',{}),{})
 
+ def test_route_recovery_uses_supported_coarse_cell_but_never_overrides_direct_tag(self):
+    flags=(None,None,None,None);example={'ctx':('short','outside',flags),'family':None}
+    mix={('short','outside',flags):{'n':50,'games':5,'probabilities':{'screen':.9,'settle':.1}},('short','outside'):{'n':100,'games':8,'probabilities':{'settle':.9,'screen':.1}}}
+    supported={'settle':{}}
+    self.assertEqual(M.route_mix_evidence(example,mix,supported),({'settle':.9,'screen':.1},'coarse'))
+    self.assertEqual(M.route_mix_evidence(example,mix)[1],'fine')
+    self.assertEqual(M.route_mix_evidence(dict(example,family='screen'),mix,supported),({},'unsupported'))
+    self.assertEqual(M.route_mix_evidence(dict(example,family='settle'),mix,supported),({'settle':1},'direct'))
+    self.assertEqual(M.route_mix_evidence(example,{('short','outside'):{'n':20,'games':5,'probabilities':{'settle':1}}},supported),({},'unsupported'))
+
+ def test_route_readiness_counts_target_context_not_routes_run(self):
+    ids={'00-0000001':('1','QB'),'00-0000002':('2','WR')}
+    row=dict(game_id='g',game_date='2026-11-01',play_id='1',play_type='pass',pass_attempt='1',sack='0',complete_pass='1',air_yards='5',pass_location='right',passing_yards='6',receiving_yards='6',passer_player_id='00-0000001',receiver_player_id='00-0000002',posteam='BAL')
+    mix={('short','outside'):{'n':60,'games':6,'probabilities':{'settle':1}}}
+    out=M.route_recovery_readiness([row],{}, {},ids,(mix,{}))
+    self.assertEqual(out['2']['coarse'],1)
+    self.assertEqual(out['1']['direct'],0)
+    self.assertEqual(out['2']['eligible'],1)
+    self.assertNotIn('routesRun',out['2'])
+    self.assertEqual(M.route_recovery_readiness([row,row],{}, {},ids,(mix,{})),{})
+
 class TestAuthorizedFullRoutes(unittest.TestCase):
  def test_complete_licensed_route_export_and_concept_join(self):
     from datetime import datetime,timezone
