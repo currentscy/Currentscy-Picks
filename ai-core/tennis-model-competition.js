@@ -21,7 +21,8 @@ function select(base,alternatives,policy,now){
   models[name]={p:v.model,signature:String(v.signature)};
  }
  const keys=Object.keys(models).sort(),profile=scope+'|'+C.digest(keys.map(k=>[k,models[k].signature])),old=policy?.version===VERSION&&finite(ts(policy.observedAt))&&ts(policy.observedAt)<=now?policy.profiles?.[profile]:null;
- const chosen=old?.state==='active'&&finite(ts(old.activatedAt))&&ts(old.activatedAt)<=now&&models[old.champion]?old.champion:'baseline';
+ const rivals=keys.filter(k=>k!==old?.champion),validated=old?.state==='active'&&old.lock?.candidate===old.champion&&old.holdout===RULES.holdout&&finite(ts(old.lock.at))&&finite(ts(old.activatedAt))&&ts(old.lock.at)<ts(old.activatedAt)&&ts(old.activatedAt)<=now&&rivals.length>0&&rivals.every(k=>old.validation?.some(v=>v.rival===k&&v.n===RULES.holdout&&v.disagreements>=RULES.minDisagreements&&v.delta>=RULES.minDelta&&v.p<RULES.alpha/rivals.length));
+ const chosen=validated&&models[old.champion]?old.champion:'baseline';
  const capture={version:VERSION,profile,scope,chosen,signatures:Object.fromEntries(keys.map(k=>[k,models[k].signature])),picks:Object.fromEntries(keys.map(k=>[k,models[k].p.winner])),policyActivatedAt:chosen==='baseline'?null:old.activatedAt};
  return {...models[chosen].p,modelCompetition:capture};
 }
@@ -71,9 +72,9 @@ function report(rows,prior,now){
   const fixed={...base,lock,holdout:hold.length,validation,holdoutDigest:C.digest(hold)};
   if(prev?.state==='active'&&(!pass||prev.holdoutDigest!==fixed.holdoutDigest)){profiles[key]={...fixed,state:'quarantined',reason:'Validated holdout evidence changed'};continue}
   if(!pass){profiles[key]={...fixed,state:hold.length===RULES.holdout?'rejected':'holdout',reason:'Awaiting independent superiority against every eligible rival'};continue}
-  const activatedAt=prev?.activatedAt||new Date(now).toISOString(),monitorRows=all.filter(r=>r.at>ts(activatedAt)).slice(-RULES.monitor),monitor=rivals.map(k=>compare(monitorRows,lock.candidate,k));
-  const rollback=monitorRows.length===RULES.monitor&&monitor.some(v=>v.disagreements>=RULES.minDisagreements&&v.delta<=-RULES.minDelta&&v.pRival<RULES.alpha/rivals.length);
-  profiles[key]={...fixed,state:rollback?'rolled_back':'active',champion:rollback?'baseline':lock.candidate,activatedAt,monitor,reason:rollback?'Fresh paired results favor a rival':'Prospective holdout passed against all eligible rivals'};
+  const activatedAt=prev?.activatedAt||new Date(now).toISOString(),fresh=all.filter(r=>r.at>ts(activatedAt)),blocks=Math.floor(fresh.length/RULES.monitor),reviewed=prev?.monitorReviewed||0;let monitor=prev?.monitor||[],rollback=false,monitorReviewed=reviewed;
+  for(let i=reviewed;i<blocks;i++){monitor=rivals.map(k=>compare(fresh.slice(i*RULES.monitor,(i+1)*RULES.monitor),lock.candidate,k));monitorReviewed=i+1;const alpha=RULES.alpha/((i+1)*(i+2)*rivals.length);if(monitor.some(v=>v.disagreements>=RULES.minDisagreements&&v.delta<=-RULES.minDelta&&v.pRival<alpha)){rollback=true;break}}
+  profiles[key]={...fixed,state:rollback?'rolled_back':'active',champion:rollback?'baseline':lock.candidate,activatedAt,monitor,monitorReviewed,reason:rollback?'Fresh paired results favor a rival':'Prospective holdout passed against all eligible rivals'};
  }
  return {version:VERSION,observedAt:new Date(now).toISOString(),profiles,rules:RULES,note:'Winner accuracy on common fixtures only; no probability claim. Unvalidated contexts use baseline. Historical forecasts immutable.'};
 }
