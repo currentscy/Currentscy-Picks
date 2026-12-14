@@ -38,8 +38,9 @@ function inspect(target,rows,now,embargo=2*DAY){
  return {version:VERSION,surface:c,tier:t,cutoff:new Date(cutoff).toISOString(),players,eligible:players.every(p=>p.overallN>=10&&p.surfaceN>=5),globalProbability:probability(pre[0].overall,pre[1].overall),surfaceBlendProbability:probability(pre[0].blended,pre[1].blended),calibrated:false};
 }
 function challenge(target,rows,now,baseline=null,embargo=2*DAY){
- const evidence=inspect(target,rows,now,embargo),b=baseline||M.build(target,rows,now,null,embargo);
- if(!evidence?.eligible||![0,1].includes(b.winner)||!b.features?.some(f=>f.label==='Court surface')||!finite(b.score))return null;
+ const b=baseline||M.build(target,rows,now,null,embargo);
+ if(![0,1].includes(b.winner)||!b.features?.some(f=>f.label==='Court surface')||!finite(b.score))return null;
+ const evidence=inspect(target,rows,now,embargo);if(!evidence?.eligible)return null;
  const [a,z]=evidence.players,delta=(x,y)=>finite(x.value)&&finite(y.value)?x.value-y.value:0;
  // Replace correlated features rather than add duplicate weight. Existing weights stay fixed.
  const features=b.features.map(f=>{
