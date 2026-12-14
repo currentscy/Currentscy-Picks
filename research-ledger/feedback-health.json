@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-14T20:40:00.441097+00:00",
+  "asOf": "2026-12-14T21:39:46.391483+00:00",
   "pipeline": {
     "stage1Events": 141,
     "stage2Games": 141,
     "legacyMultisportGames": 969,
     "legacyFootballGames": 337,
-    "stage5Snapshots": 21414,
+    "stage5Snapshots": 21415,
     "unifiedEventHistory": 2139,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 384,
@@ -16,7 +16,13 @@
   },
   "verification": {
     "sameProviderGamesCompared": 108,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "soccer-italy:401874783",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
