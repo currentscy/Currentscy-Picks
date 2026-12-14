@@ -45,7 +45,10 @@ function teamBoard(scope,b,forecasts={},games=[]){
 function nflTacticalCaptures(forecasts,games,now=Date.now()){
  const rows=[];for(const g of games||[]){const p=forecasts?.[g.id],q=p?.scoreIntegrity?.hybrid;
  if(q?.policy!=='nfl-hybrid-team-v1'||q.jointRemovalPolicy!=='nfl-fixed-family-replay-v1'||!Array.isArray(q.jointRemovals)||!q.jointRemovals.length||q.combined?.away!==p.awayScore||q.combined?.home!==p.homeScore||!finite(stamp(g.date))||now>=stamp(g.date))continue;
- const r=makeRecord('nfl',g,p,now,'tactical_trial',null,q.jointRemovalPolicy+'|'+(q.tripleRemovalPolicy&&q.tripleRemovals?.length?q.tripleRemovalPolicy+'|':'')+dateKey(g.date));if(r)rows.push(r);
+ // Preserve genuinely changed adaptive evidence in an immutable trial, without hourly duplicates.
+ const used=(q.factors||[]).filter(f=>typeof f.family==='string'&&finite(f.weight)&&f.weight!==1&&finite(f.contribution)&&Math.abs(f.contribution)>1e-9&&finite(stamp(f.feedbackResultAt))&&stamp(f.feedbackResultAt)<now&&finite(stamp(q.feedbackGeneratedAt))&&stamp(q.feedbackGeneratedAt)>=stamp(f.feedbackResultAt)&&stamp(q.feedbackGeneratedAt)<=now).map(f=>[f.family,f.weight,f.feedbackGames,f.feedbackResultAt]).sort((a,b)=>a[0].localeCompare(b[0]));
+ const feedbackKey=used.length?'feedback-'+crypto.createHash('sha256').update(JSON.stringify(used)).digest('hex').slice(0,16)+'|':'';
+ const r=makeRecord('nfl',g,p,now,'tactical_trial',null,q.jointRemovalPolicy+'|'+(q.tripleRemovalPolicy&&q.tripleRemovals?.length?q.tripleRemovalPolicy+'|':'')+feedbackKey+dateKey(g.date));if(r)rows.push(r);
  }return rows;
 }
 function ncaaTacticalCaptures(forecasts,games,now=Date.now()){
