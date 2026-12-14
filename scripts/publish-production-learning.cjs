@@ -43,6 +43,7 @@ function publish(requested=scopes,options={}){
     const predictions=multi('predictions',ss),results=multi('results',ss),prior=load(file),now=clock();report=L.report(predictions,results,prior,now);report.context=require('../ai-core/soccer-context.js').report(predictions,results,prior?.context,now);
     const recovery=require('../ai-core/soccer-accuracy-recovery.js').report(predictions,results,now,require('../ai-core/soccer-context.js'),load('soccer-accuracy-recovery.json'));write(path.join(dir,'soccer-accuracy-recovery.json'),recovery);
     write(path.join(dir,'soccer-hybrid-policy.json'),require('./soccer-hybrid-policy.cjs').report(predictions,results,now));
+    write(path.join(dir,'soccer-draw-policy.json'),require('./soccer-draw-policy.cjs').report(predictions,results,load('soccer-draw-policy.json'),now));
     summary={adapter:report.adapter,comparisons:report.comparisons,activeLeagues:report.activeLeagues};break;
    }
    case 'individual':{
