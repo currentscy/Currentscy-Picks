@@ -7,6 +7,20 @@ function input(p){
  if(!T||!k||t.tourVerified!==k||p.version!==T.VERSION||p.matchId!==t.id||!finite(t.stamp)||!finite(at)||at>=t.stamp||!T.confirmedPair(t.ids,t.names)||!Array.isArray(f)||!f.length||new Set(f.map(x=>x.label)).size!==f.length||!f.every(x=>LABELS.includes(x.label)&&finite(x.weight)&&x.weight>0&&finite(x.value)&&Math.abs(x.value)<=1)||p.summaries?.length!==2||!p.summaries.every(s=>Number.isInteger(s.n)&&s.n>=10)||!finite(p.coverage)||p.coverage<50||Math.abs(f.filter(x=>!x.provisional).reduce((a,x)=>a+x.weight,0)-p.coverage)>1e-9||f.filter(x=>x.provisional).reduce((a,x)=>a+x.weight,0)>p.coverage*.028+1e-9||![0,1].includes(p.winner)||!finite(p.score)||Math.abs(T.featureScore(f)-p.score)>1e-12||Math.abs(p.score)<.08||p.winner!==(p.score>0?0:1))return null;
  return {k,at,kick:t.stamp,ids:t.ids,features:f,side:p.winner};
 }
+// Retain only original factor evidence when a format/integrated model becomes
+// the published forecast. The original forecast's ID still owns settlement.
+function rememberBaseline(p,base){
+ const i=input(base);
+ if(!i||p===base||!p?.forecastId||p.matchId!==base.matchId||p.target?.stamp!==i.kick||p.asOf!==base.asOf||p.target?.ids?.length!==2||!i.ids.every((id,j)=>id===p.target.ids[j]))return p;
+ return {...p,factorBaseline:{version:base.version,winner:base.winner,score:base.score,coverage:base.coverage,summaries:base.summaries.map(s=>({n:s.n})),features:base.features.map(f=>({label:f.label,value:f.value,weight:f.weight,...(f.provisional?{provisional:true}:{})}))}};
+}
+function learningInput(p){
+ if(input(p))return p;
+ const {T}=deps(),b=p?.factorBaseline;
+ if(!T||!b||b.version!==T.VERSION||!p.forecastId||![0,1].includes(p.winner)||!p.formatProduction&&!p.integratedProduction)return null;
+ const q={...p,...b,forecastId:p.forecastId,target:p.target,matchId:p.matchId,asOf:p.asOf};
+ return input(q)?q:null;
+}
 function candidate(p,factor,multiplier){
  const {T,P}=deps(),i=input(p),f=i?.features.find(x=>x.label===factor);
  if(!i||!f||!P||!P.candidateWeights({[factor]:f.weight},[factor]).some(x=>Math.abs(x.multiplier-multiplier)<1e-12))return null;
@@ -18,7 +32,7 @@ function candidate(p,factor,multiplier){
 function pairs(forecasts,outcomes,now){
  const by=new Map(),bad=new Set();
  for(const r of outcomes||[]){if(!r?.forecastId||r.exceptional||!finite(r.stamp)||!finite(ts(r.observedAt))||ts(r.observedAt)<r.stamp||ts(r.observedAt)>now||!Array.isArray(r.ids)||r.ids.length!==2||new Set(r.ids).size!==2||!r.ids.includes(r.actualWinner))continue;const old=by.get(r.forecastId);if(old&&(old.actualWinner!==r.actualWinner||old.stamp!==r.stamp))bad.add(r.forecastId);else if(!old||ts(r.observedAt)<ts(old.observedAt))by.set(r.forecastId,r)}
- const seen=new Set(),out=[];for(const p of [...(forecasts||[])].sort((a,b)=>ts(a.asOf)-ts(b.asOf))){const i=input(p),r=by.get(p.forecastId);if(!i||!r||bad.has(p.forecastId)||seen.has(p.matchId)||r.matchId!==p.matchId||r.stamp!==i.kick||!i.ids.every(x=>r.ids.includes(x))||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+i.k+'/'))continue;seen.add(p.matchId);out.push({p,...i,observed:ts(r.observedAt),actual:i.ids.indexOf(r.actualWinner)})}
+ const seen=new Set(),out=[];for(const published of [...(forecasts||[])].sort((a,b)=>ts(a.asOf)-ts(b.asOf))){const p=learningInput(published);if(!p)continue;const i=input(p),r=by.get(p.forecastId);if(!i||!r||bad.has(p.forecastId)||seen.has(p.matchId)||r.matchId!==p.matchId||r.stamp!==i.kick||!i.ids.every(x=>r.ids.includes(x))||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+i.k+'/'))continue;seen.add(p.matchId);out.push({p,...i,observed:ts(r.observedAt),actual:i.ids.indexOf(r.actualWinner)})}
  return out.sort((a,b)=>a.kick-b.kick||a.p.matchId.localeCompare(b.p.matchId));
 }
 // Squared signed-margin error is a ranking loss, not a calibrated probability or Brier score.
@@ -55,5 +69,5 @@ function report(forecasts,outcomes,prior,now){
  return {schemaVersion:1,adapter:VERSION,generatedAt:new Date(now).toISOString(),factors:LABELS,profiles,note:'Archived-input replay; ATP/WTA separate, one factor at a time; relative signed-margin loss improvement with no winner-accuracy regression; no probability claim.'}
 }
 function apply(p,rows,config,now){const {T}=deps(),i=input(p),v=i&&active(config,i.k,now);if(!v||i.kick<=now||i.at!==now)return p;const q=candidate(p,v.factor,v.multiplier);if(!q||q.retained)return p;const next=T.build(p.target,rows,now,q.weights);if(next.winner!==q.side||Math.abs(next.score-q.score)>1e-12)return p;return {...next,version:T.VERSION+'+'+VERSION,forecastId:p.matchId+'|'+T.VERSION+'+'+VERSION,tennisFactorLearning:{baseVersion:T.VERSION,profile:i.k,factor:v.factor,multiplier:v.multiplier,activationId:v.activationId,baseline:{winner:p.winner,score:p.score,projected:p.projected},candidate:{winner:next.winner,score:next.score,projected:next.projected}}}}
-const api={VERSION,LABELS,input,candidate,pairs,metrics,active,report,apply};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennisFactorLearning=api;
+const api={VERSION,LABELS,input,rememberBaseline,learningInput,candidate,pairs,metrics,active,report,apply};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennisFactorLearning=api;
 })(typeof window!=='undefined'?window:globalThis);
