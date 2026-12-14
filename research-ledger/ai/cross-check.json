@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-13T20:06:08.441751+00:00",
+  "generatedAt": "2026-12-14T02:30:27.390785+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,27 +13,29 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved vs. scored counts** | 371 saved forecasts, 326 scored baseline predictions, 45 unscored predictions. | Numbers are internally consistent (371\u202f=\u202f326\u202f+\u202f45). |\n| **Saved final outcomes** | 326 final outcomes recorded. | Matches the 326 scored baseline"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
-    "savedForecasts": 363,
-    "savedFinalOutcomes": 320,
+    "savedForecasts": 371,
+    "savedFinalOutcomes": 326,
     "evaluationSummary": {
-      "gamesAvailable": 2123,
-      "validPregamePredictions": 363,
-      "scoredBaselinePredictions": 320,
+      "gamesAvailable": 2137,
+      "validPregamePredictions": 371,
+      "scoredBaselinePredictions": 326,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 43,
+      "unscoredPredictions": 45,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 138,
+        "n": 142,
         "promotionEligible": false
       },
       "nfl": {
@@ -41,35 +43,35 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 168,
+        "n": 170,
         "promotionEligible": false
       }
     },
     "recentForecasts": [
       {
-        "gameKey": "nhl:401892943",
-        "predictedAt": "2026-12-13T02:21:36.245631+00:00",
-        "baselineProbability": 0.655971092373925
+        "gameKey": "nhl:401892949",
+        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "baselineProbability": 0.4966614550203871
       },
       {
-        "gameKey": "nhl:401892944",
-        "predictedAt": "2026-12-13T02:21:36.245631+00:00",
-        "baselineProbability": 0.6598211453997088
+        "gameKey": "nhl:401892950",
+        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "baselineProbability": 0.657385275699167
       },
       {
-        "gameKey": "nhl:401892945",
-        "predictedAt": "2026-12-13T02:21:36.245631+00:00",
-        "baselineProbability": 0.5974161211908986
+        "gameKey": "nhl:401892951",
+        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "baselineProbability": 0.5781813792021709
       },
       {
-        "gameKey": "nba:401910115",
-        "predictedAt": "2026-12-13T09:46:49.570Z",
-        "baselineProbability": 0.36066143457627053
+        "gameKey": "nhl:401892952",
+        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "baselineProbability": 0.5585719508674838
       },
       {
-        "gameKey": "nba:401910116",
-        "predictedAt": "2026-12-13T09:46:49.570Z",
-        "baselineProbability": 0.5720104352969493
+        "gameKey": "nhl:401892953",
+        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "baselineProbability": 0.36790119515734104
       }
     ]
   },
