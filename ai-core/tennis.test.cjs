@@ -35,3 +35,25 @@ test('authoritative archive survives verified reschedules without changing origi
  assert.equal(M.fixtureMatches(base,{...t,stamp:t.stamp+3600000},now,false),false);
  assert.equal(base.target.stamp,t.stamp);
 });
+
+test('workload counts observed games and actual recovery, not scheduled gaps or unknown durations',()=>{
+ const h={...rows()[0],id:'played',stamp:now-2*day,actualStart:now-2*day+3600000,actualEnd:now-2*day+3*3600000};
+ const z={...h,id:'partial',stamp:now-day,actualStart:null,actualEnd:null,completed:true,exceptional:true,status:'retired',sets:[[2],[1]]};
+ const w={...h,id:'walkover',stamp:now-day/2,exceptional:true,status:'walkover',sets:[[],[]]};
+ const p=M.matchIntelligence(t,[h,h,z,w,{...h,id:'future',stamp:now+1000}],now).players[0];
+ assert.equal(p.observedMatches7,2);assert.equal(p.observedGames7,17);assert.equal(p.observedMinutes7,120);assert.equal(p.durationCoverage7,1);assert.equal(p.recoveryHours,null);assert.equal(p.startGapHours,48);assert.equal(p.recentExceptions.length,2);
+ const q=M.matchIntelligence(t,[h],now).players[0];assert.equal(q.recoveryHours,69);assert.equal(q.observedMatches7,1);
+});
+test('explicit schedule and exceptional states do not qualify as new ranked forecasts',()=>{
+ assert.equal(M.matchStatus('STATUS_WALKOVER',{}),'walkover');assert.equal(M.matchStatus('STATUS_POSTPONED',{}),'postponed');
+ assert.equal(M.build({...t,schedulePending:true},rows(),now).winner,null);
+ assert.equal(M.build({...t,exceptional:true},rows(),now).winner,null);
+});
+test('post-match audit uses archived factors, correct identity order and excludes exceptional results',()=>{
+ const p=M.build(t,rows(),now),end=t.stamp+day;
+ const o={forecastId:p.forecastId,matchId:p.matchId,stamp:t.stamp,ids:['b','a'],actualWinner:'b',actualSets:[[6,6],[4,3]],source:'https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard',observedAt:new Date(end).toISOString(),exceptional:false};
+ const q=M.postMatchIntelligence(p,o,end);assert.equal(q.status,'miss');assert.equal(q.actualWinner,1);assert.equal(q.firstSetWinner,1);assert.ok(q.contraryFactors.length);
+ assert.equal(M.postMatchIntelligence(p,{...o,exceptional:true,status:'withdrawn',actualWinner:null},end).status,'withdrawn');
+ assert.equal(M.postMatchIntelligence(p,{...o,ids:['a','c']},end),null);
+ assert.match(M.render(p,{matchIntelligence:{settled:{[p.matchId]:q}}}),/Post-match review/);
+});
