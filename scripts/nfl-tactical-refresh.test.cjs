@@ -30,3 +30,9 @@ test('recover recent final history without duplicate event IDs or exceeding cand
  const unavailable=await R.recoverHistory(rows,async()=>null);
  assert.equal(unavailable.attempted,8);assert.equal(unavailable.missing,5);
 });
+
+test('skill participation readiness separates measured snaps from charted play presence',()=>{
+ const q={source:'PFR snap counts via nflverse',games:5,totalSnaps:40};
+ const games={g:{playerTactics:{away:{skillParticipation:{a:q,b:{...q,dropbackPresence:{source:'nflverse participation'}},c:{...q,totalSnaps:0}}},home:{}}}};
+ assert.deepEqual(R.skillParticipationReadiness(games),{teamSides:2,coveredSides:1,profiles:2,measuredDropbackProfiles:1,measuredRunProfiles:0});
+});
