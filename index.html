@@ -722,7 +722,7 @@ async function buildForecasts(id,games,loadToken=0){
   for(let i=0;i<targets.length;i+=6)await Promise.all(targets.slice(i,i+6).map(async k=>{
    try{const r=await fetch('https://site.api.espn.com/apis/site/v2/sports/'+historyAdapter+'/teams/'+encodeURIComponent(k)+'/schedule',{signal:AbortSignal.timeout(9000)});if(!r.ok)return;const j=await r.json();if(!Array.isArray(j.events))return;successful++;
     for(const e of j.events){const c=e.competitions?.[0],status=c?.status?.type||e.status?.type,date=c?.date||e.date,cs=c?.competitors||[];if(!c||!Number.isFinite(Date.parse(date))||Date.parse(date)<now-120*86400000||Date.parse(date)>=now||status?.completed!==true||!cs.some(x=>String(x.team?.id)===k))continue;
-     const score=x=>{const v=x&&typeof x==='object'?x.value??x.displayValue:x;return v!==null&&v!==undefined&&typeof v!=='boolean'&&/^\\d+$/.test(String(v))?Number(v):null;};
+     const score=x=>{const v=x&&typeof x==='object'?x.value??x.displayValue:x;return v!==null&&v!==undefined&&typeof v!=='boolean'&&/^[0-9]+$/.test(String(v))?Number(v):null;};
      const before=seen.size;ingestHistory({...e,date,status:{type:status},competitions:[{...c,competitors:cs.map(x=>({...x,score:score(x.score)}))}]});if(seen.size>before)recovered++;
     }
    }catch(_){}
