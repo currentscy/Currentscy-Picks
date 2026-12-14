@@ -675,7 +675,7 @@ async function buildForecasts(id,games,loadToken=0){
  if(id==='nfl'){const code=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};for(let i=43;i<=112;i++){const x=new Date(d);x.setDate(d.getDate()-i);if([0,1,2,4,5,6].includes(x.getDay()))dates.push(code(i));}}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[];
  const periodSegments={nfl:4,ncaa:4,nba:4,ncaab:2,soccer:2,nhl:3,mlb:9}[id]||0;
- function ingestHistory(e){
+ function ingestHistory(e,source='espn'){
      if(!e.id||seen.has(String(e.id))||!e.status?.type?.completed||(id==='nfl'&&Number(e.season?.type)===1))return;
      if(id==='ncaa'&&(!Number.isFinite(Date.parse(e.date))||Date.parse(e.date)>=Date.now()||/cancel|abandon|postpon|suspend|forfeit/i.test([e.status?.type?.name,e.status?.type?.description].join(' '))))return;
      const cs=e.competitions?.[0]?.competitors||[];
@@ -684,13 +684,13 @@ async function buildForecasts(id,games,loadToken=0){
      if(id==='nhl'&&(String(cs[0].team.id)===String(cs[1].team.id)||cs.some(c=>!Number.isInteger(Number(c.score))||Number(c.score)<0)||Number(cs[0].score)===Number(cs[1].score)))return;
      const hockeyReg=id==='nhl'?window.CurrentscyPeriodScore?.hockeyRegulation(cs):null;
      seen.add(String(e.id));
-     completedForHistory.push({id:String(e.id),date:e.date,status:'Final',competitors:cs});
+     if(source==='espn')completedForHistory.push({id:String(e.id),date:e.date,status:'Final',competitors:cs});
      for(const c of cs){
       const opp=cs.find(x=>x!==c),key=String(c.team.id),arr=records.get(key)||[];
       const readQuarter=x=>Array.isArray(x.linescores)&&periodSegments>0&&x.linescores.length===periodSegments?x.linescores.map(v=>Number(v.value??v.score)):null;
       const q=readQuarter(c),oq=readQuarter(opp);
       const validQuarter=(arr,total)=>Array.isArray(arr)&&arr.every(x=>Number.isFinite(x)&&x>=0)&&arr.reduce((n,x)=>n+x,0)===Number(total);
-      arr.push({date:e.date,gameId:String(e.id),scored:Number(c.score),allowed:Number(opp.score),opponent:opp.team?.displayName||'opponent',opponentId:String(opp.team?.id||''),teamName:c.team.displayName,venue:c.homeAway,
+      arr.push({date:e.date,gameId:String(e.id),scored:Number(c.score),allowed:Number(opp.score),opponent:opp.team?.displayName||'opponent',opponentId:String(opp.team?.id||''),teamName:c.team.displayName,venue:c.homeAway,...(source==='espn'?{}:{source}),
        quarters:id==='nhl'?(hockeyReg?.[cs.indexOf(c)]||null):validQuarter(q,c.score)?q:null,opponentQuarters:id==='nhl'?(hockeyReg?.[cs.indexOf(opp)]||null):validQuarter(oq,opp.score)?oq:null,
        ...(hockeyReg?{hockeyRegulationVerified:true,regulationScored:hockeyReg[cs.indexOf(c)].reduce((n,v)=>n+v,0),regulationAllowed:hockeyReg[cs.indexOf(opp)].reduce((n,v)=>n+v,0)}:{})});
       records.set(key,arr);
@@ -727,7 +727,19 @@ async function buildForecasts(id,games,loadToken=0){
     }
    }catch(_){}
   }));
-  window.CURRENTSCY_NCAA_HISTORY_HEALTH={requested,successful,recovered,historyGames:seen.size,failedScoreboardDays:failedDays.length,fixtures:games.filter(g=>window.CurrentscyNCAADaily.future(g,now)).map(g=>({gameId:String(g.id),kickoff:g.date,sides:(g.competitors||[]).map(c=>({teamId:String(c.team?.id||''),games:(records.get(String(c.team?.id))||[]).length}))}))};
+  // Cross-check the existing SportsDataverse schedule finals against NCAA official score records.
+  // Official dates are local calendar dates; permit only the same or previous UTC calendar day.
+  // These records support pregame scoring history only, not ESPN settlement or summary provenance.
+  let secondaryRecovered=0,secondaryConflicts=0;
+  const sdvAt=Date.parse(ncaaSdv?.generatedAt),officialAt=Date.parse(ncaaOfficial?.generatedAt);
+  if(ncaaSdv?.version==='ncaa-sdv-v1'&&ncaaOfficial?.version==='ncaa-official-stats-v1'&&Number.isFinite(sdvAt)&&Number.isFinite(officialAt)&&sdvAt<=now&&officialAt<=now&&ncaaSdv.season===ncaaOfficial.season&&targets.some(k=>(records.get(k)||[]).length<5)){
+   for(const [gameId,g] of Object.entries(ncaaSdv.games||{})){
+    if(seen.has(gameId))continue;const f=ncaaOfficial.games?.[gameId],at=Date.parse(g.kickoff),a=String(g.awayId||''),h=String(g.homeId||''),scores=g.scores,dayDelta=(Date.parse(String(g.kickoff).slice(0,10))-Date.parse(f?.date))/86400000;
+    if(!f||String(f.espnGameId)!==gameId||!a||!h||a===h||!Number.isFinite(at)||at>=now||at<now-120*86400000||!Array.isArray(scores)||scores.length!==2||scores.some(x=>!Number.isInteger(x)||x<0)||scores[0]===scores[1]||scores[0]!==f.sides?.away?.score||scores[1]!==f.sides?.home?.score||![0,1].includes(dayDelta)||!g.teams?.[a]||!g.teams?.[h]){secondaryConflicts++;continue;}
+    const before=seen.size;ingestHistory({id:gameId,date:g.kickoff,status:{type:{completed:true,name:'STATUS_FINAL'}},competitions:[{competitors:[{homeAway:'away',team:{id:a,displayName:f.sides.away.name||a},score:scores[0]},{homeAway:'home',team:{id:h,displayName:f.sides.home.name||h},score:scores[1]}]}]},'sportsdataverse+ncaa-official');if(seen.size>before)secondaryRecovered++;
+   }
+  }
+  window.CURRENTSCY_NCAA_HISTORY_HEALTH={requested,successful,recovered,secondaryRecovered,secondaryConflicts,historyGames:seen.size,failedScoreboardDays:failedDays.length,fixtures:games.filter(g=>window.CurrentscyNCAADaily.future(g,now)).map(g=>({gameId:String(g.id),kickoff:g.date,sides:(g.competitors||[]).map(c=>({teamId:String(c.team?.id||''),games:(records.get(String(c.team?.id))||[]).length}))}))};
  }
  if(id==='ncaab'&&window.CurrentscyFixtureRecovery)await window.CurrentscyFixtureRecovery.recoverCollege(records,games,historyAdapter,Date.now(),fetch);
  if(typeof window.document!=='undefined'&&(id!=='soccer'||loadToken===soccerLoadToken)&&(requestDay===null||requestDay===pacificDay(Date.now()))){if(!trendRecords.get(trendKey)?.historyOnly)trendRecords.set(trendKey,{records,failedDays:failedDays.length});if(trendActive(id))render();}
