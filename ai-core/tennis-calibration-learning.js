@@ -11,7 +11,7 @@ function pairs(forecasts,outcomes,now){
   if(!o?.forecastId||!o.matchId||!finite(o.stamp)||!finite(ts(o.observedAt))||ts(o.observedAt)<o.stamp||ts(o.observedAt)>now||o.ids?.length!==2||new Set(o.ids).size!==2)continue;
   const tour=o.matchId.match(/^tennis\/(atp|wta):/)?.[1];
   if(!tour||!String(o.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+tour+'/')||!o.exceptional&&!o.ids.includes(o.actualWinner))continue;
-  const fixture=JSON.stringify([o.matchId,o.stamp,[...o.ids].sort()]),signature=JSON.stringify([!!o.exceptional,o.actualWinner]),previous=fixtureResults.get(fixture);
+  const fixture=JSON.stringify([o.matchId,[...o.ids].sort()]),signature=JSON.stringify([!!o.exceptional,o.actualWinner]),previous=fixtureResults.get(fixture);
   if(previous&&previous!==signature)conflict.add(fixture);else fixtureResults.set(fixture,signature);
   const old=by.get(o.forecastId);
   if(old&&(old.fixture!==fixture||old.signature!==signature))bad.add(o.forecastId);
@@ -20,11 +20,11 @@ function pairs(forecasts,outcomes,now){
  const rows=[],seen=new Set();
  for(const p of [...(forecasts||[])].sort((a,b)=>ts(a.asOf)-ts(b.asOf)||String(a.forecastId).localeCompare(String(b.forecastId)))){
   const t=p.target,v=by.get(p.forecastId),o=v?.o,tour=p.matchId?.match(/^tennis\/(atp|wta):/)?.[1],at=ts(p.asOf);
-  if(!tour||typeof p.version!=='string'||!t||t.id!==p.matchId||!M.confirmedPair(t.ids,t.names)||!o||bad.has(p.forecastId)||conflict.has(v.fixture)||o.exceptional||o.matchId!==p.matchId||t.stamp!==o.stamp||!t.ids.every(x=>o.ids.includes(x))||!finite(at)||at>=t.stamp||![0,1].includes(p.winner)||!finite(p.score)||Math.abs(p.score)<.08||Math.abs(p.score)>1||!finite(p.coverage)||p.coverage<50||p.coverage>100||p.summaries?.length!==2||!p.summaries.every(s=>s.n>=10))continue;
+  if(!tour||typeof p.version!=='string'||!t||t.id!==p.matchId||!M.confirmedPair(t.ids,t.names)||!o||bad.has(p.forecastId)||conflict.has(v.fixture)||o.exceptional||!M.settlementMatch(p,o,now)||![0,1].includes(p.winner)||!finite(p.score)||Math.abs(p.score)<.08||Math.abs(p.score)>1||!finite(p.coverage)||p.coverage<50||p.coverage>100||p.summaries?.length!==2||!p.summaries.every(s=>s.n>=10))continue;
   const profile=tour+'|'+p.version,id=JSON.stringify([profile,v.fixture]);if(seen.has(id))continue;seen.add(id);
   const actual=t.ids.indexOf(o.actualWinner),features=(p.features||[]).filter(f=>typeof f.label==='string'&&finite(f.value)&&Math.abs(f.value)<=1&&finite(f.weight)&&f.weight>0).map(f=>({label:f.label,value:f.value,weight:f.weight}));
   const r=F.result({...t,ids:o.ids,completed:true,exceptional:false,winner:o.ids.indexOf(o.actualWinner),sets:o.actualSets}),score=r?(t.ids[0]===o.ids[0]?r.score:[...r.score].reverse()).join('–'):null;
-  rows.push({id,profile,tour,version:p.version,at,stamp:t.stamp,settled:ts(o.observedAt),edge:Math.abs(p.score),correct:+(p.winner===actual),actual,winner:p.winner,coverage:p.coverage,surface:t.surface||'Unknown',tier:t.tier||'Unknown',features,projected:p.projected||null,actualScore:score});
+  rows.push({id,profile,tour,version:p.version,at,stamp:o.stamp,settled:ts(o.observedAt),edge:Math.abs(p.score),correct:+(p.winner===actual),actual,winner:p.winner,coverage:p.coverage,surface:t.surface||'Unknown',tier:t.tier||'Unknown',features,projected:p.projected||null,actualScore:score});
  }
  return rows.sort((a,b)=>a.settled-b.settled||a.id.localeCompare(b.id));
 }
