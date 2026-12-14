@@ -18,6 +18,8 @@ on:
       - 'scripts/tennis-research.cjs'
       - 'scripts/tennis-daily-coverage.cjs'
       - 'scripts/tennis-parity-audit*'
+      - 'scripts/tennis-retention*'
+      - 'scripts/publish-research-ledger.py'
       - 'scripts/tennis-daily-coverage.test.cjs'
       - 'scripts/tennis-provider-integration.cjs'
       - 'scripts/tennis-evidence-impact.cjs'
@@ -63,7 +65,7 @@ jobs:
         run: node scripts/tennis-research.cjs
       - name: Audit persisted tennis evidence and analytical parity
         run: |
-          node --test scripts/tennis-parity-audit.test.cjs
+          node --test scripts/tennis-parity-audit.test.cjs scripts/tennis-retention.test.cjs
           node scripts/tennis-parity-audit.cjs
       - name: Publish research on current main
         run: python scripts/publish-research-ledger.py
