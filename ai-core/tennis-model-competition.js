@@ -17,7 +17,7 @@ function select(base,alternatives,policy,now){
  const scope=context(base.target);if(!scope)return base;
  const models={baseline:{p:base,signature:base.version}};
  for(const [name,v] of Object.entries(alternatives||{})){
-  if(!['format','integrated','factor','individual'].includes(name)||!v?.signature||!eligible(v.model,base,now)||v.model.version===base.version)continue;
+  if(!['format','integrated','factor','individual','opponentContext'].includes(name)||!v?.signature||!eligible(v.model,base,now)||v.model.version===base.version)continue;
   models[name]={p:v.model,signature:String(v.signature)};
  }
  const keys=Object.keys(models).sort(),profile=scope+'|'+C.digest(keys.map(k=>[k,models[k].signature])),old=policy?.version===VERSION&&finite(ts(policy.observedAt))&&ts(policy.observedAt)<=now?policy.profiles?.[profile]:null;
