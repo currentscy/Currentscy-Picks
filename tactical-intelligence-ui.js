@@ -8,7 +8,7 @@ function latest(rows,g,now=Date.now()){return (Array.isArray(rows)?rows:[]).filt
 function collegeWorkload(p,g){
  if(g.scope!=='ncaab')return '';
  const k=p.keylessEvidence,at=ts(p.capturedAt),observed=ts(k?.observedAt),source=k?.providers?.['sportsdataverse-player'],sourceAt=ts(source?.observedAt);
- if(k?.version!=='ncaab-keyless-v1'||k.productionChanged!==false||!finite(observed)||observed>at||!finite(sourceAt)||sourceAt>observed||at-sourceAt>36*3600000||source.status!=='verified-payload')return '';
+ if(k?.version!=='ncaab-keyless-v1'||k.productionChanged!==false||!finite(observed)||observed>at||!finite(sourceAt)||sourceAt>at||at-sourceAt>36*3600000||source.status!=='verified-payload')return '';
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(at)),part=t=>parts.find(x=>x.type===t)?.value,day=[part('year'),part('month'),part('day')].join('-');
  const sections=['away','home'].map(side=>{
   const team=g.sides.find(x=>x.side===side),v=k.sides?.[side];if(!team||v?.teamId!==team.id)return '';
