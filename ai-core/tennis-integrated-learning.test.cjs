@@ -1,0 +1,6 @@
+const test=require('node:test'),assert=require('node:assert/strict'),I=require('./tennis-integrated-learning.js'),M=require('./tennis.js');
+const now=Date.parse('2026-12-13T20:00Z'),DAY=86400000,target={id:'tennis/atp:x',stamp:now+DAY,ids:['a','b'],names:['Alpha Player','Beta Player'],bestOf:3,surface:'Clay'};
+const base={version:M.VERSION,matchId:target.id,target,winner:1,score:-.3,features:[{label:'Historical strength',weight:50,value:-.3}],asOf:new Date(now).toISOString(),projected:'0–2'};
+const candidate={version:I.VERSION,matchId:target.id,stamp:target.stamp,ids:target.ids,asOf:base.asOf,surface:'Clay',components:['surface'],features:[{label:'Historical strength',weight:50,value:.3}],score:.3,winner:0,baselineWinner:1,baselineScore:-.3};
+test('qualified integrated candidate is active, does not reuse old score projections, preserves frozen baseline',()=>{const p=I.apply(base,candidate,null,now);assert.equal(p.winner,0);assert.equal(p.projected,null);assert.equal(p.integratedProduction.components[0],'surface');assert.equal(base.winner,1);assert.equal(I.apply(base,candidate,{version:I.VERSION,observedAt:base.asOf,profiles:{[I.key(candidate)]:{state:'baseline'}}},now),base);assert.equal(I.apply(base,{...candidate,ids:['b','a']},null,now),base);});
+test('no history means no integrated pick',()=>{assert.equal(I.challenge(target,[],now,base),null)});
