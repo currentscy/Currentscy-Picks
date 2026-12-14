@@ -144,6 +144,32 @@ def compile_stats(schedules,lines,teams,players,rosters,season,now):
         if (g,side,name) not in conflicts:games[g]["sides"][side]["runners"].append(v)
     stats={"scheduleRows":len(schedules),"lineScoreRows":len(lines),"teamStatRows":len(teams),"playerStatRows":len(players),"rosterRows":len(rosters),"qualifiedGames":len(games),"matchedRushingRows":player_rows,"verifiedRushingRoles":sum(len(x["runners"]) for g in games.values() for x in g["sides"].values()),"thirdDownGameSides":sum("third" in x["stats"] for g in games.values() for x in g["sides"].values()),"teamStatLabels":sorted(labels.items(),key=lambda x:-x[1])[:35],"identityDiagnostics":dict(diagnostics),"scheduleSchemaSample":[{k:r.get(k) for k in ("contest_id","espn_game_id","team_id","opponent_id","date","outcome","team_score","opponent_score","season")} for r in schedules[:3]],"linescoreSchemaSample":[{k:r.get(k) for k in ("contest_id","espn_game_id","home_away","final","season")} for r in lines[:3]]}
     return games,stats
+def reciprocal_schedule_finals(schedules,lines,season,now):
+    """Independent NCAA schedule-only proof; never a replacement for box scores."""
+    contests=defaultdict(dict);bad=set();line_evidence=defaultdict(set)
+    for row in schedules:
+        c,g,t,o=map(pid,(row.get("contest_id"),S.ident(row.get("espn_game_id")),row.get("team_id"),row.get("opponent_id")))
+        day=date(row.get("date"));a,b=integer(row.get("team_score")),integer(row.get("opponent_score"))
+        if row.get("season")!=season or not all((c,g,t,o,day)) or t==o or a is None or b is None or min(a,b)<0 or a==b or not dt.date(season,7,1).isoformat()<=day<=now.date().isoformat():continue
+        if norm(row.get("outcome")) not in (("w","win","won") if a>b else ("l","loss","lost")):continue
+        val=(g,o,day,a,b)
+        if t in contests[c] and contests[c][t]!=val:bad.add(c)
+        contests[c][t]=val
+    for row in lines:
+        c=pid(row.get("contest_id"));g=S.ident(row.get("espn_game_id"));score=integer(row.get("final"))
+        if row.get("season")==season and c and g:line_evidence[c].add(g)
+    result={};dup=set()
+    for c,pairs in contests.items():
+        if c in bad or len(pairs)!=2:continue
+        (t,x),(o,y)=list(pairs.items())
+        if x[0]!=y[0] or x[1]!=o or y[1]!=t or x[2]!=y[2] or x[3:]!=(y[4],y[3]):continue
+        gid=x[0]
+        if line_evidence[c] and line_evidence[c]!={gid}:continue
+        v={"contestId":c,"espnGameId":gid,"date":x[2],"unorderedScores":sorted(x[3:]),"proof":"reciprocal_ncaa_schedule"}
+        if gid in result and result[gid]!=v:dup.add(gid)
+        result[gid]=v
+    for gid in dup:result.pop(gid,None)
+    return result
 def main():
     now=dt.datetime.now(UTC);year=now.year-(now.month<7);sources={};errors={}
     with tempfile.TemporaryDirectory() as tmp:
@@ -158,6 +184,9 @@ def main():
         r=load("rosters","ncaa_mfb_rosters",["team_id","player_id","player_name","jersey","position","season"])
         games,coverage=compile_stats(s,l,t,p,r,year,now)
     root=pathlib.Path(__file__).resolve().parent.parent/"research-ledger/ncaa";root.mkdir(parents=True,exist_ok=True)
+    proofs=reciprocal_schedule_finals(s,l,year,now)
+    if proofs and "schedule" not in errors and "linescore" not in errors:
+        (root/"season-official-schedule-proofs.json").write_text(json.dumps({"version":"ncaa-official-schedule-proofs-v1","season":year,"generatedAt":now.isoformat(),"credit":CREDIT,"games":proofs},separators=(",",":"),allow_nan=False)+"\n")
     finals={gid:{"espnGameId":g.get("espnGameId"),"date":g["date"],
                  "scores":[g["sides"]["away"]["score"],g["sides"]["home"]["score"]]}
             for gid,g in games.items()}
