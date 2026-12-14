@@ -12,7 +12,7 @@ must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
 must(html.includes('src="./ai-core/tactical-intelligence.js?v=430"')&&html.includes('src="./tactical-intelligence-ui.js?v=442"')&&inline.includes('window.CurrentscyTacticalUI.disclosure()')&&inline.includes('window.CurrentscyTacticalUI.mount(')&&!inline.includes("'Parlays','Tactical'"),'V4.4.2 optional tactical disclosure integration');
 must(/src="\.\/calibration-ui\.js\?v=\d+"/.test(html)&&html.includes('src="./ai-core/probability-calibration.js?v=440"')&&inline.includes("state.sportTab==='Backtesting'"),'V4.4.0 calibration dashboard');
-must(html.includes('src="./weekly-picks.js"'),'NFL weekly selector source');
+must(/src="\.\/weekly-picks\.js(?:\?v=[A-Za-z0-9-]+)?"/.test(html)&&read('weekly-picks.js').includes('recoverSchedule')&&inline.includes('CurrentscyWeeklyPicks.recoverSchedule('),'NFL weekly selector and schedule recovery source');
 must(html.includes('src="./period-score.js"'),'sport scoring timeline source');
 must(html.includes('href="./period-score.css"'),'sport scoring timeline styles');
 must(html.includes('href="./nfl-game-learning.css"'),'NFL game learning styles');
