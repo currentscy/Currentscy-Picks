@@ -15,6 +15,7 @@ on:
       - 'scripts/ncaa-fbs-unified-season.py'
       - 'scripts/ncaa-fbs-team-intelligence.py'
       - 'scripts/ncaa-fbs-player-intelligence.py'
+      - 'scripts/ncaa-fbs-opponent-adjusted.py'
       - 'scripts/test_ncaa_cfbd.py'
       - 'scripts/ncaa-official-stats.py'
       - 'scripts/test_ncaa_official_stats.py'
@@ -70,6 +71,8 @@ jobs:
       - run: python scripts/ncaa-fbs-player-intelligence.py
         env:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+      - run: python scripts/ncaa-fbs-opponent-adjusted.py --self-test
+      - run: python scripts/ncaa-fbs-opponent-adjusted.py
       - run: node scripts/settle-pick-audit.cjs --ncaa-only
       - run: node scripts/ncaa-daily.cjs
       - run: python scripts/publish-research-ledger.py
