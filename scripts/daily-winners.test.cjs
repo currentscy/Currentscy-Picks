@@ -48,3 +48,12 @@ test('background soccer threshold only tightens after current-model chronologica
 test('prediction audit stays off public render path while individual soccer status is retained',()=>{const start=html.indexOf('function renderUnsafe(){'),end=html.indexOf('function render(){',start+1);assert.ok(start>=0&&end>start,'public render implementation boundaries');const render=html.slice(start,end);assert.doesNotMatch(render,/insertAdjacentHTML\('beforeend',pickAuditPanel/);assert.match(render,/soccerAuditForGame/);const p=html.slice(html.indexOf('function predictionHistoryPanel('),html.indexOf('function legacyLocalPredictionHistoryPanel('));assert.match(p,/return ''/)});
 
 test('next NFL week can be researched before the displayed week closes',()=>{const {nextResearchWeek}=require('./daily-winners.cjs'),t=Date.parse('2026-12-08T04:00Z'),games=[{id:'current',date:'2026-12-08T01:15Z',week:13,status:'In Progress'},{id:'next',date:'2026-12-11T01:15Z',week:14,status:'Scheduled'}];const current=require('../weekly-picks.js').cohort(games,t);assert.equal(current.weekNumber,13);assert.equal(nextResearchWeek(games,current,t).weekNumber,14);assert.equal(nextResearchWeek(games.slice(0,1),current,t),null);});
+
+test('NFL weekly publication retries an empty board but preserves existing selections',()=>{
+ const {frozenNFLWeekly}=require('./daily-winners.cjs');
+ assert.equal(frozenNFLWeekly(null),false);
+ assert.equal(frozenNFLWeekly({modelVersion:'nfl-v4.2.15',entries:[]}),false);
+ assert.equal(frozenNFLWeekly({modelVersion:'nfl-v4.7',entries:[]}),false);
+ assert.equal(frozenNFLWeekly({modelVersion:'nfl-v4.2.15',entries:[{id:'g'}]}),true);
+ assert.equal(frozenNFLWeekly({modelVersion:'nfl-v4.7',entries:[{id:'g'}]}),true);
+});
