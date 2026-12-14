@@ -126,7 +126,7 @@ def quarterback_situations(rows,chart,participation,ids,season):
         down=num(r.get('down'));distance=num(r.get('ydstogo'));field=num(r.get('yardline_100'));margin=num(r.get('score_differential'))
         kinds=['all']
         if pressure is not None:kinds.append('pressured' if pressure else 'cleanPocket')
-        if blitz is not None and blitz>=0:kinds.append('blitz' if blitz>0 else 'noBlitz')
+        if blitz is not None and 0<=blitz<=11 and blitz.is_integer():kinds.append('blitz' if blitz>0 else 'noBlitz')
         shell=str(p.get('defense_man_zone_type') or '').upper()
         if shell in ('MAN','ZONE'):kinds.append(shell.lower())
         if down in (1,2,3,4):kinds.append('down'+str(int(down)))
@@ -136,7 +136,7 @@ def quarterback_situations(rows,chart,participation,ids,season):
         for name,fieldname in [('playAction','is_play_action'),('screen','is_screen_pass'),('rpo','is_rpo')]:
             if bit(f.get(fieldname))==1:kinds.append(name)
         if t is not None:kinds.append('quickRelease' if t<=2.5 else 'extendedRelease')
-        if pressure is not None and blitz is not None and blitz>=0:kinds.append(('pressured' if pressure else 'cleanPocket')+('Blitz' if blitz>0 else 'NoBlitz'))
+        if pressure is not None and blitz is not None and 0<=blitz<=11 and blitz.is_integer():kinds.append(('pressured' if pressure else 'cleanPocket')+('Blitz' if blitz>0 else 'NoBlitz'))
         if read is not None:kinds.append('read:'+read)
         for kind in kinds:buckets[(ids[q],kind)].append((r.get('game_id'),receiver,t,comp,yards,air,read,bool(rec and present(rec))))
     def stats(v):
@@ -163,7 +163,7 @@ def pocket_research(rows,chart,participation,ids):
         p=participation.get(key) or {};f=chart.get(key) or {}
         pressure=bit(p.get('was_pressure'));blitz=num(f.get('n_blitzers'))
         if sack==1:pressure=1
-        if blitz is not None and not 0<=blitz<=11:blitz=None
+        if blitz is not None and (not 0<=blitz<=11 or not blitz.is_integer()):blitz=None
         comp=0 if sack==1 else bit(r.get('complete_pass'))
         yards=0 if comp==0 else num(r.get('passing_yards')) if comp==1 else None
         if comp==1 and yards is None:yards=num(r.get('receiving_yards'))
@@ -288,7 +288,7 @@ def defensive_exposure(rows,chart,participation):
             p=participation.get(key) or {};f=chart.get(key) or {}
             if kind=='pressure':v=bit(p.get('was_pressure'))
             elif kind=='blitz':
-                n=num(f.get('n_blitzers'));v=int(n>0) if n is not None and n>=0 else None
+                n=num(f.get('n_blitzers'));v=int(n>0) if n is not None and 0<=n<=11 and n.is_integer() else None
             else:
                 shell=str(p.get('defense_man_zone_type') or '').upper();v=int(shell=='MAN') if shell in ('MAN','ZONE') else None
             if v is not None:known.append((r.get('game_id'),v))
@@ -315,12 +315,16 @@ def compact_qb_signals(situations,exposure):
             if not 0<=y<=1:continue
             ar={v['id']:v for v in a['receivers']};br={v['id']:v for v in b['receivers']}
             receivers={}
-            for rid in sorted(ar.keys()&br.keys()):
-                h=ar[rid];l=br[rid]
-                if h['attempts']+l['attempts']<8:continue
-                hs=h['targetShare'];ls=l['targetShare'];base=x*hs+(1-x)*ls;expected=y*hs+(1-y)*ls
+            # Both condition buckets have complete identified target denominators.
+            # A receiver missing from one bucket therefore has zero observed targets
+            # there, not missing provider data. Keep the same sample requirements.
+            for rid in sorted(ar.keys()|br.keys()):
+                h=ar.get(rid);l=br.get(rid)
+                nh=h['attempts'] if h else 0;nl=l['attempts'] if l else 0
+                if nh+nl<8:continue
+                hs=nh/na;ls=nl/nb;base=x*hs+(1-x)*ls;expected=y*hs+(1-y)*ls
                 if base<=0:continue
-                receivers[rid]={'baselineShare':round(base,5),'matchupShare':round(expected,5),'targets':h['attempts']+l['attempts']}
+                receivers[rid]={'baselineShare':round(base,5),'matchupShare':round(expected,5),'targets':nh+nl}
             if receivers:
                 out[qb]={'condition':kind,'observedRate':round(x,5),'opponentRate':round(y,5),'qbSample':na+nb,'opponentSample':e['n'],'highSample':na,'lowSample':nb,'highRelease':round(a['avgTimeToThrow'],3) if a['timingN']>=8 else None,'lowRelease':round(b['avgTimeToThrow'],3) if b['timingN']>=8 else None,'highTimingN':a['timingN'],'lowTimingN':b['timingN'],'receivers':receivers}
                 break
