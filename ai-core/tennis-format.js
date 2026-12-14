@@ -67,7 +67,8 @@ function empiricalMatch(r,players){
  return {distribution,matchMass0,sets:sets.map(z=>({...z,conditionalSide0:z.playedMass?z.side0Mass/z.playedMass:null,conditionalTiebreak:null})),winner:Math.abs(matchMass0-.5)<1e-12?null:matchMass0>.5?0:1,projected:distribution[0]?.score||null,calibrated:false};
 }
 function challenge(target,rows,now,baseline=null,embargo=2*DAY){
- const evidence=histories(target,rows,now,embargo),b=baseline||M.build(target,rows,now,null,embargo);if(!evidence||![0,1].includes(b.winner))return null;
+ const b=baseline||M.build(target,rows,now,null,embargo);if(![0,1].includes(b.winner))return null;
+ const evidence=histories(target,rows,now,embargo);if(!evidence)return null;
  const p=R.profiles(target,rows,now,embargo),pointReady=p&&p.players.every(x=>['servePoints','returnPoints'].every(k=>x[k].all.n>=5&&valid(x[k].value)));
  if(!pointReady){const sim=empiricalMatch(evidence.rules,evidence.players);if(!sim)return null;return {version:VERSION,method:'format-matched-set-history',matchId:target.id,stamp:target.stamp,ids:target.ids,names:target.names,asOf:new Date(now).toISOString(),baselineVersion:b.version,baselineWinner:b.winner,baselineProjected:b.projected,baselineSets:b.sets,baselineScore:b.score,winner:sim.winner,score:2*sim.matchMass0-1,evidence:{...evidence,surface:S.getCourt(target)||'Unknown',servePointInputs:null,decidingPointAdjustment:null,firstServer:'not modeled'},simulation:sim,shadowOnly:true,calibrated:false}}
  const [a,z]=p.players;
