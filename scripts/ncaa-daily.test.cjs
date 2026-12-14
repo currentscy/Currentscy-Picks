@@ -30,3 +30,16 @@ test('canonical NCAA forecast supplements deficient teams with verified team sch
  await build('ncaa',[{id:'fixture',date:new Date(now+3*86400000).toISOString(),competitors:cs}]);
  assert.ok(cache.ncaa.fixture);assert.equal(cache.ncaa.fixture.historySample,5);assert.equal(cache.ncaa.fixture.comparison.awayScored,28);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.recovered,5);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.requested,2);assert.equal(calls.filter(u=>u.includes('/teams/')).length,2);
 });
+
+test('canonical NCAA forecast uses cross-checked secondary finals without treating them as ESPN settlements',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),start=html.indexOf('async function buildForecasts(id'),end=html.indexOf('/* V3.6.27:',start);
+ const now=Date.now(),day=Math.floor(now/86400000)*86400000,cache={},settlement=[];
+ const cs=[{homeAway:'away',team:{id:'a',displayName:'Away'}},{homeAway:'home',team:{id:'h',displayName:'Home'}}],sdv={},official={};
+ for(let i=0;i<5;i++){const id='final'+i,kickoff=new Date(day-(i+1)*7*86400000+3600000).toISOString();sdv[id]={kickoff,awayId:'a',homeId:'h',scores:[28,14],teams:{a:{},h:{}}};official[id]={espnGameId:id,date:new Date(Date.parse(kickoff)-86400000).toISOString().slice(0,10),sides:{away:{score:28,name:'Away'},home:{score:14,name:'Home'}}};}
+ official.final4.sides.home.score=99;
+ const win={CurrentscyWeeklyPicks:{pacificDate:()=>day},CurrentscyNCAADaily:{future:g=>Date.parse(g.date)>now},CURRENTSCY_NCAA_SDV:{version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-1000).toISOString(),games:sdv},CURRENTSCY_NCAA_OFFICIAL:{version:'ncaa-official-stats-v1',season:2026,generatedAt:new Date(now-1000).toISOString(),games:official}};
+ const fetcher=async()=>({ok:true,json:async()=>({events:[]})});
+ const build=new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','pacificDay','fetch',html.slice(start,end)+';return buildForecasts')(win,{ncaa:'football/college-football'},cache,()=>false,()=>{},(_id,games)=>settlement.push(...games),()=>day,fetcher);
+ await build('ncaa',[{id:'fixture',date:new Date(now+3*86400000).toISOString(),competitors:cs}]);
+ assert.ok(cache.ncaa.fixture);assert.equal(cache.ncaa.fixture.historySample,4);assert.equal(cache.ncaa.fixture.comparison.awayScored,28);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.secondaryRecovered,4);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.secondaryConflicts,1);assert.deepEqual(settlement.map(g=>g.id),['fixture']);
+});
