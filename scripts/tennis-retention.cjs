@@ -1,0 +1,25 @@
+/* Tennis retention: history is working input, not a persistent database. */
+'use strict';
+const DAY=86400000,MAX_FIXTURES=128,MAX_PROOFS=128;
+const finite=Number.isFinite;
+function compact(rows,forecastIds,now){
+ const ids=new Set(forecastIds||[]),unique=new Map();
+ for(const r of rows||[]){
+  if(!r?.id||!finite(r.stamp)||r.ids?.length!==2||r.ids[0]===r.ids[1])continue;
+  if(r.completed&&ids.has(r.id)||!r.completed&&!r.exceptional&&r.stamp>now&&r.stamp<=now+14*DAY)unique.set(r.id,r);
+ }
+ const upcoming=[...unique.values()].filter(r=>!r.completed).sort((a,b)=>a.stamp-b.stamp).slice(0,MAX_FIXTURES);
+ const proofs=[...unique.values()].filter(r=>r.completed).sort((a,b)=>b.stamp-a.stamp).slice(0,MAX_PROOFS);
+ return [...upcoming,...proofs].map(r=>({...r,stats:[{},{}]}));
+}
+function outcomeRows(outcomes,forecasts,now){
+ const by=new Map((forecasts||[]).map(f=>[f.forecastId||f.matchId+'|'+f.version,f])),rows=new Map(),bad=new Set();
+ for(const o of outcomes||[]){
+  const f=by.get(o.forecastId),t=f?.target,at=Date.parse(o.observedAt);
+  if(!t||o.matchId!==f.matchId||o.stamp!==t.stamp||!finite(at)||at<t.stamp||at>now||Date.parse(f.asOf)>=t.stamp||o.exceptional||o.ids?.length!==2||!t.ids?.every(id=>o.ids.includes(id))||!o.ids.includes(o.actualWinner))continue;
+  const r={...t,id:o.matchId,stamp:o.stamp,ids:o.ids,names:o.ids.map(id=>t.names[t.ids.indexOf(id)]),completed:true,exceptional:false,winner:o.ids.indexOf(o.actualWinner),sets:o.actualSets||[[],[]],stats:[{},{}],source:o.source};
+  const old=rows.get(r.id);if(old&&old.ids[old.winner]!==r.ids[r.winner])bad.add(r.id);else rows.set(r.id,r);
+ }
+ return [...rows.values()].filter(r=>!bad.has(r.id));
+}
+module.exports={compact,outcomeRows,MAX_FIXTURES,MAX_PROOFS};
