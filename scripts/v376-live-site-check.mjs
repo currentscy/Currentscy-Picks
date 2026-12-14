@@ -17,17 +17,19 @@ async function run(){
  const expectedHTML=readFileSync('index.html','utf8'),readBuild=html=>html.match(/<div class="build-number">BUILD (V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/)?.[1]||null,expectedVersion=readBuild(expectedHTML);
  if(!expectedVersion)throw Error('Missing or invalid checked-out build label');
  const recentAsset=expectedHTML.match(/src="\.\/(matchup-recent-evidence\.js\?v=[^"\s]+)"/)?.[1];if(!recentAsset)throw Error('Expected recent-matchup asset missing from checked-out HTML');
+ const parlayAsset=expectedHTML.match(/src="\.\/(matchup-parlays\.js\?v=[^"\s]+)"/)?.[1],expectedParlay=readFileSync('matchup-parlays.js','utf8');
+ if(!parlayAsset)throw Error('Expected versioned parlay asset missing from checked-out HTML');
  const revisionBlocks=[['async function trendFetchHistory(','function trendLoadTeams('],['async function buildForecasts(id','/* V3.6.27:'],['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
- let page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch;
+ let page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS;
  const expectedAccuracy=readFileSync('calibration-ui.js','utf8'),expectedWorkload=readFileSync('workload-standard-ui.js','utf8'),expectedPlayerResearch=readFileSync('historical-player-research.js','utf8');
  for(let attempt=1;attempt<=9;attempt++){
-  [page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch]=await Promise.all([
+  [page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS]=await Promise.all([
    get(website+'index.html?verify='+Date.now()),get(website+'research-ledger-bridge.js'),
-   get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=451&verify='+Date.now()),get(website+'workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now()),get(website+'historical-player-research.js?verify='+Date.now())
+   get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=451&verify='+Date.now()),get(website+'workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now()),get(website+'historical-player-research.js?verify='+Date.now()),get(website+parlayAsset+'&verify='+Date.now())
   ]);
-  if(page.status===200&&readBuild(page.text)===expectedVersion&&
+  if(page.status===200&&readBuild(page.text)===expectedVersion&&page.text.includes('src="./'+parlayAsset+'"')&&parlayJS.status===200&&parlayJS.text===expectedParlay&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&workloadUI.status===200&&workloadUI.text===expectedWorkload&&workloadReport.status===200&&workloadReport.text.includes('"revision":"participation-v2"')&&page.text.includes('CurrentscyWorkloadUI.mount')&&page.text.includes('src="./'+recentAsset+'"')&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&playerResearch.status===200&&playerResearch.text===expectedPlayerResearch&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
   if(attempt<9)await pause(12000);
@@ -191,8 +193,8 @@ async function run(){
  new Function('window',accuracyUI.text)(root);
  const html=root.CurrentscyCalibrationUI.renderParlayAudit(audit,'nba'),all=Object.values(audit.sports||{});
  result.parlayAudit={version:audit.version,sports:audit.sports};
- const parlayAsset=expectedHTML.match(/src="\.\/(matchup-parlays\.js\?v=[^"\s]+)"/)?.[1],parlayJS=parlayAsset?await get(website+parlayAsset+'&verify='+Date.now()):null;
- result.parlayAuditVerified=audit.version==='parlay-audit-v448'&&all.length===2&&all.every(x=>x.statHits<=x.statLegs&&x.fullTenPerfect<=x.fullTenSettled&&x.fullTenSettled<=x.fullTenBoards&&x.market.hits<=x.market.settled&&x.estimablePairs+x.unresolvedPairs===x.pairs)&&audit.comboProbabilityVerified===false&&html.includes('Full 10-leg boards')&&html.includes('Kalshi individual contracts')&&!!parlayAsset&&page.text.includes(parlayAsset)&&parlayJS?.status===200&&parlayJS.text===readFileSync('matchup-parlays.js','utf8');
+ result.parlayPublication={asset:parlayAsset,status:parlayJS?.status??null,htmlReferencesAsset:page.text.includes('src="./'+parlayAsset+'"'),scriptMatches:parlayJS?.text===expectedParlay};
+ result.parlayAuditVerified=audit.version==='parlay-audit-v448'&&all.length===2&&all.every(x=>x.statHits<=x.statLegs&&x.fullTenPerfect<=x.fullTenSettled&&x.fullTenSettled<=x.fullTenBoards&&x.market.hits<=x.market.settled&&x.estimablePairs+x.unresolvedPairs===x.pairs)&&audit.comboProbabilityVerified===false&&html.includes('Full 10-leg boards')&&html.includes('Kalshi individual contracts')&&!!parlayAsset&&page.text.includes(parlayAsset)&&parlayJS?.status===200&&parlayJS.text===expectedParlay;
  }catch(e){result.parlayAuditVerified=false;result.parlayAudit={error:String(e)}}
  try{
  const q=JSON.parse(workloadReport.text),root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};
