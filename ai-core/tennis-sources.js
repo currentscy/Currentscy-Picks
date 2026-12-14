@@ -12,6 +12,21 @@ function enrich(rows,idx,surface){let matched=0,conflicts=0;const groups=new Map
 }
 function rankingIndex(payload,tour=null){const map=new Map();const roots=Array.isArray(payload.rankings)?payload.rankings:[];for(const group of roots){const label=[group.name,group.displayName,group.type,group.type?.name].filter(x=>typeof x==='string').join(' ');if(/double|race/i.test(label)||!(/single/i.test(label)||['atp','wta'].includes(tour)&&String(group.type).toLowerCase()===tour&&String(group.name).toLowerCase()===tour))continue;const date=Date.parse(group.date||group.lastUpdated||group.update||payload.date||payload.lastUpdated);if(!Number.isFinite(date))continue;for(const r of group.ranks||group.entries||[]){const id=String(r.athlete?.id||r.player?.id||''),rank=Number(r.current??r.rank);if(id&&Number.isInteger(rank)&&rank>0){if(map.has(id)){if(map.get(id)?.rank!==rank)map.set(id,null);continue}map.set(id,{rank,date})}}}return map}
 function attachRank(m,index,now){m.worldRanks=m.ids.map(id=>{const r=index.get(id);return r&&r.date<=now&&now-r.date<=14*DAY?r.rank:null});m.rankSource='ESPN tour rankings';m.rankDates=m.ids.map(id=>index.get(id)?.date??null);return m}
+// Resolve completed set scores against the independently recorded winner.
+function completedSets(score,winner){
+ if(![0,1].includes(winner)||typeof score!=='string')return null;
+ const tokens=score.trim().replace(/\(\d+\)/g,'').split(/[\s,;]+/).filter(Boolean);
+ if(tokens.length<2||tokens.length>5)return null;
+ const pairs=tokens.map(x=>/^(\d+)[-:–](\d+)$/.exec(x)).map(m=>m?[+m[1],+m[2]]:null);
+ if(pairs.some(p=>!p||!(Math.max(...p)===6&&Math.min(...p)<=4||Math.max(...p)===7&&[5,6].includes(Math.min(...p)))))return null;
+ const wins=[0,0];for(let i=0;i<pairs.length;i++){const p=pairs[i];wins[p[0]>p[1]?0:1]++;if(i<pairs.length-1&&wins.some(n=>n===3))return null}
+ const high=Math.max(...wins),low=Math.min(...wins);if(![2,3].includes(high)||high===low||low>=high)return null;
+ const winningColumn=wins[0]>wins[1]?0:1;
+ if(pairs.at(-1)[winningColumn]<pairs.at(-1)[1-winningColumn])return null;
+ if(high===2&&pairs.length>3||high===3&&pairs.length<3)return null;
+ const bestOf=high===3?5:3,sets=[[],[]];for(const pair of pairs){sets[winner].push(pair[winningColumn]);sets[1-winner].push(pair[1-winningColumn])}
+ return {sets,bestOf}
+}
 function supplement(primary,secondary,tour,now){
  const list=[],byPair=new Map(),names=new Map(),dedup=new Map(),bad=new Set(),links=new Map(),rev=new Map(),anchors=new Map(),matched=new Set();
  const push=(m,k,v)=>{if(!m.has(k))m.set(k,new Set());m.get(k).add(v)};
@@ -21,8 +36,8 @@ function supplement(primary,secondary,tour,now){
  const linked=new Map();for(const a of anchors.values())if(a.matches.size>=2&&links.get(a.eid).size===1&&rev.get(a.sid).size===1)linked.set(a.sid,a.eid);
  const court=v=>{const k=String(v||'').toLowerCase();return /clay|terre/.test(k)?'Clay':/grass|gazon/.test(k)?'Grass':/hard|dur/.test(k)?'Hard':/carpet|moquette/.test(k)?'Carpet':null};
  const targets=new Set((primary||[]).filter(m=>!m.completed&&!m.exceptional&&m.stamp>now&&m.stamp<now+14*DAY).flatMap(m=>m.ids.map(String))),targetForeign=new Set([...linked].filter(([_,eid])=>targets.has(eid)).map(([sid])=>sid)),opponents=new Set(list.filter(x=>x.t>=now-365*DAY&&x.ids.some(i=>targetForeign.has(i))).flatMap(x=>x.ids)),primaryDates=new Map();for(const m of primary||[]){if(!m.completed||!m.names)continue;const k=pair(m.names);if(!primaryDates.has(k))primaryDates.set(k,[]);primaryDates.get(k).push(m.stamp)}
- const rows=[];for(const x of list.filter(x=>!matched.has(x.id)&&!(primaryDates.get(pair(x.labels))||[]).some(t=>Math.abs(t-x.t)<36*3600000)&&x.t>=now-365*DAY&&x.ids.some(i=>targetForeign.has(i)||opponents.has(i))).sort((a,b)=>Number(b.ids.some(i=>targetForeign.has(i)))-Number(a.ids.some(i=>targetForeign.has(i)))||b.t-a.t).slice(0,12000)){const ids=x.ids.map(i=>linked.get(i)||'valuebetennis:'+tour+':'+i);if(ids[0]===ids[1])continue;rows.push({id:'valuebetennis/'+tour+':'+x.id,stamp:x.t,ids,names:x.labels,winner:x.w,completed:true,exceptional:false,sets:[[],[]],stats:[{},{}],surface:court(x.surface),surfaceDetail:court(x.surface)==='Hard'&&/indoor|int[ée]rieur/i.test(String(x.surface||''))?'Indoor hard':null,tier:x.tier||null,bestOf:null,tourVerified:tour,source:SOURCE,secondary:true,identityAnchoredAt:now})}
+ const rows=[];for(const x of list.filter(x=>!matched.has(x.id)&&!(primaryDates.get(pair(x.labels))||[]).some(t=>Math.abs(t-x.t)<36*3600000)&&x.t>=now-365*DAY&&x.ids.some(i=>targetForeign.has(i)||opponents.has(i))).sort((a,b)=>Number(b.ids.some(i=>targetForeign.has(i)))-Number(a.ids.some(i=>targetForeign.has(i)))||b.t-a.t).slice(0,12000)){const ids=x.ids.map(i=>linked.get(i)||'valuebetennis:'+tour+':'+i);if(ids[0]===ids[1])continue;const result=completedSets(x.score,x.w);rows.push({id:'valuebetennis/'+tour+':'+x.id,stamp:x.t,ids,names:x.labels,winner:x.w,completed:true,exceptional:false,sets:result?.sets||[[],[]],stats:[{},{}],surface:court(x.surface),surfaceDetail:court(x.surface)==='Hard'&&/indoor|int[ée]rieur/i.test(String(x.surface||''))?'Indoor hard':null,tier:x.tier||null,bestOf:result?.bestOf||null,tourVerified:tour,source:SOURCE,secondary:true,identityAnchoredAt:now})}
  return {rows,linked:linked.size,source:SOURCE,license:'CC BY 4.0'};
 }
-const api={SOURCE,csv,secondaryIndex,enrich,rankingIndex,attachRank,supplement};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennisSources=api;
+const api={SOURCE,csv,secondaryIndex,enrich,rankingIndex,attachRank,supplement,completedSets};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennisSources=api;
 })(typeof window!=='undefined'?window:globalThis);
