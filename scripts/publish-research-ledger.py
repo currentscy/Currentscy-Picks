@@ -33,7 +33,8 @@ IMMUTABLE={
  "live/soccer-games.json":("gameKey",),
  "live/soccer-outcomes.json":("forecastId",),
 }
-COMPACT_ARCHIVES={"stage3/game-index.json","stage3/pregame-predictions.json","stage3/verified-outcomes.json",
+COMPACT_ARCHIVES={"tennis/forecasts.json","tennis/learning-matchups.json","tennis/outcomes.json",
+                  "stage3/game-index.json","stage3/pregame-predictions.json","stage3/verified-outcomes.json",
                   "live/nfl-forecasts.json","live/nfl-games.json","live/nfl-outcomes.json",
                   "live/soccer-snapshots.json","live/soccer-forecasts.json",
                   "live/soccer-games.json","live/soccer-outcomes.json"}
