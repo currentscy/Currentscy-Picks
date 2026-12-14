@@ -58,7 +58,7 @@ async function recoverHistory(rows,verify,limit=5,maxCandidates=8){
  for(let i=limit;i<ordered.length&&verified.length<limit;i++){const next=await checked([ordered[i]]);attempted++;if(next[0])verified.push(next[0])}
  return {rows:verified,attempted,recovered:verified.length-first.filter(Boolean).length,missing:Math.max(0,limit-verified.length)};
 }
-const RESEARCH_REVISION='football-charting-v7-route-recovery';
+const RESEARCH_REVISION='football-charting-v8-matchup-evidence';
 const NFL_IDS=new Set([...Array.from({length:30},(_,i)=>String(i+1)),'33','34']);
 // Prefer the normal eight-day window. Extend only for uncovered teams, never fabricate a fixture or reuse a completed game.
 function coveragePlan(games,now){
@@ -103,6 +103,16 @@ function routeRecoverySummary(games){
   if(rows.length)counts.coveredSides++;counts.playerContexts+=rows.length;
   for(const q of rows)for(const k of ['eligible','direct','fine','coarse','unsupported'])counts[k]+=q[k];
   counts.scoringProfiles+=Object.keys(t.hybridRouteFamilies||{}).length;
+ }
+ return counts;
+}
+// Count qualified scoring evidence separately from raw source availability.
+function matchupEvidenceReadiness(games){
+ const keys=['qbMatchupSignals','pocketMatchupSignals','coverageSchemeSignals','targetAreaSignals','runMatchupSignals','situationalMatchupSignals','offensiveScheme','authorizedRouteConcepts'];
+ const counts={teamSides:0,qualifiedSides:Object.fromEntries(keys.map(k=>[k,0])),profiles:Object.fromEntries(keys.map(k=>[k,0]))};
+ for(const g of Object.values(games||{}))for(const side of ['away','home']){
+  const t=g?.playerTactics?.[side];if(!t)continue;counts.teamSides++;
+  for(const k of keys){const v=t[k];if(!v||typeof v!=='object'||Array.isArray(v))continue;const n=Object.keys(v).length;if(n)counts.qualifiedSides[k]++;counts.profiles[k]+=n;}
  }
  return counts;
 }
@@ -162,9 +172,9 @@ async function main(){
  if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
  if(!coachingTeams)console.warn('Phase 8 coaching evidence unavailable; no coaching effects emitted');
  const multiProviderReadiness=await providerReadiness(season);
- const report={multiProviderReadiness,historyRecovery,schemaVersion:1,researchRevision:RESEARCH_REVISION,schemeReadiness:schemeReadiness(out),skillParticipationReadiness:skillParticipationReadiness(out),routeRecoverySummary:routeRecoverySummary(out),scheduleCoverage:{scheduledTeams:plan.scheduledTeams.length,missingTeamIds:plan.missingTeamIds,extendedFixtures:plan.extendedFixtures,verifiedTeams:new Set(Object.values(out).flatMap(g=>[g.awayId,g.homeId])).size},routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const report={multiProviderReadiness,historyRecovery,schemaVersion:1,researchRevision:RESEARCH_REVISION,schemeReadiness:schemeReadiness(out),skillParticipationReadiness:skillParticipationReadiness(out),routeRecoverySummary:routeRecoverySummary(out),matchupEvidenceReadiness:matchupEvidenceReadiness(out),scheduleCoverage:{scheduledTeams:plan.scheduledTeams.length,missingTeamIds:plan.missingTeamIds,extendedFixtures:plan.extendedFixtures,verifiedTeams:new Set(Object.values(out).flatMap(g=>[g.awayId,g.homeId])).size},routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={RESEARCH_REVISION,coveragePlan,reusable,schemeReadiness,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness,recoverHistory,skillParticipationReadiness,routeRecoverySummary};
+module.exports={RESEARCH_REVISION,coveragePlan,reusable,schemeReadiness,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness,recoverHistory,skillParticipationReadiness,routeRecoverySummary,matchupEvidenceReadiness};
