@@ -458,7 +458,17 @@ function selectionIdentity(p,sport,gameId,fixture=null){
  if(fixture&&(![String(fixture.awayId),String(fixture.homeId)].includes(String(p.teamId))||!finite(Date.parse(p.date))||Date.parse(p.date)!==Date.parse(fixture.date)))return null;
  return [String(gameId),String(p.playerId),p.metric,line,direction].join(':');
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null}){
+// Supplemental, unpriced factor observations use the same evaluated candidate
+// pool and quality gate. They never become parlay legs or public recommendations.
+const FACTOR_RESEARCH_FIELDS=['offensiveWrShareTrial','offensiveLineRunTrial','schemeTrial','personnelTrial'];
+function factorResearchCandidates(pool,legs){
+ const identity=p=>String(p.playerId)+'|'+p.metric,used=new Set(legs.map(identity)),out=[];
+ const qualified=(p,f)=>{const t=p.context?.offensiveTrials?.[f]||p[f];return p.selectionQuality?.passed===true&&!p.quote&&t?.active===true&&finite(t.combinedMean)&&finite(t.withoutMean)&&finite(p.context?.projectedMean)&&Math.abs(t.combinedMean-p.context.projectedMean)<1e-6&&Math.abs(t.combinedMean-t.withoutMean)>1e-6;};
+ // At most two additional distinct player/metric observations per factor.
+ for(const f of FACTOR_RESEARCH_FIELDS){let n=0;for(const p of pool){if(n>=2)break;const k=identity(p);if(used.has(k)||!qualified(p,f))continue;out.push({...p,samePlayer:false});used.add(k);n++;}}
+ return out;
+}
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false}){
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
  const identities=new Map(),ambiguous=new Set();
@@ -487,7 +497,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  }
  const repeated=new Set(legs.filter(x=>x.samePlayer).map(x=>String(x.playerId)));
  const chosen=new Set(legs.map(key));for(const p of pool)evaluated.push({key:key(p),playerId:String(p.playerId),teamId:String(p.teamId),metric:p.metric,line:p.line,direction:p.direction,status:chosen.has(key(p))?'selected':pricedOnly&&!p.quote?'research_only':'qualified_not_selected'});
- return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
+ return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),...(sport==='nfl'&&!pricedOnly&&qualityGate&&factorResearch?{factorCandidates:factorResearchCandidates(pool,legs)}:{}),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
 }
 function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
@@ -539,5 +549,5 @@ function summary(p){
 }
 function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depthRole?'WR · depth '+String(p.depthRole).replace(/^WR/,''):p.role||p.position||'')}
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
-const api={rank,selectionIdentity,evaluate,sharedResidual,tacticalSourceWeight,quantifiedGameScript,qbEfficiency,rbEfficiency,wrEfficiency,wrShare,teEfficiency,teShare,teParticipation,teHistoricalRole,offensiveLineForm,offensiveSchemeForm,offensiveRouteForm,authorizedRouteForm,adaptiveTactics,coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,coachingTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
+const api={rank,factorResearchCandidates,FACTOR_RESEARCH_FIELDS,selectionIdentity,evaluate,sharedResidual,tacticalSourceWeight,quantifiedGameScript,qbEfficiency,rbEfficiency,wrEfficiency,wrShare,teEfficiency,teShare,teParticipation,teHistoricalRole,offensiveLineForm,offensiveSchemeForm,offensiveRouteForm,authorizedRouteForm,adaptiveTactics,coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,coachingTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
