@@ -106,7 +106,16 @@ function cohort(games,now=Date.now()){
 function selectNFLWeekly(games,forecasts={},now=Date.now()){
  const selected=cohort(games,now);
  const remaining=selected.slate.filter(g=>future(g,now));
- const qualified=g=>Number.isFinite(forecasts?.[g.id]?.rankScore)&&(forecasts[g.id].modelVersion!=='nfl-v4.2.15'||forecasts[g.id].nflIntelligence?.eligible===true);
+ const qualified=g=>{
+  const p=forecasts?.[g.id],n=p?.nflIntelligence,h=p?.scoreIntegrity?.hybrid;
+  if(!Number.isFinite(p?.rankScore))return false;
+  // The current hybrid model must not bypass its own quality/availability gate.
+  if(n?.tacticalPolicy==='nfl-hybrid-team-v1'||h?.policy==='nfl-hybrid-team-v1'||p.modelVersion==='nfl-v4.7'){
+   const o=n?.outcome,ids=competitors(g),side=p.awayScore>p.homeScore?'away':'home';
+   return n?.eligible===true&&n.tacticalPolicy==='nfl-hybrid-team-v1'&&h?.policy==='nfl-hybrid-team-v1'&&[p.awayScore,p.homeScore].every(v=>Number.isFinite(v)&&v>=0)&&p.awayScore!==p.homeScore&&h.combined?.away===p.awayScore&&h.combined?.home===p.homeScore&&!!ids.awayId&&!!ids.homeId&&ids.awayId!==ids.homeId&&String(p.winnerId)===ids[side+'Id']&&o&&[o.away,o.home].every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(o.away+o.home-1)<=1e-9&&Number.isFinite(n.modelWin)&&Math.abs(o[side]-n.modelWin)<=1e-9;
+  }
+  return p.modelVersion!=='nfl-v4.2.15'||n?.eligible===true;
+ };
  const ranked=remaining.filter(qualified)
   .sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||
     Date.parse(a.date)-Date.parse(b.date)).slice(0,5);
