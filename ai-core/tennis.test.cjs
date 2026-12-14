@@ -25,3 +25,13 @@ test('scoreboard normalization drops unassigned bracket slots even when IDs diff
 
 test('French court names and official dated tournament metadata',()=>{assert.equal(M.surface('Dur intérieur'),'Hard');assert.equal(M.surface('Terre battue'),'Clay');assert.equal(M.surface('Gazon'),'Grass');const m={id:'tennis/wta:limoges',tournament:'Open BLS de Limoges',stamp:Date.parse('2026-12-14T15:00Z')};assert.equal(M.officialMetadata(m).surface,'Hard');assert.equal(M.officialMetadata(m).surfaceInferred,false);assert.equal(M.officialMetadata({...m,stamp:Date.parse('2027-12-14T15:00Z')}).surface,undefined)});
 test('supplemental completed scores preserve player identity',()=>{const S=require('./tennis-sources.js');assert.deepEqual(S.completedSets('6-4 4-6 7-6(5)',1),{sets:[[4,6,6],[6,4,7]],bestOf:3});assert.deepEqual(S.completedSets('4-6 2-6',0),{sets:[[6,6],[4,2]],bestOf:3});assert.equal(S.completedSets('6-2 6-3 RET',0),null);assert.equal(S.completedSets('6-4 4-6 10-8',0),null)});
+
+test('authoritative archive survives verified reschedules without changing original winner',()=>{
+ const base=M.build(t,rows(),now),later={...base,forecastId:'later',asOf:new Date(now+1000).toISOString(),winner:1},shadow={...base,forecastId:'shadow',asOf:new Date(now-1000).toISOString(),winner:1,competitionShadow:true};
+ assert.equal(M.authoritativeForecast([later,shadow,base],{...t,stamp:t.stamp+3600000},now+2000),base);
+ assert.equal(M.authoritativeForecast([base],{...t,stamp:t.stamp+4*day},now),null);
+ assert.equal(M.authoritativeForecast([base],{...t,stamp:now-1000},now),null);
+ assert.equal(M.authoritativeForecast([base],{...t,ids:['b','a']},now),null);
+ assert.equal(M.fixtureMatches(base,{...t,stamp:t.stamp+3600000},now,false),false);
+ assert.equal(base.target.stamp,t.stamp);
+});
