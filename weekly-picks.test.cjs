@@ -175,3 +175,17 @@ test('ESPN mismatched gameweek or teams cannot force NFL Top 5 to roll',()=>{
  for(const x of [otherWeek,differentTeam,wrongDate])
   assert.equal(selectNFLWeekly(x.games,forecasts,mondayFinalTime).weekNumber,13);
 });
+
+test('NFL saved schedule recovers missing dates without inventing live prices or advancing unfinished week',()=>{
+ const {recoverSchedule}=require('./weekly-picks.js'),dates=['20261207','20261208','20261209','20261210'],now=Date.parse('2026-12-08T03:00:00Z');
+ const monday=game('mon','2026-12-08T01:15Z',13,{status:'In Progress',sportsbookOdds:[{details:'old'}]}),thursday=game('thu','2026-12-11T01:15Z',14);
+ const snapshot={schemaVersion:1,source:'ESPN complete NFL scoreboard',observedAt:new Date(now-3600000).toISOString(),requestedDays:dates.length,windowStart:dates[0],windowEnd:dates.at(-1),games:[monday,thursday]};
+ const recovered=recoverSchedule(snapshot,[],dates,dates,now);
+ assert.equal(recovered.games.length,2);assert.equal(recovered.cached,true);assert.deepEqual(recovered.games[0].sportsbookOdds,[]);assert.equal(recovered.games[0].sportsbookObservedAt,null);
+ assert.equal(selectNFLWeekly(recovered.games,{},now).weekNumber,13);
+ const current={...monday,status:'Final',completed:true};
+ assert.equal(recoverSchedule(snapshot,[current],['20261210'],dates,now).games[0].completed,true);
+ assert.equal(recoverSchedule({...snapshot,observedAt:new Date(now-9*3600000).toISOString()},[],dates,dates,now),null);
+ assert.equal(recoverSchedule({...snapshot,windowStart:'20261206'},[],dates,dates,now),null);
+ assert.equal(recoverSchedule({...snapshot,games:[monday,monday]},[],dates,dates,now),null);
+});
