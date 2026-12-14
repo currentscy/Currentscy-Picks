@@ -84,6 +84,30 @@ function teamPath(predictions,boards,now){
  }
  return {hybridRecords:counts,sharedTeamForecast:links,weekly,upset,conflictingRecordIds:bad.size,note:'Winner and upset selection have distinct objectives; player legs consume verified frozen team context when available. No synthetic parity or historical rewrite.'};
 }
+// Production evidence acceptance is separate from implementation, calibration and UI checks.
+// Count only fresh, pregame, two-sided research records; an old or partial cache cannot pass.
+function productionReadiness(snapshot,summary,archive,now){
+ const expected=Array.from({length:30},(_,i)=>String(i+1)).concat(['33','34']),allowed=new Set(expected),teams=new Set();
+ let validFixtures=0,invalidFixtures=0,expiredFixtures=0;
+ for(const [id,g] of Object.entries(snapshot.games||{})){
+  const at=stamp(g?.observedAt),kick=stamp(g?.kickoff),a=String(g?.awayId),h=String(g?.homeId),t=g?.playerTactics;
+  if(String(g?.gameId)!==id||!allowed.has(a)||!allowed.has(h)||a===h||!finite(at)||!finite(kick)||at>=kick||at>now||!t?.away?.team||!t?.home?.team||t.away.team===t.home.team||!Number.isInteger(t.away.games)||!Number.isInteger(t.home.games)||Math.min(t.away.games,t.home.games)<3){invalidFixtures++;continue;}
+  if(kick<=now||now-at>=72*3600000){expiredFixtures++;continue;}
+  validFixtures++;teams.add(a);teams.add(h);
+ }
+ const missingTeamIds=expected.filter(id=>!teams.has(id)),checks={
+  currentTeamEvidence:missingTeamIds.length===0&&invalidFixtures===0?'verified':'incomplete',
+  gameForecastArchive:archive.hybridRecords.matchup+archive.hybridRecords.tactical_trial>0&&archive.conflictingRecordIds===0?'verified':'incomplete',
+  playerParlayLineage:archive.sharedTeamForecast.verifiedLegs>0&&archive.sharedTeamForecast.unverifiedLegs===0?'verified-sample':'incomplete',
+  weeklyWinnerLineage:archive.weekly.verified>0&&archive.weekly.invalid===0&&archive.weekly.unmatched===0?'verified-sample':'incomplete',
+  upsetLineage:archive.upset.verifiedScoreLineage>0&&archive.upset.invalidScoreLineage===0&&archive.upset.missingScoreLineage===0&&archive.upset.unmatched===0?'verified-sample':'incomplete',
+  activeTacticalFactors:summary.effectiveArchivedFactors===summary.configuredFactors?'verified':'incomplete',
+  adaptiveApplication:summary.verifiedLaterFeedbackFactors===summary.configuredFactors?'verified':'incomplete',
+  coverageSchemeEvidence:snapshot.schemeReadiness?.currentCharted>0||snapshot.schemeReadiness?.historicalLineage>0?'verified-sample':'incomplete',
+  browserAcceptance:'not-tested',deploymentAcceptance:'not-tested'
+ };
+ return {status:'not-accepted',checks,teamEvidence:{verifiedTeams:teams.size,expectedTeams:expected.length,missingTeamIds,validFixtures,invalidFixtures,expiredFixtures},blockers:Object.entries(checks).filter(([,v])=>v==='incomplete'||v==='not-tested').map(([k])=>k),scope:'Archive and rolling data evidence only; sample verification is not all-fixture or browser acceptance.'};
+}
 function inspect({reports={},boards=[],results=[],snapshot={},teamPredictions=[],now=Date.now()}){
  const pre=boards.filter(b=>validBoard(b,now)),factors={};
  for(const [field,name] of Object.entries({...OFF,...DEF})){
@@ -95,10 +119,11 @@ function inspect({reports={},boards=[],results=[],snapshot={},teamPredictions=[]
  const overlap={};for(const [family,fields] of Object.entries(OVERLAP)){let sameLegs=0,maxMarginalSum=0;for(const b of pre)for(const p of b.legs){const active=fields.filter(f=>effect(p[f],p.context?.projectedMean));if(active.length<2)continue;sameLegs++;const base=Math.abs(p.context.projectedMean);if(base>0)maxMarginalSum=Math.max(maxMarginalSum,active.reduce((s,f)=>s+Math.abs(p[f].combinedMean-p[f].withoutMean)/base,0));}overlap[family]={sameLegs,maxMarginalSum,interpretation:'co-occurrence screening only; not an independent causal effect or proof of duplicate evidence'};}
  const teams=[...new Set(Object.values(snapshot.games||{}).flatMap(g=>[g.awayId,g.homeId]).filter(Boolean).map(String))].sort((a,b)=>Number(a)-Number(b)),expected=Array.from({length:30},(_,i)=>String(i+1)).concat(['33','34']);
  const summary={configuredFactors:Object.keys(factors).length,reportApplied:Object.values(factors).filter(x=>x.reportApplied).length,effectiveArchivedFactors:Object.values(factors).filter(x=>x.effectiveArchivedLegs>0).length,verifiedLaterFeedbackFactors:Object.values(factors).filter(x=>x.verifiedLaterFeedback).length};
- return {schemaVersion:1,generatedAt:new Date(now).toISOString(),summary,factors,overlap,teamCoverage:{uniqueTeams:teams.length,expected:32,missingTeamIds:expected.filter(x=>!teams.includes(x)),snapshotFixtures:Object.keys(snapshot.games||{}).length,observedAt:snapshot.generatedAt||null,scope:'rolling tactical fixture snapshot, not all-team browser acceptance'},providers:{fullRoute:snapshot.sources?.['Authorized full-route charting']?.state||'unknown',currentParticipation:snapshot.sources?.['Current participation']?.state||'unknown',privateDiagnostics:snapshot.multiProviderReadiness||{state:'not-reported'}},crossEngine:{playerAndParlay:'shared scoring pathway',weeklyWinnersUpsetsScores:'shared guarded team outcome; separate ranking objectives',archiveVerification:teamPath(teamPredictions,pre,now)},productionWeightsChanged:false,complete:false,limitations:['Archive counts may include multiple pregame revisions; unique game count is provided separately.','Nonzero leave-one-factor-out contribution and chronological feedback trace do not establish counterfactual weight improvement or calibrated accuracy.','Overlap screening does not establish independence.','No provider authentication, browser interaction or new production model promotion is performed by this audit.']};
+ const archive=teamPath(teamPredictions,pre,now),acceptance=productionReadiness(snapshot,summary,archive,now);
+ return {schemaVersion:1,generatedAt:new Date(now).toISOString(),summary,factors,overlap,productionAcceptance:acceptance,teamCoverage:{uniqueTeams:teams.length,expected:32,missingTeamIds:expected.filter(x=>!teams.includes(x)),snapshotFixtures:Object.keys(snapshot.games||{}).length,observedAt:snapshot.generatedAt||null,scope:'rolling tactical fixture snapshot, not all-team browser acceptance'},providers:{fullRoute:snapshot.sources?.['Authorized full-route charting']?.state||'unknown',currentParticipation:snapshot.sources?.['Current participation']?.state||'unknown',privateDiagnostics:snapshot.multiProviderReadiness||{state:'not-reported'}},crossEngine:{playerAndParlay:'shared scoring pathway',weeklyWinnersUpsetsScores:'shared guarded team outcome; separate ranking objectives',archiveVerification:archive},productionWeightsChanged:false,complete:false,limitations:['Archive counts may include multiple pregame revisions; unique game count is provided separately.','Nonzero leave-one-factor-out contribution and chronological feedback trace do not establish counterfactual weight improvement or calibrated accuracy.','Overlap screening does not establish independence.','No provider authentication, browser interaction or new production model promotion is performed by this audit.']};
 }
 function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,'utf8'));}catch(e){if(e.code==='ENOENT')return fallback;throw e;}}
 function scan(kind){const d=path.join(ROOT,kind,'nfl');if(!fs.existsSync(d))return [];return fs.readdirSync(d).filter(x=>x.endsWith('.json')).flatMap(x=>read(path.join(d,x),[]));}
 function main(){const board=require('./matchup-board.cjs'),now=Date.now();for(const [map,off] of [[OFF,true],[DEF,false]])assert.deepEqual(Object.keys(board.tacticalWeightSnapshot({},'recYds',false,now,off).weights).sort(),Object.keys(map).sort(),'factor inventory drift');const reports=Object.fromEntries(Object.entries({...OFF,...DEF}).map(([f,n])=>[f,read(path.join(ROOT,n+'-audit.json'),null)]));const r=inspect({reports,boards:[...scan('predictions'),...scan('research-predictions')],results:[...scan('results'),...scan('research-results')],snapshot:read(path.join(ROOT,'nfl-tactical-current.json'),{}),teamPredictions:(()=>{const dir=path.join(ROOT,'..','pick-audit','predictions','nfl');return fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>x.endsWith('.json')).flatMap(x=>read(path.join(dir,x),[])):[]})(),now});fs.writeFileSync(path.join(ROOT,'unified-nfl-integration-audit.json'),JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify({unifiedNflIntegration:r.summary,teamCoverage:r.teamCoverage}));}
 if(require.main===module)main();
-module.exports={inspect,effect,verifyTrace,historicalFeedback,teamPath,canonicalTeamRecord,OFF,DEF};
+module.exports={inspect,effect,verifyTrace,historicalFeedback,teamPath,canonicalTeamRecord,productionReadiness,OFF,DEF};
