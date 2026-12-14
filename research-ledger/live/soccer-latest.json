@@ -1,4 +1,44 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-14T17:11:00.720780Z"
+  "games": {
+    "soccer-italy:401875032": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401875032",
+      "events": [
+        {
+          "eventId": "56467991",
+          "kind": "goal",
+          "minute": 28,
+          "player": "Eljif Elmas",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56467991",
+          "teamId": "105",
+          "text": "Goal! Atalanta 1, Genoa 0. Eljif Elmas (Atalanta) right footed shot from outside the box to the bottom left corner."
+        }
+      ],
+      "gameKey": "soccer-italy:401875032",
+      "league": "ita.1",
+      "live": true,
+      "minute": 56,
+      "observedAt": "2026-12-14T18:44:10.881409Z",
+      "scheduledStart": "2026-12-14T17:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875032",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "3263",
+          "name": "Genoa",
+          "score": 0
+        },
+        "home": {
+          "id": "105",
+          "name": "Atalanta",
+          "score": 1
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-14T18:44:10.881409Z"
 }
