@@ -8,6 +8,7 @@ on:
       - 'index.html'
       - 'ai-core/tennis*.js'
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -36,6 +37,28 @@ jobs:
           grep -F "function tennisCaptureSlate" _site/index.html >/dev/null
           grep -F "sp.id==='nhl'&&state.sportTab==='Player Picks'?nhlBoardHTML(sp)" _site/index.html >/dev/null
       - uses: actions/upload-pages-artifact@v3
+        with:
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Verify the current attempt artifact is visible to Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..15}; do
+            if names=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" --jq '.artifacts[] | select(.expired == false) | .name'); then
+              count=$(printf '%s\n' "$names" | grep -Fxc "$ARTIFACT_NAME" || true)
+              if [ "$count" = 1 ]; then
+                echo "Verified unique artifact: $ARTIFACT_NAME"
+                exit 0
+              fi
+            fi
+            sleep 5
+          done
+          echo '::error::Current attempt artifact is not uniquely visible to Pages'
+          exit 1
       - name: Publish
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
