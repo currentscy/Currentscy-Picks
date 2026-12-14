@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/ncaab-keyless.py'
+      - 'scripts/ncaab-rotations.py'
+      - 'scripts/test_ncaab_rotations.py'
       - 'scripts/test_ncaab_keyless.py'
       - '.github/workflows/ncaab-keyless.yml'
   schedule:
@@ -17,7 +19,7 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,4 +29,10 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s scripts -p test_ncaab_keyless.py
       - run: python scripts/ncaab-keyless.py
+      - run: python -m unittest discover -s scripts -p test_ncaab_rotations.py
+      - name: Collect historical lineup and substitution evidence
+        env:
+          CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+          CBBD_API_KEY: ${{ secrets.CBBD_API_KEY }}
+        run: python scripts/ncaab-rotations.py
       - run: python scripts/publish-research-ledger.py
