@@ -243563,5 +243563,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "d0bca0914dcd3e4987b51261affd1f7f76257d1e2f2ba4d5ae96dec92ee95352",
+    "capturedAt": "2026-12-14T22:58:18.769719+00:00",
+    "observation": {
+      "eventKey": "nhl:401892926",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-14T19:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "14",
+          "name": "Ottawa Senators",
+          "homeAway": "home",
+          "score": "3",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "2",
+          "name": "Buffalo Sabres",
+          "homeAway": "away",
+          "score": "4",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300",
+      "observedAt": "2026-12-14T22:58:06.984319+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "90e6832fa9a2051e8affee8a3a42c2b9570b4c16986c034267fa59e6905e82a7",
+    "capturedAt": "2026-12-14T22:58:18.769719+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401879205",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-12-14T20:00Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "306",
+          "name": "Hull City",
+          "homeAway": "home",
+          "score": "2",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "367",
+          "name": "Tottenham Hotspur",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261214&limit=300",
+      "observedAt": "2026-12-14T22:58:06.984319+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "a0b24a20d78e68138ee6892c22a27b30b894a8676b272e6c65d2624e10efd21c",
+    "capturedAt": "2026-12-14T22:58:18.769719+00:00",
+    "observation": {
+      "eventKey": "soccer-spain:401882772",
+      "sport": "soccer-spain",
+      "scheduledStart": "2026-12-14T20:00Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "88",
+          "name": "Espanyol",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "85",
+          "name": "Celta Vigo",
+          "homeAway": "away",
+          "score": "1",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261214&limit=300",
+      "observedAt": "2026-12-14T22:58:06.984319+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
