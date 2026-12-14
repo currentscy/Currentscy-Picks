@@ -1,19 +1,16 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-14T20:38:54.639Z",
+  "generatedAt": "2026-12-14T20:39:36.377Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 1,
-    "Groq": 1
+    "Gemini": 1
   },
-  "providerCooldowns": {
-    "Gemini": "2026-12-14T20:43:53.363Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 12,
   "successfulAIReviews": 101,
   "providersUsed": [
@@ -902,18 +899,18 @@
       "kickoff": "2026-12-16T00:00:00.000Z",
       "sport": "nhl",
       "hash": "52a50a0825c26a33e011",
-      "reviewedAt": "2026-12-14T20:38:54.639Z",
-      "provider": "Groq",
+      "reviewedAt": "2026-12-14T20:39:36.377Z",
+      "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
-        "scenario": "defensive",
-        "who": "None",
-        "what": "Baseline win probability for Boston Bruins is 0.496, slightly below 0.5. Defensive sensitivity shows the Panthers allow 2.375 goals per game versus the Bruins’ 4.0, indicating a stronger defensive performance by the Panthers.",
-        "where": "Panthers’ attack (3.5 GPG) faces Bruins’ defense (4.0 GPG) – a 0.5 goal disadvantage. Bruins’ attack (3.25 GPG) faces Panthers’ defense (2.375 GPG) – a 0.875 goal advantage.",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Panthers’ higher scoring average and lower goals allowed suggest they may exploit Bruins’ defensive weakness, while Bruins’ lower scoring and higher goals allowed may limit their offensive impact.",
-        "risks": "Injury, lineup, and matchup details are unverified; source is a single ESPN scoreboard not independently authenticated.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source verification, advanced statistics such as shot totals or special teams data."
+        "scenario": "baseline",
+        "who": "Florida Panthers (conditional model advantage)",
+        "what": "The numerical baseline projects 4 goals for the away side and 3 goals for the home side, with defensive projections set at 4 for away and 3 for home.",
+        "where": "Florida averages 3.5 goals scored and 2.375 allowed per game, compared to Boston allowing 4 goals per game while scoring 3.25.",
+        "when": "Scheduled for kickoff on 2026-12-16T00:00:00.000Z; period timing and rest details are unavailable beyond supplied game dates.",
+        "why": "Florida brings a stronger defensive allowance of 2.375 goals per game against a Boston defense allowing 4 goals per game.",
+        "risks": "Boston's home scoring average of 3.25 goals per game could challenge the projected outcome if defensive lapses occur.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
       },
       "evidence": {
         "sport": "nhl",
