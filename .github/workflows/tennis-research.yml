@@ -34,7 +34,7 @@ on:
       - 'scripts/tennis-fixture-discovery.test.cjs'
       - '.github/workflows/tennis-research.yml'
   schedule:
-    - cron: '23 */6 * * *'
+    - cron: '23 * * * *'
     # Midnight Pacific: 07:00 UTC during daylight saving, 08:00 UTC otherwise.
     - cron: '0 7,8 * * *'
   workflow_dispatch:
