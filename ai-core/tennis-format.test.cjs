@@ -22,3 +22,20 @@ test('set-history fallback requires evidence and never supplies unobserved tiebr
  const baseline={version:'baseline',winner:0,projected:'2–0',sets:[0,0,null],score:.3};const p=F.challenge(target,rows,now,baseline);assert.equal(p.method,'format-matched-set-history');assert.equal(p.calibrated,false);
  const v=F.evaluate([p],[{...target,completed:true,winner:0,sets:[[6,6],[3,4]]}]);assert.equal(v.totals.candidateHits,1);assert.equal(v.totals.tiebreakN,0);assert.equal(F.challenge(target,rows.slice(0,2),now,baseline),null);
 });
+
+test('score-path model stops at match completion and counts tiebreak games correctly',()=>{
+ const C=require('./tennis-score-competition.js'),r=F.rules(target),a=C.pathModel(r,server=>[{a:6,b:4,next:server,mass:1,tiebreak:false}]),b=C.pathModel(r,server=>[{a:7,b:6,next:1-server,mass:1,tiebreak:true}]);
+ assert.equal(a.exact,'2–0');assert.equal(a.total,20);assert.equal(a.anyTie,0);assert.equal(a.sets[2].playedMass,0);assert.equal(b.total,26);assert.equal(b.anyTie,1);
+ const q=C.fromServe({method:'serve-point-scoring',evidence:{servePointInputs:[.65,.59],decidingPointAdjustment:.005}},r);assert.ok(q.total>=12&&q.total<=39);near(q.sets[0].playedMass,1);assert.ok(q.sets[2].playedMass<1);
+});
+test('score competition grades actual sets only and rejects conflicting scores',()=>{
+ const C=require('./tennis-score-competition.js'),M=require('./tennis.js'),history=Array.from({length:20},(_,i)=>({id:'tennis/atp:'+i,stamp:now-(5+i)*DAY,ids:i%2?['a','x'+i]:['b','x'+i],names:[i%2?'Alpha Player':'Beta Player','Opponent Player '+i],winner:0,completed:true,exceptional:false,bestOf:3,surface:'Hard',sets:[[6,6],[4,3]],stats:[{},{}]})),base={version:M.VERSION,forecastId:target.id+'|'+M.VERSION,matchId:target.id,target,asOf:new Date(now).toISOString(),winner:0,score:.2,coverage:75,summaries:[{n:20},{n:20}],projected:'2–0',sets:[0,0,null],setScores:[null,null,null]};
+ const p=C.attach(base,base,history,null,null,now),o={forecastId:p.forecastId,matchId:p.matchId,stamp:target.stamp,ids:target.ids,actualWinner:'a',actualSets:[[6,4,7],[4,6,6]],observedAt:new Date(target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ assert.equal(p.winner,0);assert.deepEqual(p.scoreCompetition.models.empirical.samples,[10,10]);assert.deepEqual(C.actual(p,o),{exact:'2–1',total:33,tiebreak:1,set1:0,games1:'6–4',set2:1,games2:'4–6',set3:0,games3:'7–6'});assert.ok(C.rows([p],[o],target.stamp+7200000).length>0);assert.equal(C.rows([p],[o,{...o,actualSets:[[6,6],[4,4]]}],target.stamp+7200000).length,0);assert.match(M.scoreCompetitionPanel(p),/Expected total games/);
+});
+test('score challenger requires independent holdout and rolls back on fresh deterioration',()=>{
+ const C=require('./tennis-score-competition.js'),row=(i,t,actual)=>({id:'match-'+i,profile:'total-test',metric:'total',incumbent:'empirical',at:t,settled:t+2000,actual,picks:{empirical:20,serve:26}});
+ const train=Array.from({length:100},(_,i)=>row(i,now-(101-i)*DAY,26)),first=C.report(train,null,now);assert.equal(first.profiles['total-test'].state,'holdout');
+ const hold=Array.from({length:50},(_,i)=>row(i+100,now+(i+1)*DAY,26)),activated=now+51*DAY,next=C.report([...train,...hold],first,activated);assert.equal(next.profiles['total-test'].state,'active');
+ const fresh=Array.from({length:50},(_,i)=>row(i+150,activated+(i+1)*DAY,20)),rolled=C.report([...train,...hold,...fresh],next,activated+51*DAY);assert.equal(rolled.profiles['total-test'].state,'rolled_back');
+});
