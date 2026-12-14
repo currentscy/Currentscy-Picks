@@ -6,6 +6,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'scripts/tennis-lower-tour-recovery.cjs'
+      - 'scripts/tennis-lower-tour-recovery.test.cjs'
       - '.github/workflows/cito-evidence.yml'
       # Revalidate adapters when their parsing or matching rules change.
       - 'scripts/cito-evidence.cjs'
@@ -29,7 +31,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: Verify evidence adapter
-        run: node --test scripts/cito-evidence.test.cjs
+        run: node --test scripts/cito-evidence.test.cjs scripts/tennis-lower-tour-recovery.test.cjs
       - name: Read Cito using repository secret
         env:
           CITO_API_KEY: ${{ secrets.CITO_API_KEY }}
