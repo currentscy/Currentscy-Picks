@@ -781,7 +781,7 @@ def contact_profiles(rushing,defense,ngs,players,games,abbr,season):
         if row:out[pid]=row
     return out
 
-def offensive_participation(snaps,players,own,part,gids,abbr):
+def offensive_participation(snaps,players,own,part,gids,abbr,positions=('TE',)):
     """Measured snap participation and optional on-field play-type association.
     No route, block or individual assignment is inferred from presence."""
     ids=identities(players);mapping=defaultdict(set)
@@ -792,7 +792,7 @@ def offensive_participation(snaps,players,own,part,gids,abbr):
     candidates=defaultdict(set)
     for r in snaps:
         gid=r.get('game_id');p=mapping.get(r.get('pfr_player_id'),set())
-        if gid not in ordered or team(r.get('team'))!=abbr or str(r.get('position') or '').upper()!='TE' or len(p)!=1:continue
+        if gid not in ordered or team(r.get('team'))!=abbr or str(r.get('position') or '').upper() not in positions or len(p)!=1:continue
         n=num(r.get('offense_snaps'));s=num(r.get('offense_pct'))
         if n is None or s is None or not n.is_integer() or not 0<=n<=150 or not 0<=s<=1 or (n==0)!=(s==0):continue
         candidates[(next(iter(p)),gid)].add((n,s))
@@ -1435,6 +1435,8 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             contact=contact_profiles(rushing,defense,ngs,players,set(gids),abbr,season)
             out[side]['runnerContactProfiles']={pid:{k:v for k,v in row.items() if k!='missedTackleRate'} for pid,row in contact.items() if any(k!='missedTackleRate' for k in row)}
             out[side]['offensiveParticipation']=offensive_participation(snaps,players,own,part,set(gids),abbr)
+            # Separate all-skill-position evidence from the existing TE-only scoring path.
+            out[side]['skillParticipation']=offensive_participation(snaps,players,own,part,set(gids),abbr,('QB','RB','FB','WR','TE'))
             out[side]['offensiveLine']=offensive_line_evidence(snaps,players,own,chart,set(gids),abbr)
             out[side]['offensiveScheme']=offensive_scheme_evidence(own_coach,chart,part,ids)
             out[side]['hybridRouteFamilies']=hybrid_route_context(own_coach,chart,part,ids,route_library,season,abbr,coach,lineage)
