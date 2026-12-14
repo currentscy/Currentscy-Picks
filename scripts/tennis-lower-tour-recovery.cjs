@@ -35,7 +35,7 @@ function citoRows(items,prior,now){
  }
  return {schemaVersion:1,observedAt:iso(now),rows:[...map.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,10000),conflicts:[...bad]};
 }
-function evidence(state,cito,secondary,bulk,now){
+function evidence(state,cito,secondary,bulk,now,primary=[]){
  const index=B.historyIndex(secondary,now),bad=new Set(state?.conflicts||[]),fixtures=Object.values(state?.fixtures||{}),out=new Map(),conflicts=new Set(bulk?.conflicts||[]);
  const add=r=>{if(!r||bad.has(r.id)||conflicts.has(r.id))return;const old=out.get(r.id);if(old&&(!same(old.ids,r.ids)||old.ids[old.winner]!==r.ids[r.winner]||old.stamp!==r.stamp))conflicts.add(r.id);else out.set(r.id,old||r)};
  for(const r of bulk?.rows||[])add(r);
@@ -49,6 +49,7 @@ function evidence(state,cito,secondary,bulk,now){
  const winner=f.names.findIndex(n=>name(n)===name(a[0].names[a[0].winner]));if(winner<0)continue;
  add({id:f.id,ids:f.ids,names:f.names,stamp:f.stamp,gender:f.gender,tour:f.tour,winner,observedAt:iso(now),source:'cito+valuebetennis',proof:{cito:b[0].id,valuebetennis:a[0].id}});
  }
+ const fallback=espnEvidence(state,secondary,primary,now);for(const id of fallback.conflicts)conflicts.add(id);for(const row of fallback.rows)add(row);
  return {rows:[...out.values()].filter(r=>!conflicts.has(r.id)),conflicts:[...conflicts]};
 }
 // Recover a frozen lower-tour fixture from two independent completed result
