@@ -52,3 +52,23 @@ test('public NCAA history recovers verified secondary form, rejects conflicts an
  const calls=[],get=async url=>{calls.push(url);return {ok:true,json:async()=>url.includes('sportsdataverse.json')?{version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(wall-1000).toISOString(),games:sdv}:url.includes('official-stats.json')?{version:'ncaa-official-stats-v1',season:2026,generatedAt:new Date(wall-1000).toISOString(),games:official}:{events:[]}}};
  const q=await load('ncaa','football/college-football',cutoff,get,['a','h']);assert.equal(q.secondaryRecovered,5);assert.equal(q.secondaryExcluded,1);assert.equal(q.records.get('a').length,5);assert.ok(q.records.get('a').every(x=>x.source==='sportsdataverse+ncaa-official'&&x.scored===28&&Date.parse(x.date)<cutoff&&x.quarters===null));assert.equal(calls.filter(x=>x.includes('research-ledger')).length,2);assert.ok(calls.length<=51);
 });
+
+
+test('NCAA frozen Top Winners never overwrite the live canonical forecast or disappear when it differs',()=>{
+ const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ const start=html.indexOf('function ncaaDailyApply(){'),end=html.indexOf('async function ncaaDailyLoad(){',start);
+ assert.ok(start>=0&&end>start);
+ const now=Date.parse('2026-12-05T03:42:00Z'),g=game('g','2026-12-05T04:00:00Z'),frozen=D.build([g],{g:p('g')},now);
+ const canonical={...p('g',.8),awayScore:35,ncaaOffense:{defensiveContext:{scoringEffect:false}}};
+ const schedule={ncaa:[g]},forecasts={ncaa:{g:canonical}},state={board:frozen};
+ const F=new Function('window','ncaaDailyState','scheduleCache','predictionCache','Date',html.slice(start,end)+';return {ncaaDailyApply,ncaaDailyBoard}')({CurrentscyNCAADaily:{...D,current:b=>D.current(b,now)}},state,schedule,forecasts,{now:()=>now});
+ F.ncaaDailyApply();
+ assert.equal(forecasts.ncaa.g,canonical);
+ assert.equal(F.ncaaDailyBoard([g]).entries[0].forecast.awayScore,30);
+ assert.equal(forecasts.ncaa.g.awayScore,35);
+ delete forecasts.ncaa.g;
+ F.ncaaDailyApply();assert.equal(forecasts.ncaa.g,frozen.entries[0].forecast);
+ schedule.ncaa=[{...g,date:'2026-12-05T05:00:00Z'}];delete forecasts.ncaa.g;
+ F.ncaaDailyApply();assert.equal(forecasts.ncaa.g,undefined);
+ assert.equal(F.ncaaDailyBoard(schedule.ncaa).entries.length,0);
+});
