@@ -19,7 +19,7 @@ test('discovery cards open the selected fixture and provide a return route witho
  const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
  const start=html.indexOf('const tennisDiscoveryState='),end=html.indexOf('function tennisSportPage(){',start);
  assert.ok(start>=0&&end>start);
- const box={Date,state:{page:'sport',sport:'tennis'},esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;'),render:()=>{},evidenceJSON:()=>Promise.resolve(null)};
+ const box={Date,state:{page:'sport',sport:'tennis'},esc:s=>String(s).replaceAll('<','&lt;').replaceAll('>','&gt;'),render:()=>{},evidenceJSON:()=>Promise.resolve(null),tennisLatestJSON:()=>Promise.resolve(null)};
  vm.createContext(box);vm.runInContext(html.slice(start,end),box);
  const fixture={id:'KXITFMATCH-TEST',title:'Player A vs Player B',tour:'ITF',start:new Date(Date.now()+3600000).toISOString(),modelEligible:false};
  box.fixture=fixture;vm.runInContext('tennisDiscoveryState.data={observedAt:new Date().toISOString(),matches:[fixture]};tennisDiscoveryState.next=Infinity',box);
