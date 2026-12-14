@@ -1,7 +1,34 @@
 {
   "games": {
-    "soccer-italy:401875032": {
+    "soccer-italy:401874783": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401874783",
+      "events": [],
+      "gameKey": "soccer-italy:401874783",
+      "league": "ita.1",
+      "live": true,
+      "minute": 14,
+      "observedAt": "2026-12-14T20:00:52.702416Z",
+      "scheduledStart": "2026-12-14T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874783",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "4007",
+          "name": "Monza",
+          "score": 0
+        },
+        "home": {
+          "id": "111",
+          "name": "Juventus",
+          "score": 0
+        }
+      }
+    },
+    "soccer-italy:401875032": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401875032",
       "events": [
@@ -15,17 +42,138 @@
           "sourceEventId": "56467991",
           "teamId": "105",
           "text": "Goal! Atalanta 1, Genoa 0. Eljif Elmas (Atalanta) right footed shot from outside the box to the bottom left corner."
+        },
+        {
+          "eventId": "56468528",
+          "kind": "goal",
+          "minute": 56,
+          "player": "Nikola Krstovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56468528",
+          "teamId": "105",
+          "text": "Goal! Atalanta 2, Genoa 0. Nikola Krstovic (Atalanta) right footed shot from very close range to the bottom right corner."
+        },
+        {
+          "eventId": "56468561",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Mikael Ellertsson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56468561",
+          "teamId": "3263",
+          "text": "Substitution, Genoa. Stephan El Shaarawy replaces Mikael Ellertsson."
+        },
+        {
+          "eventId": "56468684",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Charles De Ketelaere",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56468684",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Éderson replaces Charles De Ketelaere."
+        },
+        {
+          "eventId": "56468780",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Djibril Sow",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56468780",
+          "teamId": "3263",
+          "text": "Substitution, Genoa. Tommaso Baldanzi replaces Djibril Sow."
+        },
+        {
+          "eventId": "56468781",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Kingsley Ehizibue",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56468781",
+          "teamId": "3263",
+          "text": "Substitution, Genoa. Lorenzo Venturino replaces Kingsley Ehizibue."
+        },
+        {
+          "eventId": "56468810",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Eljif Elmas",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56468810",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Jonathan Rowe replaces Eljif Elmas."
+        },
+        {
+          "eventId": "56468811",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Davide Zappacosta",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56468811",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Sead Kolasinac replaces Davide Zappacosta."
+        },
+        {
+          "eventId": "56468812",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Franck Kessie because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56468812",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Lazar Samardzic replaces Franck Kessie because of an injury."
+        },
+        {
+          "eventId": "56469001",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Junior Messias",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56469001",
+          "teamId": "3263",
+          "text": "Substitution, Genoa. Vítinha replaces Junior Messias."
+        },
+        {
+          "eventId": "56469002",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Morten Frendrup",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56469002",
+          "teamId": "3263",
+          "text": "Substitution, Genoa. Ethan Meichtry replaces Morten Frendrup."
+        },
+        {
+          "eventId": "56469061",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Nikola Krstovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56469061",
+          "teamId": "105",
+          "text": "Substitution, Atalanta. Gianluca Scamacca replaces Nikola Krstovic."
         }
       ],
       "gameKey": "soccer-italy:401875032",
       "league": "ita.1",
-      "live": true,
-      "minute": 56,
-      "observedAt": "2026-12-14T18:44:10.881409Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-14T20:00:52.702416Z",
       "scheduledStart": "2026-12-14T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875032",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FINAL",
       "teams": {
         "away": {
           "id": "3263",
@@ -35,10 +183,10 @@
         "home": {
           "id": "105",
           "name": "Atalanta",
-          "score": 1
+          "score": 3
         }
       }
     }
   },
-  "generatedAt": "2026-12-14T18:44:10.881409Z"
+  "generatedAt": "2026-12-14T20:00:52.702416Z"
 }
