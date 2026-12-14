@@ -27,6 +27,14 @@ function archive(sport,g,ranked,now,meta={}){
  const capturedAt=new Date(now).toISOString(),id=crypto.createHash('sha256').update([sport,g.id,g.date,capturedAt].join('|')).digest('hex').slice(0,32);
  return {id,schemaVersion:1,modelVersion:'matchup-v4.2.26',sport,gameId:String(g.id),kickoff:g.date,capturedAt,...i,legs,dependencies:(activationId?ranked.shadow:ranked).dependencies||[],jointHistory:(activationId?ranked.shadow:ranked).jointHistory||null,dependencySummary:(activationId?ranked.shadow:ranked).dependencySummary||null,qualityRejected:ranked.qualityRejected||0,correlationRejected:ranked.correlationRejected||0,...(candidate?{selectionShadow:{policy:'stress-quality-1.05-v1',baselineKeys:baseline.map(x=>x.key),baselineLegs:baseline,candidateLegs:candidate,active:!!activationId,activationId}}:{}),selectionAudit:(activationId?ranked.shadow:ranked).selectionAudit||null,correlationExclusions:ranked.correlationExclusions||[],unpriced:ranked.unpriced||0,research:(ranked.research||[]).map(p=>({name:p.name,label:p.label,confidence:p.confidence,...(p.marketStatus?{marketStatus:p.marketStatus}:{})})),...meta};
 }
+// Keep supplemental evidence outside the public parlay and checkpoint ledgers.
+function archiveFactorResearch(g,legs,now,meta){
+ if(!legs.length||legs.length>8||meta?.personnelVerified!==true||meta?.researchOnly!==true||V.researchStage(g.date,now)!==meta.researchStage)return null;
+ const b=archive('nfl',g,{legs:legs.map(p=>({...p,quote:null})),research:[]},now,{...meta,modelVersion:'nfl-factor-research-v1',factorResearchPolicy:'nfl-factor-research-v1'});
+ if(!b||!b.legs.every(p=>p.selectionQuality?.passed===true&&p.quote===null&&[b.awayId,b.homeId].includes(p.teamId)))return null;
+ b.id=crypto.createHash('sha256').update(b.id+'|factor-research-v1').digest('hex').slice(0,32);
+ return b;
+}
 const GR=require('./matchup-grade-reconcile.cjs');
 function saveGrade(dest,row){const rows=read(dest,[]),i=rows.findIndex(x=>x.id===row.id);if(i<0)rows.push(row);else rows[i]=GR.merge(rows[i],row);write(dest,rows);}
 function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.id)){rows.push(row);write(dest,rows)}}
@@ -192,7 +200,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
   quoteFor=p=>p.market;
  }
  candidates=candidates.map(p=>({...p,workloadExpectation:W.expected(p,teams.get(String(p.teamId))),lineupStatus:p.lineupStatus||(F.lineup(sum,p.teamId).includes(String(p.playerId))?'reported starter':'starter not confirmed')}));
- if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,fixture,candidates,pricedOnly:false,qualityGate:true});if(!stage||!personnelVerified||!ranked.legs.length)return null;return archive(sport,g,ranked,at,{modelVersion:'matchup-v4.2.26-research-checkpoint',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})});}
+ if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,fixture,candidates,pricedOnly:false,qualityGate:true,factorResearch:sport==='nfl'});if(!stage||!personnelVerified||!ranked.legs.length)return null;const meta={modelVersion:'matchup-v4.2.26-research-checkpoint',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})};const b=archive(sport,g,ranked,at,meta);if(b&&sport==='nfl'&&ranked.factorCandidates?.length)b.factorResearchBoard=archiveFactorResearch(g,ranked.factorCandidates,at,meta);return b;}
  // Validate only candidates actually selected by the research board; reject and reselect
  // when an exact market is closed, ambiguous or unavailable. No price-based ordering.
  const original=quoteFor,checked=new Map(),failed=new Map(),series=sport==='nfl'?M.SERIES:B.SERIES,token=sport==='nfl'?M.dateToken(g.date):B.marketDate(g.date);
@@ -251,10 +259,10 @@ function coverageTrialReport(boards,results,now=Date.now(),field='coverageTrial'
  const policy=TACTICAL_POLICIES[field]||OFFENSIVE_POLICIES[field],metrics=OFFENSIVE_POLICIES[field]?['passYds','passCmp','recYds','receptions','rushYds']:field==='coachingTrial'||field==='situationTrial'?['passYds','passCmp','recYds','receptions','rushYds']:field==='personnelTrial'?['passYds','passCmp','recYds','receptions','rushYds']:field==='schemeTrial'?['passYds','passCmp','recYds','receptions']:field==='runTrial'?['rushYds']:field==='pocketTrial'?['passYds','passCmp']:['recYds','receptions'],groups={},by=new Map();
  // Freeze one eligible forecast per physical game/player/metric/mode independently.
  // Select by pregame capture time, never by whether its result happened to be available.
- for(const b of boards){const captured=ts(b.capturedAt),kickoff=ts(b.kickoff);if(b.sport!=='nfl'||!finite(captured)||!finite(kickoff)||captured>=kickoff||captured>now)continue;
+ for(const b of boards){if(b.factorResearchPolicy&&(!b.researchOnly||!P.FACTOR_RESEARCH_FIELDS.includes(field)))continue;const captured=ts(b.capturedAt),kickoff=ts(b.kickoff);if(b.sport!=='nfl'||!finite(captured)||!finite(kickoff)||captured>=kickoff||captured>now)continue;
   for(const p of b.legs||[]){const t=p[field];if(!p.playerId||!metrics.includes(p.metric)||t?.policy!==policy)continue;
    const key=[b.gameId,b.kickoff,b.researchOnly?'research':'priced',p.playerId,p.metric].join('|'),old=by.get(key);
-   if(!old||captured>ts(old.b.capturedAt)||captured===ts(old.b.capturedAt)&&(String(b.id)<String(old.b.id)||b.id===old.b.id&&String(p.key)<String(old.p.key)))by.set(key,{b,p});
+   if(!old||(!b.factorResearchPolicy&&old.b.factorResearchPolicy)||!!b.factorResearchPolicy===!!old.b.factorResearchPolicy&&(captured>ts(old.b.capturedAt)||captured===ts(old.b.capturedAt)&&(String(b.id)<String(old.b.id)||b.id===old.b.id&&String(p.key)<String(old.p.key))))by.set(key,{b,p});
   }
  }
  const indexed=new Map(results.map(r=>[r.id,r]));
@@ -276,7 +284,7 @@ function coverageTrialReport(boards,results,now=Date.now(),field='coverageTrial'
 async function researchCheckpoints(now,charting,phase='all'){let published=0,graded=0;const days=Array.from({length:15},(_,i)=>new Date(now+i*86400000).toISOString().slice(0,10).replace(/-/g,''));
  if(phase!=='grade')for(const sport of Object.keys(routes)){const games=new Map();for(let i=0;i<days.length;i+=5)await Promise.all(days.slice(i,i+5).map(async day=>{const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&V.researchStage(e.date,Date.now()))games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}));
  const priority=g=>V.researchStage(g.date)==='pregame'?0:V.researchStage(g.date)==='one-week'?1:2;const pending=[...games.values()].filter(g=>!V.researchCheckpoints(read(file('research-predictions',sport,g.id),[]),sport,g).some(b=>b.researchStage===V.researchStage(g.date))).sort((a,b)=>priority(a)-priority(b)||ts(a.date)-ts(b.date));const final=pending.filter(g=>priority(g)===0),due=phase==='final'?final:phase==='early'?pending.filter(g=>priority(g)!==0).slice(0,18):[...final,...pending.filter(g=>priority(g)!==0).slice(0,18)];
- for(let i=0;i<due.length;i+=3)await Promise.all(due.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting,true);if(b&&V.researchValid(b,sport,g)&&!V.researchCheckpoints(read(file('research-predictions',sport,g.id),[]),sport,g).some(x=>x.researchStage===b.researchStage)){append(file('research-predictions',sport,g.id),b);published++}}catch(e){console.warn('Research checkpoint unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
+ for(let i=0;i<due.length;i+=3)await Promise.all(due.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting,true);if(b&&V.researchValid(b,sport,g)&&!V.researchCheckpoints(read(file('research-predictions',sport,g.id),[]),sport,g).some(x=>x.researchStage===b.researchStage)){const supplement=b.factorResearchBoard;delete b.factorResearchBoard;append(file('research-predictions',sport,g.id),b);if(supplement)append(file('factor-predictions','nfl',g.id),supplement);published++}}catch(e){console.warn('Research checkpoint unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
  if(phase==='final'||phase==='early'){console.log(JSON.stringify({researchPhase:phase,researchPublished:published}));return;}
  const boards=scan('research-predictions');let results=scan('research-results');for(const b of GR.due(boards,results,now)){const j=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,j);if(r){saveGrade(file('research-results',b.sport,b.gameId),r);graded++}}results=scan('research-results');
  write(path.join(DIR,'research-checkpoint-audit.json'),require('./parlay-audit-v448.cjs').researchReport(boards,results,Date.now()));console.log(JSON.stringify({researchPublished:published,researchGraded:graded,researchBoards:boards.length,researchResults:results.length}));}
@@ -284,7 +292,7 @@ async function researchCheckpoints(now,charting,phase='all'){let published=0,gra
 // game-level feedback can affect the next board in the same scheduled run.
 async function prepareNflFeedback(now,{scanRows=scan,fetchSummary=b=>get(BASE+routes.nfl+'/summary?event='+b.gameId),gradeBoard=grade,saveResult=(kind,b,r)=>saveGrade(file(kind,b.sport,b.gameId),r),refresh=refreshTacticalAudits}={}){
  let graded=0;
- for(const [boardKind,resultKind] of [['predictions','results'],['research-predictions','research-results']]){
+ for(const [boardKind,resultKind] of [['predictions','results'],['research-predictions','research-results'],['factor-predictions','factor-results']]){
   const due=GR.due(scanRows(boardKind).filter(b=>b.sport==='nfl'),scanRows(resultKind),now);
   for(const b of due){const r=gradeBoard(b,await fetchSummary(b),now);if(r){saveResult(resultKind,b,r);graded++}}
  }
@@ -292,9 +300,9 @@ async function prepareNflFeedback(now,{scanRows=scan,fetchSummary=b=>get(BASE+ro
  return graded;
 }
 function refreshTacticalAudits(now=Date.now()){
- const allBoards=[...scan('predictions'),...scan('research-predictions')],allResults=[...scan('results'),...scan('research-results')];
+ const allBoards=[...scan('predictions'),...scan('research-predictions'),...scan('factor-predictions')],allResults=[...scan('results'),...scan('research-results'),...scan('factor-results')];
  for(const [field,name] of Object.entries({...TACTICAL_AUDITS,...OFFENSIVE_AUDITS}))write(path.join(DIR,name+'.json'),coverageTrialReport(allBoards,allResults,now,field));
- write(path.join(DIR,'football-player-pair-feedback.json'),require('./football-player-pair-feedback.cjs').compute(allBoards,allResults,now));
+ write(path.join(DIR,'football-player-pair-feedback.json'),require('./football-player-pair-feedback.cjs').compute(allBoards.filter(b=>!b.factorResearchPolicy),allResults,now));
 }
 async function main(){
  const PC=require('./player-probability-calibration.cjs'),probabilityPath=path.join(DIR,'player-probability-calibration.json'),probabilityManifest=read(probabilityPath,null);
@@ -330,4 +338,4 @@ async function main(){
  write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(scan('research-predictions'),scan('research-results'),Date.now())});
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+module.exports={archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
