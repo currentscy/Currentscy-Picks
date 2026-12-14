@@ -11,13 +11,13 @@ function input(p){
 // the published forecast. The original forecast's ID still owns settlement.
 function rememberBaseline(p,base){
  const i=input(base);
- if(!i||p===base||!p?.forecastId||p.matchId!==base.matchId||p.target?.stamp!==i.kick||p.asOf!==base.asOf||p.target?.ids?.length!==2||!i.ids.every((id,j)=>id===p.target.ids[j]))return p;
+ if(!i||p===base||p?.version===base.version||!p?.forecastId||p.matchId!==base.matchId||p.target?.stamp!==i.kick||p.asOf!==base.asOf||p.target?.ids?.length!==2||!i.ids.every((id,j)=>id===p.target.ids[j]))return p;
  return {...p,factorBaseline:{version:base.version,winner:base.winner,score:base.score,coverage:base.coverage,summaries:base.summaries.map(s=>({n:s.n})),features:base.features.map(f=>({label:f.label,value:f.value,weight:f.weight,...(f.provisional?{provisional:true}:{})}))}};
 }
 function learningInput(p){
  if(input(p))return p;
  const {T}=deps(),b=p?.factorBaseline;
- if(!T||!b||b.version!==T.VERSION||!p.forecastId||![0,1].includes(p.winner)||!p.formatProduction&&!p.integratedProduction)return null;
+ if(!T||!b||b.version!==T.VERSION||!p.forecastId||![0,1].includes(p.winner)||!p.formatProduction&&!p.integratedProduction&&!p.tennisFactorLearning&&!p.individualLearning?.activationId)return null;
  const q={...p,...b,forecastId:p.forecastId,target:p.target,matchId:p.matchId,asOf:p.asOf};
  return input(q)?q:null;
 }
