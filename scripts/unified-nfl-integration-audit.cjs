@@ -38,6 +38,15 @@ function teamPath(predictions,boards,now){
   if(!canonicalTeamRecord(p))continue;
   counts[p.kind]++;hybrid.push(p);
  }
+ // Weekly top decisions must match an independently captured game forecast.
+ // A top record cannot verify itself, and later forecasts cannot verify older picks.
+ const weekly={verified:0,unmatched:0,invalid:0};
+ for(const p of byId.values()){
+  if(p.kind!=='top'||bad.has(p.id)||!(p.nflIntelligence?.tacticalPolicy==='nfl-hybrid-team-v1'||p.scoreIntegrity?.hybrid?.policy==='nfl-hybrid-team-v1'))continue;
+  if(!canonicalTeamRecord(p)){weekly.invalid++;continue;}
+  const ids=side(p),o=outcome(p),matches=hybrid.some(q=>q.id!==p.id&&q.kind!=='top'&&String(q.gameId)===String(p.gameId)&&stamp(q.kickoff)===stamp(p.kickoff)&&stamp(q.capturedAt)<=stamp(p.capturedAt)&&side(q).join('|')===ids.join('|')&&q.projected[ids[0]]===p.projected[ids[0]]&&q.projected[ids[1]]===p.projected[ids[1]]&&Math.abs(outcome(q).away-o.away)<1e-9&&Math.abs(outcome(q).home-o.home)<1e-9);
+  weekly[matches?'verified':'unmatched']++;
+ }
  const verified=new Set(hybrid.map(p=>p.id)),links={legsWithContext:0,verifiedLegs:0,unverifiedLegs:0,verifiedBoards:0},upset={matchingSharedOutcome:0,unmatched:0,verifiedScoreLineage:0,missingScoreLineage:0,invalidScoreLineage:0};
  for(const b of boards.filter(b=>validBoard(b,now))){let matched=false;
   for(const leg of b.legs){const x=leg.teamForecastContext;if(!x)continue;links.legsWithContext++;const p=byId.get(x.predictionId),s=p&&side(p);
@@ -51,7 +60,7 @@ function teamPath(predictions,boards,now){
   if(!trace){upset.missingScoreLineage++;continue}
   if(trace.policy==='nfl-hybrid-team-v1'&&selected>=0&&finite(p.modelEstimate)&&Math.abs(p.modelEstimate-estimate)<1e-9&&finite(p.rankScore)&&Math.abs(p.rankScore-estimate)<1e-9&&matches.some(q=>trace.combined?.away===q.projected[ids[0]]&&trace.combined?.home===q.projected[ids[1]]))upset.verifiedScoreLineage++;else upset.invalidScoreLineage++;
  }
- return {hybridRecords:counts,sharedTeamForecast:links,upset,conflictingRecordIds:bad.size,note:'Winner and upset selection have distinct objectives; player legs consume verified frozen team context when available. No synthetic parity or historical rewrite.'};
+ return {hybridRecords:counts,sharedTeamForecast:links,weekly,upset,conflictingRecordIds:bad.size,note:'Winner and upset selection have distinct objectives; player legs consume verified frozen team context when available. No synthetic parity or historical rewrite.'};
 }
 function inspect({reports={},boards=[],results=[],snapshot={},teamPredictions=[],now=Date.now()}){
  const pre=boards.filter(b=>validBoard(b,now)),factors={};
