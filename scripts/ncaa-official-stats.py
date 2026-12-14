@@ -146,7 +146,7 @@ def compile_stats(schedules,lines,teams,players,rosters,season,now):
     return games,stats
 def reciprocal_schedule_finals(schedules,lines,season,now):
     """Independent NCAA schedule-only proof; never a replacement for box scores."""
-    contests=defaultdict(dict);bad=set();line_evidence=defaultdict(set)
+    contests=defaultdict(dict);bad=set();line_evidence=defaultdict(set);line_scores=defaultdict(set)
     for row in schedules:
         c,g,t,o=map(pid,(row.get("contest_id"),S.ident(row.get("espn_game_id")),row.get("team_id"),row.get("opponent_id")))
         day=date(row.get("date"));a,b=integer(row.get("team_score")),integer(row.get("opponent_score"))
@@ -157,7 +157,9 @@ def reciprocal_schedule_finals(schedules,lines,season,now):
         contests[c][t]=val
     for row in lines:
         c=pid(row.get("contest_id"));g=S.ident(row.get("espn_game_id"));score=integer(row.get("final"))
-        if row.get("season")==season and c and g:line_evidence[c].add(g)
+        if row.get("season")==season and c:
+            if g:line_evidence[c].add(g)
+            if score is not None:line_scores[c].add(score)
     result={};dup=set()
     for c,pairs in contests.items():
         if c in bad or len(pairs)!=2:continue
@@ -165,6 +167,7 @@ def reciprocal_schedule_finals(schedules,lines,season,now):
         if x[0]!=y[0] or x[1]!=o or y[1]!=t or x[2]!=y[2] or x[3:]!=(y[4],y[3]):continue
         gid=x[0]
         if line_evidence[c] and line_evidence[c]!={gid}:continue
+        if line_scores[c]-set(x[3:]):continue
         v={"contestId":c,"espnGameId":gid,"date":x[2],"unorderedScores":sorted(x[3:]),"proof":"reciprocal_ncaa_schedule"}
         if gid in result and result[gid]!=v:dup.add(gid)
         result[gid]=v
