@@ -7,3 +7,14 @@ test('midnight Pacific invalidates old board in winter and summer; past picks re
 test('server imports the exact same browser forecast functions',()=>{const f=require('./ncaa-daily.cjs');assert.equal(typeof f.fetchSchedule,'function');assert.equal(typeof f.buildForecasts,'function')});
 
 test('a rescheduled or changed team cannot inherit an old pick',()=>{const g=game('a','2026-12-05T18:00:00Z');assert.equal(D.sameGame(g,g),true);assert.equal(D.sameGame(g,{...g,date:'2026-12-06T18:00:00Z'}),false);assert.equal(D.sameGame(g,{...g,competitors:[]}),false)});
+
+test('canonical NCAA forecast recovers empty grouped Saturdays, rejects invalid finals, and emits pregame forecast',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),start=html.indexOf('async function buildForecasts(id'),end=html.indexOf('/* V3.6.27:',start);
+ const now=Date.now(),day=Math.floor(now/86400000)*86400000,cache={},calls=[];
+ const win={CurrentscyWeeklyPicks:{pacificDate:()=>day},CurrentscyNCAADaily:{future:g=>Date.parse(g.date)>now}};
+ const cs=[{homeAway:'away',team:{id:'a',displayName:'Away'}},{homeAway:'home',team:{id:'h',displayName:'Home'}}];
+ const fetcher=async url=>{const u=new URL(url),d=u.searchParams.get('dates');calls.push(u);if(u.searchParams.has('groups'))return {ok:true,json:async()=>({events:[]})};const date=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)+'T12:00:00Z';const event={id:d,date,status:{type:{completed:true,name:'STATUS_FINAL'}},competitions:[{competitors:cs.map((c,i)=>({...c,score:i?'14':'28'}))}]};return {ok:true,json:async()=>({events:[event,{...event,id:d+'bad',status:{type:{completed:true,name:'STATUS_FORFEIT'}},competitions:[{competitors:cs.map((c,i)=>({...c,score:i?'0':'99'}))}]}]})}};
+ const build=new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','pacificDay','fetch',html.slice(start,end)+';return buildForecasts')(win,{ncaa:'football/college-football'},cache,()=>false,()=>{},()=>{},()=>day,fetcher);
+ await build('ncaa',[{id:'fixture',date:new Date(now+3*86400000).toISOString(),competitors:cs}]);
+ assert.ok(cache.ncaa.fixture);assert.equal(cache.ncaa.fixture.historySample,5);assert.equal(cache.ncaa.fixture.comparison.awayScored,28);assert.equal(cache.ncaa.fixture.comparison.homeScored,14);assert.ok(calls.filter(u=>!u.searchParams.has('groups')).length<=6);
+});
