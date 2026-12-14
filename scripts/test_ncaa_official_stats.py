@@ -15,6 +15,8 @@ class TestOfficial(unittest.TestCase):
   self.assertEqual(g["200"]["sides"]["away"]["runners"][0]["position"],"RB")
   self.assertFalse(M.compile_stats(s,[dict(l[0],final=21),l[1]],t,p,r,2026,now)[0])
   self.assertEqual(M.compile_stats(s,l,t,p,[dict(r[0],jersey="6")],2026,now)[1]["verifiedRushingRoles"],0)
+  old=[dict(x,date="2026-09-01") for x in s]
+  self.assertIn("200",M.compile_stats(old,l,t,p,r,2026,now)[0])
 if __name__=="__main__":unittest.main()
 
 class TestUnmapped(unittest.TestCase):
