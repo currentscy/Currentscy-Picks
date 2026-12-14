@@ -2631,8 +2631,8 @@ function tennisHistory(path){
   const base='https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates=',ranges=[];
   for(let d=new Date(start);d<=end;d.setUTCDate(d.getUTCDate()+7)){const e=new Date(Math.min(+end,+d+6*86400000));ranges.push(code(d)+'-'+code(e))}
   const rows=[];
-  try{const r=await evidenceJSON('./research-ledger/tennis/supplement-'+path.split('/')[1]+'.json');if(Array.isArray(r.rows)&&Date.parse(r.observedAt)<=Date.now()&&Date.now()-Date.parse(r.observedAt)<24*3600000)rows.push(...r.rows)}catch{}
-  try{const r=await evidenceJSON('./research-ledger/tennis/history-'+path.split('/')[1]+'.json');if(Array.isArray(r.rows)){rows.push(...r.rows);if(Date.now()-Date.parse(r.observedAt)<12*3600000&&rows.length)return rows}}catch{}
+  // The published tennis cache contains fixture metadata, not training history.
+  try{const r=await evidenceJSON('./research-ledger/tennis/history-'+path.split('/')[1]+'.json');if(r.retention==='fixture-and-prediction-proofs-only'&&Array.isArray(r.rows)&&Date.now()-Date.parse(r.observedAt)<12*3600000)rows.push(...r.rows.filter(x=>!x.completed))}catch{}
   for(let i=0;i<ranges.length;i+=4)await Promise.allSettled(ranges.slice(i,i+4).map(async range=>{
    const url=base+range+'&limit=500',j=await evidenceJSON(url);rows.push(...window.CurrentscyTennis.normalize(j,path,url));
   }));
