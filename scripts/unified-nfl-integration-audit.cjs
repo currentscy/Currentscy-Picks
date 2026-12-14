@@ -16,6 +16,13 @@ function verifyTrace(field,group,boards,results,now){
  if(!old||!effect(old[field],old.context?.projectedMean))return false;
  return next.legs.some(p=>{const a=OFF[field]?p.offensiveAdaptive:p.defensiveAdaptive,e=a?.evidence?.[field];return String(p.playerId)===String(n.playerId)&&p.metric===t.metric&&effect(p[field],p.context?.projectedMean)&&finite(n.weight)&&n.weight!==1&&a?.weights?.[field]===n.weight&&p[field].weight===n.weight&&e?.feedbackBoardId===b.id&&String(e.feedbackGameId)===String(b.gameId)&&e.feedbackObservedAt===t.observedAt&&stamp(e.generatedAt)>=stamp(t.observedAt)&&stamp(e.generatedAt)<=stamp(next.capturedAt)&&p.context.projectedMean===n.projectedMean;});
 }
+// Shared canonical team record gate for archive audit and player consumers.
+function canonicalTeamRecord(p){
+ const a=p?.sides?.find(s=>s.side==='away'),h=p?.sides?.find(s=>s.side==='home'),q=p?.scoreIntegrity?.hybrid,o=p?.nflIntelligence?.outcome;
+ if(p?.scope!=='nfl'||!['matchup','top','tactical_trial'].includes(p.kind)||!p.id||!a?.id||!h?.id||String(a.id)===String(h.id)||q?.policy!=='nfl-hybrid-team-v1'||p.nflIntelligence?.tacticalPolicy!==q.policy||!o||![o.away,o.home].every(v=>finite(v)&&v>=0&&v<=1)||Math.abs(o.away+o.home-1)>1e-9||![q.combined?.away,q.combined?.home].every(v=>finite(v)&&v>=0)||q.combined.away!==p.projected?.[a.id]||q.combined.home!==p.projected?.[h.id]||q.combined.away===q.combined.home)return false;
+ const winner=q.combined.away>q.combined.home?'away':'home';
+ return String(p.winnerId)===String(winner==='away'?a.id:h.id)&&finite(p.nflIntelligence.modelWin)&&Math.abs(o[winner]-p.nflIntelligence.modelWin)<=1e-9;
+}
 // Distinguish a common team forecast from distinct decision objectives. Validate
 // against immutable archives rather than assuming an engine name establishes parity.
 function teamPath(predictions,boards,now){
@@ -28,8 +35,7 @@ function teamPath(predictions,boards,now){
  for(const p of byId.values()){
   if(bad.has(p.id)||!side(p)||!outcome(p)||!Object.hasOwn(counts,p.kind))continue;
   if(p.kind==='upset'){counts.upset++;continue}
-  const q=p.scoreIntegrity?.hybrid,[a,h]=side(p),o=outcome(p);
-  if(q?.policy!=='nfl-hybrid-team-v1'||![q.combined?.away,q.combined?.home].every(v=>finite(v)&&v>=0)||q.combined.away!==p.projected?.[a]||q.combined.home!==p.projected?.[h]||q.combined.away===q.combined.home||(q.combined.away>q.combined.home?a:h)!==p.winnerId||Math.abs(o[q.combined.away>q.combined.home?'away':'home']-p.nflIntelligence.modelWin)>1e-9)continue;
+  if(!canonicalTeamRecord(p))continue;
   counts[p.kind]++;hybrid.push(p);
  }
  const verified=new Set(hybrid.map(p=>p.id)),links={legsWithContext:0,verifiedLegs:0,unverifiedLegs:0,verifiedBoards:0},upset={matchingSharedOutcome:0,unmatched:0,verifiedScoreLineage:0,missingScoreLineage:0,invalidScoreLineage:0};
@@ -63,4 +69,4 @@ function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,'utf8'))
 function scan(kind){const d=path.join(ROOT,kind,'nfl');if(!fs.existsSync(d))return [];return fs.readdirSync(d).filter(x=>x.endsWith('.json')).flatMap(x=>read(path.join(d,x),[]));}
 function main(){const board=require('./matchup-board.cjs'),now=Date.now();for(const [map,off] of [[OFF,true],[DEF,false]])assert.deepEqual(Object.keys(board.tacticalWeightSnapshot({},'recYds',false,now,off).weights).sort(),Object.keys(map).sort(),'factor inventory drift');const reports=Object.fromEntries(Object.entries({...OFF,...DEF}).map(([f,n])=>[f,read(path.join(ROOT,n+'-audit.json'),null)]));const r=inspect({reports,boards:[...scan('predictions'),...scan('research-predictions')],results:[...scan('results'),...scan('research-results')],snapshot:read(path.join(ROOT,'nfl-tactical-current.json'),{}),teamPredictions:(()=>{const dir=path.join(ROOT,'..','pick-audit','predictions','nfl');return fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>x.endsWith('.json')).flatMap(x=>read(path.join(dir,x),[])):[]})(),now});fs.writeFileSync(path.join(ROOT,'unified-nfl-integration-audit.json'),JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify({unifiedNflIntegration:r.summary,teamCoverage:r.teamCoverage}));}
 if(require.main===module)main();
-module.exports={inspect,effect,verifyTrace,teamPath,OFF,DEF};
+module.exports={inspect,effect,verifyTrace,teamPath,canonicalTeamRecord,OFF,DEF};
