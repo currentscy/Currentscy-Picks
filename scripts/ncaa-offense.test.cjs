@@ -125,3 +125,18 @@ test('phase10 verified settlement produces a real non-neutral team weight on a l
 
 
 test('paired NCAA native trace captures disjoint team and source residuals with exact cap',()=>{const snap={version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games:Object.fromEntries(history.map(x=>[x.id,{kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams:Object.fromEntries(x.ids.map((id,i)=>[id,{n:50,epa:id==='a'?20:id==='h'?-20:i?0:5,success:id==='a'?35:id==='h'?15:25,players:{}}]))}]))};const out=O.apply(g,p,history,12,now,null,snap),q=out.ncaaOffense;assert.equal(q.jointRemovalPolicy,'ncaa-disjoint-marginal-replay-v1');const row=q.jointRemovals.find(x=>x.factors.includes('teamEfficiency')&&x.factors.includes('sportsdataverse'));assert.ok(row);const d=Math.max(-O.MAX_DELTA,Math.min(O.MAX_DELTA,(q.nominalAdjustment-q.teamEfficiency.adjustment-q.sportsdataverse.adjustment)*O.GAIN));assert.ok(row.withoutExpected.every((v,i)=>Math.abs(v-[p.awayScore+d,p.homeScore-d][i])<1e-9));assert.deepEqual(A.makeRecord('ncaa',g,out,now).ncaaOffense.jointRemovals,q.jointRemovals);assert.ok(q.jointRemovals.every(x=>!x.factors.includes('wideReceiver')&&!x.factors.includes('offensiveLine')));});
+
+test('verified FBS defensive context is fixture-bound, sample-gated and score-neutral across canonical forecast and archive',()=>{
+ const at=new Date(now-1000).toISOString(),sourceAt=new Date(now-2000).toISOString(),team=id=>({teamId:id,games:10,fbsGames:9,latestGameAt:'2026-12-05T20:00:00Z',allowed:{epaPerPlay:{value:.12,sample:650,games:10},sackRate:{value:.08,sample:250,games:10},redZoneEpa:{value:-.15,sample:65,games:8},explosivePassRate20Plus:{value:.09,sample:20,games:5}},adjusted:{overall:{epaPreventedAboveMean:.15,sample:600},passing:{epaPreventedAboveMean:.20,sample:300}},scheduleStrength:.08,scheduleStrengthSample:9});
+ const v={policy:'ncaa-fbs-defensive-context-v1',gameId:g.id,kickoff:g.date,awayId:'a',homeId:'h',observedAt:at,teamProfileAt:sourceAt,adjustedProfileAt:sourceAt,away:team('a'),home:team('h'),scoringEffect:false};
+ const snapshot={version:'ncaa-fbs-prospective-v1',season:2026,generatedAt:at,researchQualified:false,defenseFixtures:{[g.id]:v}};
+ const d=O.defensiveContext(g,snapshot,now);assert.ok(d);assert.equal(d.away.scheduleStrength,.08);assert.equal(d.away.adjusted.passing.epaPreventedAboveMean,.20);assert.equal(d.away.allowed.explosivePassRate20Plus,undefined);
+ const base=O.apply(g,p,history,12,now),out=O.apply(g,p,history,12,now,null,null,null,snapshot);
+ for(const k of ['awayScore','homeScore','rankScore','winnerId','expectedAwayScore','expectedHomeScore'])assert.equal(out[k],base[k]);
+ assert.deepEqual(out.ncaaOffense.defensiveContext,d);
+ assert.deepEqual(A.makeRecord('ncaa',g,out,now).ncaaOffense.defensiveContext,d);
+ assert.deepEqual(A.ncaaTacticalCaptures({[g.id]:out},[g],now)[0].ncaaOffense.defensiveContext,d);
+ for(const bad of [{...v,awayId:'h'},{...v,kickoff:'2026-12-11T23:00:00Z'},{...v,scoringEffect:true},{...v,adjustedProfileAt:new Date(now+1).toISOString()},{...v,away:{...v.away,games:2}},{...v,away:{...v.away,latestGameAt:at}}])assert.equal(O.defensiveContext(g,{...snapshot,defenseFixtures:{[g.id]:bad}},now),null);
+ assert.equal(O.defensiveContext(g,snapshot,Date.parse(g.date)),null);
+ assert.equal(O.defensiveContext(g,{...snapshot,generatedAt:'2026-12-07T00:00:00Z'},now),null);
+});
