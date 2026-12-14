@@ -905,6 +905,31 @@ def historical_route_library(rows,chart,part,ids,season):
         if len(v)>=40 and len({r['game'] for r in v})>=5:
             counts=Counter(r['family'] for r in v);mix[key]={'n':len(v),'games':len({r['game'] for r in v}),'probabilities':{k:n/len(v) for k,n in counts.items()}}
     return mix,groups
+def route_mix_evidence(example,mix,supported=None):
+    """Prefer a directly charted tag, then a qualified fine or coarse prior cell.
+    A coarse fallback is an estimated distribution, never a measured assignment."""
+    depth,side,flags=example['ctx']
+    def qualified(probs):
+        if not probs:return False
+        if any(not isinstance(v,(int,float)) or not math.isfinite(v) or v<0 or v>1 for v in probs.values()):return False
+        return abs(sum(probs.values())-1)<1e-8 and (supported is None or sum(v for k,v in probs.items() if k in supported)>=.8)
+    if example['family']:
+        probs={example['family']:1}
+        return (probs,'direct') if qualified(probs) else ({},'unsupported')
+    for key,kind in (((depth,side,flags),'fine'),((depth,side),'coarse')):
+        cell=mix.get(key) or {};probs=cell.get('probabilities') or {}
+        if cell.get('n',0)>=40 and cell.get('games',0)>=5 and qualified(probs):return probs,kind
+    return {},'unsupported'
+
+def route_recovery_readiness(rows,chart,part,ids,library):
+    """Diagnostic target/pass context, including players without prior same-team pairing."""
+    mix,_=library;out=defaultdict(lambda:Counter())
+    for r in route_examples(rows,chart,part,ids):
+        _,kind=route_mix_evidence(r,mix)
+        for pid in {r['qb'],r['receiver']}-{None}:
+            out[pid]['eligible']+=1;out[pid][kind]+=1
+    return {pid:{'eligible':v['eligible'],'direct':v['direct'],'fine':v['fine'],'coarse':v['coarse'],'unsupported':v['unsupported'],'scope':'Target/pass context only; not routes run or defender assignments'} for pid,v in out.items()}
+
 def hybrid_route_context(rows,chart,part,ids,library,season,abbr,coach,lineage):
     mix,groups=library
     if not mix:return {}
@@ -925,18 +950,17 @@ def hybrid_route_context(rows,chart,part,ids,library,season,abbr,coach,lineage):
         supported={k:{'mean':mean(r[metric] for r in rr),'n':len(rr),'games':len({r['game'] for r in rr})} for k,rr in bins.items() if len(rr)>=8 and len({r['game'] for r in rr})>=3}
         if len(supported)<2:continue
         def estimate(rr):
-            known=[];direct=0
+            known=[];direct=0;provenance=Counter()
             for r in rr:
-                depth,side,flags=r['ctx']
-                if r['family']:probs={r['family']:1}
-                else:probs=(mix.get((depth,side,flags)) or mix.get((depth,side)) or {}).get('probabilities',{})
+                probs,kind=route_mix_evidence(r,mix,supported)
                 coverage=sum(p for k,p in probs.items() if k in supported)
                 if coverage<.8:continue
                 known.append(({k:p/coverage for k,p in probs.items() if k in supported},r['game']))
-                if r['family']:direct+=1
+                provenance[kind]+=1
+                if kind=='direct':direct+=1
             if len(known)<10 or len(known)<.8*len(rr):return None
             weights={k:sum(p.get(k,0) for p,g in known)/len(known) for k in supported}
-            return {'n':len(known),'eligible':len(rr),'games':len({g for p,g in known}),'direct':direct,'mix':weights,'yield':sum(weights[k]*supported[k]['mean'] for k in weights)}
+            return {'n':len(known),'eligible':len(rr),'games':len({g for p,g in known}),'direct':direct,'sourceCounts':{k:provenance[k] for k in ('direct','fine','coarse')},'mix':weights,'yield':sum(weights[k]*supported[k]['mean'] for k in weights)}
         recent=estimate([r for r in v if r['game'] in ordered[:2]]);prior=estimate([r for r in v if r['game'] in ordered[2:]])
         if not recent or not prior or recent['games']!=2 or prior['games']!=3:continue
         baseline=(recent['yield']*recent['n']+prior['yield']*prior['n'])/(recent['n']+prior['n'])
@@ -1440,6 +1464,7 @@ def collect(fixtures,pbp,ftn,players,defense,participation,old_pbp,old_part,seas
             out[side]['offensiveLine']=offensive_line_evidence(snaps,players,own,chart,set(gids),abbr)
             out[side]['offensiveScheme']=offensive_scheme_evidence(own_coach,chart,part,ids)
             out[side]['hybridRouteFamilies']=hybrid_route_context(own_coach,chart,part,ids,route_library,season,abbr,coach,lineage)
+            out[side]['routeRecoveryReadiness']=route_recovery_readiness(own_coach,chart,part,ids,route_library)
             out[side]['authorizedRouteConcepts']=authorized_concept_evidence(own_coach,route_index,ids,f.get('kickoff')) if route_index else {}
             out[side]['authorizedBlocking']=authorized_block_evidence(own,against,block_index,ids,f.get('kickoff')) if block_index else {}
             out[side]['historicalTeParticipation']=hybrid_te_context(historical_roles,out[side]['offensiveParticipation'],abbr,coach,lineage,out[side]['offensiveTendencies'],old_pbp,prior_ftn_chart,season)
