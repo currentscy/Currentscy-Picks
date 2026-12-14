@@ -1,0 +1,38 @@
+name: Publish website release from main
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-website-release.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: website-explicit-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - name: Build existing Pages site
+        uses: actions/jekyll-build-pages@v1
+        with:
+          source: ./
+          destination: ./_site
+      - name: Confirm NHL daily board is included
+        run: |
+          grep -F "function nhlBoardHTML" _site/index.html >/dev/null
+          grep -F "sp.id==='nhl'&&state.sportTab==='Player Picks'?nhlBoardHTML(sp)" _site/index.html >/dev/null
+      - uses: actions/upload-pages-artifact@v3
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
