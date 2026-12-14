@@ -43,3 +43,12 @@ test('canonical NCAA forecast uses cross-checked secondary finals without treati
  await build('ncaa',[{id:'fixture',date:new Date(now+3*86400000).toISOString(),competitors:cs}]);
  assert.ok(cache.ncaa.fixture);assert.equal(cache.ncaa.fixture.historySample,4);assert.equal(cache.ncaa.fixture.comparison.awayScored,28);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.secondaryRecovered,4);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.secondaryConflicts,1);assert.deepEqual(settlement.map(g=>g.id),['fixture']);
 });
+
+test('public NCAA history recovers verified secondary form, rejects conflicts and post-cutoff results',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),start=html.indexOf('async function trendFetchHistory('),end=html.indexOf('function trendLoadTeams(',start),load=new Function(html.slice(start,end)+';return trendFetchHistory')();
+ const wall=Date.now(),cutoff=wall-86400000,day=Math.floor(cutoff/86400000)*86400000,sdv={},official={};
+ for(let i=0;i<7;i++){const id='f'+i,kickoff=new Date(day-(i+1)*86400000+3600000).toISOString();sdv[id]={kickoff,awayId:'a',homeId:'h',scores:[28,14],teams:{a:{},h:{}}};official[id]={espnGameId:id,date:new Date(Date.parse(kickoff)-86400000).toISOString().slice(0,10),sides:{away:{score:28,name:'Away'},home:{score:14,name:'Home'}}};}
+ official.f5.sides.home.score=99;sdv.f6.kickoff=new Date(wall).toISOString();
+ const calls=[],get=async url=>{calls.push(url);return {ok:true,json:async()=>url.includes('sportsdataverse.json')?{version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(wall-1000).toISOString(),games:sdv}:url.includes('official-stats.json')?{version:'ncaa-official-stats-v1',season:2026,generatedAt:new Date(wall-1000).toISOString(),games:official}:{events:[]}}};
+ const q=await load('ncaa','football/college-football',cutoff,get,['a','h']);assert.equal(q.secondaryRecovered,5);assert.equal(q.secondaryExcluded,1);assert.equal(q.records.get('a').length,5);assert.ok(q.records.get('a').every(x=>x.source==='sportsdataverse+ncaa-official'&&x.scored===28&&Date.parse(x.date)<cutoff&&x.quarters===null));assert.equal(calls.filter(x=>x.includes('research-ledger')).length,2);assert.ok(calls.length<=51);
+});
