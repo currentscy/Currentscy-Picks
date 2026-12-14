@@ -1,0 +1,31 @@
+name: NFL all-team browser acceptance
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/nfl-browser-acceptance.cjs'
+      - '.github/workflows/nfl-browser-acceptance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: nfl-browser-acceptance
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/nfl-browser-acceptance.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nfl-browser-acceptance
+          path: nfl-browser-acceptance.json
+          if-no-files-found: warn
