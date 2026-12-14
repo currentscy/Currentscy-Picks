@@ -10,6 +10,15 @@ class TestSDV(unittest.TestCase):
   self.assertEqual(g["1"]["teams"]["2"]["n"],25)
   self.assertEqual(g["1"]["teams"]["2"]["players"]["99"]["passN"],1)
   self.assertEqual(a["qualifiedGames"],1)
+  passing=[{**x,"statYardage":25 if i%2==0 else 5} for i,x in enumerate(p)]
+  z,_=M.compile_games(s,passing,2026,now)
+  self.assertEqual(z["1"]["teams"]["2"]["passYardsN"],25)
+  self.assertEqual(z["1"]["teams"]["2"]["explosivePass"],13)
+  self.assertEqual(g["1"]["teams"]["2"]["passYardsN"],0)
+  z,_=M.compile_games(s,passing+[dict(passing[0],statYardage=5)],2026,now)
+  self.assertEqual(z["1"]["teams"]["2"]["passYardsN"],24)
+  self.assertEqual(z["1"]["teams"]["2"]["n"],25)
+
   runs=[{**x,"pass":False,"rush":True,"yds_rushed":0 if i%2==0 else 3,"start.distance":2} for i,x in enumerate(p)]
   z,_=M.compile_games(s,runs,2026,now)
   v=z["1"]["teams"]["2"]
