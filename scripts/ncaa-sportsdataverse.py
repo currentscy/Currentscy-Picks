@@ -184,6 +184,22 @@ def main():
         pp=load("participants","espn_cfb_play_participants","play_participants_{year}.parquet",["game_id","play_id","passer_player_id","rusher_player_id","receiver_player_id"])
         rr=load("rosters","espn_cfb_game_rosters","game_rosters_{year}.parquet",["game_id","team_id","athlete_id"],["position_abbreviation","position_abbr","position"])
         games,stats=compile_games(s,p,year,now,pp,rr)
+    # Separate season workload archive; exact athlete/team/game roster joins.
+    roster_members=defaultdict(set)
+    for row in rr:
+        gid,tid,aid=map(ident,(row.get("game_id"),row.get("team_id"),row.get("athlete_id")))
+        if gid in games and tid in games[gid]["teams"] and aid:roster_members[(gid,tid)].add(aid)
+    workload={}
+    for gid,g in games.items():
+        sides={}
+        for tid,t in g["teams"].items():
+            roster=roster_members[(gid,tid)]
+            players={aid:{**v,"rosterMatched":aid in roster} for aid,v in t["players"].items()}
+            sides[tid]={"rosterCount":len(roster),"passN":t["passN"],"rushN":t["rushN"],"players":players}
+        workload[gid]={"kickoff":g["kickoff"],"awayId":g["awayId"],"homeId":g["homeId"],"scores":g["scores"],"state":"final","teams":sides}
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    if workload and not any(k in errors for k in ("schedules","playByPlay","participants","rosters")):
+        (dest.with_name("season-player-workload.json")).write_text(json.dumps({"version":"ncaa-season-player-workload-v1","season":year,"generatedAt":now.isoformat(),"credit":CREDIT,"games":workload},separators=(",",":"),allow_nan=False)+"\n")
     calendar,calendar_stats=season_schedule(s,year,now,games)
     season_out={"version":"ncaa-season-schedule-v1","season":year,"generatedAt":now.isoformat(),"credit":CREDIT,"errors":errors,"coverage":calendar_stats,"games":calendar}
     season_dest=dest.with_name("season-schedule.json")
