@@ -32,4 +32,14 @@ test('soccer compares against draw without fabricating missing outcome',()=>{
  assert.equal(U.marketDisagreement(g,p,{...quote,quotes:{away:quote.quotes.away,home:quote.quotes.home}},'soccer',now),null);
 });
 
-test('hybrid NFL upset uses the exact shared directional estimate with no extra tactical bonus',()=>{const q={...p,winner:'Beta',winnerId:String(g.competitors.find(x=>x.homeAway==='home').team.id),nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',factorCount:3,modelWin:.6,outcome:{away:.4,home:.6},factors:[{family:'pass',label:'Pass matchup',edge:-.8}]}};const a=U.candidate(g,q,m,'nfl',now);assert.ok(a);assert.equal(a.rankScore,a.modelEstimate);assert.equal(a.modelEstimate,.4);});
+test('hybrid NFL upset uses the exact shared directional estimate with no extra tactical bonus',()=>{const q={...p,winner:'Beta',winnerId:String(g.competitors.find(x=>x.homeAway==='home').team.id),awayScore:20,homeScore:24,scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24}}},nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',factorCount:3,modelWin:.6,outcome:{away:.4,home:.6},factors:[{family:'pass',label:'Pass matchup',edge:-.8}]}};const a=U.candidate(g,q,m,'nfl',now);assert.ok(a);assert.equal(a.rankScore,a.modelEstimate);assert.equal(a.modelEstimate,.4);assert.equal(U.candidate(g,{...q,awayScore:25},m,'nfl',now),null);assert.equal(U.candidate(g,{...q,winnerId:'a'},m,'nfl',now),null);});
+
+test('current NFL hybrid weekly selection applies eligibility and preserves valid rank',()=>{
+ const W=require('../weekly-picks.js'),game={...g,week:14},p={modelVersion:'nfl-v4.7',winner:'Beta',winnerId:'b',awayScore:20,homeScore:24,rankScore:.75,scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24}}},nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',eligible:true,modelWin:.6,outcome:{away:.4,home:.6}}};
+ const select=x=>W.selectNFLWeekly([game],{[game.id]:x},now).ranked.length;
+ assert.equal(select(p),1);
+ assert.equal(select({...p,nflIntelligence:{...p.nflIntelligence,eligible:false}}),0);
+ assert.equal(select({...p,winnerId:'a'}),0);
+ assert.equal(select({...p,awayScore:25}),0);
+ assert.equal(select({...p,nflIntelligence:{...p.nflIntelligence,outcome:{away:.5,home:.6}}}),0);
+});
