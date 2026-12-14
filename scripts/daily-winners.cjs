@@ -100,8 +100,17 @@ async function captureNextNFLWeek(games,current,now){
 // A real nonempty board stays frozen. An empty board is an availability
 // observation, not a set of picks: retry while this official week is open.
 function frozenNFLWeekly(board){return Array.isArray(board?.entries)&&board.entries.length>0;}
+// Persist the complete scoreboard independently of whether this week's picks are frozen.
+function saveNFLSchedule(result,now){
+ if(result.failedDays?.length||result.requestedDays!==23||!Array.isArray(result.games)||!result.games.length)return;
+ const monday=Date.parse(weekly.mondayKey(now)+'T00:00:00Z'),start=monday-7*86400000,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
+ const file=path.join(root,'research-ledger/nfl/schedule.json');
+ const games=result.games.map(({sportsbookOdds,sportsbookObservedAt,...g})=>g);
+ fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,source:'ESPN complete NFL scoreboard',observedAt:new Date(now).toISOString(),requestedDays:23,windowStart:code(start),windowEnd:code(start+22*86400000),games})+'\n');
+}
 async function nflWeekly(){
- const result=await api.fetchSchedule('nfl'),now=Date.now();if(result.failedDays.length)throw Error('Incomplete NFL schedule; weekly board unchanged');
+ const requestedAt=Date.now(),result=await api.fetchSchedule('nfl'),now=Date.now();if(result.failedDays.length)throw Error('Incomplete NFL schedule; weekly board unchanged');
+ if(weekly.mondayKey(requestedAt)===weekly.mondayKey(now))saveNFLSchedule(result,now);
  const cohort=weekly.cohort(result.games,now);if(!cohort.weekKey||cohort.allFinal||!cohort.slate.length)return;
  const file=path.join(root,'research-ledger/weekly/nfl',cohort.weekKey+'.json');let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
  const future=cohort.slate.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g));if(future.length){try{window.CURRENTSCY_NFL_EVIDENCE=await require('./nfl-winner-evidence.cjs').collect(future,cohort.weekKey)}catch(e){console.warn('NFL evidence collection:',e.message)}}
