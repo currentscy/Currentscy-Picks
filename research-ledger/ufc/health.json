@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-12-13T13:35:45.130908+00:00",
+  "collectedAt": "2026-12-14T14:01:03.056802+00:00",
   "quality": {
     "fighterCount": 132,
     "verifiedCrossProvider": 0
@@ -24,6 +24,23 @@
     "Taner Trembley",
     "Trent Miller"
   ],
-  "failures": [],
+  "failures": [
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=d&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=i&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
+      "error": "<urlopen error timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=s&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    }
+  ],
   "status": "ready"
 }
