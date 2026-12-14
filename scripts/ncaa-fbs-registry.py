@@ -80,6 +80,52 @@ def build(rows,season,now,sdv,prior,status):
                         "teams":evidence},
             "scope":"Membership count cross-check only; full-season schedule and independent identity verification are separate phases."}
 
+def season_audit(registry,calendar,official,cfbd,season,now):
+    def valid(x,version):
+        at=CFBD.stamp(x.get("generatedAt"))
+        return x.get("version")==version and x.get("season")==season and at and dt.timedelta(0)<=now-at<=dt.timedelta(days=2)
+    cal_ok=bool(valid(calendar,"ncaa-season-schedule-v1") and "schedules" not in calendar.get("errors",{}))
+    off_ok=bool(valid(official,"ncaa-official-season-finals-v1") and not any(k in official.get("errors",{}) for k in ("schedule","linescore")))
+    cf_ok=bool(valid(cfbd,"ncaa-cfbd-season-reconciliation-v1"))
+    teams={t["teamId"]:{"teamId":t["teamId"],"school":t["school"],"scheduledGames":0,"finals":0,
+           "verifiedFinals":0,"playEvidenceGames":0,"unresolvedGames":0,"cancelledGames":0,
+           "postponedGames":0,"futureGames":0,"missingOfficialGameIds":[],"missingPlayGameIds":[]}
+           for t in registry.get("teams",[])}
+    game_count=0;official_conflicts=[]
+    for gid,g in (calendar.get("games",{}) if cal_ok else {}).items():
+        a,h=g.get("awayId"),g.get("homeId")
+        sides=[t for t in (a,h) if t in teams]
+        if not sides:continue
+        game_count+=1;state=g.get("state");final=state=="final"
+        f=official.get("games",{}).get(gid) if off_ok else None
+        k=CFBD.stamp(g.get("kickoff"))
+        date_ok=bool(f and k and f.get("date") in (k.date().isoformat(),(k.date()-dt.timedelta(days=1)).isoformat()))
+        verified=bool(final and f and str(f.get("espnGameId"))==gid and date_ok and f.get("scores")==g.get("scores"))
+        if final and f and not verified:official_conflicts.append(gid)
+        for tid in sides:
+            t=teams[tid];t["scheduledGames"]+=1
+            if final:
+                t["finals"]+=1;t["verifiedFinals"]+=int(verified)
+                t["playEvidenceGames"]+=int(g.get("playEvidence") is True)
+                if not verified:t["missingOfficialGameIds"].append(gid)
+                if g.get("playEvidence") is not True:t["missingPlayGameIds"].append(gid)
+            else:
+                key={"cancelled":"cancelledGames","postponed":"postponedGames","scheduled":"futureGames"}.get(state,"unresolvedGames")
+                t[key]+=1
+    for tid,t in teams.items():
+        t["cfbd"]=cfbd.get("teams",{}).get(tid) if cf_ok else None
+    missing=[tid for tid,t in teams.items() if not t["scheduledGames"]]
+    missing_cfbd=[tid for tid,t in teams.items() if not t["cfbd"]]
+    return {"version":"ncaa-fbs-season-coverage-v1","season":season,"generatedAt":now.isoformat(),
+            "membershipVerified":registry.get("membershipCountVerified") is True,
+            "sources":{"schedule":cal_ok,"officialFinals":off_ok,"cfbdReconciliation":cf_ok},
+            "sourceGeneratedAt":{"schedule":calendar.get("generatedAt"),"officialFinals":official.get("generatedAt"),"cfbdReconciliation":cfbd.get("generatedAt")},
+            "fbsGames":game_count,"teamsWithSchedule":len(teams)-len(missing),"missingScheduleTeamIds":missing,
+            "missingCfbdTeamIds":missing_cfbd,"officialConflictGameIds":official_conflicts,
+            "scheduleDiagnostics":calendar.get("coverage") if cal_ok else None,
+            "cfbdConflictingGameIds":cfbd.get("conflictingSourceGameIds") if cf_ok else None,
+            "teams":list(teams.values()),"scope":"Observed season calendar and source reconciliation; not a guarantee that the providers enumerate every game."}
+
 def main():
     now=dt.datetime.now(UTC);season=now.year-(now.month<7)
     dest=ROOT/"fbs-registry.json";prior=read(dest);sdv=read(ROOT/"sportsdataverse.json")
@@ -94,6 +140,9 @@ def main():
         result=build(rows,season,now,sdv,prior,status)
     ROOT.mkdir(parents=True,exist_ok=True)
     dest.write_text(json.dumps(result,separators=(",",":"),allow_nan=False)+"\n")
+    report=season_audit(result,read(ROOT/"season-schedule.json"),read(ROOT/"season-official-finals.json"),read(ROOT/"season-cfbd-reconciliation.json"),season,now)
+    (ROOT/"fbs-season-coverage.json").write_text(json.dumps(report,separators=(",",":"),allow_nan=False)+"\n")
+    print(json.dumps({k:v for k,v in report.items() if k!="teams"}))
     print(json.dumps({k:v for k,v in result.items() if k not in ("teams","evidence")}))
     if not result["freshMembershipVerified"] and not result["cachedMembership"]:
         print("FBS membership incomplete; do not claim full coverage.")
@@ -119,6 +168,21 @@ class RegistryTests(unittest.TestCase):
     def test_unknown_year_and_fcs(self):
         self.assertFalse(build(self.rows,2027,self.now,{},{},"ok")["membershipCountVerified"])
         self.assertFalse(build(self.rows[:-1]+[{"id":138,"school":"FCS","classification":"fcs"}],2026,self.now,{},{},"ok")["membershipCountVerified"])
+
+    def test_season_coverage(self):
+        r=build(self.rows,2026,self.now,{},{},"ok")
+        calendar={"version":"ncaa-season-schedule-v1","season":2026,"generatedAt":self.now.isoformat(),
+                  "games":{"101":{"awayId":"1","homeId":"999","kickoff":"2026-09-01T18:00:00Z","state":"final","scores":[20,10],"playEvidence":False},
+                           "102":{"awayId":"2","homeId":"3","kickoff":"2026-12-20T18:00:00Z","state":"scheduled"}}}
+        official={"version":"ncaa-official-season-finals-v1","season":2026,"generatedAt":self.now.isoformat(),
+                  "games":{"101":{"espnGameId":"101","date":"2026-09-01","scores":[20,10]}}}
+        v=season_audit(r,calendar,official,{},2026,self.now)
+        self.assertEqual(v["fbsGames"],2);self.assertEqual(v["teamsWithSchedule"],3)
+        self.assertEqual(v["teams"][0]["verifiedFinals"],1)
+        self.assertEqual(v["teams"][0]["missingPlayGameIds"],["101"])
+        self.assertEqual(v["teams"][1]["futureGames"],1)
+        self.assertFalse(v["sources"]["cfbdReconciliation"])
+        self.assertEqual(season_audit(r,{**calendar,"season":2025},official,{},2026,self.now)["fbsGames"],0)
 
 if __name__=="__main__":
     if "--self-test" in sys.argv:unittest.main(argv=[sys.argv[0]])
