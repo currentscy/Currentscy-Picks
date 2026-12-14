@@ -13,6 +13,6 @@ test('paired prospective evidence controls rollback and reinstatement, never a s
  assert.equal(evalRows(pairs(10,10)).profiles[k].state,'format');
  const rollback=evalRows(pairs(40,35));assert.equal(rollback.profiles[k].state,'baseline');assert.ok(rollback.profiles[k].pOld<.025);
  assert.equal(evalRows(pairs(10,0),rollback).profiles[k].state,'baseline');
- assert.equal(evalRows(pairs(40,5,50),rollback).profiles[k].state,'format');
+ assert.equal(evalRows(pairs(40,5,50),rollback).profiles[k].state,'baseline'); // historical matches cannot reinstate after the switch
  const late=pairs(40,40).map(x=>({...x,c:{...x.c,asOf:new Date(x.m.stamp+DAY).toISOString()}}));assert.equal(evalRows(late).profiles[k],undefined);
 });
