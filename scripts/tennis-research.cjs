@@ -23,7 +23,7 @@ async function main(){
  function pairedPolicy(engine,captures,results,prior,at,archivedIds=new Set()){const e=Checkpoint.pairedEvidence(captures,results,prior,at,archivedIds);return countLearning(Checkpoint.evaluate(prior,Checkpoint.pairedKey(e,learningCode+'|'+engine.VERSION),at,()=>engine.report(e.captures,e.results,prior,at),{settled:e.results.length,proofs:e.proofs}))}
  const sameFixture=(p,m)=>M.fixtureMatches(p,m,Date.now(),false);
  const actualForecast=p=>p.version===M.VERSION||p.version===M.VERSION+'+'+Format.VERSION||p.version===M.VERSION+'+'+Integrated.VERSION||p.modelCompetition?.version===Competition.VERSION&&p.version?.startsWith(M.VERSION+'+');
- const authoritative=m=>M.authoritativeForecast(forecast.filter(actualForecast),m,Date.now());
+ const authoritative=m=>M.authoritativeForecast(forecast,m,Date.now());
  function captureIntegrated(m,base,history,at){const q=Integrated.challenge(m,history,at,base);if(q&&Date.now()<m.stamp&&!integratedSeen.has(m.id)){integratedCaptures.push(q);integratedSeen.add(m.id)}return q}
  function selectNew(m,base,history,at,baselineHistory=history){
   const q=Format.challenge(m,history,at,base);if(q&&Date.now()<m.stamp&&!formatSeen.has(m.id)){formatCaptures.push(q);formatSeen.add(m.id)}
