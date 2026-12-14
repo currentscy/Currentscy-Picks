@@ -44,3 +44,24 @@ test('pinned challenger resumes holdout using only its original training trial',
  const resumed=F.report(ps.slice(0,110),rs.slice(0,110),first,now),w=resumed.profiles.atp;assert.equal(w.state,'hold');assert.equal(w.trainingTrials,1);assert.equal(w.validation.holdout,10);assert.deepEqual(w.candidate,v.candidate);assert.deepEqual(w.validation.trainIds,v.validation.trainIds);
  const final=F.report(ps,rs,resumed,now).profiles.atp;assert.equal(final.state,'active');assert.equal(final.trainingTrials,1);assert.equal(final.validation.holdout,50);assert.deepEqual(final.validation.trainIds,v.validation.trainIds);
 });
+
+test('prospective calibration locks training before independent forecasts and never publishes unvalidated probabilities',()=>{
+ const C=require('./tennis-calibration-learning.js'),profile='atp|'+T.VERSION,lockAt=now,make=(i,at,edge,correct)=>({id:'cal-'+i,profile,tour:'atp',version:T.VERSION,at,stamp:at+1000,settled:at+2000,edge,correct,actual:correct?0:1,winner:0,coverage:75,surface:'Hard',tier:'Main tour',features:[{label:'Court surface',value:.4,weight:20}],projected:null,actualScore:null});
+ const train=Array.from({length:100},(_,i)=>make(i,now-(101-i)*day,i<50?.1:.4,Number(i<50?i%2===0:i<98))),first=C.report(train,null,lockAt);
+ assert.equal(first.profiles[profile].state,'holdout');assert.equal(first.profiles[profile].holdout,0);
+ const oldCapture=make(999,now-1000,.4,1);assert.equal(C.report([...train,oldCapture],first,now+day).profiles[profile].holdout,0);
+ const hold=Array.from({length:50},(_,i)=>make(100+i,now+(i+1)*day,i<25?.1:.4,Number(i<25?i%2===0:i<49)));
+ const next=C.report([...train,...hold],first,now+51*day).profiles[profile];
+ assert.equal(next.state,'validated-shadow');assert.equal(next.validation.n,50);assert.ok(next.validation.brier<next.validation.baselineBrier);assert.equal(next.productionEligible,false);assert.deepEqual(next.lock,first.profiles[profile].lock);
+ const changed=train.map((x,i)=>i===0?{...x,correct:1-x.correct}:x);assert.equal(C.report([...changed,...hold],first,now+51*day).profiles[profile].state,'quarantined');
+ const monitor=Array.from({length:50},(_,i)=>make(200+i,now+(i+52)*day,i<25?.1:.4,0));assert.equal(C.report([...train,...hold,...monitor],{version:C.VERSION,profiles:{[profile]:next}},now+103*day).profiles[profile].state,'rolled_back');
+});
+test('calibration accepts only matching immutable settlements and rejects contradictory outcomes',()=>{
+ const C=require('./tennis-calibration-learning.js'),p=forecast(),r={forecastId:p.forecastId,matchId:p.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:'a',observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ const rows=C.pairs([p,p],[r,r],now);assert.equal(rows.length,1);assert.equal(rows[0].correct,1);assert.equal(C.pairs([p],[r,{...r,actualWinner:'b'}],now).length,0);assert.equal(C.pairs([p],[{...r,stamp:r.stamp+1}],now).length,0);assert.equal(C.pairs([p],[{...r,exceptional:true}],now).length,0);
+ const diag=C.diagnostics(Array.from({length:10},()=>({...rows[0],actual:1,correct:0,winner:0,features:[{label:'Court surface',value:.5,weight:20}]})));assert.equal(diag.alerts[0].factor,'Court surface');assert.equal(diag.factors['Court surface'].wrongDirection,10);
+});
+test('rollback cannot reuse pre-rollback training samples',()=>{
+ const p=forecast(),r={forecastId:p.forecastId,matchId:p.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:'a',observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'},old={profile:'atp',state:'rolled_back',rolledBackAt:new Date(now-day).toISOString()};
+ assert.deepEqual(F.report([p],[r],{adapter:F.VERSION,profiles:{atp:old}},now).profiles.atp,old);
+});
