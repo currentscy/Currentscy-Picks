@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'index.html'
+      - 'scripts/verify-tested-source.sh'
+      - 'scripts/recovery-regression.test.cjs'
       - 'scripts/daily-winners.cjs'
       - 'soccer-competition-registry.js'
       - 'scripts/discover-soccer-competitions.cjs'
@@ -75,6 +78,8 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    outputs:
+      tested_sha: ${{ steps.validated.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -86,6 +91,10 @@ jobs:
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_nfl_tactical_data.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py' -v
+      - run: node --test scripts/recovery-regression.test.cjs
+      - name: Record tested source SHA
+        id: validated
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Package V4.2.27 source backup
         if: github.event_name == 'push'
         run: git archive --format=zip --output=Currentscy-Picks-V4.2.27.zip HEAD
@@ -104,6 +113,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Verify tested source
+        env:
+          TESTED_SHA: ${{ needs.validate.outputs.tested_sha }}
+        run: bash scripts/verify-tested-source.sh "$TESTED_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -131,6 +144,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Verify tested source
+        env:
+          TESTED_SHA: ${{ needs.validate.outputs.tested_sha }}
+        run: bash scripts/verify-tested-source.sh "$TESTED_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -142,7 +159,6 @@ jobs:
         env:
           NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
       - run: python scripts/publish-research-ledger.py
-        if: always()
 
   global-soccer:
     needs: [validate, daily]
@@ -152,6 +168,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Verify tested source
+        env:
+          TESTED_SHA: ${{ needs.validate.outputs.tested_sha }}
+        run: bash scripts/verify-tested-source.sh "$TESTED_SHA"
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
