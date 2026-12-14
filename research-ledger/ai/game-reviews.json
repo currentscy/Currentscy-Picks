@@ -1,20 +1,19 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-14T02:51:17.422Z",
+  "generatedAt": "2026-12-14T03:55:51.013Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 4
+    "Gemini": 2,
+    "Groq": 1
   },
-  "providerCooldowns": {
-    "Groq": "2026-12-14T03:10:58.772Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 16,
-  "successfulAIReviews": 103,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -949,10 +948,19 @@
       "kickoff": "2026-12-15T01:00:00.000Z",
       "sport": "nba",
       "hash": "e31bbaa338c04e26281a",
-      "reviewedAt": "2026-12-14T02:51:17.421Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-14T03:55:49.800Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Miami Heat",
+        "what": "Baseline projected margin 112-110 favors Miami by 2 points. Defensive sensitivity shows Miami's defense allows 111 points per game, slightly higher than Chicago's 110, indicating a modest defensive edge for Chicago.",
+        "where": "Miami's average points per game (114.875) exceed Chicago's allowed average (109.875). Chicago's average points per game (109.5) are below Miami's allowed average (110.125).",
+        "when": "Game scheduled for 2026-12-15T01:00:00Z. Rest and possession timing unavailable.",
+        "why": "Miami's higher scoring average and Chicago's slightly better defensive average suggest Miami has a conditional advantage, but Chicago's defense is close to Miami's offense.",
+        "risks": "Unverified injuries, lineup changes, and lack of independent source verification could alter outcomes.",
+        "missing": "Unverified injuries, lineup, individual matchup data, independent source verification."
+      },
       "evidence": {
         "sport": "nba",
         "gameId": "401910108",
@@ -1262,6 +1270,113 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873124",
+      "gameId": "401873124",
+      "kickoff": "2026-12-18T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "fe761b411c815dee3642",
+      "reviewedAt": "2026-12-14T03:55:51.012Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "San Francisco 49ers hold a conditional numerical model advantage over Los Angeles Chargers based on projected scoring.",
+        "what": "The numerical baseline projects San Francisco scoring 28 points and Los Angeles scoring 20, with defensive projections at 27 and 20 respectively.",
+        "where": "San Francisco averages 30.25 points scored and 20.625 allowed per game, comparing against Los Angeles averaging 18.375 points scored and 26.25 allowed per game.",
+        "when": "Kickoff is scheduled for 2026-12-18T01:15:00.000Z; quarter and half possession timing are unavailable.",
+        "why": "San Francisco exhibits higher scoring history (30.25 PPG) and tighter defensive allowance (20.625 PPG) compared to Los Angeles (18.375 PPG scored, 26.25 PPG allowed).",
+        "risks": "San Francisco has 1 regulation halftime lead lost out of 7 halftime lead games (8 recent games evaluated), while Los Angeles has a recent second-half margin of -2.75 across 8 games.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873124",
+        "gameKey": "nfl:401873124",
+        "kickoff": "2026-12-18T01:15:00.000Z",
+        "away": {
+          "id": "25",
+          "name": "San Francisco 49ers"
+        },
+        "home": {
+          "id": "24",
+          "name": "Los Angeles Chargers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-13T21:25Z",
+          "homeLatest": "2026-12-13T21:05Z"
+        },
+        "matchup": {
+          "awayScored": 30.25,
+          "homeScored": 18.375,
+          "awayAllowed": 20.625,
+          "homeAllowed": 26.25
+        },
+        "projection": {
+          "awayScore": 28,
+          "homeScore": 20,
+          "defensive": {
+            "away": 27,
+            "home": 20
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 3.38,
+            "recentFourthQuarterMargin": 0.75,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 7,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 1,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 6,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 2
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -2.75,
+            "recentFourthQuarterMargin": 0.75,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 2,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 6,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 2,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 6
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261217&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8702,126 +8817,6 @@
           }
         },
         "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261212&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-germany:401884703",
-      "gameId": "401884703",
-      "kickoff": "2026-12-12T14:30:00.000Z",
-      "sport": "soccer-germany",
-      "hash": "585bef7af9f3f20e1b2d",
-      "reviewedAt": "2026-12-09T02:29:56.803Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "RB Leipzig conditional advantage",
-        "what": "Numerical baseline projects 2 goals for RB Leipzig and 1 for FC Cologne, with both defenses rated 1",
-        "where": "RB Leipzig averages 3.4 goals scored and 1.6 allowed against FC Cologne allowing 0.83; FC Cologne averages 1.17 goals scored against RB Leipzig allowing 1.6",
-        "when": "2026-12-12T14:30:00.000Z; soccer halftime patterns show home team FC Cologne across 5 games with 1 halftime lead (0 lost) and 1 halftime deficit (0 comebacks), with second-half goal differential +0.4 (3 for, 1 against); away halftime patterns unavailable",
-        "why": "Driven by RB Leipzig scoring 3.4 goals per game and FC Cologne scoring 1.17 goals per game in their respective samples",
-        "risks": "Single source data limitations and unverified tactical setups",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "soccer-germany",
-        "gameId": "401884703",
-        "gameKey": "soccer-germany:401884703",
-        "kickoff": "2026-12-12T14:30:00.000Z",
-        "away": {
-          "id": "11420",
-          "name": "RB Leipzig"
-        },
-        "home": {
-          "id": "122",
-          "name": "FC Cologne"
-        },
-        "sample": {
-          "away": 5,
-          "home": 6,
-          "awayLatest": "2026-12-05T14:30Z",
-          "homeLatest": "2026-12-05T14:30Z"
-        },
-        "matchup": {
-          "awayScored": 3.4,
-          "homeScored": 1.1666666666666667,
-          "awayAllowed": 1.6,
-          "homeAllowed": 0.8333333333333334
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "122",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 1,
-            "secondHalfGoalDiff": 0.4,
-            "examples": [
-              {
-                "gameKey": "soccer-germany:401884721",
-                "halfMargin": 3,
-                "finalMargin": 5,
-                "opponent": "SV Elversberg"
-              },
-              {
-                "gameKey": "soccer-germany:401884736",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Bayern Munich"
-              },
-              {
-                "gameKey": "soccer-germany:401884750",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "1. FC Union Berlin"
-              },
-              {
-                "gameKey": "soccer-germany:401884756",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Schalke 04"
-              },
-              {
-                "gameKey": "soccer-germany:401884770",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Eintracht Frankfurt"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
