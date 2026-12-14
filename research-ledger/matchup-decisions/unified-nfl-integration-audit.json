@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T04:44:22.499Z",
+  "generatedAt": "2026-12-14T04:45:21.831Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 23,
@@ -383,7 +383,27 @@
   },
   "crossEngine": {
     "playerAndParlay": "shared scoring pathway",
-    "weeklyWinnersUpsetsScores": "separate scoring paths; parity not established"
+    "weeklyWinnersUpsetsScores": "shared guarded team outcome; separate ranking objectives",
+    "archiveVerification": {
+      "hybridRecords": {
+        "matchup": 1,
+        "top": 0,
+        "tactical_trial": 27,
+        "upset": 0
+      },
+      "sharedTeamForecast": {
+        "legsWithContext": 250,
+        "verifiedLegs": 250,
+        "unverifiedLegs": 0,
+        "verifiedBoards": 44
+      },
+      "upset": {
+        "matchingSharedOutcome": 0,
+        "unmatched": 0
+      },
+      "conflictingRecordIds": 0,
+      "note": "Winner and upset selection have distinct objectives; player legs consume verified frozen team context when available. No synthetic parity or historical rewrite."
+    }
   },
   "productionWeightsChanged": false,
   "complete": false,
