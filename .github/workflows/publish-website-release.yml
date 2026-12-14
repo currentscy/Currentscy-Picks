@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/publish-website-release.yml'
+      - 'index.html'
+      - 'ai-core/tennis*.js'
 permissions:
   contents: read
   pages: write
@@ -28,9 +30,10 @@ jobs:
         with:
           source: ./
           destination: ./_site
-      - name: Confirm NHL daily board is included
+      - name: Confirm NHL and tennis corrections are included
         run: |
           grep -F "function nhlBoardHTML" _site/index.html >/dev/null
+          grep -F "function tennisCaptureSlate" _site/index.html >/dev/null
           grep -F "sp.id==='nhl'&&state.sportTab==='Player Picks'?nhlBoardHTML(sp)" _site/index.html >/dev/null
       - uses: actions/upload-pages-artifact@v3
       - name: Publish
