@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T02:30:27.390785+00:00",
+  "generatedAt": "2026-12-14T02:31:22.048313+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,13 +13,11 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved vs. scored counts** | 371 saved forecasts, 326 scored baseline predictions, 45 unscored predictions. | Numbers are internally consistent (371\u202f=\u202f326\u202f+\u202f45). |\n| **Saved final outcomes** | 326 final outcomes recorded. | Matches the 326 scored baseline"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 371,
@@ -50,27 +48,27 @@
     "recentForecasts": [
       {
         "gameKey": "nhl:401892949",
-        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "predictedAt": "2026-12-14T02:31:18.673299+00:00",
         "baselineProbability": 0.4966614550203871
       },
       {
         "gameKey": "nhl:401892950",
-        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "predictedAt": "2026-12-14T02:31:18.673299+00:00",
         "baselineProbability": 0.657385275699167
       },
       {
         "gameKey": "nhl:401892951",
-        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "predictedAt": "2026-12-14T02:31:18.673299+00:00",
         "baselineProbability": 0.5781813792021709
       },
       {
         "gameKey": "nhl:401892952",
-        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "predictedAt": "2026-12-14T02:31:18.673299+00:00",
         "baselineProbability": 0.5585719508674838
       },
       {
         "gameKey": "nhl:401892953",
-        "predictedAt": "2026-12-14T02:30:24.338178+00:00",
+        "predictedAt": "2026-12-14T02:31:18.673299+00:00",
         "baselineProbability": 0.36790119515734104
       }
     ]
