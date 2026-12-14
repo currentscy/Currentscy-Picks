@@ -42,3 +42,9 @@ test('route recovery summary rejects inconsistent source totals and reports scor
  const games={g:{playerTactics:{away:{routeRecoveryReadiness:{a:q,b:{...q,eligible:11}},hybridRouteFamilies:{a:{passYds:{}}}},home:{}}}};
  assert.deepEqual(R.routeRecoverySummary(games),{teamSides:2,coveredSides:1,playerContexts:1,eligible:10,direct:0,fine:4,coarse:5,unsupported:1,scoringProfiles:1});
 });
+
+test('matchup readiness counts actual qualified side profiles separately from empty data',()=>{
+ const games={g:{playerTactics:{away:{qbMatchupSignals:{a:{}},pocketMatchupSignals:{a:{},b:{}},coverageSchemeSignals:{}},home:{runMatchupSignals:{r:{}},pocketMatchupSignals:[]}}}};
+ const q=R.matchupEvidenceReadiness(games);
+ assert.equal(q.teamSides,2);assert.equal(q.qualifiedSides.qbMatchupSignals,1);assert.equal(q.profiles.pocketMatchupSignals,2);assert.equal(q.qualifiedSides.coverageSchemeSignals,0);assert.equal(q.qualifiedSides.runMatchupSignals,1);
+});
