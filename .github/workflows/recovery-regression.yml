@@ -1,0 +1,41 @@
+name: Tennis and soccer regression gate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'ai-core/**'
+      - 'scripts/**'
+      - 'worker/**'
+      - '*.js'
+      - '.github/workflows/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: recovery-regression-${{ github.sha }}
+  cancel-in-progress: false
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify production model and capture regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          node --check scripts/tennis-research.cjs
+          node --check scripts/daily-winners.cjs
+          node --test ai-core/tennis*.test.cjs ai-core/soccer*.test.cjs ai-core/paired-model-learning.test.cjs scripts/tennis*.test.cjs scripts/soccer*.test.cjs scripts/cito-evidence.test.cjs scripts/global-soccer-picks.test.cjs scripts/daily-winners.test.cjs scripts/pick-audit.test.cjs scripts/recovery-regression.test.cjs | tee test-results/regression.tap
+      - name: Archive regression results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-${{ github.sha }}
+          path: test-results/
+          if-no-files-found: warn
