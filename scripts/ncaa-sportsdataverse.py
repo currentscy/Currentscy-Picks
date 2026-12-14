@@ -162,6 +162,7 @@ def season_schedule(schedules,season,now,qualified):
         q=qualified.get(g)
         match=bool(final and q and q["awayId"]==a and q["homeId"]==h and stamp(q["kickoff"])==k and q["scores"]==scores)
         value={"awayId":a,"homeId":h,"kickoff":k.isoformat(),"state":state,"status":status,
+               "neutralSite":r.get("neutral_site") if type(r.get("neutral_site")) is bool else None,
                "scores":scores if final else None,"playEvidence":match}
         if match:
             keys=("n","epa","success","passN","passEpa","rushN","rushEpa","sacks","thirdN","thirdSuccess","passYardsN","explosivePass","rushYardsN","explosiveRush","stuffedRush","shortRushN","shortRushSuccess","scoreStates","passContexts")
@@ -178,7 +179,7 @@ def main():
             try:
                 rows,meta=download(tag,name.format(year=year),cols,tmp,optional);sources[key]=meta;return rows
             except Exception as exc: errors[key]=str(exc)[:300];return []
-        s=load("schedules","cfb_schedules","cfb_schedules_{year}.parquet",["game_id","season","start_date","away_id","home_id","away_points","home_points","completed","status"])
+        s=load("schedules","cfb_schedules","cfb_schedules_{year}.parquet",["game_id","season","start_date","away_id","home_id","away_points","home_points","completed","status"],["neutral_site"])
         s=[{**r,"game_date":r["start_date"],"away_score":r["away_points"],"home_score":r["home_points"],"status_type_completed":r["completed"],"status_type_name":r["status"]} for r in s]
         p=load("playByPlay","espn_cfb_pbp","play_by_play_{year}.parquet",["game_id","season","game_play_number","id","start.pos_team.id","start.def_pos_team.id","scrimmage_play","penalty_no_play","isPenalty","EPA","pass","rush","sack","yds_rushed","target","start.down"],["start.distance","start.yardsToEndzone","period.number","start.pos_score_diff","start.pos_team_score","start.def_pos_team_score","statYardage"])
         pp=load("participants","espn_cfb_play_participants","play_participants_{year}.parquet",["game_id","play_id","passer_player_id","rusher_player_id","receiver_player_id"])
