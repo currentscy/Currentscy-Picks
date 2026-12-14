@@ -18,3 +18,14 @@ test('independently reconciled board retains original verified feedback timestam
  const wrong={...updated,legs:[{...updated.legs[0],observedAt:'2026-12-07T23:00:00.000Z'}]};
  assert.equal(A.verifyTrace(field,group,[base,next],[wrong],now),false);
 });
+
+test('shared NFL outcome is verified against actual frozen score and player context, not inferred from version',()=>{
+ const p={id:'team',scope:'nfl',kind:'matchup',gameId:'old',capturedAt:base.capturedAt,kickoff:base.kickoff,sides:[{side:'away',id:'1'},{side:'home',id:'2'}],winnerId:'2',projected:{'1':20,'2':24},scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24}}},nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',modelWin:.6,outcome:{away:.4,home:.6}}};
+ const ctx={policy:'nfl-hybrid-team-v1',predictionId:p.id,gameId:p.gameId,kickoff:p.kickoff,capturedAt:p.capturedAt,awayId:'1',homeId:'2',awayScore:20,homeScore:24};
+ const board={...base,awayId:'1',homeId:'2',legs:[{...base.legs[0],teamForecastContext:ctx}]},upset={...p,id:'u',kind:'upset',winnerId:'1',projected:null};
+ const r=A.teamPath([p,upset],[board],now);
+ assert.equal(r.hybridRecords.matchup,1);assert.equal(r.sharedTeamForecast.verifiedLegs,1);assert.equal(r.upset.matchingSharedOutcome,1);
+ assert.equal(A.teamPath([p],[{...board,legs:[{...board.legs[0],teamForecastContext:{...ctx,homeScore:25}}]}],now).sharedTeamForecast.unverifiedLegs,1);
+ assert.equal(A.teamPath([p,{...p,projected:{'1':10,'2':24}}],[board],now).conflictingRecordIds,1);
+ assert.equal(A.teamPath([{...p,capturedAt:p.kickoff}],[board],now).sharedTeamForecast.verifiedLegs,0);
+});
