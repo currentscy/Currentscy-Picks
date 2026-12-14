@@ -477,6 +477,25 @@ class TestOffensiveParticipation(unittest.TestCase):
     self.assertNotIn('dropbackPresence',M.offensive_participation(snaps,players,own,{},gids,'BAL')['123'])
     self.assertEqual(M.offensive_participation(snaps+[dict(snaps[0],offense_pct='.5')],players,own,part,gids,'BAL'),{})
 
+ def test_all_skill_positions_preserve_te_only_legacy_path(self):
+    players=[dict(gsis_id='00-%07d'%i,espn_id=str(i),pfr_id='P'+str(i)) for i in range(1,7)]
+    positions=('QB','RB','FB','WR','TE','OT')
+    snaps=[];own=[]
+    for g in range(5):
+        gid='g'+str(g)
+        own.append(dict(game_id=gid,game_date='2026-11-0'+str(g+1),play_id='1',play_type='pass',qb_dropback='1'))
+        for i,pos in enumerate(positions,1):
+            snaps.append(dict(game_id=gid,team='BAL',position=pos,pfr_player_id='P'+str(i),offense_snaps='30',offense_pct='.5'))
+    gids={r['game_id'] for r in own}
+    legacy=M.offensive_participation(snaps,players,own,{},gids,'BAL')
+    allskill=M.offensive_participation(snaps,players,own,{},gids,'BAL',positions[:5])
+    self.assertEqual(set(legacy),{'5'})
+    self.assertEqual(set(allskill),{'1','2','3','4','5'})
+    self.assertEqual(allskill['5'],legacy['5'])
+    self.assertNotIn('dropbackPresence',allskill['1'])
+    conflict=dict(snaps[0],offense_pct='.6')
+    self.assertNotIn('1',M.offensive_participation(snaps+[conflict],players,own,{},gids,'BAL',positions[:5]))
+
 class TestHybridTightEnd(unittest.TestCase):
  def test_prior_role_and_current_context(self):
     gsis='00-0000001';ids={gsis:('123','TE')}
