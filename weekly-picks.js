@@ -215,8 +215,26 @@ function mergeNFLWeekResults(games,events,weekNumber){
  }
  return {games:output,changed:updated>0,updated};
 }
+// Browser-only recovery from the same complete server scoreboard used by weekly publication.
+function recoverSchedule(snapshot,live,failedDays,dates,now=Date.now()){
+ const at=Date.parse(snapshot?.observedAt),days=Array.isArray(dates)?dates:[],failed=new Set(failedDays||[]);
+ if(snapshot?.schemaVersion!==1||snapshot.source!=='ESPN complete NFL scoreboard'||snapshot.requestedDays!==days.length||snapshot.windowStart!==days[0]||snapshot.windowEnd!==days.at(-1)||!Array.isArray(snapshot.games)||!Number.isFinite(at)||at>now||now-at>8*3600000||!failed.size)return null;
+ const eastern=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+ const day=g=>{const d=new Date(g.date);return Number.isFinite(+d)?eastern.format(d).replace(/-/g,''):null;};
+ const rows=new Map(),seen=new Set();
+ for(const g of snapshot.games){
+  const ids=competitors(g),key=String(g?.id||''),d=Date.parse(g?.date);
+  if(!key||seen.has(key)||!ids.awayId||!ids.homeId||ids.awayId===ids.homeId||!Number.isFinite(d)||typeof g.status!=='string'||typeof g.completed!=='boolean')return null;
+  seen.add(key);
+  // A saved status is an observation, never a new live market or inferred final.
+  if(failed.size===days.length||failed.has(day(g))){rows.set(key,{...g,sportsbookOdds:[],sportsbookObservedAt:null,scheduleCached:true,scheduleObservedAt:snapshot.observedAt});}
+ }
+ for(const g of live||[])rows.set(String(g.id),g);
+ if(!rows.size)return null;
+ return {games:[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)),failedDays:[...failed],requestedDays:days.length,cached:true,cacheObservedAt:snapshot.observedAt};
+}
 const api={pacificDate,mondayKey,footballWeekKey,rangeLabel,verifiedFinal,
- groupWeeks,cohort,selectNFLWeekly,weeklyBoard,mergeNFLWeekResults};
+ groupWeeks,cohort,selectNFLWeekly,weeklyBoard,mergeNFLWeekResults,recoverSchedule};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyWeeklyPicks=api;
 })(typeof window!=='undefined'?window:globalThis);
