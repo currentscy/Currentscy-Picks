@@ -19,6 +19,6 @@ function sample(n,oldWins){
 }
 test('rollback and reinstatement require paired verified prospective outcomes',()=>{
  const run=(n,oldWins,prior=null)=>{const {predictions,results}=sample(n,oldWins);return P.report(predictions,results,prior,now)};
- assert.equal(run(10,10).leagues['eng.1'].state,'draw');const r=run(40,39);assert.equal(r.leagues['eng.1'].state,'baseline');assert.equal(run(10,0,r).leagues['eng.1'].state,'baseline');assert.equal(run(40,1,r).leagues['eng.1'].state,'draw');
+ assert.equal(run(10,10).leagues['eng.1'].state,'draw');const r=run(40,39);assert.equal(r.leagues['eng.1'].state,'baseline');assert.equal(run(10,0,r).leagues['eng.1'].state,'baseline');assert.equal(run(40,1,r).leagues['eng.1'].state,'baseline'); // require fresh captures after switch
  const {predictions,results}=sample(40,39);results.forEach(r=>r.regulationVerified=false);assert.deepEqual(P.report(predictions,results,null,now).leagues,{});
 });
