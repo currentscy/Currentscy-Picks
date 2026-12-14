@@ -1,0 +1,29 @@
+const test=require('node:test'),assert=require('node:assert/strict'),R=require('./tennis-lower-tour-recovery.cjs'),B=require('./tennis-lower-tour-identity.cjs');
+const DAY=86400000,now=Date.parse('2026-12-13T20:00Z'),iso=t=>new Date(t).toISOString(),stamp=now-4*DAY;
+const f={id:'1000',ids:['101','102'],names:['Alpha Player','Beta Player'],stamp,gender:'men',tour:'itf',surface:'Hard',bestOf:3};
+const v={match_id:'v1',date:iso(stamp),joueur1:'Alpha Player',joueur2:'Beta Player',joueur1_id:'a',joueur2_id:'b',vainqueur_id:'a',genre:'atp',score:'6-3 6-4',surface:'Hard'};
+const c={id:'c1',winner_id:'atp_a',loser_id:'atp_b',winner:{name:'Alpha Player'},loser:{name:'Beta Player'},tour:'ATP',status:'COMPLETED',outcome:'COMPLETED',is_doubles:false,match_date:iso(stamp).slice(0,10)};
+const tracked=()=>R.track(null,[f],stamp-DAY);
+test('persist fixture identity after disappearance; bounded detail recovery and permission stop',()=>{
+ let s=R.track(tracked(),[],now);assert.equal(Object.keys(s.fixtures).length,1);assert.equal(R.plan(s,14,now).length,0);assert.equal(R.plan(s,100,now).length,1);
+ R.accept(s,s.fixtures['1000'],{status:403},now);assert.equal(R.plan(s,100,now).length,0);
+});
+test('detail final requires original provider IDs, scheduled time, winner and ordinary final',()=>{
+ const s=tracked(),x={id:1000,players:{p1:{id:101,name:'Alpha Player'},p2:{id:102,name:'Beta Player'}},scheduled_time:iso(stamp),gender:'men',tour:'itf',draw:'singles',status:'completed',outcome:'completed',winner:1};
+ assert.equal(R.accept(s,s.fixtures['1000'],{status:200,body:{data:x}},now),true);
+ assert.equal(R.evidence(s,null,[],null,now).rows[0].winner,0);
+ assert.equal(R.accept(s,s.fixtures['1000'],{status:200,body:{data:{...x,players:{...x.players,p2:{id:999,name:'Beta Player'}}}}},now),false);
+});
+test('fallback requires both independent matching results, rejects contradictions and void outcomes',()=>{
+ const s=tracked(),cito=R.citoRows([c],null,now);
+ assert.equal(cito.rows.length,1);assert.equal(R.evidence(s,cito,[],null,now).rows.length,0);
+ assert.equal(R.evidence(s,null,[v],null,now).rows.length,0);
+ const q=R.evidence(s,cito,[v],null,now);assert.equal(q.rows[0].source,'cito+valuebetennis');
+ assert.equal(R.evidence(s,cito,[{...v,vainqueur_id:'b'}],null,now).rows.length,0);
+ assert.equal(B.bridge(B.historyIndex([v],now),q.rows,now).size,0);
+ s.detail['1000']={terminal:true};assert.equal(R.evidence(s,cito,[v],null,now).rows.length,0);
+});
+test('verified hybrid result settles only the immutable pregame provider fixture',()=>{
+ const q=R.evidence(tracked(),R.citoRows([c],null,now),[v],null,now),p={matchId:'live-tennis:1000',asOf:iso(stamp-DAY),winner:0,target:{sourceMatchId:'1000',stamp,providerIds:f.ids,providerGender:'atp'}};
+ assert.equal(R.settle([p],q,now).hits,1);assert.equal(R.settle([{...p,asOf:iso(stamp)}],q,now).settled,0);assert.equal(R.settle([{...p,target:{...p.target,providerIds:['101','999']}}],q,now).settled,0);
+});
