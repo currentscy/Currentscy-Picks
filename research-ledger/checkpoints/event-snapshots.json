@@ -243353,5 +243353,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "b667c712f96d930ddf80e937e941b8379d6ed1c4a6dcc82c47e7ecd62ee7f521",
+    "capturedAt": "2026-12-14T20:40:00.564445+00:00",
+    "observation": {
+      "eventKey": "nhl:401892926",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-14T19:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "14",
+          "name": "Ottawa Senators",
+          "homeAway": "home",
+          "score": "3",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2",
+          "name": "Buffalo Sabres",
+          "homeAway": "away",
+          "score": "1",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300",
+      "observedAt": "2026-12-14T20:39:46.024503+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "7acb28bbd16051c11a5463e55a904926cde67c93f70ba4b4716b2b3ec199ae08",
+    "capturedAt": "2026-12-14T20:40:00.564445+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401874783",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-12-14T19:45Z",
+      "status": "STATUS_HALFTIME",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "111",
+          "name": "Juventus",
+          "homeAway": "home",
+          "score": "1",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "4007",
+          "name": "Monza",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261214&limit=300",
+      "observedAt": "2026-12-14T20:39:46.024503+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
