@@ -19,6 +19,15 @@ class TestOfficial(unittest.TestCase):
   self.assertIn("200",M.compile_stats(old,l,t,p,r,2026,now)[0])
 if __name__=="__main__":unittest.main()
 
+class TestScheduleProof(unittest.TestCase):
+ def test_reciprocal(self):
+  now=dt.datetime(2026,12,14,tzinfo=M.UTC)
+  a=dict(contest_id="100",espn_game_id="200",season=2026,team_id="a",opponent_id="b",date="09/01/2026",outcome="W",team_score=20,opponent_score=10)
+  b=dict(a,team_id="b",opponent_id="a",outcome="L",team_score=10,opponent_score=20)
+  self.assertEqual(M.reciprocal_schedule_finals([a,b],[],2026,now)["200"]["unorderedScores"],[10,20])
+  self.assertFalse(M.reciprocal_schedule_finals([a],[],2026,now))
+  self.assertFalse(M.reciprocal_schedule_finals([a,b],[dict(contest_id="100",espn_game_id="200",season=2026,final=21)],2026,now))
+
 class TestUnmapped(unittest.TestCase):
  def test_optional_espn_schedule_id(self):
   now=dt.datetime(2026,12,10,tzinfo=M.UTC)
