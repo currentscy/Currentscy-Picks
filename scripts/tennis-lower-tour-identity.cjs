@@ -17,9 +17,9 @@ function historyPlan(rows,prior,now){
  const from=iso(now-120*DAY).slice(0,10),to=iso(now-2*DAY).slice(0,10);
  return {month,calls:calls+1,ids,from,to,route:'/matches?status=completed&draw=singles&limit=200&from='+from+'&to='+to+ids.map(id=>'&player='+encodeURIComponent(id)).join('')};
 }
-function normalizeFinal(x,now){
+function normalizeFinal(x,now,embargo=2*DAY){
  const ids=[x?.players?.p1,x?.players?.p2].map(p=>String(p?.id??'')),names=[x?.players?.p1?.name,x?.players?.p2?.name],stamp=ts(x?.scheduled_time),id=String(x?.id??''),g=gender(x?.gender);
- if(!id||!goodIds(ids)||!validNames(names)||!g||!['atp','wta','challenger','itf'].includes(x?.tour)||x.draw!=='singles'||x.status!=='completed'||x.outcome!=='completed'||![1,2].includes(x.winner)||!finite(stamp)||stamp>=now-2*DAY)return null;
+ if(!id||!goodIds(ids)||!validNames(names)||!g||!['atp','wta','challenger','itf'].includes(x?.tour)||x.draw!=='singles'||x.status!=='completed'||x.outcome!=='completed'||![1,2].includes(x.winner)||!finite(stamp)||stamp>=now-embargo)return null;
  return {id,ids,names,stamp,gender:g,winner:x.winner-1,tour:x.tour,version:Number.isInteger(x.result_version)&&x.result_version>=1?x.result_version:1,observedAt:iso(now)};
 }
 function mergeHistory(prior,plan,response,now){
@@ -49,12 +49,12 @@ function bridge(index,finals,now){
   if(!r?.id||!goodIds(r.ids)||!validNames(r.names)||!['atp','wta'].includes(r.gender)||![0,1].includes(r.winner)||!finite(r.stamp)||r.stamp>=now-2*DAY||!(ts(r.observedAt)<=now))continue;
   const options=(index.byPair.get(r.gender+'|'+pair(r.names))||[]).filter(x=>Math.abs(x.stamp-r.stamp)<DAY&&name(x.names[x.winner])===name(r.names[r.winner]));
   if(options.length!==1)continue;const x=options[0];if(matches.has(x.id)&&matches.get(x.id)!==r.id)bad.add(x.id);else matches.set(x.id,r.id);
-  for(let i=0;i<2;i++){const j=x.names.findIndex(n=>name(n)===name(r.names[i]));if(j<0||index.byName.get(r.gender+'|'+name(r.names[i]))?.size!==1)continue;const pid=r.gender+':'+r.ids[i],sid=x.ids[j],k=pid+'|'+sid;push(forward,pid,sid);push(reverse,sid,pid);const a=anchors.get(k)||{pid,sid,proof:new Map()};a.proof.set(x.id,{providerMatchId:r.id,historyMatchId:x.id,opponent:x.ids[1-j],stamp:r.stamp});anchors.set(k,a)}
+  for(let i=0;i<2;i++){const j=x.names.findIndex(n=>name(n)===name(r.names[i]));if(j<0||index.byName.get(r.gender+'|'+name(r.names[i]))?.size!==1)continue;const pid=r.gender+':'+r.ids[i],sid=x.ids[j],k=pid+'|'+sid;push(forward,pid,sid);push(reverse,sid,pid);const a=anchors.get(k)||{pid,sid,proof:new Map()};a.proof.set(x.id,{providerMatchId:r.id,historyMatchId:x.id,opponent:x.ids[1-j],stamp:r.stamp,source:r.source||'live-tennis-history',corroboration:r.proof||null});anchors.set(k,a)}
  }
  const linked=new Map();for(const a of anchors.values()){const proofs=[...a.proof.values()].filter(x=>!bad.has(x.historyMatchId));if(proofs.length>=2&&new Set(proofs.map(x=>x.opponent)).size>=2&&new Set(proofs.map(x=>x.providerMatchId)).size>=2&&forward.get(a.pid).size===1&&reverse.get(a.sid).size===1)linked.set(a.pid,{historyId:a.sid,proofs:proofs.slice(0,5)})}
  return linked;
 }
-function report(secondary,fixtures,source,prior,now){
+function report(secondary,fixtures,source,prior,now,select=null){
  const index=historyIndex(secondary,now),links=bridge(index,source?.rows,now),old=Array.isArray(prior?.forecasts)?prior.forecasts:[],forecasts=old.slice(),seen=new Set(old.map(p=>p.matchId)),coverage=[];
  for(const f of fixtures||[]){
   const stamp=ts(f.providerStart),at=ts(f.observedAt),g=gender(f.providerGender),pid=f.providerPlayerIds,matchId='live-tennis:'+f.sourceMatchId;
@@ -70,8 +70,8 @@ function report(secondary,fixtures,source,prior,now){
   const p=M.build(target,[...pool.values()],capture,null,2*DAY);
   if(p.winner===null||Date.now()>=stamp){row.state='insufficient-model-evidence';row.modelCoverage=p.coverage;continue}
   const surfaceChallenger=require('../ai-core/tennis-surface.js').challenge(target,[...pool.values()],capture,p,2*DAY);
-  forecasts.push({...p,identityProof:a,shadowOnly:true,surfaceChallenger});seen.add(matchId);row.state='shadow-forecast-frozen';row.modelCoverage=p.coverage;
+  const chosen=select?select(target,p,[...pool.values()],capture):p;if(Date.now()>=stamp)continue;forecasts.push({...chosen,identityProof:a,shadowOnly:!select,surfaceChallenger});seen.add(matchId);row.state=select?'production-forecast-frozen':'shadow-forecast-frozen';row.modelEligible=!!select;row.modelCoverage=p.coverage;
  }
- return {schemaVersion:1,version:'lower-tour-identity-v1',observedAt:iso(now),sourceRows:source?.rows?.length||0,verifiedPlayerLinks:links.size,coverage,forecasts,productionChanged:false,calibrated:false,limitations:'Two distinct cross-source opponent/result anchors required; same-provider IDs retained; no name-only promotion, no invented statistics. Separate shadow forecasts.'};
+ return {schemaVersion:1,version:'lower-tour-identity-v1',observedAt:iso(now),sourceRows:source?.rows?.length||0,verifiedPlayerLinks:links.size,coverage,forecasts,productionChanged:!!select,calibrated:false,limitations:'Two distinct cross-source opponent/result anchors required; same-provider IDs retained; no name-only promotion, no invented statistics. Forecasts require verified identities; lower-tour results are graded separately.'};
 }
 module.exports={historyPlan,normalizeFinal,mergeHistory,historyIndex,bridge,report};
