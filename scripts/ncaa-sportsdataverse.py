@@ -156,7 +156,7 @@ def season_schedule(schedules,season,now,qualified):
         value={"awayId":a,"homeId":h,"kickoff":k.isoformat(),"state":state,"status":status,
                "scores":scores if final else None,"playEvidence":match}
         if match:
-            keys=("n","epa","success","passN","passEpa","rushN","rushEpa","sacks","thirdN","thirdSuccess")
+            keys=("n","epa","success","passN","passEpa","rushN","rushEpa","sacks","thirdN","thirdSuccess","rushYardsN","explosiveRush","stuffedRush","shortRushN","shortRushSuccess","scoreStates","passContexts")
             value["teams"]={tid:{key:q["teams"][tid][key] for key in keys} for tid in (a,h)}
         if g in games and games[g]!=value:conflicts.add(g)
         games[g]=value
