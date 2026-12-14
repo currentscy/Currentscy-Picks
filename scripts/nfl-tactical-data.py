@@ -65,6 +65,32 @@ def ngs_archive(season,weeks,fetch=read_json,stat='rushing'):
             else:missing.append(week)
         except Exception:missing.append(week)
     return rows,missing
+def recover_ngs_weeks(primary,season,weeks,stat='rushing',archive=ngs_archive):
+    """Recover missing weekly cohorts without combining duplicate player-week data."""
+    requested={w for w in weeks if isinstance(w,int) and 1<=w<=18}
+    volume='rush_attempts' if stat=='rushing' else 'targets'
+    def key(r):
+        w=number(r.get('week'))
+        if number(r.get('season'))!=season or r.get('season_type')!='REG' or w not in requested or not r.get('player_gsis_id') or not team(r.get('team_abbr')) or (number(r.get(volume)) or 0)<=0:return None
+        return (int(w),str(r['player_gsis_id']))
+    def unique(rows):
+        out={};conflicts=set()
+        for r in rows:
+            k=key(r)
+            if k is None:continue
+            if k in out and out[k]!=r:conflicts.add(k)
+            else:out[k]=r
+        return {k:v for k,v in out.items() if k not in conflicts}
+    original=unique(primary)
+    missing=requested-{k[0] for k in original}
+    recovered={}
+    if missing:
+        try:
+            rows,_=archive(season,missing,stat=stat)
+            recovered={k:v for k,v in unique(rows).items() if k[0] in missing}
+        except Exception:pass
+    combined={**original,**recovered}
+    return list(combined.values()),{'primaryWeeks':sorted({k[0] for k in original}),'recoveredWeeks':sorted({k[0] for k in recovered}),'missingWeeks':sorted(requested-{k[0] for k in combined}),'primaryRows':len(original),'recoveredRows':len(recovered)}
 def capture_metrics(rows, ftn):
     samples=defaultdict(list)
     def add(k,v):
@@ -196,23 +222,12 @@ def main():
     # naming used by the upstream NGS data releases, then fail closed.
     ngs=get('NFL NGS rushing','nextgen_stats/ngs_rushing.csv')
     if not ngs:ngs=get('NFL NGS rushing seasonal',f'nextgen_stats/ngs_{season}_rushing.csv')
-    if not ngs:
-        days={g['day'] for f in payload['fixtures'] for side in ('away','home') for g in f['history'][side]}
-        weeks={int(w) for r in pbp if r.get('game_date') in days and r.get('season_type')=='REG' and (w:=number(r.get('week'))) is not None and w.is_integer() and 1<=w<=18}
-        try:
-            ngs,missing=ngs_archive(season,weeks)
-            sources['NFL NGS via SportsDataverse']={'url':NGS_RAW,'state':'available' if ngs else 'empty','rows':len(ngs),'missingWeeks':missing,'attribution':'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; NFL NGS source rights retained'}
-        except Exception as e:
-            sources['NFL NGS via SportsDataverse']={'url':NGS_RAW,'state':'unavailable','reason':str(e)[:160]}
-    ngs=[r for r in ngs if number(r.get('season'))==season and r.get('season_type')=='REG' and (number(r.get('week')) or 0)>0]
     days={g['day'] for f in payload['fixtures'] for side in ('away','home') for g in f['history'][side]}
     weeks={int(w) for r in pbp if r.get('game_date') in days and r.get('season_type')=='REG' and (w:=number(r.get('week'))) is not None and w.is_integer() and 1<=w<=18}
-    receiving=[]
-    try:
-        receiving,missing=ngs_archive(season,weeks,stat='receiving')
-        sources['NFL NGS receiving via SportsDataverse']={'url':NGS_RAW,'state':'available' if receiving else 'empty','rows':len(receiving),'missingWeeks':missing,'attribution':'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; NFL NGS source rights retained'}
-    except Exception as e:
-        sources['NFL NGS receiving via SportsDataverse']={'url':NGS_RAW,'state':'unavailable','reason':str(e)[:160]}
+    ngs,recovery=recover_ngs_weeks(ngs,season,weeks)
+    sources['NFL NGS via SportsDataverse']={'url':NGS_RAW,'state':'available' if recovery['recoveredRows'] else 'not_needed' if not recovery['missingWeeks'] else 'unavailable','rows':recovery['recoveredRows'],**recovery,'attribution':'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; NFL NGS source rights retained'}
+    receiving,recovery=recover_ngs_weeks([],season,weeks,stat='receiving')
+    sources['NFL NGS receiving via SportsDataverse']={'url':NGS_RAW,'state':'available' if receiving else 'unavailable','rows':len(receiving),**recovery,'attribution':'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; NFL NGS source rights retained'}
     # Optional authorized, dated team-level export; no scraping past access controls.
     import os
     scheme_export=None
