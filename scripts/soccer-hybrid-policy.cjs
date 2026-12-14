@@ -1,9 +1,9 @@
 /* Compare archived hybrid probabilities against identical-fixture baseline, and each ablated component. */
-const H=require('../ai-core/soccer-hybrid.js'),R=require('../ai-core/soccer-accuracy-recovery.js'),K=['home','away','draw'];
+const H=require('../ai-core/soccer-hybrid.js'),D=require('../ai-core/soccer-draw-risk.js'),R=require('../ai-core/soccer-accuracy-recovery.js'),K=['home','away','draw'];
 const valid=R.valid,ts=Date.parse,loss=(p,y)=>K.reduce((s,k)=>s+(p[k]-Number(y===k))**2,0);
 function report(predictions,results,now=Date.now()){
- const rows=R.rows(predictions.filter(x=>x.modelVersion===H.VERSION),results,now),by=new Map(predictions.map(p=>[p.id,p])),groups={};
- for(const r of rows){const trace=by.get(r.id)?.soccerHybrid;if(trace?.version!==H.VERSION||!valid(trace.base)||!valid(r.prob)||!Array.isArray(trace.parts)||trace.parts.some(p=>!Object.hasOwn(H.nominal,p.name)||!valid(p.p)||!Number.isFinite(p.w)||p.w<=0||p.w>.12)||new Set(trace.parts.map(p=>p.name)).size!==trace.parts.length)continue;
+ const rows=R.rows(predictions.filter(x=>x.modelVersion===H.VERSION||x.modelVersion===D.MODEL),results,now),by=new Map(predictions.map(p=>[p.id,p])),groups={};
+ for(const r of rows){const record=by.get(r.id),trace=record?.soccerHybrid,draw=record?.soccerDrawRisk;if(record.modelVersion===D.MODEL){if(draw?.version!==D.VERSION||!valid(draw.baseline)||!valid(draw.candidate)||!K.every(k=>Math.abs((draw.active?draw.candidate:draw.baseline)[k]-r.prob?.[k])<1e-8))continue;r.prob=draw.baseline;}if(trace?.version!==H.VERSION||!valid(trace.base)||!valid(r.prob)||!Array.isArray(trace.parts)||trace.parts.some(p=>!Object.hasOwn(H.nominal,p.name)||!valid(p.p)||!Number.isFinite(p.w)||p.w<=0||p.w>.12)||new Set(trace.parts.map(p=>p.name)).size!==trace.parts.length)continue;
   const w=trace.parts.reduce((s,p)=>s+p.w,0);if(w>.250001||K.some(k=>Math.abs(trace.base[k]+trace.parts.reduce((s,p)=>s+p.w*(p.p[k]-trace.base[k]),0)-r.prob[k])>1e-8))continue;
   (groups[r.league]??=[]).push({...r,trace});
  }
