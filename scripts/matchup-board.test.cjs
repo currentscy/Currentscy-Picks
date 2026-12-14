@@ -443,3 +443,13 @@ test('recovered NFL workload and route context are archived without changing sco
  assert.equal(A.recoveryEvidence({...p,tacticalEvidence:{...p.tacticalEvidence,observedAt:new Date(now-73*3600000).toISOString()}},g,now),null);
  assert.equal(A.recoveryEvidence({...p,tacticalEvidence:{...p.tacticalEvidence,own:{skillParticipation:{p:{...snap,baselineShare:.9}},routeRecoveryReadiness:{p:{...route,eligible:11}}}}},g,now),null);
 });
+
+test('canonical NFL player forecast uses the same outcome gate as the integration audit',()=>{
+ const p={id:'team',scope:'nfl',kind:'matchup',gameId:g.id,kickoff:g.date,capturedAt:new Date(now-60000).toISOString(),sides:[{side:'away',id:'1'},{side:'home',id:'2'}],winnerId:'2',projected:{'1':20,'2':24},scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24}}},nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',outcome:{away:.4,home:.6},modelWin:.6}};
+ const good=A.canonicalFootballForecast(g,now,[p]);assert.equal(good.teamForecastContext.predictionId,p.id);
+ assert.equal(A.canonicalFootballForecast(g,now,[{...p,winnerId:'1'}]),null);
+ assert.equal(A.canonicalFootballForecast(g,now,[{...p,nflIntelligence:{...p.nflIntelligence,modelWin:.5}}]),null);
+ assert.equal(A.canonicalFootballForecast(g,now,[{...p,nflIntelligence:{...p.nflIntelligence,outcome:{away:.5,home:.6}}}]),null);
+ assert.equal(A.canonicalFootballForecast(g,now,[p,{...p,winnerId:'1'}]),null);
+ assert.equal(A.canonicalFootballForecast(g,now,[p,p]).awayScore,20);
+});
