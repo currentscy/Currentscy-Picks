@@ -7,3 +7,14 @@ test('policy needs 100 training and 50 independent later games and improved scor
 test('activation is NCAA-only, branch-specific, and daily Top 5 baseline preserved',()=>{const a=L.next(M.FALLBACK,null,rows,now),config={schemaVersion:1,adapter:M.VERSION,generatedAt:new Date(now).toISOString(),policies:{[M.FALLBACK]:a}},out=M.apply(g,p,x,null,config,now);assert.equal(out.ncaaLearning.activationId,a.activationId);assert.equal(M.dailyForecasts({g:out}).g,p);assert.equal(M.active(config,M.DRIVE,now),null);assert.equal(M.active({...config,adapter:'nfl-production-v1'},M.FALLBACK,now),null);assert.equal(M.active(config,M.FALLBACK,now+49*3600000),null)});
 test('official settlement must match scope, exact trace, score and winner',()=>{const out=M.apply(g,p,x,null,null,now),pred={id:'p',scope:'ncaa',kind:'matchup',gameId:'g',kickoff:g.date,capturedAt:new Date(now).toISOString(),modelVersion:M.BASE,winnerId:'a',sides:[{id:'a',side:'away'},{id:'b',side:'home'}],rankScore:out.rankScore,projected:{a:out.awayScore,b:out.homeScore},ncaaLearning:out.ncaaLearning},r={id:'p',status:'hit',actualWinnerId:'a',actual:{a:31,b:21},observedAt:'2026-12-06T23:00Z',source:'https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard'},later=now+2*DAY;assert.ok(L.grade(pred,r,later));assert.equal(L.grade({...pred,scope:'nfl'},r,later),null);assert.equal(L.grade(pred,{...r,actual:{a:20,b:31}},later),null);assert.equal(L.grade({...pred,ncaaLearning:{...pred.ncaaLearning,candidate:{...pred.ncaaLearning.candidate,awayScore:999}}},r,later),null)});
 test('rollback latches by branch and does not automatically reactivate',()=>{const a=L.next(M.FALLBACK,null,rows,now),after=Array.from({length:50},(_,i)=>({id:'post'+i,kickoff:now+(i+1)*DAY,captured:now+(i+1)*DAY-3600000,observed:now+(i+1)*DAY+3600000,n:1,b:1,c:i>=3?1:0,baselineError:3,candidateError:3,activationId:a.activationId})),z=L.next(M.FALLBACK,a,[...rows,...after],now+51*DAY);assert.equal(z.state,'rolled_back');assert.equal(L.next(M.FALLBACK,z,rows,now+52*DAY).state,'rolled_back')});
+
+
+test('daily winners and upsets carry qualified non-scoring defensive evidence without replacing their scoring baseline',()=>{
+ const baseline={...p},context={policy:'ncaa-fbs-defensive-context-v1',gameId:'g',scoringEffect:false};
+ const canonical={...p,awayScore:p.awayScore+1,ncaaDailyBaseline:baseline,ncaaOffense:{active:false,defensiveContext:context}};
+ const selected=M.dailyForecasts({g:canonical}).g;
+ assert.equal(selected.awayScore,baseline.awayScore);assert.equal(selected.rankScore,baseline.rankScore);
+ assert.equal(selected.ncaaOffense.defensiveContext,context);assert.equal(baseline.ncaaOffense,undefined);
+ assert.equal(M.dailyForecasts({other:canonical}).other,baseline);
+ assert.equal(M.dailyForecasts({g:{...canonical,ncaaOffense:{defensiveContext:{...context,scoringEffect:true}}}}).g,baseline);
+});
