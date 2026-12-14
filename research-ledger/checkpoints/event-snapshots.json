@@ -242478,5 +242478,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "73112b9604879f84e046b3117a751975539cee04aafc63ba3c44bbdaf4bc4516",
+    "capturedAt": "2026-12-14T05:50:11.486445+00:00",
+    "observation": {
+      "eventKey": "nfl:401873122",
+      "sport": "nfl",
+      "scheduledStart": "2026-12-14T01:20Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "9",
+          "name": "Green Bay Packers",
+          "homeAway": "home",
+          "score": "37",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "2",
+          "name": "Buffalo Bills",
+          "homeAway": "away",
+          "score": "40",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
+      "observedAt": "2026-12-14T05:50:00.455343+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "cf938604102c0eec4767c358b1cb2cef83a68c307c292fc54c22a1e519ec3bc4",
+    "capturedAt": "2026-12-14T05:50:11.486445+00:00",
+    "observation": {
+      "eventKey": "nba:401910103",
+      "sport": "nba",
+      "scheduledStart": "2026-12-14T02:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "23",
+          "name": "Sacramento Kings",
+          "homeAway": "home",
+          "score": "110",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "3",
+          "name": "New Orleans Pelicans",
+          "homeAway": "away",
+          "score": "122",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261213&limit=300",
+      "observedAt": "2026-12-14T05:50:00.455343+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "7c8225d4ecc2a2f358b9741cd1728d5ef46b47d6a38803d8764a4b063c8fd283",
+    "capturedAt": "2026-12-14T05:50:11.486445+00:00",
+    "observation": {
+      "eventKey": "soccer-mexico:401938872",
+      "sport": "soccer-mexico",
+      "scheduledStart": "2026-12-14T02:07Z",
+      "status": "STATUS_FINAL_PEN",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "219",
+          "name": "Guadalajara",
+          "homeAway": "home",
+          "score": "2",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "218",
+          "name": "Cruz Azul",
+          "homeAway": "away",
+          "score": "1",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/scoreboard?dates=20261213&limit=300",
+      "observedAt": "2026-12-14T05:50:00.455343+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
