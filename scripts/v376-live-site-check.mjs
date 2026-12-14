@@ -17,7 +17,7 @@ async function run(){
  const expectedHTML=readFileSync('index.html','utf8'),readBuild=html=>html.match(/<div class="build-number">BUILD (V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/)?.[1]||null,expectedVersion=readBuild(expectedHTML);
  if(!expectedVersion)throw Error('Missing or invalid checked-out build label');
  const recentAsset=expectedHTML.match(/src="\.\/(matchup-recent-evidence\.js\?v=[^"\s]+)"/)?.[1];if(!recentAsset)throw Error('Expected recent-matchup asset missing from checked-out HTML');
- const revisionBlocks=[['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
+ const revisionBlocks=[['async function trendFetchHistory(','function trendLoadTeams('],['async function buildForecasts(id','/* V3.6.27:'],['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
  let page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch;
