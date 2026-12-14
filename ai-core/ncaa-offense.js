@@ -302,8 +302,24 @@ function qualifyFeedback(raw,g,now){
 const activeDelta=x=>clamp(x*GAIN,-MAX_DELTA,MAX_DELTA);
 const pairTerms=q=>({teamEfficiency:q.adjustment*(q.sportsdataverse.eligible?.8:1)*(q.cfbd.eligible?.9:1),quarterback:q.quarterback.adjustment,runningBack:q.runningBack.adjustment,sportsdataverse:q.sportsdataverse.adjustment*(q.cfbd.eligible?.9:1),cfbd:q.cfbd.adjustment});
 const pairEngine=()=>root.CurrentscyFootballPairWeights||(typeof require==='function'?require('./football-pair-weights.js'):null);
-function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbdSnapshot=null){
+// Season opponent-adjusted evidence is a separately qualified matchup context.
+ // It cannot affect scores or promote the unqualified prospective model.
+function defensiveContext(g,snapshot,now=Date.now()){
+ const s=sides(g),k=ts(g?.date),at=ts(snapshot?.generatedAt),v=snapshot?.defenseFixtures?.[String(g?.id)],seen=ts(v?.observedAt),sources=[ts(v?.teamProfileAt),ts(v?.adjustedProfileAt)];
+ if(!s||!finite(now)||!finite(k)||now>=k||snapshot?.version!=='ncaa-fbs-prospective-v1'||snapshot.season!==season(k)||!finite(at)||at>now||now-at>48*3600000||!v||v.policy!=='ncaa-fbs-defensive-context-v1'||v.scoringEffect!==false||v.gameId!==String(g.id)||ts(v.kickoff)!==k||v.awayId!==s[0].id||v.homeId!==s[1].id||seen!==at||!sources.every(x=>finite(x)&&x<=at&&at-x<=48*3600000))return null;
+ const metricSpec={epaPerPlay:[100,false],passEpaPerPlay:[50,false],rushEpaPerPlay:[50,false],sackRate:[50,true],explosivePassRate20Plus:[40,true],explosiveRushRate10Plus:[40,true],stuffedRushRate:[40,true],shortYardageRushConversionRate:[8,true],thirdDownPositiveEpaRate:[25,true],redZoneEpa:[25,false],passingDownEpa:[25,false]};
+ const readSide=(x,id)=>{if(!x||x.teamId!==id||!Number.isInteger(x.games)||x.games<3||!Number.isInteger(x.fbsGames)||x.fbsGames<3||!finite(ts(x.latestGameAt))||ts(x.latestGameAt)>=Math.min(...sources))return null;
+ const allowed={},adjusted={};for(const [key,[min,rate]] of Object.entries(metricSpec)){const y=x.allowed?.[key];if(y&&finite(y.value)&&(rate?y.value>=0&&y.value<=1:Math.abs(y.value)<=15)&&Number.isInteger(y.sample)&&y.sample>=min&&Number.isInteger(y.games)&&y.games>=3&&y.games<=x.games)allowed[key]={value:y.value,sample:y.sample,games:y.games};}
+ for(const [key,min] of Object.entries({overall:100,passing:50,rushing:50})){const y=x.adjusted?.[key];if(y&&finite(y.epaPreventedAboveMean)&&Math.abs(y.epaPreventedAboveMean)<=15&&Number.isInteger(y.sample)&&y.sample>=min)adjusted[key]={epaPreventedAboveMean:y.epaPreventedAboveMean,sample:y.sample};}
+ if(!allowed.epaPerPlay||!adjusted.overall)return null;
+ const sos=finite(x.scheduleStrength)&&Math.abs(x.scheduleStrength)<=30&&Number.isInteger(x.scheduleStrengthSample)&&x.scheduleStrengthSample>=3&&x.scheduleStrengthSample<=x.fbsGames;
+ return {teamId:id,games:x.games,fbsGames:x.fbsGames,latestGameAt:x.latestGameAt,allowed,adjusted,scheduleStrength:sos?x.scheduleStrength:null,scheduleStrengthSample:sos?x.scheduleStrengthSample:0};};
+ const away=readSide(v.away,s[0].id),home=readSide(v.home,s[1].id);if(!away||!home)return null;
+ return {policy:v.policy,gameId:v.gameId,kickoff:v.kickoff,awayId:v.awayId,homeId:v.homeId,observedAt:v.observedAt,teamProfileAt:v.teamProfileAt,adjustedProfileAt:v.adjustedProfileAt,away,home,scoringEffect:false};
+}
+function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbdSnapshot=null,defenseSnapshot=null){
  const verified=qualifyFeedback(feedback,g,now),q=profile(g,history,now,verified.feedback,snapshot,cfbdSnapshot,p?.awayScore-p?.homeScore),s=sides(g);if(!q||!p||![p.awayScore,p.homeScore,p.rankScore].every(finite)||!finite(scale)||scale<=0||p.historySample<3)return p;
+ q.defensiveContext=defensiveContext(g,defenseSnapshot,now);
  const base={away:p.awayScore,home:p.homeScore,rank:p.rankScore,modelVersion:p.modelVersion||p.version||'website-v4.2.9'},nominal=q.adjustment+q.quarterback.adjustment+q.runningBack.adjustment+q.sportsdataverse.adjustment+q.cfbd.adjustment,W=pairEngine(),terms=pairTerms(q),selected=W?.choose(feedback?.pairWeights,'ncaa',terms,now,g.date)||null,extra=selected?W.extra(selected,terms):0,delta=activeDelta(nominal+extra);
  if(!(q.eligible||q.quarterback.eligible||q.runningBack.eligible||q.sportsdataverse.eligible||q.cfbd.eligible)||Math.abs(delta)<1e-9)return {...p,ncaaOffense:{...q,scoringRevision:SCORING_REVISION,gain:GAIN,scoreCap:MAX_DELTA,nominalAdjustment:nominal,quarterback:{...q.quarterback,active:false,appliedAdjustment:0},runningBack:{...q.runningBack,active:false,appliedAdjustment:0},sportsdataverse:{...q.sportsdataverse,active:false,appliedAdjustment:0},cfbd:{...q.cfbd,active:false,appliedAdjustment:0},active:false,weightTrace:{version:'ncaa-phase10-v1',status:verified.status,used:{}},baseline:base,combined:{away:base.away,home:base.home,rank:base.rank}}};
  const expected=[Math.max(0,base.away+delta),Math.max(0,base.home-delta)],a=Math.round(expected[0]),h=Math.round(expected[1]),side=a===h?null:a>h?0:1,oldSide=base.away===base.home?null:base.away>base.home?0:1;
@@ -328,5 +344,5 @@ function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbd
  // Old exact-replay learning traces describe the prior formula, not this forecast.
  delete out.ncaaLearning;delete out.ncaaDailyBaseline;return out;
 }
-const api={VERSION,QB_VERSION,RB_VERSION,SDV_VERSION,CFBD_VERSION,SCORING_REVISION,GAIN,MAX_DELTA,cfbdProfile,sdvProfile,officialEvidence,receivingRoles,passingBox,qbProfile,rushingBox,rbProfile,historical,profile,apply,qualifyFeedback,FEEDBACK_POLICIES};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNCAAOffense=api;
+const api={VERSION,QB_VERSION,RB_VERSION,SDV_VERSION,CFBD_VERSION,SCORING_REVISION,GAIN,MAX_DELTA,cfbdProfile,sdvProfile,officialEvidence,receivingRoles,passingBox,qbProfile,rushingBox,rbProfile,historical,profile,apply,defensiveContext,qualifyFeedback,FEEDBACK_POLICIES};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNCAAOffense=api;
 })(typeof window!=='undefined'?window:globalThis);
