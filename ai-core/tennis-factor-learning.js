@@ -50,19 +50,21 @@ function report(forecasts,outcomes,prior,now){
   if(prev?.state==='rolled_back'){profiles[k]=prev;continue}
   const cutoff=finite(ts(prev?.validation?.lastResultAt))&&prev?.validation?.holdout>=P.RULES.minHoldout?ts(prev.validation.lastResultAt):-Infinity;
   const available=rows.filter(x=>x.at>cutoff),trials=[];
-  for(const factor of LABELS)for(const {multiplier} of P.candidateWeights({[factor]:1},[factor])){
+  // Once training selects a challenger, resume that exact competition on
+  // independent holdout results instead of replaying all factor trials.
+  const pin=prev?.candidate&&prev.validation?.holdout<P.RULES.minHoldout?prev:null;
+  const specs=pin?P.candidateWeights({[pin.candidate.factor]:1},[pin.candidate.factor]).filter(q=>q.multiplier===pin.candidate.multiplier&&LABELS.includes(pin.candidate.factor)).map(q=>({factor:pin.candidate.factor,multiplier:q.multiplier})):LABELS.flatMap(factor=>P.candidateWeights({[factor]:1},[factor]).map(q=>({factor,multiplier:q.multiplier})));
+  for(const {factor,multiplier} of specs){
    const eligible=available.filter(x=>candidate(x.p,factor,multiplier)),train=eligible.slice(0,P.RULES.minTrain),m=metrics(train,factor,multiplier);trials.push({factor,multiplier,train,m,eligible:eligible.length})
   }
-  const best=trials.filter(t=>t.m.n===P.RULES.minTrain&&t.m.delta>0&&t.m.accuracyDelta>=0).sort((a,b)=>b.m.delta-a.m.delta||Math.abs(a.multiplier-1)-Math.abs(b.multiplier-1)||LABELS.indexOf(a.factor)-LABELS.indexOf(b.factor)||a.multiplier-b.multiplier)[0];
-  const counts=Object.fromEntries(LABELS.map(f=>[f,Math.max(0,...trials.filter(t=>t.factor===f).map(t=>t.eligible))]));
-  // A selected challenger and its training IDs are pinned before holdout; never reselect using holdout results.
-  const pin=prev?.candidate&&prev.validation?.holdout<P.RULES.minHoldout?prev:null;
-  const pinned=pin?trials.find(t=>t.factor===pin.candidate.factor&&t.multiplier===pin.candidate.multiplier&&JSON.stringify(t.train.map(x=>x.p.matchId))===JSON.stringify(pin.validation.trainIds)):null;
-  if(pin&&!pinned){profiles[k]={...pin,state:'hold',counts,reason:'Pinned training data changed; no promotion'};continue}
+  const best=pin?null:trials.filter(t=>t.m.n===P.RULES.minTrain&&t.m.delta>0&&t.m.accuracyDelta>=0).sort((a,b)=>b.m.delta-a.m.delta||Math.abs(a.multiplier-1)-Math.abs(b.multiplier-1)||LABELS.indexOf(a.factor)-LABELS.indexOf(b.factor)||a.multiplier-b.multiplier)[0];
+  const counts=Object.fromEntries(LABELS.map(f=>[f,pin?available.filter(x=>candidate(x.p,f,.95)).length:Math.max(0,...trials.filter(t=>t.factor===f).map(t=>t.eligible))]));
+  const pinned=pin?trials.find(t=>t.m.n===P.RULES.minTrain&&JSON.stringify(t.train.map(x=>x.p.matchId))===JSON.stringify(pin.validation.trainIds)&&finite(ts(pin.validation.trainingReadyAt))&&t.train.every(x=>x.observed<=ts(pin.validation.trainingReadyAt))&&(!pin.validation.trainMetrics||Object.keys(t.m).every(key=>t.m[key]===pin.validation.trainMetrics[key]))):null;
+  if(pin&&!pinned){profiles[k]={...pin,state:'hold',counts,trainingTrials:trials.length,reason:'Pinned training data changed; no promotion'};continue}
   const b=pinned||best;
-  if(!b){profiles[k]={...base,counts,validation:prev?.validation||null,reason:'Awaiting positive training evidence'};continue}
+  if(!b){profiles[k]={...base,counts,trainingTrials:trials.length,validation:prev?.validation||null,reason:'Awaiting positive training evidence'};continue}
   const ready=pin?ts(pin.validation.trainingReadyAt):Math.max(...trials.flatMap(t=>t.train.map(x=>x.observed))),hold=available.filter(x=>x.at>ready&&x.kick>ready&&candidate(x.p,b.factor,b.multiplier)).slice(0,P.RULES.minHoldout),hm=metrics(hold,b.factor,b.multiplier),validation={metric:'signed-margin-loss-relative-v1',train:b.m.n,holdout:hm.n,trainingDelta:b.m.delta,delta:hm.delta,trainAccuracyDelta:b.m.accuracyDelta,holdoutAccuracyDelta:hm.accuracyDelta,trainingReadyAt:new Date(ready).toISOString(),trainMetrics:b.m,holdoutMetrics:hm,equalCoverage:true,productionParity:true,trainIds:b.train.map(x=>x.p.matchId),holdoutIds:hold.map(x=>x.p.matchId),lastResultAt:hold.length?new Date(Math.max(...hold.map(x=>x.observed))).toISOString():null};
-  const v={...base,counts,candidate:{factor:b.factor,multiplier:b.multiplier},factor:b.factor,multiplier:b.multiplier,validation,reason:'Awaiting independent holdout'};
+  const v={...base,counts,trainingTrials:trials.length,candidate:{factor:b.factor,multiplier:b.multiplier},factor:b.factor,multiplier:b.multiplier,validation,reason:'Awaiting independent holdout'};
   if(hm.n===P.RULES.minHoldout){if(b.m.delta>0&&b.m.accuracyDelta>=0&&hm.delta>=P.RULES.minImprovement&&hm.accuracyDelta>=0){v.state='active';v.activationId=VERSION+'|'+k+'|'+new Date(now).toISOString();v.activatedAt=new Date(now).toISOString();v.reason='Independent holdout passed'}else v.reason='Independent holdout failed; next trial requires new data'}
   profiles[k]=v;
  }
