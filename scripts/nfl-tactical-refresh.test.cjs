@@ -19,3 +19,14 @@ test('extend schedule only to uncovered NFL teams, reject past and duplicate fix
  const games=[g('a',1,2,1),g('a',1,2,1),g('b',1,2,9),g('c',12,17,9),g('d',3,4,-1),g('e',5,6,10,{completed:true}),g('f',7,8,15),g('g',999,3,3)];
  const r=R.coveragePlan(games,now);assert.deepEqual(r.games.map(x=>x.id),['a','c']);assert.equal(r.extendedFixtures,1);assert.equal(r.scheduledTeams.length,4);assert.ok(!r.missingTeamIds.includes('12'));assert.ok(!r.missingTeamIds.includes('17'));assert.ok(r.missingTeamIds.includes('3'));
 });
+
+test('recover recent final history without duplicate event IDs or exceeding candidate bound',async()=>{
+ const rows=['1','1','2','3','4','5','6','7','8','9'].map(id=>({id}));
+ const calls=[];
+ const result=await R.recoverHistory(rows,async row=>{calls.push(row.id);if(row.id==='2')throw Error('temporary');return ['3','6'].includes(row.id)?null:row;});
+ assert.deepEqual(result.rows.map(r=>r.id),['1','4','5','7','8']);
+ assert.deepEqual(calls,['1','2','3','4','5','6','7','8']);
+ assert.deepEqual({attempted:result.attempted,recovered:result.recovered,missing:result.missing},{attempted:8,recovered:2,missing:0});
+ const unavailable=await R.recoverHistory(rows,async()=>null);
+ assert.equal(unavailable.attempted,8);assert.equal(unavailable.missing,5);
+});
