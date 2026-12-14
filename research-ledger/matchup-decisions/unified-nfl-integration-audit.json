@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-14T20:27:31.441Z",
+  "generatedAt": "2026-12-14T20:28:53.106Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 23,
@@ -379,6 +379,39 @@
       "maxMarginalSum": 0.1814257077902251,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     }
+  },
+  "productionAcceptance": {
+    "status": "not-accepted",
+    "checks": {
+      "currentTeamEvidence": "verified",
+      "gameForecastArchive": "verified",
+      "playerParlayLineage": "verified-sample",
+      "weeklyWinnerLineage": "incomplete",
+      "upsetLineage": "incomplete",
+      "activeTacticalFactors": "incomplete",
+      "adaptiveApplication": "incomplete",
+      "coverageSchemeEvidence": "incomplete",
+      "browserAcceptance": "not-tested",
+      "deploymentAcceptance": "not-tested"
+    },
+    "teamEvidence": {
+      "verifiedTeams": 32,
+      "expectedTeams": 32,
+      "missingTeamIds": [],
+      "validFixtures": 17,
+      "invalidFixtures": 0,
+      "expiredFixtures": 0
+    },
+    "blockers": [
+      "weeklyWinnerLineage",
+      "upsetLineage",
+      "activeTacticalFactors",
+      "adaptiveApplication",
+      "coverageSchemeEvidence",
+      "browserAcceptance",
+      "deploymentAcceptance"
+    ],
+    "scope": "Archive and rolling data evidence only; sample verification is not all-fixture or browser acceptance."
   },
   "teamCoverage": {
     "uniqueTeams": 32,
