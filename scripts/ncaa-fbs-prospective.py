@@ -47,7 +47,9 @@ def defense_context(registry,calendar,ledger,team_report,adjusted,year,now):
         k=U.C.stamp(g.get("kickoff"));a,h=g.get("awayId"),g.get("homeId")
         if g.get("state")!="scheduled" or not k or not now<k<=now+dt.timedelta(days=8) or a not in ids or h not in ids or a==h:continue
         c=calendar.get("games",{}).get(gid)
-        if not c or U.identity(gid,c,year)!=U.identity(gid,g,year) or not U.identity(gid,g,year):continue
+        # The unified final fingerprint deliberately rejects scheduled games.
+        # Use exact scheduled identity, not a final-score fingerprint.
+        if not c or not gid.isdigit() or c.get("state")!="scheduled" or c.get("awayId")!=a or c.get("homeId")!=h or U.C.stamp(c.get("kickoff"))!=k or not dt.datetime(year,7,1,tzinfo=UTC)<=k<dt.datetime(year+1,7,1,tzinfo=UTC):continue
         av,hv=side(a),side(h)
         if av and hv:out[gid]={"policy":"ncaa-fbs-defensive-context-v1","gameId":gid,"kickoff":k.isoformat(),"awayId":a,"homeId":h,"observedAt":now.isoformat(),"teamProfileAt":team_report["generatedAt"],"adjustedProfileAt":adjusted["generatedAt"],"away":av,"home":hv,"scoringEffect":False}
     return out
@@ -91,8 +93,25 @@ def main():
     out=build(U.read("fbs-registry.json"),U.read("season-schedule.json"),U.read("fbs-unified-season.json"),U.read("fbs-comprehensive-backtest.json"),year,now,U.read("fbs-team-intelligence.json"),U.read("fbs-opponent-adjusted.json"))
     ROOT.mkdir(parents=True,exist_ok=True)
     (ROOT/"fbs-prospective-fixtures.json").write_text(json.dumps(out,separators=(",",":"),allow_nan=False)+"\n")
-    print(json.dumps({"fixtures":len(out["fixtures"]),"selected":out["selectedCandidate"],"skipped":out["skipped"]}))
+    print(json.dumps({"fixtures":len(out["fixtures"]),"selected":out["selectedCandidate"],"skipped":out["skipped"],"defenseFixtures":len(out["defenseFixtures"])}))
 class Tests(unittest.TestCase):
+    def test_defensive_context_for_exact_scheduled_fixture(self):
+        now=dt.datetime(2026,12,14,tzinfo=UTC)
+        at=(now-dt.timedelta(hours=1)).isoformat()
+        k=(now+dt.timedelta(days=2)).isoformat()
+        g={"state":"scheduled","awayId":"1","homeId":"2","kickoff":k}
+        registry={"season":2026,"membershipCountVerified":True,"expectedCount":2,"teams":[{"teamId":"1"},{"teamId":"2"}]}
+        calendar={"version":"ncaa-season-schedule-v1","season":2026,"generatedAt":at,"games":{"10":g}}
+        ledger={"version":"ncaa-fbs-unified-season-v1","season":2026,"generatedAt":at,"membershipVerified":True,"games":{"10":g}}
+        side={"latestGameAt":"2026-12-05T00:00:00+00:00","windows":{"season":{"playEvidenceGames":5,"defenseAllowed":{"epaPerPlay":{"value":0.12,"sample":300,"games":5},"sackRate":{"value":0.08,"sample":150,"games":5}}}}}
+        team={"version":"ncaa-fbs-team-intelligence-v1","season":2026,"generatedAt":at,"membershipVerified":True,"sources":{"calendar":True,"unified":True},"teams":{"1":side,"2":side}}
+        adj_side={"fbsGames":5,"metrics":{"overall":{"defenseAboveMean":0.12,"sample":{"defense":300}}},"scheduleStrength":0.07,"scheduleStrengthSample":5}
+        adj={"version":A.VERSION,"season":2026,"generatedAt":at,"sourcesVerified":True,"teams":{"1":adj_side,"2":adj_side}}
+        result=defense_context(registry,calendar,ledger,team,adj,2026,now)
+        self.assertEqual(result["10"]["away"]["adjusted"]["overall"]["epaPreventedAboveMean"],0.12)
+        self.assertFalse(result["10"]["scoringEffect"])
+        self.assertEqual(defense_context(registry,{**calendar,"games":{"10":{**g,"awayId":"2","homeId":"1"}}},ledger,team,adj,2026,now),{})
+        self.assertEqual(defense_context(registry,calendar,ledger,{**team,"generatedAt":(now-dt.timedelta(days=3)).isoformat()},adj,2026,now),{})
     def test_missing(self):
         v=build({}, {}, {}, {},2026,dt.datetime(2026,12,14,tzinfo=UTC))
         self.assertFalse(v["sourceReady"]);self.assertEqual(v["fixtures"],{});self.assertEqual(v["mode"],"shadow_only")
