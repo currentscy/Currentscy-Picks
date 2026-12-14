@@ -93,3 +93,13 @@ test('Phase 2 current-season defender profile takes precedence over prior charte
  const current=F.projected(p,own,opp,{opponent:{defenders:[profile]}},rows(2026)).candidates[0].profile;
  assert.equal(current.currentSeason,true);assert.equal(current.profileWindow,'licensed receiver-defender history');
 });
+
+test('explicit outside receiver does not imply a single generic corner assignment',()=>{
+ const p={playerId:'r',position:'WR',metric:'recYds'};
+ const own={depthVerified:true,defensiveDepth:[{id:'r',slot:'LWR',rank:1}]};
+ const opp={reported:true,players:[],starters:[],defensiveDepth:[{id:'1',name:'First corner',slot:'CB',rank:1},{id:'2',name:'Second corner',slot:'CB',rank:2},{id:'3',name:'Reserve',slot:'CB',rank:3}]};
+ const result=F.projected(p,own,opp,null);
+ assert.deepEqual(result.candidates.map(d=>d.id),['1','2']);
+ assert.equal(result.assignmentStatus,'future_assignment_unconfirmed');
+ assert.equal(result.alignment,'LWR');
+});
