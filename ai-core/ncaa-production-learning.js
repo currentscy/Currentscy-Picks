@@ -24,7 +24,12 @@ function apply(g,p,scoring,drive,config,now=Date.now()){
  if(!m)return out;
  return {...out,awayScore:chosen.awayScore,homeScore:chosen.homeScore,margin:chosen.margin,rankScore:chosen.rankScore,winProbability:chosen.rankScore,winner:team.displayName,winnerId:String(team.id),modelVersion:BASE+'+'+pair.policy,eventSimulation:pair.simulation||p.eventSimulation,method:p.method+' Validated NCAA scoring policy.',reason:p.reason+' · NCAA-specific validated scoring adjustment.'}
 }
-function dailyForecasts(f){return Object.fromEntries(Object.entries(f||{}).map(([k,p])=>[k,p.ncaaOffense?.policy==='ncaa-offense-phase1-v1'&&p.ncaaOffense.active?p:p.ncaaDailyBaseline||p]))}
+function dailyForecasts(f){return Object.fromEntries(Object.entries(f||{}).map(([k,p])=>{
+ const selected=p.ncaaOffense?.policy==='ncaa-offense-phase1-v1'&&p.ncaaOffense.active?p:p.ncaaDailyBaseline||p;
+ const d=p.ncaaOffense?.defensiveContext;
+ // The board's independent scoring baseline stays unchanged; qualified research-only context travels with it.
+ return [k,selected!==p&&d?.policy==='ncaa-fbs-defensive-context-v1'&&d.scoringEffect===false&&d.gameId===String(k)?{...selected,ncaaOffense:{...selected.ncaaOffense,defensiveContext:d}}:selected];
+ }))}
 // Recovered exact V102 research calculation. Shadow-only; never changes published picks.
 const LEGACY='ncaa-v102-exact-shadow-v1';
 function recoveredBootstrap(away,home){
