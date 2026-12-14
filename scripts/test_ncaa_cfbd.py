@@ -12,4 +12,9 @@ class TestCFBD(unittest.TestCase):
     for a,b,x,y in [(team,other,o,d),(other,team,d,o)]:adv.append(dict(gameId=gid,season=2026,seasonType="regular",week=i+1,team=str(a),opponent=str(b),offense=x,defense=y))
   games.append(dict(id=999,season=2026,awayId=1,homeId=2,startDate=(now+dt.timedelta(days=2)).isoformat(),completed=False))
   f,c=M.derive(games,adv,sdv,2026,now);self.assertEqual(c["matchedFinals"],8);self.assertGreater(f["999"]["edge"],0);self.assertNotIn("ppa",f["999"]);self.assertGreater(f["999"]["lineEdge"],0);self.assertEqual(M.derive(games,adv,{**sdv,"games":{}},2026,now)[0],{})
+  old=games[0].copy();old["startDate"]="2026-09-01T18:00:00Z"
+  c={"version":"ncaa-season-schedule-v1","season":2026,"games":{str(old["id"]):{"awayId":str(old["awayId"]),"homeId":str(old["homeId"]),"kickoff":old["startDate"],"state":"final","scores":[20,10]}}}
+  z=M.season_reconciliation([old],c,2026,now)
+  self.assertEqual(z["teams"]["1"]["matchedFinals"],1)
+  self.assertEqual(M.season_reconciliation([old],{},2026,now)["teams"]["1"]["missingFinal"],1)
 if __name__=="__main__":unittest.main()
