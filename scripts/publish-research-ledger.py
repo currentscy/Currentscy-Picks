@@ -200,6 +200,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
    if new_time and (not old_time or new_time>old_time):checks[key]=item
   latest=ours if not latest_time(theirs) or (latest_time(ours) and latest_time(ours)>=latest_time(theirs)) else theirs
   return (json.dumps({**latest,'checks':checks},separators=(',',':'))+'\n').encode(),'merged-calendar-coverage'
+ if relative.startswith('ncaa/fbs-prospective-captures/'):return remote,'existing-fbs-pregame-capture'
  if relative.startswith('stabilization/selection-captures/'):return remote,'existing-selection-cohort'
  if relative in ('stabilization/prospective/captures.json','stabilization/nfl-weeks.json','unified-competition/captures.json') or relative.startswith('unified-competition/market-captures/'):
   merged=merge_immutable(theirs,ours,('id',))
