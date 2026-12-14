@@ -73,3 +73,18 @@ test('historical feedback rejects mixed modes, conflicting archives and unverifi
  assert.equal(A.historicalFeedback(field,[base,next],[{...result,legs:[{...result.legs[0],marketSettlement:true}]}],now),null);
  assert.ok(A.historicalFeedback(field,[base,next],[result],now));
 });
+
+test('production acceptance rejects stale, expired or mismatched fixture records',()=>{
+ const ids=Array.from({length:30},(_,i)=>String(i+1)).concat(['33','34']);
+ const at=new Date(now-3600000).toISOString(),kickoff=new Date(now+86400000).toISOString();
+ const games=Object.fromEntries(Array.from({length:16},(_,i)=>{const id='g'+i;return [id,{gameId:id,awayId:ids[2*i],homeId:ids[2*i+1],observedAt:at,kickoff,playerTactics:{away:{team:'A'+i,games:5},home:{team:'H'+i,games:5}}}];}));
+ const good=A.inspect({now,snapshot:{games}}).productionAcceptance;
+ assert.equal(good.teamEvidence.verifiedTeams,32);assert.equal(good.checks.currentTeamEvidence,'verified');assert.equal(good.status,'not-accepted');assert.ok(good.blockers.includes('browserAcceptance'));
+ const bad={...games,g0:{...games.g0,observedAt:new Date(now-73*3600000).toISOString()},g1:{...games.g1,gameId:'other'},g2:{...games.g2,kickoff:new Date(now-1000).toISOString()}};
+ const q=A.inspect({now,snapshot:{games:bad}}).productionAcceptance;
+ assert.equal(q.teamEvidence.verifiedTeams,26);assert.equal(q.teamEvidence.invalidFixtures,1);assert.equal(q.teamEvidence.expiredFixtures,2);assert.equal(q.checks.currentTeamEvidence,'incomplete');
+});
+test('zero observations cannot certify weekly or upset publication',()=>{
+ const x=A.inspect({now}).productionAcceptance;
+ assert.equal(x.checks.weeklyWinnerLineage,'incomplete');assert.equal(x.checks.upsetLineage,'incomplete');assert.equal(x.checks.playerParlayLineage,'incomplete');assert.equal(x.checks.deploymentAcceptance,'not-tested');
+});
