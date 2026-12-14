@@ -31,7 +31,7 @@ def ratio(v):
     if m and 0<=int(m[1])<=int(m[2])<=50 and int(m[2])>0:return [int(m[1]),int(m[2])]
     return None
 def compile_stats(schedules,lines,teams,players,rosters,season,now):
-    cutoff=(now-dt.timedelta(days=56)).date().isoformat();today=now.date().isoformat()
+    cutoff=dt.date(season,7,1).isoformat();today=now.date().isoformat()
     # Schedule rows provide the NCAA team-ID namespace. Resolve only reciprocal
     # completed W/L rows with matching scores and mapped ESPN event ID.
     contest=defaultdict(dict); bad=set()
@@ -157,6 +157,17 @@ def main():
         p=load("playerStats","ncaa_mfb_player_stats",["contest_id","espn_game_id","team_id","number","name","position","category","rush_attempts","yds_rush","season"])
         r=load("rosters","ncaa_mfb_rosters",["team_id","player_id","player_name","jersey","position","season"])
         games,coverage=compile_stats(s,l,t,p,r,year,now)
+    root=pathlib.Path(__file__).resolve().parent.parent/"research-ledger/ncaa";root.mkdir(parents=True,exist_ok=True)
+    finals={gid:{"espnGameId":g.get("espnGameId"),"date":g["date"],
+                 "scores":[g["sides"]["away"]["score"],g["sides"]["home"]["score"]]}
+            for gid,g in games.items()}
+    archive={"version":"ncaa-official-season-finals-v1","season":year,"generatedAt":now.isoformat(),"credit":CREDIT,"errors":errors,"games":finals}
+    if finals and not any(k in errors for k in ("schedule","linescore")):
+        (root/"season-official-finals.json").write_text(json.dumps(archive,separators=(",",":"),allow_nan=False)+"\n")
+    # Keep the existing production snapshot window and metric definitions.
+    full_count=len(games);cutoff=(now-dt.timedelta(days=56)).date().isoformat()
+    games={gid:g for gid,g in games.items() if g["date"]>=cutoff}
+    coverage={**coverage,"seasonQualifiedGames":full_count,"qualifiedGames":len(games)}
     out={"version":VERSION,"season":year,"generatedAt":dt.datetime.now(UTC).isoformat(),"credit":CREDIT,"sources":sources,"errors":errors,"coverage":coverage,"games":games}
     dest=pathlib.Path(__file__).resolve().parent.parent/"research-ledger/ncaa/official-stats.json";dest.parent.mkdir(parents=True,exist_ok=True)
     if games or not dest.exists():dest.write_text(json.dumps(out,separators=(",",":"),allow_nan=False)+"\n")
