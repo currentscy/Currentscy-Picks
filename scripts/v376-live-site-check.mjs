@@ -102,12 +102,14 @@ async function run(){
  result.soccerHistoryRevisionPublished=soccerResearch.status===200&&soccerResearch.text===localSoccer;
  const now=Date.now(),coverage={};
  if(loaderStart>=0&&loaderEnd>loaderStart&&formStart>=0&&formEnd>formStart){
-  const loadHistory=new Function(localHTML.slice(loaderStart,loaderEnd)+';return trendFetchHistory')();
+  if(!result.dailyTrendsRevisionPublished)throw Error('Public history loader differs from checked-out version');
+  const loadHistory=new Function(page.text.slice(pubLoaderStart,pubLoaderEnd)+';return trendFetchHistory')();
+  const publicFetch=(url,opts)=>fetch(new URL(url,website),opts);
   const form=new Function(localHTML.slice(formStart,formEnd)+';return trendForm')();
   const sports={nfl:['football/nfl'],nba:['basketball/nba'],ncaa:['football/college-football'],ncaab:['basketball/mens-college-basketball'],nhl:['hockey/nhl'],mlb:['baseball/mlb'],soccer:['soccer/ger.1']};
   // Limit concurrent sports; each loader already batches network requests.
   for(const [sport,paths] of Object.entries(sports)){
-   try{const x=await loadHistory(sport,paths[0],now);const qualified=[...x.records.values()].map(rows=>({name:rows[0]?.teamName,form:form(rows)})).filter(r=>r.form?.n>=3);coverage[sport]={status:qualified.length?'pass':'fail',teams:x.records.size,qualified:qualified.length,successfulRequests:x.successfulRequests,failedRequests:x.failedDays,example:qualified[0]||null}}
+   try{const x=await loadHistory(sport,paths[0],now,publicFetch);const qualified=[...x.records.values()].map(rows=>({name:rows[0]?.teamName,form:form(rows)})).filter(r=>r.form?.n>=3);coverage[sport]={status:qualified.length?'pass':'fail',teams:x.records.size,qualified:qualified.length,successfulRequests:x.successfulRequests,failedRequests:x.failedDays,secondaryRecovered:x.secondaryRecovered||0,secondaryExcluded:x.secondaryExcluded||0,example:qualified[0]||null}}
    catch(e){coverage[sport]={status:'fail',reason:String(e)}}
   }
  }
@@ -207,8 +209,9 @@ async function run(){
  }catch(e){result.fixtureRecoveryVerified=false;result.fixtureRecovery={error:String(e)}}
  try{
  const asset=expectedHTML.match(/src="\.\/(ai-core\/ncaa-offense\.js\?v=[^"\s]+)"/)?.[1],js=asset?await get(website+asset+'&verify='+Date.now()):null,feedback=await readJSON('research-ledger/ncaa/qb-feedback.json');
- result.ncaaPhase10={asset,scriptStatus:js?.status,scriptMatches:js?.text===readFileSync('ai-core/ncaa-offense.js','utf8'),feedbackVersion:feedback.provenanceVersion};
- result.ncaaPhase10Verified=!!asset&&page.text.includes(asset)&&js?.status===200&&result.ncaaPhase10.scriptMatches&&feedback.provenanceVersion==='ncaa-phase9-v1';
+ const production=await readJSON('research-ledger/ncaa/offense-phase10.json'),coverage=production.fixtureCoverage,forecasts=production.forecasts||[],at=Date.parse(production.generatedAt);
+ result.ncaaPhase10={asset,scriptStatus:js?.status,scriptMatches:js?.text===readFileSync('ai-core/ncaa-offense.js','utf8'),feedbackVersion:feedback.provenanceVersion,generatedAt:production.generatedAt,fixtureCoverage:coverage,forecastRevisions:[...new Set(forecasts.map(x=>x.scoringRevision))],historyRecovery:production.historyRecovery,ledgerFresh:Number.isFinite(at)&&at<=Date.now()&&Date.now()-at<48*3600000,forecastIntegrity:!!coverage&&Number.isInteger(coverage.upcoming)&&coverage.upcoming>=0&&coverage.forecasted===coverage.upcoming&&Array.isArray(coverage.missing)&&coverage.missing.length===0&&forecasts.length>=coverage.forecasted&&forecasts.every(x=>x.scoringRevision==='ncaa-active-scoring-v5'&&x.weightTrace&&Date.parse(x.capturedAt)<Date.parse(x.kickoff))};
+ result.ncaaPhase10Verified=!!asset&&page.text.includes(asset)&&js?.status===200&&result.ncaaPhase10.scriptMatches&&feedback.provenanceVersion==='ncaa-phase9-v1'&&result.ncaaPhase10.ledgerFresh&&result.ncaaPhase10.forecastIntegrity;
  }catch(e){result.ncaaPhase10Verified=false;result.ncaaPhase10={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
  if(!result.ncaaPhase10Verified||!result.historicalPlayerResearchPublished||!result.fixtureRecoveryVerified||!result.dataReliabilityVerified||!result.recentMatchupVerified||!result.workloadStandardVerified||!result.parlayAuditVerified||!result.modelAccuracyVerified||!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
