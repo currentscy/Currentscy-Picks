@@ -10,3 +10,30 @@ test('promotion requires shared evidence and never activates stale policies',()=
 test('small bounded changes can pass independent rank-loss validation without inventing probability or requiring winner flips',()=>{const ps=Array.from({length:151},(_,i)=>{const p=forecast(i),features=p.features.map(f=>({...f,value:f.label==='Rest interval'?-1:.98}));return {...p,features,score:T.featureScore(features)}}),rs=ps.map(p=>({forecastId:p.forecastId,matchId:p.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:'a',observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'})),policy=F.report(ps,rs,null,now),v=policy.profiles.atp;assert.equal(v.state,'active');assert.equal(v.factor,'Rest interval');assert.equal(v.multiplier,.95);assert.equal(v.validation.train,100);assert.equal(v.validation.holdout,50);assert.equal(v.validation.holdoutAccuracyDelta,0);assert.ok(v.validation.delta>=.05);assert.ok(F.active(policy,'atp',now));assert.equal(policy.profiles.wta.state,'hold');assert.ok(v.validation.holdoutIds.every(id=>!v.validation.trainIds.includes(id)))});
 
 test('supplemental observed factors are small, learnable and future ranks excluded',()=>{const rows=Array.from({length:20},(_,i)=>({id:'m'+i,stamp:now-(20-i)*day,ids:['a','b'],names:['A','B'],completed:true,winner:i%4?0:1,bestOf:3,sets:i%4?[[6,6],[4,3]]:[[4,3],[6,6]],surface:'Hard'})),target={id:'tennis/atp:new',stamp:now+day,ids:['a','b'],names:['A','B'],tourVerified:'atp',surface:'Hard',bestOf:3,worldRanks:[10,40],rankDates:[now-day,now-day]},p=T.build(target,rows,now);assert.ok(p.supplementalWeight<=p.coverage*.028+1e-10);assert.ok(F.candidate(p,'Official ranking',1.05));assert.ok(F.candidate(p,'Head-to-head',.95));assert.ok(!T.build({...target,rankDates:[now+day,now+day]},rows,now).features.some(f=>f.label==='Official ranking'));});
+
+test('promoted forecasts retain compact baseline learning input under the original settlement identity',()=>{
+ const base=forecast(),published={...base,version:base.version+'+tennis-format-v1',forecastId:base.matchId+'|format',winner:1,score:-.2,formatProduction:{method:'format'}};
+ const p=F.rememberBaseline(published,base),result={forecastId:p.forecastId,matchId:p.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:'a',observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ assert.equal(p.winner,1);assert.equal(p.factorBaseline.winner,0);assert.deepEqual(p.factorBaseline.summaries,[{n:20},{n:20}]);assert.equal(p.factorBaseline.target,undefined);
+ const pairs=F.pairs([p],[result],now);assert.equal(pairs.length,1);assert.equal(pairs[0].side,0);assert.equal(pairs[0].p.score,base.score);assert.equal(pairs[0].p.forecastId,p.forecastId);
+ assert.equal(F.pairs([published],[result],now).length,0);assert.equal(F.rememberBaseline({...published,asOf:new Date(Date.parse(base.asOf)+1).toISOString()},base).factorBaseline,undefined);
+});
+test('learning checkpoints reuse the same policy, invalidate on changed evidence, and retain validation timestamps',()=>{
+ const C=require('./tennis-learning-checkpoint.js');let calls=0;
+ const compute=()=>{calls++;return {generatedAt:new Date(now).toISOString(),profiles:{atp:{state:'active',activatedAt:new Date(now-day).toISOString(),validation:{lastResultAt:new Date(now-2*day).toISOString()}}}}};
+ const key=C.digest(['rules',1]),first=C.evaluate(null,key,now,compute,{settled:1}),second=C.evaluate(first.policy,key,now+1000,compute,{settled:1});
+ assert.equal(calls,1);assert.equal(second.reused,true);assert.deepEqual(second.policy,first.policy);
+ const refreshed=C.evaluate(first.policy,key,now+day,compute,{refreshFactor:true});
+ assert.equal(refreshed.reused,true);assert.equal(refreshed.policy.profiles.atp.activatedAt,first.policy.profiles.atp.activatedAt);assert.equal(refreshed.policy.checkpoint.evaluatedAt,first.policy.checkpoint.evaluatedAt);assert.notEqual(refreshed.policy.generatedAt,first.policy.generatedAt);
+ assert.equal(C.evaluate(first.policy,C.digest(['rules',2]),now+day,compute).reused,false);assert.equal(calls,2);
+});
+test('paired checkpoints retain only compact settled proofs, ignore pending fixtures, and quarantine contradictory results',()=>{
+ const C=require('./tennis-learning-checkpoint.js'),stamp=now-3*day,c={matchId:'tennis/atp:proof',stamp,ids:['a','b'],asOf:new Date(stamp-1000).toISOString()},result={id:c.matchId,stamp,ids:['a','b'],completed:true,winner:0,bestOf:3,sets:[[6,6],[4,3]],stats:[{large:'discard'},{}]},future={...c,matchId:'pending',stamp:now+day};
+ const e=C.pairedEvidence([c],[result],null,now);assert.equal(e.results.length,1);assert.equal(e.proofs.length,1);assert.equal(e.proofs[0].stats,undefined);
+ const prior={checkpoint:{proofs:e.proofs}},again=C.pairedEvidence([future,c],[],prior,now);
+ assert.equal(C.pairedKey(e,'code'),C.pairedKey(again,'code'));
+ assert.notEqual(C.pairedKey(e,'code'),C.pairedKey(e,'new code'));
+ const archive=C.pairedEvidence([c],[result],prior,now,new Set([c.matchId]));assert.equal(archive.proofs.length,0);assert.equal(archive.results.length,1);
+ const conflict=C.pairedEvidence([c],[{...result,winner:1}],prior,now);assert.equal(conflict.results.length,0);assert.deepEqual(conflict.excluded,[c.matchId]);assert.equal(conflict.proofs.length,2);
+ const tooRecent=C.pairedEvidence([{...c,stamp:now-day}],[{...result,stamp:now-day}],null,now);assert.equal(tooRecent.results.length,0);
+});
