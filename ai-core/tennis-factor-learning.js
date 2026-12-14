@@ -17,7 +17,7 @@ function rememberBaseline(p,base){
 function learningInput(p){
  if(input(p))return p;
  const {T}=deps(),b=p?.factorBaseline;
- if(!T||!b||b.version!==T.VERSION||!p.forecastId||![0,1].includes(p.winner)||!p.formatProduction&&!p.integratedProduction&&!p.tennisFactorLearning&&!p.individualLearning?.activationId)return null;
+ if(!T||!b||b.version!==T.VERSION||!p.forecastId||![0,1].includes(p.winner)||!p.formatProduction&&!p.integratedProduction&&!p.tennisFactorLearning&&!p.individualLearning?.activationId&&p.modelCompetition?.chosen!=='opponentContext')return null;
  const q={...p,...b,forecastId:p.forecastId,target:p.target,matchId:p.matchId,asOf:p.asOf};
  return input(q)?q:null;
 }
