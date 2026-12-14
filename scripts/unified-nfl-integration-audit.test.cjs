@@ -57,3 +57,19 @@ test('weekly winner lineage requires a separate no-later matching game forecast'
  assert.equal(A.teamPath([p,{...top,winnerId:'1'}],[],now).weekly.invalid,1);
  assert.equal(A.teamPath([p,{...top,projected:{'1':21,'2':24},scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:21,home:24}}}}],[],now).weekly.unmatched,1);
 });
+
+test('historical adaptive evidence survives rolling latest-feedback replacement',()=>{
+ const r=A.inspect({now,reports:{[field]:{activeEvidenceApplied:true,groups:{g:{...group,feedback:{latest:{...group.feedback.latest,boardId:'newer-unlinked'}}}}}},boards:[base,next],results:[result]});
+ assert.equal(r.factors[field].verifiedLaterFeedback,true);
+ assert.equal(r.factors[field].feedbackVerification,'historical-archive');
+ assert.equal(r.factors[field].historicalFeedbackTrace.nextForecast.boardId,next.id);
+ assert.equal(r.productionWeightsChanged,false);
+});
+test('historical feedback rejects mixed modes, conflicting archives and unverified outcomes',()=>{
+ assert.equal(A.historicalFeedback(field,[base,{...next,researchOnly:true}],[result],now),null);
+ assert.equal(A.historicalFeedback(field,[base,next,{...base,legs:[]}],[result],now),null);
+ assert.equal(A.historicalFeedback(field,[base,next],[result,{...result,legs:[]}],now),null);
+ assert.equal(A.historicalFeedback(field,[base,next],[{...result,source:'unverified'}],now),null);
+ assert.equal(A.historicalFeedback(field,[base,next],[{...result,legs:[{...result.legs[0],marketSettlement:true}]}],now),null);
+ assert.ok(A.historicalFeedback(field,[base,next],[result],now));
+});
