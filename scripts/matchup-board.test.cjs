@@ -453,3 +453,27 @@ test('canonical NFL player forecast uses the same outcome gate as the integratio
  assert.equal(A.canonicalFootballForecast(g,now,[p,{...p,winnerId:'1'}]),null);
  assert.equal(A.canonicalFootballForecast(g,now,[p,p]).awayScore,20);
 });
+
+test('supplemental NFL factor capture is separate, bounded and research-only',()=>{
+ const field='offensiveWrShareTrial',t={policy:'nfl-offensive-wr-share-v1',status:'paired_active',active:true,weight:1,baselineMean:75,trialMean:80,appliedMean:80,combinedMean:80,withoutMean:75};
+ const candidate=id=>({gameId:g.id,playerId:id,teamId:'1',name:'Receiver '+id,position:'WR',metric:'recYds',threshold:50,line:50,direction:'over',label:'50+ yards',hit:10,sample:10,recentHit:5,confidence:.9,quote:null,selectionQuality:{passed:true},offensiveWeights:{[field]:1},context:{projectedMean:80,offensiveTrials:{[field]:t}}});
+ const p=candidate('p'),q=candidate('q'),r=candidate('r'),u=candidate('u');
+ const pool=[p,q,{...q,line:60,threshold:60},r,u,{...candidate('bad'),selectionQuality:{passed:false}}];
+ const legs=P.factorResearchCandidates(pool,[p]);
+ assert.deepEqual(legs.map(x=>x.playerId),['q','r']);
+ const at=Date.parse(g.date)-3600000,meta={researchOnly:true,researchStage:'pregame',personnelVerified:true};
+ const b=A.archiveFactorResearch(g,legs,at,meta);
+ assert.equal(b.factorResearchPolicy,'nfl-factor-research-v1');
+ assert.equal(b.researchOnly,true);assert.equal(b.legs.length,2);
+ assert.notEqual(b.id,A.archive('nfl',g,{legs,research:[]},at,meta).id);
+ assert.equal(A.archiveFactorResearch(g,legs,at,{...meta,researchOnly:false}),null);
+ const later=Date.parse(g.date)+4*3600000,res={id:b.id,sport:'nfl',gameId:g.id,source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event='+g.id,observedAt:new Date(later).toISOString(),legs:b.legs.map(p=>({key:p.key,status:'hit',actual:80,marketSettlement:false}))};
+ const report=A.coverageTrialReport([b],[res],later,field);
+ assert.equal(report.groups['research|recYds'].graded,2);
+ assert.ok(A.tacticalWeightSnapshot({[field]:report},'recYds',true,later,true).weights[field]>1);
+ assert.equal(A.tacticalWeightSnapshot({[field]:report},'recYds',false,later,true).weights[field],1);
+ const regular=A.archive('nfl',g,{legs:[q],research:[]},at-1000,meta);
+ const regularResult={...res,id:regular.id,legs:[{key:regular.legs[0].key,status:'hit',actual:80,marketSettlement:false}]};
+ assert.equal(A.coverageTrialReport([regular,b],[regularResult,res],later,field).groups['research|recYds'].graded,2);
+ assert.equal(A.coverageTrialReport([{...b,researchOnly:false}],[res],later,field).groups['priced|recYds'],undefined);
+});
