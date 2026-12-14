@@ -13,6 +13,7 @@ on:
       - 'scripts/ncaa-cfbd.py'
       - 'scripts/ncaa-fbs-registry.py'
       - 'scripts/ncaa-fbs-unified-season.py'
+      - 'scripts/ncaa-fbs-team-intelligence.py'
       - 'scripts/test_ncaa_cfbd.py'
       - 'scripts/ncaa-official-stats.py'
       - 'scripts/test_ncaa_official_stats.py'
@@ -62,6 +63,8 @@ jobs:
           CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
       - run: python scripts/ncaa-fbs-unified-season.py --self-test
       - run: python scripts/ncaa-fbs-unified-season.py
+      - run: python scripts/ncaa-fbs-team-intelligence.py --self-test
+      - run: python scripts/ncaa-fbs-team-intelligence.py
       - run: node scripts/settle-pick-audit.cjs --ncaa-only
       - run: node scripts/ncaa-daily.cjs
       - run: python scripts/publish-research-ledger.py
