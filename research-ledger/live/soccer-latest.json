@@ -4,16 +4,28 @@
       "complete": false,
       "eventCoverage": "reported",
       "eventId": "401938872",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56465795",
+          "kind": "substitution",
+          "minute": 15,
+          "player": "Luis Romo because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56465795",
+          "teamId": "219",
+          "text": "Substitution, Guadalajara. Brian Gutiérrez replaces Luis Romo because of an injury."
+        }
+      ],
       "gameKey": "soccer-mexico:401938872",
       "league": "mex.1",
       "live": true,
-      "minute": 15,
-      "observedAt": "2026-12-14T02:29:06.321915Z",
+      "minute": 45,
+      "observedAt": "2026-12-14T03:17:48.106531Z",
       "scheduledStart": "2026-12-14T02:07Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/mex.1/summary?event=401938872",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_HALFTIME",
       "teams": {
         "away": {
           "id": "218",
@@ -28,5 +40,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-14T02:29:06.321915Z"
+  "generatedAt": "2026-12-14T03:17:48.106531Z"
 }
