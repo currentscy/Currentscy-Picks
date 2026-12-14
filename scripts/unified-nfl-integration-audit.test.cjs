@@ -29,3 +29,9 @@ test('shared NFL outcome is verified against actual frozen score and player cont
  assert.equal(A.teamPath([p,{...p,projected:{'1':10,'2':24}}],[board],now).conflictingRecordIds,1);
  assert.equal(A.teamPath([{...p,capturedAt:p.kickoff}],[board],now).sharedTeamForecast.verifiedLegs,0);
 });
+
+test('future-dated settlement revisions cannot certify live adaptive feedback',()=>{
+ const future={...result,observedAt:'2026-12-11T00:00:00.000Z',legs:[{...result.legs[0],observedAt:at}]};
+ assert.equal(A.verifyTrace(field,group,[base,next],[future],now),false);
+ assert.equal(A.verifyTrace(field,group,[base,next],[result],now),true);
+});
