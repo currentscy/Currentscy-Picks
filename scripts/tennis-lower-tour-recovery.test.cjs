@@ -27,3 +27,20 @@ test('verified hybrid result settles only the immutable pregame provider fixture
  const q=R.evidence(tracked(),R.citoRows([c],null,now),[v],null,now),p={matchId:'live-tennis:1000',asOf:iso(stamp-DAY),winner:0,target:{sourceMatchId:'1000',stamp,providerIds:f.ids,providerGender:'atp'}};
  assert.equal(R.settle([p],q,now).hits,1);assert.equal(R.settle([{...p,asOf:iso(stamp)}],q,now).settled,0);assert.equal(R.settle([{...p,target:{...p.target,providerIds:['101','999']}}],q,now).settled,0);
 });
+
+test('ESPN and supplemental final corroboration recovers tracked lower-tour fixture without name-only identity',()=>{
+ const s=tracked(),p={id:'tennis/atp:42',ids:['x','y'],names:f.names,stamp,completed:true,exceptional:false,winner:0,surface:'Hard',source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ const q=R.evidence(s,null,[v],null,now,[p]);
+ assert.equal(q.rows.length,1);assert.equal(q.rows[0].source,'espn+valuebetennis');assert.equal(q.rows[0].proof.espn,p.id);
+ assert.equal(R.evidence(s,null,[v],null,now,[]).rows.length,0);
+ assert.equal(R.evidence(s,null,[v],null,now,[{...p,winner:1}]).rows.length,0);
+ assert.equal(R.evidence(s,null,[v],null,now,[{...p,surface:'Clay'}]).rows.length,0);
+ assert.equal(R.evidence(s,null,[v],null,now,[p,{...p,id:'tennis/atp:43'}]).rows.length,0);
+ assert.equal(R.evidence(s,null,[v],null,now,[{...p,source:'unverified'}]).rows.length,0);
+ assert.equal(B.bridge(B.historyIndex([v],now),q.rows,now).size,0);
+});
+test('lower-tour supplemental histories retain only verified completed set scores',()=>{
+ const rows=B.historyIndex([{...v,categorie:'ITF M25'}],now).list;
+ assert.deepEqual(rows[0].sets,[[6,6],[3,4]]);assert.equal(rows[0].bestOf,3);assert.equal(rows[0].providerTour,'itf');
+ assert.equal(B.historyIndex([{...v,score:'6-3 RET'}],now).list.length,0);
+});
