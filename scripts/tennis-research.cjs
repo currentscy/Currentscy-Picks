@@ -31,7 +31,17 @@ async function main(){
  let research=priorAudit;if(plan.fullResearch&&Object.keys(secondaryYears).length===plan.years.length&&Object.values(secondaryYears).every(x=>x.state==='retrieved')){research=A.report(researchRows,now);write('valuebetennis-audit.json',research)}if(research)write('valuebetennis-findings.json',A.findings(research));const temporaryResearchRows=researchRows.length;researchRows.length=0;researchRows=null;
  const discovery=read('fixture-discovery.json',{matches:[]}),liveDiscovery=read('live-tennis-discovery.json',null),freshDiscovery=d=>Number.isFinite(Date.parse(d?.observedAt))&&Date.parse(d.observedAt)<=now&&now-Date.parse(d.observedAt)<6*3600000,extraFixtures=[...new Map([...(freshDiscovery(discovery)?discovery.matches||[]:[]),...(freshDiscovery(liveDiscovery)?liveDiscovery.matches||[]:[])].filter(x=>Date.parse(x.start)>now&&Date.parse(x.start)<=now+14*DAY).map(x=>[x.id,x])).values()];if(secondary.length)write('fixture-history.json',require('./tennis-discovery-history.cjs').historical(secondary,extraFixtures,now));
  // Lower-tour forecasts use the same tennis engine, but a separate immutable shadow ledger.
- if(secondary.length){const bridge=require('./tennis-lower-tour-identity.cjs'),capture=Date.now(),source=read('lower-tour-source-history.json',null),prior=read('lower-tour-shadow.json',null);write('lower-tour-shadow.json',bridge.report(secondary,extraFixtures,source,prior,capture));}
+ let lowerReport=null;
+ if(secondary.length){
+  const bridge=require('./tennis-lower-tour-identity.cjs'),R=require('./tennis-lower-tour-recovery.cjs'),capture=Date.now(),prior=read('lower-tour-shadow.json',null),source=R.evidence(read('lower-tour-tracked.json',null),read('lower-tour-cito-results.json',null),secondary,read('lower-tour-source-history.json',null),capture);
+  const oldCaptures=prior?.learningCaptures||[],settled=R.settle(prior?.forecasts||[],source,capture),finals=settled.results.map(r=>{const p=prior.forecasts.find(x=>x.matchId===r.matchId);return {id:r.matchId,stamp:r.stamp,ids:p.target.ids,winner:r.actual,completed:true,exceptional:false}});
+  const lowerPolicy=Integrated.report(oldCaptures,finals,prior?.policy||null,capture),captures=oldCaptures.slice(),ids=new Set(captures.map(x=>x.matchId));
+  lowerReport=bridge.report(secondary,extraFixtures,source,prior,capture,(target,base,history,at)=>{
+   const q=Integrated.challenge(target,history,at,base);if(q&&!ids.has(q.matchId)){captures.push(q);ids.add(q.matchId)}
+   return Integrated.apply(base,q,lowerPolicy,at);
+  });
+  lowerReport.learningCaptures=captures;lowerReport.policy=lowerPolicy;lowerReport.settlement=R.settle(lowerReport.forecasts,source,Date.now());lowerReport.sources=Object.fromEntries([...new Set(source.rows.map(r=>r.source||'live-tennis-history'))].map(k=>[k,source.rows.filter(r=>(r.source||'live-tennis-history')===k).length]));write('lower-tour-shadow.json',lowerReport);
+ }
 
  for(const tour of ['atp','wta']){
   const sourcePath='tennis/'+tour,base='https://site.api.espn.com/apis/site/v2/sports/'+sourcePath+'/scoreboard?dates=',old=read('history-'+tour+'.json',{rows:[]}),map=new Map(old.rows.filter(m=>M.confirmedPair(m.ids,m.names)).map(m=>[m.id,m])),errors=[];
