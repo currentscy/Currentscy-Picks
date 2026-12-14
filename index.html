@@ -1373,14 +1373,35 @@ async function trendFetchHistory(id,path,now=Date.now(),fetcher=fetch,targets=[]
    }
   }catch(_){failedDays++}
  }
+ // Cross-check existing published NCAA-origin and ESPN-derived season history.
+ // This is display/reconstructed form only, never a pregame capture or settlement.
+ let secondaryRecovered=0,secondaryExcluded=0,secondaryAttempted=false;
+ const enough=()=>targets.length?targets.every(k=>(records.get(String(k))||[]).length>=5):[...records.values()].some(rows=>rows.length>=5);
+ async function recoverNCAA(){
+  if(id!=='ncaa'||secondaryAttempted||enough())return;secondaryAttempted=true;
+  try{
+   const get=async file=>{const r=await fetcher('./research-ledger/ncaa/'+file+'?minute='+Math.floor(Date.now()/60000),{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+   const [sdv,official]=await Promise.all([get('sportsdataverse.json'),get('official-stats.json')]),wall=Date.now();
+   if(sdv?.version!=='ncaa-sdv-v1'||official?.version!=='ncaa-official-stats-v1'||sdv.season!==official.season||![sdv.generatedAt,official.generatedAt].every(x=>Number.isFinite(Date.parse(x))&&Date.parse(x)<=wall))return;
+   for(const [gameId,g] of Object.entries(sdv.games||{})){
+    if(seen.has(gameId))continue;
+    const f=official.games?.[gameId],at=Date.parse(g.kickoff),a=String(g.awayId||''),h=String(g.homeId||''),scores=g.scores,delta=(Date.parse(String(g.kickoff).slice(0,10))-Date.parse(f?.date))/86400000;
+    if(!Number.isFinite(at)||at>=now||at<now-120*86400000)continue;
+    if(!f||String(f.espnGameId)!==gameId||!a||!h||a===h||!Array.isArray(scores)||scores.length!==2||scores.some(x=>!Number.isInteger(x)||x<0)||scores[0]===scores[1]||scores[0]!==f.sides?.away?.score||scores[1]!==f.sides?.home?.score||![0,1].includes(delta)||!g.teams?.[a]||!g.teams?.[h]){secondaryExcluded++;continue;}
+    seen.add(gameId);secondaryRecovered++;
+    for(const [i,k] of [a,h].entries()){const venue=i?'home':'away',rows=records.get(k)||[];rows.push({date:g.kickoff,gameId,teamName:f.sides[venue].name||k,scored:scores[i],allowed:scores[1-i],venue,quarters:null,opponentQuarters:null,source:'sportsdataverse+ncaa-official'});records.set(k,rows);}
+   }
+  }catch(_){}
+ }
  // Six weeks first; extend only when no meaningful sample exists (off-season).
  for(let from=0;from<182;from+=42){
   const offsets=[];for(let i=from;i<Math.min(from+42,182);i+=step)offsets.push(i);
   for(let i=0;i<offsets.length;i+=7)await Promise.all(offsets.slice(i,i+7).map(read));
-  if(targets.length?targets.every(id=>(records.get(String(id))||[]).length>=5):[...records.values()].some(rows=>rows.length>=5))break;
+  if(id==='ncaa')await recoverNCAA();
+  if(enough())break;
   if(successfulRequests===0)break;
  }
- return {records,failedDays,successfulRequests,observedAt:new Date(now).toISOString(),historyOnly:true};
+ return {records,failedDays,successfulRequests,secondaryRecovered,secondaryExcluded,observedAt:new Date(now).toISOString(),historyOnly:true};
 }
 function trendLoadTeams(id){
  const key=trendTeamKey(id),day=pacificDay(Date.now()),prior=trendRequests.get(key);
