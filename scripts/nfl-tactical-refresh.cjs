@@ -48,7 +48,17 @@ async function providerReadiness(season,now=Date.now(),fetcher=fetch){
   return {state:'diagnostic-received',checkedAt:new Date(at).toISOString(),providers,crossCheck,modelEffects:'none'};
  }catch{return {state:'unavailable',modelEffects:'none'}}
 }
-const RESEARCH_REVISION='football-charting-v4-team-coverage';
+// Prefer the five most recent verified finals. Recover older fixtures only
+// when a recent summary is missing; never duplicate an event or use a future result.
+async function recoverHistory(rows,verify,limit=5,maxCandidates=8){
+ const seen=new Set(),ordered=[];
+ for(const row of rows||[]){if(!row?.id||seen.has(String(row.id)))continue;seen.add(String(row.id));ordered.push(row);if(ordered.length>=maxCandidates)break}
+ const checked=async batch=>Promise.all(batch.map(async row=>{try{return await verify(row)}catch{return null}}));
+ const first=await checked(ordered.slice(0,limit)),verified=first.filter(Boolean);let attempted=first.length;
+ for(let i=limit;i<ordered.length&&verified.length<limit;i++){const next=await checked([ordered[i]]);attempted++;if(next[0])verified.push(next[0])}
+ return {rows:verified,attempted,recovered:verified.length-first.filter(Boolean).length,missing:Math.max(0,limit-verified.length)};
+}
+const RESEARCH_REVISION='football-charting-v5-multi-source-recovery';
 const NFL_IDS=new Set([...Array.from({length:30},(_,i)=>String(i+1)),'33','34']);
 // Prefer the normal eight-day window. Extend only for uncovered teams, never fabricate a fixture or reuse a completed game.
 function coveragePlan(games,now){
@@ -95,19 +105,19 @@ async function main(){
  if(!history.length)throw Error('No completed NFL scoreboard games');
  const cache=new Map();
  async function summary(g){if(!cache.has(g.id))cache.set(g.id,get('summary?event='+encodeURIComponent(g.id)).catch(()=>null));return cache.get(g.id)}
- const fixtures=[],meta={};
+ const fixtures=[],meta={},historyRecovery={attempted:0,recovered:0,missing:0};
  for(let i=0;i<games.length;i+=3)await Promise.all(games.slice(i,i+3).map(async g=>{
   const j=await summary(g),c=j?.header?.competitions?.[0],s=E.sides(g);
   if(!E.identity(g,j)||c.status?.type?.state!=='pre'||c.status?.type?.completed===true)return;
   const historyBy={};
   for(const side of ['away','home']){
-   const rows=history.filter(x=>x.competitors.some(y=>String(y.team?.id)===String(s[side].id))).sort((a,b)=>ts(b.date)-ts(a.date)).slice(0,5);
-   const verified=await Promise.all(rows.map(async x=>{
+   const rows=history.filter(x=>x.competitors.some(y=>String(y.team?.id)===String(s[side].id))).sort((a,b)=>ts(b.date)-ts(a.date));
+   const verified=await recoverHistory(rows,async x=>{
     const h=await summary(x);if(!E.historical(x,h,s[side].id,Date.now(),ts(g.date)))return null;
     const a=h.header.competitions[0].competitors.find(z=>z.homeAway==='away'),b=h.header.competitions[0].competitors.find(z=>z.homeAway==='home');
     const as=E.sides(x);if(a?.score==null||b?.score==null||!Number.isFinite(Number(a.score))||!Number.isFinite(Number(b.score)))return null;
     return {id:x.id,day:new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.date)),away:as.away.abbreviation,home:as.home.abbreviation,awayScore:Number(a.score),homeScore:Number(b.score)}
-   }));historyBy[side]=verified.filter(Boolean);
+   });historyBy[side]=verified.rows;for(const key of Object.keys(historyRecovery))historyRecovery[key]+=verified[key];
   }
   if(historyBy.away.length<3||historyBy.home.length<3)return;
   fixtures.push({id:g.id,kickoff:g.date,away:s.away.abbreviation,home:s.home.abbreviation,history:historyBy});
@@ -128,9 +138,9 @@ async function main(){
  if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
  if(!coachingTeams)console.warn('Phase 8 coaching evidence unavailable; no coaching effects emitted');
  const multiProviderReadiness=await providerReadiness(season);
- const report={multiProviderReadiness,schemaVersion:1,researchRevision:RESEARCH_REVISION,schemeReadiness:schemeReadiness(out),scheduleCoverage:{scheduledTeams:plan.scheduledTeams.length,missingTeamIds:plan.missingTeamIds,extendedFixtures:plan.extendedFixtures,verifiedTeams:new Set(Object.values(out).flatMap(g=>[g.awayId,g.homeId])).size},routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const report={multiProviderReadiness,historyRecovery,schemaVersion:1,researchRevision:RESEARCH_REVISION,schemeReadiness:schemeReadiness(out),scheduleCoverage:{scheduledTeams:plan.scheduledTeams.length,missingTeamIds:plan.missingTeamIds,extendedFixtures:plan.extendedFixtures,verifiedTeams:new Set(Object.values(out).flatMap(g=>[g.awayId,g.homeId])).size},routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={RESEARCH_REVISION,coveragePlan,reusable,schemeReadiness,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness};
+module.exports={RESEARCH_REVISION,coveragePlan,reusable,schemeReadiness,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness,recoverHistory};
