@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-13T23:11:13.114314+00:00",
+  "asOf": "2026-12-14T00:18:42.767239+00:00",
   "pipeline": {
-    "stage1Events": 232,
+    "stage1Events": 188,
     "stage2Games": 232,
     "legacyMultisportGames": 951,
     "legacyFootballGames": 332,
@@ -15,7 +15,7 @@
     "stage4Scored": 323
   },
   "verification": {
-    "sameProviderGamesCompared": 185,
+    "sameProviderGamesCompared": 155,
     "sameProviderDisagreements": [
       {
         "gameKey": "nfl:401873110",
@@ -99,6 +99,11 @@
       },
       {
         "gameKey": "nba:401910099",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nfl:401873118",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }
