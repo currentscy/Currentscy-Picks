@@ -1,7 +1,7 @@
 """CFBD server-side integration; publish only independently derived matchup edges.
 No credentials, raw responses, bulk tables or account identity in public files.
 """
-import datetime as dt, json, math, os, pathlib, urllib.request, urllib.parse, urllib.error
+import datetime as dt, json, math, os, pathlib, urllib.request, urllib.parse, urllib.error, hashlib
 from collections import defaultdict
 UTC=dt.timezone.utc
 VERSION="ncaa-cfbd-v1"
@@ -106,6 +106,9 @@ def derive(games,advanced,sdv,year,now):
             line=.6*clamp(((a1+b2)-(b1+a2))/3)+.4*clamp(-((a3+b4)-(b3+a4))/.25)
         fixtures[g]={"awayId":a,"homeId":h,"kickoff":k.isoformat(),"sample":[x[0],y[0]],"historyIds":[x[1],y[1]],"edge":round(edge,6),**({"lineEdge":round(line,6)} if line is not None else {})}
     return fixtures,{"gameRows":len(games),"advancedRows":len(advanced),"matchedFinals":matched,"qualifiedFixtures":len(fixtures)}
+def final_fingerprint(g,a,h,k,score):
+    return hashlib.sha256(json.dumps([str(g),str(a),str(h),k.astimezone(UTC).isoformat(),score],separators=(",",":")).encode()).hexdigest()
+
 def season_reconciliation(games,calendar,year,now):
     """Derived coverage only; no raw CFBD rows or bulk schedules published."""
     source=calendar.get("games",{}) if calendar.get("season")==year and calendar.get("version")=="ncaa-season-schedule-v1" else {}
@@ -120,10 +123,15 @@ def season_reconciliation(games,calendar,year,now):
         if g in by and by[g]!=v:conflicts.add(g)
         by[g]=v
     counts=defaultdict(lambda:{"schedule":0,"finals":0,"matchedFinals":0,"missingSchedule":0,"missingFinal":0,"conflictingFinal":0,"missingGameIds":[]})
+    matched_fingerprints=[]; conflicting_fingerprints=[]
     for g,(a,h,k,final,score) in by.items():
         if g in conflicts:continue
         x=source.get(g);same=bool(x and x.get("awayId")==a and x.get("homeId")==h and stamp(x.get("kickoff"))==k)
         match=bool(final and same and x.get("state")=="final" and x.get("scores")==score)
+        if match:matched_fingerprints.append(final_fingerprint(g,a,h,k,score))
+        elif final and x and x.get("state")=="final":
+            xk=stamp(x.get("kickoff"));xs=x.get("scores")
+            if xk and isinstance(xs,list):conflicting_fingerprints.append(final_fingerprint(g,x.get("awayId"),x.get("homeId"),xk,xs))
         for t in (a,h):
             c=counts[t];c["schedule"]+=1;c["finals"]+=int(final);c["matchedFinals"]+=int(match)
             if not same:c["missingSchedule"]+=1;c["missingGameIds"].append(g)
@@ -132,6 +140,7 @@ def season_reconciliation(games,calendar,year,now):
                 else:c["missingFinal"]+=1
     return {"version":"ncaa-cfbd-season-reconciliation-v1","season":year,"generatedAt":now.isoformat(),
             "calendarGeneratedAt":calendar.get("generatedAt"),"source":"CollegeFootballData.com; derived coverage counts",
+            "proofVersion":1,"matchedFinalFingerprints":sorted(set(matched_fingerprints)),"conflictingFinalFingerprints":sorted(set(conflicting_fingerprints)),
             "conflictingSourceGameIds":sorted(conflicts),"teams":dict(counts)}
 def main():
     now=dt.datetime.now(UTC);year=now.year-(now.month<7)
@@ -141,10 +150,10 @@ def main():
     except Exception:prior={}
     # At most two calls per refresh, normally one refresh per 20h, even on pushes.
     last=stamp(prior.get("attemptedAt"))
-    if last and dt.timedelta(0)<=now-last<dt.timedelta(hours=20) and prior.get("season")==year:
+    if last and dt.timedelta(0)<=now-last<dt.timedelta(hours=20) and prior.get("season")==year and prior.get("seasonProofRevision")==1:
         print("CFBD refresh skipped: recent attempt");return
     key=os.environ.get("CFBD_API_KEY","").strip()
-    report={"version":VERSION,"season":year,"attemptedAt":now.isoformat(),"authenticated":False,"requests":0,"endpoints":{}}
+    report={"version":VERSION,"season":year,"attemptedAt":now.isoformat(),"authenticated":False,"requests":0,"endpoints":{},"seasonProofRevision":1}
     def save():health.write_text(json.dumps(report,separators=(",",":"))+"\n");print(json.dumps(report))
     if not key:
         report["status"]="secret_missing";save();return
