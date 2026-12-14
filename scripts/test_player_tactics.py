@@ -122,6 +122,24 @@ class TestCompactQuarterbackSignals(unittest.TestCase):
     self.assertEqual(M.compact_qb_signals(situations,{}),{})
 
 
+ def test_observed_zero_target_cell_is_not_missing_data(self):
+    ids={'q':('1','QB'),'a':('2','WR'),'b':('3','TE')};rows=[];chart={}
+    for g in range(4):
+        for i in range(20):
+            high=i<10
+            rows.append(dict(game_id=str(g),play_id=str(i),pass_attempt='1',passer_player_id='q',receiver_player_id='a' if high else 'b',complete_pass='1',receiving_yards='8'))
+            chart[(str(g),float(i))]={'n_blitzers':'1' if high else '0'}
+    exposure={'blitz':{'rate':.75,'n':80,'games':4}}
+    q=M.compact_qb_signals(M.quarterback_situations(rows,chart,{},ids,2026),exposure)['1']
+    self.assertEqual(q['receivers']['2']['baselineShare'],.5)
+    self.assertEqual(q['receivers']['2']['matchupShare'],.75)
+    self.assertEqual(q['receivers']['3']['matchupShare'],.25)
+    missing=[dict(rows[0],receiver_player_id='unknown')]+rows[1:]
+    self.assertEqual(M.compact_qb_signals(M.quarterback_situations(missing,chart,{},ids,2026),exposure),{})
+    invalid={k:{'n_blitzers':'12'} for k in chart}
+    self.assertNotIn('blitz',M.defensive_exposure(rows,invalid,{}))
+    self.assertNotIn('blitz',M.quarterback_situations(rows,invalid,{},ids,2026)['1']['situations'])
+
 class TestPocketResearch(unittest.TestCase):
  def test_pressure_blitz_and_sack_denominators(self):
     ids={'q':('1','QB')};rows=[];chart={};part={}
