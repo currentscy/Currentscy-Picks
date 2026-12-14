@@ -10,3 +10,12 @@ test('V4.5.3.1 old inconclusive ranges cannot starve unqueried history',()=>{
  const next=H.plan(now,checks,6);
  assert.equal(next.length,6);assert.equal(next.filter(key=>!checks[key]).length,5);assert.equal(next.filter(key=>checks[key]).length,1);
 });
+
+test('sparse recovery prioritizes older candidate dates, not name-only identities',()=>{
+ const d=86400000,t={id:'tennis/wta:future',stamp:now+d,ids:['P','Q'],names:['Sparse Player','Other Player'],completed:false},mk=(id,days,opp,playerId='1')=>({match_id:id,date:new Date(now-days*d).toISOString(),genre:'wta',joueur1:'Sparse Player',joueur2:'Opponent '+opp,joueur1_id:playerId,joueur2_id:opp,vainqueur_id:playerId,score:'6-4 6-4'});
+ const data=[mk('1',140,'2'),mk('2',160,'3'),mk('3',180,'4'),mk('4',10,'5')],p=H.sparsePlan([t],data,'wta',now,2);
+ assert.equal(p.ranges.length,2);assert.equal(p.candidatePlayers,1);assert.equal(p.sparsePlayers,2);
+ assert.equal(H.sparsePlan([t],[...data,mk('5',200,'5','different')],'wta',now,4).ranges.length,0);
+ assert.equal(H.sparsePlan([t],data,'atp',now,4).ranges.length,0);
+ assert.equal(H.sparsePlan([t],data,'wta',now,0).ranges.length,0);
+});
