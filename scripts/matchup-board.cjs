@@ -34,9 +34,11 @@ function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.i
 function canonicalFootballForecast(g,now=Date.now(),records=null){
  const i=V.identity(g),kick=ts(g.date);if(!i||!finite(kick)||now>=kick)return null;
  const rows=records||read(path.join(A.root,'predictions','nfl',A.dateKey(g.date)+'.json'),[]);
+ const {canonicalTeamRecord}=require('./unified-nfl-integration-audit.cjs'),seen=new Map(),conflicts=new Set();
+ for(const p of rows){if(!p?.id)continue;const serialized=JSON.stringify(p);if(seen.has(p.id)&&seen.get(p.id)!==serialized)conflicts.add(p.id);else seen.set(p.id,serialized);}
  for(const p of rows.filter(p=>p?.scope==='nfl'&&['matchup','tactical_trial'].includes(p.kind)&&String(p.gameId)===String(g.id)&&ts(p.kickoff)===kick&&finite(ts(p.capturedAt))&&ts(p.capturedAt)<=now&&ts(p.capturedAt)<kick).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt)||String(a.id).localeCompare(String(b.id)))){
   const a=p.sides?.find(s=>s.side==='away'),h=p.sides?.find(s=>s.side==='home'),q=p.scoreIntegrity?.hybrid;
-  if(String(a?.id)!==String(i.awayId)||String(h?.id)!==String(i.homeId)||q?.policy!=='nfl-hybrid-team-v1'||![q.combined?.away,q.combined?.home].every(v=>finite(v)&&v>=0)||q.combined.away!==p.projected?.[a.id]||q.combined.home!==p.projected?.[h.id])continue;
+  if(conflicts.has(p.id)||String(a?.id)!==String(i.awayId)||String(h?.id)!==String(i.homeId)||!canonicalTeamRecord(p))continue;
   return {awayScore:q.combined.away,homeScore:q.combined.home,modelVersion:p.modelVersion,teamForecastContext:{policy:q.policy,predictionId:p.id,gameId:String(g.id),kickoff:g.date,capturedAt:p.capturedAt,awayId:i.awayId,homeId:i.homeId,awayScore:q.combined.away,homeScore:q.combined.home,pairWeight:q.pairWeight?.selected||null}};
  }return null;
 }
