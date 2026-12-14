@@ -1,410 +1,26 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-14T17:39:10.420Z",
+  "generatedAt": "2026-12-14T20:38:54.639Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
-  "providerCalls": {},
-  "providerCooldowns": {},
-  "eligibleGames": 15,
-  "successfulAIReviews": 100,
+  "providerCalls": {
+    "Gemini": 1,
+    "Groq": 1
+  },
+  "providerCooldowns": {
+    "Gemini": "2026-12-14T20:43:53.363Z"
+  },
+  "eligibleGames": 12,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nhl:401892926",
-      "gameId": "401892926",
-      "kickoff": "2026-12-14T19:00:00.000Z",
-      "sport": "nhl",
-      "hash": "f974d969bdfb030fa831",
-      "reviewedAt": "2026-12-13T05:51:05.391Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Conditional advantage according to numerical model points to a balanced outcome projection between Buffalo Sabres and Ottawa Senators.",
-        "what": "The numerical baseline projects 3 goals for the away team and 3 goals for the home team, with defensive ratings indicating 2 for the away side and 3 for the home side.",
-        "where": "Buffalo Sabres average 3.375 goals scored and 3 goals allowed per game, while Ottawa Senators average 2.875 goals scored and 1.875 goals allowed per game based on the supplied sample.",
-        "when": "Game kickoff is scheduled for 2026-12-14T19:00:00.000Z with away and home samples based on 8 games each; quarter or half and possession timing are unavailable.",
-        "why": "The projection reflects the observed scoring history of Buffalo scoring 3.375 and allowing 3 against Ottawa allowing 1.875 and scoring 2.875.",
-        "risks": "Scoreboard data has one source only and does not establish calibrated win probabilities; goaltending, special teams, lines and injuries are unknown.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892926",
-        "gameKey": "nhl:401892926",
-        "kickoff": "2026-12-14T19:00:00.000Z",
-        "away": {
-          "id": "2",
-          "name": "Buffalo Sabres"
-        },
-        "home": {
-          "id": "14",
-          "name": "Ottawa Senators"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-13T00:00Z",
-          "homeLatest": "2026-12-13T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.375,
-          "homeScored": 2.875,
-          "awayAllowed": 3,
-          "homeAllowed": 1.875
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 2,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-11T02:22:17.540533+00:00",
-          "homeWinBaseline": 0.6172812328773272,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-italy:401874783",
-      "gameId": "401874783",
-      "kickoff": "2026-12-14T19:45:00.000Z",
-      "sport": "soccer-italy",
-      "hash": "20ee07416f9137c35ed7",
-      "reviewedAt": "2026-12-13T12:17:38.989Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Juventus",
-        "what": "The numerical baseline projects a home score of 2 and an away score of 1, supported by a defensive projection of 2 for the home team and 1 for the away team.",
-        "where": "Juventus scores 1.67 goals per game and allows 1.33 goals per game, while Monza scores 1.5 goals per game and allows 2 goals per game.",
-        "when": "Kickoff is scheduled for 2026-12-14T19:45:00.000Z; half and possession timing are unavailable from the scoreboard source.",
-        "why": "Juventus holds an advantage based on higher scoring output and lower goals allowed compared to Monza's higher defensive concession rate of 2 goals per game across the sampled matches.",
-        "risks": "Scoreboard data is from a single source, and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "soccer-italy",
-        "gameId": "401874783",
-        "gameKey": "soccer-italy:401874783",
-        "kickoff": "2026-12-14T19:45:00.000Z",
-        "away": {
-          "id": "4007",
-          "name": "Monza"
-        },
-        "home": {
-          "id": "111",
-          "name": "Juventus"
-        },
-        "sample": {
-          "away": 4,
-          "home": 6,
-          "awayLatest": "2026-12-05T14:00Z",
-          "homeLatest": "2026-12-06T17:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.5,
-          "homeScored": 1.6666666666666667,
-          "awayAllowed": 2,
-          "homeAllowed": 1.3333333333333333
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 2,
-          "defensive": {
-            "away": 1,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261214&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879205",
-      "gameId": "401879205",
-      "kickoff": "2026-12-14T20:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "5629c7c85b9fc4ed2256",
-      "reviewedAt": "2026-12-13T15:26:37.351Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Tottenham Hotspur conditional advantage based on defensive metrics",
-        "what": "The numerical baseline projects an even 1-1 score with awayScore 1 and homeScore 1, while the defensive sensitivity projects equal defensive ratings of 1 for both teams.",
-        "where": "Tottenham Hotspur averages 1.333 goals scored and allows 0.5 goals per game against Hull City which averages 1.6 goals scored and allows 0.8 goals per game.",
-        "when": "Kickoff is scheduled for 2026-12-14T20:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Tottenham Hotspur has recorded 5 second-half goals for and 2 against across 6 games with 3 halftime leads and 0 leads lost, while Hull City lacks tracked halftime patterns.",
-        "risks": "Single source data limitations and potential variance in scoring history.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879205",
-        "gameKey": "soccer-england:401879205",
-        "kickoff": "2026-12-14T20:00:00.000Z",
-        "away": {
-          "id": "367",
-          "name": "Tottenham Hotspur"
-        },
-        "home": {
-          "id": "306",
-          "name": "Hull City"
-        },
-        "sample": {
-          "away": 6,
-          "home": 5,
-          "awayLatest": "2026-12-06T16:30Z",
-          "homeLatest": "2026-12-05T15:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.3333333333333333,
-          "homeScored": 1.6,
-          "awayAllowed": 0.5,
-          "homeAllowed": 0.8
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "367",
-            "games": 6,
-            "halftimeLeads": 3,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 5,
-            "secondHalfGoalsAgainst": 2,
-            "secondHalfGoalDiff": 0.5,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879209",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Arsenal"
-              },
-              {
-                "gameKey": "soccer-england:401878749",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Fulham"
-              },
-              {
-                "gameKey": "soccer-england:401879224",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Sunderland"
-              },
-              {
-                "gameKey": "soccer-england:401878754",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Ipswich Town"
-              },
-              {
-                "gameKey": "soccer-england:401878758",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Leeds United"
-              }
-            ],
-            "qualified": true
-          },
-          "home": null,
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261214&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882772",
-      "gameId": "401882772",
-      "kickoff": "2026-12-14T20:00:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "d07929ea346609911938",
-      "reviewedAt": "2026-12-12T18:10:57.778Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Espanyol conditional advantage based on numerical model",
-        "what": "The numerical baseline projects an away score of 1 and a home score of 2, with defensive projections of 1 for away and 2 for home.",
-        "where": "Espanyol averages 0.8333 goals scored per game and allows 0.6667 goals per game over 6 matches, while Celta Vigo averages 1.25 goals scored per game and allows 2.25 goals per game over 4 matches.",
-        "when": "Kickoff is scheduled for 2026-12-14T20:00:00.000Z; quarter/half and possession timing unavailable from scoreboard data.",
-        "why": "Espanyol's stronger defensive profile allowing 0.6667 goals per game supports the projected home advantage against Celta Vigo's higher goals allowed rate of 2.25 per game.",
-        "risks": "Scoreboard data is from a single source; small sample sizes of 4 for away and 6 for home; second-half scoring patterns for Espanyol show 3 goals for and 2 against across 5 games.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882772",
-        "gameKey": "soccer-spain:401882772",
-        "kickoff": "2026-12-14T20:00:00.000Z",
-        "away": {
-          "id": "85",
-          "name": "Celta Vigo"
-        },
-        "home": {
-          "id": "88",
-          "name": "Espanyol"
-        },
-        "sample": {
-          "away": 4,
-          "home": 6,
-          "awayLatest": "2026-12-05T20:00Z",
-          "homeLatest": "2026-12-04T20:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.25,
-          "homeScored": 0.8333333333333334,
-          "awayAllowed": 2.25,
-          "homeAllowed": 0.6666666666666666
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 2,
-          "defensive": {
-            "away": 1,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "88",
-            "games": 5,
-            "halftimeLeads": 0,
-            "leadsLost": 0,
-            "halftimeDeficits": 0,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 2,
-            "secondHalfGoalDiff": 0.2,
-            "examples": [
-              {
-                "gameKey": "soccer-spain:401882792",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Getafe"
-              },
-              {
-                "gameKey": "soccer-spain:401882805",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Athletic Club"
-              },
-              {
-                "gameKey": "soccer-spain:401882813",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Deportivo"
-              },
-              {
-                "gameKey": "soccer-spain:401882817",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Villarreal"
-              },
-              {
-                "gameKey": "soccer-spain:401882831",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Racing Santander"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261214&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nba:401910104",
       "gameId": "401910104",
@@ -1281,6 +897,83 @@
       }
     },
     {
+      "gameKey": "nhl:401892931",
+      "gameId": "401892931",
+      "kickoff": "2026-12-16T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "52a50a0825c26a33e011",
+      "reviewedAt": "2026-12-14T20:38:54.639Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "None",
+        "what": "Baseline win probability for Boston Bruins is 0.496, slightly below 0.5. Defensive sensitivity shows the Panthers allow 2.375 goals per game versus the Bruins’ 4.0, indicating a stronger defensive performance by the Panthers.",
+        "where": "Panthers’ attack (3.5 GPG) faces Bruins’ defense (4.0 GPG) – a 0.5 goal disadvantage. Bruins’ attack (3.25 GPG) faces Panthers’ defense (2.375 GPG) – a 0.875 goal advantage.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Panthers’ higher scoring average and lower goals allowed suggest they may exploit Bruins’ defensive weakness, while Bruins’ lower scoring and higher goals allowed may limit their offensive impact.",
+        "risks": "Injury, lineup, and matchup details are unverified; source is a single ESPN scoreboard not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source verification, advanced statistics such as shot totals or special teams data."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892931",
+        "gameKey": "nhl:401892931",
+        "kickoff": "2026-12-16T00:00:00.000Z",
+        "away": {
+          "id": "26",
+          "name": "Florida Panthers"
+        },
+        "home": {
+          "id": "1",
+          "name": "Boston Bruins"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-13T00:00Z",
+          "homeLatest": "2026-12-13T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.5,
+          "homeScored": 3.25,
+          "awayAllowed": 2.375,
+          "homeAllowed": 4
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-12T02:23:34.499493+00:00",
+          "homeWinBaseline": 0.4961720219962129,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nfl:401873124",
       "gameId": "401873124",
       "kickoff": "2026-12-18T01:15:00.000Z",
@@ -1377,6 +1070,395 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261217&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892926",
+      "gameId": "401892926",
+      "kickoff": "2026-12-14T19:00:00.000Z",
+      "sport": "nhl",
+      "hash": "f974d969bdfb030fa831",
+      "reviewedAt": "2026-12-13T05:51:05.391Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Conditional advantage according to numerical model points to a balanced outcome projection between Buffalo Sabres and Ottawa Senators.",
+        "what": "The numerical baseline projects 3 goals for the away team and 3 goals for the home team, with defensive ratings indicating 2 for the away side and 3 for the home side.",
+        "where": "Buffalo Sabres average 3.375 goals scored and 3 goals allowed per game, while Ottawa Senators average 2.875 goals scored and 1.875 goals allowed per game based on the supplied sample.",
+        "when": "Game kickoff is scheduled for 2026-12-14T19:00:00.000Z with away and home samples based on 8 games each; quarter or half and possession timing are unavailable.",
+        "why": "The projection reflects the observed scoring history of Buffalo scoring 3.375 and allowing 3 against Ottawa allowing 1.875 and scoring 2.875.",
+        "risks": "Scoreboard data has one source only and does not establish calibrated win probabilities; goaltending, special teams, lines and injuries are unknown.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892926",
+        "gameKey": "nhl:401892926",
+        "kickoff": "2026-12-14T19:00:00.000Z",
+        "away": {
+          "id": "2",
+          "name": "Buffalo Sabres"
+        },
+        "home": {
+          "id": "14",
+          "name": "Ottawa Senators"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-13T00:00Z",
+          "homeLatest": "2026-12-13T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.375,
+          "homeScored": 2.875,
+          "awayAllowed": 3,
+          "homeAllowed": 1.875
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 2,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-11T02:22:17.540533+00:00",
+          "homeWinBaseline": 0.6172812328773272,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401874783",
+      "gameId": "401874783",
+      "kickoff": "2026-12-14T19:45:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "20ee07416f9137c35ed7",
+      "reviewedAt": "2026-12-13T12:17:38.989Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Juventus",
+        "what": "The numerical baseline projects a home score of 2 and an away score of 1, supported by a defensive projection of 2 for the home team and 1 for the away team.",
+        "where": "Juventus scores 1.67 goals per game and allows 1.33 goals per game, while Monza scores 1.5 goals per game and allows 2 goals per game.",
+        "when": "Kickoff is scheduled for 2026-12-14T19:45:00.000Z; half and possession timing are unavailable from the scoreboard source.",
+        "why": "Juventus holds an advantage based on higher scoring output and lower goals allowed compared to Monza's higher defensive concession rate of 2 goals per game across the sampled matches.",
+        "risks": "Scoreboard data is from a single source, and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401874783",
+        "gameKey": "soccer-italy:401874783",
+        "kickoff": "2026-12-14T19:45:00.000Z",
+        "away": {
+          "id": "4007",
+          "name": "Monza"
+        },
+        "home": {
+          "id": "111",
+          "name": "Juventus"
+        },
+        "sample": {
+          "away": 4,
+          "home": 6,
+          "awayLatest": "2026-12-05T14:00Z",
+          "homeLatest": "2026-12-06T17:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.5,
+          "homeScored": 1.6666666666666667,
+          "awayAllowed": 2,
+          "homeAllowed": 1.3333333333333333
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401879205",
+      "gameId": "401879205",
+      "kickoff": "2026-12-14T20:00:00.000Z",
+      "sport": "soccer-england",
+      "hash": "5629c7c85b9fc4ed2256",
+      "reviewedAt": "2026-12-13T15:26:37.351Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Tottenham Hotspur conditional advantage based on defensive metrics",
+        "what": "The numerical baseline projects an even 1-1 score with awayScore 1 and homeScore 1, while the defensive sensitivity projects equal defensive ratings of 1 for both teams.",
+        "where": "Tottenham Hotspur averages 1.333 goals scored and allows 0.5 goals per game against Hull City which averages 1.6 goals scored and allows 0.8 goals per game.",
+        "when": "Kickoff is scheduled for 2026-12-14T20:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Tottenham Hotspur has recorded 5 second-half goals for and 2 against across 6 games with 3 halftime leads and 0 leads lost, while Hull City lacks tracked halftime patterns.",
+        "risks": "Single source data limitations and potential variance in scoring history.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401879205",
+        "gameKey": "soccer-england:401879205",
+        "kickoff": "2026-12-14T20:00:00.000Z",
+        "away": {
+          "id": "367",
+          "name": "Tottenham Hotspur"
+        },
+        "home": {
+          "id": "306",
+          "name": "Hull City"
+        },
+        "sample": {
+          "away": 6,
+          "home": 5,
+          "awayLatest": "2026-12-06T16:30Z",
+          "homeLatest": "2026-12-05T15:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.3333333333333333,
+          "homeScored": 1.6,
+          "awayAllowed": 0.5,
+          "homeAllowed": 0.8
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "367",
+            "games": 6,
+            "halftimeLeads": 3,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 5,
+            "secondHalfGoalsAgainst": 2,
+            "secondHalfGoalDiff": 0.5,
+            "examples": [
+              {
+                "gameKey": "soccer-england:401879209",
+                "halfMargin": 1,
+                "finalMargin": 0,
+                "opponent": "Arsenal"
+              },
+              {
+                "gameKey": "soccer-england:401878749",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Fulham"
+              },
+              {
+                "gameKey": "soccer-england:401879224",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "Sunderland"
+              },
+              {
+                "gameKey": "soccer-england:401878754",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "Ipswich Town"
+              },
+              {
+                "gameKey": "soccer-england:401878758",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Leeds United"
+              }
+            ],
+            "qualified": true
+          },
+          "home": null,
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261214&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882772",
+      "gameId": "401882772",
+      "kickoff": "2026-12-14T20:00:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "d07929ea346609911938",
+      "reviewedAt": "2026-12-12T18:10:57.778Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Espanyol conditional advantage based on numerical model",
+        "what": "The numerical baseline projects an away score of 1 and a home score of 2, with defensive projections of 1 for away and 2 for home.",
+        "where": "Espanyol averages 0.8333 goals scored per game and allows 0.6667 goals per game over 6 matches, while Celta Vigo averages 1.25 goals scored per game and allows 2.25 goals per game over 4 matches.",
+        "when": "Kickoff is scheduled for 2026-12-14T20:00:00.000Z; quarter/half and possession timing unavailable from scoreboard data.",
+        "why": "Espanyol's stronger defensive profile allowing 0.6667 goals per game supports the projected home advantage against Celta Vigo's higher goals allowed rate of 2.25 per game.",
+        "risks": "Scoreboard data is from a single source; small sample sizes of 4 for away and 6 for home; second-half scoring patterns for Espanyol show 3 goals for and 2 against across 5 games.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882772",
+        "gameKey": "soccer-spain:401882772",
+        "kickoff": "2026-12-14T20:00:00.000Z",
+        "away": {
+          "id": "85",
+          "name": "Celta Vigo"
+        },
+        "home": {
+          "id": "88",
+          "name": "Espanyol"
+        },
+        "sample": {
+          "away": 4,
+          "home": 6,
+          "awayLatest": "2026-12-05T20:00Z",
+          "homeLatest": "2026-12-04T20:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.25,
+          "homeScored": 0.8333333333333334,
+          "awayAllowed": 2.25,
+          "homeAllowed": 0.6666666666666666
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "88",
+            "games": 5,
+            "halftimeLeads": 0,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 3,
+            "secondHalfGoalsAgainst": 2,
+            "secondHalfGoalDiff": 0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-spain:401882792",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Getafe"
+              },
+              {
+                "gameKey": "soccer-spain:401882805",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Athletic Club"
+              },
+              {
+                "gameKey": "soccer-spain:401882813",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Deportivo"
+              },
+              {
+                "gameKey": "soccer-spain:401882817",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Villarreal"
+              },
+              {
+                "gameKey": "soccer-spain:401882831",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Racing Santander"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261214&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8659,169 +8741,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261212&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-france:401876370",
-      "gameId": "401876370",
-      "kickoff": "2026-12-12T16:15:00.000Z",
-      "sport": "soccer-france",
-      "hash": "1722bb1ecab821b71e4c",
-      "reviewedAt": "2026-12-09T02:30:10.021Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Paris Saint-Germain conditional advantage based on numerical model",
-        "what": "Numerical baseline projects 2 goals for Paris Saint-Germain and 1 goal for Paris FC, with defensive ratings of 1 for both sides.",
-        "where": "Paris Saint-Germain scores 2.5 goals per game against Paris FC allowing 1.0 goal per game; Paris FC scores 1.857 goals per game against Paris Saint-Germain allowing 0.5 goals per game.",
-        "when": "Kickoff scheduled for 2026-12-12T16:15:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Paris Saint-Germain holds 4 halftime leads in 5 games with 0 leads lost and 6 second-half goals scored against 0 allowed, while Paris FC has 1 halftime lead and 1 deficit in 5 games with 6 second-half goals scored and 1 allowed.",
-        "risks": "Single source data limitations and lack of independent verification.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-france",
-        "gameId": "401876370",
-        "gameKey": "soccer-france:401876370",
-        "kickoff": "2026-12-12T16:15:00.000Z",
-        "away": {
-          "id": "6851",
-          "name": "Paris FC"
-        },
-        "home": {
-          "id": "160",
-          "name": "Paris Saint-Germain"
-        },
-        "sample": {
-          "away": 7,
-          "home": 6,
-          "awayLatest": "2026-12-05T19:45Z",
-          "homeLatest": "2026-12-04T19:45Z"
-        },
-        "matchup": {
-          "awayScored": 1.8571428571428572,
-          "homeScored": 2.5,
-          "awayAllowed": 1,
-          "homeAllowed": 0.5
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 2,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "6851",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 6,
-            "secondHalfGoalsAgainst": 1,
-            "secondHalfGoalDiff": 1,
-            "examples": [
-              {
-                "gameKey": "soccer-france:401876381",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Le Mans"
-              },
-              {
-                "gameKey": "soccer-france:401876392",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Brest"
-              },
-              {
-                "gameKey": "soccer-france:401876397",
-                "halfMargin": 0,
-                "finalMargin": 4,
-                "opponent": "Angers"
-              },
-              {
-                "gameKey": "soccer-france:401876411",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "AJ Auxerre"
-              },
-              {
-                "gameKey": "soccer-france:401876415",
-                "halfMargin": 2,
-                "finalMargin": 2,
-                "opponent": "AS Monaco"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "160",
-            "games": 5,
-            "halftimeLeads": 4,
-            "leadsLost": 0,
-            "halftimeDeficits": 0,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 6,
-            "secondHalfGoalsAgainst": 0,
-            "secondHalfGoalDiff": 1.2,
-            "examples": [
-              {
-                "gameKey": "soccer-france:401876378",
-                "halfMargin": 2,
-                "finalMargin": 2,
-                "opponent": "Toulouse"
-              },
-              {
-                "gameKey": "soccer-france:401876387",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Lorient"
-              },
-              {
-                "gameKey": "soccer-france:401876407",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Troyes"
-              },
-              {
-                "gameKey": "soccer-france:401876421",
-                "halfMargin": 1,
-                "finalMargin": 4,
-                "opponent": "Le Havre AC"
-              },
-              {
-                "gameKey": "soccer-france:401876422",
-                "halfMargin": 0,
-                "finalMargin": 2,
-                "opponent": "Lyon"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20261212&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
