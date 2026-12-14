@@ -16,6 +16,28 @@ function verifyTrace(field,group,boards,results,now){
  if(!old||!effect(old[field],old.context?.projectedMean))return false;
  return next.legs.some(p=>{const a=OFF[field]?p.offensiveAdaptive:p.defensiveAdaptive,e=a?.evidence?.[field];return String(p.playerId)===String(n.playerId)&&p.metric===t.metric&&effect(p[field],p.context?.projectedMean)&&finite(n.weight)&&n.weight!==1&&a?.weights?.[field]===n.weight&&p[field].weight===n.weight&&e?.feedbackBoardId===b.id&&String(e.feedbackGameId)===String(b.gameId)&&e.feedbackObservedAt===t.observedAt&&stamp(e.generatedAt)>=stamp(t.observedAt)&&stamp(e.generatedAt)<=stamp(next.capturedAt)&&p.context.projectedMean===n.projectedMean;});
 }
+// Recover verified historical feedback links directly from immutable archives.
+// A rolling report's newest settlement must not erase an earlier proven link.
+// This verifies application, not accuracy improvement or the optimal weight.
+function historicalFeedback(field,boards,results,now){
+ const unique=rows=>{const map=new Map(),bad=new Set();for(const row of rows||[]){if(!row?.id)continue;if(map.has(row.id)&&JSON.stringify(map.get(row.id))!==JSON.stringify(row))bad.add(row.id);else map.set(row.id,row);}for(const id of bad)map.delete(id);return map;};
+ const byBoard=unique(boards.filter(b=>validBoard(b,now))),byResult=unique(results);
+ for(const next of byBoard.values())for(const p of next.legs){
+  const a=OFF[field]?p.offensiveAdaptive:p.defensiveAdaptive,e=a?.evidence?.[field],weight=a?.weights?.[field];
+  if(!effect(p[field],p.context?.projectedMean)||!finite(weight)||weight===1||p[field].weight!==weight||!e?.feedbackBoardId||!e.feedbackObservedAt)continue;
+  const b=byBoard.get(e.feedbackBoardId),r=byResult.get(e.feedbackBoardId);
+  if(!b||!r||!!b.researchOnly!==!!next.researchOnly||String(b.gameId)!==String(e.feedbackGameId)||String(b.gameId)===String(next.gameId))continue;
+  for(const old of b.legs){
+   if(old.metric!==p.metric||!effect(old[field],old.context?.projectedMean))continue;
+   const matches=(r.legs||[]).filter(z=>z.key===old.key);if(matches.length!==1)continue;
+   const z=matches[0],observedAt=z.observedAt||r.observedAt;
+   if(observedAt!==e.feedbackObservedAt)continue;
+   const trace={feedback:{latest:{boardId:b.id,gameId:String(b.gameId),resultId:r.id,observedAt,playerId:old.playerId,metric:old.metric,actual:z.actual}},nextForecast:{boardId:next.id,gameId:String(next.gameId),playerId:p.playerId,weight,projectedMean:p.context.projectedMean}};
+   if(verifyTrace(field,trace,[b,next],[r],now))return trace;
+  }
+ }
+ return null;
+}
 // Shared canonical team record gate for archive audit and player consumers.
 function canonicalTeamRecord(p){
  const a=p?.sides?.find(s=>s.side==='away'),h=p?.sides?.find(s=>s.side==='home'),q=p?.scoreIntegrity?.hybrid,o=p?.nflIntelligence?.outcome;
@@ -67,7 +89,8 @@ function inspect({reports={},boards=[],results=[],snapshot={},teamPredictions=[]
  for(const [field,name] of Object.entries({...OFF,...DEF})){
   const r=reports[field],groups=Object.values(r?.groups||{}),eligible=groups.reduce((s,g)=>s+(g.eligible||0),0),graded=groups.reduce((s,g)=>s+(g.graded||0),0);
   const captured=pre.flatMap(b=>b.legs.map(p=>({b,p}))).filter(({p})=>effect(p[field],p.context?.projectedMean));
-  factors[field]={audit:name+'-audit.json',reportAvailable:!!r,reportApplied:r?.activeEvidenceApplied===true,eligible,graded,effectiveArchivedLegs:captured.length,effectiveArchivedGames:new Set(captured.map(x=>String(x.b.gameId))).size,verifiedLaterFeedback:groups.some(g=>verifyTrace(field,g,pre,results,now))};
+  const latestVerified=groups.some(g=>verifyTrace(field,g,pre,results,now)),historical=latestVerified?null:historicalFeedback(field,pre,results,now);
+  factors[field]={audit:name+'-audit.json',reportAvailable:!!r,reportApplied:r?.activeEvidenceApplied===true,eligible,graded,effectiveArchivedLegs:captured.length,effectiveArchivedGames:new Set(captured.map(x=>String(x.b.gameId))).size,verifiedLaterFeedback:latestVerified||!!historical,feedbackVerification:latestVerified?'current-report':historical?'historical-archive':'not-verified',...(historical?{historicalFeedbackTrace:historical}:{})};
  }
  const overlap={};for(const [family,fields] of Object.entries(OVERLAP)){let sameLegs=0,maxMarginalSum=0;for(const b of pre)for(const p of b.legs){const active=fields.filter(f=>effect(p[f],p.context?.projectedMean));if(active.length<2)continue;sameLegs++;const base=Math.abs(p.context.projectedMean);if(base>0)maxMarginalSum=Math.max(maxMarginalSum,active.reduce((s,f)=>s+Math.abs(p[f].combinedMean-p[f].withoutMean)/base,0));}overlap[family]={sameLegs,maxMarginalSum,interpretation:'co-occurrence screening only; not an independent causal effect or proof of duplicate evidence'};}
  const teams=[...new Set(Object.values(snapshot.games||{}).flatMap(g=>[g.awayId,g.homeId]).filter(Boolean).map(String))].sort((a,b)=>Number(a)-Number(b)),expected=Array.from({length:30},(_,i)=>String(i+1)).concat(['33','34']);
@@ -78,4 +101,4 @@ function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,'utf8'))
 function scan(kind){const d=path.join(ROOT,kind,'nfl');if(!fs.existsSync(d))return [];return fs.readdirSync(d).filter(x=>x.endsWith('.json')).flatMap(x=>read(path.join(d,x),[]));}
 function main(){const board=require('./matchup-board.cjs'),now=Date.now();for(const [map,off] of [[OFF,true],[DEF,false]])assert.deepEqual(Object.keys(board.tacticalWeightSnapshot({},'recYds',false,now,off).weights).sort(),Object.keys(map).sort(),'factor inventory drift');const reports=Object.fromEntries(Object.entries({...OFF,...DEF}).map(([f,n])=>[f,read(path.join(ROOT,n+'-audit.json'),null)]));const r=inspect({reports,boards:[...scan('predictions'),...scan('research-predictions')],results:[...scan('results'),...scan('research-results')],snapshot:read(path.join(ROOT,'nfl-tactical-current.json'),{}),teamPredictions:(()=>{const dir=path.join(ROOT,'..','pick-audit','predictions','nfl');return fs.existsSync(dir)?fs.readdirSync(dir).filter(x=>x.endsWith('.json')).flatMap(x=>read(path.join(dir,x),[])):[]})(),now});fs.writeFileSync(path.join(ROOT,'unified-nfl-integration-audit.json'),JSON.stringify(r,null,2)+'\n');console.log(JSON.stringify({unifiedNflIntegration:r.summary,teamCoverage:r.teamCoverage}));}
 if(require.main===module)main();
-module.exports={inspect,effect,verifyTrace,teamPath,canonicalTeamRecord,OFF,DEF};
+module.exports={inspect,effect,verifyTrace,historicalFeedback,teamPath,canonicalTeamRecord,OFF,DEF};
