@@ -23,3 +23,10 @@ test('browser and background soccer forecast load the same risk engine; tennis p
  const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8'),html=read('index.html'),runner=read('scripts/daily-winners.cjs'),tennis=read('scripts/tennis-research.cjs');
  assert.match(html,/soccer-draw-risk\.js/);assert.match(html,/CurrentscySoccerDrawRisk\?\.apply\(incumbent/);assert.match(runner,/require\('\.\.\/ai-core\/soccer-draw-risk\.js'\)/);assert.match(tennis,/Integrated\.apply\(base,u,integratedPolicy,at\)/);assert.match(tennis,/write\('integrated-learning\.json'/);
 });
+
+test('NCAA empty FBS response uses bounded Saturday fallback and verified completed fixtures',async()=>{
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),start=html.indexOf('async function trendFetchHistory('),end=html.indexOf('function trendLoadTeams(',start),load=new Function(html.slice(start,end)+';return trendFetchHistory')();
+ const clock=Date.parse('2026-12-13T20:00Z');let fallback=0;
+ const fetcher=async url=>{const u=new URL(url),d=u.searchParams.get('dates');if(u.searchParams.has('groups'))return {ok:true,json:async()=>({events:[]})};fallback++;const at=d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8)+'T18:00:00Z';return {ok:true,json:async()=>({events:[{id:d,date:at,status:{type:{completed:true,name:'STATUS_FINAL'}},competitions:[{competitors:[{team:{id:'a',displayName:'A'},homeAway:'away',score:'21'},{team:{id:'h',displayName:'H'},homeAway:'home',score:'14'}]}]}]})}};
+ const q=await load('ncaa','football/college-football',clock,fetcher);assert.ok(q.records.get('a').length>=5);assert.ok(fallback<=18);assert.ok(q.records.get('a').every(x=>x.scored===21&&x.allowed===14));
+});
