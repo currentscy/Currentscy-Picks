@@ -18,3 +18,15 @@ test('canonical NCAA forecast recovers empty grouped Saturdays, rejects invalid 
  await build('ncaa',[{id:'fixture',date:new Date(now+3*86400000).toISOString(),competitors:cs}]);
  assert.ok(cache.ncaa.fixture);assert.equal(cache.ncaa.fixture.historySample,5);assert.equal(cache.ncaa.fixture.comparison.awayScored,28);assert.equal(cache.ncaa.fixture.comparison.homeScored,14);assert.ok(calls.filter(u=>!u.searchParams.has('groups')).length<=6);
 });
+
+test('canonical NCAA forecast supplements deficient teams with verified team schedule finals',async()=>{
+ const fs=require('node:fs'),path=require('node:path'),html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),start=html.indexOf('async function buildForecasts(id'),end=html.indexOf('/* V3.6.27:',start);
+ const now=Date.now(),day=Math.floor(now/86400000)*86400000,cache={},calls=[];
+ const win={CurrentscyWeeklyPicks:{pacificDate:()=>day},CurrentscyNCAADaily:{future:g=>Date.parse(g.date)>now}};
+ const cs=[{homeAway:'away',team:{id:'a',displayName:'Away'}},{homeAway:'home',team:{id:'h',displayName:'Home'}}];
+ const events=Array.from({length:5},(_,i)=>{const date=new Date(now-(i+1)*7*86400000).toISOString();return {id:'final'+i,date,competitions:[{date,status:{type:{completed:true,name:'STATUS_FINAL'}},competitors:cs.map((c,j)=>({...c,score:{value:j?14:28}}))}]}});
+ const fetcher=async url=>{calls.push(url);return {ok:true,json:async()=>({events:url.includes('/teams/')?[...events,{...events[0],id:'future',date:new Date(now+86400000).toISOString(),competitions:[{...events[0].competitions[0],date:new Date(now+86400000).toISOString()}]}]:[]})}};
+ const build=new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','pacificDay','fetch',html.slice(start,end)+';return buildForecasts')(win,{ncaa:'football/college-football'},cache,()=>false,()=>{},()=>{},()=>day,fetcher);
+ await build('ncaa',[{id:'fixture',date:new Date(now+3*86400000).toISOString(),competitors:cs}]);
+ assert.ok(cache.ncaa.fixture);assert.equal(cache.ncaa.fixture.historySample,5);assert.equal(cache.ncaa.fixture.comparison.awayScored,28);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.recovered,5);assert.equal(win.CURRENTSCY_NCAA_HISTORY_HEALTH.requested,2);assert.equal(calls.filter(u=>u.includes('/teams/')).length,2);
+});
