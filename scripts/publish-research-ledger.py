@@ -182,7 +182,7 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
  if not relative.endswith(".json"):return incoming,"replace-non-json"
  try: ours=json.loads(incoming);theirs=json.loads(remote)
  except (ValueError,UnicodeDecodeError):return incoming,"replace-unparsed"
- if relative in ('tennis/surface-shadow.json','tennis/serve-return-shadow.json','tennis/format-shadow.json') and isinstance(ours,dict) and isinstance(theirs,dict):
+ if relative in ('tennis/surface-shadow.json','tennis/serve-return-shadow.json','tennis/format-shadow.json','tennis/integrated-learning.json') and isinstance(ours,dict) and isinstance(theirs,dict):
   latest=theirs if latest_time(theirs) and (not latest_time(ours) or latest_time(theirs)>latest_time(ours)) else ours
   captures=merge_immutable(theirs.get('captures',[]),ours.get('captures',[]),('matchId',))
   return (json.dumps({**latest,'captures':captures},separators=(',',':'),ensure_ascii=False)+'\n').encode(),'merged-tennis-surface-shadow'
