@@ -31,6 +31,19 @@ on:
       - 'scripts/defender-matchups.cjs'
       - 'scripts/defender-matchups.test.cjs'
       - 'scripts/postgame-learning.cjs'
+      - 'scripts/nfl-hybrid-feedback.cjs'
+      - 'scripts/nfl-production-learning.cjs'
+      - 'ai-core/nfl-production-learning.js'
+      - 'ai-core/nfl-replacement-impact.js'
+      - 'nfl-matchup-intelligence.js'
+      - 'nfl-game-learning.js'
+      - 'nfl-winner-evidence.js'
+      - 'scripts/nfl-hybrid-feedback.test.cjs'
+      - 'scripts/nfl-production-learning.test.cjs'
+      - 'scripts/nfl-replacement-impact.test.cjs'
+      - 'nfl-situational.test.cjs'
+      - 'nfl-game-learning.test.cjs'
+      - 'scripts/nfl-winner-evidence.test.cjs'
       - '.github/workflows/matchup-board.yml'
   schedule:
     - cron: '27 * * * *'
@@ -52,6 +65,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/nfl-tactical-refresh.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/player-probability-calibration.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - name: NFL score, replacement, situational and learning regression gate
+        run: node --test scripts/nfl-hybrid-feedback.test.cjs scripts/nfl-production-learning.test.cjs scripts/nfl-replacement-impact.test.cjs nfl-situational.test.cjs nfl-game-learning.test.cjs scripts/nfl-winner-evidence.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py'
       - name: Refresh verified NFL research evidence
