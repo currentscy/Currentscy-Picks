@@ -47,3 +47,13 @@ test('future-dated settlement revisions cannot certify live adaptive feedback',(
  assert.equal(compactForecast({...forecast,awayScore:21}).scoreIntegrity,undefined);
  assert.equal(compactForecast({...forecast,nflIntelligence:{}}).scoreIntegrity,undefined);
  });
+
+test('weekly winner lineage requires a separate no-later matching game forecast',()=>{
+ const p={id:'team',scope:'nfl',kind:'matchup',gameId:'old',capturedAt:base.capturedAt,kickoff:base.kickoff,sides:[{side:'away',id:'1'},{side:'home',id:'2'}],winnerId:'2',projected:{'1':20,'2':24},scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24}}},nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',modelWin:.6,outcome:{away:.4,home:.6}}};
+ const top={...p,id:'top',kind:'top'};
+ assert.deepEqual(A.teamPath([p,top],[],now).weekly,{verified:1,unmatched:0,invalid:0});
+ assert.equal(A.teamPath([top],[],now).weekly.unmatched,1);
+ assert.equal(A.teamPath([{...p,capturedAt:'2026-12-06T16:01:00.000Z'},top],[],now).weekly.unmatched,1);
+ assert.equal(A.teamPath([p,{...top,winnerId:'1'}],[],now).weekly.invalid,1);
+ assert.equal(A.teamPath([p,{...top,projected:{'1':21,'2':24},scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:21,home:24}}}}],[],now).weekly.unmatched,1);
+});
