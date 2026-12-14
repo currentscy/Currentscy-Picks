@@ -65,3 +65,29 @@ test('rollback cannot reuse pre-rollback training samples',()=>{
  const p=forecast(),r={forecastId:p.forecastId,matchId:p.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:'a',observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'},old={profile:'atp',state:'rolled_back',rolledBackAt:new Date(now-day).toISOString()};
  assert.deepEqual(F.report([p],[r],{adapter:F.VERSION,profiles:{atp:old}},now).profiles.atp,old);
 });
+
+test('unified tennis competition retains baseline until independent common-fixture holdout passes',()=>{
+ const C=require('./tennis-model-competition.js'),at=now,make=(i,t=at)=>{const p=forecast(i),target={...p.target,stamp:t+day,names:['Alpha Player','Beta Player'],tier:'WTA 125'};return {...p,target,asOf:new Date(t).toISOString(),winner:0,score:.2}},p=make(0),q={...p,version:T.VERSION+'+format-test',forecastId:p.matchId+'|format-test',winner:1,score:-.3},alt={format:{model:q,signature:q.version+'|standard'}};
+ const baseline=C.select(p,alt,null,at),profile=baseline.modelCompetition.profile;
+ assert.equal(baseline.winner,0);assert.equal(baseline.modelCompetition.chosen,'baseline');
+ const row=(i,t,actual)=>({id:'fixture-'+i,profile,scope:baseline.modelCompetition.scope,at:t,stamp:t+1000,settled:t+2000,actual,picks:{baseline:0,format:1}});
+ const train=Array.from({length:100},(_,i)=>row(i,at-(101-i)*day,1)),first=C.report(train,null,at);
+ assert.equal(first.profiles[profile].state,'holdout');assert.equal(C.select(p,alt,first,at).winner,0);
+ const hold=Array.from({length:50},(_,i)=>row(100+i,at+(i+1)*day,1)),activated=at+51*day,next=C.report([...train,...hold],first,activated);
+ assert.equal(next.profiles[profile].state,'active');assert.equal(next.profiles[profile].champion,'format');
+ const fresh=make(1,activated+1000),candidate={...fresh,version:q.version,forecastId:fresh.matchId+'|format-test',winner:1,score:-.3},selected=C.select(fresh,{format:{model:candidate,signature:alt.format.signature}},next,activated+1000);
+ assert.equal(selected.winner,1);assert.equal(selected.modelCompetition.chosen,'format');
+ const monitor=Array.from({length:50},(_,i)=>row(200+i,activated+(i+1)*day,0)),rolled=C.report([...train,...hold,...monitor],next,activated+51*day);
+ assert.equal(rolled.profiles[profile].state,'rolled_back');assert.equal(selected.winner,1);
+ const later=make(2,activated+52*day);assert.equal(C.select(later,{format:{model:{...later,version:q.version,winner:1,score:-.3},signature:alt.format.signature}},rolled,activated+52*day).winner,0);
+ assert.equal(C.report([{...train[0],profile:'different'}],null,at).profiles.different.state,'collecting');
+ const tampered=train.map((x,i)=>i===0?{...x,actual:0}:x);assert.equal(C.report([...tampered,...hold],next,activated).profiles[profile].state,'quarantined');
+});
+test('unified competition uses only verified original pre-match settlements and isolates tournament context',()=>{
+ const C=require('./tennis-model-competition.js'),p0=forecast(),at=Date.parse(p0.asOf),p={...p0,target:{...p0.target,names:['Alpha Player','Beta Player']},score:.2,winner:0},q={...p,version:T.VERSION+'+format-test',winner:1,score:-.3},selected=C.select(p,{format:{model:q,signature:q.version}},null,at);
+ const o={forecastId:selected.forecastId,matchId:selected.matchId,stamp:p.target.stamp,ids:p.target.ids,actualWinner:p.target.ids[1],observedAt:new Date(p.target.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ assert.equal(C.rows([selected],[o],now).length,1);assert.equal(C.rows([selected],[o],now)[0].actual,1);
+ assert.equal(C.rows([selected],[o,{...o,actualWinner:p.target.ids[0]}],now).length,0);
+ assert.equal(C.rows([selected],[{...o,source:'unverified'}],now).length,0);
+ assert.notEqual(C.context(p.target),C.context({...p.target,tier:'Challenger 75'}));
+});
