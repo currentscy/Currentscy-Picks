@@ -1317,9 +1317,10 @@ async function trendFetchHistory(id,path,now=Date.now(),fetcher=fetch,targets=[]
   const end=base-offset*86400000,start=end-(step-1)*86400000;
   const dates=code(start)+(step>1?'-'+code(end):'');
   try{
-   const r=await fetcher('https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+dates+'&limit=500'+(id==='ncaa'?'&groups=80':id==='ncaab'?'&groups=50':''),{signal:AbortSignal.timeout(12000)});
-   if(!r.ok)throw Error('HTTP '+r.status);
-   const j=await r.json();if(!Array.isArray(j.events))throw Error('Missing event list');successfulRequests++;
+   const url='https://site.api.espn.com/apis/site/v2/sports/'+path+'/scoreboard?dates='+dates+'&limit=500',get=async suffix=>{const r=await fetcher(url+suffix,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);const j=await r.json();if(!Array.isArray(j.events))throw Error('Missing event list');successfulRequests++;return j};
+   let j=await get(id==='ncaa'?'&groups=80':id==='ncaab'?'&groups=50':'');
+   // Probe the unfiltered college scoreboard only on recent Saturdays when the FBS group returns no events. Keep the fallback bounded.
+   if(id==='ncaa'&&j.events.length===0&&offset<126&&new Date(end).getUTCDay()===6){try{const alt=await get('');if(alt.events.length)j=alt}catch(_){failedDays++}}
    for(const e of j.events){
     const at=Date.parse(e.date),cs=e.competitions?.[0]?.competitors||[];
     if(!e.id||seen.has(String(e.id))||e.status?.type?.completed!==true||!Number.isFinite(at)||at>=now||cs.length!==2||cs.some(c=>!c.team?.id||!Number.isFinite(readScore(c.score))||readScore(c.score)<0))continue;
