@@ -44,6 +44,7 @@ function report(input,now=Date.now()){
  return {version:'tennis-parity-audit-v1',generatedAt:new Date(now).toISOString(),model:h.model||null,
   sourceTimes:{health:h.observedAt||null,evaluation:e.observedAt||null,daily:d.generatedAt||null,atp:input.histories?.atp?.observedAt||null,wta:input.histories?.wta?.observedAt||null},
   tours,crossTourVerifiedIdOverlap:cross,calendarCompletenessVerified:false,
+  retention:{historyRows:Object.fromEntries(['atp','wta'].map(t=>[t,input.histories?.[t]?.rows?.length??null])),supplementRows:Object.fromEntries(['atp','wta'].map(t=>[t,input.supplements?.[t]?.rows?.length??null])),transientResearch:input.working||null},
   live:{archivedForecasts:h.forecastCount??null,archivedOutcomes:h.outcomeCount??null,gradedCurrent:e.overall?.n??null,currentHits:e.overall?.correct??null,
    daily:Object.fromEntries(['atp','wta'].map(t=>[t,d.tours?.[t]?{discovered:d.tours[t].discovered,graded:d.tours[t].graded,finalWithoutPrediction:d.tours[t].finalWithoutPrediction,finalWithStats:d.tours[t].finalWithStats}:null])),
    discoveryPairs:d.discoveryCoverage?.distinctExactNamePairs??null,discoveryEligible:d.discoveryCoverage?.modelEligiblePairs??null},
@@ -53,7 +54,7 @@ function report(input,now=Date.now()){
   limitations:['Observed normalized singles only, not independently verified calendar completeness.','Counts from persisted history may differ from transient enriched model inputs.','Tour verification is provider evidence, not independent athlete identity proof.','Daily discovery name-pair counts are not verified match identities.','No forecast accuracy claim from ungraded or retrospective data.']};
 }
 function main(){
- const v=report({histories:{atp:read('history-atp.json'),wta:read('history-wta.json')},evaluation:read('evaluation.json'),daily:read('daily-coverage.json'),health:read('health.json'),serve:read('serve-return-shadow.json'),integrated:read('integrated-learning.json'),lower:read('lower-tour-shadow.json')});
+ const v=report({histories:{atp:read('history-atp.json'),wta:read('history-wta.json')},supplements:{atp:read('supplement-atp.json'),wta:read('supplement-wta.json')},working:read('working-evidence-summary.json'),evaluation:read('evaluation.json'),daily:read('daily-coverage.json'),health:read('health.json'),serve:read('serve-return-shadow.json'),integrated:read('integrated-learning.json'),lower:read('lower-tour-shadow.json')});
  fs.mkdirSync(ROOT,{recursive:true});fs.writeFileSync(path.join(ROOT,'parity-audit.json'),JSON.stringify(v)+'\n');console.log(JSON.stringify(v));
 }
 if(require.main===module)main();
