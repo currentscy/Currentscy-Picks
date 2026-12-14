@@ -41,4 +41,12 @@ class TestSDV(unittest.TestCase):
   self.assertEqual(z["1"]["teams"]["2"]["scoreStates"],{})
   self.assertFalse(M.compile_games([{**s[0],"status_type_completed":False}],p,2026,now)[0])
   self.assertFalse(M.compile_games(s,[{**x,"penalty_no_play":True} for x in p],2026,now)[0])
+  old=[{**s[0],"game_date":"2026-09-01T18:00:00Z"}]
+  full,_=M.compile_games(old,p,2026,now)
+  self.assertIn("1",full)
+  cal,stats=M.season_schedule(old+[dict(old[0],game_id=2,game_date="2026-12-20T18:00:00Z",status_type_completed=False,status_type_name="STATUS_SCHEDULED",away_score=None,home_score=None)],2026,now,full)
+  self.assertEqual(cal["1"]["state"],"final")
+  self.assertTrue(cal["1"]["playEvidence"])
+  self.assertEqual(cal["2"]["state"],"scheduled")
+  self.assertEqual(M.season_schedule(old+[dict(old[0],away_score=21)],2026,now,full)[1]["conflictingGameIds"],["1"])
 if __name__=="__main__":unittest.main()
