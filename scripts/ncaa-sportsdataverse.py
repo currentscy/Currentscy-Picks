@@ -40,7 +40,7 @@ def download(tag,name,cols,tmp,optional=()):
     selected=cols+[x for x in optional if x in names and x not in cols]
     return pf.read(columns=selected).to_pylist(),{"url":url,"bytes":n,"rows":pf.metadata.num_rows,"columns":selected}
 def compile_games(schedules,plays,season,now,participants=(),rosters=()):
-    cutoff=now-dt.timedelta(days=56); games={}; bad=set()
+    cutoff=dt.datetime(season,7,1,tzinfo=UTC); games={}; bad=set()
     for r in schedules:
         g,a,h=map(ident,(r.get("game_id"),r.get("away_id"),r.get("home_id")))
         k=stamp(r.get("game_date")); scores=[r.get("away_score"),r.get("home_score")]
@@ -135,6 +135,33 @@ def compile_games(schedules,plays,season,now,participants=(),rosters=()):
             for k in ("epa","passEpa","rushEpa"): x[k]=round(x[k],4)
         out[g]={**game,"teams":dict(t)}
     return out,{"scheduleFinals":len(games),"qualifiedGames":len(out),"playRows":len(plays),"conflictingPlays":len(conflict),"participantRows":len(participants),"rosterRows":len(rosters),"attributedPlayers":sum(len(x["players"]) for g in out.values() for x in g["teams"].values())}
+def season_schedule(schedules,season,now,qualified):
+    """Compact season calendar, independent of play-by-play availability."""
+    start=dt.datetime(season,7,1,tzinfo=UTC); end=dt.datetime(season+1,7,1,tzinfo=UTC)
+    games={}; conflicts=set(); invalid=0
+    for r in schedules:
+        if r.get("season")!=season:continue
+        g,a,h=map(ident,(r.get("game_id"),r.get("away_id"),r.get("home_id")))
+        k=stamp(r.get("game_date"))
+        if not g or not a or not h or a==h or not k or not start<=k<end:
+            invalid+=1;continue
+        status=str(r.get("status_type_name") or "").upper()
+        scores=[r.get("away_score"),r.get("home_score")]
+        final=(r.get("status_type_completed") is True and status.startswith("STATUS_FINAL")
+               and k<now and all(type(x) is int and x>=0 for x in scores) and scores[0]!=scores[1])
+        state=("final" if final else "cancelled" if "CANCEL" in status else
+               "postponed" if "POSTPON" in status else "scheduled" if k>=now and r.get("status_type_completed") is False else "unresolved")
+        q=qualified.get(g)
+        match=bool(final and q and q["awayId"]==a and q["homeId"]==h and stamp(q["kickoff"])==k and q["scores"]==scores)
+        value={"awayId":a,"homeId":h,"kickoff":k.isoformat(),"state":state,"status":status,
+               "scores":scores if final else None,"playEvidence":match}
+        if match:
+            keys=("n","epa","success","passN","passEpa","rushN","rushEpa","sacks","thirdN","thirdSuccess")
+            value["teams"]={tid:{key:q["teams"][tid][key] for key in keys} for tid in (a,h)}
+        if g in games and games[g]!=value:conflicts.add(g)
+        games[g]=value
+    for g in conflicts:games.pop(g,None)
+    return games,{"invalidRows":invalid,"conflictingGameIds":sorted(conflicts),"scheduleGames":len(games)}
 def main():
     now=dt.datetime.now(UTC);year=now.year-(now.month<7);sources={}; errors={}
     dest=pathlib.Path(__file__).resolve().parent.parent/"research-ledger/ncaa/sportsdataverse.json"
@@ -149,6 +176,15 @@ def main():
         pp=load("participants","espn_cfb_play_participants","play_participants_{year}.parquet",["game_id","play_id","passer_player_id","rusher_player_id","receiver_player_id"])
         rr=load("rosters","espn_cfb_game_rosters","game_rosters_{year}.parquet",["game_id","team_id","athlete_id"],["position_abbreviation","position_abbr","position"])
         games,stats=compile_games(s,p,year,now,pp,rr)
+    calendar,calendar_stats=season_schedule(s,year,now,games)
+    season_out={"version":"ncaa-season-schedule-v1","season":year,"generatedAt":now.isoformat(),"credit":CREDIT,"errors":errors,"coverage":calendar_stats,"games":calendar}
+    season_dest=dest.with_name("season-schedule.json")
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    if calendar and "schedules" not in errors:season_dest.write_text(json.dumps(season_out,separators=(",",":"),allow_nan=False)+"\n")
+    # Preserve the existing rolling production input; the season archive is separate.
+    full_count=len(games)
+    games={gid:g for gid,g in games.items() if stamp(g["kickoff"])>=now-dt.timedelta(days=56)}
+    stats={**stats,"seasonQualifiedGames":full_count,"qualifiedGames":len(games),"scope":"rolling production; full-season compact evidence in season-schedule.json"}
     out={"version":VERSION,"generatedAt":dt.datetime.now(UTC).isoformat(),"season":year,"credit":CREDIT,"sources":sources,"errors":errors,"coverage":stats,"games":games}
     dest.parent.mkdir(parents=True,exist_ok=True)
     # On failed mandatory source retain an earlier snapshot; consumer enforces freshness.
