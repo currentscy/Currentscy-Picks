@@ -1,32 +1,32 @@
 {
   "schemaVersion": 1,
   "version": "V3.8.0",
-  "generatedAt": "2026-12-14T05:41:51.111Z",
+  "generatedAt": "2026-12-14T06:07:51.946Z",
   "model": "AI scenario-conditioned shadow candidate (no validated player-level features)",
   "sample": {
-    "totalScoredBaseline": 329,
-    "pairedWithPregameAI": 28,
+    "totalScoredBaseline": 330,
+    "pairedWithPregameAI": 29,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 329,
-      "brier": 0.239101,
-      "logLoss": 0.670616,
-      "accuracy": 0.5653
+      "n": 330,
+      "brier": 0.239065,
+      "logLoss": 0.670546,
+      "accuracy": 0.5667
     },
     "pairedBaseline": {
-      "n": 28,
-      "brier": 0.247377,
-      "logLoss": 0.68706,
-      "accuracy": 0.5
+      "n": 29,
+      "brier": 0.246682,
+      "logLoss": 0.685697,
+      "accuracy": 0.5172
     },
     "pairedCandidate": {
-      "n": 28,
-      "brier": 0.246099,
-      "logLoss": 0.684293,
-      "accuracy": 0.5357
+      "n": 29,
+      "brier": 0.2451,
+      "logLoss": 0.682328,
+      "accuracy": 0.5517
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -34,23 +34,23 @@
   "bySport": {
     "nba": {
       "baseline": {
-        "n": 143,
-        "brier": 0.234704,
-        "logLoss": 0.661122,
-        "accuracy": 0.5804
-      },
-      "pairedN": 12,
-      "pairedBaseline": {
-        "n": 12,
-        "brier": 0.228621,
-        "logLoss": 0.646983,
+        "n": 144,
+        "brier": 0.234652,
+        "logLoss": 0.661027,
         "accuracy": 0.5833
       },
+      "pairedN": 13,
+      "pairedBaseline": {
+        "n": 13,
+        "brier": 0.228511,
+        "logLoss": 0.647024,
+        "accuracy": 0.6154
+      },
       "pairedCandidate": {
-        "n": 12,
-        "brier": 0.226797,
-        "logLoss": 0.64288,
-        "accuracy": 0.6667
+        "n": 13,
+        "brier": 0.226054,
+        "logLoss": 0.641683,
+        "accuracy": 0.6923
       }
     },
     "nfl": {
@@ -89,7 +89,7 @@
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 0,
-    "noOutcome": 42,
+    "noOutcome": 41,
     "noReview": 301
   },
   "liveModelActivated": false,
