@@ -32,7 +32,7 @@ function teamPath(predictions,boards,now){
   if(q?.policy!=='nfl-hybrid-team-v1'||![q.combined?.away,q.combined?.home].every(v=>finite(v)&&v>=0)||q.combined.away!==p.projected?.[a]||q.combined.home!==p.projected?.[h]||q.combined.away===q.combined.home||(q.combined.away>q.combined.home?a:h)!==p.winnerId||Math.abs(o[q.combined.away>q.combined.home?'away':'home']-p.nflIntelligence.modelWin)>1e-9)continue;
   counts[p.kind]++;hybrid.push(p);
  }
- const verified=new Set(hybrid.map(p=>p.id)),links={legsWithContext:0,verifiedLegs:0,unverifiedLegs:0,verifiedBoards:0},upset={matchingSharedOutcome:0,unmatched:0};
+ const verified=new Set(hybrid.map(p=>p.id)),links={legsWithContext:0,verifiedLegs:0,unverifiedLegs:0,verifiedBoards:0},upset={matchingSharedOutcome:0,unmatched:0,verifiedScoreLineage:0,missingScoreLineage:0,invalidScoreLineage:0};
  for(const b of boards.filter(b=>validBoard(b,now))){let matched=false;
   for(const leg of b.legs){const x=leg.teamForecastContext;if(!x)continue;links.legsWithContext++;const p=byId.get(x.predictionId),s=p&&side(p);
    const ok=x.policy==='nfl-hybrid-team-v1'&&p&&verified.has(p.id)&&String(b.gameId)===String(p.gameId)&&String(x.gameId)===String(p.gameId)&&stamp(x.kickoff)===stamp(b.kickoff)&&stamp(p.kickoff)===stamp(b.kickoff)&&stamp(x.capturedAt)===stamp(p.capturedAt)&&stamp(p.capturedAt)<=stamp(b.capturedAt)&&String(x.awayId)===s[0]&&String(x.homeId)===s[1]&&String(b.awayId)===s[0]&&String(b.homeId)===s[1]&&x.awayScore===p.projected[s[0]]&&x.homeScore===p.projected[s[1]];
@@ -40,8 +40,10 @@ function teamPath(predictions,boards,now){
   }if(matched)links.verifiedBoards++;
  }
  for(const p of byId.values())if(!bad.has(p.id)&&p.kind==='upset'&&outcome(p)&&side(p)){
-  const o=outcome(p),ids=side(p),match=hybrid.some(q=>q.gameId===p.gameId&&stamp(q.kickoff)===stamp(p.kickoff)&&stamp(q.capturedAt)<=stamp(p.capturedAt)&&side(q).join('|')===ids.join('|')&&Math.abs(outcome(q).away-o.away)<1e-9&&Math.abs(outcome(q).home-o.home)<1e-9);
-  upset[match?'matchingSharedOutcome':'unmatched']++;
+  const o=outcome(p),ids=side(p),matches=hybrid.filter(q=>q.gameId===p.gameId&&stamp(q.kickoff)===stamp(p.kickoff)&&stamp(q.capturedAt)<=stamp(p.capturedAt)&&side(q).join('|')===ids.join('|')&&Math.abs(outcome(q).away-o.away)<1e-9&&Math.abs(outcome(q).home-o.home)<1e-9),trace=p.scoreIntegrity?.hybrid,selected=ids.indexOf(String(p.winnerId)),estimate=selected===0?o.away:o.home;
+  upset[matches.length?'matchingSharedOutcome':'unmatched']++;
+  if(!trace){upset.missingScoreLineage++;continue}
+  if(trace.policy==='nfl-hybrid-team-v1'&&selected>=0&&finite(p.modelEstimate)&&Math.abs(p.modelEstimate-estimate)<1e-9&&finite(p.rankScore)&&Math.abs(p.rankScore-estimate)<1e-9&&matches.some(q=>trace.combined?.away===q.projected[ids[0]]&&trace.combined?.home===q.projected[ids[1]]))upset.verifiedScoreLineage++;else upset.invalidScoreLineage++;
  }
  return {hybridRecords:counts,sharedTeamForecast:links,upset,conflictingRecordIds:bad.size,note:'Winner and upset selection have distinct objectives; player legs consume verified frozen team context when available. No synthetic parity or historical rewrite.'};
 }
