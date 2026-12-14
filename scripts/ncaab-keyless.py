@@ -56,7 +56,7 @@ def player_summary(data,day):
     out=defaultdict(dict)
     for (team,player),v in players.items():
         v.sort(key=lambda x:x[0],reverse=True);v=v[:10]
-        out[team][player]={"games":len(v),"through":v[0][0],"minutes":average([z[2] for z in v]),"points":average([num(z[1].get("points")) for z in v]),"rebounds":average([num(z[1].get("rebounds")) for z in v]),"assists":average([num(z[1].get("assists")) for z in v]),"fga":average([num(z[1].get("field_goals_attempted")) for z in v]),"historicalStarts":sum(str(z[1].get("starter")).lower()=="true" for z in v)}
+        out[team][player]={"name":next((str(z[1].get(k)).strip() for z in v for k in ("athlete_display_name","athlete_full_name","athlete_short_name") if z[1].get(k) and str(z[1][k]).strip()),None),"games":len(v),"through":v[0][0],"minutes":average([z[2] for z in v]),"points":average([num(z[1].get("points")) for z in v]),"rebounds":average([num(z[1].get("rebounds")) for z in v]),"assists":average([num(z[1].get("assists")) for z in v]),"fga":average([num(z[1].get("field_goals_attempted")) for z in v]),"historicalStarts":sum(str(z[1].get("starter")).lower()=="true" for z in v)}
     return dict(out)
 def torvik(text):
     data=list(csv.reader(io.StringIO(text)))
