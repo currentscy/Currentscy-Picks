@@ -30,9 +30,9 @@ function candidate(p,factor,multiplier){
  return Math.abs(score)<.08?{side:i.side,score:p.score,weights,retained:true}:{side:score>0?0:1,score,weights,retained:false};
 }
 function pairs(forecasts,outcomes,now){
- const by=new Map(),bad=new Set();
+ const {T}=deps(),by=new Map(),bad=new Set();
  for(const r of outcomes||[]){if(!r?.forecastId||r.exceptional||!finite(r.stamp)||!finite(ts(r.observedAt))||ts(r.observedAt)<r.stamp||ts(r.observedAt)>now||!Array.isArray(r.ids)||r.ids.length!==2||new Set(r.ids).size!==2||!r.ids.includes(r.actualWinner))continue;const old=by.get(r.forecastId);if(old&&(old.actualWinner!==r.actualWinner||old.stamp!==r.stamp))bad.add(r.forecastId);else if(!old||ts(r.observedAt)<ts(old.observedAt))by.set(r.forecastId,r)}
- const seen=new Set(),out=[];for(const published of [...(forecasts||[])].sort((a,b)=>ts(a.asOf)-ts(b.asOf))){const p=learningInput(published);if(!p)continue;const i=input(p),r=by.get(p.forecastId);if(!i||!r||bad.has(p.forecastId)||seen.has(p.matchId)||r.matchId!==p.matchId||r.stamp!==i.kick||!i.ids.every(x=>r.ids.includes(x))||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+i.k+'/'))continue;seen.add(p.matchId);out.push({p,...i,observed:ts(r.observedAt),actual:i.ids.indexOf(r.actualWinner)})}
+ const seen=new Set(),out=[];for(const published of [...(forecasts||[])].sort((a,b)=>ts(a.asOf)-ts(b.asOf))){const p=learningInput(published);if(!p)continue;const i=input(p),r=by.get(p.forecastId);if(!i||!r||bad.has(p.forecastId)||seen.has(p.matchId)||!T.settlementMatch(p,r,now))continue;seen.add(p.matchId);out.push({p,...i,kick:r.stamp,observed:ts(r.observedAt),actual:i.ids.indexOf(r.actualWinner)})}
  return out.sort((a,b)=>a.kick-b.kick||a.p.matchId.localeCompare(b.p.matchId));
 }
 // Squared signed-margin error is a ranking loss, not a calibrated probability or Brier score.
