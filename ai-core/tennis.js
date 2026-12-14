@@ -94,8 +94,8 @@ function simulate(edges,bestOf,winner){
  walk([],0,0,1);const dist=new Map();for(const x of paths){const k=x.a+'–'+x.b;dist.set(k,(dist.get(k)||0)+x.mass)}const chosen=paths.filter(x=>x.winner===winner).sort((a,b)=>b.mass-a.mass||a.seq.length-b.seq.length)[0];return {sets:chosen?Array.from({length:n},(_,i)=>chosen.seq[i]??null):empty,projected:chosen?chosen.a+'–'+chosen.b:null,distribution:[...dist].map(([score,relativeMass])=>({score,relativeMass})),method:'uncalibrated path weights'};
 }
 function backtest(rows,limit=240){
- const ordered=cleanHistory(rows,Infinity),targets=ordered.slice(-limit),fixtures=[];
- for(const m of targets){const p=build({...m,names:m.names||m.ids,worldRanks:[null,null],ranks:[null,null]},ordered,m.stamp-1,null,2*DAY);if(p.winner!==null)fixtures.push({p,m})}
+ const ordered=cleanHistory(rows,Infinity),targets=ordered.slice(-limit),fixtures=[],blockers={};
+ for(const m of targets){const p=build({...m,names:m.names||m.ids,worldRanks:[null,null],ranks:[null,null]},ordered,m.stamp-1,null,2*DAY);if(p.winner!==null)fixtures.push({p,m});else{const reasons=[];if(!p.summaries.every(s=>s.n>=10))reasons.push('insufficient_player_history');if(p.coverage<50)reasons.push('coverage_below_50');if(!p.features.some(f=>f.label==='Historical strength'))reasons.push('missing_historical_strength');if(!p.features.some(f=>f.label==='Court surface'||f.label==='Serve and return'))reasons.push('missing_surface_or_serve');if(!finite(p.score)||Math.abs(p.score)<.08)reasons.push('insufficient_edge');for(const reason of reasons.length?reasons:['other'])blockers[reason]=(blockers[reason]||0)+1}}
  const split=Math.floor(fixtures.length*.65),hold=fixtures.slice(split),boundary=hold[0]?.m.stamp??Infinity,train=fixtures.slice(0,split).filter(x=>x.m.stamp+2*DAY<boundary);
  const accuracy=a=>({n:a.length,correct:a.reduce((s,v)=>s+v.correct,0)});
  const weights={};for(const label of ['Serve and return','Court surface','Opponent-adjusted form','Comparable opponent strength','Historical strength','Rest interval','Deciding-set record',"Head-to-head","Official ranking","First-set form","Straight-set performance","Comeback performance","Recent workload"]){
@@ -103,7 +103,7 @@ function backtest(rows,limit=240){
   if(samples.length>=30){const win=samples.reduce((s,x)=>s+x.correct,0);weights[label]=samples[0].f.weight*clamp(.5+2*((win+10)/(samples.length+20)-.5),samples[0].f.provisional?.95:.5,samples[0].f.provisional?1.05:1.5)}
  }
  const baseline=accuracy(hold.map(({p,m})=>({correct:Number(p.winner===m.winner)}))),candidate=accuracy(hold.map(({p,m})=>{const s=featureScore(p.features,weights);return {correct:Number((s>0?0:1)===m.winner)}}));
- return {method:'chronological retrospective replay; 48h result embargo; not prospective accuracy',targetCount:targets.length,eligible:fixtures.length,train:train.length,holdout:hold.length,baseline,candidate,weights,holdoutMetrics:evaluate(hold.map(({p})=>p),ordered).overall,productionEligible:false};
+ return {method:'chronological retrospective replay; 48h result embargo; not prospective accuracy',targetCount:targets.length,eligible:fixtures.length,blockers,train:train.length,holdout:hold.length,baseline,candidate,weights,holdoutMetrics:evaluate(hold.map(({p})=>p),ordered).overall,productionEligible:false};
 }
 function calibration(forecasts,results){
  const byId=new Map(results.filter(m=>m.completed&&!m.exceptional&&[0,1].includes(m.winner)).map(m=>[m.id,m])),seen=new Set(),paired=[];
