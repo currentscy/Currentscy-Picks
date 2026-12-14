@@ -26,8 +26,12 @@ async function main(){const now=Date.now(),key=process.env.LIVE_TENNIS_API_KEY,o
  if(health.remainingDay!==null&&health.remainingDay<5){health.state='quota-reserve';write('live-tennis-health.json',health);return}
  const list=await request('/matches?status=upcoming&draw=singles&limit=100',key);health.requests++;health.upcomingStatus=list.status;health.schemaValid=Array.isArray(list.body?.data);const rows=normalize(list.body?.data,now);health.upcoming=rows.length;health.tours={};for(const r of rows)health.tours[r.tour]=(health.tours[r.tour]||0)+1;const primary=['atp','wta'].flatMap(t=>read('history-'+t+'.json',{rows:[]}).rows||[]),matches=reconcile(rows,primary,now);health.matched=Object.keys(matches).length;
  if(health.schemaValid){write('live-tennis-metadata.json',{schemaVersion:1,observedAt,matches});const d=discovery(rows,primary,read('fixture-discovery.json',null),now);write('live-tennis-discovery.json',d);health.additionalFixtures=d.matches.length;health.crossVerifiedFixtures=d.matches.filter(x=>x.source==='Live Tennis + Kalshi').length;}
+ const Recovery=require('./tennis-lower-tour-recovery.cjs'),tracked=Recovery.track(read('lower-tour-tracked.json',null),rows,now);
+ const pending=Recovery.plan(tracked,Number.isInteger(health.remainingDay)?health.remainingDay-health.requests:null,now);let detailCalls=0;
+ for(const f of pending){const q=await request('/matches/'+encodeURIComponent(f.id),key);health.requests++;detailCalls++;Recovery.accept(tracked,f,q,Date.now());if([401,403,429].includes(q.status))break}
+ write('lower-tour-tracked.json',tracked);health.lowerTourRecovery={tracked:Object.keys(tracked.fixtures).length,detailCalls,completed:Object.values(tracked.detail).filter(x=>x.final).length,blockedMonth:tracked.blockedMonth,conflicts:tracked.conflicts.length};
  // Existing scheduled collector; no new cron or paid plan. Save only compact completed evidence.
- if(health.schemaValid&&Number.isInteger(health.remainingDay)&&health.remainingDay>=10){
+ if(health.schemaValid&&Number.isInteger(health.remainingDay)&&health.remainingDay-health.requests>=10){
   const B=require('./tennis-lower-tour-identity.cjs'),prior=read('lower-tour-source-history.json',null),plan=B.historyPlan(rows,prior,now);
   if(plan){const q=await request(plan.route,key);health.requests++;const result=B.mergeHistory(prior,plan,q,now);write('lower-tour-source-history.json',result);health.lowerTourHistory={status:q.status,rows:result.rows.length,callsThisMonth:result.callsThisMonth,capped:result.capped,complete:false};}
  }
