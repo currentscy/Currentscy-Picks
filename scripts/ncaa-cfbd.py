@@ -106,6 +106,33 @@ def derive(games,advanced,sdv,year,now):
             line=.6*clamp(((a1+b2)-(b1+a2))/3)+.4*clamp(-((a3+b4)-(b3+a4))/.25)
         fixtures[g]={"awayId":a,"homeId":h,"kickoff":k.isoformat(),"sample":[x[0],y[0]],"historyIds":[x[1],y[1]],"edge":round(edge,6),**({"lineEdge":round(line,6)} if line is not None else {})}
     return fixtures,{"gameRows":len(games),"advancedRows":len(advanced),"matchedFinals":matched,"qualifiedFixtures":len(fixtures)}
+def season_reconciliation(games,calendar,year,now):
+    """Derived coverage only; no raw CFBD rows or bulk schedules published."""
+    source=calendar.get("games",{}) if calendar.get("season")==year and calendar.get("version")=="ncaa-season-schedule-v1" else {}
+    by={};conflicts=set()
+    for r in games:
+        if not isinstance(r,dict) or r.get("season")!=year:continue
+        g,a,h=map(ident,(r.get("id"),r.get("awayId"),r.get("homeId")));k=stamp(r.get("startDate"))
+        if not g or not a or not h or a==h or not k or not dt.datetime(year,7,1,tzinfo=UTC)<=k<dt.datetime(year+1,7,1,tzinfo=UTC):continue
+        score=[r.get("awayPoints"),r.get("homePoints")]
+        final=r.get("completed") is True and k<now and all(type(x) is int and x>=0 for x in score) and score[0]!=score[1]
+        v=(a,h,k,final,score if final else None)
+        if g in by and by[g]!=v:conflicts.add(g)
+        by[g]=v
+    counts=defaultdict(lambda:{"schedule":0,"finals":0,"matchedFinals":0,"missingSchedule":0,"missingFinal":0,"conflictingFinal":0,"missingGameIds":[]})
+    for g,(a,h,k,final,score) in by.items():
+        if g in conflicts:continue
+        x=source.get(g);same=bool(x and x.get("awayId")==a and x.get("homeId")==h and stamp(x.get("kickoff"))==k)
+        match=bool(final and same and x.get("state")=="final" and x.get("scores")==score)
+        for t in (a,h):
+            c=counts[t];c["schedule"]+=1;c["finals"]+=int(final);c["matchedFinals"]+=int(match)
+            if not same:c["missingSchedule"]+=1;c["missingGameIds"].append(g)
+            if final and not match:
+                if same and x.get("state")=="final":c["conflictingFinal"]+=1
+                else:c["missingFinal"]+=1
+    return {"version":"ncaa-cfbd-season-reconciliation-v1","season":year,"generatedAt":now.isoformat(),
+            "calendarGeneratedAt":calendar.get("generatedAt"),"source":"CollegeFootballData.com; derived coverage counts",
+            "conflictingSourceGameIds":sorted(conflicts),"teams":dict(counts)}
 def main():
     now=dt.datetime.now(UTC);year=now.year-(now.month<7)
     dest=ROOT/"cfbd-evidence.json";health=ROOT/"cfbd-health.json"
@@ -125,6 +152,11 @@ def main():
     report["requests"]+=1;report["endpoints"]["games"]=status
     if games is None:report["status"]=status;save();return
     report["authenticated"]=True
+    try:calendar=json.loads((ROOT/"season-schedule.json").read_text())
+    except (OSError,ValueError):calendar={}
+    if calendar.get("season")==year and calendar.get("games"):
+        recon=season_reconciliation(games,calendar,year,now)
+        (ROOT/"season-cfbd-reconciliation.json").write_text(json.dumps(recon,separators=(",",":"),allow_nan=False)+"\n")
     advanced,status=request("/stats/game/advanced",{"year":year,"seasonType":"both","excludeGarbageTime":"true"},key)
     report["requests"]+=1;report["endpoints"]["advancedGame"]=status
     if advanced is None:report["status"]=status;save();return
