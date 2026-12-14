@@ -19,6 +19,7 @@ async function run(){
  const recentAsset=expectedHTML.match(/src="\.\/(matchup-recent-evidence\.js\?v=[^"\s]+)"/)?.[1];if(!recentAsset)throw Error('Expected recent-matchup asset missing from checked-out HTML');
  const parlayAsset=expectedHTML.match(/src="\.\/(matchup-parlays\.js\?v=[^"\s]+)"/)?.[1],expectedParlay=readFileSync('matchup-parlays.js','utf8');
  if(!parlayAsset)throw Error('Expected versioned parlay asset missing from checked-out HTML');
+ const weeklyAsset=expectedHTML.match(/src="\.\/(weekly-picks\.js(?:\?[^"\s]+)?)"/)?.[1];if(!weeklyAsset)throw Error('Expected weekly selector missing');
  const revisionBlocks=[['async function trendFetchHistory(','function trendLoadTeams('],['async function buildForecasts(id','/* V3.6.27:'],['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
@@ -47,7 +48,7 @@ async function run(){
   limitations:'Site and archive checks do not prove independent evidence verification or live Cloudflare API-key bindings'
  };
  const [tactics,evidence,weekly,period,periodCSS,learning,soccerLearning,soccerCSS,soccerStatus,soccerCurrent,soccerForecasts,soccerResearch,soccerResearchCSS]=await Promise.all([
-  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+'weekly-picks.js'),get(website+'period-score.js'),get(website+'period-score.css'),get(website+'nfl-game-learning.js'),get(website+'soccer-game-learning.js'),get(website+'soccer-game-learning.css'),get(website+'research-ledger/live/soccer-live-status.json'),get(website+'research-ledger/live/soccer-latest.json'),get(website+'research-ledger/live/soccer-forecasts.json'),get(website+'soccer-research.js?v=4432'),get(website+'soccer-research.css')
+  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+weeklyAsset+(weeklyAsset.includes('?')?'&':'?')+'verify='+Date.now()),get(website+'period-score.js'),get(website+'period-score.css'),get(website+'nfl-game-learning.js'),get(website+'soccer-game-learning.js'),get(website+'soccer-game-learning.css'),get(website+'research-ledger/live/soccer-live-status.json'),get(website+'research-ledger/live/soccer-latest.json'),get(website+'research-ledger/live/soccer-forecasts.json'),get(website+'soccer-research.js?v=4432'),get(website+'soccer-research.css')
  ]);
  result.sportPeriodTimelinePublished=period.status===200&&periodCSS.status===200&&
   period.text.includes('CurrentscyPeriodScore')&&period.text.includes('End Q1')&&
@@ -83,7 +84,7 @@ async function run(){
   page.text.includes("gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)")&&
   !page.text.includes("heading('Significant injury impact')");
  result.nflWeeklySelectorStatus=weekly.status;
- result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&weekly.text.includes('footballWeekKey')&&weekly.text.includes('mergeNFLWeekResults')&&weekly.text.includes('weeklyBoard')&&page.text.includes('src="./weekly-picks.js"')&&page.text.includes('refreshNFLWeekAfterFinal');
+ result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&weekly.text.includes('footballWeekKey')&&weekly.text.includes('mergeNFLWeekResults')&&weekly.text.includes('weeklyBoard')&&page.text.includes('src="./'+weeklyAsset+'"')&&weekly.text===readFileSync('weekly-picks.js','utf8')&&page.text.includes('refreshNFLWeekAfterFinal');
  result.aiTacticalEngineStatus=tactics.status;
  result.evidenceGateStatus=evidence.status;
  result.aiFoundationPublished=tactics.status===200&&evidence.status===200&&
