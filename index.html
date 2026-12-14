@@ -1758,12 +1758,12 @@ function ncaaDailyStart(){
 function ncaaDailyApply(){
  const D=window.CurrentscyNCAADaily,s=ncaaDailyState;if(!D.current(s.board))return;
  const games=scheduleCache.ncaa||[],forecasts=predictionCache.ncaa||{};
- for(const e of s.board.entries){const g=games.find(x=>String(x.id)===String(e.game.id));if(g){if(!D.sameGame(g,e.game)||/cancel|postpone|abandon|suspend/i.test(g.status||''))continue;}else games.push(e.game);if(!forecasts[e.game.id]?.ncaaLearning?.activationId)forecasts[e.game.id]=e.forecast}
+ for(const e of s.board.entries){const g=games.find(x=>String(x.id)===String(e.game.id));if(g){if(!D.sameGame(g,e.game)||/cancel|postpone|abandon|suspend/i.test(g.status||''))continue;}else games.push(e.game);if(!forecasts[e.game.id])forecasts[e.game.id]=e.forecast}
  scheduleCache.ncaa=games;predictionCache.ncaa=forecasts;
 }
 function ncaaDailyBoard(games){
  const D=window.CurrentscyNCAADaily,s=ncaaDailyState,now=Date.now();
- if(D.current(s.board,now)&&s.board.entries.length){ncaaDailyApply();const entries=s.board.entries.filter(e=>{const g=(scheduleCache.ncaa||[]).find(x=>String(x.id)===String(e.game.id));return D.sameGame(g,e.game)&&! /cancel|postpone|abandon|suspend/i.test(g.status||'')&&(predictionCache.ncaa?.[e.game.id]===e.forecast||!!predictionCache.ncaa?.[e.game.id]?.ncaaLearning?.activationId)});return {...s.board,entries}}
+ if(D.current(s.board,now)&&s.board.entries.length){ncaaDailyApply();const entries=s.board.entries.filter(e=>{const g=(scheduleCache.ncaa||[]).find(x=>String(x.id)===String(e.game.id));return D.sameGame(g,e.game)&&! /cancel|postpone|abandon|suspend/i.test(g.status||'')});return {...s.board,entries}}
  const b=D.build(games,window.CurrentscyNCAAProductionLearning?.dailyForecasts(predictionCache.ncaa)||predictionCache.ncaa||{},now);const key=new Date(b.day).toISOString().slice(0,10).replace(/-/g,''),next=new Date(b.day+86400000).toISOString().slice(0,10).replace(/-/g,'');const health=scheduleHealth.ncaa;if(b.entries.length&&health&&health.status!=='loading'&&health.status!=='error'&&!health.failedDays?.some(d=>d===key||d===next)){s.board=b;try{localStorage.setItem('currentscy-ncaa-today:'+b.day,JSON.stringify(b))}catch(_){}ncaaDailyApply()}return b;
 }
 async function ncaaDailyLoad(){
@@ -3127,7 +3127,7 @@ function gamePage(){
  const color=x=>gameTeamColor(x,sp.id,x===away?'away':'home',sp.color);
  const saved=sp.id==='nfl'?[...sharedNFLBoards.values()].flatMap(b=>b.entries||[]).find(x=>String(x.id)===String(g.id)&&Date.parse(x.date)===Date.parse(g.date)):null;
  const archive=archivedGameForecasts.get(archivedForecastKey(sp.id,g)),started=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
- const p=archive?.forecast?.scorePilot?archive.forecast:started?(saved?.forecast?{...saved.forecast,archived:true,capturedAt:saved.capturedAt}:archive?.forecast||null):saved?.forecast||archive?.forecast||predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
+ const p=archive?.forecast?.scorePilot?archive.forecast:started?(saved?.forecast?{...saved.forecast,archived:true,capturedAt:saved.capturedAt}:archive?.forecast||null):sp.id==='ncaa'?(predictionCache.ncaa?.[g.id]||archive?.forecast):saved?.forecast||archive?.forecast||predictionCache[sp.id]?.[g.id],e=gameEvidenceCache[sp.id+':'+g.id];
  if(state.tab==='Prediction'&&(!archive||archive.status==='missing'&&Date.now()-archive.at>120000))queueMicrotask(()=>loadArchivedGameForecast(sp.id,g));
  const date=new Date(g.date),when=Number.isNaN(date.getTime())?'Time unavailable':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
  const tabs=[...(sp.id==='tennis'?['Prediction']:sp.id==='ufc'?['Prediction','Matchup']:['nfl','nba'].includes(sp.id)?['Prediction','Matchup','Players','Injuries','Parlays']:['Prediction','Matchup','Players','Injuries']),...(isCompletedGame(g)||Date.parse(g.date)<Date.now()?['Postgame']:[])];
