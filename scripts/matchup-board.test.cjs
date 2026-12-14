@@ -429,3 +429,17 @@ test('historical scheme evidence is bounded and cannot imply current assignments
  assert.equal(P.tacticalSourceWeight({schemeMatchupSignal:{...p.schemeMatchupSignal,opponentCoordinator:null}},'schemeTrial').factor,0);
  assert.equal(P.tacticalSourceWeight({schemeMatchupSignal:{currentSeason:true}},'schemeTrial').factor,1);
 });
+
+test('recovered NFL workload and route context are archived without changing score or accepting stale evidence',()=>{
+ const snap={source:'PFR snap counts via nflverse',games:5,recentGames:2,priorGames:3,totalSnaps:150,recentShare:.8,priorShare:.4,baselineShare:.56};
+ const route={eligible:10,direct:0,fine:8,coarse:1,unsupported:1};
+ const base={gameId:g.id,playerId:'p',teamId:'1',name:'Player',position:'WR',metric:'recYds',threshold:50,direction:'over',label:'50+ receiving yards',hit:9,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(60),workloads:Array(10).fill(8),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true}};
+ const p={...base,tacticalEvidence:{observedAt:new Date(now-60000).toISOString(),own:{skillParticipation:{p:snap},routeRecoveryReadiness:{p:route}}}};
+ assert.equal(P.evaluate(p,'nfl').score,P.evaluate(base,'nfl').score);
+ const recovered=A.recoveryEvidence(p,g,now);assert.equal(recovered.snapShare.totalSnaps,150);assert.deepEqual(recovered.routeContext,route);
+ const ranked=P.rank({sport:'nfl',gameId:g.id,candidates:[p],quoteFor:()=>({ticker:'real',side:'YES',ask:.8}),pricedOnly:true});
+ assert.deepEqual(A.archive('nfl',g,ranked,now).legs[0].recoveryEvidence,recovered);
+ assert.equal(A.recoveryEvidence({...p,tacticalEvidence:{...p.tacticalEvidence,observedAt:new Date(now+1000).toISOString()}},g,now),null);
+ assert.equal(A.recoveryEvidence({...p,tacticalEvidence:{...p.tacticalEvidence,observedAt:new Date(now-73*3600000).toISOString()}},g,now),null);
+ assert.equal(A.recoveryEvidence({...p,tacticalEvidence:{...p.tacticalEvidence,own:{skillParticipation:{p:{...snap,baselineShare:.9}},routeRecoveryReadiness:{p:{...route,eligible:11}}}}},g,now),null);
+});
