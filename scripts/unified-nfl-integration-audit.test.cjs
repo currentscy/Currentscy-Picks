@@ -22,9 +22,13 @@ test('independently reconciled board retains original verified feedback timestam
 test('shared NFL outcome is verified against actual frozen score and player context, not inferred from version',()=>{
  const p={id:'team',scope:'nfl',kind:'matchup',gameId:'old',capturedAt:base.capturedAt,kickoff:base.kickoff,sides:[{side:'away',id:'1'},{side:'home',id:'2'}],winnerId:'2',projected:{'1':20,'2':24},scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24}}},nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1',modelWin:.6,outcome:{away:.4,home:.6}}};
  const ctx={policy:'nfl-hybrid-team-v1',predictionId:p.id,gameId:p.gameId,kickoff:p.kickoff,capturedAt:p.capturedAt,awayId:'1',homeId:'2',awayScore:20,homeScore:24};
- const board={...base,awayId:'1',homeId:'2',legs:[{...base.legs[0],teamForecastContext:ctx}]},upset={...p,id:'u',kind:'upset',winnerId:'1',projected:null};
+ const board={...base,awayId:'1',homeId:'2',legs:[{...base.legs[0],teamForecastContext:ctx}]},upset={...p,id:'u',kind:'upset',winnerId:'1',projected:null,modelEstimate:.4,rankScore:.4};
  const r=A.teamPath([p,upset],[board],now);
  assert.equal(r.hybridRecords.matchup,1);assert.equal(r.sharedTeamForecast.verifiedLegs,1);assert.equal(r.upset.matchingSharedOutcome,1);
+ assert.equal(r.upset.verifiedScoreLineage,1);
+ assert.equal(A.teamPath([p,{...upset,scoreIntegrity:undefined}],[board],now).upset.missingScoreLineage,1);
+ assert.equal(A.teamPath([p,{...upset,modelEstimate:.5}],[board],now).upset.invalidScoreLineage,1);
+ assert.equal(A.teamPath([p,{...upset,scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:21,home:24}}}}],[board],now).upset.invalidScoreLineage,1);
  assert.equal(A.teamPath([p],[{...board,legs:[{...board.legs[0],teamForecastContext:{...ctx,homeScore:25}}]}],now).sharedTeamForecast.unverifiedLegs,1);
  assert.equal(A.teamPath([p,{...p,projected:{'1':10,'2':24}}],[board],now).conflictingRecordIds,1);
  assert.equal(A.teamPath([{...p,capturedAt:p.kickoff}],[board],now).sharedTeamForecast.verifiedLegs,0);
@@ -35,3 +39,11 @@ test('future-dated settlement revisions cannot certify live adaptive feedback',(
  assert.equal(A.verifyTrace(field,group,[base,next],[future],now),false);
  assert.equal(A.verifyTrace(field,group,[base,next],[result],now),true);
 });
+
+ test('frozen upset forecast retains only the valid compact hybrid score lineage',()=>{
+ const {compactForecast}=require('./upset-picks.cjs');
+ const forecast={awayScore:20,homeScore:24,nflIntelligence:{tacticalPolicy:'nfl-hybrid-team-v1'},scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24},privateDetail:'not copied'}}};
+ assert.deepEqual(compactForecast(forecast).scoreIntegrity,{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:20,home:24}}});
+ assert.equal(compactForecast({...forecast,awayScore:21}).scoreIntegrity,undefined);
+ assert.equal(compactForecast({...forecast,nflIntelligence:{}}).scoreIntegrity,undefined);
+ });
