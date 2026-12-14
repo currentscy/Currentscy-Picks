@@ -58,7 +58,7 @@ async function recoverHistory(rows,verify,limit=5,maxCandidates=8){
  for(let i=limit;i<ordered.length&&verified.length<limit;i++){const next=await checked([ordered[i]]);attempted++;if(next[0])verified.push(next[0])}
  return {rows:verified,attempted,recovered:verified.length-first.filter(Boolean).length,missing:Math.max(0,limit-verified.length)};
 }
-const RESEARCH_REVISION='football-charting-v5-multi-source-recovery';
+const RESEARCH_REVISION='football-charting-v6-skill-participation';
 const NFL_IDS=new Set([...Array.from({length:30},(_,i)=>String(i+1)),'33','34']);
 // Prefer the normal eight-day window. Extend only for uncovered teams, never fabricate a fixture or reuse a completed game.
 function coveragePlan(games,now){
@@ -79,6 +79,18 @@ function schemeReadiness(games){
   if(!r){counts.notReported++;continue;}
   if(r.state==='current_charted')counts.currentCharted++;else if(r.state==='historical_lineage')counts.historicalLineage++;else counts.insufficient++;
   if(r.documentedPriorCoordinatorUnit===true)counts.documentedPriorUnit++;
+ }
+ return counts;
+}
+// Coverage is diagnostic, not an additional scoring factor.
+function skillParticipationReadiness(games){
+ const counts={teamSides:0,coveredSides:0,profiles:0,measuredDropbackProfiles:0,measuredRunProfiles:0};
+ for(const g of Object.values(games||{}))for(const side of ['away','home']){
+  const t=g?.playerTactics?.[side];if(!t)continue;counts.teamSides++;
+  const rows=Object.values(t.skillParticipation||{}).filter(q=>q?.source==='PFR snap counts via nflverse'&&q.games===5&&q.totalSnaps>=30);
+  if(rows.length)counts.coveredSides++;counts.profiles+=rows.length;
+  counts.measuredDropbackProfiles+=rows.filter(q=>q.dropbackPresence?.source==='nflverse participation').length;
+  counts.measuredRunProfiles+=rows.filter(q=>q.designedRunPresence?.source==='nflverse participation').length;
  }
  return counts;
 }
@@ -138,9 +150,9 @@ async function main(){
  if(!fixtureCount||!profiles||!defensiveProfiles||!situationalTeams||!situationalProfiles)throw Error('Missing newly collected receiving, workload or situational evidence; existing cache preserved');
  if(!coachingTeams)console.warn('Phase 8 coaching evidence unavailable; no coaching effects emitted');
  const multiProviderReadiness=await providerReadiness(season);
- const report={multiProviderReadiness,historyRecovery,schemaVersion:1,researchRevision:RESEARCH_REVISION,schemeReadiness:schemeReadiness(out),scheduleCoverage:{scheduledTeams:plan.scheduledTeams.length,missingTeamIds:plan.missingTeamIds,extendedFixtures:plan.extendedFixtures,verifiedTeams:new Set(Object.values(out).flatMap(g=>[g.awayId,g.homeId])).size},routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
+ const report={multiProviderReadiness,historyRecovery,schemaVersion:1,researchRevision:RESEARCH_REVISION,schemeReadiness:schemeReadiness(out),skillParticipationReadiness:skillParticipationReadiness(out),scheduleCoverage:{scheduledTeams:plan.scheduledTeams.length,missingTeamIds:plan.missingTeamIds,extendedFixtures:plan.extendedFixtures,verifiedTeams:new Set(Object.values(out).flatMap(g=>[g.awayId,g.homeId])).size},routeConfigured,generatedAt:result.observedAt,season,scope:'Rolling research-only tactical evidence; no official scoring changes',sources:result.sources,license:result.license,games:out};
  fs.mkdirSync(path.dirname(file),{recursive:true});const tmp=file+'.tmp';fs.writeFileSync(tmp,JSON.stringify(report)+'\n');fs.renameSync(tmp,file);
  console.log(JSON.stringify({researchTacticalFixtures:fixtureCount,receivingProfiles:profiles,defensiveProfiles,situationalTeams,situationalProfiles,coachingTeams,offensiveParticipationProfiles,historicalTeProfiles,lineProfiles,offensiveSchemeProfiles,routeFamilyProfiles,fullRouteProfiles,cachedFixtures:Object.keys(out).length,observedAt:result.observedAt}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={RESEARCH_REVISION,coveragePlan,reusable,schemeReadiness,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness,recoverHistory};
+module.exports={RESEARCH_REVISION,coveragePlan,reusable,schemeReadiness,valid,load,authorizedRouteReady,gameScriptContext,providerReadiness,recoverHistory,skillParticipationReadiness};
