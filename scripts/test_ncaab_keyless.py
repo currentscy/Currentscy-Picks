@@ -17,3 +17,8 @@ class Tests(unittest.TestCase):
  def test_player(self):
   r={"team_id":"2","athlete_id":"3","game_id":"1","game_date":"2026-12-10","minutes":"25","points":"12","starter":"true"}
   self.assertEqual(m.player_summary([r,r],"2026-12-12")["2"]["3"]["historicalStarts"],1)
+
+ def test_player_display_name_source(self):
+  r={"team_id":"2","athlete_id":"3","game_id":"1","game_date":"2026-12-10","minutes":"25","athlete_display_name":"Player A"}
+  self.assertEqual(m.player_summary([r],"2026-12-12")["2"]["3"]["name"],"Player A")
+  self.assertIsNone(m.player_summary([{**r,"athlete_display_name":""}],"2026-12-12")["2"]["3"]["name"])
