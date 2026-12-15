@@ -57,6 +57,22 @@ jobs:
               unique={oid:n for _,oid,n in tip if oid not in blobs}
               other_blobs.update(unique)
               branches.append({'branch':name,'behindMain':behind,'aheadOfMain':ahead,'tipBytes':sum(n for _,_,n in tip),'tipBlobBytesAbsentFromMainTip':sum(unique.values()),'mergedIntoMain':ahead==0})
-          report={'mainCommit':git('rev-parse','HEAD').decode().strip(),'trackedFiles':len(main),'mainTipBytes':total,'mainUniqueBlobBytes':sum(blobs.values()),'duplicatePathBytes':total-sum(blobs.values()),'largestFiles':[{'path':p,'bytes':n} for p,_,n in sorted(main,key=lambda x:(-x[2],x[0]))[:25]],'largestGroups':sorted(({'group':k,**v} for k,v in groups.items()),key=lambda x:-x['bytes'])[:25],'largestDuplicateGroups':[{'bytes':blobs[k],'paths':v[:6],'copies':len(v)} for k,v in sorted(duplicates.items(),key=lambda x:-blobs[x[0]]*(len(x[1])-1)) if len(v)>1][:15],'branches':branches,'otherBranchTipUniqueBlobBytesAbsentFromMainTip':sum(other_blobs.values()),'localGitObjectStats':git('count-objects','-v').decode().strip(),'note':'Uncompressed tip sizes, not reclaimable disk bytes. Git shares historical objects across branches. No files, refs or history changed; report in job log only.'}
+          # Inspect executable entry points for literal old branch dependencies.
+          # Historical labels and immutable ledger records are not dependencies.
+          import re
+          old_names={x['branch'] for x in branches}
+          branch_refs=[]
+          for path,_,n in main:
+              if not (path.startswith(('.github/workflows/','scripts/','ai-core/')) or '/' not in path) or not path.endswith(('.js','.cjs','.mjs','.py','.html','.yml','.yaml','.sh')) or n>2000000: continue
+              with open(path,encoding='utf-8',errors='replace') as f:
+                  for line_no,line in enumerate(f,1):
+                      for name in old_names:
+                          escaped=re.escape(name)
+                          if re.search(r'(?:raw\\.githubusercontent\\.com/currentscy/Currentscy-Picks/|github\\.com/currentscy/Currentscy-Picks/(?:blob|tree)/|refs/heads/)'+escaped+r'(?=[/\\s"\x27]|$)',line,re.I) or re.match(r'\\s*ref:\\s*["\x27]?'+escaped+r'["\x27]?\\s*(?:#.*)?git('rev-parse','HEAD').decode().strip(),'trackedFiles':len(main),'mainTipBytes':total,'mainUniqueBlobBytes':sum(blobs.values()),'duplicatePathBytes':total-sum(blobs.values()),'largestFiles':[{'path':p,'bytes':n} for p,_,n in sorted(main,key=lambda x:(-x[2],x[0]))[:25]],'largestGroups':sorted(({'group':k,**v} for k,v in groups.items()),key=lambda x:-x['bytes'])[:25],'largestDuplicateGroups':[{'bytes':blobs[k],'paths':v[:6],'copies':len(v)} for k,v in sorted(duplicates.items(),key=lambda x:-blobs[x[0]]*(len(x[1])-1)) if len(v)>1][:15],'branches':branches,'otherBranchTipUniqueBlobBytesAbsentFromMainTip':sum(other_blobs.values()),'localGitObjectStats':git('count-objects','-v').decode().strip(),'note':'Uncompressed tip sizes, not reclaimable disk bytes. Git shares historical objects across branches. No files, refs or history changed; report in job log only.'}
+          print('STORAGE_INVENTORY '+json.dumps(report,separators=(',',':')))
+          PY
+,line):
+                              branch_refs.append({'path':path,'line':line_no,'branch':name})
+          report={'legacyBranchReferences':branch_refs,'legacyScanNote':'Literal executable source references only; not a complete runtime dependency or engine-quality audit.','mainCommit':git('rev-parse','HEAD').decode().strip(),'trackedFiles':len(main),'mainTipBytes':total,'mainUniqueBlobBytes':sum(blobs.values()),'duplicatePathBytes':total-sum(blobs.values()),'largestFiles':[{'path':p,'bytes':n} for p,_,n in sorted(main,key=lambda x:(-x[2],x[0]))[:25]],'largestGroups':sorted(({'group':k,**v} for k,v in groups.items()),key=lambda x:-x['bytes'])[:25],'largestDuplicateGroups':[{'bytes':blobs[k],'paths':v[:6],'copies':len(v)} for k,v in sorted(duplicates.items(),key=lambda x:-blobs[x[0]]*(len(x[1])-1)) if len(v)>1][:15],'branches':branches,'otherBranchTipUniqueBlobBytesAbsentFromMainTip':sum(other_blobs.values()),'localGitObjectStats':git('count-objects','-v').decode().strip(),'note':'Uncompressed tip sizes, not reclaimable disk bytes. Git shares historical objects across branches. No files, refs or history changed; report in job log only.'}
           print('STORAGE_INVENTORY '+json.dumps(report,separators=(',',':')))
           PY
