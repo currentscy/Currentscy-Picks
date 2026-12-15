@@ -39,3 +39,14 @@ test('score challenger requires independent holdout and rolls back on fresh dete
  const hold=Array.from({length:50},(_,i)=>row(i+100,now+(i+1)*DAY,26)),activated=now+51*DAY,next=C.report([...train,...hold],first,activated);assert.equal(next.profiles['total-test'].state,'active');
  const fresh=Array.from({length:50},(_,i)=>row(i+150,activated+(i+1)*DAY,20)),rolled=C.report([...train,...hold,...fresh],next,activated+51*DAY);assert.equal(rolled.profiles['total-test'].state,'rolled_back');
 });
+
+test('score competition independently grades verified lower-tour results and skips absent sets',()=>{
+ const C=require('./tennis-score-competition.js'),t={...target,id:'live-tennis:1000',providerTour:'itf',providerGender:'atp',providerIds:['101','102'],sourceMatchId:'1000'},asOf=new Date(now).toISOString();
+ const p={matchId:t.id,forecastId:t.id+'|test',target:t,asOf,winner:0,shadowOnly:false,scoreCompetition:{version:C.VERSION,capturedAt:asOf,format:F.rules(t).key,metrics:Object.fromEntries(['exact','total','tiebreak','set1','set3','games1'].map(k=>[k,{profile:k,incumbent:'empirical',chosen:'empirical',picks:{empirical:{exact:'2–0',total:20,tiebreak:0,set1:0,set3:1,games1:'6–4'}[k]}}]))}};
+ const o={matchId:t.id,stamp:t.stamp,asOf,observedAt:new Date(t.stamp+3600000).toISOString(),predicted:0,actual:0,status:'hit',source:'live-tennis-detail',providerIds:t.providerIds,actualSets:[[6,6],[4,4]],scoreProof:{valuebetennis:'v1',cito:'c1'}};
+ const at=t.stamp+7200000,result=C.rows([p],[],at,[o]);assert.equal(result.length,5);assert.equal(result.find(r=>r.metric==='total').actual,20);assert.ok(!result.some(r=>r.metric==='set3'));
+ assert.equal(C.rows([p],[],at,[{...o,scoreProof:{valuebetennis:'v1'}}]).length,0);
+ assert.equal(C.rows([p],[],at,[{...o,providerIds:['102','101']}]).length,0);
+ assert.equal(C.rows([p],[],at,[o,{...o,actualSets:[[6,6],[3,4]]}]).length,0);
+ assert.equal(C.rows([{...p,shadowOnly:true}],[],at,[o]).length,0);
+});
