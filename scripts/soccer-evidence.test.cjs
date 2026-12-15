@@ -15,3 +15,28 @@ test('rescheduled or misidentified cached evidence cannot suppress historical co
  for(const bad of [{...prior,kickoff:'2026-12-05T21:00:00Z'},{...prior,awayId:'99'},{...prior,observedAt:g.date},{...prior,history:{away:{},home:prior.history.home}}])
   assert.equal(needsHistory([g],{'1':bad},now),true);
 });
+
+test('market validation rejects stale and mismatched fixture quotes and reused market tickers',()=>{
+ const now=Date.parse(at),e=event(),m=E.marketFor(g,'eng.1',[e],at);assert.ok(E.validMarket(g,m,'eng.1',now));
+ assert.equal(E.validMarket(g,m,'esp.1',now),false);
+ assert.equal(E.validMarket(g,m,'eng.1',now+31*60000),false);
+ assert.equal(E.validMarket({...g,date:'2026-12-05T21:00:00Z'},m,'eng.1',now),false);
+ assert.equal(E.validMarket(g,{...m,normalized:{away:.1,home:.1,draw:.8}},'eng.1',now),false);
+ e.markets[1].ticker=e.markets[0].ticker;assert.equal(E.marketFor(g,'eng.1',[e],at),null);
+ const early=event();early.quoteObservedAt=new Date(now-31*60000).toISOString();assert.equal(E.marketFor(g,'eng.1',[early],at),null);
+});
+test('discovered mappings are replaceable and ambiguous series never enter either league',()=>{
+ const now=Date.now(),snap=competitions=>({schemaVersion:1,observedAt:new Date(now).toISOString(),competitions});
+ const c=(id,series)=>({id,label:id,series,games:[]});
+ assert.equal(E.applyRegistry(snap([c('eng.2',['KXEFLCHAMPIONSHIPGAME','KXEFLSPREAD'])])),true);
+ assert.deepEqual(E.SERIES['eng.2'],['KXEFLCHAMPIONSHIPGAME']);
+ assert.equal(E.applyRegistry(snap([c('eng.2',['KXEFLCHAMPIONSHIPGAME']),c('eng.3',['KXEFLCHAMPIONSHIPGAME'])])),true);
+ assert.deepEqual(E.SERIES['eng.2'],[]);assert.deepEqual(E.SERIES['eng.3'],[]);
+ E.applyRegistry(snap([]));assert.equal(E.SERIES['eng.2'],undefined);
+});
+test('market catalog discards incomplete pages and conflicting duplicate events',async()=>{
+ const {marketEvents}=require('./soccer-evidence.cjs'),e=event();
+ const truncated=await marketEvents('eng.1',async()=>({events:[e],cursor:'repeat'}));assert.equal(truncated.complete,0);assert.equal(truncated.events.length,0);
+ const conflict=await marketEvents('eng.1',async()=>({events:[e,{...e,title:'Wrong teams'}],cursor:''}));assert.equal(conflict.conflicts,1);assert.equal(conflict.events.length,0);
+ const full=await marketEvents('eng.1',async()=>({events:[e,e],cursor:''}));assert.equal(full.complete,1);assert.equal(full.events.length,1);assert.ok(full.events[0].quoteObservedAt);
+});
