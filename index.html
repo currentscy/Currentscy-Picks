@@ -1382,7 +1382,7 @@ function basketballPlayerCard(c,i,sp,q=null,closed=false){
 }
 function dailyBasketballGrade(p,b){
  const key=[p.gameId,p.playerId,p.metric,p.line,p.direction].join(':'),rows=(b.dailyResults?.legs||[]).filter(q=>q.key===key),q=rows[0];
- if(rows.length===1&&q.marketSettlement===false&&['hit','miss'].includes(q.status)&&Number.isInteger(q.actual)&&q.actual>=0&&Date.parse(q.observedAt)>=Date.parse(p.date)&&Date.parse(q.observedAt)<=Date.now()&&(p.direction==='under'?q.actual<p.line:q.actual>=p.line)===(q.status==='hit'))return q;
+ if(rows.length===1&&q.marketSettlement===false&&['hit','miss'].includes(q.status)&&Number.isInteger(q.actual)&&(q.actual>=0||['passYds','rushYds','recYds'].includes(p.metric))&&Date.parse(q.observedAt)>=Date.parse(p.date)&&Date.parse(q.observedAt)<=Date.now()&&(p.direction==='under'?q.actual<p.line:q.actual>=p.line)===(q.status==='hit'))return q;
  const matches=(b.archive||[]).filter(x=>String(x.g.id)===String(p.gameId)).flatMap(x=>x.record.legs).filter(x=>String(x.pick.playerId)===String(p.playerId)&&String(x.pick.teamId)===String(p.teamId)&&x.pick.metric===p.metric&&x.pick.line===p.line&&x.pick.direction===p.direction&&x.grade);
  return matches.length===1?matches[0].grade:null;
 }
@@ -1942,12 +1942,19 @@ function nflPlayerWeekNumber(){
 }
 function nflPlayerWeekLabel(){const week=nflPlayerWeekNumber();return week?'Week '+week:'Current NFL week'}
 function nflPlayerPageTitle(){const week=nflPlayerWeekNumber();return week?'NFL Week '+week+' Player Picks':'NFL Player Picks'}
+async function fetchSharedNFLPlayerWeek(week){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(week||''))return null;
+ try{const base='./research-ledger/weekly-player-picks/nfl/',get=async k=>{const r=await fetch(base+k+'/'+encodeURIComponent(week)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});return r.ok?await r.json():null},[b,results]=await Promise.all([get('predictions'),get('results')]),at=Date.parse(b?.capturedAt);
+ if(b?.policy!=='nfl-weekly-player-v1'||b.week!==week||!Number.isFinite(at)||at>Date.now()||!Array.isArray(b.games)||!b.games.length||!b.games.every(g=>Date.parse(g.date)>at&&window.CurrentscyWeeklyPicks.footballWeekKey(g.date)===week)||!Array.isArray(b.picks)||!b.picks.length||b.picks.length>10||!b.picks.every(p=>b.games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&[String(g.awayId),String(g.homeId)].includes(String(p.teamId)))))return null;
+ return {board:b,results:results?.week===week&&results.capturedAt===b.capturedAt?results:null};
+ }catch(_){return null}
+}
 async function loadNFLPlayerBoard(slate){
  if(!window.NFLPlayerPicks){if(nflPlayerBoardCache.key!=='module-error'){nflPlayerBoardCache={key:'module-error',status:'error',picks:[],error:'NFL player analysis script is unavailable. Please retry.',updated:Date.now()};queueMicrotask(()=>{if(state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')render()})}return;}
  if(!slate.length)return;
  const generation=nflPlayerLoadGeneration;
  const key=slate.map(g=>String(g.id)).sort().join('|');
- if(nflPlayerBoardCache.key===key&&(nflPlayerBoardCache.status==='loading'||(nflPlayerBoardCache.status==='ready'||nflPlayerBoardCache.status==='error')&&Date.now()-nflPlayerBoardCache.updated<15*60*1000))return;
+ if(nflPlayerBoardCache.key===key&&(nflPlayerBoardCache.status==='loading'||(nflPlayerBoardCache.status==='ready'||nflPlayerBoardCache.status==='error')&&Date.now()-nflPlayerBoardCache.updated<(nflPlayerBoardCache.sharedWeekly?2:15)*60*1000))return;
  nflPlayerBoardCache={key,status:'loading',picks:[],loaded:0,total:0,schedules:0,reports:0,plannedReports:0,updated:Date.now()};
  const pairs=new Map(),fixtures=[];
  for(const g of slate){
@@ -1970,6 +1977,9 @@ async function loadNFLPlayerBoard(slate){
  };
  let deadline;
  try{
+  const week=window.CurrentscyWeeklyPicks?.footballWeekKey(slate[0].date),shared=await fetchSharedNFLPlayerWeek(week);
+  if(nflPlayerBoardCache.key!==key||nflPlayerLoadGeneration!==generation)return;
+  if(shared){nflPlayerBoardCache={key,status:'ready',picks:shared.board.picks,sharedWeekly:shared.board,dailyResults:shared.results,updated:Date.now(),verifiedTeams:shared.board.games.length*2,requiredTeams:shared.board.games.length*2};if(state.page==='sport'&&state.sport==='nfl'&&state.sportTab==='Player Picks')render();return;}
   // Queue all high-priority team schedules before optional personnel data.
   const teamTasks=[...pairs.values()].map(async t=>{
    try{return await nflPlayerTeamHistory(t,slate[0].date,progress)}
@@ -2073,7 +2083,7 @@ function nflPlayerBoardHTML(){
  const note=(b.failed?'<p class="muted">'+b.failed+' team histories could not be loaded. Results may be incomplete.</p>':'')+((b.verifiedTeams||0)<(b.requiredTeams||0)?'<p class="muted">Game-week personnel verified for '+(b.verifiedTeams||0)+' of '+(b.requiredTeams||0)+' teams. Unverified players are excluded.</p>':'')+'<p class="note">Ranks use recent results, matchup-specific reports, current team depth and observed availability. Backup opportunity is adjusted across QB, RB, WR, TE and FB only when the player ahead is confirmed unavailable; depth-chart order does not guarantee a starter. Rankings are not calibrated probabilities.</p>';
  if(!rows.length)return '<section class="panel"><strong>No verified NFL player picks available</strong><p class="muted">'+(b.verifiedTeams===0?'Current game-week depth charts and injury reports could not be verified; no player picks are published. The Worker personnel route may need deployment.':'Only '+(b.verifiedTeams||0)+' of '+(b.requiredTeams||b.total||0)+' matchup team reports were verified; no players met all position, availability and 8-game consistency requirements.')+'</p></section>'+note;
  return '<p class="nfl-pick-intro">Top '+rows.length+' evidence-ranked player targets · '+esc(nflPlayerWeekLabel())+'</p>'+
- rows.map((p,i)=>basketballPlayerCard(nflSavedPrice(p),i,{id:'nfl'},null,Date.parse(p.date)<=Date.now())).join('')+note;
+ (b.sharedWeekly?'<p class="muted">Original weekly board · captured '+esc(new Date(b.sharedWeekly.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · saved prices</p>'+playerResultSummary(rows.map(p=>({grade:dailyBasketballGrade(p,b)}))):'<p class="muted">Current research ranking · shared weekly archive not available yet</p>')+rows.map((p,i)=>basketballPlayerCard(b.sharedWeekly?p:nflSavedPrice(p),i,{id:'nfl'},b.sharedWeekly?dailyBasketballGrade(p,b):null,Date.parse(p.date)<=Date.now())).join('')+note;
 }
 
 const nflPersonnelCache={};
