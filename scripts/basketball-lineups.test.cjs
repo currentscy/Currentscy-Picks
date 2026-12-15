@@ -41,3 +41,10 @@ test('only explicitly labeled starter groups can replace missing starter flags',
  const unlabeled=JSON.parse(JSON.stringify(labeled));for(const t of unlabeled.boxscore.players)t.statistics[0].name='General';
  let reason;assert.equal(L.historical(x,unlabeled,observed,r=>reason=r),null);assert.equal(reason,'missing-starters');
 });
+
+test('completed box-score starter flags take precedence over generic roster status',()=>{
+ const {x,summary,observed}=sample(11,4);
+ summary.rosters=summary.boxscore.players.map(t=>({team:t.team,roster:t.statistics[0].athletes.map(p=>({athlete:p.athlete,starter:!p.starter}))}));
+ const row=L.historical(x,summary,observed);
+ assert.ok(row);assert.equal(row.teams['1'].players.find(p=>p.id==='1').seconds,2160)
+});
