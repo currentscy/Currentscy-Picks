@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T05:05:47.069Z",
+  "generatedAt": "2026-12-15T05:30:33.318Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 23,
@@ -346,8 +346,8 @@
       "currentTeamEvidence": "verified",
       "gameForecastArchive": "verified",
       "playerParlayLineage": "verified-sample",
-      "weeklyWinnerLineage": "incomplete",
-      "upsetLineage": "incomplete",
+      "weeklyWinnerLineage": "verified-sample",
+      "upsetLineage": "verified-sample",
       "activeTacticalFactors": "incomplete",
       "adaptiveApplication": "incomplete",
       "coverageSchemeEvidence": "incomplete",
@@ -363,8 +363,6 @@
       "expiredFixtures": 0
     },
     "blockers": [
-      "weeklyWinnerLineage",
-      "upsetLineage",
       "activeTacticalFactors",
       "adaptiveApplication",
       "coverageSchemeEvidence",
@@ -479,9 +477,9 @@
     "archiveVerification": {
       "hybridRecords": {
         "matchup": 17,
-        "top": 0,
-        "tactical_trial": 43,
-        "upset": 0
+        "top": 2,
+        "tactical_trial": 59,
+        "upset": 5
       },
       "sharedTeamForecast": {
         "legsWithContext": 259,
@@ -490,14 +488,14 @@
         "verifiedBoards": 45
       },
       "weekly": {
-        "verified": 0,
+        "verified": 2,
         "unmatched": 0,
         "invalid": 0
       },
       "upset": {
-        "matchingSharedOutcome": 0,
+        "matchingSharedOutcome": 5,
         "unmatched": 0,
-        "verifiedScoreLineage": 0,
+        "verifiedScoreLineage": 5,
         "missingScoreLineage": 0,
         "invalidScoreLineage": 0
       },
