@@ -40,7 +40,7 @@ function report(packets,predictions,results,now){
     s.captured++;s.evidenceAtOrBeforeSelection+=Number(at<=ts(b.capturedAt));
     const r=rs.get(b.id),actual=r?.actualWinnerId,observed=ts(r?.observedAt);
     if(!r||conflicts.has(b.id)||!['hit','miss'].includes(r.status)||!finite(observed)||observed<ts(b.kickoff)||observed>now||!String(r.source||'').startsWith(T.BASE+T.route(p.scope)+'/')||![pair.away.id,pair.home.id].includes(actual)||(actual===b.winnerId)!==(r.status==='hit')){s[ts(b.kickoff)>now?'pending':'ungraded']++;continue}
-    const row={kickoff:b.kickoff,baseline:Number(actual===b.winnerId),candidate:Number(actual===v.winnerId),changed:b.winnerId!==v.winnerId};s.settled++;s.baselineHits+=row.baseline;s.candidateHits+=row.candidate;s.changed+=Number(row.changed);s.changedWins+=Number(row.changed&&row.candidate);s.changedLosses+=Number(row.changed&&row.baseline);
+    const row={kickoff:b.kickoff,baseline:Number(actual===b.winnerId),candidate:Number(actual===v.winnerId),changed:b.winnerId!==v.winnerId,selectionTimeEligible:at<=ts(b.capturedAt)};s.settled++;s.baselineHits+=row.baseline;s.candidateHits+=row.candidate;s.changed+=Number(row.changed);s.changedWins+=Number(row.changed&&row.candidate);s.changedLosses+=Number(row.changed&&row.baseline);
     if(!rowsByGroup.has(id))rowsByGroup.set(id,[]);rowsByGroup.get(id).push(row)
    }
   }
@@ -49,7 +49,10 @@ function report(packets,predictions,results,now){
   const rows=(rowsByGroup.get(id)||[]).sort((a,b)=>ts(a.kickoff)-ts(b.kickoff)),cut=rows[60]?.kickoff.slice(0,10);
   const early=rows.filter(x=>!cut||x.kickoff.slice(0,10)<cut),later=cut?rows.filter(x=>x.kickoff.slice(0,10)>=cut):[];
   const stats=x=>({n:x.length,baselineHits:x.reduce((n,y)=>n+y.baseline,0),candidateHits:x.reduce((n,y)=>n+y.candidate,0),changed:x.filter(y=>y.changed).length});
-  s.baselineAccuracy=s.settled?s.baselineHits/s.settled:null;s.candidateAccuracy=s.settled?s.candidateHits/s.settled:null;s.early=stats(early);s.later=stats(later);s.state=!s.settled?'awaiting_verified_outcomes':early.length<60||later.length<30?'insufficient_chronological_samples':'review_required';
+  s.baselineAccuracy=s.settled?s.baselineHits/s.settled:null;s.candidateAccuracy=s.settled?s.candidateHits/s.settled:null;s.early=stats(early);s.later=stats(later);
+  const comparable=rows.filter(x=>x.selectionTimeEligible),boundary=comparable[60]?.kickoff.slice(0,10),train=comparable.filter(x=>!boundary||x.kickoff.slice(0,10)<boundary),holdout=boundary?comparable.filter(x=>x.kickoff.slice(0,10)>=boundary):[];
+  s.selectionTime={settled:comparable.length,training:stats(train),holdout:stats(holdout)};
+  s.state=!s.settled?'awaiting_verified_outcomes':train.length<60||holdout.length<30?'insufficient_selection_time_samples':'review_required';
  }
  return {version:VERSION,generatedAt:new Date(now).toISOString(),coverage,groups,invalidCaptures,conflictingResults:conflicts.size,productionChanged:false,activation:'shadow-only',limitations:['Same-fixture winner comparisons only; later pregame evidence is not a replay of an earlier board publication','No re-ranking of Top Winners or Top Upsets, no probability calibration','Rotation depth and workload are context only; no directional coefficient is inferred','Chronological 60/30 minimum is a review threshold, never automatic activation']};
 }
