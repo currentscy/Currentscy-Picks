@@ -1,21 +1,20 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-15T00:21:36.036Z",
+  "generatedAt": "2026-12-15T00:24:45.907Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 3,
-    "Groq": 1
+    "Groq": 3
   },
   "providerCooldowns": {
     "Gemini": "2026-12-15T00:26:36.035Z"
   },
   "eligibleGames": 12,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -544,10 +543,19 @@
       "kickoff": "2026-12-15T01:30:00.000Z",
       "sport": "nba",
       "hash": "3be82d74bdebcb6e8fe3",
-      "reviewedAt": "2026-12-15T00:21:36.036Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-15T00:24:43.277Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Houston Rockets",
+        "what": "Baseline home win probability 0.672; defensive advantage: Rockets allow 107.25 points per game versus Knicks 112.625, while Rockets score 118.375 per game versus Knicks 109.75.",
+        "where": "Both teams’ recent averages show Rockets higher scoring and better defense; Knicks average 109.75 points, Rockets 118.375 points; Knicks allow 112.625, Rockets allow 107.25.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Historical scoring and defensive averages favor Rockets; higher offensive output and lower points allowed suggest a scoring edge.",
+        "risks": "Unverified injuries, lineups, and individual matchups could alter expected performance.",
+        "missing": "Unverified injuries, lineups, opponent defender matchups, and independent source confirmation."
+      },
       "evidence": {
         "sport": "nba",
         "gameId": "401910111",
@@ -818,6 +826,83 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-12T02:23:34.499493+00:00",
           "homeWinBaseline": 0.4961720219962129,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892932",
+      "gameId": "401892932",
+      "kickoff": "2026-12-16T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "3fb616133b20dcd79e71",
+      "reviewedAt": "2026-12-15T00:24:45.906Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Buffalo Sabres",
+        "what": "Baseline home win probability 0.558; defensive projection 4‑3 favoring home.",
+        "where": "Away attack: 2.25 goals/game vs. home allowed 3; Home attack: 3.375 goals/game vs. away allowed 4.",
+        "when": "Kickoff 2026‑12‑16; rest and possession timing unavailable.",
+        "why": "Home team scores higher (3.375 vs 2.25) and allows fewer (3 vs 4), matching the model’s home advantage.",
+        "risks": "Single source data, no independent verification, no injury/lineup or matchup details.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892932",
+        "gameKey": "nhl:401892932",
+        "kickoff": "2026-12-16T00:00:00.000Z",
+        "away": {
+          "id": "3",
+          "name": "Calgary Flames"
+        },
+        "home": {
+          "id": "2",
+          "name": "Buffalo Sabres"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-12T00:00Z",
+          "homeLatest": "2026-12-13T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.25,
+          "homeScored": 3.375,
+          "awayAllowed": 4,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 4,
+          "defensive": {
+            "away": 3,
+            "home": 4
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-12T02:23:34.499493+00:00",
+          "homeWinBaseline": 0.5577408327247251,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300"
         },
         "quality": {
@@ -8517,83 +8602,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-09T01:58:04.066789+00:00",
           "homeWinBaseline": 0.4301740077828325,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261212&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261212&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892910",
-      "gameId": "401892910",
-      "kickoff": "2026-12-12T18:00:00.000Z",
-      "sport": "nhl",
-      "hash": "430f75c98d8bbaea6453",
-      "reviewedAt": "2026-12-12T00:06:23.953Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Columbus Blue Jackets",
-        "what": "The numerical model establishes a baseline projection of 3 goals for Columbus and 2 goals for Montreal, with defensive projections of 2 for Montreal and 3 for Columbus.",
-        "where": "Montreal scores 1.75 goals per game while allowing 3.5 goals per game across 8 games. Columbus scores 3 goals per game while allowing 2.5 goals per game across 8 games.",
-        "when": "Game kickoff is scheduled for 2026-12-12T18:00:00.000Z; period and possession timing are unavailable from scoreboard data.",
-        "why": "Columbus holds an advantage in projected scoring output (3.00 to 1.75 goals per game) and defensive allowance (2.50 to 3.50 goals allowed per game) compared to Montreal based on the provided sample data.",
-        "risks": "Single-source scoreboard data limits context, and recent scoring averages do not guarantee future performance.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892910",
-        "gameKey": "nhl:401892910",
-        "kickoff": "2026-12-12T18:00:00.000Z",
-        "away": {
-          "id": "10",
-          "name": "Montreal Canadiens"
-        },
-        "home": {
-          "id": "29",
-          "name": "Columbus Blue Jackets"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-11T00:00Z",
-          "homeLatest": "2026-12-11T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.75,
-          "homeScored": 3,
-          "awayAllowed": 3.5,
-          "homeAllowed": 2.5
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 3,
-          "defensive": {
-            "away": 2,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-09T01:58:04.066789+00:00",
-          "homeWinBaseline": 0.5575823951244333,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261212&limit=300"
         },
         "quality": {
