@@ -1,21 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-15T04:56:11.652Z",
+  "generatedAt": "2026-12-15T05:03:39.794Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2,
-    "Groq": 2
+    "Gemini": 1
   },
-  "providerCooldowns": {
-    "Gemini": "2026-12-15T05:01:09.412Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 15,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 100,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -1168,10 +1165,19 @@
       "kickoff": "2026-12-19T02:00:00.000Z",
       "sport": "soccer-mls",
       "hash": "762f1258359925d4c1f3",
-      "reviewedAt": "2026-12-15T04:56:11.651Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-15T05:03:39.794Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Vancouver Whitecaps conditional advantage",
+        "what": "Numerical baseline projects 2 goals for Vancouver Whitecaps and 1 goal for New England Revolution, supported by defensive metrics.",
+        "where": "Vancouver Whitecaps average 2.57 goals scored per game and allow 0.71 goals against opposing New England Revolution, who average 1.5 goals scored and 1 goal allowed per game.",
+        "when": "Kickoff is scheduled for 2026-12-19T02:00:00.000Z; specific possession timing unavailable.",
+        "why": "Vancouver Whitecaps demonstrate a higher scoring average of 2.57 goals per game alongside a lower allowance of 0.71 goals per game compared to New England Revolution.",
+        "risks": "Single source data limitations and unverified tactical assumptions.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
       "evidence": {
         "sport": "soccer-mls",
         "gameId": "401938809",
