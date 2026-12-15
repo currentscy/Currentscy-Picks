@@ -20,7 +20,7 @@ function quote(p,f,now){
 }
 function marketsForFixtures(targets,discovery,now){
  const at=ts(discovery?.observedAt),out={};if(!finite(at)||at>now||now-at>=6*3600000)return out;
- const unique=new Map();for(const t of targets||[]){if(!t?.id||!t.names?.length||!tour(t)||!finite(t.stamp))continue;const old=unique.get(t.id);if(old&&(old.stamp!==t.stamp||pair(old.names)!==pair(t.names)||old.ids?.join('|')!==t.ids?.join('|')))unique.set(t.id,null);else if(!unique.has(t.id))unique.set(t.id,t)}
+ const unique=new Map();for(const t of targets||[]){if(!t?.id||!t.names?.length||!tour(t)||!finite(t.stamp)||t.stamp<=now||t.completed||t.exceptional||t.schedulePending)continue;const old=unique.get(t.id);if(old&&(old.stamp!==t.stamp||pair(old.names)!==pair(t.names)||old.ids?.join('|')!==t.ids?.join('|')))unique.set(t.id,null);else if(!unique.has(t.id))unique.set(t.id,t)}
  const fixtures=[...unique.values()].filter(Boolean);
  for(const t of fixtures){if(fixtures.some(v=>v.id!==t.id&&tour(v)===tour(t)&&pair(v.names)===pair(t.names)&&Math.abs(v.stamp-t.stamp)<=4*3600000))continue;
  const opts=(discovery.matches||[]).filter(f=>f.playerNames?.length===2&&f.tour===tour(t)&&pair(f.playerNames)===pair(t.names)&&Math.abs(ts(f.start)-t.stamp)<=2*3600000);if(opts.length!==1)continue;
