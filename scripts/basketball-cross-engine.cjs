@@ -41,7 +41,7 @@ function report(packets,predictions,results,now){
     if(m?.version==='basketball-preselection-v1'&&m.stage==='before_headless_forecast'&&m.productionChanged===false&&ref?.version===m.version&&ref.productionChanged===false&&ref.packetId===p.id&&ref.scope===p.scope&&ref.gameId===String(p.gameId)&&ts(ref.kickoff)===ts(p.kickoff)&&ts(ref.capturedAt)===at&&at<=ts(b.capturedAt)&&ts(b.capturedAt)-at<=120*60000&&ref.policies?.includes(v.policy)&&m.policies?.includes(v.policy)&&!linkedSeen.has(dedup)){
      linkedSeen.add(dedup);const link=linkedByGroup.get(id)||{captured:0,rows:[]};link.captured++;
      const result=rs.get(b.id),actual=result?.actualWinnerId,observed=ts(result?.observedAt);
-     if(result&&!conflicts.has(b.id)&&['hit','miss'].includes(result.status)&&finite(observed)&&observed>=ts(b.kickoff)&&observed<=now&&String(result.source||'').startsWith(T.BASE+T.route(p.scope)+'/')&&[pair.away.id,pair.home.id].includes(actual)&&(actual===b.winnerId)===(result.status==='hit'))link.rows.push({kickoff:b.kickoff,baseline:Number(actual===b.winnerId),candidate:Number(actual===v.winnerId),changed:b.winnerId!==v.winnerId});
+     if(result&&!conflicts.has(b.id)&&['hit','miss'].includes(result.status)&&finite(observed)&&observed>=ts(b.kickoff)&&observed<=now&&String(result.source||'').startsWith(T.BASE+T.route(p.scope)+'/')&&[pair.away.id,pair.home.id].includes(actual)&&(actual===b.winnerId)===(result.status==='hit'))link.rows.push({fixtureKey:key,kickoff:b.kickoff,capturedAt:b.capturedAt,observedAt:result.observedAt,edge:v.edge,baseline:Number(actual===b.winnerId),candidate:Number(actual===v.winnerId),changed:b.winnerId!==v.winnerId});
      linkedByGroup.set(id,link)
     }
     if(seen.has(dedup))continue;seen.add(dedup);
@@ -63,8 +63,9 @@ function report(packets,predictions,results,now){
   s.selectionTime={settled:comparable.length,training:stats(train),holdout:stats(holdout)};
   const linked=linkedByGroup.get(id)||{captured:0,rows:[]},lr=linked.rows.sort((a,b)=>ts(a.kickoff)-ts(b.kickoff)),lc=lr[60]?.kickoff.slice(0,10);
   s.linkedSelectionTime={captured:linked.captured,settled:lr.length,training:stats(lr.filter(x=>!lc||x.kickoff.slice(0,10)<lc)),holdout:stats(lc?lr.filter(x=>x.kickoff.slice(0,10)>=lc):[])};
-  s.state=!s.settled?'awaiting_verified_outcomes':train.length<60||holdout.length<30?'insufficient_selection_time_samples':'review_required';
+  s.calibration=require('./basketball-calibration.cjs').evaluate(s.policy,lr);
+  s.state=!s.settled?'awaiting_verified_outcomes':s.linkedSelectionTime.training.n<60||s.linkedSelectionTime.holdout.n<30?'insufficient_selection_time_samples':'review_required';
  }
- return {version:VERSION,generatedAt:new Date(now).toISOString(),coverage,groups,invalidCaptures,conflictingResults:conflicts.size,productionChanged:false,activation:'shadow-only',limitations:['Same-fixture winner comparisons only; later pregame evidence is not a replay of an earlier board publication','No re-ranking of Top Winners or Top Upsets, no probability calibration','Rotation depth and workload are context only; no directional coefficient is inferred','Chronological 60/30 minimum is a review threshold, never automatic activation']};
+ return {version:VERSION,generatedAt:new Date(now).toISOString(),coverage,groups,invalidCaptures,conflictingResults:conflicts.size,productionChanged:false,activation:'shadow-only',limitations:['Same-fixture winner comparisons only; later pregame evidence is not a replay of an earlier board publication','No re-ranking of Top Winners or Top Upsets; confidence calibration is research-only, not a market or production probability','Rotation depth and workload are context only; no directional coefficient is inferred','Chronological 60/30 minimum is a review threshold, never automatic activation']};
 }
 module.exports={VERSION,capture,report};
