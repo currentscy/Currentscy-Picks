@@ -6,12 +6,12 @@ const nominal={players:.25,offenseDefense:.30,coach:.15,history:.10,availability
 function role(p){const x=String(p||'').toLowerCase().trim();if(/^(st|cf|striker|centre.forward|center.forward)$/.test(x))return 'ST';if(/^(cb|lcb|rcb|centre.back|center.back)$/.test(x))return 'CB';if(/^(lw|left.wing(?:er)?)$/.test(x))return 'LW';if(/^(rw|right.wing(?:er)?)$/.test(x))return 'RW';if(/^(lb|lwb|left.back|left.wing.back)$/.test(x))return 'LB';if(/^(rb|rwb|right.back|right.wing.back)$/.test(x))return 'RB';if(/^(cam|am|attacking.midfield(?:er)?)$/.test(x))return 'AM';if(/^(cdm|dm|defensive.midfield(?:er)?)$/.test(x))return 'DM';if(/^(cm|central.midfield(?:er)?)$/.test(x))return 'CM';if(/^(gk|goalkeeper)$/.test(x))return 'GK';return null}
 const pair={ST:['CB'],LW:['RB'],RW:['LB'],AM:['DM'],CM:['CM','DM']};
 function players(lineups,profiles){
- const out=[];for(const side of ['away','home']){
-  const other=side==='away'?'home':'away',own=lineups?.[side]?.players,opp=lineups?.[other]?.players;if(!Array.isArray(own)||own.length!==11||!Array.isArray(opp)||opp.length!==11)continue;
+ const out=[],validXI=rows=>Array.isArray(rows)&&rows.length===11&&rows.every(x=>x?.id&&x.name)&&new Set(rows.map(x=>String(x.id))).size===11;for(const side of ['away','home']){
+  const other=side==='away'?'home':'away',own=lineups?.[side]?.players,opp=lineups?.[other]?.players;if(!validXI(own)||!validXI(opp))continue;
   for(const a of own){const ar=role(a.position),targets=opp.filter(b=>pair[ar]?.includes(role(b.position)));if(!targets.length)continue;
    // All plausible opposing roles share one interaction budget, not one bonus per defender.
    const ap=profiles?.[side]?.[a.id],def=targets.map(b=>profiles?.[other]?.[b.id]);
-   const known=ap?.n>=3&&finite(ap.attack)&&def.every(d=>d?.n>=3&&finite(d.defense));
+   const rateOK=v=>finite(v)&&v>=0&&v<=1,known=Number.isInteger(ap?.attackN)&&ap.attackN>=3&&ap.attackN<=ap.n&&rateOK(ap.attack)&&def.every(d=>Number.isInteger(d?.defenseN)&&d.defenseN>=3&&d.defenseN<=d.n&&rateOK(d.defense));
    out.push({side,attackerId:a.id,attacker:a.name,role:ar,opponents:targets.map(b=>({id:b.id,name:b.name,role:role(b.position),share:1/targets.length})),evidence:known?'historical-role-proxy':'role-only',edge:known?cap(ap.attack-def.reduce((s,d)=>s+d.defense,0)/def.length,-1,1):null});
   }
  }return out
