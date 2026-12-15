@@ -58,6 +58,65 @@ def player_summary(data,day):
         v.sort(key=lambda x:x[0],reverse=True);v=v[:10]
         out[team][player]={"name":next((str(z[1].get(k)).strip() for z in v for k in ("athlete_display_name","athlete_full_name","athlete_short_name") if z[1].get(k) and str(z[1][k]).strip()),None),"games":len(v),"through":v[0][0],"minutes":average([z[2] for z in v]),"points":average([num(z[1].get("points")) for z in v]),"rebounds":average([num(z[1].get("rebounds")) for z in v]),"assists":average([num(z[1].get("assists")) for z in v]),"fga":average([num(z[1].get("field_goals_attempted")) for z in v]),"historicalStarts":sum(str(z[1].get("starter")).lower()=="true" for z in v)}
     return dict(out)
+
+def read_json(path, fallback):
+    try: return json.loads(path.read_text())
+    except (OSError,ValueError): return fallback
+
+def timestamp(value):
+    try:
+        d=dt.datetime.fromisoformat(str(value).replace("Z","+00:00"))
+        return d.timestamp() if d.tzinfo else None
+    except (ValueError,TypeError,OverflowError): return None
+
+def workload_history(data,results,events,observed):
+    """Compact pregame supplement: exact ESPN game/team IDs and archived finals only."""
+    cutoff=timestamp(observed)
+    if cutoff is None: return {}
+    today=dt.datetime.fromtimestamp(cutoff,ZoneInfo("America/Los_Angeles")).date().isoformat()
+    eligible={}
+    for e in events:
+        start=timestamp(e.get("scheduledStart"))
+        if e.get("sport") not in ("ncaab","ncaa-basketball") or e.get("completed") is not False or start is None or not cutoff<start<cutoff+7*86400: continue
+        for t in e.get("teams",[]):
+            k=ident(t.get("sourceTeamId"))
+            if k.isdigit(): eligible[k]=min(start,eligible.get(k,start))
+    targets=set(sorted(eligible,key=lambda k:(eligible[k],k))[:100])
+    valid={}; conflict=set()
+    for r in results:
+        gid=str(r.get("id","")).removeprefix("ncaab:")
+        start=r.get("start"); final=timestamp(r.get("observedAt")); ids=r.get("ids")
+        if r.get("sport")!="ncaab" or r.get("id")!="ncaab:"+gid or not gid.isdigit() or not isinstance(start,(int,float)) or not math.isfinite(start) or not 0<start/1000<cutoff-2*86400 or final is None or not start/1000<final<=cutoff or not isinstance(ids,list) or len(ids)!=2 or len(set(ids))!=2 or not all(isinstance(x,str) and x.isdigit() for x in ids) or str(r.get("outcome")) not in ("0","1") or not str(r.get("source","")).startswith("https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?"): continue
+        if gid in valid and (valid[gid]["start"]!=start or valid[gid]["ids"]!=ids or valid[gid]["outcome"]!=r["outcome"]): conflict.add(gid)
+        else: valid[gid]=r
+    for gid in conflict: valid.pop(gid,None)
+    by=defaultdict(dict); rejected=defaultdict(set)
+    for x in data:
+        gid,team,pid=[ident(x.get(k)) for k in ("game_id","team_id","athlete_id")]
+        r=valid.get(gid)
+        if not r or team not in targets or team not in r["ids"] or not pid.isdigit(): continue
+        kick=dt.datetime.fromtimestamp(r["start"]/1000,UTC)
+        date=str(x.get("game_date") or "")[:10]
+        if date>=today or date not in (kick.date().isoformat(),kick.astimezone(ZoneInfo("America/Los_Angeles")).date().isoformat()): continue
+        minutes=num(x.get("minutes"))
+        if minutes is None or not 0<minutes<=80: continue
+        metrics={"minutes":minutes}
+        for key,col in (("fga","field_goals_attempted"),("fta","free_throws_attempted")):
+            n=num(x.get(col))
+            if n is not None and 0<=n<=80 and n.is_integer(): metrics[key]=n
+        name=next((str(x[k]).strip()[:100] for k in ("athlete_display_name","athlete_full_name","athlete_short_name") if x.get(k) and str(x[k]).strip()),pid)
+        p={"id":pid,"name":name,"starter":None,"metrics":metrics}
+        k=(team,gid); old=by[k].get(pid)
+        if old and old!=p: rejected[k].add(pid)
+        else: by[k][pid]=p
+    output=defaultdict(list)
+    for (team,gid),players in by.items():
+        ps=[p for pid,p in players.items() if pid not in rejected[(team,gid)]]
+        if not 5<=len(ps)<=20: continue
+        r=valid[gid]
+        output[team].append({"gameId":gid,"teamId":team,"kickoff":dt.datetime.fromtimestamp(r["start"]/1000,UTC).isoformat(),"finalObservedAt":r["observedAt"],"players":sorted(ps,key=lambda p:p["id"])})
+    return {team:sorted(games,key=lambda g:g["kickoff"],reverse=True)[:12] for team,games in sorted(output.items())}
+
 def torvik(text):
     data=list(csv.reader(io.StringIO(text)))
     if not data or len(data[0])<9 or text.lstrip().startswith("<"): raise ValueError("unexpected T-Rank CSV")
@@ -96,7 +155,20 @@ def main():
         except Exception as e:
             output["providers"][key]={"status":"unavailable","source":url,"observedAt":t,"error":str(e)[:250]}
     collect("sportsdataverse-team",BASE+f"espn_mens_college_basketball_team_boxscores/team_box_{season}.csv",lambda s:team_summary(rows(s),str(day)),lambda v:output.update(teams=v))
-    collect("sportsdataverse-player",BASE+f"espn_mens_college_basketball_player_boxscores/player_box_{season}.csv",lambda s:player_summary(rows(s),str(day)),lambda v:output.update(players=v))
+    player_url=BASE+f"espn_mens_college_basketball_player_boxscores/player_box_{season}.csv"
+    def parse_players(text):
+        data=rows(text)
+        summary=player_summary(data,str(day))
+        observed=now()
+        bridge=workload_history(data,read_json(ROOT/"research-ledger/stabilization/results/ncaab.json",[]),read_json(ROOT/"research-ledger/unified-events.json",{}).get("events",[]),observed)
+        dest=OUT.with_name("workload-history.json")
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        tmp=dest.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"version":"ncaab-sdv-workload-v1","generatedAt":observed,"source":player_url,"productionChanged":False,"teams":bridge},separators=(",",":"),allow_nan=False)+"\n")
+        tmp.replace(dest)
+        print(json.dumps({"workloadTeams":len(bridge),"teamGameSamples":sum(map(len,bridge.values()))}))
+        return summary
+    collect("sportsdataverse-player",player_url,parse_players,lambda v:output.update(players=v))
     collect("bart-torvik",f"https://barttorvik.com/{season}_team_results.csv",torvik,lambda v:output.update(torvik=v))
     for d in (previous,day,day+dt.timedelta(days=1)):
         collect("ncaa-"+str(d),f"https://ncaa-api.henrygd.me/scoreboard/basketball-men/d1/{d:%Y/%m/%d}/all-conf",ncaa,lambda v:output["ncaaScoreboards"].update({str(d):v}))
