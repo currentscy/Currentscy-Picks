@@ -13,16 +13,35 @@ function shot(p){
  if(p?.shootingPlay!==true||typeof p.scoringPlay!=='boolean')return null;
  const text=String(p.text||''),type=String(p.type?.text||''),s=type+' '+text;
  if(/free[ -]?throw/i.test(s))return null;
- const point=Number.isInteger(p.pointValue)&&[2,3].includes(p.pointValue)?p.pointValue:null,shotValue=Number.isInteger(p.shotValue)&&[2,3].includes(p.shotValue)?p.shotValue:null,scoreValue=p.scoringPlay===true&&Number.isInteger(p.scoreValue)&&[2,3].includes(p.scoreValue)?p.scoreValue:null;
+ const point=Number.isInteger(p.pointValue)&&[2,3].includes(p.pointValue)?p.pointValue:null,shotValue=Number.isInteger(p.shotValue)&&[2,3].includes(p.shotValue)?p.shotValue:null,scoreValue=Number.isInteger(p.scoreValue)&&[2,3].includes(p.scoreValue)?p.scoreValue:null;
  const isThree=/\b(?:3|three)[ -]?(?:point|pt)\b|\b(?:three|3)[ -]?pointer\b/i.test(s)||/threepoint/i.test(type);
  const isTwo=/\b(?:2|two)[ -]?point/i.test(s)||/layup|lay-up|dunk|tip[ -]?in|hook shot/i.test(s);
  const explicit=isThree?3:isTwo?2:null;
  // NBA generic pointValue can describe a default two-point event even when text identifies a three. Prefer explicit shot text or source shot/score value, and reject conflicts between those stronger fields.
  const known=[explicit,shotValue,scoreValue].filter(v=>v!==null);if(new Set(known).size>1)return null;
- const value=known[0]??point;
  const m=text.match(/\b(\d{1,2})(?:\s*-\s*|\s+)(?:foot|feet|ft)\b/i),distance=m&&+m[1]<=94?+m[1]:null;
- const zone=value===3?'three':distance!==null&&value!==3?(distance<=4?'rim':distance<=9?'short':distance<=22?'mid':'unknown'):value===2&&/layup|lay-up|dunk|tip[ -]?in/i.test(s)?'rim':'unknown';
- return {made:p.scoringPlay,value,zone}
+ // A reported distance of at most 20 feet is inside the three-point line in both leagues. Longer unlabeled attempts remain ambiguous.
+ const value=known[0]??point??(distance!==null&&distance<=20?2:null);
+ const zone=value===3?'three':value===2&&distance!==null?(distance<=4?'rim':distance<=9?'short':distance<=22?'mid':'unknown'):value===2&&/layup|lay-up|dunk|tip[ -]?in/i.test(s)?'rim':'unknown';
+ return {made:p.scoringPlay,value,zone,missedHeave:!p.scoringPlay&&/\bheave\b/i.test(s)}
+}
+// Reconcile the aggregate residual only. Do not claim an unlabeled individual miss was a three.
+// If ESPN's box omits explicitly labeled missed heaves, exclude them only when ALL of the excess is explained.
+function reconcile(list,fg,three,scope){
+ const excess=list.length-fg[1],heaves=list.filter(x=>x.missedHeave===true);
+ if(excess<0)return null;
+ if(excess>0){if(scope!=='nba'||heaves.length!==excess)return null;list=list.filter(x=>!x.missedHeave)}
+ if(list.length!==fg[1]||list.filter(x=>x.made).length!==fg[0])return null;
+ const knownThree=list.filter(x=>x.value===3),knownTwo=list.filter(x=>x.value===2),ambiguous=list.filter(x=>x.value===null);
+ const threeMade=knownThree.filter(x=>x.made).length,twoMade=knownTwo.filter(x=>x.made).length,unknownMade=ambiguous.filter(x=>x.made).length;
+ const residualAttempts=three[1]-knownThree.length,residualMade=three[0]-threeMade;
+ if(knownTwo.length>fg[1]-three[1]||twoMade>fg[0]-three[0]||residualAttempts<0||residualMade<0||residualMade>residualAttempts||residualMade>unknownMade||residualAttempts-residualMade>ambiguous.length-unknownMade)return null;
+ const counts=Object.fromEntries(zones.map(z=>[z,{attempts:0,made:0}]));
+ for(const x of list){counts[x.zone].attempts++;counts[x.zone].made+=Number(x.made)}
+ counts.three.attempts+=residualAttempts;counts.three.made+=residualMade;
+ counts.unknown.attempts-=residualAttempts;counts.unknown.made-=residualMade;
+ if(zones.some(z=>counts[z].made<0||counts[z].attempts<counts[z].made)||counts.three.attempts!==three[1]||counts.three.made!==three[0])return null;
+ return {fgAttempts:fg[1],fgMade:fg[0],threeAttempts:three[1],threeMade:three[0],zones:counts,aggregateOnlyThreeAttempts:residualAttempts,excludedExplicitMissedHeaves:excess};
 }
 function historical(g,summary,now,diagnostic){
  const reject=(reason,details={})=>{if(typeof diagnostic==='function')diagnostic(reason,details);return null};
@@ -38,12 +57,10 @@ function historical(g,summary,now,diagnostic){
  for(const id of ids){
   const box=(summary.boxscore?.teams||[]).find(t=>String(t.team?.id)===id),fg=pair(box,['fieldgoalsmadefieldgoalsattempted','fg','fieldgoals']),three=pair(box,['threepointfieldgoalsmadethreepointfieldgoalsattempted','3pt','threepointfieldgoals']);
   if(!fg||!three||!fg[1]||three[1]>fg[1]||three[0]>fg[0])return reject('invalid-box-shooting-totals',{fg,three});
-  const list=[...by.values()].filter(x=>x.team===id),threes=list.filter(x=>x.value===3);
-  const makes=list.filter(x=>x.made).length,threeMakes=threes.filter(x=>x.made).length;
-  if(list.length!==fg[1]||makes!==fg[0]||threes.length!==three[1]||threeMakes!==three[0])return reject('play-box-mismatch',{expected:{attempts:fg[1],made:fg[0],threeAttempts:three[1],threeMade:three[0]},observed:{attempts:list.length,made:makes,threeAttempts:threes.length,threeMade:threeMakes},plays:summary.plays.length,examples:summary.plays.filter(p=>String(p.team?.id)===id&&p.shootingPlay===true&&!/free[ -]?throw/i.test(String(p.text||''))).filter(p=>{const v=shot(p);return !v||v.value===null||v.value===2&&/\b(?:2[3-9]|[3-9]\d)[ -](?:foot|feet|ft)\b/i.test(String(p.text||''))}).slice(0,12).map(p=>({type:p.type?.text,text:String(p.text||'').slice(0,180),pointValue:p.pointValue,scoreValue:p.scoreValue,shotValue:p.shotValue,scoringPlay:p.scoringPlay}))});
-  const counts=Object.fromEntries(zones.map(z=>[z,{attempts:0,made:0}]));
-  for(const x of list){counts[x.zone].attempts++;counts[x.zone].made+=Number(x.made)}
-  teams[id]={fgAttempts:fg[1],fgMade:fg[0],threeAttempts:three[1],threeMade:three[0],zones:counts};
+  const list=[...by.values()].filter(x=>x.team===id),threes=list.filter(x=>x.value===3),makes=list.filter(x=>x.made).length,threeMakes=threes.filter(x=>x.made).length;
+  const reconciled=reconcile(list,fg,three,g.scope);
+  if(!reconciled)return reject('play-box-mismatch',{expected:{attempts:fg[1],made:fg[0],threeAttempts:three[1],threeMade:three[0]},observed:{attempts:list.length,made:makes,threeAttempts:threes.length,threeMade:threeMakes,ambiguous:list.filter(x=>x.value===null).length,missedHeaves:list.filter(x=>x.missedHeave).length},plays:summary.plays.length,examples:summary.plays.filter(p=>String(p.team?.id)===id&&p.shootingPlay===true&&!/free[ -]?throw/i.test(String(p.text||''))).filter(p=>{const v=shot(p);return !v||v.value===null||v.missedHeave}).slice(0,8).map(p=>({type:p.type?.text,text:String(p.text||'').slice(0,180),pointValue:p.pointValue,scoreValue:p.scoreValue,shotValue:p.shotValue,scoringPlay:p.scoringPlay}))});
+  teams[id]=reconciled;
  }
  return {id:String(g.eventId||g.gameId),scope:g.scope,kickoff:g.kickoff,observedAt:new Date(now).toISOString(),ids,version:VERSION,source:T.BASE+T.route(g.scope)+'/summary?event='+encodeURIComponent(g.eventId||g.gameId),teams};
 }
@@ -69,6 +86,6 @@ function build(g,history,now=Date.now()){
   };
   sides[side]={teamId:id,games:rows.length,gameIds:rows.map(r=>r.id),offense:sum('for'),allowed:sum('against')};
  }
- return Object.keys(sides).length?{version:VERSION,scope:g.scope,gameId:String(g.gameId),kickoff:g.kickoff,observedAt:new Date(now).toISOString(),sides,productionChanged:false,locationMethod:'explicit text distance or layup/dunk/tip-in type; three-point attempt classification; no coordinate inference'}:null
+ return Object.keys(sides).length?{version:VERSION,scope:g.scope,gameId:String(g.gameId),kickoff:g.kickoff,observedAt:new Date(now).toISOString(),sides,productionChanged:false,locationMethod:'explicit shot distance/type; residual three-point totals reconciled only in aggregate against ESPN box scores; no individual location inference'}:null
 }
-module.exports={VERSION,shot,historical,build};
+module.exports={VERSION,shot,reconcile,historical,build};
