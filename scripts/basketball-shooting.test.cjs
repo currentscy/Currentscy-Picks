@@ -27,3 +27,11 @@ test('shot profiles isolate pregame observations, require distinct games and dis
  assert.equal(S.build(g,rows.slice(0,2),now),null);assert.equal(S.build(g,rows.map(r=>({...r,observedAt:g.kickoff})),now),null);assert.equal(S.build({...g,scope:'nba'},rows,now),null);
  const p=T.build(g,null,[],null,null,now);assert.match(U.renderPacket({...p,basketballShooting:v},g,now),/Shot profile/);assert.doesNotMatch(U.renderPacket({...p,basketballShooting:{...v,gameId:'wrong'}},g,now),/Shot profile/);
 });
+
+test('explicit NBA three-point descriptions and source shot values take precedence over generic pointValue',()=>{
+ const p={shootingPlay:true,scoringPlay:false,pointValue:2,text:'Player misses 3-pt jumper'};
+ assert.equal(S.shot(p).value,3);assert.equal(S.shot(p).zone,'three');
+ assert.equal(S.shot({...p,text:'Player misses jump shot',shotValue:3}).value,3);
+ assert.equal(S.shot({...p,scoringPlay:true,text:'Player makes jump shot',scoreValue:3}).value,3);
+ assert.equal(S.shot({...p,shotValue:2}),null);
+});
