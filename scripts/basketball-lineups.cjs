@@ -11,7 +11,8 @@ function historical(g,summary,now,diagnostic){
  const c=T.identity(g,summary,true),pair=T.sides(g);if(!c||!pair||!Array.isArray(summary?.plays))return reject('missing-final');
  const ids=[pair.away.id,pair.home.id],finals=ids.map(id=>score(c.competitors.find(x=>String(x.team?.id||x.id)===id)?.score));
  if(finals.some(x=>x===null)||finals[0]===finals[1])return reject('invalid-final-score');
- const roster=ids.map(id=>W.players('nba',summary,id));
+ // For a completed game the final box-score starter flags and minutes take precedence over generic roster metadata.
+ const roster=ids.map(id=>W.players('nba',{...summary,rosters:[]},id));
  const groups=ids.map(id=>(summary.boxscore?.players||[]).filter(x=>String(x.team?.id)===id).flatMap(x=>x.statistics||[]));
  // Explicit provider starter-group labels are acceptable; array order or five highest minutes are not.
  const active=roster.map((rows,i)=>{
