@@ -5,6 +5,8 @@ on:
     paths:
       - 'matchup-board.js'
       - 'scripts/nba-daily-player-archive.cjs'
+      - 'scripts/nfl-weekly-player-archive.cjs'
+      - 'scripts/nfl-weekly-player-archive.test.cjs'
       - 'scripts/nba-daily-player-archive.test.cjs'
       - 'scripts/player-probability-calibration.cjs'
       - 'scripts/player-probability-calibration.test.cjs'
@@ -68,7 +70,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nba-daily-player-archive.test.cjs
+      - run: node --test scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
       - name: Recover missing final pregame checkpoints before kickoff
         run: node scripts/matchup-board.cjs --final-only
         timeout-minutes: 5
@@ -78,6 +80,10 @@ jobs:
           COVERAGE_ASSIGNMENTS_URL: ${{ secrets.COVERAGE_ASSIGNMENTS_URL }}
           COVERAGE_ASSIGNMENTS_TOKEN: ${{ secrets.COVERAGE_ASSIGNMENTS_TOKEN }}
       - run: node scripts/matchup-board.cjs --grade-only
+      - name: Capture and grade shared NFL weekly player rankings
+        run: node scripts/nfl-weekly-player-archive.cjs
+        timeout-minutes: 5
+        continue-on-error: true
       - name: Capture and grade shared NBA daily player rankings
         run: node scripts/nba-daily-player-archive.cjs
         timeout-minutes: 4
@@ -99,7 +105,11 @@ jobs:
         run: node --test scripts/nfl-hybrid-feedback.test.cjs scripts/nfl-production-learning.test.cjs scripts/nfl-replacement-impact.test.cjs nfl-situational.test.cjs nfl-game-learning.test.cjs scripts/nfl-winner-evidence.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py'
-      - run: node --test scripts/nba-daily-player-archive.test.cjs
+      - run: node --test scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
+      - name: Capture and grade shared NFL weekly player rankings
+        run: node scripts/nfl-weekly-player-archive.cjs
+        timeout-minutes: 5
+        continue-on-error: true
       - name: Capture and grade shared NBA daily player rankings
         run: node scripts/nba-daily-player-archive.cjs
         timeout-minutes: 4
