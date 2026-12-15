@@ -47,12 +47,27 @@ function accept(state,f,response,now){
  if([401,403,429].includes(status))state.blockedMonth=iso(now).slice(0,7);
  return !!valid;
 }
-function citoRows(items,prior,now){
+function citoRows(items,prior,now,extractRates=null){
  const map=new Map(),bad=new Set(prior?.conflicts||[]);
  for(const x of prior?.rows||[])if(x.stamp>=now-120*DAY)map.set(x.id,x);
  for(const x of items||[]){const g=String(x.tour||'').toLowerCase(),id=String(x.id??x.match_id??''),ids=[x.winner_id??x.winner?.id,x.loser_id??x.loser?.id].map(v=>String(v??'')),names=[x.winner?.name,x.loser?.name],stamp=ts(x.match_date+'T00:00:00Z');
  if(!['atp','wta'].includes(g)||!id||!same(ids,ids)||ids.some(v=>!v.startsWith(g+'_'))||!names.every(n=>name(n).includes(' '))||String(x.status).toUpperCase()!=='COMPLETED'||String(x.outcome).toUpperCase()!=='COMPLETED'||x.is_doubles!==false||x.winner_partner_id||x.loser_partner_id||x.date_is_tournament_start===true||!finite(stamp)||stamp>=now||stamp<now-120*DAY)continue;
- const r={id,ids,names,stamp,gender:g,winner:0,observedAt:iso(now)},old=map.get(id);if(old&&(old.stamp!==stamp||old.ids.join('|')!==ids.join('|')||pair(old.names)!==pair(names)))bad.add(id);else map.set(id,old||r);
+ const r={id,ids,names,stamp,gender:g,winner:0,observedAt:iso(now)},old=map.get(id);
+ if(old&&(old.stamp!==stamp||old.ids.join('|')!==ids.join('|')||names.some((n,i)=>name(n)!==name(old.names[i])))){bad.add(id);continue}
+ // Store only compact measured rates, not raw responses. Score orientation is
+ // winner-first; a complete matching score is required before downstream use.
+ const score=String(x.score||'').trim(),parsed=require('../ai-core/tennis-sources.js').completedSets(score,0);
+ const sets=parsed?.sets,surface=require('../ai-core/tennis.js').surface(x.surface);
+ if(extractRates&&x.stats_available===true&&sets?.length===2&&sets[0].length>=2){
+  const stats=['winner','loser'].map(side=>extractRates({...x.stats?.[side],...x.point_stats?.[side]}));
+  if(stats.every(s=>Object.keys(s).length))r.measured={sets,surface:surface||null,stats,observedAt:iso(now)};
+ }
+ if(!old){map.set(id,r);continue}
+ if(old.statsConflict){map.set(id,old);continue}
+ if(!r.measured){map.set(id,old);continue}
+ const o=old.measured,m=r.measured;
+ if(o&&(JSON.stringify(o.sets)!==JSON.stringify(m.sets)||o.surface&&m.surface&&o.surface!==m.surface||o.stats.some((s,i)=>Object.keys(s).some(k=>finite(m.stats[i]?.[k])&&Math.abs(s[k]-m.stats[i][k])>.03)))){const {measured,...rest}=old;map.set(id,{...rest,statsConflict:true});continue}
+ map.set(id,{...old,measured:m});
  }
  return {schemaVersion:1,observedAt:iso(now),rows:[...map.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,10000),conflicts:[...bad]};
 }
