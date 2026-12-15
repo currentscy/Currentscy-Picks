@@ -18,6 +18,38 @@ function reconcile(items,primary,now,diagnostics={}){
  const row={id:r.id,ids:r.ids,stamp:r.stamp,winner:r.winner,stats:r.winner===0?[w,l]:[l,w],sourceMatchId:String(mid),observedAt:new Date(now).toISOString()};if(out[r.id]&&JSON.stringify(out[r.id])!==JSON.stringify(row))conflicts.add(r.id);else out[r.id]=row
  }for(const k of conflicts)delete out[k];return out
 }
+// Compact source evidence only, for reconciliation against transient full
+// history. Retain at most 512 recent complete score/rate records; no raw payloads.
+const CANDIDATE_LIMIT=512;
+function candidates(items,prior,now){
+ const F=require('../ai-core/tennis-sources.js'),by=new Map(),bad=new Set(prior?.conflicts||[]),valid=x=>Number.isFinite(x)&&x>=0&&x<=1;
+ for(const x of prior?.rows||[]){if(x.stamp>=now-120*DAY&&Date.parse(x.observedAt)<=now&&!bad.has(x.id))by.set(x.id,x)}
+ for(const x of items||[]){
+  const tour=String(x.tour||'').toLowerCase(),stamp=Date.parse(x.match_date+'T00:00:00Z'),id=String(x.id??x.match_id??''),ids=[x.winner_id??x.winner?.id,x.loser_id??x.loser?.id].map(v=>String(v??'')),names=[x.winner?.name,x.loser?.name];
+  if(!['atp','wta'].includes(tour)||!id||!ids.every(Boolean)||ids[0]===ids[1]||!names.every(n=>name(n).includes(' '))||name(names[0])===name(names[1])||String(x.status).toUpperCase()!=='COMPLETED'||String(x.outcome).toUpperCase()!=='COMPLETED'||x.stats_available!==true||x.is_doubles===true||x.winner_partner_id||x.loser_partner_id||x.date_is_tournament_start===true||!Number.isFinite(stamp)||stamp>=now-2*DAY||stamp<now-120*DAY)continue;
+  const sets=F.completedSets(String(x.score||''),0)?.sets;if(!sets)continue;
+  const stats=['winner','loser'].map(k=>rates({...x.stats?.[k],...x.point_stats?.[k]}));if(!stats.every(s=>Object.values(s).filter(valid).length>=3))continue;
+  const key=tour+':'+id,row={id:key,sourceMatchId:id,tour,stamp,ids,names,sets,surface:court(x.surface),stats,observedAt:new Date(now).toISOString()},old=by.get(key);
+  if(bad.has(key))continue;
+  if(old&&(old.stamp!==stamp||old.ids.join('|')!==ids.join('|')||pair(old.names)!==pair(names)||JSON.stringify(old.sets)!==JSON.stringify(sets)||old.surface&&row.surface&&old.surface!==row.surface||old.stats.some((s,i)=>Object.keys(s).some(k=>valid(stats[i][k])&&Math.abs(s[k]-stats[i][k])>.03)))){bad.add(key);by.delete(key);continue}
+  by.set(key,old?{...old,surface:old.surface||row.surface,stats:stats.map((s,i)=>({...s,...old.stats[i]}))}:row);
+ }
+ return {schemaVersion:1,observedAt:new Date(now).toISOString(),rows:[...by.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp||a.id.localeCompare(b.id)).slice(0,CANDIDATE_LIMIT),conflicts:[...bad].sort().slice(-CANDIDATE_LIMIT)};
+}
+function applyCandidates(rows,cache,now){
+ const index=new Map(),bad=new Set(cache?.conflicts||[]),proposals=new Map(),conflict=new Set(),counts={candidates:0,matched:0,filled:0,ambiguous:0,conflicting:0};
+ for(const r of rows||[]){const tour=r.id?.match(/^(?:tennis|valuebetennis)\/(atp|wta):/)?.[1];if(!tour||!r.completed||r.exceptional||![0,1].includes(r.winner)||!Number.isFinite(r.stamp)||r.stamp>=now-2*DAY||r.stamp<now-120*DAY||r.names?.length!==2||r.ids?.length!==2)continue;const k=tour+'|'+pair(r.names);(index.get(k)||index.set(k,[]).get(k)).push(r)}
+ for(const x of cache?.rows||[]){counts.candidates++;const at=Date.parse(x.observedAt);if(bad.has(x.id)||!Number.isFinite(at)||at<x.stamp||at>now||x.stamp>=now-2*DAY||x.stamp<now-120*DAY)continue;
+  const opts=(index.get(x.tour+'|'+pair(x.names))||[]).filter(r=>Math.abs(r.stamp-x.stamp)<DAY);if(opts.length!==1){counts.ambiguous+=+(opts.length>1);continue}const r=opts[0];
+  if(name(r.names[r.winner])!==name(x.names[0])||JSON.stringify([r.sets?.[r.winner],r.sets?.[1-r.winner]])!==JSON.stringify(x.sets)||court(r.surface)&&x.surface&&court(r.surface)!==x.surface)continue;
+  const stats=r.winner===0?x.stats:x.stats.slice().reverse(),old=proposals.get(r.id);if(old&&old.source!==x.id){conflict.add(r.id);continue}proposals.set(r.id,{r,stats,source:x.id});
+ }
+ for(const [id,{r,stats}] of proposals){if(conflict.has(id))continue;const keys=require('../ai-core/tennis-serve-return.js').KEYS;const valid=v=>Number.isFinite(v)&&v>=0&&v<=1;
+  if(stats.some((s,i)=>keys.some(k=>valid(s[k])&&valid(r.stats?.[i]?.[k])&&Math.abs(s[k]-r.stats[i][k])>.03))){conflict.add(id);continue}
+  counts.matched++;let filled=0;r.stats=r.ids.map((_,i)=>{const s={...r.stats?.[i]};for(const k of keys)if(!valid(s[k])&&valid(stats[i][k])){s[k]=stats[i][k];filled++}return s});if(filled)counts.filled++;
+ }
+ counts.conflicting=conflict.size;return counts;
+}
 function apply(rows,cache,now,archive=false){const at=Date.parse(cache?.observedAt);if(!Number.isFinite(at)||at>now||now-at>(archive?120:2)*DAY||cache.schemaVersion!==1)return 0;let n=0;for(const r of rows){const x=cache.matches?.[r.id];if(!x||!r.completed||r.exceptional||r.stamp!==x.stamp||r.winner!==x.winner||r.ids?.length!==2||!r.ids.every((id,i)=>id===x.ids?.[i])||Date.parse(x.observedAt)>now||now-Date.parse(x.observedAt)>(archive?120:2)*DAY)continue;let changed=false;r.stats=r.ids.map((_,i)=>{const s={...r.stats?.[i]};for(const [k,v] of Object.entries(x.stats?.[i]||{}))if(['firstServe','secondServe','hold','return','breakSave','breakConvert','firstIn','servePoints','returnPoints','firstReturn','secondReturn'].includes(k)&&Number.isFinite(v)&&v>=0&&v<=1&&!Number.isFinite(s[k])){s[k]=v;changed=true}return s});if(changed)n++}return n}
 async function request(route,key,fetcher=fetch){try{const r=await fetcher(BASE+route,{headers:{'x-api-key':key},signal:AbortSignal.timeout(20000),redirect:'error'});const raw=r.headers?.get('X-Cito-Credits-Remaining'),remaining=raw!=null&&/^\d+$/.test(raw)?Number(raw):null;if(!r.ok)return {status:r.status,remaining};const v=await r.json();return {status:r.status,body:v,remaining}}catch{return {status:0}}}
 function planTargets(rows,cache,now){
@@ -45,6 +77,7 @@ async function main(){const now=Date.now(),today=day(now),key=process.env.CITO_A
   health.lowerTour={level,status:q.status,rows:anchors.rows.length,measuredRows:anchors.rows.filter(x=>x.measured&&!x.statsConflict).length,capped:q.body?.has_next===true};
  }
  write('lower-tour-cito-results.json',anchors);
+ const compactCandidates=candidates(items,read('cito-stat-candidates.json',null),now);write('cito-stat-candidates.json',compactCandidates);health.compactCandidates=compactCandidates.rows.length;
  health.targeted=targeted;const diagnostics={},matches=reconcile(items,rows,now,diagnostics);for(const [id,x] of Object.entries(previous.matches||{}))if(!matches[id]&&Date.parse(x.observedAt)<=now&&now-Date.parse(x.observedAt)<2*DAY&&x.stamp>=now-120*DAY)matches[id]=x;
  if(health.tennis.some(x=>x.schemaValid))write('cito-match-stats.json',{schemaVersion:1,observedAt:health.observedAt,source:SOURCE,matches});if(health.tennis.some(x=>x.schemaValid)){
  const old=read('cito-serve-return-archive.json',{}),merged={},conflicts=new Set(old.conflicts||[]);
@@ -55,4 +88,4 @@ async function main(){const now=Date.now(),today=day(now),key=process.env.CITO_A
  if(!health.tennis.some(x=>x.schemaValid))process.exitCode=1
 }
 if(require.main===module)main().catch(()=>{console.error('Cito collection failed (details suppressed to protect credentials)');process.exitCode=1});
-module.exports={rates,reconcile,apply,request,planTargets,resolvePlayer};
+module.exports={rates,reconcile,apply,request,planTargets,resolvePlayer,candidates,applyCandidates,CANDIDATE_LIMIT};
