@@ -1,8 +1,8 @@
 /* Bounded fixture collection, identity-checked final summary cache, immutable pregame packet revisions. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),T=require('../ai-core/tactical-intelligence.js'),R=require('./stabilize-learning.cjs'),finite=Number.isFinite,ts=Date.parse;
-const Defense=require('./basketball-defense.cjs'),Shooting=require('./basketball-shooting.cjs'),Coaching=require('./basketball-coaching.cjs'),Lineups=require('./basketball-lineups.cjs'),LineupContext=require('./basketball-lineup-context.cjs'),BasketballAccuracy=require('./basketball-accuracy.cjs');
-const basketballEvidenceRevision='basketball-accuracy-v2';
+const Defense=require('./basketball-defense.cjs'),Shooting=require('./basketball-shooting.cjs'),Coaching=require('./basketball-coaching.cjs'),Lineups=require('./basketball-lineups.cjs'),LineupContext=require('./basketball-lineup-context.cjs'),BasketballAccuracy=require('./basketball-accuracy.cjs'),BasketballCrossEngine=require('./basketball-cross-engine.cjs');
+const basketballEvidenceRevision='basketball-cross-engine-v1';
 const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'tactical-intelligence'),read=(p,d)=>A.read(path.join(root,p),d);
 function scan(p){return fs.existsSync(p)?fs.readdirSync(p,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(p,x.name)):x.name.endsWith('.json')?[A.read(path.join(p,x.name),null)].flat().filter(Boolean):[]):[]}
 function fixture(p){const scope=T.scopeOf(p);return T.scopes.includes(scope)&&T.sides(p)&&finite(ts(p.kickoff))?{scope,gameId:String(p.gameId),eventId:String(p.eventId||p.gameId),kickoff:p.kickoff,sides:p.sides}:null}
@@ -35,7 +35,7 @@ async function main(){const start=Date.now(),predictions=scan(path.join(A.root,'
  if(g.scope==='ncaab'){packet.keylessEvidence=require('./ncaab-keyless-evidence.cjs').build(g,read('ncaab/keyless-foundation.json',null),now);packet.rotationEvidence=require('./ncaab-rotation-evidence.cjs').build(g,read('ncaab/rotations.json',null),now);}
  if(defensiveHistory.has(g.scope))packet.basketballDefense=Defense.build(g,hist,defensiveHistory.get(g.scope),packet.rotationEvidence,now);
  if(shootingHistory.has(g.scope))packet.basketballShooting=Shooting.build(g,shootingHistory.get(g.scope),now);
- if(coachingHistory.has(g.scope)){packet.basketballCoaching=Coaching.build(g,coachingHistory.get(g.scope),now);packet.basketballEvidenceRevision=basketballEvidenceRevision;if(g.scope==='nba')packet.nbaLineups=Lineups.build(g,nbaLineupHistory,now);packet.basketballLineupContext=LineupContext.build(g,packet,now);if(packet.baseline)packet.basketballAccuracyCandidate=BasketballAccuracy.candidate(g,packet,now);}
+ if(coachingHistory.has(g.scope)){packet.basketballCoaching=Coaching.build(g,coachingHistory.get(g.scope),now);packet.basketballEvidenceRevision=basketballEvidenceRevision;if(g.scope==='nba')packet.nbaLineups=Lineups.build(g,nbaLineupHistory,now);packet.basketballLineupContext=LineupContext.build(g,packet,now);if(packet.baseline)packet.basketballAccuracyCandidate=BasketballAccuracy.candidate(g,packet,now);packet.basketballCrossEngine=BasketballCrossEngine.capture(g,packet,now);}
  if(p){const L=require('../ai-core/contextual-lesson-retrieval.js'),memory=read('postgame-diagnosis/learning-memory.json',null);packet.contextualLessons=L.retrieve(memory,p,now,T.valid(packet,g,now)?packet:null);packet.contextualApplication=L.application(memory,p,now,T.valid(packet,g,now)?packet:null);}
  const dest=file(g),old=A.read(dest,[]);if(!old.some(x=>x.id===packet.id)){A.write(dest,[...old,packet]);health.captured++}}
  for(const [scope,rows] of history)if(rows.length)A.write(path.join(dir,'history',A.scopePath(scope)+'.json'),rows);
@@ -43,7 +43,7 @@ async function main(){const start=Date.now(),predictions=scan(path.join(A.root,'
  for(const [scope,rows] of shootingHistory)if(rows.length)A.write(path.join(dir,'history',scope+'-basketball-shooting.json'),rows);
  for(const [scope,rows] of coachingHistory)if(rows.length)A.write(path.join(dir,'history',scope+'-basketball-coaching.json'),rows);
  if(nbaLineupHistory.length)A.write(path.join(dir,'history','nba-five-player-lineups.json'),nbaLineupHistory);
- const packets=scan(path.join(dir,'fixtures')),settledAt=Date.now();A.write(path.join(dir,'basketball-accuracy.json'),BasketballAccuracy.report(packets,predictions,results,settledAt));
+ const packets=scan(path.join(dir,'fixtures')),settledAt=Date.now();A.write(path.join(dir,'basketball-accuracy.json'),BasketballAccuracy.report(packets,predictions,results,settledAt));A.write(path.join(dir,'basketball-cross-engine.json'),BasketballCrossEngine.report(packets,predictions,results,settledAt));
  const v=report(packets,predictions,results,settledAt,upcoming,health);A.write(path.join(dir,'report.json'),v);console.log(JSON.stringify({totals:v.totals,health,groups:Object.fromEntries(Object.entries(v.groups).map(([k,x])=>[k,{fixtures:x.fixtures,metrics:x.withMetrics,challengers:x.withChallenger,upcoming:x.upcoming}]))}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});module.exports={fixture,candidates,plan,report};
