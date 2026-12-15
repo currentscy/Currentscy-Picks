@@ -6,3 +6,19 @@ test('duplicates do not inflate samples and contradictions are excluded',()=>{co
 test('seven team sport routes; actual soccer fixture league',()=>{for(const sp of ['nfl','nba','ncaa','ncaab','nhl','mlb'])assert.ok(M.route(sp,g));assert.equal(M.route('soccer',{...g,sourcePath:'soccer/eng.1'},'esp.1'),'soccer/eng.1');assert.equal(M.route('tennis',g),null)});
 test('schedule fetch independent of prediction',async()=>{const calls=[],r=await M.load('nfl',g,null,now,async url=>{calls.push(url);return {ok:true,json:async()=>({events:[event('1',2,24,17)]})}});assert.equal(calls.length,2);assert.equal(M.comparison('nfl',g,r,now).homeScored,17)});
 test('website wires matchup independently',()=>{const s=fs.readFileSync('index.html','utf8');assert.match(s,/BUILD V4\.(?:[4-9]|[1-9]\d+)(?:\.\d+)*\b/);assert.match(s,/function matchupCompact[\s\S]*?queueMicrotask\(\(\)=>loadRecentMatchup/);assert.match(s,/Recent completed games:/)});
+
+test('cup routes and same-competition history recovery reject unverified and non-regulation results',async()=>{
+ const league='eng.league_cup',path='soccer/'+league,fixture={...g,sourcePath:path};
+ assert.equal(M.route('soccer',fixture,'eng.1'),path);
+ const final=(id,patch={})=>({...event(id,2,{value:2},{displayValue:'1'}),league:{slug:league},...patch});
+ const good=final('good'),bad=final('wrong',{league:{slug:'eng.1'}}),unknown=final('unknown',{league:null}),et=final('extra');
+ et.competitions[0].status.type.description='Final after extra time';
+ assert.equal(M.regulationEvent(et,now),null);
+ assert.equal(M.regulationEvent(final('future',{date:g.date}),now),null);
+ const calls=[],res=await M.recoverSoccerHistory(league,[fixture],new Map(),now,async url=>{calls.push(url);return {ok:true,json:async()=>({events:[good,good,bad,unknown,et]})}});
+ assert.equal(res.requested,2);assert.equal(res.successful,2);assert.equal(calls.length,2);
+ assert.deepEqual(res.events.map(x=>x.id),['good']);
+ assert.equal(res.events[0].competitions[0].competitors[0].score,2);
+ const enough=new Map(fixture.competitors.map(c=>[c.team.id,Array.from({length:5},(_,i)=>({date:new Date(now-(i+1)*86400000).toISOString()}))]));
+ assert.equal((await M.recoverSoccerHistory(league,[fixture],enough,now,async()=>{throw Error('No request expected')})).requested,0);
+});
