@@ -15,6 +15,16 @@ function archiveReader(read=A.read){
  }
  return scan;
 }
+// Discover actual archive directories, including provider-verified leagues
+// added after the static candidate list. Exclude the global aggregate board.
+function soccerArchiveScopes(auditRoot,known=[]){
+ const names=new Set(known.map(k=>'soccer-'+k));
+ for(const kind of ['predictions','results']){
+  const dir=path.join(auditRoot,kind);
+  if(fs.existsSync(dir))for(const item of fs.readdirSync(dir,{withFileTypes:true}))if(item.isDirectory()&&/^soccer-[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(item.name))names.add(item.name);
+ }
+ return [...names].sort();
+}
 function publish(requested=scopes,options={}){
  const {auditRoot,dir,read,write,clock,log}={...defaults(),...options};
  if(!Array.isArray(requested)||!requested.length||requested.some(s=>!scopes.includes(s)))throw Error('Unknown learning publisher scope');
@@ -39,7 +49,7 @@ function publish(requested=scopes,options={}){
     summary={adapter:report.adapter,comparisons:report.comparisons,activePolicies:report.activePolicies};break;
    }
    case 'soccer':{
-    file='soccer-policy.json';const L=require('./soccer-production-learning.cjs'),M=require('../ai-core/soccer-production-learning.js'),ss=M.leagues.map(k=>'soccer-'+k);
+    file='soccer-policy.json';const L=require('./soccer-production-learning.cjs'),M=require('../ai-core/soccer-production-learning.js'),ss=soccerArchiveScopes(auditRoot,M.leagues);
     const predictions=multi('predictions',ss),results=multi('results',ss),prior=load(file),now=clock();report=L.report(predictions,results,prior,now);report.context=require('../ai-core/soccer-context.js').report(predictions,results,prior?.context,now);
     const recovery=require('../ai-core/soccer-accuracy-recovery.js').report(predictions,results,now,require('../ai-core/soccer-context.js'),load('soccer-accuracy-recovery.json'));write(path.join(dir,'soccer-accuracy-recovery.json'),recovery);
     write(path.join(dir,'soccer-hybrid-policy.json'),require('./soccer-hybrid-policy.cjs').report(predictions,results,now));
@@ -68,4 +78,4 @@ function cli(args=process.argv.slice(2)){
  throw Error('Usage: node scripts/publish-production-learning.cjs [--all | --scope '+scopes.join('|')+']');
 }
 if(require.main===module)cli();
-module.exports={archiveReader,publish,cli,scopes};
+module.exports={archiveReader,soccerArchiveScopes,publish,cli,scopes};
