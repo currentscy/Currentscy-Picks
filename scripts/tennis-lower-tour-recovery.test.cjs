@@ -62,3 +62,16 @@ test('detail quota prioritizes distinct opponent evidence for upcoming players w
  assert.ok(!R.plan(state,100,now).some(x=>x.id==='4000'));
  assert.equal(R.plan(state,15,now).length,5);
 });
+
+test('bounded pregame reschedule retains fixture identity and original timestamp',()=>{
+ const before=stamp-DAY,changed={...f,stamp:stamp+3*3600000,ids:f.ids.slice().reverse(),names:f.names.slice().reverse()};
+ const s=R.track(tracked(),[changed],before+3600000);
+ assert.deepEqual(s.conflicts,[]);assert.equal(s.fixtures[f.id].stamp,changed.stamp);assert.equal(s.fixtures[f.id].originalStamp,stamp);assert.deepEqual(s.fixtures[f.id].ids,f.ids);
+ const x={id:1000,players:{p1:{id:101,name:'Alpha Player'},p2:{id:102,name:'Beta Player'}},scheduled_time:iso(changed.stamp),gender:'men',tour:'itf',draw:'singles',status:'completed',outcome:'completed',winner:1};
+ assert.equal(R.accept(s,s.fixtures[f.id],{status:200,body:{data:x}},now),true);
+ const p={matchId:'live-tennis:1000',asOf:iso(before),winner:0,target:{sourceMatchId:'1000',stamp,providerIds:f.ids,providerGender:'atp'}};
+ assert.equal(R.settle([p],R.evidence(s,null,[],null,now),now).settled,0);
+ assert.ok(R.track(tracked(),[{...f,stamp:stamp+13*3600000}],before+3600000).conflicts.includes(f.id));
+ assert.ok(R.track(tracked(),[changed],stamp+1000).conflicts.includes(f.id));
+ assert.ok(R.track(tracked(),[{...changed,names:f.names}],before+3600000).conflicts.includes(f.id));
+});
