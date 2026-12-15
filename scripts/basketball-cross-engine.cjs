@@ -22,7 +22,7 @@ function report(packets,predictions,results,now){
  const by=new Map(),conflicts=new Set(),rs=new Map();
  for(const r of results||[]){const old=rs.get(r.id);if(old&&(old.status!==r.status||old.actualWinnerId!==r.actualWinnerId||old.actualOutcome!==r.actualOutcome))conflicts.add(r.id);else if(!old)rs.set(r.id,r)}
  for(const p of predictions||[]){if(!scopes.includes(p.scope)||!kinds.includes(p.kind)||!p.id||!p.modelVersion||!finite(ts(p.capturedAt))||!finite(ts(p.kickoff))||ts(p.capturedAt)>=ts(p.kickoff)||ts(p.capturedAt)>now)continue;const key=fixtureKey(p);if(!by.has(key))by.set(key,[]);by.get(key).push(p)}
- const groups={},seen=new Set(),rowsByGroup=new Map(),coverage=Object.fromEntries(scopes.map(s=>[s,{fixtures:0,matchup:0,top:0,upset:0}])),seenCoverage=new Set();
+ const groups={},seen=new Set(),rowsByGroup=new Map(),linkedByGroup=new Map(),linkedSeen=new Set(),coverage=Object.fromEntries(scopes.map(s=>[s,{fixtures:0,matchup:0,top:0,upset:0}])),seenCoverage=new Set();
  let invalidCaptures=0;
  for(const p of [...packets].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||String(a.id).localeCompare(String(b.id)))){
   if(!p.basketballCrossEngine)continue;
@@ -35,7 +35,16 @@ function report(packets,predictions,results,now){
    if(!T.valid(p,b,now)||!b.sides.some(x=>x.id===b.winnerId))continue;
    const ck=key+'|'+b.kind;if(!seenCoverage.has(ck)){coverage[p.scope][b.kind]++;seenCoverage.add(ck)}
    for(const v of c.variants){
-    const id=[p.scope,b.kind,b.modelVersion,v.policy].join('|'),dedup=id+'|'+key;if(seen.has(dedup))continue;seen.add(dedup);
+    const id=[p.scope,b.kind,b.modelVersion,v.policy].join('|'),dedup=id+'|'+key;
+    // Explicit packet references establish the separate pre-forecast cohort. Never replace legacy comparisons.
+    const ref=b.basketballPreselection,m=p.basketballPreselection;
+    if(m?.version==='basketball-preselection-v1'&&m.stage==='before_headless_forecast'&&m.productionChanged===false&&ref?.version===m.version&&ref.productionChanged===false&&ref.packetId===p.id&&ref.scope===p.scope&&ref.gameId===String(p.gameId)&&ts(ref.kickoff)===ts(p.kickoff)&&ts(ref.capturedAt)===at&&at<=ts(b.capturedAt)&&ts(b.capturedAt)-at<=120*60000&&ref.policies?.includes(v.policy)&&m.policies?.includes(v.policy)&&!linkedSeen.has(dedup)){
+     linkedSeen.add(dedup);const link=linkedByGroup.get(id)||{captured:0,rows:[]};link.captured++;
+     const result=rs.get(b.id),actual=result?.actualWinnerId,observed=ts(result?.observedAt);
+     if(result&&!conflicts.has(b.id)&&['hit','miss'].includes(result.status)&&finite(observed)&&observed>=ts(b.kickoff)&&observed<=now&&String(result.source||'').startsWith(T.BASE+T.route(p.scope)+'/')&&[pair.away.id,pair.home.id].includes(actual)&&(actual===b.winnerId)===(result.status==='hit'))link.rows.push({kickoff:b.kickoff,baseline:Number(actual===b.winnerId),candidate:Number(actual===v.winnerId),changed:b.winnerId!==v.winnerId});
+     linkedByGroup.set(id,link)
+    }
+    if(seen.has(dedup))continue;seen.add(dedup);
     const s=groups[id]||={scope:p.scope,kind:b.kind,modelVersion:b.modelVersion,policy:v.policy,captured:0,pending:0,ungraded:0,settled:0,baselineHits:0,candidateHits:0,changed:0,changedWins:0,changedLosses:0,evidenceAtOrBeforeSelection:0,productionEligible:false};
     s.captured++;s.evidenceAtOrBeforeSelection+=Number(at<=ts(b.capturedAt));
     const r=rs.get(b.id),actual=r?.actualWinnerId,observed=ts(r?.observedAt);
@@ -52,6 +61,8 @@ function report(packets,predictions,results,now){
   s.baselineAccuracy=s.settled?s.baselineHits/s.settled:null;s.candidateAccuracy=s.settled?s.candidateHits/s.settled:null;s.early=stats(early);s.later=stats(later);
   const comparable=rows.filter(x=>x.selectionTimeEligible),boundary=comparable[60]?.kickoff.slice(0,10),train=comparable.filter(x=>!boundary||x.kickoff.slice(0,10)<boundary),holdout=boundary?comparable.filter(x=>x.kickoff.slice(0,10)>=boundary):[];
   s.selectionTime={settled:comparable.length,training:stats(train),holdout:stats(holdout)};
+  const linked=linkedByGroup.get(id)||{captured:0,rows:[]},lr=linked.rows.sort((a,b)=>ts(a.kickoff)-ts(b.kickoff)),lc=lr[60]?.kickoff.slice(0,10);
+  s.linkedSelectionTime={captured:linked.captured,settled:lr.length,training:stats(lr.filter(x=>!lc||x.kickoff.slice(0,10)<lc)),holdout:stats(lc?lr.filter(x=>x.kickoff.slice(0,10)>=lc):[])};
   s.state=!s.settled?'awaiting_verified_outcomes':train.length<60||holdout.length<30?'insufficient_selection_time_samples':'review_required';
  }
  return {version:VERSION,generatedAt:new Date(now).toISOString(),coverage,groups,invalidCaptures,conflictingResults:conflicts.size,productionChanged:false,activation:'shadow-only',limitations:['Same-fixture winner comparisons only; later pregame evidence is not a replay of an earlier board publication','No re-ranking of Top Winners or Top Upsets, no probability calibration','Rotation depth and workload are context only; no directional coefficient is inferred','Chronological 60/30 minimum is a review threshold, never automatic activation']};
