@@ -5,7 +5,7 @@ const H=require('./tennis-recovery-v453.cjs'),F=require('../ai-core/tennis-facto
 const audit=require('./pick-audit.cjs'),upset=require('./upset-picks.cjs'),I=require('../ai-core/individual-production-learning.js');
 const root=path.join(__dirname,'../research-ledger/tennis');fs.mkdirSync(root,{recursive:true});
 const read=(file,fallback)=>{try{return JSON.parse(fs.readFileSync(path.join(root,file),'utf8'))}catch(e){if(e.code==='ENOENT')return fallback;throw e}};
-const write=(file,value)=>{const p=path.join(root,file),tmp=p+'.tmp',next=JSON.stringify(value)+'\n';let old;try{old=fs.readFileSync(p,'utf8')}catch(e){if(e.code!=='ENOENT')throw e}if(old===next)return false;fs.writeFileSync(tmp,next);fs.renameSync(tmp,p);return true};
+const write=(file,value)=>{const p=path.join(root,file),tmp=p+'.tmp',next=JSON.stringify(value)+'\n';let old;try{old=fs.readFileSync(p,'utf8')}catch(e){if(e.code!=='ENOENT')throw e}if(old===next)return false;if(old){try{if(Retention.unchangedSummary(file,JSON.parse(old),value))return false}catch(_){}}fs.writeFileSync(tmp,next);fs.renameSync(tmp,p);return true};
 const DAY=86400000,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
 async function main(){
  const Impact=require('./tennis-evidence-impact.cjs'),evidenceComparisons=[];
