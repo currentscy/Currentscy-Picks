@@ -2,7 +2,7 @@
 // Calibrate candidate winner confidence in a strictly later, independent cohort.
 // No ranking score is assumed to be a probability. No automatic promotion.
 const VERSION='basketball-calibration-v1',ts=Date.parse,finite=Number.isFinite;
-const thresholds={'shooting-v1':.075,'historical-lineup-net-v1':8,'team-defense-v1':8,'tactical-agreement-v1':null};
+const thresholds={'shooting-v1':.075,'historical-lineup-net-v1':8,'team-defense-v1':8,'tactical-agreement-v1':null,'rotation-reliability-v2':5};
 const clamp=p=>Math.max(.01,Math.min(.99,p));
 function bucket(policy,edge){if(!Object.hasOwn(thresholds,policy)||!finite(edge))return null;return thresholds[policy]===null?'agreement':Math.abs(edge)>=thresholds[policy]?'strong':'moderate'}
 function metrics(rows,fn){
