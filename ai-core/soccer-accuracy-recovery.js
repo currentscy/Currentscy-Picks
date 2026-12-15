@@ -27,6 +27,7 @@ function candidates(r,context){
  if(r.market){out.market=r.market;out.market25=mix(p,r.market,.25);out.market50=mix(p,r.market,.5)}
  const Tactics=typeof require==='function'?require('./soccer-tactical-interactions.js'):root.CurrentscySoccerTactics;
  const conditional=Tactics?.conditionalProbability(r.tacticalTrace?.leagueConditional,p,r.league);if(valid(conditional))out.sameLeagueConditionalXg=conditional;
+ const coaching=Tactics?.coachingProbability(r.tacticalTrace?.coachingContext,p,r.league);if(valid(coaching))out.coachLineupContinuity=coaching;
  // Replay only exact-version trace verified against the archived probabilities.
  const x=r.trace,b=x&&context&&x.adapter===context.ADAPTER&&r.version===context.VERSION&&!x.activationId?context.predict(x.input):null;
  if(b&&K.every(k=>Math.abs(b[k]-p[k])<1e-9)){
@@ -52,7 +53,7 @@ function compare(rs,context){const mapped=rs.map(r=>({...r,c:candidates(r,contex
 // both captured and played after the freeze. Never use the holdout to re-select a candidate.
 function prospective(rs,context,prior,now){
  const profiles={},keys=[...new Set(rs.map(r=>r.league+'|'+r.version))];
- const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest','core_elo25','core_elo50','core_elo75','core_elo100','core_poisson50','core_poisson100','core_hybrid','tactical50','tactical100','gameState','sameLeagueConditionalXg'];
+ const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest','core_elo25','core_elo50','core_elo75','core_elo100','core_poisson50','core_poisson100','core_hybrid','tactical50','tactical100','gameState','sameLeagueConditionalXg','coachLineupContinuity'];
  for(const key of keys){
   const all=rs.filter(r=>r.league+'|'+r.version===key),old=prior?.version===VERSION?prior.prospective?.[key]:null;
   const pairs=(a,name)=>a.map(r=>({...r,c:candidates(r,context)})).filter(r=>valid(r.c.archived)&&valid(r.c[name]));
