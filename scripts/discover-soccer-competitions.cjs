@@ -5,7 +5,9 @@ const output=path.join(__dirname,'../research-ledger/soccer-registry/latest.json
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 function leagueIdentity(l,c){return l?.slug===c.id&&[l.name,l.abbreviation,l.shortName].some(n=>[c.label,...c.aliases].map(R.norm).includes(R.norm(n)))}
 function fixtures(data,c,start,now){
- if(!Array.isArray(data.events)||data.events.length>=500||!data.leagues?.some(l=>leagueIdentity(l,c)))throw Error('Competition identity or schedule unavailable');
+ if(!Array.isArray(data?.events))throw Error('Missing events array');
+ if(data.events.length>=500)throw Error('Capped competition schedule');
+ if(!data.leagues?.some(l=>leagueIdentity(l,c)))throw Error('Competition identity mismatch: '+JSON.stringify((data.leagues||[]).slice(0,3).map(l=>({slug:l.slug,name:l.name,abbreviation:l.abbreviation}))).slice(0,250));
  const rows=new Map();
  for(const e of data.events){
   const t=Date.parse(e.date),pd=W.pacificDate(t),cs=e.competitions?.[0]?.competitors,st=e.status?.type;
@@ -21,11 +23,15 @@ function fixtures(data,c,start,now){
 // cover today's Pacific fixtures. Partial coverage is never called full.
 async function collectSchedule(c,start,now,fetchJSON=json){
  const date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
- const url=dates=>E+'/'+c.id+'/scoreboard?dates='+dates+'&limit=500';
+ const url=(dates,host=E)=>host+'/'+c.id+'/scoreboard?dates='+dates+'&limit=500';
+ const alternate=E.replace('site.api.espn.com','site.web.api.espn.com');
  try{
   const data=await fetchJSON(url(date(0)+'-'+date(14)));
   return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[]};
  }catch(error){
+  // The website already uses this alternate ESPN host. Do not weaken
+  // competition identity checks to recover a failed transport.
+  if(fetchJSON===json){try{const data=await fetchJSON(url(date(0)+'-'+date(14),alternate));return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[],transport:'alternate-espn'}}catch(_){}}
   const by=new Map(),failedDates=[],failures=[];
   for(const n of [0,1]){
    const d=date(n);
