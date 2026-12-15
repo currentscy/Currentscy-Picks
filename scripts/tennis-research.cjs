@@ -10,7 +10,7 @@ const DAY=86400000,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,''
 async function main(){
  const Impact=require('./tennis-evidence-impact.cjs'),evidenceComparisons=[];
  const now=Date.now(),asOf=new Date(now).toISOString(),recovery=read('history-recovery.json',{tours:{}}),health={},all=[],dailyRows=[],forecast=read('forecasts.json',[]),outcomes=read('outcomes.json',[]),seen=new Set(forecast.map(f=>f.matchId+'|'+f.version));
- const priorEvaluation=read('evaluation.json',null),competitionPrior=priorEvaluation?.modelCompetition||null,scorePrior=priorEvaluation?.scoreCompetition||null,factorPolicy=read('factor-policy.json',null),workingHistory={},workingReplay={},workingServe={},workingSupplement={},workingAudit={},freshFixtures=new Map(),priorProofs=[],matchAnalyses=[],tacticalIndexes={},cycleWork={fixtures:0,productionBuilds:0,shadowBuilds:0,dailyReuse:0,rescheduledReused:0,learningReused:0,learningEvaluated:0};
+ const priorEvaluation=read('evaluation.json',null),competitionPrior=priorEvaluation?.modelCompetition||null,scorePrior=priorEvaluation?.scoreCompetition||null,factorPolicy=read('factor-policy.json',null),workingHistory={},workingReplay={},workingServe={},workingSupplement={},workingAudit={},freshFixtures=new Map(),priorProofs=[],matchAnalyses=[],tacticalIndexes={},cycleWork={fixtures:0,productionBuilds:0,shadowBuilds:0,dailyReuse:0,rescheduledReused:0,learningReused:0,learningEvaluated:0,historyContextHits:0,historyContextBuilds:0};
  const Surface=require('../ai-core/tennis-surface.js'),surfacePrior=read('surface-shadow.json',null),surfaceCaptures=(surfacePrior?.captures||[]).slice(),surfaceSeen=new Set(surfaceCaptures.map(p=>p.matchId));
  const Serve=require('../ai-core/tennis-serve-return.js'),servePrior=read('serve-return-shadow.json',null),serveCaptures=(servePrior?.captures||[]).slice(),serveSeen=new Set(serveCaptures.map(p=>p.matchId)),serveCoverage={},serveArchive=read('cito-serve-return-archive.json',null);
  const Format=require('../ai-core/tennis-format.js'),formatPrior=read('format-shadow.json',null),formatCaptures=(formatPrior?.captures||[]).slice(),formatSeen=new Set(formatCaptures.map(p=>p.matchId)),formatCoverage={};
@@ -75,11 +75,12 @@ async function main(){
   const eligibility=[];
   // One fixture context per cycle. Keep the 48-hour shadow baseline distinct
   // from the production baseline; neither model sees a different cutoff by accident.
+  const buildCache=M.buildCache(modelRows);
   if(succeeded)for(const m of upcoming){
    const capture=Date.now();if(m.stamp<=capture||m.completed)continue;
    let shadow,base,productionBuilt=false;
-   const shadowBase=()=>shadow??=M.build(m,modelRows,capture,null,2*DAY);
-   const productionBase=()=>{if(!productionBuilt){base=M.build(m,modelRows,capture);productionBuilt=true;cycleWork.productionBuilds++}return base};
+   const shadowBase=()=>shadow??=M.build(m,modelRows,capture,null,2*DAY,buildCache);
+   const productionBase=()=>{if(!productionBuilt){base=M.build(m,modelRows,capture,null,0,buildCache);productionBuilt=true;cycleWork.productionBuilds++}return base};
    cycleWork.fixtures++;
    if(!serveSeen.has(m.id)){const q=Serve.challenge(m,serveRows,capture,shadowBase());if(q&&Date.now()<m.stamp){serveCaptures.push(q);serveSeen.add(m.id)}}
    if(!surfaceSeen.has(m.id)){const q=Surface.challenge(m,modelRows,capture,shadowBase());if(q&&Date.now()<m.stamp){surfaceCaptures.push(q);surfaceSeen.add(m.id)}}
@@ -90,6 +91,7 @@ async function main(){
    // negative results. Only a previously saved forecast can need a shadow retry.
    if(hadSaved&&!formatSeen.has(m.id)&&Date.now()<m.stamp){const q=Format.challenge(m,serveRows,capture,productionBase());if(q&&Date.now()<m.stamp){formatCaptures.push(q);formatSeen.add(m.id)}}
   }
+  cycleWork.historyContextHits+=buildCache.metrics.hits;cycleWork.historyContextBuilds+=buildCache.metrics.misses;buildCache.clear();
   let dailyOK=false,dailySource=null,dailyCapped=false,dailySourceEvents=null,dailyNormalized=null;try{const day=D.day(now),next=code(Date.UTC(+day.slice(0,4),+day.slice(4,6)-1,+day.slice(6,8))+DAY),url=base+day+'-'+next+'&limit=500',res=await fetch(url,{signal:AbortSignal.timeout(18000)});if(!res.ok)throw Error('HTTP '+res.status);const board=await res.json();if(!Array.isArray(board.events))throw Error('Invalid daily scoreboard');const normalized=M.normalize(board,sourcePath,url);dailySource=url;dailySourceEvents=board.events.length;dailyNormalized=normalized.length;dailyCapped=board.events.length>=500||normalized.length>=500;for(const m of normalized){if(D.day(m.stamp)!==day)continue;freshFixtures.set(m.id,m);const meta=map.get(m.id);if(meta?.ids?.every((id,i)=>id===m.ids[i])){m.surface??=meta.surface;m.tier??=meta.tier;m.worldRanks=meta.worldRanks;m.rankDates=meta.rankDates;m.surfaceInferred=meta.surfaceInferred;m.tourVerified=meta.tourVerified;}dailyRows.push(m)}const known=new Set(dailyRows.map(m=>m.id));for(const m of rows){if(freshFixtures.has(m.id)&&D.day(m.stamp)===day&&!known.has(m.id)){dailyRows.push(m);known.add(m.id)}}dailyOK=true}catch(e){errors.push({range:'daily',error:String(e.message).slice(0,160)})}
   health[tour]={eligibility,sparseRecovery:sparseStats,forwardCount,dailyOK,dailySource,dailyCapped,dailySourceEvents,dailyNormalized,successfulRanges:succeeded,errors,enrichment,rankingCount,rankingError,citoEnriched,statisticalRecovery:candidateStats,liveTennisEnriched,secondaryRecovery:{linked:recovered.linked,rows:recovered.rows.length,retrospectiveRows:retrospective.rows.length,stale:recovered.stale===true,earliest:recovered.rows.length?new Date(Math.min(...recovered.rows.map(r=>r.stamp))).toISOString():null},historicalRecovery:H.coverage(rows,tour),historicalRangesAttempted:extra.length,completed:rows.filter(m=>m.completed).length,upcoming:upcoming.length};
  }
