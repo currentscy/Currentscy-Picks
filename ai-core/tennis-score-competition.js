@@ -65,10 +65,16 @@ function actual(p,o){
  const out={exact:v.score.join('–'),total:v.sets.reduce((n,s)=>n+s.a+s.b,0),tiebreak:+v.sets.some(s=>s.tiebreak)};
  v.sets.forEach((s,i)=>{out['set'+(i+1)]=s.winner;out['games'+(i+1)]=s.a+'–'+s.b});return out;
 }
-function rows(forecasts,outcomes,now){
- const by=new Map(),bad=new Set(),fixtureBad=new Set(),fixtures=new Map(),out=new Map();
+function rows(forecasts,outcomes,now,lowerResults=[]){
+ const by=new Map(),bad=new Set(),fixtureBad=new Set(),fixtures=new Map(),out=new Map(),lower=new Map(),lowerBad=new Set();
+ for(const o of lowerResults||[]){if(!o?.matchId)continue;const old=lower.get(o.matchId);if(old&&C.digest([old.actual,old.stamp,old.providerIds,old.actualSets,old.asOf])!==C.digest([o.actual,o.stamp,o.providerIds,o.actualSets,o.asOf]))lowerBad.add(o.matchId);else if(!old||ts(o.observedAt)<ts(old.observedAt))lower.set(o.matchId,o)}
+ function lowerOutcome(p){
+  const t=p.target,o=lower.get(p.matchId),at=ts(p.asOf),seen=ts(o?.observedAt);
+  if(lowerBad.has(p.matchId)||!o||t?.id!==p.matchId||!M.confirmedPair(t.ids,t.names)||!['itf','challenger'].includes(t.providerTour)||p.shadowOnly!==false||!finite(at)||at>=t.stamp||o.stamp!==t.stamp||o.asOf!==p.asOf||!finite(seen)||seen<t.stamp||seen>now||!['hit','miss'].includes(o.status)||o.predicted!==p.winner||![0,1].includes(o.actual)||o.status!==(o.actual===p.winner?'hit':'miss')||t.providerIds?.length!==2||new Set(t.providerIds).size!==2||o.providerIds?.length!==2||!t.providerIds.every((v,i)=>v===o.providerIds[i])||!['live-tennis-history','live-tennis-detail','cito+valuebetennis','espn+valuebetennis'].includes(o.source)||!o.scoreProof?.valuebetennis||!(o.scoreProof.espn||o.scoreProof.cito)||!Array.isArray(o.actualSets)||o.actualSets.length!==2)return null;
+  return {...o,ids:t.ids,actualWinner:t.ids[o.actual],exceptional:false};
+ }
  for(const o of outcomes||[]){if(!o?.forecastId||!o.ids?.length)continue;const sig=C.digest([o.actualWinner,!!o.exceptional,o.ids.map((id,i)=>[id,o.actualSets?.[i]]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))]),old=by.get(o.forecastId);if(old&&old.sig!==sig)bad.add(o.forecastId);else if(!old||ts(o.observedAt)<ts(old.o.observedAt))by.set(o.forecastId,{o,sig});if(fixtures.has(o.matchId)&&fixtures.get(o.matchId)!==sig)fixtureBad.add(o.matchId);else fixtures.set(o.matchId,sig)}
- for(const p of forecasts||[]){const c=p.scoreCompetition,o=by.get(p.forecastId)?.o;if(c?.version!==VERSION||c.capturedAt!==p.asOf||!o||bad.has(p.forecastId)||fixtureBad.has(p.matchId)||o.exceptional||!M.settlementMatch(p,o,now)||c.format!==F.rules(p.target)?.key)continue;const a=actual(p,o);if(!a)continue;
+ for(const p of forecasts||[]){const c=p.scoreCompetition,isLower=p.matchId?.startsWith('live-tennis:'),o=isLower?lowerOutcome(p):by.get(p.forecastId)?.o;if(c?.version!==VERSION||c.capturedAt!==p.asOf||!o||bad.has(p.forecastId)||fixtureBad.has(p.matchId)||o.exceptional||(!isLower&&!M.settlementMatch(p,o,now))||c.format!==F.rules(p.target)?.key)continue;const a=actual(p,o);if(!a)continue;
   for(const [metric,v] of Object.entries(c.metrics||{})){if(!Object.hasOwn(a,metric)||!v.picks||!Object.hasOwn(v.picks,v.chosen))continue;const names=Object.keys(v.picks).sort();if(!names.every(k=>['baseline','empirical','serve'].includes(k)))continue;const row={id:p.matchId+'|'+metric,profile:v.profile,metric,incumbent:v.incumbent,at:ts(p.asOf),settled:ts(o.observedAt),actual:a[metric],picks:v.picks};const old=out.get(row.id);if(old&&C.digest(old)!==C.digest(row))fixtureBad.add(p.matchId);else out.set(row.id,row)}
  }return [...out.values()].filter(r=>!fixtureBad.has(r.id.slice(0,r.id.lastIndexOf('|')))).sort((a,b)=>a.settled-b.settled||a.id.localeCompare(b.id));
 }
