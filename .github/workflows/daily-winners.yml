@@ -114,7 +114,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     outputs:
-      scopes: ${{ steps.catalog.outputs.scopes }}
+      scopes: ${{ steps.other_scopes.outputs.scopes }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -137,6 +137,36 @@ jobs:
             echo '::warning::Soccer discovery unavailable; retaining legacy daily scopes'
             node -e 'const r=require("./soccer-competition-registry.js"); console.log("scopes="+JSON.stringify(["nfl","nba","ncaab","nhl","mlb","ufc",...r.legacy.map(x=>"soccer:"+x)]))' >> "$GITHUB_OUTPUT"
           fi
+      - id: other_scopes
+        env:
+          DISCOVERED: ${{ steps.catalog.outputs.scopes }}
+        run: node -e 'const s=JSON.parse(process.env.DISCOVERED); console.log("scopes="+JSON.stringify(s.filter(x=>!["nba","ncaab"].includes(x))))' >> "$GITHUB_OUTPUT"
+
+  basketball:
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [nba, ncaab]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify tested source
+        env:
+          TESTED_SHA: ${{ needs.validate.outputs.tested_sha }}
+        run: bash scripts/verify-tested-source.sh "$TESTED_SHA"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: node scripts/daily-winners.cjs "${{ matrix.scope }}"
+      - run: python scripts/publish-research-ledger.py
+
   daily:
     needs: [validate, discover-soccer]
     runs-on: ubuntu-latest
