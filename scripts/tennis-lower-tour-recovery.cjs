@@ -7,7 +7,15 @@ function track(prior,rows,now){
  const fixtures={},conflicts=new Set(prior?.conflicts||[]);
  for(const [id,f] of Object.entries(prior?.fixtures||{}))if(f.stamp>=now-120*DAY)fixtures[id]=f;
  for(const r of rows||[]){if(!/^\d+$/.test(r.id)||!['itf','challenger'].includes(r.tour)||!gender(r.gender)||!same(r.ids,r.ids)||!r.names?.every(n=>name(n).includes(' '))||!finite(r.stamp)||r.stamp<=now)continue;
- const old=fixtures[r.id];if(old&&(!same(old.ids,r.ids)||old.gender!==gender(r.gender)||pair(old.names)!==pair(r.names)||old.stamp!==r.stamp)){conflicts.add(r.id);continue}
+ const old=fixtures[r.id];
+ if(old&&(!same(old.ids,r.ids)||old.gender!==gender(r.gender)||old.tour!==r.tour||!r.ids.every((id,i)=>name(r.names[i])===name(old.names[old.ids.indexOf(id)])))){conflicts.add(r.id);continue}
+ if(old&&old.stamp!==r.stamp){
+  // Only accept a bounded provider reschedule observed before either start.
+  // Retain original time for audit; existing forecasts are never rewritten.
+  const original=old.originalStamp??old.stamp;
+  if(conflicts.has(r.id)||prior?.detail?.[r.id]||!finite(original)||now>=Math.min(original,old.stamp,r.stamp)||Math.abs(r.stamp-original)>12*3600000||(old.tournament&&r.tournament&&old.tournament!==r.tournament)||(old.surface&&r.surface&&old.surface!==r.surface)||(old.bestOf&&r.bestOf&&old.bestOf!==r.bestOf)){conflicts.add(r.id);continue}
+  fixtures[r.id]={...old,stamp:r.stamp,originalStamp:original,rescheduledAt:iso(now),scheduleChanges:(old.scheduleChanges||0)+1};continue;
+ }
  fixtures[r.id]=old||{id:r.id,ids:r.ids,names:r.names,stamp:r.stamp,gender:gender(r.gender),tour:r.tour,tier:r.tier,tournament:r.tournament,surface:r.surface,bestOf:r.bestOf,firstSeen:iso(now)};
  }
  return {schemaVersion:1,observedAt:iso(now),fixtures,conflicts:[...conflicts],detail:prior?.detail||{},blockedMonth:prior?.blockedMonth||null};
