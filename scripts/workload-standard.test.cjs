@@ -14,3 +14,27 @@ test('verified pregame NBA schedule archive supplies missing minutes and rotatio
 test('unplayed basketball and soccer bench players do not become zero workload observations',()=>{const nba=summary(g,true,0);assert.equal(W.players('nba',nba,'a').length,0);const soccer={rosters:[{team:{id:'a'},roster:[{athlete:{id:'p'},starter:false,stats:[{name:'shots',value:0}]},{athlete:{id:'q'},starter:true,stats:[{name:'shots',value:0}]}]}]};assert.deepEqual(W.players('soccer:eng.1',soccer,'a').map(x=>x.id),['q'])});
 
 test('game-specific workload disclosure rejects unrelated or postgame snapshots',()=>{const UI=require('../workload-standard-ui.js'),c=S.capture(g,summary(g,false),hist,[],now),key={scope:g.scope,gameId:g.gameId,kickoff:g.kickoff,sides:g.sides};assert.equal(UI.latest([c],key,now).id,c.id);assert.equal(UI.latest([c],{...key,gameId:'other'},now),null);assert.equal(UI.latest([{...c,capturedAt:kick}],key,Date.parse(kick)+1000),null);assert.match(UI.render(c,key),/historical mean/)});
+
+test('college supplement admits only exact observed ESPN finals and never invents starters',()=>{
+ const cg={...g,scope:'ncaab',sides:[{id:'1',side:'away'},{id:'2',side:'home'}]};
+ const source='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261201';
+ const rows=Array.from({length:7},(_,i)=>{const start=now-(i+3)*86400000,gameId=String(100+i);return {gameId,teamId:'1',kickoff:new Date(start).toISOString(),finalObservedAt:new Date(start+4*3600000).toISOString(),players:Array.from({length:5},(_,j)=>({id:String(10+j),name:'College player '+j,starter:true,metrics:{minutes:26,fga:9}}))}});
+ const finals=rows.map(x=>({id:'ncaab:'+x.gameId,sport:'ncaab',start:Date.parse(x.kickoff),observedAt:x.finalObservedAt,ids:['1','2'],outcome:'0',source}));
+ const data={version:'ncaab-sdv-workload-v1',generatedAt:new Date(now-1000).toISOString(),productionChanged:false,source:'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_player_boxscores/player_box_2027.csv',teams:{1:rows}};
+ const sup=S.collegeSupplement(cg,data,finals,now);
+ assert.equal(sup.away.length,7);assert.equal(sup.away[0].players[0].starter,null);assert.equal(sup.home.length,0);
+ const c=S.capture(cg,summary(cg,false),[],[],now,sup);assert.ok(c.expectations.some(x=>x.playerId==='10'&&x.metric==='minutes'&&x.baseline===26&&x.role==='recent participant; upcoming role unconfirmed'));
+ assert.equal(S.collegeSupplement(cg,{...data,generatedAt:kick},finals,now).away.length,0);
+ assert.equal(S.collegeSupplement(cg,{...data,generatedAt:new Date(now-49*3600000).toISOString()},finals,now).away.length,0);
+ assert.equal(S.collegeSupplement(cg,data,finals.slice(1),now).away.length,6);
+ assert.equal(S.collegeSupplement(cg,data,[...finals,{...finals[0],outcome:'1'}],now).away.length,6);
+ assert.equal(S.collegeSupplement(cg,{...data,teams:{1:rows.map(x=>({...x,teamId:'2'}))}},finals,now).away.length,0);
+});
+test('supplemental overlap fills missing metrics without overwriting directly observed workload',()=>{
+ const p=T.personnel(g,summary(g,false),now);
+ const sup={away:hist.map(x=>({gameId:x.gameId,kickoff:x.kickoff,teamId:'a',players:[{id:'a0',name:'Supplement',starter:null,metrics:{minutes:99,fta:4}}]})),home:[]};
+ const values=W.expectations(g,hist,p,now,sup).filter(x=>x.playerId==='a0');
+ assert.equal(values.find(x=>x.metric==='minutes').baseline,32);
+ assert.equal(values.find(x=>x.metric==='fta').baseline,4);
+ assert.equal(values.find(x=>x.metric==='minutes').recentStarts,5);
+});
