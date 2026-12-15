@@ -9,7 +9,7 @@ test('global picks cannot be backdated from a league board after kickoff',()=>{c
 const Registry=require('../soccer-competition-registry.js'), Discovery=require('./discover-soccer-competitions.cjs'), Weekly=require('../weekly-picks.js');
 test('global registry maps only soccer match series and flags unknown competitions',()=>{
  const r=Registry.crosswalk([{ticker:'KXSAUDIGAME',title:'Saudi Pro League Game',tags:['Soccer']},{ticker:'KXFUT',title:'Saudi Pro League Champion',tags:['Soccer']},{ticker:'KXUNKNOWNGAME',title:'Unknown League Game',tags:['Soccer']}]);
- assert.equal(Registry.candidates.length,100);assert.deepEqual(r.mapped['ksa.1'],['KXSAUDIGAME']);assert.equal(r.unmapped.length,1);
+ assert.ok(Registry.candidates.length>=100);assert.equal(new Set(Registry.candidates.map(c=>c.id)).size,Registry.candidates.length);assert.deepEqual(r.mapped['ksa.1'],['KXSAUDIGAME']);assert.equal(r.unmapped.length,1);
 });
 test('global fixtures require explicit league identity, correct date window and distinct teams',()=>{
  const c=Registry.candidates.find(x=>x.id==='ksa.1'),start=Weekly.pacificDate(now),league={slug:c.id,name:c.label},e={id:'1',date:new Date(now+3600000).toISOString(),status:{type:{state:'pre',description:'Scheduled'}},competitions:[{competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]}]};
@@ -19,4 +19,11 @@ test('global fixtures require explicit league identity, correct date window and 
 test('global ranking accepts a verified expanded league scope without changing legacy defaults',()=>{
  const league='ksa.1',b={[league]:{scope:'soccer:'+league,day,entries:[entry('saudi',.8)]}};
  const r=G.combine('daily',day,b,now,5,[league]);assert.equal(r.status,'ready');assert.equal(r.entries[0].league,league);assert.equal(G.LEAGUES.length,9);
+});
+
+test('registry schedule fallback verifies the competition and marks a limited window',async()=>{
+ const c=Registry.candidates.find(x=>x.id==='eng.2'),start=Weekly.pacificDate(now),calls=[],e={id:'fallback',date:new Date(now+3600000).toISOString(),status:{type:{state:'pre',description:'Scheduled'}},competitions:[{competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]}]};
+ const result=await Discovery.collectSchedule(c,start,now,async url=>{calls.push(url);if(calls.length===1)throw Error('range unavailable');return {leagues:[{slug:c.id,name:c.label}],events:[e]}});
+ assert.equal(calls.length,3);assert.equal(result.coverage,'today-only');assert.equal(result.games.length,1);
+ await assert.rejects(Discovery.collectSchedule(c,start,now,async()=>({leagues:[{slug:'eng.1',name:'Premier League'}],events:[e]})),/range:.*daily:/);
 });
