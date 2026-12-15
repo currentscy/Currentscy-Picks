@@ -17,7 +17,7 @@ const aliases=r=>new Set([r.label,...r.aliases].map(norm));
 function candidatePool(providerCandidates=[]){
  const pool=new Map(candidates.map(c=>[c.id,{...c,aliases:[...c.aliases]}]));
  for(const r of providerCandidates||[]){
-  if(!/^[a-z0-9]+(?:\.[a-z0-9]+)+$/.test(r?.id||'')||typeof r.label!=='string'||!r.label.trim())continue;
+  if(!/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(r?.id||'')||typeof r.label!=='string'||!r.label.trim())continue;
   const old=pool.get(r.id),names=[r.label,...(Array.isArray(r.aliases)?r.aliases:[])].filter(x=>typeof x==='string'&&x.trim());
   if(old)old.aliases=[...new Set([...old.aliases,...names])];else pool.set(r.id,{id:r.id,label:r.label,aliases:[...new Set(names)]});
  }
@@ -56,7 +56,7 @@ function visibleLeagueIds(rows,now=Date.now()){
 }
 function validSnapshot(x,now=Date.now()){
  const t=Date.parse(x?.observedAt);
- return x?.schemaVersion===1&&Number.isFinite(t)&&t<=now&&now-t<24*3600000&&Array.isArray(x.competitions)&&x.competitions.every(r=>/^[a-z0-9]+(?:\.[a-z0-9]+)+$/.test(r.id)&&typeof r.label==='string'&&Array.isArray(r.series)&&r.series.every(t=>/^KX[A-Z0-9]+$/.test(t))&&Array.isArray(r.games)&&r.games.every(e=>e.league===r.id&&e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.date))));
+ return x?.schemaVersion===1&&Number.isFinite(t)&&t<=now&&now-t<24*3600000&&Array.isArray(x.competitions)&&x.competitions.every(r=>/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(r.id)&&typeof r.label==='string'&&Array.isArray(r.series)&&r.series.every(t=>/^KX[A-Z0-9]+$/.test(t))&&Array.isArray(r.games)&&r.games.every(e=>e.league===r.id&&e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.date))));
 }
 const api={candidates,legacy,norm,candidatePool,crosswalk,validSnapshot,visibilityDays,visibleFixture,visibleLeagueIds};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRegistry=api;
 })(typeof window!=='undefined'?window:globalThis);
