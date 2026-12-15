@@ -72,7 +72,28 @@ function conditionalProbability(trace,base,league){
  const delta=((a.a+h.d)-(h.a+a.d))/2,weights={away:base.away*Math.exp(.25*delta),home:base.home*Math.exp(-.25*delta),draw:base.draw},sum=keys.reduce((s,k)=>s+weights[k],0);
  return Object.fromEntries(keys.map(k=>[k,weights[k]/sum]));
 }
-function build(summary,g,history,at,league=null){if(!E().identity(summary,g)||!finite(ts(at))||ts(at)>=ts(g.date))return null;const s=E().sides(g),a=profile(history.away,personnel(summary,s.away.id),g.date,ts(at)),h=profile(history.home,personnel(summary,s.home.id),g.date,ts(at));return {version:VERSION,gameId:String(g.id),kickoff:g.date,observedAt:at,awayId:String(s.away.id),homeId:String(s.home.id),away:a,home:h,interactions:matchup(a,h),...(league?{leagueConditional:{version:'same-league-conditional-xg-v1',league,away:conditionalSide(history.away,personnel(summary,s.away.id),h,ts(at)),home:conditionalSide(history.home,personnel(summary,s.home.id),a,ts(at))}}:{}),environment:environment(summary,g,at),productionChanged:false,limitations:'Observed formation and possession categories are not proof of pressing, individual marking or coaching instructions. Interaction estimates are research-only pending chronological validation.'}}
+// Keep recent observed coaching spells separate, even if a manager returns.
+const fullXI=xs=>Array.isArray(xs)&&xs.length===11&&xs.every(x=>x?.id)&&new Set(xs.map(x=>String(x.id))).size===11;
+function personnelKey(p){
+ return JSON.stringify([p?.coach?.id||null,p?.formation||null,fullXI(p?.starters)?p.starters.map(x=>[String(x.id),String(x.position||'')]).sort((a,b)=>a[0].localeCompare(b[0])):null]);
+}
+function coachingSide(rows,current,cut){
+ const recent=distinctHistory(rows,cut).slice(0,8),coach=current?.coach?.id||null,spell=[];
+ if(coach)for(const r of recent){if(r.own?.coach?.id!==coach)break;spell.push(r)}
+ const earlier=recent[spell.length],boundary=coach&&earlier?.own?.coach?.id&&earlier.own.coach.id!==coach?'different-reported-coach':coach&&earlier?'unknown-coach':null;
+ const formations={};for(const r of spell)if(r.own?.formation)formations[r.own.formation]=(formations[r.own.formation]||0)+1;
+ const formation=current?.formation||null,xi=fullXI(current?.starters)?new Set(current.starters.map(x=>String(x.id))):null;
+ const comparable=spell.filter(r=>formation&&r.own?.formation===formation&&xi&&fullXI(r.own?.starters)&&[r.stats?.xg,r.against?.xg].every(v=>finite(v)&&v>=0&&v<=10)).map(r=>({overlap:r.own.starters.filter(p=>xi.has(String(p.id))).length,for:r.stats.xg,against:r.against.xg}));
+ const high=comparable.filter(x=>x.overlap>=8),low=comparable.filter(x=>x.overlap<=7);
+ const mean=rs=>({n:rs.length,for:rs.reduce((s,x)=>s+x.for,0)/rs.length,against:rs.reduce((s,x)=>s+x.against,0)/rs.length});
+ const pair=high.length>=3&&low.length>=3?{matched:mean(high),other:mean(low)}:null;
+ return {coachId:coach,formation,reportedXI:!!xi,observedSpellGames:spell.length,boundary,formations,comparableXI:comparable.length,meanOverlap:comparable.length?comparable.reduce((s,x)=>s+x.overlap,0)/comparable.length:null,continuity:pair};
+}
+function coachingProbability(trace,base,league){
+ if(trace?.version!=='coach-lineup-continuity-v1'||trace.league!==league||![trace.away,trace.home].every(x=>x?.coachId&&x.formation&&x.reportedXI===true&&x.observedSpellGames>=6&&x.continuity))return null;
+ return conditionalProbability({version:'same-league-conditional-xg-v1',league,away:trace.away.continuity,home:trace.home.continuity},base,league);
+}
+function build(summary,g,history,at,league=null){if(!E().identity(summary,g)||!finite(ts(at))||ts(at)>=ts(g.date))return null;const s=E().sides(g),a=profile(history.away,personnel(summary,s.away.id),g.date,ts(at)),h=profile(history.home,personnel(summary,s.home.id),g.date,ts(at));return {version:VERSION,gameId:String(g.id),kickoff:g.date,observedAt:at,awayId:String(s.away.id),homeId:String(s.home.id),away:a,home:h,interactions:matchup(a,h),...(league?{coachingContext:{version:'coach-lineup-continuity-v1',league,awayKey:personnelKey(personnel(summary,s.away.id)),homeKey:personnelKey(personnel(summary,s.home.id)),away:coachingSide(history.away,personnel(summary,s.away.id),ts(at)),home:coachingSide(history.home,personnel(summary,s.home.id),ts(at))},leagueConditional:{version:'same-league-conditional-xg-v1',league,away:conditionalSide(history.away,personnel(summary,s.away.id),h,ts(at)),home:conditionalSide(history.home,personnel(summary,s.home.id),a,ts(at))}}:{}),environment:environment(summary,g,at),productionChanged:false,limitations:'Observed formation and possession categories are not proof of pressing, individual marking or coaching instructions. Interaction estimates are research-only pending chronological validation.'}}
 // Two-stage conditional scoreline distribution: second-half scoring depends on
 // the simulated halftime state. Missing state observations shrink to neutral.
 function simulate(t,base){
@@ -94,5 +115,5 @@ function simulate(t,base){
  }
  return {...out,scenarios,method:'coach-conditioned halftime state simulation',productionChanged:false}
 }
-const api={VERSION,personnel,environment,scoreState,snapshot,profile,matchup,build,simulate,playerProfiles,distinctHistory,conditionalSide,conditionalProbability};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerTactics=api;
+const api={VERSION,personnel,environment,scoreState,snapshot,profile,matchup,build,simulate,playerProfiles,distinctHistory,conditionalSide,conditionalProbability,personnelKey,coachingSide,coachingProbability};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerTactics=api;
 })(typeof window!=='undefined'?window:globalThis);
