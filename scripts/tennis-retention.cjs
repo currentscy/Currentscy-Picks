@@ -24,4 +24,14 @@ function outcomeRows(outcomes,forecasts,now){
  }
  return [...rows.values()].filter(r=>!bad.has(r.id));
 }
-module.exports={compact,outcomeRows,MAX_FIXTURES,MAX_PROOFS};
+// Only low-frequency descriptive summaries qualify for timestamp-only
+// suppression. Never suppress health, settlement, forecast or quote writes.
+function unchangedSummary(file,old,next){
+ if(!['supplement-atp.json','supplement-wta.json','working-evidence-summary.json'].includes(file))return false;
+ if(!old||!next||typeof old!=='object'||typeof next!=='object')return false;
+ const a=Date.parse(old.observedAt),b=Date.parse(next.observedAt);
+ if(!finite(a)||!finite(b)||b<a||b-a>=6*3600000)return false;
+ const {observedAt:oa,...x}=old,{observedAt:ob,...y}=next;
+ return JSON.stringify(x)===JSON.stringify(y);
+}
+module.exports={compact,outcomeRows,MAX_FIXTURES,MAX_PROOFS,unchangedSummary};
