@@ -34,3 +34,20 @@ test('same-league conditional comparison uses disjoint opponent cohorts and pres
  const R=require('./soccer-accuracy-recovery.js');
  assert.deepEqual(R.candidates({league:'eng.2',prob:base,tacticalTrace:{leagueConditional:trace}},null).sameLeagueConditionalXg,q);
 });
+
+test('coaching continuity uses only the recent reported spell and verified complete XIs',()=>{
+ const xi=(offset=0)=>Array.from({length:11},(_,i)=>({id:String(i+offset),position:'F'})),current={coach:{id:'c'},formation:'4-3-3',starters:xi()},cut=Date.parse(kick);
+ const rs=Array.from({length:6},(_,i)=>({...row(i+1),own:{...row(i+1).own,starters:xi(i<3?0:20)}}));
+ const a=T.coachingSide(rs,current,cut);
+ assert.equal(a.observedSpellGames,6);assert.equal(a.comparableXI,6);assert.equal(a.meanOverlap,5.5);assert.equal(a.continuity.matched.n,3);assert.equal(a.continuity.other.n,3);
+ const changed=[...rs,{...row(7,'different'),own:{coach:{id:'different'},formation:'4-3-3',starters:xi()}},{...row(8),own:{...current}}];
+ const b=T.coachingSide(changed,current,cut);assert.equal(b.observedSpellGames,1);assert.equal(b.boundary,'different-reported-coach');assert.equal(b.continuity,null);
+ const unknown=T.coachingSide([...rs,{...row(7),own:{formation:'4-3-3',starters:xi()}}],current,cut);assert.equal(unknown.observedSpellGames,0);assert.equal(unknown.boundary,'unknown-coach');
+ assert.equal(T.coachingSide(rs,{...current,starters:xi().slice(0,10)},cut).continuity,null);
+ assert.equal(T.personnelKey(current),T.personnelKey({...current,starters:[...current.starters].reverse()}));
+ assert.notEqual(T.personnelKey(current),T.personnelKey({...current,starters:xi(1)}));
+ const trace={version:'coach-lineup-continuity-v1',league:'eng.2',away:a,home:{...a,continuity:{matched:{n:3,for:4,against:1},other:{n:3,for:1,against:1}}}},base={away:.4,home:.35,draw:.25},q=T.coachingProbability(trace,base,'eng.2');
+ assert.ok(q.home>base.home);assert.ok(Math.abs(q.home+q.away+q.draw-1)<1e-9);
+ assert.equal(T.coachingProbability(trace,base,'eng.1'),null);
+ assert.deepEqual(require('./soccer-accuracy-recovery.js').candidates({league:'eng.2',prob:base,tacticalTrace:{coachingContext:trace}},null).coachLineupContinuity,q);
+});
