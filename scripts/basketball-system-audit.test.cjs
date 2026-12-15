@@ -8,5 +8,7 @@ test('selection-time validation, not later pregame results, governs review eligi
  const input={now,cross:{...base,version:'basketball-cross-engine-v1',coverage:{nba:{top:100}},groups:{row}}};
  assert.equal(audit(input).groups.nba.boards.top.state,'hold');
  row.selectionTime={settled:100,training:{n:65,candidateHits:50,baselineHits:30},holdout:{n:35,candidateHits:30,baselineHits:20,changed:12}};
+ assert.equal(audit(input).groups.nba.boards.top.state,'hold');
+ row.linkedSelectionTime={...row.selectionTime,captured:100};
  const x=audit(input);assert.equal(x.groups.nba.boards.top.state,'manual_review_required');assert.equal(x.groups.nba.productionEligible,false);assert.equal(x.groups.ncaab.boards.top.state,'missing_capture');
 });
