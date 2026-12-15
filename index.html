@@ -536,7 +536,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./soccer-game-learning.js?v=4432"></script>
 <script src="./research-ledger-bridge.js"></script>
 <script src="./basketball-picks.js?v=4225"></script>
-<script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=453605"></script>
+<script src="./basketball-data.js?v=4221"></script><script src="./matchup-board.js?v=4810"></script>
 <script src="./matchup-parlays.js?v=4810-factor-feedback"></script>
 <script src="./upset-picks.js?v=ncaa-offense1"></script><script src="./upset-explanation.js?v=453"></script>
 <script src="./market-favorite.js?v=1"></script><script src="./upset-ui.js?v=4.8-tennis-boards"></script>
@@ -1356,7 +1356,7 @@ function basketballBoardKey(sport){
  return sport+':'+today+':'+slate;
 }
 function loadBasketballBoard(sport){
- if(!['nba','ncaab'].includes(sport)||!scheduleCache[sport]?.length||
+ if(!['nba','ncaab'].includes(sport)||!Array.isArray(scheduleCache[sport])||
     !window.BasketballPicks||!window.BasketballData)return;
  const key=basketballBoardKey(sport),old=basketballPickBoards[sport];
  if(old&&old.key===key&&(old.status==='loading'||old.status==='archive-loading'||Date.now()-old.updated<(old.status==='archived'?2:7)*60*1000))return;
@@ -1393,7 +1393,7 @@ function basketballBoardHTML(sp){
   return '<section class="panel">Basketball player analysis module could not load. Reload the website.</section>';
  if(!scheduleCache[sp.id])
   return '<section class="panel">Loading today’s basketball schedule…</section>';
- if(!b)
+ if(!b||b.key!==basketballBoardKey(sp.id))
   return '<section class="panel">Preparing today’s player matchups…</section>';
  if(b.status==='archive-loading'||b.status==='archived')return closedBasketballHTML(b,sp);
  if(b.status==='loading')
