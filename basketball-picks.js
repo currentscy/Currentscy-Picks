@@ -117,7 +117,7 @@ function bestMarket(candidate,markets){
   ask,updatedAt:market.updated_time||null,series,
   historicalGap:candidate.rate-ask}; // empirical gap, NOT proven expected value
 }
-function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now(),matchupOnly=false,injuryChecked={}}){
+function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now(),matchupOnly=false,injuryChecked={},quoteObservedAt=null}){
  // NCAA player analysis is box-score-only: no Kalshi over/under recommendations.
  if(sport==='ncaab')return {picks:[],qualified:0,mode:'college-player-statistics-only'};
  if(!LINES[sport])return {picks:[],qualified:0};
@@ -197,6 +197,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
         score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
         matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
        candidate.market=bestMarket(candidate,markets);
+       if(candidate.market&&Number.isFinite(Date.parse(quoteObservedAt))&&Date.parse(quoteObservedAt)<=now&&Date.parse(quoteObservedAt)<Date.parse(fixture.date))candidate.market={...candidate.market,observedAt:quoteObservedAt,source:'Kalshi public market snapshot'};
        if(candidate.market&&!matchupOnly)candidate.score+=Math.max(-.06,Math.min(.06,candidate.market.historicalGap*.18));
        pool.push(candidate);
       }
@@ -206,10 +207,10 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
   }
  }
  pool.sort((a,b)=>b.score-a.score||b.rate-a.rate||b.sample-a.sample);
- const selected=[],seenPlayers=new Set(),perGame=new Map(),perTeam=new Map();
+ const selected=[],seenPlayers=new Set(),perGame=new Map(),perTeam=new Map(),gameCap=matchupOnly?4:Math.max(4,Math.ceil(max/Math.max(1,fixtures.length))),teamCap=matchupOnly?3:Math.max(3,Math.ceil(max/Math.max(1,fixtures.length*2)));
  for(const c of pool){
   const key=c.gameId+':'+c.playerId;
-  if(seenPlayers.has(key)||(perGame.get(c.gameId)||0)>=4||(perTeam.get(c.teamId)||0)>=3)continue;
+  if(seenPlayers.has(key)||(perGame.get(c.gameId)||0)>=gameCap||(perTeam.get(c.teamId)||0)>=teamCap)continue;
   selected.push(c);seenPlayers.add(key);
   perGame.set(c.gameId,(perGame.get(c.gameId)||0)+1);
   perTeam.set(c.teamId,(perTeam.get(c.teamId)||0)+1);
