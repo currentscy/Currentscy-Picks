@@ -1,22 +1,25 @@
 /* Immutable daily NBA player targets; same daily selector as the browser. */
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),B=require('../basketball-picks.js'),H=require('../matchup-history.js'),D=require('../basketball-data.js'),A=require('./matchup-board.cjs');
+const fs=require('node:fs'),path=require('node:path'),B=require('../basketball-picks.js'),H=require('../matchup-history.js'),D=require('../basketball-data.js'),A=require('./matchup-board.cjs'),K=require('./kalshi-contract-audit.cjs');
 const root=path.join(__dirname,'../research-ledger/daily-player-picks/nba'),BASE='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/',dayKey=t=>B.ptDay(t).replaceAll('-',''),ts=Date.parse;
 const read=p=>{try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch{return null}},write=(p,v)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(v)+'\n')};
 function capture(day,games,result,now){
  if(!games.length||games.some(g=>!H.sides(g)||dayKey(g.date)!==day||ts(g.date)<=now||g.state!=='pre')||result.status!=='ready'||result.partial||result.scannedGames!==games.length||result.usableTeams!==new Set(games.flatMap(g=>g.competitors.map(c=>String(c.team.id)))).size||!games.every(g=>result.injuryChecked?.[g.id]===true))return null;
  const picks=(result.picks||[]).filter(p=>games.some(g=>String(g.id)===String(p.gameId)&&ts(g.date)===ts(p.date)&&g.competitors.some(c=>String(c.team.id)===String(p.teamId)))&&p.playerId&&Number.isFinite(p.score)&&Number.isInteger(p.line)&&['over','under'].includes(p.direction)).slice(0,10);
  if(!picks.length)return null;
- return {schemaVersion:1,policy:'nba-daily-player-v1',day,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:g.id,date:g.date,awayId:String(H.sides(g).away.id),homeId:String(H.sides(g).home.id)})),picks:picks.map(p=>({...p,key:[p.gameId,p.playerId,p.metric,p.line,p.direction].join(':')})),scope:'First full verified Pacific-day slate, before first tipoff; statistical research ranking, not exchange settlement.'};
+ return {schemaVersion:1,policy:'nba-daily-player-v1',day,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:g.id,date:g.date,awayId:String(H.sides(g).away.id),homeId:String(H.sides(g).home.id)})),picks:picks.map(p=>({...p,market:null,quote:p.quote&&ts(p.quote.checkedAt)<=now&&ts(p.quote.checkedAt)<ts(p.date)?p.quote:null,key:[p.gameId,p.playerId,p.metric,p.line,p.direction].join(':')})),scope:'First full verified Pacific-day slate, before first tipoff; league-wide statistical research list, not exchange combo settlement.'};
 }
 async function fetchJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
+async function verifyPrices(data,games){
+ const rows=await Promise.all((data.picks||[]).map(async p=>{const g=games.find(x=>String(x.id)===String(p.gameId)),fixture=g&&D.fixtureFromGame(g),seed=p.market;if(!seed||!fixture)return {...p,quote:null,marketStatus:'no_exact_market'};try{const m=(await fetchJSON(K.BASE+encodeURIComponent(seed.ticker))).market,quote=K.validate(p,seed,m,fixture,B.SERIES[p.metric],B.marketDate(p.date));return {...p,quote,marketStatus:quote?'verified':'detail_rejected'}}catch{return {...p,quote:null,marketStatus:'detail_source_unavailable'}}}));return {...data,picks:rows};
+}
 async function main(){const now=Date.now(),day=dayKey(now),dest=path.join(root,'predictions',day+'.json');
  if(!read(dest)){
   const dates=[...new Set([new Date(now-8*3600000).toISOString().slice(0,10).replaceAll('-',''),new Date(now+24*3600000).toISOString().slice(0,10).replaceAll('-',''),day])];
   const rows=await Promise.all(dates.map(d=>fetchJSON(BASE+'scoreboard?dates='+d+'&limit=100')));
   if(rows.some(x=>!Array.isArray(x.events)))throw Error('Incomplete schedule');
   const games=[...new Map(rows.flatMap(x=>x.events).filter(e=>dayKey(e.date)===day&&!/cancel|postpon/i.test(e.status?.type?.description||'')).map(e=>[String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors,state:e.status?.type?.state}])).values()];
-  if(games.length&&games.every(g=>g.state==='pre'&&ts(g.date)>Date.now())){const data=await D.load('nba',games,{}),board=capture(day,games,data,Date.now());if(board)write(dest,board);else console.log('Daily capture withheld: full slate or verified personnel unavailable')}
+  if(games.length&&games.every(g=>g.state==='pre'&&ts(g.date)>Date.now())){const data=await verifyPrices(await D.load('nba',games,{}),games),board=capture(day,games,data,Date.now());if(board)write(dest,board);else console.log('Daily capture withheld: full slate or verified personnel unavailable')}
  }
  for(const d of [day,dayKey(now-86400000),dayKey(now-2*86400000)]){const b=read(path.join(root,'predictions',d+'.json'));if(!b)continue;const out=path.join(root,'results',d+'.json'),old=read(out)||{schemaVersion:1,day:d,capturedAt:b.capturedAt,legs:[]},legs=new Map(old.legs.map(x=>[x.key,x]));
  for(const g of b.games){const picks=b.picks.filter(p=>String(p.gameId)===String(g.id));if(!picks.length||ts(g.date)>Date.now()||picks.every(p=>['hit','miss'].includes(legs.get(p.key)?.status)))continue;
