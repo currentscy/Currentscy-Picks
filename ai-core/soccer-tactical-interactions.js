@@ -48,7 +48,31 @@ function profile(rows,current,kick,cut=ts(kick)){
  return {gameStates,scope,n:stable.length,coach:current?.coach||null,formation:formation||null,dominantStyle:dominant,styleN:styles.length,usage,baseline:compare(stable),splits:Object.fromEntries(Object.entries(bins).filter(([,r])=>r.length>=3).map(([k,r])=>[k,compare(r)]))};
 }
 function matchup(a,h){const out=[];for(const [side,p,o] of [['away',a,h],['home',h,a]]){for(const key of [o.formation?'formation:'+o.formation:null,o.dominantStyle?'style:'+o.dominantStyle:null].filter(Boolean)){const own=p.splits[key];if(!own)continue;for(const metric of ['xg','sot','counterShots','setPieceXg','crosses']){const x=own[metric],b=p.baseline[metric],d=o.baseline[metric];if(!x||!b||!d)continue;out.push({side,condition:key,metric,n:x.n,opponentN:d.n,attackRelative:x.for-b.for,defenseRelative:x.against-b.against,opponentAllows:d.against,scope:p.scope})}}}return out}
-function build(summary,g,history,at){if(!E().identity(summary,g)||!finite(ts(at))||ts(at)>=ts(g.date))return null;const s=E().sides(g),a=profile(history.away,personnel(summary,s.away.id),g.date,ts(at)),h=profile(history.home,personnel(summary,s.home.id),g.date,ts(at));return {version:VERSION,gameId:String(g.id),kickoff:g.date,observedAt:at,awayId:String(s.away.id),homeId:String(s.home.id),away:a,home:h,interactions:matchup(a,h),environment:environment(summary,g,at),productionChanged:false,limitations:'Observed formation and possession categories are not proof of pressing, individual marking or coaching instructions. Interaction estimates are research-only pending chronological validation.'}}
+// Nonoverlapping opponent-condition cohorts. Only same-league observations
+// supplied by the verified collector; never treat absent xG as zero.
+function conditionalSide(rows,current,opponent,cut){
+ const base=distinctHistory(rows,cut).filter(r=>!current?.coach?.id||r.own?.coach?.id===current.coach.id);
+ const shaped=current?.formation?base.filter(r=>r.own?.formation===current.formation):base;
+ const eligible=shaped.filter(r=>[r.stats?.xg,r.against?.xg].every(v=>finite(v)&&v>=0&&v<=10));
+ const oppStyle=r=>{const p=r.against?.possession;return finite(p)&&p>=0&&p<=100?p>=55?'possession-heavy':p<=45?'low-possession':'balanced':null};
+ const conditions=[opponent?.formation?['formation',opponent.formation,r=>r.opponent?.formation||null]:null,opponent?.dominantStyle&&opponent.styleN>=3?['style',opponent.dominantStyle,oppStyle]:null].filter(Boolean);
+ for(const [kind,value,read] of conditions){
+  const matched=eligible.filter(r=>read(r)===value),other=eligible.filter(r=>read(r)&&read(r)!==value);
+  if(matched.length<3||other.length<3)continue;
+  const summarize=rs=>({n:rs.length,for:rs.reduce((s,r)=>s+r.stats.xg,0)/rs.length,against:rs.reduce((s,r)=>s+r.against.xg,0)/rs.length});
+  return {condition:kind+':'+value,matched:summarize(matched),other:summarize(other)};
+ }
+ return null;
+}
+function conditionalProbability(trace,base,league){
+ const keys=['away','home','draw'],ok=x=>x&&Number.isInteger(x.n)&&x.n>=3&&x.n<=8&&[x.for,x.against].every(v=>finite(v)&&v>=0&&v<=10);
+ if(trace?.version!=='same-league-conditional-xg-v1'||trace.league!==league||!keys.every(k=>finite(base?.[k])&&base[k]>=0&&base[k]<=1)||Math.abs(keys.reduce((s,k)=>s+base[k],0)-1)>1e-6)return null;
+ const edge=x=>{if(!x||!ok(x.matched)||!ok(x.other)||x.matched.n+x.other.n>8)return null;const n=Math.min(x.matched.n,x.other.n),w=n/(n+10),cap=v=>Math.max(-.3,Math.min(.3,v*w));return {a:cap(x.matched.for-x.other.for),d:cap(x.matched.against-x.other.against)}};
+ const a=edge(trace.away),h=edge(trace.home);if(!a||!h)return null;
+ const delta=((a.a+h.d)-(h.a+a.d))/2,weights={away:base.away*Math.exp(.25*delta),home:base.home*Math.exp(-.25*delta),draw:base.draw},sum=keys.reduce((s,k)=>s+weights[k],0);
+ return Object.fromEntries(keys.map(k=>[k,weights[k]/sum]));
+}
+function build(summary,g,history,at,league=null){if(!E().identity(summary,g)||!finite(ts(at))||ts(at)>=ts(g.date))return null;const s=E().sides(g),a=profile(history.away,personnel(summary,s.away.id),g.date,ts(at)),h=profile(history.home,personnel(summary,s.home.id),g.date,ts(at));return {version:VERSION,gameId:String(g.id),kickoff:g.date,observedAt:at,awayId:String(s.away.id),homeId:String(s.home.id),away:a,home:h,interactions:matchup(a,h),...(league?{leagueConditional:{version:'same-league-conditional-xg-v1',league,away:conditionalSide(history.away,personnel(summary,s.away.id),h,ts(at)),home:conditionalSide(history.home,personnel(summary,s.home.id),a,ts(at))}}:{}),environment:environment(summary,g,at),productionChanged:false,limitations:'Observed formation and possession categories are not proof of pressing, individual marking or coaching instructions. Interaction estimates are research-only pending chronological validation.'}}
 // Two-stage conditional scoreline distribution: second-half scoring depends on
 // the simulated halftime state. Missing state observations shrink to neutral.
 function simulate(t,base){
@@ -70,5 +94,5 @@ function simulate(t,base){
  }
  return {...out,scenarios,method:'coach-conditioned halftime state simulation',productionChanged:false}
 }
-const api={VERSION,personnel,environment,scoreState,snapshot,profile,matchup,build,simulate,playerProfiles,distinctHistory};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerTactics=api;
+const api={VERSION,personnel,environment,scoreState,snapshot,profile,matchup,build,simulate,playerProfiles,distinctHistory,conditionalSide,conditionalProbability};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerTactics=api;
 })(typeof window!=='undefined'?window:globalThis);
