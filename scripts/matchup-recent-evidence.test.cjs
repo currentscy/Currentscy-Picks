@@ -22,3 +22,26 @@ test('cup routes and same-competition history recovery reject unverified and non
  const enough=new Map(fixture.competitors.map(c=>[c.team.id,Array.from({length:5},(_,i)=>({date:new Date(now-(i+1)*86400000).toISOString()}))]));
  assert.equal((await M.recoverSoccerHistory(league,[fixture],enough,now,async()=>{throw Error('No request expected')})).requested,0);
 });
+
+test('rest counts club friendlies, cups and extra time without requiring five games',()=>{
+ const match=(id,h,workloadPath,extraTime=false)=>({gameId:id,date:new Date(now-h*3600000).toISOString(),scored:1,allowed:1,workloadPath,extraTime});
+ const friendly=match('friendly',24,'soccer/club.friendly'),cup=match('cup',72,'soccer/eng.league_cup',true),international=match('country',12,'soccer/fifa.friendly'),home=match('home',48,'soccer/uefa.champions',true);
+ const records=new Map([['8',[friendly,friendly,cup,international]],['1',[home]]]),q=M.workload(g,records,now,'eng.1');
+ assert.equal(q.awayRestHours,34);assert.equal(q.homeRestHours,57.5);assert.equal(q.awayMatches8d,2);assert.equal(q.awayExtraTime8d,1);assert.equal(q.awayCompetition,'soccer/club.friendly');
+ assert.equal(M.workload(g,new Map([['8',[international]],['1',[home]]]),now,'eng.1'),null);
+ assert.ok(M.workloadRoutes('eng.1').includes('soccer/club.friendly'));
+ assert.ok(M.workloadRoutes('eng.1').includes('soccer/eng.league_cup'));
+ assert.ok(M.workloadRoutes('fifa.world').includes('soccer/fifa.friendly'));
+});
+test('international workload uses actual minutes from confirmed club starters, no double counting',()=>{
+ const xi=Array.from({length:11},(_,i)=>({id:String(i+100)})),rest={awayRestHours:70,awayRest:70/24,homeRestHours:70,homeRest:70/24,awayLatest:new Date(now-60*3600000).toISOString(),homeLatest:new Date(now-60*3600000).toISOString()};
+ const ev={gameId:g.id,kickoff:g.date,observedAt:new Date(now).toISOString(),awayId:'8',homeId:'1',lineups:{away:{players:xi},home:{players:xi.map(x=>({id:'h'+x.id}))}}};
+ const e={id:'national',league:'fifa.friendly',date:new Date(now-12*3600000).toISOString(),players:[['100',90],['101',45],['999',90]]};
+ const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),partial:true,events:[e,e]},q=M.playerDuty(g,'eng.1',rest,ev,snapshot,now);
+ assert.equal(q.internationalDuty.away.matchedPlayers,2);assert.equal(q.internationalDuty.away.minutes,135);
+ assert.ok(Math.abs(q.awayRestHours-(70-48*1.5/11))<1e-10);assert.equal(q.homeRestHours,70);
+ assert.equal(M.playerDuty(g,'fifa.world',rest,ev,snapshot,now),rest);
+ assert.equal(M.playerDuty(g,'eng.1',rest,ev,{...snapshot,observedAt:new Date(now-25*3600000).toISOString()},now),rest);
+ const conflicting={...e,players:[['100',60]]};const b=M.playerDuty(g,'eng.1',rest,ev,{...snapshot,events:[e,conflicting]},now);
+ assert.equal(b.internationalDuty.away.matchedPlayers,1);
+});
