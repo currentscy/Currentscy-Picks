@@ -16,6 +16,26 @@ function fixtures(data,c,start,now){
  }
  return [...rows.values()];
 }
+// Keep collection bounded. If the 14-day scoreboard request is rejected,
+// capped, or lacks league metadata, retry only the two UTC dates that
+// cover today's Pacific fixtures. Partial coverage is never called full.
+async function collectSchedule(c,start,now,fetchJSON=json){
+ const date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
+ const url=dates=>E+'/'+c.id+'/scoreboard?dates='+dates+'&limit=500';
+ try{
+  const data=await fetchJSON(url(date(0)+'-'+date(14)));
+  return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[]};
+ }catch(error){
+  const by=new Map(),failedDates=[],failures=[];
+  for(const n of [0,1]){
+   const d=date(n);
+   try{const data=await fetchJSON(url(d));for(const e of fixtures(data,c,start,now))if(W.pacificDate(Date.parse(e.date))===start)by.set(e.id,e)}
+   catch(e){failedDates.push(d);failures.push(String(e.message).slice(0,160))}
+  }
+  if(failedDates.length===2)throw Error('range: '+String(error.message).slice(0,160)+'; daily: '+failures.join('; '));
+  return {games:[...by.values()],coverage:failedDates.length?'partial-today':'today-only',failedDates,rangeError:String(error.message).slice(0,160)};
+ }
+}
 async function main(){
  const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  const series=await json(K+'series?category=Sports&tags=Soccer');if(!Array.isArray(series.series)||!series.series.length)throw Error('Empty Kalshi catalog');
@@ -30,10 +50,10 @@ async function main(){
  const {mapped,unmapped}=R.crosswalk(series.series,extra),competitions=[],failed=[];
  const candidates=[...R.candidates,...extra.filter(c=>!R.candidates.some(r=>r.id===c.id))].filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
-  try{const data=await json(E+'/'+c.id+'/scoreboard?dates='+date(0)+'-'+date(14)+'&limit=500');const games=fixtures(data,c,start,now);competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],games})}
+  try{const schedule=await collectSchedule(c,start,now);competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
   catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
  }));
- if(!competitions.length)throw Error('No verified competition schedules; preserve previous snapshot');
+ if(!competitions.length){console.error(JSON.stringify({stage:'schedule-verification',catalogSeries:series.series.length,mappedLeagues:Object.keys(mapped).length,failed,unmapped:unmapped.slice(0,30)}));throw Error('No verified competition schedules; preserve previous snapshot')}
  const today=competitions.filter(c=>c.games.some(e=>W.pacificDate(Date.parse(e.date))===start)).map(c=>c.id);
  const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,providerCatalogStatus,seriesCount:series.series.length,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidates.filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
@@ -44,4 +64,4 @@ async function main(){
  console.log(JSON.stringify({candidates:R.candidates.length,verified:competitions.length,failed:failed.length,unmapped:unmapped.length,today:today.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={leagueIdentity,fixtures};
+module.exports={leagueIdentity,fixtures,collectSchedule};
