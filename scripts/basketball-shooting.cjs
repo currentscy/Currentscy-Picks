@@ -13,11 +13,13 @@ function shot(p){
  if(p?.shootingPlay!==true||typeof p.scoringPlay!=='boolean')return null;
  const text=String(p.text||''),type=String(p.type?.text||''),s=type+' '+text;
  if(/free[ -]?throw/i.test(s))return null;
- const point=Number.isInteger(p.pointValue)&&[2,3].includes(p.pointValue)?p.pointValue:null;
- const isThree=/\b(?:3|three)[ -]?point|\bthreepointer|\b3pointer/i.test(s)||/threepoint/i.test(type);
+ const point=Number.isInteger(p.pointValue)&&[2,3].includes(p.pointValue)?p.pointValue:null,shotValue=Number.isInteger(p.shotValue)&&[2,3].includes(p.shotValue)?p.shotValue:null,scoreValue=p.scoringPlay===true&&Number.isInteger(p.scoreValue)&&[2,3].includes(p.scoreValue)?p.scoreValue:null;
+ const isThree=/\b(?:3|three)[ -]?(?:point|pt)\b|\b(?:three|3)[ -]?pointer\b/i.test(s)||/threepoint/i.test(type);
  const isTwo=/\b(?:2|two)[ -]?point/i.test(s)||/layup|lay-up|dunk|tip[ -]?in|hook shot/i.test(s);
- const value=point??(isThree?3:isTwo?2:null);
- if((point===2&&isThree)||(point===3&&isTwo&&!isThree))return null;
+ const explicit=isThree?3:isTwo?2:null;
+ // NBA generic pointValue can describe a default two-point event even when text identifies a three. Prefer explicit shot text or source shot/score value, and reject conflicts between those stronger fields.
+ const known=[explicit,shotValue,scoreValue].filter(v=>v!==null);if(new Set(known).size>1)return null;
+ const value=known[0]??point;
  const m=text.match(/\b(\d{1,2})(?:\s*-\s*|\s+)(?:foot|feet|ft)\b/i),distance=m&&+m[1]<=94?+m[1]:null;
  const zone=value===3?'three':distance!==null&&value!==3?(distance<=4?'rim':distance<=9?'short':distance<=22?'mid':'unknown'):value===2&&/layup|lay-up|dunk|tip[ -]?in/i.test(s)?'rim':'unknown';
  return {made:p.scoringPlay,value,zone}
@@ -38,7 +40,7 @@ function historical(g,summary,now,diagnostic){
   if(!fg||!three||!fg[1]||three[1]>fg[1]||three[0]>fg[0])return reject('invalid-box-shooting-totals',{fg,three});
   const list=[...by.values()].filter(x=>x.team===id),threes=list.filter(x=>x.value===3);
   const makes=list.filter(x=>x.made).length,threeMakes=threes.filter(x=>x.made).length;
-  if(list.length!==fg[1]||makes!==fg[0]||threes.length!==three[1]||threeMakes!==three[0])return reject('play-box-mismatch',{expected:{attempts:fg[1],made:fg[0],threeAttempts:three[1],threeMade:three[0]},observed:{attempts:list.length,made:makes,threeAttempts:threes.length,threeMade:threeMakes},plays:summary.plays.length});
+  if(list.length!==fg[1]||makes!==fg[0]||threes.length!==three[1]||threeMakes!==three[0])return reject('play-box-mismatch',{expected:{attempts:fg[1],made:fg[0],threeAttempts:three[1],threeMade:three[0]},observed:{attempts:list.length,made:makes,threeAttempts:threes.length,threeMade:threeMakes},plays:summary.plays.length,examples:summary.plays.filter(p=>String(p.team?.id)===id&&p.shootingPlay===true&&!/free[ -]?throw/i.test(String(p.text||''))).filter(p=>{const v=shot(p);return !v||v.value===null||v.value===2&&/\b(?:2[3-9]|[3-9]\d)[ -](?:foot|feet|ft)\b/i.test(String(p.text||''))}).slice(0,12).map(p=>({type:p.type?.text,text:String(p.text||'').slice(0,180),pointValue:p.pointValue,scoreValue:p.scoreValue,shotValue:p.shotValue,scoringPlay:p.scoringPlay}))});
   const counts=Object.fromEntries(zones.map(z=>[z,{attempts:0,made:0}]));
   for(const x of list){counts[x.zone].attempts++;counts[x.zone].made+=Number(x.made)}
   teams[id]={fgAttempts:fg[1],fgMade:fg[0],threeAttempts:three[1],threeMade:three[0],zones:counts};
