@@ -494,3 +494,14 @@ test('V4.8.10 NBA end-of-day uses immutable research boards and only exact verif
  assert.equal(V.validDailyBasketballSnapshot(snapshot,'2026-12-07',now),false);
  assert.equal(V.validDailyBasketballSnapshot({...snapshot,capturedAt:kick},snapshot.day,now),false);
 });
+
+test('overlapping identical public captures are skipped without extending original freshness',()=>{
+ const p={id:'old',sport:'nfl',gameId:g.id,kickoff:g.date,capturedAt:new Date(now).toISOString(),modelVersion:'current',legs:[{key:'p',confidence:.72,quote:{ticker:'a',ask:.6,updated:new Date(now).toISOString()}}]},at=now+5*60000,b={...p,id:'new',capturedAt:new Date(at).toISOString()};
+ assert.equal(A.redundantCapture([p],b,at),true);
+ assert.equal(A.redundantCapture([p],{...b,legs:[{...b.legs[0],quote:{...b.legs[0].quote,ask:.61}}]},at),false);
+ assert.equal(A.redundantCapture([p],{...b,modelVersion:'new-engine'},at),false);
+ assert.equal(A.redundantCapture([p],{...b,researchOnly:true},at),false);
+ assert.equal(A.redundantCapture([p],b,now+20*60000),false);
+ assert.equal(A.redundantCapture([p],{...b,capturedAt:new Date(now-1000).toISOString()},at),false);
+ assert.equal(A.redundantCapture([],b,at),false);
+});
