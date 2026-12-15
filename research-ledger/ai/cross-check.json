@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-15T05:38:13.468583+00:00",
+  "generatedAt": "2026-12-15T05:49:03.811363+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -14,7 +14,7 @@
     },
     "groq": {
       "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Notes |\n|------|-------------|-------|\n| **Counts of forecasts vs outcomes** | `savedForecasts`\u202f=\u202f392, `validPregamePredictions`\u202f=\u202f392, `scoredBaselinePredictions`\u202f=\u202f345, `savedFinalOutcomes`\u202f=\u202f345, `unscoredPredictions`\u202f=\u202f47 | All numbers line up: 392 pre\u2011game predictions, 345 of which have"
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Notes |\n|------|-------------|-------|\n| **Counts & consistency** | `savedForecasts`\u202f=\u202f392, `validPregamePredictions`\u202f=\u202f392, `scoredBaselinePredictions`\u202f=\u202f346, `savedFinalOutcomes`\u202f=\u202f346, `unscoredPredictions`\u202f=\u202f46 | All numbers line up: 392 forecasts were made, 346 received outcomes, 46 remain unscored. No discrepancy. |\n| **Sport\u2011by\u2011sport breakdown** | `learningBySport` totals 155\u202fNBA + 14\u202fNFL + 177\u202fNHL\u202f=\u202f346 | Matches the number of scored baseline predictions. |\n| **Recent forecasts** | 5 NHL games listed with identical timestamps and only a `baselineProbability` field | No outcome, lineup, or injury data attached. |\n| **Missing data** | No lineup, injury, or roster information is present for any game. | This limits any assessment of model sensitivity to player availability. |\n| **Calibration / evaluation** | `scoredCandidatePredictions`\u202f=\u202f0, `pairedSample`\u202f=\u202f0 | No candidate predictions were scored and no paired\u2011sample comparison exists, so calibration metrics (e.g., Brier score, reliability diagram) cannot be computed. |\n| **Potential factual inconsistencies** | None"
     }
   },
   "availableProviders": [
@@ -23,14 +23,14 @@
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 392,
-    "savedFinalOutcomes": 345,
+    "savedFinalOutcomes": 346,
     "evaluationSummary": {
       "gamesAvailable": 2167,
       "validPregamePredictions": 392,
-      "scoredBaselinePredictions": 345,
+      "scoredBaselinePredictions": 346,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 47,
+      "unscoredPredictions": 46,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -43,7 +43,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 176,
+        "n": 177,
         "promotionEligible": false
       }
     },
