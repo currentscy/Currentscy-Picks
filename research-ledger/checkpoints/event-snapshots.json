@@ -247958,5 +247958,40 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "c8ae99ea0dc083bc714d5d926bcbb812cee0fd7b26297ba8d924d05824c5ca1a",
+    "capturedAt": "2026-12-15T05:50:28.129639+00:00",
+    "observation": {
+      "eventKey": "nhl:401892930",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-15T03:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "18",
+          "name": "San Jose Sharks",
+          "homeAway": "home",
+          "score": "5",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "22",
+          "name": "Vancouver Canucks",
+          "homeAway": "away",
+          "score": "2",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261214&limit=300",
+      "observedAt": "2026-12-15T05:37:56.974468+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
