@@ -13,7 +13,7 @@ function audit({tactical,cross,accuracy,workload,files=[],now=Date.now()}={}){
   const boards={};
   for(const kind of kinds){
    const rows=comparisons.filter(x=>x.kind===kind),qualified=rows.filter(x=>{
-    const train=x.selectionTime?.training,hold=x.selectionTime?.holdout;
+    const train=x.linkedSelectionTime?.training,hold=x.linkedSelectionTime?.holdout;
     return train?.n>=60&&hold?.n>=30&&train.candidateHits>train.baselineHits&&hold.candidateHits>hold.baselineHits&&hold.changed>=10&&x.productionEligible===false;
    });
    boards[kind]={fixtures:c?.[kind]??null,policies:rows.length,settledPolicyComparisons:rows.reduce((n,x)=>n+(x.settled||0),0),selectionTimeSettledPolicyComparisons:rows.reduce((n,x)=>n+(x.selectionTime?.settled||0),0),linkedSelectionTimeCaptures:rows.reduce((n,x)=>n+(x.linkedSelectionTime?.captured||0),0),linkedSelectionTimeSettled:rows.reduce((n,x)=>n+(x.linkedSelectionTime?.settled||0),0),reviewCandidates:qualified.map(x=>({policy:x.policy,modelVersion:x.modelVersion})),state:!rows.length?'missing_capture':qualified.length?'manual_review_required':'hold'};
