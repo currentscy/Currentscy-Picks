@@ -36,7 +36,8 @@ on:
   schedule:
     - cron: '23 * * * *'
     # Midnight Pacific: 07:00 UTC during daylight saving, 08:00 UTC otherwise.
-    - cron: '0 7,8 * * *'
+    - cron: '0 7 * * *'
+    - cron: '0 8 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -48,24 +49,66 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
+      - name: Check whether full evidence collection is needed
+        id: scope
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as dt, json, os
+          from zoneinfo import ZoneInfo
+          with open(os.environ['GITHUB_EVENT_PATH']) as f:
+              event=json.load(f)
+          kind=os.environ.get('GITHUB_EVENT_NAME')
+          collect=True
+          run_tests=True
+          reason='full-collection'
+          if kind=='schedule' and event.get('schedule') in ('0 7 * * *','0 8 * * *'):
+              utc_hour=int(event['schedule'].split()[1])
+              now=dt.datetime.now(dt.timezone.utc)
+              planned=now.replace(hour=utc_hour,minute=0,second=0,microsecond=0)
+              if planned.astimezone(ZoneInfo('America/Los_Angeles')).hour!=0:
+                  collect=False
+                  run_tests=False
+                  reason='inactive-midnight-offset'
+          if kind=='push':
+              commits=event.get('commits')
+              # Incomplete or unfamiliar push payloads must run the full job.
+              size=event.get('size')
+              if type(size) is int and isinstance(commits,list) and len(commits)==size and 0<size<2048 and all(isinstance(c,dict) and all(isinstance(c.get(k),list) for k in ('added','modified','removed')) for c in commits):
+                  files={p for c in commits for k in ('added','modified','removed') for p in c[k]}
+                  if files and all(isinstance(p,str) and (p.endswith('.test.cjs') or p.endswith('.test.js')) for p in files):
+                      collect=False
+                      reason='tests-only-push'
+          print('collect='+str(collect).lower())
+          print('run_tests='+str(run_tests).lower())
+          print('reason='+reason)
+          PY
       - uses: actions/checkout@v4
+        if: steps.scope.outputs.run_tests == 'true'
         with:
           ref: main
       - uses: actions/setup-node@v4
+        if: steps.scope.outputs.run_tests == 'true'
         with:
           node-version: '22'
       - uses: actions/setup-python@v5
+        if: steps.scope.outputs.run_tests == 'true'
         with:
           python-version: '3.12'
       - name: Verify tennis model and integration
+        if: steps.scope.outputs.run_tests == 'true'
         run: |
           node --check scripts/tennis-research.cjs
           node --test scripts/tennis-daily-coverage.test.cjs scripts/tennis-evidence-impact.test.cjs scripts/tennis-provider-integration.test.cjs scripts/tennis-valuebetennis-audit.test.cjs scripts/tennis-fixture-discovery.test.cjs scripts/tennis-recovery-v453.test.cjs ai-core/tennis.test.cjs ai-core/tennis-surface.test.cjs ai-core/tennis-tactical.test.cjs ai-core/tennis-serve-return.test.cjs ai-core/tennis-format.test.cjs ai-core/tennis-format-policy.test.cjs ai-core/paired-model-learning.test.cjs ai-core/tennis-integrated-learning.test.cjs scripts/recovery-regression.test.cjs scripts/tennis-lower-tour-identity.test.cjs scripts/tennis-lower-tour-recovery.test.cjs scripts/cito-evidence.test.cjs ai-core/tennis-sources.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis-factor-learning.test.cjs scripts/individual-production-learning.test.cjs
       - name: Collect and settle tennis evidence
+        if: steps.scope.outputs.collect == 'true'
         run: node scripts/tennis-research.cjs
+      - name: Verify retention and readiness tests
+        if: steps.scope.outputs.run_tests == 'true'
+        run: node --test scripts/tennis-parity-audit.test.cjs scripts/tennis-retention.test.cjs
       - name: Audit persisted tennis evidence and analytical parity
-        run: |
-          node --test scripts/tennis-parity-audit.test.cjs scripts/tennis-retention.test.cjs
-          node scripts/tennis-parity-audit.cjs
+        if: steps.scope.outputs.collect == 'true'
+        run: node scripts/tennis-parity-audit.cjs
       - name: Publish research on current main
+        if: steps.scope.outputs.collect == 'true'
         run: python scripts/publish-research-ledger.py
