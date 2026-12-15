@@ -51,4 +51,9 @@ test('V4.8.11 NBA Player Picks renders end-of-day even with stale browser module
  await new Promise(resolve=>setImmediate(resolve));
  assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/1 correct/);
  assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/Archived player/);
+ assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/result-hit/);
+ assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/✓ HIT/);
+ const card=(grade,closed)=>vm.runInContext('basketballPlayerCard({name:"Player",label:"10+ points",gameId:"g"},0,{id:"nba"},'+JSON.stringify(grade)+','+closed+')',context);
+ assert.match(card({status:'miss',actual:7},true),/result-miss/);assert.match(card({status:'miss',actual:7},true),/✕ MISS/);
+ assert.match(card(null,true),/result-pending/);assert.doesNotMatch(card(null,false),/result-(hit|miss|pending)/);
 });
