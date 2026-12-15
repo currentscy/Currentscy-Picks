@@ -17,8 +17,9 @@ const nationalPath=p=>nationalRoutes.includes(String(p||'').replace(/^soccer\//,
 function workloadRoutes(league){
  const registry=root.CurrentscySoccerRegistry||(typeof require==='function'?require('./soccer-competition-registry.js'):null),ids=(registry?.candidates||[]).map(x=>x.id),country=league.split('.')[0],national=nationalPath(league);
  if(national)return [...new Set([league,...nationalRoutes])].map(x=>'soccer/'+x);
- const domestic=ids.filter(x=>x.startsWith(country+'.')&&!nationalPath(x)),cups=['uefa.champions','uefa.europa','uefa.europa.conf','uefa.wchampions','conmebol.libertadores','conmebol.sudamericana','concacaf.champions','fifa.cwc','fifa.intercontinental','afc.champions','caf.champions','club.friendly'];
- return [...new Set([league,...domestic,...cups,...(cupRoutes[league]||[])])].slice(0,24).map(x=>'soccer/'+x);
+ const domestic=ids.filter(x=>x.startsWith(country+'.')&&!nationalPath(x)&&!/^\w+\.w\./.test(x)),cups=['uefa.champions','uefa.europa','uefa.europa.conf','uefa.wchampions','conmebol.libertadores','conmebol.sudamericana','concacaf.champions','fifa.cwc','fifa.intercontinental','afc.champions','caf.champions'];
+ const continental=/^(uefa|conmebol|concacaf|fifa|afc|caf)\./.test(league),domesticRoutes=continental?soccerRoutes.filter(x=>/^soccer\/[a-z]{3}\.\d+$/.test(x)).map(x=>x.slice(7)):domestic;
+ return [...new Set([league,'club.friendly',...(cupRoutes[league]||[]),...cups,...domesticRoutes])].slice(0,24).map(x=>'soccer/'+x);
 }
 // Only completed, uniquely identified team matches. A mixed team schedule
 // can explicitly identify a different competition; use that for workload
@@ -33,6 +34,28 @@ function workload(g,records,now=Date.now(),league){
   out[side+'Rest']=hours/24;out[side+'RestHours']=hours;out[side+'Latest']=latest.date;out[side+'Competition']=latest.workloadPath;out[side+'Matches8d']=rs.filter(x=>ts(x.date)>=kick-8*DAY).length;out[side+'ExtraTime8d']=rs.filter(x=>ts(x.date)>=kick-8*DAY&&x.extraTime===true).length;
  }
  return out;
+}
+// Individual international duty is separate from club fixtures. Only
+// actual minutes for a reported upcoming XI can shorten effective rest.
+// Missing international data remains explicitly unknown, not proof of rest.
+function playerDuty(g,league,rest,ev,snapshot,now=Date.now()){
+ const at=ts(snapshot?.observedAt),kick=ts(g.date),cut=Math.min(kick,now);
+ if(!rest||nationalPath(league)||snapshot?.schemaVersion!==1||!finite(at)||at>cut||cut-at>24*3600000||!Array.isArray(snapshot.events)||!finite(kick)||!ev?.lineups||String(ev.gameId)!==String(g.id)||ts(ev.kickoff)!==kick||!finite(ts(ev.observedAt))||ts(ev.observedAt)>cut)return rest;
+ const result={...rest,internationalDuty:{observedAt:snapshot.observedAt,partial:snapshot.partial!==false}};
+ for(const side of ['away','home']){
+  const id=String(g.competitors?.find(x=>x.homeAway===side)?.team?.id||''),xi=ev.lineups?.[side]?.players,latest=ts(rest[side+'Latest']);
+  if(String(ev[side+'Id'])!==id||!Array.isArray(xi)||xi.length!==11||xi.some(x=>!x.id)||new Set(xi.map(x=>String(x.id))).size!==11||!finite(latest))continue;
+  const minutes=new Map(),recent=new Map(),bad=new Set();
+  for(const e of snapshot.events){const t=ts(e.date);if(!e.id||!nationalPath(e.league)||!finite(t)||t>=cut||t<cut-8*DAY||!Array.isArray(e.players))continue;
+   for(const row of e.players){if(!Array.isArray(row)||!row[0]||!finite(row[1])||row[1]<=0||row[1]>120)continue;const key=String(e.id)+'|'+String(row[0]),old=minutes.get(key);if(old&&(old.t!==t||old.m!==row[1]))bad.add(key);else if(!old)minutes.set(key,{id:String(row[0]),t,m:row[1]});}
+  }
+  for(const [k,x] of minutes)if(!bad.has(k)){const rs=recent.get(x.id)||[];rs.push(x);recent.set(x.id,rs)}
+  let lost=0,players=0,totalMinutes=0;
+  for(const x of xi){const rs=recent.get(String(x.id))||[],later=rs.filter(z=>z.t>latest);if(!rs.length)continue;players++;totalMinutes+=rs.reduce((s,z)=>s+z.m,0);const last=later.sort((a,b)=>b.t-a.t)[0];if(last){const hours=Math.max(0,(kick-last.t)/3600000-(last.m>90?2.5:2));lost+=Math.max(0,rest[side+'RestHours']-hours)*Math.min(1,last.m/90)}}
+  result[side+'RestHours']=Math.max(0,rest[side+'RestHours']-lost/11);result[side+'Rest']=result[side+'RestHours']/24;
+  result.internationalDuty[side]={matchedPlayers:players,minutes:totalMinutes,recoveryHoursReduced:lost/11,reportedXI:11};
+ }
+ return result;
 }
 function soccerContextRows(data,rows,id,path){
  const events=new Map((data?.events||[]).map(e=>[String(e.id),e]));
@@ -93,5 +116,5 @@ function crossCompetitionCandidate(g,records,now=Date.now()){
  if(a.awaySample!==5||a.homeSample!==5||!records.coverage||![...records.coverage.values()].some(x=>x.size>=2))return null;
  return {awayGoals:(a.awayScored+a.homeAllowed)/2,homeGoals:(a.homeScored+a.awayAllowed)/2,awayRest:a.awayRest,homeRest:a.homeRest,method:'cross-competition last-five offense-defense baseline',shadow:true};
 }
-const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate,soccerContextRows,regulationEvent,recoverSoccerHistory,workload,workloadRoutes,nationalPath};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
+const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate,soccerContextRows,regulationEvent,recoverSoccerHistory,workload,workloadRoutes,nationalPath,nationalRoutes,playerDuty};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
 })(typeof window!=='undefined'?window:globalThis);
