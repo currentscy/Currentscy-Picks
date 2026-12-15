@@ -137,11 +137,3 @@ jobs:
         run: |
           echo '::error::NFL research refresh failed; other validated sports were allowed to publish, but NFL source readiness is not complete.'
           exit 1
-      - name: Archive V4.4.8 source
-        if: github.event_name == 'push'
-        run: git archive --format=zip --output=Currentscy-Picks-V4.4.8.zip HEAD
-      - uses: actions/upload-artifact@v4
-        if: github.event_name == 'push'
-        with:
-          name: Currentscy-Picks-V4.4.8-Backup
-          path: Currentscy-Picks-V4.4.8.zip
