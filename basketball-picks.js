@@ -117,6 +117,19 @@ function bestMarket(candidate,markets){
   ask,updatedAt:market.updated_time||null,series,
   historicalGap:candidate.rate-ask}; // empirical gap, NOT proven expected value
 }
+// Only pre-capture history; identical observations count once, conflicting
+// records are quarantined. The date/opponent fallback supports legacy logs
+// without event IDs, but never fabricates additional appearances.
+function historicalGames(team,fixture,now){
+ const cutoff=Math.min(now,Date.parse(fixture.date)),rows=new Map(),bad=new Set();
+ if(!Number.isFinite(cutoff))return [];
+ for(const g of team?.games||[]){
+  const at=Date.parse(g.date);if(!Number.isFinite(at)||at>=cutoff||String(g.gameId||'')===String(fixture.id))continue;
+  const key=g.gameId?'id:'+String(g.gameId):g.opponentId?'legacy:'+at+'|'+String(g.opponentId):null;if(!key)continue;
+  const old=rows.get(key);if(old&&JSON.stringify(old)!==JSON.stringify(g))bad.add(key);else if(!old)rows.set(key,g);
+ }
+ return [...rows].filter(([k])=>!bad.has(k)).map(([,g])=>g).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+}
 function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now(),matchupOnly=false,injuryChecked={},quoteObservedAt=null}){
  // NCAA player analysis is box-score-only: no Kalshi over/under recommendations.
  if(sport==='ncaab')return {picks:[],qualified:0,mode:'college-player-statistics-only'};
@@ -130,8 +143,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
    const team=teams.get(String(side.id));
    if(!team?.games?.length)continue;
    const map=new Map();
-   for(const game of [...team.games].filter(x=>Date.parse(x.date)<Date.parse(fixture.date))
-     .sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,12)){
+   for(const game of historicalGames(team,fixture,now).slice(0,12)){
     for(const a of game.players||[]){
      if(!a.id||!a.name)continue;
      let p=map.get(a.id);
@@ -183,8 +195,8 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
        const usage=minutesMean===null?-.02:Math.min(.04,Math.max(-.04,(minutesMean-(sport==='nba'?26:26))*.004));
        const score=.65*strong+.22*recent+.10*(Math.min(1.4,avg/Math.max(1,line))/1.4)
         +adjusted+usage-(flagged?.18:0)+(matches.length>=2&&h2h===matches.length?.025:0);
-       const group=matchupOnly?positional?.position(p.position):null,opRows=group?(teams.get(String(side.opponentId))?.games||[]).filter(g=>Number.isFinite(g.allowed?.[group+':'+metric])).slice(0,10):[],opAllowed=opRows.length>=5?opRows.reduce((sum,g)=>sum+g.allowed[group+':'+metric],0)/opRows.length:null;
-       const groupKey=group?group+':'+metric:null,baselineRows=groupKey?[...teams.values()].flatMap(t=>(t.games||[]).filter(g=>Number.isFinite(g.allowed?.[groupKey])).slice(0,10)):[],opBaseline=baselineRows.length>=5?baselineRows.reduce((sum,g)=>sum+g.allowed[groupKey],0)/baselineRows.length:null;
+       const group=matchupOnly?positional?.position(p.position):null,opRows=group?historicalGames(teams.get(String(side.opponentId)),fixture,now).filter(g=>Number.isFinite(g.allowed?.[group+':'+metric])).slice(0,10):[],opAllowed=opRows.length>=5?opRows.reduce((sum,g)=>sum+g.allowed[group+':'+metric],0)/opRows.length:null;
+       const groupKey=group?group+':'+metric:null,baselineRows=groupKey?[...teams.values()].flatMap(t=>historicalGames(t,fixture,now).filter(g=>Number.isFinite(g.allowed?.[groupKey])).slice(0,10)):[],opBaseline=baselineRows.length>=5?baselineRows.reduce((sum,g)=>sum+g.allowed[groupKey],0)/baselineRows.length:null;
        const candidate={sport,gameId:String(fixture.id),date:fixture.date,
         teamId:String(side.id),opponentId:String(side.opponentId),
         team:team.name,opponent:teams.get(String(side.opponentId))?.name||'Opponent',
@@ -220,7 +232,7 @@ function select({sport,fixtures,teams,injuries={},markets=[],max=10,now=Date.now
   mode:'historical-hit-rate-and-matchup-ranking;not-calibrated'};
 }
 const api={SERIES,LABELS,LINES,numeric,parseBox,parseInjuries,unavailable,questionable,
- wilson,ptDay,marketDate,bestMarket,select};
+ wilson,ptDay,marketDate,bestMarket,historicalGames,select};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.BasketballPicks=api;
 })(typeof window!=='undefined'?window:globalThis);
