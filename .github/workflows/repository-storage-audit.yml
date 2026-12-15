@@ -69,9 +69,6 @@ jobs:
                       for name in old_names:
                           escaped=re.escape(name)
                           if re.search(r"(?:raw\.githubusercontent\.com/currentscy/Currentscy-Picks/|github\.com/currentscy/Currentscy-Picks/(?:blob|tree)/|refs/heads/)"+escaped+r"(?=[/\s\"']|$)",line,re.I) or re.match(r"\s*ref:\s*[\"']?"+escaped+r"[\"']?\s*(?:#.*)?$",line):
-          print('STORAGE_INVENTORY '+json.dumps(report,separators=(',',':')))
-          PY
-,line):
                               branch_refs.append({'path':path,'line':line_no,'branch':name})
           report={'legacyBranchReferences':branch_refs,'legacyScanNote':'Literal executable source references only; not a complete runtime dependency or engine-quality audit.','mainCommit':git('rev-parse','HEAD').decode().strip(),'trackedFiles':len(main),'mainTipBytes':total,'mainUniqueBlobBytes':sum(blobs.values()),'duplicatePathBytes':total-sum(blobs.values()),'largestFiles':[{'path':p,'bytes':n} for p,_,n in sorted(main,key=lambda x:(-x[2],x[0]))[:25]],'largestGroups':sorted(({'group':k,**v} for k,v in groups.items()),key=lambda x:-x['bytes'])[:25],'largestDuplicateGroups':[{'bytes':blobs[k],'paths':v[:6],'copies':len(v)} for k,v in sorted(duplicates.items(),key=lambda x:-blobs[x[0]]*(len(x[1])-1)) if len(v)>1][:15],'branches':branches,'otherBranchTipUniqueBlobBytesAbsentFromMainTip':sum(other_blobs.values()),'localGitObjectStats':git('count-objects','-v').decode().strip(),'note':'Uncompressed tip sizes, not reclaimable disk bytes. Git shares historical objects across branches. No files, refs or history changed; report in job log only.'}
           print('STORAGE_INVENTORY '+json.dumps(report,separators=(',',':')))
