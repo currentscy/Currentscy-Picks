@@ -14,7 +14,7 @@ async function collect(league,games){
  const dateCode=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
  // One scoreboard request per UTC day, batched, to avoid using season endpoints with ambiguous date filters.
  const dates=Array.from({length:/^(uefa\.|concacaf\.|conmebol\.|afc\.|caf\.|fifa\.)/.test(league)?90:45},(_,i)=>dateCode(now-(i+1)*86400000));
- if(needsHistory(future,old,now)||future.some(g=>old[g.id]?.tactical?.version!==T.VERSION))for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');for(const e of v.events||[]){if(e.status?.type?.completed!==true||!e.id)continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
+ if(needsHistory(future,old,now)||future.some(g=>old[g.id]?.tactical?.version!==T.VERSION||old[g.id]?.tactical?.leagueConditional?.league!==league))for(let i=0;i<dates.length;i+=8)await Promise.all(dates.slice(i,i+8).map(async d=>{try{const v=await json(BASE+league+'/scoreboard?dates='+d+'&limit=500');if(!Array.isArray(v.events)||v.events.length>=500||!v.leagues?.some(l=>l.slug===league))return;for(const e of v.events){if(e.status?.type?.completed!==true||!e.id||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([e.status.type.name,e.status.type.description].join(' ')))continue;const cs=e.competitions?.[0]?.competitors||[],g={id:String(e.id),date:e.date,competitors:cs};if(E.sides(g))history.set(g.id,g)}}catch{}}));
  const out={};
  for(let i=0;i<future.length;i+=3)await Promise.all(future.slice(i,i+3).map(async g=>{
   const s=E.sides(g),priorEvidence=E.validEvidence(g,old[g.id],now)?old[g.id]:null,market=E.marketFor(g,league,events,marketAt)||priorEvidence?.market||null,summary=await readSummary(g.id),hist={},tacticalRows={away:[],home:[]};
@@ -25,8 +25,8 @@ async function collect(league,games){
   }
   const observedAt=new Date().toISOString();if(Date.parse(observedAt)>=Date.parse(g.date))return;
   const latestXi=E.lineup(summary,g,observedAt),xi=latestXi||priorEvidence?.lineups||null;
-  const tactics=tacticalRows.away.length||tacticalRows.home.length?T.build(summary,g,tacticalRows,observedAt):null;
-  const tactical=tactics||priorEvidence?.tactical||T.build(summary,g,tacticalRows,observedAt);
+  const tactics=tacticalRows.away.length||tacticalRows.home.length?T.build(summary,g,tacticalRows,observedAt,league):null;
+  const tactical=tactics||priorEvidence?.tactical||T.build(summary,g,tacticalRows,observedAt,league);
   const playerProfiles=tacticalRows.away.length||tacticalRows.home.length?{away:T.playerProfiles(tacticalRows.away,Date.parse(observedAt)),home:T.playerProfiles(tacticalRows.home,Date.parse(observedAt))}:priorEvidence?.playerProfiles||null;
   out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market,lineups:xi,history:hist,tactical,playerProfiles,source:'ESPN summary + Kalshi public events'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
  }));
