@@ -66,3 +66,16 @@ test('replay selects only evaluation targets while retaining linked supplemental
  const duplicate={...historical[0],winner:1};const c=M.backtest([...historical,duplicate,target],240,filter);assert.equal(c.conflictingFixtures,1);assert.equal(c.historyCount,24);
  const recent=historical.map(m=>({...m,stamp:target.stamp-day}));assert.equal(M.backtest([...recent,target],240,filter).eligible,0);
 });
+
+test('fixed WTA sample challenger shrinks correlated evidence without mutating baseline or changing coverage',()=>{
+ const p=M.build(t,rows(),now),before=JSON.stringify(p),q=M.wtaSampleChallenger(p,now);
+ assert.ok(q);assert.equal(q.coverage,p.coverage);assert.equal(q.calibrated,false);assert.equal(q.winner,0);assert.equal(JSON.stringify(p),before);assert.ok(q.version.endsWith(M.WTA_SAMPLE_VERSION));assert.equal(q.projected,null);
+ const a=p.features.find(f=>f.label==='Court surface'),b=q.features.find(f=>f.label==='Court surface');assert.ok(Math.abs(b.value)<Math.abs(a.value));
+ assert.equal(M.wtaSampleChallenger({...p,target:{...p.target,surfaceInferred:true}},now),null);assert.equal(M.wtaSampleChallenger(p,now+1),null);assert.equal(M.wtaSampleChallenger({...p,target:{...p.target,id:'tennis/atp:target'}},now),null);
+ const C=require('./tennis-model-competition.js'),capture=C.select(p,{wtaSample:{model:q,signature:q.version}},null,now);
+ assert.equal(capture.winner,p.winner);assert.equal(capture.modelCompetition.chosen,'baseline');assert.equal(capture.modelCompetition.picks.wtaSample,q.winner);
+ const o={forecastId:capture.forecastId,matchId:capture.matchId,stamp:t.stamp,ids:t.ids,actualWinner:'a',observedAt:new Date(t.stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/wta/scoreboard'},later=t.stamp+7200000;
+ const result=C.rows([capture],[o],later);assert.equal(result.length,1);assert.equal(C.report(result,null,later).profiles[capture.modelCompetition.profile].state,'collecting');
+ assert.equal(C.rows([capture],[o,{...o,forecastId:'another',actualWinner:'b'}],later).length,0);
+ assert.equal(C.rows([{...capture,competitionShadow:true}],[o],later).length,0);
+});
