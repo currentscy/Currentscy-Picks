@@ -11,6 +11,23 @@ function distribution(a,h,draw=1,omitDraw=false){
  for(const k of Object.keys(out))out[k]/=total;const chosen=side(out),best=cells.filter(x=>x.s===chosen).sort((x,y)=>y.p-x.p)[0];
  return {...out,side:chosen,awayScore:best.i,homeScore:best.j,modeAway,modeHome};
 }
+// Fixed shared-goal challenger: marginal means remain a,h. Positive
+// dependence is a hypothesis to test, not a measured league correlation.
+// Anchor the score cells to the frozen three-way probabilities; only
+// the relative change from the independent reference modifies 1X2.
+function scoreDistribution(a,h,base,shared=false){
+ const K=['away','home','draw'],capScore=20;
+ if(![a,h].every(x=>finite(x)&&x>=.15&&x<=4.8)||!K.every(k=>finite(base?.[k])&&base[k]>=0&&base[k]<=1)||Math.abs(K.reduce((s,k)=>s+base[k],0)-1)>1e-6)return null;
+ const lambda=shared?Math.min(.15,.10*Math.min(a,h)):0;
+ const poisson=x=>{const p=[Math.exp(-x)];for(let i=1;i<=capScore;i++)p.push(p[i-1]*x/i);return p};
+ const a0=poisson(a),h0=poisson(h),ap=poisson(a-lambda),hp=poisson(h-lambda),sp=poisson(lambda),mass={away:0,home:0,draw:0},cells=[];
+ for(let i=0;i<=capScore;i++)for(let j=0;j<=capScore;j++){const k=i>j?'away':i<j?'home':'draw';mass[k]+=a0[i]*h0[j];let v=0;for(let s=0;s<=Math.min(i,j);s++)v+=sp[s]*ap[i-s]*hp[j-s];cells.push({a:i,h:j,k,p:v})}
+ let total=0;for(const c of cells){c.p*=base[c.k]/mass[c.k];total+=c.p}
+ if(!finite(total)||total<=0)return null;
+ const out={away:0,home:0,draw:0};let mode=null;for(const c of cells){c.p/=total;out[c.k]+=c.p;if(!mode||c.p>mode.p)mode=c}
+ const chosen=side(out),representative=cells.filter(c=>c.k===chosen).reduce((x,y)=>y.p>x.p?y:x);
+ return {...out,side:chosen,modeAway:mode.a,modeHome:mode.h,modeProbability:mode.p,awayScore:representative.a,homeScore:representative.h,sharedLambda:lambda,cells};
+}
 function validInput(x){return !!x&&[x.away,x.home].every(a=>Array.isArray(a)&&a.length===9&&a.every(v=>finite(v)&&v>0))&&[x.layerAway,x.layerHome].every(v=>finite(v)&&Math.abs(v)<=2)&&[x.domesticAway,x.domesticHome,x.leagueEdge].every(v=>finite(v)&&Math.abs(v)<=.03)&&[x.tournamentAway??0,x.tournamentHome??0].every(v=>finite(v)&&Math.abs(v)<=.03)&&[x.loadAway??0,x.loadHome??0].every(v=>finite(v)&&v>=-.015&&v<=0)&&typeof x.restVerified==='boolean'}
 function predict(x,override={},omit=null){
  if(!validInput(x))return null;
@@ -84,5 +101,5 @@ function report(predictions,results,prior,now){
  }return {schemaVersion:1,adapter:ADAPTER,generatedAt:new Date(now).toISOString(),profiles,note:'League-specific three-outcome Brier validation; no probability calibration claim.'};
 }
 function ablate(x,factor,override={}){return Object.hasOwn(weights,factor)?predict(x,override,factor):null;}
-const api={VERSION,ADAPTER,weights,distribution,predict,ablate,context,active,pairs,metrics,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerContext=api;
+const api={VERSION,ADAPTER,weights,distribution,scoreDistribution,predict,ablate,context,active,pairs,metrics,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerContext=api;
 })(typeof window!=='undefined'?window:globalThis);
