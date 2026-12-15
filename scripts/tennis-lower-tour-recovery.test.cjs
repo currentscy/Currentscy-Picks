@@ -44,3 +44,21 @@ test('lower-tour supplemental histories retain only verified completed set score
  assert.deepEqual(rows[0].sets,[[6,6],[3,4]]);assert.equal(rows[0].bestOf,3);assert.equal(rows[0].providerTour,'itf');
  assert.equal(B.historyIndex([{...v,score:'6-3 RET'}],now).list.length,0);
 });
+
+test('detail quota prioritizes distinct opponent evidence for upcoming players while reserving FIFO',()=>{
+ const old=Array.from({length:12},(_,i)=>({id:String(2000+i),ids:[String(3000+i*2),String(3001+i*2)],names:['Other Player','Second Player'],gender:'atp',stamp:now-10*DAY+i}));
+ const candidates=[
+ {id:'4000',ids:['101','201'],gender:'atp',stamp:now-3*DAY},
+ {id:'4001',ids:['101','202'],gender:'atp',stamp:now-3*DAY+1},
+ {id:'4002',ids:['101','201'],gender:'atp',stamp:now-3*DAY+2},
+ {id:'5000',ids:['101','102'],gender:'atp',stamp:now+DAY},
+ {id:'5001',ids:['101','202'],gender:'wta',stamp:now-3*DAY}
+ ];
+ const state={fixtures:Object.fromEntries([...old,...candidates].map(x=>[x.id,x])),detail:{},conflicts:[]};
+ const picks=R.plan(state,100,now).map(x=>x.id);
+ assert.equal(picks.length,12);assert.deepEqual(picks.slice(0,3),['2000','2001','2002']);assert.deepEqual(picks.slice(3,5),['4000','4001']);
+ assert.ok(!picks.includes('4002'));assert.ok(!picks.includes('5000'));assert.ok(!picks.includes('5001'));
+ state.detail['4000']={terminal:true,attempts:1,at:iso(now-2*DAY)};
+ assert.ok(!R.plan(state,100,now).some(x=>x.id==='4000'));
+ assert.equal(R.plan(state,15,now).length,5);
+});
