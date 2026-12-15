@@ -1,43 +1,22 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-15T02:03:40.731834+00:00",
+  "asOf": "2026-12-15T02:17:54.995620+00:00",
   "pipeline": {
     "stage1Events": 125,
-    "stage2Games": 141,
-    "legacyMultisportGames": 969,
+    "stage2Games": 125,
+    "legacyMultisportGames": 983,
     "legacyFootballGames": 337,
-    "stage5Snapshots": 21415,
-    "unifiedEventHistory": 2139,
+    "stage5Snapshots": 21453,
+    "unifiedEventHistory": 2167,
     "sportsWithCoverageChecks": 18,
-    "liveModelForecasts": 384,
+    "liveModelForecasts": 392,
     "ESPNFinalOutcomes": 331,
     "stage3Scored": 331,
     "stage4Scored": 331
   },
   "verification": {
     "sameProviderGamesCompared": 92,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "nhl:401892926",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-italy:401874783",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-england:401879205",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-spain:401882772",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
