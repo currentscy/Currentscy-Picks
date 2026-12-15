@@ -37,7 +37,16 @@ function archiveFactorResearch(g,legs,now,meta){
 }
 const GR=require('./matchup-grade-reconcile.cjs');
 function saveGrade(dest,row){const rows=read(dest,[]),i=rows.findIndex(x=>x.id===row.id);if(i<0)rows.push(row);else rows[i]=GR.merge(rows[i],row);write(dest,rows);}
-function append(dest,row){const rows=read(dest,[]);if(!rows.some(x=>x.id===row.id)){rows.push(row);write(dest,rows)}}
+// Suppress exact equivalent public snapshots only inside a short overlap
+// window. No changes to quotes, evidence, probability captures, stage or model
+// version are ignored. Never discard the first capture or extend its freshness.
+function redundantCapture(rows,b,now){
+ if(!b||b.researchOnly||!Number.isFinite(now)||!Number.isFinite(ts(b.capturedAt))||ts(b.capturedAt)>now||ts(b.capturedAt)>=ts(b.kickoff))return false;
+ const signature=x=>{const {id,capturedAt,...rest}=x;return JSON.stringify(rest)};
+ const key=signature(b);
+ return (rows||[]).some(x=>x&&!x.researchOnly&&x.sport===b.sport&&x.gameId===b.gameId&&x.kickoff===b.kickoff&&Number.isFinite(ts(x.capturedAt))&&ts(x.capturedAt)<=ts(b.capturedAt)&&ts(b.capturedAt)-ts(x.capturedAt)<20*60000&&now-ts(x.capturedAt)<20*60000&&signature(x)===key);
+}
+function append(dest,row){const rows=read(dest,[]);if(rows.some(x=>x.id===row.id))return false;if(dest.includes(path.sep+'predictions'+path.sep)&&redundantCapture(rows,row,Date.now()))return false;rows.push(row);write(dest,rows);return true}
 // Use the same frozen canonical team score for ranked and non-ranked games.
 function canonicalFootballForecast(g,now=Date.now(),records=null){
  const i=V.identity(g),kick=ts(g.date);if(!i||!finite(kick)||now>=kick)return null;
@@ -320,7 +329,7 @@ async function main(){
  await researchCheckpoints(Date.now(),charting,'final');
  graded+=await prepareNflFeedback(Date.now());
  for(const sport of Object.keys(routes)){const games=new Map();for(const day of [code(now),code(now+86400000)]){const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&ts(e.date)>now&&ts(e.date)<now+36*3600000)games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}
- const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b&&V.valid(b,sport,g,Date.now())){b.probabilityCohort=PC.VERSION;PC.capture(b,probabilityManifest,Date.now());append(file('predictions',sport,g.id),b);published++}else if(b){console.warn('Board withheld by independent selection gate',sport,g.id)}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
+ const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b&&V.valid(b,sport,g,Date.now())){b.probabilityCohort=PC.VERSION;PC.capture(b,probabilityManifest,Date.now());if(append(file('predictions',sport,g.id),b))published++}else if(b){console.warn('Board withheld by independent selection gate',sport,g.id)}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
  const boards=scan('predictions');let results=scan('results');const reviewed=new Set(scan('reviews').map(x=>x.id));
  for(const b of GR.due(boards,results,now)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){saveGrade(file('results',b.sport,b.gameId),r);graded++}}results=scan('results');
  // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.
@@ -347,4 +356,4 @@ async function main(){
  write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(scan('research-predictions'),scan('research-results'),Date.now())});
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+module.exports={redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
