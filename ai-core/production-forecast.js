@@ -14,5 +14,14 @@ function frozen(entry,g,now=Date.now()){
  if(!a[0]||!a[1]||a[0]===a[1]||a.some((x,i)=>x!==b[i]))return null;
  return {...entry.forecast,capturedAt:entry.capturedAt};
 }
-const api={forBoard,frozen};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+// Return the first exact saved checkpoint in caller-defined authority order.
+function fromBoards(boards,g,now=Date.now()){
+ for(const b of boards||[])for(const e of b?.entries||[]){const p=frozen(e,g,now);if(p)return p}return null;
+}
+function tennisEntry(e,g,now=Date.now()){
+ const p=e?.model,t=p?.target,k=Date.parse(g?.date),at=Date.parse(p?.asOf),ids=(g?.competitors||[]).map(x=>String(x.team?.id??''));
+ if(!p||p.competitionShadow||!t||String(e.matchId)!==String(g?.id)||String(p.matchId)!==String(g?.id)||String(t.id)!==String(g?.id)||!Number.isFinite(k)||e.stamp!==k||t.stamp!==k||!Number.isFinite(at)||at>=k||at>now||ids.length!==2||!ids.every(Boolean)||ids[0]===ids[1]||![e.ids,t.ids].every(v=>Array.isArray(v)&&v.length===2&&v.every((id,i)=>String(id)===ids[i]))||![0,1].includes(p.winner)||e.winner!==t.names?.[p.winner])return null;
+ return p;
+}
+const api={forBoard,frozen,fromBoards,tennisEntry};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);
