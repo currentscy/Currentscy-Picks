@@ -169,6 +169,19 @@ def tennis_retention(relative,incoming,remote):
  return (json.dumps(out,separators=(",",":"),ensure_ascii=False)+"\n").encode(),"tennis-retention"
 
 def reconcile(relative, incoming: bytes, remote: bytes|None):
+ # Tennis summaries may be produced by overlapping research jobs. Skip
+ # equivalent descriptive payloads before staging, never operational or
+ # immutable evidence; keep a bounded six-hour source observation heartbeat.
+ if relative in TENNIS_SUPPLEMENT_CACHE or relative=="tennis/working-evidence-summary.json":
+  try:
+   old=json.loads(remote) if remote is not None else None
+   new=json.loads(incoming)
+   if isinstance(old,dict) and isinstance(new,dict):
+    a,b=parse_time(old.get("observedAt")),parse_time(new.get("observedAt"))
+    valid_policy=relative not in TENNIS_SUPPLEMENT_CACHE or old.get("retention")==new.get("retention")=="summary-only" and old.get("rows")==new.get("rows")==[]
+    if valid_policy and a and b and 0<=(b-a).total_seconds()<21600 and {k:v for k,v in old.items() if k!="observedAt"}=={k:v for k,v in new.items() if k!="observedAt"}:
+     return remote,"unchanged-tennis-summary"
+  except (ValueError,UnicodeDecodeError):pass
  if relative in TENNIS_HISTORY_CACHE or relative in TENNIS_SUPPLEMENT_CACHE:return tennis_retention(relative,incoming,remote)
  if relative=="stage3/game-index.json":
   # Both NBA and non-NBA writers keep first-seen fixture metadata.
