@@ -91,3 +91,12 @@ test('unified competition uses only verified original pre-match settlements and 
  assert.equal(C.rows([selected],[{...o,source:'unverified'}],now).length,0);
  assert.notEqual(C.context(p.target),C.context({...p.target,tier:'Challenger 75'}));
 });
+
+test('lower-tour calibration uses exact provider settlement and separate gender/tour cohorts',()=>{
+ const C=require('./tennis-calibration-learning.js'),base=forecast(),id='live-tennis:42',p={...base,matchId:id,forecastId:id+'|'+base.version,shadowOnly:false,target:{...base.target,id,providerGender:'atp',providerTour:'itf',providerIds:['101','102']}};
+ const o={matchId:id,stamp:p.target.stamp,asOf:p.asOf,observedAt:new Date(p.target.stamp+3600000).toISOString(),predicted:0,actual:0,status:'hit',providerIds:['101','102'],source:'live-tennis-detail',actualSets:[[6,6],[4,3]],scoreProof:{valuebetennis:'v1',espn:'e1'}};
+ const rows=C.pairs([p],[],now,[o]);assert.equal(rows.length,1);assert.equal(rows[0].profile,'atp-itf|'+p.version);assert.equal(rows[0].correct,1);assert.equal(rows[0].actualScore,'2–0');
+ assert.equal(C.pairs([p],[],now,[{...o,scoreProof:undefined}])[0].actualScore,null);
+ assert.equal(C.pairs([p],[],now,[{...o,providerIds:['102','101']}]).length,0);assert.equal(C.pairs([p],[],now,[o,{...o,actual:1,status:'miss'}]).length,0);
+ assert.equal(C.pairs([{...p,shadowOnly:true}],[],now,[o]).length,0);assert.equal(C.report(rows,null,now).profiles[rows[0].profile].productionEligible,false);
+});
