@@ -32,14 +32,18 @@ async function collectSchedule(c,start,now,fetchJSON=json){
   // The website already uses this alternate ESPN host. Do not weaken
   // competition identity checks to recover a failed transport.
   if(fetchJSON===json){try{const data=await fetchJSON(url(date(0)+'-'+date(14),alternate));return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[],transport:'alternate-espn'}}catch(_){}}
-  const by=new Map(),failedDates=[],failures=[];
-  for(const n of [0,1]){
+  const by=new Map(),failedDates=[],failures=[],days=R.visibilityDays(c.id);
+  // Start from today's Pacific calendar date, and include each UTC date
+  // intersecting the exact rolling visibility horizon (including today's finals).
+  const last=Math.floor((now+days*86400000-start)/86400000);
+  const offsets=Array.from({length:last+1},(_,i)=>i);
+  for(let i=0;i<offsets.length;i+=3)await Promise.all(offsets.slice(i,i+3).map(async n=>{
    const d=date(n);
-   try{const data=await fetchJSON(url(d));for(const e of fixtures(data,c,start,now))if(W.pacificDate(Date.parse(e.date))===start)by.set(e.id,e)}
+   try{const data=await fetchJSON(url(d));for(const e of fixtures(data,c,start,now))if(Date.parse(e.date)<=now+days*86400000)by.set(e.id,e)}
    catch(e){failedDates.push(d);failures.push(String(e.message).slice(0,160))}
-  }
-  if(failedDates.length===2)throw Error('range: '+String(error.message).slice(0,160)+'; daily: '+failures.join('; '));
-  return {games:[...by.values()],coverage:failedDates.length?'partial-today':'today-only',failedDates,rangeError:String(error.message).slice(0,160)};
+  }));
+  if(failedDates.length===offsets.length)throw Error('range: '+String(error.message).slice(0,160)+'; daily: '+failures.join('; '));
+  return {games:[...by.values()],coverage:failedDates.length?'partial-window':'visibility-window',windowDays:days,failedDates,rangeError:String(error.message).slice(0,160)};
  }
 }
 async function main(){
@@ -50,7 +54,7 @@ async function main(){
  try{
   const catalog=await json(E);
   const leagues=[...(catalog.leagues||[]),...(catalog.sports||[]).flatMap(s=>s.leagues||[])];
-  extra=leagues.filter(l=>/^[a-z0-9]+(?:\.[a-z0-9]+)+$/.test(l.slug||'')&&typeof l.name==='string').map(l=>({id:l.slug,label:l.name,aliases:[l.abbreviation,l.shortName].filter(x=>typeof x==='string'&&x.length>2)}));
+  extra=leagues.filter(l=>/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(l.slug||'')&&typeof l.name==='string').map(l=>({id:l.slug,label:l.name,aliases:[l.abbreviation,l.shortName].filter(x=>typeof x==='string'&&x.length>2)}));
   extra=[...new Map(extra.map(c=>[c.id,c])).values()];providerCatalogStatus=extra.length?'available':'empty';
  }catch(_){}
  const {mapped,unmapped}=R.crosswalk(series.series,extra),competitions=[],failed=[];
