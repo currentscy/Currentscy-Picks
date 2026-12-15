@@ -19,7 +19,7 @@ const source = mainScript.slice(start, end);
 function scenario(requester) {
   const calls = [];
   const sandbox = {
-    window: {NFLPlayerPicks: playerPicks},
+    window: {NFLPlayerPicks: playerPicks,CurrentscyMatchupHistory:require('../matchup-history.js')},
     Date, Promise, Number, Math, String, Map, Set, Array, Object,
     AbortController, setTimeout, clearTimeout,
     fetch: async (url) => {
@@ -38,7 +38,7 @@ function eventsFor(id, count=8) {
     id:'game-'+id+'-'+i,
     date:'2026-09-'+String(i+1).padStart(2,'0')+'T20:00:00Z',
     status:{type:{completed:true}},
-    competitions:[{competitors:[{team:{id}}]}]
+    competitions:[{competitors:[{homeAway:'away',team:{id}},{homeAway:'home',team:{id:'44'}}]}]
   }));
 }
 
@@ -48,9 +48,10 @@ test('main inline script remains syntactically valid',()=>{
 test('NFL history checks schedule and finished game reports before optional metadata',async()=>{
   const {sandbox,calls}=scenario(url=>{
     if(url.includes('/schedule?'))return {events:eventsFor('33')};
-    if(url.includes('/summary?'))return {boxscore:{players:[{team:{id:'33'},statistics:[
+    if(url.includes('/summary?')){const id=new URL(url).searchParams.get('event'),ev=eventsFor('33').find(x=>x.id===id);
+    return {header:{competitions:[{id,date:ev.date,status:{type:{completed:true}},competitors:ev.competitions[0].competitors}]},boxscore:{players:[{team:{id:'33'},statistics:[
       {name:'passing',labels:['C/ATT','YDS'],athletes:[{athlete:{id:'q1',displayName:'Quarterback',position:{abbreviation:'QB'}},stats:['21/30','245']}]}
-    ]}]}};
+    ]},{team:{id:'44'},statistics:[{name:'passing',labels:['C/ATT','YDS'],athletes:[{athlete:{id:'q2',displayName:'Opponent QB',position:{abbreviation:'QB'}},stats:['19/29','220']}]}]}]}};}
     if(url.includes('/roster'))return {athletes:[{items:[{id:'q1',position:{abbreviation:'QB'}}]}]};
     if(url.includes('/depthcharts'))return {positions:[]};
     throw Error('Unexpected upstream call '+url);
@@ -63,6 +64,7 @@ test('NFL history checks schedule and finished game reports before optional meta
   assert.equal(progress.filter(p=>p[0]==='summary').length,8);
   assert.equal(progress.find(p=>p[0]==='planned')[1],8);
   assert.equal(result.games[0].players[0].stats.passYds,245);
+  assert.equal(result.games[0].allowed['QB:passYds'],220);
   assert.match(calls[0],/schedule\?season=2026$/);
   assert.ok(calls.some(u=>u.includes('/depthcharts')));
   assert.ok(calls.some(u=>u.includes('/roster')));
