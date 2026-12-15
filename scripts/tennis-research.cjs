@@ -101,7 +101,7 @@ async function main(){
   lowerReport=bridge.report(secondary,extraFixtures,source,prior,capture,(target,base,history,at)=>{
    const q=Integrated.challenge(target,history,at,base);if(q&&!ids.has(q.matchId)){captures.push(q);ids.add(q.matchId)}
    const integrated=Integrated.apply(base,q,lowerPolicy,at),f=Format.challenge(target,history,at,base),format=FormatPolicy.apply(base,f,null,at),context=Tactical.challenge(base,Tactical.index(history,at),at);return Scores.attach(Competition.select(base,{opponentContext:{model:context.model,signature:context.model?.version},integrated:{model:integrated,signature:q&&[integrated.version,Integrated.key(q)].join('|')},format:{model:format,signature:f&&[format.version,f.method,f.evidence?.rules?.key].join('|')}},competitionPrior,at),base,history,f,scorePrior,at);
-  });
+  },{primary:all,archive:read('cito-serve-return-archive.json',null),cito:read('lower-tour-cito-results.json',null)});
   lowerReport.discovery={state:freshDiscovery(liveDiscovery)?'fresh':'stale-or-unavailable',observedAt:liveDiscovery?.observedAt||null,reportedFixtures:liveDiscovery?.matches?.length||0,currentFixtures:extraFixtures.filter(f=>['itf','challenger'].includes(f.providerTour)).length,trackedFixtures:Object.keys(read('lower-tour-tracked.json',{}).fixtures||{}).length,historyStatus:read('lower-tour-source-history.json',{}).status||null};lowerReport.learningCaptures=captures;lowerReport.policy=lowerPolicy;lowerReport.settlement=R.settle(lowerReport.forecasts,source,Date.now());lowerReport.sources=Object.fromEntries([...new Set(source.rows.map(r=>r.source||'live-tennis-history'))].map(k=>[k,source.rows.filter(r=>(r.source||'live-tennis-history')===k).length]));write('lower-tour-shadow.json',lowerReport);
  }
 
