@@ -1,7 +1,8 @@
 /* Fixture-specific team schedule evidence; independent of forecasts. */
 (function(root){'use strict';
 const ts=Date.parse,finite=Number.isFinite,DAY=86400000,BASE='https://site.api.espn.com/apis/site/v2/sports/',routes={nfl:'football/nfl',ncaa:'football/college-football',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb'};
-function route(sp,g,league){return sp==='soccer'?(/^soccer\/[a-z0-9.]+$/.test(g.sourcePath||'')?g.sourcePath:/^[a-z0-9.]+$/.test(league||'')&&league!=='all'?'soccer/'+league:null):routes[sp]||null}
+const soccerSlug=/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/;
+function route(sp,g,league){return sp==='soccer'?(String(g.sourcePath||'').startsWith('soccer/')&&soccerSlug.test(g.sourcePath.slice(7))?g.sourcePath:soccerSlug.test(league||'')?'soccer/'+league:null):routes[sp]||null}
 function score(x){const v=typeof x==='object'&&x!==null?x.value??x.displayValue:x;return v!==null&&v!==undefined&&v!==''&&typeof v!=='boolean'&&/^\d+(?:\.\d+)?$/.test(String(v))?+v:null}
 function normalize(data,id,g,now){const cut=Math.min(now,ts(g.date)),rows=[];if(!finite(cut))return rows;for(const e of data?.events||[]){const c=e.competitions?.[0],st=c?.status?.type||e.status?.type,t=ts(c?.date||e.date),cs=c?.competitors||[],own=cs.find(x=>String(x.team?.id)===id),opp=cs.find(x=>x!==own);if(!e.id||st?.completed!==true||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([st.name,st.detail,st.description].join(' '))||!finite(t)||t>=cut||cs.length!==2||!own||!opp?.team?.id||String(opp.team.id)===id||!['away','home'].includes(own.homeAway)||!['away','home'].includes(opp.homeAway)||own.homeAway===opp.homeAway)continue;const a=score(own.score),b=score(opp.score);if(finite(a)&&finite(b))rows.push({date:new Date(t).toISOString(),gameId:String(e.id),scored:a,allowed:b,venue:c.neutralSite===true?'neutral':own.homeAway})}return clean(rows,g,now)}
 function clean(rows,g,now){const cut=Math.min(now,ts(g.date)),by=new Map(),bad=new Set();if(!finite(cut))return [];for(const x of rows||[]){const t=ts(x.date),id=String(x.gameId||'');if(!id||[String(g.id),String(g.sourceEventId||g.id)].includes(id)||!finite(t)||t>=cut||!finite(x.scored)||!finite(x.allowed)||x.scored<0||x.allowed<0)continue;const old=by.get(id);if(old&&(Math.abs(ts(old.date)-t)>15*60000||old.scored!==x.scored||old.allowed!==x.allowed))bad.add(id);else if(!old||!old.sourcePath&&x.sourcePath)by.set(id,x)}return [...by].filter(([k])=>!bad.has(k)).map(([,v])=>v).sort((a,b)=>ts(b.date)-ts(a.date))}
@@ -16,7 +17,7 @@ function soccerContextRows(data,rows,id,path){
  const leagueSlug=v=>typeof v?.slug==='string'?v.slug:null;
  return rows.map(r=>{const e=events.get(r.gameId),c=e?.competitions?.[0],opp=(c?.competitors||[]).find(x=>String(x.team?.id)!==id);
  const slugs=[leagueSlug(e?.league),leagueSlug(c?.league),...(Array.isArray(e?.leagues)?e.leagues.map(leagueSlug):[])].filter(Boolean),distinct=[...new Set(slugs)];
- const explicit=distinct.length===1&&/^([a-z0-9]+\.)+[a-z0-9]+$/.test(distinct[0])?'soccer/'+distinct[0]:null;
+ const explicit=distinct.length===1&&soccerSlug.test(distinct[0])?'soccer/'+distinct[0]:null;
  const status=c?.status?.type||e?.status?.type||{},description=[status.name,status.detail,status.shortDetail,status.description].filter(Boolean).join(' '),extra=/extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test(description)||(c?.competitors||[]).some(x=>Number(x.shootoutScore)>0);return {...r,opponentId:opp?.team?.id?String(opp.team.id):null,sourcePath:explicit===path?explicit:null,regulationVerified:status.completed===true&&!extra&&Number.isInteger(r.scored)&&Number.isInteger(r.allowed)};
  });
 }
@@ -26,6 +27,34 @@ async function soccerFeed(path,id,fetcher){
  const entry={at:now,ok:false};
  entry.promise=(async()=>{try{const r=await fetcher(BASE+path+'/teams/'+encodeURIComponent(id)+'/schedule',typeof AbortSignal!=='undefined'&&AbortSignal.timeout?{signal:AbortSignal.timeout(9000)}:undefined);if(!r.ok)return null;const data=await r.json();if(!Array.isArray(data.events))return null;entry.ok=true;return data}catch{return null}})();
  soccerScheduleCache.set(key,entry);if(soccerScheduleCache.size>400)soccerScheduleCache.delete(soccerScheduleCache.keys().next().value);return entry.promise;
+}
+// Recover only missing same-competition regulation finals from the existing
+// team-schedule cache. No raw feed is persisted and no cross-league results
+// are allowed to enter the league scoring baseline.
+function regulationEvent(e,now=Date.now()){
+ const c=e?.competitions?.[0],s=c?.status?.type||e?.status?.type,at=ts(c?.date||e?.date),cs=c?.competitors;
+ if(!e?.id||!finite(now)||!finite(at)||at>=now||s?.completed!==true||!Array.isArray(cs)||cs.length!==2||c.neutralSite===true)return null;
+ const detail=[s.name,s.description,s.detail,s.shortDetail].filter(Boolean).join(' ');
+ if(/cancel|abandon|postpon|suspend|forfeit|walkover|extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test(detail)||cs.some(x=>Number(x.shootoutScore)>0))return null;
+ const a=cs.find(x=>x.homeAway==='away'),h=cs.find(x=>x.homeAway==='home');
+ if(!a?.team?.id||!h?.team?.id||String(a.team.id)===String(h.team.id)||![a,h].every(x=>Number.isInteger(score(x.score))&&score(x.score)>=0))return null;
+ return {id:String(e.id),date:new Date(at).toISOString(),status:{type:s},competitions:[{...c,competitors:[a,h].map(x=>({...x,score:score(x.score)}))}]};
+}
+async function recoverSoccerHistory(league,games,records,now=Date.now(),fetcher=fetch){
+ const path=route('soccer',{},league),result={events:[],requested:0,successful:0,conflicts:0};
+ if(!path||!finite(now))return result;
+ const ids=[...new Set((games||[]).filter(g=>ts(g.date)>now).flatMap(g=>(g.competitors||[]).map(c=>String(c.team?.id||''))).filter(id=>id&&(records.get(id)||[]).filter(x=>finite(ts(x.date))&&ts(x.date)<now&&ts(x.date)>=now-120*DAY).length<5))].slice(0,24);
+ result.requested=ids.length;
+ const known=new Map(),bad=new Set(),signature=e=>JSON.stringify([e.date,...e.competitions[0].competitors.map(c=>[String(c.team.id),c.score])]);
+ for(let i=0;i<ids.length;i+=4)await Promise.all(ids.slice(i,i+4).map(async id=>{
+  const data=await soccerFeed(path,id,fetcher);if(!data)return;result.successful++;
+  for(const e of data.events){const q=regulationEvent(e,now);if(!q||ts(q.date)<now-120*DAY||!q.competitions[0].competitors.some(c=>String(c.team.id)===id))continue;
+   const c=e.competitions[0],slugs=[e.league?.slug,c.league?.slug,...(Array.isArray(e.leagues)?e.leagues.map(x=>x?.slug):[])].filter(Boolean);
+   if(new Set(slugs).size!==1||slugs[0]!==league)continue;
+   const old=known.get(q.id);if(old&&signature(old)!==signature(q))bad.add(q.id);else if(!old)known.set(q.id,q);
+  }
+ }));
+ result.events=[...known].filter(([k])=>!bad.has(k)).map(([,v])=>v);result.conflicts=bad.size;return result;
 }
 async function singleCompetitionLoad(sp,g,league,now=Date.now(),fetcher=fetch){const path=route(sp,g,league),out=new Map(),ids=(g.competitors||[]).map(x=>String(x.team?.id||''));if(!path||ids.length!==2||ids.some(x=>!x)||new Set(ids).size!==2)return out;await Promise.all(ids.map(async id=>{try{const r=await fetcher(BASE+path+'/teams/'+encodeURIComponent(id)+'/schedule',{signal:AbortSignal.timeout(9000)});if(r.ok)out.set(id,normalize(await r.json(),id,g,now))}catch{}}));return out}
 async function load(sp,g,league,now=Date.now(),fetcher=fetch){
@@ -42,5 +71,5 @@ function crossCompetitionCandidate(g,records,now=Date.now()){
  if(a.awaySample!==5||a.homeSample!==5||!records.coverage||![...records.coverage.values()].some(x=>x.size>=2))return null;
  return {awayGoals:(a.awayScored+a.homeAllowed)/2,homeGoals:(a.homeScored+a.awayAllowed)/2,awayRest:a.awayRest,homeRest:a.homeRest,method:'cross-competition last-five offense-defense baseline',shadow:true};
 }
-const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate,soccerContextRows};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
+const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate,soccerContextRows,regulationEvent,recoverSoccerHistory};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
 })(typeof window!=='undefined'?window:globalThis);
