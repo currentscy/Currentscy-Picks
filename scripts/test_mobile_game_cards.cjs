@@ -37,7 +37,8 @@ test('V4.8.11 NBA Player Picks renders end-of-day even with stale browser module
  const g={id:'g',date:kick,name:'NBA fixture'},micro=[],store=new Map(),errors=[];
  const clock=class extends Date{constructor(...x){super(...(x.length?x:[now]))}static now(){return now}};
  const context=vm.createContext({Date:clock,pacificDay:v=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)).replaceAll('-',''),window:{BasketballPicks:{},BasketballData:{},CurrentscyMatchupBoard:{}},scheduleCache:{nba:[g]},predictionCache:{},state:{page:'sport',sport:'nba',sportTab:'Player Picks'},render:()=>{},queueMicrotask:fn=>micro.push(fn),localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},esc:String,playerPortrait:()=>'',fetch:async()=>{throw Error('Unexpected fetch')}});
- vm.runInContext(src,context);
+ context.liveLegActual=()=>null;context.nflMarketStatusLabel=()=>'';context.liveKalshiQuote=()=>null;
+ vm.runInContext(src+html.slice(html.indexOf('function premiumParlayLeg('),html.indexOf('function matchupParlaysPanel(')),context);
  assert.doesNotThrow(()=>vm.runInContext("loadBasketballBoard('nba')",context));
  assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/Archive module unavailable/);
  // Same-day snapshot still renders independently of the old module.
@@ -56,4 +57,6 @@ test('V4.8.11 NBA Player Picks renders end-of-day even with stale browser module
  const card=(grade,closed)=>vm.runInContext('basketballPlayerCard({name:"Player",label:"10+ points",gameId:"g"},0,{id:"nba"},'+JSON.stringify(grade)+','+closed+')',context);
  assert.match(card({status:'miss',actual:7},true),/result-miss/);assert.match(card({status:'miss',actual:7},true),/✕ MISS/);
  assert.match(card(null,true),/result-pending/);assert.doesNotMatch(card(null,false),/result-(hit|miss|pending)/);
+ assert.match(card(null,false),/cp-premium-leg/);assert.match(card(null,false),/Kalshi price/);
+ assert.match(vm.runInContext('basketballPlayerCard({name:"Saved",label:"10+ points",gameId:"g",date:"2026-12-15T02:00:00Z",quote:{ask:.72,side:"YES",checkedAt:"2026-12-15T00:00:00Z"}},0,{id:"nba"},null,true)',context),/72¢/);
 });
