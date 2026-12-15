@@ -39,3 +39,15 @@ test('draw reliability distinguishes missed draw calls from probability bias and
  const q=R.drawReliability(rows);assert.equal(q.n,2);assert.equal(q.meanForecast,.25);assert.equal(q.observedRate,.5);assert.equal(q.bias,-.25);assert.equal(q.drawRecall,0);assert.equal(q.drawPrecision,null);assert.ok(Math.abs(q.brier-.265)<1e-12);
  const d=R.drawCalibration(rows);assert.equal(d.state,'insufficient-training');assert.equal(d.promotion,false);
 });
+
+test('joint score challenger requires exact archived context, hybrid and draw replay',()=>{
+ const C=require('./soccer-context.js'),H=require('./soccer-hybrid.js'),D=require('./soccer-draw-risk.js'),at=Date.parse(p.capturedAt),input={away:[1.3,1,1,.92,1,1,1,1,1],home:[1.3,1,1,1.08,1,1,1,1,1],layerAway:0,layerHome:0,restVerified:false,domesticAway:0,domesticHome:0,leagueEdge:0},b=C.predict(input),hy=H.blend(b,C,input,null,null,null,at,'eng.1'),d=D.apply(hy,null,'eng.1',at,null);
+ const archive=(model,z)=>({...p,modelVersion:model,winnerId:z.side==='draw'?'draw':z.side==='away'?'a':'h',outcomeModel:{away:z.away,home:z.home,draw:z.draw},projected:{a:z.awayScore,h:z.homeScore},soccerContextLearning:{adapter:C.ADAPTER,league:'eng.1',gameId:p.gameId,kickoff:p.kickoff,capturedAt:p.capturedAt,awayId:'a',homeId:'h',input},soccerHybrid:z.hybrid||null,soccerDrawRisk:z.drawRisk||null});
+ for(const x of [archive(C.VERSION,b),archive(D.MODEL,d)]){
+  const result={...r,status:x.winnerId==='draw'?'hit':'miss'},rows=R.rows([x],[result],now),q=rows[0].scoreReplay;
+  assert.ok(q);assert.ok(R.valid(q.challenger.prob));assert.ok(q.reference.actualProbability>0);assert.ok(R.candidates(rows[0],C).sharedGoal10);
+  assert.equal(R.report([x],[result],now,C).scoreComparison.n,1);
+  assert.equal(R.rows([{...x,soccerContextLearning:{...x.soccerContextLearning,homeId:'wrong'}}],[result],now)[0].scoreReplay,null);
+ }
+ const x=archive(D.MODEL,d);assert.equal(R.scoreReplay({...x,soccerDrawRisk:{...x.soccerDrawRisk,awayXg:4.8}},'a','h','eng.1',at,Date.parse(x.kickoff),1,1),null);
+});
