@@ -51,3 +51,23 @@ test('joint score challenger requires exact archived context, hybrid and draw re
  }
  const x=archive(D.MODEL,d);assert.equal(R.scoreReplay({...x,soccerDrawRisk:{...x.soccerDrawRisk,awayXg:4.8}},'a','h','eng.1',at,Date.parse(x.kickoff),1,1),null);
 });
+
+test('independent four-way cohort compares only verified market and tactical evidence and locks the holdout',()=>{
+ const base={home:.45,away:.25,draw:.30},market={home:.30,away:.20,draw:.50},q={eventTicker:'KXEPLGAME-TEST',quotes:Object.fromEntries(Object.entries(market).map(([k,v])=>[k,{ticker:'KXEPLGAME-TEST-'+k,bid:v-.01,ask:v+.01,mid:v}]))};
+ assert.deepEqual(R.strictMarket({marketComparison:q},market),market);
+ assert.equal(R.strictMarket({marketComparison:{...q,quotes:{...q.quotes,draw:{...q.quotes.draw,ticker:q.quotes.home.ticker}}}},market),null);
+ const pair={matched:{n:3,for:2,against:1},other:{n:3,for:1,against:1}},row={league:'eng.1',version:'draw',actual:'draw',chosen:'home',prob:market,strictMarket:market,scoreReplay:{independent:base},tacticalTrace:{leagueConditional:{version:'same-league-conditional-xg-v1',league:'eng.1',away:pair,home:pair}}},key='eng.1|draw';
+ const train=Array.from({length:100},(_,i)=>({...row,id:'t'+i,at:now-3000-i*10,kick:now-2000-i*10,settled:now-1000-i*10}));
+ const first=R.independentFour([...train,{...train[0],id:'missing',strictMarket:null}],null,now),g=first.groups[key];
+ assert.equal(g.commonN,100);assert.equal(g.settled,101);assert.equal(g.paired.independent.hits,0);assert.equal(g.paired.market.hits,100);assert.equal(g.validation.candidate,'market');
+ const future=Array.from({length:50},(_,i)=>({...row,id:'f'+i,at:now+10+i*10,kick:now+1000+i*10,settled:now+2000+i*10}));
+ const second=R.independentFour([...train,...future,{...row,id:'stale',at:now-1,kick:now+1,settled:now+2}],first,now+3000);
+ assert.equal(second.groups[key].validation.state,'eligible-for-review');assert.equal(second.groups[key].validation.holdoutN,50);assert.equal(second.automaticPromotion,false);
+ const missing=R.independentFour([...train,...future.slice(1)],second,now+4000);assert.equal(missing.groups[key].validation.state,'invalid-cohort');
+ assert.equal(R.independentFour([{...row,tacticalTrace:null}],null,now).groups[key].commonN,0);
+});
+test('learning publisher discovers expanded competition archive directories but not global boards',()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),{soccerArchiveScopes}=require('../scripts/publish-production-learning.cjs'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'soccer-archive-'));
+ try{for(const [kind,scope] of [['predictions','soccer-eng.league_cup'],['results','soccer-new.1'],['predictions','soccer-all'],['results','nba']])fs.mkdirSync(path.join(tmp,kind,scope),{recursive:true});
+ assert.deepEqual(soccerArchiveScopes(tmp,['eng.1']),['soccer-eng.1','soccer-eng.league_cup','soccer-new.1']);}finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});
