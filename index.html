@@ -1349,7 +1349,7 @@ async function loadClosedBasketballArchive(sport,board){
  const day=pacificDay(Date.now()),games=(scheduleCache[sport]||[]).filter(g=>pacificDay(g.date)===day&&Date.parse(g.date)<=Date.now());
  const kinds=['predictions','research-predictions','results','research-results'],V=window.CurrentscyMatchupBoard;
  const archive=[];let failures=0;
- const dailyPromise=fetchSharedBasketballDay(day);
+ const dailyPromise=board.sharedDaily?Promise.resolve({sharedDaily:board.sharedDaily,dailyResults:board.dailyResults}):fetchSharedBasketballDay(day);
  if(typeof V?.completedBasketballArchive!=='function'){if(basketballPickBoards[sport]===board){Object.assign(board,{status:'archived',archiveFailures:1,archiveModuleMissing:true,updated:Date.now()});if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Player Picks')queueMicrotask(render)}return;}
  for(let i=0;i<games.length;i+=4){const batch=await Promise.all(games.slice(i,i+4).map(async g=>{
  const rows=await Promise.all(kinds.map(async kind=>{try{const res=await fetch('./research-ledger/matchup-decisions/'+kind+'/'+sport+'/'+encodeURIComponent(g.id)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(res.status===404)return [];if(!res.ok)throw Error('archive response');const data=await res.json();if(!Array.isArray(data))throw Error('archive format');return data}catch(_){failures++;return []}}));
@@ -1408,7 +1408,7 @@ function loadBasketballBoard(sport){
  const key=basketballBoardKey(sport),old=basketballPickBoards[sport];
  if(old&&old.key===key&&(old.status==='loading'||old.status==='archive-loading'||Date.now()-old.updated<(old.status==='archived'?2:7)*60*1000))return;
  const allGames=(scheduleCache[sport]||[]).filter(g=>pacificDay(g.date)===pacificDay(new Date())&&Date.parse(g.date)>Date.now());
- if(!allGames.length){
+ if(!allGames.length||sport==='nba'&&basketballSnapshot(sport)){
   if(sport==='nba'){const board={key,status:'archive-loading',updated:Date.now(),snapshot:basketballSnapshot(sport),picks:[]};basketballPickBoards[sport]=board;queueMicrotask(()=>{if(basketballPickBoards[sport]===board&&state.page==='sport'&&state.sport===sport&&state.sportTab==='Player Picks')render()});loadClosedBasketballArchive(sport,board).catch(()=>{if(basketballPickBoards[sport]!==board)return;Object.assign(board,{status:'archived',archiveFailures:1,updated:Date.now()});if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Player Picks')render()});return;}
   basketballPickBoards[sport]={key,status:'empty',updated:Date.now(),picks:[],totalGames:0};
   return;
@@ -1416,17 +1416,18 @@ function loadBasketballBoard(sport){
  const board={key,status:'loading',updated:Date.now(),teamsChecked:0,totalTeams:0,reportsChecked:0,picks:[]};
  basketballPickBoards[sport]=board;
  let previous=0;
- window.BasketballData.load(sport,scheduleCache[sport],predictionCache[sport]||{},progress=>{
+ (async()=>{if(sport==='nba'){const shared=await fetchSharedBasketballDay(pacificDay(Date.now()));if(basketballPickBoards[sport]!==board)return null;if(shared.sharedDaily){Object.assign(board,shared,{status:'archive-loading'});await loadClosedBasketballArchive(sport,board);return null}}return window.BasketballData.load(sport,scheduleCache[sport],predictionCache[sport]||{},progress=>{
   if(basketballPickBoards[sport]!==board)return;
   Object.assign(board,progress);
   if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Player Picks'&&
      (progress.teamsChecked!==previous&&progress.teamsChecked%2===0)){
    previous=progress.teamsChecked;render();
   }
- }).then(result=>{
-  if(basketballPickBoards[sport]!==board)return;
+ })})().then(result=>{
+  if(!result||basketballPickBoards[sport]!==board)return;
   Object.assign(board,result,{status:result.status,updated:Date.now()});
   saveBasketballSnapshot(sport,board);
+  if(sport==='nba'&&basketballSnapshot(sport)){Object.assign(board,{snapshot:basketballSnapshot(sport),status:'archive-loading'});loadClosedBasketballArchive(sport,board).catch(()=>{if(basketballPickBoards[sport]===board){Object.assign(board,{status:'archived',archiveFailures:1,updated:Date.now()});if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Player Picks')render()}})}
   if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Player Picks')render();
  }).catch(error=>{
   if(basketballPickBoards[sport]!==board)return;
