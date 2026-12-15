@@ -24,7 +24,7 @@ test('global ranking accepts a verified expanded league scope without changing l
 test('registry schedule fallback verifies the competition and marks a limited window',async()=>{
  const c=Registry.candidates.find(x=>x.id==='eng.2'),start=Weekly.pacificDate(now),calls=[],e={id:'fallback',date:new Date(now+3600000).toISOString(),status:{type:{state:'pre',description:'Scheduled'}},competitions:[{competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]}]};
  const result=await Discovery.collectSchedule(c,start,now,async url=>{calls.push(url);if(calls.length===1)throw Error('range unavailable');return {leagues:[{slug:c.id,name:c.label}],events:[e]}});
- assert.equal(calls.length,3);assert.equal(result.coverage,'today-only');assert.equal(result.games.length,1);
+ assert.equal(calls.length,9);assert.equal(result.coverage,'visibility-window');assert.equal(result.windowDays,7);assert.equal(result.games.length,1);
  await assert.rejects(Discovery.collectSchedule(c,start,now,async()=>({leagues:[{slug:'eng.1',name:'Premier League'}],events:[e]})),/range:.*daily:/);
 });
 
@@ -53,4 +53,13 @@ test('soccer visibility uses seven rolling days for major leagues and 48 hours f
  assert.equal(Registry.visibleFixture(fixture('eng.1',1,{completed:true}),now),false);
  assert.deepEqual(Registry.visibleLeagueIds([fixture('eng.1',24),fixture('eng.1',25),fixture('eng.4',49),fixture('eng.5',48),fixture('ita.1',169)],now),['eng.1','eng.5']);
  assert.deepEqual(Registry.visibleLeagueIds([fixture('eng.4',49)],now+H),['eng.4']);
+});
+
+test('valid cup slugs survive registry validation and smaller leagues use bounded fallback',async()=>{
+ const c=Registry.candidates.find(x=>x.id==='eng.league_cup'),stamp=new Date(now).toISOString(),snapshot={schemaVersion:1,observedAt:stamp,competitions:[{id:c.id,label:c.label,series:['KXEFLGAME'],games:[]}]};
+ assert.equal(Registry.validSnapshot(snapshot,now),true);
+ for(const id of ['eng../cup','eng._cup','eng.cup_','eng.cup__other'])assert.equal(Registry.validSnapshot({...snapshot,competitions:[{...snapshot.competitions[0],id}]},now),false);
+ const small=Registry.candidates.find(x=>x.id==='eng.4'),start=Weekly.pacificDate(now),calls=[];
+ const result=await Discovery.collectSchedule(small,start,now,async url=>{calls.push(url);if(calls.length===1)throw Error('range unavailable');return {leagues:[{slug:small.id,name:small.label}],events:[]}});
+ assert.equal(calls.length,4);assert.equal(result.windowDays,2);assert.equal(result.coverage,'visibility-window');
 });
