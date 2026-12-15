@@ -23,7 +23,7 @@ test('college supplement admits only exact observed ESPN finals and never invent
  const data={version:'ncaab-sdv-workload-v1',generatedAt:new Date(now-1000).toISOString(),productionChanged:false,source:'https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_mens_college_basketball_player_boxscores/player_box_2027.csv',teams:{1:rows}};
  const sup=S.collegeSupplement(cg,data,finals,now);
  assert.equal(sup.away.length,7);assert.equal(sup.away[0].players[0].starter,null);assert.equal(sup.home.length,0);
- const c=S.capture(cg,summary(cg,false),[],[],now,sup);assert.ok(c.expectations.some(x=>x.playerId==='10'&&x.metric==='minutes'&&x.baseline===26&&x.role==='recent participant; upcoming role unconfirmed'));
+ const pregame=summary(cg,false);pregame.boxscore.players=[];const c=S.capture(cg,pregame,[],[],now,sup);assert.ok(c.expectations.some(x=>x.playerId==='10'&&x.metric==='minutes'&&x.baseline===26&&x.role==='recent participant; upcoming role unconfirmed'));const reported=S.capture(cg,summary(cg,false),[],[],now,sup);assert.equal(reported.expectations.find(x=>x.playerId==='10'&&x.metric==='minutes').role,'source-reported starter');
  assert.equal(S.collegeSupplement(cg,{...data,generatedAt:kick},finals,now).away.length,0);
  assert.equal(S.collegeSupplement(cg,{...data,generatedAt:new Date(now-49*3600000).toISOString()},finals,now).away.length,0);
  assert.equal(S.collegeSupplement(cg,data,finals.slice(1),now).away.length,6);
