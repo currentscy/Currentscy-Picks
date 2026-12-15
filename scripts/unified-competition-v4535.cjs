@@ -146,8 +146,8 @@ function fourReport(captures,predictions,results,now){
  const names=['independent','market','hybrid','tactical'];
  for(const c of [...captures].sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt))){
   const p=ps.get(c.predictionId),at=Date.parse(c.capturedAt),kick=Date.parse(c.kickoff),qAt=Date.parse(c.market?.observedAt);
-  if(!p||p.scope!==c.scope||p.gameId!==c.gameId||p.kickoff!==c.kickoff||p.kind!=='matchup'||!Number.isFinite(at)||at>=kick||at>now||!Number.isFinite(qAt)||qAt>at||at-qAt>MAX_QUOTE_AGE||c.id!==FOUR+'|'+p.id+'|'+c.window||fourWindow(kick,at)!==c.window||!c.sides?.every(s=>p.sides.some(x=>x.id===s.id&&x.side===s.side))||c.sides.length!==2){invalid++;continue}
-  const key=fourKey(c),physical=key+'|'+c.gameId+'|'+c.kickoff;if(seen.has(physical))continue;seen.add(physical);
+  if(!p||p.scope!==c.scope||p.gameId!==c.gameId||p.kickoff!==c.kickoff||p.kind!=='matchup'||p.modelVersion!==c.modelVersion||p.winnerId!==c.winnerId||JSON.stringify(p.factors)!==JSON.stringify(c.factors)||!Number.isFinite(at)||at>=kick||at>now||!Number.isFinite(qAt)||qAt>at||at-qAt>MAX_QUOTE_AGE||c.id!==FOUR+'|'+p.id+'|'+c.window||fourWindow(kick,at)!==c.window||!c.sides?.every(s=>p.sides.some(x=>x.id===s.id&&x.side===s.side))||c.sides.length!==2){invalid++;continue}
+  const key=fourKey(c),physical=key+'|'+c.gameId+'|'+c.kickoff;if(seen.has(physical))continue;
   let d;try{
    const sides=Object.fromEntries(c.sides.map(s=>[s.side,s.id])),keys=c.scope.startsWith('soccer:')?['away','home','draw']:['away','home'];sides.draw='draw';
    const quotes=c.market.quotes,ids=keys.map(k=>sides[k]),values=Object.fromEntries(keys.map(k=>[sides[k],(quotes[k].bid+quotes[k].ask)/2])),total=Object.values(values).reduce((a,b)=>a+b,0);
@@ -155,6 +155,7 @@ function fourReport(captures,predictions,results,now){
    d=fourDecisions(c,c.decisions?.policy)
   }catch(_){invalid++;continue}
   if(JSON.stringify(d)!==JSON.stringify(c.decisions)){invalid++;continue}
+  seen.add(physical);
   const group=groups[key]||={scope:c.scope,modelVersion:c.modelVersion,window:c.window,mode:c.mode,captured:0,allFourSupported:0,settled:0,pending:0,ungraded:0,rows:[]};group.captured++;
   const supported=names.every(n=>typeof d[n]==='string');group.allFourSupported+=Number(supported);
   const r=rs.get(p.id),actual=r?.actualOutcome==='draw'?'draw':r?.actualWinnerId,observed=Date.parse(r?.observedAt);
