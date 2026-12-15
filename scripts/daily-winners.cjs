@@ -67,11 +67,14 @@ async function main(){
  const games=result.games.filter(g=>api.pacificDay(g.date)===day);
  const future=games.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend/i.test(g.status||''));
  if(sport==='soccer'&&future.length){try{window.CURRENTSCY_SOCCER_EVIDENCE=await require('./soccer-evidence.cjs').collect(soccerLeague,future)}catch(e){console.warn('Soccer evidence collection failed',e.message)}}
+ // Capture basketball evidence before any headless forecast or board selection; frozen boards stay immutable.
+ const preselection=['nba','ncaab'].includes(scope)?require('./basketball-preselection.cjs').capture(scope,future):{};
  // Pinned soccer board does not prevent later matchup capture.
  if(future.length){
   if(sport==='ufc'){predictionCache.ufc=Object.fromEntries(future.map(g=>[g.id,api.ufcProjection(g)]).filter(([,p])=>p?.eligible||p?.individualLearning||p?.ufcFactorLearning))}
   else await api.buildForecasts(sport,future);
  }
+ if(['nba','ncaab'].includes(scope))for(const g of future){const p=predictionCache[sport]?.[g.id],ref=require('./basketball-preselection.cjs').link(scope,g,preselection[String(g.id)],Date.now());if(p&&ref)predictionCache[sport][g.id]={...p,basketballPreselection:ref,...(p.productionBoardBaseline?{productionBoardBaseline:{...p.productionBoardBaseline,basketballPreselection:ref}}:{})};}
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
  const boardForecasts=sport==='soccer'?window.CurrentscySoccerProductionLearning.boardForecasts(predictionCache[sport]):sport==='ufc'?Object.fromEntries(Object.entries(window.CurrentscyIndividualProductionLearning.boardForecasts(predictionCache[sport])).filter(([,p])=>p.eligible)):Object.fromEntries(Object.entries(predictionCache[sport]||{}).map(([k,p])=>[k,p.productionBoardBaseline||p]));
  const pinned=prior?.day===day&&prior.entries?.length,report=read('research-ledger/pick-audit/report.json',null),board=pinned?prior:buildBoard(games,boardForecasts,now,report);
