@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict'),v=require('../v4814-settlement.js');
+const g={id:'401892928',date:'2026-12-15T00:30Z',competitors:[{homeAway:'away',team:{id:'6',displayName:'Edmonton Oilers'}},{homeAway:'home',team:{id:'10',displayName:'Montreal Canadiens'}}]};
+const at='2026-12-14T09:30:55.372Z',now=Date.parse('2026-12-15T05:52Z'),row={kind:'upset',gameId:g.id,kickoff:g.date,capturedAt:at,winner:'Edmonton Oilers',winnerId:'6',status:'miss',actual:{6:1,10:4}};
+const report={scopes:{nhl:{recentUpsets:[row]}}};
+const result=v.grade(report,'nhl',g,row.winner,'upset',at,now);
+assert.equal(result.status,'miss');assert.match(v.panel(result,g,{awayScore:3,homeScore:2}),/exact total/);
+assert.equal(v.grade(report,'nhl',g,'Montreal Canadiens','upset',at,now),null);
+assert.equal(v.grade(report,'nhl',{...g,date:'2026-12-16T00:30Z'},row.winner,'upset',at,now),null);
+assert.equal(v.grade(report,'nhl',g,row.winner,'upset',g.date,now),null);
+const ledger={version:'ncaa-fbs-unified-season-v1',season:2026,membershipVerified:true,games:{123:{awayId:'6',homeId:'10',kickoff:'2026-12-01T00:00Z',state:'final',verification:'official_or_cfbd',scores:[1,4]}}};
+const fixtures=v.ncaaFixtures(ledger,2026,'6',Date.parse('2026-08-01'),Date.parse(g.date),now);assert.equal(fixtures.length,1);
+assert.equal(v.ncaaFixtures(ledger,2025,'6',0,now,now).length,0);assert.equal(v.ncaaFixtures(ledger,2026,'8',0,now,now).length,0);
+const c={id:'123',status:{type:{completed:true,description:'Final'}},competitors:fixtures[0].competitions[0].competitors};assert.equal(v.verifySummary({header:{competitions:[c]}},fixtures[0],'6'),true);
+assert.equal(v.verifySummary({header:{competitions:[{...c,id:'999'}]}},fixtures[0],'6'),false);
+console.log('V4.8.14 regression checks passed');
