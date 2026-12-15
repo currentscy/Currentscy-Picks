@@ -14,8 +14,21 @@ function track(prior,rows,now){
 }
 function plan(state,remaining,now){
  if(!Number.isInteger(remaining)||remaining<15||state.blockedMonth===iso(now).slice(0,7))return [];
- const bad=new Set(state.conflicts||[]);
- return Object.values(state.fixtures).filter(f=>!bad.has(f.id)&&f.stamp<now-8*3600000&&f.stamp>=now-14*DAY&&(!state.detail[f.id]||(!state.detail[f.id].final&&state.detail[f.id].attempts<3&&now-ts(state.detail[f.id].at)>=DAY))).sort((a,b)=>((state.detail[a.id]?.attempts||0)-(state.detail[b.id]?.attempts||0))||a.stamp-b.stamp).slice(0,Math.min(12,remaining-10));
+ const bad=new Set(state.conflicts||[]),fixtures=Object.values(state.fixtures),detail=state.detail||{},budget=Math.min(12,remaining-10);
+ const eligible=fixtures.filter(f=>!bad.has(f.id)&&f.stamp<now-8*3600000&&f.stamp>=now-14*DAY&&(!detail[f.id]||(!detail[f.id].final&&!detail[f.id].terminal&&detail[f.id].attempts<3&&now-ts(detail[f.id].at)>=DAY)));
+ const fifo=(a,b)=>((detail[a.id]?.attempts||0)-(detail[b.id]?.attempts||0))||a.stamp-b.stamp||String(a.id).localeCompare(String(b.id));
+ const active=new Set(),known=new Map(),key=(f,id)=>f.gender+'|'+id;
+ for(const f of fixtures)if(!bad.has(f.id)&&f.stamp>now&&f.stamp<=now+14*DAY)for(const id of f.ids)active.add(key(f,id));
+ for(const [id,d] of Object.entries(detail)){const f=d.final;if(!f||bad.has(id)||d.terminal||!same(f.ids,f.ids))continue;for(let i=0;i<2;i++){const k=key(f,f.ids[i]),op=key(f,f.ids[1-i]);(known.get(k)||known.set(k,new Set()).get(k)).add(op)}}
+ // Reserve some FIFO slots for general settlement, then prioritize evidence
+ // for upcoming players lacking two distinct opponent records. This is
+ // scheduling only: bridge() still requires independent result anchors.
+ const ordered=eligible.sort(fifo),selected=ordered.slice(0,Math.min(budget,Math.max(1,Math.floor(budget/4)))),used=new Set(selected.map(f=>f.id));
+ const credit=f=>{for(let i=0;i<2;i++){const k=key(f,f.ids[i]),op=key(f,f.ids[1-i]);(known.get(k)||known.set(k,new Set()).get(k)).add(op)}};
+ const score=f=>f.ids.reduce((n,id,i)=>{const k=key(f,id),op=key(f,f.ids[1-i]),s=known.get(k);return n+Number(active.has(k)&&(s?.size||0)<2&&!s?.has(op))},0);
+ selected.forEach(credit);
+ while(selected.length<budget&&selected.length<ordered.length){const candidate=ordered.filter(f=>!used.has(f.id)).sort((a,b)=>score(b)-score(a)||fifo(a,b))[0];if(!candidate)break;selected.push(candidate);used.add(candidate.id);credit(candidate)}
+ return selected;
 }
 function accept(state,f,response,now){
  const old=state.detail[f.id]||{},x=response.body?.data??response.body;
