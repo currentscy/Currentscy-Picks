@@ -32,3 +32,12 @@ test('NCAA possession ratings stay separate from team shooting and stale evidenc
  assert.equal(I.build(cg,{rotationEvidence:{...rotationEvidence,observedAt:new Date(now-49*3600000).toISOString()}},now),null);
  assert.equal(I.build(cg,{rotationEvidence:{...rotationEvidence,gameId:'wrong'}},now),null)
 });
+
+test('only explicitly labeled starter groups can replace missing starter flags',()=>{
+ const {x,summary,observed}=sample(11,4);
+ const labeled=JSON.parse(JSON.stringify(summary));
+ for(const t of labeled.boxscore.players){const group=t.statistics[0],starters=group.athletes.filter(p=>p.starter),bench=group.athletes.filter(p=>!p.starter);for(const p of group.athletes)delete p.starter;t.statistics=[{...group,name:'Starters',athletes:starters},{...group,name:'Bench',athletes:bench}]}
+ assert.ok(L.historical(x,labeled,observed));
+ const unlabeled=JSON.parse(JSON.stringify(labeled));for(const t of unlabeled.boxscore.players)t.statistics[0].name='General';
+ let reason;assert.equal(L.historical(x,unlabeled,observed,r=>reason=r),null);assert.equal(reason,'missing-starters');
+});
