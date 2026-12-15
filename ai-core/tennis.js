@@ -170,6 +170,24 @@ function researchProjection(p){
  const lead=Math.abs(p.score)<1e-12?null:p.score>0?0:1;
  return {lead,scenario:tie?null:best.score,distribution:dist,sets:edges.map(e=>Math.abs(e)<1e-12?null:e>0?0:1),samples:samples.map(([x,y])=>[x.n,y.n]),calibrated:false,ranked:false};
 }
+// Predeclared WTA challenger: shrink noisy surface rates and partially
+// correlated recent-form factors. Never tune coefficients on the replay
+// holdout; this alternative must win prospective competition.
+const WTA_SAMPLE_VERSION='tennis-wta-sample-shrink-v1';
+function wtaSampleChallenger(base,now){
+ const t=base?.target,g=t?.providerGender||t?.id?.match(/^tennis\/(atp|wta):/)?.[1];
+ if(g!=='wta'||!finite(now)||Date.parse(base.asOf)!==now||now>=t.stamp||![0,1].includes(base.winner)||!finite(base.score)||base.coverage<50||!Array.isArray(base.features)||base.summaries?.length!==2||!base.summaries.every(s=>s.n>=10)||!base.features.some(f=>f.label==='Court surface')||t.surfaceInferred)return null;
+ const [a,b]=base.summaries;
+ if(![a,b].every(s=>Number.isInteger(s.surface?.n)&&s.surface.n>=5&&Number.isInteger(s.surface.w)&&s.surface.w>=0&&s.surface.w<=s.surface.n))return null;
+ const features=base.features.map(f=>{
+  if(f.label==='Court surface')return {...f,value:(a.surface.w+5)/(a.surface.n+10)-(b.surface.w+5)/(b.surface.n+10),reason:'Same-court win rates shrunk toward neutral with ten prior observations'};
+  if(['Opponent-adjusted form','Comparable opponent strength'].includes(f.label))return {...f,value:f.value*.5,reason:'Fixed half-strength correlated recent-form signal; independent challenger'};
+  return {...f};
+ });
+ const score=featureScore(features);if(!finite(score)||Math.abs(score)<.08)return null;
+ const winner=score>0?0:1,version=base.version+'+'+WTA_SAMPLE_VERSION;
+ return {...base,version,forecastId:base.matchId+'|'+version,score,winner,features,projected:null,sets:Array(t.bestOf||3).fill(null),setScores:Array(t.bestOf||3).fill(null),simulation:[],wtaSampleChallenger:{version:WTA_SAMPLE_VERSION,baselineWinner:base.winner,baselineScore:base.score,surfaceSamples:[a.surface.n,b.surface.n]},calibrated:false};
+}
 function backtest(rows,limit=240,targetFilter=null){
  // Keep verified supplemental history available to the replay engine, but
  // select the evaluation cohort separately. No duplicate or conflicting final.
@@ -185,8 +203,10 @@ function backtest(rows,limit=240,targetFilter=null){
  }
  const baseline=accuracy(hold.map(({p,m})=>({correct:Number(p.winner===m.winner)}))),candidate=accuracy(hold.map(({p,m})=>{const s=featureScore(p.features,weights);return {correct:Number((s>0?0:1)===m.winner)}}));
  const breakdown={},bucket=(k,p,m)=>{const b=breakdown[k]??={n:0,correct:0};b.n++;b.correct+=+(p.winner===m.winner)};
+ const wtaChallenger={version:WTA_SAMPLE_VERSION,eligible:0,abstentions:0,baselineHits:0,candidateHits:0,disagreements:0,groups:{},productionEligible:false,method:'Exploratory common-fixture replay; not independent prospective validation'};
+ for(const {p,m} of hold){if((p.target.providerGender||p.target.id?.match(/^tennis\/(atp|wta):/)?.[1])!=='wta')continue;const q=wtaSampleChallenger(p,Date.parse(p.asOf));if(!q){wtaChallenger.abstentions++;continue}const group=wtaChallenger.groups[p.target.surface||'Unknown']??={eligible:0,baselineHits:0,candidateHits:0,disagreements:0};for(const z of [wtaChallenger,group]){z.eligible++;z.baselineHits+=+(p.winner===m.winner);z.candidateHits+=+(q.winner===m.winner);z.disagreements+=+(p.winner!==q.winner)}}
  for(const {p,m} of hold){bucket('surface:'+(p.target.surfaceInferred?'Unknown':p.target.surface||'Unknown'),p,m);bucket('tier:'+(p.target.tier||'Unknown'),p,m);bucket('edge:'+(Math.abs(p.score)<.12?'0.08–0.12':Math.abs(p.score)<.2?'0.12–0.20':Math.abs(p.score)<.35?'0.20–0.35':'0.35+'),p,m)}
- return {method:'chronological retrospective replay; 48h result embargo; not prospective accuracy',targetCount:targets.length,historyCount:ordered.length,conflictingFixtures:bad.size,eligible:fixtures.length,blockers,train:train.length,holdout:hold.length,baseline,candidate,weights,holdoutMetrics:evaluate(hold.map(({p})=>p),ordered).overall,breakdown,productionEligible:false};
+ return {method:'chronological retrospective replay; 48h result embargo; not prospective accuracy',targetCount:targets.length,historyCount:ordered.length,conflictingFixtures:bad.size,eligible:fixtures.length,blockers,train:train.length,holdout:hold.length,baseline,candidate,weights,holdoutMetrics:evaluate(hold.map(({p})=>p),ordered).overall,breakdown,wtaChallenger,productionEligible:false};
 }
 // ESPN competition IDs survive schedule changes. Both original and actual start
 // must be after capture; identity, source and bounded reschedule are mandatory.
@@ -281,5 +301,5 @@ function render(p,report){
  '<section class="score-card tennis-intel tennis-comparison"><h2>Key matchup factors</h2><div class="tennis-read"><div><b>Edge</b><span>'+text(p.formatProduction?(p.formatProduction.method==='serve-point-scoring'?'Format-aware serve and return scoring':'Format-matched set-history simulation')+(p.formatProduction.baseline.winner!==w?' · differs from previous model':' · agrees with previous model'):why||(finite(p.score)&&Math.abs(p.score)<.08?'Measured edge below selection threshold':'Insufficient evidence for a qualifying pick'))+'</span></div><div><b>Risk</b><span>'+text(p.formatProduction?'Uncalibrated simulation · prior-model comparison tracked':risk||(w===null?'Not a ranked pick; review available evidence below':'Unmeasured matchup factors'))+'</span></div>'+comparison+'</div><p class="tennis-foot">'+text((p.target.surfaceDetail||p.target.surface||'Surface unverified')+(p.target.surfaceInferred?' (inferred)':''))+'</p></section>'+
  '<details class="tennis-more prediction-fold" data-pred-fold="tennis-stats"><summary>Full stats &amp; set projections</summary><div class="tennis-detail-body">'+setNames+'<div class="tennis-table">'+row('Metric',a.name,b.name)+mainRows+extraRows+statRows.slice(2).join('')+'</div><details class="tennis-technical"><summary>Technical notes &amp; sources</summary><div class="tennis-technical-body"><p><b>Data gaps:</b> '+text(missing.join(' · '))+'</p><p><b>Historical samples:</b> '+a.n+' / '+b.n+' players · '+p.historyCount+' total matches</p><p>Win probability: unavailable until calibrated. Historical Elo is a rolling rating, not an official rank. Match-stat averages use observed match samples, not point totals. Rest is not a fatigue diagnosis.</p><p>ESPN completed matches; metadata source: Valuebetennis (CC BY 4.0, <a href="https://www.valuebetennis.com/en/donnees.htm" target="_blank" rel="noopener">source</a>) · '+text(time)+' · Model '+text(p.version||VERSION)+'</p><p>'+(p.formatProduction?'Prior model factors (reference only): ':'')+text(p.features.map(f=>f.label+(f.provisional?' (small provisional influence)':'')+': '+f.reason).join(' · '))+'</p>'+(replay&&Number.isFinite(replay.holdout)?'<p><b>Backtest:</b> '+text(replay.holdout)+' chronological holdout matches · baseline '+text(acc(replay.baseline?.correct,replay.baseline?.n))+' · candidate '+text(acc(replay.candidate?.correct,replay.candidate?.n))+' · shadow only.</p>':'')+'</div></details></div></details>'+scoreCompetitionPanel(p)+tacticalPanel(p)+matchIntelligencePanel(p,report);
 }
-const api={VERSION,matchStatus,matchIntelligence,postMatchIntelligence,officialMetadata,eventFormat,confirmedPair,normalize,build,evaluate,render,surface,rank,stats,cleanHistory,featureScore,simulate,researchProjection,scenarioDisplayWeights,backtest,calibration,settlementMatch,fixtureMatches,authoritativeForecast,tacticalPanel,scoreCompetitionPanel};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennis=api;
+const api={VERSION,matchStatus,matchIntelligence,postMatchIntelligence,officialMetadata,eventFormat,confirmedPair,normalize,build,evaluate,render,surface,rank,stats,cleanHistory,featureScore,simulate,researchProjection,scenarioDisplayWeights,backtest,wtaSampleChallenger,WTA_SAMPLE_VERSION,calibration,settlementMatch,fixtureMatches,authoritativeForecast,tacticalPanel,scoreCompetitionPanel};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTennis=api;
 })(typeof window!=='undefined'?window:globalThis);
