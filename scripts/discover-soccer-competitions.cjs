@@ -54,7 +54,7 @@ async function main(){
   extra=[...new Map(extra.map(c=>[c.id,c])).values()];providerCatalogStatus=extra.length?'available':'empty';
  }catch(_){}
  const {mapped,unmapped}=R.crosswalk(series.series,extra),competitions=[],failed=[];
- const candidates=[...R.candidates,...extra.filter(c=>!R.candidates.some(r=>r.id===c.id))].filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
+ const candidates=R.candidatePool(extra).filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
   try{const schedule=await collectSchedule(c,start,now);competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
   catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
