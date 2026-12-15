@@ -46,6 +46,26 @@ async function collectSchedule(c,start,now,fetchJSON=json){
   return {games:[...by.values()],coverage:failedDates.length?'partial-window':'visibility-window',windowDays:days,failedDates,rangeError:String(error.message).slice(0,160)};
  }
 }
+// Shared, rolling international workload snapshot. One collection for
+// all league publishers; no raw summaries or player biographies stored.
+function dutyAppearance(summary,g,league){
+ const E=require('../soccer-evidence.js'),c=summary?.header?.competitions?.[0],st=c?.status?.type;
+ if(!E.identity(summary,g)||st?.completed!==true||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([st.name,st.description,st.detail].join(' ')))return null;
+ const sides=new Set(g.competitors.map(x=>String(x.team.id))),by=new Map(),bad=new Set();
+ for(const roster of summary.rosters||[]){if(!sides.has(String(roster.team?.id)))continue;for(const p of roster.roster||[]){const id=String(p.athlete?.id||''),s=(p.stats||[]).find(x=>['minutesplayed','minutes'].includes(String(x.name||'').toLowerCase())),raw=s?.value??s?.displayValue,m=Number(raw);if(!id||raw==null||raw===''||!Number.isInteger(m)||m<=0||m>120)continue;const old=by.get(id);if(old&&old!==m)bad.add(id);else by.set(id,m)}}
+ return {id:String(g.id),league,date:g.date,players:[...by].filter(([id])=>!bad.has(id))};
+}
+async function collectDuty(now,fetchJSON=json){
+ const M=require('../matchup-recent-evidence.js'),dest=path.join(__dirname,'../research-ledger/soccer-registry/international-duty.json');let prior;try{prior=JSON.parse(fs.readFileSync(dest,'utf8'))}catch{}
+ const at=Date.parse(prior?.observedAt);if(prior?.schemaVersion===1&&Number.isFinite(at)&&at<=now&&now-at<12*3600000)return prior;
+ const days=Array.from({length:9},(_,i)=>new Date(now-i*86400000).toISOString().slice(0,10).replace(/-/g,'')),jobs=M.nationalRoutes.flatMap(league=>days.map(date=>({league,date}))),found=new Map(),bad=new Set();let failed=0;
+ for(let i=0;i<jobs.length;i+=12)await Promise.all(jobs.slice(i,i+12).map(async ({league,date})=>{try{const v=await fetchJSON(E+'/'+league+'/scoreboard?dates='+date+'&limit=500');if(!Array.isArray(v.events)||v.events.length>=500||!v.leagues?.some(l=>l.slug===league))throw Error('unverified');for(const e of v.events){const t=Date.parse(e.date),s=e.status?.type,cs=e.competitions?.[0]?.competitors;if(!e.id||!Number.isFinite(t)||t>=now||t<now-8*86400000||s?.completed!==true||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([s.name,s.description].join(' '))||!Array.isArray(cs)||cs.length!==2||!['away','home'].every(k=>cs.filter(x=>x.homeAway===k&&x.team?.id).length===1)||String(cs[0].team.id)===String(cs[1].team.id))continue;const g={id:String(e.id),date:e.date,competitors:cs,league};const old=found.get(g.id);if(old&&(old.league!==league||old.date!==g.date||JSON.stringify(old.competitors.map(x=>[x.homeAway,x.team.id]).sort())!==JSON.stringify(cs.map(x=>[x.homeAway,x.team.id]).sort())))bad.add(g.id);else if(!old)found.set(g.id,g)}}catch{failed++}}));
+ if(failed===jobs.length)return prior||null;
+ const candidates=[...found].filter(([id])=>!bad.has(id)).map(([,g])=>g).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)),events=[];let missing=0;
+ for(let i=0;i<Math.min(candidates.length,64);i+=8)await Promise.all(candidates.slice(i,i+8).slice(0,64-i).map(async g=>{try{const q=dutyAppearance(await fetchJSON(E+'/'+g.league+'/summary?event='+encodeURIComponent(g.id)),g,g.league);if(q?.players.length)events.push(q);else missing++}catch{missing++}}));
+ const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),partial:failed>0||missing>0||bad.size>0||candidates.length>64,requested:jobs.length,failed,fixtures:candidates.length,missingSummaries:missing,events:events.sort((a,b)=>a.id.localeCompare(b.id))};
+ fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(snapshot)+'\n');console.log(JSON.stringify({internationalDuty:{fixtures:snapshot.fixtures,observed:events.length,failed,partial:snapshot.partial}}));return snapshot;
+}
 async function main(){
  const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  const series=await json(K+'series?category=Sports&tags=Soccer');if(!Array.isArray(series.series)||!series.series.length)throw Error('Empty Kalshi catalog');
@@ -68,10 +88,11 @@ async function main(){
  const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,providerCatalogStatus,seriesCount:series.series.length,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidates.filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
+ try{await collectDuty(now)}catch(e){console.warn('International workload snapshot unavailable: '+e.message)}
  // Keep existing nine daily publishers while adding only verified leagues with fixtures today.
  const scopes=['nfl','nba','ncaab','nhl','mlb','ufc',...[...new Set([...R.legacy,...today])].map(x=>'soccer:'+x)];
  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'scopes='+JSON.stringify(scopes)+'\n');
  console.log(JSON.stringify({candidates:R.candidates.length,verified:competitions.length,failed:failed.length,unmapped:unmapped.length,today:today.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={leagueIdentity,fixtures,collectSchedule};
+module.exports={leagueIdentity,fixtures,collectSchedule,dutyAppearance};
