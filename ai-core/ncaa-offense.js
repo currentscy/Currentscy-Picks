@@ -317,9 +317,20 @@ function defensiveContext(g,snapshot,now=Date.now()){
  const away=readSide(v.away,s[0].id),home=readSide(v.home,s[1].id);if(!away||!home)return null;
  return {policy:v.policy,gameId:v.gameId,kickoff:v.kickoff,awayId:v.awayId,homeId:v.homeId,observedAt:v.observedAt,teamProfileAt:v.teamProfileAt,adjustedProfileAt:v.adjustedProfileAt,away,home,scoringEffect:false};
 }
+// Defensive challenger is a fixed shadow residual, not a production
+// scoring adjustment. Use only verified opponent-adjusted season EPA;
+// shrink the measured difference by the smaller sample and game count.
+function defenseChallenger(g,p,d,now){
+ const s=sides(g),kick=ts(g?.date),at=ts(d?.observedAt);
+ if(!s||!p||!finite(now)||!finite(kick)||now>=kick||!finite(at)||at>now||now-at>48*3600000||d?.policy!=='ncaa-fbs-defensive-context-v1'||d.scoringEffect!==false||d.gameId!==String(g.id)||ts(d.kickoff)!==kick||d.awayId!==s[0].id||d.homeId!==s[1].id||![p.awayScore,p.homeScore].every(x=>Number.isInteger(x)&&x>=0)||p.awayScore===p.homeScore)return null;
+ const a=d.away?.adjusted?.overall,h=d.home?.adjusted?.overall;
+ if(![a,h].every(x=>x&&finite(x.epaPreventedAboveMean)&&Math.abs(x.epaPreventedAboveMean)<=15&&Number.isInteger(x.sample)&&x.sample>=100)||![d.away,d.home].every(x=>Number.isInteger(x.fbsGames)&&x.fbsGames>=3))return null;
+ const n=Math.min(a.sample,h.sample),games=Math.min(d.away.fbsGames,d.home.fbsGames),reliability=n/(n+200)*games/(games+5),delta=clamp((a.epaPreventedAboveMean-h.epaPreventedAboveMean)*20*reliability,-3,3),away=Math.round(Math.max(0,p.awayScore+delta)),home=Math.round(Math.max(0,p.homeScore-delta));
+ return {version:'ncaa-defense-residual-shadow-v1',baseline:{away:p.awayScore,home:p.homeScore,winnerId:s[p.awayScore>p.homeScore?0:1].id},candidate:{away,home,winnerId:away===home?null:s[away>home?0:1].id},samples:n,games,delta,observedAt:d.observedAt,productionChanged:false};
+}
 function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbdSnapshot=null,defenseSnapshot=null){
  const verified=qualifyFeedback(feedback,g,now),q=profile(g,history,now,verified.feedback,snapshot,cfbdSnapshot,p?.awayScore-p?.homeScore),s=sides(g);if(!q||!p||![p.awayScore,p.homeScore,p.rankScore].every(finite)||!finite(scale)||scale<=0||p.historySample<3)return p;
- q.defensiveContext=defensiveContext(g,defenseSnapshot,now);
+ q.defensiveContext=defensiveContext(g,defenseSnapshot,now);q.defenseChallenger=defenseChallenger(g,p,q.defensiveContext,now);
  const base={away:p.awayScore,home:p.homeScore,rank:p.rankScore,modelVersion:p.modelVersion||p.version||'website-v4.2.9'},nominal=q.adjustment+q.quarterback.adjustment+q.runningBack.adjustment+q.sportsdataverse.adjustment+q.cfbd.adjustment,W=pairEngine(),terms=pairTerms(q),selected=W?.choose(feedback?.pairWeights,'ncaa',terms,now,g.date)||null,extra=selected?W.extra(selected,terms):0,delta=activeDelta(nominal+extra);
  if(!(q.eligible||q.quarterback.eligible||q.runningBack.eligible||q.sportsdataverse.eligible||q.cfbd.eligible)||Math.abs(delta)<1e-9)return {...p,ncaaOffense:{...q,scoringRevision:SCORING_REVISION,gain:GAIN,scoreCap:MAX_DELTA,nominalAdjustment:nominal,quarterback:{...q.quarterback,active:false,appliedAdjustment:0},runningBack:{...q.runningBack,active:false,appliedAdjustment:0},sportsdataverse:{...q.sportsdataverse,active:false,appliedAdjustment:0},cfbd:{...q.cfbd,active:false,appliedAdjustment:0},active:false,weightTrace:{version:'ncaa-phase10-v1',status:verified.status,used:{}},baseline:base,combined:{away:base.away,home:base.home,rank:base.rank}}};
  const expected=[Math.max(0,base.away+delta),Math.max(0,base.home-delta)],a=Math.round(expected[0]),h=Math.round(expected[1]),side=a===h?null:a>h?0:1,oldSide=base.away===base.home?null:base.away>base.home?0:1;
@@ -344,5 +355,5 @@ function apply(g,p,history,scale,now=Date.now(),feedback=null,snapshot=null,cfbd
  // Old exact-replay learning traces describe the prior formula, not this forecast.
  delete out.ncaaLearning;delete out.ncaaDailyBaseline;return out;
 }
-const api={VERSION,QB_VERSION,RB_VERSION,SDV_VERSION,CFBD_VERSION,SCORING_REVISION,GAIN,MAX_DELTA,cfbdProfile,sdvProfile,officialEvidence,receivingRoles,passingBox,qbProfile,rushingBox,rbProfile,historical,profile,apply,defensiveContext,qualifyFeedback,FEEDBACK_POLICIES};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNCAAOffense=api;
+const api={VERSION,QB_VERSION,RB_VERSION,SDV_VERSION,CFBD_VERSION,SCORING_REVISION,GAIN,MAX_DELTA,cfbdProfile,sdvProfile,officialEvidence,receivingRoles,passingBox,qbProfile,rushingBox,rbProfile,historical,profile,apply,defensiveContext,defenseChallenger,qualifyFeedback,FEEDBACK_POLICIES};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyNCAAOffense=api;
 })(typeof window!=='undefined'?window:globalThis);
