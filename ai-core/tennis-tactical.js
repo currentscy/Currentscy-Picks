@@ -53,12 +53,23 @@ function inspect(target,idx,now){
  const players=target.ids.map((id,i)=>{
   const all=(idx.players.get(id)||[]).filter(m=>m.stamp<cutoff),recent=all.slice(-20),exact=court?all.filter(m=>m.court===court).slice(-20):[],broad=general?all.filter(m=>m.surface===general).slice(-20):[],format=rules?recent.filter(m=>m.format===rules.key+'|'+rules.bestOf&&m.sets?.length):[],sets=format.flatMap(m=>m.sets);
   const metrics=Object.fromEntries(KEYS.map(k=>{const same=exact.map(m=>m.stats[k]).filter(finite),general=recent.map(m=>m.stats[k]).filter(finite);return [k,same.length>=MIN?{...avg(same),scope:'matching recorded court'}:{...avg(general),scope:'all recent courts'}]}));
-  return {id,n:all.length,recent:ratio(recent.map(m=>m.won)),exactCourt:ratio(exact.map(m=>m.won)),surface:ratio(broad.map(m=>m.won)),direct:ratio(all.filter(m=>m.opponent===target.ids[1-i]).map(m=>m.won)),firstSet:ratio(format.map(m=>m.sets[0].won)),afterWinningFirst:ratio(format.filter(m=>m.sets[0].won).map(m=>m.won)),afterLosingFirst:ratio(format.filter(m=>!m.sets[0].won).map(m=>m.won)),closeSets:ratio(sets.filter(s=>s.close).map(s=>s.won)),tiebreaks:ratio(sets.filter(s=>s.tie).map(s=>s.won)),deciding:ratio(sets.filter(s=>s.deciding).map(s=>s.won)),metrics};
+  // Compare against prior opponents with measured rates near today's
+  // opponent, independently for serving and returning. Use a common court
+  // only when both samples support it; never infer a shot-level style.
+  const opponent=idx.style(target.ids[1-i]),similar=(key,profile,dimension)=>{
+   const eligible=all.filter(m=>m.opponentStyle&&finite(m.opponentStyle[dimension])&&finite(profile)&&Math.abs(m.opponentStyle[dimension]-profile)<=.08&&finite(m.stats[key])).slice(-40);
+   const onCourt=court?eligible.filter(m=>m.court===court):[],selected=onCourt.length>=MIN?onCourt:eligible;
+   const ref=selected.length>=MIN?selected.map(m=>m.stats[key]):[];
+   return {...avg(ref),observed:eligible.length,scope:onCourt.length>=MIN?'matching recorded court':'all recorded courts'};
+  };
+  const comparableRates={servePoints:similar('servePoints',opponent?.ret,'ret'),returnPoints:similar('returnPoints',opponent?.serve,'serve')};
+  const first=format.filter(m=>m.sets[0].won),lost=format.filter(m=>!m.sets[0].won);
+  return {id,n:all.length,recent:ratio(recent.map(m=>m.won)),exactCourt:ratio(exact.map(m=>m.won)),surface:ratio(broad.map(m=>m.won)),direct:ratio(all.filter(m=>m.opponent===target.ids[1-i]).map(m=>m.won)),firstSet:ratio(format.map(m=>m.sets[0].won)),afterWinningFirst:ratio(first.map(m=>m.won)),afterLosingFirst:ratio(lost.map(m=>m.won)),closeSets:ratio(sets.filter(s=>s.close).map(s=>s.won)),tiebreaks:ratio(sets.filter(s=>s.tie).map(s=>s.won)),deciding:ratio(sets.filter(s=>s.deciding).map(s=>s.won)),metrics,comparableRates};
  });
  const matchups=[];
  for(let i=0;i<2;i++)for(const [serve,ret,label] of [['firstServe','firstReturn','First serve vs first return'],['secondServe','secondReturn','Second serve vs second return'],['servePoints','returnPoints','Serve vs return points'],['hold','return','Service games vs return games'],['breakSave','breakConvert','Break-point save vs conversion']]){
   const a=players[i].metrics[serve],b=players[1-i].metrics[ret];
-  if(a.n>=MIN&&b.n>=MIN&&finite(a.value)&&finite(b.value))matchups.push({side:i,label,serve:a,return:b});
+  if(a.n>=MIN&&b.n>=MIN&&finite(a.value)&&finite(b.value))matchups.push({side:i,label,serve:a,return:b,sameScope:a.scope===b.scope});
  }
  return {version:VERSION,capturedAt:new Date(now).toISOString(),cutoff:new Date(cutoff).toISOString(),court,surface:general,format:rules?rules.key+'|'+rules.bestOf:null,players,matchups,opponentContext:opponentContext(target,idx,now),styleVerified:false,rankingInfluence:false};
 }
