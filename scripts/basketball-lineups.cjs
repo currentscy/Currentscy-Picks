@@ -14,7 +14,7 @@ function historical(g,summary,now,diagnostic){
  const roster=ids.map(id=>W.players('nba',summary,id)),active=roster.map(rows=>new Set(rows.filter(p=>p.starter===true).map(p=>p.id)));
  if(active.some(x=>x.size!==5)||roster.some(rows=>rows.length<5||rows.length>20||new Set(rows.map(p=>p.id)).size!==rows.length))return reject('missing-starters');
  const names=roster.map(rows=>{const m=new Map();for(const p of rows){const k=norm(p.name);if(!k)continue;if(m.has(k))m.set(k,null);else m.set(k,p.id)}return m});
- const units=ids.map(()=>new Map()),minutes=ids.map(()=>new Map()),seen=new Map(),periods=new Set();
+ const units=ids.map(()=>new Map()),minutes=ids.map(()=>new Map()),stints=active.map(a=>new Map([...a].map(id=>[id,1]))),seen=new Map(),periods=new Set();
  let elapsed=0,prior=[0,0],last=null;
  const unit=i=>{const key=[...active[i]].sort().join('|');if(!units[i].has(key))units[i].set(key,{players:[...active[i]].sort().map(id=>({id,name:roster[i].find(p=>p.id===id).name})),seconds:0,points:0,oppPoints:0});return units[i].get(key)};
  for(const p of summary.plays){
@@ -33,7 +33,7 @@ function historical(g,summary,now,diagnostic){
    if(i<0||!m||delta.some(x=>x!==0))return reject('unresolved-substitution');
    const incoming=names[i].get(norm(m[1])),outgoing=names[i].get(norm(m[2]));
    if(!incoming||!outgoing||incoming===outgoing||active[i].has(incoming)||!active[i].has(outgoing))return reject('substitution-state-conflict');
-   active[i].delete(outgoing);active[i].add(incoming);
+   active[i].delete(outgoing);active[i].add(incoming);stints[i].set(incoming,(stints[i].get(incoming)||0)+1);
   }
   elapsed=clock.elapsed;prior=current;periods.add(clock.period);last=clock;
  }
@@ -44,7 +44,7 @@ function historical(g,summary,now,diagnostic){
   if(roster[i].some(p=>!finite(p.metrics?.minutes)||Math.abs((minutes[i].get(p.id)||0)/60-p.metrics.minutes)>1))return reject('player-minute-mismatch');
   const rows=[...units[i].values()];
   if(rows.some(x=>x.seconds===0&&(x.points||x.oppPoints))||Math.abs(rows.reduce((n,x)=>n+x.seconds,0)-elapsed)>1e-6||rows.reduce((n,x)=>n+x.points,0)!==finals[i]||rows.reduce((n,x)=>n+x.oppPoints,0)!==finals[1-i])return reject('unit-total-mismatch');
-  teams[ids[i]]={durationSeconds:elapsed,units:rows.filter(x=>x.seconds>0)}
+  teams[ids[i]]={durationSeconds:elapsed,units:rows.filter(x=>x.seconds>0),players:roster[i].map(p=>({id:p.id,name:p.name,seconds:minutes[i].get(p.id)||0,stints:stints[i].get(p.id)||0})).filter(p=>p.seconds>0)}
  }
  return {version:VERSION,id:String(g.eventId||g.gameId),scope:'nba',kickoff:g.kickoff,observedAt:new Date(now).toISOString(),ids,source:T.BASE+T.route('nba')+'/summary?event='+encodeURIComponent(g.eventId||g.gameId),teams};
 }
@@ -57,14 +57,14 @@ function build(g,history,now=Date.now()){
  }
  const sides={};
  for(const side of ['away','home']){
-  const id=pair[side].id,rows=[...unique.values()].filter(r=>!bad.has(r.id)&&r.ids.includes(id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,5),units=new Map(),used=[];
+  const id=pair[side].id,rows=[...unique.values()].filter(r=>!bad.has(r.id)&&r.ids.includes(id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,5),units=new Map(),players=new Map(),used=[];
   for(const r of rows){const t=r.teams?.[id];if(!t||!finite(t.durationSeconds)||t.durationSeconds<2880||t.durationSeconds>5880||!Array.isArray(t.units))continue;
    const keys=new Set(),valid=t.units.every(x=>{const k=x.players?.map(p=>p.id).sort().join('|');if(!k||x.players.length!==5||new Set(x.players.map(p=>p.id)).size!==5||x.players.some(p=>!p.id||typeof p.name!=='string')||keys.has(k)||!finite(x.seconds)||x.seconds<=0||!Number.isInteger(x.points)||x.points<0||!Number.isInteger(x.oppPoints)||x.oppPoints<0)return false;keys.add(k);return true});
    if(!valid||Math.abs(t.units.reduce((n,x)=>n+x.seconds,0)-t.durationSeconds)>1e-6)continue;
-   used.push(r.id);for(const x of t.units){const key=x.players.map(p=>p.id).sort().join('|'),u=units.get(key)||{players:x.players,games:0,seconds:0,points:0,oppPoints:0};u.games++;u.seconds+=x.seconds;u.points+=x.points;u.oppPoints+=x.oppPoints;units.set(key,u)}
+   used.push(r.id);for(const p of t.players||[]){if(!p.id||typeof p.name!=='string'||!finite(p.seconds)||p.seconds<=0||p.seconds>t.durationSeconds||!Number.isInteger(p.stints)||p.stints<1)continue;const total=t.units.filter(x=>x.players.some(y=>y.id===p.id)).reduce((n,x)=>n+x.seconds,0);if(Math.abs(total-p.seconds)>1e-6)continue;const v=players.get(p.id)||{id:p.id,name:p.name,games:0,seconds:0,stints:0};v.games++;v.seconds+=p.seconds;v.stints+=p.stints;players.set(p.id,v)}for(const x of t.units){const key=x.players.map(p=>p.id).sort().join('|'),u=units.get(key)||{players:x.players,games:0,seconds:0,points:0,oppPoints:0};u.games++;u.seconds+=x.seconds;u.points+=x.points;u.oppPoints+=x.oppPoints;units.set(key,u)}
   }
   const lineups=[...units.values()].filter(x=>x.games>=2&&x.seconds>=600).sort((a,b)=>b.seconds-a.seconds).slice(0,5).map(u=>({...u,pointsPer48:2880*u.points/u.seconds,allowedPer48:2880*u.oppPoints/u.seconds,netPer48:2880*(u.points-u.oppPoints)/u.seconds}));
-  if(used.length)sides[side]={teamId:id,games:used.length,gameIds:used,lineups};
+  if(used.length)sides[side]={teamId:id,games:used.length,gameIds:used,lineups,players:[...players.values()].sort((a,b)=>b.seconds/b.games-a.seconds/a.games).slice(0,12).map(p=>({...p,meanMinutes:p.seconds/p.games/60,meanStints:p.stints/p.games}))};
  }
  return Object.keys(sides).length?{version:VERSION,scope:'nba',gameId:String(g.gameId),kickoff:g.kickoff,observedAt:new Date(now).toISOString(),sides,productionChanged:false}:null
 }
