@@ -75,3 +75,11 @@ test('bounded pregame reschedule retains fixture identity and original timestamp
  assert.ok(R.track(tracked(),[changed],stamp+1000).conflicts.includes(f.id));
  assert.ok(R.track(tracked(),[{...changed,names:f.names}],before+3600000).conflicts.includes(f.id));
 });
+
+test('retain measured Cito rates only for complete scores and quarantine conflicting evidence',()=>{
+ const rates=require('./cito-evidence.cjs').rates,box={first_serves_in:40,first_serves_won:30,serve_points:60,second_serves_won:12};
+ const x={...c,score:'6-3 6-4',surface:'Hard',stats_available:true,stats:{winner:box,loser:box}};
+ const a=R.citoRows([x],null,now,rates);assert.equal(a.rows[0].measured.stats[0].firstServe,.75);assert.deepEqual(a.rows[0].measured.sets,[[6,6],[3,4]]);
+ assert.equal(R.citoRows([{...x,score:'6-3 RET'}],null,now,rates).rows[0].measured,undefined);
+ const b=R.citoRows([{...x,stats:{winner:{...box,first_serves_won:20},loser:box}}],a,now,rates);assert.equal(b.rows[0].statsConflict,true);assert.equal(b.rows[0].measured,undefined);
+});
