@@ -83,3 +83,14 @@ test('retain measured Cito rates only for complete scores and quarantine conflic
  assert.equal(R.citoRows([{...x,score:'6-3 RET'}],null,now,rates).rows[0].measured,undefined);
  const b=R.citoRows([{...x,stats:{winner:{...box,first_serves_won:20},loser:box}}],a,now,rates);assert.equal(b.rows[0].statsConflict,true);assert.equal(b.rows[0].measured,undefined);
 });
+
+test('lower-tour score settlement requires two complete matching scores and preserves provider order',()=>{
+ const s=tracked(),p={id:'tennis/atp:42',ids:['y','x'],names:f.names.slice().reverse(),stamp,completed:true,exceptional:false,winner:1,surface:'Hard',sets:[[3,4],[6,6]],source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ const q=R.evidence(s,null,[v],null,now,[p]);assert.deepEqual(q.rows[0].sets,[[6,6],[3,4]]);assert.equal(q.rows[0].scoreProof.espn,p.id);
+ const pick={matchId:'live-tennis:1000',asOf:iso(stamp-DAY),winner:1,target:{sourceMatchId:'1000',stamp,providerIds:f.ids.slice().reverse(),providerGender:'atp'}};
+ const result=R.settle([pick],q,now).results[0];assert.equal(result.status,'hit');assert.deepEqual(result.actualSets,[[3,4],[6,6]]);
+ const mismatch=R.evidence(s,null,[v],null,now,[{...p,sets:[[2,4],[6,6]]}]);assert.equal(mismatch.rows[0].scoreProof,undefined);
+ const missing=R.evidence(s,null,[v],null,now,[{...p,sets:null}]);assert.equal(missing.rows[0].sets,undefined);
+ const cito=R.citoRows([{...c,score:'6-3 6-4',surface:'Hard',stats_available:true,stats:{winner:{first_serve_won_pct:75},loser:{first_serve_won_pct:60}}}],null,now,require('./cito-evidence.cjs').rates);
+ const q2=R.evidence(s,cito,[v],null,now);assert.equal(q2.rows[0].scoreProof.cito,'c1');assert.deepEqual(q2.rows[0].sets,[[6,6],[3,4]]);
+});
