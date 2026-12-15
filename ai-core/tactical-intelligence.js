@@ -52,7 +52,44 @@ function native(g,p,now){const x=p?.tacticalInputs,sp=sportOf(g.scope),pair=side
 }
 function archivedContext(g,p,now){const x=p?.nflEvidence||p?.soccerEvidence,at=ts(x?.observedAt),out={coach:[],coverage:[],source:null};if(!x||!finite(at)||at>ts(p.capturedAt)||at>now||at>=ts(g.kickoff))return out;out.source={source:'Archived sport-specific evidence',observedAt:x.observedAt};out.coverage=(x.coverage?.available||[]).filter(k=>typeof k==='string');if(g.scope==='nfl'){const advanced=x.advanced,t=ts(advanced?.observedAt);if(finite(t)&&t<=ts(p.capturedAt)&&t<=now&&t<ts(g.kickoff)&&now-t<=72*3600000)for(const side of ['away','home']){const d=advanced.playerTactics?.[side],c=d?.coverage;if(d?.coachGames>=3)out.coach.push({side,games:d.coachGames,tendencies:d.offensiveTendencies||{},coverage:c?{season:c.season,currentSeason:c.currentSeason===true,coach:c.coach||null,shells:c.shells||null,status:'team/coordinator context; not individual assignments'}:null})}}
  return out}
-function personnel(g,summary,now){const c=identity(g,summary,false),pair=sides(g);if(!c||!pair||now>=ts(g.kickoff))return {status:'unavailable',sides:{},source:null};
+// Basketball personnel: preserve provider uncertainty, never infer starters from roster order.
+function basketballPersonnel(g,summary,now){
+ const pair=sides(g),c=identity(g,summary,false),kick=ts(g.kickoff);
+ if(!pair||!c||!finite(now)||!finite(kick)||now>=kick||ts(c.date||c.startDate)!==kick||/in.progress|halftime|end.period|final/i.test(String(c.status?.type?.name||''))||c.status?.type?.state==='in')return {status:'unavailable',sides:{},source:null};
+ const clean=x=>typeof x==='string'?x.trim().slice(0,160):'',out={};
+ for(const side of ['away','home']){
+  const id=pair[side].id,inj=(Array.isArray(summary.injuries)?summary.injuries:[]).filter(x=>String(x.team?.id)===id),entries=new Map(),conflicts=new Set();
+  let malformed=false;
+  for(const group of inj){
+   if(!Array.isArray(group.injuries)){malformed=true;continue}
+   for(const x of group.injuries){
+    const pid=String(x.athlete?.id||''),status=clean(typeof x.status==='string'?x.status:x.status?.name||x.status?.description),name=clean(x.athlete?.displayName||x.athlete?.fullName);
+    if(!pid||!status){malformed=true;continue}
+    const v={id:pid,name:name||pid,status},old=entries.get(pid);
+    if(old&&old.status.toLowerCase()!==status.toLowerCase())conflicts.add(pid);else if(!old)entries.set(pid,v);
+   }
+  }
+  for(const pid of conflicts)entries.delete(pid);
+  const channels=[],flags=new Map(),flagConflict=new Set(),add=(rows,label,explicitGroup=false)=>{
+   const ids=new Map();
+   for(const x of rows){const pid=String(x.athlete?.id||''),name=clean(x.athlete?.displayName||x.athlete?.fullName);if(!pid)continue;
+    if(typeof x.starter==='boolean'){if(flags.has(pid)&&flags.get(pid)!==x.starter)flagConflict.add(pid);else flags.set(pid,x.starter)}
+    if(x.starter===true||(explicitGroup&&x.starter!==false))ids.set(pid,{id:pid,name:name||pid});
+   }
+   if(ids.size)channels.push({label,players:[...ids.values()]});
+  };
+  const groups=(summary.boxscore?.players||[]).filter(x=>String(x.team?.id)===id).flatMap(x=>x.statistics||[]);
+  add(groups.flatMap(x=>x.athletes||[]),'box-score starter flags');
+  for(const q of groups)if([q.name,q.type,q.displayName].some(x=>/^(starters|starting five|starting lineup|starting 5)$/i.test(String(x||'').trim())))add(q.athletes||[],'explicit starter group',true);
+  for(const x of (summary.rosters||[]).filter(x=>String(x.team?.id)===id))add(x.roster||[],'roster starter flags');
+  const union=new Map(channels.flatMap(x=>x.players.map(p=>[p.id,p]))),sets=channels.filter(x=>x.players.length===5);
+  const conflict=flagConflict.size>0||union.size>5||sets.some(x=>x.players.some(p=>flags.get(p.id)===false))||[...union.keys()].some(pid=>/^(out|inactive|suspended|ruled out)$/i.test(entries.get(pid)?.status||''));
+  const complete=!conflict&&sets.length>0&&union.size===5;
+  out[side]={teamId:id,injuryReportPresent:inj.length>0&&!malformed&&!conflicts.size,injuryReportStatus:!inj.length?'unavailable':malformed||conflicts.size?'incomplete_or_conflicting':entries.size?'reported_entries':'empty_report_not_clearance',injuries:[...entries.values()].slice(0,30),injuryConflicts:conflicts.size,reportedStarters:conflict?[]:[...union.values()].slice(0,5),starterStatus:conflict?'conflicting':complete?'source_reported_five':union.size?'partial':'unavailable',starterSources:channels.map(x=>x.label),independentlyConfirmed:false,formation:null};
+ }
+ return {status:'source-reported; not independently corroborated',sides:out,source:BASE+route(g.scope)+'/summary?event='+encodeURIComponent(g.eventId||g.gameId),observedAt:new Date(now).toISOString(),version:'basketball-personnel-v1'};
+}
+function personnel(g,summary,now){if(['nba','ncaab'].includes(g.scope))return basketballPersonnel(g,summary,now);const c=identity(g,summary,false),pair=sides(g);if(!c||!pair||now>=ts(g.kickoff))return {status:'unavailable',sides:{},source:null};
  const out={};for(const side of ['away','home']){const id=pair[side].id,inj=(summary.injuries||[]).find(x=>String(x.team?.id)===id),players=(inj?.injuries||[]).filter(x=>x.athlete?.id&&typeof x.status==='string').map(x=>({id:String(x.athlete.id),name:x.athlete.displayName||'',status:x.status})),groups=(summary.boxscore?.players||[]).filter(x=>String(x.team?.id)===id),starters=[...new Map(groups.flatMap(x=>(x.statistics||[]).flatMap(y=>y.athletes||[])).filter(x=>x.starter===true&&x.athlete?.id).map(x=>[String(x.athlete.id),{id:String(x.athlete.id),name:x.athlete.displayName||''}])).values()];
  const lineup=(summary.rosters||[]).find(x=>String(x.team?.id)===id),xi=(lineup?.roster||[]).filter(x=>x.starter===true&&x.athlete?.id).map(x=>({id:String(x.athlete.id),name:x.athlete.displayName||''}));
  out[side]={injuryReportPresent:!!inj,injuries:players.slice(0,30),reportedStarters:(xi.length?xi:starters).slice(0,30),formation:typeof lineup?.formation==='string'?lineup.formation:null}}
