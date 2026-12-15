@@ -71,3 +71,9 @@ test('markets with no buy-side quote are NOT described as pricing edges',()=>{
 });
 
 test('game-specific NBA requires a checked injury report, standalone stays independent',()=>{const a=team('A',[mk('Victor Wembanyama',25,6,10)]),input={sport:'nba',fixtures:[game],teams:new Map([['A',a],['B',team('B',[])]]),now,matchupOnly:true};assert.equal(select(input).pool.length,0);assert.ok(select({...input,injuryChecked:{game1:true}}).pool.length>0);assert.equal(select({...input,injuryChecked:{game1:true},injuries:injury('Questionable')}).pool.length,0)});
+
+test('daily NBA board can select ten different players across a two-game slate',()=>{
+ const other={...game,id:'game2',awayId:'C',homeId:'D'},teams=new Map(['A','B','C','D'].map(id=>[id,team(id,Array.from({length:5},(_,i)=>mk(id+' Player '+i,25,6,10)))]));
+ const board=select({sport:'nba',fixtures:[game,other],teams,now});
+ assert.equal(board.picks.length,10);assert.equal(new Set(board.picks.map(p=>p.playerId)).size,10);assert.equal(new Set(board.picks.map(p=>p.gameId)).size,2);
+});
