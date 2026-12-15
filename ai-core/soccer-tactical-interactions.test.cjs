@@ -7,3 +7,14 @@ test('recovery core rejects missing history and excludes same-day results',()=>{
 
 test('period scores must reconcile to the final regulation score',()=>{const c=(id,x,y,total)=>({team:{id},score:String(total),linescores:[{value:x},{value:y}]}),q={header:{competitions:[{competitors:[c('a',1,0,1),c('h',0,2,2)]}]}};assert.equal(T.scoreState(q,'a').state,'leading');assert.equal(T.scoreState(q,'a').secondAgainst,2);q.header.competitions[0].competitors[1].score='3';assert.equal(T.scoreState(q,'a'),null)});
 test('conditional state model normalizes probabilities and changes response when trailing history changes',()=>{const r=(n,f,a,sf,sa)=>({n,firstFor:f,firstAgainst:a,secondFor:sf,secondAgainst:sa}),p=(trailing)=>({coach:{id:'c'},gameStates:{all:r(9,6,6,trailing+3,6),leading:r(3,4,0,1,2),level:r(3,1,1,2,2),trailing:r(3,1,5,trailing,2)}}),base={awayXg:1.2,homeXg:1.5},q=T.simulate({away:p(1),home:p(1)},base),z=T.simulate({away:p(8),home:p(1)},base);assert.ok(Math.abs(q.home+q.away+q.draw-1)<1e-9);assert.ok(z.scenarios.trailing.secondHalfAway>q.scenarios.trailing.secondHalfAway);assert.equal(T.simulate({away:{},home:p(1)},base),null)});
+
+test('tactical and player profiles reject duplicates, conflicting events and future evidence',()=>{
+ const player={id:'p',minutes:90,shots:2,tackles:1,interceptions:1,clearances:1},rows=[1,2,3].map(i=>({...row(i),players:[player,player]})),cut=Date.parse('2026-12-04T00:00Z');
+ const duplicate={...rows[0]},future={...row(4),players:[player]};
+ assert.equal(T.playerProfiles([...rows,duplicate,future],cut).p.attackN,3);
+ assert.equal(T.profile([...rows,duplicate,future],{coach:{id:'c'}},kick,cut).n,3);
+ const conflict={...rows[0],stats:{...rows[0].stats,xg:99}};
+ assert.equal(T.playerProfiles([...rows,conflict],cut).p,undefined);
+ assert.equal(T.profile([...rows,conflict],{coach:{id:'c'}},kick,cut).n,2);
+ assert.equal(T.playerProfiles([{...rows[0],players:[player,{...player,shots:9}]},...rows.slice(1)],cut).p,undefined);
+});
