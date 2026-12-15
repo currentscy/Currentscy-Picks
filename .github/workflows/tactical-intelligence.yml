@@ -8,6 +8,8 @@ on:
       - 'scripts/collect-tactical-intelligence.cjs'
       - 'scripts/ncaab-keyless-evidence.cjs'
       - 'scripts/ncaab-rotation-evidence.cjs'
+      - 'scripts/basketball-defense.cjs'
+      - 'scripts/basketball-defense.test.cjs'
       - 'scripts/ncaab-rotation-evidence.test.cjs'
       - 'scripts/ncaab-keyless-evidence.test.cjs'
       - 'scripts/pick-audit.cjs'
@@ -40,7 +42,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test scripts/ncaab-rotation-evidence.test.cjs scripts/ncaab-keyless-evidence.test.cjs scripts/tactical-intelligence.test.cjs scripts/pick-audit.test.cjs scripts/tactical-integration.test.cjs scripts/test_game_tabs.cjs
+      - run: node --test scripts/basketball-defense.test.cjs scripts/ncaab-rotation-evidence.test.cjs scripts/ncaab-keyless-evidence.test.cjs scripts/tactical-intelligence.test.cjs scripts/pick-audit.test.cjs scripts/tactical-integration.test.cjs scripts/test_game_tabs.cjs
       - run: python -m unittest discover -s scripts -p test_publish_research.py
       - run: node scripts/collect-tactical-intelligence.cjs
       - run: python scripts/publish-research-ledger.py
