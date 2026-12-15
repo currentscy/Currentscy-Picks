@@ -71,6 +71,33 @@ function citoRows(items,prior,now,extractRates=null){
  }
  return {schemaVersion:1,observedAt:iso(now),rows:[...map.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,10000),conflicts:[...bad]};
 }
+// Score settlement is stricter than winner settlement: require two
+// independent complete score records, aligned to the frozen provider IDs.
+function corroborateScores(rows,index,primary,cito,now){
+ const F=require('../ai-core/tennis-format.js'),by=new Map(),cb=new Map(),citoBad=new Set(cito?.conflicts||[]);
+ const insert=(map,k,v)=>(map.get(k)||map.set(k,[]).get(k)).push(v);
+ for(const p of primary||[]){const g=p.id?.match(/^tennis\/(atp|wta):/)?.[1];if(g&&p.completed&&!p.exceptional&&[0,1].includes(p.winner)&&finite(p.stamp)&&p.stamp<now&&same(p.ids,p.ids)&&p.names?.length===2&&String(p.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+g+'/'))insert(by,g+'|'+pair(p.names),p)}
+ for(const p of cito?.rows||[]){if(!citoBad.has(p.id)&&!p.statsConflict&&p.measured&&finite(ts(p.measured.observedAt))&&ts(p.measured.observedAt)>=p.stamp&&ts(p.measured.observedAt)<=now)insert(cb,p.gender+'|'+pair(p.names),p)}
+ const align=(p,r,sets=p.sets)=>{
+  if(![0,1].includes(p.winner)||name(p.names[p.winner])!==name(r.names[r.winner])||!Array.isArray(sets)||sets.length!==2)return null;
+  const out=r.names.map(n=>sets[p.names.findIndex(x=>name(x)===name(n))]);
+  if(!out.every(a=>Array.isArray(a)&&a.length>=2&&a.every(Number.isInteger)))return null;
+  const bestOf=out[0].length===out[1].length&&out[0].filter((x,i)=>x>out[1][i]).length===3||out[1].filter((x,i)=>x>out[0][i]).length===3?5:3;
+  const m={id:'live-tennis:'+r.id,providerTour:r.tour,stamp:r.stamp,ids:r.ids,names:r.names,winner:r.winner,completed:true,exceptional:false,bestOf,sets:out};
+  return F.result(m)?out:null;
+ };
+ return rows.map(r=>{
+  const key=r.gender+'|'+pair(r.names),near=p=>Math.abs(p.stamp-r.stamp)<DAY;
+  const a=(index.byPair.get(key)||[]).filter(near),b=(by.get(key)||[]).filter(near),d=(cb.get(key)||[]).filter(near);
+  if(a.length!==1)return r;const sets=align(a[0],r);if(!sets)return r;
+  const unique=new Map(b.map(p=>[JSON.stringify([p.id,p.stamp,p.ids,p.winner,p.sets]),p]));
+  if(unique.size>1||d.length>1)return r;
+  const proof={valuebetennis:a[0].id};
+  for(const [source,p] of [['espn',[...unique.values()][0]],['cito',d[0]]]){if(!p)continue;const s=align(p,r,source==='cito'?p.measured.sets:p.sets);if(!s){if(source==='espn'&&(!p.sets?.[0]?.length||!p.sets?.[1]?.length))continue;return r}if(JSON.stringify(s)!==JSON.stringify(sets))return r;proof[source]=p.id}
+  if(!proof.espn&&!proof.cito)return r;
+  return {...r,sets,scoreProof:proof};
+ });
+}
 function evidence(state,cito,secondary,bulk,now,primary=[]){
  const index=B.historyIndex(secondary,now),bad=new Set(state?.conflicts||[]),fixtures=Object.values(state?.fixtures||{}),out=new Map(),conflicts=new Set(bulk?.conflicts||[]);
  const add=r=>{if(!r||bad.has(r.id)||conflicts.has(r.id))return;const old=out.get(r.id);if(old&&(!same(old.ids,r.ids)||old.ids[old.winner]!==r.ids[r.winner]||old.stamp!==r.stamp))conflicts.add(r.id);else out.set(r.id,old||r)};
@@ -86,7 +113,7 @@ function evidence(state,cito,secondary,bulk,now,primary=[]){
  add({id:f.id,ids:f.ids,names:f.names,stamp:f.stamp,gender:f.gender,tour:f.tour,winner,observedAt:iso(now),source:'cito+valuebetennis',proof:{cito:b[0].id,valuebetennis:a[0].id}});
  }
  const fallback=espnEvidence(state,secondary,primary,now);for(const id of fallback.conflicts)conflicts.add(id);for(const row of fallback.rows)add(row);
- return {rows:[...out.values()].filter(r=>!conflicts.has(r.id)),conflicts:[...conflicts]};
+ return {rows:corroborateScores([...out.values()].filter(r=>!conflicts.has(r.id)),index,primary,cito,now),conflicts:[...conflicts]};
 }
 // Recover a frozen lower-tour fixture from two independent completed result
 // sources. Never infer a provider ID from a name alone.
@@ -115,7 +142,7 @@ function espnEvidence(state,secondary,primary,now){
 }
 function settle(forecasts,source,now){
  const finals=new Map((source?.rows||[]).map(r=>[r.id,r])),results=[];
- for(const p of forecasts||[]){const t=p.target,r=finals.get(t?.sourceMatchId);if(!r||!finite(ts(p.asOf))||ts(p.asOf)>=t.stamp||r.stamp!==t.stamp||r.stamp>=now||ts(r.observedAt)>now||r.gender!==t.providerGender||!same(r.ids,t.providerIds)||![0,1].includes(p.winner))continue;const actual=t.providerIds.indexOf(r.ids[r.winner]);if(actual<0)continue;results.push({matchId:p.matchId,stamp:t.stamp,asOf:p.asOf,observedAt:r.observedAt,predicted:p.winner,actual,status:actual===p.winner?'hit':'miss',source:r.source||'live-tennis-history',proof:r.proof||null})}
+ for(const p of forecasts||[]){const t=p.target,r=finals.get(t?.sourceMatchId);if(!r||!finite(ts(p.asOf))||ts(p.asOf)>=t.stamp||r.stamp!==t.stamp||r.stamp>=now||!finite(ts(r.observedAt))||ts(r.observedAt)<r.stamp||ts(r.observedAt)>now||r.gender!==t.providerGender||!same(r.ids,t.providerIds)||![0,1].includes(p.winner))continue;const actual=t.providerIds.indexOf(r.ids[r.winner]);if(actual<0)continue;const actualSets=r.scoreProof&&r.sets?.length===2?t.providerIds.map(id=>r.sets[r.ids.indexOf(id)]):null;results.push({matchId:p.matchId,stamp:t.stamp,asOf:p.asOf,observedAt:r.observedAt,predicted:p.winner,actual,status:actual===p.winner?'hit':'miss',source:r.source||'live-tennis-history',proof:r.proof||null,providerIds:t.providerIds.slice(),...(actualSets?{actualSets,scoreProof:r.scoreProof}:{})})}
  return {settled:results.length,hits:results.filter(r=>r.status==='hit').length,misses:results.filter(r=>r.status==='miss').length,results};
 }
 module.exports={track,plan,accept,citoRows,evidence,espnEvidence,settle};
