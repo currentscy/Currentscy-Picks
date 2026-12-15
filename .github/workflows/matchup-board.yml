@@ -67,6 +67,14 @@ jobs:
         with:
           node-version: '22'
       - run: node --test scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs
+      - name: Recover missing final pregame checkpoints before kickoff
+        run: node scripts/matchup-board.cjs --final-only
+        timeout-minutes: 5
+        continue-on-error: true
+        env:
+          NFL_FULL_ROUTE_ENABLED: ${{ secrets.NFL_FULL_ROUTE_URL != '' && secrets.NFL_FULL_ROUTE_TOKEN != '' }}
+          COVERAGE_ASSIGNMENTS_URL: ${{ secrets.COVERAGE_ASSIGNMENTS_URL }}
+          COVERAGE_ASSIGNMENTS_TOKEN: ${{ secrets.COVERAGE_ASSIGNMENTS_TOKEN }}
       - run: node scripts/matchup-board.cjs --grade-only
       - run: python3 scripts/publish-research-ledger.py
   publish:
