@@ -172,11 +172,30 @@ function fourReport(captures,predictions,results,now){
  return {version:FOUR,generatedAt:new Date(now).toISOString(),groups,nextPolicies,invalidCaptures:invalid,conflictingResults:conflicts.size,productionChanged:false,additionalProviderRequests:0,note:'Four-way common-cohort comparison; tactical challenger reuses archived factor families, abstentions are not manufactured. Hybrid decision scores are not calibrated probabilities; 100 prior paired settled games to select a weight, frozen at capture; 50 later games for independent review. No automatic promotion.'};
 }
 
-module.exports={family,predict,evaluate,recoveredBootstrap,legacyReplay,legacyProspective,fourInputs,fourDecisions,captureFour,fourReport};
+// Grade the compact defensive alternative from the same frozen NCAA
+// production record. Never reconstitute a prediction from later evidence.
+function ncaaDefenseReport(predictions,results,now){
+ const O=require('../ai-core/ncaa-offense.js'),rs=new Map(),bad=new Set(),groups={},seen=new Set();let invalid=0;
+ for(const r of results||[]){if(!r?.id)continue;const old=rs.get(r.id);if(old&&JSON.stringify([old.status,old.actualWinnerId,old.actual])!==JSON.stringify([r.status,r.actualWinnerId,r.actual]))bad.add(r.id);else if(!old)rs.set(r.id,r)}
+ for(const p of [...(predictions||[])].sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt))){
+  const q=p.ncaaOffense?.defenseChallenger;if(p.scope!=='ncaa'||p.kind!=='matchup'||!q)continue;
+  const away=p.sides?.find(s=>s.side==='away'),home=p.sides?.find(s=>s.side==='home'),at=Date.parse(p.ncaaOffense.capturedAt),kick=Date.parse(p.kickoff),captured=Date.parse(p.capturedAt),version=p.modelVersion;
+  if(!away||!home||!version||!Number.isFinite(at)||!Number.isFinite(captured)||at>captured||captured>=kick||captured>now){invalid++;continue}
+  const g={id:p.gameId,date:p.kickoff,competitors:p.sides.map(s=>({homeAway:s.side,team:{id:s.id,displayName:s.name}}))},replayed=O.defenseChallenger(g,{awayScore:p.projected?.[away.id],homeScore:p.projected?.[home.id]},p.ncaaOffense.defensiveContext,at);
+  if(!replayed||JSON.stringify(replayed)!==JSON.stringify(q)||q.baseline.winnerId!==p.winnerId){invalid++;continue}
+  const key=version+'|'+p.gameId+'|'+p.kickoff;if(seen.has(key))continue;seen.add(key);
+  const x=groups[version]??={captured:0,settled:0,paired:0,baselineHits:0,candidateHits:0,baselineError:0,candidateError:0,abstentions:0,disagreements:0,productionEligible:false};x.captured++;
+  const r=rs.get(p.id),obs=Date.parse(r?.observedAt),actual=r?.actualWinnerId,a=r?.actual?.[away.id],h=r?.actual?.[home.id];
+  if(!r||bad.has(p.id)||!['hit','miss'].includes(r.status)||!Number.isFinite(obs)||obs<kick||obs>now||!/^https:\/\/site\.api\.espn\.com\/apis\/site\/v2\/sports\/football\/college-football\//.test(r.source||'')||![a,h].every(v=>Number.isInteger(v)&&v>=0)||a===h||actual!==(a>h?away.id:home.id)||(r.status==='hit')!==(actual===p.winnerId))continue;
+  x.settled++;if(!q.candidate.winnerId){x.abstentions++;continue}x.paired++;x.baselineHits+=Number(q.baseline.winnerId===actual);x.candidateHits+=Number(q.candidate.winnerId===actual);x.disagreements+=Number(q.baseline.winnerId!==q.candidate.winnerId);x.baselineError+=Math.abs(q.baseline.away-a)+Math.abs(q.baseline.home-h);x.candidateError+=Math.abs(q.candidate.away-a)+Math.abs(q.candidate.home-h);
+ }
+ return {version:'ncaa-defense-residual-shadow-v1',groups,invalid,additionalProviderRequests:0,productionChanged:false};
+}
+module.exports={family,predict,evaluate,recoveredBootstrap,legacyReplay,legacyProspective,fourInputs,fourDecisions,captureFour,fourReport,ncaaDefenseReport};
 if(require.main===module){
  const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'unified-competition');
  const scan=folder=>fs.existsSync(folder)?fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?[A.read(path.join(folder,x.name),[])].flat().filter(Boolean):[]):[];
  const now=Date.now(),predictions=scan(path.join(A.root,'predictions')),results=scan(path.join(A.root,'results')),file=path.join(dir,'captures.json'),captures=A.read(file,[]),seen=new Set(captures.map(c=>c.id));let added=0;
  for(const p of predictions){if(p.scope==='nfl')continue;const c=predict(p,now);if(c&&!seen.has(c.id)){captures.push(c);seen.add(c.id);added++;}}
- A.write(file,captures);const report={version:'V4.5.3.5-factor-competition-v1',generatedAt:new Date(now).toISOString(),added,captures:captures.length,...evaluate(captures,predictions,results,now),legacyRecovery:legacyReplay(A.read(path.join(root,'unified-events.json'),{}).events||[],now),legacyProspective:legacyProspective(predictions,results,now),fourWay:fourReport(scan(path.join(dir,'market-captures')),predictions,results,now)};A.write(path.join(dir,'report.json'),report);console.log(JSON.stringify({added,captures:captures.length,groups:Object.keys(report.groups).length,invalid:report.invalidCaptures}));
+ A.write(file,captures);const report={version:'V4.5.3.5-factor-competition-v1',generatedAt:new Date(now).toISOString(),added,captures:captures.length,...evaluate(captures,predictions,results,now),legacyRecovery:legacyReplay(A.read(path.join(root,'unified-events.json'),{}).events||[],now),legacyProspective:legacyProspective(predictions,results,now),ncaaDefense:ncaaDefenseReport(predictions,results,now),fourWay:fourReport(scan(path.join(dir,'market-captures')),predictions,results,now)};A.write(path.join(dir,'report.json'),report);console.log(JSON.stringify({added,captures:captures.length,groups:Object.keys(report.groups).length,invalid:report.invalidCaptures}));
 }
