@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),T=require('../ai-core/tactical-intelligence.js'),R=require('./stabilize-learning.cjs'),finite=Number.isFinite,ts=Date.parse;
 const Defense=require('./basketball-defense.cjs'),Shooting=require('./basketball-shooting.cjs'),Coaching=require('./basketball-coaching.cjs'),Lineups=require('./basketball-lineups.cjs'),LineupContext=require('./basketball-lineup-context.cjs'),BasketballAccuracy=require('./basketball-accuracy.cjs');
-const basketballEvidenceRevision='basketball-accuracy-v1';
+const basketballEvidenceRevision='basketball-accuracy-v2';
 const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'tactical-intelligence'),read=(p,d)=>A.read(path.join(root,p),d);
 function scan(p){return fs.existsSync(p)?fs.readdirSync(p,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(p,x.name)):x.name.endsWith('.json')?[A.read(path.join(p,x.name),null)].flat().filter(Boolean):[]):[]}
 function fixture(p){const scope=T.scopeOf(p);return T.scopes.includes(scope)&&T.sides(p)&&finite(ts(p.kickoff))?{scope,gameId:String(p.gameId),eventId:String(p.eventId||p.gameId),kickoff:p.kickoff,sides:p.sides}:null}
