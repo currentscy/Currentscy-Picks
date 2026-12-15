@@ -1,6 +1,7 @@
 /* Daily Top Winners: run the existing browser model before kickoff, on GitHub Actions. */
 const fs=require('node:fs'),path=require('node:path'),audit=require('./pick-audit.cjs');
 const upset=require('./upset-picks.cjs');
+const ProductionForecast=require('../ai-core/production-forecast.js');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../period-score.js');
 const U=require('../ai-core/ufc.js'),C=require('../ai-core/ufc-career.js');
@@ -76,7 +77,7 @@ async function main(){
  }
  if(['nba','ncaab'].includes(scope))for(const g of future){const p=predictionCache[sport]?.[g.id],ref=require('./basketball-preselection.cjs').link(scope,g,preselection[String(g.id)],Date.now());if(p&&ref)predictionCache[sport][g.id]={...p,basketballPreselection:ref,...(p.productionBoardBaseline?{productionBoardBaseline:{...p.productionBoardBaseline,basketballPreselection:ref}}:{})};}
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
- const boardForecasts=sport==='soccer'?window.CurrentscySoccerProductionLearning.boardForecasts(predictionCache[sport]):sport==='ufc'?Object.fromEntries(Object.entries(window.CurrentscyIndividualProductionLearning.boardForecasts(predictionCache[sport])).filter(([,p])=>p.eligible)):Object.fromEntries(Object.entries(predictionCache[sport]||{}).map(([k,p])=>[k,p.productionBoardBaseline||p]));
+ const boardForecasts=ProductionForecast.forBoard(sport,predictionCache[sport]);
  const pinned=prior?.day===day&&prior.entries?.length,report=read('research-ledger/pick-audit/report.json',null),board=pinned?prior:buildBoard(games,boardForecasts,now,report);
  if(!pinned&&board.entries.length){const pool=buildBoard(games,boardForecasts,now,report,Infinity);board.entries=require('./capture-selection.cjs').choose(scope,'top',day,pool.entries,board.entries,now)}
  await upset.publish(scope,day,future,boardForecasts,window.CURRENTSCY_SOCCER_EVIDENCE,predictionCache[sport]||{}).catch(e=>console.warn('Upset publication:',e.message));

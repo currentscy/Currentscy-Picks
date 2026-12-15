@@ -16,3 +16,7 @@ The main browser path `buildForecasts` already assembles NFL, NCAA Football, NBA
 ## Acceptance criteria
 
 For each sport, verify that board and matchup consumers resolve the same canonical forecast ID/version/checkpoint, that no challenger can publish a public prediction, that settled history remains unchanged, and that data gaps remain explicit. Test representative scheduled, in-progress, final, rescheduled and unavailable fixtures. Require deployment and live smoke verification before declaring completion.
+
+## V4.8.15 phase 1
+
+The shared public-board boundary `ai-core/production-forecast.js` selects the existing engine's active output, not `productionBoardBaseline`, `ncaaDailyBaseline`, `soccerBoardBaseline` or `individualBoardBaseline`. Generic daily and NCAA publishers, their upset input, NCAA browser daily selection and UFC browser daily selection are aligned. NCAA and UFC matchup cards can reuse an exact frozen board entry. Existing model activation policies, research comparisons, ranking quality gates and pinned pregame records are retained. Remaining work: audit other public consumers, tennis specialized publication, archive/checkpoint precedence and exact shared model version parity for every sport; verify complete CI and live deployment. No accuracy improvement is claimed without new evaluation.
