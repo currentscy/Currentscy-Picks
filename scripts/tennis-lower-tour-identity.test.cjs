@@ -46,3 +46,25 @@ test('a frozen production forecast remains eligible only for its exact upcoming 
  const r=B.report(hs,[f],{rows:fs},{forecasts:[p]},now);assert.equal(r.coverage[0].state,'production-forecast-frozen');assert.equal(r.coverage[0].modelEligible,true);assert.equal(r.forecasts.length,1);
  const changed=B.report(hs,[{...f,providerStart:iso(now+DAY+3600000)}],{rows:fs},{forecasts:[p]},now);assert.equal(changed.coverage[0].state,'frozen-fixture-changed');assert.equal(changed.coverage[0].modelEligible,false);
 });
+
+test('lower-tour measured rates require unique same-date winner and full score, preserve player order',()=>{
+ const data=[{...h[0],joueur1:'Beta Player',joueur2:'Alpha Player',joueur1_id:'b',joueur2_id:'a'}];
+ const ix=B.historyIndex(data,now);
+ const x={id:'c1',ids:['atp_a','atp_b'],names:['Alpha Player','Beta Player'],stamp:now-5*DAY,gender:'atp',winner:0,measured:{sets:[[6,6],[3,4]],surface:'Hard',stats:[{firstServe:.8,secondServe:.6,servePoints:.7},{firstServe:.6,secondServe:.4,servePoints:.5}],observedAt:iso(now)}};
+ assert.equal(B.enrichStats(ix,{cito:{rows:[x]}},now).matched,1);assert.equal(ix.list[0].stats[0].firstServe,.6);assert.equal(ix.list[0].stats[1].firstServe,.8);
+ const run=(rows)=>B.enrichStats(B.historyIndex(data,now),{cito:{rows}},now);
+ assert.equal(run([{...x,measured:{...x.measured,sets:[[6,6],[2,4]]}}]).matched,0);
+ assert.equal(run([{...x,measured:{...x.measured,surface:'Clay'}}]).matched,0);
+ assert.equal(run([{...x,measured:{...x.measured,observedAt:iso(now+DAY)}}]).matched,0);
+ assert.equal(run([{...x,statsConflict:true}]).matched,0);
+ const conflict=run([x,{...x,id:'c2',measured:{...x.measured,stats:[{firstServe:.5},{firstServe:.6}]}}]);assert.equal(conflict.matched,0);assert.equal(conflict.conflicting,1);
+ const ambiguous=B.historyIndex([...data,{...data[0],match_id:'duplicate'}],now);assert.equal(B.enrichStats(ambiguous,{cito:{rows:[x]}},now).matched,0);
+});
+test('already reconciled Cito archive can transfer only on exact ESPN identity and independently matching score',()=>{
+ const ix=B.historyIndex(h,now),p={id:'tennis/atp:42',ids:['101','102'],names:['Alpha Player','Beta Player'],stamp:now-5*DAY,winner:0,completed:true,exceptional:false,sets:[[6,6],[3,4]],surface:'Hard',source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ const a={id:p.id,ids:p.ids,stamp:p.stamp,winner:0,sourceMatchId:'m1',observedAt:iso(now),stats:[{firstServe:.8},{firstServe:.6}]};
+ const archive={matches:{[p.id]:a}};
+ assert.equal(B.enrichStats(ix,{primary:[p],archive},now).matched,1);
+ assert.equal(B.enrichStats(B.historyIndex(h,now),{primary:[p],archive:{...archive,conflicts:[p.id]}},now).matched,0);
+ assert.equal(B.enrichStats(B.historyIndex(h,now),{primary:[{...p,ids:['bad','102']}],archive},now).matched,0);
+});
