@@ -54,12 +54,12 @@ function inspect(target,idx,now){
   const all=(idx.players.get(id)||[]).filter(m=>m.stamp<cutoff),recent=all.slice(-20),exact=court?all.filter(m=>m.court===court).slice(-20):[],broad=general?all.filter(m=>m.surface===general).slice(-20):[],format=rules?recent.filter(m=>m.format===rules.key+'|'+rules.bestOf&&m.sets?.length):[],sets=format.flatMap(m=>m.sets);
   const metrics=Object.fromEntries(KEYS.map(k=>{const same=exact.map(m=>m.stats[k]).filter(finite),general=recent.map(m=>m.stats[k]).filter(finite);return [k,same.length>=MIN?{...avg(same),scope:'matching recorded court'}:{...avg(general),scope:'all recent courts'}]}));
   // Compare against prior opponents with measured rates near today's
-  // opponent, independently for serving and returning. Use a common court
-  // only when both samples support it; never infer a shot-level style.
+  // opponent, independently for serving and returning. Prefer same-court
+  // samples when supported; never infer a shot-level style.
   const opponent=idx.style(target.ids[1-i]),similar=(key,profile,dimension)=>{
    const eligible=all.filter(m=>m.opponentStyle&&finite(m.opponentStyle[dimension])&&finite(profile)&&Math.abs(m.opponentStyle[dimension]-profile)<=.08&&finite(m.stats[key])).slice(-40);
    const onCourt=court?eligible.filter(m=>m.court===court):[],selected=onCourt.length>=MIN?onCourt:eligible;
-   const ref=selected.length>=MIN?selected.map(m=>m.stats[key]):[];
+   const ref=selected.map(m=>m.stats[key]);
    return {...avg(ref),observed:eligible.length,scope:onCourt.length>=MIN?'matching recorded court':'all recorded courts'};
   };
   const comparableRates={servePoints:similar('servePoints',opponent?.ret,'ret'),returnPoints:similar('returnPoints',opponent?.serve,'serve')};
