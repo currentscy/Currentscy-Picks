@@ -226,6 +226,16 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
    if new_time and (not old_time or new_time>old_time):checks[key]=item
   latest=ours if not latest_time(theirs) or (latest_time(ours) and latest_time(ours)>=latest_time(theirs)) else theirs
   return (json.dumps({**latest,'checks':checks},separators=(',',':'))+'\n').encode(),'merged-calendar-coverage'
+ if relative.startswith('daily-player-picks/nba/predictions/'):return remote,'existing-nba-daily-player-capture'
+ if relative.startswith('daily-player-picks/nba/results/') and isinstance(theirs,dict) and isinstance(ours,dict):
+  if theirs.get('day')!=ours.get('day') or theirs.get('capturedAt')!=ours.get('capturedAt'):return remote,'daily-player-capture-mismatch'
+  def resolved_daily(x):
+   import math
+   return x.get('status') in ('hit','miss') and x.get('marketSettlement') is False and type(x.get('actual')) in (int,float) and math.isfinite(x['actual']) and parse_time(x.get('observedAt')) is not None
+  legs={x['key']:x for x in theirs.get('legs',[]) if isinstance(x,dict) and x.get('key')}
+  for x in ours.get('legs',[]):
+   if isinstance(x,dict) and x.get('key') and (x['key'] not in legs or not resolved_daily(legs[x['key']]) and resolved_daily(x)):legs[x['key']]=x
+  return (json.dumps({**theirs,'generatedAt':max(theirs.get('generatedAt',''),ours.get('generatedAt','')),'legs':list(legs.values())},separators=(',',':'))+'\n').encode(),'merged-nba-daily-player-grades'
  if relative.startswith('ncaa/fbs-prospective-captures/'):return remote,'existing-fbs-pregame-capture'
  if relative.startswith('stabilization/selection-captures/'):return remote,'existing-selection-cohort'
  if relative in ('stabilization/prospective/captures.json','stabilization/nfl-weeks.json','unified-competition/captures.json') or relative.startswith('unified-competition/market-captures/'):
