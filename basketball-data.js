@@ -44,7 +44,7 @@ async function markets(value=Date.now()) {
   const day=ptDay(value);
   const url=WORKER+'/basketball-markets?date='+day;
   const data=await request(url,0);
-  if(data.ok&&data.date===day&&Array.isArray(data.markets))
+  if(data.ok&&data.date===day&&Array.isArray(data.markets)&&Number.isFinite(Date.parse(data.fetchedAt))&&Date.parse(data.fetchedAt)<=Date.now()&&Date.now()-Date.parse(data.fetchedAt)<=10*60000)
    return {status:data.partial?'partial':'available',markets:data.markets,updated:data.fetchedAt||null};
  }catch{}
  return {status:'unavailable',markets:[],updated:null};
@@ -139,7 +139,7 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  await gameIssues;
  const quotes=await quotesPromise;
  const selectedResult=root.BasketballPicks.select({
-  sport,fixtures:selected.fixtures,teams:data,injuries,markets:quotes.markets,now:Date.now(),max:10,matchupOnly:options.matchupOnly===true,injuryChecked
+  sport,fixtures:selected.fixtures,teams:data,injuries,markets:quotes.markets,now:Date.now(),max:10,matchupOnly:options.matchupOnly===true,injuryChecked,quoteObservedAt:quotes.updated
  });
  return {...selectedResult,status:'ready',totalGames:selected.all,
   scannedGames:selected.fixtures.length,partial:selected.partial,
