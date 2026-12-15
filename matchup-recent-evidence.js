@@ -12,13 +12,35 @@ const soccerRoutes=['eng.1','esp.1','ita.1','ger.1','fra.1','uefa.champions','ue
 const soccerScheduleCache=new Map();
 const cupRoutes={'eng.1':['eng.fa','eng.league_cup'],'esp.1':['esp.copa_del_rey'],'ita.1':['ita.coppa_italia'],'ger.1':['ger.dfb_pokal'],'fra.1':['fra.coupe_de_france'],'usa.1':['usa.open','concacaf.champions'],'mex.1':['concacaf.champions']};
 // A team schedule can contain matches from multiple competitions. The URL alone is not proof of the event's competition.
+const nationalRoutes=['fifa.friendly','fifa.world','fifa.wwc','uefa.euro','uefa.nations','conmebol.america','concacaf.gold','concacaf.nations.league','caf.nations','afc.asian.cup','fifa.worldq.uefa','fifa.worldq.conmebol','fifa.worldq.concacaf','fifa.worldq.caf','fifa.worldq.afc','fifa.worldq.ofc','fifa.friendly.w'];
+const nationalPath=p=>nationalRoutes.includes(String(p||'').replace(/^soccer\//,''));
+function workloadRoutes(league){
+ const registry=root.CurrentscySoccerRegistry||(typeof require==='function'?require('./soccer-competition-registry.js'):null),ids=(registry?.candidates||[]).map(x=>x.id),country=league.split('.')[0],national=nationalPath(league);
+ if(national)return [...new Set([league,...nationalRoutes])].map(x=>'soccer/'+x);
+ const domestic=ids.filter(x=>x.startsWith(country+'.')&&!nationalPath(x)),cups=['uefa.champions','uefa.europa','uefa.europa.conf','uefa.wchampions','conmebol.libertadores','conmebol.sudamericana','concacaf.champions','fifa.cwc','fifa.intercontinental','afc.champions','caf.champions','club.friendly'];
+ return [...new Set([league,...domestic,...cups,...(cupRoutes[league]||[])])].slice(0,24).map(x=>'soccer/'+x);
+}
+// Only completed, uniquely identified team matches. A mixed team schedule
+// can explicitly identify a different competition; use that for workload
+// without admitting its goals to the target league's scoring baseline.
+function workload(g,records,now=Date.now(),league){
+ const cut=Math.min(now,ts(g.date)),kick=ts(g.date),out={method:'verified cross-competition elapsed recovery',shadow:true};
+ if(!finite(cut)||!finite(kick))return null;
+ for(const side of ['away','home']){
+  const id=String(g.competitors?.find(x=>x.homeAway===side)?.team?.id||''),rs=clean(records.get(id)||[],g,now).filter(x=>x.workloadPath&&nationalPath(x.workloadPath)===nationalPath(league)&&ts(x.date)>=cut-21*DAY);
+  if(!rs.length)return null;
+  const latest=rs[0],hours=Math.max(0,(kick-ts(latest.date))/3600000-(latest.extraTime===true?2.5:2));
+  out[side+'Rest']=hours/24;out[side+'RestHours']=hours;out[side+'Latest']=latest.date;out[side+'Competition']=latest.workloadPath;out[side+'Matches8d']=rs.filter(x=>ts(x.date)>=kick-8*DAY).length;out[side+'ExtraTime8d']=rs.filter(x=>ts(x.date)>=kick-8*DAY&&x.extraTime===true).length;
+ }
+ return out;
+}
 function soccerContextRows(data,rows,id,path){
  const events=new Map((data?.events||[]).map(e=>[String(e.id),e]));
  const leagueSlug=v=>typeof v?.slug==='string'?v.slug:null;
  return rows.map(r=>{const e=events.get(r.gameId),c=e?.competitions?.[0],opp=(c?.competitors||[]).find(x=>String(x.team?.id)!==id);
  const slugs=[leagueSlug(e?.league),leagueSlug(c?.league),...(Array.isArray(e?.leagues)?e.leagues.map(leagueSlug):[])].filter(Boolean),distinct=[...new Set(slugs)];
  const explicit=distinct.length===1&&soccerSlug.test(distinct[0])?'soccer/'+distinct[0]:null;
- const status=c?.status?.type||e?.status?.type||{},description=[status.name,status.detail,status.shortDetail,status.description].filter(Boolean).join(' '),extra=/extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test(description)||(c?.competitors||[]).some(x=>Number(x.shootoutScore)>0);return {...r,opponentId:opp?.team?.id?String(opp.team.id):null,sourcePath:explicit===path?explicit:null,regulationVerified:status.completed===true&&!extra&&Number.isInteger(r.scored)&&Number.isInteger(r.allowed)};
+ const status=c?.status?.type||e?.status?.type||{},description=[status.name,status.detail,status.shortDetail,status.description].filter(Boolean).join(' '),extra=/extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test(description)||(c?.competitors||[]).some(x=>Number(x.shootoutScore)>0);return {...r,opponentId:opp?.team?.id?String(opp.team.id):null,sourcePath:explicit===path?explicit:null,workloadPath:explicit,extraTime:extra,regulationVerified:status.completed===true&&!extra&&Number.isInteger(r.scored)&&Number.isInteger(r.allowed)};
  });
 }
 async function soccerFeed(path,id,fetcher){
@@ -61,15 +83,15 @@ async function load(sp,g,league,now=Date.now(),fetcher=fetch){
  if(sp!=='soccer')return singleCompetitionLoad(sp,g,league,now,fetcher);
  const path=route(sp,g,league),out=new Map(),ids=(g.competitors||[]).map(x=>String(x.team?.id||''));
  if(!path||ids.length!==2||ids.some(x=>!x)||new Set(ids).size!==2)return out;
- const paths=[...new Set([path,...soccerRoutes,...(cupRoutes[path.slice(7)]||[]).map(x=>'soccer/'+x)])],coverage=new Map(),jobs=ids.flatMap(id=>paths.map(p=>({id,p}))),rows=new Map(ids.map(id=>[id,[]]));
+ const paths=workloadRoutes(path.slice(7)),coverage=new Map(),jobs=ids.flatMap(id=>paths.map(p=>({id,p}))),rows=new Map(ids.map(id=>[id,[]]));
  for(let i=0;i<jobs.length;i+=4)await Promise.all(jobs.slice(i,i+4).map(async ({id,p})=>{const data=await soccerFeed(p,id,fetcher);if(!data)return;const normalized=normalize(data,id,g,now);if(!normalized.length)return;const sources=coverage.get(id)||new Set();sources.add(p);coverage.set(id,sources);rows.get(id).push(...soccerContextRows(data,normalized,id,p))}));
  for(const id of ids){const cleanRows=clean(rows.get(id),g,now);if(cleanRows.length)out.set(id,cleanRows)}
- out.coverage=coverage;return out;
+ out.coverage=coverage;out.workload=workload(g,out,now,path.slice(7));return out;
 }
 function crossCompetitionCandidate(g,records,now=Date.now()){
  const a=comparison('soccer',g,records,now);
  if(a.awaySample!==5||a.homeSample!==5||!records.coverage||![...records.coverage.values()].some(x=>x.size>=2))return null;
  return {awayGoals:(a.awayScored+a.homeAllowed)/2,homeGoals:(a.homeScored+a.awayAllowed)/2,awayRest:a.awayRest,homeRest:a.homeRest,method:'cross-competition last-five offense-defense baseline',shadow:true};
 }
-const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate,soccerContextRows,regulationEvent,recoverSoccerHistory};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
+const api={route,score,normalize,clean,comparison,load,crossCompetitionCandidate,soccerContextRows,regulationEvent,recoverSoccerHistory,workload,workloadRoutes,nationalPath};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupRecent=api;
 })(typeof window!=='undefined'?window:globalThis);
