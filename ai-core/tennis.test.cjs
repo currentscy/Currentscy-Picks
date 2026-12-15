@@ -79,3 +79,13 @@ test('fixed WTA sample challenger shrinks correlated evidence without mutating b
  assert.equal(C.rows([capture],[o,{...o,forecastId:'another',actualWinner:'b'}],later).length,0);
  assert.equal(C.rows([{...capture,competitionShadow:true}],[o],later).length,0);
 });
+
+test('cycle-local historical context reuse is exactly equivalent to uncached forecasts across cutoffs',()=>{
+ const data=[...rows(),{...rows()[0],id:'recent',stamp:now-1000},{...rows()[1],id:'recent',stamp:now+1000},{...rows()[3],id:'boundary',stamp:now-2*day}],cache=M.buildCache(data);
+ for(const [at,embargo,target] of [[now,0,t],[now+100,0,{...t,id:'tennis/wta:other',surface:'Clay'}],[now,2*day,t],[now+10,2*day,t],[now+1000,0,t],[now+1001,0,t],[now+1002,0,t],[now,0,t]]){
+  assert.deepEqual(M.build(target,data,at,null,embargo,cache),M.build(target,data,at,null,embargo));
+ }
+ assert.ok(cache.metrics.hits>=3);assert.ok(cache.metrics.misses>=3);
+ const other=rows().slice(0,4);assert.deepEqual(M.build(t,other,now,null,0,cache),M.build(t,other,now));
+ cache.clear();const old=cache.metrics.misses;assert.deepEqual(M.build(t,data,now,null,0,cache),M.build(t,data,now));assert.equal(cache.metrics.misses,old+1);
+});
