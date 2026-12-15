@@ -2,9 +2,11 @@
 (function(root){
 'use strict';
 const SERIES={'eng.1':['KXEPLGAME'],'esp.1':['KXLALIGA','KXLALIGAGAME'],'ger.1':['KXBUNDESLIGA','KXBUNDESLIGAGAME'],'ita.1':['KXSERIEA','KXSERIEAGAME'],'fra.1':['KXLIGUE1','KXLIGUE1GAME'],'uefa.champions':['KXUCLGAME','KXUCL','KXUEFAGAME'],'uefa.europa':['KXUEL','KXUELGAME'],'usa.1':['KXMLSGAME'],'mex.1':['KXLIGAMXGAME']};
+const legacySeries=Object.fromEntries(Object.entries(SERIES).map(([k,v])=>[k,[...v]]));
 function applyRegistry(snapshot){
  const R=root.CurrentscySoccerRegistry||(typeof require==='function'?require('./soccer-competition-registry.js'):null);
  if(!R?.validSnapshot(snapshot))return false;
+ for(const k of Object.keys(SERIES))delete SERIES[k];for(const [k,v] of Object.entries(legacySeries))SERIES[k]=[...v];
  const owners=new Map();for(const c of snapshot.competitions)for(const t of c.series){if(!R.winnerSeries(t))continue;const ids=owners.get(t)||new Set();ids.add(c.id);owners.set(t,ids)}
  for(const c of snapshot.competitions)SERIES[c.id]=[...new Set([...(SERIES[c.id]||[]).filter(t=>!owners.has(t)||owners.get(t).size===1&&owners.get(t).has(c.id)),...c.series.filter(t=>R.winnerSeries(t)&&owners.get(t)?.size===1)])];
  for(const [league,series] of Object.entries(SERIES))SERIES[league]=series.filter(t=>!owners.has(t)||owners.get(t).size===1&&owners.get(t).has(league));
@@ -23,6 +25,7 @@ function marketFor(g,league,events,observedAt){
  const s=sides(g),at=stamp(observedAt),kick=stamp(g?.date);if(!s||!finite(at)||!finite(kick)||at>=kick)return null;
  const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(kick));const part=k=>local.find(x=>x.type===k)?.value;const localDate=Date.UTC(+part('year'),+part('month')-1,+part('day'));const dates=[token(g.date),token(localDate)],series=SERIES[league]||[],matches=[];
  for(const e of events||[]){
+  const quoteAt=e.quoteObservedAt||observedAt,qt=stamp(quoteAt);if(!finite(qt)||qt>at||qt>=kick||at-qt>30*60000)continue;
   if(!series.includes(e.series_ticker)||!dates.some(d=>String(e.event_ticker).startsWith(e.series_ticker+'-'+d)))continue;
   const title=String(e.title||'').replace(/\s*[-–:]\s*(winner|match winner|game winner)$/i,'');
   const pair=title.split(/\s+(?:vs\.?|v\.?|at|@)\s+/i);
@@ -32,7 +35,7 @@ function marketFor(g,league,events,observedAt){
   for(const q of markets){
    const label=q.yes_sub_title||q.subtitle||'',side=/^(tie|draw)$/i.test(String(label).trim())?'draw':matchSide(label,s);
    const bid=price(q.yes_bid_dollars),ask=price(q.yes_ask_dollars),updated=stamp(q.updated_time);
-   if(!side||out[side]||typeof q.ticker!=='string'||!q.ticker.startsWith(e.event_ticker+'-')||tickers.has(q.ticker)||q.event_ticker!==e.event_ticker||!['active','open'].includes(q.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&(updated>at||updated>=kick))){valid=false;break}
+   if(!side||out[side]||typeof q.ticker!=='string'||!q.ticker.startsWith(e.event_ticker+'-')||tickers.has(q.ticker)||q.event_ticker!==e.event_ticker||!['active','open'].includes(q.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&(updated>qt||updated>=kick))){valid=false;break}
    // 90-minute market must not describe advancing or winning including extra time.
    const rules=String(q.rules_primary||'')+' '+String(q.rules_secondary||'');
    if(/including (?:extra time|penalt)|advance(?:s|ment)? to|qualif(?:y|ies) for/i.test(rules)){valid=false;break}
@@ -40,7 +43,7 @@ function marketFor(g,league,events,observedAt){
   }
   if(!valid||!['away','home','draw'].every(k=>out[k]))continue;
   const total=Object.values(out).reduce((n,x)=>n+x.mid,0);if(total<.85||total>1.15)continue;
-  matches.push({source:'Kalshi public event API',eventTicker:e.event_ticker,seriesTicker:e.series_ticker,league,observedAt,gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),quotes:out,normalized:Object.fromEntries(Object.entries(out).map(([k,x])=>[k,x.mid/total]))});
+  matches.push({source:'Kalshi public event API',eventTicker:e.event_ticker,seriesTicker:e.series_ticker,league,observedAt:quoteAt,gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),quotes:out,normalized:Object.fromEntries(Object.entries(out).map(([k,x])=>[k,x.mid/total]))});
  }
  return matches.length===1?matches[0]:null;
 }
