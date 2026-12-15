@@ -7,6 +7,35 @@ const pick=p=>K.reduce((a,b)=>p[b]>p[a]?b:a);
 const normalize=p=>{const sum=K.reduce((a,k)=>a+p[k],0);return Object.fromEntries(K.map(k=>[k,p[k]/sum]))};
 const mix=(a,b,w)=>Object.fromEntries(K.map(k=>[k,a[k]*(1-w)+b[k]*w]));
 function market(p,kick,at){const m=p.marketComparison,t=ts(m?.observedAt);if(!valid(m?.market)||!valid(m.model)||!finite(t)||t>=kick||t>at||at-t>30*60000||!m.eventTicker||!K.every(k=>Math.abs(m.model[k]-p.outcomeModel[k])<1e-6))return null;return m.market}
+// Derive score inputs only from an exact replay of the frozen pregame
+// context, optional hybrid mixture and optional draw adjustment.
+function scoreReplay(p,a,h,league,at,kick,actualA,actualH){
+ const C=typeof require==='function'?require('./soccer-context.js'):root.CurrentscySoccerContext,H=typeof require==='function'?require('./soccer-hybrid.js'):root.CurrentscySoccerHybrid,D=typeof require==='function'?require('./soccer-draw-risk.js'):root.CurrentscySoccerDrawRisk;
+ const x=p.soccerContextLearning,model=p.modelVersion,eq=(u,v)=>valid(u)&&valid(v)&&K.every(k=>Math.abs(u[k]-v[k])<1e-8);
+ if(!C||!H||!D||![C.VERSION,H.VERSION,D.MODEL].includes(model)||x?.adapter!==C.ADAPTER||x.league!==league||String(x.gameId)!==String(p.gameId)||x.awayId!==a||x.homeId!==h||ts(x.kickoff)!==kick||!finite(ts(x.capturedAt))||ts(x.capturedAt)>at||at>=kick)return null;
+ const override=x.activationId&&Object.hasOwn(C.weights,x.factor)&&[.95,.975,1.025,1.05].includes(x.multiplier)?{[x.factor]:C.weights[x.factor]*x.multiplier}:x.activationId?null:{};
+ if(!override)return null;const base=C.predict(x.input,override);if(!base)return null;
+ let q=Object.fromEntries(K.map(k=>[k,base[k]]));
+ if(model!==C.VERSION){
+  const t=p.soccerHybrid;
+  if(t){if(t.version!==H.VERSION||!eq(t.base,q)||!Array.isArray(t.parts)||new Set(t.parts.map(v=>v.name)).size!==t.parts.length||t.parts.some(v=>!Object.hasOwn(H.nominal,v.name)||!valid(v.p)||!finite(v.w)||v.w<=0||v.w>.12)||t.parts.reduce((s,v)=>s+v.w,0)>.250001)return null;
+   q=Object.fromEntries(K.map(k=>[k,q[k]+t.parts.reduce((s,v)=>s+v.w*(v.p[k]-q[k]),0)]));
+  }else if(model===H.VERSION)return null;
+ }
+ if(model===D.MODEL){
+  const d=p.soccerDrawRisk,observed=ts(d?.observedAt);
+  if(d?.version!==D.VERSION||!eq(d.baseline,q)||!finite(observed)||observed>at||observed<ts(x.capturedAt)||typeof d.active!=='boolean'||!finite(d.multiplier)||d.multiplier<1.05||d.multiplier>1.6||Math.abs(d.awayXg-base.awayXg)>1e-8||Math.abs(d.homeXg-base.homeXg)>1e-8||!finite(d.awayXg)||!finite(d.homeXg))return null;
+  const den=1+q.draw*(d.multiplier-1),adjusted=Object.fromEntries(K.map(k=>[k,q[k]*(k==='draw'?d.multiplier:1)/den]));if(!eq(adjusted,d.candidate))return null;if(d.active)q=adjusted;
+ }
+ if(!eq(q,p.outcomeModel)||![actualA,actualH].every(v=>Number.isInteger(v)&&v>=0))return null;
+ const reference=C.scoreDistribution(base.awayXg,base.homeXg,q,false),challenger=C.scoreDistribution(base.awayXg,base.homeXg,q,true);if(!reference||!challenger)return null;
+ const compact=z=>({prob:Object.fromEntries(K.map(k=>[k,z[k]])),modeA:z.modeAway,modeH:z.modeHome,representativeA:z.awayScore,representativeH:z.homeScore,actualProbability:z.cells.find(c=>c.a===actualA&&c.h===actualH)?.p||0});
+ return {reference:compact(reference),challenger:compact(challenger)};
+}
+function scoreComparison(rs){
+ const rows=rs.filter(r=>r.scoreReplay),n=rows.length,metrics=key=>({modeHits:rows.filter(r=>r.scoreReplay[key].modeA===r.actualA&&r.scoreReplay[key].modeH===r.actualH).length,representativeHits:rows.filter(r=>r.scoreReplay[key].representativeA===r.actualA&&r.scoreReplay[key].representativeH===r.actualH).length,goalMAE:n?rows.reduce((s,r)=>s+Math.abs(r.scoreReplay[key].modeA-r.actualA)+Math.abs(r.scoreReplay[key].modeH-r.actualH),0)/(2*n):null,scoreLogloss:n?rows.reduce((s,r)=>s-Math.log(Math.max(1e-12,r.scoreReplay[key].actualProbability)),0)/n:null});
+ return {n,publishedExactHits:rows.filter(r=>r.projectedA===r.actualA&&r.projectedH===r.actualH).length,reference:metrics('reference'),challenger:metrics('challenger'),productionChanged:false};
+}
 function rows(predictions,results,now=Date.now()){
  const by=new Map(),bad=new Set();for(const r of results||[]){const old=by.get(r.id);if(old&&(old.status!==r.status||old.actualOutcome!==r.actualOutcome||JSON.stringify(old.actual)!==JSON.stringify(r.actual)))bad.add(r.id);else if(!old)by.set(r.id,r)}
  const out=[],seen=new Set();
@@ -18,12 +47,13 @@ function rows(predictions,results,now=Date.now()){
   seen.add(group);
   const prob=valid(p.outcomeModel)?Object.fromEntries(K.map(k=>[k,p.outcomeModel[k]])):null,m=prob?market(p,kick,at):null;
   const cov=p.soccerEvidence?.coverage,ctx=p.soccerContextLearning?.coverage,t=p.soccerEvidence?.tactical,ta=ts(t?.observedAt),tacticalTrace=['soccer-tactical-interactions-v1','soccer-tactical-interactions-v2'].includes(t?.version)&&String(t.gameId)===String(p.gameId)&&t.awayId===a&&t.homeId===h&&ts(t.kickoff)===kick&&finite(ta)&&ta<=at&&ta<kick?t:null;
-  out.push({id:p.id,league:l,version:p.modelVersion,gameId:p.gameId,kick,at,settled,actual,chosen,prob,market:m,actualA:r.actual[a],actualH:r.actual[h],projectedA:p.projected?.[a],projectedH:p.projected?.[h],lineups:p.soccerEvidence?.lineupsReported===true,tactical:Array.isArray(cov?.available)?cov.available:[],crossDomestic:!!(ctx?.awayLeague&&ctx?.homeLeague),crossBridge:(ctx?.bridgeAway||0)>=6&&(ctx?.bridgeHome||0)>=6,trace:p.soccerContextLearning||null,tacticalTrace});
+  out.push({id:p.id,league:l,version:p.modelVersion,gameId:p.gameId,kick,at,settled,actual,chosen,prob,market:m,actualA:r.actual[a],actualH:r.actual[h],projectedA:p.projected?.[a],projectedH:p.projected?.[h],lineups:p.soccerEvidence?.lineupsReported===true,tactical:Array.isArray(cov?.available)?cov.available:[],crossDomestic:!!(ctx?.awayLeague&&ctx?.homeLeague),crossBridge:(ctx?.bridgeAway||0)>=6&&(ctx?.bridgeHome||0)>=6,trace:p.soccerContextLearning||null,tacticalTrace,scoreReplay:scoreReplay(p,a,h,l,at,kick,r.actual[a],r.actual[h])});
  }return out.sort((a,b)=>a.kick-b.kick||String(a.id).localeCompare(String(b.id)))
 }
 function candidates(r,context){
  if(!r.prob)return {};
  const p=r.prob,out={archived:p,draw120:normalize({...p,draw:p.draw*1.2}),draw150:normalize({...p,draw:p.draw*1.5}),draw180:normalize({...p,draw:p.draw*1.8}),shrink25:mix(p,{home:1/3,away:1/3,draw:1/3},.25)};
+ if(valid(r.scoreReplay?.challenger?.prob))out.sharedGoal10=r.scoreReplay.challenger.prob;
  if(r.market){out.market=r.market;out.market25=mix(p,r.market,.25);out.market50=mix(p,r.market,.5)}
  const Tactics=typeof require==='function'?require('./soccer-tactical-interactions.js'):root.CurrentscySoccerTactics;
  const conditional=Tactics?.conditionalProbability(r.tacticalTrace?.leagueConditional,p,r.league);if(valid(conditional))out.sameLeagueConditionalXg=conditional;
@@ -53,7 +83,7 @@ function compare(rs,context){const mapped=rs.map(r=>({...r,c:candidates(r,contex
 // both captured and played after the freeze. Never use the holdout to re-select a candidate.
 function prospective(rs,context,prior,now){
  const profiles={},keys=[...new Set(rs.map(r=>r.league+'|'+r.version))];
- const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest','core_elo25','core_elo50','core_elo75','core_elo100','core_poisson50','core_poisson100','core_hybrid','tactical50','tactical100','gameState','sameLeagueConditionalXg','coachLineupContinuity'];
+ const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest','core_elo25','core_elo50','core_elo75','core_elo100','core_poisson50','core_poisson100','core_hybrid','tactical50','tactical100','gameState','sameLeagueConditionalXg','coachLineupContinuity','sharedGoal10'];
  for(const key of keys){
   const all=rs.filter(r=>r.league+'|'+r.version===key),old=prior?.version===VERSION?prior.prospective?.[key]:null;
   const pairs=(a,name)=>a.map(r=>({...r,c:candidates(r,context)})).filter(r=>valid(r.c.archived)&&valid(r.c[name]));
@@ -94,10 +124,10 @@ function drawCalibration(rs){
 }
 function report(predictions,results,now=Date.now(),context=null,prior=null){
  const rs=rows(predictions,results,now),leagues={},versions={};
- for(const l of [...new Set(rs.map(r=>r.league))]){const a=rs.filter(r=>r.league===l);leagues[l]={...summary(a),comparisons:compare(a,context)}}
- for(const v of [...new Set(rs.map(r=>r.version))]){const a=rs.filter(r=>r.version===v);versions[v]={...summary(a),comparisons:compare(a,context)}}
+ for(const l of [...new Set(rs.map(r=>r.league))]){const a=rs.filter(r=>r.league===l);leagues[l]={...summary(a),comparisons:compare(a,context),scoreComparison:scoreComparison(a)}}
+ for(const v of [...new Set(rs.map(r=>r.version))]){const a=rs.filter(r=>r.version===v);versions[v]={...summary(a),comparisons:compare(a,context),scoreComparison:scoreComparison(a)}}
  // No historical tuning/holdout claims: these archived comparisons are exploratory.
- return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,prospective:prospective(rs,context,prior,now),overall:summary(rs),drawCalibration:{overall:drawReliability(rs),byVersion:Object.fromEntries(Object.keys(versions).map(v=>[v,drawCalibration(rs.filter(r=>r.version===v))])),byLeagueVersion:Object.fromEntries([...new Set(rs.map(r=>r.league+'|'+r.version))].map(k=>[k,drawCalibration(rs.filter(r=>r.league+'|'+r.version===k))]))},comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
+ return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,prospective:prospective(rs,context,prior,now),overall:summary(rs),scoreComparison:scoreComparison(rs),drawCalibration:{overall:drawReliability(rs),byVersion:Object.fromEntries(Object.keys(versions).map(v=>[v,drawCalibration(rs.filter(r=>r.version===v))])),byLeagueVersion:Object.fromEntries([...new Set(rs.map(r=>r.league+'|'+r.version))].map(k=>[k,drawCalibration(rs.filter(r=>r.league+'|'+r.version===k))]))},comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
 }
-const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,prospective,drawReliability,drawCalibration,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
+const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,scoreReplay,scoreComparison,prospective,drawReliability,drawCalibration,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
 })(typeof window!=='undefined'?window:globalThis);
