@@ -35,3 +35,15 @@ test('explicit NBA three-point descriptions and source shot values take preceden
  assert.equal(S.shot({...p,scoringPlay:true,text:'Player makes jump shot',scoreValue:3}).value,3);
  assert.equal(S.shot({...p,shotValue:2}),null);
 });
+
+test('NBA ambiguous misses reconcile only in aggregate and explicit excess heaves are isolated',()=>{
+ const mk=(value,zone,made=false,missedHeave=false)=>({value,zone,made,missedHeave});
+ const rows=[mk(2,'rim',true),mk(3,'three',true),mk(2,'mid'),mk(null,'unknown'),mk(null,'unknown'),mk(null,'unknown',false,true)];
+ const v=S.reconcile(rows,[2,5],[1,2],'nba');
+ assert.ok(v);assert.equal(v.aggregateOnlyThreeAttempts,1);assert.equal(v.excludedExplicitMissedHeaves,1);assert.equal(v.zones.three.attempts,2);assert.equal(v.zones.unknown.attempts,1);
+ assert.equal(S.reconcile(rows,[2,5],[1,2],'ncaab'),null);
+ assert.equal(S.reconcile(rows,[2,4],[1,2],'nba'),null);
+ assert.equal(S.reconcile(rows,[2,5],[2,2],'nba'),null);
+ assert.equal(S.shot({shootingPlay:true,scoringPlay:false,scoreValue:3,text:'Player misses 26-foot jumper'}).value,3);
+ assert.equal(S.shot({shootingPlay:true,scoringPlay:false,scoreValue:0,text:'Player misses 25-foot running jump shot'}).zone,'unknown');
+});
