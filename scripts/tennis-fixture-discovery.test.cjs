@@ -54,7 +54,7 @@ test('compact comparison shows recovered results and does not invent missing sta
 });
 
 test('winner quote capture accepts only two active exact full-name pregame contracts',()=>{
- const names=['Alpha Player','Beta Player'],e={...event,title:'Alpha vs Beta',markets:names.map((name,i)=>({event_ticker:ticker,ticker:ticker+'-'+i,yes_sub_title:name,status:'active',yes_bid_dollars:i?.38:.58,yes_ask_dollars:i?.42:.62}))};
+ const names=['Alpha Player','Beta Player'],e={...event,title:'Alpha Player vs Beta Player',markets:names.map((name,i)=>({event_ticker:ticker,ticker:ticker+'-'+i,yes_sub_title:name,status:'active',yes_bid_dollars:i?.38:.58,yes_ask_dollars:i?.42:.62}))};
  const start=now+3600000,q=D.normalize({events:[e],milestones:[m]},series,now)[0].winnerMarket;
  assert.equal(q.quotes.length,2);assert.equal(q.quotes[0].mid,.6);assert.equal(q.observedAt,new Date(now).toISOString());
  assert.equal(D.winnerMarket(e,names,start,start),null);
