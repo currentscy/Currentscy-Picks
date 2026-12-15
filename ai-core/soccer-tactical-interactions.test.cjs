@@ -18,3 +18,19 @@ test('tactical and player profiles reject duplicates, conflicting events and fut
  assert.equal(T.profile([...rows,conflict],{coach:{id:'c'}},kick,cut).n,2);
  assert.equal(T.playerProfiles([{...rows[0],players:[player,{...player,shots:9}]},...rows.slice(1)],cut).p,undefined);
 });
+
+test('same-league conditional comparison uses disjoint opponent cohorts and preserves neutral missing evidence',()=>{
+ const cut=Date.parse(kick),current={coach:{id:'c'},formation:'4-3-3'},opp={formation:'4-4-2'};
+ const rows=Array.from({length:6},(_,i)=>row(i+1,'c','4-3-3',i<3?'4-4-2':'3-5-2'));
+ const a=T.conditionalSide(rows,current,opp,cut);
+ assert.equal(a.condition,'formation:4-4-2');assert.equal(a.matched.n,3);assert.equal(a.other.n,3);assert.equal(a.matched.for,2);assert.equal(a.other.for,5);
+ assert.equal(T.conditionalSide(rows.slice(0,5),current,opp,cut),null);
+ assert.equal(T.conditionalSide([...rows.slice(0,5),rows[0]],current,opp,cut),null);
+ const h={...a,matched:{n:3,for:4,against:1},other:{n:3,for:1,against:1}},trace={version:'same-league-conditional-xg-v1',league:'eng.2',away:a,home:h},base={away:.4,home:.35,draw:.25},q=T.conditionalProbability(trace,base,'eng.2');
+ assert.ok(q.home>base.home);assert.ok(q.away<base.away);assert.ok(Math.abs(q.home+q.away+q.draw-1)<1e-9);
+ assert.equal(T.conditionalProbability(trace,base,'eng.1'),null);
+ assert.equal(T.conditionalProbability({...trace,away:null},base,'eng.2'),null);
+ assert.deepEqual(base,{away:.4,home:.35,draw:.25});
+ const R=require('./soccer-accuracy-recovery.js');
+ assert.deepEqual(R.candidates({league:'eng.2',prob:base,tacticalTrace:{leagueConditional:trace}},null).sameLeagueConditionalXg,q);
+});
