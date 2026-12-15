@@ -227,6 +227,12 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
   latest=ours if not latest_time(theirs) or (latest_time(ours) and latest_time(ours)>=latest_time(theirs)) else theirs
   return (json.dumps({**latest,'checks':checks},separators=(',',':'))+'\n').encode(),'merged-calendar-coverage'
  if relative.startswith(('daily-player-picks/nba/predictions/','weekly-player-picks/nfl/predictions/')):return remote,'existing-nba-daily-player-capture'
+ if relative.startswith(('daily-player-picks/nba/quotes/','weekly-player-picks/nfl/quotes/')) and isinstance(theirs,dict) and isinstance(ours,dict):
+  if theirs.get('capturedAt')!=ours.get('capturedAt'):return remote,'league-quote-capture-mismatch'
+  rows={x['key']:x for x in theirs.get('legs',[]) if isinstance(x,dict) and x.get('key')}
+  for x in ours.get('legs',[]):
+   if isinstance(x,dict) and x.get('key') and x['key'] not in rows:rows[x['key']]=x
+  return (json.dumps({**theirs,'generatedAt':max(theirs.get('generatedAt',''),ours.get('generatedAt','')),'legs':list(rows.values())},separators=(',',':'))+'\n').encode(),'merged-league-pregame-quotes'
  if relative.startswith(('daily-player-picks/nba/results/','weekly-player-picks/nfl/results/')) and isinstance(theirs,dict) and isinstance(ours,dict):
   if theirs.get('day')!=ours.get('day') or theirs.get('week')!=ours.get('week') or theirs.get('capturedAt')!=ours.get('capturedAt'):return remote,'daily-player-capture-mismatch'
   def resolved_daily(x):
