@@ -20,6 +20,7 @@ test('saved winner settlement requires exact archive identity, preserves origina
 test('market archive preserves original quotes, rejects mismatched fixtures, and grades model and market on common results',()=>{
  const K=require('./tennis-market.js'),stamp=now+3600000,t={id:'tennis/atp:42',stamp,ids:['a','b'],names:['Alpha Player','Beta Player']},p={matchId:t.id,forecastId:t.id+'|v1',target:t,asOf:new Date(now-2000).toISOString(),winner:0};
  const id='KXATPMATCH-TEST',f={id,tour:'ATP',start:new Date(stamp).toISOString(),playerNames:t.names.slice().reverse(),winnerMarket:{source:'Kalshi public markets',eventTicker:id,observedAt:new Date(now-1000).toISOString(),quotes:[{ticker:id+'-B',name:'Beta Player',bid:.58,ask:.62},{ticker:id+'-A',name:'Alpha Player',bid:.38,ask:.42}]}},d={observedAt:new Date(now).toISOString(),matches:[f]};
+ const verified=K.marketsForFixtures([t],d,now);assert.equal(verified[t.id].quotes.away.mid,.4);assert.equal(K.marketsForFixtures([t,{...t,id:'tennis/atp:43'}],d,now)[t.id],undefined);
  const initial=K.report(null,[p],d,[],[],now),q=K.lookup(p,initial.rows);assert.equal(q.quotes[0].mid,.4);assert.equal(q.favorite,1);assert.equal(q.quoteTiming,'later-pregame');assert.equal(initial.added,1);
  const later={...d,matches:[{...f,winnerMarket:{...f.winnerMarket,quotes:[{...f.winnerMarket.quotes[0],bid:.48,ask:.52},{...f.winnerMarket.quotes[1],bid:.48,ask:.52}]}}]};
  assert.deepEqual(K.report(initial,[p],later,[],[],now).rows,initial.rows);
