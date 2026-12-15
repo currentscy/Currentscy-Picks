@@ -12,7 +12,7 @@ function rows(predictions,results,now=Date.now()){
  const out=[],seen=new Set();
  for(const p of [...(predictions||[])].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||String(a.id).localeCompare(String(b.id)))){
   const r=by.get(p.id),l=p.scope?.split(':')[1],kick=ts(p.kickoff),at=ts(p.capturedAt),settled=ts(r?.observedAt),a=p.sides?.find(s=>s.side==='away')?.id,h=p.sides?.find(s=>s.side==='home')?.id,group=l+'|'+p.gameId+'|'+kick;
-  if(p.kind!=='matchup'||!/^soccer:[a-z0-9]+(?:\.[a-z0-9]+)+$/.test(p.scope||'')||!p.id||!p.gameId||!a||!h||a===h||!finite(at)||!finite(kick)||at>=kick||!finite(settled)||settled<kick||settled>now||!r||bad.has(p.id)||seen.has(group)||r.regulationVerified!==true||!['hit','miss'].includes(r.status)||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/soccer/'+l+'/')||![r.actual?.[a],r.actual?.[h]].every(v=>Number.isInteger(v)&&v>=0))continue;
+  if(p.kind!=='matchup'||!/^soccer:[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(p.scope||'')||!p.id||!p.gameId||!a||!h||a===h||!finite(at)||!finite(kick)||at>=kick||!finite(settled)||settled<kick||settled>now||!r||bad.has(p.id)||seen.has(group)||r.regulationVerified!==true||!['hit','miss'].includes(r.status)||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/soccer/'+l+'/')||![r.actual?.[a],r.actual?.[h]].every(v=>Number.isInteger(v)&&v>=0))continue;
   const actual=r.actual[a]===r.actual[h]?'draw':r.actual[a]>r.actual[h]?'away':'home',chosen=p.winnerId==='draw'?'draw':p.winnerId===a?'away':p.winnerId===h?'home':null;
   if(!chosen||r.actualOutcome!==(actual==='draw'?'draw':actual==='away'?a:h)||(chosen===actual)!==(r.status==='hit'))continue;
   seen.add(group);
@@ -25,6 +25,8 @@ function candidates(r,context){
  if(!r.prob)return {};
  const p=r.prob,out={archived:p,draw120:normalize({...p,draw:p.draw*1.2}),draw150:normalize({...p,draw:p.draw*1.5}),draw180:normalize({...p,draw:p.draw*1.8}),shrink25:mix(p,{home:1/3,away:1/3,draw:1/3},.25)};
  if(r.market){out.market=r.market;out.market25=mix(p,r.market,.25);out.market50=mix(p,r.market,.5)}
+ const Tactics=typeof require==='function'?require('./soccer-tactical-interactions.js'):root.CurrentscySoccerTactics;
+ const conditional=Tactics?.conditionalProbability(r.tacticalTrace?.leagueConditional,p,r.league);if(valid(conditional))out.sameLeagueConditionalXg=conditional;
  // Replay only exact-version trace verified against the archived probabilities.
  const x=r.trace,b=x&&context&&x.adapter===context.ADAPTER&&r.version===context.VERSION&&!x.activationId?context.predict(x.input):null;
  if(b&&K.every(k=>Math.abs(b[k]-p[k])<1e-9)){
@@ -50,7 +52,7 @@ function compare(rs,context){const mapped=rs.map(r=>({...r,c:candidates(r,contex
 // both captured and played after the freeze. Never use the holdout to re-select a candidate.
 function prospective(rs,context,prior,now){
  const profiles={},keys=[...new Set(rs.map(r=>r.league+'|'+r.version))];
- const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest','core_elo25','core_elo50','core_elo75','core_elo100','core_poisson50','core_poisson100','core_hybrid','tactical50','tactical100','gameState'];
+ const approved=['draw120','draw150','draw180','shrink25','market25','market50','omit_defense','omit_venue','omit_leagueStrength','omit_domesticForm','omit_tournamentForm','omit_rest','core_elo25','core_elo50','core_elo75','core_elo100','core_poisson50','core_poisson100','core_hybrid','tactical50','tactical100','gameState','sameLeagueConditionalXg'];
  for(const key of keys){
   const all=rs.filter(r=>r.league+'|'+r.version===key),old=prior?.version===VERSION?prior.prospective?.[key]:null;
   const pairs=(a,name)=>a.map(r=>({...r,c:candidates(r,context)})).filter(r=>valid(r.c.archived)&&valid(r.c[name]));
