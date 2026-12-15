@@ -62,7 +62,7 @@ function historical(summary,g,teamId,observedAt,kickoff){
  const other=side==='away'?'home':'away',groups=summary.boxscore?.teams||[],team=groups.find(x=>String(x.team?.id)===String(s[side].id)),opp=groups.find(x=>String(x.team?.id)===String(s[other].id));if(!team||!opp)return null;
  return {gameId:String(g.id),date:g.date,stats:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(team,v)])),against:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(opp,v)]))};
 }
-function aggregate(rows){const clean=[...new Map(rows.filter(Boolean).map(x=>[x.gameId,x])).values()];const out={};for(const key of Object.keys(METRICS)){const r=clean.filter(x=>finite(x.stats[key])&&finite(x.against[key]));if(r.length>=3)out[key]={for:r.reduce((n,x)=>n+x.stats[key],0)/r.length,against:r.reduce((n,x)=>n+x.against[key],0)/r.length,n:r.length}}return out}
+function aggregate(rows){const by=new Map(),bad=new Set();for(const x of rows||[]){if(!x?.gameId||!x.stats||!x.against)continue;const id=String(x.gameId),old=by.get(id);if(old&&JSON.stringify([old.date,old.stats,old.against])!==JSON.stringify([x.date,x.stats,x.against]))bad.add(id);else if(!old)by.set(id,x)}const clean=[...by].filter(([id])=>!bad.has(id)).map(([,x])=>x);const out={};for(const key of Object.keys(METRICS)){const r=clean.filter(x=>finite(x.stats[key])&&finite(x.against[key]));if(r.length>=3)out[key]={for:r.reduce((n,x)=>n+x.stats[key],0)/r.length,against:r.reduce((n,x)=>n+x.against[key],0)/r.length,n:r.length}}return out}
 function compare(p,ev){
  const m=p?.soccerIntelligence,q=ev?.market?.normalized;if(!m||!q)return null;
  const model={away:m.awayWin,home:m.homeWin,draw:m.draw};if(!Object.values(model).every(finite)||!['away','home','draw'].every(k=>finite(q[k])))return null;
