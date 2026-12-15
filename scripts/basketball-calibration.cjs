@@ -23,7 +23,7 @@ function evaluate(policy,rows){
  const train=all.slice(0,60),cut=Math.max(...train.map(r=>ts(r.observedAt))),hold=all.slice(60).filter(r=>ts(r.capturedAt)>cut);
  const rate=(train.reduce((n,r)=>n+r.candidate,0)+5)/(train.length+10),counts={};
  for(const r of train){const k=bucket(policy,r.edge),v=counts[k]||{n:0,hits:0};v.n++;v.hits+=r.candidate;counts[k]=v}
- const estimates=Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,{...v,probability:(v.hits+10*rate)/(v.n+10)}]));
+ const estimates=Object.fromEntries(Object.entries(counts).map(([k,v])=>[k,{...v,probability:thresholds[policy]===null?rate:(v.hits+10*rate)/(v.n+10)}]));
  const summary={...base,training:train.length,holdout:hold.length,excludedOverlapping:all.length-train.length-hold.length,trainingResultsThrough:new Date(cut).toISOString(),trainingBaseRate:rate,estimates};
  if(hold.length<30)return {...summary,state:'insufficient_independent_holdout'};
  const calibrated=metrics(hold,r=>estimates[bucket(policy,r.edge)]?.probability??rate),constant=metrics(hold,()=>rate),neutral=metrics(hold,()=>.5);
