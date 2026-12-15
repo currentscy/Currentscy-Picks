@@ -110,18 +110,16 @@ function globalGamesPage(){
  shown.forEach((e,i)=>{if(isCompletedGame(e.game)){if(pacificDay(e.date)===day&&!/cancel|postpon|abandon|suspend/i.test(e.game.status))completed.push(card(e,i))}else if(visibleSoccerFixture(e))upcoming.push(card(e,i))});
  const tabs=['All Games','Top Winners','Top Upsets'];
  const status=!b||b.pending&&!shown.length?'Loading all league schedules…':b.coverage+'/'+soccerLeagues.length+' full league schedules'+(b.limited?.length?' · '+b.limited.length+' limited to today':'')+' · '+upcoming.length+' upcoming or in progress';
- return '<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' '+esc(sp.name)+'</strong></section>'+chooser()+'<div class="tabs">'+tabs.map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+esc(t==='Top Winners'?'Top 5 Winners':t==='Top Upsets'?'Top 5 Upsets':t)+'</button>').join('')+'</div><h2 class="section-title">Soccer · All Games</h2><p class="subtitle" id="status">Next 14 days · Pacific time · '+esc(status)+'</p>'+(b?.failed.length?'<p class="note">Incomplete coverage: '+esc(b.failed.map(label).join(', '))+'. Previously loaded fixtures may be shown. <button type="button" data-global-soccer-retry>Retry</button></p>':'')+(completed.length?'<details class="prediction-disclosure"><summary>Completed games · '+completed.length+' today</summary>'+completed.join('')+'</details>':'')+(upcoming.length?upcoming.join(''):'<section class="panel">'+esc(!b||b.pending?'Loading matchups…':b.failed.length?'No matchups available from the loaded schedules.':'No upcoming or in-progress games found.')+'</section>');
+ return '<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' '+esc(sp.name)+'</strong></section>'+chooser()+'<div class="tabs">'+tabs.map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+esc(t==='Top Winners'?'Top 5 Winners':t==='Top Upsets'?'Top 5 Upsets':t)+'</button>').join('')+'</div><h2 class="section-title">Soccer · All Games</h2><p class="subtitle" id="status">Major leagues: next 7 days · Smaller leagues: next 48 hours · Pacific time · '+esc(status)+'</p>'+(b?.failed.length?'<p class="note">Incomplete coverage: '+esc(b.failed.map(label).join(', '))+'. Previously loaded fixtures may be shown. <button type="button" data-global-soccer-retry>Retry</button></p>':'')+(completed.length?'<details class="prediction-disclosure"><summary>Completed games · '+completed.length+' today</summary>'+completed.join('')+'</details>':'')+(upcoming.length?upcoming.join(''):'<section class="panel">'+esc(!b||b.pending?'Loading matchups…':b.failed.length?'No matchups available from the loaded schedules.':'No upcoming or in-progress games found.')+'</section>');
 }
 
 // Selector visibility is based on observed fixtures, not the competition registry.
 function visibleSoccerFixture(e,now=Date.now()){
- const g=e?.game,t=Date.parse(e?.date||g?.date),start=window.CurrentscyWeeklyPicks.pacificDate(now),day=window.CurrentscyWeeklyPicks.pacificDate(t);
- if(!g||!Number.isFinite(t)||!Number.isFinite(start)||!Number.isFinite(day)||day<start||day>=start+14*86400000||isCompletedGame(g)||/cancel|postpon|abandon|suspend|forfeit|walkover/i.test(g.status||''))return false;
- return t>=now||g.statusState==='in'||/in progress|half.?time|live|extra time|penalt/i.test(g.status||'');
+ return window.CurrentscySoccerRegistry?.visibleFixture(e,now)===true;
 }
 function visibleSoccerLeagues(now=Date.now()){
  const rows=globalGames.day===pacificDay(now)?globalGames.rows:[];
- const active=new Set(rows.filter(e=>visibleSoccerFixture(e,now)).map(e=>e.league));
+ const active=new Set(window.CurrentscySoccerRegistry?.visibleLeagueIds(rows,now)||[]);
  return soccerLeagues.filter(([id])=>active.has(id)).sort((a,b)=>a[1].localeCompare(b[1]));
 }
 function filterSoccerPicker(picker){
