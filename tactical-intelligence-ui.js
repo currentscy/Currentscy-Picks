@@ -56,7 +56,7 @@ function basketballShooting(p,g){
   }).join('');
   return '<h3>'+esc(t.name)+' · '+esc(v.games)+' verified games</h3>'+rows;
  }).join('');
- return html?'<details class="prediction-fold"><summary>Shot profile & opponent shooting efficiency</summary>'+html+'<p class="muted">ESPN play-by-play reconciled to box-score field goals. Distance uses explicit shot text or stated layup/dunk/tip-in type; three-pointers use shot value. No inferred coordinates or individual defensive assignments. FG percentages require 15 attempts. No production score adjustment.</p></details>':'';
+ return html?'<details class="prediction-fold"><summary>Shot profile & opponent shooting efficiency</summary>'+html+'<p class="muted">ESPN play-by-play reconciled to box-score field goals. Distance uses explicit shot text or stated layup/dunk/tip-in type. Unlabeled three-point totals are reconciled only in aggregate; explicit missed heaves are omitted only when required by exact ESPN box totals. No inferred coordinates or individual defensive assignments. FG percentages require 15 attempts. No production score adjustment.</p></details>':'';
 }
 function basketballCoaching(p,g){
  const d=p.basketballCoaching,at=ts(d?.observedAt),capture=ts(p.capturedAt);
