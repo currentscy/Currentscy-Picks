@@ -30,11 +30,49 @@ function scoreReplay(p,a,h,league,at,kick,actualA,actualH){
  if(!eq(q,p.outcomeModel)||![actualA,actualH].every(v=>Number.isInteger(v)&&v>=0))return null;
  const reference=C.scoreDistribution(base.awayXg,base.homeXg,q,false),challenger=C.scoreDistribution(base.awayXg,base.homeXg,q,true);if(!reference||!challenger)return null;
  const compact=z=>({prob:Object.fromEntries(K.map(k=>[k,z[k]])),modeA:z.modeAway,modeH:z.modeHome,representativeA:z.awayScore,representativeH:z.homeScore,actualProbability:z.cells.find(c=>c.a===actualA&&c.h===actualH)?.p||0});
- return {reference:compact(reference),challenger:compact(challenger)};
+ return {reference:compact(reference),challenger:compact(challenger),independent:Object.fromEntries(K.map(k=>[k,base[k]]))};
 }
 function scoreComparison(rs){
  const rows=rs.filter(r=>r.scoreReplay),n=rows.length,metrics=key=>({modeHits:rows.filter(r=>r.scoreReplay[key].modeA===r.actualA&&r.scoreReplay[key].modeH===r.actualH).length,representativeHits:rows.filter(r=>r.scoreReplay[key].representativeA===r.actualA&&r.scoreReplay[key].representativeH===r.actualH).length,goalMAE:n?rows.reduce((s,r)=>s+Math.abs(r.scoreReplay[key].modeA-r.actualA)+Math.abs(r.scoreReplay[key].modeH-r.actualH),0)/(2*n):null,scoreLogloss:n?rows.reduce((s,r)=>s-Math.log(Math.max(1e-12,r.scoreReplay[key].actualProbability)),0)/n:null});
  return {n,publishedExactHits:rows.filter(r=>r.projectedA===r.actualA&&r.projectedH===r.actualH).length,reference:metrics('reference'),challenger:metrics('challenger'),productionChanged:false};
+}
+// Strict four-way comparison: the independent context replay contains no
+// Kalshi blend, and the tactical arm uses only the fixed pregame tactical
+// challenger. No substitutions for missing tactical or market evidence.
+function strictMarket(p,m){
+ const q=p.marketComparison?.quotes,event=p.marketComparison?.eventTicker;
+ if(!valid(m)||!q||typeof event!=='string'||!K.every(k=>{const x=q[k];return x&&typeof x.ticker==='string'&&x.ticker.startsWith(event+'-')&&[x.bid,x.ask,x.mid].every(v=>finite(v)&&v>=0&&v<=1)&&x.ask>=x.bid&&x.ask-x.bid<=.12&&Math.abs(x.mid-(x.bid+x.ask)/2)<1e-8})||new Set(K.map(k=>q[k].ticker)).size!==3)return null;
+ const sum=K.reduce((n,k)=>n+q[k].mid,0);return sum>=.85&&sum<=1.15&&K.every(k=>Math.abs(m[k]-q[k].mid/sum)<1e-8)?m:null;
+}
+function independentFour(rs,prior,now){
+ const T=typeof require==='function'?require('./soccer-tactical-interactions.js'):root.CurrentscySoccerTactics;
+ const groups={},names=['independent','market','hybrid','tactical'],policy='soccer-independent-four-v1';
+ for(const r of rs){
+  const key=r.league+'|'+r.version,g=groups[key]??={league:r.league,modelVersion:r.version,settled:0,independentAvailable:0,marketAvailable:0,tacticalAvailable:0,rows:[]};g.settled++;
+  const independent=r.scoreReplay?.independent,m=r.strictMarket,t=T?.conditionalProbability(r.tacticalTrace?.leagueConditional,independent,r.league);
+  g.independentAvailable+=Number(valid(independent));g.marketAvailable+=Number(valid(m));g.tacticalAvailable+=Number(valid(t));
+  if([independent,m,t].every(valid))g.rows.push({...r,arms:{independent,market:m,hybrid:mix(independent,m,.5),tactical:t}});
+ }
+ const evaluate=rows=>Object.fromEntries(names.map(k=>[k,metrics(rows,r=>r.arms[k])]));
+ const sorted=rows=>[...rows].sort((a,b)=>a.settled-b.settled||a.id.localeCompare(b.id));
+ for(const [key,g] of Object.entries(groups)){
+  const rows=sorted(g.rows),old=prior?.version===policy?prior.groups?.[key]?.validation:null,baseline='independent';
+  g.paired=evaluate(rows);g.commonN=rows.length;
+  const better=(m,k,threshold)=>m[k].n>=1&&m[k].accuracy>=m[baseline].accuracy&&m[k].drawHits>=m[baseline].drawHits&&m[k].brier<=m[baseline].brier*(1-threshold)&&m[k].logloss<=m[baseline].logloss;
+  let v={state:'collecting',trainN:Math.min(rows.length,100),holdoutN:0,promotion:false};
+  if(old?.candidate&&names.slice(1).includes(old.candidate)&&Array.isArray(old.trainingIds)&&old.trainingIds.length===100&&new Set(old.trainingIds).size===100&&finite(ts(old.frozenAt))&&ts(old.frozenAt)<=now){
+   const train=rows.filter(r=>old.trainingIds.includes(r.id)&&r.settled<=ts(old.frozenAt)),tm=evaluate(train);
+   const hold=rows.filter(r=>r.at>ts(old.frozenAt)&&r.kick>ts(old.frozenAt)&&!old.trainingIds.includes(r.id));
+   const pinned=Array.isArray(old.holdoutIds)&&old.holdoutIds.length===50,chosen=pinned?hold.filter(r=>old.holdoutIds.includes(r.id)):hold.slice(0,50),hm=evaluate(chosen);
+   if(train.length!==100||!better(tm,old.candidate,.03)||pinned&&chosen.length!==50)v={...old,state:'invalid-cohort',promotion:false};
+   else v={...old,holdoutIds:chosen.map(r=>r.id),holdoutN:chosen.length,holdout:hm,state:chosen.length<50?'awaiting-holdout':hm.independent.draws>=5&&better(hm,old.candidate,.05)?'eligible-for-review':'holdout-failed',promotion:false};
+  }else if(rows.length>=100){
+   const train=rows.slice(0,100),tm=evaluate(train),candidate=names.slice(1).filter(k=>tm.independent.draws>=5&&better(tm,k,.03)).sort((a,b)=>tm[a].brier-tm[b].brier||a.localeCompare(b))[0];
+   v=candidate?{state:'awaiting-holdout',candidate,trainN:100,trainingIds:train.map(r=>r.id),training:tm,frozenAt:new Date(now).toISOString(),holdoutIds:[],holdoutN:0,promotion:false}:{...v,state:'no-qualified-candidate'};
+  }
+  g.validation=v;delete g.rows;
+ }
+ return {version:policy,groups,productionChanged:false,automaticPromotion:false,additionalProviderRequests:0};
 }
 function rows(predictions,results,now=Date.now()){
  const by=new Map(),bad=new Set();for(const r of results||[]){const old=by.get(r.id);if(old&&(old.status!==r.status||old.actualOutcome!==r.actualOutcome||JSON.stringify(old.actual)!==JSON.stringify(r.actual)))bad.add(r.id);else if(!old)by.set(r.id,r)}
@@ -47,7 +85,7 @@ function rows(predictions,results,now=Date.now()){
   seen.add(group);
   const prob=valid(p.outcomeModel)?Object.fromEntries(K.map(k=>[k,p.outcomeModel[k]])):null,m=prob?market(p,kick,at):null;
   const cov=p.soccerEvidence?.coverage,ctx=p.soccerContextLearning?.coverage,t=p.soccerEvidence?.tactical,ta=ts(t?.observedAt),tacticalTrace=['soccer-tactical-interactions-v1','soccer-tactical-interactions-v2'].includes(t?.version)&&String(t.gameId)===String(p.gameId)&&t.awayId===a&&t.homeId===h&&ts(t.kickoff)===kick&&finite(ta)&&ta<=at&&ta<kick?t:null;
-  out.push({id:p.id,league:l,version:p.modelVersion,gameId:p.gameId,kick,at,settled,actual,chosen,prob,market:m,actualA:r.actual[a],actualH:r.actual[h],projectedA:p.projected?.[a],projectedH:p.projected?.[h],lineups:p.soccerEvidence?.lineupsReported===true,tactical:Array.isArray(cov?.available)?cov.available:[],crossDomestic:!!(ctx?.awayLeague&&ctx?.homeLeague),crossBridge:(ctx?.bridgeAway||0)>=6&&(ctx?.bridgeHome||0)>=6,trace:p.soccerContextLearning||null,tacticalTrace,scoreReplay:scoreReplay(p,a,h,l,at,kick,r.actual[a],r.actual[h])});
+  out.push({id:p.id,league:l,version:p.modelVersion,gameId:p.gameId,kick,at,settled,actual,chosen,prob,market:m,strictMarket:strictMarket(p,m),actualA:r.actual[a],actualH:r.actual[h],projectedA:p.projected?.[a],projectedH:p.projected?.[h],lineups:p.soccerEvidence?.lineupsReported===true,tactical:Array.isArray(cov?.available)?cov.available:[],crossDomestic:!!(ctx?.awayLeague&&ctx?.homeLeague),crossBridge:(ctx?.bridgeAway||0)>=6&&(ctx?.bridgeHome||0)>=6,trace:p.soccerContextLearning||null,tacticalTrace,scoreReplay:scoreReplay(p,a,h,l,at,kick,r.actual[a],r.actual[h])});
  }return out.sort((a,b)=>a.kick-b.kick||String(a.id).localeCompare(String(b.id)))
 }
 function candidates(r,context){
@@ -127,7 +165,7 @@ function report(predictions,results,now=Date.now(),context=null,prior=null){
  for(const l of [...new Set(rs.map(r=>r.league))]){const a=rs.filter(r=>r.league===l);leagues[l]={...summary(a),comparisons:compare(a,context),scoreComparison:scoreComparison(a)}}
  for(const v of [...new Set(rs.map(r=>r.version))]){const a=rs.filter(r=>r.version===v);versions[v]={...summary(a),comparisons:compare(a,context),scoreComparison:scoreComparison(a)}}
  // No historical tuning/holdout claims: these archived comparisons are exploratory.
- return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,prospective:prospective(rs,context,prior,now),overall:summary(rs),scoreComparison:scoreComparison(rs),drawCalibration:{overall:drawReliability(rs),byVersion:Object.fromEntries(Object.keys(versions).map(v=>[v,drawCalibration(rs.filter(r=>r.version===v))])),byLeagueVersion:Object.fromEntries([...new Set(rs.map(r=>r.league+'|'+r.version))].map(k=>[k,drawCalibration(rs.filter(r=>r.league+'|'+r.version===k))]))},comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
+ return {schemaVersion:1,version:VERSION,generatedAt:new Date(now).toISOString(),productionChanged:false,automaticPromotion:false,prospective:prospective(rs,context,prior,now),overall:summary(rs),independentFour:independentFour(rs,prior?.independentFour,now),scoreComparison:scoreComparison(rs),drawCalibration:{overall:drawReliability(rs),byVersion:Object.fromEntries(Object.keys(versions).map(v=>[v,drawCalibration(rs.filter(r=>r.version===v))])),byLeagueVersion:Object.fromEntries([...new Set(rs.map(r=>r.league+'|'+r.version))].map(k=>[k,drawCalibration(rs.filter(r=>r.league+'|'+r.version===k))]))},comparisons:compare(rs,context),leagues,versions,limitations:'Exploratory matched archived comparisons; no causal attribution or independent prospective validation. Missing market/tactical evidence not imputed.'}
 }
-const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,scoreReplay,scoreComparison,prospective,drawReliability,drawCalibration,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
+const api={VERSION,valid,pick,rows,candidates,metrics,summary,compare,scoreReplay,scoreComparison,strictMarket,independentFour,prospective,drawReliability,drawCalibration,report};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRecovery=api;
 })(typeof window!=='undefined'?window:globalThis);
