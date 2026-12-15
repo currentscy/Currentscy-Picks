@@ -477,3 +477,20 @@ test('supplemental NFL factor capture is separate, bounded and research-only',()
  assert.equal(A.coverageTrialReport([regular,b],[regularResult,res],later,field).groups['research|recYds'].graded,2);
  assert.equal(A.coverageTrialReport([{...b,researchOnly:false}],[res],later,field).groups['priced|recYds'],undefined);
 });
+
+test('V4.8.10 NBA end-of-day uses immutable research boards and only exact verified grades',()=>{
+ const game={...g,id:'nba-game'},kick=Date.parse(game.date),at=new Date(kick+4*3600000).toISOString(),now=Date.parse(at)+1000;
+ const p={key:'nba-game:p:pts:15:over',playerId:'p',teamId:'1',metric:'pts',line:15,direction:'over',confidence:.8,quote:null,selectionQuality:{passed:true}};
+ const b={id:'research',schemaVersion:1,sport:'nba',gameId:game.id,kickoff:game.date,capturedAt:new Date(kick-3600000).toISOString(),awayId:'1',homeId:'2',researchOnly:true,researchStage:'pregame',personnelVerified:true,legs:[p]};
+ const q={key:p.key,status:'hit',actual:17,observedAt:at,marketSettlement:false},r={id:b.id,sport:'nba',gameId:game.id,source:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+game.id,observedAt:at,legs:[q]};
+ const run=(rows=[r],boards=[b])=>V.completedBasketballArchive(game,[],boards,[],rows,now);
+ assert.equal(run().legs[0].grade.actual,17);
+ assert.equal(run([{...r,legs:[q,q]}]).legs[0].grade,null);
+ assert.equal(run([{...r,legs:[{...q,status:'miss'}]}]).legs[0].grade,null);
+ assert.equal(run([{...r,source:'wrong'}]).legs[0].grade,null);
+ assert.equal(run([], [{...b,capturedAt:game.date}]),null);
+ const snapshot={day:'2026-12-06',capturedAt:kick-1000,picks:[{gameId:game.id,playerId:'p',date:game.date}]};
+ assert.equal(V.validDailyBasketballSnapshot(snapshot,snapshot.day,now),true);
+ assert.equal(V.validDailyBasketballSnapshot(snapshot,'2026-12-07',now),false);
+ assert.equal(V.validDailyBasketballSnapshot({...snapshot,capturedAt:kick},snapshot.day,now),false);
+});

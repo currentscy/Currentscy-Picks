@@ -36,5 +36,17 @@ function official(g,team,now=Date.now()){if(String(g.id)!=='401873098'||ts(g.dat
 function researchStage(kick,now=Date.now()){const left=ts(kick)-now,h=3600000;return !finite(left)||left<=0||left>14*24*h?null:left<=2*h?'pregame':left<=36*h?null:left<=7*24*h?'one-week':'two-week'}
 function researchValid(b,sport,g,now=Date.now()){const i=identity(g),cap=ts(b?.capturedAt),kick=ts(g?.date);return !!(i&&b?.schemaVersion===1&&b.researchOnly===true&&b.sport===sport&&['nfl','nba'].includes(sport)&&b.personnelVerified===true&&String(b.gameId)===String(g.id)&&b.awayId===i.awayId&&b.homeId===i.homeId&&ts(b.kickoff)===kick&&finite(cap)&&cap<=now&&researchStage(b.kickoff,cap)===b.researchStage&&b.researchStage&&b.id&&Array.isArray(b.legs)&&b.legs.length>0&&b.legs.length<=10&&strictSelections(b)&&new Set(b.legs.map(p=>p.key)).size===b.legs.length&&b.legs.every(p=>p.playerId&&[i.awayId,i.homeId].includes(p.teamId)&&p.key===[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':')&&finite(p.line)&&finite(p.confidence)&&p.confidence>=0&&p.confidence<=1&&['over','under'].includes(p.direction)&&p.selectionQuality?.passed===true&&p.quote===null))}
 function researchCheckpoints(rows,sport,g,now=Date.now()){const seen=new Set();return (Array.isArray(rows)?rows:[]).filter(b=>researchValid(b,sport,g,now)).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||a.id.localeCompare(b.id)).filter(b=>{if(seen.has(b.researchStage))return false;seen.add(b.researchStage);return true})}
-const api={identity,strictSelections,valid,latest,injuryRows,merge,official,researchStage,researchValid,researchCheckpoints};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupBoard=api;
+// Select a genuinely archived pregame board without using its outcomes to rank it.
+function completedBasketballArchive(g,priced,research,results,researchResults,now=Date.now()){
+ const kick=ts(g?.date);if(!finite(kick)||kick>now)return null;
+ const market=(Array.isArray(priced)?priced:[]).filter(b=>b.legs?.length&&finite(ts(b.capturedAt))&&valid(b,'nba',g,ts(b.capturedAt))).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt))[0];
+ const board=market||researchCheckpoints(research,'nba',g,now).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt))[0];if(!board)return null;
+ const pool=market?results:researchResults,source='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+g.id;
+ const matching=(Array.isArray(pool)?pool:[]).filter(x=>x.id===board.id&&x.sport==='nba'&&String(x.gameId)===String(g.id)&&x.source===source&&finite(ts(x.observedAt))&&ts(x.observedAt)>=kick&&ts(x.observedAt)<=now);
+ const result=matching.length===1?matching[0]:null;
+ const legs=board.legs.map(p=>{const rows=(result?.legs||[]).filter(x=>x.key===p.key),q=rows[0],actual=q?.actual,ok=rows.length===1&&['hit','miss'].includes(q.status)&&q.marketSettlement===false&&Number.isInteger(actual)&&actual>=0&&finite(ts(q.observedAt))&&ts(q.observedAt)>=kick&&ts(q.observedAt)<=ts(result.observedAt)&&((p.direction==='under'?actual<p.line:actual>=p.line)===(q.status==='hit'));return {pick:p,grade:ok?q:null}});
+ return {board,legs};
+}
+function validDailyBasketballSnapshot(s,day,now=Date.now()){return !!(s&&s.day===day&&finite(s.capturedAt)&&s.capturedAt<=now&&Array.isArray(s.picks)&&s.picks.length>0&&s.picks.length<=10&&s.picks.every(p=>p.gameId&&p.playerId&&finite(ts(p.date))&&ts(p.date)>s.capturedAt));}
+const api={identity,strictSelections,valid,latest,injuryRows,merge,official,researchStage,researchValid,researchCheckpoints,completedBasketballArchive,validDailyBasketballSnapshot};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupBoard=api;
 })(typeof window!=='undefined'?window:globalThis);
