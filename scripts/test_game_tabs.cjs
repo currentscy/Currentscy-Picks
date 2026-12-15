@@ -39,9 +39,9 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
 const context={
  liveTeamSports:['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'],liveDetail:()=>null,
  soccerLeague:'eng.1',queueMicrotask:()=>{},predictionRecentForm:()=>'<section aria-label="Recent form">Last 5 games</section>',
- window:{NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
+ window:{CurrentscyProductionForecast:require('../ai-core/production-forecast.js'),NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
  isCompletedGame:g=>g.completed===true||/final|post|complete/i.test(String(g.status||'')),
- state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),
+ state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),publishedDailyBoards:new Map(),dailyWinnerSnapshots:new Map(),ncaaDailyState:{board:null},
  predictionCache:{nfl:{[game.id]:p}},
  gameEvidenceCache:{['nfl:'+game.id]:evidence},
  esc:value=>String(value).replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[x])),

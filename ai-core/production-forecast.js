@@ -23,5 +23,13 @@ function tennisEntry(e,g,now=Date.now()){
  if(!p||p.competitionShadow||!t||String(e.matchId)!==String(g?.id)||String(p.matchId)!==String(g?.id)||String(t.id)!==String(g?.id)||!Number.isFinite(k)||e.stamp!==k||t.stamp!==k||!Number.isFinite(at)||at>=k||at>now||ids.length!==2||!ids.every(Boolean)||ids[0]===ids[1]||![e.ids,t.ids].every(v=>Array.isArray(v)&&v.length===2&&v.every((id,i)=>String(id)===ids[i]))||![0,1].includes(p.winner)||e.winner!==t.names?.[p.winner])return null;
  return p;
 }
-const api={forBoard,frozen,fromBoards,tennisEntry};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+// Keep different checkpoints and richer evidence accessible without changing the official pick.
+function comparisons(primary,entries){
+ if(!primary)return [];
+ const signature=p=>JSON.stringify([p.winner,p.winnerId,p.awayScore,p.homeScore,p.modelVersion||p.version,p.capturedAt,p.scorePilot,p.scoreIntegrity,p.ncaaOffense,p.soccerIntelligence,p.nflIntelligence,p.eventSimulation,p.periodModel,p.contextualApplication]);
+ const seen=new Set([signature(primary)]),out=[];
+ for(const e of entries||[]){const p=e?.forecast;if(!p||!Number.isFinite(p.awayScore)||!Number.isFinite(p.homeScore)||p.awayScore<0||p.homeScore<0)continue;const k=signature(p);if(seen.has(k))continue;seen.add(k);out.push(e)}
+ return out;
+}
+const api={forBoard,frozen,fromBoards,tennisEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);
