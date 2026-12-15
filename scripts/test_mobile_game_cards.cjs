@@ -30,3 +30,25 @@ test('All Games and Top Winners continue using the same safe game card',()=>{
  assert.match(html,/class="prob"/);
  assert.match(html,/matchupTeams\(g\)/);
 });
+
+test('V4.8.11 NBA Player Picks renders end-of-day even with stale browser module and no archive',async()=>{
+ const vm=require('node:vm'),now=Date.parse('2026-12-15T05:31:00Z'),kick='2026-12-15T02:00:00Z',day='20261214';
+ const src=html.slice(html.indexOf('const basketballPickBoards={};'),html.indexOf('function nhlRankTargets('));
+ const g={id:'g',date:kick,name:'NBA fixture'},micro=[],store=new Map(),errors=[];
+ const clock=class extends Date{constructor(...x){super(...(x.length?x:[now]))}static now(){return now}};
+ const context=vm.createContext({Date:clock,pacificDay:v=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(v)).replaceAll('-',''),window:{BasketballPicks:{},BasketballData:{},CurrentscyMatchupBoard:{}},scheduleCache:{nba:[g]},predictionCache:{},state:{page:'sport',sport:'nba',sportTab:'Player Picks'},render:()=>{},queueMicrotask:fn=>micro.push(fn),localStorage:{getItem:k=>store.get(k)||null,setItem:(k,v)=>store.set(k,v)},esc:String,playerPortrait:()=>'',fetch:async()=>{throw Error('Unexpected fetch')}});
+ vm.runInContext(src,context);
+ assert.doesNotThrow(()=>vm.runInContext("loadBasketballBoard('nba')",context));
+ assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/Archive module unavailable/);
+ // Same-day snapshot still renders independently of the old module.
+ store.set('currentscy-basketball-day-v1:nba',JSON.stringify({day,capturedAt:Date.parse(kick)-60000,picks:[{gameId:'g',playerId:'p',date:kick,name:'Saved player',label:'Saved threshold'}]}));
+ vm.runInContext("delete basketballPickBoards.nba;loadBasketballBoard('nba')",context);
+ assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/Saved player/);
+ // Fresh module: shared archive resolves and grades render.
+ context.window.CurrentscyMatchupBoard.completedBasketballArchive=()=>({board:{researchOnly:true,researchStage:'pregame'},legs:[{pick:{name:'Archived player',label:'Saved line'},grade:{status:'hit',actual:20}}]});
+ context.fetch=async()=>({ok:true,json:async()=>[]});context.AbortSignal=AbortSignal;
+ vm.runInContext("delete basketballPickBoards.nba;loadBasketballBoard('nba')",context);
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/1 correct/);
+ assert.match(vm.runInContext("basketballBoardHTML({id:'nba'})",context),/Archived player/);
+});
