@@ -1,0 +1,62 @@
+name: Repository storage inventory (read only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/repository-storage-audit.yml'
+permissions:
+  contents: read
+concurrency:
+  group: repository-storage-audit
+  cancel-in-progress: true
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Measure tracked data, shared blobs and branch ancestry
+        run: |
+          python - <<'PY'
+          import collections, json, subprocess
+          def git(*a):
+              return subprocess.check_output(['git', *a])
+          def tree(ref):
+              result=[]
+              for raw in git('ls-tree','-rlz',ref).split(b'\0'):
+                  if not raw: continue
+                  meta,path=raw.split(b'\t',1)
+                  mode,kind,oid,size=meta.decode().split()
+                  if kind=='blob':
+                      result.append((path.decode('utf-8','replace'),oid,int(size)))
+              return result
+          main=tree('HEAD')
+          blobs={oid:n for _,oid,n in main}
+          total=sum(n for _,_,n in main)
+          groups=collections.defaultdict(lambda:{'files':0,'bytes':0})
+          duplicates=collections.defaultdict(list)
+          for path,oid,n in main:
+              parts=path.split('/')
+              group='/'.join(parts[:2]) if parts[0]=='research-ledger' and len(parts)>2 else parts[0] if len(parts)>1 else '(root)'
+              groups[group]['files']+=1
+              groups[group]['bytes']+=n
+              duplicates[oid].append(path)
+          refs=git('for-each-ref','--format=%(refname)','refs/remotes/origin').decode().splitlines()
+          branches=[]
+          other_blobs={}
+          for ref in refs:
+              name=ref.removeprefix('refs/remotes/origin/')
+              if name in ('HEAD','main'): continue
+              behind,ahead=map(int,git('rev-list','--left-right','--count','HEAD...'+ref).split())
+              tip=tree(ref)
+              unique={oid:n for _,oid,n in tip if oid not in blobs}
+              other_blobs.update(unique)
+              branches.append({'branch':name,'behindMain':behind,'aheadOfMain':ahead,'tipBytes':sum(n for _,_,n in tip),'tipBlobBytesAbsentFromMainTip':sum(unique.values()),'mergedIntoMain':ahead==0})
+          report={'mainCommit':git('rev-parse','HEAD').decode().strip(),'trackedFiles':len(main),'mainTipBytes':total,'mainUniqueBlobBytes':sum(blobs.values()),'duplicatePathBytes':total-sum(blobs.values()),'largestFiles':[{'path':p,'bytes':n} for p,_,n in sorted(main,key=lambda x:(-x[2],x[0]))[:25]],'largestGroups':sorted(({'group':k,**v} for k,v in groups.items()),key=lambda x:-x['bytes'])[:25],'largestDuplicateGroups':[{'bytes':blobs[k],'paths':v[:6],'copies':len(v)} for k,v in sorted(duplicates.items(),key=lambda x:-blobs[x[0]]*(len(x[1])-1)) if len(v)>1][:15],'branches':branches,'otherBranchTipUniqueBlobBytesAbsentFromMainTip':sum(other_blobs.values()),'localGitObjectStats':git('count-objects','-v').decode().strip(),'note':'Uncompressed tip sizes, not reclaimable disk bytes. Git shares historical objects across branches. No files, refs or history changed; report in job log only.'}
+          print('STORAGE_INVENTORY '+json.dumps(report,separators=(',',':')))
+          PY
