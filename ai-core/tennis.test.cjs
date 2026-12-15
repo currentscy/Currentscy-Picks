@@ -57,3 +57,12 @@ test('post-match audit uses archived factors, correct identity order and exclude
  assert.equal(M.postMatchIntelligence(p,{...o,ids:['a','c']},end),null);
  assert.match(M.render(p,{matchIntelligence:{settled:{[p.matchId]:q}}}),/Post-match review/);
 });
+
+test('replay selects only evaluation targets while retaining linked supplemental history and embargo',()=>{
+ const historical=rows().map(m=>({...m,id:'valuebetennis:'+m.id})),target={...t,winner:0,completed:true,exceptional:false,sets:[[6,6],[2,3]]},filter=m=>m.id.startsWith('tennis/wta:');
+ const q=M.backtest([...historical,target],240,filter);
+ assert.equal(q.targetCount,1);assert.equal(q.historyCount,25);assert.equal(q.eligible,1);assert.equal(q.holdout,1);assert.equal(q.baseline.correct,1);assert.equal(q.breakdown['surface:Hard'].n,1);assert.equal(q.productionEligible,false);
+ assert.equal(M.backtest([target],240,filter).eligible,0);
+ const duplicate={...historical[0],winner:1};const c=M.backtest([...historical,duplicate,target],240,filter);assert.equal(c.conflictingFixtures,1);assert.equal(c.historyCount,24);
+ const recent=historical.map(m=>({...m,stamp:target.stamp-day}));assert.equal(M.backtest([...recent,target],240,filter).eligible,0);
+});
