@@ -52,3 +52,13 @@ test('compact comparison shows recovered results and does not invent missing sta
  const a={name:'Player A',historyCount:53,last5:[{won:true},{won:false}],last20:{w:13,n:20},surfaces:{Hard:{w:12,n:17}}},b={name:'Player B',historyCount:12,last5:[{won:false}],last20:{w:6,n:12},surfaces:{Hard:{w:5,n:10}}};box.profile={players:[a,b]};const result=vm.runInContext('tennisDiscoveryHistoryPanel(profile)',box);
  assert.match(result,/13\/20/);assert.match(result,/12\/17/);assert.match(result,/5\/10/);assert.match(result,/Tour singles rank/);assert.match(result,/not official player-ID verification/);
 });
+
+test('winner quote capture accepts only two active exact full-name pregame contracts',()=>{
+ const names=['Alpha Player','Beta Player'],e={...event,title:'Alpha vs Beta',markets:names.map((name,i)=>({event_ticker:ticker,ticker:ticker+'-'+i,yes_sub_title:name,status:'active',yes_bid_dollars:i?.38:.58,yes_ask_dollars:i?.42:.62}))};
+ const start=now+3600000,q=D.normalize({events:[e],milestones:[m]},series,now)[0].winnerMarket;
+ assert.equal(q.quotes.length,2);assert.equal(q.quotes[0].mid,.6);assert.equal(q.observedAt,new Date(now).toISOString());
+ assert.equal(D.winnerMarket(e,names,start,start),null);
+ assert.equal(D.winnerMarket({...e,markets:[e.markets[0],{...e.markets[1],status:'settled'}]},names,start,now),null);
+ assert.equal(D.winnerMarket({...e,markets:[{...e.markets[0],yes_bid_dollars:.1},e.markets[1]]},names,start,now),null);
+ assert.equal(D.winnerMarket({...e,markets:[{...e.markets[0],yes_sub_title:'Different Player'},e.markets[1]]},names,start,now),null);
+});
