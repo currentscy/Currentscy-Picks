@@ -36,3 +36,21 @@ test('provider alias updates recover existing candidates without admitting ambig
  assert.equal(Discovery.leagueIdentity({slug:'eng.3',name:'Championship Football'},candidate),false);
  assert.equal(Registry.crosswalk([s],[...provider,{id:'eng.3',label:'Championship Football',aliases:[]}]).unmapped.length,1);
 });
+
+test('soccer visibility uses seven rolling days for major leagues and 48 hours for smaller leagues',()=>{
+ const H=3600000,fixture=(league,h,patch={})=>{const date=new Date(now+h*H).toISOString();return {league,id:league+'-'+h,date,game:{date,status:'Scheduled',statusState:'pre',...patch}}};
+ assert.equal(Registry.visibilityDays('eng.1'),7);
+ assert.equal(Registry.visibilityDays('eng.2'),7);
+ assert.equal(Registry.visibilityDays('eng.4'),2);
+ assert.equal(Registry.visibilityDays('new.1'),2);
+ assert.ok(Registry.visibleFixture(fixture('eng.1',168),now));
+ assert.equal(Registry.visibleFixture(fixture('eng.1',168.01),now),false);
+ assert.ok(Registry.visibleFixture(fixture('eng.4',48),now));
+ assert.equal(Registry.visibleFixture(fixture('eng.4',48.01),now),false);
+ assert.equal(Registry.visibleFixture(fixture('eng.1',-1),now),false);
+ assert.ok(Registry.visibleFixture(fixture('eng.4',-1,{status:'In Progress',statusState:'in'}),now));
+ for(const status of ['Final','Canceled','Postponed','Abandoned','Suspended','Forfeit'])assert.equal(Registry.visibleFixture(fixture('eng.1',1,{status}),now),false);
+ assert.equal(Registry.visibleFixture(fixture('eng.1',1,{completed:true}),now),false);
+ assert.deepEqual(Registry.visibleLeagueIds([fixture('eng.1',24),fixture('eng.1',25),fixture('eng.4',49),fixture('eng.5',48),fixture('ita.1',169)],now),['eng.1','eng.5']);
+ assert.deepEqual(Registry.visibleLeagueIds([fixture('eng.4',49)],now+H),['eng.4']);
+});
