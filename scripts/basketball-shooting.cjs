@@ -22,21 +22,23 @@ function shot(p){
  const zone=value===3?'three':distance!==null&&value!==3?(distance<=4?'rim':distance<=9?'short':distance<=22?'mid':'unknown'):value===2&&/layup|lay-up|dunk|tip[ -]?in/i.test(s)?'rim':'unknown';
  return {made:p.scoringPlay,value,zone}
 }
-function historical(g,summary,now){
- if(!scopes.includes(g.scope)||!finite(now)||ts(g.kickoff)>=now||!T.identity(g,summary,true)||!Array.isArray(summary?.plays))return null;
+function historical(g,summary,now,diagnostic){
+ const reject=(reason,details={})=>{if(typeof diagnostic==='function')diagnostic(reason,details);return null};
+ if(!scopes.includes(g.scope)||!finite(now)||ts(g.kickoff)>=now||!T.identity(g,summary,true)||!Array.isArray(summary?.plays))return reject('missing-final-play-feed');
  const ids=[T.sides(g).away.id,T.sides(g).home.id],by=new Map(),bad=new Set();
  for(const p of summary.plays){
   const v=shot(p);if(!v)continue;
   const id=String(p.id??''),team=String(p.team?.id??'');if(!id||!ids.includes(team))continue;
   const row={team,...v},prev=by.get(id);if(prev&&JSON.stringify(prev)!==JSON.stringify(row))bad.add(id);else if(!prev)by.set(id,row)
  }
- if(bad.size)return null;
+ if(bad.size)return reject('conflicting-play-ids',{conflicts:bad.size});
  const teams={};
  for(const id of ids){
   const box=(summary.boxscore?.teams||[]).find(t=>String(t.team?.id)===id),fg=pair(box,['fieldgoalsmadefieldgoalsattempted','fg','fieldgoals']),three=pair(box,['threepointfieldgoalsmadethreepointfieldgoalsattempted','3pt','threepointfieldgoals']);
-  if(!fg||!three||!fg[1]||three[1]>fg[1]||three[0]>fg[0])return null;
+  if(!fg||!three||!fg[1]||three[1]>fg[1]||three[0]>fg[0])return reject('invalid-box-shooting-totals',{fg,three});
   const list=[...by.values()].filter(x=>x.team===id),threes=list.filter(x=>x.value===3);
-  if(list.length!==fg[1]||list.filter(x=>x.made).length!==fg[0]||threes.length!==three[1]||threes.filter(x=>x.made).length!==three[0])return null;
+  const makes=list.filter(x=>x.made).length,threeMakes=threes.filter(x=>x.made).length;
+  if(list.length!==fg[1]||makes!==fg[0]||threes.length!==three[1]||threeMakes!==three[0])return reject('play-box-mismatch',{expected:{attempts:fg[1],made:fg[0],threeAttempts:three[1],threeMade:three[0]},observed:{attempts:list.length,made:makes,threeAttempts:threes.length,threeMade:threeMakes},plays:summary.plays.length});
   const counts=Object.fromEntries(zones.map(z=>[z,{attempts:0,made:0}]));
   for(const x of list){counts[x.zone].attempts++;counts[x.zone].made+=Number(x.made)}
   teams[id]={fgAttempts:fg[1],fgMade:fg[0],threeAttempts:three[1],threeMade:three[0],zones:counts};
