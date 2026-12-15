@@ -24,3 +24,25 @@ test('missing provider identities cannot create a forecast',()=>{
  const f={id:'live-tennis:9',sourceMatchId:'9',providerTour:'itf',providerGender:'men',providerPlayerIds:['100','999'],playerNames:['Alpha Player','Other Player'],providerStart:iso(now+DAY),observedAt:iso(now),tour:'ITF'};
  const r=B.report(h,[f],{rows:finals},null,now);assert.equal(r.coverage[0].linkedPlayers,1);assert.equal(r.forecasts.length,0);assert.equal(r.productionChanged,false);
 });
+
+test('identity diagnostics distinguish insufficient anchors, recent results, ambiguity and winner conflict',()=>{
+ const d={},recent=final('3','Delta Player','400',now-DAY),unknown=final('4','Unlisted Player','500',now-9*DAY);
+ const conflicting={...finals[0],winner:1};
+ const ix=B.historyIndex(h,now);
+ assert.equal(B.bridge(ix,[finals[1],recent,unknown,conflicting],now,d).size,0);
+ assert.equal(d.sourceRows,4);assert.equal(d.embargoed,1);assert.equal(d.noPairDate,1);assert.equal(d.winnerConflict,1);assert.equal(d.corroborated,1);assert.equal(d.progress['atp:100'].distinctOpponents,1);
+ const ambiguous=B.historyIndex([...h,{...h[0],match_id:'duplicate',vainqueur_id:'b'}],now);
+ const da={};assert.equal(B.bridge(ambiguous,finals,now,da).size,0);assert.equal(da.ambiguousPairDate,1);
+});
+test('fixture reports expose partial progress without upgrading unverified identity',()=>{
+ const f={id:'live-tennis:9',sourceMatchId:'9',providerTour:'itf',providerGender:'men',providerPlayerIds:['100','999'],playerNames:['Alpha Player','Other Player'],providerStart:iso(now+DAY),observedAt:iso(now),tour:'ITF'};
+ const r=B.report(h,[f],{rows:finals.slice(0,1)},null,now);assert.equal(r.identityDiagnostics.oneAnchorPlayers,2);assert.equal(r.coverage[0].anchorProgress[0].distinctOpponents,1);assert.equal(r.coverage[0].modelEligible,false);
+});
+test('a frozen production forecast remains eligible only for its exact upcoming fixture',()=>{
+ const hs=[...h,{...row('m3','Gamma Player','c',now-12*DAY),joueur1:'Beta Player',joueur1_id:'b',vainqueur_id:'b'}];
+ const fs=[...finals,{...final('3','Gamma Player','300',now-12*DAY),ids:['200','300'],names:['Beta Player','Gamma Player']}];
+ const f={id:'live-tennis:9',sourceMatchId:'9',providerTour:'itf',providerGender:'men',providerPlayerIds:['100','200'],playerNames:['Alpha Player','Beta Player'],providerStart:iso(now+DAY),observedAt:iso(now),tour:'ITF'};
+ const p={matchId:'live-tennis:9',asOf:iso(now-1000),winner:0,coverage:75,shadowOnly:false,target:{stamp:now+DAY,providerGender:'atp',providerIds:['100','200']}};
+ const r=B.report(hs,[f],{rows:fs},{forecasts:[p]},now);assert.equal(r.coverage[0].state,'production-forecast-frozen');assert.equal(r.coverage[0].modelEligible,true);assert.equal(r.forecasts.length,1);
+ const changed=B.report(hs,[{...f,providerStart:iso(now+DAY+3600000)}],{rows:fs},{forecasts:[p]},now);assert.equal(changed.coverage[0].state,'frozen-fixture-changed');assert.equal(changed.coverage[0].modelEligible,false);
+});
