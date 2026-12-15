@@ -1,7 +1,7 @@
 'use strict';
 // Historical NBA units reconstructed from explicit ESPN starters, substitution text and score chronology.
 // No possession estimates or future lineup claims.
-const T=require('../ai-core/tactical-intelligence.js'),W=require('../ai-core/workload-standard.js'),C=require('./basketball-coaching.cjs');
+const T=require('../ai-core/tactical-intelligence.js'),B=require('../basketball-picks.js'),C=require('./basketball-coaching.cjs');
 const VERSION='nba-lineups-v1',ts=Date.parse,finite=Number.isFinite;
 const score=x=>(typeof x==='number'&&Number.isInteger(x)||typeof x==='string'&&/^\d+$/.test(x))&&+x>=0&&+x<=250?+x:null;
 const norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
@@ -11,9 +11,14 @@ function historical(g,summary,now,diagnostic){
  const c=T.identity(g,summary,true),pair=T.sides(g);if(!c||!pair||!Array.isArray(summary?.plays))return reject('missing-final');
  const ids=[pair.away.id,pair.home.id],finals=ids.map(id=>score(c.competitors.find(x=>String(x.team?.id||x.id)===id)?.score));
  if(finals.some(x=>x===null)||finals[0]===finals[1])return reject('invalid-final-score');
- // For a completed game the final box-score starter flags and minutes take precedence over generic roster metadata.
- const roster=ids.map(id=>W.players('nba',{...summary,rosters:[]},id));
  const groups=ids.map(id=>(summary.boxscore?.players||[]).filter(x=>String(x.team?.id)===id).flatMap(x=>x.statistics||[]));
+ // Use the existing basketball box parser for final minutes and independently preserve explicit starter flags.
+ // Generic roster active status is not proof of whether a player played in a completed game.
+ const roster=ids.map((id,i)=>{
+  const flags=new Map(),conflicts=new Set();
+  for(const q of groups[i])for(const p of q.athletes||[]){const key=String(p.athlete?.id||'');if(!key||typeof p.starter!=='boolean')continue;if(flags.has(key)&&flags.get(key)!==p.starter)conflicts.add(key);else flags.set(key,p.starter)}
+  return B.parseBox(summary,id).filter(p=>finite(p.stats?.minutes)&&p.stats.minutes>0).map(p=>({id:p.id,name:p.name,starter:conflicts.has(p.id)?null:flags.get(p.id)??null,metrics:{minutes:p.stats.minutes}}));
+ });
  // Explicit provider starter-group labels are acceptable; array order or five highest minutes are not.
  const active=roster.map((rows,i)=>{
   const flags=new Set(rows.filter(p=>p.starter===true).map(p=>p.id)),labeled=new Set(groups[i].filter(q=>[q.name,q.type,q.displayName].some(k=>/^(starters|starting five|starting lineup|starting 5)$/i.test(String(k||'').trim()))).flatMap(q=>(q.athletes||[]).map(p=>String(p.athlete?.id||''))).filter(Boolean));
