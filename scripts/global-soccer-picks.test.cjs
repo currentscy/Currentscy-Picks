@@ -63,3 +63,11 @@ test('valid cup slugs survive registry validation and smaller leagues use bounde
  const result=await Discovery.collectSchedule(small,start,now,async url=>{calls.push(url);if(calls.length===1)throw Error('range unavailable');return {leagues:[{slug:small.id,name:small.label}],events:[]}});
  assert.equal(calls.length,4);assert.equal(result.windowDays,2);assert.equal(result.coverage,'visibility-window');
 });
+
+test('soccer discovery rejects spreads and accepts exact new catalog aliases',()=>{
+ const item=(ticker,title)=>({ticker,title,tags:['Soccer']});
+ const result=Registry.crosswalk([item('KXSAUDIPLSPREAD','Saudi Pro League Game'),item('KXSAUDIPLGAME','Saudi Pro League Game'),item('KXBRASILEIROBGAME','Brasileiro Serie B Game'),item('KXKLEAGUEGAME','Korea K League Game')]);
+ assert.deepEqual(result.mapped['ksa.1'],['KXSAUDIPLGAME']);
+ assert.deepEqual(result.mapped['bra.2'],['KXBRASILEIROBGAME']);
+ assert.deepEqual(result.mapped['kor.1'],['KXKLEAGUEGAME']);
+});
