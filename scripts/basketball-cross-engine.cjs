@@ -1,0 +1,56 @@
+'use strict';
+// Prospective fixed challengers, joined to immutable board selections without reranking them.
+const T=require('../ai-core/tactical-intelligence.js'),I=require('./basketball-lineup-context.cjs'),A=require('./basketball-accuracy.cjs');
+const VERSION='basketball-cross-engine-v1',ts=Date.parse,finite=Number.isFinite,scopes=['nba','ncaab'],kinds=['matchup','top','upset'];
+const sign=x=>x>0?1:x<0?-1:0;
+function capture(g,p,now){
+ if(!scopes.includes(g.scope)||!T.valid(p,g,now)||now!==ts(p.capturedAt)||now>=ts(g.kickoff))return null;
+ const context=I.build(g,p,now),pair=T.sides(g),a=context?.sides.away,h=context?.sides.home;if(!a||!h)return null;
+ const variants=[],add=(policy,edge,threshold,details)=>{if(!finite(edge)||Math.abs(edge)<threshold)return;const side=edge>0?'away':'home';variants.push({policy,edge,side,winnerId:pair[side].id,details})};
+ const shot=A.candidate(g,p,now);if(shot)add('shooting-v1',shot.edge,.025,{commonZones:shot.commonZones});
+ const unit=v=>{const rows=v.lineups.filter(x=>x.basis===(g.scope==='nba'?'per48':'per100')&&finite(x.net)&&finite(x.seconds)&&x.seconds>0&&x.games>=2);const seconds=rows.reduce((n,x)=>n+x.seconds,0);return seconds>=1200&&rows.length?{net:rows.reduce((n,x)=>n+x.net*x.seconds,0)/seconds,seconds,units:rows.length}:null};
+ const au=unit(a),hu=unit(h);
+ if(au&&hu)add('historical-lineup-net-v1',au.net-hu.net,3,{away:au,home:hu,basis:g.scope==='nba'?'per48':'per100'});
+ if(a.opponentDefense?.games>=3&&h.opponentDefense?.games>=3)add('team-defense-v1',a.opponentDefense.value-h.opponentDefense.value,3,{awayAllowed:h.opponentDefense.value,homeAllowed:a.opponentDefense.value});
+ // Fixed agreement rule, no fitting on the evaluated outcomes or cross-league scale blending.
+ if(variants.length>=2&&variants.every(x=>sign(x.edge)===sign(variants[0].edge)))add('tactical-agreement-v1',sign(variants[0].edge),1,{policies:variants.map(x=>x.policy)});
+ if(!variants.length)return null;
+ return {version:VERSION,scope:g.scope,gameId:String(g.gameId),kickoff:g.kickoff,capturedAt:p.capturedAt,variants,rotationContext:{away:a.coverage.bench&&a.coverage.workload,home:h.coverage.bench&&h.coverage.workload},productionChanged:false,calibrated:false};
+}
+const fixtureKey=x=>[x.scope,String(x.gameId),ts(x.kickoff)].join('|');
+function report(packets,predictions,results,now){
+ const by=new Map(),conflicts=new Set(),rs=new Map();
+ for(const r of results||[]){const old=rs.get(r.id);if(old&&(old.status!==r.status||old.actualWinnerId!==r.actualWinnerId||old.actualOutcome!==r.actualOutcome))conflicts.add(r.id);else if(!old)rs.set(r.id,r)}
+ for(const p of predictions||[]){if(!scopes.includes(p.scope)||!kinds.includes(p.kind)||!p.id||!p.modelVersion||!finite(ts(p.capturedAt))||!finite(ts(p.kickoff))||ts(p.capturedAt)>=ts(p.kickoff)||ts(p.capturedAt)>now)continue;const key=fixtureKey(p);if(!by.has(key))by.set(key,[]);by.get(key).push(p)}
+ const groups={},seen=new Set(),rowsByGroup=new Map(),coverage=Object.fromEntries(scopes.map(s=>[s,{fixtures:0,matchup:0,top:0,upset:0}])),seenCoverage=new Set();
+ let invalidCaptures=0;
+ for(const p of [...packets].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||String(a.id).localeCompare(String(b.id)))){
+  if(!p.basketballCrossEngine)continue;
+  const at=ts(p.capturedAt),g={scope:p.scope,gameId:p.gameId,kickoff:p.kickoff,sides:p.sides};
+  const c=finite(at)&&at<=now?capture(g,p,at):null;
+  if(!c||JSON.stringify(c)!==JSON.stringify(p.basketballCrossEngine)){invalidCaptures++;continue}
+  const key=fixtureKey(p),board=by.get(key)||[],pair=T.sides(g);
+  if(!seenCoverage.has(key)){coverage[p.scope].fixtures++;seenCoverage.add(key)}
+  for(const b of [...board].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||String(a.id).localeCompare(String(b.id)))){
+   if(!T.valid(p,b,now)||!b.sides.some(x=>x.id===b.winnerId))continue;
+   const ck=key+'|'+b.kind;if(!seenCoverage.has(ck)){coverage[p.scope][b.kind]++;seenCoverage.add(ck)}
+   for(const v of c.variants){
+    const id=[p.scope,b.kind,b.modelVersion,v.policy].join('|'),dedup=id+'|'+key;if(seen.has(dedup))continue;seen.add(dedup);
+    const s=groups[id]||={scope:p.scope,kind:b.kind,modelVersion:b.modelVersion,policy:v.policy,captured:0,pending:0,ungraded:0,settled:0,baselineHits:0,candidateHits:0,changed:0,changedWins:0,changedLosses:0,evidenceAtOrBeforeSelection:0,productionEligible:false};
+    s.captured++;s.evidenceAtOrBeforeSelection+=Number(at<=ts(b.capturedAt));
+    const r=rs.get(b.id),actual=r?.actualWinnerId,observed=ts(r?.observedAt);
+    if(!r||conflicts.has(b.id)||!['hit','miss'].includes(r.status)||!finite(observed)||observed<ts(b.kickoff)||observed>now||!String(r.source||'').startsWith(T.BASE+T.route(p.scope)+'/')||![pair.away.id,pair.home.id].includes(actual)||(actual===b.winnerId)!==(r.status==='hit')){s[ts(b.kickoff)>now?'pending':'ungraded']++;continue}
+    const row={kickoff:b.kickoff,baseline:Number(actual===b.winnerId),candidate:Number(actual===v.winnerId),changed:b.winnerId!==v.winnerId};s.settled++;s.baselineHits+=row.baseline;s.candidateHits+=row.candidate;s.changed+=Number(row.changed);s.changedWins+=Number(row.changed&&row.candidate);s.changedLosses+=Number(row.changed&&row.baseline);
+    if(!rowsByGroup.has(id))rowsByGroup.set(id,[]);rowsByGroup.get(id).push(row)
+   }
+  }
+ }
+ for(const [id,s] of Object.entries(groups)){
+  const rows=(rowsByGroup.get(id)||[]).sort((a,b)=>ts(a.kickoff)-ts(b.kickoff)),cut=rows[60]?.kickoff.slice(0,10);
+  const early=rows.filter(x=>!cut||x.kickoff.slice(0,10)<cut),later=cut?rows.filter(x=>x.kickoff.slice(0,10)>=cut):[];
+  const stats=x=>({n:x.length,baselineHits:x.reduce((n,y)=>n+y.baseline,0),candidateHits:x.reduce((n,y)=>n+y.candidate,0),changed:x.filter(y=>y.changed).length});
+  s.baselineAccuracy=s.settled?s.baselineHits/s.settled:null;s.candidateAccuracy=s.settled?s.candidateHits/s.settled:null;s.early=stats(early);s.later=stats(later);s.state=!s.settled?'awaiting_verified_outcomes':early.length<60||later.length<30?'insufficient_chronological_samples':'review_required';
+ }
+ return {version:VERSION,generatedAt:new Date(now).toISOString(),coverage,groups,invalidCaptures,conflictingResults:conflicts.size,productionChanged:false,activation:'shadow-only',limitations:['Same-fixture winner comparisons only; later pregame evidence is not a replay of an earlier board publication','No re-ranking of Top Winners or Top Upsets, no probability calibration','Rotation depth and workload are context only; no directional coefficient is inferred','Chronological 60/30 minimum is a review threshold, never automatic activation']};
+}
+module.exports={VERSION,capture,report};
