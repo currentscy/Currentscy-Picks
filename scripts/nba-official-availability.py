@@ -15,6 +15,37 @@ def stamp(x):
         return t if t.tzinfo else None
     except (ValueError,TypeError): return None
 def norm(x): return re.sub(r"[^a-z0-9]","",str(x).lower()).replace("losangelesclippers","laclippers")
+def layout_from_bbox(xml):
+    """Recover table cells from PDF coordinates rather than text spacing."""
+    import xml.etree.ElementTree as ET
+    root=ET.fromstring(xml);output=[];cut=None
+    for page in root.findall(".//{*}page"):
+        width=float(page.attrib["width"])
+        words=[(float(w.attrib["xMin"]),float(w.attrib["yMin"]),float(w.attrib["yMax"]),w.text or "") for w in page.findall(".//{*}word")]
+        clusters=[]
+        for x,y,b,w in sorted(words,key=lambda v:((v[1]+v[2])/2,v[0])):
+            middle=(y+b)/2
+            if not clusters or abs(middle-clusters[-1][0])>3: clusters.append((middle,[]))
+            clusters[-1][1].append((x,w))
+        for _,row in clusters:
+            row.sort();tokens=[w for _,w in row]
+            if all(k in tokens for k in ("Matchup","Team","Player","Current","Reason")) and tokens.count("Game")==2:
+                indices=[i for i,v in enumerate(tokens) if v=="Game"]+[tokens.index(v) for v in ("Matchup","Team","Player","Current","Reason")]
+                starts=[row[i][0] for i in indices]
+                if starts==sorted(starts) and len(set(starts))==7:cut=[max(0,x-0.008*width) for x in starts];break
+        if cut is None:return ""
+        widths=[15,15,12,32,36,22,80]
+        for _,row in clusters:
+            row.sort();line=" ".join(w for _,w in row)
+            if "Injury Report:" in line or re.search(r"Page\s+\d+\s+of\s+\d+",line):output.append(line);continue
+            cols=[[] for _ in range(7)]
+            for x,w in row:
+                index=max((i for i,c in enumerate(cut) if x>=c),default=0);cols[index].append(w)
+            cells=[" ".join(c) for c in cols]
+            if all(k in line for k in ("Game Date","Game Time","Matchup","Player Name","Current Status","Reason")):cells=["Game Date","Game Time","Matchup","Team","Player Name","Current Status","Reason"]
+            if any(len(v)>widths[i]-2 for i,v in enumerate(cells[:6])):continue
+            output.append("".join(v.ljust(w) for v,w in zip(cells,widths)))
+    return "\n".join(output)
 def parse(text,issued):
     head=re.search(r"Injury Report:\s*(\d{1,2}/\d{1,2}/\d{2})\s+(\d{1,2}:\d{2})\s*(AM|PM)",text)
     if not head or dt.datetime.strptime(" ".join(head.groups()),"%m/%d/%y %I:%M %p").replace(tzinfo=ET)!=issued: return []
@@ -85,9 +116,10 @@ def main():
             with tempfile.TemporaryDirectory() as tmp:
                 p=Path(tmp)/"report.pdf";p.write_bytes(raw)
                 text=subprocess.check_output(["pdftotext","-layout",str(p),"-"],timeout=15).decode("utf-8")
-            rows=parse(text,t); observed=dt.datetime.now(UTC)
+                bbox=subprocess.check_output(["pdftotext","-bbox-layout",str(p),"-"],timeout=15).decode("utf-8")
+            direct=parse(text,t); spatial=parse(layout_from_bbox(bbox),t); rows=spatial if len(spatial)>len(direct) else direct; observed=dt.datetime.now(UTC)
             if not rows: health.append({"status":"unrecognized_layout","url":url});continue
-            games=match_fixtures(rows,events,t,observed);source=url;issued=t.isoformat();health.append({"status":"parsed","rows":len(rows),"matched":len(games)});break
+            games=match_fixtures(rows,events,t,observed);source=url;issued=t.isoformat();health.append({"status":"parsed","rows":len(rows),"textRows":len(direct),"coordinateRows":len(spatial),"matched":len(games),"reportDates":sorted(set(r["date"] for r in rows)),"reportMatchups":sorted(set(r["matchup"] for r in rows))});break
         except (OSError,ValueError,subprocess.SubprocessError) as e:health.append({"status":type(e).__name__,"http":getattr(e,"code",None)})
     output={"version":"nba-official-availability-v1","generatedAt":dt.datetime.now(UTC).isoformat(),"issuedAt":issued,"source":source,"games":games,"health":health,"productionChanged":False,"limitations":["Named league statuses, not confirmed starting lineups or ESPN player identity."] }
     dest=ROOT/"tactical-intelligence/nba-official-availability.json";dest.parent.mkdir(parents=True,exist_ok=True);tmp=dest.with_suffix(".tmp");tmp.write_text(json.dumps(output,separators=(",",":"),allow_nan=False)+"\n");tmp.replace(dest)
