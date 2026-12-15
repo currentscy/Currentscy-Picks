@@ -304,7 +304,15 @@ function refreshTacticalAudits(now=Date.now()){
  for(const [field,name] of Object.entries({...TACTICAL_AUDITS,...OFFENSIVE_AUDITS}))write(path.join(DIR,name+'.json'),coverageTrialReport(allBoards,allResults,now,field));
  write(path.join(DIR,'football-player-pair-feedback.json'),require('./football-player-pair-feedback.cjs').compute(allBoards.filter(b=>!b.factorResearchPolicy),allResults,now));
 }
+async function gradeOnly(now=Date.now()){
+ let graded=0;for(const [boardKind,resultKind] of [['predictions','results'],['research-predictions','research-results'],['factor-predictions','factor-results']]){
+ const boards=scan(boardKind),results=scan(resultKind),due=GR.due(boards,results,now,60);
+ for(let i=0;i<due.length;i+=6)await Promise.all(due.slice(i,i+6).map(async b=>{const j=await get(BASE+routes[b.sport]+'/summary?event='+encodeURIComponent(b.gameId)),r=grade(b,j,Date.now());if(r){saveGrade(file(resultKind,b.sport,b.gameId),r);graded++}}));}
+ const boards=scan('research-predictions'),results=scan('research-results');write(path.join(DIR,'research-checkpoint-audit.json'),require('./parlay-audit-v448.cjs').researchReport(boards,results,Date.now()));
+ write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(boards,results,Date.now())});console.log(JSON.stringify({gradeOnly:true,graded}));
+}
 async function main(){
+ if(process.argv.includes('--grade-only'))return gradeOnly();
  const PC=require('./player-probability-calibration.cjs'),probabilityPath=path.join(DIR,'player-probability-calibration.json'),probabilityManifest=read(probabilityPath,null);
  let published=0,graded=0,reviews=0;const now=Date.now(),charting=await F.loadExact(now,id=>get(BASE+routes.nfl+'/summary?event='+encodeURIComponent(id))),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');
  // Time-sensitive final snapshots must run before expensive market generation or historical settlement.

@@ -293,3 +293,17 @@ test('tennis delayed starts preserve exact fixture identity and set evidence wit
  assert.equal(D.evidence({...p,capturedAt:'2026-12-12T19:40Z'},r,s).verifiedSummary,false);
  const d=D.record(p,r,e,{status:'queued',attempts:[]},Date.parse(r.observedAt));assert.equal(d.tennisSetsVerified,true);assert.equal(d.tennisStatisticsAvailable,false);assert.ok(d.evidence.some(x=>x.id==='TS1'));
 });
+
+
+test('V4.8.9 diagnosis includes only valid statistical grades from immutable research checkpoints',()=>{
+ const {collectJobs}=require('./diagnose-postgames.cjs');
+ const kickoff='2026-12-09T18:00:00Z',capturedAt='2026-12-09T17:00:00Z',observedAt='2026-12-09T22:00:00Z',now=Date.parse(observedAt)+1000;
+ const leg={key:'g:p:receptions:5:under',playerId:'p',teamId:'a',metric:'receptions',line:5,direction:'under',name:'Player',label:'Under 5 receptions',confidence:.8,selectionQuality:{passed:true},quote:null,reason:[]};
+ const board={id:'research',schemaVersion:1,modelVersion:'model',sport:'nfl',gameId:'g',kickoff,capturedAt,awayId:'a',homeId:'b',researchOnly:true,researchStage:'pregame',personnelVerified:true,legs:[leg]};
+ const grade={key:leg.key,status:'hit',actual:3,observedAt,marketSettlement:false};
+ const result={id:board.id,sport:'nfl',gameId:'g',source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=g',observedAt,legs:[grade]};
+ const run=(b=board,r=result)=>collectJobs([],[],[b],[r],now);
+ const jobs=run();assert.equal(jobs.length,1);assert.equal(jobs[0].p.researchOnly,true);assert.equal(jobs[0].p.modelVersion,'model-research-pregame');assert.equal(jobs[0].r.status,'hit');
+ for(const legs of [[grade,grade],[{...grade,marketSettlement:true}],[{...grade,status:'miss'}],[{...grade,observedAt:capturedAt}],[{...grade,actual:null}]])assert.equal(run(board,{...result,legs}).length,0);
+ assert.equal(run({...board,capturedAt:kickoff}).length,0);assert.equal(run(board,{...result,source:'wrong'}).length,0);
+});
