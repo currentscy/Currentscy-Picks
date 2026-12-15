@@ -37,9 +37,26 @@ function crosswalk(series,providerCandidates=[]){
  for(const id of Object.keys(mapped))mapped[id]=[...new Set(mapped[id])];
  return {mapped,unmapped};
 }
+// Display policy only; catalog verification, predictions and historical
+// settlements must not depend on these presentation windows.
+// High-profile domestic/continental/international competitions have seven
+// days of advance visibility. All other (including newly discovered)
+// competitions default to two days until explicitly reclassified.
+const major=new Set([...legacy,'eng.2','eng.fa','eng.league_cup','esp.copa_del_rey','ita.coppa_italia','ger.dfb_pokal','fra.coupe_de_france','uefa.europa.conf','ned.1','por.1','sco.1','tur.1','bel.1','bra.1','arg.1','ksa.1','conmebol.libertadores','conmebol.sudamericana','conmebol.america','concacaf.champions','concacaf.gold','uefa.euro','uefa.nations','fifa.world','fifa.wwc','fifa.cwc','uefa.wchampions','eng.w.1','usa.nwsl','mex.w.1','caf.nations','afc.asian.cup']);
+const DAY=86400000;
+function visibilityDays(league){return major.has(league)?7:2}
+function visibleFixture(e,now=Date.now()){
+ const g=e?.game,league=e?.league,t=Date.parse(e?.date||g?.date),status=String(g?.status||''),state=String(g?.statusState||'').toLowerCase();
+ if(typeof league!=='string'||!league||!g||!Number.isFinite(now)||!Number.isFinite(t)||Date.parse(g.date)!==t||g.completed===true||state==='post'||/final|complete|cancel|postpon|abandon|suspend|forfeit|walkover/i.test(status))return false;
+ if(t<now)return now-t<DAY&&(state==='in'||/in progress|half.?time|^live$|extra time|penalt/i.test(status));
+ return t<=now+visibilityDays(league)*DAY;
+}
+function visibleLeagueIds(rows,now=Date.now()){
+ return [...new Set((rows||[]).filter(e=>visibleFixture(e,now)).map(e=>e.league))];
+}
 function validSnapshot(x,now=Date.now()){
  const t=Date.parse(x?.observedAt);
  return x?.schemaVersion===1&&Number.isFinite(t)&&t<=now&&now-t<24*3600000&&Array.isArray(x.competitions)&&x.competitions.every(r=>/^[a-z0-9]+(?:\.[a-z0-9]+)+$/.test(r.id)&&typeof r.label==='string'&&Array.isArray(r.series)&&r.series.every(t=>/^KX[A-Z0-9]+$/.test(t))&&Array.isArray(r.games)&&r.games.every(e=>e.league===r.id&&e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.date))));
 }
-const api={candidates,legacy,norm,candidatePool,crosswalk,validSnapshot};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRegistry=api;
+const api={candidates,legacy,norm,candidatePool,crosswalk,validSnapshot,visibilityDays,visibleFixture,visibleLeagueIds};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRegistry=api;
 })(typeof window!=='undefined'?window:globalThis);
