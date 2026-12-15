@@ -75,7 +75,7 @@ test('NFL and NBA player picks and parlays reuse verified ID portrait renderer',
  assert.equal(ctx.color({team:{color:'000000',alternateColor:'C4CED4'}},'nba','away','#a42bda'),'#C4CED4');
  assert.equal(ctx.color({team:{color:'007A33'}},'nba','home','#a42bda'),'#007A33');
  assert.equal(ctx.color({},'ufc','home','#e63838'),'#315b9a');
- assert.match(script,/basketballPlayerCard\(c,i,sp\)/);assert.match(script,/basketballPlayerCard\(b.sharedWeekly\?p:nflSavedPrice\(p\),i,\{id:'nfl'\}/);assert.match(script,/return premiumParlayLeg\(p,i,q,null,sp.id,fixture,closed/);assert.match(script,/playerPortrait\(p,sp\)/);
+ assert.match(script,/basketballPlayerCard\(c,i,sp\)/);assert.match(script,/basketballPlayerCard\(b.sharedWeekly\?savedLeagueQuote\(p,b\):nflSavedPrice\(p\),i,\{id:'nfl'\}/);assert.match(script,/return premiumParlayLeg\(p,i,q,null,sp.id,fixture,closed/);assert.match(script,/playerPortrait\(p,sp\)/);
 });
 test('saved top winner result uses actual final scores, not current projection',()=>{
  const final={...game,completed:true,status:'Final',competitors:[{...teams[0],score:'10'},{...teams[1],score:'21'}]};
