@@ -170,9 +170,13 @@ function researchProjection(p){
  const lead=Math.abs(p.score)<1e-12?null:p.score>0?0:1;
  return {lead,scenario:tie?null:best.score,distribution:dist,sets:edges.map(e=>Math.abs(e)<1e-12?null:e>0?0:1),samples:samples.map(([x,y])=>[x.n,y.n]),calibrated:false,ranked:false};
 }
-function backtest(rows,limit=240){
- const ordered=cleanHistory(rows,Infinity),targets=ordered.slice(-limit),fixtures=[],blockers={};
- for(const m of targets){const p=build({...m,names:m.names||m.ids,worldRanks:[null,null],ranks:[null,null]},ordered,m.stamp-1,null,2*DAY);if(p.winner!==null)fixtures.push({p,m});else{const reasons=[];if(!p.summaries.every(s=>s.n>=10))reasons.push('insufficient_player_history');if(p.coverage<50)reasons.push('coverage_below_50');if(!p.features.some(f=>f.label==='Historical strength'))reasons.push('missing_historical_strength');if(!p.features.some(f=>f.label==='Court surface'||f.label==='Serve and return'))reasons.push('missing_surface_or_serve');if(!finite(p.score)||Math.abs(p.score)<.08)reasons.push('insufficient_edge');for(const reason of reasons.length?reasons:['other'])blockers[reason]=(blockers[reason]||0)+1}}
+function backtest(rows,limit=240,targetFilter=null){
+ // Keep verified supplemental history available to the replay engine, but
+ // select the evaluation cohort separately. No duplicate or conflicting final.
+ const bad=new Set(),seen=new Map();
+ for(const m of rows||[]){if(!m?.id||!m.completed||!finite(m.stamp)||m.ids?.length!==2)continue;const sig=JSON.stringify([m.stamp,!!m.exceptional,m.ids[m.winner],m.ids.map((id,i)=>[id,m.sets?.[i]]).sort((a,b)=>String(a[0]).localeCompare(String(b[0])))]);if(seen.has(m.id)&&seen.get(m.id)!==sig)bad.add(m.id);else seen.set(m.id,sig)}
+ const ordered=cleanHistory((rows||[]).filter(m=>!bad.has(m?.id)),Infinity),targets=ordered.filter(m=>!targetFilter||targetFilter(m)).slice(-limit),fixtures=[],blockers={};
+ for(const m of targets){const p=build({...m,names:m.names||m.ids,worldRanks:[null,null],ranks:[null,null],rankDates:[null,null],seeds:[null,null]},ordered,m.stamp-1,null,2*DAY);if(p.winner!==null)fixtures.push({p,m});else{const reasons=[];if(!p.summaries.every(s=>s.n>=10))reasons.push('insufficient_player_history');if(p.coverage<50)reasons.push('coverage_below_50');if(!p.features.some(f=>f.label==='Historical strength'))reasons.push('missing_historical_strength');if(!p.features.some(f=>f.label==='Court surface'||f.label==='Serve and return'))reasons.push('missing_surface_or_serve');if(!finite(p.score)||Math.abs(p.score)<.08)reasons.push('insufficient_edge');for(const reason of reasons.length?reasons:['other'])blockers[reason]=(blockers[reason]||0)+1}}
  const split=Math.floor(fixtures.length*.65),hold=fixtures.slice(split),boundary=hold[0]?.m.stamp??Infinity,train=fixtures.slice(0,split).filter(x=>x.m.stamp+2*DAY<boundary);
  const accuracy=a=>({n:a.length,correct:a.reduce((s,v)=>s+v.correct,0)});
  const weights={};for(const label of ['Serve and return','Court surface','Opponent-adjusted form','Comparable opponent strength','Historical strength','Rest interval','Deciding-set record',"Head-to-head","Official ranking","First-set form","Straight-set performance","Comeback performance","Recent workload"]){
@@ -180,7 +184,9 @@ function backtest(rows,limit=240){
   if(samples.length>=30){const win=samples.reduce((s,x)=>s+x.correct,0);weights[label]=samples[0].f.weight*clamp(.5+2*((win+10)/(samples.length+20)-.5),samples[0].f.provisional?.95:.5,samples[0].f.provisional?1.05:1.5)}
  }
  const baseline=accuracy(hold.map(({p,m})=>({correct:Number(p.winner===m.winner)}))),candidate=accuracy(hold.map(({p,m})=>{const s=featureScore(p.features,weights);return {correct:Number((s>0?0:1)===m.winner)}}));
- return {method:'chronological retrospective replay; 48h result embargo; not prospective accuracy',targetCount:targets.length,eligible:fixtures.length,blockers,train:train.length,holdout:hold.length,baseline,candidate,weights,holdoutMetrics:evaluate(hold.map(({p})=>p),ordered).overall,productionEligible:false};
+ const breakdown={},bucket=(k,p,m)=>{const b=breakdown[k]??={n:0,correct:0};b.n++;b.correct+=+(p.winner===m.winner)};
+ for(const {p,m} of hold){bucket('surface:'+(p.target.surfaceInferred?'Unknown':p.target.surface||'Unknown'),p,m);bucket('tier:'+(p.target.tier||'Unknown'),p,m);bucket('edge:'+(Math.abs(p.score)<.12?'0.08–0.12':Math.abs(p.score)<.2?'0.12–0.20':Math.abs(p.score)<.35?'0.20–0.35':'0.35+'),p,m)}
+ return {method:'chronological retrospective replay; 48h result embargo; not prospective accuracy',targetCount:targets.length,historyCount:ordered.length,conflictingFixtures:bad.size,eligible:fixtures.length,blockers,train:train.length,holdout:hold.length,baseline,candidate,weights,holdoutMetrics:evaluate(hold.map(({p})=>p),ordered).overall,breakdown,productionEligible:false};
 }
 // ESPN competition IDs survive schedule changes. Both original and actual start
 // must be after capture; identity, source and bounded reschedule are mandatory.
