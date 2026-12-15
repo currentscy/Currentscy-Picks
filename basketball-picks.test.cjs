@@ -77,3 +77,14 @@ test('daily NBA board can select ten different players across a two-game slate',
  const board=select({sport:'nba',fixtures:[game,other],teams,now});
  assert.equal(board.picks.length,10);assert.equal(new Set(board.picks.map(p=>p.playerId)).size,10);assert.equal(new Set(board.picks.map(p=>p.gameId)).size,2);
 });
+
+test('player evidence excludes future logs and quarantines conflicting duplicates',()=>{
+ const {historicalGames}=require('./basketball-picks.js'),a=team('A',[mk('Player',25,6,10)],8);
+ a.games=a.games.map((g,i)=>({...g,gameId:'old'+i}));
+ const duplicate={...a.games[0]},future={...a.games[0],gameId:'future',date:new Date(now+60000).toISOString()};
+ assert.equal(historicalGames({...a,games:[...a.games,duplicate,future]},game,now).length,8);
+ assert.ok(evaluate({...a,games:[...a.games,duplicate,future]}).picks.length);
+ const conflict={...a.games[0],players:[mk('Player',40,6,10)]};
+ const bad={...a,games:[...a.games,conflict,future]};
+ assert.equal(historicalGames(bad,game,now).length,7);assert.equal(evaluate(bad).picks.length,0);
+});
