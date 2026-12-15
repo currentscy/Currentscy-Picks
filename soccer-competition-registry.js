@@ -11,6 +11,26 @@ for(const x of [
  {id:'chn.2',label:'China League One',aliases:['Chinese League One']},
  {id:'usa.nwsl',label:'NWSL',aliases:["National Women's Soccer League","National Womens Soccer League"]}
 ])if(!candidates.some(c=>c.id===x.id))candidates.push(x);
+// Provider naming variants observed in the public Kalshi catalog.
+// Keep an exact competition identity; never map generic FIFA/prop titles.
+const catalogAliases={
+ 'kor.1':['Korea K League'],'eng.w.1':["England Women's Super League"],'gre.1':['Super League Greece'],'bra.1':['Brasileiro Serie A'],'jpn.1':['Japan J League'],'col.1':['Liga DIMAYOR'],'afc.asian.cup':['AFC Asia Cup'],'fifa.cwc':['Club World Club'],'fifa.intercontinental':['Intercontinental Cup'],'ita.super_cup':['Italy Super Cup'],'chn.2':['China League 1']
+};
+for(const c of candidates)if(catalogAliases[c.id])c.aliases=[...new Set([...c.aliases,...catalogAliases[c.id]])];
+for(const c of [
+ {id:'kor.2',label:'K League 2',aliases:['Korea K-League 2']},
+ {id:'bra.2',label:'Brazilian Serie B',aliases:['Brasileiro Serie B']},
+ {id:'bra.3',label:'Brazilian Serie C',aliases:['Brasileiro Serie C']},
+ {id:'swe.1',label:'Allsvenskan',aliases:['Swedish Allsvenskan']},
+ {id:'swe.2',label:'Superettan',aliases:['Sweden Superettan']},
+ {id:'chn.1',label:'Chinese Super League',aliases:['China Super League']},
+ {id:'usa.usl.1',label:'USL Championship',aliases:['United Soccer League Championship']},
+ {id:'usa.open',label:'US Open Cup',aliases:['U.S. Open Cup','Lamar Hunt U.S. Open Cup']},
+ {id:'concacaf.champions',label:'CONCACAF Champions Cup',aliases:['CONCACAF Champions League']},
+ {id:'esp.super_cup',label:'Spanish Super Cup',aliases:['Spain Super Cup','Spanish Supercopa']},
+ {id:'sco.fa',label:'Scottish Cup',aliases:['Scottish FA Cup']}
+])if(!candidates.some(x=>x.id===c.id))candidates.push(c);
+function winnerSeries(t){return /^KX[A-Z0-9]+(?:GAME|MATCH)$/.test(String(t||''))}
 const legacy=["eng.1","esp.1","ita.1","ger.1","fra.1","uefa.champions","uefa.europa","usa.1","mex.1"];
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const aliases=r=>new Set([r.label,...r.aliases].map(norm));
@@ -28,7 +48,7 @@ function crosswalk(series,providerCandidates=[]){
  const mapped={},unmapped=[];
  for(const s of series||[]){
   if(!Array.isArray(s.tags)||!s.tags.some(t=>/^(soccer|football \(soccer\))$/i.test(t)))continue;
-  const title=String(s.title||'').trim();if(!/\b(?:game|match)(?: winner)?$/i.test(title)||!/^KX[A-Z0-9]+$/.test(s.ticker||''))continue;
+  const title=String(s.title||'').trim();if(!/\b(?:game|match)(?: winner)?$/i.test(title)||!winnerSeries(s.ticker))continue;
   const name=title.replace(/\s+(?:game|match)(?: winner)?$/i,'');
   const matches=pool.filter(r=>aliases(r).has(norm(name)));
   if(matches.length!==1){unmapped.push({ticker:s.ticker,title:s.title});continue}
@@ -58,5 +78,5 @@ function validSnapshot(x,now=Date.now()){
  const t=Date.parse(x?.observedAt);
  return x?.schemaVersion===1&&Number.isFinite(t)&&t<=now&&now-t<24*3600000&&Array.isArray(x.competitions)&&x.competitions.every(r=>/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(r.id)&&typeof r.label==='string'&&Array.isArray(r.series)&&r.series.every(t=>/^KX[A-Z0-9]+$/.test(t))&&Array.isArray(r.games)&&r.games.every(e=>e.league===r.id&&e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.date))));
 }
-const api={candidates,legacy,norm,candidatePool,crosswalk,validSnapshot,visibilityDays,visibleFixture,visibleLeagueIds};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRegistry=api;
+const api={candidates,legacy,norm,candidatePool,crosswalk,winnerSeries,validSnapshot,visibilityDays,visibleFixture,visibleLeagueIds};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerRegistry=api;
 })(typeof window!=='undefined'?window:globalThis);
