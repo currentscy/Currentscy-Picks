@@ -547,7 +547,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./basketball-data.js?v=4813"></script><script src="./matchup-board.js?v=4811"></script>
 <script src="./matchup-parlays.js?v=4810-factor-feedback"></script>
 <script src="./upset-picks.js?v=ncaa-offense1"></script><script src="./upset-explanation.js?v=453"></script>
-<script src="./market-favorite.js?v=1"></script><script src="./v4814-settlement.js?v=4814"></script><script src="./upset-ui.js?v=4814"></script>
+<script src="./market-favorite.js?v=1"></script><script src="./v4814-settlement.js?v=4814"></script><script src="./upset-ui.js?v=4814b"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=430"></script>
@@ -1727,7 +1727,7 @@ function dailyEligible(g,now){return g&&g.id&&pacificDay(g.date)===pacificDay(no
 function topWinnerResult(g,p,capturedAt,now=Date.now()){
  const kick=Date.parse(g?.date),at=Date.parse(capturedAt);
  if(!Number.isFinite(kick)||!Number.isFinite(at)||at>=kick||kick>now||!p?.winner)return '';
- const scope=state.sport==='soccer'?'soccer:'+soccerLeague:state.sport,verified=window.CurrentscyV4814?.grade(pickAuditReport,scope,g,p.winner,'top',capturedAt,now);if(verified)return window.CurrentscyV4814.panel(verified,g,p);
+ if(typeof state!=='undefined'&&typeof pickAuditReport!=='undefined'&&typeof window!=='undefined'&&window.CurrentscyV4814){const scope=state.sport==='soccer'?'soccer:'+soccerLeague:state.sport,verified=window.CurrentscyV4814.grade(pickAuditReport,scope,g,p.winner,'top',capturedAt,now);if(verified)return window.CurrentscyV4814.panel(verified,g,p);}
  if(g.completed!==true||!/\bfinal\b|\bcomplete(?:d)?\b/i.test(String(g.status||''))||/cancel|postpon|abandon|suspend|forfeit/i.test(g.status||''))return '';
  const cs=g.competitors||[],a=cs.find(c=>c.homeAway==='away'),h=cs.find(c=>c.homeAway==='home');
  if(cs.length!==2||!a?.team?.id||!h?.team?.id||String(a.team.id)===String(h.team.id))return '';
@@ -1737,7 +1737,7 @@ function topWinnerResult(g,p,capturedAt,now=Date.now()){
  if(!pick&&p.winner!=='Draw'&&p.winner!=='Draw most likely')return '';
  const hit=av===hv?!pick:pick=== (av>hv?a:h),tie=av===hv&&!!pick;
  const label=tie?'Tie · no winner':hit?'✓ Correct':'✕ Incorrect',color=tie?'#b8c2cf':hit?'#61dc97':'#ff8585';
- return window.CurrentscyV4814.panel({status:tie?'void':hit?'hit':'miss',away:av,home:hv},g,p);
+ return '<span class="v4814-settlement top-winner-result" data-grade="'+(tie?'void':hit?'hit':'miss')+'"><strong style="color:'+color+'">'+label+'</strong><span>Final: '+esc(a.team.abbreviation||a.team.displayName)+' '+av+'–'+hv+' '+esc(h.team.abbreviation||h.team.displayName)+'</span></span>';
 }
 function dailyTopResult(sport,g,p){const scope=sport==='soccer'?sport+':'+soccerLeague:sport,day=pacificDay(g.date),board=publishedDailyBoards.get(scope)||dailyWinnerSnapshots.get(scope);const entry=board?.day===day&&board.entries?.find(e=>String(e.id)===String(g.id)&&Date.parse(e.date)===Date.parse(g.date)&&e.identity===dailyIdentity(g));return entry&&entry.forecast?.winner===p?.winner?topWinnerResult(g,entry.forecast,entry.capturedAt):'';}
 function dailyWinnerBoard(sport,games,forecasts,now=Date.now()){
