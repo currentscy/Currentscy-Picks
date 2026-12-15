@@ -1,13 +1,14 @@
 {
   "version": "stage2-phase16-evidence-gate-v1",
-  "generatedAt": "2026-12-15T03:31:18.477Z",
-  "sourceGeneratedAt": "2026-12-15T03:31:17.698Z",
+  "generatedAt": "2026-12-15T04:16:06.122Z",
+  "sourceGeneratedAt": "2026-12-15T04:16:05.461Z",
   "engineeringReady": true,
   "blockers": [],
   "familySize": 785,
   "alpha": 0.00006369426751592357,
   "counts": {
-    "retrospective_only": 4
+    "retrospective_only": 4,
+    "awaiting_independent_fixtures": 4
   },
   "sports": {
     "nfl": {
@@ -41,8 +42,8 @@
     "nba": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 378,
-      "exactObservations": 207,
+      "matchedObservations": 387,
+      "exactObservations": 216,
       "pinned": 0,
       "exactPinned": 0,
       "capture": null,
@@ -61,10 +62,10 @@
     "nhl": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 351,
-      "exactObservations": 171,
-      "pinned": 4,
-      "exactPinned": 0,
+      "matchedObservations": 360,
+      "exactObservations": 180,
+      "pinned": 8,
+      "exactPinned": 4,
       "capture": null,
       "state": "exact_evidence_available"
     },
@@ -182,6 +183,82 @@
       "holdout": 0,
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
+      "pValue": null,
+      "adjustedAlpha": 0.00006369426751592357,
+      "productionEligible": false
+    },
+    {
+      "id": "46b2018c25e0980fced1bd2f81f9c4ff03f49120d4a709a846b0744dd7073930",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "exact_final",
+      "metric": "score_mae",
+      "factors": [
+        "defense",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "awaiting_independent_fixtures",
+      "pValue": null,
+      "adjustedAlpha": 0.00006369426751592357,
+      "productionEligible": false
+    },
+    {
+      "id": "e6a8a3b5f530a311eae8c781e235b2c975acff8887d0644b926565e97fe4bc36",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "exact_final",
+      "metric": "score_mae",
+      "factors": [
+        "offense",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "awaiting_independent_fixtures",
+      "pValue": null,
+      "adjustedAlpha": 0.00006369426751592357,
+      "productionEligible": false
+    },
+    {
+      "id": "15b50c320c40c94ea7670745987949f41f4bb7f99c9c864e7a380dc129d45bc9",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "exact_final",
+      "metric": "score_mae",
+      "factors": [
+        "opponentStrength",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "awaiting_independent_fixtures",
+      "pValue": null,
+      "adjustedAlpha": 0.00006369426751592357,
+      "productionEligible": false
+    },
+    {
+      "id": "b38e0ffa1b03025baa24e32a44706aaee541f5bfbf8a729748c95b0562fe3df4",
+      "scope": "nhl",
+      "modelVersion": "website-v4.2.9",
+      "proof": "exact_final",
+      "metric": "score_mae",
+      "factors": [
+        "rest",
+        "venue"
+      ],
+      "candidate": "omit:venue",
+      "development": 20,
+      "holdout": 0,
+      "remainingIndependentFixtures": 20,
+      "state": "awaiting_independent_fixtures",
       "pValue": null,
       "adjustedAlpha": 0.00006369426751592357,
       "productionEligible": false
