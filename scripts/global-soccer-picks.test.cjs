@@ -27,3 +27,12 @@ test('registry schedule fallback verifies the competition and marks a limited wi
  assert.equal(calls.length,3);assert.equal(result.coverage,'today-only');assert.equal(result.games.length,1);
  await assert.rejects(Discovery.collectSchedule(c,start,now,async()=>({leagues:[{slug:'eng.1',name:'Premier League'}],events:[e]})),/range:.*daily:/);
 });
+
+test('provider alias updates recover existing candidates without admitting ambiguous labels',()=>{
+ const provider=[{id:'eng.2',label:'Championship Football',aliases:['English Championship Football']}],s={ticker:'KXEFLCUSTOMGAME',title:'Championship Football Game',tags:['Soccer']};
+ const r=Registry.crosswalk([s,s],provider);assert.deepEqual(r.mapped['eng.2'],[s.ticker]);
+ const candidate=Registry.candidatePool(provider).find(c=>c.id==='eng.2');
+ assert.equal(Discovery.leagueIdentity({slug:'eng.2',name:'Championship Football'},candidate),true);
+ assert.equal(Discovery.leagueIdentity({slug:'eng.3',name:'Championship Football'},candidate),false);
+ assert.equal(Registry.crosswalk([s],[...provider,{id:'eng.3',label:'Championship Football',aliases:[]}]).unmapped.length,1);
+});
