@@ -757,6 +757,12 @@ async function buildForecasts(id,games,loadToken=0){
  // Older NFL game-day requests supply opponent history; skip low-coverage Wednesdays in the extension.
  if(id==='nfl'){const code=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};for(let i=43;i<=112;i++){const x=new Date(d);x.setDate(d.getDate()-i);if([0,1,2,4,5,6].includes(x.getDay()))dates.push(code(i));}}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[];
+ const soccerHistory=new Map(),soccerConflicts=new Set(),recentEngine=window.CurrentscyMatchupRecent;
+ function stageSoccerHistory(e){
+  const q=recentEngine?.regulationEvent(e,Date.now());if(!q||Date.parse(q.date)<Date.now()-120*86400000)return;
+  const key=q.id,signature=x=>JSON.stringify([x.date,...x.competitions[0].competitors.map(c=>[String(c.team.id),c.score])]),old=soccerHistory.get(key);
+  if(old&&signature(old)!==signature(q))soccerConflicts.add(key);else if(!old)soccerHistory.set(key,q);
+ }
  const periodSegments={nfl:4,ncaa:4,nba:4,ncaab:2,soccer:2,nhl:3,mlb:9}[id]||0;
  function ingestHistory(e,source='espn'){
      if(!e.id||seen.has(String(e.id))||!e.status?.type?.completed||(id==='nfl'&&Number(e.season?.type)===1))return;
@@ -773,7 +779,7 @@ async function buildForecasts(id,games,loadToken=0){
       const readQuarter=x=>Array.isArray(x.linescores)&&periodSegments>0&&x.linescores.length===periodSegments?x.linescores.map(v=>Number(v.value??v.score)):null;
       const q=readQuarter(c),oq=readQuarter(opp);
       const validQuarter=(arr,total)=>Array.isArray(arr)&&arr.every(x=>Number.isFinite(x)&&x>=0)&&arr.reduce((n,x)=>n+x,0)===Number(total);
-      arr.push({date:e.date,gameId:String(e.id),scored:Number(c.score),allowed:Number(opp.score),opponent:opp.team?.displayName||'opponent',opponentId:String(opp.team?.id||''),teamName:c.team.displayName,venue:c.homeAway,...(source==='espn'?{}:{source}),
+      arr.push({date:e.date,gameId:String(e.id),scored:Number(c.score),allowed:Number(opp.score),opponent:opp.team?.displayName||'opponent',opponentId:String(opp.team?.id||''),teamName:c.team.displayName,venue:c.homeAway,...(id==='soccer'?{sourcePath:historyAdapter,regulationVerified:true}:{}),...(source==='espn'?{}:{source}),
        quarters:id==='nhl'?(hockeyReg?.[cs.indexOf(c)]||null):validQuarter(q,c.score)?q:null,opponentQuarters:id==='nhl'?(hockeyReg?.[cs.indexOf(opp)]||null):validQuarter(oq,opp.score)?oq:null,
        ...(hockeyReg?{hockeyRegulationVerified:true,regulationScored:hockeyReg[cs.indexOf(c)].reduce((n,v)=>n+v,0),regulationAllowed:hockeyReg[cs.indexOf(opp)].reduce((n,v)=>n+v,0)}:{})});
       records.set(key,arr);
@@ -793,9 +799,21 @@ async function buildForecasts(id,games,loadToken=0){
      const weekday=new Date(day.slice(0,4)+'-'+day.slice(4,6)+'-'+day.slice(6,8)+'T00:00:00Z').getUTCDay();
      if(!json.events.length&&weekday===6){try{const alt=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!alt.ok)throw Error('HTTP '+alt.status);const recovered=await alt.json();if(!Array.isArray(recovered.events))throw Error('Missing event list');json=recovered}catch(_){failedDays.push(day)}}
     }
-    for(const e of json.events||[])ingestHistory(e);
+    if(id==='soccer'){
+     if(!Array.isArray(json.events)||json.events.length>=500||!json.leagues?.some(l=>l.slug===historyAdapter.slice(7))){failedDays.push(day);return}
+     for(const e of json.events)stageSoccerHistory(e);
+    }else for(const e of json.events||[])ingestHistory(e);
    }catch(e){failedDays.push(day)}
   }));
+ }
+ if(id==='soccer'){
+  const provisional=new Map();
+  for(const [key,e] of soccerHistory)if(!soccerConflicts.has(key))for(const c of e.competitions[0].competitors){const team=String(c.team.id),rows=provisional.get(team)||[];rows.push({date:e.date});provisional.set(team,rows)}
+  const recovered=await recentEngine?.recoverSoccerHistory(soccerLeague,games,provisional,Date.now(),fetch);
+  for(const e of recovered?.events||[])stageSoccerHistory(e);
+  for(const [key,e] of soccerHistory)if(!soccerConflicts.has(key))ingestHistory(e);
+  window.CURRENTSCY_SOCCER_HISTORY_HEALTH={league:soccerLeague,historyGames:seen.size,failedScoreboardDays:failedDays.length,recoveryRequested:recovered?.requested||0,recoverySuccessful:recovered?.successful||0,recoveryCandidates:recovered?.events?.length||0,conflicts:soccerConflicts.size+(recovered?.conflicts||0),fixtures:games.filter(g=>Date.parse(g.date)>Date.now()).map(g=>({gameId:String(g.id),sides:(g.competitors||[]).map(c=>({teamId:String(c.team?.id),games:(records.get(String(c.team?.id))||[]).length}))}))};
+  soccerHistory.clear();soccerConflicts.clear();provisional.clear();
  }
  if(id==='ncaa'){
   // Recover only deficient upcoming teams from their own official ESPN season schedules.
