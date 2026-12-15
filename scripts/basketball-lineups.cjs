@@ -6,13 +6,20 @@ const VERSION='nba-lineups-v1',ts=Date.parse,finite=Number.isFinite;
 const score=x=>(typeof x==='number'&&Number.isInteger(x)||typeof x==='string'&&/^\d+$/.test(x))&&+x>=0&&+x<=250?+x:null;
 const norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
 function historical(g,summary,now,diagnostic){
- const reject=reason=>{if(typeof diagnostic==='function')diagnostic(reason);return null};
+ const reject=(reason,details)=>{if(typeof diagnostic==='function')diagnostic(reason,details);return null};
  if(g.scope!=='nba'||!finite(now)||!finite(ts(g.kickoff))||ts(g.kickoff)>=now)return reject('invalid-time');
  const c=T.identity(g,summary,true),pair=T.sides(g);if(!c||!pair||!Array.isArray(summary?.plays))return reject('missing-final');
  const ids=[pair.away.id,pair.home.id],finals=ids.map(id=>score(c.competitors.find(x=>String(x.team?.id||x.id)===id)?.score));
  if(finals.some(x=>x===null)||finals[0]===finals[1])return reject('invalid-final-score');
- const roster=ids.map(id=>W.players('nba',summary,id)),active=roster.map(rows=>new Set(rows.filter(p=>p.starter===true).map(p=>p.id)));
- if(active.some(x=>x.size!==5)||roster.some(rows=>rows.length<5||rows.length>20||new Set(rows.map(p=>p.id)).size!==rows.length))return reject('missing-starters');
+ const roster=ids.map(id=>W.players('nba',summary,id));
+ const groups=ids.map(id=>(summary.boxscore?.players||[]).filter(x=>String(x.team?.id)===id).flatMap(x=>x.statistics||[]));
+ // Explicit provider starter-group labels are acceptable; array order or five highest minutes are not.
+ const active=roster.map((rows,i)=>{
+  const flags=new Set(rows.filter(p=>p.starter===true).map(p=>p.id)),labeled=new Set(groups[i].filter(q=>[q.name,q.type,q.displayName].some(k=>/^(starters|starting five|starting lineup|starting 5)$/i.test(String(k||'').trim()))).flatMap(q=>(q.athletes||[]).map(p=>String(p.athlete?.id||''))).filter(Boolean));
+  if(labeled.size===5&&[...labeled].every(id=>rows.some(p=>p.id===id&&p.starter!==false))&&[...flags].every(id=>labeled.has(id)))return labeled;
+  return flags
+ });
+ if(active.some(x=>x.size!==5)||roster.some(rows=>rows.length<5||rows.length>20||new Set(rows.map(p=>p.id)).size!==rows.length))return reject('missing-starters',{counts:active.map(x=>x.size),groups:groups.map(a=>a.map(q=>({name:q.name,type:q.type,displayName:q.displayName,athletes:q.athletes?.length,explicitStarters:(q.athletes||[]).filter(p=>p.starter===true).length,explicitBench:(q.athletes||[]).filter(p=>p.starter===false).length}))) });
  const names=roster.map(rows=>{const m=new Map();for(const p of rows){const k=norm(p.name);if(!k)continue;if(m.has(k))m.set(k,null);else m.set(k,p.id)}return m});
  const units=ids.map(()=>new Map()),minutes=ids.map(()=>new Map()),stints=active.map(a=>new Map([...a].map(id=>[id,1]))),seen=new Map(),periods=new Set();
  let elapsed=0,prior=[0,0],last=null;
