@@ -37,3 +37,11 @@ test('cross-engine report joins exact fixture and grades independent boards with
  const bad=structuredClone(p);bad.basketballCrossEngine.variants[0].winnerId='2';assert.equal(X.report([bad],boards,results,after).invalidCaptures,1);
  assert.equal(X.report([p],boards,[],now).groups['nba|top|baseline|shooting-v1'].pending,1);
 });
+
+test('later pregame comparisons cannot count as selection-time training or holdout',()=>{
+ const {p,board,r}=fixture(),early=board('top'),late={...board('matchup'),capturedAt:new Date(now+1000).toISOString()};
+ const v=X.report([p],[early,late],[r(early),r(late)],after);
+ const a=v.groups['nba|top|baseline|shooting-v1'],b=v.groups['nba|matchup|baseline|shooting-v1'];
+ assert.equal(a.settled,1);assert.equal(a.selectionTime.settled,0);assert.equal(a.selectionTime.training.n,0);assert.equal(a.state,'insufficient_selection_time_samples');
+ assert.equal(b.selectionTime.settled,1);assert.equal(b.selectionTime.training.n,1);assert.equal(b.productionEligible,false);
+});
