@@ -16,3 +16,15 @@ test('saved winner settlement requires exact archive identity, preserves origina
  const lower={...p,matchId:'live-tennis:42',shadowOnly:false,target:{...t,id:'live-tennis:42',providerIds:['101','102']}},result={matchId:lower.matchId,asOf:p.asOf,stamp,observedAt:o.observedAt,predicted:0,actual:1,status:'miss',providerIds:['101','102'],source:'live-tennis-detail'};
  assert.equal(D.lowerSettlement(lower,result,after).status,'miss');assert.equal(D.lowerSettlement(lower,{...result,providerIds:['102','101']},after).status,'unverified');
 });
+
+test('market archive preserves original quotes, rejects mismatched fixtures, and grades model and market on common results',()=>{
+ const K=require('./tennis-market.js'),stamp=now+3600000,t={id:'tennis/atp:42',stamp,ids:['a','b'],names:['Alpha Player','Beta Player']},p={matchId:t.id,forecastId:t.id+'|v1',target:t,asOf:new Date(now-2000).toISOString(),winner:0};
+ const id='KXATPMATCH-TEST',f={id,tour:'ATP',start:new Date(stamp).toISOString(),playerNames:t.names.slice().reverse(),winnerMarket:{source:'Kalshi public markets',eventTicker:id,observedAt:new Date(now-1000).toISOString(),quotes:[{ticker:id+'-B',name:'Beta Player',bid:.58,ask:.62},{ticker:id+'-A',name:'Alpha Player',bid:.38,ask:.42}]}},d={observedAt:new Date(now).toISOString(),matches:[f]};
+ const initial=K.report(null,[p],d,[],[],now),q=K.lookup(p,initial.rows);assert.equal(q.quotes[0].mid,.4);assert.equal(q.favorite,1);assert.equal(q.quoteTiming,'later-pregame');assert.equal(initial.added,1);
+ const later={...d,matches:[{...f,winnerMarket:{...f.winnerMarket,quotes:[{...f.winnerMarket.quotes[0],bid:.48,ask:.52},{...f.winnerMarket.quotes[1],bid:.48,ask:.52}]}}]};
+ assert.deepEqual(K.report(initial,[p],later,[],[],now).rows,initial.rows);
+ assert.equal(K.report(null,[p],{...d,matches:[f,{...f,id:'KXATPMATCH-OTHER'}]},[],[],now).rows.length,0);
+ assert.equal(K.quote(p,{...f,tour:'WTA'},now),null);assert.equal(K.quote(p,{...f,start:new Date(stamp+3*3600000).toISOString()},now),null);assert.equal(K.quote(p,f,stamp+1),null);
+ const o={forecastId:p.forecastId,matchId:p.matchId,ids:t.ids,stamp,actualWinner:'a',observedAt:new Date(stamp+3600000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/tennis/atp/scoreboard'};
+ const graded=K.report(initial,[p],d,[o],[],stamp+7200000);assert.equal(graded.groups.ATP.n,1);assert.equal(graded.groups.ATP.modelHits,1);assert.equal(graded.groups.ATP.marketHits,0);assert.equal(graded.groups.ATP.disagreements,1);
+});
