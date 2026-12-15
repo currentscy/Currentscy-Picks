@@ -45,3 +45,18 @@ test('later pregame comparisons cannot count as selection-time training or holdo
  assert.equal(a.settled,1);assert.equal(a.selectionTime.settled,0);assert.equal(a.selectionTime.training.n,0);assert.equal(a.state,'insufficient_selection_time_samples');
  assert.equal(b.selectionTime.settled,1);assert.equal(b.selectionTime.training.n,1);assert.equal(b.productionEligible,false);
 });
+
+test('rotation v2 shrinks verified unique lineup samples, preserves v1 replay and rejects duplicate units',()=>{
+ for(const scope of ['nba','ncaab']){
+  const {g,p,board,r}=fixture(scope),old=p.basketballCrossEngine,source=p[scope==='nba'?'nbaLineups':'rotationEvidence'];
+  for(const side of ['away','home'])Object.assign(source.sides[side],{games:3,gameIds:['101','102','103']});
+  const fresh=X.capture(g,p,now),v=fresh.variants.find(x=>x.policy===X.ROTATION_POLICY);
+  assert.ok(v);assert.equal(fresh.version,X.ROTATION_VERSION);assert.equal(v.winnerId,'1');assert.ok(v.details.away.reliability>0&&v.details.away.reliability<1);assert.ok(Math.abs(v.details.away.adjustedNet)<Math.abs(v.details.away.net));
+  assert.deepEqual(X.capture(g,p,now,X.VERSION),old);
+  p.basketballCrossEngine=fresh;
+  const b=board('matchup'),report=X.report([p],[b],[r(b)],after);
+  assert.equal(report.invalidCaptures,0);assert.equal(report.groups[scope+'|matchup|baseline|'+X.ROTATION_POLICY].candidateHits,1);
+  source.sides.away.lineups.push(structuredClone(source.sides.away.lineups[0]));
+  assert.equal(X.capture(g,p,now).variants.some(x=>x.policy===X.ROTATION_POLICY),false);
+ }
+});
