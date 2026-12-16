@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T06:54:33.155045+00:00",
-  "scoredPredictions": 358,
+  "generatedAt": "2026-12-16T07:40:00.255200+00:00",
+  "scoredPredictions": 359,
   "bySport": {
     "nba": {
-      "n": 156,
-      "trainCount": 126,
+      "n": 157,
+      "trainCount": 127,
       "holdoutCount": 30,
       "actualArchivedShadow": {
         "n": 0,
@@ -13,9 +13,9 @@
         "shadow": null
       },
       "originalBrier": {
-        "n": 156,
-        "brier": 0.233569,
-        "logLoss": 0.65873,
+        "n": 157,
+        "brier": 0.234165,
+        "logLoss": 0.65994,
         "calibrationBins": [
           {
             "range": [
@@ -31,9 +31,9 @@
               0.4,
               0.6
             ],
-            "n": 81,
-            "meanPrediction": 0.5028,
-            "observedRate": 0.4321
+            "n": 82,
+            "meanPrediction": 0.5037,
+            "observedRate": 0.4268
           },
           {
             "range": [
@@ -48,13 +48,13 @@
       },
       "candidate": {
         "offset": -0.2,
-        "slope": 1.2
+        "slope": 1.1
       },
       "holdout": {
         "baseline": {
           "n": 30,
-          "brier": 0.247606,
-          "logLoss": 0.689736,
+          "brier": 0.239762,
+          "logLoss": 0.671814,
           "calibrationBins": [
             {
               "range": [
@@ -70,25 +70,25 @@
                 0.4,
                 0.6
               ],
-              "n": 14,
-              "meanPrediction": 0.4769,
-              "observedRate": 0.5
+              "n": 15,
+              "meanPrediction": 0.4832,
+              "observedRate": 0.4667
             },
             {
               "range": [
                 0.6,
                 0.8
               ],
-              "n": 11,
-              "meanPrediction": 0.6932,
-              "observedRate": 0.5455
+              "n": 10,
+              "meanPrediction": 0.6875,
+              "observedRate": 0.6
             }
           ]
         },
         "candidate": {
           "n": 30,
-          "brier": 0.250185,
-          "logLoss": 0.697138,
+          "brier": 0.239722,
+          "logLoss": 0.673388,
           "calibrationBins": [
             {
               "range": [
@@ -96,7 +96,7 @@
                 0.2
               ],
               "n": 1,
-              "meanPrediction": 0.1812,
+              "meanPrediction": 0.1979,
               "observedRate": 1.0
             },
             {
@@ -104,33 +104,32 @@
                 0.2,
                 0.4
               ],
-              "n": 11,
-              "meanPrediction": 0.3316,
-              "observedRate": 0.3636
+              "n": 10,
+              "meanPrediction": 0.3344,
+              "observedRate": 0.3
             },
             {
               "range": [
                 0.4,
                 0.6
               ],
-              "n": 9,
-              "meanPrediction": 0.5039,
-              "observedRate": 0.5556
+              "n": 11,
+              "meanPrediction": 0.4935,
+              "observedRate": 0.5455
             },
             {
               "range": [
                 0.6,
                 0.8
               ],
-              "n": 9,
-              "meanPrediction": 0.7089,
-              "observedRate": 0.5556
+              "n": 8,
+              "meanPrediction": 0.6847,
+              "observedRate": 0.625
             }
           ]
         },
         "improvesBoth": false,
         "holdoutGameKeys": [
-          "nba:401937115",
           "nba:401937116",
           "nba:401937117",
           "nba:401909456",
@@ -159,7 +158,8 @@
           "nba:401910112",
           "nba:401910113",
           "nba:401910114",
-          "nba:401910115"
+          "nba:401910115",
+          "nba:401910116"
         ]
       },
       "promotionEligible": false,
