@@ -1,22 +1,32 @@
 {
   "schemaVersion": 1,
-  "games": 125,
-  "linkedObservations": 19497,
+  "games": 135,
+  "linkedObservations": 18212,
   "kinds": {
-    "player-stat": 19497
+    "player-stat": 18212
   },
   "providers": {
-    "espn": 19497
+    "espn": 18212
   },
   "verificationScopes": {
-    "single-source-identity-reconciled-history": 19497
+    "single-source-identity-reconciled-history": 18212
   },
-  "singleSourceHistoryObservations": 19497,
+  "singleSourceHistoryObservations": 18212,
   "unresolvedConflicts": 0,
   "modelEligibleObservations": 0,
-  "nbaNonfinalGames": 30,
-  "nbaGamesWithBothOpponentsCovered": 15,
+  "nbaNonfinalGames": 34,
+  "nbaGamesWithBothOpponentsCovered": 14,
   "nbaMissingTeamEvidence": [
+    {
+      "gameKey": "nba:401910115",
+      "teamsExpected": 2,
+      "teamsWithHistoricalPlayerEvidence": 0,
+      "missingTeamKeys": [
+        "nba:espn:24",
+        "nba:espn:5"
+      ],
+      "bothOpponentsCovered": false
+    },
     {
       "gameKey": "nba:401910130",
       "teamsExpected": 2,
@@ -164,6 +174,46 @@
       "missingTeamKeys": [
         "nba:espn:24",
         "nba:espn:4"
+      ],
+      "bothOpponentsCovered": false
+    },
+    {
+      "gameKey": "nba:401910145",
+      "teamsExpected": 2,
+      "teamsWithHistoricalPlayerEvidence": 0,
+      "missingTeamKeys": [
+        "nba:espn:22",
+        "nba:espn:30"
+      ],
+      "bothOpponentsCovered": false
+    },
+    {
+      "gameKey": "nba:401910146",
+      "teamsExpected": 2,
+      "teamsWithHistoricalPlayerEvidence": 0,
+      "missingTeamKeys": [
+        "nba:espn:1",
+        "nba:espn:19"
+      ],
+      "bothOpponentsCovered": false
+    },
+    {
+      "gameKey": "nba:401910147",
+      "teamsExpected": 2,
+      "teamsWithHistoricalPlayerEvidence": 0,
+      "missingTeamKeys": [
+        "nba:espn:4",
+        "nba:espn:6"
+      ],
+      "bothOpponentsCovered": false
+    },
+    {
+      "gameKey": "nba:401910148",
+      "teamsExpected": 2,
+      "teamsWithHistoricalPlayerEvidence": 0,
+      "missingTeamKeys": [
+        "nba:espn:13",
+        "nba:espn:7"
       ],
       "bothOpponentsCovered": false
     }
