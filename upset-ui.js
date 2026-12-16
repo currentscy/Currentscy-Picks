@@ -142,14 +142,14 @@ function page(){if(globalGamesActive())return globalGamesPage();const sp=getSpor
  const tennisScheduled=c.sport==='tennis'?(scheduleCache.tennis||[]).filter(g=>!g.completed&&Date.parse(g.date)>Date.now()&&pacificDay(g.date)===c.key&&!/cancel|postpon|retir|walkover|withdraw|suspend|abandon/i.test(g.status||'')).length:0;
  const message=!b?'Loading shared pregame board…':c.sport==='tennis'&&b.status==='no-upcoming'&&tennisScheduled?'Upcoming matches found; waiting for the shared market and model evaluation.':b.status==='market-unavailable'?'No verified pregame Kalshi winner markets matched yet.':b.status==='no-upcoming'?'No upcoming matchups in this period when the board was collected.':b.status==='unavailable'?'Shared pregame board not available yet. Retrying automatically.':b.status==='partial'?'Some league boards are unavailable; no complete global ranking yet.':'No qualified picks for this period.';
  const report=pickAuditReport?.scopes?.[c.scope],a=report?.upsets;
- return top+(cards?'<div class="'+(upset?'upset-full-list':'upset-grid')+'">'+cards+'</div>':'<section class="panel">'+esc(message)+(c.sport==='tennis'&&b?'<p class="muted">'+Math.max(tennisScheduled,b.scheduled||0)+' upcoming fixtures · '+(b.marketMatched||0)+' verified market matches · '+(b.entries?.length||0)+' qualifying upsets</p>':'')+'</section>')+(b?.status==='partial'&&cards?'<p class="note">Partial global ranking · missing leagues may change the order.</p>':b?.status==='provisional'?'<p class="note">Provisional global ranking · awaiting shared publication.</p>':'')+(b?.marketUnavailable?'<p class="note">'+b.marketUnavailable+' league board(s) have no verified winner-market matches.</p>':'')+(upset?'<p class="note">Market-defined underdogs only · rank is not a calibrated win probability. *Raw model estimate minus normalized midpoint, not verified value.</p>':'<p class="note">Global rankings use qualified league predictions; rank is not a calibrated probability.</p>')+(a&&upset?'<details class="prediction-disclosure"><summary>Upset prediction history</summary><p>'+a.hits+'/'+a.graded+' graded · '+a.pending+' pending</p>'+ (report.recentUpsets||[]).slice(0,10).map(x=>'<p><b>'+esc(x.winner)+' · '+esc(x.status)+'</b><br>'+esc(x.review||x.reason||'')+'</p>').join('')+'</details>':'')
+ return top+(cards?'<div class="'+(upset?'upset-full-list':'upset-grid')+'">'+cards+'</div>':'<section class="panel">'+esc(message)+(c.sport==='tennis'&&b?'<p class="muted">'+Math.max(tennisScheduled,b.scheduled||0)+' upcoming fixtures · '+(b.marketMatched||0)+' verified market matches · '+(b.entries?.length||0)+' qualifying upsets</p>':'')+'</section>')+(b?.status==='partial'&&cards?'<p class="note">Partial global ranking · missing leagues may change the order.</p>':b?.status==='provisional'?'<p class="note">Provisional global ranking · awaiting shared publication.</p>':'')+(b?.insufficientEvidence?.length?'<p class="note">'+esc(b.insufficientEvidence.length)+' competitions lacked enough evidence for predictions. Their fixtures remain in All Games.</p>':'')+(b?.marketUnavailable?'<p class="note">'+b.marketUnavailable+' league board(s) have no verified winner-market matches.</p>':'')+(upset?'<p class="note">Market-defined underdogs only · rank is not a calibrated win probability. *Raw model estimate minus normalized midpoint, not verified value.</p>':'<p class="note">Global rankings use qualified league predictions; rank is not a calibrated probability.</p>')+(a&&upset?'<details class="prediction-disclosure"><summary>Upset prediction history</summary><p>'+a.hits+'/'+a.graded+' graded · '+a.pending+' pending</p>'+ (report.recentUpsets||[]).slice(0,10).map(x=>'<p><b>'+esc(x.winner)+' · '+esc(x.status)+'</b><br>'+esc(x.review||x.reason||'')+'</p>').join('')+'</details>':'')
 }
 function activate(button){if(button.dataset.upsetEntry==null)return;const e=shown[Number(button.dataset.upsetEntry)];if(!e||String(e.id)!==button.dataset.game)return;const sport=state.sport;if(globalGamesActive()){const changed=e.league!==soccerLeague;if(changed)delete predictionCache.soccer;soccerLeague=e.league;adapters.soccer='soccer/'+e.league;const token=++soccerLoadToken;scheduleCache.soccer=shown.filter(x=>x.league===e.league).map(x=>x.game);if(!isCompletedGame(e.game)&&Date.parse(e.date)>Date.now()&&!predictionCache.soccer?.[e.id])queueMicrotask(()=>{if(state.page==='game'&&state.sport==='soccer'&&state.game===String(e.id)&&token===soccerLoadToken)buildForecasts('soccer',[e.game],token).then(()=>{if(state.page==='game'&&state.sport==='soccer'&&state.game===String(e.id)&&token===soccerLoadToken)render()}).catch(()=>{})});return}if(sport==='soccer'&&e.league&&e.league!==soccerLeague){soccerLeague=e.league;adapters.soccer='soccer/'+e.league;soccerLoadToken++;delete scheduleCache.soccer;delete predictionCache.soccer;}const list=scheduleCache[sport]||=[];if(!list.some(g=>String(g.id)===String(e.id)))list.push(e.game);(predictionCache[sport]||={})[e.id]??=e.forecast}
 const warningCache=new Map();async function warnings(view){if(state.page!=='sport'||state.sportTab!=='Top Winners')return;const c=context();if(!c.key)return;const scope=c.scope,key=c.key,token=scope+'|'+key;let b=warningCache.get(token);if(!b||Date.now()-b.at>120000){const pending={at:Date.now(),board:null};warningCache.set(token,pending);try{pending.board=await read('upsets',scope,key)}catch(_){}b=pending}if(state.page!=='sport'||state.sportTab!=='Top Winners'||context().scope!==scope||context().key!==key)return;for(const e of b.board?.entries||[]){if(!Number.isFinite(e.modelEstimate)||e.modelEstimate<(c.sport==='soccer'?.30:.40))continue;for(const btn of view.querySelectorAll('[data-game]')){if(btn.dataset.game!==String(e.id)||btn.querySelector('.upset-risk-note'))continue;const forecast=btn.dataset.upsetEntry!=null?shown[Number(btn.dataset.upsetEntry)]?.forecast:predictionCache[c.sport]?.[e.id];if(forecast?.winner!==e.favorite)continue;const note=document.createElement('small');note.className='upset-risk-note';note.style.cssText='display:block;color:#e7bd63;font-size:11px;margin-top:5px';note.textContent='Upset watch: '+e.underdog;btn.append(note)}}}
 
 /* One read-only pregame market display for all sports. Use existing strict matchers;
    no market quote enters the saved prediction, learning, or weekly ranking. */
-const marketCatalogs=new Map(),marketTTL=90000,marketQueue=[];let marketActive=0,marketPaintQueued=false;
+const marketCatalogs=new Map(),marketTTL=90000,marketQueue=[];let marketActive=0,marketPaintQueued=false,directRetryAt=0;
 function seriesFor(sp,league,g){
  if(sp==='tennis'){
   const model=tennisMarketModel(g),tour=window.CurrentscyTennisMarket?.tour(model?.target);
@@ -160,15 +160,31 @@ function seriesFor(sp,league,g){
  return sp==='nfl'?['KXNFLGAME']:sp==='soccer'?window.CurrentscySoccerEvidence?.SERIES?.[league]||[]:window.CurrentscyUpsets?.SERIES?.[sp]||[]
 }
 function requestMarketPaint(){if(marketPaintQueued)return;marketPaintQueued=true;queueMicrotask(()=>{marketPaintQueued=false;paintMarkets(document.getElementById('view'))})}
+// A single same-origin file covers the whole slate, including global soccer.
+// Keep its original collection time, even when the browser just fetched it.
+let snapshotAt=0,snapshotBusy=false,snapshotData=null;
+function publishedQuote(sp,g,league,series,now){
+ if(!snapshotBusy&&now-snapshotAt>=120000){
+  snapshotBusy=true;snapshotAt=now;
+  fetch('./research-ledger/winner-markets.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)})
+   .then(r=>r.ok?r.json():null).then(s=>{
+    if(s?.schemaVersion===1&&Date.parse(s.generatedAt)<=Date.now()&&(!snapshotData||Date.parse(s.generatedAt)>Date.parse(snapshotData.generatedAt)))snapshotData=s;
+   }).catch(()=>{}).finally(()=>{snapshotBusy=false;requestMarketPaint()});
+ }
+ const catalogs=window.CurrentscyMarketFavorite.snapshotCatalogs(snapshotData,series,now);
+ return catalogs?matchedQuote(sp,g,league,catalogs):null;
+}
 function pumpMarketQueue(){
  while(marketActive<3&&marketQueue.length){const [series,entry]=marketQueue.shift();marketActive++;
-  (async()=>{const events=[],cursors=new Set();let cursor='',firstAt=null;
+  (async()=>{if(Date.now()<directRetryAt)throw Error('Direct feed cooling down');
+   const events=[],cursors=new Set();let cursor='',firstAt=null;
    for(let page=0;page<4;page++){const u=new URL('https://external-api.kalshi.com/trade-api/v2/events');
     for(const [k,v] of Object.entries({series_ticker:series,status:'open',with_nested_markets:'true',limit:'200'}))u.searchParams.set(k,v);
     if(cursor)u.searchParams.set('cursor',cursor);
     const request=()=>fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});
     let r=await request().catch(()=>null);
-    if(!r||r.status>=500){u.hostname='api.elections.kalshi.com';r=await request()}
+    if(!r||[401,403,429].includes(r.status))directRetryAt=Date.now()+300000;
+    if(!r)throw Error('Direct catalog inaccessible');
     if(!r.ok)throw Error('Market catalog unavailable');
     const j=await r.json(),receivedAt=new Date().toISOString();if(!Array.isArray(j.events))throw Error('Invalid market catalog');
     firstAt??=receivedAt;events.push(...j.events.map(e=>({...e,quoteObservedAt:receivedAt})));cursor=j.cursor;
@@ -180,7 +196,7 @@ function pumpMarketQueue(){
 }
 function marketCatalog(series){
  const now=Date.now(),old=marketCatalogs.get(series);
- if(old&&(old.pending||now-(old.finishedAt||old.requestedAt)<(old.observedAt?60000:30000)))return old;
+ if(old&&(old.pending||now-(old.finishedAt||old.requestedAt)<(old.observedAt?60000:300000)))return old;
  const entry={requestedAt:now,pending:true,events:[],observedAt:null};
  marketCatalogs.set(series,entry);
  if(marketCatalogs.size>180){const stale=[...marketCatalogs].find(([key,v])=>key!==series&&!v.pending);if(stale)marketCatalogs.delete(stale[0])}
@@ -297,7 +313,11 @@ function paintMarkets(view){
   }
   if(!started&&!d&&status!=='Market identity ambiguous'){
    const old=observedMarket.get(key);
-   d=old&&old.observedAt<kick&&now-old.observedAt<86400000?F.disagreement(g,p,sp,{...old,archived:true}):savedMarket(sp,g,p,now);
+   const local=old&&old.observedAt<kick&&now-old.observedAt<86400000?F.disagreement(g,p,sp,{...old,archived:true}):null;
+   const market=visible&&series.length?publishedQuote(sp,g,league,series,now):null;
+   const published=market?F.fromQuotes(g,p,sp,market,now,true):null;
+   d=[local,published,savedMarket(sp,g,p,now)].filter(Boolean).sort((a,b)=>Number(!!b.quotes)-Number(!!a.quotes)||b.observedAt-a.observedAt)[0]||null;
+   if(d?.quotes)status='Saved price · confirm the current ask before use';
   }
   // Sportsbook evidence is optional, separately named, and never earns a Kalshi star.
   if(!d&&(visible||detail))fallback=F.disagreement(g,p,sp,F.sportsbook(g,sp,now));

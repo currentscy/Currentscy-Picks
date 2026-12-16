@@ -119,5 +119,10 @@ async function run(){
   totalPredictions:predictions.length,totalOutcomes:outcomes.length,failures}));
  if(failures.length===new Set(dates).size)process.exitCode=1;
 }
-if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1});
+if(require.main===module){
+ // The 15-minute feedback job already publishes the multi-sport ledger.
+ // Isolate feed failures so a quote outage cannot interrupt outcome collection.
+ run().catch(e=>{console.error(e);process.exitCode=1});
+ require('./winner-markets.cjs').run().catch(e=>console.warn('Winner snapshot unchanged:',e.message));
+}
 module.exports={outcomesFor};

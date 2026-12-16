@@ -3,7 +3,17 @@ const fs=require('node:fs'),path=require('node:path'),R=require('../soccer-compe
 const K='https://external-api.kalshi.com/trade-api/v2/',E='https://site.api.espn.com/apis/site/v2/sports/soccer';
 const output=path.join(__dirname,'../research-ledger/soccer-registry/latest.json');
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-function leagueIdentity(l,c){return l?.slug===c.id&&[l.name,l.abbreviation,l.shortName].some(n=>[c.label,...c.aliases].map(R.norm).includes(R.norm(n)))}
+// Exact scoreboard aliases seen for these ESPN slugs. Do not reuse them to
+// expand exchange mappings or accept similarly named leagues on another route.
+const scheduleNames={
+ 'ita.super_cup':'Italian Supercoppa','ned.2':'Dutch Keuken Kampioen Divisie',
+ 'fra.w.1':'French Première Ligue','ned.cup':'Dutch KNVB Beker',
+ 'tur.2':'Turkish 1. Ligi','rou.1':'Romanian Liga 1','cze.1':'Gambrinus Liga',
+ 'arg.1':'Argentine Liga Profesional de Fútbol','ecu.1':'LigaPro Ecuador',
+ 'bol.1':'Bolivian Liga Profesional','idn.1':'Indonesian Super League',
+ 'ned.w.1':'Dutch Vrouwen Eredivisie','swe.2':'Swedish SuperEttan'
+};
+function leagueIdentity(l,c){return l?.slug===c.id&&[l.name,l.abbreviation,l.shortName].some(n=>[c.label,...c.aliases,scheduleNames[c.id]].filter(Boolean).map(R.norm).includes(R.norm(n)))}
 function fixtures(data,c,start,now){
  if(!Array.isArray(data?.events))throw Error('Missing events array');
  if(data.events.length>=500)throw Error('Capped competition schedule');

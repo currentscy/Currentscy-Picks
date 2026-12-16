@@ -83,7 +83,13 @@ async function main(){
  if(!pinned&&board.entries.length){const pool=buildBoard(games,boardForecasts,now,report,Infinity);board.entries=require('./capture-selection.cjs').choose(scope,'top',day,pool.entries,board.entries,now)}
  await upset.publish(scope,day,future,boardForecasts,window.CURRENTSCY_SOCCER_EVIDENCE,predictionCache[sport]||{}).catch(e=>console.warn('Upset publication:',e.message));
  if(!board.entries.length&&future.length&&sport!=='soccer'&&sport!=='ufc')throw Error('No supported pregame predictions yet for '+scope);
- if(sport==='soccer'&&future.length&&!Object.keys(predictionCache[sport]||{}).length)throw Error('Soccer forecast inputs unavailable; retry rather than declare no qualifying picks');
+ // A cup with little regulation history must not discard verified quotes or
+ // suppress other competitions. An empty board remains eligible for retry.
+ if(sport==='soccer'&&!pinned&&future.length){
+  const modeled=future.filter(g=>predictionCache[sport]?.[g.id]).length;
+  board.forecastCoverage={upcoming:future.length,modeled};
+  if(!modeled){board.status='insufficient-evidence';console.warn('Missing forecast inputs for '+scope+'; retry on next refresh')}
+ }
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');audit.teamBoard(scope,board,predictionCache[sport]||{},future);console.log(JSON.stringify({scope,day,scheduled:games.length,picks:board.entries.map(e=>e.forecast.winner),...(sport==='soccer'?{history:window.CURRENTSCY_SOCCER_HISTORY_HEALTH||null}:{})}));
 }
 // Capture the next scheduled NFL week in shadow, without advancing the visible frozen board.

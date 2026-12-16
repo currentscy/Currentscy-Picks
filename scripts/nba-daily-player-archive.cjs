@@ -8,11 +8,18 @@ function capture(day,games,result,now){
  if(!games.length||games.some(g=>!H.sides(g)||dayKey(g.date)!==day||ts(g.date)<=now||g.state!=='pre')||result.status!=='ready'||result.partial||result.scannedGames!==games.length||result.usableTeams!==new Set(games.flatMap(g=>g.competitors.map(c=>String(c.team.id)))).size||!games.every(g=>result.injuryChecked?.[g.id]===true))return null;
  const picks=(result.picks||[]).filter(p=>games.some(g=>String(g.id)===String(p.gameId)&&ts(g.date)===ts(p.date)&&g.competitors.some(c=>String(c.team.id)===String(p.teamId)))&&p.playerId&&Number.isFinite(p.score)&&Number.isInteger(p.line)&&['over','under'].includes(p.direction)).slice(0,10);
  if(!picks.length)return null;
- return {schemaVersion:1,policy:'nba-daily-player-v1',day,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:g.id,date:g.date,awayId:String(H.sides(g).away.id),homeId:String(H.sides(g).home.id)})),dynamicParlay:DP.leagueBoard(result.pool||picks,picks,games,now),picks:DP.byPrice(picks,now).map(p=>({...p,market:null,quote:p.quote&&ts(p.quote.checkedAt)<=now&&ts(p.quote.checkedAt)<ts(p.date)?p.quote:null,key:[p.gameId,p.playerId,p.metric,p.line,p.direction].join(':')})),scope:'First full verified Pacific-day slate, before first tipoff; league-wide statistical research list, not exchange combo settlement.'};
+ return {schemaVersion:1,policy:'nba-daily-player-v1',day,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:g.id,date:g.date,awayId:String(H.sides(g).away.id),homeId:String(H.sides(g).home.id)})),dynamicParlay:DP.leagueBoard(result.pool||picks,result.verified||picks,games,now),picks:DP.byPrice(picks,now).map(p=>({...p,market:null,quote:p.quote&&ts(p.quote.checkedAt)<=now&&ts(p.quote.checkedAt)<ts(p.date)?p.quote:null,key:[p.gameId,p.playerId,p.metric,p.line,p.direction].join(':')})),scope:'First full verified Pacific-day slate, before first tipoff; league-wide statistical research list, not exchange combo settlement.'};
 }
 async function fetchJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function verifyPrices(data,games){
- const rows=await Promise.all((data.picks||[]).map(async p=>{const g=games.find(x=>String(x.id)===String(p.gameId)),fixture=g&&D.fixtureFromGame(g),seed=p.market;if(!seed||!fixture)return {...p,quote:null,marketStatus:'no_exact_market'};try{const m=(await fetchJSON(K.BASE+encodeURIComponent(seed.ticker))).market,quote=K.validate(p,seed,m,fixture,B.SERIES[p.metric],B.marketDate(p.date));return {...p,quote,marketStatus:quote?'verified':'detail_rejected'}}catch{return {...p,quote:null,marketStatus:'detail_source_unavailable'}}}));return {...data,picks:rows};
+ const checked=await require('./league-player-quote-archive.cjs').verifySlate(
+  {picks:data.picks||[],pool:data.pool},p=>({quote:p.market}),async(p,seed)=>{
+   const game=games.find(x=>String(x.id)===String(p.gameId)),fixture=game&&D.fixtureFromGame(game);
+   if(!fixture)return null;
+   const m=(await fetchJSON(K.BASE+encodeURIComponent(seed.ticker))).market;
+   return K.validate(p,seed,m,fixture,B.SERIES[p.metric],B.marketDate(p.date));
+  });
+ return {...data,...checked};
 }
 async function main(){const now=Date.now(),day=dayKey(now),dest=path.join(root,'predictions',day+'.json');
  if(!read(dest)){

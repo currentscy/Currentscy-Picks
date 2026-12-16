@@ -2,7 +2,8 @@
 (function(root){'use strict';
 const finite=Number.isFinite,ts=Date.parse,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),norm=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,''),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function sides(g){const a=(g?.competitors||[]).filter(x=>x.homeAway==='away'),h=(g?.competitors||[]).filter(x=>x.homeAway==='home');return a.length===1&&h.length===1&&g.competitors.length===2&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
-function aliases(t){const names=[t.displayName,t.shortDisplayName,t.name,t.abbreviation,t.location,t.location&&t.name?t.location+' '+t.name:null,t.abbreviation&&t.name?t.abbreviation+' '+t.name:null];return new Set(names.map(norm).filter(Boolean))}
+function aliases(t){const sharedCity={'New York Jets':'New York J','New York Giants':'New York G','Los Angeles Chargers':'Los Angeles C','Los Angeles Rams':'Los Angeles R'};
+ const names=[sharedCity[t.displayName],t.displayName,t.shortDisplayName,t.name,t.abbreviation,t.location,t.location&&t.name?t.location+' '+t.name:null,t.abbreviation&&t.name?t.abbreviation+' '+t.name:null];return new Set(names.map(norm).filter(Boolean))}
 function sideOf(n,s){const a=aliases(s.away).has(norm(n)),h=aliases(s.home).has(norm(n));return a===h?null:a?'away':'home'}
 function dateToken(d){const x=new Date(d);return String(x.getUTCFullYear()).slice(-2)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][x.getUTCMonth()]+String(x.getUTCDate()).padStart(2,'0')}
 function price(v){if(v===null||v===undefined||v==='')return null;const n=Number(v);return finite(n)&&n>=0&&n<=1?n:null}

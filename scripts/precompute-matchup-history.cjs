@@ -20,6 +20,23 @@ async function history(sport,g,t){const base=BASE[sport],kick=Date.parse(g.date)
  }));games.push(...rows.filter(Boolean))}
  return {id:String(t.id),name:t.displayName,games}
 }
-async function main(){for(const sport of ['nfl','nba']){const rows=new Map();for(const day of Array.from({length:15},(_,i)=>code(now+i*86400000))){const x=await get(BASE[sport]+'scoreboard?dates='+day+'&limit=100');for(const e of x?.events||[]){const s=H.sides(e),kick=Date.parse(e.date);if(s&&e.id&&kick>now&&kick<=end&&e.status?.type?.state==='pre')rows.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions[0].competitors})}}
- let saved=0;const list=[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).filter(g=>{if(Date.parse(g.date)-now<=48*3600000)return true;const stage=V.researchStage(g.date,now);if(!stage)return false;let old=[];try{old=JSON.parse(fs.readFileSync(path.join(ROOT,'research-ledger/matchup-decisions/research-predictions',sport,g.id+'.json'),'utf8'))}catch{}return !V.researchCheckpoints(old,sport,g,now).some(b=>b.researchStage===stage)});for(let i=0;i<list.length;i+=2)await Promise.all(list.slice(i,i+2).map(async g=>{const s=H.sides(g),teams=await Promise.all([s.away,s.home].map(t=>sharedHistory(sport,g,t))),stamp=new Date().toISOString(),data={schemaVersion:1,sport,gameId:g.id,kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),generatedAt:stamp,teams};if(!H.valid(data,sport,g))return;const dir=path.join(ROOT,'research-ledger/matchup-history',sport);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,g.id+'.json'),JSON.stringify(data)+'\n');saved++}));console.log(JSON.stringify({sport,upcoming:list.length,precomputed:saved}))}}
+// The league archive needs every game in the upcoming NFL week to pass the
+// same eight-hour freshness check. A research checkpoint cannot supply that.
+const weekly=require('../weekly-picks.js');
+function weeklyRefresh(g,at,week,prior){
+ if(weekly.footballWeekKey(g.date)!==week||Date.parse(g.date)<=at)return false;
+ return !H.valid(prior,'nfl',g,at)||at-Date.parse(prior.generatedAt)>=4*3600000;
+}
+function loadJSON(...parts){
+ try{return JSON.parse(fs.readFileSync(path.join(ROOT,'research-ledger',...parts),'utf8'))}catch{return null}
+}
+async function main(){for(const sport of ['nfl','nba']){const rows=new Map(),week=weekly.mondayKey(now);
+ let pending=sport==='nfl'&&!loadJSON('weekly-player-picks/nfl/predictions',week+'.json');
+ for(const day of Array.from({length:15},(_,i)=>code(now+i*86400000))){const x=await get(BASE[sport]+'scoreboard?dates='+day+'&limit=100');for(const e of x?.events||[]){const s=H.sides(e),kick=Date.parse(e.date);if(pending&&s&&kick<=now&&weekly.footballWeekKey(e.date)===week)pending=false;
+ if(s&&e.id&&kick>now&&kick<=end&&e.status?.type?.state==='pre')rows.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions[0].competitors})}}
+
+ let saved=0;const list=[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).filter(g=>{if(Date.parse(g.date)-now<=48*3600000)return true;
+ if(pending&&weeklyRefresh(g,now,week,loadJSON('matchup-history/nfl',g.id+'.json')))return true;
+ const stage=V.researchStage(g.date,now);if(!stage)return false;let old=[];try{old=JSON.parse(fs.readFileSync(path.join(ROOT,'research-ledger/matchup-decisions/research-predictions',sport,g.id+'.json'),'utf8'))}catch{}return !V.researchCheckpoints(old,sport,g,now).some(b=>b.researchStage===stage)});for(let i=0;i<list.length;i+=2)await Promise.all(list.slice(i,i+2).map(async g=>{const s=H.sides(g),teams=await Promise.all([s.away,s.home].map(t=>sharedHistory(sport,g,t))),stamp=new Date().toISOString(),data={schemaVersion:1,sport,gameId:g.id,kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),generatedAt:stamp,teams};if(!H.valid(data,sport,g))return;const dir=path.join(ROOT,'research-ledger/matchup-history',sport);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,g.id+'.json'),JSON.stringify(data)+'\n');saved++}));console.log(JSON.stringify({sport,upcoming:list.length,precomputed:saved}))}}
+module.exports={weeklyRefresh};
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

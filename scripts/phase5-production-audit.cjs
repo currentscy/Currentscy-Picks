@@ -14,7 +14,7 @@ function freshness(v,now,limit=24*3600000){
 }
 function board(v,day,key='entries'){
  if(!v)return {status:'missing',count:0};
- const date=v.day??v.weekKey??v.key,normalized=typeof date==='number'&&Number.isFinite(date)?new Date(date).toISOString().slice(0,10).replace(/-/g,''):date;
+ const date=v.day??v.weekKey??v.week??v.key,normalized=typeof date==='number'&&Number.isFinite(date)?new Date(date).toISOString().slice(0,10).replace(/-/g,''):date;
  if(normalized!==day||!Array.isArray(v[key]))return {status:'invalid-or-stale',count:0};
  return {status:v[key].length?'published':v.status||'empty',count:v[key].length,scheduled:v.scheduled??null,observedAt:v.observedAt??v.capturedAt??null};
 }
@@ -41,8 +41,12 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
   let players=null;if(['nfl','nba','nhl'].includes(sport)){const k=sport==='nfl'?monday:day,p=(sport==='nfl'?'weekly':'daily')+'-player-picks/'+sport;players=board(read(p+'/predictions/'+k+'.json'),k,'picks')}
   sports[sport]={routes:routeEvidence,winners,upsets,players,settlement:{top:counts(source?.top),matchup:counts(source?.matchup),upsets:counts(source?.upsets)},tactical:detail};
  }
+ const quotes=read('winner-markets.json'),quoteAge=freshness(quotes?.generatedAt,now,6*3600000);
+ const series=quotes?.schemaVersion===1&&quoteAge==='current'?quotes.series||{}:{};
+ const snapshot={status:quoteAge,generatedAt:quotes?.generatedAt??null,series:Object.keys(series).length,
+  failed:quotes?.failed||[],events:Object.values(series).reduce((n,s)=>n+(s?.events?.length||0),0)};
  const providerStatus=Object.fromEntries(Object.entries(provider?.providers||{}).map(([k,v])=>[k,{state:v.state??null,http:v.httpStatus??null,observedAt:v.observedAt??null}]));
- const soccer={status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
+ const soccer={displayWindows:registry?.competitions?.filter(c=>c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=require('../soccer-competition-registry.js').visibilityDays(c.id)).length??0,status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
  const sources=Object.fromEntries(Object.entries({picks,tactical,workload,provider}).map(([k,v])=>[k,{observedAt:v?.generatedAt??null,status:freshness(v?.generatedAt,now)}]));
  const blockers=[];
  for(const [sport,v] of Object.entries(sports)){
@@ -53,12 +57,14 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
   if(!v.tactical.length||v.tactical.some(t=>!t.withMetrics||!t.workloadFixtures))blockers.push(sport+': tactical/workload evidence incomplete');
  }
  if(soccer.status!=='current'||soccer.unverifiedCompetitions!==0||soccer.unmappedSeries!==0||soccer.providerCatalogStatus!=='available'||soccer.partialWindow!==0)blockers.push('soccer: full catalog and schedule coverage not demonstrated');
+ if(leagues.some(l=>l.winners.status==='insufficient-evidence'))blockers.push('soccer: missing forecast evidence for one or more competitions');
  if(leagues.some(l=>[l.winners,l.upsets].some(b=>['missing','invalid-or-stale'].includes(b.status))))blockers.push('soccer: current league board missing');
  if(Object.values(sources).some(s=>s.status!=='current'))blockers.push('source evidence stale or missing');
+ if(!snapshot.series||snapshot.failed.length)blockers.push('Kalshi: scheduled winner catalogs missing, stale or incomplete');
  if(providerStatus['kalshi-direct']?.state!=='verified-payload')blockers.push('Kalshi: archived direct provider check not verified');
  if(providerStatus.worker?.state!=='verified-payload')blockers.push('Worker: archived gateway check not verified');
  if(tactical?.coverageComplete!==true||workload?.coverageComplete!==true)blockers.push('full tactical and workload parity not demonstrated');
- return {schemaVersion:1,generatedAt:new Date(now).toISOString(),day,coverageComplete:blockers.length===0,scope:'repository evidence only; separate live post-deploy asset check',sources,sports,soccer,providers:providerStatus,storage:storageFn(root),blockers};
+ return {schemaVersion:1,generatedAt:new Date(now).toISOString(),day,coverageComplete:blockers.length===0,scope:'repository evidence only; separate live post-deploy asset check',sources,sports,soccer,winnerMarkets:snapshot,providers:providerStatus,storage:storageFn(root),blockers};
 }
 function main(){
  const report=build(),file=path.join(ROOT,'research-ledger/validation/phase5-production.json');

@@ -17,28 +17,38 @@ const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLo
 const finite=Number.isFinite,stamp=Date.parse;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function sides(g){const a=(g?.competitors||[]).filter(x=>x.homeAway==='away'),h=(g?.competitors||[]).filter(x=>x.homeAway==='home');return a.length===1&&h.length===1&&g.competitors.length===2&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
-function aliases(t){const n=[t?.displayName,t?.shortDisplayName,t?.name,t?.abbreviation];const a=norm(t?.displayName);if(a==='manchestercity')n.push('Man City','MCI');if(a==='manchesterunited')n.push('Man United','MUN');if(a==='nottinghamforest')n.push('Nottingham Forest','NFO');if(a==='brightonhovealbion')n.push('Brighton');if(a==='tottenhamhotspur')n.push('Tottenham','Spurs');if(a==='wolverhamptonwanderers')n.push('Wolves');return new Set(n.map(norm).filter(Boolean))}
-function matchSide(x,s){const n=norm(x),a=aliases(s.away).has(n),h=aliases(s.home).has(n);return a===h?null:a?'away':'home'}
+// Provider labels are bound to one competition and an exact ESPN team id.
+const teamAliases={
+ 'col.1':{'5488':'Independ. Santa Fe'},
+ 'esp.copa_del_rey':{'90':'Deportivo De La Coruna','9028':'Majadahonda'},
+ 'uefa.wchampions':{'21127':'Koege','20830':'Benfica Lisbon','131635':'Inter Milano',
+  '131643':'Austria Wien','19256':'Lyon','21124':'Hacken Gothenburg','131423':'Leuven','20835':'Servette Chenois'}
+};
+function aliases(t,league){const n=[teamAliases[league]?.[t?.id],t?.displayName,t?.shortDisplayName,t?.name,t?.abbreviation];const a=norm(t?.displayName);if(a==='manchestercity')n.push('Man City','MCI');if(a==='manchesterunited')n.push('Man United','MUN');if(a==='nottinghamforest')n.push('Nottingham Forest','NFO');if(a==='brightonhovealbion')n.push('Brighton');if(a==='tottenhamhotspur')n.push('Tottenham','Spurs');if(a==='wolverhamptonwanderers')n.push('Wolves');return new Set(n.map(norm).filter(Boolean))}
+function matchSide(x,s,league){const n=norm(x),a=aliases(s.away,league).has(n),h=aliases(s.home,league).has(n);return a===h?null:a?'away':'home'}
 function token(date){const d=new Date(date);return String(d.getUTCFullYear()).slice(-2)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getUTCMonth()]+String(d.getUTCDate()).padStart(2,'0')}
 function price(x){if(x===null||x===undefined||x==='')return null;const n=Number(x);return finite(n)&&n>=0&&n<=1?n:null}
+function regulationRules(q){
+ const rules=String(q.rules_primary||'')+' '+String(q.rules_secondary||'');
+ return !/including (?:extra time|penalt)|advance(?:s|ment)? to|qualif(?:y|ies) for|to advance|including overtime/i.test(rules);
+}
 function marketFor(g,league,events,observedAt){
  const s=sides(g),at=stamp(observedAt),kick=stamp(g?.date);if(!s||!finite(at)||!finite(kick)||at>=kick)return null;
  const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(kick));const part=k=>local.find(x=>x.type===k)?.value;const localDate=Date.UTC(+part('year'),+part('month')-1,+part('day'));const dates=[token(g.date),token(localDate)],series=SERIES[league]||[],matches=[];
  for(const e of events||[]){
   const quoteAt=e.quoteObservedAt||observedAt,qt=stamp(quoteAt);if(!finite(qt)||qt>at||qt>=kick||at-qt>30*60000)continue;
   if(!series.includes(e.series_ticker)||!dates.some(d=>String(e.event_ticker).startsWith(e.series_ticker+'-'+d)))continue;
-  const title=String(e.title||'').replace(/\s*[-–:]\s*(winner|match winner|game winner)$/i,'');
+  const title=String(e.title||'').replace(/\s*[-–:]\s*(winner|match winner|game winner|regulation time moneyline)$/i,'');
   const pair=title.split(/\s+(?:vs\.?|v\.?|at|@)\s+/i);
-  if(pair.length!==2||new Set(pair.map(x=>matchSide(x,s))).size!==2||pair.some(x=>!matchSide(x,s)))continue;
+  if(pair.length!==2||new Set(pair.map(x=>matchSide(x,s,league))).size!==2||pair.some(x=>!matchSide(x,s,league)))continue;
   const markets=e.markets||[];if(markets.length!==3)continue;
   const out={},tickers=new Set();let valid=true;
   for(const q of markets){
-   const label=q.yes_sub_title||q.subtitle||'',side=/^(tie|draw)$/i.test(String(label).trim())?'draw':matchSide(label,s);
+   const label=String(q.yes_sub_title||q.subtitle||'').replace(/^reg(?:ulation)? time:\s*/i,''),side=/^(tie|draw)$/i.test(String(label).trim())?'draw':matchSide(label,s,league);
    const bid=price(q.yes_bid_dollars),ask=price(q.yes_ask_dollars),updated=stamp(q.updated_time);
    if(!side||out[side]||typeof q.ticker!=='string'||!q.ticker.startsWith(e.event_ticker+'-')||tickers.has(q.ticker)||q.event_ticker!==e.event_ticker||!['active','open'].includes(q.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&(updated>qt||updated>=kick))){valid=false;break}
    // 90-minute market must not describe advancing or winning including extra time.
-   const rules=String(q.rules_primary||'')+' '+String(q.rules_secondary||'');
-   if(/including (?:extra time|penalt)|advance(?:s|ment)? to|qualif(?:y|ies) for/i.test(rules)){valid=false;break}
+   if(!regulationRules(q)){valid=false;break}
    tickers.add(q.ticker);out[side]={ticker:q.ticker,bid,ask,mid:(bid+ask)/2};
   }
   if(!valid||!['away','home','draw'].every(k=>out[k]))continue;
@@ -99,5 +109,5 @@ function render(g,p,ev){
  let roles='';if(ev.lineups?.away&&ev.lineups?.home){const position=x=>{const v=String(x.position||'').toLowerCase();return /^(f|fw|st|cf|lw|rw|fwd)$|forward|striker/.test(v)?'attack':/^(d|df|cb|lb|rb|def|lwb|rwb)$|defender|back/.test(v)?'defense':/^(m|mf|cm|dm|am|mid|lm|rm)$|midfield/.test(v)?'midfield':null};const names=(side,role)=>ev.lineups[side].players.filter(x=>position(x)===role).map(x=>x.name).join(', ');const pairs=[['Away attack vs home defense',names('away','attack'),names('home','defense')],['Midfield matchup',names('away','midfield'),names('home','midfield')],['Away defense vs home attack',names('away','defense'),names('home','attack')]].filter(x=>x[1]&&x[2]);if(pairs.length)roles='<details class="v328-panel"><summary>Positional matchups</summary>'+pairs.map(x=>'<p><b>'+esc(x[0])+'</b><br>'+esc(x[1])+' vs '+esc(x[2])+'</p>').join('')+'<small class="muted">Position groups, not confirmed individual marking assignments.</small></details>'}
  const t=ev.tactical,validT=t&&String(t.gameId)===String(g.id)&&t.awayId===String(s.away.id)&&t.homeId===String(s.home.id)&&stamp(t.kickoff)===stamp(g.date)&&stamp(t.observedAt)<=stamp(ev.observedAt)&&stamp(t.observedAt)<stamp(g.date);let tactical='';if(validT){const lines=['away','home'].map(k=>{const x=t[k];if(!x)return '';return '<p><b>'+esc(s[k].displayName)+'</b> · '+esc(x.coach?.name||'Coach not verified')+' · '+esc(x.formation||'Formation unreported')+' · '+esc(x.dominantStyle||'Style not established')+' · '+esc(x.n)+' matched historical games</p>'}).join('');const states=['away','home'].map(k=>{const x=t[k]?.gameStates;if(!x||x.all.n<3)return '';return '<p><b>'+esc(s[k].displayName)+' halftime response samples:</b> '+['leading','level','trailing'].map(v=>esc(v)+' '+esc(x[v].n)).join(' · ')+'</p>'}).join('');const interactions=(t.interactions||[]).slice(0,12).map(x=>'<p>'+esc(s[x.side].displayName)+' vs '+esc(x.condition)+' · '+esc(x.metric)+' · '+esc(x.n)+' matched games · attack difference '+esc(x.attackRelative.toFixed(2))+' · defensive concession difference '+esc(x.defenseRelative.toFixed(2))+'</p>').join('');const v=t.environment||{};const field=[v.venueName,v.neutral===true?'Neutral site':null,v.surface,v.weather,v.windSpeed!=null&&v.windUnit?v.windSpeed+' '+v.windUnit+' wind':null].filter(Boolean).join(' · ');tactical='<details class="v328-panel"><summary>Coaching, tactical interactions &amp; field context</summary>'+lines+states+(field?'<p>'+esc(field)+'</p>':'<p>Field conditions not verified.</p>')+(interactions||'<p>Insufficient comparable tactical matchups.</p>')+'<small class="muted">Research-only interactions; not confirmed individual assignments or coaching instructions. No automatic score adjustment.</small></details>';}return market+hist+xi+roles+tactical;
 }
-const api={SERIES,applyRegistry,sides,marketFor,validMarket,identity,lineup,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
+const api={SERIES,regulationRules,applyRegistry,sides,marketFor,validMarket,identity,lineup,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);
