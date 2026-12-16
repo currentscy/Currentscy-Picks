@@ -252633,5 +252633,145 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "66aa7b6d6adcd519bd4cc5cc91b7a90fad5086f43a40a499913978adfede1a5b",
+    "capturedAt": "2026-12-16T05:16:37.285641+00:00",
+    "observation": {
+      "eventKey": "ncaa-football:401874404",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-16T02:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "249",
+          "name": "North Texas Mean Green",
+          "homeAway": "home",
+          "score": "37",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "2084",
+          "name": "Buffalo Bulls",
+          "homeAway": "away",
+          "score": "29",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261215&limit=300",
+      "observedAt": "2026-12-16T05:16:21.981410+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "bacf322a58ed9674ca07ccab60bc3c08215c1cfff495ab028b36f384e4ea452b",
+    "capturedAt": "2026-12-16T05:16:37.285641+00:00",
+    "observation": {
+      "eventKey": "nhl:401892940",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-16T02:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "129764",
+          "name": "Utah Mammoth",
+          "homeAway": "home",
+          "score": "2",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "12",
+          "name": "New York Islanders",
+          "homeAway": "away",
+          "score": "3",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300",
+      "observedAt": "2026-12-16T05:16:21.981410+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "7c68a26ce395e3b9fa25ec2283146f64f74436afd06e1e65b033058a3a4778ad",
+    "capturedAt": "2026-12-16T05:16:37.285641+00:00",
+    "observation": {
+      "eventKey": "nhl:401892941",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-16T02:30Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "9",
+          "name": "Dallas Stars",
+          "homeAway": "home",
+          "score": "1",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "23",
+          "name": "Washington Capitals",
+          "homeAway": "away",
+          "score": "3",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300",
+      "observedAt": "2026-12-16T05:16:21.981410+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "d51d0137b33b90af0dfab756dd051657d440319ebaf1a1119a9ad3f310ee9d3a",
+    "capturedAt": "2026-12-16T05:16:37.285641+00:00",
+    "observation": {
+      "eventKey": "nba:401910116",
+      "sport": "nba",
+      "scheduledStart": "2026-12-16T04:00Z",
+      "status": "STATUS_HALFTIME",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "22",
+          "name": "Portland Trail Blazers",
+          "homeAway": "home",
+          "score": "45",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "7",
+          "name": "Denver Nuggets",
+          "homeAway": "away",
+          "score": "56",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261215&limit=300",
+      "observedAt": "2026-12-16T05:16:21.981410+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
