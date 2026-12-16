@@ -49,22 +49,27 @@ function quality(p,kind,now){
  const history=(p.hit+1)/(p.sample+2);
  return .55*rank(p)+.25*history+.10*e.recent+.10*(e.stress??history)+priceAdjustment(p,now);
 }
-function worthAdding(rows,kind,now){
- const n=rows.length;
- if(n<=2)return true;
- const scores=rows.map(p=>quality(p,kind,now));
- if(Math.max(...scores)-Math.min(...scores)>.05)return false;
- // A third research leg may be comparable. Longer cards require price
- // support throughout and progressively stronger evidence per extra leg.
- if(n===3)return true;
- return rows.every(p=>{
-  const gap=priceGap(p,now);
-  return gap!==null&&gap>=.02+.01*(n-4)-1e-9&&
-   (p.hit+1)/(p.sample+2)>=.80+.02*(n-4);
- });
+// Compare complete cards. Five is a preference among similar cards, never a quota.
+// Scores are ranking heuristics, not probabilities or expected returns.
+const targetLegs=5;
+function supportsSize(p,n,now){
+ const gap=priceGap(p,now);
+ if(n<4)return gap===null||gap>=-1e-9;
+ return gap!==null&&gap>=.02+.01*(n-4)-1e-9&&
+  (p.hit+1)/(p.sample+2)>=.80+.02*(n-4)-1e-9;
+}
+function cardScore(rows,kind,now){
+ const n=rows.length,scores=rows.map(p=>quality(p,kind,now)),floor=Math.min(...scores);
+ if(Math.max(...scores)-floor>.05)return -Infinity;
+ const mean=scores.reduce((a,b)=>a+b,0)/n;
+ // Extra legs above five need increasing support from the weakest quote
+ // and history. A narrow price margin favors stopping at five.
+ const extra=Math.max(0,n-targetLegs);
+ const support=extra?Math.min(...rows.map(p=>Math.min(priceGap(p,now),(p.hit+1)/(p.sample+2)-.75))):0;
+ return .6*floor+.4*mean-.006*Math.max(0,targetLegs-n)+extra*.04*(support-.08-.005*extra);
 }
 function chooseForTier(pool,t,kind,n,compatible,now){
- const available=pool.filter(p=>qualifies(p,t,kind)&&(priceGap(p,now)??0)>=-1e-9)
+ const available=pool.filter(p=>qualifies(p,t,kind)&&supportsSize(p,n,now))
   .sort((a,b)=>quality(b,kind,now)-quality(a,kind,now)||key(a).localeCompare(key(b)));
  const selected=[],games=new Set(),players=new Map(),tickers=new Set();
  function allowed(p){
@@ -94,15 +99,17 @@ function select(pool,{kind='league',max=10,now=Date.now(),compatible=()=>true}={
  const rows=Array.isArray(pool)?pool:[],unique=new Map(),conflicts=new Set();
  for(const p of rows){if(!p||!p.gameId||!p.playerId)continue;const k=key(p),old=unique.get(k);if(old&&String(old.teamId)!==String(p.teamId))conflicts.add(k);else if(!old)unique.set(k,p)}
  const candidates=[...unique].filter(([k])=>!conflicts.has(k)).map(([,p])=>p),limit=Math.min(10,Math.max(0,Math.floor(max)));
- let legs=[],tier=null;
+ let legs=[],tier=null,best=-Infinity;
+ const viableSizes=[];
  for(let n=2;n<=limit;n++){
   const t=tierFor(n),picked=chooseForTier(candidates,t,kind,n,compatible,now);
-  if(picked.length!==n||!worthAdding(picked,kind,now))break;
-  if(legs.length&&Math.min(...picked.map(p=>quality(p,kind,now)))<
-     Math.min(...legs.map(p=>quality(p,kind,now)))-.025)break;
-  legs=picked;tier=t;
+  if(picked.length!==n)continue;
+  const score=cardScore(picked,kind,now);
+  if(!finite(score))continue;
+  viableSizes.push(n);
+  if(score>best+1e-9){legs=picked;tier=t;best=score}
  }
- return {policy:VERSION,selectionRule:'quality-first',kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
+ return {policy:VERSION,selectionRule:'adaptive-size',targetLegs,viableSizes,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
 }
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){

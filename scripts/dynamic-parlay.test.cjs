@@ -77,3 +77,21 @@ test('harder lines require verified price improvement and a tighter margin for t
  assert.equal(lineFor([a,b,leg(2),leg(3)]),10);
  assert.equal(lineFor([a,{...b,quote:null},leg(2)]),10);
 });
+test('same seven-player matchup chooses four, five or seven as evidence changes',()=>{
+ const card=(price,tail=.9)=>D.select(Array.from({length:7},(_,i)=>leg(i,{
+  gameId:'same',confidence:i<4?.9:tail,hit:27,sample:30,recentHit:5,
+  selectionQuality:{passed:true,sample:10,stressHits:9,stressRate:.9},quote:ask(i,price)
+ })),{kind:'matchup',now});
+ const shorter=card(.84,.85),balanced=card(.84),strong=card(.76);
+ for(const board of [shorter,balanced,strong]){
+  assert.equal(board.targetLegs,5);
+  assert.deepEqual(board.viableSizes,[2,3,4,5,6,7]);
+  assert.ok(D.valid(board,board.legs));
+ }
+ assert.deepEqual([shorter,balanced,strong].map(b=>b.legCount),[4,5,7]);
+});
+test('unpriced leaders cannot hide a fully supported five-leg alternative',()=>{
+ const pool=Array.from({length:6},(_,i)=>leg(i,{hit:9,score:.9,quote:i?ask(i,.86):null}));
+ const b=D.select(pool,{now});
+ assert.equal(b.legCount,5);assert.ok(b.legs.every(p=>p.quote));
+});
