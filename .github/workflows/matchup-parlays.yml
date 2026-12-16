@@ -8,6 +8,10 @@ on:
       - 'basketball-picks.js'
       - 'basketball-picks.test.cjs'
       - 'index.html'
+      - 'game-card.js'
+      - 'upset-ui.js'
+      - 'upset-explanation.js'
+      - 'scripts/game-card.test.cjs'
       - 'matchup-history.js'
       - 'matchup-parlays.js'
       - 'nfl-market-compare.js'
@@ -42,7 +46,7 @@ jobs:
           node --check worker/basketball-markets.js
           node --check worker/index.js
       - name: Run combined player picks, daily winners and matchup regression suite
-        run: node --test basketball-picks.test.cjs nfl-player-picks.test.cjs nfl-situational.test.cjs scripts/matchup-parlays.test.cjs scripts/test_mobile_game_cards.cjs scripts/test_nfl_loading.cjs scripts/test_top5_compact_cards.cjs scripts/test_top_winners_today.cjs
+        run: node --test scripts/game-card.test.cjs scripts/upset-explanation.test.cjs scripts/tennis-fixture-discovery.test.cjs basketball-picks.test.cjs nfl-player-picks.test.cjs nfl-situational.test.cjs scripts/matchup-parlays.test.cjs scripts/test_mobile_game_cards.cjs scripts/test_nfl_loading.cjs scripts/test_top5_compact_cards.cjs scripts/test_top_winners_today.cjs
       - name: Package one complete main-branch snapshot
         run: git archive --format=zip --output=Currentscy-Picks-Prediction-Validation-Backup.zip HEAD
       - uses: actions/upload-artifact@v4

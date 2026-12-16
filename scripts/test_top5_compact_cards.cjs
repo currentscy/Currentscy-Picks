@@ -17,7 +17,7 @@ const game={id:'game-13',competitors:teams,date:'2026-12-06T18:00:00Z',status:'S
 const model={awayScore:32,homeScore:21,winner:'Washington Commanders',
  rankScore:.77,winProbability:.77,probabilityUncalibrated:true,
  comparison:{awayScored:26.4,homeAllowed:23.5,homeScored:18.1,awayAllowed:19.5}};
-const sandbox={predictionCache:{nfl:{'game-13':model}},Date,
+const sandbox={window:{CurrentscyGameCard:require('../game-card.js')},predictionCache:{nfl:{'game-13':model}},Date,
  esc:x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
  teamColor:()=> '#405060'};
 vm.createContext(sandbox);

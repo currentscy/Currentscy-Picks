@@ -24,10 +24,12 @@ test('the layout stops teams and predicted winner from letter-by-letter wrapping
 });
 test('All Games and Top Winners continue using the same safe game card',()=>{
  assert.match(html,/state\.sportTab==='Top Winners'\?ranked:activeGames/);
- assert.match(html,/class="game-row"/);
- assert.match(html,/class="rowtop"/);
- assert.match(html,/class="team"/);
- assert.match(html,/class="prob"/);
+ const markup=require('../game-card.js').row({id:'fixture',rank:1,team:'Teams'});
+ assert.match(markup,/class="game-row"/);
+ assert.match(markup,/class="rowtop"/);
+ assert.match(markup,/class="team"/);
+ assert.match(markup,/class="prob"/);
+ assert.match(html,/window\.CurrentscyGameCard\.row\(\{id:g\.id,rank:i\+1/);
  assert.match(html,/matchupTeams\(g\)/);
 });
 
