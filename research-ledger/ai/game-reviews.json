@@ -1,19 +1,21 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-16T06:45:38.892Z",
+  "generatedAt": "2026-12-16T07:02:23.770Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
-  "providerCalls": {},
+  "providerCalls": {
+    "Gemini": 2,
+    "Groq": 1
+  },
   "providerCooldowns": {
-    "Groq": "2026-12-16T06:52:57.418Z",
-    "Gemini": "2026-12-16T06:48:14.666Z"
+    "Gemini": "2026-12-16T07:07:22.529Z"
   },
   "eligibleGames": 35,
-  "successfulAIReviews": 99,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -3307,10 +3309,19 @@
       "kickoff": "2026-12-20T00:30:00.000Z",
       "sport": "ncaa-football",
       "hash": "32643a410b5f304da569",
-      "reviewedAt": "2026-12-16T06:43:14.666Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-16T07:02:22.176Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Miami Hurricanes conditional advantage according to numerical model",
+        "what": "The numerical baseline projects Miami Hurricanes to score 30 points and allow 25, while defensive projections stand at 26 for Miami Hurricanes and 21 for Texas Tech Red Raiders.",
+        "where": "Texas Tech Red Raiders averages 32.25 points scored per game against opponents allowing 18.2 points per game (Miami Hurricanes), while Miami Hurricanes averages 36.4 points scored per game against opponents allowing 24.25 points per game (Texas Tech Red Raider",
+        "when": "Kickoff is scheduled for 2026-12-20T00:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Miami Hurricanes holds a higher scoring average of 36.4 points per game and a lower allowed average of 18.2 points per game compared to Texas Tech Red Raiders scoring 32.25 and allowing 24.25 points per game.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
       "evidence": {
         "sport": "ncaa-football",
         "gameId": "401874298",
@@ -3354,6 +3365,113 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261219&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873126",
+      "gameId": "401873126",
+      "kickoff": "2026-12-20T01:20:00.000Z",
+      "sport": "nfl",
+      "hash": "fb94dcb125c95b0221de",
+      "reviewedAt": "2026-12-16T07:02:23.770Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Bills",
+        "what": "Baseline: Bears 29.75 pts/game, Bills 28.25 pts/game. Defensive sensitivity: Bills hold 17.5 pts allowed vs Bears 21. Second‑half margin 8.88 vs 3.88; fourth‑quarter margin 5.62 vs 0.",
+        "where": "Bears attack vs Bills defense: 29.75 vs 17.5. Bills attack vs Bears defense: 28.25 vs 21.",
+        "when": "Kickoff 2026‑12‑20; possession timing unavailable.",
+        "why": "Bears score higher but face a defense that allows more points; Bills have stronger second‑half and fourth‑quarter performance against Bears.",
+        "risks": "Bears may struggle to maintain lead in later quarters; Bills could be vulnerable if offensive rhythm falters.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873126",
+        "gameKey": "nfl:401873126",
+        "kickoff": "2026-12-20T01:20:00.000Z",
+        "away": {
+          "id": "3",
+          "name": "Chicago Bears"
+        },
+        "home": {
+          "id": "2",
+          "name": "Buffalo Bills"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-13T18:00Z",
+          "homeLatest": "2026-12-14T01:20Z"
+        },
+        "matchup": {
+          "awayScored": 29.75,
+          "homeScored": 28.25,
+          "awayAllowed": 21,
+          "homeAllowed": 17.5
+        },
+        "projection": {
+          "awayScore": 24,
+          "homeScore": 25,
+          "defensive": {
+            "away": 20,
+            "home": 22
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 3.88,
+            "recentFourthQuarterMargin": 0,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 7,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 1,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 7,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 1
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 8.88,
+            "recentFourthQuarterMargin": 5.62,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 5,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 5,
+            "q3Comebacks": 2,
+            "q3DeficitGames": 3
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261219&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8983,113 +9101,6 @@
             "q3LeadGames": 4,
             "q3Comebacks": 1,
             "q3DeficitGames": 3
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261213&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873111",
-      "gameId": "401873111",
-      "kickoff": "2026-12-13T18:00:00.000Z",
-      "sport": "nfl",
-      "hash": "8abee275550af7103cac",
-      "reviewedAt": "2026-12-10T03:44:57.757Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Bears",
-        "what": "Baseline 27-19; Defensive sensitivity 27-19",
-        "where": "Bears 27 points scored, 22 allowed; Dolphins 16.6 scored, 26.6 allowed",
-        "when": "Quarter/half possession timing unavailable",
-        "why": "Bears have higher scoring and better defense; Dolphins have negative second‑half margin",
-        "risks": "Dolphins lost a halftime lead once in 2 games; negative second‑half margin of -4.38",
-        "missing": "unverified injuries, lineups, independent source"
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873111",
-        "gameKey": "nfl:401873111",
-        "kickoff": "2026-12-13T18:00:00.000Z",
-        "away": {
-          "id": "3",
-          "name": "Chicago Bears"
-        },
-        "home": {
-          "id": "15",
-          "name": "Miami Dolphins"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-06T18:00Z",
-          "homeLatest": "2026-12-06T21:05Z"
-        },
-        "matchup": {
-          "awayScored": 27,
-          "homeScored": 16.625,
-          "awayAllowed": 22,
-          "homeAllowed": 26.625
-        },
-        "projection": {
-          "awayScore": 27,
-          "homeScore": 19,
-          "defensive": {
-            "away": 27,
-            "home": 19
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 1.75,
-            "recentFourthQuarterMargin": -1,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 6,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 2,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 6,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 2
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -4.38,
-            "recentFourthQuarterMargin": 0.75,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 2,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 6,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 1,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 7
           },
           "source": "Completed pregame ESPN quarter scoring only; single provider",
           "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
