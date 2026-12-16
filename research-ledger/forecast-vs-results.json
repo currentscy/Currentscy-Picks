@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T03:42:20.563617+00:00",
+  "generatedAt": "2026-12-16T04:29:41.745263+00:00",
   "totalForecastsWithFixtures": 404,
-  "scored": 320,
+  "scored": 323,
   "games": [
     {
       "gameKey": "nhl:401892969",
@@ -736,8 +736,15 @@
       "homeWinProbability": 0.6756083660919401,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "3",
+        "awayScore": "2",
+        "homeWon": true,
+        "verifiedAt": "2026-12-16T04:29:30.295385+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300",
+        "brier": 0.10523
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892938",
@@ -773,8 +780,15 @@
       "homeWinProbability": 0.516993868014631,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "1",
+        "awayScore": "2",
+        "homeWon": false,
+        "verifiedAt": "2026-12-16T04:29:30.295385+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261215&limit=300",
+        "brier": 0.267283
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nba:401910115",
@@ -788,8 +802,15 @@
       "homeWinProbability": 0.36066143457627053,
       "modelVersion": "nba-record-home-v1",
       "captureMethod": "GitHub Actions server-side using exact NBA website shared model",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "113",
+        "awayScore": "117",
+        "homeWon": false,
+        "verifiedAt": "2026-12-16T04:29:29.689Z",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261215&limit=100",
+        "brier": 0.130077
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401892933",
