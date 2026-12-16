@@ -15,12 +15,17 @@ const rank=p=>p.confidence??p.score??p.rank;
 const rate=(h,n)=>Number.isInteger(h)&&Number.isInteger(n)&&n>0&&h>=0&&h<=n?h/n:null;
 // Bounded price preference, separate from the statistical score and eligibility.
 // Compare exact contracts at capture only. Historical frequency is not EV.
-function priceAdjustment(p,now){
+function priceGap(p,now){
  const q=p.quote,at=Date.parse(q?.checkedAt),end=Date.parse(q?.closeTime),start=Date.parse(p.date),h=rate(p.hit,p.sample);
  if(h===null||q?.source!=='Kalshi public market endpoint'||!q.eventTicker||!q.ticker?.startsWith(q.eventTicker+'-')||
     q.side!==(direction(p)==='over'?'YES':'NO')||!finite(q.ask)||q.ask<=0||q.ask>=1||
-    !finite(at)||at>now||now-at>90000||!(end>now)||finite(start)&&start<=now||q.askSize!=null&&!(q.askSize>0))return 0;
- return Math.max(-.04,Math.min(.04,(h-q.ask)*.2));
+    !finite(at)||at>now||now-at>90000||!(end>now)||finite(start)&&start<=now||q.askSize!=null&&!(q.askSize>0))return null;
+ return h-q.ask;
+}
+function priceAdjustment(p,now){
+ const gap=priceGap(p,now);
+ if(gap===null)return 0;
+ return Math.max(-.04,Math.min(.04,gap*.2));
 }
 function byPrice(pool,now=Date.now()){
  const score=p=>rank(p)+priceAdjustment(p,now);
@@ -38,8 +43,29 @@ function qualifies(p,t,kind){
 function qualityPass(p,t,e){return p.selectionQuality?.passed===true&&p.selectionQuality?.sample>=7&&finite(e.stress)&&e.stress>=t.stress&&p.selectionQuality.stressRate===e.stress}
 function harder(a,b){return direction(a)==='under'?line(a)<line(b):line(a)>line(b)}
 function sameTarget(a,b){return String(a.gameId)===String(b.gameId)&&String(a.playerId)===String(b.playerId)&&String(a.teamId)===String(b.teamId)&&a.metric===b.metric&&direction(a)===direction(b)}
+// Selection heuristics only. A weak tail cannot ride on one excellent leg.
+function quality(p,kind,now){
+ const e=evidence(p,kind);
+ const history=(p.hit+1)/(p.sample+2);
+ return .55*rank(p)+.25*history+.10*e.recent+.10*(e.stress??history)+priceAdjustment(p,now);
+}
+function worthAdding(rows,kind,now){
+ const n=rows.length;
+ if(n<=2)return true;
+ const scores=rows.map(p=>quality(p,kind,now));
+ if(Math.max(...scores)-Math.min(...scores)>.05)return false;
+ // A third research leg may be comparable. Longer cards require price
+ // support throughout and progressively stronger evidence per extra leg.
+ if(n===3)return true;
+ return rows.every(p=>{
+  const gap=priceGap(p,now);
+  return gap!==null&&gap>=.02+.01*(n-4)-1e-9&&
+   (p.hit+1)/(p.sample+2)>=.80+.02*(n-4);
+ });
+}
 function chooseForTier(pool,t,kind,n,compatible,now){
- const available=byPrice(pool.filter(p=>qualifies(p,t,kind)).sort((a,b)=>rank(b)-rank(a)||key(a).localeCompare(key(b))),now);
+ const available=pool.filter(p=>qualifies(p,t,kind)&&(priceGap(p,now)??0)>=-1e-9)
+  .sort((a,b)=>quality(b,kind,now)-quality(a,kind,now)||key(a).localeCompare(key(b)));
  const selected=[],games=new Set(),players=new Map(),tickers=new Set();
  function allowed(p){
   const prior=players.get(String(p.playerId))||[];
@@ -51,7 +77,12 @@ function chooseForTier(pool,t,kind,n,compatible,now){
  // evidence still clears the tier and its rank loss is within the stated bound.
  for(const p of available){
   if(!allowed(p))continue;
-  const alternative=t.rankTolerance?available.filter(x=>sameTarget(x,p)&&priceAdjustment(x,now)>=priceAdjustment(p,now)&&harder(x,p)&&rank(p)-rank(x)<=t.rankTolerance&&allowed(x)).sort((a,b)=>direction(p)==='under'?line(a)-line(b)||rank(b)-rank(a):line(b)-line(a)||rank(b)-rank(a))[0]:null;
+  const base=priceGap(p,now),tolerance=n===2?t.rankTolerance:t.rankTolerance/2;
+  const alternative=tolerance&&base!==null?available.find(x=>{
+   const gap=priceGap(x,now);
+   return sameTarget(x,p)&&harder(x,p)&&gap!==null&&gap>base&&
+    x.quote.ask<p.quote.ask&&rank(p)-rank(x)<=tolerance&&allowed(x);
+  }):null;
   const pick=alternative||p;
   selected.push(pick);games.add(String(pick.gameId));players.set(String(pick.playerId),[...(players.get(String(pick.playerId))||[]),pick]);if(pick.quote?.ticker)tickers.add(pick.quote.ticker);
   if(selected.length===n)break;
@@ -64,8 +95,14 @@ function select(pool,{kind='league',max=10,now=Date.now(),compatible=()=>true}={
  for(const p of rows){if(!p||!p.gameId||!p.playerId)continue;const k=key(p),old=unique.get(k);if(old&&String(old.teamId)!==String(p.teamId))conflicts.add(k);else if(!old)unique.set(k,p)}
  const candidates=[...unique].filter(([k])=>!conflicts.has(k)).map(([,p])=>p),limit=Math.min(10,Math.max(0,Math.floor(max)));
  let legs=[],tier=null;
- for(let n=limit;n>=2;n--){const t=tierFor(n),picked=chooseForTier(candidates,t,kind,n,compatible,now);if(picked.length===n){legs=picked;tier=t;break}}
- return {policy:VERSION,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
+ for(let n=2;n<=limit;n++){
+  const t=tierFor(n),picked=chooseForTier(candidates,t,kind,n,compatible,now);
+  if(picked.length!==n||!worthAdding(picked,kind,now))break;
+  if(legs.length&&Math.min(...picked.map(p=>quality(p,kind,now)))<
+     Math.min(...legs.map(p=>quality(p,kind,now)))-.025)break;
+  legs=picked;tier=t;
+ }
+ return {policy:VERSION,selectionRule:'quality-first',kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
 }
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){

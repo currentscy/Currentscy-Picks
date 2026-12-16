@@ -546,7 +546,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./research-ledger-bridge.js"></script>
 <script src="./basketball-picks.js?v=4813"></script>
 <script src="./basketball-data.js?v=4813"></script><script src="./matchup-board.js?v=ask-1"></script>
-<script src="./dynamic-parlay.js?v=ask-1"></script>
+<script src="./dynamic-parlay.js?v=quality-1"></script>
 <script src="./matchup-parlays.js?v=dynamic-v1"></script>
 <script src="./game-card.js?v=phase2-1"></script><script src="./upset-picks.js?v=ncaa-offense1"></script><script src="./upset-explanation.js?v=phase2-1"></script>
 <script src="./market-favorite.js?v=ask-1"></script><script src="./v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=48152"></script><script src="./upset-ui.js?v=ask-1"></script>
@@ -1427,12 +1427,15 @@ function dynamicLeagueParlayHTML(saved,b,sp){
  if(!D?.validLeague(saved))return '<section class="panel"><h3>Dynamic league-wide parlay</h3><p class="muted">Archived selection evidence could not be verified.</p></section>';
  if(!d.legs.length)return '<section class="panel"><h3>Dynamic league-wide parlay</h3><p class="muted">Fewer than two distinct games met the current size-aware filters. No forced legs.</p></section>';
  const rows=d.legs.map(p=>({pick:savedLeagueQuote(p,b),grade:dailyBasketballGrade(p,b)}));
- return '<section class="panel cp-premium-board"><h3>Dynamic league-wide parlay · '+d.legCount+' legs</h3><p class="parlay-overview">'+esc(d.tier)+' · separate fixtures · frozen pregame</p>'+playerResultSummary(rows)+rows.map(({pick,grade},i)=>basketballPlayerCard(pick,i,sp,grade,Date.parse(pick.date)<=Date.now())).join('')+'<p class="muted">Historical evidence filters: '+Math.round(d.thresholds.historical*100)+'% observed frequency · '+Math.round(d.thresholds.recent*100)+'% recent consistency. Joint probability, executable combo price, fees and expected value are not verified.</p></section>';
+ return '<section class="panel cp-premium-board"><h3>Dynamic league-wide parlay · '+d.legCount+' legs</h3><p class="parlay-overview">'+esc(d.tier)+' · separate fixtures · frozen pregame</p>'+qualityNote(d)+playerResultSummary(rows)+rows.map(({pick,grade},i)=>basketballPlayerCard(pick,i,sp,grade,Date.parse(pick.date)<=Date.now())).join('')+'<p class="muted">Historical evidence filters: '+Math.round(d.thresholds.historical*100)+'% observed frequency · '+Math.round(d.thresholds.recent*100)+'% recent consistency. Joint probability, executable combo price, fees and expected value are not verified.</p></section>';
+}
+function qualityNote(d){
+ return d.selectionRule==='quality-first'?'<p class="muted">Quality first · Short cards can take a harder line when the verified ask improves. Four or more legs require price support for every leg. Historical results do not guarantee a win.</p>':'';
 }
 function dynamicMatchupNote(board){
  const d=board?.dynamicParlay;if(!d)return '';
  if(!d.legCount)return '<p class="muted">Dynamic parlay not qualified: fewer than two eligible selections. Any single target is individual research only.</p>';
- return '<p class="parlay-overview">'+esc(d.tier)+' · '+d.legCount+' legs · '+Math.round(d.thresholds.historical*100)+'% historical consistency filter · '+Math.round(d.thresholds.stress*100)+'% adverse-scenario filter. Joint probability and combo price unverified.</p>';
+ return qualityNote(d)+'<p class="parlay-overview">'+esc(d.tier)+' · '+d.legCount+' legs · '+Math.round(d.thresholds.historical*100)+'% historical consistency filter · '+Math.round(d.thresholds.stress*100)+'% adverse-scenario filter. Joint probability and combo price unverified.</p>';
 }
 function closedBasketballHTML(b,sp){
  const saved=b.sharedDaily||b.snapshot,dailyRows=(saved?.picks||[]).map(p=>({pick:p,grade:dailyBasketballGrade(p,b)}));

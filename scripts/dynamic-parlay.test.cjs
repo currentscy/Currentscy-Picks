@@ -1,14 +1,15 @@
 const test=require('node:test'),assert=require('node:assert/strict'),D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js');
 const now=Date.parse('2026-12-15T16:00:00Z'),date='2026-12-16T04:00:00Z';
 function leg(i,opts={}){return {gameId:'g'+i,playerId:'p'+i,teamId:'t'+i,metric:'pts',line:10,direction:'over',date,score:.83-i*.001,hit:9,sample:10,recentHit:4,recentSample:5,...opts}}
+function ask(i,price){return {ticker:'KXTEST-G'+i,eventTicker:'KXTEST',side:'YES',ask:price,source:'Kalshi public market endpoint',checkedAt:new Date(now).toISOString(),closeTime:date}}
 test('three-leg format allows a bounded harder milestone only with >=85% observed frequency and >=80% recent evidence',()=>{
- const a=leg(1),hard=leg(1,{line:12,score:a.score-.02}),tooHard=leg(1,{line:15,score:a.score-.01,hit:8}),weakRank=leg(1,{line:14,score:a.score-.05});
- const board=D.select([a,hard,tooHard,weakRank,leg(2),leg(3)]);
+ const a=leg(1,{quote:ask(1,.88)}),hard=leg(1,{line:12,score:a.score-.015,quote:ask(12,.85)}),tooHard=leg(1,{line:15,score:a.score-.01,hit:8}),weakRank=leg(1,{line:14,score:a.score-.05});
+ const board=D.select([a,hard,tooHard,weakRank,leg(2),leg(3)],{now});
  assert.equal(board.legCount,3);assert.equal(board.tier,'Moderately aggressive');assert.equal(board.legs.find(p=>p.playerId===a.playerId).line,12);assert.equal(board.jointProbability,null);assert.equal(board.expectedValue,null);assert.ok(D.valid(board,board.legs));
 });
 test('longer cards are progressively stricter; selection never pads weak picks',()=>{
  for(const [n,hit,recent,tier] of [[3,9,4,'Moderately aggressive'],[5,9,4,'Balanced'],[7,9,5,'Conservative'],[10,10,5,'Extremely conservative']]){
-  const rows=Array.from({length:n},(_,i)=>leg(i,{hit,recentHit:recent})),board=D.select(rows);assert.equal(board.legCount,n);assert.equal(board.tier,tier);assert.ok(D.valid(board,board.legs));
+  const rows=Array.from({length:n},(_,i)=>leg(i,{hit:hit*3,sample:30,recentHit:recent,quote:ask(i,.77)})),board=D.select(rows,{now});assert.equal(board.legCount,n);assert.equal(board.tier,tier);assert.ok(D.valid(board,board.legs));
  }
  const x=D.select(Array.from({length:10},(_,i)=>leg(i,{hit:i<3?9:8})));assert.equal(x.legCount,3);
  assert.equal(D.select([leg(1),leg(2,{hit:7})]).legCount,0);
@@ -20,14 +21,14 @@ test('generic board diversifies games, rejects duplicate identities, does not fa
  assert.equal(D.valid({...q,expectedValue:.12},q.legs),false);assert.equal(D.valid({...q,legCount:8},q.legs),false);
 });
 test('game-specific tier requires stress robustness, and conflict callback can shorten board',()=>{
- const x=i=>leg(i,{gameId:'g',confidence:.83,selectionQuality:{passed:true,sample:10,stressHits:9,stressRate:.9},recentHit:5});
- const board=D.select(Array.from({length:7},(_,i)=>x(i)),{kind:'matchup',compatible:(a,b,n)=>n<6});
+ const x=i=>leg(i,{gameId:'g',confidence:.83,quote:ask(i,.8),selectionQuality:{passed:true,sample:10,stressHits:9,stressRate:.9},recentHit:5});
+ const board=D.select(Array.from({length:7},(_,i)=>x(i)),{kind:'matchup',now,compatible:(a,b,n)=>n<6});
  assert.equal(board.legCount,5);assert.equal(board.tier,'Balanced');assert.equal(D.select([x(1),{...x(2),selectionQuality:{passed:true,sample:10,stressHits:7,stressRate:.7}}],{kind:'matchup'}).legCount,0);
 });
 test('production matchup rank maintains identity and quality checks and records dynamic policy',()=>{
  const p=i=>({gameId:'g',playerId:String(i),teamId:i%2?'a':'b',name:'Player '+i,position:'QB',metric:'passYds',threshold:250,direction:'over',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values:Array(10).fill(300),workloads:Array(10).fill(30),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true}});
  const pool=Array.from({length:7},(_,i)=>p(i));const r=P.rank({sport:'nfl',gameId:'g',candidates:pool,qualityGate:true,dynamicPolicy:true});
- assert.equal(r.legs.length,5);assert.ok(D.valid(r.dynamicParlay,r.legs));assert.equal(r.dynamicParlay.tier,'Balanced');assert.equal(r.selectionAudit.selected,5);assert.equal(P.rank({sport:'nfl',gameId:'g',candidates:[p(1)],qualityGate:true,dynamicPolicy:true}).dynamicParlay.legCount,0);
+ assert.equal(r.legs.length,3);assert.ok(D.valid(r.dynamicParlay,r.legs));assert.equal(r.dynamicParlay.tier,'Moderately aggressive');assert.equal(r.selectionAudit.selected,3);assert.equal(P.rank({sport:'nfl',gameId:'g',candidates:[p(1)],qualityGate:true,dynamicPolicy:true}).dynamicParlay.legCount,0);
 });
 test('league archive keeps original rankings and grades distinct dynamic legs only once',()=>{
  const pool=[leg(1),leg(2),leg(3),leg(4,{date:'2026-12-15T14:00:00Z'})],games=pool.map(p=>({id:p.gameId,date:p.date,competitors:[{team:{id:p.teamId}},{team:{id:'opp'+p.gameId}}]})),frozen={capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:g.id,date:g.date,awayId:g.competitors[0].team.id,homeId:g.competitors[1].team.id})),picks:[pool[0]],dynamicParlay:D.leagueBoard(pool,[pool[0]],games,now)};
@@ -62,4 +63,17 @@ test('verified asks change pick order and league inclusion before capture, never
  assert.equal(D.priceAdjustment(pool[3],now+90001),0);
  pool[3].quote.side='NO';
  assert.deepEqual(card(),['p1','p2','p3']);
+});
+test('quality first: ten eligible legs can yield two, three or no recommendations',()=>{
+ const rows=Array.from({length:10},(_,i)=>leg(i,{hit:10,recentHit:5,score:i<2?.92:.79}));
+ assert.equal(D.select(rows,{now}).legCount,2);
+ assert.equal(D.select(rows.map(p=>({...p,score:.9})),{now}).legCount,3);
+ assert.equal(D.select([leg(1,{quote:ask(1,.96)}),leg(2)],{now}).legCount,0);
+});
+test('harder lines require verified price improvement and a tighter margin for three picks',()=>{
+ const a=leg(1,{quote:ask(1,.88)}),b=leg(1,{line:12,score:a.score-.03,quote:ask(12,.85)});
+ const lineFor=pool=>D.select(pool,{now}).legs.find(p=>p.playerId==='p1').line;
+ assert.equal(lineFor([a,b,leg(2)]),12);
+ assert.equal(lineFor([a,b,leg(2),leg(3)]),10);
+ assert.equal(lineFor([a,{...b,quote:null},leg(2)]),10);
 });

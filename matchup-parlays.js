@@ -468,7 +468,7 @@ function factorResearchCandidates(pool,legs){
  for(const f of FACTOR_RESEARCH_FIELDS){let n=0;for(const p of pool){if(n>=2)break;const k=identity(p);if(used.has(k)||!qualified(p,f))continue;out.push({...p,samePlayer:false});used.add(k);n++;}}
  return out;
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false}){
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false}){
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
  const identities=new Map(),ambiguous=new Set();
@@ -499,7 +499,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const legs=[],byPlayer=new Map(),tickers=new Set();
  // Keep one qualified statistical observation if no multiple-leg card exists.
  // The metadata explicitly identifies it as not a parlay.
- const legPool=dynamic?(dynamic.legs.length?dynamic.legs:activePool.filter(p=>D.qualifies(p,D.TIERS[0],'matchup')).slice(0,1)):activePool;
+ const legPool=dynamic?(dynamic.legs.length?dynamic.legs:activePool.filter(p=>D.qualifies(p,D.TIERS[0],'matchup')&&D.priceAdjustment(p,Date.now())>=0).slice(0,1)):activePool;
  for(const p of legPool){
   const prior=byPlayer.get(String(p.playerId))||[];
   if(prior.length>=2||p.quote&&tickers.has(p.quote.ticker))continue;
@@ -509,7 +509,9 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  }
  const repeated=new Set(legs.filter(x=>x.samePlayer).map(x=>String(x.playerId)));
  const chosen=new Set(legs.map(key));for(const p of pool)evaluated.push({key:key(p),playerId:String(p.playerId),teamId:String(p.teamId),metric:p.metric,line:p.line,direction:p.direction,status:chosen.has(key(p))?'selected':pricedOnly&&!p.quote?'research_only':'qualified_not_selected'});
- return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),...(dynamic?{dynamicParlay:D.summary(dynamic)}:{}),...(sport==='nfl'&&!pricedOnly&&qualityGate&&factorResearch?{factorCandidates:factorResearchCandidates(pool,legs)}:{}),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
+ // Only the capture job needs this shortlist. Verify alternatives before deciding card size.
+ const review=previewQuotes&&dynamic?activePool.filter(p=>p.quote&&D.qualifies(p,D.TIERS[0],'matchup')).slice(0,16):null;
+ return {...(review?{review}:{}),legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),...(dynamic?{dynamicParlay:D.summary(dynamic)}:{}),...(sport==='nfl'&&!pricedOnly&&qualityGate&&factorResearch?{factorCandidates:factorResearchCandidates(pool,legs)}:{}),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
 }
 function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
