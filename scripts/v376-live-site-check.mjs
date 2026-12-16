@@ -14,7 +14,7 @@ async function get(url){
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
 async function run(){
- const expectedHTML=readFileSync('index.html','utf8'),readBuild=html=>html.match(/<div class="build-number">BUILD (V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/)?.[1]||null,expectedVersion=readBuild(expectedHTML);
+ const expectedHTML=readFileSync('index.html','utf8'),readBuild=html=>html.match(/<div class="build-number">BUILD ([Vv]5\.\d+(?:\.\d+)*|V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/)?.[1]||null,expectedVersion=readBuild(expectedHTML);
  if(!expectedVersion)throw Error('Missing or invalid checked-out build label');
  const recentAsset=expectedHTML.match(/src="\.\/(matchup-recent-evidence\.js\?v=[^"\s]+)"/)?.[1];if(!recentAsset)throw Error('Expected recent-matchup asset missing from checked-out HTML');
  const parlayAsset=expectedHTML.match(/src="\.\/(matchup-parlays\.js\?v=[^"\s]+)"/)?.[1],expectedParlay=readFileSync('matchup-parlays.js','utf8');
