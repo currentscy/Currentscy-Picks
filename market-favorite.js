@@ -65,7 +65,9 @@ function describe(d,name=k=>k){
  const source=d.closing?'reported closing odds':d.archived?'saved pregame':'current market';
  const cents=v=>Number((v*100).toFixed(2))+'¢';
  const rates=Object.keys(d.values).map(k=>name(k)+' '+(kalshi&&d.priceType==='midpoint'?cents(d.values[k])+' midpoint'+(d.quotes?.[k]?' (bid '+cents(d.quotes[k].bid)+' / ask '+cents(d.quotes[k].ask)+')':''):Math.round(d.values[k]*100)+'%')).join(' · ');
- return {star,title:(star?'★ Model–Kalshi disagreement · ':'')+d.source+' · '+source,rates,info:(d.chosen?'Model: '+name(d.chosen)+' · ':'Model pick unavailable · ')+(d.favorite?'Market favorite: '+name(d.favorite)+' · ':'No clear market favorite · ')+(kalshi?(d.priceType==='normalized'?'Normalized saved midpoint estimates (not contract prices)':'Verified contract bid/ask; midpoint is not model probability'):'Normalized sportsbook implied probabilities (not Kalshi)')+' · checked '+new Date(d.observedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'};
+ const side=d.chosen,ask=d.quotes?.[side]?.ask;
+ const cost=finite(ask)&&ask>0&&ask<1?name(side)+' YES ask '+cents(ask)+' · profit if correct '+cents(1-ask)+' per contract before fees · ':'';
+ return {star,title:(star?'★ Model–Kalshi disagreement · ':'')+d.source+' · '+source,rates,info:cost+(d.chosen?'Model: '+name(d.chosen)+' · ':'Model pick unavailable · ')+(d.favorite?'Market favorite: '+name(d.favorite)+' · ':'No clear market favorite · ')+(kalshi?(d.priceType==='normalized'?'Normalized saved midpoint estimates (not contract prices)':'Verified contract bid/ask; midpoint is not model probability'):'Normalized sportsbook implied probabilities (not Kalshi)')+' · checked '+new Date(d.observedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'};
 }
 const api={american,favorite,sportsbook,chosen,disagreement,archivedKalshi,fromQuotes,savedTennis,describe};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarketFavorite=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -484,11 +484,12 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
   pool.push({...p,line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,...context.tacticalTrials,tactical:tacticalContext(p,p.tacticalEvidence)});
  }
- // Ranking and line choice never use market price, availability of a quote, or the price gap.
+ // Preserve statistical scores. Apply the verified ask preference at selection.
  const ordering=x=>x.confidence*(selectionPolicy==='stress-quality-1.05-v1'&&x.selectionQuality?.stressRate>=.9?1.05:1);
  pool.sort((a,b)=>ordering(b)-ordering(a)||b.context.adjustedHits/b.context.sample-a.context.adjustedHits/a.context.sample||b.observed-a.observed||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||Math.abs(a.line-a.context.projectedMean)-Math.abs(b.line-b.context.projectedMean)||a.line-b.line);
  const D=root.CurrentscyDynamicParlay||(typeof require==='function'?require('./dynamic-parlay.js'):null);
- const activePool=pool.filter(p=>!pricedOnly||p.quote);
+ const eligiblePool=pool.filter(p=>!pricedOnly||p.quote);
+ const activePool=dynamicPolicy&&D?D.byPrice(eligiblePool):eligiblePool;
  const dynamic=dynamicPolicy&&qualityGate&&D?D.select(activePool,{kind:'matchup',compatible:(a,b,n)=>{
   if(conflict(a,b))return false;
   // Long same-fixture cards require independently paired historical support.

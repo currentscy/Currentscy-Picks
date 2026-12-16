@@ -50,3 +50,16 @@ test('archive retains dynamic policy, validation matches archived keys not brows
  const b=A.archive('nfl',g,r,now,{personnelVerified:true,quotesAvailable:true,selectionValidation:'independent-selection-v1'});
  assert.equal(b.dynamicParlay.legCount,3);assert.ok(V.valid(b,'nfl',g,now));assert.match(b.modelVersion,/dynamic/);assert.equal(V.valid({...b,dynamicParlay:{...b.dynamicParlay,legCount:10}},'nfl',g,now),false);
 });
+test('verified asks change pick order and league inclusion before capture, never statistical scores',()=>{
+ const quoted=(i,ask)=>leg(i,{quote:{ticker:'KXTEST-G'+i,eventTicker:'KXTEST',side:'YES',ask,source:'Kalshi public market endpoint',checkedAt:new Date(now).toISOString(),closeTime:date}});
+ const pool=[1,2,3,4].map(i=>({...quoted(i,.875),hit:7,sample:8})),games=pool.map(p=>({id:p.gameId,date,competitors:[{team:{id:p.teamId}}]}));
+ const card=()=>D.leagueBoard(pool.map(({quote,...p})=>p),pool,games,now).legs.map(p=>p.playerId);
+ assert.deepEqual(card(),['p1','p2','p3']);
+ pool[3].quote.ask=.70;
+ assert.equal(D.byPrice(pool,now)[0].playerId,'p4');
+ assert.deepEqual(card(),['p4','p1','p2']);
+ assert.equal(pool[3].score,.826);
+ assert.equal(D.priceAdjustment(pool[3],now+90001),0);
+ pool[3].quote.side='NO';
+ assert.deepEqual(card(),['p1','p2','p3']);
+});
