@@ -548,7 +548,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./basketball-data.js?v=4813"></script><script src="./matchup-board.js?v=4811"></script>
 <script src="./matchup-parlays.js?v=4810-factor-feedback"></script>
 <script src="./game-card.js?v=phase2-1"></script><script src="./upset-picks.js?v=ncaa-offense1"></script><script src="./upset-explanation.js?v=phase2-1"></script>
-<script src="./market-favorite.js?v=phase3-1"></script><script src="./v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=48152"></script><script src="./upset-ui.js?v=phase4-1"></script>
+<script src="./market-favorite.js?v=phase3-1"></script><script src="./v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=48152"></script><script src="./upset-ui.js?v=phase4-2"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=430"></script>
@@ -1392,7 +1392,7 @@ function playerResultStrip(q,closed){
  return '<span class="pick-result-strip pick-result-'+status+'"><span>'+label+'</span><span>'+esc(status==='pending'?'Awaiting verified result':Number.isFinite(q?.actual)?'Final: '+q.actual:status==='void'?'No graded result':'Final stat unavailable')+'</span></span>';
 }
 function playerResultSummary(rows){
- const c=window.CurrentscyV4814.playerCounts(rows);
+ const c=window.CurrentscyV4814?.playerCounts?.(rows)||rows.reduce((a,x)=>{const k=x.grade?.status;a[['hit','miss','void'].includes(k)?k:Date.parse(x.pick?.date)>Date.now()?'scheduled':'pending']++;return a;},{hit:0,miss:0,void:0,pending:0,scheduled:0});
  return '<div class="pick-result-summary"><span class="pick-result-hit">'+c.hit+' correct</span><span class="pick-result-miss">'+c.miss+' incorrect</span><span class="pick-result-pending">'+c.pending+' pending'+(c.scheduled?' · '+c.scheduled+' scheduled':'')+(c.void?' · '+c.void+' void':'')+'</span></div>';
 }
 function basketballPlayerCard(c,i,sp,q=null,closed=false){
@@ -1414,7 +1414,7 @@ function savedLeagueQuote(p,b){
  return {...p,quote:{...q,laterPregame:true}};
 }
 function dailyBasketballGrade(p,b){
- const V=window.CurrentscyV4814,q=V.playerGrade(p,b.dailyResults?.legs);
+ const V=window.CurrentscyV4814;if(typeof V?.playerGrade!=='function')return null;const q=V.playerGrade(p,b.dailyResults?.legs);
  if(q)return q;
  const matches=(b.archive||[]).filter(x=>String(x.g.id)===String(p.gameId)&&Date.parse(x.g.date)===Date.parse(p.date)).flatMap(x=>x.record.legs).filter(x=>String(x.pick.playerId)===String(p.playerId)&&String(x.pick.teamId)===String(p.teamId)&&x.pick.metric===p.metric&&x.pick.line===(p.line??p.threshold)&&x.pick.direction===(p.direction||'over')&&x.grade);
  return matches.length===1?V.playerGrade(p,[{...matches[0].grade,key:V.playerKey(p)}]):null;
@@ -1754,9 +1754,9 @@ function soccerVenueIdentity(g){const s=soccerSides(g);return s?String(s.away.te
 function dailyEligible(g,now){return g&&g.id&&pacificDay(g.date)===pacificDay(now)&&Date.parse(g.date)>now&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend|in progress|halftime/i.test(g.status||'')}
 // Grade only frozen pregame picks against explicit completed scoreboard observations.
 function topWinnerResult(g,p,capturedAt,now=Date.now()){
- if(!p?.winner||typeof window==='undefined'||!window.CurrentscyV4814)return '';
+ if(!p?.winner||typeof state==='undefined'||typeof window==='undefined'||!window.CurrentscyV4814)return '';
  const V=window.CurrentscyV4814,scope=state.sport==='soccer'?'soccer:'+soccerLeague:state.sport;
- const result=V.grade(pickAuditReport,scope,g,p.winner,'top',capturedAt,now)||V.pending(g,capturedAt,now);
+ const result=V.grade(typeof pickAuditReport==='undefined'?null:pickAuditReport,scope,g,p.winner,'top',capturedAt,now)||V.pending?.(g,capturedAt,now);
  return V.panel(result,g,['ufc','tennis'].includes(state.sport)?null:p);
 }
 function dailyTopResult(sport,g,p){const scope=sport==='soccer'?sport+':'+soccerLeague:sport,day=pacificDay(g.date),board=publishedDailyBoards.get(scope)||dailyWinnerSnapshots.get(scope);const entry=board?.day===day&&board.entries?.find(e=>String(e.id)===String(g.id)&&Date.parse(e.date)===Date.parse(g.date)&&e.identity===dailyIdentity(g));return entry&&entry.forecast?.winner===p?.winner?topWinnerResult(g,entry.forecast,entry.capturedAt):'';}

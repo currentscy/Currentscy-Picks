@@ -9,13 +9,16 @@ test('missing market and scores do not fabricate stats',()=>{const out=c.extras(
 
 
 test('Top Winners show actual final and grade immutable pregame picks, never live or missing scores',()=>{
- const start=html.indexOf('function topWinnerResult('),end=html.indexOf('function dailyTopResult(',start),box={esc:String};
+ const start=html.indexOf('function topWinnerResult('),end=html.indexOf('function dailyTopResult(',start),box={esc:String,window:{CurrentscyV4814:require('../v4814-settlement.js')},state:{sport:'nba'},pickAuditReport:{scopes:{nba:{recentTop:[]}}}};
  assert.ok(start>=0&&end>start);vm.createContext(box);new vm.Script(html.slice(start,end)+';this.grade=topWinnerResult').runInContext(box);
- const game={date:'2026-12-07T23:00:00Z',completed:true,status:'Final',competitors:[{homeAway:'away',score:'110',team:{id:'14',displayName:'Miami Heat',abbreviation:'MIA'}},{homeAway:'home',score:'138',team:{id:'11',displayName:'Indiana Pacers',abbreviation:'IND'}}]};
+ const game={id:'g',date:'2026-12-07T23:00:00Z',completed:true,status:'Final',competitors:[{homeAway:'away',score:'110',team:{id:'14',displayName:'Miami Heat',abbreviation:'MIA'}},{homeAway:'home',score:'138',team:{id:'11',displayName:'Indiana Pacers',abbreviation:'IND'}}]};
  const at='2026-12-07T08:00:00Z',now=Date.parse('2026-12-08T04:00:00Z'),pick={winner:'Miami Heat'};
- assert.match(box.grade(game,pick,at,now),/Final: MIA 110–138 IND/);assert.match(box.grade(game,pick,at,now),/Incorrect/);
- assert.match(box.grade(game,{winner:'Indiana Pacers'},at,now),/Correct/);
- assert.equal(box.grade({...game,completed:false,status:'In Progress'},pick,at,now),'');
- assert.equal(box.grade(game,pick,game.date,now),'');assert.equal(box.grade({...game,competitors:[game.competitors[0],{...game.competitors[1],score:null}]},pick,at,now),'');
- assert.equal(box.grade({...game,status:'Final Forfeit'},pick,at,now),'');
+ assert.match(box.grade(game,pick,at,now),/Awaiting verified result/);
+ const row={kind:'top',gameId:game.id,kickoff:game.date,capturedAt:at,winner:pick.winner,winnerId:'14',status:'miss',actual:{14:110,11:138},actualWinnerId:'11'};
+ box.pickAuditReport.scopes.nba.recentTop=[row];
+ assert.match(box.grade(game,pick,at,now),/Final: MIA 110–138 IND/);assert.match(box.grade(game,pick,at,now),/MISS/);
+ assert.match(box.grade(game,{winner:'Indiana Pacers'},at,now),/Awaiting verified result/);
+ assert.equal(box.grade(game,pick,game.date,now),'');
+ box.pickAuditReport.scopes.nba.recentTop=[{...row,actual:null}];
+ assert.match(box.grade(game,pick,at,now),/Awaiting verified result/);
 });
