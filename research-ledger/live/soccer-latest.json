@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-jpn.1:401877526": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401877526",
       "events": [
@@ -59,17 +59,61 @@
           "sourceEventId": "56488077",
           "teamId": "7102",
           "text": "Deniz Hümmet (Gamba Osaka) Substitution at 57'"
+        },
+        {
+          "eventId": "56488083",
+          "kind": "substitution",
+          "minute": 71,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488083",
+          "teamId": "7476",
+          "text": "Shota Fujio (Kashiwa Reysol) Substitution at 71'"
+        },
+        {
+          "eventId": "56488084",
+          "kind": "substitution",
+          "minute": 71,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488084",
+          "teamId": "7476",
+          "text": "Tojiro Kubo (Kashiwa Reysol) Substitution at 71'"
+        },
+        {
+          "eventId": "56488087",
+          "kind": "goal",
+          "minute": 73,
+          "player": "Deniz Hümmet",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488087",
+          "teamId": "7102",
+          "text": "Deniz Hümmet (Gamba Osaka) Goal at 73'"
+        },
+        {
+          "eventId": "56488091",
+          "kind": "substitution",
+          "minute": 87,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488091",
+          "teamId": "7102",
+          "text": "Shu Kurata (Gamba Osaka) Substitution at 87'"
         }
       ],
       "gameKey": "soccer-jpn.1:401877526",
       "league": "jpn.1",
-      "live": true,
-      "minute": 58,
-      "observedAt": "2026-12-16T11:22:39.898559Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T12:03:36.474452Z",
       "scheduledStart": "2026-12-16T10:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877526",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "7476",
@@ -79,24 +123,113 @@
         "home": {
           "id": "7102",
           "name": "Gamba Osaka",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-jpn.1:401877544": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401877544",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56488078",
+          "kind": "substitution",
+          "minute": 62,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488078",
+          "teamId": "22167",
+          "text": "Ryohei Shirasaki (Machida Zelvia) Substitution at 62'"
+        },
+        {
+          "eventId": "56488079",
+          "kind": "substitution",
+          "minute": 62,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488079",
+          "teamId": "22167",
+          "text": "Yusuke Matsuo (Machida Zelvia) Substitution at 62'"
+        },
+        {
+          "eventId": "56488080",
+          "kind": "substitution",
+          "minute": 62,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488080",
+          "teamId": "7115",
+          "text": "Léo Pereira (Kashima Antlers) Substitution at 62'"
+        },
+        {
+          "eventId": "56488081",
+          "kind": "goal",
+          "minute": 67,
+          "player": "Léo Pereira",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488081",
+          "teamId": "7115",
+          "text": "Léo Pereira (Kashima Antlers) Goal at 67'"
+        },
+        {
+          "eventId": "56488085",
+          "kind": "substitution",
+          "minute": 74,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488085",
+          "teamId": "22167",
+          "text": "Futa Tokumura (Machida Zelvia) Substitution at 74'"
+        },
+        {
+          "eventId": "56488086",
+          "kind": "substitution",
+          "minute": 74,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488086",
+          "teamId": "22167",
+          "text": "Ryuho Kikuchi (Machida Zelvia) Substitution at 74'"
+        },
+        {
+          "eventId": "56488088",
+          "kind": "substitution",
+          "minute": 79,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488088",
+          "teamId": "7115",
+          "text": "Rikuto Hirose (Kashima Antlers) Substitution at 79'"
+        },
+        {
+          "eventId": "56488089",
+          "kind": "substitution",
+          "minute": 83,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488089",
+          "teamId": "22167",
+          "text": "Hokuto Shimoda (Machida Zelvia) Substitution at 83'"
+        }
+      ],
       "gameKey": "soccer-jpn.1:401877544",
       "league": "jpn.1",
-      "live": true,
-      "minute": 61,
-      "observedAt": "2026-12-16T11:22:39.898559Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T12:03:36.474452Z",
       "scheduledStart": "2026-12-16T10:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/jpn.1/summary?event=401877544",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "22167",
@@ -106,10 +239,10 @@
         "home": {
           "id": "7115",
           "name": "Kashima Antlers",
-          "score": 0
+          "score": 1
         }
       }
     }
   },
-  "generatedAt": "2026-12-16T11:22:39.898559Z"
+  "generatedAt": "2026-12-16T12:03:36.474452Z"
 }
