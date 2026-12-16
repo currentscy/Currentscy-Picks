@@ -8,12 +8,12 @@
       "gameKey": "soccer-gre.1:401896749",
       "league": "gre.1",
       "live": true,
-      "minute": 38,
-      "observedAt": "2026-12-16T17:53:05.840958Z",
+      "minute": 52,
+      "observedAt": "2026-12-16T18:22:44.285961Z",
       "scheduledStart": "2026-12-16T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/summary?event=401896749",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "887",
@@ -27,69 +27,8 @@
         }
       }
     },
-    "soccer-ksa.1:401900852": {
-      "complete": false,
-      "eventCoverage": "reported",
-      "eventId": "401900852",
-      "events": [
-        {
-          "eventId": "56488158",
-          "kind": "goal",
-          "minute": 8,
-          "player": "Mohamed Simakan",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56488158",
-          "teamId": "817",
-          "text": "Mohamed Simakan (Al Nassr) Goal at 8'"
-        },
-        {
-          "eventId": "56488180",
-          "kind": "goal",
-          "minute": 35,
-          "player": "Samú Costa",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56488180",
-          "teamId": "817",
-          "text": "Samú Costa (Al Nassr) Goal at 35'"
-        },
-        {
-          "eventId": "56488184",
-          "kind": "substitution",
-          "minute": 36,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56488184",
-          "teamId": "817",
-          "text": "Aiman Yahya (Al Nassr) Substitution at 36'"
-        }
-      ],
-      "gameKey": "soccer-ksa.1:401900852",
-      "league": "ksa.1",
-      "live": true,
-      "minute": 58,
-      "observedAt": "2026-12-16T17:53:05.840958Z",
-      "scheduledStart": "2026-12-16T16:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/summary?event=401900852",
-      "status": "STATUS_SECOND_HALF",
-      "teams": {
-        "away": {
-          "id": "817",
-          "name": "Al Nassr",
-          "score": 2
-        },
-        "home": {
-          "id": "21827",
-          "name": "Al Fayha",
-          "score": 1
-        }
-      }
-    },
     "soccer-rsa.1:401901985": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401901985",
       "events": [
@@ -103,22 +42,99 @@
           "sourceEventId": "56488189",
           "teamId": "7099",
           "text": "Banele Mnguni (Polokwane City FC) Substitution at 45'"
+        },
+        {
+          "eventId": "56488190",
+          "kind": "substitution",
+          "minute": 60,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488190",
+          "teamId": "7077",
+          "text": "Nduduzo Sibiya (Golden Arrows) Substitution at 60'"
+        },
+        {
+          "eventId": "56488191",
+          "kind": "substitution",
+          "minute": 60,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488191",
+          "teamId": "7077",
+          "text": "Eroine Agnikoi (Golden Arrows) Substitution at 60'"
+        },
+        {
+          "eventId": "56488197",
+          "kind": "red-card",
+          "minute": 68,
+          "player": "Ndamulelo Maphangule",
+          "playerId": "365575",
+          "reason": "unspecified",
+          "sourceEventId": "56488197",
+          "teamId": "7099",
+          "text": "Ndamulelo Maphangule (Polokwane City FC) Red Card at 68'"
+        },
+        {
+          "eventId": "56488200",
+          "kind": "substitution",
+          "minute": 71,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488200",
+          "teamId": "7099",
+          "text": "Monty Batlhabane (Polokwane City FC) Substitution at 71'"
+        },
+        {
+          "eventId": "56488204",
+          "kind": "substitution",
+          "minute": 79,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488204",
+          "teamId": "7077",
+          "text": "Khulekani Shezi (Golden Arrows) Substitution at 79'"
+        },
+        {
+          "eventId": "56488205",
+          "kind": "substitution",
+          "minute": 79,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488205",
+          "teamId": "7077",
+          "text": "Sabelo Sithole (Golden Arrows) Substitution at 79'"
+        },
+        {
+          "eventId": "56488207",
+          "kind": "substitution",
+          "minute": 79,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488207",
+          "teamId": "7077",
+          "text": "Sekou Baba (Golden Arrows) Substitution at 79'"
         }
       ],
       "gameKey": "soccer-rsa.1:401901985",
       "league": "rsa.1",
-      "live": true,
-      "minute": 57,
-      "observedAt": "2026-12-16T17:53:05.840958Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T18:22:44.285961Z",
       "scheduledStart": "2026-12-16T16:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/rsa.1/summary?event=401901985",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "7077",
           "name": "Golden Arrows",
-          "score": 0
+          "score": 1
         },
         "home": {
           "id": "7099",
@@ -128,5 +144,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-16T17:53:05.840958Z"
+  "generatedAt": "2026-12-16T18:22:44.285961Z"
 }
