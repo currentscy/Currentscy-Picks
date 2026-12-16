@@ -5,7 +5,7 @@ const finite=Number.isFinite,stamp=x=>typeof x==='number'?x:Date.parse(x);
 const iso=x=>new Date(stamp(x)).toISOString();
 function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){return fallback}}
 function write(file,v){fs.mkdirSync(path.dirname(file),{recursive:true});const temp=file+'.tmp';fs.writeFileSync(temp,JSON.stringify(v)+'\n');fs.renameSync(temp,file)}
-function scopePath(s){if(!/^[a-z0-9]+(?::[a-z0-9.]+)?$/.test(s))throw Error('Invalid scope');return s.replace(':','-')}
+function scopePath(s){if(!/^[a-z0-9]+(?::[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*)?$/.test(s))throw Error('Invalid scope');return s.replace(':','-')}
 function dateKey(value){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).filter(p=>['year','month','day'].includes(p.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(p=>p.value).join('')}
 function makeRecord(scope,game,p,capturedAt,kind='matchup',rank=null,boardKey=null){
  const kickoff=stamp(game?.date),capture=stamp(capturedAt);if(!finite(kickoff)||!finite(capture)||capture>=kickoff||!game?.id||!p)return null;

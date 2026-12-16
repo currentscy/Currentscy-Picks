@@ -7,7 +7,7 @@ const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b),pair=x=>Array.isArray(x
 const routes={nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nfl:'football/nfl',ncaa:'football/college-football',nhl:'hockey/nhl',mlb:'baseball/mlb'};
 const supported=new Set(['nba','ncaab','nhl','mlb']);
 function strictFinal(p,r,now){
- const z=r?.contextualSettlement,a=p.sides?.find(s=>s.side==='away'),h=p.sides?.find(s=>s.side==='home'),route=routes[p.scope]||(/^soccer:[a-z0-9.]+$/.test(p.scope)?'soccer/'+p.scope.split(':')[1]:null);
+ const z=r?.contextualSettlement,a=p.sides?.find(s=>s.side==='away'),h=p.sides?.find(s=>s.side==='home'),route=routes[p.scope]||(/^soccer:[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(p.scope)?'soccer/'+p.scope.split(':')[1]:null);
  const url='https://site.api.espn.com/apis/site/v2/sports/'+route+'/scoreboard';
  if(!route||!a||!h||a.id===h.id||r?.id!==p.id||z?.version!=='contextual-final-v1'||z.completed!==true||!/^STATUS_FINAL(?:_|$)/.test(z.status||'')||z.eventId!==p.eventId||z.competitionId!==p.gameId||ts(z.kickoff)!==ts(p.kickoff)||z.awayId!==a.id||z.homeId!==h.id||z.predictionHash!==F.predictionHash(p)||!(r.source===url||r.source?.startsWith(url+'?'))||!finite(ts(r.observedAt))||ts(r.observedAt)<ts(p.kickoff)||ts(r.observedAt)>now||!['hit','miss'].includes(r.status))return null;
  if(p.scope.startsWith('soccer:')&&r.regulationVerified!==true)return null;

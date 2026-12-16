@@ -27,7 +27,7 @@ function read(path,defaultValue){
 // packets. Adding a question changes the evidence hash once, not every poll.
 function contextualEvidence(e,memory,now,readFn=read){
  const codes={'ncaa-football':'ncaa','ncaa-basketball':'ncaab','soccer-england':'soccer:eng.1','soccer-spain':'soccer:esp.1','soccer-italy':'soccer:ita.1','soccer-germany':'soccer:ger.1','soccer-france':'soccer:fra.1','soccer-ucl':'soccer:uefa.champions','soccer-uel':'soccer:uefa.europa','soccer-mls':'soccer:usa.1','soccer-mexico':'soccer:mex.1'},scope=codes[e.sport]||e.sport;
- if(!/^[a-z0-9]+(?::[a-z0-9.]+)?$/.test(scope)||!Number.isFinite(Date.parse(e.kickoff))||Date.parse(e.kickoff)<=now)return null;
+ if(!/^[a-z0-9]+(?::[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*)?$/.test(scope)||!Number.isFinite(Date.parse(e.kickoff))||Date.parse(e.kickoff)<=now)return null;
  const rows=readFn(PREFIX+'pick-audit/predictions/'+A.scopePath(scope)+'/'+A.dateKey(e.kickoff)+'.json',[]),p=rows.filter(x=>x.kind==='matchup'&&x.scope===scope&&String(x.gameId)===e.gameId&&Date.parse(x.kickoff)===Date.parse(e.kickoff)&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(s=>s.side==='away'&&s.id===e.away.id)&&x.sides.some(s=>s.side==='home'&&s.id===e.home.id)).sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];
  if(!p)return null;
  const packets=readFn(PREFIX+'tactical-intelligence/fixtures/'+A.scopePath(scope)+'/'+T.safeId(p.gameId)+'.json',[]),packet=packets.filter(x=>T.valid(x,p,now)&&x.baseline?.id===p.id).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]||null;

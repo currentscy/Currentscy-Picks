@@ -2321,8 +2321,8 @@ async function loadPlayerLogs(sportId,gameId){
  if(!['nfl','ncaa','nba','ncaab','soccer','nhl'].includes(sportId))return;
  const key=sportId+':'+gameId;
  const g=(scheduleCache[sportId]||[]).find(x=>String(x.id)===String(gameId));
- const researchPath=sportId==='soccer'&&/^soccer\/[a-z0-9.]+$/.test(g?.sourcePath||'')?g.sourcePath:adapters[sportId];
- const researchScope=sportId==='soccer'&&/^soccer\/[a-z0-9.]+$/.test(researchPath||'')?'soccer:'+researchPath.split('/')[1]:sportId==='nhl'?'nhl':null;
+ const researchPath=sportId==='soccer'&&/^soccer\/[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(g?.sourcePath||'')?g.sourcePath:adapters[sportId];
+ const researchScope=sportId==='soccer'&&/^soccer\/[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(researchPath||'')?'soccer:'+researchPath.split('/')[1]:sportId==='nhl'?'nhl':null;
  const previous=playerLogsCache[key],researchKickoff=g?.date;
  const matchesResearch=!researchScope||previous?.researchScope===researchScope&&previous?.researchKickoff===researchKickoff;
  if(matchesResearch&&(previous?.status==='loading'||previous?.status==='ready'&&previous.teams?.some(t=>t.athletes.length)))return;

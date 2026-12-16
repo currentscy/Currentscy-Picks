@@ -66,9 +66,23 @@ async function collectDuty(now,fetchJSON=json){
  const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),partial:failed>0||missing>0||bad.size>0||candidates.length>64,requested:jobs.length,failed,fixtures:candidates.length,missingSummaries:missing,events:events.sort((a,b)=>a.id.localeCompare(b.id))};
  fs.mkdirSync(path.dirname(dest),{recursive:true});fs.writeFileSync(dest,JSON.stringify(snapshot)+'\n');console.log(JSON.stringify({internationalDuty:{fixtures:snapshot.fixtures,observed:events.length,failed,partial:snapshot.partial}}));return snapshot;
 }
+// A recent verified crosswalk is only an identity recovery hint, never a
+// substitute for a live price or newly verified schedule.
+function catalogCrosswalk(series,extra,prior,now){
+ if(Array.isArray(series)&&series.length)return {...R.crosswalk(series,extra),extra,status:'live',observedAt:new Date(now).toISOString(),seriesCount:series.length};
+ const at=Date.parse(prior?.kalshiCatalogObservedAt||prior?.observedAt);
+ if(prior?.schemaVersion!==1||!Number.isFinite(at)||at>now||now-at>7*86400000||!Array.isArray(prior.competitions))return {mapped:{},unmapped:[],extra,status:'unavailable',observedAt:null,seriesCount:null};
+ const recovered=prior.competitions.filter(c=>c&&/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(c.id)&&typeof c.label==='string'&&c.label.trim()&&Array.isArray(c.series));
+ const owners=new Map();
+ for(const c of recovered)for(const ticker of c.series.filter(R.winnerSeries)){if(!owners.has(ticker))owners.set(ticker,new Set());owners.get(ticker).add(c.id)}
+ const mapped={};
+ for(const c of recovered){const ticks=c.series.filter(t=>R.winnerSeries(t)&&owners.get(t)?.size===1);if(ticks.length)mapped[c.id]=[...new Set([...(mapped[c.id]||[]),...ticks])]}
+ return {mapped,unmapped:[],extra:[...extra,...recovered.map(c=>({id:c.id,label:c.label,aliases:[]}))],status:Object.keys(mapped).length?'archived-crosswalk':'unavailable',observedAt:new Date(at).toISOString(),seriesCount:null};
+}
 async function main(){
  const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
- const series=await json(K+'series?category=Sports&tags=Soccer');if(!Array.isArray(series.series)||!series.series.length)throw Error('Empty Kalshi catalog');
+ let series=null,prior=null;try{prior=JSON.parse(fs.readFileSync(output,'utf8'))}catch{}
+ try{series=(await json(K+'series?category=Sports&tags=Soccer')).series}catch(e){console.warn('Kalshi catalog unavailable: '+e.message)}
   // Discover previously unseen leagues only when a unique provider name and slug are available.
  let extra=[],providerCatalogStatus='unavailable';
  try{
@@ -77,15 +91,15 @@ async function main(){
   extra=leagues.filter(l=>/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(l.slug||'')&&typeof l.name==='string').map(l=>({id:l.slug,label:l.name,aliases:[l.abbreviation,l.shortName].filter(x=>typeof x==='string'&&x.length>2)}));
   extra=[...new Map(extra.map(c=>[c.id,c])).values()];providerCatalogStatus=extra.length?'available':'empty';
  }catch(_){}
- const {mapped,unmapped}=R.crosswalk(series.series,extra),competitions=[],failed=[];
+ const catalog=catalogCrosswalk(series,extra,prior,now),{mapped,unmapped}=catalog,competitions=[],failed=[];extra=catalog.extra;
  const candidates=R.candidatePool(extra).filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
   try{const schedule=await collectSchedule(c,start,now);competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
   catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
  }));
- if(!competitions.length){console.error(JSON.stringify({stage:'schedule-verification',catalogSeries:series.series.length,mappedLeagues:Object.keys(mapped).length,failed,unmapped:unmapped.slice(0,30)}));throw Error('No verified competition schedules; preserve previous snapshot')}
+ if(!competitions.length){console.error(JSON.stringify({stage:'schedule-verification',catalogSeries:catalog.seriesCount,mappedLeagues:Object.keys(mapped).length,failed,unmapped:unmapped.slice(0,30)}));throw Error('No verified competition schedules; preserve previous snapshot')}
  const today=competitions.filter(c=>c.games.some(e=>W.pacificDate(Date.parse(e.date))===start)).map(c=>c.id);
- const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,providerCatalogStatus,seriesCount:series.series.length,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidates.filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
+ const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,providerCatalogStatus,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidates.filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
  try{await collectDuty(now)}catch(e){console.warn('International workload snapshot unavailable: '+e.message)}
@@ -95,4 +109,4 @@ async function main(){
  console.log(JSON.stringify({candidates:R.candidates.length,verified:competitions.length,failed:failed.length,unmapped:unmapped.length,today:today.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={leagueIdentity,fixtures,collectSchedule,dutyAppearance};
+module.exports={leagueIdentity,fixtures,collectSchedule,dutyAppearance,catalogCrosswalk};
