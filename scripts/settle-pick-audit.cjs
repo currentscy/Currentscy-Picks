@@ -6,7 +6,7 @@ const BASE='https://site.api.espn.com/apis/site/v2/sports/',DAY=86400000;
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
 const F=require('./ncaa-qb-feedback.cjs');
 const stamp=Date.parse,finite=Number.isFinite,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
-function sourcePath(p){return p.sourcePath|| (p.scope.startsWith('soccer:')?'soccer/'+p.scope.split(':')[1]:p.scope.startsWith('tennis:')?'tennis/'+p.scope.split(':')[1]:adapters[p.scope])}
+function sourcePath(p){const canonical=adapters[p.scope]||(p.scope.startsWith('soccer:')?'soccer/'+p.scope.split(':')[1]:p.scope.startsWith('tennis:')?'tennis/'+p.scope.split(':')[1]:null);if(p.scope==='soccer:all')return /^soccer\/[a-z0-9.]+$/.test(p.sourcePath||'')&&p.sourcePath!=='soccer/all'?p.sourcePath:null;if(p.scope==='tennis')return /^tennis\/(atp|wta)$/.test(p.sourcePath||'')?p.sourcePath:null;return canonical&&(!p.sourcePath||p.sourcePath===canonical)?canonical:null}
 function readAll(dir){if(!fs.existsSync(dir))return [];return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?readAll(path.join(dir,d.name)):d.name.endsWith('.json')?A.read(path.join(dir,d.name),[]):[])}
 function numeric(v){if(v==null||v===''||typeof v==='boolean')return null;const raw=typeof v==='object'?v.value??v.displayValue:v;if(raw==null||raw===''||typeof raw==='boolean')return null;const n=Number(raw);return finite(n)?n:null}
 function soccerRegulationProof(c,e){
@@ -15,36 +15,40 @@ function soccerRegulationProof(c,e){
  return true
 }
 function finalFrom(p,boards,now=Date.now()){
- const special=p.scope==='tennis'||p.scope==='ufc',id=special?p.gameId.split(':').at(-1):p.eventId,expected=p.sides.map(x=>x.id).sort().join('|');
- for(const {data,url} of boards)for(const e of data.events||[]){
-  if(!special&&String(e.id)!==id)continue;
+ const special=p.scope==='tennis'||p.scope==='ufc',soccer=p.scope.startsWith('soccer:'),id=String(special?p.gameId.split(':').at(-1):p.eventId),expected=p.sides.map(x=>String(x.id)).sort().join('|'),route=sourcePath(p),expectedURL=BASE+route+'/scoreboard',captured=stamp(p.capturedAt),kickoff=stamp(p.kickoff),matches=[];
+ if(!route||!finite(captured)||!finite(kickoff)||captured>=kickoff||kickoff>now||p.sides.length!==2||new Set(p.sides.map(x=>String(x.id))).size!==2||(!p.sides.some(x=>String(x.id)===String(p.winnerId))&&!(soccer&&p.winnerId==='draw')))return null;
+ for(const {data,url} of boards){
+ if(typeof url!=='string'||!(url===expectedURL||url.startsWith(expectedURL+'?')))continue;
+ for(const e of data.events||[]){
+  if(String(e.id)!==String(p.eventId))continue;
   const cs=[...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])];
   for(const c of cs){
-   if(special&&String(c.id)!==id)continue;
+   if(String(c.id)!==id)continue;
    const competitors=c.competitors||[];if(competitors.length!==2)continue;
    const ids=competitors.map(x=>String(x.team?.id||x.athlete?.id||x.id||''));
    if(ids.slice().sort().join('|')!==expected)continue;
-   const t=stamp(c.date||c.startDate||e.date);if(!finite(t)||t<=stamp(p.capturedAt)||t>now||Math.abs(t-stamp(p.kickoff))>36*3600000)continue;
+   if(!special&&p.sides.some(side=>!competitors.some((x,i)=>ids[i]===String(side.id)&&x.homeAway===side.side)))continue;
+   const t=stamp(c.date||c.startDate||e.date);if(!finite(t)||t<=captured||t>now||(!special?t!==kickoff:Math.abs(t-kickoff)>36*3600000))continue;
    const state=c.status?.type||(!special?e.status?.type:null)||{},desc=[state.name,state.description,state.detail,state.shortDetail].filter(Boolean).join(' ');
-   if(p.scope==='ncaa'&&(!F.officialSource(url)||String(c.id)!==String(id)||String(p.gameId)!==String(id)||t!==stamp(p.kickoff)||p.sides.length!==2||p.sides.some(side=>!competitors.some((x,i)=>ids[i]===side.id&&x.homeAway===side.side))))continue;
-   if(/cancel|abandon|walkover|withdraw|retir|disqualif|no.contest|default/i.test(desc))return {status:'void',actualWinnerId:null,actual:null,source:url,detail:desc.slice(0,160)};
-   if(state.completed!==true)continue;
-   if(p.scope==='ncaa'&&!/^STATUS_FINAL(?:_|$)/.test(state.name||''))continue;
-   const scores=Object.fromEntries(competitors.map((x,i)=>[ids[i],numeric(x.score)])),hasScores=Object.values(scores).every(finite);
-   if(p.scope==='ncaa'&&(!hasScores||Object.values(scores).some(x=>!Number.isSafeInteger(x)||x<0)||scores[ids[0]]===scores[ids[1]]))continue;
-   if(p.scope.startsWith('soccer:')&&(!hasScores||p.sides.some(side=>!competitors.some((x,i)=>ids[i]===side.id&&x.homeAway===side.side))))continue;
+   if(/cancel|abandon|walkover|withdraw|retir|disqualif|no.contest|default|forfeit/i.test(desc)){matches.push({status:'void',actualWinnerId:null,actualOutcome:null,actual:null,source:url,detail:desc.slice(0,160)});continue;}
+   if(state.completed!==true||/postpon|suspend|delay|in.progress/i.test(desc))continue;
+   if(!special&&!/^STATUS_FINAL(?:_|$)/.test(state.name||'')&&!(soccer&&state.name==='STATUS_FULL_TIME'))continue;
+   const scores=Object.fromEntries(competitors.map((x,i)=>[ids[i],numeric(x.score)])),hasScores=Object.values(scores).every(v=>Number.isSafeInteger(v)&&v>=0);
+   if(!special&&!hasScores)continue;
+   if(soccer&&!soccerRegulationProof(c,e))continue;
    const flagged=competitors.map((x,i)=>x.winner===true?ids[i]:null).filter(Boolean);
    let winner=flagged.length===1?flagged[0]:null;
-   if(!special&&hasScores){const [a,b]=ids;const byScore=scores[a]===scores[b]?null:scores[a]>scores[b]?a:b;if(winner&&winner!==byScore)continue;winner=byScore;}
-   if(!winner&&(special||!hasScores))continue;
-   const actualOutcome=p.scope.startsWith('soccer:')&&!winner?'draw':winner;
+   if(!special){const [a,b]=ids;const byScore=scores[a]===scores[b]?null:scores[a]>scores[b]?a:b;if(flagged.length>1||winner&&winner!==byScore)continue;winner=byScore;}
+   if(!winner&&!soccer){if(p.scope==='nfl'&&hasScores&&scores[ids[0]]===scores[ids[1]])matches.push({status:'void',actualWinnerId:null,actualOutcome:null,actual:scores,source:url,detail:'Official tied NFL game; no winner'});continue;}
+   const actualOutcome=soccer&&!winner?'draw':winner;
    const provenance=p.scope==='ncaa'?{version:'ncaa-settlement-v1',eventId:String(e.id),competitionId:String(c.id),kickoff:new Date(t).toISOString(),awayId:ids[competitors.findIndex(x=>x.homeAway==='away')],homeId:ids[competitors.findIndex(x=>x.homeAway==='home')],status:state.name,completed:true,predictionHash:F.predictionHash(p)}:null;
-   const route=sourcePath(p),expectedURL=BASE+route+'/scoreboard',strict=!special&&(p.kind==='matchup'||p.kind==='tactical_trial'&&p.scope==='nfl'&&p.scoreIntegrity?.hybrid?.jointRemovalPolicy==='nfl-fixed-family-replay-v1')&&route&&typeof url==='string'&&(url===expectedURL||url.startsWith(expectedURL+'?'))&&String(c.id)===String(id)&&String(p.gameId)===String(id)&&t===stamp(p.kickoff)&&/^STATUS_FINAL(?:_|$)/.test(state.name||'')&&hasScores&&Object.values(scores).every(v=>Number.isSafeInteger(v)&&v>=0)&&p.sides.every(side=>competitors.some((x,i)=>ids[i]===side.id&&x.homeAway===side.side))&&(!p.scope.startsWith('soccer:')||soccerRegulationProof(c,e));
+   const strict=!special&&/^STATUS_FINAL(?:_|$)/.test(state.name||'')&&(p.kind==='matchup'||p.kind==='tactical_trial'&&p.scope==='nfl'&&p.scoreIntegrity?.hybrid?.jointRemovalPolicy==='nfl-fixed-family-replay-v1')&&String(p.gameId)===id;
    const contextualSettlement=strict?{version:'contextual-final-v1',eventId:String(e.id),competitionId:String(c.id),kickoff:new Date(t).toISOString(),awayId:ids[competitors.findIndex(x=>x.homeAway==='away')],homeId:ids[competitors.findIndex(x=>x.homeAway==='home')],completed:true,status:state.name,predictionHash:F.predictionHash(p)}:null;
-   return {status:actualOutcome===p.winnerId?'hit':'miss',actualWinnerId:winner,actualOutcome,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160),...(p.scope.startsWith('soccer:')?{regulationVerified:soccerRegulationProof(c,e)}:{}),...(provenance?{provenance}:{}),...(contextualSettlement?{contextualSettlement}:{})};
+   matches.push({status:actualOutcome===String(p.winnerId)?'hit':'miss',actualWinnerId:winner,actualOutcome,actual:hasScores?scores:null,source:url,detail:desc.slice(0,160),...(soccer?{regulationVerified:true}:{}),...(provenance?{provenance}:{}),...(contextualSettlement?{contextualSettlement}:{})});
   }
- }
- return null;
+ }}
+ const signature=r=>JSON.stringify([r.status,r.actualOutcome,Object.entries(r.actual||{}).sort()]);
+ return matches.length&&matches.every(x=>signature(x)===signature(matches[0]))?matches[0]:null;
 }
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const reviewMetrics={
@@ -104,7 +108,7 @@ function dailyAudit(predictions,results,day,now=Date.now()){
  const resultById=new Map(),conflicts=new Set();
  for(const r of results||[]){if(!r?.id)continue;const old=resultById.get(r.id);if(old&&(old.status!==r.status||String(old.actualOutcome??old.actualWinnerId??'')!==String(r.actualOutcome??r.actualWinnerId??'')))conflicts.add(r.id);else if(!old)resultById.set(r.id,r);}
  const scopes={},valid=p=>p?.id&&p.scope&&p.gameId&&finite(stamp(p.kickoff))&&finite(stamp(p.capturedAt))&&stamp(p.capturedAt)<stamp(p.kickoff)&&stamp(p.capturedAt)<=now&&A.dateKey(p.kickoff)===day;
- const status=p=>{const r=resultById.get(p.id);if(conflicts.has(p.id))return 'conflict';if(r&&finite(stamp(r.observedAt))&&stamp(r.observedAt)>=stamp(p.kickoff)&&stamp(r.observedAt)<=now&&['hit','miss','void'].includes(r.status))return r.status;return stamp(p.kickoff)>now?'scheduled':'unresolved';};
+ const status=p=>{const r=resultById.get(p.id);if(conflicts.has(p.id))return 'conflict';if(p.scope.startsWith('soccer:')&&r?.regulationVerified===false)return 'unresolved';if(r&&finite(stamp(r.observedAt))&&stamp(r.observedAt)>=stamp(p.kickoff)&&stamp(r.observedAt)<=now&&['hit','miss','void'].includes(r.status))return r.status;return stamp(p.kickoff)>now?'scheduled':'unresolved';};
  const counts=()=>({records:0,hit:0,miss:0,void:0,scheduled:0,unresolved:0,conflict:0});
  const add=(x,s)=>{x.records++;x[s]++};
  const seen=new Set(),ordered=(predictions||[]).filter(valid).sort((a,b)=>stamp(a.capturedAt)-stamp(b.capturedAt)||String(a.id).localeCompare(String(b.id)));
@@ -116,16 +120,16 @@ function dailyAudit(predictions,results,day,now=Date.now()){
  return {day,generatedAt:new Date(now).toISOString(),scope:'archived pregame predictions; not a complete external schedule audit',scopes};
 }
 function report(predictions,results,now=Date.now()){
- const by=new Map(results.map(r=>[r.id,r])),scopes={};
- for(const p of predictions){const r=by.get(p.id),x={...p,status:r?.status||'pending',actual:r?.actual||null,review:r?.review||null,actualWinnerId:r?.actualWinnerId||null,actualOutcome:r?.actualOutcome||null};(scopes[p.scope]||=[]).push(x)}
+ const by=new Map(),conflicts=new Set(),scopes={};for(const r of results){const old=by.get(r.id),sig=x=>JSON.stringify([x.status,x.actualOutcome??x.actualWinnerId??null,Object.entries(x.actual||{}).sort()]);if(old&&sig(old)!==sig(r))conflicts.add(r.id);else if(!old)by.set(r.id,r);}
+ for(const p of predictions){const candidate=by.get(p.id),r=conflicts.has(p.id)||p.scope.startsWith('soccer:')&&candidate?.regulationVerified===false?null:candidate,x={...p,status:r?.status||'pending',actual:r?.actual||null,review:r?.review||null,actualWinnerId:r?.actualWinnerId||null,actualOutcome:r?.actualOutcome||null,observedAt:r?.observedAt||null,resultSource:r?.source||null,regulationVerified:r?.regulationVerified??null};(scopes[p.scope]||=[]).push(x)}
  const out={};for(const [scope,rows] of Object.entries(scopes)){
   const top=rows.filter(r=>r.kind==='top'),matchup=rows.filter(r=>r.kind==='matchup'),unique=new Map();
   for(const r of [...matchup,...top])if(['hit','miss'].includes(r.status)&&r.actualWinnerId)unique.set(r.gameId+'|'+r.kickoff,r);
   const signals=new Map();for(const r of unique.values())for(const f of r.factors||[]){if(!f.favors)continue;const s=signals.get(f.label)||{label:f.label,n:0,correct:0};s.n++;s.correct+=Number(f.favors===r.actualWinnerId);signals.set(f.label,s)}
   const exact=top.filter(r=>['hit','miss'].includes(r.status)&&r.actual&&r.projected&&typeof r.projected==='object');
   const modelRows=top.filter(r=>r.modelVersion===(scope==='nfl'?'nfl-v4.2.15':'soccer-v4.2.14'));
-  const upsetRows=rows.filter(r=>r.kind==='upset');
-  out[scope]={top:counts(top),matchup:counts(matchup),upsets:counts(upsetRows),recentUpsets:upsetRows.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)).slice(0,20),...(scope==='nfl'?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows)}:{}),...(scope.startsWith('soccer:')?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows),exactScore:{graded:exact.length,hits:exact.filter(r=>r.sides.every(x=>r.projected[x.id]===r.actual[x.id])).length},drawMisses:top.filter(r=>r.status==='miss'&&r.actualOutcome==='draw').length}:{}),factors:[...signals.values()].map(s=>({...s,accuracy:s.correct/s.n})).sort((a,b)=>b.n-a.n||b.accuracy-a.accuracy),target:target(top),recent:rows.filter(r=>r.kind==='top'||r.kind==='matchup').sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)||Number(b.kind==='top')-Number(a.kind==='top')).slice(0,100).map(({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion})=>({id,gameId,kind,rank,kickoff,capturedAt,winner,rankScore,projected,reason,status,actual,review,modelVersion}))};
+  const upsetRows=rows.filter(r=>r.kind==='upset');const cardRecord=({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion})=>({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion});
+  out[scope]={top:counts(top),matchup:counts(matchup),upsets:counts(upsetRows),recentUpsets:upsetRows.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)).slice(0,60).map(cardRecord),...(scope==='nfl'?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows)}:{}),...(scope.startsWith('soccer:')?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows),exactScore:{graded:exact.length,hits:exact.filter(r=>r.sides.every(x=>r.projected[x.id]===r.actual[x.id])).length},drawMisses:top.filter(r=>r.status==='miss'&&r.actualOutcome==='draw').length}:{}),factors:[...signals.values()].map(s=>({...s,accuracy:s.correct/s.n})).sort((a,b)=>b.n-a.n||b.accuracy-a.accuracy),target:target(top),recentTop:top.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)).slice(0,60).map(cardRecord),recent:rows.filter(r=>r.kind==='top'||r.kind==='matchup').sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)||Number(b.kind==='top')-Number(a.kind==='top')).slice(0,100).map(({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,projected,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion})=>({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,projected,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion}))};
  }
  return {schemaVersion:1,generatedAt:new Date(now).toISOString(),scopes:out,daily:[A.dateKey(now),A.dateKey(now-86400000)].map(day=>dailyAudit(predictions,results,day,now)),targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; no hindsight predictions or automatic model promotion.'}
 }

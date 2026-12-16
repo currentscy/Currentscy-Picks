@@ -13,7 +13,7 @@ function makeRecord(scope,game,p,capturedAt,kind='matchup',rank=null,boardKey=nu
  if(sides.length!==2||sides.some(x=>!x.id||!x.name)||sides[0].id===sides[1].id)return null;
  const soccerScope=scope.startsWith('soccer:'),isDraw=soccerScope&&p.winnerId==='draw';
  if(soccerScope&&(!sides.some(x=>x.side==='home')||!sides.some(x=>x.side==='away')))return null;
- const winner=isDraw?{id:'draw',name:'Draw'}:sides.find(x=>p.winnerId!=null&&soccerScope?x.id===String(p.winnerId):x.name===p.winner);if(!winner||!finite(p.rankScore)||p.rankScore<0||p.rankScore>1)return null;
+ const winner=isDraw?{id:'draw',name:'Draw'}:(p.winnerId!=null?sides.find(x=>x.id===String(p.winnerId)&&(!p.winner||x.name===p.winner)):sides.filter(x=>x.name===p.winner).length===1?sides.find(x=>x.name===p.winner):null);if(!winner||!finite(p.rankScore)||p.rankScore<0||p.rankScore>1)return null;
  const factors=(p.factors||p.features||[]).filter(f=>f.label&&finite(f.value)&&finite(f.weight)).map(f=>({label:String(f.label).slice(0,80),direction:f.value>0?0:1,weight:Math.abs(f.value*f.weight)})).filter(f=>f.weight>0).sort((a,b)=>b.weight-a.weight).slice(0,6).map(f=>({label:f.label,favors:sides[f.direction]?.id,strength:+f.weight.toFixed(4)}));
  const away=sides.find(s=>s.side==='away'),home=sides.find(s=>s.side==='home'),cmp=p.comparison||{};
  if(away&&home&&!factors.length){

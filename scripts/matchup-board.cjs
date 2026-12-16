@@ -7,7 +7,7 @@ const ROOT=path.join(__dirname,'../research-ledger'),DIR=path.join(ROOT,'matchup
 const file=(kind,sport,id)=>path.join(DIR,kind,sport,String(id)+'.json');
 const read=(p,d)=>A.read(p,d),write=A.write,cache=new Map();
 function get(url){if(!cache.has(url))cache.set(url,(async()=>{try{const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}});return r.ok?await r.json():null}catch{return null}})());return cache.get(url)}
-function verifiedSummary(g,j,final=false){const c=j?.header?.competitions?.[0],i=V.identity(g),v=V.identity({competitors:c?.competitors});return !!i&&!!v&&String(c.id||j.header?.id)===String(g.id)&&Math.abs(ts(c.date)-ts(g.date))<=15*60000&&v.awayId===i.awayId&&v.homeId===i.homeId&&(final?c.status?.type?.completed===true:c.status?.type?.state==='pre'&&c.status?.type?.completed!==true)}
+function verifiedSummary(g,j,final=false){const c=j?.header?.competitions?.[0],i=V.identity(g),v=V.identity({competitors:c?.competitors});return !!i&&!!v&&String(c.id||j.header?.id)===String(g.id)&&Math.abs(ts(c.date)-ts(g.date))<=15*60000&&v.awayId===i.awayId&&v.homeId===i.homeId&&(final?c.status?.type?.completed===true&&!/cancel|postpon|abandon|suspend|forfeit|no.contest/i.test([c.status.type.name,c.status.type.description,c.status.type.detail].join(' ')):c.status?.type?.state==='pre'&&c.status?.type?.completed!==true)}
 // Archive newly collected participation and route recovery evidence for future
 // validation. This is descriptive only and does not alter any scoring weight.
 function recoveryEvidence(p,g,now){
@@ -234,7 +234,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
 }
 function grade(board,summary,now=Date.now()){
  const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
- if(!verifiedSummary(g,summary,true)||now<ts(board.kickoff))return null;
+ if(!verifiedSummary(g,summary,true)||now<ts(board.kickoff)||!routes[board.sport]||board.capturedAt&&(!finite(ts(board.capturedAt))||ts(board.capturedAt)>=ts(board.kickoff)))return null;
  const nfl=board.sport==='nfl',all=nfl?N.parseBox(summary):null;
  const conflicts=(p,keys)=>{
   const sides=(summary?.boxscore?.players||[]).filter(x=>String(x.team?.id)===String(p.teamId));

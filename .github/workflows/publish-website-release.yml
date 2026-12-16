@@ -9,6 +9,8 @@ on:
       - 'game-card.js'
       - 'upset-ui.js'
       - 'market-favorite.js'
+      - 'v4814-settlement.js'
+      - 'historical-player-research.js'
       - 'upset-explanation.js'
       - 'ai-core/tennis*.js'
 permissions:
@@ -40,6 +42,8 @@ jobs:
           test -f _site/game-card.js
           cmp game-card.js _site/game-card.js
           cmp market-favorite.js _site/market-favorite.js
+          cmp v4814-settlement.js _site/v4814-settlement.js
+          cmp historical-player-research.js _site/historical-player-research.js
           cmp upset-ui.js _site/upset-ui.js
           grep -F 'src="./game-card.js?v=' _site/index.html >/dev/null
           grep -F "function nhlBoardHTML" _site/index.html >/dev/null

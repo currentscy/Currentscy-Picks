@@ -205,3 +205,15 @@ class CompactPredictionLedgerTests(unittest.TestCase):
     self.assertEqual(reason,"merged-immutable")
     self.assertEqual(json.loads(compact),[first,new])
     self.assertEqual(compact,(json.dumps([first,new],separators=(",",":"),ensure_ascii=False)+"\n").encode())
+
+class NHLPlayerArchiveReconciliation(unittest.TestCase):
+ def test_nhl_board_is_immutable_and_results_merge_without_regrading(self):
+  board={"day":"20261215","capturedAt":"2026-12-15T15:00Z","picks":[{"key":"a"}]}
+  incoming={**board,"picks":[{"key":"b"}]}
+  self.assertEqual(merged("daily-player-picks/nhl/predictions/20261215.json",incoming,board)[0],board)
+  a={"key":"a","actual":3,"status":"hit","marketSettlement":False,"observedAt":"2026-12-16T04:00Z"}
+  b={**a,"key":"b","actual":1,"status":"miss"}
+  old={"day":board["day"],"capturedAt":board["capturedAt"],"legs":[a]}
+  job={**old,"legs":[{**a,"actual":0,"status":"miss"},b]}
+  self.assertEqual(merged("daily-player-picks/nhl/results/20261215.json",job,old)[0]["legs"],[a,b])
+  self.assertEqual(merged("daily-player-picks/nhl/results/20261215.json",{**job,"capturedAt":"different"},old)[0],old)
