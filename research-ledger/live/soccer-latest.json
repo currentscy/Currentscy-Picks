@@ -20,8 +20,8 @@
       "gameKey": "soccer-ind.1:401925386",
       "league": "ind.1",
       "live": true,
-      "minute": 50,
-      "observedAt": "2026-12-16T15:18:48.739497Z",
+      "minute": 60,
+      "observedAt": "2026-12-16T15:57:20.255939Z",
       "scheduledStart": "2026-12-16T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ind.1/summary?event=401925386",
@@ -43,12 +43,24 @@
       "complete": false,
       "eventCoverage": "reported",
       "eventId": "401900847",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56488138",
+          "kind": "goal",
+          "minute": 42,
+          "player": "Mohannad Abu Taha",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488138",
+          "teamId": "130899",
+          "text": "Mohannad Abu Taha (Neom SC) Goal at 42'"
+        }
+      ],
       "gameKey": "soccer-ksa.1:401900847",
       "league": "ksa.1",
       "live": true,
-      "minute": 29,
-      "observedAt": "2026-12-16T15:18:48.739497Z",
+      "minute": 43,
+      "observedAt": "2026-12-16T15:57:20.255939Z",
       "scheduledStart": "2026-12-16T14:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/summary?event=401900847",
@@ -81,17 +93,50 @@
           "sourceEventId": "56488127",
           "teamId": "13033",
           "text": "Lukás Haraslín (Al Fateh) Goal at 35'"
+        },
+        {
+          "eventId": "56488143",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488143",
+          "teamId": "22028",
+          "text": "Guga (Al Kholood) Substitution at 45'"
+        },
+        {
+          "eventId": "56488144",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488144",
+          "teamId": "13033",
+          "text": "Zaydou Youssef (Al Fateh) Substitution at 45'"
+        },
+        {
+          "eventId": "56488145",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488145",
+          "teamId": "13033",
+          "text": "Abdulelah Al Khaibari (Al Fateh) Substitution at 45'"
         }
       ],
       "gameKey": "soccer-ksa.1:401900853",
       "league": "ksa.1",
       "live": true,
-      "minute": 44,
-      "observedAt": "2026-12-16T15:18:48.739497Z",
+      "minute": 45,
+      "observedAt": "2026-12-16T15:57:20.255939Z",
       "scheduledStart": "2026-12-16T14:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/summary?event=401900853",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_HALFTIME",
       "teams": {
         "away": {
           "id": "22028",
@@ -113,12 +158,12 @@
       "gameKey": "soccer-por.taca.portugal:401931836",
       "league": "por.taca.portugal",
       "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-16T15:18:48.739497Z",
+      "minute": 80,
+      "observedAt": "2026-12-16T15:57:20.255939Z",
       "scheduledStart": "2026-12-16T14:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.taca.portugal/summary?event=401931836",
-      "status": "STATUS_HALFTIME",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "21622",
@@ -147,17 +192,105 @@
           "sourceEventId": "56488113",
           "teamId": "7085",
           "text": "Evidence Makgopa (Orlando Pirates) Substitution at 30'"
+        },
+        {
+          "eventId": "56488117",
+          "kind": "substitution",
+          "minute": 56,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488117",
+          "teamId": "18825",
+          "text": "Siyabonga Nzama (Richards Bay FC) Substitution at 56'"
+        },
+        {
+          "eventId": "56488121",
+          "kind": "substitution",
+          "minute": 66,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488121",
+          "teamId": "7085",
+          "text": "Bheki Mabuza (Orlando Pirates) Substitution at 66'"
+        },
+        {
+          "eventId": "56488122",
+          "kind": "substitution",
+          "minute": 66,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488122",
+          "teamId": "7085",
+          "text": "Mthetheleli Mthiyane (Orlando Pirates) Substitution at 66'"
+        },
+        {
+          "eventId": "56488125",
+          "kind": "substitution",
+          "minute": 71,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488125",
+          "teamId": "18825",
+          "text": "Luyanda Khumalo (Richards Bay FC) Substitution at 71'"
+        },
+        {
+          "eventId": "56488126",
+          "kind": "substitution",
+          "minute": 71,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488126",
+          "teamId": "18825",
+          "text": "Wandile Ngema (Richards Bay FC) Substitution at 71'"
+        },
+        {
+          "eventId": "56488129",
+          "kind": "substitution",
+          "minute": 81,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488129",
+          "teamId": "18825",
+          "text": "Lundi Mahala (Richards Bay FC) Substitution at 81'"
+        },
+        {
+          "eventId": "56488132",
+          "kind": "substitution",
+          "minute": 84,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488132",
+          "teamId": "7085",
+          "text": "Simphiwe Selepe (Orlando Pirates) Substitution at 84'"
+        },
+        {
+          "eventId": "56488133",
+          "kind": "substitution",
+          "minute": 84,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488133",
+          "teamId": "7085",
+          "text": "Mohau Nkota (Orlando Pirates) Substitution at 84'"
         }
       ],
       "gameKey": "soccer-rsa.1:401901986",
       "league": "rsa.1",
       "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-16T15:18:48.739497Z",
+      "minute": 90,
+      "observedAt": "2026-12-16T15:57:20.255939Z",
       "scheduledStart": "2026-12-16T13:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/rsa.1/summary?event=401901986",
-      "status": "STATUS_HALFTIME",
+      "status": "STATUS_SECOND_HALF",
       "teams": {
         "away": {
           "id": "7085",
@@ -172,5 +305,5 @@
       }
     }
   },
-  "generatedAt": "2026-12-16T15:18:48.739497Z"
+  "generatedAt": "2026-12-16T15:57:20.255939Z"
 }
