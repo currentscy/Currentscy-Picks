@@ -29,8 +29,8 @@ function fixtures(data,c,start,now){
  return [...rows.values()];
 }
 // Keep collection bounded. If the 14-day scoreboard request is rejected,
-// capped, or lacks league metadata, retry only the two UTC dates that
-// cover today's Pacific fixtures. Partial coverage is never called full.
+// capped, or lacks league metadata, use the dates in the league's display
+// window. Retry a transient daily transport failure once on the alternate host.
 async function collectSchedule(c,start,now,fetchJSON=json){
  const date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  const url=(dates,host=E)=>host+'/'+c.id+'/scoreboard?dates='+dates+'&limit=500';
@@ -49,8 +49,16 @@ async function collectSchedule(c,start,now,fetchJSON=json){
   const offsets=Array.from({length:last+1},(_,i)=>i);
   for(let i=0;i<offsets.length;i+=3)await Promise.all(offsets.slice(i,i+3).map(async n=>{
    const d=date(n);
-   try{const data=await fetchJSON(url(d));for(const e of fixtures(data,c,start,now))if(Date.parse(e.date)<=now+days*86400000)by.set(e.id,e)}
-   catch(e){failedDates.push(d);failures.push(String(e.message).slice(0,160))}
+   try{
+    let data;
+    try{data=await fetchJSON(url(d))}
+    catch(e){
+     if(!/^HTTP (408|429|5\d\d)$/.test(e.message)&&!['AbortError','TimeoutError','TypeError'].includes(e.name))throw e;
+     data=await fetchJSON(url(d,alternate));
+    }
+    // Never retry a wrong competition or trust a replacement without validating it.
+    for(const e of fixtures(data,c,start,now))if(Date.parse(e.date)<=now+days*86400000)by.set(e.id,e);
+   }catch(e){failedDates.push(d);failures.push(String(e.message).slice(0,160))}
   }));
   if(failedDates.length===offsets.length)throw Error('range: '+String(error.message).slice(0,160)+'; daily: '+failures.join('; '));
   return {games:[...by.values()],coverage:failedDates.length?'partial-window':'visibility-window',windowDays:days,failedDates,rangeError:String(error.message).slice(0,160)};

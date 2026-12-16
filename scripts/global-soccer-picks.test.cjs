@@ -71,3 +71,21 @@ test('soccer discovery rejects spreads and accepts exact new catalog aliases',()
  assert.deepEqual(result.mapped['bra.2'],['KXBRASILEIROBGAME']);
  assert.deepEqual(result.mapped['kor.1'],['KXKLEAGUEGAME']);
 });
+
+test('daily soccer outages recover only after the alternate source confirms the competition',async()=>{
+ const c=Registry.candidates.find(x=>x.id==='eng.4'),start=Weekly.pacificDate(now);
+ const data={leagues:[{slug:c.id,name:c.label}],events:[]};
+ for(const valid of [true,false]){
+  let attempts=0;
+  const schedule=await Discovery.collectSchedule(c,start,now,async url=>{
+   if(url.includes('site.web.api.espn.com')){
+    attempts++;return valid?data:{leagues:[{slug:'eng.1',name:'Premier League'}],events:[]};
+   }
+   if(url.includes('dates='+new Date(start).toISOString().slice(0,10).replaceAll('-','')))throw Error('HTTP 503');
+   return data;
+  });
+  assert.equal(attempts,1);
+  assert.equal(schedule.coverage,valid?'visibility-window':'partial-window');
+  assert.equal(schedule.failedDates.length,valid?0:1);
+ }
+});
