@@ -4,6 +4,8 @@ const finite=Number.isFinite,ts=Date.parse,norm=x=>String(x||'').toLowerCase().n
 function identity(g){const c=g?.competitors||[],a=c.filter(x=>x.homeAway==='away'),h=c.filter(x=>x.homeAway==='home');return c.length===2&&a.length===1&&h.length===1&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{awayId:String(a[0].team.id),homeId:String(h[0].team.id)}:null}
 function strictSelections(b){
  if(b.selectionValidation!=='independent-selection-v1')return true; // legacy immutable boards
+ const D=root.CurrentscyDynamicParlay||(typeof require==='function'?require('./dynamic-parlay.js'):null);
+ if(b.dynamicParlay&&(!D||!D.valid(b.dynamicParlay,b.dynamicParlay.legCount===0&&b.legs.length<=1?[]:b.legs.map(p=>({...p,gameId:b.gameId})))))return false;
  const cap=ts(b.capturedAt),kick=ts(b.kickoff),keys=new Set(),tickers=new Set(),players=new Map(),audit=b.selectionAudit;
  if(!audit||audit.policy!=='independent-selection-v1'||audit.selected!==b.legs.length||b.personnelVerified!==true||!Array.isArray(audit.candidates))return false;
  for(const p of b.legs){

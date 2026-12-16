@@ -34,6 +34,9 @@ on:
       - 'scripts/matchup-quality.test.cjs'
       - 'scripts/kalshi-contract-audit.cjs'
       - 'matchup-parlays.js'
+      - 'dynamic-parlay.js'
+      - 'scripts/dynamic-parlay.test.cjs'
+      - 'scripts/dynamic-parlay-audit.cjs'
       - 'scripts/matchup-parlays.test.cjs'
       - 'scripts/player-workload.cjs'
       - 'scripts/defender-matchups.cjs'
@@ -74,7 +77,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
+      - run: node --test scripts/dynamic-parlay.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
       - name: Recover missing final pregame checkpoints before kickoff
         run: node scripts/matchup-board.cjs --final-only
         timeout-minutes: 5
@@ -96,6 +99,8 @@ jobs:
         run: node scripts/nba-daily-player-archive.cjs
         timeout-minutes: 4
         continue-on-error: true
+      - name: Audit dynamic card sizes and official statistical outcomes
+        run: node scripts/dynamic-parlay-audit.cjs
       - run: python3 scripts/publish-research-ledger.py
   publish:
     if: github.event_name != 'schedule' || github.event.schedule == '27 * * * *'
@@ -108,7 +113,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/nfl-tactical-refresh.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/player-probability-calibration.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: node --test scripts/dynamic-parlay.test.cjs scripts/nfl-tactical-refresh.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/player-probability-calibration.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
       - name: NFL score, replacement, situational and learning regression gate
         run: node --test scripts/nfl-hybrid-feedback.test.cjs scripts/nfl-production-learning.test.cjs scripts/nfl-replacement-impact.test.cjs nfl-situational.test.cjs nfl-game-learning.test.cjs scripts/nfl-winner-evidence.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
@@ -143,6 +148,8 @@ jobs:
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
       - name: Audit unified NFL integration without changing scoring
         run: node scripts/unified-nfl-integration-audit.cjs
+      - name: Audit dynamic card sizes and official statistical outcomes
+        run: node scripts/dynamic-parlay-audit.cjs
       - run: python3 scripts/publish-research-ledger.py
       - name: Report NFL research refresh failure after independent matchup publication
         if: ${{ steps.nfl_tactical_refresh.outcome == 'failure' }}

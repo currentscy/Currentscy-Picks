@@ -1,0 +1,79 @@
+/* Size-aware statistical parlay research. Neither a rank nor a historical
+ * frequency is a calibrated win probability. No synthetic combo price/EV.
+ * The selector never places trades, requests prices or alters prior captures. */
+(function(root){'use strict';
+const VERSION='dynamic-parlay-v1',finite=Number.isFinite;
+const TIERS=[
+ {min:2,max:3,label:'Moderately aggressive',historical:.85,recent:.8,stress:.8,rankTolerance:.035},
+ {min:4,max:5,label:'Balanced',historical:.9,recent:.8,stress:.85,rankTolerance:0},
+ {min:6,max:7,label:'Conservative',historical:.9,recent:1,stress:.9,rankTolerance:0},
+ {min:8,max:10,label:'Extremely conservative',historical:.95,recent:1,stress:.95,rankTolerance:0}
+];
+const tierFor=n=>TIERS.find(t=>n>=t.min&&n<=t.max)||null;
+const line=p=>p.line??p.threshold, direction=p=>p.direction||'over',key=p=>[p.gameId,p.playerId,p.metric,line(p),direction(p)].join(':');
+const rank=p=>p.confidence??p.score??p.rank;
+const rate=(h,n)=>Number.isInteger(h)&&Number.isInteger(n)&&n>0&&h>=0&&h<=n?h/n:null;
+function evidence(p,kind){
+ const historical=rate(p.hit,p.sample),recent=rate(p.recentHit,p.recentSample??Math.min(5,p.sample)),quality=p.selectionQuality,stress=kind==='matchup'?rate(quality?.stressHits,quality?.sample):null;
+ return {historical,recent,stress,sample:p.sample,recentSample:p.recentSample??Math.min(5,p.sample)};
+}
+function qualifies(p,t,kind){
+ if(!t||!p?.gameId||!p.playerId||!p.teamId||!p.metric||!Number.isInteger(line(p))||line(p)<1||!['over','under'].includes(direction(p))||p.questionable||p.questionableThisWeek||p.injuryVerified===false||!finite(rank(p)))return false;
+ const e=evidence(p,kind);
+ return e.sample>=7&&e.recentSample>=5&&finite(e.historical)&&e.historical>=t.historical&&finite(e.recent)&&e.recent>=t.recent&&(kind!=='matchup'||qualityPass(p,t,e));
+}
+function qualityPass(p,t,e){return p.selectionQuality?.passed===true&&p.selectionQuality?.sample>=7&&finite(e.stress)&&e.stress>=t.stress&&p.selectionQuality.stressRate===e.stress}
+function harder(a,b){return direction(a)==='under'?line(a)<line(b):line(a)>line(b)}
+function sameTarget(a,b){return String(a.gameId)===String(b.gameId)&&String(a.playerId)===String(b.playerId)&&String(a.teamId)===String(b.teamId)&&a.metric===b.metric&&direction(a)===direction(b)}
+function chooseForTier(pool,t,kind,n,compatible){
+ const available=pool.filter(p=>qualifies(p,t,kind)).sort((a,b)=>rank(b)-rank(a)||key(a).localeCompare(key(b)));
+ const selected=[],games=new Set(),players=new Map(),tickers=new Set();
+ function allowed(p){
+  const prior=players.get(String(p.playerId))||[];
+  if(kind==='league'&&(games.has(String(p.gameId))||prior.length))return false; // diversify physical fixtures, not an independence claim
+  if(prior.length>=2||prior.some(x=>x.metric===p.metric||x.metric==='pra'&&['pts','reb','ast'].includes(p.metric)||p.metric==='pra'&&['pts','reb','ast'].includes(x.metric))||p.quote?.ticker&&tickers.has(p.quote.ticker))return false;
+  return selected.every(x=>compatible(x,p,n));
+ }
+ // Only within a short card, allow a harder version of the same target if its
+ // evidence still clears the tier and its rank loss is within the stated bound.
+ for(const p of available){
+  if(!allowed(p))continue;
+  const alternative=t.rankTolerance?available.filter(x=>sameTarget(x,p)&&harder(x,p)&&rank(p)-rank(x)<=t.rankTolerance&&allowed(x)).sort((a,b)=>direction(p)==='under'?line(a)-line(b)||rank(b)-rank(a):line(b)-line(a)||rank(b)-rank(a))[0]:null;
+  const pick=alternative||p;
+  selected.push(pick);games.add(String(pick.gameId));players.set(String(pick.playerId),[...(players.get(String(pick.playerId))||[]),pick]);if(pick.quote?.ticker)tickers.add(pick.quote.ticker);
+  if(selected.length===n)break;
+ }
+ return selected;
+}
+function select(pool,{kind='league',max=10,compatible=()=>true}={}){
+ if(!['league','matchup'].includes(kind))throw Error('Invalid dynamic parlay kind');
+ const rows=Array.isArray(pool)?pool:[],unique=new Map(),conflicts=new Set();
+ for(const p of rows){if(!p||!p.gameId||!p.playerId)continue;const k=key(p),old=unique.get(k);if(old&&String(old.teamId)!==String(p.teamId))conflicts.add(k);else if(!old)unique.set(k,p)}
+ const candidates=[...unique].filter(([k])=>!conflicts.has(k)).map(([,p])=>p),limit=Math.min(10,Math.max(0,Math.floor(max)));
+ let legs=[],tier=null;
+ for(let n=limit;n>=2;n--){const t=tierFor(n),picked=chooseForTier(candidates,t,kind,n,compatible);if(picked.length===n){legs=picked;tier=t;break}}
+ return {policy:VERSION,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
+}
+function summary(board){const {legs,...meta}=board;return meta}
+function valid(board,legs){
+ if(!board||board.policy!==VERSION||!['league','matchup'].includes(board.kind)||!Array.isArray(legs)||board.legCount!==legs.length||!Array.isArray(board.keys)||board.keys.length!==legs.length||new Set(board.keys).size!==legs.length||board.keys.some((k,i)=>k!==key(legs[i]))||board.calibrated!==false||board.jointProbability!==null||board.combinedPrice!==null||board.expectedValue!==null||board.marketStatus!=='combo-price-and-fees-unverified')return false;
+ if(!legs.length)return board.status==='insufficient-qualified-legs'&&board.tier===null&&board.thresholds===null;
+ const t=tierFor(legs.length),f=board.thresholds;
+ if(!t||board.status!=='research-ready'||board.tier!==t.label||f?.historical!==t.historical||f?.recent!==t.recent||f?.stress!==(board.kind==='matchup'?t.stress:null)||f?.rankTolerance!==t.rankTolerance||!legs.every(p=>qualifies(p,t,board.kind)))return false;
+ if(board.kind==='league'&&(new Set(legs.map(p=>String(p.gameId))).size!==legs.length||new Set(legs.map(p=>String(p.playerId))).size!==legs.length))return false;
+ return true;
+}
+// Keep original daily/weekly picks separate from the frozen dynamic card,
+// but grade the union exactly once against the existing official stat source.
+function validLeague(b){
+ const d=b?.dynamicParlay,cap=Date.parse(b?.capturedAt);
+ return !!(d&&d.kind==='league'&&valid(d,d.legs)&&finite(cap)&&Array.isArray(b.games)&&d.legs.every(p=>p.key===key(p)&&Date.parse(p.date)>cap&&b.games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&[String(g.awayId),String(g.homeId)].includes(String(p.teamId)))));
+}
+function allPicks(b){const rows=new Map();for(const p of [...(b?.picks||[]),...(validLeague(b)?b.dynamicParlay.legs:[])])if(!rows.has(key(p)))rows.set(key(p),p);return [...rows.values()]}
+function leagueBoard(pool,picks,games,now){
+ const eligible=(pool||[]).filter(p=>p&&Date.parse(p.date)>now&&games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&(g.competitors||[]).some(c=>String(c.team?.id)===String(p.teamId))));
+ const verified=new Map((picks||[]).map(p=>[key(p),p])),board=select(eligible,{kind:'league'});
+ return {...board,legs:board.legs.map(p=>{const saved=verified.get(key(p)),q=saved?.quote,verifiedQuote=q?.source==='Kalshi public market endpoint'&&q.side===(direction(p)==='over'?'YES':'NO')&&finite(q.ask)&&q.ask>0&&q.ask<1&&Date.parse(q.checkedAt)<=now&&Date.parse(q.checkedAt)<Date.parse(p.date)?q:null;return {...p,line:line(p),direction:direction(p),key:key(p),market:null,quote:verifiedQuote,marketStatus:verifiedQuote?'verified':'not_verified'}})};
+}
+const api={VERSION,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
+})(typeof window!=='undefined'?window:globalThis);

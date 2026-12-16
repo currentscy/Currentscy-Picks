@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/publish-website-release.yml'
       - 'index.html'
+      - 'dynamic-parlay.js'
+      - 'matchup-parlays.js'
+      - 'matchup-board.js'
       - 'scripts/phase5-live-site-check.cjs'
       - 'workload-standard-ui.js'
       - 'game-card.js'
@@ -45,6 +48,9 @@ jobs:
       - name: Confirm NHL and tennis corrections are included
         run: |
           test -f _site/game-card.js
+          cmp dynamic-parlay.js _site/dynamic-parlay.js
+          cmp matchup-parlays.js _site/matchup-parlays.js
+          cmp matchup-board.js _site/matchup-board.js
           cmp game-card.js _site/game-card.js
           cmp market-favorite.js _site/market-favorite.js
           cmp v4814-settlement.js _site/v4814-settlement.js

@@ -3,6 +3,7 @@
  * participated player statistics, not estimated zeros or inferred market fills. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),H=require('../historical-player-research.js'),V=require('../v4814-settlement.js'),A=require('./pick-audit.cjs');
+const DP=require('../dynamic-parlay.js');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/',root=path.join(__dirname,'../research-ledger/daily-player-picks/nhl'),ts=Date.parse,day=A.dateKey;
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const rank=new Function(html.slice(html.indexOf('function nhlRankTargets('),html.indexOf('function loadNHLBoard('))+'\nreturn {nhlRankTargets,nhlSortTargets};')();
@@ -13,14 +14,14 @@ function capture(key,games,teams,now){
  if(!games.length||games.some(g=>!pair(g)||day(g.date)!==key||ts(g.date)<=now||g.state!=='pre')||teams.length!==games.length*2||teams.some(t=>!t||!t.injuryVerified||t.historyGames<8)||new Set(teams.map(t=>t.gameId+'|'+t.teamId)).size!==expected.size||teams.some(t=>!expected.has(t.gameId+'|'+t.teamId)))return null;
  const picks=rank.nhlSortTargets(teams.flatMap(t=>t.picks)).filter(p=>games.some(g=>String(g.id)===String(p.gameId)&&g.date===p.date&&Object.values(pair(g)).includes(String(p.teamId)))&&p.playerId&&Number.isInteger(p.threshold)&&p.threshold>0&&Number.isFinite(p.rank)).map(p=>({...p,line:p.threshold,score:p.rank,key:V.playerKey(p),marketStatus:'not_checked'}));
  if(!picks.length)return null;
- return {schemaVersion:1,policy:'nhl-daily-player-v1',day:key,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:String(g.id),date:g.date,...pair(g)})),picks};
+ return {schemaVersion:1,policy:'nhl-daily-player-v1',day:key,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:String(g.id),date:g.date,...pair(g)})),picks,dynamicParlay:DP.leagueBoard(teams.flatMap(t=>t.picks),picks,games,now)};
 }
 function grade(board,g,summary,now){
  const c=summary?.header?.competitions?.find(x=>String(x.id)===String(g.id));
  if(!c||ts(c.date)!==ts(g.date)||ts(g.date)>=now||c.status?.type?.completed!==true||!/^STATUS_FINAL(?:_|$)/.test(c.status.type.name||'')||!pair(c)||pair(c).awayId!==g.awayId||pair(c).homeId!==g.homeId)return [];
  const event={id:g.id,date:g.date,competitions:[c]},byTeam=new Map();
  for(const teamId of [g.awayId,g.homeId])byTeam.set(teamId,H.readGame('nhl',event,summary,teamId,now));
- return board.picks.filter(p=>String(p.gameId)===String(g.id)&&p.date===g.date&&p.key===V.playerKey(p)).flatMap(p=>{
+ return DP.allPicks(board).filter(p=>String(p.gameId)===String(g.id)&&p.date===g.date&&p.key===V.playerKey(p)).flatMap(p=>{
   const actual=byTeam.get(String(p.teamId))?.players?.find(x=>x.id===String(p.playerId))?.values?.[p.metric];
   if(!Number.isSafeInteger(actual)||actual<0)return [];
   return [{key:p.key,status:actual>=p.line?'hit':'miss',actual,marketSettlement:false,observedAt:new Date(now).toISOString(),reason:'Identity-verified official NHL player box score'}];
@@ -54,7 +55,7 @@ async function main(){
   const board=A.read(path.join(dir,name),null);if(!board)continue;
   const file=path.join(root,'results',name),old=A.read(file,{schemaVersion:1,day:board.day,capturedAt:board.capturedAt,legs:[]});if(old.capturedAt!==board.capturedAt)continue;
   const rows=new Map(old.legs.map(x=>[x.key,x]));let changed=false;
-  for(const g of board.games){if(ts(g.date)>=Date.now()||!board.picks.some(p=>p.gameId===g.id&&!V.playerGrade(p,[rows.get(p.key)].filter(Boolean))))continue;
+  for(const g of board.games){if(ts(g.date)>=Date.now()||!DP.allPicks(board).some(p=>p.gameId===g.id&&!V.playerGrade(p,[rows.get(p.key)].filter(Boolean))))continue;
    try{for(const q of grade(board,g,await D.request(BASE+'summary?event='+encodeURIComponent(g.id),2),Date.now()))if(!rows.has(q.key)){rows.set(q.key,q);changed=true}}catch(e){console.warn('NHL final unavailable',g.id,e.message)}
   }
   if(changed)A.write(file,{...old,generatedAt:new Date().toISOString(),legs:[...rows.values()]});

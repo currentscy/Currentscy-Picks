@@ -468,7 +468,7 @@ function factorResearchCandidates(pool,legs){
  for(const f of FACTOR_RESEARCH_FIELDS){let n=0;for(const p of pool){if(n>=2)break;const k=identity(p);if(used.has(k)||!qualified(p,f))continue;out.push({...p,samePlayer:false});used.add(k);n++;}}
  return out;
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false}){
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false}){
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
  const identities=new Map(),ambiguous=new Set();
@@ -487,8 +487,19 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  // Ranking and line choice never use market price, availability of a quote, or the price gap.
  const ordering=x=>x.confidence*(selectionPolicy==='stress-quality-1.05-v1'&&x.selectionQuality?.stressRate>=.9?1.05:1);
  pool.sort((a,b)=>ordering(b)-ordering(a)||b.context.adjustedHits/b.context.sample-a.context.adjustedHits/a.context.sample||b.observed-a.observed||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||Math.abs(a.line-a.context.projectedMean)-Math.abs(b.line-b.context.projectedMean)||a.line-b.line);
+ const D=root.CurrentscyDynamicParlay||(typeof require==='function'?require('./dynamic-parlay.js'):null);
+ const activePool=pool.filter(p=>!pricedOnly||p.quote);
+ const dynamic=dynamicPolicy&&qualityGate&&D?D.select(activePool,{kind:'matchup',compatible:(a,b,n)=>{
+  if(conflict(a,b))return false;
+  // Long same-fixture cards require independently paired historical support.
+  if(n>=6){const d=dependencies([a,b])[0];return d.n>=7&&d.jointHistorical!==null&&d.jointHistorical>=D.tierFor(n).stress;}
+  return true;
+ }}):null;
  const legs=[],byPlayer=new Map(),tickers=new Set();
- for(const p of pool.filter(p=>!pricedOnly||p.quote)){
+ // Keep one qualified statistical observation if no multiple-leg card exists.
+ // The metadata explicitly identifies it as not a parlay.
+ const legPool=dynamic?(dynamic.legs.length?dynamic.legs:activePool.filter(p=>D.qualifies(p,D.TIERS[0],'matchup')).slice(0,1)):activePool;
+ for(const p of legPool){
   const prior=byPlayer.get(String(p.playerId))||[];
   if(prior.length>=2||p.quote&&tickers.has(p.quote.ticker))continue;
   if(prior.some(x=>x.metric===p.metric||x.metric==='pra'&&['pts','reb','ast'].includes(p.metric)||p.metric==='pra'&&['pts','reb','ast'].includes(x.metric)))continue;
@@ -497,7 +508,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  }
  const repeated=new Set(legs.filter(x=>x.samePlayer).map(x=>String(x.playerId)));
  const chosen=new Set(legs.map(key));for(const p of pool)evaluated.push({key:key(p),playerId:String(p.playerId),teamId:String(p.teamId),metric:p.metric,line:p.line,direction:p.direction,status:chosen.has(key(p))?'selected':pricedOnly&&!p.quote?'research_only':'qualified_not_selected'});
- return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),...(sport==='nfl'&&!pricedOnly&&qualityGate&&factorResearch?{factorCandidates:factorResearchCandidates(pool,legs)}:{}),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
+ return {legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),...(dynamic?{dynamicParlay:D.summary(dynamic)}:{}),...(sport==='nfl'&&!pricedOnly&&qualityGate&&factorResearch?{factorCandidates:factorResearchCandidates(pool,legs)}:{}),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
 }
 function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
