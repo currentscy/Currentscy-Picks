@@ -79,6 +79,18 @@ function snapshotCatalogs(snapshot,series,now){
  }
  return catalogs;
 }
+// Supplemental tennis events may have two valid asks before an independent
+// player history is available. This is market information only.
+function tennisListing(x,now=Date.now()){
+ const m=x?.winnerMarket,n=x?.playerNames;
+ const series={ATP:'KXATPMATCH',WTA:'KXWTAMATCH','ATP Challenger':'KXATPCHALLENGERMATCH','WTA Challenger':'KXWTACHALLENGERMATCH',ITF:'KXITFMATCH'}[x?.tour];
+ if(!series||x.modelEligible!==false||typeof x.id!=='string'||!x.id.startsWith(series+'-')||
+   !Array.isArray(x.milestoneIds)||!x.milestoneIds.some(id=>typeof id==='string'&&id.trim())||
+   m?.eventTicker!==x.id||m.source!=='Kalshi public markets'||!(ts(x.start)>now)||now-ts(m.observedAt)>7200000||
+   !Array.isArray(n)||n.length!==2||new Set(n).size!==2||!Array.isArray(m.quotes)||m.quotes.length!==2||
+   !n.every((name,i)=>typeof name==='string'&&name.trim().split(/\s+/).length>=2&&name===m.quotes[i]?.name&&m.quotes[i].ask>0&&m.quotes[i].ask<1))return null;
+ return fromQuotes({date:x.start},null,'tennis',{...m,quotes:{away:m.quotes[0],home:m.quotes[1]}},now,true);
+}
 function playerSnapshot(body,q,day,now=Date.now()){
  const at=ts(body?.fetchedAt);
  if(!body?.ok||body.date!==day||!Array.isArray(body.markets)||!finite(at)||at>now||now-at>300000||
@@ -101,5 +113,5 @@ function describe(d,name=k=>k){
  const cost=finite(ask)&&ask>0&&ask<1?name(side)+' YES ask '+cents(ask)+' · profit if correct '+cents(1-ask)+' per contract before fees · ':'';
  return {star,title:(star?'★ Model–Kalshi disagreement · ':'')+d.source+' · '+source,rates,info:cost+(d.chosen?'Model: '+name(d.chosen)+' · ':'Model pick unavailable · ')+(d.favorite?'Market favorite: '+name(d.favorite)+' · ':'No clear market favorite · ')+(kalshi?(d.priceType==='normalized'?'Normalized saved midpoint estimates (not contract prices)':'Verified contract bid/ask; midpoint is not model probability'):'Normalized sportsbook implied probabilities (not Kalshi)')+' · checked '+new Date(d.observedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'};
 }
-const api={snapshotCatalogs,playerSnapshot,american,favorite,sportsbook,chosen,disagreement,archivedKalshi,fromQuotes,savedTennis,describe};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarketFavorite=api;
+const api={tennisListing,snapshotCatalogs,playerSnapshot,american,favorite,sportsbook,chosen,disagreement,archivedKalshi,fromQuotes,savedTennis,describe};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarketFavorite=api;
 })(typeof window!=='undefined'?window:globalThis);

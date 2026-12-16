@@ -19,6 +19,7 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function sides(g){const a=(g?.competitors||[]).filter(x=>x.homeAway==='away'),h=(g?.competitors||[]).filter(x=>x.homeAway==='home');return a.length===1&&h.length===1&&g.competitors.length===2&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
 // Provider labels are bound to one competition and an exact ESPN team id.
 const teamAliases={
+ 'ned.cup':{'140':'Alkmaar','148':'Eindhoven'},
  'col.1':{'5488':'Independ. Santa Fe'},
  'esp.copa_del_rey':{'90':'Deportivo De La Coruna','9028':'Majadahonda'},
  'uefa.wchampions':{'21127':'Koege','20830':'Benfica Lisbon','131635':'Inter Milano',
@@ -45,6 +46,11 @@ function marketFor(g,league,events,observedAt){
   const out={},tickers=new Set();let valid=true;
   for(const q of markets){
    const label=String(q.yes_sub_title||q.subtitle||'').replace(/^reg(?:ulation)? time:\s*/i,''),side=/^(tie|draw)$/i.test(String(label).trim())?'draw':matchSide(label,s,league);
+   // The city of Eindhoven also has a separate club. Verify the team suffix.
+   if(league==='ned.cup'&&side&&side!=='draw'){
+    const suffix={'140':'AZA','148':'PSV'}[s[side].id];
+    if(suffix&&!String(q.ticker).endsWith('-'+suffix)){valid=false;break}
+   }
    const bid=price(q.yes_bid_dollars),ask=price(q.yes_ask_dollars),updated=stamp(q.updated_time);
    if(!side||out[side]||typeof q.ticker!=='string'||!q.ticker.startsWith(e.event_ticker+'-')||tickers.has(q.ticker)||q.event_ticker!==e.event_ticker||!['active','open'].includes(q.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&(updated>qt||updated>=kick))){valid=false;break}
    // 90-minute market must not describe advancing or winning including extra time.

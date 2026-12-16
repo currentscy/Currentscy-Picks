@@ -5,7 +5,7 @@ function context(){const sport=state.sport,kind=state.sportTab==='Top Upsets'?'u
 function globalGamesActive(){return state.page==='sport'&&state.sport==='soccer'&&soccerGlobal&&state.sportTab==='All Games'}
 function active(){return globalGamesActive()||state.page==='sport'&&(state.sportTab==='Top Upsets'||state.sport==='soccer'&&soccerGlobal&&state.sportTab==='Top Winners')}
 function validate(b,scope,key,kind){return b&&b.scope===scope&&(kind==='upsets'?b.key:b.day)===key&&Array.isArray(b.entries)&&b.entries.length<=5&&b.entries.every(e=>e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.capturedAt))&&Date.parse(e.capturedAt)<Date.parse(e.date)&&Date.parse(e.capturedAt)<=Date.now()&&Number.isFinite(kind==='upsets'?e.rankScore:e.forecast?.rankScore))}
-async function read(kind,scope,key){const file='research-ledger/'+kind+'/'+scope.replace(':','-')+'/'+key+'.json';const b=scope==='tennis'&&typeof tennisLatestJSON==='function'?await tennisLatestJSON(file,x=>validate(x,scope,key,kind)&&Number.isFinite(Date.parse(x.observedAt))&&Date.parse(x.observedAt)<=Date.now()+60000):await evidenceJSON('./'+file+'?minute='+Math.floor(Date.now()/60000));if(!validate(b,scope,key,kind))throw Error('Invalid board');return b}
+async function read(kind,scope,key){const file='research-ledger/'+kind+'/'+scope.replace(':','-')+'/'+key+'.json';const b=typeof latestLedgerJSON==='function'?await latestLedgerJSON(file,x=>validate(x,scope,key,kind)&&Number.isFinite(Date.parse(x.observedAt))&&Date.parse(x.observedAt)<=Date.now()+60000):await evidenceJSON('./'+file+'?minute='+Math.floor(Date.now()/60000));if(!validate(b,scope,key,kind))throw Error('Invalid board');return b}
 async function load(){if(globalGamesActive())return loadGlobalGames();if(!active())return;const c=context(),now=Date.now();if(!c.key||now<(requests.get(c.id)||0))return;requests.set(c.id,now+120000);
  try{let b;if(c.scope==='soccer:all'){try{b=await read(c.kind,c.scope,c.key)}catch(_){}if(!b){const rows=await Promise.all(soccerLeagues.map(async ([league])=>{try{return {league,board:await read(c.kind,'soccer:'+league,c.key)}}catch(_){return null}}));const available=rows.filter(Boolean);b={scope:c.scope,key:c.key,status:available.length===rows.length?'provisional':'partial',coverage:available.length,total:rows.length,marketUnavailable:c.kind==='upsets'?available.filter(x=>x.board.status==='market-unavailable').length:0,entries:available.flatMap(({league,board})=>board.entries.filter(e=>Date.parse(e.date)>Date.now()).map(e=>({...e,league}))).sort((a,b)=>(c.kind==='upsets'?b.rankScore-a.rankScore:b.forecast.rankScore-a.forecast.rankScore)||a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).slice(0,5)}}}
  else b=await read(c.kind,c.scope,c.key);
@@ -62,7 +62,7 @@ async function loadGlobalGames(force=false){
  // One shared published catalog supplies every verified competition without per-browser fan-out.
  try{
   const registry=window.CurrentscySoccerRegistry;
-  const snapshot=await evidenceJSON('./research-ledger/soccer-registry/latest.json?minute='+Math.floor(now/60000));
+  const snapshot=typeof latestLedgerJSON==='function'?await latestLedgerJSON('research-ledger/soccer-registry/latest.json',x=>x.day===day&&registry?.validSnapshot(x,now)):await evidenceJSON('./research-ledger/soccer-registry/latest.json?minute='+Math.floor(now/60000));
   if(!registry?.validSnapshot(snapshot,now)||snapshot.day!==day)throw Error('Stale competition registry');
   if(globalGames!==current||pacificDay(Date.now())!==day)return;
   window.CurrentscySoccerEvidence?.applyRegistry(snapshot);
@@ -166,10 +166,14 @@ let snapshotAt=0,snapshotBusy=false,snapshotData=null;
 function publishedQuote(sp,g,league,series,now){
  if(!snapshotBusy&&now-snapshotAt>=120000){
   snapshotBusy=true;snapshotAt=now;
-  fetch('./research-ledger/winner-markets.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)})
-   .then(r=>r.ok?r.json():null).then(s=>{
-    if(s?.schemaVersion===1&&Date.parse(s.generatedAt)<=Date.now()&&(!snapshotData||Date.parse(s.generatedAt)>Date.parse(snapshotData.generatedAt)))snapshotData=s;
-   }).catch(()=>{}).finally(()=>{snapshotBusy=false;requestMarketPaint()});
+  const valid=s=>s?.schemaVersion===1&&s.series&&Date.parse(s.generatedAt)<=Date.now();
+  const receive=s=>{
+   if(!valid(s)||snapshotData&&Date.parse(s.generatedAt)<=Date.parse(snapshotData.generatedAt))return;
+   snapshotData=s;requestMarketPaint();
+  };
+  const read=typeof latestLedgerJSON==='function'?latestLedgerJSON('research-ledger/winner-markets.json',valid,receive):
+   fetch('./research-ledger/winner-markets.json',{cache:'no-cache',signal:AbortSignal.timeout(9000)}).then(r=>r.ok?r.json():null).then(receive);
+  read.catch(()=>{}).finally(()=>{snapshotBusy=false});
  }
  const catalogs=window.CurrentscyMarketFavorite.snapshotCatalogs(snapshotData,series,now);
  return catalogs?matchedQuote(sp,g,league,catalogs):null;

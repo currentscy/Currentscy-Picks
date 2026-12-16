@@ -94,3 +94,57 @@ test('thin cup coverage remains visible without invalidating other competitions'
  assert.equal(b.status,'ready');assert.deepEqual(b.insufficientEvidence,['eng.league_cup']);assert.equal(b.entries.length,1);
  assert.equal(require('./phase5-production-audit.cjs').board({week:'2026-12-14',picks:[{}]},'2026-12-14','picks').status,'published');
 });
+
+test('numbered UFC cards and short tennis titles still need both full contract identities',()=>{
+ const g=fixture('Sage Jones','Toni Peters');
+ const u=event('KXUFCFIGHT',['Sage Jones','Toni Peters']);
+ u.title='335: Sage Jones vs Toni Peters';
+ assert.ok(U.marketFor(g,'ufc',[u],iso));
+ assert.equal(U.marketFor(g,'ufc',[{...u,title:'PFL: Sage Jones vs Toni Peters'}],iso),null);
+ const t=event('KXWTAMATCH',['Sage Jones','Toni Peters']);
+ t.title='Jones vs Peters';
+ assert.ok(U.marketFor(g,'tennis',[t],iso));
+ assert.equal(U.marketFor(g,'tennis',[{...t,title:'Jones vs Smith'}],iso),null);
+ t.markets[0].yes_sub_title='Sam Jones';
+ assert.equal(U.marketFor(g,'tennis',[t],iso),null);
+ u.markets[0].yes_ask_size_fp='0.00';
+ assert.equal(U.marketFor(g,'ufc',[u],iso),null);
+});
+test('additional tennis fixtures display an independent market without manufacturing a model pick',()=>{
+ const id='KXWTACHALLENGERMATCH-26DEC16AB',playerNames=['Sage Jones','Toni Peters'];
+ const winnerMarket={eventTicker:id,observedAt:iso,source:'Kalshi public markets',quotes:playerNames.map((name,i)=>({name,ticker:id+'-'+i,bid:.49,ask:.51}))};
+ const x={id,modelEligible:false,milestoneIds:['abc'],tour:'WTA Challenger',start:date,playerNames,winnerMarket};
+ const d=F.tennisListing(x,now);
+ assert.equal(d.chosen,null);assert.equal(d.disagreement,false);assert.match(F.describe(d).rates,/ask 51¢/);
+ for(const bad of [{milestoneIds:[]},{tour:'ATP Challenger'},{playerNames:playerNames.slice().reverse()},{start:iso},{winnerMarket:{...winnerMarket,observedAt:new Date(now-7200001).toISOString()}}])assert.equal(F.tennisListing({...x,...bad},now),null);
+});
+test('Pages and main reads prefer later verified data and tolerate one unavailable source',async()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const code=html.slice(html.indexOf('async function latestLedgerJSON('),html.indexOf('async function tennisLatestJSON('));
+ const load=(site,main)=>new Function('fetch','AbortSignal',code+';return latestLedgerJSON')(async url=>{
+  const x=url.startsWith('./')?site:main;
+  if(!x)throw Error('unavailable');
+  return {ok:true,json:async()=>x};
+ },AbortSignal);
+ const old={generatedAt:'2020-01-01',ok:true},fresh={generatedAt:'2020-01-02',ok:true};
+ const read=(a,b)=>load(a,b)('research-ledger/winner-markets.json',x=>x.ok);
+ assert.equal(await read(old,fresh),fresh);
+ assert.equal(await read(fresh,old),fresh);
+ assert.equal(await read(null,fresh),fresh);
+ assert.equal(await read(old,{...fresh,ok:false}),old);
+ assert.equal(await read(old,{ok:true,generatedAt:'2999-01-01'}),old);
+ assert.equal(await read(null,null),null);
+});
+
+test('Dutch cup aliases require the right club ticker',()=>{
+ const league='ned.cup',id='KXKNVBCUPGAME',g=fixture('PSV Eindhoven','Vitesse');
+ const prior=S.SERIES[league];S.SERIES[league]=[id];
+ try{
+  g.competitors[0].team.id='148';
+  const e=event(id,['Eindhoven','Vitesse','Tie']);
+  e.markets[0].ticker=e.event_ticker+'-PSV';
+  assert.ok(S.marketFor(g,league,[e],iso));
+  e.markets[0].ticker=e.event_ticker+'-FC';
+  assert.equal(S.marketFor(g,league,[e],iso),null);
+ }finally{if(prior)S.SERIES[league]=prior;else delete S.SERIES[league]}
+});
