@@ -252913,5 +252913,40 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "769ada1e7f03eb6a18fdaddaaf21df10528e2ecab86449822ac974af37ab0dbe",
+    "capturedAt": "2026-12-16T07:57:40.377947+00:00",
+    "observation": {
+      "eventKey": "nba:401910116",
+      "sport": "nba",
+      "scheduledStart": "2026-12-16T04:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "22",
+          "name": "Portland Trail Blazers",
+          "homeAway": "home",
+          "score": "111",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "7",
+          "name": "Denver Nuggets",
+          "homeAway": "away",
+          "score": "120",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261215&limit=300",
+      "observedAt": "2026-12-16T07:57:35.225583+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
