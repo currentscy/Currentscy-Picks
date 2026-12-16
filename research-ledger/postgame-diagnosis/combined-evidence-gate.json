@@ -1,11 +1,11 @@
 {
   "version": "stage2-phase16-evidence-gate-v1",
-  "generatedAt": "2026-12-16T02:27:44.602Z",
-  "sourceGeneratedAt": "2026-12-16T02:27:43.965Z",
+  "generatedAt": "2026-12-16T03:23:55.885Z",
+  "sourceGeneratedAt": "2026-12-16T03:23:54.959Z",
   "engineeringReady": true,
   "blockers": [],
-  "familySize": 800,
-  "alpha": 0.0000625,
+  "familySize": 821,
+  "alpha": 0.00006090133982947625,
   "counts": {
     "retrospective_only": 4,
     "awaiting_independent_fixtures": 4
@@ -26,16 +26,16 @@
       "state": "exact_evidence_available"
     },
     "ncaa": {
-      "cohorts": 8,
-      "exactCohorts": 8,
-      "matchedObservations": 4,
-      "exactObservations": 4,
+      "cohorts": 29,
+      "exactCohorts": 29,
+      "matchedObservations": 14,
+      "exactObservations": 14,
       "pinned": 0,
       "exactPinned": 0,
       "capture": {
         "captured": 12,
-        "settled": 1,
-        "verified": 1
+        "settled": 2,
+        "verified": 2
       },
       "state": "exact_evidence_available"
     },
@@ -52,8 +52,8 @@
     "ncaab": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 2583,
-      "exactObservations": 1251,
+      "matchedObservations": 2727,
+      "exactObservations": 1395,
       "pinned": 0,
       "exactPinned": 0,
       "capture": null,
@@ -62,8 +62,8 @@
     "nhl": {
       "cohorts": 20,
       "exactCohorts": 10,
-      "matchedObservations": 369,
-      "exactObservations": 189,
+      "matchedObservations": 396,
+      "exactObservations": 216,
       "pinned": 8,
       "exactPinned": 4,
       "capture": null,
@@ -127,7 +127,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     },
     {
@@ -146,7 +146,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     },
     {
@@ -165,7 +165,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     },
     {
@@ -184,7 +184,7 @@
       "remainingIndependentFixtures": 20,
       "state": "retrospective_only",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     },
     {
@@ -199,11 +199,11 @@
       ],
       "candidate": "omit:venue",
       "development": 20,
-      "holdout": 0,
-      "remainingIndependentFixtures": 20,
+      "holdout": 3,
+      "remainingIndependentFixtures": 17,
       "state": "awaiting_independent_fixtures",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     },
     {
@@ -218,11 +218,11 @@
       ],
       "candidate": "omit:venue",
       "development": 20,
-      "holdout": 0,
-      "remainingIndependentFixtures": 20,
+      "holdout": 3,
+      "remainingIndependentFixtures": 17,
       "state": "awaiting_independent_fixtures",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     },
     {
@@ -237,11 +237,11 @@
       ],
       "candidate": "omit:venue",
       "development": 20,
-      "holdout": 0,
-      "remainingIndependentFixtures": 20,
+      "holdout": 3,
+      "remainingIndependentFixtures": 17,
       "state": "awaiting_independent_fixtures",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     },
     {
@@ -256,11 +256,11 @@
       ],
       "candidate": "omit:venue",
       "development": 20,
-      "holdout": 0,
-      "remainingIndependentFixtures": 20,
+      "holdout": 3,
+      "remainingIndependentFixtures": 17,
       "state": "awaiting_independent_fixtures",
       "pValue": null,
-      "adjustedAlpha": 0.0000625,
+      "adjustedAlpha": 0.00006090133982947625,
       "productionEligible": false
     }
   ],
