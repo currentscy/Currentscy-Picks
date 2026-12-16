@@ -548,7 +548,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./basketball-data.js?v=4813"></script><script src="./matchup-board.js?v=4811"></script>
 <script src="./matchup-parlays.js?v=4810-factor-feedback"></script>
 <script src="./game-card.js?v=phase2-1"></script><script src="./upset-picks.js?v=ncaa-offense1"></script><script src="./upset-explanation.js?v=phase2-1"></script>
-<script src="./market-favorite.js?v=1"></script><script src="./v4814-settlement.js?v=4814"></script><script src="./ai-core/production-forecast.js?v=48152"></script><script src="./upset-ui.js?v=phase2-1"></script>
+<script src="./market-favorite.js?v=phase3-1"></script><script src="./v4814-settlement.js?v=4814"></script><script src="./ai-core/production-forecast.js?v=48152"></script><script src="./upset-ui.js?v=phase3-1"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=430"></script>
@@ -3010,7 +3010,7 @@ function tennisDiscoveryGamePage(){
  const heading=names.length===2?'<section class="game-banner tennis-premium-banner"><div class="banner-team"><strong>'+esc(names[0])+'</strong></div><div class="banner-center"><span>VS</span></div><div class="banner-team"><strong>'+esc(names[1])+'</strong></div><div class="tennis-premium-date">'+esc(when)+'</div></section>':'<section class="hero" style="--accent:#667f23"><strong>'+esc(x.title)+'</strong></section>';
  const lower=tennisDiscoveryState.lower,p=lower?.p,c=lower?.coverage,settlement=lower?.settlement;
  const reason=c?.state==='awaiting-independent-identity-anchors'?'Verified player identities: '+c.linkedPlayers+'/2. Two independent results per player required.':c?.state==='insufficient-model-evidence'?'Verified identities; insufficient model evidence. '+(c.blockers||[]).join(' · '):c?.state==='identity-conflict'?'Conflicting player identities; prediction withheld.':started?'No archived pre-match forecast.':'Official identity and matchup evidence required.';
- const analysis=p?window.CurrentscyTennis.render(p,null)+tennisGradeHTML(window.CurrentscyTennisDaily.lowerSettlement(p,settlement))+tennisSavedMarketHTML(p,true)+'<p class="note">Lower-tour forecast · independently linked player IDs · separate evaluation</p>':'<section class="score-card tennis-intel tennis-prediction"><h2>Match prediction</h2><div class="tennis-winner"><span>Potential winner</span><strong>No supported pick yet</strong></div><p class="tennis-foot">'+esc(reason)+'</p></section>'+tennisDiscoveryHistoryPanel(tennisDiscoveryState.history);
+ const analysis=p?window.CurrentscyTennis.render(p,null)+tennisGradeHTML(window.CurrentscyTennisDaily.lowerSettlement(p,settlement))+tennisSavedMarketHTML(p,true)+'<p class="note">Lower-tour forecast · independently linked player IDs · separate evaluation</p>':'<section class="score-card tennis-intel tennis-prediction"><h2>Match prediction</h2><div class="tennis-winner"><span>Potential winner</span><strong>No supported pick yet</strong></div><p class="tennis-foot">'+esc(reason)+'</p><p class="tennis-foot">Kalshi saved price: unavailable without a verified fixture-linked forecast.</p></section>'+tennisDiscoveryHistoryPanel(tennisDiscoveryState.history);
  return '<div class="game-layout tennis-game compact-prediction" style="--away-color:#536c2b;--home-color:#263d52">'+back+heading+'<p class="subtitle">'+esc(x.tour)+' · '+(started?'Start time passed':'Upcoming listing')+' · status unverified</p>'+analysis+'</div>';
 }
 let tennisSettlementCache={at:0,rows:[],pending:false,marketRows:[]};
@@ -3019,11 +3019,11 @@ function tennisRefreshSettlements(){
  Promise.allSettled([tennisLatestJSON('research-ledger/tennis/outcomes.json',v=>Array.isArray(v)),tennisLatestJSON('research-ledger/tennis/market-comparison.json',v=>v?.schemaVersion===1&&Array.isArray(v.rows))]).then(([a,b])=>{if(a.status==='fulfilled'&&Array.isArray(a.value))s.rows=a.value;if(b.status==='fulfilled'&&Array.isArray(b.value?.rows))s.marketRows=b.value.rows}).finally(()=>{s.pending=false;if(state.sport==='tennis'&&['sport','game','tennis-discovery'].includes(state.page))render()});
 }
 function tennisSavedMarketHTML(p,full=false){
- const m=window.CurrentscyTennisMarket?.lookup(p,tennisSettlementCache.marketRows);
- if(!m)return '<p class="tennis-foot">Kalshi saved price: unavailable</p>';
- const cents=v=>Math.round(v*100)+'¢',q=m.quotes[p.winner],favorite=m.favorite===null?'No clear favorite':m.names[m.favorite],label=m.quoteTiming==='later-pregame'?'Later pregame quote':'Quote at or before prediction';
- if(!full)return '<div class="date">Kalshi saved '+esc(cents(q.mid))+' midpoint · '+esc(label)+'</div>';
- return '<section class="score-card tennis-intel"><h2>Saved Kalshi comparison</h2><p><b>Model pick:</b> '+esc(m.names[p.winner])+' · Kalshi midpoint '+esc(cents(q.mid))+'</p>'+m.quotes.map((v,i)=>'<p class="tennis-foot">'+esc(m.names[i])+' · bid '+esc(cents(v.bid))+' / ask '+esc(cents(v.ask))+' · midpoint '+esc(cents(v.mid))+'</p>').join('')+'<p class="tennis-foot">Market favorite: '+esc(favorite)+(m.favorite!==null&&m.favorite!==p.winner?' · Model disagrees':'')+' · '+esc(label)+' · '+esc(m.observedAt)+'</p><p class="tennis-foot">Market prices are not calibrated model probabilities. Original forecast unchanged.</p></section>';
+ const F=window.CurrentscyMarketFavorite,m=window.CurrentscyTennisMarket?.lookup(p,tennisSettlementCache.marketRows),d=F?.savedTennis(p,m);
+ if(!d)return '<p class="tennis-foot cp-kalshi-saved" data-market-status="unavailable">Kalshi saved price: unavailable</p>';
+ const description=F.describe(d,k=>m.names[k==='away'?0:1]),label=m.quoteTiming==='later-pregame'?'Later pregame quote':'Quote at or before prediction';
+ const text='<strong>'+esc(description.title)+'</strong><div>'+esc(description.rates)+'</div><small>'+esc(label+' · '+description.info)+'</small>';
+ return full?'<section class="score-card tennis-intel cp-kalshi-saved" data-market-status="verified"><h2>Saved Kalshi comparison</h2>'+text+'</section>':'<div class="date cp-kalshi-saved" data-market-status="verified">'+text+'</div>';
 }
 function tennisGradeHTML(grade){
  if(!grade)return '';return '<span class="tennis-saved-grade" data-grade="'+esc(grade.status)+'">'+esc(grade.label)+(grade.actual?' · '+esc(grade.actual):'')+'</span>';

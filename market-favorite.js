@@ -21,8 +21,51 @@ function sportsbook(g,sp,now=Date.now()){
  const first=quotes[0];if(!first||!first.favorite||quotes.some(x=>x.favorite!==first.favorite))return null;
  return first;
 }
-function chosen(g,p,sp){if(!p)return null;const sides=g?.competitors||[];if(sp==='soccer'&&(p.winnerId==='draw'||/^draw/i.test(p.winner||'')))return 'draw';const matches=sides.filter(c=>p.winnerId!=null?String(c.team?.id)===String(p.winnerId):c.team?.displayName===p.winner);return matches.length===1&&['away','home'].includes(matches[0].homeAway)?matches[0].homeAway:null}
-function disagreement(g,p,sp,quote){const side=chosen(g,p,sp);return quote?.favorite?{...quote,chosen:side,disagreement:!!side&&side!==quote.favorite}:null}
-function archivedKalshi(g,p,sp,now=Date.now()){const m=p?.marketComparison,at=ts(m?.observedAt),kick=ts(g?.date),keys=sp==='soccer'?['away','home','draw']:['away','home'];if(!m?.eventTicker||!finite(at)||at>=kick||at>now||kick-at>86400000||!keys.every(k=>finite(m.market?.[k])&&m.market[k]>0&&m.market[k]<1))return null;const values=Object.fromEntries(keys.map(k=>[k,m.market[k]])),sum=Object.values(values).reduce((a,b)=>a+b,0);if(sum<.85||sum>1.15)return null;return disagreement(g,p,sp,{values,favorite:favorite(values),source:'Kalshi',observedAt:at,archived:true})}
-const api={american,favorite,sportsbook,chosen,disagreement,archivedKalshi};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarketFavorite=api;
+function chosen(g,p,sp){
+ if(!p||p.eligible===false)return null;const sides=g?.competitors||[];
+ if(sides.length!==2||!sides.some(c=>c.homeAway==='away')||!sides.some(c=>c.homeAway==='home'))return null;
+ if(sp==='soccer'&&(String(p.winnerId||'').toLowerCase()==='draw'||/^draw(?: most likely| \/ tied projection)?$/i.test(p.winner||'')))return 'draw';
+ const matches=sides.filter(c=>p.winnerId!=null?String(c.team?.id)===String(p.winnerId):c.team?.displayName===p.winner);
+ return matches.length===1&&['away','home'].includes(matches[0].homeAway)?matches[0].homeAway:null
+}
+function disagreement(g,p,sp,quote){
+ if(!quote)return null;const side=chosen(g,p,sp);
+ return {...quote,chosen:side,disagreement:quote.source==='Kalshi'&&!!side&&!!quote.favorite&&side!==quote.favorite}
+}
+const keysFor=sp=>sp==='soccer'?['away','home','draw']:['away','home'];
+function fromQuotes(g,p,sp,market,now=Date.now(),archived=false){
+ const kick=ts(g?.date),at=ts(market?.observedAt),keys=keysFor(sp),ticker=market?.eventTicker;
+ if(!finite(kick)||!finite(at)||at>=kick||at>now||(!archived&&(now>=kick||now-at>90000||g.completed))||(archived&&sp!=='tennis'&&kick-at>86400000)||!/^KX[A-Z0-9]+(?:-[A-Z0-9]+)+$/i.test(ticker||'')||!/^Kalshi(?: |$)/i.test(market?.source||''))return null;
+ const values={},quotes={};for(const k of keys){const q=market.quotes?.[k];if(!q||typeof q.ticker!=='string'||!q.ticker.startsWith(ticker+'-')||![q.bid,q.ask].every(finite)||q.bid<0||q.ask>1||q.ask<q.bid||q.ask-q.bid>.120000001)return null;quotes[k]={ticker:q.ticker,bid:q.bid,ask:q.ask};values[k]=(q.bid+q.ask)/2}
+ const total=Object.values(values).reduce((a,b)=>a+b,0);
+ if(total<.85||total>1.15||new Set(Object.values(quotes).map(q=>q.ticker)).size!==keys.length)return null;
+ return disagreement(g,p,sp,{values,quotes,favorite:favorite(values),source:'Kalshi',eventTicker:ticker,observedAt:at,archived,priceType:'midpoint'});
+}
+function archivedKalshi(g,p,sp,now=Date.now()){
+ const m=p?.marketComparison,at=ts(m?.observedAt),kick=ts(g?.date),keys=keysFor(sp);
+ if(!/^KX[A-Z0-9]+(?:-[A-Z0-9]+)+$/i.test(m?.eventTicker||'')||!finite(at)||!finite(kick)||at>=kick||at>now||kick-at>86400000)return null;
+ let values;
+ if(keys.every(k=>finite(m.market?.[k])&&m.market[k]>0&&m.market[k]<1))values=Object.fromEntries(keys.map(k=>[k,m.market[k]]));
+ else if(sp==='nfl'&&['away','home'].includes(m.side)&&finite(m.market)&&m.market>0&&m.market<1)values={[m.side]:m.market,[m.side==='away'?'home':'away']:1-m.market};
+ else return null;
+ const sum=Object.values(values).reduce((a,b)=>a+b,0);if(Math.abs(sum-1)>.02)return null;
+ const fav=favorite(values);if(m.marketFavorite&&m.marketFavorite!==fav)return null;
+ return disagreement(g,p,sp,{values,favorite:fav,source:'Kalshi',eventTicker:m.eventTicker,observedAt:at,archived:true,priceType:'normalized'});
+}
+function savedTennis(p,m,now=Date.now()){
+ const t=p?.target,ids=t?.ids,names=t?.names,at=ts(m?.observedAt),saved=ts(m?.savedAt),asOf=ts(p?.asOf);
+ if(!t||!finite(t.stamp)||!m||![at,saved,asOf].every(finite)||asOf>=t.stamp||asOf>now||saved>=t.stamp||saved>now||saved<at||saved-at>6*3600000||m.quoteTiming!==(at<=asOf?'at-or-before-forecast':'later-pregame')||![0,1].includes(p.winner)||m.modelWinner!==p.winner||m.matchId!==p.matchId||m.forecastId!==p.forecastId||m.asOf!==p.asOf||m.stamp!==t.stamp||!Array.isArray(ids)||ids.length!==2||!Array.isArray(names)||names.length!==2||m.ids?.length!==2||m.names?.length!==2||!ids.every((id,i)=>String(id)===String(m.ids[i])&&names[i]===m.names[i])||m.quotes?.length!==2)return null;
+ const g={date:new Date(t.stamp).toISOString(),competitors:ids.map((id,i)=>({homeAway:i?'home':'away',team:{id,displayName:names[i]}}))};
+ const match=fromQuotes(g,{winnerId:ids[p.winner]},'tennis',{eventTicker:m.eventTicker,source:'Kalshi',observedAt:m.observedAt,quotes:{away:m.quotes[0],home:m.quotes[1]}},now,true);
+ return match?{...match,quoteTiming:m.quoteTiming}:null;
+}
+function describe(d,name=k=>k){
+ if(!d)return null;
+ const kalshi=d.source==='Kalshi',star=kalshi&&d.disagreement;
+ const source=d.closing?'reported closing odds':d.archived?'saved pregame':'current market';
+ const cents=v=>Number((v*100).toFixed(2))+'¢';
+ const rates=Object.keys(d.values).map(k=>name(k)+' '+(kalshi&&d.priceType==='midpoint'?cents(d.values[k])+' midpoint'+(d.quotes?.[k]?' (bid '+cents(d.quotes[k].bid)+' / ask '+cents(d.quotes[k].ask)+')':''):Math.round(d.values[k]*100)+'%')).join(' · ');
+ return {star,title:(star?'★ Model–Kalshi disagreement · ':'')+d.source+' · '+source,rates,info:(d.chosen?'Model: '+name(d.chosen)+' · ':'Model pick unavailable · ')+(d.favorite?'Market favorite: '+name(d.favorite)+' · ':'No clear market favorite · ')+(kalshi?(d.priceType==='normalized'?'Normalized saved midpoint estimates (not contract prices)':'Verified contract bid/ask; midpoint is not model probability'):'Normalized sportsbook implied probabilities (not Kalshi)')+' · checked '+new Date(d.observedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT'};
+}
+const api={american,favorite,sportsbook,chosen,disagreement,archivedKalshi,fromQuotes,savedTennis,describe};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarketFavorite=api;
 })(typeof window!=='undefined'?window:globalThis);
