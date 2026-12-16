@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-16T12:02:55.956Z",
+  "generatedAt": "2026-12-16T13:25:35.865Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 23,
@@ -12,9 +12,9 @@
       "audit": "offensive-workload-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 502,
+      "eligible": 504,
       "graded": 179,
-      "effectiveArchivedLegs": 977,
+      "effectiveArchivedLegs": 979,
       "effectiveArchivedGames": 46,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -23,9 +23,9 @@
       "audit": "offensive-script-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 273,
+      "eligible": 275,
       "graded": 139,
-      "effectiveArchivedLegs": 303,
+      "effectiveArchivedLegs": 305,
       "effectiveArchivedGames": 28,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -34,10 +34,10 @@
       "audit": "offensive-qb-efficiency-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 75,
+      "eligible": 77,
       "graded": 31,
-      "effectiveArchivedLegs": 77,
-      "effectiveArchivedGames": 28,
+      "effectiveArchivedLegs": 79,
+      "effectiveArchivedGames": 29,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     },
@@ -219,32 +219,12 @@
       "audit": "pocket-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 58,
+      "eligible": 60,
       "graded": 36,
-      "effectiveArchivedLegs": 60,
-      "effectiveArchivedGames": 22,
+      "effectiveArchivedLegs": 62,
+      "effectiveArchivedGames": 23,
       "verifiedLaterFeedback": true,
-      "feedbackVerification": "historical-archive",
-      "historicalFeedbackTrace": {
-        "feedback": {
-          "latest": {
-            "boardId": "7de273ec4f522d6d24bebca3fee0008d",
-            "gameId": "401873119",
-            "resultId": "7de273ec4f522d6d24bebca3fee0008d",
-            "observedAt": "2026-12-13T21:25:45.037Z",
-            "playerId": "3139477",
-            "metric": "passYds",
-            "actual": 243
-          }
-        },
-        "nextForecast": {
-          "boardId": "1d3acf42b591aacb8ee1329ea2c8d339",
-          "gameId": "401873122",
-          "playerId": "3918298",
-          "weight": 0.9993715960625394,
-          "projectedMean": 219.7808136341308
-        }
-      }
+      "feedbackVerification": "current-report"
     },
     "runTrial": {
       "audit": "run-defense-shadow-audit.json",
@@ -294,9 +274,9 @@
       "audit": "situational-defense-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 165,
+      "eligible": 167,
       "graded": 99,
-      "effectiveArchivedLegs": 413,
+      "effectiveArchivedLegs": 415,
       "effectiveArchivedGames": 30,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -305,9 +285,9 @@
       "audit": "coaching-adjustments-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 332,
+      "eligible": 334,
       "graded": 183,
-      "effectiveArchivedLegs": 915,
+      "effectiveArchivedLegs": 917,
       "effectiveArchivedGames": 30,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -335,7 +315,7 @@
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "opportunityAndScript": {
-      "sameLegs": 615,
+      "sameLegs": 617,
       "maxMarginalSum": 0.1814257077902251,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     }
@@ -487,10 +467,10 @@
         "upset": 5
       },
       "sharedTeamForecast": {
-        "legsWithContext": 259,
-        "verifiedLegs": 259,
+        "legsWithContext": 261,
+        "verifiedLegs": 261,
         "unverifiedLegs": 0,
-        "verifiedBoards": 45
+        "verifiedBoards": 46
       },
       "weekly": {
         "verified": 2,
