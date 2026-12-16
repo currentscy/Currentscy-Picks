@@ -2,7 +2,7 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),N=require('../nfl-player-picks.js'),M=require('../nfl-market-compare.js'),H=require('../matchup-history.js'),W=require('../weekly-picks.js'),A=require('./matchup-board.cjs'),K=require('./kalshi-contract-audit.cjs'),D=require('../basketball-data.js'),L=require('./player-workload.cjs');
 const DP=require('../dynamic-parlay.js');
-const ledger=path.join(__dirname,'../research-ledger'),root=path.join(ledger,'weekly-player-picks/nfl'),BASE='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',ts=Date.parse;
+const ledger=path.join(__dirname,'../research-ledger'),root=path.join(ledger,'weekly-player-picks/nfl'),BASE='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',ts=Date.parse;
 const read=p=>{try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch{return null}},write=(p,v)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(v)+'\n')},code=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
 async function get(url){try{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});return r.ok?await r.json():null}catch{return null}}
 function capture(week,games,picks,now,pool=picks,verified=picks){
@@ -30,7 +30,7 @@ async function main(){const now=Date.now(),monday=ts(W.mondayKey(now)+'T00:00:00
      const ranking=N.candidates({fixtures,teams,personnel,now:Date.now()}),snapshots=new Map();
      const byId=new Map(fixtures.map(f=>[String(f.id),f]));
      await Promise.all([...new Set(fixtures.map(f=>M.pacificDay(f.date)))].map(async day=>{
-      snapshots.set(day,await get(WORKER+'/nfl-player-markets?date='+day));
+      snapshots.set(day,await require('./nfl-market-snapshot.cjs').nflMarkets(day,get));
      }));
      const prepare=raw=>{
       const fixture=byId.get(String(raw.gameId));

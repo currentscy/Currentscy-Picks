@@ -3,7 +3,7 @@
  */
 (function(root){
 'use strict';
-const SERIES={passYds:'KXNFLPASSYDS',rushYds:'KXNFLRSHYDS',
+const SERIES={passCmp:'KXNFLPASSCOMP',passYds:'KXNFLPASSYDS',rushYds:'KXNFLRSHYDS',
  recYds:'KXNFLRECYDS',receptions:'KXNFLREC'};
 const KNOWN_TD={anytime:'KXNFLTD',first:'KXNFLFIRSTTD'};
 const TZ='America/Los_Angeles';

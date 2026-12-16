@@ -4,7 +4,7 @@
  * This is market data, not our model probabilities.
  */
 const KALSHI_API='https://external-api.kalshi.com/trade-api/v2/markets';
-const SERIES=['KXNFLPASSYDS','KXNFLRSHYDS','KXNFLRECYDS','KXNFLREC','KXNFLTD','KXNFLFIRSTTD'];
+const SERIES=['KXNFLPASSYDS','KXNFLPASSCOMP','KXNFLRSHYDS','KXNFLRECYDS','KXNFLREC','KXNFLTD','KXNFLFIRSTTD'];
 function pacificDate(){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const part=x=>parts.find(p=>p.type===x)?.value||'';

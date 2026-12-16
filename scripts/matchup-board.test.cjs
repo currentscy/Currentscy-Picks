@@ -345,7 +345,8 @@ test('Phase 1 NFL market matching distinguishes exact threshold and side from un
  assert.equal(inspect(p,{status:'unavailable'}).state,'source_unavailable');
  assert.equal(inspect(p,null).state,'not_checked');
  assert.equal(inspect({...p,sample:0}).quote.historicalDifference,null);
- assert.equal(inspect({...p,metric:'passCmp'}).state,'unsupported_metric');
+ assert.equal(inspect({...p,metric:'passCmp'}).state,'no_exact_market');
+ assert.equal(inspect({...p,metric:'unsupported'}).state,'unsupported_metric');
  assert.equal(M.numericStrike('Cade Otton over 4.50 receptions'),5);
 });
 
@@ -504,4 +505,22 @@ test('overlapping identical public captures are skipped without extending origin
  assert.equal(A.redundantCapture([p],b,now+20*60000),false);
  assert.equal(A.redundantCapture([p],{...b,capturedAt:new Date(now-1000).toISOString()},at),false);
  assert.equal(A.redundantCapture([],b,at),false);
+});
+
+test('passing completions require exact player, stat, date, line and an independent contract check',async()=>{
+ const M=require('../nfl-market-compare.js'),K=require('./kalshi-contract-audit.cjs'),{supplement}=require('./nfl-market-snapshot.cjs');
+ const at=Date.now(),date=new Date(at+48*3600000).toISOString(),day=M.pacificDay(date),token=M.dateToken(date);
+ const e='KXNFLPASSCOMP-'+token+'SFLAC',market={event_ticker:e,ticker:e+'-PLAYER-16',status:'active',yes_sub_title:'Test Quarterback: 16+',yes_ask_dollars:'0.64',no_ask_dollars:'0.37',close_time:date,market_type:'binary',strike_type:'greater',floor_strike:15.5};
+ const fixture={date,awayAbbr:'SF',homeAbbr:'LAC'},p={date,metric:'passCmp',name:'Test Quarterback',threshold:16,direction:'over'};
+ const b={ok:true,date:day,markets:[],fetchedAt:new Date(at).toISOString()};
+ const v=await supplement(b,day,async()=>[market,{...market,event_ticker:'KXNFLPASSCOMP-19JAN01SFLAC'},{...market,event_ticker:e+'XYZ'}]);
+ assert.equal(v.markets.length,1);assert.equal(b.markets.length,0);
+ assert.equal(await supplement(v,day,async()=>assert.fail('no duplicate request')),v);
+ const seed=M.inspectPlayerStat(p,fixture,v).quote;
+ assert.equal(seed.ask,.64);assert.equal(K.validate(p,seed,market,fixture,M.SERIES.passCmp,token).ticker,market.ticker);
+ for(const bad of [{metric:'passYds'},{threshold:14},{name:'Other Quarterback'}])assert.equal(M.inspectPlayerStat({...p,...bad},fixture,v).quote,null);
+ assert.equal(K.validate(p,seed,{...market,floor_strike:16.5},fixture,M.SERIES.passCmp,token),null);
+ const offline=await supplement(b,day,async()=>null);
+ assert.equal(M.inspectPlayerStat(p,fixture,offline).state,'incomplete_series');
+ assert.equal(M.inspectPlayerStat({...p,metric:'passYds'},fixture,offline).state,'no_exact_market');
 });

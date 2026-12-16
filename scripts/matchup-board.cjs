@@ -188,7 +188,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  let candidates=[],quoteFor=()=>null,quotesAvailable=false,personnelVerified=false,nflSnapshot=null,nflContext=null;
  if(sport==='nfl'){
   const day=M.pacificDay(g.date),context={date:g.date,awayAbbr:sides.away.abbreviation,homeAbbr:sides.home.abbreviation};
-  const [ps,q]=await Promise.all([Promise.all([sides.away,sides.home].map(t=>personnel(g,t,sum))),researchOnly?Promise.resolve(null):get(WORKER+'/nfl-player-markets?date='+day)]);
+  const [ps,q]=await Promise.all([Promise.all([sides.away,sides.home].map(t=>personnel(g,t,sum))),researchOnly?Promise.resolve(null):require('./nfl-market-snapshot.cjs').nflMarkets(day,get)]);
   nflContext=context;nflSnapshot=researchOnly?null:q?.ok===true?q:{status:'unavailable'};const markets=M.snapshotState(nflSnapshot,day,Date.now())==='ready'?nflSnapshot.markets:[];personnelVerified=ps.every(x=>x.reported&&x.depthVerified);const provider=require('./football-v47-client.cjs').load(g,now),R=require('../ai-core/nfl-replacement-impact.js'),impact={};
   for(const [i,side] of ['away','home'].entries()){const p=ps[i],team=teams.get(String(p.id));const r=R.build({depth:p.depth,reported:p.players,provider:provider?.sides?.[side],games:team?.games||[],now:Date.now(),kickoff:g.date,checked:p.reported&&p.depthVerified});impact[side]=r;
    // Positive matched status is conservative; a conflicting report never elevates a replacement.
