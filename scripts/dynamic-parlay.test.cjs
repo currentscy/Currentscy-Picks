@@ -84,7 +84,7 @@ test('same seven-player matchup chooses four, five or seven as evidence changes'
  })),{kind:'matchup',now});
  const shorter=card(.84,.85),balanced=card(.84),strong=card(.76);
  for(const board of [shorter,balanced,strong]){
-  assert.equal(board.targetLegs,5);
+  assert.equal(board.targetLegs,10);assert.equal(board.preferredMinimum,5);
   assert.deepEqual(board.viableSizes,[2,3,4,5,6,7]);
   assert.ok(D.valid(board,board.legs));
  }
@@ -94,4 +94,13 @@ test('unpriced leaders cannot hide a fully supported five-leg alternative',()=>{
  const pool=Array.from({length:6},(_,i)=>leg(i,{hit:9,score:.9,quote:i?ask(i,.86):null}));
  const b=D.select(pool,{now});
  assert.equal(b.legCount,5);assert.ok(b.legs.every(p=>p.quote));
+});
+test('ten-leg target is attainable on ten-game history but never forces unsupported legs',()=>{
+ const pool=Array.from({length:12},(_,i)=>leg(i,{gameId:'same',confidence:.92,hit:10,recentHit:5,
+  selectionQuality:{passed:true,sample:10,stressHits:10,stressRate:1},quote:ask(i,.85)}));
+ for(const [count,expected] of [[12,10],[9,9],[5,5],[3,3],[2,2],[1,0]]){
+  const b=D.select(pool.slice(0,count),{kind:'matchup',now});
+  assert.equal(b.legCount,expected);assert.ok(D.valid(b,b.legs));
+ }
+ assert.equal(D.select(pool,{kind:'matchup',now,compatible:(a,b,n)=>n<6}).legCount,5);
 });

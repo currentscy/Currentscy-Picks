@@ -49,14 +49,14 @@ function quality(p,kind,now){
  const history=(p.hit+1)/(p.sample+2);
  return .55*rank(p)+.25*history+.10*e.recent+.10*(e.stress??history)+priceAdjustment(p,now);
 }
-// Compare complete cards. Five is a preference among similar cards, never a quota.
+// Compare complete cards. Aim for ten, with a stronger preference for reaching five.
 // Scores are ranking heuristics, not probabilities or expected returns.
-const targetLegs=5;
+const targetLegs=10,preferredMinimum=5;
 function supportsSize(p,n,now){
  const gap=priceGap(p,now);
  if(n<4)return gap===null||gap>=-1e-9;
  return gap!==null&&gap>=.02+.01*(n-4)-1e-9&&
-  (p.hit+1)/(p.sample+2)>=.80+.02*(n-4)-1e-9;
+  (p.hit+1)/(p.sample+2)>=Math.min(11/12,.80+.02*(n-4))-1e-9;
 }
 function cardScore(rows,kind,now){
  const n=rows.length,scores=rows.map(p=>quality(p,kind,now)),floor=Math.min(...scores);
@@ -64,9 +64,9 @@ function cardScore(rows,kind,now){
  const mean=scores.reduce((a,b)=>a+b,0)/n;
  // Extra legs above five need increasing support from the weakest quote
  // and history. A narrow price margin favors stopping at five.
- const extra=Math.max(0,n-targetLegs);
+ const extra=Math.max(0,n-preferredMinimum);
  const support=extra?Math.min(...rows.map(p=>Math.min(priceGap(p,now),(p.hit+1)/(p.sample+2)-.75))):0;
- return .6*floor+.4*mean-.006*Math.max(0,targetLegs-n)+extra*.04*(support-.08-.005*extra);
+ return .6*floor+.4*mean-.006*Math.max(0,preferredMinimum-n)-.001*Math.max(0,targetLegs-n)+extra*.04*(support-.08-.005*extra);
 }
 function chooseForTier(pool,t,kind,n,compatible,now){
  const available=pool.filter(p=>qualifies(p,t,kind)&&supportsSize(p,n,now))
@@ -109,7 +109,7 @@ function select(pool,{kind='league',max=10,now=Date.now(),compatible=()=>true}={
   viableSizes.push(n);
   if(score>best+1e-9){legs=picked;tier=t;best=score}
  }
- return {policy:VERSION,selectionRule:'adaptive-size',targetLegs,viableSizes,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
+ return {policy:VERSION,selectionRule:'adaptive-size',targetLegs,preferredMinimum,viableSizes,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
 }
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){
