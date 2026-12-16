@@ -114,13 +114,24 @@
           "sourceEventId": "56509014",
           "teamId": "148",
           "text": "Kodai Sano (PSV Eindhoven) Substitution at 66'"
+        },
+        {
+          "eventId": "56510052",
+          "kind": "substitution",
+          "minute": 70,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56510052",
+          "teamId": "148",
+          "text": "Shuryjano Cornecion (PSV Eindhoven) Substitution at 70'"
         }
       ],
       "gameKey": "soccer-ned.cup:401932557",
       "league": "ned.cup",
       "live": true,
-      "minute": 66,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "minute": 81,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.cup/summary?event=401932557",
@@ -164,13 +175,57 @@
           "sourceEventId": "56506491",
           "teamId": "22051",
           "text": "Caio Santana (Atlético CP) Goal at 22'"
+        },
+        {
+          "eventId": "56511908",
+          "kind": "goal",
+          "minute": 45,
+          "player": "Rodrigo Zalazar",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56511908",
+          "teamId": "2250",
+          "text": "Rodrigo Zalazar (Sporting CP) Goal at 45'"
+        },
+        {
+          "eventId": "56515821",
+          "kind": "goal",
+          "minute": 54,
+          "player": "Luis Guilherme",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56515821",
+          "teamId": "2250",
+          "text": "Luis Guilherme (Sporting CP) Goal at 54'"
+        },
+        {
+          "eventId": "56515825",
+          "kind": "goal",
+          "minute": 56,
+          "player": "Nestory Irankunda",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56515825",
+          "teamId": "2250",
+          "text": "Nestory Irankunda (Sporting CP) Goal at 56'"
+        },
+        {
+          "eventId": "56515841",
+          "kind": "goal",
+          "minute": 66,
+          "player": "Issa Doumbia",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56515841",
+          "teamId": "2250",
+          "text": "Issa Doumbia (Sporting CP) Goal at 66'"
         }
       ],
       "gameKey": "soccer-por.taca.portugal:401931839",
       "league": "por.taca.portugal",
       "live": true,
-      "minute": 36,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "minute": null,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.taca.portugal/summary?event=401931839",
@@ -184,12 +239,12 @@
         "home": {
           "id": "2250",
           "name": "Sporting CP",
-          "score": 1
+          "score": 2
         }
       }
     },
     "soccer-uefa.wchampions:401916965": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916965",
       "events": [
@@ -280,17 +335,50 @@
           "sourceEventId": "56511245",
           "teamId": "21640",
           "text": "Substitution, Paris FC Féminines. Hillary Diaz replaces Célina Ould Hocine."
+        },
+        {
+          "eventId": "56513203",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Joana Marchão",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513203",
+          "teamId": "20835",
+          "text": "Substitution, Servette Women. Stefanie da Eira replaces Joana Marchão."
+        },
+        {
+          "eventId": "56513204",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Ghoutia Karchouni",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513204",
+          "teamId": "20835",
+          "text": "Substitution, Servette Women. Laia Ballesté replaces Ghoutia Karchouni."
+        },
+        {
+          "eventId": "56514450",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Anaële Le Moguédec",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514450",
+          "teamId": "21640",
+          "text": "Substitution, Paris FC Féminines. Karla Torres replaces Anaële Le Moguédec."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916965",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 80,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916965",
-      "status": "STATUS_IN_PROGRESS",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "21640",
@@ -305,7 +393,7 @@
       }
     },
     "soccer-uefa.wchampions:401916966": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916966",
       "events": [
@@ -352,17 +440,94 @@
           "sourceEventId": "56508703",
           "teamId": "20092",
           "text": "Substitution, Juventus Femminile. Amaiur Sarriegi replaces Matilde Pavan."
+        },
+        {
+          "eventId": "56512304",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Naomie Feller",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56512304",
+          "teamId": "19258",
+          "text": "Substitution, Paris Saint-Germain Féminines. Romée Leuchter replaces Naomie Feller."
+        },
+        {
+          "eventId": "56512600",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Kysha Sylla",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56512600",
+          "teamId": "20092",
+          "text": "Substitution, Juventus Femminile. Danique Noordman replaces Kysha Sylla."
+        },
+        {
+          "eventId": "56512601",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Jade Le Guilly",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56512601",
+          "teamId": "19258",
+          "text": "Substitution, Paris Saint-Germain Féminines. Marie Estella Lafontaine replaces Jade Le Guilly."
+        },
+        {
+          "eventId": "56512602",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Júlia Bartel",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56512602",
+          "teamId": "20092",
+          "text": "Substitution, Juventus Femminile. Emma Stølen Godø replaces Júlia Bartel."
+        },
+        {
+          "eventId": "56513941",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Alyssa Charlier",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513941",
+          "teamId": "19258",
+          "text": "Substitution, Paris Saint-Germain Féminines. Paulina Dudek replaces Alyssa Charlier."
+        },
+        {
+          "eventId": "56514345",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Jackie Groenen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514345",
+          "teamId": "19258",
+          "text": "Substitution, Paris Saint-Germain Féminines. Florianne Jourde replaces Jackie Groenen."
+        },
+        {
+          "eventId": "56514347",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Remina Chiba",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514347",
+          "teamId": "20092",
+          "text": "Substitution, Juventus Femminile. Annamaria Serturini replaces Remina Chiba."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916966",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 80,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916966",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "20092",
@@ -377,7 +542,7 @@
       }
     },
     "soccer-uefa.wchampions:401916967": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916967",
       "events": [
@@ -506,23 +671,34 @@
           "eventId": "56512113",
           "kind": "substitution",
           "minute": 79,
-          "player": null,
+          "player": "Anna Anvegård because of an injury",
           "playerId": null,
-          "reason": "unspecified",
+          "reason": "injury-explicit-in-source",
           "sourceEventId": "56512113",
           "teamId": "21124",
-          "text": "Tilde Karlsson (BK Häcken) Substitution at 79'"
+          "text": "Substitution, Häcken Women. Tilde Karlsson replaces Anna Anvegård because of an injury."
+        },
+        {
+          "eventId": "56514280",
+          "kind": "goal",
+          "minute": 88,
+          "player": "Salma Paralluelo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514280",
+          "teamId": "19256",
+          "text": "Goal! OL Lyonnes Féminines 2, Häcken Women 0. Salma Paralluelo (OL Lyonnes Féminines) left footed shot from the centre of the box to the centre of the goal. Assisted by Mala Grohs."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916967",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 79,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916967",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "21124",
@@ -532,12 +708,12 @@
         "home": {
           "id": "19256",
           "name": "OL Lyonnes",
-          "score": 1
+          "score": 2
         }
       }
     },
     "soccer-uefa.wchampions:401916968": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916968",
       "events": [
@@ -672,17 +848,28 @@
           "sourceEventId": "56511068",
           "teamId": "131423",
           "text": "Substitution, OH Leuven Ladies. Manon van Raay replaces Kim Everaerts."
+        },
+        {
+          "eventId": "56513064",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Virág Nagy",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513064",
+          "teamId": "131423",
+          "text": "Substitution, OH Leuven Ladies. Agathe Ollivier replaces Virág Nagy."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916968",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 80,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916968",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "19970",
@@ -697,7 +884,7 @@
       }
     },
     "soccer-uefa.wchampions:401916969": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916969",
       "events": [
@@ -788,17 +975,61 @@
           "sourceEventId": "56511666",
           "teamId": "131643",
           "text": "Substitution, Austria Wien Women. Almedina Sisic replaces Modesta Uka."
+        },
+        {
+          "eventId": "56512246",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Kerstin Casparij",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56512246",
+          "teamId": "19257",
+          "text": "Substitution, Manchester City Women. Risa Shimizu replaces Kerstin Casparij."
+        },
+        {
+          "eventId": "56514599",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Verena Hanshaw",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514599",
+          "teamId": "131643",
+          "text": "Substitution, Austria Wien Women. Anna Schorn replaces Verena Hanshaw."
+        },
+        {
+          "eventId": "56514601",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Valentina Pötzl",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514601",
+          "teamId": "131643",
+          "text": "Substitution, Austria Wien Women. Dominika Skorvánková replaces Valentina Pötzl."
+        },
+        {
+          "eventId": "56514602",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Lotta Cordes",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514602",
+          "teamId": "131643",
+          "text": "Substitution, Austria Wien Women. Lucia Orkic replaces Lotta Cordes."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916969",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 79,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916969",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "131643",
@@ -808,12 +1039,12 @@
         "home": {
           "id": "19257",
           "name": "Manchester City",
-          "score": 2
+          "score": 3
         }
       }
     },
     "soccer-uefa.wchampions:401916970": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916970",
       "events": [
@@ -926,22 +1157,55 @@
           "sourceEventId": "56511008",
           "teamId": "21127",
           "text": "Substitution, HB Køge Women. Zuzanna Witek replaces Nadia Nadim."
+        },
+        {
+          "eventId": "56512702",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Caroline Møller",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56512702",
+          "teamId": "20830",
+          "text": "Substitution, Benfica Women. Clarinha replaces Caroline Møller."
+        },
+        {
+          "eventId": "56513014",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Frøya Dorsin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513014",
+          "teamId": "20830",
+          "text": "Substitution, Benfica Women. Shao Ziqin replaces Frøya Dorsin."
+        },
+        {
+          "eventId": "56513015",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Emelía Óskarsdóttir",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513015",
+          "teamId": "21127",
+          "text": "Substitution, HB Køge Women. Catherine Paulson replaces Emelía Óskarsdóttir."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916970",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 80,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916970",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "20830",
           "name": "Benfica",
-          "score": 2
+          "score": 3
         },
         "home": {
           "id": "21127",
@@ -951,7 +1215,7 @@
       }
     },
     "soccer-uefa.wchampions:401916971": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916971",
       "events": [
@@ -1119,22 +1383,33 @@
           "sourceEventId": "56511940",
           "teamId": "131635",
           "text": "Substitution, Internazionale Femminile. Elisa Polli replaces Brittany Raphino."
+        },
+        {
+          "eventId": "56512718",
+          "kind": "red-card",
+          "minute": 80,
+          "player": "Marija Ana Milinkovic",
+          "playerId": "339300",
+          "reason": "unspecified",
+          "sourceEventId": "56512718",
+          "teamId": "131635",
+          "text": "Marija Milinkovic (Internazionale Femminile) is shown the red card."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916971",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 80,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916971",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "19973",
           "name": "Arsenal",
-          "score": 5
+          "score": 6
         },
         "home": {
           "id": "131635",
@@ -1144,7 +1419,7 @@
       }
     },
     "soccer-uefa.wchampions:401916972": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916972",
       "events": [
@@ -1235,22 +1510,77 @@
           "sourceEventId": "56509001",
           "teamId": "20103",
           "text": "Goal! FC Bayern München Ladies 4, Barcelona Femenino 1. Edna Imade (FC Bayern München Ladies) right footed shot from outside the box to the centre of the goal. Assisted by Sarah Zadrazil with a through ball.Goal confirmed followin"
+        },
+        {
+          "eventId": "56512587",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Klara Bühl",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56512587",
+          "teamId": "20103",
+          "text": "Substitution, FC Bayern München Ladies. Sophie Proost replaces Klara Bühl."
+        },
+        {
+          "eventId": "56513998",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Clara Serrajordi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513998",
+          "teamId": "20091",
+          "text": "Substitution, Barcelona Femenino. Rosalía Domínguez replaces Clara Serrajordi."
+        },
+        {
+          "eventId": "56513999",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Bernadette Amani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513999",
+          "teamId": "20103",
+          "text": "Substitution, FC Bayern München Ladies. Alara Sehitler replaces Bernadette Amani."
+        },
+        {
+          "eventId": "56514799",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Glódís Viggósdóttir because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56514799",
+          "teamId": "20103",
+          "text": "Substitution, FC Bayern München Ladies. Magdalena Eriksson replaces Glódís Viggósdóttir because of an injury."
+        },
+        {
+          "eventId": "56514996",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Linda Dallmann",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514996",
+          "teamId": "20103",
+          "text": "Substitution, FC Bayern München Ladies. Jovana Damnjanovic replaces Linda Dallmann."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916972",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 78,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916972",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "20091",
           "name": "Barcelona",
-          "score": 1
+          "score": 2
         },
         "home": {
           "id": "20103",
@@ -1260,7 +1590,7 @@
       }
     },
     "soccer-uefa.wchampions:401916973": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401916973",
       "events": [
@@ -1411,36 +1741,58 @@
           "eventId": "56512125",
           "kind": "substitution",
           "minute": 79,
-          "player": null,
+          "player": "Athenea del Castillo",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56512125",
           "teamId": "21128",
-          "text": "Sara Däbritz (Real Madrid) Substitution at 79'"
+          "text": "Substitution, Real Madrid Femenino. Sara Däbritz replaces Athenea del Castillo."
+        },
+        {
+          "eventId": "56513722",
+          "kind": "goal",
+          "minute": 85,
+          "player": "Signe Bruun",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56513722",
+          "teamId": "21128",
+          "text": "Goal! Roma Femminile 0, Real Madrid Femenino 6. Signe Bruun (Real Madrid Femenino) right footed shot from outside the box to the bottom right corner. Assisted by Sara Däbritz."
+        },
+        {
+          "eventId": "56514237",
+          "kind": "goal",
+          "minute": 87,
+          "player": "Alice Corelli",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56514237",
+          "teamId": "21685",
+          "text": "Goal! Roma Femminile 1, Real Madrid Femenino 6. Alice Corelli (Roma Femminile) header from the left side of the six yard box to the centre of the goal. Assisted by Manuela Giugliano with a cross following a corner."
         }
       ],
       "gameKey": "soccer-uefa.wchampions:401916973",
       "league": "uefa.wchampions",
-      "live": true,
-      "minute": 80,
-      "observedAt": "2026-12-16T21:38:47.780829Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T22:20:38.516162Z",
       "scheduledStart": "2026-12-16T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.wchampions/summary?event=401916973",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "21128",
           "name": "Real Madrid",
-          "score": 5
+          "score": 6
         },
         "home": {
           "id": "21685",
           "name": "Roma",
-          "score": 0
+          "score": 1
         }
       }
     }
   },
-  "generatedAt": "2026-12-16T21:38:47.780829Z"
+  "generatedAt": "2026-12-16T22:20:38.516162Z"
 }
