@@ -1,7 +1,34 @@
 {
   "games": {
-    "soccer-ind.1:401925387": {
+    "soccer-ind.1:401925386": {
       "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401925386",
+      "events": [],
+      "gameKey": "soccer-ind.1:401925386",
+      "league": "ind.1",
+      "live": true,
+      "minute": 32,
+      "observedAt": "2026-12-16T14:34:49.071756Z",
+      "scheduledStart": "2026-12-16T14:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ind.1/summary?event=401925386",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "131703",
+          "name": "Sporting Club Delhi",
+          "score": 0
+        },
+        "home": {
+          "id": "17998",
+          "name": "Odisha FC",
+          "score": 0
+        }
+      }
+    },
+    "soccer-ind.1:401925387": {
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401925387",
       "events": [
@@ -70,17 +97,72 @@
           "sourceEventId": "56488103",
           "teamId": "18000",
           "text": "Lalhriatpuia Chawngthu (Chennaiyin FC) Substitution at 71'"
+        },
+        {
+          "eventId": "56488104",
+          "kind": "substitution",
+          "minute": 82,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488104",
+          "teamId": "18000",
+          "text": "Shubham Rawat (Chennaiyin FC) Substitution at 82'"
+        },
+        {
+          "eventId": "56488105",
+          "kind": "substitution",
+          "minute": 82,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488105",
+          "teamId": "18000",
+          "text": "Dippendu Biswas (Chennaiyin FC) Substitution at 82'"
+        },
+        {
+          "eventId": "56488109",
+          "kind": "substitution",
+          "minute": 89,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488109",
+          "teamId": "22069",
+          "text": "Leewan Castanha (Inter Kashi) Substitution at 89'"
+        },
+        {
+          "eventId": "56488110",
+          "kind": "substitution",
+          "minute": 89,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488110",
+          "teamId": "22069",
+          "text": "Viruthiyil Santhosh Sreekuttan (Inter Kashi) Substitution at 89'"
+        },
+        {
+          "eventId": "56488111",
+          "kind": "substitution",
+          "minute": 89,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56488111",
+          "teamId": "22069",
+          "text": "Sourav Das (Inter Kashi) Substitution at 89'"
         }
       ],
       "gameKey": "soccer-ind.1:401925387",
       "league": "ind.1",
-      "live": true,
-      "minute": 72,
-      "observedAt": "2026-12-16T13:42:10.880755Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-16T14:34:49.071756Z",
       "scheduledStart": "2026-12-16T11:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ind.1/summary?event=401925387",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "22069",
@@ -93,7 +175,88 @@
           "score": 2
         }
       }
+    },
+    "soccer-ksa.1:401900853": {
+      "complete": false,
+      "eventCoverage": "unavailable",
+      "eventId": "401900853",
+      "events": [],
+      "gameKey": "soccer-ksa.1:401900853",
+      "league": "ksa.1",
+      "live": true,
+      "minute": 3,
+      "observedAt": "2026-12-16T14:34:49.071756Z",
+      "scheduledStart": "2026-12-16T14:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ksa.1/summary?event=401900853",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "22028",
+          "name": "Al Kholood",
+          "score": 0
+        },
+        "home": {
+          "id": "13033",
+          "name": "Al Fateh",
+          "score": 0
+        }
+      }
+    },
+    "soccer-por.taca.portugal:401931836": {
+      "complete": false,
+      "eventCoverage": "unavailable",
+      "eventId": "401931836",
+      "events": [],
+      "gameKey": "soccer-por.taca.portugal:401931836",
+      "league": "por.taca.portugal",
+      "live": true,
+      "minute": 22,
+      "observedAt": "2026-12-16T14:34:49.071756Z",
+      "scheduledStart": "2026-12-16T14:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.taca.portugal/summary?event=401931836",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "21622",
+          "name": "Mafra",
+          "score": 0
+        },
+        "home": {
+          "id": "21700",
+          "name": "Vianense",
+          "score": 0
+        }
+      }
+    },
+    "soccer-rsa.1:401901986": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401901986",
+      "events": [],
+      "gameKey": "soccer-rsa.1:401901986",
+      "league": "rsa.1",
+      "live": true,
+      "minute": 11,
+      "observedAt": "2026-12-16T14:34:49.071756Z",
+      "scheduledStart": "2026-12-16T13:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/rsa.1/summary?event=401901986",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "7085",
+          "name": "Orlando Pirates",
+          "score": 0
+        },
+        "home": {
+          "id": "18825",
+          "name": "Richards Bay FC",
+          "score": 0
+        }
+      }
     }
   },
-  "generatedAt": "2026-12-16T13:42:10.880755Z"
+  "generatedAt": "2026-12-16T14:34:49.071756Z"
 }
