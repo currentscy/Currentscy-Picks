@@ -78,3 +78,12 @@ test('market lookup uses verified soccer registry and bounded viewport-aware req
  assert.match(source,/quoteObservedAt:receivedAt/);assert.match(source,/match\(source,source\[0\]\.quoteObservedAt\)/);
  assert.match(source,/if\(started\)/);assert.match(source,/saved.observedAt<kick/);
 });
+test('NFL saved evidence survives catalog failure with ask and timestamp, never live',()=>{
+ const source=fs.readFileSync(require.resolve('../upset-ui.js'),'utf8');
+ const ctx={window:{CurrentscyMarketFavorite:F,NFLWinnerEvidence:{valid:()=>true},CURRENTSCY_NFL_EVIDENCE:{g:{market:make('nfl',[.84,.16],now-7200000)}}}};
+ vm.runInNewContext(source.slice(source.indexOf('function savedMarket('),source.indexOf('function marketPanel(')),ctx);
+ const d=ctx.savedMarket('nfl',game,pick,now);
+ assert.equal(d.archived,true);assert.match(F.describe(d).info,/85¢.*15¢/);
+ ctx.window.NFLWinnerEvidence.valid=()=>false;
+ assert.equal(ctx.savedMarket('nfl',game,pick,now),null);
+});

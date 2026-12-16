@@ -214,9 +214,9 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  // when an exact market is closed, ambiguous or unavailable. No price-based ordering.
  const original=quoteFor,checked=new Map(),failed=new Map(),series=sport==='nfl'?M.SERIES:B.SERIES,token=sport==='nfl'?M.dateToken(g.date):B.marketDate(g.date);
  const quoteKey=(p,q)=>P.key(p)+'|'+String(p.teamId)+'|'+q.ticker+'|'+q.side;
- const rank=(selectionPolicy=null)=>P.rank({sport,gameId:g.id,fixture,candidates,selectionPolicy,quoteFor:p=>{const q=original(p);return q&&!failed.has(quoteKey(p,q))?checked.get(quoteKey(p,q))||q:null},pricedOnly:true,qualityGate:true,dynamicPolicy:true});
+ const rank=(selectionPolicy=null)=>P.rank({sport,gameId:g.id,fixture,candidates,selectionPolicy,quoteFor:p=>{const q=original(p);return q&&!failed.has(quoteKey(p,q))?checked.get(quoteKey(p,q))||q:null},pricedOnly:true,qualityGate:true,dynamicPolicy:true,previewQuotes:true});
  let ranked=rank();for(let round=0;round<5;round++){
-  const pending=[...new Map([...ranked.legs,...rank('stress-quality-1.05-v1').legs].map(p=>[quoteKey(p,p.quote),p])).values()].filter(p=>!checked.has(quoteKey(p,p.quote)));if(!pending.length)break;
+  const pending=[...new Map([...ranked.legs,...rank('stress-quality-1.05-v1').legs,...(ranked.review||[])].map(p=>[quoteKey(p,p.quote),p])).values()].filter(p=>!checked.has(quoteKey(p,p.quote))).slice(0,6);if(!pending.length)break;
   await Promise.all(pending.map(async p=>{const q=p.quote,m=(await get(K.BASE+encodeURIComponent(q.ticker)))?.market,verified=K.validate(p,q,m,fixture,series[p.metric],token,Date.now());if(verified)checked.set(quoteKey(p,q),verified);else failed.set(quoteKey(p,q),m?'detail_rejected':'detail_source_unavailable')}));ranked=rank();
  }
  // No fallback to unverified cached quotes; remaining candidates are research only.

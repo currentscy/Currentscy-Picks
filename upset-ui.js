@@ -166,7 +166,10 @@ function pumpMarketQueue(){
    for(let page=0;page<4;page++){const u=new URL('https://external-api.kalshi.com/trade-api/v2/events');
     for(const [k,v] of Object.entries({series_ticker:series,status:'open',with_nested_markets:'true',limit:'200'}))u.searchParams.set(k,v);
     if(cursor)u.searchParams.set('cursor',cursor);
-    const r=await fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});if(!r.ok)throw Error('Market catalog unavailable');
+    const request=()=>fetch(u,{cache:'no-store',signal:AbortSignal.timeout(8000)});
+    let r=await request().catch(()=>null);
+    if(!r||r.status>=500){u.hostname='api.elections.kalshi.com';r=await request()}
+    if(!r.ok)throw Error('Market catalog unavailable');
     const j=await r.json(),receivedAt=new Date().toISOString();if(!Array.isArray(j.events))throw Error('Invalid market catalog');
     firstAt??=receivedAt;events.push(...j.events.map(e=>({...e,quoteObservedAt:receivedAt})));cursor=j.cursor;
     if(!cursor){entry.events=events;entry.observedAt=firstAt;entry.finishedAt=Date.now();return}
@@ -177,7 +180,7 @@ function pumpMarketQueue(){
 }
 function marketCatalog(series){
  const now=Date.now(),old=marketCatalogs.get(series);
- if(old&&(old.pending||now-(old.finishedAt||old.requestedAt)<(old.observedAt?marketTTL:120000)))return old;
+ if(old&&(old.pending||now-(old.finishedAt||old.requestedAt)<(old.observedAt?60000:30000)))return old;
  const entry={requestedAt:now,pending:true,events:[],observedAt:null};
  marketCatalogs.set(series,entry);
  if(marketCatalogs.size>180){const stale=[...marketCatalogs].find(([key,v])=>key!==series&&!v.pending);if(stale)marketCatalogs.delete(stale[0])}
@@ -234,6 +237,12 @@ function matchedQuote(sp,g,league,catalogs){
  const source=events.filter(e=>e.event_ticker===selected.eventTicker);
  return source.length===1?match(source,source[0].quoteObservedAt):null;
 }
+function savedMarket(sp,g,p,now){
+ const nfl=sp==='nfl',soccer=sp==='soccer',ev=(nfl?window.CURRENTSCY_NFL_EVIDENCE:soccer?window.CURRENTSCY_SOCCER_EVIDENCE:null)?.[String(g.id)];
+ const valid=ev&&(nfl?window.NFLWinnerEvidence?.valid(g,ev):window.CurrentscySoccerEvidence?.validEvidence(g,ev));
+ const F=window.CurrentscyMarketFavorite;
+ return (valid&&F.fromQuotes(g,p,sp,ev.market,now,true))||F.archivedKalshi(g,p,sp,now);
+}
 function marketPanel(node,detail,d,status,sportsbook,name){
  const F=window.CurrentscyMarketFavorite,comparison=F.describe(d,name),fallback=F.describe(sportsbook,name);
  let panel=detail?node.parentNode.querySelector(':scope > .cp-market-observation'):node.querySelector('.cp-market-observation');
@@ -243,7 +252,7 @@ function marketPanel(node,detail,d,status,sportsbook,name){
  panel.dataset.marketDisplay=display;panel.dataset.marketStatus=d?'verified':status;panel.dataset.disagreement=String(!!comparison?.star);
  panel.replaceChildren();
  const add=(text,bold=false)=>{const child=document.createElement(bold?'strong':'span');child.style.cssText='display:block;'+(bold?'color:#eac16d;':'');child.textContent=text;panel.append(child)};
- if(comparison){add(comparison.title,true);add(comparison.rates);add(comparison.info)}else add('Kalshi · '+status,true);
+ if(comparison){add(comparison.title,true);if(d.archived&&status!=='Saved pregame price unavailable')add(status);add(comparison.rates);add(comparison.info)}else add('Kalshi · '+status,true);
  if(fallback){add(fallback.title);add(fallback.rates);add(fallback.info)}
 }
 function paintMarkets(view){
@@ -265,7 +274,7 @@ function paintMarkets(view){
    p=frozen||archivedGameForecasts.get(archivedForecastKey(sp,g,league))?.forecast||(visible?archivedMarketModel(sp,g,league):null);
    const saved=observedMarket.get(key);
    if(saved&&saved.observedAt<kick&&kick-saved.observedAt<=86400000)d=F.disagreement(g,p,sp,{...saved,archived:true});
-   if(!d&&p)d=F.archivedKalshi(g,p,sp,now);
+   if(!d)d=savedMarket(sp,g,p,now);
    status='Saved pregame price unavailable';
   }else if(U.eligible(g,now)){
    if(visible||observedMarket.has(key))p=modelForMarket(sp,g,league,boardEntry,now);
@@ -274,13 +283,21 @@ function paintMarkets(view){
    else if(!U.uniqueDailyFixture(g,sameLeague.some(x=>String(x.id)===String(g.id))?sameLeague:[...sameLeague,g]))status='Market identity ambiguous';
    else if(visible){
     const catalogs=[...new Set(series)].map(marketCatalog);
-    if(catalogs.some(c=>c.pending))status='Checking verified prices…';
+    if(catalogs.some(c=>c.pending)){
+     const recent=observedMarket.get(key);
+     if(recent&&now-recent.observedAt<=marketTTL)d=F.disagreement(g,p,sp,recent);
+     status='Checking verified prices…';
+    }
     else if(catalogs.every(c=>c.observedAt&&now-Date.parse(c.observedAt)<=marketTTL)){
      const matched=matchedQuote(sp,g,league,catalogs);
      d=F.fromQuotes(g,p,sp,matched,now);status='No verified matching market';
     }else status='Market feed unavailable or stale';
    }else{const cached=observedMarket.get(key);if(cached&&now-cached.observedAt<=marketTTL&&cached.observedAt<kick)d=F.disagreement(g,p,sp,cached);else status='Price check when visible'}
    if(d){observedMarket.set(key,d);if(observedMarket.size>300)observedMarket.delete(observedMarket.keys().next().value)}
+  }
+  if(!started&&!d&&status!=='Market identity ambiguous'){
+   const old=observedMarket.get(key);
+   d=old&&old.observedAt<kick&&now-old.observedAt<86400000?F.disagreement(g,p,sp,{...old,archived:true}):savedMarket(sp,g,p,now);
   }
   // Sportsbook evidence is optional, separately named, and never earns a Kalshi star.
   if(!d&&(visible||detail))fallback=F.disagreement(g,p,sp,F.sportsbook(g,sp,now));
