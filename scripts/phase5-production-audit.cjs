@@ -75,7 +75,7 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
  const read=p=>A.read(path.join(root,'research-ledger',p),null),day=A.dateKey(now),monday=require('../weekly-picks.js').mondayKey(now);
  const picks=read('pick-audit/report.json'),tactical=read('tactical-intelligence/report.json'),workload=read('workload-standard/report.json'),provider=read('provider-verification/report.json'),registry=read('soccer-registry/latest.json');
  const today=registry?.day===day&&freshness(registry.observedAt,now)==='current'&&Array.isArray(registry.today)?registry.today:[];
- const leagues=today.map(id=>({league:id,winners:board(read('daily/soccer-'+id+'/'+day+'.json'),day),upsets:board(read('upsets/soccer-'+id+'/'+day+'.json'),day)}));
+ const leagues=today.map(id=>({league:id,winners:board(read('daily/soccer-'+id+'/'+day+'.json'),day),upsets:{status:'disabled'}}));
  const daily=(scope,kind)=>board(read(kind+'/'+scope+'/'+day+'.json'),day);
  const sports={};
  for(const sport of SPORTS){
@@ -84,23 +84,18 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
   const routes=sport==='soccer'?Object.keys(provider?.scopes||{}).filter(k=>k.startsWith('soccer-')):sport==='tennis'?['tennis-atp','tennis-wta']:[sport];
   const routeEvidence=routes.map(k=>{const v=provider?.scopes?.[k];const r=v?.current?.find(x=>x.date===day&&x.requestType==='daily-scoreboard');return {scope:k,state:r?.state||'not-observed',http:r?.httpStatus??null,events:r?.count??null,observedAt:r?.observedAt??null}});
   const winners=sport==='nfl'?board(read('weekly/nfl/'+monday+'.json'),monday):sport==='ncaa'?board(read('ncaa/daily-top.json'),day):sport==='tennis'?board(read('tennis/daily-top-v3.json'),day):daily(sport==='soccer'?'soccer-all':sport,'daily');
-  const upsets=sport==='nfl'?board(read('upsets/nfl/'+monday+'.json'),monday):daily(sport==='soccer'?'soccer-all':sport,'upsets');
+  const upsets={status:'disabled'};
   let players=null;if(['nfl','nba','nhl'].includes(sport)){const k=sport==='nfl'?monday:day,p=(sport==='nfl'?'weekly':'daily')+'-player-picks/'+sport;players=board(read(p+'/predictions/'+k+'.json'),k,'picks')}
   sports[sport]={routes:routeEvidence,winners,upsets,players,settlement:{top:counts(source?.top),matchup:counts(source?.matchup),upsets:counts(source?.upsets)},tactical:detail};
  }
- const quotes=read('winner-markets.json'),quoteAge=freshness(quotes?.generatedAt,now,6*3600000);
- const series=quotes?.schemaVersion===1&&quoteAge==='current'?quotes.series||{}:{};
- const snapshot={status:quoteAge,generatedAt:quotes?.generatedAt??null,series:Object.keys(series).length,
-  failed:quotes?.failed||[],events:Object.values(series).reduce((n,s)=>n+(s?.events?.length||0),0)};
- const coverage=marketCoverage(quotes,registry,now);
- for(const sport of SPORTS)sports[sport].winnerMarkets=coverage[sport];
- coverage.soccer.upcoming48h=soccerFixturePrices(quotes,registry,now);
+ const snapshot={status:'disabled',series:0,events:0,failed:[]};
+ for(const sport of SPORTS)sports[sport].winnerMarkets={status:'disabled'};
  const providerStatus=Object.fromEntries(Object.entries(provider?.providers||{}).map(([k,v])=>[k,{state:v.state??null,http:v.httpStatus??null,observedAt:v.observedAt??null}]));
+ for(const name of ['kalshi-direct','basketball-markets','nfl-player-markets'])providerStatus[name]={state:'disabled'};
  const soccer={displayWindows:registry?.competitions?.filter(c=>c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=require('../soccer-competition-registry.js').visibilityDays(c.id)).length??0,status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,providerLeagueCount:registry?.providerLeagueCount??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
  const sources=Object.fromEntries(Object.entries({picks,tactical,workload,provider}).map(([k,v])=>[k,{observedAt:v?.generatedAt??null,status:freshness(v?.generatedAt,now)}]));
  const blockers=[];
  for(const [sport,v] of Object.entries(sports)){
-  if(v.winnerMarkets.invalid.length)blockers.push(sport+': scheduled Kalshi series missing, stale or invalid');
   if(!v.routes.length||v.routes.some(r=>!['verified-payload','empty-schedule'].includes(r.state)))blockers.push(sport+': schedule evidence incomplete');
   if(['missing','invalid-or-stale'].includes(v.winners.status)||['missing','invalid-or-stale'].includes(v.upsets.status))blockers.push(sport+': current board missing');
   if(v.players&&v.players.status!=='published')blockers.push(sport+': no current published player board');
@@ -111,9 +106,6 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
  if(leagues.some(l=>l.winners.status==='insufficient-evidence'))blockers.push('soccer: missing forecast evidence for one or more competitions');
  if(leagues.some(l=>[l.winners,l.upsets].some(b=>['missing','invalid-or-stale'].includes(b.status))))blockers.push('soccer: current league board missing');
  if(Object.values(sources).some(s=>s.status!=='current'))blockers.push('source evidence stale or missing');
- if(coverage.soccer.upcoming48h.status==='incomplete')blockers.push('soccer: at least one upcoming match lacks a verified saved Kalshi price');
- if(!snapshot.series||snapshot.failed.length)blockers.push('Kalshi: scheduled winner catalogs missing, stale or incomplete');
- if(providerStatus['kalshi-direct']?.state!=='verified-payload')blockers.push('Kalshi: archived direct provider check not verified');
  if(providerStatus.worker?.state!=='verified-payload')blockers.push('Worker: archived gateway check not verified');
  if(tactical?.coverageComplete!==true||workload?.coverageComplete!==true)blockers.push('full tactical and workload parity not demonstrated');
  return {schemaVersion:1,generatedAt:new Date(now).toISOString(),day,coverageComplete:blockers.length===0,scope:'repository evidence only; separate live post-deploy asset check',sources,sports,soccer,winnerMarkets:snapshot,providers:providerStatus,storage:storageFn(root),blockers};

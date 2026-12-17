@@ -1,7 +1,7 @@
 /* Public event discovery and verified pregame two-sided winner quotes. No model inputs or grading. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const BASE='https://external-api.kalshi.com/trade-api/v2';
+const BASE='https://fixtures.invalid/trade-api/v2';
 const SERIES={KXATPMATCH:'ATP',KXWTAMATCH:'WTA',KXATPCHALLENGERMATCH:'ATP Challenger',KXWTACHALLENGERMATCH:'WTA Challenger',KXITFMATCH:'ITF'};
 const DAY=86400000;
 const key=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]/g,' ').trim().replace(/\s+/g,' ');
@@ -39,7 +39,8 @@ function normalize(payload,series,now,observed=now){
  }
  return out
 }
-async function collect(fetcher=fetch,now=Date.now()){
+async function collect(fetcher,now=Date.now()){
+ if(!fetcher||fetcher===globalThis.fetch)return {schemaVersion:1,status:'disabled',health:{},matches:[],coverageComplete:false,productionChanged:false};
  const health={},rows=[];
  for(const series of Object.keys(SERIES)){
   let cursor='',seen=new Set(),pages=0,events=0,state='complete';
@@ -54,6 +55,6 @@ async function collect(fetcher=fetch,now=Date.now()){
  const matches=[...new Map(rows.map(r=>[r.id,r])).values()].sort((a,b)=>Date.parse(a.start)-Date.parse(b.start)||a.id.localeCompare(b.id));
  return {schemaVersion:1,version:'tennis-discovery-v4531',observedAt:new Date(now).toISOString(),health,matches,coverageComplete:false,productionChanged:false}
 }
-async function main(){const report=await collect();const dir=path.join(__dirname,'../research-ledger/tennis');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'fixture-discovery.json'),JSON.stringify(report)+'\n');console.log(JSON.stringify({matches:report.matches.length,health:report.health}));if(Object.values(report.health).every(x=>x.state==='failed'))process.exitCode=1}
+async function main(){const report=await collect();const dir=path.join(__dirname,'../research-ledger/tennis');fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'fixture-discovery.json'),JSON.stringify(report)+'\n');console.log(JSON.stringify({matches:report.matches.length,health:report.health}));if(report.status!=='disabled'&&Object.values(report.health).every(x=>x.state==='failed'))process.exitCode=1}
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={normalize,collect,SERIES,fullNames,winnerMarket};

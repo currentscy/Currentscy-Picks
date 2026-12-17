@@ -71,7 +71,7 @@ function report(input,now=Date.now()){
   limitations:['Observed normalized singles only, not independently verified calendar completeness.','Counts from persisted history may differ from transient enriched model inputs.','Tour verification is provider evidence, not independent athlete identity proof.','Daily discovery name-pair counts are not verified match identities.','No forecast accuracy claim from ungraded or retrospective data.']};
 }
 function main(){
- const v=report({histories:{atp:read('history-atp.json'),wta:read('history-wta.json')},supplements:{atp:read('supplement-atp.json'),wta:read('supplement-wta.json')},working:read('working-evidence-summary.json'),evaluation:read('evaluation.json'),daily:read('daily-coverage.json'),health:read('health.json'),serve:read('serve-return-shadow.json'),integrated:read('integrated-learning.json'),lower:read('lower-tour-shadow.json'),market:read('market-comparison.json'),board:read('daily-top-v3.json')});
+ const v=report({histories:{atp:read('history-atp.json'),wta:read('history-wta.json')},supplements:{atp:read('supplement-atp.json'),wta:read('supplement-wta.json')},working:read('working-evidence-summary.json'),evaluation:read('evaluation.json'),daily:read('daily-coverage.json'),health:read('health.json'),serve:read('serve-return-shadow.json'),integrated:read('integrated-learning.json'),lower:read('lower-tour-shadow.json'),market:{status:'disabled'},board:read('daily-top-v3.json')});
  fs.mkdirSync(ROOT,{recursive:true});fs.writeFileSync(path.join(ROOT,'parity-audit.json'),JSON.stringify(v)+'\n');console.log(JSON.stringify(v));
 }
 if(require.main===module)main();

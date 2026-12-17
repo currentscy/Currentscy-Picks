@@ -2,20 +2,7 @@
  * series. The result only seeds the existing individual contract validator. */
 'use strict';
 const M=require('../nfl-market-compare.js'),series=M.SERIES.passCmp;
-const source='https://external-api.kalshi.com/trade-api/v2/markets?series_ticker='+series+'&status=open&limit=1000';
-let catalog;
-async function completions(){
- if(!catalog||Date.now()-catalog.at>90000){
-  catalog={at:Date.now(),promise:(async()=>{
-   const r=await fetch(source,{cache:'no-store',signal:AbortSignal.timeout(10000)});
-   if(!r.ok||Number(r.headers.get('age')||0)>90)return null;
-   const body=await r.json();
-   if(body.cursor||!Array.isArray(body.markets))return null;
-   return body.markets;
-  })().catch(()=>null)};
- }
- return catalog.promise;
-}
+async function completions(){return null}
 async function supplement(snapshot,day,read=completions){
  if(!snapshot?.ok||M.snapshotState(snapshot,day)!=='ready'||
     snapshot.markets.some(m=>m?.event_ticker?.startsWith(series+'-')))return snapshot;
@@ -28,8 +15,5 @@ async function supplement(snapshot,day,read=completions){
    ['active','open'].includes(m.status)&&!m.is_provisional&&!m.mve_collection_ticker);
  return {...snapshot,markets:snapshot.markets.concat(matches)};
 }
-async function nflMarkets(day,get){
- const worker=await get('https://currentscy-picks-api.johnnybawmie.workers.dev/nfl-player-markets?date='+day);
- return supplement(worker,day);
-}
+async function nflMarkets(){return {ok:false,status:'disabled',markets:[]}}
 module.exports={nflMarkets,supplement};

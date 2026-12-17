@@ -210,27 +210,13 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  }
  candidates=candidates.map(p=>({...p,workloadExpectation:W.expected(p,teams.get(String(p.teamId))),lineupStatus:p.lineupStatus||(F.lineup(sum,p.teamId).includes(String(p.playerId))?'reported starter':'starter not confirmed')}));
  if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,fixture,candidates,pricedOnly:false,qualityGate:true,dynamicPolicy:true,factorResearch:sport==='nfl'});if(!stage||!personnelVerified||!ranked.legs.length)return null;const meta={modelVersion:'matchup-v4.2.26-dynamic-research-v1',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})};const b=archive(sport,g,ranked,at,meta);if(b&&sport==='nfl'&&ranked.factorCandidates?.length)b.factorResearchBoard=archiveFactorResearch(g,ranked.factorCandidates,at,meta);return b;}
- // Validate only candidates actually selected by the research board; reject and reselect
- // when an exact market is closed, ambiguous or unavailable. No price-based ordering.
- const original=quoteFor,checked=new Map(),failed=new Map(),series=sport==='nfl'?M.SERIES:B.SERIES,token=sport==='nfl'?M.dateToken(g.date):B.marketDate(g.date);
- const quoteKey=(p,q)=>P.key(p)+'|'+String(p.teamId)+'|'+q.ticker+'|'+q.side;
- const rank=(selectionPolicy=null)=>P.rank({sport,gameId:g.id,fixture,candidates,selectionPolicy,quoteFor:p=>{const q=original(p);return q&&!failed.has(quoteKey(p,q))?checked.get(quoteKey(p,q))||q:null},pricedOnly:true,qualityGate:true,dynamicPolicy:true,previewQuotes:true});
- let ranked=rank();for(let round=0;round<5;round++){
-  const pending=[...new Map([...ranked.legs,...rank('stress-quality-1.05-v1').legs,...(ranked.review||[])].map(p=>[quoteKey(p,p.quote),p])).values()].filter(p=>!checked.has(quoteKey(p,p.quote))).slice(0,6);if(!pending.length)break;
-  await Promise.all(pending.map(async p=>{const q=p.quote,m=(await get(K.BASE+encodeURIComponent(q.ticker)))?.market,verified=K.validate(p,q,m,fixture,series[p.metric],token,Date.now());if(verified)checked.set(quoteKey(p,q),verified);else failed.set(quoteKey(p,q),m?'detail_rejected':'detail_source_unavailable')}));ranked=rank();
- }
- // No fallback to unverified cached quotes; remaining candidates are research only.
- const verifiedRank=selectionPolicy=>P.rank({sport,gameId:g.id,fixture,candidates,selectionPolicy,quoteFor:p=>{const q=original(p);return q&&!failed.has(quoteKey(p,q))?checked.get(quoteKey(p,q))||null:null},pricedOnly:true,qualityGate:true,dynamicPolicy:true});ranked=verifiedRank(null);const shadow=verifiedRank('stress-quality-1.05-v1');if(shadow.legs.length===ranked.legs.length&&ranked.legs.length){ranked.shadow=shadow;const policy=require('./player-selection-learning.cjs').active(read(path.join(ROOT,'stabilization/player-selection-report.json'),null),sport,Date.now()),first=read(file('predictions',sport,g.id),[]).filter(x=>x.kickoff===g.date&&x.legs?.length).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt))[0];if(!ranked.dynamicParlay&&policy&&(!first||first.selectionShadow?.activationId===policy.activationId))ranked.shadowActivationId=policy.activationId;}
- const marketStatus=p=>{
-  const inspection=M.inspectPlayerStat(p,nflContext,nflSnapshot);
-  const q=inspection.quote;
-  return q?(checked.has(quoteKey(p,q))?'verified':failed.get(quoteKey(p,q))||'detail_not_checked'):inspection.state;
- };
- if(sport==='nfl')ranked.research=(ranked.research||[]).map(p=>({...p,marketStatus:marketStatus(p)}));
- const states={};
- if(sport==='nfl')for(const p of candidates){const s=marketStatus(p);states[s]=(states[s]||0)+1;}
- const quoteAudit={checked:checked.size,rejected:failed.size,source:'direct public Kalshi contract details',combinedPriceVerified:false,...(sport==='nfl'?{snapshotStatus:M.snapshotState(nflSnapshot,M.pacificDay(g.date)),snapshotFetchedAt:nflSnapshot?.fetchedAt||null,seriesIssues:Array.isArray(nflSnapshot?.issues)?nflSnapshot.issues.slice(0,12):[],candidateStates:states}:{} )};
- return archive(sport,g,ranked,Date.now(),{selectionValidation:'independent-selection-v1',personnelVerified,quotesAvailable,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt});
+ // v5.1 uses the same quality and dependence checks without requiring prices.
+ if(!personnelVerified)return null;
+ const rank=selectionPolicy=>P.rank({sport,gameId:g.id,fixture,candidates,selectionPolicy,pricedOnly:false,qualityGate:true,dynamicPolicy:true});
+ const ranked=rank(null),shadow=rank('stress-quality-1.05-v1');
+ if(ranked.legs.length&&ranked.legs.length===shadow.legs.length)ranked.shadow=shadow;
+ const quoteAudit={status:'disabled',checked:0,rejected:0,combinedPriceVerified:false};
+ return archive(sport,g,ranked,Date.now(),{modelVersion:'matchup-v5.1-sports',sportsOnly:true,selectionValidation:'independent-selection-v1',personnelVerified,quotesAvailable,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt});
 }
 function grade(board,summary,now=Date.now()){
  const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
@@ -333,19 +319,8 @@ async function main(){
  const boards=scan('predictions');let results=scan('results');const reviewed=new Set(scan('reviews').map(x=>x.id));
  for(const b of GR.due(boards,results,now)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){saveGrade(file('results',b.sport,b.gameId),r);graded++}}results=scan('results');
  // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.
- // Contract settlement is separate from the ESPN stat result. Recheck unresolved
- // tickers in later scheduled runs; preserve earlier observations.
- const settlements=scan('market-results'),doneMarkets=new Set(settlements.map(x=>x.id)),pending=[];
- const resultMap=new Map(results.map(x=>[x.id,x]));
- for(const b of boards.filter(x=>ts(x.kickoff)+3*3600000<now))for(const p of b.legs||[]){const id=b.id+'|'+p.key;if(p.quote?.ticker&&!doneMarkets.has(id))pending.push({b,p,id})}
- for(let i=0;i<Math.min(pending.length,180);i+=8)await Promise.all(pending.slice(i,Math.min(i+8,180)).map(async ({b,p,id})=>{
-  const market=(await get(K.BASE+encodeURIComponent(p.quote.ticker)))?.market,settled=K.settlement(p,market);if(!settled)return;
-  const stat=resultMap.get(b.id)?.legs.find(x=>x.key===p.key);
-  const row={id,boardId:b.id,gameId:b.gameId,sport:b.sport,key:p.key,ticker:p.quote.ticker,side:p.quote.side,ask:p.quote.ask,midpoint:p.quote.midpoint??null,capturedAt:b.capturedAt,observedAt:new Date().toISOString(),statStatus:stat?.status||'unverified',...settled};
-  // Writes are synchronous in one runner; conflict-safe append preserves all records.
-  append(file('market-results',b.sport,b.gameId),row);settlements.push(row);
- }));
- write(path.join(DIR,'market-accuracy.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),overall:K.metrics(settlements),sports:Object.fromEntries(Object.keys(routes).map(s=>[s,K.metrics(settlements.filter(x=>x.sport===s))])),scope:'Unique ticker and side; first archived quote, official finalized contract result, no combo settlement or profit claim'});
+ const settlements=[];
+ write(path.join(DIR,'market-accuracy.json'),{schemaVersion:1,status:'disabled'});
  write(probabilityPath,PC.build(boards,results,probabilityManifest,Date.now()));
  const audit=require('./parlay-audit-v448.cjs').report(boards,results,settlements,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
  write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(boards,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));

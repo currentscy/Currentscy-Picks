@@ -71,12 +71,10 @@ test('actual browser display uses explicit unavailable status and never assigns 
  assert.equal(node.children[0].dataset.disagreement,'false');assert.match(node.children[0].children[0].textContent,/Kalshi · Market feed unavailable/);
  assert.match(node.children[0].children[1].textContent,/Example sportsbook/);
 });
-test('market lookup uses verified soccer registry and bounded viewport-aware requests',()=>{
+test('the public board has no direct or fallback exchange transport',()=>{
  const source=fs.readFileSync('upset-ui.js','utf8');
- assert.match(source,/CurrentscySoccerEvidence\?\.SERIES\?\.\[league\]/);
- assert.match(source,/marketActive<3/);assert.match(source,/nearViewport\(node,detail\)/);
- assert.match(source,/quoteObservedAt:receivedAt/);assert.match(source,/match\(source,source\[0\]\.quoteObservedAt\)/);
- assert.match(source,/if\(started\)/);assert.match(source,/saved.observedAt<kick/);
+ assert.doesNotMatch(source,/kalshi\.com|winner-markets\.json|marketCatalog\(/);
+ assert.match(source,/Market-based upsets are paused/);
 });
 test('NFL saved evidence survives catalog failure with ask and timestamp, never live',()=>{
  const source=fs.readFileSync(require.resolve('../upset-ui.js'),'utf8');

@@ -39,16 +39,7 @@ function seasonStart(sport,value){
  const d=new Date(value),year=d.getUTCFullYear()-(d.getUTCMonth()<6?1:0);
  return Date.UTC(year,sport==='nba'?9:10,1);
 }
-async function markets(value=Date.now()) {
- try{
-  const day=ptDay(value);
-  const url=WORKER+'/basketball-markets?date='+day;
-  const data=await request(url,0);
-  if(data.ok&&data.date===day&&Array.isArray(data.markets)&&Number.isFinite(Date.parse(data.fetchedAt))&&Date.parse(data.fetchedAt)<=Date.now()&&Date.now()-Date.parse(data.fetchedAt)<=10*60000)
-   return {status:data.partial?'partial':'available',markets:data.markets,updated:data.fetchedAt||null};
- }catch{}
- return {status:'unavailable',markets:[],updated:null};
-}
+async function markets(){return {status:'disabled',markets:[],updated:null}}
 function parseGameInjuries(sum,fixture){
  const out=[];
  for(const id of [fixture.awayId,fixture.homeId]){

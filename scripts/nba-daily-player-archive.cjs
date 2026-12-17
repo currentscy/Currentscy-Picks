@@ -11,15 +11,8 @@ function capture(day,games,result,now){
  return {schemaVersion:1,policy:'nba-daily-player-v1',day,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:g.id,date:g.date,awayId:String(H.sides(g).away.id),homeId:String(H.sides(g).home.id)})),dynamicParlay:DP.leagueBoard(result.pool||picks,result.verified||picks,games,now),picks:DP.byPrice(picks,now).map(p=>({...p,market:null,quote:p.quote&&ts(p.quote.checkedAt)<=now&&ts(p.quote.checkedAt)<ts(p.date)?p.quote:null,key:[p.gameId,p.playerId,p.metric,p.line,p.direction].join(':')})),scope:'First full verified Pacific-day slate, before first tipoff; league-wide statistical research list, not exchange combo settlement.'};
 }
 async function fetchJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function verifyPrices(data,games){
- const checked=await require('./league-player-quote-archive.cjs').verifySlate(
-  {picks:data.picks||[],pool:data.pool},p=>({quote:p.market}),async(p,seed)=>{
-   const game=games.find(x=>String(x.id)===String(p.gameId)),fixture=game&&D.fixtureFromGame(game);
-   if(!fixture)return null;
-   const m=(await fetchJSON(K.BASE+encodeURIComponent(seed.ticker))).market;
-   return K.validate(p,seed,m,fixture,B.SERIES[p.metric],B.marketDate(p.date));
-  });
- return {...data,...checked};
+async function verifyPrices(data){
+ return {...require('../market-access.js').sportsOnly(data),verified:[]};
 }
 async function main(){const now=Date.now(),day=dayKey(now),dest=path.join(root,'predictions',day+'.json');
  if(!read(dest)){

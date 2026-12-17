@@ -27,23 +27,14 @@ async function main(){const now=Date.now(),monday=ts(W.mondayKey(now)+'T00:00:00
     const unavailable=games.filter(g=>!personnel[g.id]?.teams.every(t=>t.reported&&t.depthVerified));
     if(unavailable.length)console.warn('NFL player board awaiting verified personnel',unavailable.map(g=>g.id));
     if(!unavailable.length){
-     const ranking=N.candidates({fixtures,teams,personnel,now:Date.now()}),snapshots=new Map();
+     const ranking=N.candidates({fixtures,teams,personnel,now:Date.now()});
      const byId=new Map(fixtures.map(f=>[String(f.id),f]));
-     await Promise.all([...new Set(fixtures.map(f=>M.pacificDay(f.date)))].map(async day=>{
-      snapshots.set(day,await require('./nfl-market-snapshot.cjs').nflMarkets(day,get));
-     }));
      const prepare=raw=>{
       const fixture=byId.get(String(raw.gameId));
       return {...raw,line:raw.threshold,direction:'over',awayAbbr:fixture.awayAbbr,homeAbbr:fixture.homeAbbr};
      };
      const pool=ranking.pool.map(prepare);
-     const checked=await require('./league-player-quote-archive.cjs').verifySlate(
-      {pool,picks:ranking.picks.map(prepare)},
-      p=>M.inspectPlayerStat(p,byId.get(String(p.gameId)),snapshots.get(M.pacificDay(p.date))),
-      async(p,seed)=>{
-       const m=await get(K.BASE+encodeURIComponent(seed.ticker));
-       return K.validate(p,seed,m?.market,byId.get(String(p.gameId)),M.SERIES[p.metric],M.dateToken(p.date));
-      });
+     const checked={picks:ranking.picks.map(prepare),verified:[]};
      const picks=checked.picks.map(p=>({...p,workloadExpectation:L.expected(p,teams.get(String(p.teamId)))}));
      const b=capture(week,games,picks,Date.now(),pool,checked.verified);if(b)write(path.join(root,'predictions',week+'.json'),b);
     }

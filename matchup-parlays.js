@@ -490,7 +490,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const D=root.CurrentscyDynamicParlay||(typeof require==='function'?require('./dynamic-parlay.js'):null);
  const eligiblePool=pool.filter(p=>!pricedOnly||p.quote);
  const activePool=dynamicPolicy&&D?D.byPrice(eligiblePool):eligiblePool;
- const dynamic=dynamicPolicy&&qualityGate&&D?D.select(activePool,{kind:'matchup',compatible:(a,b,n)=>{
+ const dynamic=dynamicPolicy&&qualityGate&&D?D.select(activePool,{kind:'matchup',sportsOnly:!pricedOnly,compatible:(a,b,n)=>{
   if(conflict(a,b))return false;
   // Long same-fixture cards require independently paired historical support.
   if(n>=6){const d=dependencies([a,b])[0];return d.n>=7&&d.jointHistorical!==null&&d.jointHistorical>=D.tierFor(n).stress;}

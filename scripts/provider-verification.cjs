@@ -1,7 +1,7 @@
 /* V4.5.2: read-only, scope-specific live connection audit. No prediction changes. */
 'use strict';
 const path=require('node:path'),A=require('./pick-audit.cjs'),R=require('./stabilize-learning.cjs');
-const VERSION='provider-verification-v452',BASE='https://site.api.espn.com/apis/site/v2/sports/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',ORIGIN='https://currentscy.github.io',KALSHI='https://external-api.kalshi.com/trade-api/v2/',ROOT=path.join(__dirname,'../research-ledger'),DAY=86400000,ts=Date.parse,finite=Number.isFinite;
+const VERSION='provider-verification-v452',BASE='https://site.api.espn.com/apis/site/v2/sports/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',ORIGIN='https://currentscy.github.io',ROOT=path.join(__dirname,'../research-ledger'),DAY=86400000,ts=Date.parse,finite=Number.isFinite;
 const read=(file,d)=>A.read(path.join(ROOT,file),d),arr=x=>Array.isArray(x)?x:[],id=x=>String(x??'').trim(),validId=x=>/^[A-Za-z0-9:_-]{1,100}$/.test(id(x));
 const individual=s=>s==='ufc'||s.startsWith('tennis-');
 function day(now){const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now));return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('')}
@@ -87,6 +87,7 @@ async function run({now=Date.now(),fetcher=fetch,load=read}={}){
  const entries=Object.entries(R.FEEDS);for(let i=0;i<entries.length;i+=4)await Promise.all(entries.slice(i,i+4).map(eachScope));
  async function check(name,url,fn,ttl){const r=await get(url);providers[name]=timed(r,fn(r.data),ttl);return r.data}
  const year=Number(currentDate.slice(0,4)),worker=await check('worker',workerUrl('/health'),j=>inspectHealth(j,'worker'));
+ for(const name of ['kalshi-direct','nfl-player-markets','basketball-markets'])providers[name]={state:'disabled'};
  await check('worker-ai',WORKER+'/ai-health',j=>inspectHealth(j,'ai'));
  await Promise.all([
  check('cfbd',WORKER+'/cfbd?type=games&year='+year+'&team=Alabama',j=>j?.ok===true&&j.source==='CFBD'&&Number(j.year)===year&&j.type==='games'?{...arrayStatus(j.items,x=>validId(x.id)&&typeof x.homeTeam==='string'&&typeof x.awayTeam==='string'),sourceTimestamp:j.verifiedAt,timestampKind:'gateway-retrieval'}: {state:'unverified-payload'},60*60000),
@@ -95,8 +96,6 @@ async function run({now=Date.now(),fetcher=fetch,load=read}={}){
  check('api-football',workerUrl('/teams',{search:'Arsenal'}),j=>j?.errors&&Object.keys(j.errors).length?{state:'provider-error'}:arrayStatus(j?.response,x=>validId(x.team?.id)&&String(x.team?.name||'').toLowerCase()==='arsenal'),60*60000),
  check('striker',workerUrl('/striker-health'),j=>inspectHealth(j,'striker')),
  check('ufc-independent',workerUrl('/ufc-status'),j=>inspectHealth(j,'ufc')),
- check('kalshi-direct',KALSHI+'markets?series_ticker=KXNFLGAME&status=open&limit=20',j=>arrayStatus(j?.markets,x=>String(x.ticker||'').startsWith('KXNFLGAME-')&&['active','open'].includes(x.status)&&x.yes_bid_dollars!=null&&x.yes_ask_dollars!=null&&finite(Number(x.yes_bid_dollars))&&finite(Number(x.yes_ask_dollars))&&Number(x.yes_bid_dollars)>=0&&Number(x.yes_ask_dollars)<=1&&Number(x.yes_ask_dollars)>=Number(x.yes_bid_dollars))),
- ...['nfl-player-markets','basketball-markets'].map(name=>check(name,WORKER+'/'+name+'?date='+currentDate,j=>j?.ok===true&&j.date===currentDate?{...arrayStatus(j.markets,x=>validId(x.ticker)&&validId(x.event_ticker)),...(j.partial?{state:'partial-payload'}:{}),sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval'}: {state:'unverified-payload'},10*60000))
  ]);
  const nfl=scopes.nfl?.fixture;if(nfl){const team=nfl.participants.find(x=>x.side==='away');if(team)await check('nfl-personnel',WORKER+'/nfl-week-personnel?event='+encodeURIComponent(nfl.eventId)+'&team='+encodeURIComponent(team.id),j=>j?.ok===true&&id(j.gameId)===nfl.eventId&&id(j.teamId)===team.id?{state:j.depthVerified&&j.injuryReportAvailable?'verified-payload':'partial-payload',depthRecords:arr(j.depth).length,injuryRecords:arr(j.players).length,sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval',completeLineupVerified:false}:{state:'identity-unconfirmed'},30*60000)}
  const diag=load('provider-verification/ai-direct.json',{});for(const name of ['groq','gemini']){const x=diag[name],fresh=freshness(diag.runAt,now,24*3600000),attempts=name==='gemini'?arr(x?.generationAttempts):x?.testedModel?[{model:x.testedModel,status:x.generationStatus,answerPresent:x.generatedAnswerPresent}]:[],passed=attempts.find(y=>y.status===200&&y.answerPresent===true),configured=diag.existingCredentialsPresent?.[name];providers['direct-'+name]={state:fresh!=='fresh'?'unverified-or-stale':configured!==true?'not-configured-in-actions':passed?'inference-verified':attempts.some(y=>y.status===429)?'rate-limited':x?.modelListStatus===401||x?.modelListStatus===403?'authorization-blocked':'inference-unverified',observedAt:diag.runAt||null,model:passed?.model||null,modelListStatus:x?.modelListStatus??null,sourceFreshness:fresh,workerBindingVerified:false}}

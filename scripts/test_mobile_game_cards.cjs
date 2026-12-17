@@ -59,6 +59,6 @@ test('V4.8.11 NBA Player Picks renders end-of-day even with stale browser module
  const card=(grade,closed)=>vm.runInContext('basketballPlayerCard({name:"Player",label:"10+ points",gameId:"g"},0,{id:"nba"},'+JSON.stringify(grade)+','+closed+')',context);
  assert.match(card({status:'miss',actual:7},true),/result-miss/);assert.match(card({status:'miss',actual:7},true),/✕ MISS/);
  assert.match(card(null,true),/result-pending/);assert.doesNotMatch(card(null,false),/result-(hit|miss|pending)/);
- assert.match(card(null,false),/cp-premium-leg/);assert.match(card(null,false),/Kalshi price/);
- assert.match(vm.runInContext('basketballPlayerCard({name:"Saved",label:"10+ points",gameId:"g",date:"2026-12-15T02:00:00Z",quote:{ask:.72,side:"YES",checkedAt:"2026-12-15T00:00:00Z"}},0,{id:"nba"},null,true)',context),/72¢/);
+ assert.match(card(null,false),/cp-premium-leg/);assert.doesNotMatch(card(null,false),/Kalshi price/);
+ assert.doesNotMatch(vm.runInContext('basketballPlayerCard({name:"Saved",label:"10+ points",gameId:"g",date:"2026-12-15T02:00:00Z",quote:{ask:.72,side:"YES",checkedAt:"2026-12-15T00:00:00Z"}},0,{id:"nba"},null,true)',context),/72¢/);
 });

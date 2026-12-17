@@ -1,6 +1,6 @@
 /* Read-only discovery and fixture cache; one shared GitHub collection, no Cloudflare writes. */
 const fs=require('node:fs'),path=require('node:path'),R=require('../soccer-competition-registry.js'),W=require('../weekly-picks.js');
-const K='https://external-api.kalshi.com/trade-api/v2/',E='https://site.api.espn.com/apis/site/v2/sports/soccer';
+const E='https://site.api.espn.com/apis/site/v2/sports/soccer';
 const output=path.join(__dirname,'../research-ledger/soccer-registry/latest.json');
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 // Exact scoreboard aliases seen for these ESPN slugs. Do not reuse them to
@@ -151,8 +151,7 @@ function providerCatalog(data){
 }
 async function main(){
  const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
- let series=null,prior=null;try{prior=JSON.parse(fs.readFileSync(output,'utf8'))}catch{}
- try{series=(await json(K+'series?category=Sports&tags=Soccer')).series}catch(e){console.warn('Kalshi catalog unavailable: '+e.message)}
+ let prior=null;try{prior=JSON.parse(fs.readFileSync(output,'utf8'))}catch{}
  let extra=[],providerCatalogStatus='unavailable',providerLeagueCount=null;
  try{
   const found=providerCatalog(await json(core+'?limit=1000'));
@@ -162,11 +161,12 @@ async function main(){
   // Retain only recently verified routes when discovery is temporarily down.
   if(R.validSnapshot(prior,now))extra=additionalLeagues.filter(([id])=>prior.competitions.some(c=>c.id===id)).map(([id,label,...aliases])=>({id,label,aliases}));
  }
- const catalog=catalogCrosswalk(series,extra,prior,now),{mapped,unmapped}=catalog,competitions=[],failed=[];extra=catalog.extra;
+ // Schedules must stand on the provider's own fixture and competition identity.
+ const catalog={status:'disabled',observedAt:null,seriesCount:0},mapped={},unmapped=[],competitions=[],failed=[];
  const previous=new Map((R.validSnapshot(prior,now)?prior.competitions:[]).map(c=>[c.id,{...c,rangeAttemptedAt:c.rangeAttemptedAt??prior.observedAt}]));
- const candidates=R.candidatePool(extra).filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
+ const candidates=R.candidatePool(extra);
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
-  try{const schedule=await collectSchedule(c,start,now,json,previous.get(c.id));competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
+  try{const schedule=await collectSchedule(c,start,now,json,previous.get(c.id));competitions.push({id:c.id,label:c.label,series:[],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
   catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
  }));
  if(!competitions.length){console.error(JSON.stringify({stage:'schedule-verification',catalogSeries:catalog.seriesCount,mappedLeagues:Object.keys(mapped).length,failed,unmapped:unmapped.slice(0,30)}));throw Error('No verified competition schedules; preserve previous snapshot')}
@@ -174,8 +174,6 @@ async function main(){
  const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidatePool(extra).length,providerCatalogStatus,providerLeagueCount,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidatePool(extra).filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
- // Keep discovery independent of exchange availability.
- try{await require('./winner-markets.cjs').refreshSchedule(snapshot)}catch(e){console.warn('Winner snapshot unchanged: '+e.message)}
  try{await collectDuty(now)}catch(e){console.warn('International workload snapshot unavailable: '+e.message)}
  // Keep existing nine daily publishers while adding only verified leagues with fixtures today.
  const scopes=['nfl','nba','ncaab','nhl','mlb','ufc',...[...new Set([...R.legacy,...today])].map(x=>'soccer:'+x)];

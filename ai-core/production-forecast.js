@@ -3,12 +3,15 @@
  * must never select a nested research baseline or promote a challenger.
  */
 (function(root){'use strict';
+function production(p){
+ return !!p&&typeof p==='object'&&!p.competitionShadow&&!p.researchOnly&&!p.shadowOnly&&p.productionEligible!==false;
+}
 function forBoard(sport,forecasts){
- return Object.fromEntries(Object.entries(forecasts||{}).filter(([,p])=>p&&typeof p==='object'&&(sport!=='ufc'||p.eligible===true)));
+ return Object.fromEntries(Object.entries(forecasts||{}).filter(([,p])=>production(p)&&(sport!=='ufc'||p.eligible===true)));
 }
 function frozen(entry,g,now=Date.now()){
  const k=Date.parse(g?.date),at=Date.parse(entry?.capturedAt),eg=entry?.game;
- if(!entry?.forecast||!eg||String(entry.id??eg.id)!==String(g?.id)||String(eg.id)!==String(g?.id)||!Number.isFinite(k)||Date.parse(entry.date??eg.date)!==k||Date.parse(eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
+ if(!production(entry?.forecast)||!eg||String(entry.id??eg.id)!==String(g?.id)||String(eg.id)!==String(g?.id)||!Number.isFinite(k)||Date.parse(entry.date??eg.date)!==k||Date.parse(eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
  const ids=x=>['away','home'].map(s=>String(x?.competitors?.find(c=>c.homeAway===s)?.team?.id??''));
  const a=ids(g),b=ids(eg);
  if(!a[0]||!a[1]||a[0]===a[1]||a.some((x,i)=>x!==b[i]))return null;
@@ -20,7 +23,7 @@ function fromBoards(boards,g,now=Date.now()){
 }
 function tennisEntry(e,g,now=Date.now()){
  const p=e?.model,t=p?.target,k=Date.parse(g?.date),at=Date.parse(p?.asOf),ids=(g?.competitors||[]).map(x=>String(x.team?.id??''));
- if(!p||p.competitionShadow||!t||String(e.matchId)!==String(g?.id)||String(p.matchId)!==String(g?.id)||String(t.id)!==String(g?.id)||!Number.isFinite(k)||e.stamp!==k||t.stamp!==k||!Number.isFinite(at)||at>=k||at>now||ids.length!==2||!ids.every(Boolean)||ids[0]===ids[1]||![e.ids,t.ids].every(v=>Array.isArray(v)&&v.length===2&&v.every((id,i)=>String(id)===ids[i]))||![0,1].includes(p.winner)||e.winner!==t.names?.[p.winner])return null;
+ if(!production(p)||!t||String(e.matchId)!==String(g?.id)||String(p.matchId)!==String(g?.id)||String(t.id)!==String(g?.id)||!Number.isFinite(k)||e.stamp!==k||t.stamp!==k||!Number.isFinite(at)||at>=k||at>now||ids.length!==2||!ids.every(Boolean)||ids[0]===ids[1]||![e.ids,t.ids].every(v=>Array.isArray(v)&&v.length===2&&v.every((id,i)=>String(id)===ids[i]))||![0,1].includes(p.winner)||e.winner!==t.names?.[p.winner])return null;
  return p;
 }
 // Keep different checkpoints and richer evidence accessible without changing the official pick.

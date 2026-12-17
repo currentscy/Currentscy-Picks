@@ -11,7 +11,7 @@ function strictSelections(b){
  for(const p of b.legs){
   const k=[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':'),id=String(p.playerId),prior=players.get(id)||[];
   if(p.key!==k||keys.has(k)||!Number.isInteger(p.line)||p.line<1||!['over','under'].includes(p.direction)||!finite(p.confidence)||p.confidence<0||p.confidence>1||p.selectionQuality?.passed!==true||prior.length>=2||prior.some(x=>x===p.metric||x==='pra'&&['pts','reb','ast'].includes(p.metric)||p.metric==='pra'&&['pts','reb','ast'].includes(x))||!audit.candidates.some(x=>x.key===k&&x.status==='selected'&&x.teamId===String(p.teamId)))return false;
-  if(b.researchOnly===true){if(p.quote!==null)return false;}else{
+  if(b.researchOnly===true||sportsBoard(b)){if(p.quote!==null)return false;}else{
    const q=p.quote,t=ts(q?.checkedAt);
    if(!q?.ticker||tickers.has(q.ticker)||q.source!=='Kalshi public market endpoint'||!finite(t)||t>cap||t>=kick||cap-t>15*60000||!finite(ts(q.closeTime))||ts(q.closeTime)<=cap||q.side!==(p.direction==='under'?'NO':'YES'))return false;
    tickers.add(q.ticker);
@@ -20,7 +20,8 @@ function strictSelections(b){
  }
  return audit.candidates.filter(x=>x.status==='selected').length===b.legs.length;
 }
-function valid(b,sport,g,now=Date.now()){const i=identity(g);return !!i&&b?.schemaVersion===1&&b.researchOnly!==true&&b.sport===sport&&String(b.gameId)===String(g.id)&&b.awayId===i.awayId&&b.homeId===i.homeId&&ts(b.kickoff)===ts(g.date)&&finite(ts(b.capturedAt))&&ts(b.capturedAt)<=now&&ts(b.capturedAt)<ts(g.date)&&now<ts(g.date)&&now-ts(b.capturedAt)<95*60000&&Array.isArray(b.legs)&&b.legs.length<=10&&strictSelections(b)&&b.legs.every(p=>p.playerId&&[i.awayId,i.homeId].includes(p.teamId)&&finite(p.line)&&finite(p.confidence)&&p.quote?.ticker&&p.quote.side===(p.direction==='under'?'NO':'YES')&&finite(p.quote.ask)&&p.quote.ask>0&&p.quote.ask<1)}
+function sportsBoard(b){return b?.sportsOnly===true&&b.modelVersion==='matchup-v5.1-sports'&&b.selectionValidation==='independent-selection-v1'&&b.personnelVerified===true&&b.quotesAvailable===false&&b.dynamicParlay?.legCount>=0}
+function valid(b,sport,g,now=Date.now()){const i=identity(g);return !!i&&b?.schemaVersion===1&&b.researchOnly!==true&&b.sport===sport&&String(b.gameId)===String(g.id)&&b.awayId===i.awayId&&b.homeId===i.homeId&&ts(b.kickoff)===ts(g.date)&&finite(ts(b.capturedAt))&&ts(b.capturedAt)<=now&&ts(b.capturedAt)<ts(g.date)&&now<ts(g.date)&&now-ts(b.capturedAt)<95*60000&&Array.isArray(b.legs)&&b.legs.length<=10&&strictSelections(b)&&b.legs.every(p=>p.playerId&&[i.awayId,i.homeId].includes(p.teamId)&&finite(p.line)&&finite(p.confidence)&&(sportsBoard(b)?p.quote===null:p.quote?.ticker&&p.quote.side===(p.direction==='under'?'NO':'YES')&&finite(p.quote.ask)&&p.quote.ask>0&&p.quote.ask<1))}
 function latest(rows,sport,g,now=Date.now()){return (Array.isArray(rows)?rows:[]).filter(x=>valid(x,sport,g,now)).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt))[0]||null}
 function injuryStatus(v){if(typeof v==='string')return v;if(!v||typeof v!=='object')return '';return [v.description,v.displayName,v.name,v.abbreviation,typeof v.status==='string'?v.status:null,v.type?.description,v.type?.name].filter(x=>typeof x==='string'&&x.trim()).join(' · ')}
 function injuryRows(payload,id,scoped=false){

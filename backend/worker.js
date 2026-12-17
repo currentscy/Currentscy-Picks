@@ -29,11 +29,6 @@ function sample(model,n,seed){
 function validModel(m){return m&&['nfl','ncaa','nba','ncaab','soccer','nhl','mlb'].includes(m.sport)&&finite(m.away)&&finite(m.home)&&m.away>=0&&m.home>=0&&m.away<250&&m.home<250&&finite(m.sd)&&m.sd>0&&m.sd<100&&finite(m.closeMargin)&&m.closeMargin>=0&&m.closeMargin<=30&&m.source==='verified-current-season'&&m.evidenceId&&typeof m.evidenceId==='string'}
 const TARGET=100000000;
 const SCHEMA_NOTE='Apply schema.sql and configure D1 binding DB. Configure ADMIN_TOKEN secret.';
-async function market(q){
- const u=new URL('https://api.elections.kalshi.com/trade-api/v2/markets');u.searchParams.set('limit','100');u.searchParams.set('status','open');
- if(q)u.searchParams.set('event_ticker',q);
- const data=await upstream(u.toString());return {ok:true,markets:(data.markets||[]).map(m=>({ticker:m.ticker,event_ticker:m.event_ticker,title:m.title,status:m.status})),next_cursor:data.cursor||null};
-}
 async function source(name,env,query){
  const conf={
   striker:{url:env.STRIKER_BASE_URL,key:env.STRIKER_API_KEY,header:'x-api-key'},
@@ -109,7 +104,7 @@ export default {
   if(request.method==='OPTIONS')return new Response(null,{headers:{'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'}});
   try{
    if(p==='/api/health')return json({ok:true,version:'3.6.29',providers:{espn:true,striker:!!env.STRIKER_API_KEY&&!!env.STRIKER_BASE_URL,cfbd:!!env.CFBD_API_KEY,groq:!!env.GROQ_API_KEY,gemini:!!env.GEMINI_API_KEY,d1:!!env.DB},simulationTarget:TARGET});
-   if(p==='/api/kalshi/markets'&&request.method==='GET')return json(await market(u.searchParams.get('event_ticker')));
+   if(p==='/api/kalshi/markets'&&request.method==='GET')return json({ok:false,status:'disabled'},410);
    if(p==='/api/simulations/status'&&request.method==='GET')return status(id(u.searchParams.get('gameId')),env);
    if(!auth(request,env))return err('Unauthorized',401);
    if(p==='/api/source/striker'&&request.method==='GET')return json(await source('striker',env,u.searchParams));

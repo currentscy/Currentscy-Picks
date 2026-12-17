@@ -33,10 +33,11 @@ function compact(e,series,at){
  }
  return {event_ticker:e.event_ticker,title:e.title,quoteObservedAt:new Date(at).toISOString(),markets};
 }
-async function collectSeries(series,fetcher=fetch,clock=Date.now){
+async function collectSeries(series,fetcher,clock=Date.now){
+ if(!fetcher||fetcher===globalThis.fetch)throw Error('Exchange access disabled');
  const events=[],seen=new Set(),cursors=new Set();let cursor='';
  for(let i=0;i<4;i++){
-  const u=new URL('https://external-api.kalshi.com/trade-api/v2/events');
+  const u=new URL('https://fixtures.invalid/trade-api/v2/events');
   u.search=new URLSearchParams({series_ticker:series,status:'open',with_nested_markets:'true',limit:'200',...(cursor?{cursor}:{})});
   const response=await fetcher(u,{signal:AbortSignal.timeout(10000),cache:'no-store'});
   if(!response.ok)throw Error('HTTP '+response.status);
@@ -62,30 +63,12 @@ function needsRefresh(snapshot,registry,now){
  const ids=seriesList(registry,now);
  return !require('../market-favorite.js').snapshotCatalogs(snapshot,ids,now);
 }
-async function refreshSchedule(registry){
- if(needsRefresh(read(file),registry,Date.now()))await run();
-}
+// The production publisher has no exchange transport or credentials.
 async function run(){
- const now=Date.now(),list=seriesList(read(path.join(root,'soccer-registry/latest.json')),now);
- const series={},failed=[];
- // Pace requests across sports. Retry throttled series once after the initial pass.
- const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms)),retry=[];
- for(const s of list){
-  await wait(475);
-  try{series[s]=await collectSeries(s)}catch(e){
-   if(e.message==='HTTP 429'){retry.push(s);continue}
-   failed.push(s);console.warn(s,e.message)
-  }
- }
- if(retry.length)await wait(5000);
- for(const s of retry){
-  await wait(1100);
-  try{series[s]=await collectSeries(s)}catch(e){failed.push(s);console.warn(s,e.message)}
- }
- const ordered=Object.fromEntries(list.filter(s=>series[s]).map(s=>[s,series[s]]));
- console.log(JSON.stringify({series:list.length,failed,events:Object.values(series).reduce((n,c)=>n+c.events.length,0)}));
- if(!Object.keys(series).length)throw Error('No complete Kalshi series available');
- fs.writeFileSync(file,JSON.stringify({schemaVersion:1,generatedAt:new Date().toISOString(),failed:failed.sort(),series:ordered})+'\n');
+ const snapshot={schemaVersion:1,status:'disabled',series:{},failed:[]};
+ fs.writeFileSync(file,JSON.stringify(snapshot)+'\n');
+ return snapshot;
 }
+async function refreshSchedule(){return run()}
 if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1});
 module.exports={needsRefresh,refreshSchedule,seriesList,collectSeries,compact,run};

@@ -14,6 +14,19 @@ async function get(url){
  finally{clearTimeout(t)}
 }
 const pause=ms=>new Promise(done=>setTimeout(done,ms));
+// The provider can return an HTML outage page. Check both the response
+// status and schema before using a scoreboard or team schedule as proof.
+async function readESPNSchedule(url){
+ const first=await get(url);
+ let p=first;
+ if([502,503,504].includes(first.status)||first.status===200&&/^\s*</.test(first.text)){
+  p=await get(url.replace('https://site.api.espn.com/','https://site.web.api.espn.com/'));
+ }
+ if(p.status!==200)throw Error('Schedule HTTP '+p.status+' '+url);
+ const data=JSON.parse(p.text);
+ if(!Array.isArray(data?.events))throw Error('Missing schedule events '+url);
+ return data;
+}
 async function run(){
  const expectedHTML=readFileSync('index.html','utf8'),readBuild=html=>html.match(/<div class="build-number">BUILD ([Vv]5\.\d+(?:\.\d+)*|V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/)?.[1]||null,expectedVersion=readBuild(expectedHTML);
  if(!expectedVersion)throw Error('Missing or invalid checked-out build label');
@@ -117,7 +130,15 @@ async function run(){
    catch(e){coverage[sport]={status:'fail',reason:String(e)}}
   }
  }
- const readJSON=async path=>{const p=await get(website+path+'?verify='+Date.now());if(p.status!==200)throw Error('HTTP '+p.status+' '+path);return JSON.parse(p.text)};
+ // A transient Pages error should not require rerunning an entire collector.
+ // Retry the same public artifact once, retaining every content check.
+ const readJSON=async path=>{
+  const read=()=>get(website+path+'?verify='+Date.now());
+  let p=await read();
+  if([502,503,504].includes(p.status)){await pause(1000);p=await read()}
+  if(p.status!==200)throw Error('HTTP '+p.status+' '+path);
+  return JSON.parse(p.text)
+ };
  try{
   const [atp,wta]=await Promise.all(['atp','wta'].map(t=>readJSON('research-ledger/tennis/history-'+t+'.json')));
   const counts=[atp,wta].map(x=>x.rows.filter(r=>r.completed===true&&!r.exceptional&&r.stamp<now&&[0,1].includes(r.winner)&&r.ids?.length===2).length);
@@ -206,10 +227,10 @@ async function run(){
  result.workloadStandardVerified=workloadUI.status===200&&workloadUI.text===readFileSync('workload-standard-ui.js','utf8')&&page.text.includes('CurrentscyWorkloadUI.mount')&&q.version==='workload-v449'&&q.revision==='participation-v2'&&workloadValidation.validGroups(q.groups)&&q.productionChanged===false&&html.includes('Workload &amp; lineup validation')&&page.text.includes(expectedHTML.match(/calibration-ui\.js\?v=\d+/)?.[0]||'missing-calibration-asset');
  }catch(e){result.workloadStandardVerified=false;result.workloadStandard={error:String(e)}}
  try{
- const js=await get(website+recentAsset+'&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyMatchupRecent,now=Date.now(),r=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=100'),data=await r.json(),e=data.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='8')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='1')),g=e&&{id:e.id,date:e.date,competitors:e.competitions[0].competitors};if(!g)throw Error('DET ATL fixture not returned');const history=await M.load('nfl',g,null,now),cmp=M.comparison('nfl',g,history,now);result.recentMatchup={fixture:g.id,comparison:cmp,scriptMatches:js.text===readFileSync('matchup-recent-evidence.js','utf8')};result.recentMatchupVerified=js.status===200&&result.recentMatchup.scriptMatches&&page.text.includes('src="./'+recentAsset+'"')&&['away','home'].every(k=>cmp[k+'Sample']>=3&&Number.isFinite(cmp[k+'Scored'])&&Number.isFinite(cmp[k+'Rest']));
+ const js=await get(website+recentAsset+'&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyMatchupRecent,now=Date.now(),data=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=100'),e=data.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='8')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='1')),g=e&&{id:e.id,date:e.date,competitors:e.competitions[0].competitors};if(!g)throw Error('DET ATL fixture not returned');const history=await M.load('nfl',g,null,now),cmp=M.comparison('nfl',g,history,now);result.recentMatchup={fixture:g.id,comparison:cmp,scriptMatches:js.text===readFileSync('matchup-recent-evidence.js','utf8')};result.recentMatchupVerified=js.status===200&&result.recentMatchup.scriptMatches&&page.text.includes('src="./'+recentAsset+'"')&&['away','home'].every(k=>cmp[k+'Sample']>=3&&Number.isFinite(cmp[k+'Scored'])&&Number.isFinite(cmp[k+'Rest']));
  }catch(e){result.recentMatchupVerified=false;result.recentMatchup={error:String(e)}}
  try{const q=await readJSON('research-ledger/data-reliability/report.json'),root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};new Function('window',accuracyUI.text)(root);const html=root.CurrentscyCalibrationUI.renderReliability(q,'nfl',false,null);result.dataReliability={version:q.version,totals:q.totals,scopes:Object.keys(q.groups||{}).length,complete:q.complete};result.dataReliabilityVerified=['data-reliability-v4411','data-reliability-v451'].includes(q.version)&&Object.keys(q.groups).length===18&&Object.values(q.groups).every(x=>x.calendar.checkedDays<=x.calendar.targetDays&&x.dataComplete===false)&&q.productionChanged===false&&html.includes('Data &amp; prediction reliability')}catch(e){result.dataReliabilityVerified=false;result.dataReliability={error:String(e)}}
- try{const js=await get(website+'fixture-data-recovery.js?v=4412&verify='+Date.now()),ai=await get(website+'ai-matchup-ui.js?v=4412&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyFixtureRecovery,now=Date.now(),r=await fetch('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&groups=50&limit=500'),b=await r.json(),e=b.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='57')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='261'));const history={};if(e){const g={id:e.id,date:e.date,competitors:e.competitions[0].competitors};for(const c of g.competitors){const u='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/'+c.team.id+'/schedule',v=await fetch(u);history[c.team.displayName]=v.ok?M.completedRows(await v.json(),String(c.team.id),Math.min(now,Date.parse(g.date))).length:null}}result.fixtureRecovery={fixture:e?.id||null,history,scriptMatches:js.text===readFileSync('fixture-data-recovery.js','utf8'),aiMatches:ai.text===readFileSync('ai-matchup-ui.js','utf8')};result.fixtureRecoveryVerified=js.status===200&&ai.status===200&&result.fixtureRecovery.scriptMatches&&result.fixtureRecovery.aiMatches&&page.text.includes('fixture-data-recovery.js?v=4412')&&page.text.includes('CurrentscyFixtureRecovery.recoverCollege')&&page.text.includes("['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sp.id)||!p||!window.CurrentscyAI");
+ try{const js=await get(website+'fixture-data-recovery.js?v=4412&verify='+Date.now()),ai=await get(website+'ai-matchup-ui.js?v=4412&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyFixtureRecovery,now=Date.now(),b=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&groups=50&limit=500'),e=b.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='57')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='261'));const history={};if(e){const g={id:e.id,date:e.date,competitors:e.competitions[0].competitors};for(const c of g.competitors){const u='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/'+c.team.id+'/schedule',v=await readESPNSchedule(u);history[c.team.displayName]=M.completedRows(v,String(c.team.id),Math.min(now,Date.parse(g.date))).length}}result.fixtureRecovery={fixture:e?.id||null,history,scriptMatches:js.text===readFileSync('fixture-data-recovery.js','utf8'),aiMatches:ai.text===readFileSync('ai-matchup-ui.js','utf8')};result.fixtureRecoveryVerified=js.status===200&&ai.status===200&&result.fixtureRecovery.scriptMatches&&result.fixtureRecovery.aiMatches&&page.text.includes('fixture-data-recovery.js?v=4412')&&page.text.includes('CurrentscyFixtureRecovery.recoverCollege')&&page.text.includes("['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sp.id)||!p||!window.CurrentscyAI");
  }catch(e){result.fixtureRecoveryVerified=false;result.fixtureRecovery={error:String(e)}}
  try{
  const asset=expectedHTML.match(/src="\.\/(ai-core\/ncaa-offense\.js\?v=[^"\s]+)"/)?.[1],js=asset?await get(website+asset+'&verify='+Date.now()):null,feedback=await readJSON('research-ledger/ncaa/qb-feedback.json');

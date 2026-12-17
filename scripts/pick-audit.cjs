@@ -3,7 +3,11 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.join(__dirname,'../research-ledger/pick-audit');
 const finite=Number.isFinite,stamp=x=>typeof x==='number'?x:Date.parse(x);
 const iso=x=>new Date(stamp(x)).toISOString();
-function read(file,fallback){try{return JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){return fallback}}
+function read(file,fallback){try{
+ const row=JSON.parse(fs.readFileSync(file,'utf8'));
+ if(/[/\\](?:nfl-winner-evidence|soccer-evidence|weekly|daily|tactical-intelligence)[/\\]/.test(file))return require('../market-access.js').sportsOnly(row);
+ return row;
+}catch(_){return fallback}}
 function write(file,v){fs.mkdirSync(path.dirname(file),{recursive:true});const temp=file+'.tmp';fs.writeFileSync(temp,JSON.stringify(v)+'\n');fs.renameSync(temp,file)}
 function scopePath(s){if(!/^[a-z0-9]+(?::[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*)?$/.test(s))throw Error('Invalid scope');return s.replace(':','-')}
 function dateKey(value){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value)).filter(p=>['year','month','day'].includes(p.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(p=>p.value).join('')}

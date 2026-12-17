@@ -27,7 +27,7 @@ test('audit distinguishes missing, empty, published, stale and invalid data; no 
 test('all nine sport families and missing league/player boards stay visible under incomplete evidence',()=>{
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'phase5-'));try{
   fs.mkdirSync(path.join(root,'research-ledger/soccer-registry'),{recursive:true});fs.writeFileSync(path.join(root,'research-ledger/soccer-registry/latest.json'),JSON.stringify({day:'20261215',observedAt:at,today:['eng.league_cup'],competitions:[],failed:[{}],unmapped:[]}));
-  const v=P.build(root,now,()=>({trackedBytes:100}));assert.deepEqual(Object.keys(v.sports),P.SPORTS);assert.equal(v.coverageComplete,false);assert.equal(v.sports.nhl.players.status,'missing');assert.equal(v.soccer.today[0].upsets.status,'missing');assert.ok(v.blockers.includes('soccer: current league board missing'));assert.equal(v.storage.trackedBytes,100);
+  const v=P.build(root,now,()=>({trackedBytes:100}));assert.deepEqual(Object.keys(v.sports),P.SPORTS);assert.equal(v.coverageComplete,false);assert.equal(v.sports.nhl.players.status,'missing');assert.equal(v.soccer.today[0].upsets.status,'disabled');assert.ok(v.blockers.includes('soccer: current league board missing'));assert.equal(v.storage.trackedBytes,100);
  }finally{fs.rmSync(root,{recursive:true,force:true})}
 });
 test('post-deploy smoke detects mismatching bytes and network failure',async()=>{

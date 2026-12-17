@@ -1,0 +1,46 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const {sportsOnly,guarded,prohibited}=require('../market-access.js');
+const D=require('../dynamic-parlay.js');
+test('v5.1 keeps all exchange transports offline, including proxies and saved data',async()=>{
+ const base='https://example.org/Currentscy-Picks/',seen=[];
+ const get=guarded(async u=>{seen.push(u);return Response.json({score:2,forecast:{market:{ask:.6},quote:{ticker:'example'},marketComparison:{x:1}}})},base);
+ for(const url of ['https://EXTERNAL-api.kalshi.com/trade-api/v2/markets','https://example.org/nfl-player-markets?date=20261216','/basketball-markets','/api/kalshi/markets','research-ledger/winner-markets.json','research-ledger/tennis/market-comparison.json','research-ledger/upsets/nfl/a.json','research-ledger/daily-player-picks/nba/quotes/demo.json']){
+  assert.equal(prohibited(url,base),true);assert.equal((await get(url)).status,403);
+ }
+ assert.equal(seen.length,0);
+ const response=await get('research-ledger/soccer-evidence/demo.json');
+ assert.deepEqual(await response.json(),{score:2,forecast:{market:null,quote:null}});
+ assert.equal(seen.length,1);
+ assert.deepEqual(sportsOnly([{kind:'upset'},{kind:'matchup',history:[1,2],quote:null}]),[{kind:'matchup',history:[1,2],quote:null}]);
+});
+test('scheduled collectors cannot use a real exchange endpoint',async()=>{
+ const old=globalThis.fetch,requests=[];
+ globalThis.fetch=async u=>{requests.push(u);throw Error('unexpected request')};
+ try{
+  assert.equal((await require('./tennis-fixture-discovery.cjs').collect()).status,'disabled');
+  assert.equal((await require('./soccer-evidence.cjs').marketEvents('eng.1')).status,'disabled');
+  assert.equal((await require('./nfl-market-snapshot.cjs').nflMarkets('20261216',globalThis.fetch)).status,'disabled');
+  assert.equal((await require('../basketball-data.js').markets()).status,'disabled');
+  await assert.rejects(require('./winner-markets.cjs').collectSeries('demo'),/disabled/);
+  assert.deepEqual(requests,[]);
+ }finally{globalThis.fetch=old}
+});
+test('sports-only production card can reach ten, shorten or pass without consulting old prices',()=>{
+ const now=Date.parse('2026-12-15T12:00Z'),date=new Date(now+3600000).toISOString();
+ const rows=Array.from({length:12},(_,i)=>({date,gameId:String(i),playerId:'p'+i,teamId:'t'+i,metric:'pts',line:10,score:.9,hit:10,sample:10,recentHit:5,recentSample:5}));
+ for(const [n,expected] of [[12,10],[5,5],[3,3],[1,0]]){
+  const pool=rows.slice(0,n),games=pool.map(p=>({id:p.gameId,date,competitors:[{team:{id:p.teamId}}]}));
+  const card=D.leagueBoard(pool,pool,games,now);
+  assert.equal(card.legCount,expected);
+  const quotes=pool.map(p=>({...p,quote:{source:'Kalshi public market endpoint',checkedAt:new Date(now).toISOString(),side:'YES',ticker:'demo',ask:.98,closeTime:date}}));
+  assert.deepEqual(D.leagueBoard(quotes,quotes,games,now),card);
+  assert.equal(card.jointProbability,null);
+ }
+});
+test('public board rejects shadow and ineligible forecasts in every sport',()=>{
+ const P=require('../ai-core/production-forecast.js');
+ for(const sport of require('./phase5-production-audit.cjs').SPORTS){
+  const ok={eligible:true},forecasts={ok,shadow:{...ok,competitionShadow:true},research:{...ok,researchOnly:true},bad:{...ok,productionEligible:false}};
+  assert.deepEqual(P.forBoard(sport,forecasts),{ok});
+ }
+});

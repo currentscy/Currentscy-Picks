@@ -52,24 +52,25 @@ function quality(p,kind,now){
 // Compare complete cards. Aim for ten, with a stronger preference for reaching five.
 // Scores are ranking heuristics, not probabilities or expected returns.
 const targetLegs=10,preferredMinimum=5;
-function supportsSize(p,n,now){
+function supportsSize(p,n,now,sportsOnly){
+ if(sportsOnly)return n<4||(p.hit+1)/(p.sample+2)>=Math.min(11/12,.80+.02*(n-4))-1e-9;
  const gap=priceGap(p,now);
  if(n<4)return gap===null||gap>=-1e-9;
  return gap!==null&&gap>=.02+.01*(n-4)-1e-9&&
   (p.hit+1)/(p.sample+2)>=Math.min(11/12,.80+.02*(n-4))-1e-9;
 }
-function cardScore(rows,kind,now){
+function cardScore(rows,kind,now,sportsOnly){
  const n=rows.length,scores=rows.map(p=>quality(p,kind,now)),floor=Math.min(...scores);
  if(Math.max(...scores)-floor>.05)return -Infinity;
  const mean=scores.reduce((a,b)=>a+b,0)/n;
  // Extra legs above five need increasing support from the weakest quote
  // and history. A narrow price margin favors stopping at five.
  const extra=Math.max(0,n-preferredMinimum);
- const support=extra?Math.min(...rows.map(p=>Math.min(priceGap(p,now),(p.hit+1)/(p.sample+2)-.75))):0;
+ const support=extra?Math.min(...rows.map(p=>Math.min(sportsOnly?1:priceGap(p,now),(p.hit+1)/(p.sample+2)-.75))):0;
  return .6*floor+.4*mean-.006*Math.max(0,preferredMinimum-n)-.001*Math.max(0,targetLegs-n)+extra*.04*(support-.08-.005*extra);
 }
-function chooseForTier(pool,t,kind,n,compatible,now){
- const available=pool.filter(p=>qualifies(p,t,kind)&&supportsSize(p,n,now))
+function chooseForTier(pool,t,kind,n,compatible,now,sportsOnly){
+ const available=pool.filter(p=>qualifies(p,t,kind)&&supportsSize(p,n,now,sportsOnly))
   .sort((a,b)=>quality(b,kind,now)-quality(a,kind,now)||key(a).localeCompare(key(b)));
  const selected=[],games=new Set(),players=new Map(),tickers=new Set();
  function allowed(p){
@@ -94,7 +95,9 @@ function chooseForTier(pool,t,kind,n,compatible,now){
  }
  return selected;
 }
-function select(pool,{kind='league',max=10,now=Date.now(),compatible=()=>true}={}){
+function select(pool,{kind='league',max=10,now=Date.now(),compatible=()=>true,sportsOnly=false}={}){
+ // Live callers strip any previously saved quote before ranking or sizing.
+ if(sportsOnly&&Array.isArray(pool))pool=pool.map(p=>p&&({...p,market:null,quote:null}));
  if(!['league','matchup'].includes(kind))throw Error('Invalid dynamic parlay kind');
  const rows=Array.isArray(pool)?pool:[],unique=new Map(),conflicts=new Set();
  for(const p of rows){if(!p||!p.gameId||!p.playerId)continue;const k=key(p),old=unique.get(k);if(old&&String(old.teamId)!==String(p.teamId))conflicts.add(k);else if(!old)unique.set(k,p)}
@@ -102,14 +105,14 @@ function select(pool,{kind='league',max=10,now=Date.now(),compatible=()=>true}={
  let legs=[],tier=null,best=-Infinity;
  const viableSizes=[];
  for(let n=2;n<=limit;n++){
-  const t=tierFor(n),picked=chooseForTier(candidates,t,kind,n,compatible,now);
+  const t=tierFor(n),picked=chooseForTier(candidates,t,kind,n,compatible,now,sportsOnly);
   if(picked.length!==n)continue;
-  const score=cardScore(picked,kind,now);
+  const score=cardScore(picked,kind,now,sportsOnly);
   if(!finite(score))continue;
   viableSizes.push(n);
   if(score>best+1e-9){legs=picked;tier=t;best=score}
  }
- return {policy:VERSION,selectionRule:'adaptive-size',targetLegs,preferredMinimum,viableSizes,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
+ return {policy:VERSION,...(sportsOnly?{evidenceMode:'sports-v5.1'}:{}),selectionRule:'adaptive-size',targetLegs,preferredMinimum,viableSizes,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:tier?.label??null,thresholds:tier?{historical:tier.historical,recent:tier.recent,stress:kind==='matchup'?tier.stress:null,rankTolerance:tier.rankTolerance}:null,qualifiedCandidates:candidates.filter(p=>qualifies(p,TIERS[0],kind)).length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
 }
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){
@@ -129,8 +132,8 @@ function validLeague(b){
 function allPicks(b){const rows=new Map();for(const p of [...(b?.picks||[]),...(validLeague(b)?b.dynamicParlay.legs:[])])if(!rows.has(key(p)))rows.set(key(p),p);return [...rows.values()]}
 function leagueBoard(pool,picks,games,now){
  const eligible=(pool||[]).filter(p=>p&&Date.parse(p.date)>now&&games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&(g.competitors||[]).some(c=>String(c.team?.id)===String(p.teamId))));
- const verified=new Map((picks||[]).map(p=>[key(p),p])),board=select(eligible.map(p=>{const saved=verified.get(key(p));return {...p,quote:String(saved?.teamId)===String(p.teamId)&&Date.parse(saved?.date)===Date.parse(p.date)?saved.quote:null}}),{kind:'league',now});
- return {...board,legs:board.legs.map(p=>{const q=p.quote,verifiedQuote=q?.source==='Kalshi public market endpoint'&&q.side===(direction(p)==='over'?'YES':'NO')&&finite(q.ask)&&q.ask>0&&q.ask<1&&Date.parse(q.checkedAt)<=now&&Date.parse(q.checkedAt)<Date.parse(p.date)?q:null;return {...p,line:line(p),direction:direction(p),key:key(p),market:null,quote:verifiedQuote,marketStatus:verifiedQuote?'verified':'not_verified'}})};
+ const board=select(eligible,{kind:'league',now,sportsOnly:true});
+ return {...board,legs:board.legs.map(p=>({...p,line:line(p),direction:direction(p),key:key(p),market:null,quote:null,marketStatus:'disabled'}))};
 }
 const api={priceAdjustment,byPrice,VERSION,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
 })(typeof window!=='undefined'?window:globalThis);
