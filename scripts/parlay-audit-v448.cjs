@@ -4,9 +4,20 @@ const finite=Number.isFinite,ts=Date.parse,routes={nfl:'football/nfl',nba:'baske
 const version='parlay-audit-v448',source='https://site.api.espn.com/apis/site/v2/sports/';
 function validBoard(b,now){
  const cap=ts(b?.capturedAt),kick=ts(b?.kickoff);
+ if(b?.legacyStatsOnly===true){
+  return !!(routes[b.sport]&&b.id&&b.gameId&&b.awayId&&b.homeId&&b.awayId!==b.homeId&&b.personnelVerified===true&&
+   cap<kick&&cap<=now&&b.legs?.length>0&&b.legs.length<=10&&new Set(b.legs.map(p=>p.key)).size===b.legs.length&&
+   b.legs.every(p=>p.playerId&&[b.awayId,b.homeId].includes(p.teamId)&&p.key===[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':')&&
+    finite(p.line)&&['over','under'].includes(p.direction)&&p.selectionQuality?.passed===true&&finite(p.selectionQuality.stressRate)&&p.selectionQuality.stressRate>=.7&&p.selectionQuality.stressRate<=1));
+ }
+ if(b?.sportsOnly===true){
+  const game={id:b.gameId,date:b.kickoff,competitors:['away','home'].map(homeAway=>({homeAway,team:{id:b[homeAway+'Id']}}))};
+  return !!(b.id&&routes[b.sport]&&cap<=now&&b.legs?.length&&b.legs.every(p=>p.quote===null)&&
+    require('../matchup-board.js').valid(b,b.sport,game,cap));
+ }
  return !!(routes[b?.sport]&&b.id&&b.gameId&&b.awayId&&b.homeId&&b.awayId!==b.homeId&&b.personnelVerified===true&&b.quotesAvailable===true&&finite(cap)&&finite(kick)&&cap<kick&&cap<=now&&Array.isArray(b.legs)&&b.legs.length>0&&b.legs.length<=10&&new Set(b.legs.map(p=>p.key)).size===b.legs.length&&new Set(b.legs.map(p=>p.quote?.ticker)).size===b.legs.length&&b.legs.every(p=>p.playerId&&[b.awayId,b.homeId].includes(p.teamId)&&p.key===[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':')&&finite(p.line)&&['over','under'].includes(p.direction)&&p.selectionQuality?.passed===true&&finite(p.selectionQuality.stressRate)&&p.selectionQuality.stressRate>=.7&&p.selectionQuality.stressRate<=1&&p.quote?.source==='Kalshi public market endpoint'&&p.quote.ticker&&p.quote.side===(p.direction==='over'?'YES':'NO')&&finite(p.quote.ask)&&p.quote.ask>0&&p.quote.ask<1&&finite(ts(p.quote.checkedAt))&&ts(p.quote.checkedAt)<=cap&&ts(p.quote.checkedAt)<kick&&cap-ts(p.quote.checkedAt)<=15*60000));
 }
-function firstBoards(boards,now){const out=new Map(),bad=new Set();for(const b of boards.filter(x=>validBoard(x,now)).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||a.id.localeCompare(b.id))){const k=[b.sport,b.gameId,ts(b.kickoff)].join('|'),old=out.get(k);if(!old)out.set(k,b);else if(ts(old.capturedAt)===ts(b.capturedAt)&&JSON.stringify(old.legs.map(p=>[p.key,p.quote.ticker,p.quote.side,p.quote.ask]))!==JSON.stringify(b.legs.map(p=>[p.key,p.quote.ticker,p.quote.side,p.quote.ask])))bad.add(k)}return [...out].filter(([k])=>!bad.has(k)).map(([,b])=>b)}
+function firstBoards(boards,now){const out=new Map(),bad=new Set();for(const b of boards.filter(x=>validBoard(x,now)).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||a.id.localeCompare(b.id))){const k=[b.sport,b.gameId,ts(b.kickoff)].join('|'),old=out.get(k);if(!old)out.set(k,b);else if(ts(old.capturedAt)===ts(b.capturedAt)&&JSON.stringify(old.legs.map(p=>[p.key,p.quote?.ticker,p.quote?.side,p.quote?.ask]))!==JSON.stringify(b.legs.map(p=>[p.key,p.quote?.ticker,p.quote?.side,p.quote?.ask])))bad.add(k)}return [...out].filter(([k])=>!bad.has(k)).map(([,b])=>b)}
 function stat(b,p,r,now){if(!r||r.id!==b.id||r.sport!==b.sport||r.gameId!==b.gameId||r.source!==source+routes[b.sport]+'/summary?event='+b.gameId||!finite(ts(r.observedAt))||ts(r.observedAt)<ts(b.kickoff)||ts(r.observedAt)>now)return null;const rows=(r.legs||[]).filter(x=>x.key===p.key);if(rows.length!==1)return null;const x=rows[0];if(!['hit','miss'].includes(x.status)||x.marketSettlement!==false||!finite(x.actual)||x.actual<0&&!['rushYds','recYds','passYds'].includes(p.metric)||!finite(ts(x.observedAt))||ts(x.observedAt)<ts(b.kickoff)||ts(x.observedAt)>now||Number(x.status==='hit')!==Number(p.direction==='under'?x.actual<p.line:x.actual>=p.line))return null;return x.status}
 function contract(b,p,r,now){if(!r||r.id!==b.id+'|'+p.key||r.boardId!==b.id||r.sport!==b.sport||r.gameId!==b.gameId||r.key!==p.key||r.ticker!==p.quote.ticker||r.side!==p.quote.side||r.ask!==p.quote.ask||ts(r.capturedAt)!==ts(b.capturedAt)||!finite(ts(r.settledAt))||ts(r.settledAt)<ts(b.kickoff)||!finite(ts(r.observedAt))||ts(r.observedAt)<ts(r.settledAt)||ts(r.observedAt)>now)return null;
  if(r.status==='nonbinary_or_void')return r;
@@ -19,7 +30,7 @@ function report(boards,results,markets,now=Date.now()){
  for(const sport of Object.keys(routes)){
   const group=first.filter(b=>b.sport===sport),out={boards:group.length,fullTenBoards:0,fullTenSettled:0,fullTenPerfect:0,statSettledBoards:0,statPerfectBoards:0,statLegs:0,statHits:0,unverifiedLegs:0,scheduledLegs:0,awaitingResultWindowLegs:0,dueUnverifiedLegs:0,dueMarketPending:0,qualityBands:{'70–89%':{n:0,hits:0},'90–100%':{n:0,hits:0}},pairs:0,estimablePairs:0,unresolvedPairs:0,marketPending:0,marketNonbinary:0,marketSettledBoards:0,marketPerfectBoards:0},marketRows=[],boardRows=[];
   for(const b of group){
-   const stats=b.legs.map(p=>stat(b,p,rs.get(b.id),now)),quotes=b.legs.map(p=>contract(b,p,ms.get(b.id+'|'+p.key),now));
+   const stats=b.legs.map(p=>stat(b,p,rs.get(b.id),now)),quotes=b.sportsOnly||b.legacyStatsOnly?[]:b.legs.map(p=>contract(b,p,ms.get(b.id+'|'+p.key),now));
    const n=b.legs.length,graded=stats.filter(Boolean).length,hits=stats.filter(x=>x==='hit').length,settled=quotes.filter(x=>['hit','miss'].includes(x?.status)).length,mh=quotes.filter(x=>x?.status==='hit').length;
    out.fullTenBoards+=Number(n===10);out.statLegs+=graded;out.statHits+=hits;out.unverifiedLegs+=n-graded;
    const due=now>ts(b.kickoff)+3*3600000;
@@ -43,13 +54,17 @@ function researchReport(boards,results,now=Date.now()){
  out.meanLeadHours=out.boards?lead/out.boards:null;out.statAccuracy=out.graded?out.hits/out.graded:null;sports[sport][stage]=out}}
  return {schemaVersion:1,generatedAt:new Date(now).toISOString(),sports,marketVerified:false,productionWeightsChanged:false,note:'First immutable quality-screened research checkpoint per fixture and window; separate from exchange-verified boards. Actual lead times retained; no hindsight, market or joint probability claims.'};
 }
+function statisticalReport(boards,results,now){
+ const clean=require('../market-access.js').sportsOnly(boards).map(b=>({...b,legacyStatsOnly:b.sportsOnly!==true&&!b.researchOnly&&b.quotesAvailable===true}));
+ return {...report(clean,results,[],now),contractAccess:'disabled'};
+}
 function publishArchive(root,now=Date.now()){
  const fs=require('node:fs'),path=require('node:path');
  function scan(kind){const rows=[];for(const sport of Object.keys(routes)){const dir=path.join(root,kind,sport);if(!fs.existsSync(dir))continue;for(const n of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort()){const v=JSON.parse(fs.readFileSync(path.join(dir,n),'utf8'));if(!Array.isArray(v))throw Error('Invalid archived ledger: '+kind+'/'+sport+'/'+n);rows.push(...v)}}return rows}
- const result=report(scan('predictions'),scan('results'),scan('market-results'),now);
+ const result=statisticalReport(scan('predictions'),scan('results'),now);
  fs.writeFileSync(path.join(root,'parlay-audit.json'),JSON.stringify(result)+'\n');
  console.log(JSON.stringify({version:result.version,sports:Object.fromEntries(Object.entries(result.sports).map(([k,x])=>[k,{boards:x.boards,statLegs:x.statLegs,statHits:x.statHits,fullTenSettled:x.fullTenSettled,fullTenPerfect:x.fullTenPerfect,marketSettled:x.market.settled,marketHits:x.market.hits,unresolvedPairs:x.unresolvedPairs,pairs:x.pairs}]))}));
  return result;
 }
 if(require.main===module)publishArchive(require('node:path').join(__dirname,'../research-ledger/matchup-decisions'));
-module.exports={version,validBoard,firstBoards,stat,contract,report,publishArchive,researchReport};
+module.exports={statisticalReport,version,validBoard,firstBoards,stat,contract,report,publishArchive,researchReport};

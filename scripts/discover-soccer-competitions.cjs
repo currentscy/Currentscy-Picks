@@ -115,6 +115,7 @@ function catalogCrosswalk(series,extra,prior,now){
 // references, not league names. Never request URLs supplied in those refs.
 const core='https://sports.core.api.espn.com/v2/sports/soccer/leagues';
 const additionalLeagues=[
+ ['sco.cis','Scottish League Cup'],
  ['concacaf.leagues.cup','Leagues Cup'],
  ['fra.super_cup','French Trophee des Champions','France Super Cup'],
  ['eng.w.league_cup','English WSL Players Cup','England Women League Cup'],
@@ -147,15 +148,15 @@ function providerCatalog(data){
   if(!/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(id)||ids.has(id))throw Error('Invalid league identity');
   ids.add(id);
  }
- return {count:ids.size,extra:additionalLeagues.filter(([id])=>ids.has(id)).map(([id,label,...aliases])=>({id,label,aliases}))};
+ return {ids,count:ids.size,extra:additionalLeagues.filter(([id])=>ids.has(id)).map(([id,label,...aliases])=>({id,label,aliases}))};
 }
 async function main(){
  const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  let prior=null;try{prior=JSON.parse(fs.readFileSync(output,'utf8'))}catch{}
- let extra=[],providerCatalogStatus='unavailable',providerLeagueCount=null;
+ let providerIds=null,extra=[],providerCatalogStatus='unavailable',providerLeagueCount=null;
  try{
   const found=providerCatalog(await json(core+'?limit=1000'));
-  extra=found.extra;providerLeagueCount=found.count;providerCatalogStatus='available';
+  providerIds=found.ids;extra=found.extra;providerLeagueCount=found.count;providerCatalogStatus='available';
  }catch(e){
   console.warn('League index unavailable: '+e.message);
   // Retain only recently verified routes when discovery is temporarily down.
@@ -164,14 +165,17 @@ async function main(){
  // Schedules must stand on the provider's own fixture and competition identity.
  const catalog={status:'disabled',observedAt:null,seriesCount:0},mapped={},unmapped=[],competitions=[],failed=[];
  const previous=new Map((R.validSnapshot(prior,now)?prior.competitions:[]).map(c=>[c.id,{...c,rangeAttemptedAt:c.rangeAttemptedAt??prior.observedAt}]));
- const candidates=R.candidatePool(extra);
+ // Do not retry a known unsupported league across several daily windows.
+ // A verified recent schedule still works during a provider catalog outage.
+ const pool=R.candidatePool(extra),unlisted=pool.filter(c=>providerIds&&!providerIds.has(c.id)&&!R.legacy.includes(c.id)&&!previous.has(c.id));
+ const candidates=pool.filter(c=>!unlisted.includes(c));
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
   try{const schedule=await collectSchedule(c,start,now,json,previous.get(c.id));competitions.push({id:c.id,label:c.label,series:[],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
   catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
  }));
  if(!competitions.length){console.error(JSON.stringify({stage:'schedule-verification',catalogSeries:catalog.seriesCount,mappedLeagues:Object.keys(mapped).length,failed,unmapped:unmapped.slice(0,30)}));throw Error('No verified competition schedules; preserve previous snapshot')}
  const today=competitions.filter(c=>c.games.some(e=>W.pacificDate(Date.parse(e.date))===start)).map(c=>c.id);
- const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidatePool(extra).length,providerCatalogStatus,providerLeagueCount,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidatePool(extra).filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
+ const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:pool.length,unlisted:unlisted.map(c=>c.id),providerCatalogStatus,providerLeagueCount,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:[],today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
  try{await collectDuty(now)}catch(e){console.warn('International workload snapshot unavailable: '+e.message)}

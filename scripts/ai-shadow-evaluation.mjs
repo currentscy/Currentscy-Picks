@@ -1,4 +1,4 @@
-/* V3.8.0 — Pre-kickoff paired AI-shadow scorecard, never autonomous production promotion.
+/* v5.1 — Pre-kickoff paired AI-shadow scorecard, never autonomous production promotion.
  * Candidate score is an AI-selected *scenario* transformed into a simple
  * exploratory probability. All sources and outcomes must be independently audited
  * before any production validation claim; this program does NOT make that claim.
@@ -36,27 +36,44 @@ function candidate(p,review,kickoff){
  const logit=Math.log(p.baselineProbability/(1-p.baselineProbability));
  return bound(1/(1+Math.exp(-(logit+.30*boundedEdge))));
 }
-function evaluate(predictions,outcomes,reviews,gameIndex){
- const games=new Map((gameIndex||[]).filter(g=>g?.gameKey).map(g=>[g.gameKey,g]));
- const byOutcome=new Map((outcomes||[]).filter(o=>o?.verified===true&&(o.result===1||o.result===0)&&time(o.verifiedAt)!==null).map(o=>[o.predictionId,o]));
+// A duplicate cannot turn one game into multiple independent trials.
+function unambiguous(rows,field,signature){
+ const unique=new Map(),bad=new Set();
+ for(const row of rows||[]){
+  const id=row?.[field];if(!id||bad.has(id))continue;
+  const old=unique.get(id);
+  if(old&&signature(old)!==signature(row)){unique.delete(id);bad.add(id)}
+  else if(!old)unique.set(id,row);
+ }
+ return unique;
+}
+function evaluate(predictions,outcomes,reviews,gameIndex,now=Date.now()){
+ const games=unambiguous(gameIndex,'gameKey',g=>time(g.start));
+ const byOutcome=unambiguous((outcomes||[]).filter(o=>o?.verified===true&&(o.result===1||o.result===0)&&time(o.verifiedAt)!==null&&time(o.verifiedAt)<=now),'predictionId',o=>[o.result,o.gameKey].join('|'));
+ const unique=unambiguous(predictions,'gameKey',p=>[p.predictionId,p.modelVersion,p.homeTeamId,p.awayTeamId,p.predictedAt,p.baselineProbability].join('|'));
+ const ids=unambiguous(predictions,'predictionId',p=>p.gameKey);
  const byReview=new Map();
  for(const r of reviews||[]){
   if(!r?.gameKey)continue;
   const list=byReview.get(r.gameKey)||[];list.push(r);byReview.set(r.gameKey,list);
  }
  const rows=[],rejected={postkickoff:0,badIdentity:0,noOutcome:0,noReview:0};
- for(const p of predictions||[]){
+ for(const p of unique.values()){
+  if(!ids.has(p.predictionId)||p.market&&p.market!=='home-win'||!p.modelVersion||!p.homeTeamId||!p.awayTeamId||String(p.homeTeamId)===String(p.awayTeamId))continue;
   if(!p?.gameKey||!prob(p.baselineProbability)||!p.predictionId)continue;
   const game=games.get(p.gameKey),start=game?.start,k=time(start);
   if(k===null||time(p.predictedAt)===null||time(p.predictedAt)>=k){rejected.postkickoff++;continue}
   const outcome=byOutcome.get(p.predictionId);
-  if(!outcome||time(outcome.verifiedAt)<k){rejected.noOutcome++;continue}
+  if(!outcome||outcome.gameKey&&outcome.gameKey!==p.gameKey||time(outcome.verifiedAt)<k){rejected.noOutcome++;continue}
   const scored={gameKey:p.gameKey,startedAt:start,sport:String(p.gameKey).split(':')[0],
    baseline:p.baselineProbability,result:outcome.result};
   const options=(byReview.get(p.gameKey)||[]).filter(r=>time(r.reviewedAt)!==null&&time(r.reviewedAt)<k).sort((a,b)=>time(b.reviewedAt)-time(a.reviewedAt));
   if(options.length){
    const c=candidate(p,options[0],start);
-   if(c!==null)scored.candidate=c;
+   if(c!==null&&options.every(r=>time(r.reviewedAt)!==time(options[0].reviewedAt)||r.provider===options[0].provider&&candidate(p,r,start)===c)){
+    scored.candidate=c;scored.provider=options[0].provider;scored.model=p.modelVersion;
+    scored.earliestCapture=Math.min(time(p.predictedAt),time(options[0].reviewedAt));scored.settled=time(outcome.verifiedAt);
+   }
    else rejected.badIdentity++;
   }else rejected.noReview++;
   rows.push(scored);
@@ -68,11 +85,20 @@ function evaluate(predictions,outcomes,reviews,gameIndex){
   bySport[sp]={baseline:metrics(all,'baseline'),pairedN:pr.length,
    pairedBaseline:metrics(pr,'baseline'),pairedCandidate:metrics(pr,'candidate')};
  }
- const holdoutStart=Math.floor(paired.length*.7);
- const holdout=paired.slice(holdoutStart);
- const enough=paired.length>=200&&holdout.length>=50;
- return {schemaVersion:1,version:'V3.8.0',generatedAt:new Date().toISOString(),
-  model:'AI scenario-conditioned shadow candidate (no validated player-level features)',
+ // An aggregate of unrelated sports or models can never meet a review gate.
+ const cohorts={};
+ for(const row of paired)(cohorts[[row.sport,row.model,row.provider].join('|')]??=[]).push(row);
+ const holdout=[];
+ for(const [key,group] of Object.entries(cohorts)){
+  const ready=group.length>=200?Math.max(...group.slice(0,150).map(x=>x.settled)):Infinity;
+  const later=group.slice(150).filter(x=>x.earliestCapture>ready).slice(0,50);
+  if(later.length===50)holdout.push(...later);
+  cohorts[key]={pairs:group.length,eligibleHoldout:later.length,reviewSampleReady:later.length===50,
+   baseline:metrics(later,'baseline'),candidate:metrics(later,'candidate'),productionEligible:false};
+ }
+ const enough=holdout.length>=50;
+ return {schemaVersion:1,version:'v5.1',cohorts,generatedAt:new Date().toISOString(),
+  model:'AI scenario vs research home-win baseline. Website picks are scored separately.',
   sample:{totalScoredBaseline:rows.length,pairedWithPregameAI:paired.length,minimumPairedForReview:200,
    chronologicalHoldout:enough?holdout.length:0},
   overall:{baseline:metrics(rows,'baseline'),pairedBaseline:metrics(paired,'baseline'),

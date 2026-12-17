@@ -4,10 +4,11 @@
  const fields=new Set(['market','markets','marketComparison','marketOdds','marketFavorite','marketProbability','marketProbabilities','marketDisagreement','marketValue','marketQuotes','quote','quotes','quoteAudit','eventTicker','seriesTicker','ticker','event_ticker','series_ticker','yes_ask_dollars','yes_bid_dollars','no_ask_dollars','no_bid_dollars','asks','ask','bid','midpoint','priceGap','leagueQuotes','recoverySelection','marketSelection']);
  function sportsOnly(data){
   if(!data||typeof data!=='object')return data;
-  if(Array.isArray(data))return data.filter(v=>!(v?.kind==='upset'||/^kalshi\b/i.test(v?.source))).map(sportsOnly);
+  if(Array.isArray(data))return data.filter(v=>!(v?.kind==='upset'||['market_comparison','market_snapshot','market_disagreement'].some(t=>v?.type===t||v?.category===t||v?.diagnostic?.key===t)||/^kalshi\b/i.test(v?.source))).map(sportsOnly);
   const clean={};
   for(const [key,value] of Object.entries(data)){
    if(key==='__proto__'||key==='constructor'||key==='prototype')continue;
+   if(key==='market'&&typeof value==='string'&&value==='home-win'){clean[key]=value;continue}
    if(key==='market'||key==='quote'){clean[key]=null;continue}
    if(fields.has(key)||/^kalshi/i.test(key))continue;
    if(key==='series'&&Array.isArray(value)){clean[key]=value.filter(x=>typeof x!=='string'||!x.startsWith('KX'));continue}

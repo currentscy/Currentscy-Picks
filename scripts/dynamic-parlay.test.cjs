@@ -49,6 +49,13 @@ test('archive retains dynamic policy, validation matches archived keys not brows
  const candidates=[1,2,3].map(i=>({gameId:'g',playerId:String(i),teamId:i%2?'a':'b',name:'QB '+i,position:'QB',metric:'passYds',threshold:250,direction:'over',hit:10,sample:10,recentHit:5,recentSample:5,date,matchupInputs:{values:Array(10).fill(300),workloads:Array(10).fill(30),opponentAllowed:140,opponentBaseline:140,opponentGames:10,available:true}}));
  const r=P.rank({sport:'nfl',gameId:'g',fixture,candidates,qualityGate:true,pricedOnly:true,dynamicPolicy:true,quoteFor:p=>({ticker:'KX-'+p.playerId,side:'YES',ask:.9,source:'Kalshi public market endpoint',checkedAt:new Date(now-1000).toISOString(),closeTime:date})});
  const b=A.archive('nfl',g,r,now,{personnelVerified:true,quotesAvailable:true,selectionValidation:'independent-selection-v1'});
+ const sports=P.rank({sport:'nfl',gameId:'g',fixture,candidates,qualityGate:true,dynamicPolicy:true});
+ const live=A.archive('nfl',g,sports,now,{sportsOnly:true,modelVersion:'matchup-v5.1-sports',personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1'});
+ assert.ok(V.valid(live,'nfl',g,now));
+ const audit=require('./parlay-audit-v448.cjs').statisticalReport([live],[],now);
+ assert.equal(audit.sports.nfl.boards,1);assert.equal(audit.sports.nfl.marketPending,0);
+ assert.equal(V.valid({...live,personnelVerified:false},'nfl',g,now),false);
+ assert.equal(V.valid({...live,legs:live.legs.map(p=>({...p,quote:ask(1,.8)}))},'nfl',g,now),false);
  assert.equal(b.dynamicParlay.legCount,3);assert.ok(V.valid(b,'nfl',g,now));assert.match(b.modelVersion,/dynamic/);assert.equal(V.valid({...b,dynamicParlay:{...b.dynamicParlay,legCount:10}},'nfl',g,now),false);
 });
 test('league production ignores stale quotes and offline simulations remain isolated',()=>{

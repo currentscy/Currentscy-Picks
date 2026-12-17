@@ -126,8 +126,6 @@ async function captureNextNFLWeek(games,current,now){
   window.CURRENTSCY_NFL_EVIDENCE=await require('./nfl-winner-evidence.cjs').collect(fixtures,next.weekKey);
   await api.buildForecasts('nfl',fixtures);const forecasts=predictionCache.nfl||{};
   audit.teamBoard('nfl',{weekKey:next.weekKey,observedAt:new Date().toISOString(),entries:[]},forecasts,fixtures);
-  const evidence=window.CURRENTSCY_NFL_EVIDENCE||{},markets=Object.fromEntries(fixtures.filter(g=>window.NFLWinnerEvidence.valid(g,evidence[g.id])&&evidence[g.id]?.market).map(g=>[g.id,evidence[g.id].market]));
-  require('./unified-competition-v4535.cjs').captureFour('nfl',fixtures,forecasts,markets);
  }catch(e){console.warn('Next-week NFL research capture:',e.message)}
 }
 // A real nonempty board stays frozen. An empty board is an availability

@@ -4,7 +4,11 @@ const fs=require('node:fs'),path=require('node:path'),{createHash}=require('node
 const T=require('../ai-core/tactical-intelligence.js');
 const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'postgame-diagnosis'),BASE='https://site.api.espn.com/apis/site/v2/sports/';
 const routes={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
-function scan(folder){if(!fs.existsSync(folder))return [];return fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]).filter(Boolean)}
+function scan(folder){
+ // Filter archived comparisons at ingestion, before evidence assembly, AI prompts or learning.
+ return require('../market-access.js').sportsOnly(scanFiles(folder));
+}
+function scanFiles(folder){if(!fs.existsSync(folder))return [];return fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scanFiles(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]).filter(Boolean)}
 function collectJobs(predictions,results,boards,boardResults,now=Date.now()){
  const out=[],seen=new Set(),add=(p,r)=>{if(D.valid(p,r,now)&&!seen.has(p.id)){seen.add(p.id);out.push({p,r})}};
  const by=new Map(results.map(x=>[x.id,x]));

@@ -1,32 +1,66 @@
 {
   "schemaVersion": 1,
-  "version": "V3.8.0",
-  "generatedAt": "2026-12-17T07:04:31.733Z",
-  "model": "AI scenario-conditioned shadow candidate (no validated player-level features)",
+  "version": "v5.1",
+  "cohorts": {
+    "nhl|research-prior20-v1|Gemini": {
+      "pairs": 15,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
+    },
+    "nba|nba-record-home-v1|Gemini": {
+      "pairs": 17,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
+    },
+    "nba|nba-record-home-v1|Groq": {
+      "pairs": 4,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
+    },
+    "nhl|research-prior20-v1|Groq": {
+      "pairs": 5,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
+    }
+  },
+  "generatedAt": "2026-12-17T07:09:58.540Z",
+  "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
-    "totalScoredBaseline": 359,
-    "pairedWithPregameAI": 30,
+    "totalScoredBaseline": 376,
+    "pairedWithPregameAI": 41,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 359,
-      "brier": 0.241144,
-      "logLoss": 0.67478,
-      "accuracy": 0.5515
+      "n": 376,
+      "brier": 0.239475,
+      "logLoss": 0.671249,
+      "accuracy": 0.5585
     },
     "pairedBaseline": {
-      "n": 30,
-      "brier": 0.263257,
-      "logLoss": 0.719847,
-      "accuracy": 0.4
+      "n": 41,
+      "brier": 0.254274,
+      "logLoss": 0.700711,
+      "accuracy": 0.439
     },
     "pairedCandidate": {
-      "n": 30,
-      "brier": 0.263364,
-      "logLoss": 0.720004,
-      "accuracy": 0.4
+      "n": 41,
+      "brier": 0.254679,
+      "logLoss": 0.701263,
+      "accuracy": 0.439
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -34,23 +68,23 @@
   "bySport": {
     "nba": {
       "baseline": {
-        "n": 157,
-        "brier": 0.234165,
-        "logLoss": 0.65994,
-        "accuracy": 0.5796
+        "n": 170,
+        "brier": 0.231832,
+        "logLoss": 0.654985,
+        "accuracy": 0.5882
       },
-      "pairedN": 14,
+      "pairedN": 21,
       "pairedBaseline": {
-        "n": 14,
-        "brier": 0.228663,
-        "logLoss": 0.647867,
-        "accuracy": 0.5714
+        "n": 21,
+        "brier": 0.233549,
+        "logLoss": 0.656994,
+        "accuracy": 0.5238
       },
       "pairedCandidate": {
-        "n": 14,
-        "brier": 0.226912,
-        "logLoss": 0.643702,
-        "accuracy": 0.5714
+        "n": 21,
+        "brier": 0.233324,
+        "logLoss": 0.655737,
+        "accuracy": 0.5238
       }
     },
     "nfl": {
@@ -66,31 +100,31 @@
     },
     "nhl": {
       "baseline": {
-        "n": 188,
-        "brier": 0.248934,
-        "logLoss": 0.691226,
-        "accuracy": 0.516
+        "n": 192,
+        "brier": 0.248041,
+        "logLoss": 0.689362,
+        "accuracy": 0.5208
       },
-      "pairedN": 16,
+      "pairedN": 20,
       "pairedBaseline": {
-        "n": 16,
-        "brier": 0.293528,
-        "logLoss": 0.782829,
-        "accuracy": 0.25
+        "n": 20,
+        "brier": 0.276036,
+        "logLoss": 0.746614,
+        "accuracy": 0.35
       },
       "pairedCandidate": {
-        "n": 16,
-        "brier": 0.295259,
-        "logLoss": 0.786767,
-        "accuracy": 0.25
+        "n": 20,
+        "brier": 0.277102,
+        "logLoss": 0.749066,
+        "accuracy": 0.35
       }
     }
   },
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 0,
-    "noOutcome": 66,
-    "noReview": 329
+    "noOutcome": 49,
+    "noReview": 335
   },
   "liveModelActivated": false,
   "productionEligible": false,
