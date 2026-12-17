@@ -18,7 +18,9 @@ test('valid negative football yardage grades a threshold rather than becoming a 
 test('archive publisher reads actual immutable files and writes a report without a network call',()=>{
  const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),dir=fs.mkdtempSync(path.join(os.tmpdir(),'parlay-audit-'));
  try{for(const [kind,rows] of [['predictions',[b]],['results',[r]],['market-results',m]]){const d=path.join(dir,kind,'nba');fs.mkdirSync(d,{recursive:true});fs.writeFileSync(path.join(d,'g.json'),JSON.stringify(rows))}
- const q=A.publishArchive(dir,now);assert.equal(q.sports.nba.statHits,9);assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'parlay-audit.json'),'utf8')),q);
+ const q=A.publishArchive(dir,now);assert.equal(q.sports.nba.statHits,9);assert.equal(q.contractAccess,'disabled');assert.equal(q.sports.nba.market.settled,0);
+ const html=U.renderParlayAudit(q,'nba');assert.match(html,/Player stat results/);assert.doesNotMatch(html,/Kalshi|contracts pending|ask error/i);
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir,'parlay-audit.json'),'utf8')),q);
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
 });
 

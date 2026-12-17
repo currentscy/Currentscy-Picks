@@ -217,7 +217,7 @@ async function run(){
  const html=root.CurrentscyCalibrationUI.renderParlayAudit(audit,'nba'),all=Object.values(audit.sports||{});
  result.parlayAudit={version:audit.version,sports:audit.sports};
  result.parlayPublication={asset:parlayAsset,status:parlayJS?.status??null,htmlReferencesAsset:page.text.includes('src="./'+parlayAsset+'"'),scriptMatches:parlayJS?.text===expectedParlay};
- result.parlayAuditVerified=audit.version==='parlay-audit-v448'&&all.length===2&&all.every(x=>x.statHits<=x.statLegs&&x.fullTenPerfect<=x.fullTenSettled&&x.fullTenSettled<=x.fullTenBoards&&x.market.hits<=x.market.settled&&x.estimablePairs+x.unresolvedPairs===x.pairs)&&audit.comboProbabilityVerified===false&&html.includes('Full 10-leg boards')&&html.includes('Kalshi individual contracts')&&!!parlayAsset&&page.text.includes(parlayAsset)&&parlayJS?.status===200&&parlayJS.text===expectedParlay;
+ result.parlayAuditVerified=audit.version==='parlay-audit-v448'&&all.length===2&&all.every(x=>x.statHits<=x.statLegs&&x.fullTenPerfect<=x.fullTenSettled&&x.fullTenSettled<=x.fullTenBoards&&(!x.market||x.market.hits<=x.market.settled)&&x.estimablePairs+x.unresolvedPairs===x.pairs)&&audit.comboProbabilityVerified===false&&html.includes('Full 10-leg boards')&&html.includes('Player stat results')&&html.includes('Selection quality')&&!/Kalshi|contracts pending|ask error/i.test(html)&&!!parlayAsset&&page.text.includes(parlayAsset)&&parlayJS?.status===200&&parlayJS.text===expectedParlay;
  }catch(e){result.parlayAuditVerified=false;result.parlayAudit={error:String(e)}}
  try{
  const q=JSON.parse(workloadReport.text),root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};

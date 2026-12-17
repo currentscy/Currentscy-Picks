@@ -44,3 +44,20 @@ test('public board rejects shadow and ineligible forecasts in every sport',()=>{
   assert.deepEqual(P.forBoard(sport,forecasts),{ok});
  }
 });
+test('Pages redaction removes old quotes, preserves scores and leaves the source ledger intact',()=>{
+ const {publish}=require('./pages-sports-only.cjs'),fs=require('node:fs'),path=require('node:path');
+ const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'sports-site-'));
+ try{
+  const site=path.join(tmp,'_site'),dir=path.join(site,'research-ledger');
+  fs.mkdirSync(dir,{recursive:true});
+  const file=path.join(dir,'game.json'),source=path.join(tmp,'original.json');
+  fs.writeFileSync(source,JSON.stringify({points:31,quote:{ask:.5,ticker:'KXTEST-A'},marketComparison:{market:{home:.52}}}));
+  fs.linkSync(source,file);
+  assert.deepEqual(publish(site),{checked:1,cleaned:1});
+  assert.deepEqual(JSON.parse(fs.readFileSync(file)),{points:31,quote:null});
+  assert.match(fs.readFileSync(source,'utf8'),/KXTEST/);
+  assert.throws(()=>publish(tmp),/generated/);
+  fs.writeFileSync(path.join(dir,'winner-markets.json'),'{}');
+  assert.throws(()=>publish(site),/Dedicated market/);
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});

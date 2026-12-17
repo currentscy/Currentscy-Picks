@@ -12,7 +12,7 @@ const review={sport:'soccer-england',gameId:game.id,gameKey:'soccer-england:'+ga
  evidence:{kickoff:game.date,away:{id:'1'},home:{id:'2'},projection:{defensive:{away:0,home:1}}}};
 const forecast={awayScore:1,homeScore:2,comparison:{awayScored:1.3,homeScored:2.0,awayAllowed:1.4,homeAllowed:1.1}};
 test('V4.0.0 end-to-end: stored AI review maps to sport and drives a constrained scenario',()=>{
- const hit=bridge.viewFor({reviews:{reviews:[review]}},game,'soccer');
+ const hit=bridge.viewFor({reviews:{reviews:[review]}},game,'soccer',Date.parse('2099-12-05T19:00:00Z'));
  assert.equal(hit.provider,'Gemini');
  const facts=evidence.fuse({gameKey:review.gameKey,start:game.date},[],{},Date.parse('2099-12-05T19:00:00Z'));
  const result=engine.build({sport:'soccer',game,forecast,review:hit,corroboration:facts});

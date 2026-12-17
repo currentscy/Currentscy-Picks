@@ -9,28 +9,36 @@ const state={loadedAt:0,status:'idle',payload:null,pending:null};
 const MIN=60000;
 const normalize=s=>s==='ncaa-football'?'ncaa':s==='ncaa-basketball'?'ncaab':String(s).startsWith('soccer-')?'soccer':s;
 function strictDate(x){const ms=Date.parse(x);return Number.isFinite(ms)?ms:null}
-function validReview(review,game,sport){
+function validReview(review,game,sport,now=Date.now()){
  if(!review||review.status!=='reviewed'||!review.analysis||
   !['Gemini','Groq'].includes(review.provider)||normalize(review.sport)!==sport||
   String(review.gameId)!==String(game?.id))return false;
  const source=review.evidence;
  const date=strictDate(source?.kickoff),actual=strictDate(game.date);
- if(date===null||actual===null||Math.abs(date-actual)>15*MIN)return false;
+ if(date===null||date!==actual||review.kickoff&&strictDate(review.kickoff)!==date||
+    review.gameKey!==review.sport+':'+review.gameId||source.gameKey&&source.gameKey!==review.gameKey||
+    source.gameId!=null&&String(source.gameId)!==String(game.id)||source.sport&&source.sport!==review.sport||
+    source.marketComparison||source.market||source.quote)return false;
  const away=game.competitors?.find(x=>x.homeAway==='away');
  const home=game.competitors?.find(x=>x.homeAway==='home');
- if(String(source.away?.id)!==String(away?.team?.id)||
+ if(!away?.team?.id||!home?.team?.id||String(away.team.id)===String(home.team.id)||
+  String(source.away?.id)!==String(away?.team?.id)||
   String(source.home?.id)!==String(home?.team?.id))return false;
  // Never allow a late AI review to impersonate a pregame report.
  const saved=strictDate(review.reviewedAt);
- if(saved===null||saved>=date||saved<date-5*86400000)return false;
+ if(saved===null||saved>now||saved>=date||saved<date-5*86400000)return false;
  if(review.analysis?.scenario&&!['baseline','defensive','uncertain'].includes(review.analysis.scenario))return false;
  return ['who','what','where','when','why','risks','missing']
   .every(k=>typeof review.analysis[k]==='string'&&review.analysis[k].trim().length>0);
 }
-function viewFor(snapshot,game,sport){
+function viewFor(snapshot,game,sport,now=Date.now()){
  if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!game)return null;
- const reviews=(snapshot?.reviews?.reviews||[]).filter(x=>validReview(x,game,sport));
- return reviews.sort((a,b)=>Date.parse(b.reviewedAt)-Date.parse(a.reviewedAt))[0]||null;
+ const reviews=(snapshot?.reviews?.reviews||[]).filter(x=>validReview(x,game,sport,now));
+ const latest=reviews.sort((a,b)=>Date.parse(b.reviewedAt)-Date.parse(a.reviewedAt))[0];
+ if(!latest)return null;
+ const conflict=reviews.some(x=>Date.parse(x.reviewedAt)===Date.parse(latest.reviewedAt)&&
+  (x.provider!==latest.provider||JSON.stringify(x.analysis)!==JSON.stringify(latest.analysis)));
+ return conflict?null:latest;
 }
 function evidenceStatus(snapshot,game,sport){
  const review=viewFor(snapshot,game,sport),quality=snapshot?.quality||{};

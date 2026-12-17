@@ -42,12 +42,19 @@ test('research metadata does not falsely claim independent verification or verif
 });
 test('league- and NCAA-mapped reviews are valid for their correct sport and game only',()=>{
  const ncaagame={...game};
- assert.equal(bridge.validReview({...review,sport:'ncaa-football'},ncaagame,'ncaa'),true);
- assert.equal(bridge.validReview({...review,sport:'ncaa-basketball'},ncaagame,'ncaab'),true);
- assert.equal(bridge.validReview({...review,sport:'soccer-england'},ncaagame,'soccer'),true);
- assert.equal(bridge.validReview({...review,sport:'soccer-england'},ncaagame,'nba'),false);
+ assert.equal(bridge.validReview({...review,sport:'ncaa-football',gameKey:'ncaa-football:'+game.id},ncaagame,'ncaa'),true);
+ assert.equal(bridge.validReview({...review,sport:'ncaa-basketball',gameKey:'ncaa-basketball:'+game.id},ncaagame,'ncaab'),true);
+ assert.equal(bridge.validReview({...review,sport:'soccer-england',gameKey:'soccer-england:'+game.id},ncaagame,'soccer'),true);
+ assert.equal(bridge.validReview({...review,sport:'soccer-england',gameKey:'soccer-england:'+game.id},ncaagame,'nba'),false);
 });
 test('no match shows no AI claim, not a placeholder fabricated review',()=>{
  assert.equal(bridge.evidenceStatus({reviews:{reviews:[]}},game,'nfl').review,null);
  assert.equal(bridge.viewFor({},game,'nfl'),null);
+});
+
+test('v5.1 rejects a reschedule, conflicting review, market evidence or future record',()=>{
+ assert.equal(bridge.validReview(review,{...game,date:'2026-12-06T19:01Z'},'nfl'),false);
+ assert.equal(bridge.validReview(review,game,'nfl',Date.parse('2026-12-05T18:00Z')),false);
+ assert.equal(bridge.validReview({...review,evidence:{...review.evidence,market:{ask:.84}}},game,'nfl'),false);
+ assert.equal(bridge.viewFor({reviews:{reviews:[review,{...review,provider:'Groq'}]}},game,'nfl'),null);
 });

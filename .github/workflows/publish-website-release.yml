@@ -10,6 +10,9 @@ on:
       - 'matchup-parlays.js'
       - 'matchup-board.js'
       - 'scripts/phase5-live-site-check.cjs'
+      - 'scripts/pages-sports-only.cjs'
+      - 'market-access.js'
+      - '_config.yml'
       - 'workload-standard-ui.js'
       - 'game-card.js'
       - 'upset-ui.js'
@@ -45,6 +48,8 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Suppress unapproved exchange data in the Pages artifact
+        run: node scripts/pages-sports-only.cjs _site
       - name: Confirm NHL and tennis corrections are included
         run: |
           test -f _site/game-card.js
