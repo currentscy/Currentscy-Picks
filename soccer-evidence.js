@@ -25,7 +25,39 @@ const teamAliases={
  'uefa.wchampions':{'21127':'Koege','20830':'Benfica Lisbon','131635':'Inter Milano',
   '131643':'Austria Wien','19256':'Lyon','21124':'Hacken Gothenburg','131423':'Leuven','20835':'Servette Chenois'}
 };
-function aliases(t,league){const n=[teamAliases[league]?.[t?.id],t?.displayName,t?.shortDisplayName,t?.name,t?.abbreviation];const a=norm(t?.displayName);if(a==='manchestercity')n.push('Man City','MCI');if(a==='manchesterunited')n.push('Man United','MUN');if(a==='nottinghamforest')n.push('Nottingham Forest','NFO');if(a==='brightonhovealbion')n.push('Brighton');if(a==='tottenhamhotspur')n.push('Tottenham','Spurs');if(a==='wolverhamptonwanderers')n.push('Wolves');return new Set(n.map(norm).filter(Boolean))}
+// An exchange shorthand is usable only with its competition, ESPN team
+// ID and specific contract suffix. Never infer an opponent from a city.
+const contractNames={
+ 'aus.1':{'5322':['Perth','PER']},
+ 'bel.1':{'17544':['Royal Antwerp','RAFC'],'5579':['Leuven','OHL']},
+ 'eng.2':{'383':['West Bromwich','WBA']},
+ 'eng.3':{'351':['Cambridge','CAM']},
+ 'eng.5':{'13884':['Fylde','FYL'],'310':['Southend','SOU']},
+ 'eng.4':{'396':['Crewe','CRE'],'4703':['Salford','SAL']},
+ 'eng.league_cup':{'3891':['Fleetwood','FLE']},
+ 'esp.copa_del_rey':{'93':['Bilbao','ATH'],'22439':['Avila','REA']},
+ 'fra.coupe_de_france':{
+  '7733':['Bayonnais','BAY'],'134120':['USOE','OBEA955'],'180':['Strasbourg Alsace','RCS'],
+  '134148':['Std. Bordelais','SBO'],'14439':['CA Pontarlier','CAP']},
+ 'ger.2':{'269':['Nuremberg','FCN'],'7013':['Osnabruck','OSN'],'123':['Cottbus','COT'],'7884':['Kiel','HOK']},
+ 'ind.1':{'18002':['Mumbai','MUM'],'20774':['Mohun Bagan','MOH']},
+ 'ita.1':{'110':['Inter','INT']},
+ 'ksa.1':{'131746':['Diriyah Club','DIR']},
+ 'ned.2':{
+  '3775':['Helmond','HEL'],'18748':['Jong AZ Alkmaar','AZ'],'9983':['Jong Eindhoven','PSV'],
+  '3730':['Maastricht','MAA'],'3728':['Oss','OSS'],'141':['Breda','BRE'],'149':['Roda','ROD'],
+  '155':['Waalwijk','WAA'],'10597':['Jong Ajax Amsterdam','AJA']},
+ 'ned.cup':{'7049':['Excelsior','EXC'],'147':['Nijmegen','NIJ']},
+ 'por.taca.portugal':{'2724':['Leiria','LEI'],'1929':['SL Benfica','BEN']},
+ 'tur.1':{'132335':['Amed','AMS'],'789':['Goztepe Izmir','GOZ']},
+ 'uefa.europa.conf':{
+  '20710':['Banja Luka','BBL'],'21943':['Egnatia Rrogozhine','EGR'],'936':['St. Truidense','STT'],
+  '489':['Hajduk','HAJ'],'3101':['Nordsjaelland','NJA'],'8169':['Kuopion Palloseura','KUPS'],
+  '152':['Enschede','TWE'],'2528':['Kairat','ALM'],'20703':['IC Escaldes','ESC'],'7853':['Aarhus','AGF'],
+  '20025':['Iberia','IBE'],'3611':['Gent','KAA'],'620':['Brann','SKB'],'20028':['Kauno','KAZ'],
+  '2290':['Crvena Zvezda','CZV'],'8089':['Uni Craiova','CSU'],'909':['Copenhagen','FCC']}
+};
+function aliases(t,league){const n=[contractNames[league]?.[t?.id]?.[0],teamAliases[league]?.[t?.id],t?.displayName,t?.shortDisplayName,t?.name,t?.abbreviation];const a=norm(t?.displayName);if(a==='manchestercity')n.push('Man City','MCI');if(a==='manchesterunited')n.push('Man United','MUN');if(a==='nottinghamforest')n.push('Nottingham Forest','NFO');if(a==='brightonhovealbion')n.push('Brighton');if(a==='tottenhamhotspur')n.push('Tottenham','Spurs');if(a==='wolverhamptonwanderers')n.push('Wolves');return new Set(n.map(norm).filter(Boolean))}
 function matchSide(x,s,league){const n=norm(x),a=aliases(s.away,league).has(n),h=aliases(s.home,league).has(n);return a===h?null:a?'away':'home'}
 function token(date){const d=new Date(date);return String(d.getUTCFullYear()).slice(-2)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getUTCMonth()]+String(d.getUTCDate()).padStart(2,'0')}
 function price(x){if(x===null||x===undefined||x==='')return null;const n=Number(x);return finite(n)&&n>=0&&n<=1?n:null}
@@ -46,6 +78,8 @@ function marketFor(g,league,events,observedAt){
   const out={},tickers=new Set();let valid=true;
   for(const q of markets){
    const label=String(q.yes_sub_title||q.subtitle||'').replace(/^reg(?:ulation)? time:\s*/i,''),side=/^(tie|draw)$/i.test(String(label).trim())?'draw':matchSide(label,s,league);
+   const binding=side&&side!=='draw'&&contractNames[league]?.[s[side].id];
+   if(binding&&norm(label)===norm(binding[0])&&q.ticker!==e.event_ticker+'-'+binding[1]){valid=false;break}
    // The city of Eindhoven also has a separate club. Verify the team suffix.
    if(league==='ned.cup'&&side&&side!=='draw'){
     const suffix={'140':'AZA','148':'PSV'}[s[side].id];

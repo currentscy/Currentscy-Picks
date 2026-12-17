@@ -51,12 +51,45 @@ function dueFixtures(games,captures,now,limit){
  return games.filter(g=>ts(g.kickoff)>now&&(!last.has(key(g))||now-last.get(key(g))>=2*3600000))
   .sort((a,b)=>Number(last.has(key(a)))-Number(last.has(key(b)))||ts(a.kickoff)-ts(b.kickoff)).slice(0,limit);
 }
+// ESPN can reject multi-day scoreboards even when each daily feed is
+// healthy. Read each Pacific date once and verify each game at its summary.
+async function teamSchedule(scope,start,request){
+ if(!T.route(scope)||W.profile(scope)?.starterCount==null)return [];
+ const group=scope==='ncaa'?'&groups=80':scope==='ncaab'?'&groups=50':'';
+ const dates=new Set([0,1,2].map(n=>A.dateKey(start+n*DAY)));
+ const rows=new Map(),conflicts=new Set();
+ for(const day of dates){
+  const board=await request(T.BASE+T.route(scope)+'/scoreboard?dates='+day+'&limit=500'+group);
+  if(!Array.isArray(board?.events)||board.events.length>=500)continue;
+  if(scope.startsWith('soccer:')&&!board.leagues?.some(l=>l.slug===scope.slice(7)))continue;
+  for(const e of board.events){
+   const c=e?.competitions?.[0],kick=c?.date||e?.date,status=c?.status?.type;
+   if(!/^\d+$/.test(e?.id)||status?.state!=='pre'||status.completed===true||
+      /postpon|cancel|suspend|abandon/i.test([status.name,status.description,status.detail].join(' '))||
+      !(ts(kick)>start&&ts(kick)<=start+2*DAY)||!Array.isArray(c.competitors))continue;
+   const gameId=String(e.id),sides=c.competitors.map(t=>({id:String(t?.team?.id||''),side:t?.homeAway,name:t?.team?.displayName||''}));
+   const g={scope,gameId,eventId:gameId,kickoff:kick,sides};
+   if(!T.sides(g))continue;
+   const old=rows.get(gameId);
+   if(old&&(ts(old.kickoff)!==ts(kick)||!sides.every(t=>old.sides.some(y=>y.id===t.id&&y.side===t.side))))conflicts.add(gameId);
+   rows.set(gameId,g);
+  }
+ }
+ return [...rows.values()].filter(g=>!conflicts.has(g.gameId));
+}
 async function main(){const start=Date.now(),pred=scan(path.join(A.root,'predictions')),events=read('unified-events.json',{}).events||[],items=Q.candidates(pred,events,start,F.scheduled(read,start)),health={requests:0,success:0,failed:0,captured:0,graded:0,history:0};const cached=new Map(),get=g=>request(T.BASE+T.route(g.scope)+'/summary?event='+encodeURIComponent(g.eventId||g.gameId)),request=async url=>{if(cached.has(url))return cached.get(url);if(health.requests>=150||Date.now()-start>5*60000)return null;health.requests++;const p=(async()=>{try{const x=await fetch(url,{signal:AbortSignal.timeout(9000)});if(!x.ok)throw Error('HTTP '+x.status);const j=await x.json();health.success++;return j}catch{health.failed++;return null}})();cached.set(url,p);return p};
  // Keep prior competitions eligible for grading after they leave the schedule.
  const tracked=scan(path.join(dir,'captures'));
  const fixtures=Object.fromEntries(F.activeScopes([...items,...tracked]).map(s=>[s,items.filter(x=>x.g.scope===s).map(x=>x.g).sort((a,b)=>ts(a.kickoff)-ts(b.kickoff))]));
  // Discover actual upcoming fixtures from existing schedule, even if no prediction was captured.
- await Promise.all(T.scopes.filter(s=>W.profile(s).starterCount!==null).map(async scope=>{try{const day=new Date(start).toISOString().slice(0,10).replace(/-/g,''),next=new Date(start+DAY).toISOString().slice(0,10).replace(/-/g,''),url=T.BASE+T.route(scope)+'/scoreboard?dates='+day+'-'+next+'&limit=100'+(scope==='ncaa'?'&groups=80':scope==='ncaab'?'&groups=50':'');const r=await fetch(url,{signal:AbortSignal.timeout(9000)});if(!r.ok)return;const j=await r.json();for(const e of j.events||[]){const c=e.competitions?.[0],kick=c?.date||e.date;if(c?.status?.type?.state!=='pre'||ts(kick)<=start||ts(kick)>start+2*DAY)continue;const g={scope,gameId:String(e.id),eventId:String(e.id),kickoff:kick,sides:(c.competitors||[]).map(x=>({id:String(x.team?.id||''),side:x.homeAway,name:x.team?.displayName||''}))};if(T.sides(g)&&!fixtures[scope].some(x=>x.gameId===g.gameId))fixtures[scope].push(g)}}catch{}}));
+ const registry=read('soccer-registry/latest.json',null);
+ const covered=new Set(require('../soccer-competition-registry.js').validSnapshot(registry,start)?
+  registry.competitions.filter(c=>['14-day','visibility-window'].includes(c.coverage)).map(c=>'soccer:'+c.id):[]);
+ await Promise.all(T.scopes.filter(s=>W.profile(s).starterCount!==null&&!covered.has(s)).map(async scope=>{
+  const fresh=await teamSchedule(scope,start,request);
+  const ids=new Set(fresh.map(g=>g.gameId));
+  fixtures[scope]=[...fresh,...fixtures[scope].filter(g=>!ids.has(g.gameId))];
+ }));
  const order=Object.keys(fixtures).sort((a,b)=>scopePriority(a)-scopePriority(b)||next(a)-next(b));
  function scopePriority(s){
   if(W.profile(s).starterCount===null)return 0;
@@ -90,4 +123,4 @@ async function main(){const start=Date.now(),pred=scan(path.join(A.root,'predict
  }}
  const now=Date.now(),v=report(scan(path.join(dir,'captures')),scan(path.join(dir,'results')),scan(path.join(dir,'history')),read('calibration/report.json',{}),read('stabilization/release-readiness.json',{}),read('tactical-intelligence/report.json',{}),read('workload-standard/report.json',null),now,health);A.write(path.join(dir,'report.json'),v);console.log(JSON.stringify({health,groups:Object.fromEntries(Object.entries(v.groups).map(([k,x])=>[k,{fixtures:x.fixtures,workload:x.workloadFixtures,history:x.historyRecords,policy:x.policy.state,independentTests:x.independentTests}]))}));
 }
-if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});module.exports={dueFixtures,capture,cohort,measure,gate,report,matchupSupplement,collegeSupplement};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});module.exports={teamSchedule,dueFixtures,capture,cohort,measure,gate,report,matchupSupplement,collegeSupplement};

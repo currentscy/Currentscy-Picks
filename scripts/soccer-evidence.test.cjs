@@ -40,3 +40,18 @@ test('market catalog discards incomplete pages and conflicting duplicate events'
  const conflict=await marketEvents('eng.1',async()=>({events:[e,{...e,title:'Wrong teams'}],cursor:''}));assert.equal(conflict.conflicts,1);assert.equal(conflict.events.length,0);
  const full=await marketEvents('eng.1',async()=>({events:[e,e],cursor:''}));assert.equal(full.complete,1);assert.equal(full.events.length,1);assert.ok(full.events[0].quoteObservedAt);
 });
+
+test('soccer exchange shorthands require the correct league, both clubs, date and ticker suffix',()=>{
+ const registry={schemaVersion:1,observedAt:new Date().toISOString(),competitions:[{id:'ned.2',label:'Eerste Divisie',series:['KXEERSTEDIVGAME'],games:[]}]};
+ E.applyRegistry(registry);
+ const game={...g,competitors:[{homeAway:'home',team:{id:'9983',displayName:'Jong PSV'}},{homeAway:'away',team:{id:'3732',displayName:'FC Eindhoven'}}]};
+ const series_ticker='KXEERSTEDIVGAME',event_ticker=series_ticker+'-26DEC05PSVEIN';
+ const ev={series_ticker,event_ticker,title:'Jong Eindhoven vs FC Eindhoven',markets:event().markets.map((q,i)=>({...q,event_ticker,ticker:event_ticker+'-'+['PSV','EIN','TIE'][i],yes_sub_title:['Jong Eindhoven','FC Eindhoven','Tie'][i]}))};
+ const match=()=>E.marketFor(game,'ned.2',[ev],at);
+ assert.equal(match().quotes.home.ticker,event_ticker+'-PSV');
+ assert.equal(E.marketFor(game,'ned.cup',[ev],at),null);
+ assert.equal(E.marketFor({...game,date:'2026-12-06T20:00Z'},'ned.2',[ev],at),null);
+ game.competitors[0].team.id='148';assert.equal(match(),null);game.competitors[0].team.id='9983';
+ ev.markets[0].ticker=event_ticker+'-OTHER';assert.equal(match(),null);
+ ev.markets[0].ticker=event_ticker+'-PSV';ev.markets[2].rules_primary='Including extra time';assert.equal(match(),null);
+});

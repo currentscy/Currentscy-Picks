@@ -31,17 +31,32 @@ function fixtures(data,c,start,now){
 // Keep collection bounded. If the 14-day scoreboard request is rejected,
 // capped, or lacks league metadata, use the dates in the league's display
 // window. Retry a transient daily transport failure once on the alternate host.
-async function collectSchedule(c,start,now,fetchJSON=json){
+async function collectSchedule(c,start,now,fetchJSON=json,prior=null){
  const date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  const url=(dates,host=E)=>host+'/'+c.id+'/scoreboard?dates='+dates+'&limit=500';
  const alternate=E.replace('site.api.espn.com','site.web.api.espn.com');
- try{
-  const data=await fetchJSON(url(date(0)+'-'+date(14)));
-  return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[]};
- }catch(error){
-  // The website already uses this alternate ESPN host. Do not weaken
-  // competition identity checks to recover a failed transport.
-  if(fetchJSON===json){try{const data=await fetchJSON(url(date(0)+'-'+date(14),alternate));return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[],transport:'alternate-espn'}}catch(_){}}
+ // A valid daily schedule plus a recent HTTP 400 on this exact league
+ // means repeating the unsupported date range is unnecessary. Keep the
+ // original attempt time so discovery tries the long window again tomorrow.
+ const lastRange=Date.parse(prior?.rangeAttemptedAt);
+ const skipRange=prior?.id===c.id&&prior.coverage==='visibility-window'&&prior.rangeError==='HTTP 400'&&
+  lastRange<=now&&now-lastRange<86400000;
+ const rangeAttemptedAt=new Date(skipRange?lastRange:now).toISOString();
+ let rangeError=skipRange?prior.rangeError:null;
+ if(!skipRange){
+  try{
+   const data=await fetchJSON(url(date(0)+'-'+date(14)));
+   return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[]};
+  }catch(error){
+   rangeError=String(error.message).slice(0,160);
+   if(fetchJSON===json){
+    try{
+     const data=await fetchJSON(url(date(0)+'-'+date(14),alternate));
+     return {games:fixtures(data,c,start,now),coverage:'14-day',failedDates:[],transport:'alternate-espn'};
+    }catch(_){}
+   }
+  }
+ }
   const by=new Map(),failedDates=[],failures=[],days=R.visibilityDays(c.id);
   // Start from today's Pacific calendar date, and include each UTC date
   // intersecting the exact rolling visibility horizon (including today's finals).
@@ -60,9 +75,8 @@ async function collectSchedule(c,start,now,fetchJSON=json){
     for(const e of fixtures(data,c,start,now))if(Date.parse(e.date)<=now+days*86400000)by.set(e.id,e);
    }catch(e){failedDates.push(d);failures.push(String(e.message).slice(0,160))}
   }));
-  if(failedDates.length===offsets.length)throw Error('range: '+String(error.message).slice(0,160)+'; daily: '+failures.join('; '));
-  return {games:[...by.values()],coverage:failedDates.length?'partial-window':'visibility-window',windowDays:days,failedDates,rangeError:String(error.message).slice(0,160)};
- }
+  if(failedDates.length===offsets.length)throw Error('range: '+rangeError+'; daily: '+failures.join('; '));
+  return {games:[...by.values()],coverage:failedDates.length?'partial-window':'visibility-window',windowDays:days,failedDates,rangeError,rangeAttemptedAt};
 }
 // Shared, rolling international workload snapshot. One collection for
 // all league publishers; no raw summaries or player biographies stored.
@@ -149,9 +163,10 @@ async function main(){
   if(R.validSnapshot(prior,now))extra=additionalLeagues.filter(([id])=>prior.competitions.some(c=>c.id===id)).map(([id,label,...aliases])=>({id,label,aliases}));
  }
  const catalog=catalogCrosswalk(series,extra,prior,now),{mapped,unmapped}=catalog,competitions=[],failed=[];extra=catalog.extra;
+ const previous=new Map((R.validSnapshot(prior,now)?prior.competitions:[]).map(c=>[c.id,{...c,rangeAttemptedAt:c.rangeAttemptedAt??prior.observedAt}]));
  const candidates=R.candidatePool(extra).filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
-  try{const schedule=await collectSchedule(c,start,now);competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
+  try{const schedule=await collectSchedule(c,start,now,json,previous.get(c.id));competitions.push({id:c.id,label:c.label,series:[...new Set(mapped[c.id]||[])],...schedule});if(schedule.coverage!=='14-day')console.warn('Limited schedule '+c.id+': '+schedule.coverage+' '+schedule.rangeError)}
   catch(e){failed.push({id:c.id,label:c.label,reason:e.message})}
  }));
  if(!competitions.length){console.error(JSON.stringify({stage:'schedule-verification',catalogSeries:catalog.seriesCount,mappedLeagues:Object.keys(mapped).length,failed,unmapped:unmapped.slice(0,30)}));throw Error('No verified competition schedules; preserve previous snapshot')}
@@ -159,6 +174,8 @@ async function main(){
  const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidatePool(extra).length,providerCatalogStatus,providerLeagueCount,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidatePool(extra).filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
+ // Keep discovery independent of exchange availability.
+ try{await require('./winner-markets.cjs').refreshSchedule(snapshot)}catch(e){console.warn('Winner snapshot unchanged: '+e.message)}
  try{await collectDuty(now)}catch(e){console.warn('International workload snapshot unavailable: '+e.message)}
  // Keep existing nine daily publishers while adding only verified leagues with fixtures today.
  const scopes=['nfl','nba','ncaab','nhl','mlb','ufc',...[...new Set([...R.legacy,...today])].map(x=>'soccer:'+x)];

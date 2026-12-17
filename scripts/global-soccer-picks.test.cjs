@@ -104,3 +104,16 @@ test('core soccer index requires a complete page and exact provider identities',
   assert.equal(Discovery.leagueIdentity({slug:id,name:label},Registry.candidates.find(c=>c.id===id)),true);
  }
 });
+
+test('repeat refresh skips only a proven unsupported range and still reloads each visible date',async()=>{
+ const c=Registry.candidates.find(x=>x.id==='eng.4'),start=Weekly.pacificDate(now),calls=[];
+ const get=async url=>{calls.push(url);return {leagues:[{slug:c.id,name:c.label}],events:[]}};
+ const rangeAttemptedAt=new Date(now-1800000).toISOString(),prior={id:c.id,coverage:'visibility-window',rangeError:'HTTP 400',rangeAttemptedAt};
+ const result=await Discovery.collectSchedule(c,start,now,get,prior);
+ assert.equal(result.rangeAttemptedAt,rangeAttemptedAt);assert.equal(calls.length,3);
+ assert.ok(calls.every(url=>/dates=\d{8}&/.test(url)));
+ for(const override of [{id:'eng.2'},{rangeError:'HTTP 503'},{rangeAttemptedAt:new Date(now-86400000).toISOString()},{coverage:'partial-window'}]){
+  const retry=await Discovery.collectSchedule(c,start,now,get,{...prior,...override});
+  assert.equal(retry.coverage,'14-day');
+ }
+});

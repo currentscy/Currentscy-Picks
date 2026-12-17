@@ -54,6 +54,17 @@ async function collectSeries(series,fetcher=fetch,clock=Date.now){
  }
  throw Error('Incomplete series');
 }
+// A new schedule can expose series absent from the preceding feedback run.
+// Reuse a complete recent observation without changing its collection time.
+function needsRefresh(snapshot,registry,now){
+ const at=Date.parse(snapshot?.generatedAt);
+ if(!Number.isFinite(at)||at>now||now-at>=15*60000||!Array.isArray(snapshot.failed)||snapshot.failed.length)return true;
+ const ids=seriesList(registry,now);
+ return !require('../market-favorite.js').snapshotCatalogs(snapshot,ids,now);
+}
+async function refreshSchedule(registry){
+ if(needsRefresh(read(file),registry,Date.now()))await run();
+}
 async function run(){
  const now=Date.now(),list=seriesList(read(path.join(root,'soccer-registry/latest.json')),now);
  const series={},failed=[];
@@ -77,4 +88,4 @@ async function run(){
  fs.writeFileSync(file,JSON.stringify({schemaVersion:1,generatedAt:new Date().toISOString(),failed:failed.sort(),series:ordered})+'\n');
 }
 if(require.main===module)run().catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={seriesList,collectSeries,compact,run};
+module.exports={needsRefresh,refreshSchedule,seriesList,collectSeries,compact,run};

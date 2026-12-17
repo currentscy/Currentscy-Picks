@@ -46,6 +46,31 @@ function marketCoverage(snapshot,registry,now){
    status:!series.length?'no-scheduled-series':invalid.length?'incomplete':events?'priced-events':'no-open-events'}];
  }));
 }
+// A healthy catalog does not imply an individual matchup has a price.
+// Exercise the actual archived game-card matcher on the 48-hour slate.
+function soccerFixturePrices(snapshot,registry,now){
+ const U=require('../upset-picks.js'),S=require('../soccer-evidence.js'),M=require('../market-favorite.js');
+ const Registry=require('../soccer-competition-registry.js');
+ if(!Registry.validSnapshot(registry,now))return {status:'schedule-unavailable',checked:null,matched:null};
+ const scheduled=require('./verified-fixtures.cjs').soccerGames(registry,now);
+ const ids=new Set(scheduled.map(x=>x.scope+'|'+x.gameId));
+ const unmatched=[];
+ let checked=0;
+ for(const c of registry.competitions){
+  const games=c.games.map(e=>e.game);
+  const catalogs=M.snapshotCatalogs(snapshot,S.SERIES[c.id],now);
+  const events=catalogs?.flatMap(x=>x.events)||[],at=catalogs?.length?new Date(Math.max(...catalogs.map(x=>x.finishedAt))).toISOString():null;
+  for(const g of games){
+   if(!ids.delete('soccer:'+c.id+'|'+g.id))continue;
+   checked++;
+   const market=at&&U.uniqueDailyFixture(g,games)&&S.marketFor(g,c.id,events,at);
+   const source=market?events.filter(e=>e.event_ticker===market.eventTicker):[];
+   const exact=source.length===1?S.marketFor(g,c.id,source,source[0].quoteObservedAt):null;
+   if(!M.fromQuotes(g,null,'soccer',exact,now,true))unmatched.push({league:c.id,gameId:String(g.id)});
+  }
+ }
+ return {status:!checked?'no-upcoming':unmatched.length?'incomplete':'matched',checked,matched:checked-unmatched.length,unmatched};
+}
 function build(root=ROOT,now=Date.now(),storageFn=storage){
  const read=p=>A.read(path.join(root,'research-ledger',p),null),day=A.dateKey(now),monday=require('../weekly-picks.js').mondayKey(now);
  const picks=read('pick-audit/report.json'),tactical=read('tactical-intelligence/report.json'),workload=read('workload-standard/report.json'),provider=read('provider-verification/report.json'),registry=read('soccer-registry/latest.json');
@@ -69,6 +94,7 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
   failed:quotes?.failed||[],events:Object.values(series).reduce((n,s)=>n+(s?.events?.length||0),0)};
  const coverage=marketCoverage(quotes,registry,now);
  for(const sport of SPORTS)sports[sport].winnerMarkets=coverage[sport];
+ coverage.soccer.upcoming48h=soccerFixturePrices(quotes,registry,now);
  const providerStatus=Object.fromEntries(Object.entries(provider?.providers||{}).map(([k,v])=>[k,{state:v.state??null,http:v.httpStatus??null,observedAt:v.observedAt??null}]));
  const soccer={displayWindows:registry?.competitions?.filter(c=>c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=require('../soccer-competition-registry.js').visibilityDays(c.id)).length??0,status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,providerLeagueCount:registry?.providerLeagueCount??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
  const sources=Object.fromEntries(Object.entries({picks,tactical,workload,provider}).map(([k,v])=>[k,{observedAt:v?.generatedAt??null,status:freshness(v?.generatedAt,now)}]));
@@ -85,6 +111,7 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
  if(leagues.some(l=>l.winners.status==='insufficient-evidence'))blockers.push('soccer: missing forecast evidence for one or more competitions');
  if(leagues.some(l=>[l.winners,l.upsets].some(b=>['missing','invalid-or-stale'].includes(b.status))))blockers.push('soccer: current league board missing');
  if(Object.values(sources).some(s=>s.status!=='current'))blockers.push('source evidence stale or missing');
+ if(coverage.soccer.upcoming48h.status==='incomplete')blockers.push('soccer: at least one upcoming match lacks a verified saved Kalshi price');
  if(!snapshot.series||snapshot.failed.length)blockers.push('Kalshi: scheduled winner catalogs missing, stale or incomplete');
  if(providerStatus['kalshi-direct']?.state!=='verified-payload')blockers.push('Kalshi: archived direct provider check not verified');
  if(providerStatus.worker?.state!=='verified-payload')blockers.push('Worker: archived gateway check not verified');
@@ -100,4 +127,4 @@ function main(){
  console.log(JSON.stringify({day:report.day,coverageComplete:report.coverageComplete,sports:Object.keys(report.sports),soccer:report.soccer,storage:report.storage,blockers:report.blockers},null,2));
 }
 if(require.main===module)main();
-module.exports={SPORTS,marketCoverage,counts,freshness,board,storage,build};
+module.exports={SPORTS,marketCoverage,soccerFixturePrices,counts,freshness,board,storage,build};

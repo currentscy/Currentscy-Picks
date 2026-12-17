@@ -48,3 +48,17 @@ test('all sports distinguish an empty exchange slate from missing, malformed or 
  assert.equal(P.marketCoverage(snapshot,null,now+7*3600000).nba.status,'incomplete');
  q.yes_bid_dollars=.63;assert.deepEqual(P.marketCoverage(snapshot,null,now).nba.invalid,[id]);
 });
+
+test('a healthy series is counted separately from an exact pregame card match',()=>{
+ const ticker='KXEPLGAME-26DEC15AB',date=new Date(now+3600000).toISOString(),league='eng.1';
+ const mk=(homeAway,id,displayName)=>({homeAway,team:{id,displayName}});
+ const game={id:'72',date,statusState:'pre',competitors:[mk('away','1','West'),mk('home','2','East')]};
+ const registry={schemaVersion:1,observedAt:at,competitions:[{id:league,label:'Premier League',series:['KXEPLGAME'],games:[{id:game.id,date,game,league}]}]};
+ const event={event_ticker:ticker,title:'West vs East',quoteObservedAt:at,markets:['West','East','Tie'].map((label,i)=>({ticker:ticker+'-'+i,yes_sub_title:label,yes_bid_dollars:.32,yes_ask_dollars:.34}))};
+ const q={schemaVersion:1,generatedAt:at,series:{KXEPLGAME:{observedAt:at,events:[event]}}};
+ assert.equal(P.soccerFixturePrices(q,registry,now).matched,1);
+ event.title='West vs Other';
+ const missing=P.soccerFixturePrices(q,registry,now);
+ assert.equal(missing.matched,0);assert.deepEqual(missing.unmatched,[{league,gameId:'72'}]);
+ assert.equal(P.soccerFixturePrices(q,null,now).matched,null);
+});

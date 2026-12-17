@@ -9,7 +9,7 @@ function sides(g){const c=g?.competitors||[],a=c.find(x=>x.homeAway==='away'),h=
 function day(x){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(x)).filter(x=>['year','month','day'].includes(x.type)).sort((a,b)=>['year','month','day'].indexOf(a.type)-['year','month','day'].indexOf(b.type)).map(x=>x.value).join('')}
 function dateToken(x){const d=new Date(x);return String(d.getUTCFullYear()).slice(2)+['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][d.getUTCMonth()]+String(d.getUTCDate()).padStart(2,'0')}
 const cityLabels={nba:{'LA Clippers':'Los Angeles C','Los Angeles Clippers':'Los Angeles C','Los Angeles Lakers':'Los Angeles L'},nhl:{'New York Islanders':'New York I','New York Rangers':'New York R'}};
-const collegeLabels={'2630':'Tennessee-Martin','399':'University at Albany','2908':'USC Upstate','2433':'Louisiana-Monroe','2582':'Southern University'};
+const collegeLabels={'2447':'Nicholls St.','3134':'Champion Christian College','2630':'Tennessee-Martin','399':'University at Albany','2908':'USC Upstate','2433':'Louisiana-Monroe','2582':'Southern University'};
 function exactSide(label,s,sport){const n=norm(label);if(!n)return null;const hits=['away','home'].filter(k=>{const t=s[k],names=['tennis','ufc'].includes(sport)?[t.displayName,t.fullName]:[t.displayName,t.shortDisplayName,t.name,t.abbreviation,t.location,cityLabels[sport]?.[t.displayName]];if(sport==='ncaa'||sport==='ncaab'){
   if(sport==='ncaab')names.push(collegeLabels[t.id]);
   if(/ State$/.test(t.location||''))names.push(t.location.replace(/ State$/,' St.'));

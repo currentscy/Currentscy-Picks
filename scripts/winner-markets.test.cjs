@@ -148,3 +148,24 @@ test('Dutch cup aliases require the right club ticker',()=>{
   assert.equal(S.marketFor(g,league,[e],iso),null);
  }finally{if(prior)S.SERIES[league]=prior;else delete S.SERIES[league]}
 });
+
+test('an expanded schedule refreshes missing or outdated series, and reuses a fresh full catalog',()=>{
+ const W=require('./winner-markets.cjs');
+ const current=Date.now(),generatedAt=new Date(current).toISOString(),kick=new Date(current+3600000).toISOString();
+ const registry={schemaVersion:1,observedAt:generatedAt,competitions:[{id:'eng.3',label:'League One',series:['KXEFLL1GAME'],games:[{id:'1',league:'eng.3',date:kick,game:{id:'1',date:kick,statusState:'pre'}}]}]};
+ const snapshot={schemaVersion:1,generatedAt,failed:[],series:Object.fromEntries(W.seriesList(null,current).map(k=>[k,{observedAt:generatedAt,events:[]}]))};
+ assert.equal(W.needsRefresh(snapshot,null,current),false);
+ assert.equal(W.needsRefresh(snapshot,registry,current),true);
+ snapshot.series.KXEFLL1GAME={observedAt:generatedAt,events:[]};
+ assert.equal(W.needsRefresh(snapshot,registry,current),false);
+ assert.equal(W.needsRefresh(snapshot,registry,current+15*60000),true);
+ assert.equal(W.needsRefresh({...snapshot,failed:['KXNFLGAME']},registry,current),true);
+ assert.equal(W.needsRefresh(null,null,current),true);
+});
+test('college exchange names stay bound to the school ID and correct opponent',()=>{
+ for(const [id,school,label] of [['2447','Nicholls','Nicholls St.'],['3134','Champion Christian','Champion Christian College']]){
+  const g=fixture(school,'Houston Christian'),e=event('KXNCAAMBGAME',[label,'Houston Christian']);
+  g.competitors[0].team.id=id;assert.ok(U.marketFor(g,'ncaab',[e],iso));
+  g.competitors[0].team.id='999';assert.equal(U.marketFor(g,'ncaab',[e],iso),null);
+ }
+});

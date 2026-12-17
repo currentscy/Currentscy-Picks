@@ -80,3 +80,14 @@ test('recent result refresh deduplicates finals, rejects invalid outcomes and to
  assert.equal(n,6);assert.equal(rows.length,1);assert.equal(rows[0].id,'tennis-wta:33');assert.equal(Date.parse(rows[0].observedAt),now+1);
  assert.equal((await Fixtures.recentTennis('atp',now,async()=>j)).length,0);
 });
+test('daily team workload discovery survives a missing date and excludes ambiguous or postponed fixtures',async()=>{
+ const calls=[],game={id:'45',competitions:[{date:kick,status:{type:{completed:false,state:'pre'}},competitors:g.sides.map(t=>({homeAway:t.side,team:{id:t.id}}))}]};
+ const games=await S.teamSchedule('ncaab',now,async url=>{
+  calls.push(url);if(calls.length===2)return null;
+  return {events:[game,{id:'46',competitions:[{...game.competitions[0],date:calls.length===1?kick:new Date(Date.parse(kick)+3600000).toISOString()}]},
+   {id:'47',competitions:[{...game.competitions[0],status:{type:{state:'pre',description:'Postponed'}}}]}]};
+ });
+ assert.equal(calls.length,3);assert.ok(calls.every(u=>/dates=\d{8}&limit=500&groups=50$/.test(u)));
+ assert.deepEqual(games.map(g=>g.gameId),['45']);
+ assert.deepEqual(await S.teamSchedule('tennis:atp',now,()=>assert.fail()),[]);
+});
