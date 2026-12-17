@@ -2,6 +2,7 @@
  * Does NOT require or reveal any account secrets. It does not deploy Cloudflare.
  */
 import {readFileSync} from 'node:fs';
+import workloadValidation from './workload-standard.cjs';
 const website='https://currentscy.github.io/Currentscy-Picks/';
 const worker='https://currentscy-picks-api.johnnybawmie.workers.dev';
 async function get(url){
@@ -202,7 +203,7 @@ async function run(){
  new Function('window',accuracyUI.text)(root);const groups=Object.values(q.groups||{}),html=root.CurrentscyCalibrationUI.renderWorkloadStandard(q,'nba',false,null);
  result.workloadStandard={version:q.version,scopes:groups.length,fixtures:groups.reduce((n,x)=>n+x.fixtures,0),workloadFixtures:groups.reduce((n,x)=>n+x.workloadFixtures,0),history:groups.reduce((n,x)=>n+x.historyRecords,0),policies:q.existingLearning,health:q.health};
  result.workloadPublication={scriptStatus:workloadUI.status,scriptMatches:workloadUI.text===expectedWorkload,reportRevision:q.revision,gameMount:page.text.includes('CurrentscyWorkloadUI.mount')};
- result.workloadStandardVerified=workloadUI.status===200&&workloadUI.text===readFileSync('workload-standard-ui.js','utf8')&&page.text.includes('CurrentscyWorkloadUI.mount')&&q.version==='workload-v449'&&q.revision==='participation-v2'&&groups.length===18&&groups.every(x=>x.lineupMatched<=x.lineupGraded&&x.workloadFixtures<=x.fixtures&&x.policy.productionChanged===false)&&q.productionChanged===false&&html.includes('Workload &amp; lineup validation')&&page.text.includes(expectedHTML.match(/calibration-ui\.js\?v=\d+/)?.[0]||'missing-calibration-asset');
+ result.workloadStandardVerified=workloadUI.status===200&&workloadUI.text===readFileSync('workload-standard-ui.js','utf8')&&page.text.includes('CurrentscyWorkloadUI.mount')&&q.version==='workload-v449'&&q.revision==='participation-v2'&&workloadValidation.validGroups(q.groups)&&q.productionChanged===false&&html.includes('Workload &amp; lineup validation')&&page.text.includes(expectedHTML.match(/calibration-ui\.js\?v=\d+/)?.[0]||'missing-calibration-asset');
  }catch(e){result.workloadStandardVerified=false;result.workloadStandard={error:String(e)}}
  try{
  const js=await get(website+recentAsset+'&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyMatchupRecent,now=Date.now(),r=await fetch('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=100'),data=await r.json(),e=data.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='8')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='1')),g=e&&{id:e.id,date:e.date,competitors:e.competitions[0].competitors};if(!g)throw Error('DET ATL fixture not returned');const history=await M.load('nfl',g,null,now),cmp=M.comparison('nfl',g,history,now);result.recentMatchup={fixture:g.id,comparison:cmp,scriptMatches:js.text===readFileSync('matchup-recent-evidence.js','utf8')};result.recentMatchupVerified=js.status===200&&result.recentMatchup.scriptMatches&&page.text.includes('src="./'+recentAsset+'"')&&['away','home'].every(k=>cmp[k+'Sample']>=3&&Number.isFinite(cmp[k+'Scored'])&&Number.isFinite(cmp[k+'Rest']));

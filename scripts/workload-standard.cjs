@@ -41,6 +41,17 @@ function gate(rows,prior,now){const sorted=rows.filter(x=>x.metrics.length).sort
 }
 function report(captures,results,historical,calibration,readiness,tactical,previous,now,health={}){const all=cohort(captures,results,now),groups={};for(const scope of F.activeScopes([...captures,...historical])){const c=captures.filter(x=>x.scope===scope&&x.version===VERSION&&x.revision===W.REVISION&&ts(x.capturedAt)<ts(x.kickoff)&&ts(x.capturedAt)<=now),latest=new Map();for(const x of c.sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)))latest.set(x.gameId+'|'+x.kickoff,x);const rows=[...latest.values()],r=all.filter(x=>x.scope===scope),lineup=r.flatMap(x=>x.lineup||[]),cal=calibration?.historical?.[sourceKey(scope)]||{},ind=W.profile(scope).starterCount===null;groups[scope]={focus:W.profile(scope).focus,individual:ind,fixtures:rows.length,workloadFixtures:rows.filter(x=>x.expectations.length).length,individualContextFixtures:rows.filter(x=>x.individual&&Object.values(x.individual).every(y=>y.recent>0)).length,completeReportedLineups:rows.reduce((n,x)=>n+Object.values(x.lineups).filter(v=>v.complete).length,0),lineupApplicable:!ind,lineupGraded:lineup.reduce((n,x)=>n+x.reported,0),lineupMatched:lineup.reduce((n,x)=>n+x.matched,0),workload:measure(r),policy:gate(r,previous?.version===VERSION?previous.groups?.[scope]?.policy:null,now),historyRecords:historical.filter(x=>x.scope===scope&&x.revision===W.REVISION).length,historyFinals:cal.observedFinals??null,reconstructed:cal.eligibleReconstructed??null,independentTests:cal.walkForwardScored??null,tacticalFixtures:tactical?.groups?.[scope]?.withMetrics??null}}
  return {schemaVersion:1,version:VERSION,revision:W.REVISION,generatedAt:new Date(now).toISOString(),groups,health,existingLearning:{policies:readiness?.policyCount??null,active:readiness?.active??null,held:readiness?.held??null,integrity:readiness?.policyIntegrity===true},probabilityPolicies:calibration?.policyStates||null,productionChanged:false,coverageComplete:false,note:'Same evidence standard across scopes, different workload units. Five prior appearances, source-reported lineups, paired fixture-level errors, 100 train + 50 untouched holdout + 50 frozen prospective games before advisory qualification. Winner model unchanged.'}}
+// Verify the original adapters by identity. Additional competitions must
+// pass the same count and policy checks as the baseline groups.
+function validGroups(groups){
+ if(!groups||Array.isArray(groups)||!T.scopes.every(s=>Object.hasOwn(groups,s)))return false;
+ return Object.entries(groups).every(([scope,g])=>{
+  if(!T.route(scope)||!g||g.individual!==(W.profile(scope).starterCount===null))return false;
+  const counts=[g.fixtures,g.workloadFixtures,g.individualContextFixtures,g.lineupMatched,g.lineupGraded,g.historyRecords];
+  return counts.every(v=>Number.isSafeInteger(v)&&v>=0)&&g.lineupMatched<=g.lineupGraded&&
+   g.workloadFixtures<=g.fixtures&&g.individualContextFixtures<=g.fixtures&&g.policy?.productionChanged===false;
+ });
+}
 function dueFixtures(games,captures,now,limit){
  const last=new Map();
  const key=x=>x.gameId+'|'+ts(x.kickoff);
@@ -123,4 +134,4 @@ async function main(){const start=Date.now(),pred=scan(path.join(A.root,'predict
  }}
  const now=Date.now(),v=report(scan(path.join(dir,'captures')),scan(path.join(dir,'results')),scan(path.join(dir,'history')),read('calibration/report.json',{}),read('stabilization/release-readiness.json',{}),read('tactical-intelligence/report.json',{}),read('workload-standard/report.json',null),now,health);A.write(path.join(dir,'report.json'),v);console.log(JSON.stringify({health,groups:Object.fromEntries(Object.entries(v.groups).map(([k,x])=>[k,{fixtures:x.fixtures,workload:x.workloadFixtures,history:x.historyRecords,policy:x.policy.state,independentTests:x.independentTests}]))}));
 }
-if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});module.exports={teamSchedule,dueFixtures,capture,cohort,measure,gate,report,matchupSupplement,collegeSupplement};
+if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});module.exports={validGroups,teamSchedule,dueFixtures,capture,cohort,measure,gate,report,matchupSupplement,collegeSupplement};

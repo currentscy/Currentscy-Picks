@@ -91,3 +91,15 @@ test('daily team workload discovery survives a missing date and excludes ambiguo
  assert.deepEqual(games.map(g=>g.gameId),['45']);
  assert.deepEqual(await S.teamSchedule('tennis:atp',now,()=>assert.fail()),[]);
 });
+test('live report requires all baseline sports and validates each additional soccer competition',()=>{
+ const base=S.report([],[],[],{}, {},{},null,now).groups;
+ assert.equal(S.validGroups(base),true);
+ const extended={...base,'soccer:eng.league_cup':base['soccer:eng.1']};
+ assert.equal(S.validGroups(extended),true);
+ const missing={...extended};delete missing.nfl;
+ assert.equal(S.validGroups(missing),false);
+ assert.equal(S.validGroups({...base,'soccer:../other':base.nba}),false);
+ for(const bad of [{fixtures:-1},{lineupMatched:1},{individualContextFixtures:1},{workloadFixtures:1},{policy:{productionChanged:true}}]){
+  assert.equal(S.validGroups({...base,'soccer:eng.league_cup':{...base.nba,...bad}}),false);
+ }
+});

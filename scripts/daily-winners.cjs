@@ -57,13 +57,35 @@ function buildBoard(games,forecasts,now,report=null,limit=5){
  const day=api.pacificDay(now),ranked=api.topWinnersForDay(games.filter(g=>forecasts[g.id]?.winner&&(minRank===null||forecasts[g.id].rankScore>=minRank)),forecasts,now,sport,limit);
  return {day,scope,...(sport==='soccer'?{modelVersion:ranked.some(g=>forecasts[g.id]?.modelVersion===window.CurrentscySoccerHybrid.VERSION)?window.CurrentscySoccerHybrid.VERSION:window.CurrentscySoccerContext.VERSION,selectionPolicy:{minRank,learned:minRank>.65}}:{}),observedAt:new Date(now).toISOString(),scheduled:games.length,entries:ranked.map(g=>({id:g.id,date:g.date,identity:(g.competitors||[]).map(x=>String(x.team?.id||'')).join(':'),...(sport==='soccer'?{venueIdentity:['away','home'].map(side=>String(g.competitors.find(c=>c.homeAway===side).team.id)).join(':')}:{}),capturedAt:new Date(now).toISOString(),game:g,forecast:forecasts[g.id]})),calibrated:false};
 }
+// Discovery already validated the competition and fetched each day in
+// its window. Reuse that short-lived receipt instead of asking the provider
+// for the same schedule in every daily matrix job.
+function registeredSchedule(snapshot,league,now){
+ const R=require('../soccer-competition-registry.js');
+ if(!R.validSnapshot(snapshot,now)||snapshot.day!==api.pacificDay(now)||now-Date.parse(snapshot.observedAt)>=30*60000)return null;
+ const matches=snapshot.competitions.filter(c=>c.id===league);
+ if(matches.length!==1)return null;
+ const c=matches[0];
+ if(!Array.isArray(c.failedDates)||c.failedDates.length||
+    !(c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=R.visibilityDays(league)))return null;
+ const seen=new Set(),games=[];
+ for(const e of c.games){
+  if(api.pacificDay(e.date)!==snapshot.day)continue;
+  const game=e.game;
+  if(!/^\d+$/.test(game.id)||seen.has(String(game.id))||!window.CurrentscySoccerEvidence.sides(game))return null;
+  if(Date.parse(game.date)>now&&(game.statusState!=='pre'||game.completed!==false))return null;
+  seen.add(String(game.id));games.push(game);
+ }
+ return {games,failedDays:[],observedAt:snapshot.observedAt};
+}
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
  if(sport==='nfl')return nflWeekly();
  const start=Date.now(),day=api.pacificDay(start),file=path.join(root,'research-ledger/daily',scope.replace(':','-'),day+'.json');
  let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
  // Existing board remains immutable; continue collecting newly eligible matchup forecasts.
- const result=await api.fetchSchedule(sport,sport==='soccer'),next=new Date(weekly.pacificDate(start)+86400000).toISOString().slice(0,10).replace(/-/g,'');
+ const verified=sport==='soccer'?registeredSchedule(read('research-ledger/soccer-registry/latest.json',null),soccerLeague,start):null;
+ const result=verified||await api.fetchSchedule(sport,sport==='soccer'),next=new Date(weekly.pacificDate(start)+86400000).toISOString().slice(0,10).replace(/-/g,'');
  if(sport==='ufc'&&result.cards?.length){const dest=path.join(root,'research-ledger/ufc/schedule.json');fs.writeFileSync(dest,JSON.stringify(result)+'\n');console.log(JSON.stringify({ufcCards:result.cards.length,bouts:result.games.length,partialRequests:result.failedDays.length}));}
  if(result.failedDays.some(d=>sport==='ufc'?!result.cards?.length:d===day||d===next))throw Error('Incomplete daily schedule '+scope);
  const games=result.games.filter(g=>api.pacificDay(g.date)===day);
@@ -132,4 +154,4 @@ async function nflWeekly(){
  if(!board.entries.length&&!Object.keys(f).length)return;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(board)+'\n');audit.teamBoard('nfl',board,f,future,captured);await upset.publish('nfl',cohort.weekKey,future,f,window.CURRENTSCY_NFL_EVIDENCE,f).catch(e=>console.warn('Upset publication:',e.message));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={make,buildBoard,api,learnedSoccerThreshold,nextResearchWeek,frozenNFLWeekly};
+module.exports={registeredSchedule,make,buildBoard,api,learnedSoccerThreshold,nextResearchWeek,frozenNFLWeekly};

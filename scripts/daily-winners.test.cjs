@@ -57,3 +57,17 @@ test('NFL weekly publication retries an empty board but preserves existing selec
  assert.equal(frozenNFLWeekly({modelVersion:'nfl-v4.2.15',entries:[{id:'g'}]}),true);
  assert.equal(frozenNFLWeekly({modelVersion:'nfl-v4.7',entries:[{id:'g'}]}),true);
 });
+
+test('daily soccer publication reuses only verified, current, complete competition schedules',()=>{
+ const {registeredSchedule}=require('./daily-winners.cjs');
+ const league='ita.coppa_italia',game={id:'101',date:upcoming.date,competitors:teams,statusState:'pre',completed:false};
+ const c={id:league,label:'Coppa Italia',series:[],coverage:'visibility-window',windowDays:7,failedDates:[],games:[{league,id:game.id,date:game.date,game}]};
+ const snapshot={schemaVersion:1,day:'20261205',observedAt:new Date(now).toISOString(),competitions:[c]};
+ assert.deepEqual(registeredSchedule(snapshot,league,now).games,[game]);
+ assert.equal(registeredSchedule(snapshot,league,now+1800000),null);
+ assert.equal(registeredSchedule(snapshot,'ita.1',now),null);
+ assert.equal(registeredSchedule({...snapshot,day:'20261204'},league,now),null);
+ for(const patch of [{coverage:'partial-window'},{windowDays:1},{failedDates:['20261205']},{games:[c.games[0],c.games[0]]}]){
+  assert.equal(registeredSchedule({...snapshot,competitions:[{...c,...patch}]},league,now),null);
+ }
+});
