@@ -24,6 +24,22 @@ function stats(c){const o={};for(const [key,names] of Object.entries(statNames))
  return o}
 function rank(c){const v=num(c.curatedRank?.current);return v!==null&&v>0?v:null}
 function competitions(e){return [...(e.competitions||[]),...(e.groupings||[]).flatMap(g=>g.competitions||[])]}
+// Recent ESPN singles payloads omit athlete.gender. Require a matching
+// league, tournament, competition and both athlete UIDs in that case.
+function verifiedTour(board,path,e,c){
+ const tour=path==='tennis/atp'?'atp':path==='tennis/wta'?'wta':null;
+ if(!tour)return null;
+ const atp=tour==='atp',uid=atp?'s:850~l:851':'s:850~l:900',singles=atp?'mens-singles':'womens-singles';
+ const expected=atp?['male','m','men']:['female','f','women'];
+ const genders=c.competitors.map(x=>String(x.athlete?.gender?.name||x.athlete?.gender||'').toLowerCase());
+ if(genders.some(g=>g&&!expected.includes(g))||c.type?.slug&&c.type.slug!==singles)return null;
+ const leagues=Array.isArray(board.leagues)?board.leagues:[];
+ if(leagues.some(l=>l?.slug&&l.slug!==tour||l?.uid&&l.uid!==uid))return null;
+ if(genders.every(g=>expected.includes(g)))return tour;
+ return leagues.some(l=>l?.slug===tour&&l.uid===uid)&&e.id&&e.uid===uid+'~e:'+e.id&&
+  c.type?.slug===singles&&c.uid===e.uid+'~c:'+c.id&&c.competitors.every(x=>
+   x.type==='athlete'&&String(x.id)===id(x)&&x.uid===uid+'~a:'+id(x))?tour:null;
+}
 function normalize(board,path,source){const out=[];for(const e of board.events||[])for(const c of competitions(e)){
  const cs=c.competitors||[],stamp=Date.parse(c.date||c.startDate||e.date),ids=cs.map(id),names=cs.map(x=>x.athlete?.displayName||x.athlete?.fullName||'');
  if(!c.id||cs.length!==2||!cs.every(x=>x.athlete)||!confirmedPair(ids,names)||!finite(stamp))continue;
@@ -31,7 +47,7 @@ function normalize(board,path,source){const out=[];for(const e of board.events||
  const status=matchStatus(desc,state),exceptional=['retired','walkover','withdrawn','abandoned','cancelled','defaulted'].includes(status),schedulePending=['postponed','suspended','delayed','live'].includes(status);
  const winner=state.completed&&!exceptional&&cs.filter(x=>x.winner===true).length===1?cs.findIndex(x=>x.winner===true):null;
  const sets=cs.map(x=>(x.linescores||[]).map(s=>num(s.value??s.displayValue)));
- const format=num(c.format?.regulation?.periods??c.bestOf),tour=path.split('/')[1],gender=x=>String(x.athlete?.gender?.name||x.athlete?.gender||'').toLowerCase(),expected=tour==='atp'?['male','m','men']:['female','f','women'],tourVerified=cs.every(x=>expected.includes(gender(x)))?tour:null;
+ const format=num(c.format?.regulation?.periods??c.bestOf),tourVerified=verifiedTour(board,path,e,c);
  out.push({id:path+':'+c.id,stamp,ids,names,tourVerified,winner,completed:!!state.completed,exceptional,status,schedulePending,actualStart:explicitTime(c.actualStartDate),actualEnd:explicitTime(c.actualEndDate),sets,seeds:cs.map(rank),ranks:[null,null],eventId:String(e.id||''),stats:cs.map(stats),surface:surface(c.surface||c.venue?.surface||e.surface||e.venue?.surface),tier:typeof e.tournament?.level==='string'?e.tournament.level:null,tournament:e.name||null,bestOf:[3,5].includes(format)?format:null,source});
  }return out.map(officialMetadata)}
 

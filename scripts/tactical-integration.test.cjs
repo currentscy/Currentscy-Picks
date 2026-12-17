@@ -19,3 +19,43 @@ test('NCAA historical workload renders only verified pregame player samples and 
  assert.doesNotMatch(U.renderPacket({...x,keylessEvidence:{...evidence,providers:{'sportsdataverse-player':{...source,observedAt:new Date(now+1000).toISOString()}}}},cg,now),/College player workload/);
  assert.doesNotMatch(U.renderPacket({...x,keylessEvidence:{...evidence,providers:{'sportsdataverse-player':{...source,observedAt:new Date(now-37*3600000).toISOString()}}}},cg,now),/College player workload/);
 });
+
+const Fixtures=require('./verified-fixtures.cjs');
+function soccerFixture(){
+ const teams=['10','20'].map((id,i)=>({homeAway:i?'home':'away',team:{id,displayName:'Club '+id}}));
+ const game={id:'400',date:kick,competitors:teams,statusState:'pre'};
+ const competition={id:'ind.1',label:'India',series:[],games:[{game,id:game.id,league:'ind.1',date:kick}]};
+ const snapshot={schemaVersion:1,observedAt:new Date(now-100).toISOString(),competitions:[competition]};
+ const summary={header:{league:{slug:competition.id},competitions:[{id:game.id,date:kick,competitors:teams,status:{type:{completed:false,state:'pre'}}}]}};
+ return {snapshot,summary};
+}
+test('live registry adds verified soccer competitions without changing the fixed adapters',()=>{
+ const {snapshot}=soccerFixture(),games=Fixtures.soccerGames(snapshot,now),x=games[0];
+ assert.equal(games.length,1);assert.equal(T.route(x.scope),'soccer/ind.1');
+ for(const invalid of ['soccer:../other','soccer:ind.1?x','soccer:ind.1/','constructor','toString',null])assert.equal(T.route(invalid),null);
+ const upcoming=C.candidates([],[],now,games);
+ assert.equal(upcoming[0].p,null);
+ assert.equal(C.plan(upcoming,now)[0].g.gameId,'400');
+ assert.equal(C.report([],[],[],now,upcoming).groups[x.scope].upcoming,1);
+ assert.equal(T.scopes.length,18);
+ for(const t of [now-1000,now+86400000])assert.deepEqual(Fixtures.soccerGames(snapshot,t),[]);
+ snapshot.competitions[0].games[0].league='eng.1';assert.deepEqual(Fixtures.soccerGames(snapshot,now),[]);
+});
+test('rescheduled fixtures cannot inherit old picks, ambiguous schedules are left out',()=>{
+ const [x]=Fixtures.soccerGames(soccerFixture().snapshot,now),pick={...p,...x,winnerId:'10'};
+ const other={...x,kickoff:new Date(Date.parse(kick)+60000).toISOString()};
+ assert.equal(C.candidates([pick],[],now,[x,x])[0].p.id,pick.id);
+ assert.equal(C.candidates([pick],[],now,[other])[0].p,null);
+ assert.deepEqual(C.candidates([pick],[],now,[x,other]),[]);
+});
+test('recent soccer events must match side, time and opponent, then pass final competition checks',()=>{
+ const {snapshot,summary}=soccerFixture(),[x]=Fixtures.soccerGames(snapshot,now);
+ const past={id:'399',awayTeamId:'10',homeTeamId:'90',opponent:{id:'90'},gameDate:new Date(now-86400000).toISOString()};
+ summary.lastFiveGames=[{team:{id:'10'},events:[past,{...past,id:'22',gameDate:kick},{...past,id:'23',opponent:{id:'91'}},{...past,id:'24',awayTeamId:'25'}]}];
+ const list=Fixtures.recentSoccer(x,summary,now);assert.deepEqual(list.map(j=>j.gameId),['399']);
+ const prev=list[0],c={id:'399',date:past.gameDate,status:{type:{completed:true,state:'post'}},competitors:prev.sides.map(t=>({homeAway:t.side,team:{id:t.id},score:'1'}))};
+ const result={header:{league:{slug:'ind.1'},competitions:[c]},boxscore:{teams:c.competitors}};
+ assert.ok(T.historical(prev,result,now));result.header.league.slug='eng.1';assert.equal(T.historical(prev,result,now),null);
+ summary.header.league.slug='ind.2';assert.deepEqual(Fixtures.recentSoccer(x,summary,now),[]);
+ delete summary.header.league;assert.equal(T.identity(x,summary,false),null);
+});

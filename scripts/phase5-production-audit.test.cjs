@@ -31,8 +31,20 @@ test('all nine sport families and missing league/player boards stay visible unde
  }finally{fs.rmSync(root,{recursive:true,force:true})}
 });
 test('post-deploy smoke detects mismatching bytes and network failure',async()=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'phase5-smoke-'));try{for(const file of S.ASSETS)fs.writeFileSync(path.join(root,file),file);
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'phase5-smoke-'));try{for(const file of S.ASSETS){fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),file)}
  const rows=await S.compare(root,'https://example.org/',async url=>{const file=new URL(url).pathname.slice(1);if(file==='market-favorite.js')return Buffer.from('old');if(file==='upset-ui.js')throw Error('HTTP 503');return Buffer.from(file)});
  assert.equal(rows.filter(r=>r.ok).length,S.ASSETS.length-2);assert.equal(rows.find(r=>r.file==='market-favorite.js').ok,false);assert.match(rows.find(r=>r.file==='upset-ui.js').error,/503/);
  }finally{fs.rmSync(root,{recursive:true,force:true})}
+});
+
+test('all sports distinguish an empty exchange slate from missing, malformed or stale series',()=>{
+ const id='KXNBAGAME',ticker=id+'-26DEC15TEST',q={ticker:ticker+'-A',yes_bid_dollars:.32,yes_ask_dollars:.36};
+ const event={event_ticker:ticker,quoteObservedAt:at,markets:[q,{...q,ticker:ticker+'-B'}]};
+ const snapshot={schemaVersion:1,generatedAt:at,series:{[id]:{observedAt:at,events:[event]},KXMLBGAME:{observedAt:at,events:[]}}};
+ const report=P.marketCoverage(snapshot,null,now);
+ assert.deepEqual(Object.keys(report),P.SPORTS);
+ assert.equal(report.nba.status,'priced-events');assert.equal(report.nba.events,1);
+ assert.equal(report.mlb.status,'no-open-events');assert.deepEqual(report.nfl.invalid,['KXNFLGAME']);
+ assert.equal(P.marketCoverage(snapshot,null,now+7*3600000).nba.status,'incomplete');
+ q.yes_bid_dollars=.63;assert.deepEqual(P.marketCoverage(snapshot,null,now).nba.invalid,[id]);
 });

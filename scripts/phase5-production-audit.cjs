@@ -24,6 +24,28 @@ function storage(root){
  return {trackedFiles:files,trackedBytes:bytes,ledgerBytes,measure:'uncompressed tracked HEAD bytes; not billed storage'};
  }catch{return {status:'unavailable'}}
 }
+// Validate the same rolling data the game cards consume. Counts describe
+// exchange events, not confirmed matches to a fixture or executable combos.
+function marketCoverage(snapshot,registry,now){
+ const U=require('../upset-picks.js'),M=require('../market-favorite.js');
+ const fixed={...U.SERIES,nfl:['KXNFLGAME']};
+ const known=new Set(Object.values(fixed).flat());
+ const expected={...fixed,soccer:require('./winner-markets.cjs').seriesList(registry,now).filter(t=>!known.has(t))};
+ return Object.fromEntries(SPORTS.map(sport=>{
+  const series=expected[sport],invalid=[];
+  let events=0;
+  for(const id of series){
+   const c=M.snapshotCatalogs(snapshot,[id],now)?.[0];
+   if(!c||snapshot.failed?.includes(id)||c.events.some(e=>e.markets.some(q=>{
+    const b=q.yes_bid_dollars,a=q.yes_ask_dollars;
+    return !Number.isFinite(a)||!Number.isFinite(b)||a<=0||a>=1||b<0||b>a;
+   }))){invalid.push(id);continue}
+   events+=c.events.length;
+  }
+  return [sport,{expectedSeries:series.length,validSeries:series.length-invalid.length,invalid,events,
+   status:!series.length?'no-scheduled-series':invalid.length?'incomplete':events?'priced-events':'no-open-events'}];
+ }));
+}
 function build(root=ROOT,now=Date.now(),storageFn=storage){
  const read=p=>A.read(path.join(root,'research-ledger',p),null),day=A.dateKey(now),monday=require('../weekly-picks.js').mondayKey(now);
  const picks=read('pick-audit/report.json'),tactical=read('tactical-intelligence/report.json'),workload=read('workload-standard/report.json'),provider=read('provider-verification/report.json'),registry=read('soccer-registry/latest.json');
@@ -45,16 +67,19 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
  const series=quotes?.schemaVersion===1&&quoteAge==='current'?quotes.series||{}:{};
  const snapshot={status:quoteAge,generatedAt:quotes?.generatedAt??null,series:Object.keys(series).length,
   failed:quotes?.failed||[],events:Object.values(series).reduce((n,s)=>n+(s?.events?.length||0),0)};
+ const coverage=marketCoverage(quotes,registry,now);
+ for(const sport of SPORTS)sports[sport].winnerMarkets=coverage[sport];
  const providerStatus=Object.fromEntries(Object.entries(provider?.providers||{}).map(([k,v])=>[k,{state:v.state??null,http:v.httpStatus??null,observedAt:v.observedAt??null}]));
- const soccer={displayWindows:registry?.competitions?.filter(c=>c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=require('../soccer-competition-registry.js').visibilityDays(c.id)).length??0,status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
+ const soccer={displayWindows:registry?.competitions?.filter(c=>c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=require('../soccer-competition-registry.js').visibilityDays(c.id)).length??0,status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,providerLeagueCount:registry?.providerLeagueCount??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
  const sources=Object.fromEntries(Object.entries({picks,tactical,workload,provider}).map(([k,v])=>[k,{observedAt:v?.generatedAt??null,status:freshness(v?.generatedAt,now)}]));
  const blockers=[];
  for(const [sport,v] of Object.entries(sports)){
+  if(v.winnerMarkets.invalid.length)blockers.push(sport+': scheduled Kalshi series missing, stale or invalid');
   if(!v.routes.length||v.routes.some(r=>!['verified-payload','empty-schedule'].includes(r.state)))blockers.push(sport+': schedule evidence incomplete');
   if(['missing','invalid-or-stale'].includes(v.winners.status)||['missing','invalid-or-stale'].includes(v.upsets.status))blockers.push(sport+': current board missing');
   if(v.players&&v.players.status!=='published')blockers.push(sport+': no current published player board');
   if(v.settlement.top.status!=='measured'||v.settlement.top.accuracy<0.9)blockers.push(sport+': 90% winner target not demonstrated');
-  if(!v.tactical.length||v.tactical.some(t=>!t.withMetrics||!t.workloadFixtures))blockers.push(sport+': tactical/workload evidence incomplete');
+  if(!v.tactical.length||v.tactical.some(t=>!t.withMetrics||(['tennis','ufc'].includes(sport)?!t.individualContextFixtures:!t.workloadFixtures)))blockers.push(sport+': tactical/workload evidence incomplete');
  }
  if(soccer.status!=='current'||soccer.unverifiedCompetitions!==0||soccer.unmappedSeries!==0||soccer.providerCatalogStatus!=='available'||soccer.partialWindow!==0)blockers.push('soccer: full catalog and schedule coverage not demonstrated');
  if(leagues.some(l=>l.winners.status==='insufficient-evidence'))blockers.push('soccer: missing forecast evidence for one or more competitions');
@@ -75,4 +100,4 @@ function main(){
  console.log(JSON.stringify({day:report.day,coverageComplete:report.coverageComplete,sports:Object.keys(report.sports),soccer:report.soccer,storage:report.storage,blockers:report.blockers},null,2));
 }
 if(require.main===module)main();
-module.exports={SPORTS,counts,freshness,board,storage,build};
+module.exports={SPORTS,marketCoverage,counts,freshness,board,storage,build};

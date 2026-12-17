@@ -97,18 +97,57 @@ function catalogCrosswalk(series,extra,prior,now){
  for(const c of recovered){const ticks=c.series.filter(t=>R.winnerSeries(t)&&owners.get(t)?.size===1);if(ticks.length)mapped[c.id]=[...new Set([...(mapped[c.id]||[]),...ticks])]}
  return {mapped,unmapped:[],extra:[...extra,...recovered.map(c=>({id:c.id,label:c.label,aliases:[]}))],status:Object.keys(mapped).length?'archived-crosswalk':'unavailable',observedAt:new Date(at).toISOString(),seriesCount:null};
 }
+// The site sport root no longer lists leagues. The core catalog returns
+// references, not league names. Never request URLs supplied in those refs.
+const core='https://sports.core.api.espn.com/v2/sports/soccer/leagues';
+const additionalLeagues=[
+ ['concacaf.leagues.cup','Leagues Cup'],
+ ['fra.super_cup','French Trophee des Champions','France Super Cup'],
+ ['eng.w.league_cup','English WSL Players Cup','England Women League Cup'],
+ ['afc.champions','AFC Champions League Elite','AFC Champions League'],
+ ['afc.cup','AFC Champions League Two'],
+ ['usa.usl.l1','USL League One'],
+ ['usa.usl.l1.cup','USL Cup'],
+ ['mex.2','Mexican Liga de Expansión MX','Liga Expansion'],
+ ['aff.championship','ASEAN Championship','ASEAN'],
+ ['uefa.w.europa',"UEFA Women's Europa Cup",'UEFA Women Europa Cup'],
+ ['eng.trophy','English EFL Trophy','EFL Trophy'],
+ ['arg.copa','Copa Argentina','Argentina Cup'],
+ ['arg.supercopa','Argentine Supercopa','Argentina Super Cup'],
+ ['chi.1','Chilean Primera División','Chile Liga de Primera'],
+ ['uru.1','Liga AUF Uruguaya','Uruguay Primera Division'],
+ ['col.copa','Copa Colombia','Colombia Cup'],
+ ['par.1','Paraguayan Primera División','APF Division de Honor'],
+ ['afc.saff.championship','SAFF Championship'],
+ ['usa.w.usl.1','USL Super League','USL Super League Women']
+];
+function providerCatalog(data){
+ if(!Array.isArray(data?.items)||data.pageIndex!==1||data.pageCount!==1||
+    !data.items.length||data.count!==data.items.length)throw Error('Incomplete soccer league catalog');
+ const ids=new Set();
+ for(const item of data.items){
+  const u=new URL(item.$ref);
+  if(!['http:','https:'].includes(u.protocol)||u.host!=='sports.core.api.espn.com'||u.username||u.password||
+     !u.pathname.startsWith('/v2/sports/soccer/leagues/'))throw Error('Unexpected competition reference');
+  const id=u.pathname.slice('/v2/sports/soccer/leagues/'.length);
+  if(!/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(id)||ids.has(id))throw Error('Invalid league identity');
+  ids.add(id);
+ }
+ return {count:ids.size,extra:additionalLeagues.filter(([id])=>ids.has(id)).map(([id,label,...aliases])=>({id,label,aliases}))};
+}
 async function main(){
  const now=Date.now(),start=W.pacificDate(now),date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  let series=null,prior=null;try{prior=JSON.parse(fs.readFileSync(output,'utf8'))}catch{}
  try{series=(await json(K+'series?category=Sports&tags=Soccer')).series}catch(e){console.warn('Kalshi catalog unavailable: '+e.message)}
-  // Discover previously unseen leagues only when a unique provider name and slug are available.
- let extra=[],providerCatalogStatus='unavailable';
+ let extra=[],providerCatalogStatus='unavailable',providerLeagueCount=null;
  try{
-  const catalog=await json(E);
-  const leagues=[...(catalog.leagues||[]),...(catalog.sports||[]).flatMap(s=>s.leagues||[])];
-  extra=leagues.filter(l=>/^[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(l.slug||'')&&typeof l.name==='string').map(l=>({id:l.slug,label:l.name,aliases:[l.abbreviation,l.shortName].filter(x=>typeof x==='string'&&x.length>2)}));
-  extra=[...new Map(extra.map(c=>[c.id,c])).values()];providerCatalogStatus=extra.length?'available':'empty';
- }catch(_){}
+  const found=providerCatalog(await json(core+'?limit=1000'));
+  extra=found.extra;providerLeagueCount=found.count;providerCatalogStatus='available';
+ }catch(e){
+  console.warn('League index unavailable: '+e.message);
+  // Retain only recently verified routes when discovery is temporarily down.
+  if(R.validSnapshot(prior,now))extra=additionalLeagues.filter(([id])=>prior.competitions.some(c=>c.id===id)).map(([id,label,...aliases])=>({id,label,aliases}));
+ }
  const catalog=catalogCrosswalk(series,extra,prior,now),{mapped,unmapped}=catalog,competitions=[],failed=[];extra=catalog.extra;
  const candidates=R.candidatePool(extra).filter(c=>R.legacy.includes(c.id)||mapped[c.id]?.length);
  for(let i=0;i<candidates.length;i+=5)await Promise.all(candidates.slice(i,i+5).map(async c=>{
@@ -117,14 +156,14 @@ async function main(){
  }));
  if(!competitions.length){console.error(JSON.stringify({stage:'schedule-verification',catalogSeries:catalog.seriesCount,mappedLeagues:Object.keys(mapped).length,failed,unmapped:unmapped.slice(0,30)}));throw Error('No verified competition schedules; preserve previous snapshot')}
  const today=competitions.filter(c=>c.games.some(e=>W.pacificDate(Date.parse(e.date))===start)).map(c=>c.id);
- const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidates.length,providerCatalogStatus,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidates.filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
+ const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:R.candidatePool(extra).length,providerCatalogStatus,providerLeagueCount,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:R.candidatePool(extra).filter(c=>!mapped[c.id]?.length&&!R.legacy.includes(c.id)).map(c=>({id:c.id,label:c.label})),today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
  try{await collectDuty(now)}catch(e){console.warn('International workload snapshot unavailable: '+e.message)}
  // Keep existing nine daily publishers while adding only verified leagues with fixtures today.
  const scopes=['nfl','nba','ncaab','nhl','mlb','ufc',...[...new Set([...R.legacy,...today])].map(x=>'soccer:'+x)];
  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'scopes='+JSON.stringify(scopes)+'\n');
- console.log(JSON.stringify({candidates:R.candidates.length,verified:competitions.length,failed:failed.length,unmapped:unmapped.length,today:today.length}));
+ console.log(JSON.stringify({candidates:snapshot.candidateCount,verified:competitions.length,failed:failed.length,unmapped:unmapped.length,today:today.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={leagueIdentity,fixtures,collectSchedule,dutyAppearance,catalogCrosswalk};
+module.exports={providerCatalog,leagueIdentity,fixtures,collectSchedule,dutyAppearance,catalogCrosswalk};

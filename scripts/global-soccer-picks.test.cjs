@@ -89,3 +89,18 @@ test('daily soccer outages recover only after the alternate source confirms the 
   assert.equal(schedule.failedDates.length,valid?0:1);
  }
 });
+
+test('core soccer index requires a complete page and exact provider identities',()=>{
+ const item=id=>({$ref:'http://sports.core.api.espn.com/v2/sports/soccer/leagues/'+id+'?lang=en&region=us'});
+ const data={count:3,pageCount:1,pageIndex:1,items:[item('eng.trophy'),item('afc.cup'),item('nonfifa')]};
+ const {count,extra}=Discovery.providerCatalog(data);
+ assert.equal(count,3);assert.deepEqual(extra.map(c=>c.id).sort(),['afc.cup','eng.trophy']);
+ const series=[{ticker:'KXEFLTROPHYGAME',title:'EFL Trophy Game',tags:['Soccer']},{ticker:'KXFIFAGAME',title:'Fifa Game',tags:['Soccer']}];
+ assert.deepEqual(Registry.crosswalk(series,extra).mapped,{'eng.trophy':['KXEFLTROPHYGAME']});
+ assert.throws(()=>Discovery.providerCatalog({...data,pageCount:2}));
+ assert.throws(()=>Discovery.providerCatalog({...data,items:[item('eng.1'),item('eng.1'),item('nonfifa')]}));
+ assert.throws(()=>Discovery.providerCatalog({...data,items:[item('eng.1'),item('afc.cup'),{$ref:'https://example.org/v2/sports/soccer/leagues/eng.trophy'}]}));
+ for(const [id,label] of [['fifa.intercontinental_cup','FIFA Intercontinental Cup'],['sco.tennents','Scottish Cup']]){
+  assert.equal(Discovery.leagueIdentity({slug:id,name:label},Registry.candidates.find(c=>c.id===id)),true);
+ }
+});

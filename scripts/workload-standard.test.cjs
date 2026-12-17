@@ -38,3 +38,45 @@ test('supplemental overlap fills missing metrics without overwriting directly ob
  assert.equal(values.find(x=>x.metric==='fta').baseline,4);
  assert.equal(values.find(x=>x.metric==='minutes').recentStarts,5);
 });
+
+const Fixtures=require('./verified-fixtures.cjs');
+test('skip a fresh capture before scheduling the next fixture, but reconsider a reschedule',()=>{
+ const recent={...g,capturedAt:new Date(now-100).toISOString()};
+ const second={...g,gameId:'other',kickoff:new Date(Date.parse(kick)+60000).toISOString()};
+ assert.deepEqual(S.dueFixtures([g,second],[recent],now,1),[second]);
+ assert.deepEqual(S.dueFixtures([g],[{...recent,kickoff:second.kickoff}],now,1),[g]);
+ assert.equal(S.dueFixtures([g,second],[],now,32).length,2);
+});
+test('tennis fixtures require fresh unambiguous tour, schedule and player identity',()=>{
+ const observedAt=new Date(now-5000).toISOString();
+ const row={id:'tennis/wta:42',tourVerified:'wta',eventId:'12',stamp:Date.parse(kick),source:T.BASE+'tennis/wta/scoreboard?dates=20261206',names:['Jane Doe','Lina Diaz'],ids:['10','30'],status:'scheduled',completed:false,exceptional:false,schedulePending:false};
+ const feed={observedAt,rows:[row]};
+ const [match]=Fixtures.tennisGames('wta',feed,now);
+ assert.equal(match.gameId,row.id);assert.equal(match.scope,'tennis:wta');
+ for(const override of [{id:'tennis/atp:42'},{tourVerified:null},{schedulePending:true},{stamp:now},{completed:true},{names:['Winner of 1','Lina Diaz']},{ids:['20','20']},{source:'other'}]){
+  assert.deepEqual(Fixtures.tennisGames('wta',{observedAt,rows:[{...row,...override}]},now),[]);
+ }
+ assert.deepEqual(Fixtures.tennisGames('wta',feed,now+86400000),[]);
+});
+test('historical observations use only nonempty verified same-tour receipts before capture',()=>{
+ const range='20261127-20261203',source=T.BASE+'tennis/wta/scoreboard?dates='+range+'&limit=500';
+ const row={id:'tennis-wta:42',sport:'tennis-wta',tourVerified:'wta',start:now-5*86400000,source,ids:['10','30'],outcome:'0'};
+ const receipt={source,state:'nonempty',records:1,observedAt:new Date(now-2*86400000).toISOString()};
+ const report={schemaVersion:1,generatedAt:new Date(now-200).toISOString(),tours:{wta:{[range]:receipt}}};
+ const rows=Fixtures.tennisEvidence([row],'wta',report,now);
+ assert.equal(rows[0].observedAt,receipt.observedAt);assert.equal(row.observedAt,undefined);
+ assert.equal(Fixtures.tennisEvidence([row],'atp',report,now).length,0);
+ for(const x of [{source:source+'x'},{observedAt:new Date(now+10).toISOString()},{observedAt:new Date(row.start).toISOString()},{tourVerified:'atp'}]){
+  assert.deepEqual(Fixtures.tennisEvidence([{...row,...x}],'wta',report,now),[]);
+ }
+ receipt.state='capped';assert.deepEqual(Fixtures.tennisEvidence([row],'wta',report,now),[]);
+});
+test('recent result refresh deduplicates finals, rejects invalid outcomes and tolerates missing weeks',async()=>{
+ const competitors=['11','22'].map((id,i)=>({id,winner:!i,athlete:{displayName:'Player Name '+id,gender:'female'}}));
+ const final={id:'33',competitors,date:new Date(now-6*86400000).toISOString(),status:{type:{completed:true}}};
+ const j={leagues:[{slug:'wta'}],events:[{id:'1',competitions:[final,{...final,id:'34',status:{type:{completed:true,name:'walkover'}}},{...final,id:'35',date:new Date(now-86400000).toISOString()}]}]};
+ let n=0;
+ const rows=await Fixtures.recentTennis('wta',now,async()=>{if(++n===1)throw Error('offline');return j},['11'],()=>now+1);
+ assert.equal(n,6);assert.equal(rows.length,1);assert.equal(rows[0].id,'tennis-wta:33');assert.equal(Date.parse(rows[0].observedAt),now+1);
+ assert.equal((await Fixtures.recentTennis('atp',now,async()=>j)).length,0);
+});

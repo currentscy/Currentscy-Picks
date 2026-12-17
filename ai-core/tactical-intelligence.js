@@ -23,12 +23,22 @@ const defs={nfl:football,ncaa:football,nba:basketball,ncaab:basketball,
  nhl:[['shots','Shots on goal',['shotsTotal','shotsOnGoal','shots'],'shot generation','high'],['pp','Power-play conversion',['powerPlayGoalsAttempts','powerPlayGoals','powerPlay'],'special teams','high','ratio'],['fo','Faceoff percentage',['faceoffWinPct','faceoffPercentage'],'possession','neutral'],['give','Giveaways',['giveaways'],'execution','low'],['blocks','Blocked shots',['blockedShots','blocked'],'defensive activity','neutral']],
  mlb:[['hits','Hits',['hits'],'contact','high'],['walks','Walks drawn',['walks','baseOnBalls'],'plate discipline','high'],['hr','Home runs',['homeRuns'],'power','high'],['errors','Fielding errors',['errors'],'fielding','low'],['runs','Runs',['runs'],'scoring','high']],
  soccer:[['xg','Expected goals',['expectedGoals','xg'],'chance quality','high'],['sot','Shots on target',['shotsOnTarget','shots on target'],'chance creation','high'],['shots','Total shots',['totalShots','shotsTotal'],'chance creation','high'],['corners','Corners',['wonCorners','cornerKicks','corners'],'set-piece opportunity','neutral'],['poss','Possession',['possessionPct','possession'],'possession','neutral'],['ppda','PPDA',['ppda'],'pressing','neutral'],['counter','Counterattack shots',['counterAttackShots','counterShots'],'transitions','high'],['setxg','Set-piece xG',['setPieceXg'],'set pieces','high']]};
-const sportOf=s=>String(s).split(':')[0],route=s=>routes[s]||(/^tennis:(atp|wta)$/.test(s)?'tennis/'+s.split(':')[1]:null);
+const sportOf=s=>String(s).split(':')[0];
+function route(scope){
+ if(typeof scope!=='string')return null;
+ if(Object.hasOwn(routes,scope))return routes[scope];
+ if(/^tennis:(atp|wta)$/.test(scope))return 'tennis/'+scope.slice(7);
+ if(/^soccer:[a-z0-9]+(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)+$/.test(scope))return 'soccer/'+scope.slice(7);
+ return null;
+}
 function scopeOf(p){return p?.scope==='tennis'&&/^tennis\/(atp|wta)$/.test(p.sourcePath||'')?'tennis:'+p.sourcePath.split('/')[1]:p?.scope}
 function sides(g){const a=g?.sides?.find(x=>x.side==='away'),h=g?.sides?.find(x=>x.side==='home');return a?.id&&h?.id&&a.id!==h.id&&g.sides.length===2?{away:a,home:h}:null}
 const safeId=x=>String(x).replace(/[^a-z0-9_.-]/gi,'_');
-function identity(g,s,final){const pair=sides(g),r=route(g.scope),special=['tennis','ufc'].includes(sportOf(g.scope));if(!pair||!r||!s)return null;const id=special?String(g.gameId).split(':').at(-1):String(g.eventId||g.gameId);
- return [...(s.header?.competitions||[]),...(s.competitions||[])].find(c=>String(c.id||(!special?s.header?.id:''))===id&&finite(ts(c.date||c.startDate))&&Math.abs(ts(c.date||c.startDate)-ts(g.kickoff))<=15*60000&&c.competitors?.length===2&&g.sides.every(t=>c.competitors.some(x=>String(x.team?.id||x.athlete?.id||x.id)===t.id&&(special||x.homeAway===t.side)))&&c.status?.type?.completed===final&&!/cancel|abandon|retir|walkover|withdraw|no.contest|disqual/i.test([c.status?.type?.name,c.status?.type?.detail].join(' ')))||null
+function identity(g,s,final){const pair=sides(g),r=route(g.scope),special=['tennis','ufc'].includes(sportOf(g.scope));if(!pair||!r||!s)return null;
+ // ESPN can serve a global event id on a different competition route.
+ if(g.scope.startsWith('soccer:')&&(s.header?.league?.slug||!scopes.includes(g.scope))&&s.header?.league?.slug!==g.scope.slice(7))return null;
+ const id=special?String(g.gameId).split(':').at(-1):String(g.eventId||g.gameId);
+ return [...(s.header?.competitions||[]),...(s.competitions||[])].find(c=>String(c.id||(!special?s.header?.id:''))===id&&finite(ts(c.date||c.startDate))&&Math.abs(ts(c.date||c.startDate)-ts(g.kickoff))<=15*60000&&c.competitors?.length===2&&g.sides.every(t=>c.competitors.some(x=>String(x.team?.id||x.athlete?.id||x.id)===t.id&&(special||x.homeAway===t.side)))&&c.status?.type?.completed===final&&(final||!c.status.type.state||c.status.type.state==='pre')&&!/postpon|suspend|cancel|abandon|retir|walkover|withdraw|no.contest|disqual/i.test([c.status?.type?.name,c.status?.type?.detail].join(' ')))||null
 }
 function raw(t,names){const row=(t?.statistics||[]).find(x=>[x.name,x.label,x.abbreviation,x.displayName].some(k=>names.map(norm).includes(norm(k))));return row?.displayValue??row?.value??null}
 function num(x){if(x===null||x===undefined||x===''||typeof x==='boolean'||!/^[-+]?\d+(?:\.\d+)?%?$/.test(String(x).trim()))return null;const v=Number(String(x).replace('%',''));return finite(v)&&v>=0?v:null}

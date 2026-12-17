@@ -89,3 +89,19 @@ test('cycle-local historical context reuse is exactly equivalent to uncached for
  const other=rows().slice(0,4);assert.deepEqual(M.build(t,other,now,null,0,cache),M.build(t,other,now));
  cache.clear();const old=cache.metrics.misses;assert.deepEqual(M.build(t,data,now,null,0,cache),M.build(t,data,now));assert.equal(cache.metrics.misses,old+1);
 });
+
+test('ESPN singles with missing gender require consistent tour, event, match and athlete UIDs',()=>{
+ for(const tour of ['atp','wta']){
+  const uid=tour==='atp'?'s:850~l:851':'s:850~l:900',slug=tour==='atp'?'mens-singles':'womens-singles';
+  const players=['10','30'].map(id=>({id,uid:uid+'~a:'+id,type:'athlete',athlete:{displayName:'Player Name '+id}}));
+  const c={id:'222',uid:uid+'~e:7~c:222',date:new Date(now).toISOString(),type:{slug},competitors:players};
+  const j={leagues:[{uid,slug:tour}],events:[{id:'7',uid:uid+'~e:7',competitions:[c]}]};
+  const check=()=>M.normalize(j,'tennis/'+tour,'test')[0].tourVerified;
+  assert.equal(check(),tour);
+  c.type.slug='doubles';assert.equal(check(),null);c.type.slug=slug;
+  c.uid+='0';assert.equal(check(),null);c.uid=c.uid.slice(0,-1);
+  players[0].athlete.gender=tour==='atp'?'female':'male';assert.equal(check(),null);delete players[0].athlete.gender;
+  players[1].uid+='x';assert.equal(check(),null);players[1].uid=players[1].uid.slice(0,-1);
+  j.leagues[0].slug='other';assert.equal(check(),null);
+ }
+});
