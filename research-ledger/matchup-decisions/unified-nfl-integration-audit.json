@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T07:21:54.578Z",
+  "generatedAt": "2026-12-17T07:31:15.893Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 23,
@@ -14,7 +14,7 @@
       "reportApplied": true,
       "eligible": 505,
       "graded": 179,
-      "effectiveArchivedLegs": 1021,
+      "effectiveArchivedLegs": 1023,
       "effectiveArchivedGames": 46,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -25,7 +25,7 @@
       "reportApplied": true,
       "eligible": 276,
       "graded": 139,
-      "effectiveArchivedLegs": 347,
+      "effectiveArchivedLegs": 349,
       "effectiveArchivedGames": 28,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -36,7 +36,7 @@
       "reportApplied": true,
       "eligible": 78,
       "graded": 31,
-      "effectiveArchivedLegs": 121,
+      "effectiveArchivedLegs": 123,
       "effectiveArchivedGames": 29,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -221,7 +221,7 @@
       "reportApplied": true,
       "eligible": 61,
       "graded": 36,
-      "effectiveArchivedLegs": 104,
+      "effectiveArchivedLegs": 106,
       "effectiveArchivedGames": 23,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -276,7 +276,7 @@
       "reportApplied": true,
       "eligible": 168,
       "graded": 99,
-      "effectiveArchivedLegs": 457,
+      "effectiveArchivedLegs": 459,
       "effectiveArchivedGames": 30,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -287,7 +287,7 @@
       "reportApplied": true,
       "eligible": 335,
       "graded": 183,
-      "effectiveArchivedLegs": 959,
+      "effectiveArchivedLegs": 961,
       "effectiveArchivedGames": 30,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -315,7 +315,7 @@
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "opportunityAndScript": {
-      "sameLegs": 659,
+      "sameLegs": 661,
       "maxMarginalSum": 0.1814257077902251,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     }
@@ -356,7 +356,7 @@
     "expected": 32,
     "missingTeamIds": [],
     "snapshotFixtures": 17,
-    "observedAt": "2026-12-17T01:27:38.047459+00:00",
+    "observedAt": "2026-12-17T07:30:56.974809+00:00",
     "scope": "rolling tactical fixture snapshot, not all-team browser acceptance"
   },
   "providers": {
@@ -364,18 +364,13 @@
     "currentParticipation": "unavailable",
     "privateDiagnostics": {
       "state": "diagnostic-received",
-      "checkedAt": "2026-12-17T01:27:39.107Z",
+      "checkedAt": "2026-12-17T07:30:57.824Z",
       "providers": {
         "apiSports": {
-          "authorization": "verified",
+          "authorization": "rate-limited",
           "checks": {
             "status": {
-              "state": "verified",
-              "httpStatus": 200,
-              "records": null
-            },
-            "league": {
-              "state": "plan-restricted",
+              "state": "rate-limited",
               "httpStatus": 200,
               "records": null
             }
@@ -467,10 +462,10 @@
         "upset": 5
       },
       "sharedTeamForecast": {
-        "legsWithContext": 303,
-        "verifiedLegs": 303,
+        "legsWithContext": 305,
+        "verifiedLegs": 305,
         "unverifiedLegs": 0,
-        "verifiedBoards": 63
+        "verifiedBoards": 64
       },
       "weekly": {
         "verified": 2,
