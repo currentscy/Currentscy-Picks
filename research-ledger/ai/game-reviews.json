@@ -1,21 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-17T15:08:31.529Z",
+  "generatedAt": "2026-12-17T19:46:19.145Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 3,
-    "Groq": 1
+    "Gemini": 1
   },
-  "providerCooldowns": {
-    "Gemini": "2026-12-17T15:13:30.476Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 39,
-  "successfulAIReviews": 103,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -1066,6 +1063,83 @@
           "modelVersion": "nba-record-home-v1",
           "predictedAt": "2026-12-16T08:56:24.352Z",
           "homeWinBaseline": 0.44590543769783836,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261218&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261218&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910135",
+      "gameId": "401910135",
+      "kickoff": "2026-12-19T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "eb0aef70dea27322849c",
+      "reviewedAt": "2026-12-17T19:46:19.144Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "New York Knicks conditional advantage",
+        "what": "The numerical baseline projects New York scoring 113 points against Washington's 115.25 points allowed per game, with a defensive sensitivity projecting Washington scoring 110 points against New York's 113.875 points allowed per game.",
+        "where": "New York averages 109.875 points per game against Washington's defense allowing 115.25 points per game, while Washington averages 105.375 points per game against New York's defense allowing 113.875 points per game based on supplied game samples.",
+        "when": "Kickoff is scheduled for 2026-12-19T00:00:00.000Z, with away team latest sample on 2026-12-17T01:00Z and home team latest sample on 2026-12-17T00:00Z; quarter/half and possession timing unavailable.",
+        "why": "New York's scoring history of 109.875 points per game compares to Washington allowing 115.25 points per game, while Washington's scoring history of 105.375 points per game compares to New York allowing 113.875 points per game.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910135",
+        "gameKey": "nba:401910135",
+        "kickoff": "2026-12-19T00:00:00.000Z",
+        "away": {
+          "id": "18",
+          "name": "New York Knicks"
+        },
+        "home": {
+          "id": "27",
+          "name": "Washington Wizards"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-17T01:00Z",
+          "homeLatest": "2026-12-17T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 109.875,
+          "homeScored": 105.375,
+          "awayAllowed": 113.875,
+          "homeAllowed": 115.25
+        },
+        "projection": {
+          "awayScore": 113,
+          "homeScore": 110,
+          "defensive": {
+            "away": 113,
+            "home": 110
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-16T08:56:24.352Z",
+          "homeWinBaseline": 0.4618335954361683,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261218&limit=100"
         },
         "quality": {
@@ -8795,83 +8869,6 @@
           "modelVersion": "nba-record-home-v1",
           "predictedAt": "2026-12-12T09:00:53.485Z",
           "homeWinBaseline": 0.4561072542452214,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910105",
-      "gameId": "401910105",
-      "kickoff": "2026-12-15T00:00:00.000Z",
-      "sport": "nba",
-      "hash": "31dbc439174ba73a6c4e",
-      "reviewedAt": "2026-12-14T02:51:15.138Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Detroit Pistons conditional advantage",
-        "what": "The numerical baseline projects Detroit to score 108 points and allow 108, while the defensive projection sets their allowed at 108 against Brooklyn's projected 106.",
-        "where": "Brooklyn averages 110.75 points scored and allows 109.875 over 8 games, while Detroit averages 106 points scored and allows 101.5 points allowed over 8 games.",
-        "when": "Date is 2026-12-15T00:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Detroit holds a lower opponent points allowed average (101.5) compared to Brooklyn (109.875), supporting their slight home projection edge.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910105",
-        "gameKey": "nba:401910105",
-        "kickoff": "2026-12-15T00:00:00.000Z",
-        "away": {
-          "id": "17",
-          "name": "Brooklyn Nets"
-        },
-        "home": {
-          "id": "8",
-          "name": "Detroit Pistons"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-13T20:00Z",
-          "homeLatest": "2026-12-13T22:00Z"
-        },
-        "matchup": {
-          "awayScored": 110.75,
-          "homeScored": 106,
-          "awayAllowed": 109.875,
-          "homeAllowed": 101.5
-        },
-        "projection": {
-          "awayScore": 106,
-          "homeScore": 108,
-          "defensive": {
-            "away": 103,
-            "home": 108
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-12T09:00:53.485Z",
-          "homeWinBaseline": 0.6873267648548305,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261214&limit=100"
         },
         "quality": {
