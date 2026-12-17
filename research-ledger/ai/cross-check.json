@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T13:43:28.936127+00:00",
+  "generatedAt": "2026-12-17T22:27:42.127632+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,22 +13,24 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
-    "savedForecasts": 425,
+    "savedForecasts": 429,
     "savedFinalOutcomes": 376,
     "evaluationSummary": {
       "gamesAvailable": 2262,
-      "validPregamePredictions": 425,
+      "validPregamePredictions": 429,
       "scoredBaselinePredictions": 376,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 49,
+      "unscoredPredictions": 53,
       "rejectedRecords": 0
     },
     "learningBySport": {
@@ -47,29 +49,29 @@
     },
     "recentForecasts": [
       {
-        "gameKey": "nhl:401892973",
-        "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-        "baselineProbability": 0.5374298453437496
-      },
-      {
-        "gameKey": "nhl:401892974",
-        "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-        "baselineProbability": 0.6222578897650867
-      },
-      {
-        "gameKey": "nhl:401892975",
-        "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-        "baselineProbability": 0.47634007794855693
-      },
-      {
-        "gameKey": "nhl:401892976",
-        "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-        "baselineProbability": 0.6172812328773272
-      },
-      {
         "gameKey": "nhl:401892977",
         "predictedAt": "2026-12-17T01:36:15.643125+00:00",
         "baselineProbability": 0.6364577769870485
+      },
+      {
+        "gameKey": "nba:401910145",
+        "predictedAt": "2026-12-17T14:14:50.443Z",
+        "baselineProbability": 0.4315764436178438
+      },
+      {
+        "gameKey": "nba:401910146",
+        "predictedAt": "2026-12-17T14:14:50.443Z",
+        "baselineProbability": 0.59206450917047
+      },
+      {
+        "gameKey": "nba:401910147",
+        "predictedAt": "2026-12-17T14:14:50.443Z",
+        "baselineProbability": 0.6360521494707309
+      },
+      {
+        "gameKey": "nba:401910148",
+        "predictedAt": "2026-12-17T14:14:50.443Z",
+        "baselineProbability": 0.4588352778417973
       }
     ]
   },
