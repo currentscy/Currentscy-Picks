@@ -1,33 +1,33 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T01:36:23.369977+00:00",
+  "generatedAt": "2026-12-17T07:06:41.861662+00:00",
   "layers": {
     "stage1": {
       "name": "stage1",
       "state": "ready",
       "path": "stage1/latest.json",
-      "updatedAt": "2026-12-17T01:35:45.784959+00:00",
-      "ageHours": 0.01
+      "updatedAt": "2026-12-17T07:06:32.131141+00:00",
+      "ageHours": 0.0
     },
     "stage2": {
       "name": "stage2",
       "state": "ready",
       "path": "stage2/latest.json",
       "updatedAt": "2026-12-17T01:36:16.331609+00:00",
-      "ageHours": 0.0
+      "ageHours": 5.51
     },
     "stage3": {
       "name": "stage3",
       "state": "ready",
       "path": "stage3/evaluation.json",
-      "updatedAt": "2026-12-17T01:36:16.807235+00:00",
+      "updatedAt": "2026-12-17T07:06:40.671950+00:00",
       "ageHours": 0.0
     },
     "stage4": {
       "name": "stage4",
       "state": "ready",
       "path": "stage4/report.json",
-      "updatedAt": "2026-12-17T01:36:17.075984+00:00",
+      "updatedAt": "2026-12-17T07:06:40.781617+00:00",
       "ageHours": 0.0
     },
     "stage5": {
@@ -35,66 +35,66 @@
       "state": "ready",
       "path": "stage5/manifest.json",
       "updatedAt": "2026-12-17T01:35:45.784959+00:00",
-      "ageHours": 0.01
+      "ageHours": 5.52
     },
     "eventLedger": {
       "name": "eventLedger",
       "state": "ready",
       "path": "unified-events.json",
       "updatedAt": "2026-12-17T01:36:03.340245+00:00",
-      "ageHours": 0.01
+      "ageHours": 5.51
     },
     "coverage": {
       "name": "coverage",
       "state": "ready",
       "path": "unified-coverage.json",
       "updatedAt": "2026-12-17T01:36:03.340245+00:00",
-      "ageHours": 0.01
+      "ageHours": 5.51
     },
     "validation": {
       "name": "validation",
       "state": "ready",
       "path": "validation-dashboard.json",
-      "updatedAt": "2026-12-17T01:36:17.128381+00:00",
+      "updatedAt": "2026-12-17T07:06:40.826976+00:00",
       "ageHours": 0.0
     },
     "learning": {
       "name": "learning",
       "state": "ready",
       "path": "learning/report.json",
-      "updatedAt": "2026-12-17T01:36:17.335595+00:00",
+      "updatedAt": "2026-12-17T07:06:41.468984+00:00",
       "ageHours": 0.0
     },
     "forecastComparison": {
       "name": "forecastComparison",
       "state": "ready",
       "path": "forecast-vs-results.json",
-      "updatedAt": "2026-12-17T01:36:17.389435+00:00",
+      "updatedAt": "2026-12-17T07:06:41.523114+00:00",
       "ageHours": 0.0
     },
     "researchConsistency": {
       "name": "researchConsistency",
       "state": "ready",
       "path": "feedback-health.json",
-      "updatedAt": "2026-12-17T01:36:17.264367+00:00",
+      "updatedAt": "2026-12-17T07:06:40.953618+00:00",
       "ageHours": 0.0
     },
     "shadowML": {
       "name": "shadowML",
       "state": "ready",
       "path": "learning/report.json",
-      "updatedAt": "2026-12-17T01:36:17.335595+00:00",
+      "updatedAt": "2026-12-17T07:06:41.468984+00:00",
       "ageHours": 0.0
     }
   },
   "metrics": {
     "savedForecasts": 425,
-    "savedOutcomes": 359,
-    "scoredForecasts": 359,
-    "shadowLearningScored": 359
+    "savedOutcomes": 376,
+    "scoredForecasts": 376,
+    "shadowLearningScored": 376
   },
   "workflow": {
-    "runId": "49946100634",
+    "runId": "49951886704",
     "lastStatus": "success"
   },
   "allLayersHealthy": true,
