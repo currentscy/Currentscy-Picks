@@ -1,7 +1,7 @@
 {
   "games": {
     "soccer-eng.4:401881214": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401881214",
       "events": [
@@ -103,17 +103,39 @@
           "sourceEventId": "56547128",
           "teamId": "4703",
           "text": "Luke Molyneux (Salford City) Substitution at 77'"
+        },
+        {
+          "eventId": "56549169",
+          "kind": "substitution",
+          "minute": 87,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56549169",
+          "teamId": "396",
+          "text": "Calum Agius (Crewe Alexandra) Substitution at 87'"
+        },
+        {
+          "eventId": "56549361",
+          "kind": "substitution",
+          "minute": 87,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56549361",
+          "teamId": "396",
+          "text": "Mickey Demetriou (Crewe Alexandra) Substitution at 87'"
         }
       ],
       "gameKey": "soccer-eng.4:401881214",
       "league": "eng.4",
-      "live": true,
-      "minute": 78,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-18T01:23:44.992889Z",
       "scheduledStart": "2026-12-17T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401881214",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "4703",
@@ -123,266 +145,12 @@
         "home": {
           "id": "396",
           "name": "Crewe Alexandra",
-          "score": 0
-        }
-      }
-    },
-    "soccer-ned.cup:401932627": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401932627",
-      "events": [
-        {
-          "eventId": "56517084",
-          "kind": "goal",
-          "minute": 1,
-          "player": "Yassin Moslih",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56517084",
-          "teamId": "147",
-          "text": "Yassin Moslih (NEC Nijmegen) Goal at 1'"
-        },
-        {
-          "eventId": "56517086",
-          "kind": "goal",
-          "minute": 5,
-          "player": "Kevin Peppels",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56517086",
-          "teamId": "7049",
-          "text": "Kevin Peppels (Excelsior '31) Goal at 5'"
-        },
-        {
-          "eventId": "56517127",
-          "kind": "goal",
-          "minute": 18,
-          "player": "Sam Holsink",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56517127",
-          "teamId": "7049",
-          "text": "Sam Holsink (Excelsior '31) Goal at 18'"
-        },
-        {
-          "eventId": "56518506",
-          "kind": "goal",
-          "minute": 49,
-          "player": "Willum Thór Willumsson",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518506",
-          "teamId": "147",
-          "text": "Willum Thór Willumsson (NEC Nijmegen) Goal at 49'"
-        },
-        {
-          "eventId": "56518537",
-          "kind": "goal",
-          "minute": 65,
-          "player": "Kevin Kers",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518537",
-          "teamId": "147",
-          "text": "Kevin Kers (NEC Nijmegen) Goal at 65'"
-        },
-        {
-          "eventId": "56518553",
-          "kind": "substitution",
-          "minute": 66,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518553",
-          "teamId": "7049",
-          "text": "Wessel Hofste (Excelsior '31) Substitution at 66'"
-        },
-        {
-          "eventId": "56518612",
-          "kind": "goal",
-          "minute": 70,
-          "player": "Sam Holsink",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518612",
-          "teamId": "7049",
-          "text": "Sam Holsink (Excelsior '31) Goal at 70'"
-        },
-        {
-          "eventId": "56518662",
-          "kind": "substitution",
-          "minute": 71,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518662",
-          "teamId": "147",
-          "text": "Almugera Kabar (NEC Nijmegen) Substitution at 71'"
-        },
-        {
-          "eventId": "56518685",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518685",
-          "teamId": "147",
-          "text": "Isak Hansen-Aarøen (NEC Nijmegen) Substitution at 72'"
-        },
-        {
-          "eventId": "56518686",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518686",
-          "teamId": "7049",
-          "text": "Mika Schrijver (Excelsior '31) Substitution at 72'"
-        },
-        {
-          "eventId": "56518687",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518687",
-          "teamId": "7049",
-          "text": "Patrick Maneschijn (Excelsior '31) Substitution at 72'"
-        },
-        {
-          "eventId": "56518738",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518738",
-          "teamId": "147",
-          "text": "Tobias Storm (NEC Nijmegen) Substitution at 72'"
-        },
-        {
-          "eventId": "56518828",
-          "kind": "substitution",
-          "minute": 78,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518828",
-          "teamId": "147",
-          "text": "Ahmetcan Kaplan (NEC Nijmegen) Substitution at 78'"
-        },
-        {
-          "eventId": "56518934",
-          "kind": "goal",
-          "minute": 81,
-          "player": "Clement Bischoff",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56518934",
-          "teamId": "147",
-          "text": "Clement Bischoff (NEC Nijmegen) Goal at 81'"
-        },
-        {
-          "eventId": "56519057",
-          "kind": "substitution",
-          "minute": 85,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56519057",
-          "teamId": "7049",
-          "text": "Calvin Scholten (Excelsior '31) Substitution at 85'"
-        },
-        {
-          "eventId": "56519058",
-          "kind": "substitution",
-          "minute": 85,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56519058",
-          "teamId": "7049",
-          "text": "Simon Seppenwoolde (Excelsior '31) Substitution at 85'"
-        }
-      ],
-      "gameKey": "soccer-ned.cup:401932627",
-      "league": "ned.cup",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T17:45Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.cup/summary?event=401932627",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "147",
-          "name": "NEC Nijmegen",
-          "score": 4
-        },
-        "home": {
-          "id": "7049",
-          "name": "Excelsior '31",
-          "score": 3
-        }
-      }
-    },
-    "soccer-por.taca.portugal:401931828": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401931828",
-      "events": [
-        {
-          "eventId": "56530319",
-          "kind": "goal",
-          "minute": 69,
-          "player": "Samu Aghehowa",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56530319",
-          "teamId": "437",
-          "text": "Samu Aghehowa (FC Porto) Goal at 69'"
-        },
-        {
-          "eventId": "56533333",
-          "kind": "goal",
-          "minute": 79,
-          "player": "Samu Aghehowa",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56533333",
-          "teamId": "437",
-          "text": "Samu Aghehowa (FC Porto) Goal at 79'"
-        }
-      ],
-      "gameKey": "soccer-por.taca.portugal:401931828",
-      "league": "por.taca.portugal",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T19:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.taca.portugal/summary?event=401931828",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "437",
-          "name": "FC Porto",
-          "score": 2
-        },
-        "home": {
-          "id": "2724",
-          "name": "Uniao Leiria",
-          "score": 0
+          "score": 1
         }
       }
     },
     "soccer-por.taca.portugal:401931837": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401931837",
       "events": [
@@ -396,17 +164,160 @@
           "sourceEventId": "56535992",
           "teamId": "12706",
           "text": "Xabi Huarte (Tondela) Goal at 10'"
+        },
+        {
+          "eventId": "56551481",
+          "kind": "substitution",
+          "minute": 46,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551481",
+          "teamId": "1929",
+          "text": "Gianluca Prestianni (Benfica) Substitution at 46'"
+        },
+        {
+          "eventId": "56551492",
+          "kind": "substitution",
+          "minute": 46,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551492",
+          "teamId": "12706",
+          "text": "José Ricardo (Tondela) Substitution at 46'"
+        },
+        {
+          "eventId": "56551419",
+          "kind": "goal",
+          "minute": 52,
+          "player": "Gianluca Prestianni",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551419",
+          "teamId": "1929",
+          "text": "Gianluca Prestianni (Benfica) Goal at 52'"
+        },
+        {
+          "eventId": "56551488",
+          "kind": "substitution",
+          "minute": 56,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551488",
+          "teamId": "12706",
+          "text": "Cícero (Tondela) Substitution at 56'"
+        },
+        {
+          "eventId": "56551480",
+          "kind": "substitution",
+          "minute": 66,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551480",
+          "teamId": "1929",
+          "text": "Claudio Echeverri (Benfica) Substitution at 66'"
+        },
+        {
+          "eventId": "56551482",
+          "kind": "substitution",
+          "minute": 66,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551482",
+          "teamId": "1929",
+          "text": "Vangelis Pavlidis (Benfica) Substitution at 66'"
+        },
+        {
+          "eventId": "56551474",
+          "kind": "goal",
+          "minute": 70,
+          "player": "Vangelis Pavlidis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551474",
+          "teamId": "1929",
+          "text": "Vangelis Pavlidis (Benfica) Goal at 70'"
+        },
+        {
+          "eventId": "56551486",
+          "kind": "substitution",
+          "minute": 77,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551486",
+          "teamId": "12706",
+          "text": "Arjen van der Heide (Tondela) Substitution at 77'"
+        },
+        {
+          "eventId": "56551493",
+          "kind": "substitution",
+          "minute": 77,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551493",
+          "teamId": "12706",
+          "text": "Tiago Dias (Tondela) Substitution at 77'"
+        },
+        {
+          "eventId": "56551479",
+          "kind": "substitution",
+          "minute": 79,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551479",
+          "teamId": "1929",
+          "text": "Fredrik Aursnes (Benfica) Substitution at 79'"
+        },
+        {
+          "eventId": "56551475",
+          "kind": "goal",
+          "minute": 81,
+          "player": "Vangelis Pavlidis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551475",
+          "teamId": "1929",
+          "text": "Vangelis Pavlidis (Benfica) Goal at 81'"
+        },
+        {
+          "eventId": "56551490",
+          "kind": "substitution",
+          "minute": 83,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551490",
+          "teamId": "12706",
+          "text": "João Lima (Tondela) Substitution at 83'"
+        },
+        {
+          "eventId": "56551478",
+          "kind": "substitution",
+          "minute": 85,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56551478",
+          "teamId": "1929",
+          "text": "Manu Silva (Benfica) Substitution at 85'"
         }
       ],
       "gameKey": "soccer-por.taca.portugal:401931837",
       "league": "por.taca.portugal",
-      "live": true,
-      "minute": 35,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-18T01:23:44.992889Z",
       "scheduledStart": "2026-12-17T20:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/por.taca.portugal/summary?event=401931837",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "12706",
@@ -416,387 +327,658 @@
         "home": {
           "id": "1929",
           "name": "Benfica",
+          "score": 3
+        }
+      }
+    },
+    "soccer-uefa.europa.conf:401915613": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401915613",
+      "events": [
+        {
+          "eventId": "56528645",
+          "kind": "goal",
+          "minute": 26,
+          "player": "Thapelo Maseko",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56528645",
+          "teamId": "909",
+          "text": "Goal! Universitatea Craiova 0, FC Copenhagen 1. Thapelo Maseko (FC Copenhagen) header from very close range to the centre of the goal."
+        },
+        {
+          "eventId": "56530231",
+          "kind": "substitution",
+          "minute": 31,
+          "player": "Birger Meling because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56530231",
+          "teamId": "909",
+          "text": "Substitution, FC Copenhagen. Marcos López replaces Birger Meling because of an injury."
+        },
+        {
+          "eventId": "56537527",
+          "kind": "goal",
+          "minute": 50,
+          "player": "Robert",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56537527",
+          "teamId": "909",
+          "text": "Goal! Universitatea Craiova 0, FC Copenhagen 2. Robert Silva (FC Copenhagen) right footed shot from the centre of the box to the top right corner. Assisted by William Clem."
+        },
+        {
+          "eventId": "56539718",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "David Matei",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56539718",
+          "teamId": "8089",
+          "text": "Substitution, Universitatea Craiova. Monday Etim replaces David Matei."
+        },
+        {
+          "eventId": "56542329",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Assad Al Hamlawi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56542329",
+          "teamId": "8089",
+          "text": "Substitution, Universitatea Craiova. Simon Elisor replaces Assad Al Hamlawi."
+        },
+        {
+          "eventId": "56542330",
+          "kind": "substitution",
+          "minute": 65,
+          "player": "Carlos Mora",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56542330",
+          "teamId": "8089",
+          "text": "Substitution, Universitatea Craiova. Samuel Teles replaces Carlos Mora."
+        },
+        {
+          "eventId": "56542625",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Thapelo Maseko",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56542625",
+          "teamId": "909",
+          "text": "Substitution, FC Copenhagen. Marvin Nasnas replaces Thapelo Maseko."
+        },
+        {
+          "eventId": "56544199",
+          "kind": "goal",
+          "minute": 71,
+          "player": "Mohamed Elyounoussi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56544199",
+          "teamId": "909",
+          "text": "Goal! Universitatea Craiova 0, FC Copenhagen 3. Mohamed Elyounoussi (FC Copenhagen) left footed shot from the centre of the box to the bottom left corner. Assisted by Felix Beijmo with a through ball."
+        },
+        {
+          "eventId": "56544390",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "William Clem",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56544390",
+          "teamId": "909",
+          "text": "Substitution, FC Copenhagen. Thomas Delaney replaces William Clem."
+        },
+        {
+          "eventId": "56544392",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Robert Silva",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56544392",
+          "teamId": "909",
+          "text": "Substitution, FC Copenhagen. Alex Král replaces Robert Silva."
+        },
+        {
+          "eventId": "56546360",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Stefan Baiaram",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56546360",
+          "teamId": "8089",
+          "text": "Substitution, Universitatea Craiova. Luca Basceanu replaces Stefan Baiaram."
+        },
+        {
+          "eventId": "56546832",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Alexandru Cicâldau",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56546832",
+          "teamId": "8089",
+          "text": "Substitution, Universitatea Craiova. João Lameira replaces Alexandru Cicâldau."
+        }
+      ],
+      "gameKey": "soccer-uefa.europa.conf:401915613",
+      "league": "uefa.europa.conf",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-18T01:23:44.992889Z",
+      "scheduledStart": "2026-12-17T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915613",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "909",
+          "name": "F.C. København",
+          "score": 3
+        },
+        "home": {
+          "id": "8089",
+          "name": "Universitatea Craiova",
           "score": 0
         }
       }
     },
-    "soccer-uefa.europa.conf:401915614": {
+    "soccer-uefa.europa.conf:401915616": {
       "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401915614",
+      "eventId": "401915616",
       "events": [
         {
-          "eventId": "56522357",
-          "kind": "goal",
-          "minute": 9,
-          "player": "Pau Víctor",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56522357",
-          "teamId": "2994",
-          "text": "Goal! Sporting Braga 1, Egnatia Rrogozhinë 0. Pau Víctor (Sporting Braga) right footed shot from the right side of the six yard box to the centre of the goal."
-        },
-        {
-          "eventId": "56530729",
+          "eventId": "56530710",
           "kind": "goal",
           "minute": 32,
-          "player": "Diogo Travassos",
+          "player": "Charalambos Kostoulas",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56530729",
-          "teamId": "2994",
-          "text": "Goal! Sporting Braga 2, Egnatia Rrogozhinë 0. Diogo Travassos (Sporting Braga) left footed shot from the left side of the box to the top left corner. Assisted by Ricardo Horta."
+          "sourceEventId": "56530710",
+          "teamId": "331",
+          "text": "Goal! Panathinaikos 0, Brighton and Hove Albion 1. Charalampos Kostoulas (Brighton and Hove Albion) left footed shot from the centre of the box to the bottom left corner. Assisted by Pascal Groß."
         },
         {
-          "eventId": "56531423",
-          "kind": "goal",
-          "minute": 35,
-          "player": "Daniel Claude Junior Adjessa",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56531423",
-          "teamId": "21943",
-          "text": "Goal! Sporting Braga 2, Egnatia Rrogozhinë 1. Daniel Adjessa (Egnatia Rrogozhinë) left footed shot from the centre of the box to the bottom right corner."
-        },
-        {
-          "eventId": "56533285",
-          "kind": "goal",
-          "minute": 41,
-          "player": "Ildi Gruda",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56533285",
-          "teamId": "21943",
-          "text": "Goal! Sporting Braga 2, Egnatia Rrogozhinë 2. Ildi Gruda (Egnatia Rrogozhinë) right footed shot from the centre of the box to the bottom left corner. Assisted by Guillem Jaime."
-        },
-        {
-          "eventId": "56536020",
+          "eventId": "56539903",
           "kind": "substitution",
-          "minute": 45,
-          "player": "Gabri Martínez",
+          "minute": 57,
+          "player": "Ibrahim Osman",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56536020",
-          "teamId": "2994",
-          "text": "Substitution, Sporting Braga. Gabriel Silva replaces Gabri Martínez."
+          "sourceEventId": "56539903",
+          "teamId": "331",
+          "text": "Substitution, Brighton and Hove Albion. Maxim De Cuyper replaces Ibrahim Osman."
         },
         {
-          "eventId": "56536063",
+          "eventId": "56539904",
           "kind": "substitution",
-          "minute": 45,
-          "player": "Bright Arrey-Mbi",
+          "minute": 57,
+          "player": "Charalampos Kostoulas",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56536063",
-          "teamId": "2994",
-          "text": "Substitution, Sporting Braga. Adrian Bajrami replaces Bright Arrey-Mbi."
+          "sourceEventId": "56539904",
+          "teamId": "331",
+          "text": "Substitution, Brighton and Hove Albion. Jack Hinshelwood replaces Charalampos Kostoulas."
         },
         {
-          "eventId": "56538179",
-          "kind": "goal",
-          "minute": 54,
-          "player": "Gabriel Silva",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56538179",
-          "teamId": "2994",
-          "text": "Goal! Sporting Braga 3, Egnatia Rrogozhinë 2. Gabriel Silva (Sporting Braga) left footed shot from very close range to the bottom right corner. Assisted by Víctor Gómez with a cross."
-        },
-        {
-          "eventId": "56538929",
+          "eventId": "56539905",
           "kind": "substitution",
-          "minute": 55,
-          "player": "Albano Aleksi",
+          "minute": 58,
+          "player": "Elmin Rastoder",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56538929",
-          "teamId": "21943",
-          "text": "Substitution, Egnatia Rrogozhinë. Altin Kryeziu replaces Albano Aleksi."
+          "sourceEventId": "56539905",
+          "teamId": "443",
+          "text": "Substitution, Panathinaikos. Andrews Tetteh replaces Elmin Rastoder."
         },
         {
-          "eventId": "56540055",
+          "eventId": "56540235",
           "kind": "substitution",
-          "minute": 61,
-          "player": "João Moutinho",
+          "minute": 58,
+          "player": "Vicente Taborda",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56540055",
-          "teamId": "2994",
-          "text": "Substitution, Sporting Braga. Demir Ege Tiknaz replaces João Moutinho."
+          "sourceEventId": "56540235",
+          "teamId": "443",
+          "text": "Substitution, Panathinaikos. Levi García replaces Vicente Taborda."
         },
         {
-          "eventId": "56540425",
-          "kind": "substitution",
-          "minute": 61,
-          "player": "Jovan Milosevic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56540425",
-          "teamId": "2994",
-          "text": "Substitution, Sporting Braga. Flinto Costa replaces Jovan Milosevic."
-        },
-        {
-          "eventId": "56542785",
-          "kind": "goal",
-          "minute": 68,
-          "player": "Ricardo Horta",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56542785",
-          "teamId": "2994",
-          "text": "Goal! Sporting Braga 4, Egnatia Rrogozhinë 2. Ricardo Horta (Sporting Braga) right footed shot from the centre of the box to the top right corner. Assisted by Víctor Gómez following a set piece situation."
-        },
-        {
-          "eventId": "56543407",
-          "kind": "substitution",
-          "minute": 70,
-          "player": "Guillem Jaime",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56543407",
-          "teamId": "21943",
-          "text": "Substitution, Egnatia Rrogozhinë. Geralb Smajli replaces Guillem Jaime."
-        },
-        {
-          "eventId": "56543409",
-          "kind": "substitution",
-          "minute": 70,
-          "player": "Karim Loukili",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56543409",
-          "teamId": "21943",
-          "text": "Substitution, Egnatia Rrogozhinë. Ibrahim Diabaté replaces Karim Loukili."
-        },
-        {
-          "eventId": "56543410",
-          "kind": "substitution",
-          "minute": 70,
-          "player": "Numan Ajetovikj",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56543410",
-          "teamId": "21943",
-          "text": "Substitution, Egnatia Rrogozhinë. Zamiq Aliyev replaces Numan Ajetovikj."
-        },
-        {
-          "eventId": "56544189",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Ricardo Horta",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544189",
-          "teamId": "2994",
-          "text": "Substitution, Sporting Braga. Mario Dorgeles replaces Ricardo Horta."
-        },
-        {
-          "eventId": "56546301",
-          "kind": "substitution",
-          "minute": 79,
-          "player": "Daniel Adjessa",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56546301",
-          "teamId": "21943",
-          "text": "Substitution, Egnatia Rrogozhinë. Jurguens Montenegro replaces Daniel Adjessa."
-        }
-      ],
-      "gameKey": "soccer-uefa.europa.conf:401915614",
-      "league": "uefa.europa.conf",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915614",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "21943",
-          "name": "Egnatia",
-          "score": 2
-        },
-        "home": {
-          "id": "2994",
-          "name": "Braga",
-          "score": 4
-        }
-      }
-    },
-    "soccer-uefa.europa.conf:401915615": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915615",
-      "events": [
-        {
-          "eventId": "56529768",
-          "kind": "goal",
-          "minute": 29,
-          "player": "Dinis Almeida",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56529768",
-          "teamId": "10834",
-          "text": "Goal! CSKA Sofia 1, FC Thun 0. Dinis Almeida (CSKA Sofia) header from the centre of the box to the bottom right corner. Assisted by Ángelo Martino following a corner."
-        },
-        {
-          "eventId": "56538928",
-          "kind": "goal",
-          "minute": 54,
-          "player": "Ioannis Pittas",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56538928",
-          "teamId": "10834",
-          "text": "Goal! CSKA Sofia 2, FC Thun 0. Ioannis Pittas (CSKA Sofia) right footed shot from outside the box to the top right corner. Assisted by Stefano Sensi."
-        },
-        {
-          "eventId": "56539604",
-          "kind": "substitution",
-          "minute": 54,
-          "player": "Furkan Dursun",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56539604",
-          "teamId": "3024",
-          "text": "Substitution, FC Thun. Brighton Labeau replaces Furkan Dursun."
-        },
-        {
-          "eventId": "56539605",
-          "kind": "substitution",
-          "minute": 54,
-          "player": "Patrik Kristal",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56539605",
-          "teamId": "3024",
-          "text": "Substitution, FC Thun. Nils Reichmuth replaces Patrik Kristal."
-        },
-        {
-          "eventId": "56541453",
+          "eventId": "56541227",
           "kind": "goal",
           "minute": 62,
-          "player": "Tamimou Ouorou",
+          "player": "Facundo Pellistri",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56541453",
-          "teamId": "10834",
-          "text": "Goal! CSKA Sofia 3, FC Thun 0. Tamimou Ouorou (CSKA Sofia) right footed shot from the centre of the box to the top left corner. Assisted by Max Ebong with a through ball following a fast break."
+          "sourceEventId": "56541227",
+          "teamId": "443",
+          "text": "Goal! Panathinaikos 1, Brighton and Hove Albion 1. Facundo Pellistri (Panathinaikos) right footed shot from the centre of the box to the bottom left corner. Assisted by Andrews Tetteh."
         },
         {
-          "eventId": "56543427",
+          "eventId": "56543305",
           "kind": "substitution",
           "minute": 68,
-          "player": "Fabio Fehr",
+          "player": "Georginio Rutter",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56543427",
-          "teamId": "3024",
-          "text": "Substitution, FC Thun. Ashvin Balaruban replaces Fabio Fehr."
+          "sourceEventId": "56543305",
+          "teamId": "331",
+          "text": "Substitution, Brighton and Hove Albion. Diego Gómez replaces Georginio Rutter."
         },
         {
-          "eventId": "56543819",
+          "eventId": "56543306",
           "kind": "substitution",
           "minute": 68,
-          "player": "Justin Roth",
+          "player": "Olivier Boscagli",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56543819",
-          "teamId": "3024",
-          "text": "Substitution, FC Thun. Dorian Derbaci replaces Justin Roth."
+          "sourceEventId": "56543306",
+          "teamId": "331",
+          "text": "Substitution, Brighton and Hove Albion. Michael Svoboda replaces Olivier Boscagli."
         },
         {
-          "eventId": "56544101",
+          "eventId": "56544766",
           "kind": "substitution",
-          "minute": 71,
-          "player": null,
+          "minute": 72,
+          "player": "Levi García because of an injury",
           "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544101",
-          "teamId": "10834",
-          "text": "James Eto'o (CSKA Sofia) Substitution at 71'"
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56544766",
+          "teamId": "443",
+          "text": "Substitution, Panathinaikos. Georgios Kyriakopoulos replaces Levi García because of an injury."
         },
         {
-          "eventId": "56544642",
+          "eventId": "56546396",
           "kind": "substitution",
-          "minute": 71,
-          "player": null,
+          "minute": 79,
+          "player": "Facundo Pellistri",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56544642",
-          "teamId": "10834",
-          "text": "Joël Zwarts (CSKA Sofia) Substitution at 71'"
+          "sourceEventId": "56546396",
+          "teamId": "443",
+          "text": "Substitution, Panathinaikos. Cyriel Dessers replaces Facundo Pellistri."
         },
         {
-          "eventId": "56545818",
-          "kind": "goal",
-          "minute": 76,
-          "player": "Dorian Derbaci",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545818",
-          "teamId": "3024",
-          "text": "Goal! CSKA Sofia 3, FC Thun 1. Dorian Derbaci (FC Thun) left footed shot from the centre of the box to the centre of the goal. Assisted by Tom Strannegård."
-        },
-        {
-          "eventId": "56546156",
+          "eventId": "56546812",
           "kind": "substitution",
-          "minute": 76,
-          "player": "Nico Maier",
+          "minute": 79,
+          "player": "Kings Kangwa",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56546156",
-          "teamId": "3024",
-          "text": "Substitution, FC Thun. Adam Ilic replaces Nico Maier."
-        },
-        {
-          "eventId": "56548106",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Bruno Jordão",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56548106",
-          "teamId": "10834",
-          "text": "Substitution, CSKA Sofia. Isaac Solet replaces Bruno Jordão."
-        },
-        {
-          "eventId": "56548948",
-          "kind": "goal",
-          "minute": 86,
-          "player": "Joël Zwarts",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56548948",
-          "teamId": "10834",
-          "text": "Goal! CSKA Sofia 4, FC Thun 1. Joël Zwarts (CSKA Sofia) right footed shot from the right side of the six yard box to the centre of the goal. Assisted by Tamimou Ouorou."
+          "sourceEventId": "56546812",
+          "teamId": "443",
+          "text": "Substitution, Panathinaikos. Étienne Camara replaces Kings Kangwa."
         }
       ],
-      "gameKey": "soccer-uefa.europa.conf:401915615",
+      "gameKey": "soccer-uefa.europa.conf:401915616",
       "league": "uefa.europa.conf",
       "live": false,
       "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
+      "observedAt": "2026-12-18T01:23:44.992889Z",
       "scheduledStart": "2026-12-17T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915615",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915616",
       "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "3024",
-          "name": "FC Thun",
+          "id": "331",
+          "name": "Brighton & Hove Albion",
           "score": 1
         },
         "home": {
-          "id": "10834",
-          "name": "CSKA Sofia",
-          "score": 4
+          "id": "443",
+          "name": "Panathinaikos",
+          "score": 1
+        }
+      }
+    },
+    "soccer-uefa.europa.conf:401915617": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401915617",
+      "events": [
+        {
+          "eventId": "56536174",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Tómas Magnússon",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56536174",
+          "teamId": "262",
+          "text": "Substitution, Heart of Midlothian. Oisin McEntee replaces Tómas Magnússon."
+        },
+        {
+          "eventId": "56540251",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Pêpê Rodrigues",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56540251",
+          "teamId": "22281",
+          "text": "Substitution, Pafos. Guga replaces Pêpê Rodrigues."
+        },
+        {
+          "eventId": "56540810",
+          "kind": "substitution",
+          "minute": 59,
+          "player": "Biel",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56540810",
+          "teamId": "22281",
+          "text": "Substitution, Pafos. Anderson Silva replaces Biel."
+        },
+        {
+          "eventId": "56546895",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Josh McPake",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56546895",
+          "teamId": "262",
+          "text": "Substitution, Heart of Midlothian. Rogers Mato replaces Josh McPake."
+        },
+        {
+          "eventId": "56546896",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Sabah Kerjota",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56546896",
+          "teamId": "262",
+          "text": "Substitution, Heart of Midlothian. Sabri Guendouz replaces Sabah Kerjota."
+        },
+        {
+          "eventId": "56548649",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "João Correia",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56548649",
+          "teamId": "22281",
+          "text": "Substitution, Pafos. Murad Mammadov replaces João Correia."
+        },
+        {
+          "eventId": "56548833",
+          "kind": "goal",
+          "minute": 86,
+          "player": "Rogers Mato",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56548833",
+          "teamId": "262",
+          "text": "Goal! Pafos 0, Heart of Midlothian 2. Rogers Mato (Heart of Midlothian) right footed shot from the left side of the six yard box to the centre of the goal. Assisted by Oisin McEntee with a cross."
+        }
+      ],
+      "gameKey": "soccer-uefa.europa.conf:401915617",
+      "league": "uefa.europa.conf",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-18T01:23:44.992889Z",
+      "scheduledStart": "2026-12-17T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915617",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "262",
+          "name": "Heart of Midlothian",
+          "score": 2
+        },
+        "home": {
+          "id": "22281",
+          "name": "Pafos",
+          "score": 0
+        }
+      }
+    },
+    "soccer-uefa.europa.conf:401915618": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401915618",
+      "events": [
+        {
+          "eventId": "56524074",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Momodou Sonko",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56524074",
+          "teamId": "3611",
+          "text": "Goal! Gent 1, Brann 0. Momodou Sonko (Gent) right footed shot from the left side of the box to the bottom right corner. Assisted by Ibrahima Cisse with a headed pass."
+        },
+        {
+          "eventId": "56538027",
+          "kind": "goal",
+          "minute": 48,
+          "player": "Ibrahima Cisse",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56538027",
+          "teamId": "3611",
+          "text": "Goal! Gent 2, Brann 0. Ibrahima Cisse (Gent) right footed shot from very close range to the bottom left corner. Assisted by Momodou Sonko."
+        },
+        {
+          "eventId": "56541972",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Hyllarion Goore",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56541972",
+          "teamId": "3611",
+          "text": "Substitution, Gent. Matisse Samoise replaces Hyllarion Goore."
+        },
+        {
+          "eventId": "56541973",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Ibrahima Cisse",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56541973",
+          "teamId": "3611",
+          "text": "Substitution, Gent. Josué Vergara replaces Ibrahima Cisse."
+        },
+        {
+          "eventId": "56545870",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Fredrik Knudsen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56545870",
+          "teamId": "620",
+          "text": "Substitution, Brann. Jonas Torsvik replaces Fredrik Knudsen."
+        },
+        {
+          "eventId": "56548002",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Aimé Omgba",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56548002",
+          "teamId": "3611",
+          "text": "Substitution, Gent. Abdelkahar Kadri replaces Aimé Omgba."
+        },
+        {
+          "eventId": "56548003",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Momodou Sonko",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56548003",
+          "teamId": "3611",
+          "text": "Substitution, Gent. El Hadji Seck replaces Momodou Sonko."
+        },
+        {
+          "eventId": "56549652",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Ulrik Mathisen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56549652",
+          "teamId": "620",
+          "text": "Substitution, Brann. Kristian Eriksen replaces Ulrik Mathisen."
+        },
+        {
+          "eventId": "56549653",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Niklas Castro",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56549653",
+          "teamId": "620",
+          "text": "Substitution, Brann. Julian Laegreid replaces Niklas Castro."
+        }
+      ],
+      "gameKey": "soccer-uefa.europa.conf:401915618",
+      "league": "uefa.europa.conf",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-18T01:23:44.992889Z",
+      "scheduledStart": "2026-12-17T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915618",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "620",
+          "name": "SK Brann",
+          "score": 0
+        },
+        "home": {
+          "id": "3611",
+          "name": "KAA Gent",
+          "score": 2
+        }
+      }
+    },
+    "soccer-uefa.europa.conf:401915619": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401915619",
+      "events": [
+        {
+          "eventId": "56536147",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Callum McCowatt",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56536147",
+          "teamId": "7853",
+          "text": "Substitution, AGF. Markus Solbakken replaces Callum McCowatt."
+        },
+        {
+          "eventId": "56541974",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Tobias Bech",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56541974",
+          "teamId": "7853",
+          "text": "Substitution, AGF. Sebastian Jørgensen replaces Tobias Bech."
+        },
+        {
+          "eventId": "56541975",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "James Bogere",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56541975",
+          "teamId": "7853",
+          "text": "Substitution, AGF. Stefen Tchamche replaces James Bogere."
+        },
+        {
+          "eventId": "56542901",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Rafinha",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56542901",
+          "teamId": "20703",
+          "text": "Substitution, Inter Club D'Escaldes. Borja Arellano replaces Rafinha."
+        },
+        {
+          "eventId": "56544981",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Frederik Emmery",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56544981",
+          "teamId": "7853",
+          "text": "Substitution, AGF. Gift Links replaces Frederik Emmery."
+        },
+        {
+          "eventId": "56547864",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Jacob Andersen",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56547864",
+          "teamId": "7853",
+          "text": "Substitution, AGF. Rasmus Carstensen replaces Jacob Andersen."
+        },
+        {
+          "eventId": "56548801",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Mamadou Diaby",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56548801",
+          "teamId": "20703",
+          "text": "Substitution, Inter Club D'Escaldes. Víctor Alonso replaces Mamadou Diaby."
+        }
+      ],
+      "gameKey": "soccer-uefa.europa.conf:401915619",
+      "league": "uefa.europa.conf",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-18T01:23:44.992889Z",
+      "scheduledStart": "2026-12-17T20:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915619",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "7853",
+          "name": "AGF",
+          "score": 0
+        },
+        "home": {
+          "id": "20703",
+          "name": "Inter D'Escaldes",
+          "score": 0
         }
       }
     },
     "soccer-uefa.europa.conf:401915620": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401915620",
       "events": [
@@ -924,18 +1106,18 @@
       ],
       "gameKey": "soccer-uefa.europa.conf:401915620",
       "league": "uefa.europa.conf",
-      "live": true,
-      "minute": null,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-18T01:23:44.992889Z",
       "scheduledStart": "2026-12-17T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915620",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "126",
           "name": "SC Freiburg",
-          "score": 2
+          "score": 3
         },
         "home": {
           "id": "20028",
@@ -944,1297 +1126,326 @@
         }
       }
     },
-    "soccer-uefa.europa.conf:401915623": {
+    "soccer-uefa.europa.conf:401915621": {
       "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401915623",
+      "eventId": "401915621",
       "events": [
         {
-          "eventId": "56521685",
-          "kind": "goal",
-          "minute": 5,
-          "player": "Orlando Galo",
-          "playerId": null,
+          "eventId": "56533531",
+          "kind": "red-card",
+          "minute": 40,
+          "player": "Jemali-Giorgi Jinjolava",
+          "playerId": "289205",
           "reason": "unspecified",
-          "sourceEventId": "56521685",
-          "teamId": "19246",
-          "text": "Goal! Borac Banja Luka 0, Riga 1. Orlando Galo (Riga) right footed shot from outside the box to the bottom right corner. Assisted by Meïssa Diop following a fast break."
+          "sourceEventId": "56533531",
+          "teamId": "20025",
+          "text": "Second yellow card to Jemali-Giorgi Jinjolava (Iberia 1999)."
         },
         {
-          "eventId": "56536094",
+          "eventId": "56533532",
+          "kind": "red-card",
+          "minute": 40,
+          "player": "Garang Kuol",
+          "playerId": "332947",
+          "reason": "unspecified",
+          "sourceEventId": "56533532",
+          "teamId": "7922",
+          "text": "Garang Kuol (Jablonec) is shown the red card for violent conduct."
+        },
+        {
+          "eventId": "56536691",
           "kind": "substitution",
           "minute": 45,
-          "player": "Orlando Galo",
+          "player": "Nelson Okeke",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56536094",
-          "teamId": "19246",
-          "text": "Substitution, Riga. Caio Ferreira replaces Orlando Galo."
+          "sourceEventId": "56536691",
+          "teamId": "7922",
+          "text": "Substitution, Jablonec. Martin Cedidla replaces Nelson Okeke."
         },
         {
-          "eventId": "56536139",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Paulo Eduardo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56536139",
-          "teamId": "19246",
-          "text": "Substitution, Riga. Baba Musah replaces Paulo Eduardo."
-        },
-        {
-          "eventId": "56538285",
-          "kind": "goal",
-          "minute": 53,
-          "player": "Caio Martins",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56538285",
-          "teamId": "19246",
-          "text": "Goal! Borac Banja Luka 0, Riga 3. Caio Ferreira (Riga) left footed shot from outside the box to the centre of the goal. Assisted by Iago Siqueira."
-        },
-        {
-          "eventId": "56539606",
-          "kind": "substitution",
-          "minute": 57,
-          "player": "David Vukovic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56539606",
-          "teamId": "20710",
-          "text": "Substitution, Borac Banja Luka. Srdjan Grahovac replaces David Vukovic."
-        },
-        {
-          "eventId": "56540330",
-          "kind": "goal",
-          "minute": 60,
-          "player": "Samuel Pedro",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56540330",
-          "teamId": "19246",
-          "text": "Goal! Borac Banja Luka 0, Riga 4. Samuel Pedro (Riga) right footed shot from outside the box to the bottom left corner. Assisted by Muhammed Badamosi."
-        },
-        {
-          "eventId": "56542698",
-          "kind": "substitution",
-          "minute": 67,
-          "player": "Omar Sijaric",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56542698",
-          "teamId": "20710",
-          "text": "Substitution, Borac Banja Luka. Amar Milak replaces Omar Sijaric."
-        },
-        {
-          "eventId": "56544259",
-          "kind": "goal",
-          "minute": 71,
-          "player": "Meissa Diop",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544259",
-          "teamId": "19246",
-          "text": "Goal! Borac Banja Luka 0, Riga 5. Meïssa Diop (Riga) left footed shot from the centre of the box to the bottom right corner. Assisted by Ahmed Ankrah following a fast break."
-        },
-        {
-          "eventId": "56544563",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Matej Deket",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544563",
-          "teamId": "20710",
-          "text": "Substitution, Borac Banja Luka. Sandi Ogrinec replaces Matej Deket."
-        },
-        {
-          "eventId": "56544958",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Ante Roguljic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544958",
-          "teamId": "20710",
-          "text": "Substitution, Borac Banja Luka. Dani Romera replaces Ante Roguljic."
-        },
-        {
-          "eventId": "56545262",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Muhammed Badamosi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545262",
-          "teamId": "19246",
-          "text": "Substitution, Riga. Reginaldo Ramires replaces Muhammed Badamosi."
-        },
-        {
-          "eventId": "56545972",
-          "kind": "substitution",
-          "minute": 77,
-          "player": "Iago Siqueira",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545972",
-          "teamId": "19246",
-          "text": "Substitution, Riga. Coli Saco replaces Iago Siqueira."
-        },
-        {
-          "eventId": "56546040",
-          "kind": "substitution",
-          "minute": 77,
-          "player": "Andrés Salazar",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56546040",
-          "teamId": "19246",
-          "text": "Substitution, Riga. Raivis Jurkovskis replaces Andrés Salazar."
-        },
-        {
-          "eventId": "56547005",
-          "kind": "goal",
-          "minute": 81,
-          "player": "Ahmed Ankrah",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56547005",
-          "teamId": "19246",
-          "text": "Goal! Borac Banja Luka 0, Riga 6. Ahmed Ankrah (Riga) right footed shot from outside the box to the bottom left corner."
-        }
-      ],
-      "gameKey": "soccer-uefa.europa.conf:401915623",
-      "league": "uefa.europa.conf",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915623",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "19246",
-          "name": "Riga FC",
-          "score": 6
-        },
-        "home": {
-          "id": "20710",
-          "name": "Borac Banja Luka",
-          "score": 0
-        }
-      }
-    },
-    "soccer-uefa.europa.conf:401915624": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915624",
-      "events": [
-        {
-          "eventId": "56523894",
-          "kind": "goal",
-          "minute": 12,
-          "player": "Krzysztof Kurowski",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56523894",
-          "teamId": "152",
-          "text": "Goal! Twente 1, Kairat 0. Krzysztof Kurowski (Twente) header from very close range to the bottom left corner. Assisted by Younes Taha."
-        },
-        {
-          "eventId": "56527485",
-          "kind": "substitution",
-          "minute": 23,
-          "player": "Oiva Jukkola because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56527485",
-          "teamId": "2528",
-          "text": "Substitution, Kairat. Ismail Bekbolat replaces Oiva Jukkola because of an injury."
-        },
-        {
-          "eventId": "56536103",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Jaakko Oksanen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56536103",
-          "teamId": "2528",
-          "text": "Substitution, Kairat. Olzhas Baybek replaces Jaakko Oksanen."
-        },
-        {
-          "eventId": "56545201",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Stav Lemkin",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545201",
-          "teamId": "152",
-          "text": "Substitution, Twente. Jip Meilink replaces Stav Lemkin."
-        },
-        {
-          "eventId": "56545202",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Sondre Ørjasæter",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545202",
-          "teamId": "152",
-          "text": "Substitution, Twente. Filip Thorvaldsen replaces Sondre Ørjasæter."
-        },
-        {
-          "eventId": "56545705",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Marko Pjaca",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545705",
-          "teamId": "152",
-          "text": "Substitution, Twente. Kristian Hlynsson replaces Marko Pjaca."
-        },
-        {
-          "eventId": "56545706",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Azamat Tuyakbayev",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545706",
-          "teamId": "2528",
-          "text": "Substitution, Kairat. Mansur Birkurmanov replaces Azamat Tuyakbayev."
-        },
-        {
-          "eventId": "56545707",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Aleksandr Shirobokov",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545707",
-          "teamId": "2528",
-          "text": "Substitution, Kairat. Adilet Sadybekov replaces Aleksandr Shirobokov."
-        },
-        {
-          "eventId": "56547040",
-          "kind": "substitution",
-          "minute": 81,
-          "player": "Daouda Weidmann",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56547040",
-          "teamId": "152",
-          "text": "Substitution, Twente. Jordy Bawuah replaces Daouda Weidmann."
-        },
-        {
-          "eventId": "56548107",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Aleksandr Mrynskiy",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56548107",
-          "teamId": "2528",
-          "text": "Substitution, Kairat. Akezhan Kalikulov replaces Aleksandr Mrynskiy."
-        },
-        {
-          "eventId": "56549454",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Krzysztof Kurowski",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549454",
-          "teamId": "152",
-          "text": "Substitution, Twente. Bjorn Titulaer replaces Krzysztof Kurowski."
-        }
-      ],
-      "gameKey": "soccer-uefa.europa.conf:401915624",
-      "league": "uefa.europa.conf",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915624",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "2528",
-          "name": "Kairat Almaty",
-          "score": 0
-        },
-        "home": {
-          "id": "152",
-          "name": "FC Twente",
-          "score": 1
-        }
-      }
-    },
-    "soccer-uefa.europa.conf:401915625": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915625",
-      "events": [
-        {
-          "eventId": "56527440",
-          "kind": "goal",
-          "minute": 23,
-          "player": "Antonios Papadopoulos",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56527440",
-          "teamId": "7672",
-          "text": "Goal! Lugano 1, Sint-Truiden 0. Antonios Papadopoulos (Lugano) right footed shot from outside the box to the top left corner. Assisted by Joel Bichsel."
-        },
-        {
-          "eventId": "56529151",
-          "kind": "goal",
-          "minute": 28,
-          "player": "Leo Brian Kokubo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56529151",
-          "teamId": "7672",
-          "text": "Own Goal by Leo Kokubo, Sint-Truiden. Lugano 2, Sint-Truiden 0."
-        },
-        {
-          "eventId": "56536330",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Bekhruz Karimov",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56536330",
-          "teamId": "7672",
-          "text": "Substitution, Lugano. Yanis Cimignani replaces Bekhruz Karimov."
-        },
-        {
-          "eventId": "56540766",
+          "eventId": "56541101",
           "kind": "substitution",
           "minute": 59,
-          "player": "Arbnor Muja",
+          "player": "Antonín Rusek",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56540766",
-          "teamId": "936",
-          "text": "Substitution, Sint-Truiden. Nathanaël Mbuku replaces Arbnor Muja."
+          "sourceEventId": "56541101",
+          "teamId": "7922",
+          "text": "Substitution, Jablonec. Lamin Jawo replaces Antonín Rusek."
         },
         {
-          "eventId": "56540767",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Robert-Jan Vanwesemael",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56540767",
-          "teamId": "936",
-          "text": "Substitution, Sint-Truiden. Joedrick Pupe replaces Robert-Jan Vanwesemael."
-        },
-        {
-          "eventId": "56541186",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Samed Bazdar",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56541186",
-          "teamId": "936",
-          "text": "Substitution, Sint-Truiden. Kaito Matsuzawa replaces Samed Bazdar."
-        },
-        {
-          "eventId": "56541187",
-          "kind": "substitution",
-          "minute": 60,
-          "player": "Daniel Dos Santos",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56541187",
-          "teamId": "7672",
-          "text": "Substitution, Lugano. Ezgjan Alioski replaces Daniel Dos Santos."
-        },
-        {
-          "eventId": "56545152",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Shion Shinkawa",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545152",
-          "teamId": "936",
-          "text": "Substitution, Sint-Truiden. Ryotaro Araki replaces Shion Shinkawa."
-        },
-        {
-          "eventId": "56545642",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Dereck Moncada",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545642",
-          "teamId": "7672",
-          "text": "Substitution, Lugano. Albian Ajeti replaces Dereck Moncada."
-        },
-        {
-          "eventId": "56549699",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Ryan Merlen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549699",
-          "teamId": "936",
-          "text": "Substitution, Sint-Truiden. Matice Vandegaer replaces Ryan Merlen."
-        },
-        {
-          "eventId": "56549956",
-          "kind": "substitution",
-          "minute": 89,
-          "player": "Renato Steffen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549956",
-          "teamId": "7672",
-          "text": "Substitution, Lugano. Damian Kelvin replaces Renato Steffen."
-        },
-        {
-          "eventId": "56549957",
-          "kind": "substitution",
-          "minute": 89,
-          "player": "Martim Marques",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549957",
-          "teamId": "7672",
-          "text": "Substitution, Lugano. Ahmed Kendouci replaces Martim Marques."
-        }
-      ],
-      "gameKey": "soccer-uefa.europa.conf:401915625",
-      "league": "uefa.europa.conf",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915625",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "936",
-          "name": "Sint-Truidense",
-          "score": 0
-        },
-        "home": {
-          "id": "7672",
-          "name": "FC Lugano",
-          "score": 2
-        }
-      }
-    },
-    "soccer-uefa.europa.conf:401915626": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915626",
-      "events": [
-        {
-          "eventId": "56522417",
-          "kind": "goal",
-          "minute": 7,
-          "player": "Gianluca Scamacca",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56522417",
-          "teamId": "105",
-          "text": "Goal! Atalanta 1, Mjällby 0. Gianluca Scamacca (Atalanta) right footed shot from very close range to the high centre of the goal following a corner."
-        },
-        {
-          "eventId": "56528317",
-          "kind": "goal",
-          "minute": 24,
-          "player": "Lazar Samardzic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56528317",
-          "teamId": "105",
-          "text": "Goal! Atalanta 2, Mjällby 0. Lazar Samardzic (Atalanta) left footed shot from the centre of the box to the bottom left corner. Assisted by Éderson."
-        },
-        {
-          "eventId": "56540018",
-          "kind": "substitution",
-          "minute": 58,
-          "player": "Nicola Zalewski",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56540018",
-          "teamId": "105",
-          "text": "Substitution, Atalanta. Kamaldeen Sulemana replaces Nicola Zalewski."
-        },
-        {
-          "eventId": "56540602",
-          "kind": "substitution",
-          "minute": 58,
-          "player": "Davide Zappacosta",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56540602",
-          "teamId": "105",
-          "text": "Substitution, Atalanta. Raoul Bellanova replaces Davide Zappacosta."
-        },
-        {
-          "eventId": "56544549",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Jonathan Rowe",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544549",
-          "teamId": "105",
-          "text": "Substitution, Atalanta. Eljif Elmas replaces Jonathan Rowe."
-        },
-        {
-          "eventId": "56544779",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Giorgio Scalvini",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544779",
-          "teamId": "105",
-          "text": "Substitution, Atalanta. Odilon Kossounou replaces Giorgio Scalvini."
-        },
-        {
-          "eventId": "56547470",
-          "kind": "substitution",
-          "minute": 80,
-          "player": "Lazar Samardzic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56547470",
-          "teamId": "105",
-          "text": "Substitution, Atalanta. Mario Pasalic replaces Lazar Samardzic."
-        },
-        {
-          "eventId": "56549274",
-          "kind": "goal",
-          "minute": 87,
-          "player": "Gianluca Scamacca",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549274",
-          "teamId": "105",
-          "text": "Goal! Atalanta 4, Mjällby 0. Gianluca Scamacca (Atalanta) right footed shot from outside the box to the top right corner. Assisted by Mario Pasalic."
-        },
-        {
-          "eventId": "56549654",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Mads Enggård",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549654",
-          "teamId": "20301",
-          "text": "Substitution, Mjällby. Romeo Leandersson replaces Mads Enggård."
-        }
-      ],
-      "gameKey": "soccer-uefa.europa.conf:401915626",
-      "league": "uefa.europa.conf",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915626",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "20301",
-          "name": "Mjällby AIF",
-          "score": 0
-        },
-        "home": {
-          "id": "105",
-          "name": "Atalanta",
-          "score": 4
-        }
-      }
-    },
-    "soccer-uefa.europa.conf:401915627": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915627",
-      "events": [
-        {
-          "eventId": "56523192",
-          "kind": "goal",
-          "minute": 10,
-          "player": "Edan Diop",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56523192",
-          "teamId": "174",
-          "text": "Goal! Monaco 1, Lincoln Red Imps 0. Edan Diop (Monaco) left footed shot from the left side of the box to the centre of the goal. Assisted by Lamine Camara."
-        },
-        {
-          "eventId": "56528742",
-          "kind": "goal",
-          "minute": 27,
-          "player": "Folarin Balogun",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56528742",
-          "teamId": "174",
-          "text": "Goal! Monaco 2, Lincoln Red Imps 0. Folarin Balogun (Monaco) right footed shot from the right side of the box to the top left corner. Assisted by Jordan Teze with a through ball."
-        },
-        {
-          "eventId": "56531733",
-          "kind": "goal",
-          "minute": 35,
-          "player": "Matthis Abline",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56531733",
-          "teamId": "174",
-          "text": "Goal! Monaco 3, Lincoln Red Imps 0. Matthis Abline (Monaco) right footed shot from the centre of the box to the bottom left corner. Assisted by Ilies Belmokhtar with a through ball."
-        },
-        {
-          "eventId": "56533407",
-          "kind": "goal",
-          "minute": 41,
-          "player": "Mathys Detourbet",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56533407",
-          "teamId": "174",
-          "text": "Goal! Monaco 4, Lincoln Red Imps 0. Mathys Detourbet (Monaco) right footed shot from the left side of the box to the bottom right corner. Assisted by Matthis Abline with a through ball.Goal confirmed following VAR Review."
-        },
-        {
-          "eventId": "56536061",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Yussef Flalhi Idrissi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56536061",
-          "teamId": "17856",
-          "text": "Substitution, Lincoln Red Imps. Ethan Jolley replaces Yussef Flalhi Idrissi."
-        },
-        {
-          "eventId": "56536066",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Kike Gómez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56536066",
-          "teamId": "17856",
-          "text": "Substitution, Lincoln Red Imps. Álvaro Romero replaces Kike Gómez."
-        },
-        {
-          "eventId": "56539310",
-          "kind": "substitution",
-          "minute": 56,
-          "player": "Matthis Abline",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56539310",
-          "teamId": "174",
-          "text": "Substitution, Monaco. Stanis Idumbo replaces Matthis Abline."
-        },
-        {
-          "eventId": "56539311",
-          "kind": "substitution",
-          "minute": 56,
-          "player": "Edan Diop",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56539311",
-          "teamId": "174",
-          "text": "Substitution, Monaco. Mamadou Coulibaly replaces Edan Diop."
-        },
-        {
-          "eventId": "56539312",
-          "kind": "substitution",
-          "minute": 56,
-          "player": "Denis Zakaria",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56539312",
-          "teamId": "174",
-          "text": "Substitution, Monaco. Melvin Gomes replaces Denis Zakaria."
-        },
-        {
-          "eventId": "56542424",
-          "kind": "substitution",
-          "minute": 67,
-          "player": "Folarin Balogun",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56542424",
-          "teamId": "174",
-          "text": "Substitution, Monaco. Mika Biereth replaces Folarin Balogun."
-        },
-        {
-          "eventId": "56543241",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Mandi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56543241",
-          "teamId": "17856",
-          "text": "Substitution, Lincoln Red Imps. Manuel Toledano replaces Mandi."
-        },
-        {
-          "eventId": "56544986",
+          "eventId": "56545868",
           "kind": "substitution",
           "minute": 74,
-          "player": "Nano",
+          "player": "Vahid Selimovic",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56544986",
-          "teamId": "17856",
-          "text": "Substitution, Lincoln Red Imps. Ethan Britto replaces Nano."
+          "sourceEventId": "56545868",
+          "teamId": "20025",
+          "text": "Substitution, Iberia 1999. Ibrahim Alhassan replaces Vahid Selimovic."
         },
         {
-          "eventId": "56546693",
+          "eventId": "56545869",
           "kind": "substitution",
-          "minute": 79,
-          "player": "Ilies Belmokhtar",
+          "minute": 74,
+          "player": "Nika Sikharulashvili",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56546693",
-          "teamId": "174",
-          "text": "Substitution, Monaco. Safouane Benzahra replaces Ilies Belmokhtar."
+          "sourceEventId": "56545869",
+          "teamId": "20025",
+          "text": "Substitution, Iberia 1999. Lucas Café replaces Nika Sikharulashvili."
         },
         {
-          "eventId": "56546918",
+          "eventId": "56547180",
           "kind": "substitution",
-          "minute": 81,
-          "player": "Bernardo Lopes",
+          "minute": 78,
+          "player": "Sebastian Nebyla",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56546918",
-          "teamId": "17856",
-          "text": "Substitution, Lincoln Red Imps. Facundo Álvarez replaces Bernardo Lopes."
+          "sourceEventId": "56547180",
+          "teamId": "7922",
+          "text": "Substitution, Jablonec. Jan Suchan replaces Sebastian Nebyla."
         },
         {
-          "eventId": "56548600",
+          "eventId": "56547181",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Saidou Alioum",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56547181",
+          "teamId": "7922",
+          "text": "Substitution, Jablonec. Dominik Holly replaces Saidou Alioum."
+        },
+        {
+          "eventId": "56548130",
           "kind": "goal",
-          "minute": 86,
-          "player": "Stanis Idumbo",
+          "minute": 81,
+          "player": "Richard Sedlacek",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56548600",
-          "teamId": "174",
-          "text": "Goal! Monaco 6, Lincoln Red Imps 0. Stanis Idumbo (Monaco) right footed shot from the centre of the box to the bottom right corner. Assisted by Safouane Benzahra."
+          "sourceEventId": "56548130",
+          "teamId": "7922",
+          "text": "Goal! Jablonec 1, Iberia 1999 0. Richard Sedlácek (Jablonec) right footed shot from outside the box to the bottom right corner following a corner."
+        },
+        {
+          "eventId": "56549647",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Zviad Natchkebia",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56549647",
+          "teamId": "20025",
+          "text": "Substitution, Iberia 1999. Eldar Kuliiev replaces Zviad Natchkebia."
+        },
+        {
+          "eventId": "56549649",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Giorgi Kutsia",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56549649",
+          "teamId": "20025",
+          "text": "Substitution, Iberia 1999. Giorgi Gogsadze replaces Giorgi Kutsia."
+        },
+        {
+          "eventId": "56550192",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Bakar Kardava",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56550192",
+          "teamId": "20025",
+          "text": "Substitution, Iberia 1999. Daniel Kvartskhava replaces Bakar Kardava."
         }
       ],
-      "gameKey": "soccer-uefa.europa.conf:401915627",
+      "gameKey": "soccer-uefa.europa.conf:401915621",
       "league": "uefa.europa.conf",
       "live": false,
       "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
+      "observedAt": "2026-12-18T01:23:44.992889Z",
       "scheduledStart": "2026-12-17T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915627",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915621",
       "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "17856",
-          "name": "Lincoln Red Imps",
+          "id": "20025",
+          "name": "Iberia 1999",
           "score": 0
         },
         "home": {
-          "id": "174",
-          "name": "AS Monaco",
-          "score": 6
+          "id": "7922",
+          "name": "Jablonec",
+          "score": 1
         }
       }
     },
-    "soccer-uefa.europa.conf:401915729": {
+    "soccer-uefa.europa.conf:401915622": {
       "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401915729",
+      "eventId": "401915622",
       "events": [
         {
-          "eventId": "56532096",
+          "eventId": "56534101",
           "kind": "goal",
-          "minute": 37,
-          "player": "Ibrahim Adel",
+          "minute": 43,
+          "player": "Tim Jabol-Folcarelli",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56532096",
-          "teamId": "3101",
-          "text": "Goal! Nordsjælland 1, KuPS 0. Ibrahim Adel (Nordsjælland) right footed shot from the centre of the box to the centre of the goal. Assisted by Juho Lähteenmäki."
+          "sourceEventId": "56534101",
+          "teamId": "997",
+          "text": "Goal! Red Star Belgrade 0, Trabzonspor 1. Tim Jabol-Folcarelli (Trabzonspor) left footed shot from the centre of the box to the bottom right corner. Assisted by Melih Kabasakal following a corner."
         },
         {
-          "eventId": "56534440",
-          "kind": "goal",
-          "minute": 44,
-          "player": "Ibrahim Adel",
+          "eventId": "56536072",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Ernest Muçi",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56534440",
-          "teamId": "3101",
-          "text": "Goal! Nordsjælland 2, KuPS 0. Ibrahim Adel (Nordsjælland) right footed shot from the right side of the six yard box to the bottom right corner. Assisted by Hjalte Boe Rasmussen with a through ball."
+          "sourceEventId": "56536072",
+          "teamId": "997",
+          "text": "Substitution, Trabzonspor. Ozan Tufan replaces Ernest Muçi."
         },
         {
-          "eventId": "56538911",
-          "kind": "goal",
+          "eventId": "56538691",
+          "kind": "substitution",
           "minute": 55,
-          "player": "Prince Amoako",
+          "player": "Osman Bukari",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56538911",
-          "teamId": "3101",
-          "text": "Goal! Nordsjælland 3, KuPS 0. Prince Amoako (Nordsjælland) right footed shot from the centre of the box to the bottom right corner."
+          "sourceEventId": "56538691",
+          "teamId": "2290",
+          "text": "Substitution, Red Star Belgrade. Kim Ye-Geon replaces Osman Bukari."
         },
         {
-          "eventId": "56540236",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Ayman Aiki",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56540236",
-          "teamId": "8169",
-          "text": "Substitution, KuPS. Clinton Antwi replaces Ayman Aiki."
-        },
-        {
-          "eventId": "56540237",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Julius Eskesen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56540237",
-          "teamId": "8169",
-          "text": "Substitution, KuPS. Gustav Engvall replaces Julius Eskesen."
-        },
-        {
-          "eventId": "56541971",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Peter Ankersen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56541971",
-          "teamId": "3101",
-          "text": "Substitution, Nordsjælland. Markus Walker replaces Peter Ankersen."
-        },
-        {
-          "eventId": "56542241",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Runar Norheim",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56542241",
-          "teamId": "3101",
-          "text": "Substitution, Nordsjælland. Villads Rutkjær replaces Runar Norheim."
-        },
-        {
-          "eventId": "56542242",
-          "kind": "substitution",
-          "minute": 66,
-          "player": "Justin Janssen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56542242",
-          "teamId": "3101",
-          "text": "Substitution, Nordsjælland. Malte Heyde replaces Justin Janssen."
-        },
-        {
-          "eventId": "56543087",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Piotr Parzyszek",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56543087",
-          "teamId": "8169",
-          "text": "Substitution, KuPS. Jaime Moreno replaces Piotr Parzyszek."
-        },
-        {
-          "eventId": "56543088",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Jorginho",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56543088",
-          "teamId": "8169",
-          "text": "Substitution, KuPS. Niilo Kujasalo replaces Jorginho."
-        },
-        {
-          "eventId": "56544245",
+          "eventId": "56541648",
           "kind": "goal",
-          "minute": 72,
-          "player": "Hjalte Boe Rasmussen",
+          "minute": 64,
+          "player": "Bamba Dieng",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56544245",
-          "teamId": "3101",
-          "text": "Goal! Nordsjælland 4, KuPS 0. Hjalte Boe Rasmussen (Nordsjælland) left footed shot from the centre of the box to the bottom right corner."
+          "sourceEventId": "56541648",
+          "teamId": "2290",
+          "text": "Goal! Red Star Belgrade 1, Trabzonspor 1. Bamba Dieng (Red Star Belgrade) right footed shot from the centre of the box to the bottom left corner. Assisted by Vladimir Lucic."
         },
         {
-          "eventId": "56546018",
+          "eventId": "56543533",
           "kind": "substitution",
-          "minute": 77,
-          "player": "Kasim Adams",
+          "minute": 70,
+          "player": "Tim Jabol-Folcarelli",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56546018",
-          "teamId": "8169",
-          "text": "Substitution, KuPS. Taneli Hämäläinen replaces Kasim Adams."
+          "sourceEventId": "56543533",
+          "teamId": "997",
+          "text": "Substitution, Trabzonspor. Batista Mendy replaces Tim Jabol-Folcarelli."
         },
         {
-          "eventId": "56546900",
+          "eventId": "56543887",
           "kind": "substitution",
-          "minute": 80,
-          "player": "Prince Amoako",
+          "minute": 70,
+          "player": "Noah Saviolo",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56546900",
-          "teamId": "3101",
-          "text": "Substitution, Nordsjælland. Villum Berthelsen replaces Prince Amoako."
+          "sourceEventId": "56543887",
+          "teamId": "997",
+          "text": "Substitution, Trabzonspor. Aral Simsir replaces Noah Saviolo."
         },
         {
-          "eventId": "56547471",
+          "eventId": "56545279",
           "kind": "substitution",
-          "minute": 80,
-          "player": "Hjalte Boe Rasmussen",
+          "minute": 76,
+          "player": "Vladimir Lucic",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56547471",
-          "teamId": "3101",
-          "text": "Substitution, Nordsjælland. William Faber replaces Hjalte Boe Rasmussen."
-        }
-      ],
-      "gameKey": "soccer-uefa.europa.conf:401915729",
-      "league": "uefa.europa.conf",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915729",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "8169",
-          "name": "KuPS Kuopio",
-          "score": 1
+          "sourceEventId": "56545279",
+          "teamId": "2290",
+          "text": "Substitution, Red Star Belgrade. Mirko Ivanic replaces Vladimir Lucic."
         },
-        "home": {
-          "id": "3101",
-          "name": "FC Nordsjælland",
-          "score": 5
-        }
-      }
-    },
-    "soccer-uefa.europa.conf:401915730": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915730",
-      "events": [
         {
-          "eventId": "56536290",
+          "eventId": "56545619",
           "kind": "substitution",
-          "minute": 45,
-          "player": "Mikel Gogorza",
+          "minute": 76,
+          "player": "Vasilije Kostov",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56536290",
-          "teamId": "572",
-          "text": "Substitution, Midtjylland. Stanley Iheanacho replaces Mikel Gogorza."
+          "sourceEventId": "56545619",
+          "teamId": "2290",
+          "text": "Substitution, Red Star Belgrade. Mohamed Abu Fani replaces Vasilije Kostov."
         },
         {
-          "eventId": "56536363",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Cho Gue-Sung",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56536363",
-          "teamId": "572",
-          "text": "Substitution, Midtjylland. Mileta Rajovic replaces Cho Gue-Sung."
-        },
-        {
-          "eventId": "56539030",
-          "kind": "substitution",
-          "minute": 54,
-          "player": "Kjell Wätjen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56539030",
-          "teamId": "572",
-          "text": "Substitution, Midtjylland. Pedro Bravo replaces Kjell Wätjen."
-        },
-        {
-          "eventId": "56544982",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Philip Billing",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544982",
-          "teamId": "572",
-          "text": "Substitution, Midtjylland. Sofus Johannesen replaces Philip Billing."
-        },
-        {
-          "eventId": "56546074",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Dario Maresic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56546074",
-          "teamId": "489",
-          "text": "Substitution, Hajduk Split. Alec Van Hoorenbeeck replaces Dario Maresic."
-        },
-        {
-          "eventId": "56548461",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Friday Etim",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56548461",
-          "teamId": "572",
-          "text": "Substitution, Midtjylland. Denil Castillo replaces Friday Etim."
-        },
-        {
-          "eventId": "56549586",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Khalil Fayad",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549586",
-          "teamId": "489",
-          "text": "Substitution, Hajduk Split. Mathieu Acapandié replaces Khalil Fayad."
-        },
-        {
-          "eventId": "56549847",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Michele Sego",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549847",
-          "teamId": "489",
-          "text": "Substitution, Hajduk Split. Dali replaces Michele Sego."
-        },
-        {
-          "eventId": "56549849",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Simun Hrgovic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549849",
-          "teamId": "489",
-          "text": "Substitution, Hajduk Split. Peter Ugwuodo replaces Simun Hrgovic."
-        }
-      ],
-      "gameKey": "soccer-uefa.europa.conf:401915730",
-      "league": "uefa.europa.conf",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
-      "scheduledStart": "2026-12-17T20:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915730",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "489",
-          "name": "Hajduk Split",
-          "score": 0
-        },
-        "home": {
-          "id": "572",
-          "name": "FC Midtjylland",
-          "score": 0
-        }
-      }
-    },
-    "soccer-uefa.europa.conf:401915731": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401915731",
-      "events": [
-        {
-          "eventId": "56521602",
-          "kind": "red-card",
-          "minute": 5,
-          "player": "Tolu Arokodare",
-          "playerId": "305372",
-          "reason": "unspecified",
-          "sourceEventId": "56521602",
-          "teamId": "139",
-          "text": "Tolu Arokodare (Ajax) is shown the red card for violent conduct."
-        },
-        {
-          "eventId": "56527046",
-          "kind": "goal",
-          "minute": 21,
-          "player": "Aaron Bouwman",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56527046",
-          "teamId": "139",
-          "text": "Goal! Ajax 1, Getafe 0. Aaron Bouwman (Ajax) right footed shot from outside the box to the bottom right corner. Assisted by Sofyan Amrabat."
-        },
-        {
-          "eventId": "56531581",
-          "kind": "substitution",
-          "minute": 35,
-          "player": "Abdel Abqar",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56531581",
-          "teamId": "2922",
-          "text": "Substitution, Getafe. Johan Mojica replaces Abdel Abqar."
-        },
-        {
-          "eventId": "56536671",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Davinchi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56536671",
-          "teamId": "2922",
-          "text": "Substitution, Getafe. Martín Satriano replaces Davinchi."
-        },
-        {
-          "eventId": "56541774",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Oscar Gloukh",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56541774",
-          "teamId": "139",
-          "text": "Substitution, Ajax. Abdellah Ouazane replaces Oscar Gloukh."
-        },
-        {
-          "eventId": "56542321",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Viktor Tsygankov",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56542321",
-          "teamId": "139",
-          "text": "Substitution, Ajax. Anton Gaaei replaces Viktor Tsygankov."
-        },
-        {
-          "eventId": "56544564",
-          "kind": "substitution",
-          "minute": 69,
-          "player": "Francho Serrano",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544564",
-          "teamId": "2922",
-          "text": "Substitution, Getafe. Alberto Risco replaces Francho Serrano."
-        },
-        {
-          "eventId": "56544980",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Julian Brandt",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56544980",
-          "teamId": "139",
-          "text": "Substitution, Ajax. Davy Klaassen replaces Julian Brandt."
-        },
-        {
-          "eventId": "56545429",
-          "kind": "substitution",
-          "minute": 72,
-          "player": "Rayane Bounida",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56545429",
-          "teamId": "139",
-          "text": "Substitution, Ajax. Mohamed Abdalla replaces Rayane Bounida."
-        },
-        {
-          "eventId": "56548296",
+          "eventId": "56547126",
           "kind": "substitution",
           "minute": 81,
-          "player": "Iván Azón",
+          "player": "Timi Max Elsnik",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56548296",
-          "teamId": "2922",
-          "text": "Substitution, Getafe. Borja Mayoral replaces Iván Azón."
+          "sourceEventId": "56547126",
+          "teamId": "2290",
+          "text": "Substitution, Red Star Belgrade. Milos Veljkovic replaces Timi Max Elsnik."
         },
         {
-          "eventId": "56548483",
+          "eventId": "56547127",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Paul Onuachu",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56547127",
+          "teamId": "997",
+          "text": "Substitution, Trabzonspor. Franculino Djú replaces Paul Onuachu."
+        },
+        {
+          "eventId": "56548475",
           "kind": "goal",
-          "minute": 83,
-          "player": "Alberto Risco",
+          "minute": 85,
+          "player": "Tomás Händel",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56548483",
-          "teamId": "2922",
-          "text": "Goal! Ajax 1, Getafe 1. Alberto Risco (Getafe) left footed shot from the centre of the box to the bottom left corner. Assisted by Andrés García."
+          "sourceEventId": "56548475",
+          "teamId": "2290",
+          "text": "Goal! Red Star Belgrade 2, Trabzonspor 1. Tomás Händel (Red Star Belgrade) left footed shot from the centre of the box to the bottom left corner. Assisted by Rade Krunic with a through ball."
         },
         {
-          "eventId": "56549693",
-          "kind": "goal",
-          "minute": 87,
-          "player": "Zaid Romero",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56549693",
-          "teamId": "2922",
-          "text": "Goal! Ajax 1, Getafe 2. Zaid Romero (Getafe) header from very close range to the top right corner. Assisted by Borja Mayoral following a corner."
-        },
-        {
-          "eventId": "56550270",
+          "eventId": "56549010",
           "kind": "substitution",
           "minute": 88,
-          "player": "Thilo Kehrer",
+          "player": "Melih Kabasakal",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56550270",
-          "teamId": "139",
-          "text": "Substitution, Ajax. Marcos Leonardo replaces Thilo Kehrer."
+          "sourceEventId": "56549010",
+          "teamId": "997",
+          "text": "Substitution, Trabzonspor. Benjamin Bouchouari replaces Melih Kabasakal."
         }
       ],
-      "gameKey": "soccer-uefa.europa.conf:401915731",
+      "gameKey": "soccer-uefa.europa.conf:401915622",
       "league": "uefa.europa.conf",
       "live": false,
       "minute": 90,
-      "observedAt": "2026-12-17T21:58:46.543911Z",
+      "observedAt": "2026-12-18T01:23:44.992889Z",
       "scheduledStart": "2026-12-17T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915731",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.europa.conf/summary?event=401915622",
       "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "2922",
-          "name": "Getafe",
-          "score": 2
+          "id": "997",
+          "name": "Trabzonspor",
+          "score": 1
         },
         "home": {
-          "id": "139",
-          "name": "Ajax Amsterdam",
-          "score": 1
+          "id": "2290",
+          "name": "Red Star Belgrade",
+          "score": 2
         }
       }
     }
   },
-  "generatedAt": "2026-12-17T21:58:46.543911Z"
+  "generatedAt": "2026-12-18T01:23:44.992889Z"
 }
