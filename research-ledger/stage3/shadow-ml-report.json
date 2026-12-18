@@ -5,23 +5,23 @@
   "trainingDataSource": "immutable pregame forecast records and verified outcomes",
   "result": {
     "status": "shadow_evaluated",
-    "trainingRows": 140,
+    "trainingRows": 143,
     "holdoutRows": 30,
     "holdoutBaseline": {
       "count": 30,
-      "brier": 0.221503,
-      "logLoss": 0.631932
+      "brier": 0.217055,
+      "logLoss": 0.62366
     },
     "holdoutCandidate": {
       "count": 30,
-      "brier": 0.234933,
-      "logLoss": 0.662696
+      "brier": 0.234948,
+      "logLoss": 0.662775
     },
     "improvesBoth": false,
     "candidateWeights": [
-      0.05463992409040388,
-      0.6485920336244523,
-      0.05782973587942085
+      0.09634588054838793,
+      0.6248481580891351,
+      0.06022139816771483
     ],
     "productionModelChanged": false,
     "releaseApproved": false,

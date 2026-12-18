@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-17T22:27:42.127632+00:00",
+  "generatedAt": "2026-12-18T05:52:00.677193+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,29 +13,27 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
-    "savedForecasts": 429,
-    "savedFinalOutcomes": 376,
+    "savedForecasts": 434,
+    "savedFinalOutcomes": 387,
     "evaluationSummary": {
-      "gamesAvailable": 2262,
-      "validPregamePredictions": 429,
-      "scoredBaselinePredictions": 376,
+      "gamesAvailable": 2289,
+      "validPregamePredictions": 434,
+      "scoredBaselinePredictions": 387,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 53,
+      "unscoredPredictions": 47,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 170,
+        "n": 173,
         "promotionEligible": false
       },
       "nfl": {
@@ -43,35 +41,35 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 192,
+        "n": 200,
         "promotionEligible": false
       }
     },
     "recentForecasts": [
       {
-        "gameKey": "nhl:401892977",
-        "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-        "baselineProbability": 0.6364577769870485
+        "gameKey": "nhl:401892978",
+        "predictedAt": "2026-12-18T05:51:56.889771+00:00",
+        "baselineProbability": 0.4103551785535147
       },
       {
-        "gameKey": "nba:401910145",
-        "predictedAt": "2026-12-17T14:14:50.443Z",
-        "baselineProbability": 0.4315764436178438
+        "gameKey": "nhl:401892979",
+        "predictedAt": "2026-12-18T05:51:56.889771+00:00",
+        "baselineProbability": 0.577703814970846
       },
       {
-        "gameKey": "nba:401910146",
-        "predictedAt": "2026-12-17T14:14:50.443Z",
-        "baselineProbability": 0.59206450917047
+        "gameKey": "nhl:401892980",
+        "predictedAt": "2026-12-18T05:51:56.889771+00:00",
+        "baselineProbability": 0.5374298453437496
       },
       {
-        "gameKey": "nba:401910147",
-        "predictedAt": "2026-12-17T14:14:50.443Z",
-        "baselineProbability": 0.6360521494707309
+        "gameKey": "nhl:401892981",
+        "predictedAt": "2026-12-18T05:51:56.889771+00:00",
+        "baselineProbability": 0.4103551785535147
       },
       {
-        "gameKey": "nba:401910148",
-        "predictedAt": "2026-12-17T14:14:50.443Z",
-        "baselineProbability": 0.4588352778417973
+        "gameKey": "nhl:401892982",
+        "predictedAt": "2026-12-18T05:51:56.889771+00:00",
+        "baselineProbability": 0.4103551785535147
       }
     ]
   },
