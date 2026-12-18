@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nba|nba-record-home-v1|Gemini": {
-      "pairs": 18,
+      "pairs": 17,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-18T12:52:17.975Z",
+  "generatedAt": "2026-12-18T18:09:47.551Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 387,
-    "pairedWithPregameAI": 45,
+    "pairedWithPregameAI": 44,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5633
     },
     "pairedBaseline": {
-      "n": 45,
-      "brier": 0.246857,
-      "logLoss": 0.686001,
-      "accuracy": 0.5111
+      "n": 44,
+      "brier": 0.24554,
+      "logLoss": 0.683338,
+      "accuracy": 0.5227
     },
     "pairedCandidate": {
-      "n": 45,
-      "brier": 0.248651,
-      "logLoss": 0.689459,
-      "accuracy": 0.4889
+      "n": 44,
+      "brier": 0.247812,
+      "logLoss": 0.687756,
+      "accuracy": 0.5
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -73,18 +73,18 @@
         "logLoss": 0.654626,
         "accuracy": 0.5896
       },
-      "pairedN": 23,
+      "pairedN": 22,
       "pairedBaseline": {
-        "n": 23,
-        "brier": 0.232178,
-        "logLoss": 0.654444,
-        "accuracy": 0.5217
+        "n": 22,
+        "brier": 0.228876,
+        "logLoss": 0.647682,
+        "accuracy": 0.5455
       },
       "pairedCandidate": {
-        "n": 23,
-        "brier": 0.234145,
-        "logLoss": 0.6577,
-        "accuracy": 0.5217
+        "n": 22,
+        "brier": 0.231808,
+        "logLoss": 0.652851,
+        "accuracy": 0.5455
       }
     },
     "nfl": {
@@ -123,8 +123,8 @@
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 0,
-    "noOutcome": 47,
-    "noReview": 342
+    "noOutcome": 57,
+    "noReview": 343
   },
   "liveModelActivated": false,
   "productionEligible": false,
