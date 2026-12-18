@@ -258588,5 +258588,110 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "05203e605a39685b0b51c935d7e4ba6a1d604ad3be2a783d4152477545e15224",
+    "capturedAt": "2026-12-18T19:03:38.403954+00:00",
+    "observation": {
+      "eventKey": "ncaa-football:401874405",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-18T16:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "2226",
+          "name": "Florida Atlantic Owls",
+          "homeAway": "home",
+          "score": "7",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "41",
+          "name": "UConn Huskies",
+          "homeAway": "away",
+          "score": "41",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261218&limit=300",
+      "observedAt": "2026-12-18T19:03:21.503629+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "d8c6968d080638991d4f1e84e60a260dfdd928a1569d3c07f652b226240da003",
+    "capturedAt": "2026-12-18T19:03:38.403954+00:00",
+    "observation": {
+      "eventKey": "soccer-italy:401875016",
+      "sport": "soccer-italy",
+      "scheduledStart": "2026-12-18T17:30Z",
+      "status": "STATUS_SECOND_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "4057",
+          "name": "Frosinone",
+          "homeAway": "home",
+          "score": "0",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "112",
+          "name": "Lazio",
+          "homeAway": "away",
+          "score": "6",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20261218&limit=300",
+      "observedAt": "2026-12-18T19:03:21.503629+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "c75d1312acf024b83b80ff4b6a1b51fad43ec72554a3900acc9f12c29c22ee69",
+    "capturedAt": "2026-12-18T19:03:38.403954+00:00",
+    "observation": {
+      "eventKey": "nhl:401891810",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-18T18:00Z",
+      "status": "STATUS_END_PERIOD",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "14",
+          "name": "Ottawa Senators",
+          "homeAway": "home",
+          "score": "0",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "4",
+          "name": "Chicago Blackhawks",
+          "homeAway": "away",
+          "score": "1",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261218&limit=300",
+      "observedAt": "2026-12-18T19:03:21.503629+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
