@@ -1,1123 +1,1675 @@
 {
   "games": {
-    "soccer-bel.1:401878913": {
+    "soccer-bel.1:401878911": {
       "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401878913",
-      "events": [],
-      "gameKey": "soccer-bel.1:401878913",
+      "eventId": "401878911",
+      "events": [
+        {
+          "eventId": "56618157",
+          "kind": "substitution",
+          "minute": 25,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56618157",
+          "teamId": "22269",
+          "text": "Tristan Gooijer (Lommel SK) Substitution at 25'"
+        },
+        {
+          "eventId": "56618956",
+          "kind": "goal",
+          "minute": 39,
+          "player": "Don-Angelo Konadu",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56618956",
+          "teamId": "22269",
+          "text": "Don-Angelo Konadu (Lommel SK) Goal at 39'"
+        }
+      ],
+      "gameKey": "soccer-bel.1:401878911",
       "league": "bel.1",
       "live": true,
-      "minute": 17,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "minute": 44,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/bel.1/summary?event=401878911",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "131235",
+          "name": "RAAL La Louvière",
+          "score": 0
+        },
+        "home": {
+          "id": "22269",
+          "name": "Lommel SK",
+          "score": 1
+        }
+      }
+    },
+    "soccer-bel.1:401878912": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401878912",
+      "events": [
+        {
+          "eventId": "56618148",
+          "kind": "substitution",
+          "minute": 23,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56618148",
+          "teamId": "938",
+          "text": "Aaron Bibout (Racing Genk) Substitution at 23'"
+        },
+        {
+          "eventId": "56618760",
+          "kind": "goal",
+          "minute": 34,
+          "player": "Kevin Amaro",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56618760",
+          "teamId": "938",
+          "text": "Kevin Amaro (Racing Genk) Goal at 34'"
+        },
+        {
+          "eventId": "56619079",
+          "kind": "goal",
+          "minute": 41,
+          "player": "Jakob Romsaas",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56619079",
+          "teamId": "3616",
+          "text": "Jakob Romsaas (Royal Charleroi SC) Goal at 41'"
+        }
+      ],
+      "gameKey": "soccer-bel.1:401878912",
+      "league": "bel.1",
+      "live": true,
+      "minute": 43,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T19:45Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/bel.1/summary?event=401878912",
+      "status": "STATUS_FIRST_HALF",
+      "teams": {
+        "away": {
+          "id": "938",
+          "name": "Racing Genk",
+          "score": 1
+        },
+        "home": {
+          "id": "3616",
+          "name": "Royal Charleroi SC",
+          "score": 1
+        }
+      }
+    },
+    "soccer-bel.1:401878913": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401878913",
+      "events": [
+        {
+          "eventId": "56610096",
+          "kind": "goal",
+          "minute": 32,
+          "player": "Abdoul Ouattara",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56610096",
+          "teamId": "3610",
+          "text": "Abdoul Ouattara (Cercle Brugge KSV) Goal at 32'"
+        },
+        {
+          "eventId": "56610931",
+          "kind": "goal",
+          "minute": 45,
+          "player": "Marley Aké",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56610931",
+          "teamId": "4691",
+          "text": "Marley Aké (Zulte-Waregem) Goal at 45'"
+        },
+        {
+          "eventId": "56612386",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612386",
+          "teamId": "4691",
+          "text": "Laurent Lemoine (Zulte-Waregem) Substitution at 45'"
+        },
+        {
+          "eventId": "56612433",
+          "kind": "goal",
+          "minute": 48,
+          "player": "Babatunde Akinsola",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612433",
+          "teamId": "3610",
+          "text": "Babatunde Akinsola (Cercle Brugge KSV) Goal at 48'"
+        },
+        {
+          "eventId": "56612759",
+          "kind": "goal",
+          "minute": 54,
+          "player": "Tobias Hedl",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612759",
+          "teamId": "4691",
+          "text": "Tobias Hedl (Zulte-Waregem) Goal at 54'"
+        },
+        {
+          "eventId": "56612874",
+          "kind": "goal",
+          "minute": 56,
+          "player": "Tobias Hedl",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612874",
+          "teamId": "4691",
+          "text": "Tobias Hedl (Zulte-Waregem) Goal at 56'"
+        },
+        {
+          "eventId": "56613210",
+          "kind": "substitution",
+          "minute": 61,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56613210",
+          "teamId": "3610",
+          "text": "Abdoulie Manneh (Cercle Brugge KSV) Substitution at 61'"
+        },
+        {
+          "eventId": "56613211",
+          "kind": "substitution",
+          "minute": 61,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56613211",
+          "teamId": "3610",
+          "text": "Charles Herrmann (Cercle Brugge KSV) Substitution at 61'"
+        },
+        {
+          "eventId": "56613699",
+          "kind": "substitution",
+          "minute": 69,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56613699",
+          "teamId": "4691",
+          "text": "Wilguens Paugain (Zulte-Waregem) Substitution at 69'"
+        },
+        {
+          "eventId": "56614207",
+          "kind": "substitution",
+          "minute": 75,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614207",
+          "teamId": "4691",
+          "text": "Serxho Ujka (Zulte-Waregem) Substitution at 75'"
+        },
+        {
+          "eventId": "56614275",
+          "kind": "substitution",
+          "minute": 76,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614275",
+          "teamId": "3610",
+          "text": "Lucas Michel (Cercle Brugge KSV) Substitution at 76'"
+        },
+        {
+          "eventId": "56615005",
+          "kind": "substitution",
+          "minute": 83,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615005",
+          "teamId": "3610",
+          "text": "Lukas Mondele (Cercle Brugge KSV) Substitution at 83'"
+        },
+        {
+          "eventId": "56615006",
+          "kind": "substitution",
+          "minute": 83,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615006",
+          "teamId": "3610",
+          "text": "Yago Lincoln Rocha Santos (Cercle Brugge KSV) Substitution at 83'"
+        }
+      ],
+      "gameKey": "soccer-bel.1:401878913",
+      "league": "bel.1",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:15Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/bel.1/summary?event=401878913",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "4691",
           "name": "Zulte-Waregem",
-          "score": 0
+          "score": 3
         },
         "home": {
           "id": "3610",
           "name": "Cercle Brugge KSV",
-          "score": 0
-        }
-      }
-    },
-    "soccer-bel.1:401878915": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401878915",
-      "events": [
-        {
-          "eventId": "56592851",
-          "kind": "goal",
-          "minute": 29,
-          "player": "Simion Michez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56592851",
-          "teamId": "7879",
-          "text": "Simion Michez (KV Mechelen) Goal at 29'"
-        },
-        {
-          "eventId": "56599102",
-          "kind": "goal",
-          "minute": 50,
-          "player": "Jearl Margaritha",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599102",
-          "teamId": "13450",
-          "text": "Jearl Margaritha (Waasland-Beveren) Goal at 50'"
-        },
-        {
-          "eventId": "56603897",
-          "kind": "substitution",
-          "minute": 76,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56603897",
-          "teamId": "7879",
-          "text": "Halil Özdemir (KV Mechelen) Substitution at 76'"
-        },
-        {
-          "eventId": "56603898",
-          "kind": "substitution",
-          "minute": 76,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56603898",
-          "teamId": "13450",
-          "text": "Kurt Abrahams (Waasland-Beveren) Substitution at 76'"
-        },
-        {
-          "eventId": "56605113",
-          "kind": "substitution",
-          "minute": 84,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605113",
-          "teamId": "13450",
-          "text": "Lennart Mertens (Waasland-Beveren) Substitution at 84'"
-        },
-        {
-          "eventId": "56605114",
-          "kind": "substitution",
-          "minute": 84,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605114",
-          "teamId": "13450",
-          "text": "Ferre Slegers (Waasland-Beveren) Substitution at 84'"
-        }
-      ],
-      "gameKey": "soccer-bel.1:401878915",
-      "league": "bel.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/bel.1/summary?event=401878915",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "7879",
-          "name": "KV Mechelen",
-          "score": 1
-        },
-        "home": {
-          "id": "13450",
-          "name": "Waasland-Beveren",
-          "score": 1
-        }
-      }
-    },
-    "soccer-eng.5:401889143": {
-      "complete": false,
-      "eventCoverage": "reported",
-      "eventId": "401889143",
-      "events": [
-        {
-          "eventId": "56572989",
-          "kind": "goal",
-          "minute": 16,
-          "player": "Shadrach Ogie",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56572989",
-          "teamId": "290",
-          "text": "Shadrach Ogie (Woking) Goal at 16'"
-        },
-        {
-          "eventId": "56573432",
-          "kind": "goal",
-          "minute": 19,
-          "player": "Aaron Blair",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56573432",
-          "teamId": "3897",
-          "text": "Aaron Blair (Eastleigh) Goal at 19'"
-        },
-        {
-          "eventId": "56574060",
-          "kind": "goal",
-          "minute": 22,
-          "player": "John Marquis",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56574060",
-          "teamId": "290",
-          "text": "John Marquis (Woking) Goal at 22'"
-        },
-        {
-          "eventId": "56574832",
-          "kind": "goal",
-          "minute": 28,
-          "player": "Jonny Williams",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56574832",
-          "teamId": "290",
-          "text": "Jonny Williams (Eastleigh) Own Goal at 28'"
-        }
-      ],
-      "gameKey": "soccer-eng.5:401889143",
-      "league": "eng.5",
-      "live": true,
-      "minute": 46,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T12:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889143",
-      "status": "STATUS_SECOND_HALF",
-      "teams": {
-        "away": {
-          "id": "3897",
-          "name": "Eastleigh",
-          "score": 1
-        },
-        "home": {
-          "id": "290",
-          "name": "Woking",
           "score": 3
         }
       }
     },
-    "soccer-eng.5:401889144": {
-      "complete": false,
+    "soccer-eng.2:401880079": {
+      "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401889144",
+      "eventId": "401880079",
       "events": [
         {
-          "eventId": "56572216",
+          "eventId": "56571651",
           "kind": "goal",
-          "minute": 10,
-          "player": "Will Nightingale",
+          "minute": 7,
+          "player": "Myron Boadu",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56572216",
-          "teamId": "319",
-          "text": "Will Nightingale (Sutton United) Own Goal at 10'"
+          "sourceEventId": "56571651",
+          "teamId": "395",
+          "text": "Goal! Watford 1, Bolton Wanderers 0. Myron Boadu (Watford) right footed shot from the centre of the box to the centre of the goal."
         },
         {
-          "eventId": "56576378",
+          "eventId": "56572749",
           "kind": "goal",
-          "minute": 44,
-          "player": "Charlie Carter",
+          "minute": 17,
+          "player": "Iker Bravo",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56576378",
-          "teamId": "3231",
-          "text": "Charlie Carter (Sutton United) Goal at 44'"
+          "sourceEventId": "56572749",
+          "teamId": "395",
+          "text": "Goal! Watford 2, Bolton Wanderers 0. Iker Bravo (Watford) right footed shot from the centre of the box to the bottom left corner. Assisted by Kwadwo Baah with a cross."
+        },
+        {
+          "eventId": "56575261",
+          "kind": "goal",
+          "minute": 36,
+          "player": "Iker Bravo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56575261",
+          "teamId": "395",
+          "text": "Goal! Watford 3, Bolton Wanderers 0. Iker Bravo (Watford) right footed shot from the left side of the six yard box to the centre of the goal. Assisted by Edo Kayembe with a cross following a corner."
+        },
+        {
+          "eventId": "56575821",
+          "kind": "goal",
+          "minute": 41,
+          "player": "Ruben Rodrigues",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56575821",
+          "teamId": "358",
+          "text": "Goal! Watford 3, Bolton Wanderers 1. Rúben Rodrigues (Bolton Wanderers) right footed shot from the centre of the box to the bottom left corner. Assisted by Gaizka Larrazabal."
+        },
+        {
+          "eventId": "56578721",
+          "kind": "goal",
+          "minute": 56,
+          "player": "Luca Stephenson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56578721",
+          "teamId": "358",
+          "text": "Goal! Watford 3, Bolton Wanderers 2. Luca Stephenson (Bolton Wanderers) right footed shot from the right side of the box to the bottom left corner. Assisted by Rúben Rodrigues."
+        },
+        {
+          "eventId": "56578837",
+          "kind": "substitution",
+          "minute": 57,
+          "player": "Stephy Mavididi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56578837",
+          "teamId": "395",
+          "text": "Substitution, Watford. Rocco Vata replaces Stephy Mavididi."
+        },
+        {
+          "eventId": "56579436",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Jeremy Ngakia because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56579436",
+          "teamId": "395",
+          "text": "Substitution, Watford. Omar Haktab Traoré replaces Jeremy Ngakia because of an injury."
+        },
+        {
+          "eventId": "56579438",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Kwadwo Baah",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56579438",
+          "teamId": "395",
+          "text": "Substitution, Watford. Kévin Keben replaces Kwadwo Baah."
+        },
+        {
+          "eventId": "56579439",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Xavier Simons",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56579439",
+          "teamId": "358",
+          "text": "Substitution, Bolton Wanderers. Atsuki Ito replaces Xavier Simons."
+        },
+        {
+          "eventId": "56579975",
+          "kind": "red-card",
+          "minute": 67,
+          "player": "Gaizka Larrazabal",
+          "playerId": "248860",
+          "reason": "unspecified",
+          "sourceEventId": "56579975",
+          "teamId": "358",
+          "text": "Gaizka Larrazabal (Bolton Wanderers) is shown the red card."
+        },
+        {
+          "eventId": "56580466",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Theo Bair",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580466",
+          "teamId": "358",
+          "text": "Substitution, Bolton Wanderers. Ryan Hardie replaces Theo Bair."
+        },
+        {
+          "eventId": "56581501",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Edoardo Bove",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581501",
+          "teamId": "395",
+          "text": "Substitution, Watford. Martín Payero replaces Edoardo Bove."
+        },
+        {
+          "eventId": "56581582",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Myron Boadu",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581582",
+          "teamId": "395",
+          "text": "Substitution, Watford. Mamadou Doumbia replaces Myron Boadu."
+        },
+        {
+          "eventId": "56581583",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Ben Davies",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581583",
+          "teamId": "358",
+          "text": "Substitution, Bolton Wanderers. Lewis Brunt replaces Ben Davies."
+        },
+        {
+          "eventId": "56581585",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Samuel Iling-Junior",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581585",
+          "teamId": "358",
+          "text": "Substitution, Bolton Wanderers. Jayden Nelson replaces Samuel Iling-Junior."
         }
       ],
-      "gameKey": "soccer-eng.5:401889144",
-      "league": "eng.5",
-      "live": true,
-      "minute": 47,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "gameKey": "soccer-eng.2:401880079",
+      "league": "eng.2",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T12:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889144",
-      "status": "STATUS_SECOND_HALF",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880079",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "319",
-          "name": "Kidderminster Harriers",
+          "id": "358",
+          "name": "Bolton Wanderers",
+          "score": 2
+        },
+        "home": {
+          "id": "395",
+          "name": "Watford",
+          "score": 3
+        }
+      }
+    },
+    "soccer-eng.2:401880080": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401880080",
+      "events": [
+        {
+          "eventId": "56574858",
+          "kind": "goal",
+          "minute": 32,
+          "player": "Eom Ji-Sung",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56574858",
+          "teamId": "318",
+          "text": "Goal! Swansea City 1, Preston North End 0. Eom Ji-Sung (Swansea City) left footed shot from the left side of the six yard box to the top left corner. Assisted by Elijah Just."
+        },
+        {
+          "eventId": "56577642",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Greg Docherty",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56577642",
+          "teamId": "394",
+          "text": "Substitution, Preston North End. Brad Potts replaces Greg Docherty."
+        },
+        {
+          "eventId": "56578489",
+          "kind": "goal",
+          "minute": 54,
+          "player": "Alfie Devine",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56578489",
+          "teamId": "394",
+          "text": "Goal! Swansea City 1, Preston North End 1. Alfie Devine (Preston North End) left footed shot from the centre of the box to the bottom left corner. Assisted by Andrew Moran."
+        },
+        {
+          "eventId": "56579334",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Joshua Key",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56579334",
+          "teamId": "318",
+          "text": "Substitution, Swansea City. Filip Lissah replaces Joshua Key."
+        },
+        {
+          "eventId": "56579335",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Marko Stamenic because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56579335",
+          "teamId": "318",
+          "text": "Substitution, Swansea City. Joseph Opoku replaces Marko Stamenic because of an injury."
+        },
+        {
+          "eventId": "56579414",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Zan Vipotnik",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56579414",
+          "teamId": "318",
+          "text": "Substitution, Swansea City. Ross Stewart replaces Zan Vipotnik."
+        },
+        {
+          "eventId": "56581009",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Stephen Eustaquio",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581009",
+          "teamId": "318",
+          "text": "Substitution, Swansea City. Tom Iorpenda replaces Stephen Eustaquio."
+        },
+        {
+          "eventId": "56582970",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Elijah Just",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56582970",
+          "teamId": "318",
+          "text": "Substitution, Swansea City. Jeremy Monga replaces Elijah Just."
+        }
+      ],
+      "gameKey": "soccer-eng.2:401880080",
+      "league": "eng.2",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T12:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880080",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "394",
+          "name": "Preston North End",
           "score": 1
         },
         "home": {
-          "id": "3231",
-          "name": "Sutton United",
+          "id": "318",
+          "name": "Swansea City",
           "score": 1
         }
       }
     },
-    "soccer-eng.5:401889145": {
-      "complete": false,
+    "soccer-eng.2:401880083": {
+      "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401889145",
+      "eventId": "401880083",
       "events": [
         {
-          "eventId": "56571714",
+          "eventId": "56571282",
           "kind": "goal",
-          "minute": 5,
-          "player": "Slavi Spasov",
+          "minute": 2,
+          "player": "Matthew Godden",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56571714",
-          "teamId": "284",
-          "text": "Slavi Spasov (Yeovil Town) Goal at 5'"
+          "sourceEventId": "56571282",
+          "teamId": "372",
+          "text": "Goal! Millwall 0, Charlton Athletic 1. Matty Godden (Charlton Athletic) right footed shot from the right side of the box to the centre of the goal."
+        },
+        {
+          "eventId": "56573223",
+          "kind": "goal",
+          "minute": 21,
+          "player": "Jake Cooper",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56573223",
+          "teamId": "391",
+          "text": "Goal! Millwall 1, Charlton Athletic 1. Jake Cooper (Millwall) left footed shot from very close range to the top left corner. Assisted by Caleb Taylor following a set piece situation."
+        },
+        {
+          "eventId": "56577610",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Sonny Carey",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56577610",
+          "teamId": "372",
+          "text": "Substitution, Charlton Athletic. Alan Mwamba replaces Sonny Carey."
+        },
+        {
+          "eventId": "56578369",
+          "kind": "substitution",
+          "minute": 53,
+          "player": "Tyreece Campbell",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56578369",
+          "teamId": "372",
+          "text": "Substitution, Charlton Athletic. Lloyd Jones replaces Tyreece Campbell."
+        },
+        {
+          "eventId": "56578568",
+          "kind": "substitution",
+          "minute": 54,
+          "player": "Joe Rankin-Costello",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56578568",
+          "teamId": "372",
+          "text": "Substitution, Charlton Athletic. Miles Leaburn replaces Joe Rankin-Costello."
+        },
+        {
+          "eventId": "56580157",
+          "kind": "red-card",
+          "minute": 68,
+          "player": "Tyler Bindon",
+          "playerId": "367427",
+          "reason": "unspecified",
+          "sourceEventId": "56580157",
+          "teamId": "372",
+          "text": "Second yellow card to Tyler Bindon (Charlton Athletic) for a bad foul."
+        },
+        {
+          "eventId": "56580174",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Matty Godden",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580174",
+          "teamId": "372",
+          "text": "Substitution, Charlton Athletic. Josh Edwards replaces Matty Godden."
+        },
+        {
+          "eventId": "56580336",
+          "kind": "substitution",
+          "minute": 70,
+          "player": "Jordi Osei-Tutu",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580336",
+          "teamId": "391",
+          "text": "Substitution, Millwall. Alfie Doughty replaces Jordi Osei-Tutu."
+        },
+        {
+          "eventId": "56580337",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Luke Cundle",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580337",
+          "teamId": "391",
+          "text": "Substitution, Millwall. Mathis Servais replaces Luke Cundle."
+        },
+        {
+          "eventId": "56581427",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Dan McNamara",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581427",
+          "teamId": "372",
+          "text": "Substitution, Charlton Athletic. Kayne Ramsay replaces Dan McNamara."
+        },
+        {
+          "eventId": "56581428",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Jenson Metcalfe",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581428",
+          "teamId": "391",
+          "text": "Substitution, Millwall. Romain Esse replaces Jenson Metcalfe."
+        },
+        {
+          "eventId": "56581429",
+          "kind": "substitution",
+          "minute": 79,
+          "player": "Lyndon Dykes",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581429",
+          "teamId": "391",
+          "text": "Substitution, Millwall. Mihailo Ivanovic replaces Lyndon Dykes."
+        },
+        {
+          "eventId": "56582608",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Casper De Norre",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56582608",
+          "teamId": "391",
+          "text": "Substitution, Millwall. Derek Mazou-Sacko replaces Casper De Norre."
         }
       ],
-      "gameKey": "soccer-eng.5:401889145",
-      "league": "eng.5",
-      "live": true,
-      "minute": 45,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "gameKey": "soccer-eng.2:401880083",
+      "league": "eng.2",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T12:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889145",
-      "status": "STATUS_HALFTIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880083",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "284",
-          "name": "Yeovil Town",
+          "id": "372",
+          "name": "Charlton Athletic",
+          "score": 1
+        },
+        "home": {
+          "id": "391",
+          "name": "Millwall",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.2:401880085": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401880085",
+      "events": [
+        {
+          "eventId": "56601583",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Tom Bayliss",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56601583",
+          "teamId": "314",
+          "text": "Substitution, Lincoln City. Dom Jefferies replaces Tom Bayliss."
+        },
+        {
+          "eventId": "56601774",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Carlton Morris",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56601774",
+          "teamId": "374",
+          "text": "Substitution, Derby County. Lars-Jørgen Salvesen replaces Carlton Morris."
+        },
+        {
+          "eventId": "56602461",
+          "kind": "goal",
+          "minute": 64,
+          "player": "Recco Hackett-Fairchild",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56602461",
+          "teamId": "314",
+          "text": "Goal! Derby County 0, Lincoln City 1. Reeco Hackett (Lincoln City) left footed shot from very close range to the bottom left corner following a fast break."
+        },
+        {
+          "eventId": "56603560",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Reeco Hackett",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56603560",
+          "teamId": "314",
+          "text": "Substitution, Lincoln City. Rob Street replaces Reeco Hackett."
+        },
+        {
+          "eventId": "56605205",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Ivan Varfolomeev",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56605205",
+          "teamId": "314",
+          "text": "Substitution, Lincoln City. Joshua Honohan replaces Ivan Varfolomeev."
+        },
+        {
+          "eventId": "56605206",
+          "kind": "substitution",
+          "minute": 81,
+          "player": "Freddie Draper",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56605206",
+          "teamId": "314",
+          "text": "Substitution, Lincoln City. Callum Elder replaces Freddie Draper."
+        },
+        {
+          "eventId": "56605207",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Alex Mowatt",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56605207",
+          "teamId": "374",
+          "text": "Substitution, Derby County. Corey Blackett-Taylor replaces Alex Mowatt."
+        },
+        {
+          "eventId": "56605247",
+          "kind": "substitution",
+          "minute": 82,
+          "player": "Dion Sanderson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56605247",
+          "teamId": "374",
+          "text": "Substitution, Derby County. Rhian Brewster replaces Dion Sanderson."
+        }
+      ],
+      "gameKey": "soccer-eng.2:401880085",
+      "league": "eng.2",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880085",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "314",
+          "name": "Lincoln City",
+          "score": 1
+        },
+        "home": {
+          "id": "374",
+          "name": "Derby County",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.2:401880086": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401880086",
+      "events": [
+        {
+          "eventId": "56591279",
+          "kind": "substitution",
+          "minute": 18,
+          "player": "Reo Hatate because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56591279",
+          "teamId": "379",
+          "text": "Substitution, Burnley. Ugo Raghouber replaces Reo Hatate because of an injury."
+        },
+        {
+          "eventId": "56591731",
+          "kind": "goal",
+          "minute": 23,
+          "player": "Ben Wilmot",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56591731",
+          "teamId": "336",
+          "text": "Goal! Burnley 0, Stoke City 1. Ben Wilmot (Stoke City) header from the centre of the box to the bottom left corner. Assisted by Jack McGlynn with a cross following a corner."
+        },
+        {
+          "eventId": "56593251",
+          "kind": "goal",
+          "minute": 32,
+          "player": "Bosun Lawal",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56593251",
+          "teamId": "336",
+          "text": "Goal! Burnley 0, Stoke City 2. Bosun Lawal (Stoke City) left footed shot from the centre of the box to the centre of the goal."
+        },
+        {
+          "eventId": "56598875",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Enock Agyei",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56598875",
+          "teamId": "379",
+          "text": "Substitution, Burnley. Largie Ramazani replaces Enock Agyei."
+        },
+        {
+          "eventId": "56599036",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Josh Laurent",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56599036",
+          "teamId": "379",
+          "text": "Substitution, Burnley. Max Alleyne replaces Josh Laurent."
+        },
+        {
+          "eventId": "56599943",
+          "kind": "goal",
+          "minute": 50,
+          "player": "Viktor Johansson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56599943",
+          "teamId": "379",
+          "text": "Own Goal by Viktor Johansson, Stoke City. Burnley 1, Stoke City 2."
+        },
+        {
+          "eventId": "56601479",
+          "kind": "substitution",
+          "minute": 57,
+          "player": "Andréas Hountondji",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56601479",
+          "teamId": "379",
+          "text": "Substitution, Burnley. Jamie Vardy replaces Andréas Hountondji."
+        },
+        {
+          "eventId": "56601470",
+          "kind": "goal",
+          "minute": 58,
+          "player": "Lucas Pires",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56601470",
+          "teamId": "379",
+          "text": "Goal! Burnley 2, Stoke City 2. Lucas Pires (Burnley) left footed shot from the centre of the box to the top left corner. Assisted by Anel Ahmedhodzic with a headed pass."
+        },
+        {
+          "eventId": "56602586",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "George Hirst",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56602586",
+          "teamId": "336",
+          "text": "Substitution, Stoke City. Sam Gallagher replaces George Hirst."
+        },
+        {
+          "eventId": "56602587",
+          "kind": "substitution",
+          "minute": 63,
+          "player": "Bae Jun-Ho",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56602587",
+          "teamId": "336",
+          "text": "Substitution, Stoke City. Justin Devenny replaces Bae Jun-Ho."
+        },
+        {
+          "eventId": "56602772",
+          "kind": "goal",
+          "minute": 65,
+          "player": "Bosun Lawal",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56602772",
+          "teamId": "336",
+          "text": "Goal! Burnley 2, Stoke City 3. Bosun Lawal (Stoke City) right footed shot from outside the box to the top left corner. Assisted by Ethan Galbraith."
+        },
+        {
+          "eventId": "56604403",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Jaydon Banel",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56604403",
+          "teamId": "379",
+          "text": "Substitution, Burnley. Dastan Satpaev replaces Jaydon Banel."
+        },
+        {
+          "eventId": "56605663",
+          "kind": "goal",
+          "minute": 83,
+          "player": "Largie Ramazani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56605663",
+          "teamId": "379",
+          "text": "Goal! Burnley 3, Stoke City 3. Largie Ramazani (Burnley) right footed shot from outside the box to the bottom left corner. Assisted by Josh Cullen following a set piece situation."
+        },
+        {
+          "eventId": "56606187",
+          "kind": "substitution",
+          "minute": 87,
+          "player": "Bosun Lawal",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56606187",
+          "teamId": "336",
+          "text": "Substitution, Stoke City. Million Manhoef replaces Bosun Lawal."
+        }
+      ],
+      "gameKey": "soccer-eng.2:401880086",
+      "league": "eng.2",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880086",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "336",
+          "name": "Stoke City",
+          "score": 3
+        },
+        "home": {
+          "id": "379",
+          "name": "Burnley",
+          "score": 3
+        }
+      }
+    },
+    "soccer-eng.2:401880087": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401880087",
+      "events": [
+        {
+          "eventId": "56572448",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Rubin Colwill",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56572448",
+          "teamId": "347",
+          "text": "Goal! Bristol City 0, Cardiff City 1. Rubin Colwill (Cardiff City) right footed shot from outside the box to the top left corner."
+        },
+        {
+          "eventId": "56572904",
+          "kind": "substitution",
+          "minute": 17,
+          "player": "Scott Twine because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56572904",
+          "teamId": "333",
+          "text": "Substitution, Bristol City. Tomi Horvat replaces Scott Twine because of an injury."
+        },
+        {
+          "eventId": "56578466",
+          "kind": "goal",
+          "minute": 55,
+          "player": "Jack Moylan",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56578466",
+          "teamId": "347",
+          "text": "Goal! Bristol City 1, Cardiff City 2. Jack Moylan (Cardiff City) right footed shot from the centre of the box to the bottom left corner. Assisted by Cian Ashford."
+        },
+        {
+          "eventId": "56579052",
+          "kind": "goal",
+          "minute": 60,
+          "player": "David Turnbull",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56579052",
+          "teamId": "347",
+          "text": "Goal! Bristol City 1, Cardiff City 3. David Turnbull (Cardiff City) right footed shot from outside the box to the bottom left corner. Assisted by Chris Willock."
+        },
+        {
+          "eventId": "56579901",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Sam Bell",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56579901",
+          "teamId": "333",
+          "text": "Substitution, Bristol City. Jed Wallace replaces Sam Bell."
+        },
+        {
+          "eventId": "56580152",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Adam Randell",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580152",
+          "teamId": "333",
+          "text": "Substitution, Bristol City. Gibson Yah replaces Adam Randell."
+        },
+        {
+          "eventId": "56580153",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Chris Willock",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580153",
+          "teamId": "347",
+          "text": "Substitution, Cardiff City. Ollie Tanner replaces Chris Willock."
+        },
+        {
+          "eventId": "56580924",
+          "kind": "substitution",
+          "minute": 76,
+          "player": "Joel Colwill because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56580924",
+          "teamId": "347",
+          "text": "Substitution, Cardiff City. Alex Robertson replaces Joel Colwill because of an injury."
+        },
+        {
+          "eventId": "56581345",
+          "kind": "goal",
+          "minute": 79,
+          "player": "Yousef Salech",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581345",
+          "teamId": "347",
+          "text": "Goal! Bristol City 1, Cardiff City 4. Yousef Salech (Cardiff City) right footed shot from the centre of the box to the centre of the goal."
+        },
+        {
+          "eventId": "56582564",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Dom Ballard",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56582564",
+          "teamId": "333",
+          "text": "Substitution, Bristol City. Elijah Adebayo replaces Dom Ballard."
+        },
+        {
+          "eventId": "56582565",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Joe Williams",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56582565",
+          "teamId": "333",
+          "text": "Substitution, Bristol City. Sam Greenwood replaces Joe Williams."
+        },
+        {
+          "eventId": "56582875",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Jack Moylan",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56582875",
+          "teamId": "347",
+          "text": "Substitution, Cardiff City. Ronan Kpakio replaces Jack Moylan."
+        }
+      ],
+      "gameKey": "soccer-eng.2:401880087",
+      "league": "eng.2",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T12:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880087",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "347",
+          "name": "Cardiff City",
+          "score": 4
+        },
+        "home": {
+          "id": "333",
+          "name": "Bristol City",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.2:401880088": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401880088",
+      "events": [
+        {
+          "eventId": "56575872",
+          "kind": "substitution",
+          "minute": 40,
+          "player": "Manor Solomon because of an injury",
+          "playerId": null,
+          "reason": "injury-explicit-in-source",
+          "sourceEventId": "56575872",
+          "teamId": "371",
+          "text": "Substitution, West Ham United. Valentín Castellanos replaces Manor Solomon because of an injury."
+        },
+        {
+          "eventId": "56575999",
+          "kind": "goal",
+          "minute": 42,
+          "player": "Konstantinos Mavropanos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56575999",
+          "teamId": "371",
+          "text": "Goal! Birmingham City 0, West Ham United 1. Konstantinos Mavropanos (West Ham United) header from very close range to the bottom left corner. Assisted by Divine Mukasa with a cross following a corner."
+        },
+        {
+          "eventId": "56577706",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "August Priske",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56577706",
+          "teamId": "392",
+          "text": "Substitution, Birmingham City. Tomoki Iwata replaces August Priske."
+        },
+        {
+          "eventId": "56578285",
+          "kind": "goal",
+          "minute": 51,
+          "player": "Joshua Ajala",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56578285",
+          "teamId": "371",
+          "text": "Goal! Birmingham City 0, West Ham United 2. Joshua Ajala (West Ham United) right footed shot from very close range to the bottom left corner."
+        },
+        {
+          "eventId": "56580150",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Pablo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580150",
+          "teamId": "371",
+          "text": "Substitution, West Ham United. Arne Engels replaces Pablo."
+        },
+        {
+          "eventId": "56580151",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Joshua Ajala",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56580151",
+          "teamId": "371",
+          "text": "Substitution, West Ham United. Mohamadou Kanté replaces Joshua Ajala."
+        },
+        {
+          "eventId": "56581488",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Jhon Solís",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581488",
+          "teamId": "392",
+          "text": "Substitution, Birmingham City. Luis Vázquez replaces Jhon Solís."
+        },
+        {
+          "eventId": "56581489",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Max Bird",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581489",
+          "teamId": "392",
+          "text": "Substitution, Birmingham City. Paik Seung-Ho replaces Max Bird."
+        },
+        {
+          "eventId": "56581490",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Bright Osayi-Samuel",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56581490",
+          "teamId": "392",
+          "text": "Substitution, Birmingham City. Carlos Vicente replaces Bright Osayi-Samuel."
+        },
+        {
+          "eventId": "56582772",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Alex Cochrane",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56582772",
+          "teamId": "392",
+          "text": "Substitution, Birmingham City. Kristoffer Lund replaces Alex Cochrane."
+        }
+      ],
+      "gameKey": "soccer-eng.2:401880088",
+      "league": "eng.2",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T12:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.2/summary?event=401880088",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "371",
+          "name": "West Ham United",
           "score": 2
         },
         "home": {
-          "id": "3256",
-          "name": "Boston United",
+          "id": "392",
+          "name": "Birmingham City",
           "score": 0
         }
       }
     },
-    "soccer-eng.5:401889412": {
+    "soccer-eng.5:401889140": {
       "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401889412",
-      "events": [
-        {
-          "eventId": "56572274",
-          "kind": "goal",
-          "minute": 9,
-          "player": "Ángelo Balanta",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56572274",
-          "teamId": "10167",
-          "text": "Ángelo Balanta (AFC Hornchurch) Goal at 9'"
-        },
-        {
-          "eventId": "56573640",
-          "kind": "goal",
-          "minute": 22,
-          "player": "Lewis Payne",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56573640",
-          "teamId": "19262",
-          "text": "Lewis Payne (Harrogate Town) Goal at 22'"
-        },
-        {
-          "eventId": "56574776",
-          "kind": "substitution",
-          "minute": 30,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56574776",
-          "teamId": "19262",
-          "text": "Ethan Bristow (Harrogate Town) Substitution at 30'"
-        },
-        {
-          "eventId": "56578007",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56578007",
-          "teamId": "10167",
-          "text": "Charlie Pegrum (AFC Hornchurch) Substitution at 45'"
-        },
-        {
-          "eventId": "56578057",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56578057",
-          "teamId": "10167",
-          "text": "Aaron Rowe (AFC Hornchurch) Substitution at 45'"
-        }
-      ],
-      "gameKey": "soccer-eng.5:401889412",
+      "eventId": "401889140",
+      "events": [],
+      "gameKey": "soccer-eng.5:401889140",
       "league": "eng.5",
       "live": true,
-      "minute": 46,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T12:30Z",
+      "minute": 3,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889412",
-      "status": "STATUS_SECOND_HALF",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889140",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "19262",
-          "name": "Harrogate Town",
-          "score": 1
+          "id": "3138",
+          "name": "Gateshead",
+          "score": 0
         },
         "home": {
-          "id": "10167",
-          "name": "AFC Hornchurch",
-          "score": 1
+          "id": "128663",
+          "name": "Worthing",
+          "score": 0
         }
       }
     },
-    "soccer-england:401878740": {
-      "complete": true,
+    "soccer-eng.5:401889141": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401878740",
-      "events": [
-        {
-          "eventId": "56598409",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Caleb Yirenkyi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598409",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Frank Onyeka replaces Caleb Yirenkyi."
-        },
-        {
-          "eventId": "56600598",
-          "kind": "substitution",
-          "minute": 57,
-          "player": "Alex Scott because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56600598",
-          "teamId": "349",
-          "text": "Substitution, Bournemouth. Lewis Cook replaces Alex Scott because of an injury."
-        },
-        {
-          "eventId": "56602210",
-          "kind": "substitution",
-          "minute": 64,
-          "player": "Jack Rudoni",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602210",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Sidiki Cherif replaces Jack Rudoni."
-        },
-        {
-          "eventId": "56602211",
-          "kind": "substitution",
-          "minute": 64,
-          "player": "Aurèle Amenda",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602211",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Tatsuhiro Sakamoto replaces Aurèle Amenda."
-        },
-        {
-          "eventId": "56602212",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Evanilson",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602212",
-          "teamId": "349",
-          "text": "Substitution, Bournemouth. Rayan replaces Evanilson."
-        },
-        {
-          "eventId": "56602515",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Amine Adli",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602515",
-          "teamId": "349",
-          "text": "Substitution, Bournemouth. Junior Kroupi replaces Amine Adli."
-        },
-        {
-          "eventId": "56602516",
-          "kind": "substitution",
-          "minute": 66,
-          "player": "Adam Smith",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602516",
-          "teamId": "349",
-          "text": "Substitution, Bournemouth. Bafodé Diakité replaces Adam Smith."
-        },
-        {
-          "eventId": "56604972",
-          "kind": "substitution",
-          "minute": 81,
-          "player": "Victor Torp",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56604972",
-          "teamId": "388",
-          "text": "Substitution, Coventry City. Yann Gboho replaces Victor Torp."
-        },
-        {
-          "eventId": "56604973",
-          "kind": "substitution",
-          "minute": 81,
-          "player": "Marcus Tavernier",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56604973",
-          "teamId": "349",
-          "text": "Substitution, Bournemouth. David Brooks replaces Marcus Tavernier."
-        },
-        {
-          "eventId": "56606002",
-          "kind": "goal",
-          "minute": 89,
-          "player": "Tatsuhiro Sakamoto",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56606002",
-          "teamId": "388",
-          "text": "Goal! Bournemouth 1, Coventry City 1. Tatsuhiro Sakamoto (Coventry City) header from very close range to the bottom right corner. Assisted by Gustavo Hamer with a cross following a corner."
-        }
-      ],
-      "gameKey": "soccer-england:401878740",
-      "league": "eng.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
+      "eventId": "401889141",
+      "events": [],
+      "gameKey": "soccer-eng.5:401889141",
+      "league": "eng.5",
+      "live": true,
+      "minute": 2,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401878740",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889141",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "388",
-          "name": "Coventry City",
-          "score": 1
+          "id": "313",
+          "name": "Scunthorpe United",
+          "score": 0
         },
         "home": {
-          "id": "349",
-          "name": "AFC Bournemouth",
-          "score": 1
+          "id": "282",
+          "name": "Forest Green Rovers",
+          "score": 0
         }
       }
     },
-    "soccer-england:401879199": {
-      "complete": true,
+    "soccer-eng.5:401889142": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401879199",
-      "events": [
-        {
-          "eventId": "56595907",
-          "kind": "goal",
-          "minute": 42,
-          "player": "Erling Haaland",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56595907",
-          "teamId": "382",
-          "text": "Goal! Manchester City 1, Hull City 0. Erling Haaland (Manchester City) header from the right side of the six yard box to the top right corner. Assisted by Josko Gvardiol."
-        },
-        {
-          "eventId": "56599285",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Lewie Coyle",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599285",
-          "teamId": "306",
-          "text": "Substitution, Hull City. Lucas Herrington replaces Lewie Coyle."
-        },
-        {
-          "eventId": "56599455",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Sorba Thomas",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599455",
-          "teamId": "306",
-          "text": "Substitution, Hull City. Ilyas Ansah replaces Sorba Thomas."
-        },
-        {
-          "eventId": "56604636",
-          "kind": "substitution",
-          "minute": 74,
-          "player": "Matt Crooks",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56604636",
-          "teamId": "306",
-          "text": "Substitution, Hull City. Mohamed-Ali Cho replaces Matt Crooks."
-        },
-        {
-          "eventId": "56605013",
-          "kind": "goal",
-          "minute": 76,
-          "player": "Erling Haaland",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605013",
-          "teamId": "382",
-          "text": "Goal! Manchester City 2, Hull City 0. Erling Haaland (Manchester City) left footed shot from the left side of the six yard box to the bottom left corner. Assisted by Enzo Fernández."
-        },
-        {
-          "eventId": "56605219",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Iliman Ndiaye",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605219",
-          "teamId": "382",
-          "text": "Substitution, Manchester City. Antoine Semenyo replaces Iliman Ndiaye."
-        },
-        {
-          "eventId": "56605220",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Enzo Fernández",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605220",
-          "teamId": "382",
-          "text": "Substitution, Manchester City. Nico O'Reilly replaces Enzo Fernández."
-        },
-        {
-          "eventId": "56605917",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Brooke Norton-Cuffy",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605917",
-          "teamId": "306",
-          "text": "Substitution, Hull City. Paddy McNair replaces Brooke Norton-Cuffy."
-        },
-        {
-          "eventId": "56605918",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "John Egan",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605918",
-          "teamId": "306",
-          "text": "Substitution, Hull City. Joe Gelhardt replaces John Egan."
-        },
-        {
-          "eventId": "56606128",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Elliot Anderson",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56606128",
-          "teamId": "382",
-          "text": "Substitution, Manchester City. Ayyoub Bouaddi replaces Elliot Anderson."
-        },
-        {
-          "eventId": "56606129",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Rúben Dias",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56606129",
-          "teamId": "382",
-          "text": "Substitution, Manchester City. Matheus Nunes replaces Rúben Dias."
-        },
-        {
-          "eventId": "56606130",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Rayan Cherki",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56606130",
-          "teamId": "382",
-          "text": "Substitution, Manchester City. Phil Foden replaces Rayan Cherki."
-        },
-        {
-          "eventId": "56606495",
-          "kind": "goal",
-          "minute": 86,
-          "player": "Ilyas Ansah",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56606495",
-          "teamId": "306",
-          "text": "Goal! Manchester City 2, Hull City 1. Ilyas Ansah (Hull City) left footed shot from the centre of the box to the bottom right corner."
-        }
-      ],
-      "gameKey": "soccer-england:401879199",
-      "league": "eng.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
+      "eventId": "401889142",
+      "events": [],
+      "gameKey": "soccer-eng.5:401889142",
+      "league": "eng.5",
+      "live": true,
+      "minute": 3,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879199",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889142",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "306",
-          "name": "Hull City",
-          "score": 1
+          "id": "2595",
+          "name": "Boreham Wood",
+          "score": 0
         },
         "home": {
-          "id": "382",
-          "name": "Manchester City",
-          "score": 2
+          "id": "633",
+          "name": "Altrincham",
+          "score": 0
         }
       }
     },
     "soccer-england:401879200": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401879200",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56611253",
+          "kind": "goal",
+          "minute": 37,
+          "player": "Cody Gakpo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56611253",
+          "teamId": "364",
+          "text": "Goal! Liverpool 1, Tottenham Hotspur 0. Cody Gakpo (Liverpool) right footed shot from the centre of the box to the centre of the goal. Assisted by Florian Wirtz."
+        },
+        {
+          "eventId": "56613637",
+          "kind": "goal",
+          "minute": 55,
+          "player": "James Maddison",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56613637",
+          "teamId": "367",
+          "text": "Goal! Liverpool 1, Tottenham Hotspur 1. James Maddison (Tottenham Hotspur) right footed shot from the right side of the six yard box to the bottom right corner. Assisted by Mohammed Kudus.Goal confirmed following VAR Review."
+        },
+        {
+          "eventId": "56615040",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Mathys Tel",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615040",
+          "teamId": "367",
+          "text": "Substitution, Tottenham Hotspur. Omar Marmoush replaces Mathys Tel."
+        },
+        {
+          "eventId": "56615041",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Andy Robertson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615041",
+          "teamId": "367",
+          "text": "Substitution, Tottenham Hotspur. Destiny Udogie replaces Andy Robertson."
+        },
+        {
+          "eventId": "56615497",
+          "kind": "substitution",
+          "minute": 77,
+          "player": "Alexander Isak",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615497",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Víctor Muñoz replaces Alexander Isak."
+        },
+        {
+          "eventId": "56615498",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Dominik Szoboszlai",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615498",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Jeremie Frimpong replaces Dominik Szoboszlai."
+        },
+        {
+          "eventId": "56615789",
+          "kind": "goal",
+          "minute": 83,
+          "player": "Cody Gakpo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615789",
+          "teamId": "364",
+          "text": "Goal! Liverpool 2, Tottenham Hotspur 1. Cody Gakpo (Liverpool) header from the centre of the box to the top left corner. Assisted by Bradley Barcola with a cross."
+        },
+        {
+          "eventId": "56616262",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Cody Gakpo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616262",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Rio Ngumoha replaces Cody Gakpo."
+        },
+        {
+          "eventId": "56616263",
+          "kind": "substitution",
+          "minute": 88,
+          "player": "Bradley Barcola",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616263",
+          "teamId": "364",
+          "text": "Substitution, Liverpool. Joe Gomez replaces Bradley Barcola."
+        },
+        {
+          "eventId": "56616264",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Dominic Solanke",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616264",
+          "teamId": "367",
+          "text": "Substitution, Tottenham Hotspur. Dejan Kulusevski replaces Dominic Solanke."
+        },
+        {
+          "eventId": "56616265",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Pedro Porro",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616265",
+          "teamId": "367",
+          "text": "Substitution, Tottenham Hotspur. Lucas Bergvall replaces Pedro Porro."
+        }
+      ],
       "gameKey": "soccer-england:401879200",
       "league": "eng.1",
-      "live": true,
-      "minute": 3,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879200",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "367",
           "name": "Tottenham Hotspur",
-          "score": 0
+          "score": 1
         },
         "home": {
           "id": "364",
           "name": "Liverpool",
-          "score": 0
+          "score": 2
         }
       }
     },
-    "soccer-england:401879201": {
-      "complete": true,
+    "soccer-esp.2:401883086": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401879201",
+      "eventId": "401883086",
       "events": [
         {
-          "eventId": "56599502",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Tom Cairney",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599502",
-          "teamId": "370",
-          "text": "Substitution, Fulham. Gonzalo García replaces Tom Cairney."
-        },
-        {
-          "eventId": "56602864",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Gabriel Gudmundsson",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602864",
-          "teamId": "357",
-          "text": "Substitution, Leeds United. Melvin Bard replaces Gabriel Gudmundsson."
-        },
-        {
-          "eventId": "56602865",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Ao Tanaka",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602865",
-          "teamId": "357",
-          "text": "Substitution, Leeds United. Anton Stach replaces Ao Tanaka."
-        },
-        {
-          "eventId": "56602866",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "James Justin",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56602866",
-          "teamId": "357",
-          "text": "Substitution, Leeds United. Daniel James replaces James Justin."
-        },
-        {
-          "eventId": "56603892",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Alex Iwobi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56603892",
-          "teamId": "370",
-          "text": "Substitution, Fulham. Manuel Ángel replaces Alex Iwobi."
-        },
-        {
-          "eventId": "56603893",
-          "kind": "substitution",
-          "minute": 68,
-          "player": "Rodrigo Muniz",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56603893",
-          "teamId": "370",
-          "text": "Substitution, Fulham. Joachim Andersen replaces Rodrigo Muniz."
-        },
-        {
-          "eventId": "56605246",
+          "eventId": "56618093",
           "kind": "goal",
-          "minute": 78,
-          "player": "Dominic Calvert-Lewin",
+          "minute": 7,
+          "player": "Adrián Arnun",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56605246",
-          "teamId": "357",
-          "text": "Goal! Leeds United 1, Fulham 0. Dominic Calvert-Lewin (Leeds United) left footed shot from very close range to the centre of the goal following a set piece situation."
+          "sourceEventId": "56618093",
+          "teamId": "95",
+          "text": "Adrián Arnun (Real Valladolid) Goal at 7'"
         },
         {
-          "eventId": "56605914",
-          "kind": "substitution",
-          "minute": 82,
-          "player": "Timothy Castagne",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605914",
-          "teamId": "370",
-          "text": "Substitution, Fulham. Macaulay Zepa replaces Timothy Castagne."
-        },
-        {
-          "eventId": "56606037",
-          "kind": "substitution",
-          "minute": 82,
-          "player": "David Affengruber",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56606037",
-          "teamId": "370",
-          "text": "Substitution, Fulham. Kevin replaces David Affengruber."
-        },
-        {
-          "eventId": "56606608",
+          "eventId": "56618159",
           "kind": "goal",
-          "minute": 86,
-          "player": "Daniel James",
+          "minute": 9,
+          "player": "Adrián Arnun",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56606608",
-          "teamId": "357",
-          "text": "Goal! Leeds United 2, Fulham 0. Daniel James (Leeds United) left footed shot from the left side of the six yard box to the centre of the goal. Assisted by Harry Wilson."
+          "sourceEventId": "56618159",
+          "teamId": "95",
+          "text": "Adrián Arnun (Real Valladolid) Goal at 9'"
         },
         {
-          "eventId": "56606855",
+          "eventId": "56618433",
           "kind": "substitution",
-          "minute": 88,
-          "player": "Harry Wilson",
+          "minute": 11,
+          "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56606855",
-          "teamId": "357",
-          "text": "Substitution, Leeds United. Lukas Nmecha replaces Harry Wilson."
+          "sourceEventId": "56618433",
+          "teamId": "6832",
+          "text": "Marcos Luna Marcos Ruiz (Almería) Substitution at 11'"
+        },
+        {
+          "eventId": "56618587",
+          "kind": "goal",
+          "minute": 17,
+          "player": "Adrián Arnun",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56618587",
+          "teamId": "95",
+          "text": "Adrián Arnun (Real Valladolid) Goal at 17'"
         }
       ],
-      "gameKey": "soccer-england:401879201",
-      "league": "eng.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
+      "gameKey": "soccer-esp.2:401883086",
+      "league": "esp.2",
+      "live": true,
+      "minute": 28,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879201",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/summary?event=401883086",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "370",
-          "name": "Fulham",
-          "score": 0
-        },
-        "home": {
-          "id": "357",
-          "name": "Leeds United",
+          "id": "95",
+          "name": "Real Valladolid",
           "score": 3
-        }
-      }
-    },
-    "soccer-england:401879203": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401879203",
-      "events": [
-        {
-          "eventId": "56571416",
-          "kind": "goal",
-          "minute": 4,
-          "player": "Dango Ouattara",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56571416",
-          "teamId": "337",
-          "text": "Goal! Brentford 1, Newcastle United 0. Dango Ouattara (Brentford) left footed shot from the centre of the box to the high centre of the goal. Assisted by Igor Thiago.Goal confirmed following VAR Review."
-        },
-        {
-          "eventId": "56574693",
-          "kind": "red-card",
-          "minute": 31,
-          "player": "Caoimhín Kelleher",
-          "playerId": "275599",
-          "reason": "unspecified",
-          "sourceEventId": "56574693",
-          "teamId": "337",
-          "text": "Caoimhín Kelleher (Brentford) is shown the red card."
-        },
-        {
-          "eventId": "56574862",
-          "kind": "substitution",
-          "minute": 33,
-          "player": "Mikkel Damsgaard",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56574862",
-          "teamId": "337",
-          "text": "Substitution, Brentford. Hákon Valdimarsson replaces Mikkel Damsgaard."
-        },
-        {
-          "eventId": "56574979",
-          "kind": "goal",
-          "minute": 34,
-          "player": "Harvey Barnes",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56574979",
-          "teamId": "361",
-          "text": "Goal! Brentford 1, Newcastle United 1. Harvey Barnes (Newcastle United) from a free kick with a right footed shot to the top right corner."
-        },
-        {
-          "eventId": "56577977",
-          "kind": "goal",
-          "minute": 47,
-          "player": "Joelinton",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56577977",
-          "teamId": "361",
-          "text": "Goal! Brentford 1, Newcastle United 2. Joelinton (Newcastle United) header from the left side of the six yard box to the high centre of the goal. Assisted by Harvey Barnes with a cross.Goal confirmed following VAR Review."
-        },
-        {
-          "eventId": "56578328",
-          "kind": "goal",
-          "minute": 51,
-          "player": "Harvey Barnes",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56578328",
-          "teamId": "361",
-          "text": "Goal! Brentford 1, Newcastle United 3. Harvey Barnes (Newcastle United) left footed shot from the left side of the box to the centre of the goal. Assisted by Jacob Ramsey following a fast break."
-        },
-        {
-          "eventId": "56579026",
-          "kind": "goal",
-          "minute": 57,
-          "player": "Matias Fernandez-Pardo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56579026",
-          "teamId": "361",
-          "text": "Goal! Brentford 1, Newcastle United 4. Matias Fernandez-Pardo (Newcastle United) right footed shot from the right side of the box to the top right corner. Assisted by Jacob Murphy."
-        },
-        {
-          "eventId": "56579173",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Dan Burn because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56579173",
-          "teamId": "361",
-          "text": "Substitution, Newcastle United. Sven Botman replaces Dan Burn because of an injury."
-        },
-        {
-          "eventId": "56579174",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Joelinton",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56579174",
-          "teamId": "361",
-          "text": "Substitution, Newcastle United. Joe Willock replaces Joelinton."
-        },
-        {
-          "eventId": "56579642",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Dango Ouattara",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56579642",
-          "teamId": "337",
-          "text": "Substitution, Brentford. Kevin Schade replaces Dango Ouattara."
-        },
-        {
-          "eventId": "56579643",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Keane Lewis-Potter",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56579643",
-          "teamId": "337",
-          "text": "Substitution, Brentford. El Hadji Malick Diouf replaces Keane Lewis-Potter."
-        },
-        {
-          "eventId": "56579644",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Mamadou Sangaré",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56579644",
-          "teamId": "337",
-          "text": "Substitution, Brentford. Yehor Yarmoliuk replaces Mamadou Sangaré."
-        },
-        {
-          "eventId": "56581500",
-          "kind": "substitution",
-          "minute": 76,
-          "player": "Nico González",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56581500",
-          "teamId": "361",
-          "text": "Substitution, Newcastle United. Aladji Bamba replaces Nico González."
-        },
-        {
-          "eventId": "56581318",
-          "kind": "substitution",
-          "minute": 77,
-          "player": "Matias Fernandez-Pardo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56581318",
-          "teamId": "361",
-          "text": "Substitution, Newcastle United. Yoane Wissa replaces Matias Fernandez-Pardo."
-        },
-        {
-          "eventId": "56582390",
-          "kind": "substitution",
-          "minute": 81,
-          "player": "Igor Thiago",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56582390",
-          "teamId": "337",
-          "text": "Substitution, Brentford. Mathias Jensen replaces Igor Thiago."
-        },
-        {
-          "eventId": "56582503",
-          "kind": "substitution",
-          "minute": 83,
-          "player": "Jacob Murphy",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56582503",
-          "teamId": "361",
-          "text": "Substitution, Newcastle United. Anthony Elanga replaces Jacob Murphy."
-        }
-      ],
-      "gameKey": "soccer-england:401879203",
-      "league": "eng.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T12:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=401879203",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "361",
-          "name": "Newcastle United",
-          "score": 4
         },
         "home": {
-          "id": "337",
-          "name": "Brentford",
-          "score": 1
-        }
-      }
-    },
-    "soccer-esp.2:401882285": {
-      "complete": false,
-      "eventCoverage": "unavailable",
-      "eventId": "401882285",
-      "events": [],
-      "gameKey": "soccer-esp.2:401882285",
-      "league": "esp.2",
-      "live": true,
-      "minute": 2,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T17:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/summary?event=401882285",
-      "status": "STATUS_FIRST_HALF",
-      "teams": {
-        "away": {
-          "id": "8447",
-          "name": "Córdoba",
-          "score": 0
-        },
-        "home": {
-          "id": "20983",
-          "name": "Real Sociedad II",
-          "score": 0
-        }
-      }
-    },
-    "soccer-esp.2:401883084": {
-      "complete": false,
-      "eventCoverage": "unavailable",
-      "eventId": "401883084",
-      "events": [],
-      "gameKey": "soccer-esp.2:401883084",
-      "league": "esp.2",
-      "live": true,
-      "minute": 3,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T17:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.2/summary?event=401883084",
-      "status": "STATUS_FIRST_HALF",
-      "teams": {
-        "away": {
-          "id": "9812",
-          "name": "Girona",
-          "score": 0
-        },
-        "home": {
-          "id": "12597",
-          "name": "Burgos",
+          "id": "6832",
+          "name": "Almería",
           "score": 0
         }
       }
     },
     "soccer-fra.w.1:401885594": {
       "complete": false,
-      "eventCoverage": "unavailable",
+      "eventCoverage": "reported",
       "eventId": "401885594",
       "events": [],
       "gameKey": "soccer-fra.w.1:401885594",
       "league": "fra.w.1",
       "live": true,
       "minute": 33,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.w.1/summary?event=401885594",
@@ -1137,14 +1689,14 @@
     },
     "soccer-fra.w.1:401885689": {
       "complete": false,
-      "eventCoverage": "unavailable",
+      "eventCoverage": "reported",
       "eventId": "401885689",
       "events": [],
       "gameKey": "soccer-fra.w.1:401885689",
       "league": "fra.w.1",
       "live": true,
       "minute": 33,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.w.1/summary?event=401885689",
@@ -1171,7 +1723,7 @@
       "league": "fra.w.1",
       "live": true,
       "minute": 33,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.w.1/summary?event=401885690",
@@ -1221,7 +1773,7 @@
       "league": "fra.w.1",
       "live": true,
       "minute": 33,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.w.1/summary?event=401888023",
@@ -1239,704 +1791,153 @@
         }
       }
     },
-    "soccer-germany:401884692": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401884692",
-      "events": [
-        {
-          "eventId": "56594646",
-          "kind": "goal",
-          "minute": 49,
-          "player": "Albert Grønbaek",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56594646",
-          "teamId": "127",
-          "text": "Goal! Elversberg 0, Hamburger SV 1. Albert Grønbæk (Hamburger SV) left footed shot from the centre of the box to the bottom right corner. Assisted by Zakaria El Ouahdi."
-        },
-        {
-          "eventId": "56595309",
-          "kind": "goal",
-          "minute": 52,
-          "player": "Francis-Ikechukwu Onyeka",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56595309",
-          "teamId": "10388",
-          "text": "Goal! Elversberg 1, Hamburger SV 1. Francis Onyeka (Elversberg) right footed shot from very close range to the top right corner following a corner."
-        },
-        {
-          "eventId": "56597648",
-          "kind": "substitution",
-          "minute": 64,
-          "player": "Tom Zimmerschied",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597648",
-          "teamId": "10388",
-          "text": "Substitution, Elversberg. Maurice Krattenmacher replaces Tom Zimmerschied."
-        },
-        {
-          "eventId": "56597813",
-          "kind": "substitution",
-          "minute": 64,
-          "player": "Noel Futkeu",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597813",
-          "teamId": "10388",
-          "text": "Substitution, Elversberg. David Mokwa replaces Noel Futkeu."
-        },
-        {
-          "eventId": "56597814",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Patson Daka",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597814",
-          "teamId": "127",
-          "text": "Substitution, Hamburger SV. Terem Moffi replaces Patson Daka."
-        },
-        {
-          "eventId": "56597815",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Martin Adeline",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597815",
-          "teamId": "127",
-          "text": "Substitution, Hamburger SV. Otto Stange replaces Martin Adeline."
-        },
-        {
-          "eventId": "56597816",
-          "kind": "substitution",
-          "minute": 65,
-          "player": "Alexander Røssing-Lelesiit",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597816",
-          "teamId": "127",
-          "text": "Substitution, Hamburger SV. Fábio Vieira replaces Alexander Røssing-Lelesiit."
-        },
-        {
-          "eventId": "56598635",
-          "kind": "substitution",
-          "minute": 74,
-          "player": "Lasse Günther",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598635",
-          "teamId": "10388",
-          "text": "Substitution, Elversberg. Raif Adam replaces Lasse Günther."
-        },
-        {
-          "eventId": "56598649",
-          "kind": "substitution",
-          "minute": 74,
-          "player": "Albert Grønbæk",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598649",
-          "teamId": "127",
-          "text": "Substitution, Hamburger SV. Albert Sambi Lokonga replaces Albert Grønbæk."
-        },
-        {
-          "eventId": "56601359",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Mario Vuskovic because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56601359",
-          "teamId": "127",
-          "text": "Substitution, Hamburger SV. Yussuf Poulsen replaces Mario Vuskovic because of an injury."
-        },
-        {
-          "eventId": "56601360",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Lukas Petkov",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601360",
-          "teamId": "10388",
-          "text": "Substitution, Elversberg. Noah Darvich replaces Lukas Petkov."
-        },
-        {
-          "eventId": "56601361",
-          "kind": "substitution",
-          "minute": 88,
-          "player": "Francis Onyeka",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601361",
-          "teamId": "10388",
-          "text": "Substitution, Elversberg. Luca Schnellbacher replaces Francis Onyeka."
-        }
-      ],
-      "gameKey": "soccer-germany:401884692",
-      "league": "ger.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T14:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884692",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "127",
-          "name": "Hamburg SV",
-          "score": 1
-        },
-        "home": {
-          "id": "10388",
-          "name": "SV Elversberg",
-          "score": 1
-        }
-      }
-    },
-    "soccer-germany:401884695": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401884695",
-      "events": [
-        {
-          "eventId": "56584992",
-          "kind": "goal",
-          "minute": 4,
-          "player": "Phillip Tietz",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56584992",
-          "teamId": "2950",
-          "text": "Goal! Mainz 1, FC Cologne 0. Phillip Tietz (Mainz) left footed shot from the centre of the box to the bottom right corner. Assisted by Phillipp Mwene."
-        },
-        {
-          "eventId": "56585811",
-          "kind": "goal",
-          "minute": 11,
-          "player": "Stefan Posch",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56585811",
-          "teamId": "2950",
-          "text": "Goal! Mainz 2, FC Cologne 0. Stefan Posch (Mainz) right footed shot from the centre of the box to the bottom left corner. Assisted by Eric Martel."
-        },
-        {
-          "eventId": "56586657",
-          "kind": "goal",
-          "minute": 21,
-          "player": "Said El Mala",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56586657",
-          "teamId": "122",
-          "text": "Goal! Mainz 2, FC Cologne 1. Saïd El Mala (FC Cologne) right footed shot from the left side of the box to the bottom right corner. Assisted by Jahmai Simpson-Pusey."
-        },
-        {
-          "eventId": "56587067",
-          "kind": "substitution",
-          "minute": 26,
-          "player": "Silvan Widmer because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56587067",
-          "teamId": "2950",
-          "text": "Substitution, Mainz. Rael Nakuzola replaces Silvan Widmer because of an injury."
-        },
-        {
-          "eventId": "56596999",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Ragnar Ache",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56596999",
-          "teamId": "122",
-          "text": "Substitution, FC Cologne. Linton Maina replaces Ragnar Ache."
-        },
-        {
-          "eventId": "56597219",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Tom Krauß",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597219",
-          "teamId": "122",
-          "text": "Substitution, FC Cologne. Jan Thielmann replaces Tom Krauß."
-        },
-        {
-          "eventId": "56597751",
-          "kind": "goal",
-          "minute": 65,
-          "player": "Sebastian Sebulonsen",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597751",
-          "teamId": "122",
-          "text": "Goal! Mainz 2, FC Cologne 2. Sebastian Sebulonsen (FC Cologne) right footed shot from the right side of the box to the bottom left corner. Assisted by Linton Maina."
-        },
-        {
-          "eventId": "56598301",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Sheraldo Becker",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598301",
-          "teamId": "2950",
-          "text": "Substitution, Mainz. Ransford Königsdörffer replaces Sheraldo Becker."
-        },
-        {
-          "eventId": "56598395",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Lee Jae-Sung",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598395",
-          "teamId": "2950",
-          "text": "Substitution, Mainz. Paul Nebel replaces Lee Jae-Sung."
-        },
-        {
-          "eventId": "56599480",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Mikey Moore",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599480",
-          "teamId": "122",
-          "text": "Substitution, FC Cologne. Marius Bülter replaces Mikey Moore."
-        },
-        {
-          "eventId": "56600533",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Jan Thielmann",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56600533",
-          "teamId": "122",
-          "text": "Substitution, FC Cologne. Malek El Mala replaces Jan Thielmann."
-        },
-        {
-          "eventId": "56600719",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Borna Sosa",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56600719",
-          "teamId": "122",
-          "text": "Substitution, FC Cologne. Gideon Mensah replaces Borna Sosa."
-        }
-      ],
-      "gameKey": "soccer-germany:401884695",
-      "league": "ger.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T14:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884695",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "122",
-          "name": "FC Cologne",
-          "score": 2
-        },
-        "home": {
-          "id": "2950",
-          "name": "Mainz",
-          "score": 2
-        }
-      }
-    },
-    "soccer-germany:401884696": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401884696",
-      "events": [
-        {
-          "eventId": "56586607",
-          "kind": "goal",
-          "minute": 20,
-          "player": "Steffen Tigges",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56586607",
-          "teamId": "3307",
-          "text": "Goal! Augsburg 0, Paderborn 1. Steffen Tigges (Paderborn) left footed shot from outside the box to the top left corner."
-        },
-        {
-          "eventId": "56589137",
-          "kind": "substitution",
-          "minute": 40,
-          "player": "Steffen Tigges because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56589137",
-          "teamId": "3307",
-          "text": "Substitution, Paderborn. Marvin Pieringer replaces Steffen Tigges because of an injury."
-        },
-        {
-          "eventId": "56597295",
-          "kind": "substitution",
-          "minute": 61,
-          "player": "Han-Noah Massengo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597295",
-          "teamId": "3841",
-          "text": "Substitution, Augsburg. Robin Fellhauer replaces Han-Noah Massengo."
-        },
-        {
-          "eventId": "56597261",
-          "kind": "goal",
-          "minute": 62,
-          "player": "Michael Gregoritsch",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597261",
-          "teamId": "3841",
-          "text": "Goal! Augsburg 1, Paderborn 1. Michael Gregoritsch (Augsburg) header from the right side of the six yard box to the top right corner. Assisted by Alexis Claude-Maurice with a cross following a corner."
-        },
-        {
-          "eventId": "56597358",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Deniz Zeitler",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597358",
-          "teamId": "3307",
-          "text": "Substitution, Paderborn. Oliver Batista Meier replaces Deniz Zeitler."
-        },
-        {
-          "eventId": "56597359",
-          "kind": "substitution",
-          "minute": 62,
-          "player": "Stefano Marino",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56597359",
-          "teamId": "3307",
-          "text": "Substitution, Paderborn. Gabriel Vidovic replaces Stefano Marino."
-        },
-        {
-          "eventId": "56598139",
-          "kind": "goal",
-          "minute": 71,
-          "player": "Jano Ter Horst",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598139",
-          "teamId": "3841",
-          "text": "Own Goal by Jano ter Horst, Paderborn. Augsburg 2, Paderborn 1."
-        },
-        {
-          "eventId": "56598485",
-          "kind": "goal",
-          "minute": 75,
-          "player": "Alexis Claude-Maurice",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598485",
-          "teamId": "3841",
-          "text": "Goal! Augsburg 3, Paderborn 1. Alexis Claude-Maurice (Augsburg) right footed shot from the centre of the box to the bottom left corner."
-        },
-        {
-          "eventId": "56598975",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Alexis Claude-Maurice",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598975",
-          "teamId": "3841",
-          "text": "Substitution, Augsburg. Mert Kömür replaces Alexis Claude-Maurice."
-        },
-        {
-          "eventId": "56599145",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Marius Wolf",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599145",
-          "teamId": "3841",
-          "text": "Substitution, Augsburg. Seol Young-Woo replaces Marius Wolf."
-        },
-        {
-          "eventId": "56599146",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Tom Baack",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599146",
-          "teamId": "3307",
-          "text": "Substitution, Paderborn. Rayan Philippe replaces Tom Baack."
-        },
-        {
-          "eventId": "56599148",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Jonah Sticker",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599148",
-          "teamId": "3307",
-          "text": "Substitution, Paderborn. Laurin Ulrich replaces Jonah Sticker."
-        },
-        {
-          "eventId": "56599783",
-          "kind": "goal",
-          "minute": 82,
-          "player": "Marvin Pieringer",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56599783",
-          "teamId": "3307",
-          "text": "Goal! Augsburg 3, Paderborn 2. Marvin Pieringer (Paderborn) right footed shot from the centre of the box to the high centre of the goal. Assisted by Rayan Philippe with a cross following a fast break."
-        },
-        {
-          "eventId": "56600536",
-          "kind": "red-card",
-          "minute": 85,
-          "player": "Stefano Marino",
-          "playerId": "332543",
-          "reason": "unspecified",
-          "sourceEventId": "56600536",
-          "teamId": "3307",
-          "text": "Second yellow card to Stefano Marino (Paderborn)."
-        },
-        {
-          "eventId": "56601079",
-          "kind": "substitution",
-          "minute": 86,
-          "player": "Yannik Keitel",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601079",
-          "teamId": "3841",
-          "text": "Substitution, Augsburg. Jeffrey Gouweleeuw replaces Yannik Keitel."
-        },
-        {
-          "eventId": "56601080",
-          "kind": "substitution",
-          "minute": 86,
-          "player": "Michael Gregoritsch",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601080",
-          "teamId": "3841",
-          "text": "Substitution, Augsburg. Rodrigo Ribeiro replaces Michael Gregoritsch."
-        }
-      ],
-      "gameKey": "soccer-germany:401884696",
-      "league": "ger.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T14:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884696",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "3307",
-          "name": "SC Paderborn 07",
-          "score": 2
-        },
-        "home": {
-          "id": "3841",
-          "name": "FC Augsburg",
-          "score": 3
-        }
-      }
-    },
-    "soccer-germany:401884698": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401884698",
-      "events": [
-        {
-          "eventId": "56585831",
-          "kind": "goal",
-          "minute": 11,
-          "player": "Afonso Moreira",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56585831",
-          "teamId": "131",
-          "text": "Goal! Bayer 04 Leverkusen 1, Eintracht Frankfurt 0. Afonso Moreira (Bayer 04 Leverkusen) left footed shot from the left side of the box to the top left corner. Assisted by Moussa Diaby."
-        },
-        {
-          "eventId": "56597663",
-          "kind": "red-card",
-          "minute": 63,
-          "player": "Elias Baum",
-          "playerId": "372788",
-          "reason": "unspecified",
-          "sourceEventId": "56597663",
-          "teamId": "125",
-          "text": "Elias Baum (Eintracht Frankfurt) is shown the red card."
-        },
-        {
-          "eventId": "56598302",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Ritsu Doan",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598302",
-          "teamId": "125",
-          "text": "Substitution, Eintracht Frankfurt. Keita Kosugi replaces Ritsu Doan."
-        },
-        {
-          "eventId": "56598396",
-          "kind": "substitution",
-          "minute": 71,
-          "player": "Moussa Diaby",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598396",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Malik Tillman replaces Moussa Diaby."
-        },
-        {
-          "eventId": "56598481",
-          "kind": "substitution",
-          "minute": 74,
-          "player": "Farès Chaïbi because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56598481",
-          "teamId": "125",
-          "text": "Substitution, Eintracht Frankfurt. Ayoube Amaimouni-Echghouyab replaces Farès Chaïbi because of an injury."
-        },
-        {
-          "eventId": "56600532",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Noël Aséko",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56600532",
-          "teamId": "125",
-          "text": "Substitution, Eintracht Frankfurt. Malik Pimpong replaces Noël Aséko."
-        },
-        {
-          "eventId": "56600534",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Jonathan Burkardt",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56600534",
-          "teamId": "125",
-          "text": "Substitution, Eintracht Frankfurt. Younes Ebnoutalib replaces Jonathan Burkardt."
-        },
-        {
-          "eventId": "56600535",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Patrik Schick",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56600535",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Christian Kofane replaces Patrik Schick."
-        },
-        {
-          "eventId": "56601268",
-          "kind": "goal",
-          "minute": 88,
-          "player": "Afonso Moreira",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601268",
-          "teamId": "131",
-          "text": "Goal! Bayer 04 Leverkusen 3, Eintracht Frankfurt 0. Afonso Moreira (Bayer 04 Leverkusen) right footed shot from the centre of the box to the bottom right corner. Assisted by Malik Tillman."
-        },
-        {
-          "eventId": "56601394",
-          "kind": "substitution",
-          "minute": 89,
-          "player": "Afonso Moreira",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601394",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Nathan Tella replaces Afonso Moreira."
-        },
-        {
-          "eventId": "56601395",
-          "kind": "substitution",
-          "minute": 89,
-          "player": "Miguel Gutiérrez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601395",
-          "teamId": "131",
-          "text": "Substitution, Bayer 04 Leverkusen. Guéla Doué replaces Miguel Gutiérrez."
-        },
-        {
-          "eventId": "56601764",
-          "kind": "goal",
-          "minute": 90,
-          "player": "Malik Pimpong",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56601764",
-          "teamId": "125",
-          "text": "Goal! Bayer 04 Leverkusen 3, Eintracht Frankfurt 1. Malik Pimpong (Eintracht Frankfurt) right footed shot from the centre of the box to the centre of the goal. Assisted by Can Uzun with a through ball following a fast break."
-        }
-      ],
-      "gameKey": "soccer-germany:401884698",
-      "league": "ger.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T14:30Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884698",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "125",
-          "name": "Eintracht Frankfurt",
-          "score": 1
-        },
-        "home": {
-          "id": "131",
-          "name": "Bayer Leverkusen",
-          "score": 4
-        }
-      }
-    },
     "soccer-germany:401884699": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401884699",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56609528",
+          "kind": "goal",
+          "minute": 10,
+          "player": "Christopher Nkunku",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56609528",
+          "teamId": "11420",
+          "text": "Goal! RB Leipzig 1, Borussia Dortmund 0. Christopher Nkunku (RB Leipzig) left footed shot from the centre of the box to the high centre of the goal. Assisted by Antonio Nusa."
+        },
+        {
+          "eventId": "56611330",
+          "kind": "red-card",
+          "minute": 36,
+          "player": "Waldemar Anton",
+          "playerId": "220714",
+          "reason": "unspecified",
+          "sourceEventId": "56611330",
+          "teamId": "124",
+          "text": "Waldemar Anton (Borussia Dortmund) is shown the red card for violent conduct."
+        },
+        {
+          "eventId": "56614542",
+          "kind": "substitution",
+          "minute": 62,
+          "player": "Serhou Guirassy",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614542",
+          "teamId": "124",
+          "text": "Substitution, Borussia Dortmund. Mathis Albert replaces Serhou Guirassy."
+        },
+        {
+          "eventId": "56615359",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Ezechiel Banzuzi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615359",
+          "teamId": "11420",
+          "text": "Substitution, RB Leipzig. Rocco Reitz replaces Ezechiel Banzuzi."
+        },
+        {
+          "eventId": "56615582",
+          "kind": "substitution",
+          "minute": 75,
+          "player": "Carney Chukwuemeka",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615582",
+          "teamId": "124",
+          "text": "Substitution, Borussia Dortmund. Konstantinos Karetsas replaces Carney Chukwuemeka."
+        },
+        {
+          "eventId": "56615802",
+          "kind": "red-card",
+          "minute": 79,
+          "player": "Julian Ryerson",
+          "playerId": "222991",
+          "reason": "unspecified",
+          "sourceEventId": "56615802",
+          "teamId": "124",
+          "text": "Second yellow card to Julian Ryerson (Borussia Dortmund) for handball."
+        },
+        {
+          "eventId": "56615963",
+          "kind": "goal",
+          "minute": 81,
+          "player": "Christopher Nkunku",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615963",
+          "teamId": "11420",
+          "text": "Goal! RB Leipzig 2, Borussia Dortmund 0. Christopher Nkunku (RB Leipzig) right footed shot from the left side of the box to the centre of the goal. Assisted by Christoph Baumgartner."
+        },
+        {
+          "eventId": "56616237",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Fábio Silva",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616237",
+          "teamId": "124",
+          "text": "Substitution, Borussia Dortmund. Jan-Luca Riedl replaces Fábio Silva."
+        },
+        {
+          "eventId": "56616238",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Maximilian Beier",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616238",
+          "teamId": "124",
+          "text": "Substitution, Borussia Dortmund. Daniel Svensson replaces Maximilian Beier."
+        },
+        {
+          "eventId": "56616239",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Antonio Nusa",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616239",
+          "teamId": "11420",
+          "text": "Substitution, RB Leipzig. Tidiam Gomis replaces Antonio Nusa."
+        },
+        {
+          "eventId": "56616240",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Castello Lukeba",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616240",
+          "teamId": "11420",
+          "text": "Substitution, RB Leipzig. Maxime Estève replaces Castello Lukeba."
+        },
+        {
+          "eventId": "56616241",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Christopher Nkunku",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616241",
+          "teamId": "11420",
+          "text": "Substitution, RB Leipzig. Rômulo replaces Christopher Nkunku."
+        }
+      ],
       "gameKey": "soccer-germany:401884699",
       "league": "ger.1",
-      "live": true,
-      "minute": 3,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/summary?event=401884699",
-      "status": "STATUS_IN_PROGRESS",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "124",
@@ -1946,249 +1947,51 @@
         "home": {
           "id": "11420",
           "name": "RB Leipzig",
-          "score": 0
+          "score": 2
         }
       }
     },
-    "soccer-gre.1:401896708": {
+    "soccer-italy:401874813": {
       "complete": false,
-      "eventCoverage": "unavailable",
-      "eventId": "401896708",
-      "events": [],
-      "gameKey": "soccer-gre.1:401896708",
-      "league": "gre.1",
+      "eventCoverage": "reported",
+      "eventId": "401874813",
+      "events": [
+        {
+          "eventId": "56617985",
+          "kind": "goal",
+          "minute": 18,
+          "player": "Randal Kolo Muani",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56617985",
+          "teamId": "111",
+          "text": "Goal! Roma 0, Juventus 1. Randal Kolo Muani (Juventus) right footed shot from the centre of the box to the bottom right corner. Assisted by Jhon Lucumí following a set piece situation."
+        }
+      ],
+      "gameKey": "soccer-italy:401874813",
+      "league": "ita.1",
       "live": true,
-      "minute": 2,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T17:30Z",
+      "minute": 42,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T19:45Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/gre.1/summary?event=401896708",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874813",
       "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "605",
-          "name": "PAOK",
-          "score": 0
+          "id": "111",
+          "name": "Juventus",
+          "score": 2
         },
         "home": {
-          "id": "8354",
-          "name": "Asteras Tripoli",
+          "id": "104",
+          "name": "AS Roma",
           "score": 0
-        }
-      }
-    },
-    "soccer-ita.2:401899485": {
-      "complete": false,
-      "eventCoverage": "reported",
-      "eventId": "401899485",
-      "events": [
-        {
-          "eventId": "56604701",
-          "kind": "goal",
-          "minute": 21,
-          "player": "Steven Shpendi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56604701",
-          "teamId": "2574",
-          "text": "Steven Shpendi (Empoli) Goal at 21'"
-        },
-        {
-          "eventId": "56608581",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56608581",
-          "teamId": "2734",
-          "text": "Lorenzo Mezzotero (Sampdoria) Substitution at 45'"
-        },
-        {
-          "eventId": "56608904",
-          "kind": "substitution",
-          "minute": 58,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56608904",
-          "teamId": "2734",
-          "text": "Stefan Amarandei (Sampdoria) Substitution at 58'"
-        }
-      ],
-      "gameKey": "soccer-ita.2:401899485",
-      "league": "ita.2",
-      "live": true,
-      "minute": 59,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T16:15Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.2/summary?event=401899485",
-      "status": "STATUS_SECOND_HALF",
-      "teams": {
-        "away": {
-          "id": "2734",
-          "name": "Sampdoria",
-          "score": 0
-        },
-        "home": {
-          "id": "2574",
-          "name": "Empoli",
-          "score": 1
-        }
-      }
-    },
-    "soccer-italy:401874973": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401874973",
-      "events": [
-        {
-          "eventId": "56584660",
-          "kind": "substitution",
-          "minute": 31,
-          "player": "Pontus Almqvist because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56584660",
-          "teamId": "115",
-          "text": "Substitution, Parma. Ousmane Diallo replaces Pontus Almqvist because of an injury."
-        },
-        {
-          "eventId": "56585722",
-          "kind": "goal",
-          "minute": 40,
-          "player": "Emanuele Valeri",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56585722",
-          "teamId": "115",
-          "text": "Goal! Sassuolo 0, Parma 1. Emanuele Valeri (Parma) left footed shot from the centre of the box to the bottom left corner. Assisted by Enrico Delprato."
-        },
-        {
-          "eventId": "56590909",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Hans Nicolussi Caviglia",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56590909",
-          "teamId": "115",
-          "text": "Substitution, Parma. Vincent Sierro replaces Hans Nicolussi Caviglia."
-        },
-        {
-          "eventId": "56590911",
-          "kind": "substitution",
-          "minute": 59,
-          "player": "Adrián Bernabé",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56590911",
-          "teamId": "115",
-          "text": "Substitution, Parma. Christian Ordóñez replaces Adrián Bernabé."
-        },
-        {
-          "eventId": "56590910",
-          "kind": "substitution",
-          "minute": 60,
-          "player": "Simone Lontani",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56590910",
-          "teamId": "115",
-          "text": "Substitution, Parma. El Bilal Touré replaces Simone Lontani."
-        },
-        {
-          "eventId": "56591168",
-          "kind": "substitution",
-          "minute": 61,
-          "player": "Domenico Berardi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56591168",
-          "teamId": "3997",
-          "text": "Substitution, Sassuolo. Cristian Volpato replaces Domenico Berardi."
-        },
-        {
-          "eventId": "56593730",
-          "kind": "substitution",
-          "minute": 77,
-          "player": "Rafa Obrador",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56593730",
-          "teamId": "3997",
-          "text": "Substitution, Sassuolo. Josh Doig replaces Rafa Obrador."
-        },
-        {
-          "eventId": "56594128",
-          "kind": "substitution",
-          "minute": 77,
-          "player": "Armand Laurienté",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56594128",
-          "teamId": "3997",
-          "text": "Substitution, Sassuolo. Benja Domínguez replaces Armand Laurienté."
-        },
-        {
-          "eventId": "56595452",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Sebastiano Esposito",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56595452",
-          "teamId": "3997",
-          "text": "Substitution, Sassuolo. Kieron Bowie replaces Sebastiano Esposito."
-        },
-        {
-          "eventId": "56595828",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Nemanja Matic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56595828",
-          "teamId": "3997",
-          "text": "Substitution, Sassuolo. Darryl Bakola replaces Nemanja Matic."
-        },
-        {
-          "eventId": "56596772",
-          "kind": "goal",
-          "minute": 89,
-          "player": "Kristian Thorstvedt",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56596772",
-          "teamId": "3997",
-          "text": "Goal! Sassuolo 2, Parma 1. Kristian Thorstvedt (Sassuolo) left footed shot from the centre of the box to the high centre of the goal. Assisted by Jay Idzes with a headed pass following a corner."
-        }
-      ],
-      "gameKey": "soccer-italy:401874973",
-      "league": "ita.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T14:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401874973",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "115",
-          "name": "Parma",
-          "score": 1
-        },
-        "home": {
-          "id": "3997",
-          "name": "Sassuolo",
-          "score": 4
         }
       }
     },
     "soccer-italy:401875044": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401875044",
       "events": [
@@ -2202,604 +2005,437 @@
           "sourceEventId": "56608803",
           "teamId": "103",
           "text": "Substitution, AC Milan. Fikayo Tomori replaces Mario Gila because of an injury."
+        },
+        {
+          "eventId": "56609549",
+          "kind": "goal",
+          "minute": 40,
+          "player": "Christian Pulisic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56609549",
+          "teamId": "103",
+          "text": "Goal! AC Milan 1, Como 0. Christian Pulisic (AC Milan) left footed shot from the centre of the box to the bottom right corner. Assisted by Fikayo Tomori."
+        },
+        {
+          "eventId": "56612583",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Maxence Caqueret",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612583",
+          "teamId": "2572",
+          "text": "Substitution, Como. Yan Couto replaces Maxence Caqueret."
+        },
+        {
+          "eventId": "56612584",
+          "kind": "substitution",
+          "minute": 60,
+          "player": "Marc Oliver Kempf",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612584",
+          "teamId": "2572",
+          "text": "Substitution, Como. Luis Milla replaces Marc Oliver Kempf."
+        },
+        {
+          "eventId": "56612636",
+          "kind": "goal",
+          "minute": 62,
+          "player": "Nico Paz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612636",
+          "teamId": "2572",
+          "text": "Goal! AC Milan 1, Como 1. Nico Paz (Como) left footed shot from very close range to the bottom left corner."
+        },
+        {
+          "eventId": "56612818",
+          "kind": "substitution",
+          "minute": 66,
+          "player": "Davide Bartesaghi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56612818",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Ardon Jashari replaces Davide Bartesaghi."
+        },
+        {
+          "eventId": "56613655",
+          "kind": "substitution",
+          "minute": 78,
+          "player": "Assane Diao",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56613655",
+          "teamId": "2572",
+          "text": "Substitution, Como. Ivan Smolcic replaces Assane Diao."
+        },
+        {
+          "eventId": "56614204",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Alphadjo Cisse",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614204",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Omari Hutchinson replaces Alphadjo Cisse."
+        },
+        {
+          "eventId": "56614205",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Strahinja Pavlovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614205",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Sankhoun Diawara replaces Strahinja Pavlovic."
+        },
+        {
+          "eventId": "56614266",
+          "kind": "substitution",
+          "minute": 85,
+          "player": "Gonçalo Ramos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614266",
+          "teamId": "103",
+          "text": "Substitution, AC Milan. Francesco Camarda replaces Gonçalo Ramos."
+        },
+        {
+          "eventId": "56614267",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Máximo Perrone",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614267",
+          "teamId": "2572",
+          "text": "Substitution, Como. Samuele Ricci replaces Máximo Perrone."
+        },
+        {
+          "eventId": "56614268",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Álex Valle",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614268",
+          "teamId": "2572",
+          "text": "Substitution, Como. Kaiki Bruno replaces Álex Valle."
         }
       ],
       "gameKey": "soccer-italy:401875044",
       "league": "ita.1",
-      "live": true,
-      "minute": 32,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/summary?event=401875044",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "2572",
           "name": "Como",
-          "score": 0
+          "score": 1
         },
         "home": {
           "id": "103",
           "name": "AC Milan",
-          "score": 0
-        }
-      }
-    },
-    "soccer-sco.2:401878502": {
-      "complete": false,
-      "eventCoverage": "reported",
-      "eventId": "401878502",
-      "events": [
-        {
-          "eventId": "56598650",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56598650",
-          "teamId": "405",
-          "text": "Callum Penman (Stenhousemuir) Substitution at 45'"
-        }
-      ],
-      "gameKey": "soccer-sco.2:401878502",
-      "league": "sco.2",
-      "live": true,
-      "minute": 46,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/sco.2/summary?event=401878502",
-      "status": "STATUS_SECOND_HALF",
-      "teams": {
-        "away": {
-          "id": "253",
-          "name": "Inverness Caledonian Thistle",
-          "score": 1
-        },
-        "home": {
-          "id": "405",
-          "name": "Stenhousemuir",
           "score": 1
         }
       }
     },
-    "soccer-sco.2:401878504": {
+    "soccer-ned.1:401875510": {
       "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401878504",
-      "events": [
-        {
-          "eventId": "56591674",
-          "kind": "goal",
-          "minute": 23,
-          "player": "Tony Watt",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56591674",
-          "teamId": "247",
-          "text": "Tony Watt (Partick Thistle) Goal at 23'"
-        }
-      ],
-      "gameKey": "soccer-sco.2:401878504",
-      "league": "sco.2",
-      "live": true,
-      "minute": 49,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/sco.2/summary?event=401878504",
-      "status": "STATUS_SECOND_HALF",
-      "teams": {
-        "away": {
-          "id": "248",
-          "name": "Ayr United",
-          "score": 0
-        },
-        "home": {
-          "id": "247",
-          "name": "Partick Thistle",
-          "score": 1
-        }
-      }
-    },
-    "soccer-sco.2:401878505": {
-      "complete": false,
-      "eventCoverage": "reported",
-      "eventId": "401878505",
-      "events": [
-        {
-          "eventId": "56587851",
-          "kind": "goal",
-          "minute": 5,
-          "player": "Adams Alade",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56587851",
-          "teamId": "265",
-          "text": "Adams Alade (Dunfermline Athletic) Goal at 5'"
-        },
-        {
-          "eventId": "56591556",
-          "kind": "goal",
-          "minute": 24,
-          "player": "Andrew Tod",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56591556",
-          "teamId": "265",
-          "text": "Andrew Tod (Dunfermline Athletic) Goal at 24'"
-        }
-      ],
-      "gameKey": "soccer-sco.2:401878505",
-      "league": "sco.2",
-      "live": true,
-      "minute": 50,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/sco.2/summary?event=401878505",
-      "status": "STATUS_SECOND_HALF",
-      "teams": {
-        "away": {
-          "id": "265",
-          "name": "Dunfermline Athletic",
-          "score": 2
-        },
-        "home": {
-          "id": "259",
-          "name": "Livingston",
-          "score": 0
-        }
-      }
-    },
-    "soccer-sco.2:401878506": {
-      "complete": false,
-      "eventCoverage": "reported",
-      "eventId": "401878506",
+      "eventId": "401875510",
       "events": [],
-      "gameKey": "soccer-sco.2:401878506",
-      "league": "sco.2",
+      "gameKey": "soccer-ned.1:401875510",
+      "league": "ned.1",
       "live": true,
-      "minute": 49,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:00Z",
+      "minute": 26,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/sco.2/summary?event=401878506",
-      "status": "STATUS_SECOND_HALF",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.1/summary?event=401875510",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "252",
-          "name": "Arbroath",
+          "id": "146",
+          "name": "Heerenveen",
           "score": 0
         },
         "home": {
-          "id": "411",
-          "name": "Greenock Morton",
+          "id": "153",
+          "name": "FC Utrecht",
           "score": 0
         }
       }
     },
-    "soccer-spain:401882757": {
-      "complete": true,
+    "soccer-ned.2:401875481": {
+      "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401882757",
-      "events": [
-        {
-          "eventId": "56592392",
-          "kind": "goal",
-          "minute": 9,
-          "player": "Roberto Fernández",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56592392",
-          "teamId": "88",
-          "text": "Goal! Valencia 0, Espanyol 1. Roberto Fernández (Espanyol) right footed shot from the centre of the box to the top right corner. Assisted by Bryan Zaragoza with a cross."
-        },
-        {
-          "eventId": "56604300",
-          "kind": "substitution",
-          "minute": 57,
-          "player": "Luis Rioja",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56604300",
-          "teamId": "94",
-          "text": "Substitution, Valencia. David Otorbi replaces Luis Rioja."
-        },
-        {
-          "eventId": "56604301",
-          "kind": "substitution",
-          "minute": 58,
-          "player": "Pablo Maffeo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56604301",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Arnau Martínez replaces Pablo Maffeo."
-        },
-        {
-          "eventId": "56605356",
-          "kind": "substitution",
-          "minute": 64,
-          "player": "Copete",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56605356",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Pepelu replaces Copete."
-        },
-        {
-          "eventId": "56606468",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Bryan Zaragoza",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56606468",
-          "teamId": "88",
-          "text": "Substitution, Espanyol. Urko González de Zárate replaces Bryan Zaragoza."
-        },
-        {
-          "eventId": "56606715",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Edu Expósito because of an injury",
-          "playerId": null,
-          "reason": "injury-explicit-in-source",
-          "sourceEventId": "56606715",
-          "teamId": "88",
-          "text": "Substitution, Espanyol. Alejandro Santiago replaces Edu Expósito because of an injury."
-        },
-        {
-          "eventId": "56607146",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "José Gayà",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56607146",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Harvey Elliott replaces José Gayà."
-        },
-        {
-          "eventId": "56607147",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Guido Rodríguez",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56607147",
-          "teamId": "94",
-          "text": "Substitution, Valencia. Jesús Vázquez replaces Guido Rodríguez."
-        },
-        {
-          "eventId": "56607534",
-          "kind": "substitution",
-          "minute": 80,
-          "player": "Roberto Fernández",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56607534",
-          "teamId": "88",
-          "text": "Substitution, Espanyol. Marcos Fernández replaces Roberto Fernández."
-        },
-        {
-          "eventId": "56607535",
-          "kind": "substitution",
-          "minute": 80,
-          "player": "Javi Hernández",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56607535",
-          "teamId": "88",
-          "text": "Substitution, Espanyol. Pere Milla replaces Javi Hernández."
-        },
-        {
-          "eventId": "56607787",
-          "kind": "substitution",
-          "minute": 84,
-          "player": "Vanja Drkusic",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56607787",
-          "teamId": "88",
-          "text": "Substitution, Espanyol. Leandro Cabrera replaces Vanja Drkusic."
-        }
-      ],
-      "gameKey": "soccer-spain:401882757",
-      "league": "esp.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T15:15Z",
+      "eventId": "401875481",
+      "events": [],
+      "gameKey": "soccer-ned.2:401875481",
+      "league": "ned.2",
+      "live": true,
+      "minute": 14,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T19:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882757",
-      "status": "STATUS_FULL_TIME",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/ned.2/summary?event=401875481",
+      "status": "STATUS_FIRST_HALF",
       "teams": {
         "away": {
-          "id": "88",
-          "name": "Espanyol",
-          "score": 2
-        },
-        "home": {
-          "id": "94",
-          "name": "Valencia",
-          "score": 0
-        }
-      }
-    },
-    "soccer-spain:401882758": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401882758",
-      "events": [
-        {
-          "eventId": "56576583",
-          "kind": "goal",
-          "minute": 14,
-          "player": "Robbie Ure",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56576583",
-          "teamId": "243",
-          "text": "Goal! Sevilla 1, Racing de Santander 0. Robbie Ure (Sevilla) left footed shot from very close range to the bottom left corner following a corner."
-        },
-        {
-          "eventId": "56577818",
-          "kind": "goal",
-          "minute": 34,
-          "player": "Rubén Vargas",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56577818",
-          "teamId": "243",
-          "text": "Goal! Sevilla 2, Racing de Santander 0. Rubén Vargas (Sevilla) right footed shot from the centre of the box to the top left corner. Assisted by Jon Guridi with a cross following a fast break."
-        },
-        {
-          "eventId": "56581243",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Iker Luque",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56581243",
-          "teamId": "87",
-          "text": "Substitution, Racing de Santander. Jorge Castellanos replaces Iker Luque."
-        },
-        {
-          "eventId": "56581426",
-          "kind": "substitution",
-          "minute": 45,
-          "player": "Facu González",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56581426",
-          "teamId": "87",
-          "text": "Substitution, Racing de Santander. Aarón Martín replaces Facu González."
-        },
-        {
-          "eventId": "56583405",
-          "kind": "substitution",
-          "minute": 58,
-          "player": "Sergio Canales",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56583405",
-          "teamId": "87",
-          "text": "Substitution, Racing de Santander. Asier Villalibre replaces Sergio Canales."
-        },
-        {
-          "eventId": "56584303",
-          "kind": "substitution",
-          "minute": 66,
-          "player": "Robbie Ure",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56584303",
-          "teamId": "243",
-          "text": "Substitution, Sevilla. Isaac Romero replaces Robbie Ure."
-        },
-        {
-          "eventId": "56585030",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Jon Guridi",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56585030",
-          "teamId": "243",
-          "text": "Substitution, Sevilla. Giorgi Kochorashvili replaces Jon Guridi."
-        },
-        {
-          "eventId": "56585031",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Rubén Vargas",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56585031",
-          "teamId": "243",
-          "text": "Substitution, Sevilla. Chidera Ejuke replaces Rubén Vargas."
-        },
-        {
-          "eventId": "56585342",
-          "kind": "substitution",
-          "minute": 75,
-          "player": "Iñigo Vicente",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56585342",
-          "teamId": "87",
-          "text": "Substitution, Racing de Santander. Matteo Prati replaces Iñigo Vicente."
-        },
-        {
-          "eventId": "56586058",
-          "kind": "goal",
-          "minute": 83,
-          "player": "Giorgi Kochorashvili",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56586058",
-          "teamId": "243",
-          "text": "Goal! Sevilla 3, Racing de Santander 0. Giorgi Kochorashvili (Sevilla) right footed shot from the centre of the box to the bottom left corner. Assisted by Chidera Ejuke."
-        },
-        {
-          "eventId": "56586111",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Yassir Zabiri",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56586111",
-          "teamId": "87",
-          "text": "Substitution, Racing de Santander. Juan Carlos Arana replaces Yassir Zabiri."
-        },
-        {
-          "eventId": "56586190",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Lucien Agoumé",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56586190",
-          "teamId": "243",
-          "text": "Substitution, Sevilla. Manu Bueno replaces Lucien Agoumé."
-        },
-        {
-          "eventId": "56586191",
-          "kind": "substitution",
-          "minute": 85,
-          "player": "Félix Correia",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56586191",
-          "teamId": "243",
-          "text": "Substitution, Sevilla. Marc Scuri replaces Félix Correia."
-        },
-        {
-          "eventId": "56586736",
-          "kind": "goal",
-          "minute": 90,
-          "player": "Marc Scuri",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56586736",
-          "teamId": "243",
-          "text": "Goal! Sevilla 4, Racing de Santander 0. Marc Scuri (Sevilla) left footed shot from the centre of the box to the bottom right corner. Assisted by Giorgi Kochorashvili."
-        }
-      ],
-      "gameKey": "soccer-spain:401882758",
-      "league": "esp.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T13:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882758",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "87",
-          "name": "Racing Santander",
+          "id": "154",
+          "name": "Vitesse",
           "score": 0
         },
         "home": {
-          "id": "243",
-          "name": "Sevilla",
-          "score": 4
+          "id": "5291",
+          "name": "Almere City",
+          "score": 0
         }
       }
     },
     "soccer-spain:401882760": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401882760",
-      "events": [],
+      "events": [
+        {
+          "eventId": "56609210",
+          "kind": "goal",
+          "minute": 5,
+          "player": "Aimar Oroz",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56609210",
+          "teamId": "97",
+          "text": "Goal! Osasuna 1, Villarreal 0. Aimar Oroz (Osasuna) right footed shot from very close range to the bottom left corner."
+        },
+        {
+          "eventId": "56609504",
+          "kind": "goal",
+          "minute": 8,
+          "player": "Carlos Romero",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56609504",
+          "teamId": "102",
+          "text": "Goal! Osasuna 1, Villarreal 1. Carlos Romero (Villarreal) left footed shot from outside the box to the bottom right corner following a corner."
+        },
+        {
+          "eventId": "56610968",
+          "kind": "goal",
+          "minute": 31,
+          "player": "Georges Mikautadze",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56610968",
+          "teamId": "102",
+          "text": "Goal! Osasuna 1, Villarreal 2. Georges Mikautadze (Villarreal) left footed shot from the centre of the box to the centre of the goal. Assisted by Nicolas Pepe with a through ball."
+        },
+        {
+          "eventId": "56611266",
+          "kind": "goal",
+          "minute": 35,
+          "player": "Georges Mikautadze",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56611266",
+          "teamId": "102",
+          "text": "Goal! Osasuna 1, Villarreal 3. Georges Mikautadze (Villarreal) right footed shot from the centre of the box to the bottom left corner. Assisted by Sergi Cardona."
+        },
+        {
+          "eventId": "56613470",
+          "kind": "substitution",
+          "minute": 45,
+          "player": "Moi Gómez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56613470",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Jorge Herrando replaces Moi Gómez."
+        },
+        {
+          "eventId": "56614473",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Nicolas Pepe",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614473",
+          "teamId": "102",
+          "text": "Substitution, Villarreal. Gerard Moreno replaces Nicolas Pepe."
+        },
+        {
+          "eventId": "56614474",
+          "kind": "substitution",
+          "minute": 58,
+          "player": "Carlos Romero",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56614474",
+          "teamId": "102",
+          "text": "Substitution, Villarreal. Ayoze Pérez replaces Carlos Romero."
+        },
+        {
+          "eventId": "56615297",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Alberto Moleiro",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615297",
+          "teamId": "102",
+          "text": "Substitution, Villarreal. Nizar replaces Alberto Moleiro."
+        },
+        {
+          "eventId": "56615384",
+          "kind": "substitution",
+          "minute": 67,
+          "player": "Santi Comesaña",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615384",
+          "teamId": "102",
+          "text": "Substitution, Villarreal. Carlos Maciá replaces Santi Comesaña."
+        },
+        {
+          "eventId": "56615558",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Raúl Moro",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615558",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Kike Barja replaces Raúl Moro."
+        },
+        {
+          "eventId": "56615559",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Rubén García",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56615559",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Lucas Torró replaces Rubén García."
+        },
+        {
+          "eventId": "56616281",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Ante Budimir",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616281",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Raúl García replaces Ante Budimir."
+        },
+        {
+          "eventId": "56616282",
+          "kind": "substitution",
+          "minute": 83,
+          "player": "Jon Moncayola",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616282",
+          "teamId": "97",
+          "text": "Substitution, Osasuna. Iñigo Arguibide replaces Jon Moncayola."
+        },
+        {
+          "eventId": "56616618",
+          "kind": "substitution",
+          "minute": 86,
+          "player": "Alex Freeman",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56616618",
+          "teamId": "102",
+          "text": "Substitution, Villarreal. Juan Foyth replaces Alex Freeman."
+        }
+      ],
       "gameKey": "soccer-spain:401882760",
       "league": "esp.1",
-      "live": true,
-      "minute": 2,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
       "scheduledStart": "2026-12-19T17:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882760",
-      "status": "STATUS_FIRST_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "102",
           "name": "Villarreal",
-          "score": 0
+          "score": 3
         },
         "home": {
           "id": "97",
           "name": "Osasuna",
-          "score": 0
+          "score": 1
         }
       }
     },
-    "soccer-tur.1:401888216": {
+    "soccer-spain:401882762": {
       "complete": false,
       "eventCoverage": "reported",
-      "eventId": "401888216",
+      "eventId": "401882762",
       "events": [
         {
-          "eventId": "56599896",
+          "eventId": "56618061",
           "kind": "goal",
-          "minute": 10,
-          "player": "Lucas Torreira",
+          "minute": 1,
+          "player": "Raphinha",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56599896",
-          "teamId": "432",
-          "text": "Lucas Torreira (Galatasaray) Goal at 10'"
+          "sourceEventId": "56618061",
+          "teamId": "83",
+          "text": "Goal! Barcelona 1, Real Sociedad 0. Raphinha (Barcelona) left footed shot from very close range to the centre of the goal. Assisted by Rodri."
         },
         {
-          "eventId": "56608787",
-          "kind": "substitution",
-          "minute": 66,
-          "player": null,
+          "eventId": "56618156",
+          "kind": "goal",
+          "minute": 5,
+          "player": "Raphinha",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56608787",
-          "teamId": "9078",
-          "text": "Iván Cédric (Alanyaspor) Substitution at 66'"
-        },
-        {
-          "eventId": "56608809",
-          "kind": "substitution",
-          "minute": 70,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56608809",
-          "teamId": "9078",
-          "text": "Baran Gezek (Alanyaspor) Substitution at 70'"
+          "sourceEventId": "56618156",
+          "teamId": "83",
+          "text": "Goal! Barcelona 2, Real Sociedad 0. Raphinha (Barcelona) from a free kick with a left footed shot to the bottom left corner."
         }
       ],
-      "gameKey": "soccer-tur.1:401888216",
-      "league": "tur.1",
+      "gameKey": "soccer-spain:401882762",
+      "league": "esp.1",
       "live": true,
-      "minute": 74,
-      "observedAt": "2026-12-19T17:33:39.226397Z",
-      "scheduledStart": "2026-12-19T16:00Z",
+      "minute": 24,
+      "observedAt": "2026-12-19T20:28:44.855180Z",
+      "scheduledStart": "2026-12-19T20:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/tur.1/summary?event=401888216",
-      "status": "STATUS_SECOND_HALF",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/summary?event=401882762",
+      "status": "STATUS_IN_PROGRESS",
       "teams": {
         "away": {
-          "id": "9078",
-          "name": "Alanyaspor",
+          "id": "89",
+          "name": "Real Sociedad",
           "score": 0
         },
         "home": {
-          "id": "432",
-          "name": "Galatasaray",
-          "score": 1
+          "id": "83",
+          "name": "Barcelona",
+          "score": 2
         }
       }
     }
   },
-  "generatedAt": "2026-12-19T17:33:39.226397Z"
+  "generatedAt": "2026-12-19T20:28:44.855180Z"
 }
