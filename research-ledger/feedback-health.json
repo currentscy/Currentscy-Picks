@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-18T22:42:28.556492+00:00",
+  "asOf": "2026-12-19T01:44:52.113938+00:00",
   "pipeline": {
-    "stage1Events": 175,
+    "stage1Events": 185,
     "stage2Games": 175,
     "legacyMultisportGames": 1007,
     "legacyFootballGames": 338,
@@ -15,8 +15,14 @@
     "stage4Scored": 388
   },
   "verification": {
-    "sameProviderGamesCompared": 143,
-    "sameProviderDisagreements": [],
+    "sameProviderGamesCompared": 148,
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "ncaa-football:401874406",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
