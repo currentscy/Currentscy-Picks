@@ -3161,7 +3161,7 @@ function gameTeamColor(x,sp,side,accent){
 }
 function premiumParlayLeg(p,i,q,live,sp,g,closed,options={}){
  const actual=Number.isFinite(q?.actual)?q.actual:liveLegActual(live,p,sp),fresh=!!live?.observation&&Date.now()-Date.parse(live.observation.observedAt)>=0&&Date.now()-Date.parse(live.observation.observedAt)<=90000,final=!!live?.observation?.final||options.final===true;
- const {status,cls}=window.CurrentscyMatchupBoard.liveTargetStatus({closed,grade:q?.status,actual,final,fresh,line:p.line,direction:p.direction});
+ const {status,cls}=parlayTargetStatus({closed,grade:q?.status,actual,final,fresh,line:p.line,direction:p.direction});
  const team=(g.competitors||[]).find(c=>String(c.team?.id)===String(p.teamId))?.team?.abbreviation||p.team||'',score=Number.isFinite(p.confidence)?Math.round(p.confidence*100):null;
  const rate=Number.isInteger(p.hit)&&Number.isInteger(p.sample)&&p.sample>0&&p.hit>=0&&p.hit<=p.sample?p.hit/p.sample:null;
  const pc=p.probabilityCapture,validated=pc?.cohort==='player-score-state-calibration-v1'&&pc.mode==='active-display'&&pc.rank===p.confidence&&Number.isFinite(pc.value)&&pc.value>0&&pc.value<1&&Date.parse(pc.frozenAt)<Date.parse(pc.capturedAt)&&Date.parse(pc.capturedAt)<Date.parse(g.date),probabilityText=validated?Math.round(pc.value*100)+'% (validated at capture)':'Not independently validated';
@@ -3174,6 +3174,20 @@ function premiumParlayLeg(p,i,q,live,sp,g,closed,options={}){
  const value=target===null?stat:p.direction==='under'?stat+' / under '+target:stat+' / '+target;
  return '<article class="cp-premium-leg'+(closed?' result-'+(q?.status==='hit'?'hit':q?.status==='miss'?'miss':q?.status==='void'?'void':'pending'):'')+'"><div class="cp-player">'+(options.leagueBoard?'<span class="league-pick-rank">#'+esc(p.boardRank)+'</span>':'')+playerPortrait(p,sp)+'<div><b class="cp-player-name">'+esc(p.name)+'</b><small class="cp-player-role">'+esc([team,p.role||p.position].filter(Boolean).join(' · '))+'</small><strong class="cp-prop">'+esc(p.label)+'</strong></div></div>'+(options.leagueBoard?'<p class="cp-brief">'+esc(p.boardMatchup||'')+' · '+esc(Number.isFinite(Date.parse(g.date))?new Date(g.date).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT':'')+'</p>':'')+'<div class="cp-metrics">'+cell('Matchup score',score===null?'—':String(score),score===null?'':'/100')+cell('History',rate===null?'—':Math.round(rate*100)+'%')+'</div>'+'<p class="cp-brief">Individual probability: '+esc(probabilityText)+(interval?' · historical sample '+esc(p.hit+'/'+p.sample)+' (95% interval '+Math.round(interval[0]*100)+'–'+Math.round(interval[1]*100)+'%; not a forecast)':'')+'</p>'+(closed?'<div class="cp-progress-title"><span>'+esc(final?'Final progress':fresh?'Live progress':'Latest verified progress')+'</span><span class="cp-leg-status '+cls+'">'+esc(status)+'</span></div><div class="cp-progress-value">'+esc(value+(unit?' '+unit:''))+'</div>'+progress:'<div class="cp-progress-title"><span>Pregame selection</span><span class="cp-leg-status">Locked at kickoff</span></div>')+(brief?'<p class="cp-brief">Matchup: '+esc(brief)+'</p>':'')+'<details class="cp-fold" data-pred-fold="premium-parlay-'+esc(p.key)+'"><summary>Detailed tactical analysis</summary>'+detail+'</details>'+(options.leagueBoard?'<button type="button" class="game-back" data-game="'+esc(p.gameId)+'">View matchup ›</button>':'')+'</article>';
 }
+// A previous cached matchup-board.js must not break current HTML rendering.
+function parlayTargetStatus(v){
+ const fn=typeof window!=='undefined'&&window.CurrentscyMatchupBoard?.liveTargetStatus;if(typeof fn==='function')return fn(v);
+ const {closed,grade,actual,final,fresh,line,direction='over'}=v;
+ if(!closed)return {status:'Pregame',cls:''};
+ if(grade==='hit')return {status:'✓ HIT · Correct',cls:'hit'};
+ if(grade==='miss')return {status:'✕ MISS · Incorrect',cls:'miss'};
+ if(grade==='void')return {status:'Void',cls:'neutral'};
+ if(final)return {status:Number.isFinite(actual)?'Final stat · grade pending':'Final stat unavailable',cls:'neutral'};
+ if(!fresh)return {status:'Awaiting live data',cls:'neutral'};
+ if(direction==='over'&&Number.isFinite(actual)&&Number.isFinite(line)&&actual>=line)return {status:'Target reached · awaiting final results',cls:'hit'};
+ if(direction==='under'&&Number.isFinite(actual)&&Number.isFinite(line)&&actual>=line)return {status:'Under threshold exceeded · awaiting final',cls:'neutral'};
+ return {status:'In progress',cls:''};
+}
 function higherThresholdPanel(sp,g){
  const b=matchupParlayBoards.get(parlayKey(sp.id,g));if(!b||b.status==='loading')return '';
  const archived=b.status==='ready'&&Array.isArray(b.board?.higherThresholds)?b.board:null,board=archived||(b.research||[]).slice().sort((a,z)=>Date.parse(z.capturedAt)-Date.parse(a.capturedAt)).find(x=>Array.isArray(x.higherThresholds));
@@ -3181,7 +3195,7 @@ function higherThresholdPanel(sp,g){
  const closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g),live=closed?liveDetail(sp.id,g):null,result=archived?b.settlement:b.researchGrades?.find(x=>x.id===board.id),rows=board.higherThresholds;
  if(closed&&(live?.observation.final||isCompletedGame(g)))refreshSavedParlaySettlement(sp.id,g,b,archived?null:board);
  return '<section class="panel cp-premium-board"><h2>Higher-threshold player projections</h2><p class="muted">Separate statistical research · not included in the conservative card. Historical sample and contextual forecasts only; market value and probability unverified.</p>'+(rows.length?rows.map(p=>{
-  const q=result?.higherThresholds?.find(x=>x.key===p.key),actual=Number.isFinite(q?.actual)?q.actual:liveLegActual(live,p,sp.id),age=Date.now()-Date.parse(live?.observation?.observedAt),fresh=Number.isFinite(age)&&age>=0&&age<=90000,final=!!live?.observation?.final||isCompletedGame(g),status=window.CurrentscyMatchupBoard.liveTargetStatus({closed,grade:q?.status,actual,final,fresh,line:p.line,direction:p.direction});
+  const q=result?.higherThresholds?.find(x=>x.key===p.key),actual=Number.isFinite(q?.actual)?q.actual:liveLegActual(live,p,sp.id),age=Date.now()-Date.parse(live?.observation?.observedAt),fresh=Number.isFinite(age)&&age>=0&&age<=90000,final=!!live?.observation?.final||isCompletedGame(g),status=parlayTargetStatus({closed,grade:q?.status,actual,final,fresh,line:p.line,direction:p.direction});
   return '<article class="cp-premium-leg"><div class="cp-player">'+playerPortrait(p,sp.id)+'<div><b class="cp-player-name">'+esc(p.name)+'</b><small class="cp-player-role">'+esc(p.role||p.position||'')+'</small><strong class="cp-prop">'+esc(p.label)+'</strong></div></div><p class="cp-brief">Context-adjusted production: '+esc(p.projectedMean.toFixed(1))+' · historical '+esc(p.hit+'/'+p.sample)+' · adjusted '+esc(p.adjustedHits+'/'+p.sample)+'</p>'+(closed?'<div class="cp-progress-title"><span>'+esc(Number.isFinite(actual)?actual+' / '+p.line:'Stat unavailable')+'</span><span class="cp-leg-status '+status.cls+'">'+esc(status.status)+'</span></div>':'')+(p.reason?.length?'<details class="cp-fold"><summary>Matchup evidence</summary>'+p.reason.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details>':'')+'</article>';
  }).join(''):'<p class="muted">No higher milestone met the evidence screen at capture.</p>')+(sp.id==='nfl'?'<p class="muted">Touchdown histories remain in the Players tab. Verified touchdown milestone forecasts are not available in this board.</p>':'')+'</section>';
 }
