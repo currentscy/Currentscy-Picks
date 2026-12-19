@@ -11,7 +11,7 @@
       "productionEligible": false
     },
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 21,
+      "pairs": 18,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-19T22:13:43.415Z",
+  "generatedAt": "2026-12-19T22:48:04.685Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 409,
-    "pairedWithPregameAI": 45,
+    "pairedWithPregameAI": 42,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5648
     },
     "pairedBaseline": {
-      "n": 45,
-      "brier": 0.235654,
-      "logLoss": 0.663052,
-      "accuracy": 0.5778
+      "n": 42,
+      "brier": 0.230929,
+      "logLoss": 0.652864,
+      "accuracy": 0.5952
     },
     "pairedCandidate": {
-      "n": 45,
-      "brier": 0.236296,
-      "logLoss": 0.664088,
-      "accuracy": 0.5556
+      "n": 42,
+      "brier": 0.231384,
+      "logLoss": 0.653381,
+      "accuracy": 0.5714
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.685423,
         "accuracy": 0.5429
       },
-      "pairedN": 28,
+      "pairedN": 25,
       "pairedBaseline": {
-        "n": 28,
-        "brier": 0.236767,
-        "logLoss": 0.666844,
-        "accuracy": 0.6429
+        "n": 25,
+        "brier": 0.228962,
+        "logLoss": 0.650181,
+        "accuracy": 0.68
       },
       "pairedCandidate": {
-        "n": 28,
-        "brier": 0.237216,
-        "logLoss": 0.668037,
-        "accuracy": 0.6071
+        "n": 25,
+        "brier": 0.229074,
+        "logLoss": 0.650524,
+        "accuracy": 0.64
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 1,
     "noOutcome": 56,
-    "noReview": 363
+    "noReview": 366
   },
   "liveModelActivated": false,
   "productionEligible": false,
