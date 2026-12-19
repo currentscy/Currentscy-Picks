@@ -2,7 +2,32 @@
 (function(root){'use strict';
 const finite=Number.isFinite,ts=Date.parse,norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
 function identity(g){const c=g?.competitors||[],a=c.filter(x=>x.homeAway==='away'),h=c.filter(x=>x.homeAway==='home');return c.length===2&&a.length===1&&h.length===1&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{awayId:String(a[0].team.id),homeId:String(h[0].team.id)}:null}
+// Separate descriptive milestones; never part of the conservative card or
+// its probability cohort. Old immutable boards without this field remain valid.
+function validHigherThresholds(b){
+ if(b.higherThresholds===undefined)return true;
+ if(!Array.isArray(b.legs))return false;
+ const rows=b.higherThresholds,keys=new Set(),groups=new Set(),selected=new Set(b.legs.map(p=>p.key)),metrics=b.sport==='nfl'?['passYds','passCmp','rushYds','recYds','receptions']:['pts','reb','ast','threes','pra'];
+ if(b.dynamicParlay?.policy!=='matchup-conservative-v1'||!(b.sportsOnly===true||b.researchOnly===true)||!Array.isArray(rows)||rows.length>5)return false;
+ return rows.every(p=>{if(!p)return false;const k=[b.gameId,p.playerId,p.metric,p.line,'over'].join(':'),group=p.playerId+'|'+p.metric,prior=b.legs.find(x=>x.playerId===p.playerId&&x.metric===p.metric&&x.direction==='over');
+  if(!p.playerId||![b.awayId,b.homeId].includes(p.teamId)||!metrics.includes(p.metric)||p.direction!=='over'||p.key!==k||keys.has(k)||groups.has(group)||selected.has(k)||!Number.isInteger(p.line)||p.line<1||prior&&p.line<=prior.line||p.quote!==null||!Number.isInteger(p.sample)||p.sample<7||p.sample>10||!Number.isInteger(p.hit)||p.hit/p.sample<.3||p.hit>p.sample||!Number.isInteger(p.recentHit)||p.recentHit<2||p.recentHit>5||p.recentHit>p.hit||p.recentSample!==5||!Number.isInteger(p.adjustedHits)||p.adjustedHits/p.sample<.4||p.adjustedHits>p.sample||!finite(p.projectedMean)||p.projectedMean<.8*p.line||!finite(p.projectionScore)||p.projectionScore<0||p.projectionScore>1)return false;
+  keys.add(k);groups.add(group);return true;
+ });
+}
+// In-progress box scores can change. A target being met is not final grading.
+function liveTargetStatus({closed,grade,actual,final,fresh,line,direction='over'}){
+ if(!closed)return {status:'Pregame',cls:''};
+ if(grade==='hit')return {status:'✓ HIT · Correct',cls:'hit'};
+ if(grade==='miss')return {status:'✕ MISS · Incorrect',cls:'miss'};
+ if(grade==='void')return {status:'Void',cls:'neutral'};
+ if(final)return {status:finite(actual)?'Final stat · grade pending':'Final stat unavailable',cls:'neutral'};
+ if(!fresh)return {status:'Awaiting live data',cls:'neutral'};
+ if(direction==='over'&&finite(actual)&&finite(line)&&actual>=line)return {status:'Target reached · awaiting final results',cls:'hit'};
+ if(direction==='under'&&finite(actual)&&finite(line)&&actual>=line)return {status:'Under threshold exceeded · awaiting final',cls:'neutral'};
+ return {status:'In progress',cls:''};
+}
 function strictSelections(b){
+ if(!validHigherThresholds(b))return false;
  if(b.selectionValidation!=='independent-selection-v1')return true; // legacy immutable boards
  const D=root.CurrentscyDynamicParlay||(typeof require==='function'?require('./dynamic-parlay.js'):null);
  if(b.dynamicParlay&&(!D||!D.valid(b.dynamicParlay,b.dynamicParlay.legCount===0&&b.legs.length<=1?[]:b.legs.map(p=>({...p,gameId:b.gameId})))))return false;
@@ -20,7 +45,7 @@ function strictSelections(b){
  }
  return audit.candidates.filter(x=>x.status==='selected').length===b.legs.length;
 }
-function sportsBoard(b){return b?.sportsOnly===true&&b.modelVersion==='matchup-v5.1-sports'&&b.selectionValidation==='independent-selection-v1'&&b.personnelVerified===true&&b.quotesAvailable===false&&b.dynamicParlay?.legCount>=0}
+function sportsBoard(b){return b?.sportsOnly===true&&(b.modelVersion==='matchup-v5.1-sports'||b.modelVersion==='matchup-v5.1-sports-conservative-v1'&&b.dynamicParlay?.policy==='matchup-conservative-v1')&&b.selectionValidation==='independent-selection-v1'&&b.personnelVerified===true&&b.quotesAvailable===false&&b.dynamicParlay?.legCount>=0}
 function valid(b,sport,g,now=Date.now()){const i=identity(g);return !!i&&b?.schemaVersion===1&&b.researchOnly!==true&&b.sport===sport&&String(b.gameId)===String(g.id)&&b.awayId===i.awayId&&b.homeId===i.homeId&&ts(b.kickoff)===ts(g.date)&&finite(ts(b.capturedAt))&&ts(b.capturedAt)<=now&&ts(b.capturedAt)<ts(g.date)&&now<ts(g.date)&&now-ts(b.capturedAt)<95*60000&&Array.isArray(b.legs)&&b.legs.length<=10&&strictSelections(b)&&b.legs.every(p=>p.playerId&&[i.awayId,i.homeId].includes(p.teamId)&&finite(p.line)&&finite(p.confidence)&&(sportsBoard(b)?p.quote===null:p.quote?.ticker&&p.quote.side===(p.direction==='under'?'NO':'YES')&&finite(p.quote.ask)&&p.quote.ask>0&&p.quote.ask<1))}
 function latest(rows,sport,g,now=Date.now()){return (Array.isArray(rows)?rows:[]).filter(x=>valid(x,sport,g,now)).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt))[0]||null}
 function injuryStatus(v){if(typeof v==='string')return v;if(!v||typeof v!=='object')return '';return [v.description,v.displayName,v.name,v.abbreviation,typeof v.status==='string'?v.status:null,v.type?.description,v.type?.name].filter(x=>typeof x==='string'&&x.trim()).join(' · ')}
@@ -51,5 +76,5 @@ function completedBasketballArchive(g,priced,research,results,researchResults,no
  return {board,legs};
 }
 function validDailyBasketballSnapshot(s,day,now=Date.now()){return !!(s&&s.day===day&&finite(s.capturedAt)&&s.capturedAt<=now&&Array.isArray(s.picks)&&s.picks.length>0&&s.picks.length<=10&&s.picks.every(p=>p.gameId&&p.playerId&&finite(ts(p.date))&&ts(p.date)>s.capturedAt));}
-const api={identity,strictSelections,valid,latest,injuryRows,merge,official,researchStage,researchValid,researchCheckpoints,completedBasketballArchive,validDailyBasketballSnapshot};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupBoard=api;
+const api={identity,validHigherThresholds,liveTargetStatus,strictSelections,valid,latest,injuryRows,merge,official,researchStage,researchValid,researchCheckpoints,completedBasketballArchive,validDailyBasketballSnapshot};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupBoard=api;
 })(typeof window!=='undefined'?window:globalThis);

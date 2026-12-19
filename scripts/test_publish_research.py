@@ -112,6 +112,17 @@ class MatchupGradeRecoveryTests(unittest.TestCase):
    self.assertEqual(merged(path,[{**next,"source":"wrong"}],[old])[0],[old])
   self.assertEqual(merged("matchup-decisions/predictions/nfl/game.json",[next],[old])[0],[old])
 
+class HigherThresholdMergeTests(unittest.TestCase):
+ def test_higher_thresholds_merge_separately(self):
+  r={'id':'x','sport':'nfl','gameId':'g','source':'espn','observedAt':'2026-12-19T18:00:00Z','legs':[],'higherThresholds':[{'key':'p','status':'unverified'}]}
+  resolved={'key':'p','status':'hit','actual':101,'marketSettlement':False,'observedAt':'2026-12-19T19:00:00Z'}
+  job={**r,'observedAt':'2026-12-19T19:00:00Z','higherThresholds':[resolved]}
+  value,_=merged('matchup-decisions/results/nfl/g.json',[job],[r])
+  self.assertEqual(value[0]['higherThresholds'],[resolved])
+  self.assertEqual(value[0]['legs'],[])
+  value,_=merged('matchup-decisions/results/nfl/g.json',[r],value)
+  self.assertEqual(value[0]['higherThresholds'],[resolved])
+
 if __name__=="__main__":unittest.main()
 
 class CoverageReconciliation451(unittest.TestCase):

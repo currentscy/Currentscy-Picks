@@ -29,12 +29,12 @@ function build(root,now=Date.now()){
    // Use only the first valid dynamic snapshot for each actual fixture. Never
    // choose a later snapshot based on whether its outcome is available.
    const rows=read('matchup-decisions','predictions',sport,name),results=read('matchup-decisions','results',sport,name),seen=new Set();
-   for(const b of (Array.isArray(rows)?rows:[]).filter(b=>b.dynamicParlay?.policy===D.VERSION&&b.sport===sport&&ts(b.capturedAt)<ts(b.kickoff)&&ts(b.capturedAt)<=now).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||String(a.id).localeCompare(String(b.id)))){
-    const id=b.gameId+'|'+b.kickoff;if(seen.has(id))continue;
-    if(b.dynamicParlay.legCount===0&&b.legs?.length<=1&&D.valid(b.dynamicParlay,[])){seen.add(id);unavailable[scope]++;continue}
+   for(const b of (Array.isArray(rows)?rows:[]).filter(b=>[D.VERSION,D.CONSERVATIVE_VERSION].includes(b.dynamicParlay?.policy)&&b.sport===sport&&ts(b.capturedAt)<ts(b.kickoff)&&ts(b.capturedAt)<=now).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||String(a.id).localeCompare(String(b.id)))){
+    const current=b.dynamicParlay.policy===D.CONSERVATIVE_VERSION,policyScope=current?scope+':conservative-v1':scope,id=b.gameId+'|'+b.kickoff+'|'+b.dynamicParlay.policy;if(seen.has(id))continue;if(current)unavailable[policyScope]??=0;
+    if(b.dynamicParlay.legCount===0&&b.legs?.length<=1&&D.valid(b.dynamicParlay,[])){seen.add(id);unavailable[policyScope]++;continue}
     if(!P.validBoard(b,now)||!D.valid(b.dynamicParlay,b.legs.map(p=>({...p,gameId:b.gameId}))))continue;
     seen.add(id);const matches=(Array.isArray(results)?results:[]).filter(r=>r.id===b.id),r=matches.length===1?matches[0]:null;
-    record(groups,scope,b.dynamicParlay,b.legs.map(p=>P.stat(b,p,r,now)));
+    record(groups,policyScope,b.dynamicParlay,b.legs.map(p=>P.stat(b,p,r,now)));
    }
   }
  }

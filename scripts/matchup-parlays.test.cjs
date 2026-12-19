@@ -24,10 +24,11 @@ test('v5.1 reference cards suppress archived quotes and never invent live stats 
  const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
  for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi))if(!/\bsrc\s*=/.test(m[1])&&!/\btype\s*=\s*["']application\/json/.test(m[1]))new vm.Script(m[2]);
  const code=html.slice(html.indexOf('function playerPortrait('),html.indexOf('function matchupParlaysPanel('));
- const ctx={esc:v=>String(v??'').replaceAll('<','&lt;'),liveLegActual:()=>null,liveKalshiQuote:()=>null,Date};vm.createContext(ctx);vm.runInContext(code,ctx);
+ const ctx={window:{CurrentscyMatchupBoard:require('../matchup-board.js')},esc:v=>String(v??'').replaceAll('<','&lt;'),liveLegActual:()=>null,liveKalshiQuote:()=>null,Date};vm.createContext(ctx);vm.runInContext(code,ctx);
  const p={key:'p',playerId:'12',teamId:'1',name:'Example Player',role:'WR1',label:'5+ receptions',metric:'receptions',line:5,direction:'over',confidence:.89,hit:9,sample:10,quote:{ask:.78,side:'YES'},reason:['Opponent sample']},g={competitors:[{team:{id:'1',abbreviation:'SEA'}}]};
  let card=ctx.premiumParlayLeg(p,0,null,null,'nfl',g,true);assert.doesNotMatch(card,/78¢|Kalshi/);assert.match(card,/Matchup score/);assert.match(card,/History/);assert.match(card,/Awaiting live data/);assert.doesNotMatch(card,/role="progressbar"/);assert.doesNotMatch(card,/89%/);assert.match(card,/headshots\/nfl\/players\/full\/12\.png/);assert.match(card,/Detailed tactical analysis/);
  ctx.liveLegActual=()=>3;card=ctx.premiumParlayLeg(p,0,null,{observation:{observedAt:new Date().toISOString(),final:false}},'nfl',g,true);assert.match(card,/3 \/ 5 receptions/);assert.match(card,/width:60%/);
+ ctx.liveLegActual=()=>6;card=ctx.premiumParlayLeg(p,0,null,{observation:{observedAt:new Date().toISOString(),final:false}},'nfl',g,true);assert.match(card,/Target reached · awaiting final results/);assert.match(card,/cp-track hit/);assert.doesNotMatch(card,/HIT · Correct/);
  card=ctx.premiumParlayLeg(p,0,{actual:6,status:'hit'},{observation:{final:true}},'nfl',g,true);assert.match(card,/Correct/);assert.match(card,/width:100%/);
  card=ctx.premiumParlayLeg({...p,direction:'under'},0,{actual:6,status:'miss'},{observation:{final:true}},'nfl',g,true);assert.match(card,/Incorrect/);assert.doesNotMatch(card,/role="progressbar"/);
  card=ctx.premiumParlayLeg(p,0,null,null,'nfl',g,false);assert.match(card,/Pregame selection/);assert.doesNotMatch(card,/78¢|Kalshi/);
