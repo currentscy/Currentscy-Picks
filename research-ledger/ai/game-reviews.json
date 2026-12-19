@@ -1,18 +1,19 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-19T22:47:50.902Z",
+  "generatedAt": "2026-12-19T22:49:49.907Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 4
+  "providerCalls": {},
+  "providerCooldowns": {
+    "Groq": "2026-12-19T23:17:55.965Z",
+    "Gemini": "2026-12-19T23:18:05.937Z"
   },
-  "providerCooldowns": {},
   "eligibleGames": 37,
-  "successfulAIReviews": 103,
+  "successfulAIReviews": 99,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -118,83 +119,6 @@
           "shadow": null,
           "productionChanged": false
         }
-      }
-    },
-    {
-      "gameKey": "nba:401910146",
-      "gameId": "401910146",
-      "kickoff": "2026-12-20T00:00:00.000Z",
-      "sport": "nba",
-      "hash": "0612e0c307b462ab982e",
-      "reviewedAt": "2026-12-19T14:15:22.268Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Atlanta Hawks",
-        "what": "Baseline home win probability 0.592. Defensive sensitivity shows home defense allows 112.75 points per game, while away defense allows 104.5. Projection defensive numbers: home 106 vs away 112, indicating home defense is stronger. Offensively, home averages 11",
-        "where": "Away attack 111.875 vs home defense 112.75; home attack 113 vs away defense 104.5. Home attack slightly higher and faces weaker defense.",
-        "when": "Kickoff 2026-12-20. Rest and possession timing unavailable.",
-        "why": "Observed scoring history shows home team scores slightly more and allows fewer points than away, suggesting advantage. Opponent defense allows fewer points than home defense, reinforcing home advantage.",
-        "risks": "Data sourced from single ESPN scoreboard; injuries, lineups, defensive matchups not verified; independent provider verification absent.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910146",
-        "gameKey": "nba:401910146",
-        "kickoff": "2026-12-20T00:00:00.000Z",
-        "away": {
-          "id": "19",
-          "name": "Orlando Magic"
-        },
-        "home": {
-          "id": "1",
-          "name": "Atlanta Hawks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-19T00:30Z",
-          "homeLatest": "2026-12-18T02:00Z"
-        },
-        "matchup": {
-          "awayScored": 111.875,
-          "homeScored": 113,
-          "awayAllowed": 104.5,
-          "homeAllowed": 112.75
-        },
-        "projection": {
-          "awayScore": 112,
-          "homeScore": 109,
-          "defensive": {
-            "away": 112,
-            "home": 106
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-17T14:14:50.443Z",
-          "homeWinBaseline": 0.59206450917047,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261219&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
       }
     },
     {
@@ -1858,6 +1782,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261220&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910146",
+      "gameId": "401910146",
+      "kickoff": "2026-12-20T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "0612e0c307b462ab982e",
+      "reviewedAt": "2026-12-19T14:15:22.268Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Atlanta Hawks",
+        "what": "Baseline home win probability 0.592. Defensive sensitivity shows home defense allows 112.75 points per game, while away defense allows 104.5. Projection defensive numbers: home 106 vs away 112, indicating home defense is stronger. Offensively, home averages 11",
+        "where": "Away attack 111.875 vs home defense 112.75; home attack 113 vs away defense 104.5. Home attack slightly higher and faces weaker defense.",
+        "when": "Kickoff 2026-12-20. Rest and possession timing unavailable.",
+        "why": "Observed scoring history shows home team scores slightly more and allows fewer points than away, suggesting advantage. Opponent defense allows fewer points than home defense, reinforcing home advantage.",
+        "risks": "Data sourced from single ESPN scoreboard; injuries, lineups, defensive matchups not verified; independent provider verification absent.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910146",
+        "gameKey": "nba:401910146",
+        "kickoff": "2026-12-20T00:00:00.000Z",
+        "away": {
+          "id": "19",
+          "name": "Orlando Magic"
+        },
+        "home": {
+          "id": "1",
+          "name": "Atlanta Hawks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-19T00:30Z",
+          "homeLatest": "2026-12-18T02:00Z"
+        },
+        "matchup": {
+          "awayScored": 111.875,
+          "homeScored": 113,
+          "awayAllowed": 104.5,
+          "homeAllowed": 112.75
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 109,
+          "defensive": {
+            "away": 112,
+            "home": 106
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-17T14:14:50.443Z",
+          "homeWinBaseline": 0.59206450917047,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261219&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261219&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
