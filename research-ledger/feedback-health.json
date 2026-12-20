@@ -1,38 +1,22 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-20T18:55:15.449542+00:00",
+  "asOf": "2026-12-20T21:55:07.911118+00:00",
   "pipeline": {
     "stage1Events": 175,
     "stage2Games": 175,
     "legacyMultisportGames": 1066,
     "legacyFootballGames": 352,
-    "stage5Snapshots": 21800,
+    "stage5Snapshots": 21818,
     "unifiedEventHistory": 2328,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 468,
-    "ESPNFinalOutcomes": 421,
-    "stage3Scored": 421,
-    "stage4Scored": 421
+    "ESPNFinalOutcomes": 422,
+    "stage3Scored": 422,
+    "stage4Scored": 422
   },
   "verification": {
     "sameProviderGamesCompared": 141,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "soccer-england:401879204",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-germany:401884694",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "soccer-italy:401875045",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
