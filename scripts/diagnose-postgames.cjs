@@ -6,7 +6,7 @@ const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'postgam
 const routes={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
 function scan(folder){
  // Filter archived comparisons at ingestion, before evidence assembly, AI prompts or learning.
- return require('../market-access.js').sportsOnly(scanFiles(folder));
+ return require('../market-access.js').learningRows(scanFiles(folder));
 }
 function scanFiles(folder){if(!fs.existsSync(folder))return [];return fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scanFiles(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]).filter(Boolean)}
 function collectJobs(predictions,results,boards,boardResults,now=Date.now()){

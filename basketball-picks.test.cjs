@@ -88,3 +88,10 @@ test('player evidence excludes future logs and quarantines conflicting duplicate
  const bad={...a,games:[...a.games,conflict,future]};
  assert.equal(historicalGames(bad,game,now).length,7);assert.equal(evaluate(bad).picks.length,0);
 });
+test('basketball selects and scores props without consulting any market or quote',()=>{
+ const a=team('A',[mk('Victor Wembanyama',28,7,12),mk('Another player',24,3,9)]);
+ const clean=evaluate(a);
+ assert.ok(clean.picks.length);
+ const markets=new Proxy([],{get(){throw Error('market read during player scoring')}});
+ assert.deepEqual(evaluate(a,{},markets),clean);
+});

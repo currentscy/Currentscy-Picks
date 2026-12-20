@@ -7,7 +7,7 @@ function active(){return globalGamesActive()||state.page==='sport'&&(state.sport
 function validate(b,scope,key,kind){return b&&b.scope===scope&&(kind==='upsets'?b.key:b.day)===key&&Array.isArray(b.entries)&&b.entries.length<=5&&b.entries.every(e=>e.game&&String(e.id)===String(e.game.id)&&e.date===e.game.date&&Number.isFinite(Date.parse(e.capturedAt))&&Date.parse(e.capturedAt)<Date.parse(e.date)&&Date.parse(e.capturedAt)<=Date.now()&&Number.isFinite(kind==='upsets'?e.rankScore:e.forecast?.rankScore))}
 async function read(kind,scope,key){const file='research-ledger/'+kind+'/'+scope.replace(':','-')+'/'+key+'.json';const b=typeof latestLedgerJSON==='function'?await latestLedgerJSON(file,x=>validate(x,scope,key,kind)&&Number.isFinite(Date.parse(x.observedAt))&&Date.parse(x.observedAt)<=Date.now()+60000):await evidenceJSON('./'+file+'?minute='+Math.floor(Date.now()/60000));if(!validate(b,scope,key,kind))throw Error('Invalid board');return b}
 async function load(){if(state.sportTab==='Top Upsets')return;if(globalGamesActive())return loadGlobalGames();if(!active())return;const c=context(),now=Date.now();if(!c.key||now<(requests.get(c.id)||0))return;requests.set(c.id,now+120000);
- try{let b;if(c.scope==='soccer:all'){try{b=await read(c.kind,c.scope,c.key)}catch(_){}if(!b){const rows=await Promise.all(soccerLeagues.map(async ([league])=>{try{return {league,board:await read(c.kind,'soccer:'+league,c.key)}}catch(_){return null}}));const available=rows.filter(Boolean);b={scope:c.scope,key:c.key,status:available.length===rows.length?'provisional':'partial',coverage:available.length,total:rows.length,marketUnavailable:c.kind==='upsets'?available.filter(x=>x.board.status==='market-unavailable').length:0,entries:available.flatMap(({league,board})=>board.entries.filter(e=>Date.parse(e.date)>Date.now()).map(e=>({...e,league}))).sort((a,b)=>(c.kind==='upsets'?b.rankScore-a.rankScore:b.forecast.rankScore-a.forecast.rankScore)||a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).slice(0,5)}}}
+ try{let b;if(c.scope==='soccer:all'){try{b=await read(c.kind,c.scope,c.key)}catch(_){}if(!b){const rows=await Promise.all(todayLeagues().map(async ([league])=>{try{return {league,board:await read(c.kind,'soccer:'+league,c.key)}}catch(_){return null}}));const available=rows.filter(Boolean);b={scope:c.scope,key:c.key,status:available.length===rows.length?'provisional':'partial',coverage:available.length,total:rows.length,marketUnavailable:c.kind==='upsets'?available.filter(x=>x.board.status==='market-unavailable').length:0,entries:available.flatMap(({league,board})=>board.entries.filter(e=>Date.parse(e.date)>Date.now()).map(e=>({...e,league}))).sort((a,b)=>(c.kind==='upsets'?b.rankScore-a.rankScore:b.forecast.rankScore-a.forecast.rankScore)||a.date.localeCompare(b.date)||a.id.localeCompare(b.id)).slice(0,5)}}}
  else b=await read(c.kind,c.scope,c.key);
  if(c.kind==='upsets'&&b.entries.length){const scopes=[...new Set(b.entries.map(e=>c.scope==='soccer:all'?'soccer:'+e.league:c.scope))],revisions=await Promise.all(scopes.map(async scope=>{try{const a=await evidenceJSON('./research-ledger/upset-revisions/'+scope.replace(':','-')+'/'+c.key+'.json?minute='+Math.floor(Date.now()/60000));return Array.isArray(a)?a:[]}catch(_){return []}}));b={...b,entries:b.entries.map(e=>{const rows=revisions[scopes.indexOf(c.scope==='soccer:all'?'soccer:'+e.league:c.scope)]||[],r=rows.filter(r=>String(r.gameId)===String(e.id)&&r.kickoff===e.date&&Date.parse(r.observedAt)>=Date.parse(e.sourceCapturedAt||e.capturedAt)&&Date.parse(r.observedAt)<Date.parse(e.date)&&Date.parse(r.observedAt)<=Date.now()).sort((a,b)=>Date.parse(b.observedAt)-Date.parse(a.observedAt))[0];return r?{...e,revision:r}:e})}}cache.set(c.id,b);
  }catch(_){if(!cache.has(c.id))cache.set(c.id,{status:'unavailable',entries:[]})}
@@ -16,6 +16,31 @@ async function load(){if(state.sportTab==='Top Upsets')return;if(globalGamesActi
 
 /* All Leagues fixtures are separate from ranking boards and per-league model caches. */
 let globalGames={day:null,at:0,pending:false,rows:[],coverage:0,failed:[]};
+let shared=null,extraLeague='';
+function todayLeagues(){
+ const today=pacificDay(Date.now());
+ const ids=new Set(globalGames.day===today?globalGames.rows.filter(e=>pacificDay(e.date)===today).map(e=>e.league):[]);
+ return soccerLeagues.filter(([id])=>ids.size?ids.has(id):window.CurrentscySoccerRegistry.legacy.includes(id));
+}
+function sharedPool(now,force=false){
+ const day=pacificDay(now);
+ if(!force&&shared?.day===day&&now-shared.at<120000)return shared.promise;
+ const read=async()=>{
+  const R=window.CurrentscySoccerRegistry,S=window.CurrentscySchedules,file='research-ledger/soccer-registry/latest.json';
+  const data=await latestLedgerJSON(file,x=>!!S.pool(x,now,R));
+  return data?S.pool(data,now,R):null;
+ };
+ shared={day,at:now,promise:read().catch(()=>null)};
+ return shared.promise;
+}
+async function todayFixtures(day){
+ const pool=await sharedPool(Date.now());
+ return pool?.rows.filter(e=>pacificDay(e.date)===day)||[];
+}
+function cachedGames(league){
+ if(globalGames.day!==pacificDay(Date.now())||!globalGames.observed||Date.now()-globalGames.observed>=86400000)return [];
+ return globalGames.rows.filter(e=>e.league===league&&visibleSoccerFixture(e)&&Date.parse(e.date)>Date.now()).map(e=>e.game);
+}
 async function globalLeagueGames(league,start){
  const date=n=>new Date(start+n*86400000).toISOString().slice(0,10).replace(/-/g,'');
  const path='/apis/site/v2/sports/soccer/'+league+'/scoreboard?dates=';
@@ -25,7 +50,7 @@ async function globalLeagueGames(league,start){
    const response=await fetch('https://'+host+path+dates+'&limit=500',{signal:controller.signal});
    if(!response.ok)throw Error('Schedule HTTP '+response.status);
    const json=await response.json();
-   if(!Array.isArray(json.events)||json.events.length>=500)throw Error('Invalid or truncated schedule');
+   if(!json.leagues?.some(l=>l.slug===league)||!Array.isArray(json.events)||json.events.length>=500)throw Error('Invalid or truncated schedule');
    return json.events;
   }finally{clearTimeout(timer)}
  }
@@ -35,7 +60,8 @@ async function globalLeagueGames(league,start){
   try{events=await read('site.web.api.espn.com',date(0)+'-'+date(14))}
   catch(_){
    // Match the existing single-competition date strategy when range requests fail.
-   const dates=Array.from({length:15},(_,i)=>date(i));events=[];let success=0;
+   const count=window.CurrentscySoccerRegistry.visibilityDays(league)+2;
+   const dates=Array.from({length:count},(_,i)=>date(i));events=[];let success=0;
    for(let i=0;i<dates.length;i+=3){
     const results=await Promise.allSettled(dates.slice(i,i+3).map(d=>read('site.api.espn.com',d)));
     for(const r of results){if(r.status==='fulfilled'){success++;events.push(...r.value)}else partial=true}
@@ -46,7 +72,7 @@ async function globalLeagueGames(league,start){
  const unique=new Map();
  for(const e of events){
   const ms=Date.parse(e.date),day=window.CurrentscyWeeklyPicks.pacificDate(ms),cs=e.competitions?.[0]?.competitors;
-  if(e.id==null||!Number.isFinite(ms)||!Number.isFinite(day)||day<start||day>=start+14*86400000||!Array.isArray(cs)||cs.length!==2)continue;
+  if(e.id==null||!Number.isFinite(ms)||!Number.isFinite(day)||day<start||day>=start+14*86400000||!Array.isArray(cs)||cs.length!==2||!['home','away'].every(k=>cs.some(c=>c.homeAway===k&&c.team?.id&&c.team.displayName))||String(cs[0].team.id)===String(cs[1].team.id))continue;
   const id=String(e.id),game={id,name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',statusState:e.status?.type?.state||null,completed:!!e.status?.type?.completed,competitors:cs,sportsbookOdds:Array.isArray(e.competitions?.[0]?.odds)?e.competitions[0].odds:[],sportsbookObservedAt:new Date().toISOString()};
   unique.set(id,{id,date:game.date,league,game});
  }
@@ -56,52 +82,64 @@ async function loadGlobalGames(force=false){
  const now=Date.now(),day=pacificDay(now),start=window.CurrentscyWeeklyPicks.pacificDate(now);
  if(!Number.isFinite(start))return;
  if(globalGames.day===day&&(globalGames.pending||!force&&now-globalGames.at<120000))return;
- const previous=globalGames.day===day?globalGames.rows:[];
- const current={day,at:now,pending:true,rows:previous,coverage:globalGames.day===day?globalGames.coverage:0,failed:globalGames.day===day?globalGames.failed:[]};
+ const previous=globalGames.day===day?globalGames:null;
+ const current={day,at:now,pending:true,rows:previous?.rows||[],extra:previous?.extra||[],coverage:previous?.coverage||0,failed:[]};
  globalGames=current;
- // One shared published catalog supplies every verified competition without per-browser fan-out.
- try{
-  const registry=window.CurrentscySoccerRegistry;
-  const snapshot=typeof latestLedgerJSON==='function'?await latestLedgerJSON('research-ledger/soccer-registry/latest.json',x=>x.day===day&&registry?.validSnapshot(x,now)):await evidenceJSON('./research-ledger/soccer-registry/latest.json?minute='+Math.floor(now/60000));
-  if(!registry?.validSnapshot(snapshot,now)||snapshot.day!==day)throw Error('Stale competition registry');
-  if(globalGames!==current||pacificDay(Date.now())!==day)return;
-  window.CurrentscySoccerEvidence?.applyRegistry(snapshot);
-  const labels=new Map([...soccerLeagues,...snapshot.competitions.map(c=>[c.id,c.label])]);
+ const fresh=()=>globalGames===current&&pacificDay(Date.now())===day;
+ const registry=window.CurrentscySoccerRegistry;
+ const pool=await sharedPool(now,force);
+ if(!fresh())return;
+ const covered=new Set();
+ if(pool){
+  Object.assign(current,pool);
+  for(const [id] of pool.labels)covered.add(id);
+  const labels=new Map([...soccerLeagues,...pool.labels]);
   soccerLeagues.splice(0,soccerLeagues.length,...labels);
-  current.rows=snapshot.competitions.flatMap(c=>c.games).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.league.localeCompare(b.league)||a.id.localeCompare(b.id));
-  const fullWindow=c=>!c.coverage||c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=registry.visibilityDays(c.id);current.coverage=snapshot.competitions.filter(fullWindow).length;current.limited=snapshot.competitions.filter(c=>!fullWindow(c)).map(c=>c.id);current.failed=[...new Set([...(snapshot.failed||[]).map(c=>c.id),...current.limited])];current.pending=false;
-  if(state.page==='sport'&&state.sport==='soccer'){
-   if(!soccerGlobal&&!visibleSoccerLeagues().some(([id])=>id===soccerLeague)){soccerGlobal=true;soccerLoadToken++}
-   render();
+  current.total=pool.labels.length+current.failed.filter(id=>!covered.has(id)).length;
+ }else{
+  // Use a bounded fallback, even if a previous visit discovered 100+ leagues.
+  const results=[],fallback=soccerLeagues.filter(([id])=>registry.legacy.includes(id));
+  for(let i=0;i<fallback.length;i+=3){
+   results.push(...await Promise.allSettled(fallback.slice(i,i+3).map(([id])=>globalLeagueGames(id,start))));
+   if(!fresh())return;
   }
-  return;
- }catch(_){}
- const results=[];
- const legacy=new Set(window.CurrentscySoccerRegistry?.legacy||soccerLeagues.map(([id])=>id));
- const fallbackLeagues=soccerLeagues.filter(([id])=>legacy.has(id));
- for(let i=0;i<fallbackLeagues.length;i+=3){
-  results.push(...await Promise.allSettled(fallbackLeagues.slice(i,i+3).map(([league])=>globalLeagueGames(league,start))));
-  if(globalGames!==current||pacificDay(Date.now())!==day)return;
+  current.rows=[];current.total=fallback.length;
+  results.forEach((r,i)=>{
+   const id=fallback[i][0];
+   if(r.status==='rejected'||r.value.partial)current.failed.push(id);
+   if(r.status==='fulfilled'){
+    if(!r.value.partial||r.value.rows.length)covered.add(id);
+    current.rows.push(...r.value.rows);
+   }
+  });
+  current.rows.sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  current.coverage=fallback.length-current.failed.length;current.fallback=true;
  }
- if(globalGames!==current||pacificDay(Date.now())!==day)return;
- const rows=new Map(),failed=[];
- results.forEach((result,i)=>{
-  const league=fallbackLeagues[i][0];
-  const incomplete=result.status==='rejected'||result.value.partial;
-  if(incomplete)failed.push(league);
-  const entries=result.status==='fulfilled'?[...(incomplete?previous.filter(e=>e.league===league):[]),...result.value.rows]:previous.filter(e=>e.league===league);
-  for(const e of entries)rows.set(e.league+'|'+e.id,e);
- });
- current.rows=[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)||a.league.localeCompare(b.league)||a.id.localeCompare(b.id));
- current.coverage=results.length-failed.length;current.failed=failed;current.pending=false;
- if(state.page==='sport'&&state.sport==='soccer'){
-  if(!soccerGlobal&&!visibleSoccerLeagues().some(([id])=>id===soccerLeague)){soccerGlobal=true;soccerLoadToken++;}
+ current.extra=[];current.pending=false;
+ function refresh(final){
+  if(state.page!=='sport'||state.sport!=='soccer')return;
+  if(final&&extraLeague&&!current.extra.some(e=>e.league===extraLeague))extraLeague='';
+  if(!soccerGlobal&&!visibleSoccerLeagues().some(([id])=>id===soccerLeague)){soccerGlobal=true;soccerLoadToken++}
   render();
  }
+ refresh(false);
+ const extra=await window.CurrentscySchedules.backup(covered,now);
+ if(!fresh())return;
+ current.extra=extra;
+ if(extra.length||extraLeague)refresh(true);
+}
+function chooseSchedule(value){
+ extraLeague=value.startsWith('openfootball:')?value.slice(13):'';
+ if(!extraLeague)return false;
+ soccerGlobal=true;soccerLoadToken++;state.sportTab='All Games';render();return true;
+}
+function extraRows(now=Date.now()){
+ return globalGames.day===pacificDay(now)?(globalGames.extra||[]).filter(e=>Date.parse(e.date)>now):[];
 }
 function globalGamesPage(){
  const sp=getSport(),day=pacificDay(Date.now()),b=globalGames.day===day?globalGames:null;
- shown=b?.rows||[];
+ shown=extraLeague?[]:b?.rows||[];
+ const extra=extraRows().filter(e=>!extraLeague||e.league===extraLeague);
  const label=league=>soccerLeagues.find(x=>x[0]===league)?.[1]||league;
  const date=g=>new Date(g.date).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT';
  const card=(e,i)=>{const g=e.game,done=isCompletedGame(g),score=c=>c?.score!=null&&c.score!==''&&Number.isFinite(Number(c.score))?String(c.score):'—',away=g.competitors.find(c=>c.homeAway==='away'),home=g.competitors.find(c=>c.homeAway==='home');
@@ -109,8 +147,9 @@ function globalGamesPage(){
  const upcoming=[],completed=[];
  shown.forEach((e,i)=>{if(isCompletedGame(e.game)){if(pacificDay(e.date)===day&&!/cancel|postpon|abandon|suspend/i.test(e.game.status))completed.push(card(e,i))}else if(visibleSoccerFixture(e))upcoming.push(card(e,i))});
  const tabs=['All Games','Top Winners','Top Upsets'];
- const status=!b||b.pending&&!shown.length?'Loading all league schedules…':b.coverage+'/'+soccerLeagues.length+' complete display-window schedules'+(b.limited?.length?' · '+b.limited.length+' incomplete':'')+' · '+upcoming.length+' upcoming or in progress';
- return '<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' '+esc(sp.name)+'</strong></section>'+chooser()+'<div class="tabs">'+tabs.map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+esc(t==='Top Winners'?'Top 5 Winners':t==='Top Upsets'?'Top 5 Upsets':t)+'</button>').join('')+'</div><h2 class="section-title">Soccer · All Games</h2><p class="subtitle" id="status">Major leagues: next 7 days · Smaller leagues: next 48 hours · Pacific time · '+esc(status)+'</p>'+(b?.failed.length?'<p class="note">Incomplete coverage: '+esc(b.failed.map(label).join(', '))+'. Previously loaded fixtures may be shown. <button type="button" data-global-soccer-retry>Retry</button></p>':'')+(completed.length?'<details class="prediction-disclosure"><summary>Completed games · '+completed.length+' today</summary>'+completed.join('')+'</details>':'')+(upcoming.length?upcoming.join(''):'<section class="panel">'+esc(!b||b.pending?'Loading matchups…':b.failed.length?'No matchups available from the loaded schedules.':'No upcoming or in-progress games found.')+'</section>');
+ const backup=extra.length?'<section class="panel cp-extra"><h3>OpenFootball · Schedule only</h3><p class="muted">Kickoffs in Pacific time. Predictions need verified team and game IDs.</p>'+extra.map(e=>'<article><small>'+esc(e.label)+' · '+esc(date(e))+'</small><strong>'+esc(e.away)+' at '+esc(e.home)+'</strong></article>').join('')+'</section>':'';
+ const status=!b||b.pending&&!shown.length?'Loading all league schedules…':(upcoming.length+extra.length)+' matches · '+new Set([...shown.filter(e=>visibleSoccerFixture(e)),...extra].map(e=>e.league)).size+' competitions';
+ return '<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' '+esc(sp.name)+'</strong></section>'+chooser()+'<div class="tabs">'+tabs.map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+esc(t==='Top Winners'?'Top 5 Winners':t==='Top Upsets'?'Top 5 Upsets':t)+'</button>').join('')+'</div><h2 class="section-title">Soccer · All Games</h2><p class="subtitle" id="status">'+esc(status)+' · Pacific time<br>Major leagues up to 7 days · Others up to 48 hours'+(b?.observed?' · Updated '+esc(date({date:b.observed})):b?.fallback?' · Limited schedule':'')+'</p>'+backup+(b?.failed.length||b?.fallback?'<p class="note">'+(b.failed.length?'Incomplete schedules for '+esc(b.failed.map(label).join(', '))+'.':'The full competition list is temporarily unavailable.')+' <button type="button" data-global-soccer-retry>Retry</button></p>':'')+(completed.length?'<details class="prediction-disclosure"><summary>Completed games · '+completed.length+' today</summary>'+completed.join('')+'</details>':'')+(upcoming.length?upcoming.join(''):extra.length?'':'<section class="panel">'+esc(!b||b.pending?'Loading matchups…':b.failed.length?'No matchups available from the loaded schedules.':'No upcoming or in-progress games found.')+'</section>');
 }
 
 // Selector visibility is based on observed fixtures, not the competition registry.
@@ -124,7 +163,10 @@ function visibleSoccerLeagues(now=Date.now()){
 }
 function filterSoccerPicker(picker){
  if(!picker||state.sport!=='soccer')return;
- const now=Date.now(),options=visibleSoccerLeagues(now),chosen=soccerGlobal?'all':soccerLeague;
+ const now=Date.now(),options=visibleSoccerLeagues(now),chosen=soccerGlobal?(extraLeague&&state.sportTab==='All Games'?'openfootball:'+extraLeague:'all'):soccerLeague;
+ if(state.sportTab==='All Games'){
+  for(const [id,label] of new Map(extraRows(now).map(e=>[e.league,e.label])))options.push(['openfootball:'+id,label+' · schedule only']);
+ }
  // Keep a selected competition during initial loading, never advertise unverified alternatives.
  const checking=globalGames.day!==pacificDay(now)||globalGames.pending;
  if(checking&&chosen!=='all'&&!options.some(([id])=>id===chosen)){
@@ -171,7 +213,14 @@ function paintMarkets(){}
 setInterval(()=>{if(!document.hidden&&state.page==='sport'&&state.sport==='soccer')loadGlobalGames()},15000);
 function decorate(view){
  if(state.page!=='sport')return;
+ if(state.sport==='soccer'){
+  if(state.sportTab!=='All Games')extraLeague='';
+  filterSoccerPicker(view.querySelector('#soccer-league-select'));
+  const retry=view.querySelector('[data-global-soccer-retry]');
+  if(retry)retry.onclick=()=>loadGlobalGames(true);
+  if(!globalGamesActive())queueMicrotask(()=>loadGlobalGames());
+ }
  view.querySelectorAll?.('[data-stab="Top Upsets"]').forEach(button=>button.remove());
 }
-return {active,page,decorate,activate,load};
+return {active,page,decorate,activate,load,todayFixtures,chooseSchedule,cachedGames};
 })();

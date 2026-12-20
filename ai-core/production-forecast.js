@@ -4,7 +4,7 @@
  */
 (function(root){'use strict';
 function production(p){
- return !!p&&typeof p==='object'&&!p.competitionShadow&&!p.researchOnly&&!p.shadowOnly&&p.productionEligible!==false;
+ return !!p&&typeof p==='object'&&!p.marketComparison&&!p.recoverySelection?.marketSide&&!p.soccerHybrid?.parts?.some?.(x=>x.name==='market')&&!p.competitionShadow&&!p.researchOnly&&!p.shadowOnly&&p.productionEligible!==false;
 }
 function forBoard(sport,forecasts){
  return Object.fromEntries(Object.entries(forecasts||{}).filter(([,p])=>production(p)&&(sport!=='ufc'||p.eligible===true)));

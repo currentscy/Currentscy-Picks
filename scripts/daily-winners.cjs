@@ -26,7 +26,7 @@ const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-c
 const scope=process.argv[2]||'nba',sport=scope.split(':')[0],soccerLeague=scope.split(':')[1]||'eng.1',soccerLoadToken=0;
 if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
 const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|complete/i.test(String(g.status||''));
-const read=(p,d)=>{try{return JSON.parse(fs.readFileSync(path.join(root,p),'utf8'))}catch(_){return d}};
+const read=(p,d)=>require('../market-access.js').sportsOnly(audit.read(path.join(root,p),d));
 window.CurrentscyProductionLearning=require('../ai-core/production-learning.js');window.CURRENTSCY_PRODUCTION_POLICY=read('research-ledger/stabilization/production-policy.json',null);
 window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soccer-policy.json',null);
 window.CURRENTSCY_SOCCER_HISTORICAL_PRIOR=read('research-ledger/stabilization/soccer-historical-prior.json',null);

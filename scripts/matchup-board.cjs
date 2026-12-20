@@ -291,7 +291,7 @@ async function prepareNflFeedback(now,{scanRows=scan,fetchSummary=b=>get(BASE+ro
  return graded;
 }
 function refreshTacticalAudits(now=Date.now()){
- const allBoards=[...scan('predictions'),...scan('research-predictions'),...scan('factor-predictions')],allResults=[...scan('results'),...scan('research-results'),...scan('factor-results')];
+ const allBoards=require('../market-access.js').learningRows([...scan('predictions'),...scan('research-predictions'),...scan('factor-predictions')]),allResults=[...scan('results'),...scan('research-results'),...scan('factor-results')];
  for(const [field,name] of Object.entries({...TACTICAL_AUDITS,...OFFENSIVE_AUDITS}))write(path.join(DIR,name+'.json'),coverageTrialReport(allBoards,allResults,now,field));
  write(path.join(DIR,'football-player-pair-feedback.json'),require('./football-player-pair-feedback.cjs').compute(allBoards.filter(b=>!b.factorResearchPolicy),allResults,now));
 }
@@ -316,9 +316,11 @@ async function main(){
  for(const b of GR.due(boards,results,now)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){saveGrade(file('results',b.sport,b.gameId),r);graded++}}results=scan('results');
  // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.
  write(path.join(DIR,'market-accuracy.json'),{schemaVersion:1,status:'disabled'});
- write(probabilityPath,PC.build(boards,results,probabilityManifest,Date.now()));
+ // Grade every saved board, but learn only from independently selected player legs.
+ const independent=require('../market-access.js').learningRows(boards);
+ write(probabilityPath,PC.build(independent,results,probabilityManifest,Date.now()));
  const audit=require('./parlay-audit-v448.cjs').statisticalReport(boards,results,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
- write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(boards,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
+ write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(independent,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
  await researchCheckpoints(Date.now(),charting,'final');
  await researchCheckpoints(Date.now(),charting,'early');
  await researchCheckpoints(Date.now(),charting,'grade');

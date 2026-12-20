@@ -61,3 +61,25 @@ test('Pages redaction removes old quotes, preserves scores and leaves the source
   assert.throws(()=>publish(site),/Dedicated market/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
+test('only the external informational frame can display a ticker',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const frame=html.match(/<template id="sports-ticker">\s*<iframe src="([^"]+)"[^>]*><\/iframe>\s*<\/template>/);
+ assert.ok(frame);
+ const url=new URL(frame[1].replaceAll('&amp;','&'));
+ assert.equal(url.origin,'https://widgets.kalshi.com');assert.equal(url.pathname,'/banner');
+ assert.equal(url.searchParams.get('links'),'none');assert.equal(url.searchParams.get('category'),'Sports');
+ assert.equal(prohibited(url,'https://example.org/'),true);
+ assert.match(frame[0],/sandbox="allow-scripts allow-same-origin"/);
+ assert.doesNotMatch(html,/addEventListener\(['"]message['"]|\.contentWindow|\.contentDocument|\.postMessage\(/);
+});
+test('policy inputs skip market-ranked historical samples and strip comparison metadata without rewriting saved results',()=>{
+ const {learningRows}=require('../market-access.js');
+ const ordinary={id:'1',kind:'matchup',rankScore:.65,points:27};
+ const rows=[ordinary,{...ordinary,id:'2',marketComparison:{material:true}},{...ordinary,id:'3',soccerHybrid:{parts:[{name:'market'}]}},
+  {kind:'upset'},{feed:'Kalshi'},{source:'https://api.kalshi.com/'},{legs:[{quote:{ticker:'old'}}]},
+  {forecast:{recoverySelection:{marketSide:'away'}}},{id:'4',actual:5,marketProbability:.4,kalshiPrice:44,quote:null}];
+ const before=structuredClone(rows);
+ assert.deepEqual(learningRows(rows),[ordinary,{id:'4',actual:5,quote:null}]);
+ assert.deepEqual(before,rows);
+ assert.deepEqual(require('../ai-core/production-forecast.js').forBoard('soccer',{one:ordinary,two:rows[1],three:rows[2]}),{one:ordinary});
+});

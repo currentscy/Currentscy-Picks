@@ -2,7 +2,7 @@
 (function(root){'use strict';
 const VERSION='soccer-v4.6.13.1-hybrid-v1',K=['home','away','draw'],finite=Number.isFinite,ts=Date.parse,cap=(x,l,h)=>Math.max(l,Math.min(h,x));
 const valid=p=>p&&K.every(k=>finite(p[k])&&p[k]>=0&&p[k]<=1)&&Math.abs(K.reduce((s,k)=>s+p[k],0)-1)<1e-6;
-const nominal={players:.25,offenseDefense:.30,coach:.15,history:.10,availability:.08,state:.05,market:.04,environment:.03};
+const nominal={players:.25,offenseDefense:.30,coach:.15,history:.10,availability:.08,state:.05,environment:.03};
 function role(p){const x=String(p||'').toLowerCase().trim();if(/^(st|cf|striker|centre.forward|center.forward)$/.test(x))return 'ST';if(/^(cb|lcb|rcb|centre.back|center.back)$/.test(x))return 'CB';if(/^(lw|left.wing(?:er)?)$/.test(x))return 'LW';if(/^(rw|right.wing(?:er)?)$/.test(x))return 'RW';if(/^(lb|lwb|left.back|left.wing.back)$/.test(x))return 'LB';if(/^(rb|rwb|right.back|right.wing.back)$/.test(x))return 'RB';if(/^(cam|am|attacking.midfield(?:er)?)$/.test(x))return 'AM';if(/^(cdm|dm|defensive.midfield(?:er)?)$/.test(x))return 'DM';if(/^(cm|central.midfield(?:er)?)$/.test(x))return 'CM';if(/^(gk|goalkeeper)$/.test(x))return 'GK';return null}
 const pair={ST:['CB'],LW:['RB'],RW:['LB'],AM:['DM'],CM:['CM','DM']};
 function players(lineups,profiles){
@@ -30,7 +30,6 @@ function blend(base,ctx,input,aux,ev,prior,now,league,policy){
  if(tactical?.away?.coach?.id&&tactical?.home?.coach?.id){const effect=side=>{const z=(tactical.interactions||[]).filter(x=>x.side===side&&x.metric==='xg'&&x.n>=3&&x.opponentN>=3&&finite(x.attackRelative)&&finite(x.defenseRelative)).sort((a,b)=>Number(b.condition.startsWith('formation:'))-Number(a.condition.startsWith('formation:'))||b.n-a.n)[0];return z?{a:cap(z.attackRelative*z.n/(z.n+10),-.3,.3),d:cap(z.defenseRelative*z.n/(z.n+10),-.3,.3),n:z.n}:null};const x=effect('away'),y=effect('home');if(x&&y&&!parts.some(p=>p.name==='offenseDefense'))add('coach',dist(base.awayXg+(x.a+y.d)/2,base.homeXg+(y.a+x.d)/2),Math.min(x.n,y.n)/8)}
  if(core&&aux)add('history',core.predict(input,aux,base,ctx,'hybrid'),.5);
  if(T&&tactical)add('state',T.simulate(tactical,base),.6);
- const mt=ts(ev?.market?.observedAt);if(finite(mt)&&mt<=now&&now-mt<=30*60000)add('market',ev.market.normalized,1);
  // League draw prevalence is a low-weight historical prior, never a forced draw.
  const d=prior?.leagues?.[league];if(prior?.schemaVersion===1&&ts(prior.generatedAt)<=now&&now-ts(prior.generatedAt)<45*864e5&&d?.validated===true&&d.n>=150&&finite(d.drawRate)&&d.drawRate>=.1&&d.drawRate<=.45&&base.draw<1&&!parts.some(p=>p.name==='history')){const r=cap(d.drawRate,.18,.36);add('history',{draw:r,home:base.home*(1-r)/(1-base.draw),away:base.away*(1-r)/(1-base.draw)},.5)}
  const total=parts.reduce((s,x)=>s+x.w,0),scale=total>.25?.25/total:1;let q=Object.fromEntries(K.map(k=>[k,base[k]]));for(const p of parts){p.w*=scale;for(const k of K)q[k]+=p.w*(p.p[k]-base[k])}

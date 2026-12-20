@@ -4,7 +4,15 @@ const ticker='KXNFLGAME-26DEC06MIADEN',event={event_ticker:ticker,series_ticker:
 test('exact market identity, no postgame or duplicate markets',()=>{assert.ok(E.marketFor(g,[event],at));assert.equal(E.marketFor(g,[event,event],at),null);assert.equal(E.marketFor(g,[event],g.date),null);assert.equal(E.marketFor(g,[{...event,title:'Buffalo Bills vs Denver Broncos'}],at),null)});
 test('rank stays separate from modeled win estimate and score; missing inputs fail top gate',()=>{const r=E.assess(g,p,null,now);assert.equal(r.winProbability,.72);assert.equal(r.homeScore,26);assert.equal(r.nflIntelligence.eligible,false);assert.ok(r.rankScore<.72);assert.equal(W.selectNFLWeekly([g],{g:r},now).ranked.length,0)});
 test('historic metrics require paired samples, not fabricated zeroes',()=>{const x=E.aggregate([1,2,3].map(i=>({id:i,own:{sacks:0},opp:{sacks:2}})));assert.equal(x.sacks.for,0);assert.equal(x.sacks.n,3);assert.equal(x.redZone,undefined)});
-test('large disagreement requires additional corroboration',()=>{const r=E.assess(g,{...p,rankScore:.85},{gameId:g.id,kickoff:g.date,awayId:'1',homeId:'2',observedAt:at,market:{...E.marketFor(g,[event],at),normalized:{away:.65,home:.35}}},now);assert.equal(r.marketComparison.material,true);assert.equal(r.nflIntelligence.eligible,false)});
+test('a contrary quote cannot penalize a winner or change eligibility in either NFL path',()=>{
+ const ev={gameId:g.id,kickoff:g.date,awayId:'1',homeId:'2',observedAt:at};
+ const quoted={...ev,market:{...E.marketFor(g,[event],at),normalized:{away:.95,home:.05}}};
+ for(const forecast of [p,{...p,scoreIntegrity:{hybrid:{policy:'nfl-hybrid-team-v1',combined:{away:18,home:26},factors:[]}}}]){
+  const expected=E.assess(g,forecast,ev,now);
+  assert.deepEqual(E.assess(g,forecast,quoted,now),expected);
+  assert.equal(expected.nflIntelligence.eligible,false);
+ }
+});
 
 test('market abbreviated city and team names match without fuzzy guessing',()=>{const e={...event,title:'MIA Dolphins vs DEN Broncos'};assert.ok(E.marketFor(g,[e],at))});
 
