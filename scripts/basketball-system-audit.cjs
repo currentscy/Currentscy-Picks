@@ -9,7 +9,7 @@ function audit({tactical,cross,accuracy,workload,files=[],now=Date.now()}={}){
  const groups={};
  for(const scope of scopes){
   const t=tactical?.groups?.[scope],c=cross?.coverage?.[scope],a=accuracy?.groups?.[scope],w=workload?.groups?.[scope];
-  const comparisons=Object.values(cross?.groups||{}).filter(x=>x.scope===scope);
+  const comparisons=Object.values(cross?.groups||{}).filter(x=>x?.scope===scope);
   const boards={};
   for(const kind of kinds){
    const rows=comparisons.filter(x=>x.kind===kind),qualified=rows.filter(x=>{

@@ -52,7 +52,7 @@ async function collect(league,games){
   const tactical=tactics||(!changed?cached:null)||T.build(summary,g,tacticalRows,observedAt,league);
   if(changed&&!tactics&&tactical)tactical.needsPersonnelRefresh=true;
   const playerProfiles=tacticalRows.away.length||tacticalRows.home.length?{away:T.playerProfiles(tacticalRows.away,Date.parse(observedAt)),home:T.playerProfiles(tacticalRows.home,Date.parse(observedAt))}:priorEvidence?.playerProfiles||null;
-  out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market:E.validMarket(g,market,league,Date.parse(observedAt))?market:null,lineups:xi,history:hist,tactical,playerProfiles,source:'ESPN summary + Kalshi public events'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
+  out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market:E.validMarket(g,market,league,Date.parse(observedAt))?market:null,lineups:xi,history:hist,tactical,playerProfiles,source:'ESPN summary'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
  }));
  fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,league,day,generatedAt:new Date().toISOString(),games:require('../market-access.js').sportsOnly({...old,...out})})+'\n');console.log(JSON.stringify({league,fixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,marketCatalog:{complete:catalog.complete,failed:catalog.failed,conflicts:catalog.conflicts},lineups:Object.values(out).filter(x=>x.lineups?.away&&x.lineups?.home).length,xg:Object.values(out).filter(x=>x.history.away.xg&&x.history.home.xg).length}));return out;
 }

@@ -83,3 +83,10 @@ test('policy inputs skip market-ranked historical samples and strip comparison m
  assert.deepEqual(before,rows);
  assert.deepEqual(require('../ai-core/production-forecast.js').forBoard('soccer',{one:ordinary,two:rows[1],three:rows[2]}),{one:ordinary});
 });
+test('keyed tactical records preserve sports facts while excluding whole exchange rows',()=>{
+ const source='ESPN summary + Kalshi public events';
+ const sports={gameId:'42',source,history:{home:{shots:8}},market:{ask:.7}};
+ const input={games:{42:sports,other:{source:'Kalshi public events',ask:.1}},groups:{clean:{scope:'nba'},discard:{kind:'upset',scope:'nba'}}};
+ assert.deepEqual(sportsOnly(input),{games:{42:{gameId:'42',source:'ESPN summary',history:sports.history,market:null}},groups:{clean:{scope:'nba'}}});
+ assert.equal(input.games[42].source,source);
+});

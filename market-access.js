@@ -5,7 +5,7 @@
  function exchangeRow(v){
   return v?.kind==='upset'||/^kalshi\b/i.test(v?.feed||'')||/^KX[A-Z]{2,}[A-Z0-9]*-/.test(v?.id)||
    ['market_comparison','market_snapshot','market_disagreement'].some(t=>v?.type===t||v?.category===t||v?.diagnostic?.key===t)||
-   /(?:^|[. /])kalshi\b/i.test(v?.source||'');
+   /^(?:https?:\/\/(?:[a-z0-9-]+\.)*)?kalshi\b/i.test(v?.source||'');
  }
  // Removing a price cannot undo a rank penalty or an already blended forecast.
  // Exclude those samples from training, without changing the historical ledger.
@@ -27,7 +27,9 @@
    if(key==='__proto__'||key==='constructor'||key==='prototype')continue;
    if(key==='market'&&typeof value==='string'&&value==='home-win'){clean[key]=value;continue}
    if(key==='market'||key==='quote'){clean[key]=null;continue}
-   if(fields.has(key)||/kalshi/i.test(key))continue;
+   if(fields.has(key)||/kalshi/i.test(key)||exchangeRow(value))continue;
+   // Old soccer records shared a source label even if no market existed.
+   if(key==='source'&&value==='ESPN summary + Kalshi public events'){clean.source='ESPN summary';continue}
    if(key==='series'&&Array.isArray(value)){clean[key]=value.filter(x=>typeof x!=='string'||!x.startsWith('KX'));continue}
    clean[key]=sportsOnly(value);
   }
