@@ -169,7 +169,7 @@ function offensiveSituationScript(p,sport){
  const reliability=Math.min(b.n/(b.n+60),q.n/(q.n+60));
  return {condition:lead?'leading early':'trailing early',baselineOpportunityRate:base,conditionedOpportunityRate:conditioned,baselineN:b.n,conditionedN:q.n,reliability,adjustment:clamp((conditioned/base-1)*reliability*.35,-.06,.06),source:'Current verified team play-by-play; own offensive tendency, not a player-specific play call',observedAt:p.tacticalEvidence?.observedAt||null};
 }
-function evaluate(p,sport){
+function evaluate(p,sport,wholeStats=false){
  const x=p.matchupInputs,line=p.threshold??p.line,direction=p.direction||'over',sign=direction==='under'?-1:1;
  if(!x||x.available!==true||!finite(line)||!Array.isArray(x.values)||x.values.length<7||!x.values.every(finite)||!Array.isArray(x.workloads)||x.workloads.length<5||!x.workloads.every(finite)||x.opponentGames<5||!finite(x.opponentAllowed)||!finite(x.opponentBaseline)||x.opponentBaseline<=0||x.roleChanged)return null;
  const values=x.values.slice(0,10),work=x.workloads.slice(0,10),w=mean(work);if(w<=0||mean(values)<=0)return null;
@@ -204,7 +204,11 @@ function evaluate(p,sport){
   coverage:passing?(term('offensiveQbEfficiencyTrial',qbAdjustment)+term('offensiveRbEfficiencyTrial',rbAdjustment)+term('offensiveWrEfficiencyTrial',wrAdjustment)+term('offensiveTeEfficiencyTrial',teAdjustment)+term('offensiveSchemeTrial',schemeAdjustment)+term(routeField,routeAdjustment))*scale:0,
   situation:w+s+replacementPart};};
  const adaptive=adaptiveTactics(p,sport,{opponent,workload,script,projectedMean:baselineMean,offensiveOverlap:overlap(null,workload,script,efficiency)}),coachingAdjustment=adaptive.trials.coachingTrial?.contribution||0;
- const multiplier=(baselineMultiplier+adaptive.adjustment)*efficiency,hit=v=>direction==='under'?v<line:v>=line,adjusted=values.map(v=>v*multiplier);
+ // Compare whole outcomes in league analysis, while retaining fractional means.
+ const multiplier=(baselineMultiplier+adaptive.adjustment)*efficiency,hit=v=>{
+  const value=wholeStats?Math.round(v):v;
+  return direction==='under'?value<line:value>=line;
+ },adjusted=values.map(v=>v*multiplier);
  // Compare each offensive factor with its removal while recomputing the existing defensive interaction.
  const offensiveTrials={};
  if(sport==='nfl')for(const [field,nominal,applied,policy] of [['offensiveWorkloadTrial',workloadResidual,workload-clamp(sharePart+participationPart+historicalPart,-.12,.12),'nfl-offensive-workload-v1'],['offensiveScriptTrial',nominalScript,script,'nfl-offensive-script-v1'],['offensiveQbEfficiencyTrial',qbNominal,qbAdjustment,'nfl-offensive-qb-efficiency-v1'],['offensiveRbEfficiencyTrial',rbNominal,rbAdjustment,'nfl-offensive-rb-efficiency-v1'],['offensiveWrEfficiencyTrial',wrNominal,wrAdjustment,'nfl-offensive-wr-efficiency-v1'],['offensiveTeEfficiencyTrial',teNominal,teAdjustment,'nfl-offensive-te-efficiency-v1'],[lineField,lineNominal,lineAdjustment,lineForm?.policy],['offensiveSchemeTrial',schemeNominal,schemeAdjustment,'nfl-offensive-scheme-v1'],[routeField,routeNominal,routeAdjustment,fullRouteForm?'nfl-offensive-full-route-v1':'nfl-offensive-route-family-v1'],['offensiveTeParticipationTrial',participationNominal,workload-clamp(workloadPart+sharePart+historicalPart,-.12,.12),'nfl-offensive-te-participation-v1'],['offensiveTeHistoricalRoleTrial',historicalNominal,workload-clamp(workloadPart+sharePart+participationPart,-.12,.12),'nfl-offensive-te-historical-role-v1'],[shareField,shareNominal,workload-clamp(workloadPart+participationPart+historicalPart,-.12,.12),shareField==='offensiveTeShareTrial'?'nfl-offensive-te-share-v1':'nfl-offensive-wr-share-v1']]){
@@ -429,10 +433,11 @@ function tacticalContext(p,e){
  const splits=Object.entries(own.playerSplits?.[String(p.playerId)]||{}).filter(([k,v])=>k.startsWith(role+':')&&v.n>=8&&v.games>=2);
  return {coach:own.coach,coachGames:own.coachGames,coachLineage:own.coachLineage||null,opponentLineage:opp.coachLineage||null,tendencies:own.offensiveTendencies||{},opponentTendencies:opp.defensiveTendencies||{},coverage:opp.coverage||null,splits:Object.fromEntries(splits),defenders:opp.defenders||[],directEvents:own.observedDefenderEvents?.[String(p.playerId)]||[],assignmentStatus:'unverified'};
 }
-function quality(p,context){
+function quality(p,context,wholeStats=false){
  const v=p.matchupInputs.values.slice(0,10),line=p.threshold??p.line,sign=p.direction==='under'?-1:1,multiplier=1+context.opponent+context.workload+context.script+(context.replacementTrial?.adjustment||0)+(context.tacticalAdjustment||0);
  const hit=x=>p.direction==='under'?x<line:x>=line;
- const stressHits=v.filter(x=>hit(x*(multiplier-sign*.05))).length,neutralHits=v.filter(hit).length;
+ const stress=(wholeStats?context.projectedMean/mean(v):multiplier)-sign*.05;
+ const stressHits=v.filter(x=>hit(wholeStats?Math.round(x*stress):x*stress)).length,neutralHits=v.filter(hit).length;
  return {sample:v.length,stressHits,neutralHits,stressRate:stressHits/v.length,passed:stressHits/v.length>=.70&&neutralHits/v.length>=.70,scenario:'5 percentage-point adverse production multiplier; sensitivity screen, not probability'}
 }
 function conflict(a,b){
@@ -492,7 +497,8 @@ function higherThresholds(pool,legs,sport){
  const strongestMilestones=new Map();for(const p of out){const k=p.playerId+'|'+p.metric,old=strongestMilestones.get(k);if(!old||p.line>old.line)strongestMilestones.set(k,p);}
  return [...strongestMilestones.values()].sort((a,b)=>b.projectionScore-a.projectionScore||b.key.localeCompare(a.key)).slice(0,5);
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,onLeaguePool=null}){
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,leaguePoolOnly=false}){
+ if(leaguePoolOnly&&(!qualityGate||!conservativePolicy||!dynamicPolicy||pricedOnly||selectionPolicy))throw Error('Expected unpriced verified league candidates');
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
  const identities=new Map(),ambiguous=new Set();
@@ -503,9 +509,9 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   const line=sport==='nfl'?p.threshold:p.line,direction=p.direction||'over';
   if(!finite(line)||!p.metric||!['over','under'].includes(direction))continue;
   const k=identity;if(seen.has(k))continue;
-  const context=evaluate(p,sport);if(!context)continue;
+  const context=evaluate(p,sport,leaguePoolOnly);if(!context)continue;
   if(conservativePolicy){const values=p.matchupInputs.values.slice(0,10),hit=v=>direction==='under'?v<line:v>=line;if(p.sample!==values.length||p.hit!==values.filter(hit).length||p.recentHit!==values.slice(0,5).filter(hit).length||p.recentSample!==5||p.injuryVerified===false)continue;}
-  seen.add(k);const selectionQuality=quality(p,context);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
+  seen.add(k);const selectionQuality=quality(p,context,leaguePoolOnly);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=conservativePolicy?null:quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
   pool.push({...p,...(conservativePolicy?{market:null}:{}),line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,...context.tacticalTrials,tactical:tacticalContext(p,p.tacticalEvidence)});
@@ -517,7 +523,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const eligiblePool=pool.filter(p=>!pricedOnly||p.quote);
  const activePool=dynamicPolicy&&D&&!conservativePolicy?D.byPrice(eligiblePool):eligiblePool;
  // The league board needs alternate lines before the same-game combination is chosen.
- if(onLeaguePool&&conservativePolicy&&dynamicPolicy&&qualityGate&&!pricedOnly&&!selectionPolicy)onLeaguePool(activePool.filter(D.conservativeEligible));
+ if(leaguePoolOnly)return {leaguePool:activePool.filter(D.conservativeEligible)};
  const dynamic=dynamicPolicy&&qualityGate&&D?(conservativePolicy&&!pricedOnly?D.conservative(activePool,{compatible:(a,b)=>{
   if(conflict(a,b))return false;
   const d=dependencies([a,b])[0];return d.n<7||d.jointHistorical>=.65;

@@ -210,11 +210,11 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  // v5.1 uses the same quality and dependence checks without requiring prices.
  if(!personnelVerified)return null;
  const options={sport,gameId:g.id,fixture,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true};
- if(onLeaguePool&&sport==='nfl'){
-  P.rank({...options,candidates,onLeaguePool});
-  candidates=candidates.filter(p=>!p.leagueOnly);
+ if(onLeaguePool){
+  onLeaguePool(P.rank({...options,candidates,leaguePoolOnly:true}).leaguePool);
+  if(sport==='nfl')candidates=candidates.filter(p=>!p.leagueOnly);
  }
- const rank=selectionPolicy=>P.rank({...options,candidates,selectionPolicy,onLeaguePool:sport==='nba'?onLeaguePool:null});
+ const rank=selectionPolicy=>P.rank({...options,candidates,selectionPolicy});
  const ranked=rank(null),shadow=rank('stress-quality-1.05-v1');
  if(ranked.legs.length&&ranked.legs.length===shadow.legs.length)ranked.shadow=shadow;
  const quoteAudit={status:'disabled',checked:0,rejected:0,combinedPriceVerified:false};

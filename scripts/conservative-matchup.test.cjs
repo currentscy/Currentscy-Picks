@@ -132,8 +132,8 @@ function leagueSlate(sport,n=4,patch={}){
   const primary=candidate(sport,j,{gameId:game.id,threshold:10*scale,line:10*scale,label:(10*scale)+'+ test stat',hit:8,
     matchupInputs:{values:[12,12,13,11,10,10,10,11,8,6].map(v=>v*scale),workloads:Array(10).fill(5),opponentAllowed:128,opponentBaseline:100,opponentGames:10,available:true},...patch});
   const safe={...primary,playerId:'other'+j,threshold:5*scale,line:5*scale,hit:10};
-  let pool=[];
-  const r=P.rank({sport,gameId:game.id,fixture,candidates:[safe,primary],qualityGate:true,dynamicPolicy:true,conservativePolicy:true,onLeaguePool:rows=>pool=rows,quoteFor:()=>{throw Error('no market inputs')}});
+  const opts={sport,gameId:game.id,fixture,candidates:[safe,primary],qualityGate:true,dynamicPolicy:true,conservativePolicy:true,quoteFor:()=>{throw Error('no market inputs')}};
+  const r=P.rank(opts),pool=P.rank({...opts,leaguePoolOnly:true}).leaguePool;
   const board=A.archive(sport,game,r,leagueAt,{modelVersion:'matchup-v5.2.1-sports-conservative-v2',sportsOnly:true,personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1'});
   scheduled.push(game);verified.set(game.id,{board,pool});
  }
@@ -172,7 +172,9 @@ for(const sport of ['nfl','nba']){
 test('the same-game pool is unchanged and the league tests whole stats for unders and overs',()=>{
  const input={...candidate('nba',1),metric:'threes',line:1,hit:8,recentHit:4,direction:'under',
   matchupInputs:{values:[1,0,0,0,0,0,0,0,1,0],workloads:Array(10).fill(20),opponentAllowed:91,opponentBaseline:100,opponentGames:10,available:true}};
- let pool=[];assert.deepEqual(rank('nba',[input],{onLeaguePool:rows=>pool=rows}),rank('nba',[input]));
+ const original=rank('nba',[input]);
+ const pool=rank('nba',[input],{leaguePoolOnly:true}).leaguePool;
+ assert.deepEqual(rank('nba',[input]),original);
  const q=League.project(pool[0]);assert.equal(q.adjustedHits,8);assert.equal(q.stressHits,8);assert.equal(q.hit,8);
  const misleading={...pool[0],hit:7,matchupInputs:{...input.matchupInputs,values:[1,0,0,0,0,0,0,1,1,0]},context:{...pool[0].context,projectedMean:.29}};
  assert.equal(League.project(misleading),null);
@@ -199,4 +201,23 @@ test('league display rejects future, wrong-day, duplicate and mismatched records
  assert.ok(validate(b,'nba',b.day,leagueAt));assert.ok(!validate(b,'nba',b.day,leagueAt-1));
  assert.ok(!validate(b,'nba','20261221',leagueAt));assert.ok(!validate(b,'nfl',b.day,leagueAt));
  for(const patch of [{legs:[b.legs[0],b.legs[0]]},{legs:[b.legs[0]]},{picks:[{...b.picks[0],teamId:'wrong'}]},{legs:b.legs.map(p=>({...p,projected:p.mean}))}])assert.ok(!validate({...b,...patch},'nba',b.day,leagueAt));
+});
+
+test('identical whole-stat margins survive the same adverse scenario in either direction',()=>{
+ for(const [direction,line,allowed,values] of [
+  ['over',4,110,[5,5,5,5,4,4,4,4,3,3]],['under',5,90,[3,3,3,3,4,4,4,4,5,5]]
+ ]){
+  const c=candidate('nba',1,{line,direction,metric:'ast',hit:8,recentHit:5,matchupInputs:{values,workloads:Array(10).fill(25),opponentAllowed:allowed,opponentBaseline:100,opponentGames:10,available:true}});
+  const q=rank('nba',[c],{leaguePoolOnly:true}).leaguePool;
+  assert.equal(q.length,1);assert.equal(q[0].context.adjustedHits,8);assert.equal(q[0].selectionQuality.stressHits,8);
+  assert.equal(League.project(q[0]).stressHits,8);
+ }
+});
+test('new editions preserve prior version captures without permitting post-start changes',()=>{
+ const {scheduled,verified}=leagueSlate('nfl',2),near=Date.parse(date)-45*60000;
+ const b=League.capture('nfl',scheduled,verified,near);
+ const prior={...b,id:b.id.slice(0,-3),policy:'league-matchups-v1'};
+ assert.equal(League.capture('nfl',scheduled,verified,near+1,[prior]).policy,League.POLICY);
+ assert.equal(League.capture('nfl',scheduled,verified,near+1,[prior,b]),null);
+ assert.equal(League.capture('nfl',scheduled,verified,Date.parse(date),[prior]),null);
 });

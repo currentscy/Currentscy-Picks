@@ -2,7 +2,7 @@
 // Context boards have their own pregame record. They never replace the original
 // weekly/daily rankings or contribute extra observations to matchup learning.
 const D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),{ptDay}=require('../basketball-picks.js');
-const POLICY='league-matchups-v1',ts=Date.parse,finite=Number.isFinite;
+const POLICY='league-matchups-v2',ts=Date.parse,finite=Number.isFinite;
 const clamp=x=>Math.max(-1,Math.min(1,x));
 // These are statistical milestones, never fetched lines. The NFL selector
 // applies its position/role bounds, history and availability checks to each.
@@ -34,7 +34,7 @@ function project(p){
  // Recheck both directions on the actual projection, including efficiency.
  const hits=ratio=>values.filter(v=>sign*(Math.round(v*ratio)-boundary)>0).length;
  const adjustedHits=hits(c.projectedMean/mean),stressHits=hits(c.projectedMean/mean-sign*.05);
- if(stressHits/p.sample<.80)return null;
+ if(stressHits/p.sample<.80||stressHits!==p.selectionQuality.stressHits||adjustedHits!==c.adjustedHits)return null;
  const gain=(adjustedHits-p.hit)/p.sample;
  const evidence=Math.sqrt(p.sample/10*Math.min(1,x.opponentGames/10));
  // A perfect record at an easy line must not always beat a tighter one.
@@ -74,8 +74,8 @@ function nextEdition(sport,scheduled,now,previous=[]){
  const day=ptDay(now),today=scheduled.filter(g=>finite(ts(g.date))&&ptDay(g.date)===day);
  if(!today.length||today.some(g=>ts(g.date)<=now||g.started))return null;
  const firstStart=Math.min(...today.map(g=>ts(g.date)));
- const phase=firstStart-now>90*60000?'opening':'pregame',id=[sport,day,phase].join('-');
- if(previous.some(b=>b.id===id||ts(b.firstStart)<=now||b.phase==='pregame'))return null;
+ const phase=firstStart-now>90*60000?'opening':'pregame',id=[sport,day,phase,'v2'].join('-');
+ if(previous.some(b=>b.id===id||ts(b.firstStart)<=now||b.policy===POLICY&&b.phase==='pregame'))return null;
  return {day,today,firstStart,phase,id};
 }
 function capture(sport,scheduled,verified,now,previous=[]){
