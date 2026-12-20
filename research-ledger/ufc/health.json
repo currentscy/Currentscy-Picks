@@ -1,7 +1,7 @@
 {
-  "collectedAt": "2026-12-19T17:02:05.543347+00:00",
+  "collectedAt": "2026-12-20T17:20:09.654532+00:00",
   "quality": {
-    "fighterCount": 153,
+    "fighterCount": 155,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
@@ -29,6 +29,19 @@
     "Tina Black",
     "Trent Miller"
   ],
-  "failures": [],
+  "failures": [
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=b&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=j&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=l&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    }
+  ],
   "status": "ready"
 }
