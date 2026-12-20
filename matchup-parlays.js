@@ -528,7 +528,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const legs=[],byPlayer=new Map(),tickers=new Set();
  // Keep one qualified statistical observation if no multiple-leg card exists.
  // The metadata explicitly identifies it as not a parlay.
- const legPool=dynamic?(dynamic.legs.length?dynamic.legs:activePool.filter(p=>D.qualifies(p,conservativePolicy?D.CONSERVATIVE:D.TIERS[0],'matchup')&&(conservativePolicy||D.priceAdjustment(p,Date.now())>=0)).slice(0,1)):activePool;
+ const legPool=dynamic?(dynamic.legs.length?dynamic.legs:activePool.filter(p=>conservativePolicy?D.conservativeEligible(p):D.qualifies(p,D.TIERS[0],'matchup')&&D.priceAdjustment(p,Date.now())>=0).slice(0,1)):activePool;
  for(const p of legPool){
   const prior=byPlayer.get(String(p.playerId))||[];
   if(prior.length>=2||p.quote&&tickers.has(p.quote.ticker))continue;

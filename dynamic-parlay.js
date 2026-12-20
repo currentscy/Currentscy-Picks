@@ -2,9 +2,12 @@
  * frequency is a calibrated win probability. No synthetic combo price/EV.
  * The selector never places trades, requests prices or alters prior captures. */
 (function(root){'use strict';
-const VERSION='dynamic-parlay-v1',CONSERVATIVE_VERSION='matchup-conservative-v1',finite=Number.isFinite;
-// Fixed per-leg standard: size must not change the qualification threshold.
-const CONSERVATIVE={label:'Conservative',historical:.85,recent:.8,stress:.8,rankTolerance:0};
+const VERSION='dynamic-parlay-v1',LEGACY_CONSERVATIVE_VERSION='matchup-conservative-v1',CONSERVATIVE_VERSION='matchup-conservative-v2',finite=Number.isFinite;
+// The matchup pool already passed the baseline history screen. Use history
+// for ranking without imposing another hit-rate cutoff on that pool.
+const CONSERVATIVE={label:'Conservative',historical:null,recent:.8,stress:.8,rankTolerance:0};
+// Only validate old snapshots with the rule that was active at capture.
+const LEGACY_CONSERVATIVE={...CONSERVATIVE,historical:.85};
 const TIERS=[
  {min:2,max:3,label:'Moderately aggressive',historical:.85,recent:.8,stress:.8,rankTolerance:.035},
  {min:4,max:5,label:'Balanced',historical:.9,recent:.8,stress:.85,rankTolerance:0},
@@ -40,7 +43,7 @@ function evidence(p,kind){
 function qualifies(p,t,kind){
  if(!t||!p?.gameId||!p.playerId||!p.teamId||!p.metric||!Number.isInteger(line(p))||line(p)<1||!['over','under'].includes(direction(p))||p.questionable||p.questionableThisWeek||p.injuryVerified===false||!finite(rank(p)))return false;
  const e=evidence(p,kind);
- return e.sample>=7&&e.recentSample>=5&&finite(e.historical)&&e.historical>=t.historical&&finite(e.recent)&&e.recent>=t.recent&&(kind!=='matchup'||qualityPass(p,t,e));
+ return e.sample>=7&&e.recentSample>=5&&finite(e.historical)&&(t.historical===null||e.historical>=t.historical)&&finite(e.recent)&&e.recent>=t.recent&&(kind!=='matchup'||qualityPass(p,t,e));
 }
 function qualityPass(p,t,e){return p.selectionQuality?.passed===true&&p.selectionQuality?.sample>=7&&finite(e.stress)&&e.stress>=t.stress&&p.selectionQuality.stressRate===e.stress}
 function harder(a,b){return direction(a)==='under'?line(a)<line(b):line(a)>line(b)}
@@ -118,11 +121,12 @@ function select(pool,{kind='league',max=10,now=Date.now(),compatible=()=>true,sp
 }
 // Sports-only same-fixture cards maximize qualified depth before comparing
 // scores. Unresolved pair evidence is reported separately, never independence.
+function conservativeEligible(p){return qualifies(p,CONSERVATIVE,'matchup')&&rank(p)>=.68}
 function conservative(pool,{max=10,compatible=()=>true,now=Date.now()}={}){
  const limit=Math.min(10,Math.max(0,Math.floor(max))),unique=new Map(),ambiguous=new Set();
  for(const input of Array.isArray(pool)?pool:[]){
   if(!input)continue;const p={...input,market:null,quote:null,gap:null};
-  if(!qualifies(p,CONSERVATIVE,'matchup')||rank(p)<.68)continue;
+  if(!conservativeEligible(p))continue;
   const k=key(p),old=unique.get(k);
   if(old&&String(old.teamId)!==String(p.teamId))ambiguous.add(k);else if(!old)unique.set(k,p);
  }
@@ -142,12 +146,12 @@ function conservative(pool,{max=10,compatible=()=>true,now=Date.now()}={}){
 }
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){
- if(!board||![VERSION,CONSERVATIVE_VERSION].includes(board.policy)||!['league','matchup'].includes(board.kind)||!Array.isArray(legs)||board.legCount!==legs.length||!Array.isArray(board.keys)||board.keys.length!==legs.length||new Set(board.keys).size!==legs.length||board.keys.some((k,i)=>k!==key(legs[i]))||board.calibrated!==false||board.jointProbability!==null||board.combinedPrice!==null||board.expectedValue!==null||board.marketStatus!=='combo-price-and-fees-unverified')return false;
- const fresh=board.policy===CONSERVATIVE_VERSION;
- if(fresh&&(board.kind!=='matchup'||board.selectionRule!=='qualified-depth-first'||board.evidenceMode!=='sports-v5.1'||legs.length>10||legs.some(p=>p.quote!==null||rank(p)<.68)))return false;
+ if(!board||![VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION].includes(board.policy)||!['league','matchup'].includes(board.kind)||!Array.isArray(legs)||board.legCount!==legs.length||!Array.isArray(board.keys)||board.keys.length!==legs.length||new Set(board.keys).size!==legs.length||board.keys.some((k,i)=>k!==key(legs[i]))||board.calibrated!==false||board.jointProbability!==null||board.combinedPrice!==null||board.expectedValue!==null||board.marketStatus!=='combo-price-and-fees-unverified')return false;
+ const fixed=board.policy===CONSERVATIVE_VERSION?CONSERVATIVE:board.policy===LEGACY_CONSERVATIVE_VERSION?LEGACY_CONSERVATIVE:null;
+ if(fixed&&(board.kind!=='matchup'||board.selectionRule!=='qualified-depth-first'||board.evidenceMode!=='sports-v5.1'||legs.length>10||legs.some(p=>p.quote!==null||rank(p)<.68)))return false;
  if(!legs.length)return board.status==='insufficient-qualified-legs'&&board.tier===null&&board.thresholds===null;
- if(fresh&&legs.length<2)return false;
- const t=fresh?CONSERVATIVE:tierFor(legs.length),f=board.thresholds;
+ if(fixed&&legs.length<2)return false;
+ const t=fixed||tierFor(legs.length),f=board.thresholds;
  if(!t||board.status!=='research-ready'||board.tier!==t.label||f?.historical!==t.historical||f?.recent!==t.recent||f?.stress!==(board.kind==='matchup'?t.stress:null)||f?.rankTolerance!==t.rankTolerance||!legs.every(p=>qualifies(p,t,board.kind)))return false;
  if(board.kind==='league'&&(new Set(legs.map(p=>String(p.gameId))).size!==legs.length||new Set(legs.map(p=>String(p.playerId))).size!==legs.length))return false;
  return true;
@@ -164,6 +168,6 @@ function leagueBoard(pool,picks,games,now){
  const board=select(eligible,{kind:'league',now,sportsOnly:true});
  return {...board,legs:board.legs.map(p=>({...p,line:line(p),direction:direction(p),key:key(p),market:null,quote:null,marketStatus:'disabled'}))};
 }
-const api={priceAdjustment,byPrice,VERSION,CONSERVATIVE_VERSION,CONSERVATIVE,conservative,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
+const api={priceAdjustment,byPrice,VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION,CONSERVATIVE,conservativeEligible,conservative,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
 })(typeof window!=='undefined'?window:globalThis);
 

@@ -5,7 +5,7 @@ function candidate(sport,i,patch={}){
  return {gameId:'g',date,playerId:String(i),teamId:i%2?'a':'b',name:'Player '+i,position:nfl?'WR':'G',metric,...(nfl?{threshold:line}:{line}),direction:'over',label:line+'+ '+metric,hit:9,sample:10,recentHit:5,recentSample:5,matchupInputs:{values,workloads:Array(10).fill(nfl?8:31),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true,datedValues:values.map((value,j)=>({gameId:(i%2?'away':'home')+j,value}))},...patch};
 }
 function rank(sport,candidates,extra={}){return P.rank({sport,gameId:'g',fixture,candidates,qualityGate:true,dynamicPolicy:true,conservativePolicy:true,...extra})}
-function archive(sport,r){return A.archive(sport,g,r,now,{modelVersion:'matchup-v5.1-sports-conservative-v1',sportsOnly:true,personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1'})}
+function archive(sport,r){return A.archive(sport,g,r,now,{modelVersion:'matchup-v5.2.1-sports-conservative-v2',sportsOnly:true,personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1'})}
 for(const sport of ['nfl','nba']){
  test(sport+' qualifies ten without requiring historical games shared across opponents',()=>{
   const pool=Array.from({length:12},(_,i)=>candidate(sport,i+1)),r=rank(sport,pool,{quoteFor:()=>{throw Error('unauthorized quote requested')}});assert.equal(r.legs.length,10);assert.equal(r.dynamicParlay.selectionRule,'qualified-depth-first');assert.ok(D.valid(r.dynamicParlay,r.legs));assert.ok(r.dependencySummary.unresolvedPairs>0);assert.equal(r.dynamicParlay.jointProbability,null);assert.equal(r.dynamicParlay.expectedValue,null);
@@ -39,4 +39,63 @@ test('fixed depth policy rejects overlapping player categories and incompatibili
  const same={...pool[0],metric:'pra',line:35},duplicate={...pool[0],line:16};
  const b=D.conservative([same,duplicate,...pool],{compatible:(a,b)=>a.playerId!=='8'&&b.playerId!=='8'});
  assert.equal(b.legCount,10);assert.equal(b.legs.filter(p=>p.playerId==='0').length,1);assert.ok(b.legs.every(p=>p.playerId!=='8'));
+});
+
+for(const sport of ['nfl','nba']){
+ test(sport+' accepts 8/10 and 4/5 without a second history cutoff, including a single pick',()=>{
+  const base=candidate(sport,1),other=candidate(sport,2);
+  const withHistory=(values)=>({...base,hit:8,recentHit:4,matchupInputs:{...base.matchupInputs,values,datedValues:values.map((value,i)=>({gameId:'away'+i,value}))}});
+  // Baltimore receiver's 50-yard sample, and equivalent basketball evidence.
+  const values=sport==='nfl'?[104,110,97,74,6,0,137,66,53,118]:[20,24,30,22,12,8,25,26,22,24];
+  const pick=withHistory(values),single=rank(sport,[pick]),card=rank(sport,[pick,other]);
+  assert.equal(single.legs.length,1);assert.equal(single.dynamicParlay.legCount,0);
+  assert.equal(card.dynamicParlay.legCount,2);assert.equal(card.dynamicParlay.thresholds.historical,null);
+  assert.equal(card.dynamicParlay.qualifiedCandidates,2);assert.equal(card.dynamicParlay.policy,'matchup-conservative-v2');
+  assert.ok(V.valid(M.sportsOnly(archive(sport,card)),sport,g,now));
+  assert.ok(!D.valid({...card.dynamicParlay,thresholds:{...card.dynamicParlay.thresholds,historical:.85}},card.legs));
+  const p=card.legs.find(x=>x.playerId==='1');
+  assert.equal(D.conservativeEligible({...p,recentHit:3}),false);
+  assert.equal(D.conservativeEligible({...p,confidence:.67}),false);
+  assert.equal(D.conservativeEligible({...p,selectionQuality:{...p.selectionQuality,stressHits:7,stressRate:.7}}),false);
+  assert.equal(D.conservativeEligible({...p,hit:11}),false);
+  assert.equal(D.conservativeEligible({...p,questionable:true}),false);
+  assert.equal(rank(sport,[{...pick,hit:6,matchupInputs:{...pick.matchupInputs,values:[...values.slice(0,8),0,0]}}]).legs.length,0);
+ });
+ test(sport+' preserves historical matchup validation and distinguishes the new selection policy',()=>{
+  const card=archive(sport,rank(sport,[candidate(sport,1),candidate(sport,2)]));
+  const legacy={...card,modelVersion:'matchup-v5.1-sports-conservative-v1',dynamicParlay:{...card.dynamicParlay,policy:'matchup-conservative-v1',thresholds:{...card.dynamicParlay.thresholds,historical:.85}}};
+  assert.ok(V.valid(legacy,sport,g,now));assert.ok(V.valid(card,sport,g,now));
+  assert.equal(V.valid({...legacy,legs:legacy.legs.map(p=>({...p,hit:8}))},sport,g,now),false);
+  assert.equal(V.valid({...card,dynamicParlay:legacy.dynamicParlay},sport,g,now),false);
+  assert.equal(V.latest([legacy,{...card,capturedAt:new Date(now+1000).toISOString()}],sport,g,now+1000).modelVersion,card.modelVersion);
+ });
+}
+
+test('matchup display reports screened, eligible and selected separately and does not invent a percentage',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const render=require('node:vm').runInNewContext(html.slice(html.indexOf('function qualityNote('),html.indexOf('function closedBasketballHTML('))+';dynamicMatchupNote',{esc:String});
+ const card=archive('nfl',rank('nfl',[candidate('nfl',1),candidate('nfl',2)]));
+ const note=render({...card,selectionAudit:{qualified:14},dynamicParlay:{...card.dynamicParlay,qualifiedCandidates:5}});
+ assert.match(note,/14 screened · 5 eligible · 2 selected/);
+ assert.doesNotMatch(note,/historical consistency filter|85%|NaN|0%/);
+ assert.match(render(archive('nfl',rank('nfl',[candidate('nfl',1)]))),/One individual pick/);
+});
+
+test('two individually eligible 8/10 picks that hit together only 6/10 times cannot form a card',()=>{
+ function history(id,misses){
+  const p=candidate('nfl',id),values=Array.from({length:10},(_,n)=>misses.includes(n)?10:90);
+  return {...p,hit:8,recentHit:4,matchupInputs:{...p.matchupInputs,values,datedValues:values.map((value,i)=>({gameId:'game'+i,value}))}};
+ }
+ const r=rank('nfl',[history(1,[0,6]),history(3,[1,7])]);
+ assert.equal(r.dynamicParlay.qualifiedCandidates,2);assert.equal(r.dynamicParlay.legCount,0);assert.equal(r.legs.length,1);
+});
+
+test('pregame summary shows matchup projection and recent performance while retaining the detailed factors',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const render=require('node:vm').runInNewContext(html.slice(html.indexOf('function premiumParlayLeg('),html.indexOf('function higherThresholdPanel('))+';premiumParlayLeg',{esc:String,playerPortrait:()=>'',liveLegActual:()=>null});
+ const p=archive('nfl',rank('nfl',[candidate('nfl',1)])).legs[0];
+ const card=render({...p,reason:['Adaptive offensive factors']},0,null,null,'nfl',g,false);
+ assert.match(card,/Projected [\d.]+ receiving yards · Hit in 5 of the last 5 games/);
+ assert.match(card,/Detailed tactical analysis.*Adaptive offensive factors/);
+ assert.match(card,/Locks at kickoff/);
 });
