@@ -61,15 +61,12 @@ test('Pages redaction removes old quotes, preserves scores and leaves the source
   assert.throws(()=>publish(site),/Dedicated market/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
-test('only the external informational frame can display a ticker',()=>{
+test('no exchange embeds, marketing or outbound market links while display approval is pending',()=>{
  const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
- const frame=html.match(/<template id="sports-ticker">\s*<iframe src="([^"]+)"[^>]*><\/iframe>\s*<\/template>/);
- assert.ok(frame);
- const url=new URL(frame[1].replaceAll('&amp;','&'));
- assert.equal(url.origin,'https://widgets.kalshi.com');assert.equal(url.pathname,'/banner');
- assert.equal(url.searchParams.get('links'),'none');assert.equal(url.searchParams.get('category'),'Sports');
- assert.equal(prohibited(url,'https://example.org/'),true);
- assert.match(frame[0],/sandbox="allow-scripts allow-same-origin"/);
+ assert.doesNotMatch(html,/kalshi|sports-ticker|markets-open|sports-markets/i);
+ for(const url of ['https://widgets.kalshi.com/banner','https://kalshi.com/category/sports']){
+  assert.equal(prohibited(url,'https://example.org/'),true);
+ }
  assert.doesNotMatch(html,/addEventListener\(['"]message['"]|\.contentWindow|\.contentDocument|\.postMessage\(/);
 });
 test('policy inputs skip market-ranked historical samples and strip comparison metadata without rewriting saved results',()=>{
