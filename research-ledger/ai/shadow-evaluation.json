@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 18,
+      "pairs": 20,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -11,15 +11,7 @@
       "productionEligible": false
     },
     "nba|nba-record-home-v1|Gemini": {
-      "pairs": 14,
-      "eligibleHoldout": 0,
-      "reviewSampleReady": false,
-      "baseline": null,
-      "candidate": null,
-      "productionEligible": false
-    },
-    "nhl|research-prior20-v1|Groq": {
-      "pairs": 4,
+      "pairs": 15,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -27,7 +19,15 @@
       "productionEligible": false
     },
     "nba|nba-record-home-v1|Groq": {
-      "pairs": 3,
+      "pairs": 5,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
+    },
+    "nhl|research-prior20-v1|Groq": {
+      "pairs": 5,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,32 +35,32 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-20T01:01:37.109Z",
+  "generatedAt": "2026-12-20T06:25:54.966Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
-    "totalScoredBaseline": 410,
-    "pairedWithPregameAI": 39,
+    "totalScoredBaseline": 419,
+    "pairedWithPregameAI": 45,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 410,
-      "brier": 0.238979,
-      "logLoss": 0.670264,
-      "accuracy": 0.5659
+      "n": 419,
+      "brier": 0.238775,
+      "logLoss": 0.669876,
+      "accuracy": 0.5704
     },
     "pairedBaseline": {
-      "n": 39,
-      "brier": 0.228856,
-      "logLoss": 0.64867,
-      "accuracy": 0.6154
+      "n": 45,
+      "brier": 0.227988,
+      "logLoss": 0.647326,
+      "accuracy": 0.6667
     },
     "pairedCandidate": {
-      "n": 39,
-      "brier": 0.229012,
-      "logLoss": 0.648531,
-      "accuracy": 0.5897
+      "n": 45,
+      "brier": 0.229244,
+      "logLoss": 0.649579,
+      "accuracy": 0.6444
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -68,23 +68,23 @@
   "bySport": {
     "nba": {
       "baseline": {
-        "n": 185,
-        "brier": 0.233101,
-        "logLoss": 0.657677,
-        "accuracy": 0.5784
+        "n": 189,
+        "brier": 0.231848,
+        "logLoss": 0.655163,
+        "accuracy": 0.5873
       },
-      "pairedN": 17,
+      "pairedN": 20,
       "pairedBaseline": {
-        "n": 17,
-        "brier": 0.233821,
-        "logLoss": 0.656808,
-        "accuracy": 0.4706
+        "n": 20,
+        "brier": 0.227027,
+        "logLoss": 0.643698,
+        "accuracy": 0.55
       },
       "pairedCandidate": {
-        "n": 17,
-        "brier": 0.234782,
-        "logLoss": 0.657583,
-        "accuracy": 0.4706
+        "n": 20,
+        "brier": 0.229363,
+        "logLoss": 0.647667,
+        "accuracy": 0.55
       }
     },
     "nfl": {
@@ -100,31 +100,31 @@
     },
     "nhl": {
       "baseline": {
-        "n": 211,
-        "brier": 0.245736,
-        "logLoss": 0.684612,
-        "accuracy": 0.545
+        "n": 216,
+        "brier": 0.246391,
+        "logLoss": 0.68596,
+        "accuracy": 0.5463
       },
-      "pairedN": 22,
+      "pairedN": 25,
       "pairedBaseline": {
-        "n": 22,
-        "brier": 0.22502,
-        "logLoss": 0.642382,
-        "accuracy": 0.7273
+        "n": 25,
+        "brier": 0.228757,
+        "logLoss": 0.650229,
+        "accuracy": 0.76
       },
       "pairedCandidate": {
-        "n": 22,
-        "brier": 0.224555,
-        "logLoss": 0.641537,
-        "accuracy": 0.6818
+        "n": 25,
+        "brier": 0.229148,
+        "logLoss": 0.651108,
+        "accuracy": 0.72
       }
     }
   },
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 1,
-    "noOutcome": 55,
-    "noReview": 370
+    "noOutcome": 46,
+    "noReview": 373
   },
   "liveModelActivated": false,
   "productionEligible": false,
