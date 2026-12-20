@@ -3175,12 +3175,53 @@ function loadSharedMatchupHistory(sp,g){
  const promise=fetch('./research-ledger/matchup-history/'+sp+'/'+encodeURIComponent(g.id)+'.json',{signal:AbortSignal.timeout(4000),cache:'no-cache'}).then(r=>r.ok?r.json():null).then(x=>window.CurrentscyMatchupHistory.valid(x,sp,g)?x.teams:null).catch(()=>null);
  matchupHistoryRequests.set(key,{at:Date.now(),promise});return promise;
 }
+// The schedule and the static site can publish before the next matchup capture.
+// Keep each snapshot intact and let the normal fixture and freshness checks pick it.
+async function matchupLedgerRows(kind,sp,g){
+ if(!['nfl','nba'].includes(sp)||!['predictions','results','research-predictions','research-results'].includes(kind)||!/^\d+$/.test(String(g.id)))return [];
+ const file='research-ledger/matchup-decisions/'+kind+'/'+sp+'/'+g.id+'.json?minute='+Math.floor(Date.now()/60000);
+ const sources=['./','https://raw.githubusercontent.com/currentscy/Currentscy-Picks/main/'];
+ const copies=await Promise.allSettled(sources.map(async base=>{
+  const response=await fetch(base+file,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+  return response.ok?response.json():[];
+ }));
+ const byId=new Map(),now=Date.now(),kick=Date.parse(g.date),grades=kind.endsWith('results');
+ for(const copy of copies){
+  if(copy.status!=='fulfilled'||!Array.isArray(copy.value))continue;
+  for(const row of copy.value){
+   if(!row?.id||row.sport!==sp||String(row.gameId)!==String(g.id)||!Array.isArray(row.legs))continue;
+   if(grades){
+    const at=Date.parse(row.observedAt),prior=byId.get(row.id);
+    if(!Number.isFinite(at)||at>now||at<kick||prior&&at<=Date.parse(prior.observedAt))continue;
+   }else{
+    const at=Date.parse(row.capturedAt);
+    if(!Number.isFinite(at)||at>now||at>=kick||byId.has(row.id))continue;
+    try{
+     const V=window.CurrentscyMatchupBoard;
+     const valid=kind==='predictions'?V.valid(row,sp,g,at):V.researchValid(row,sp,g,now);
+     if(!valid)continue;
+    }catch{continue}
+   }
+   byId.set(row.id,row);
+  }
+ }
+ return [...byId.values()];
+}
 async function loadMatchupParlays(sp,g,force=false){
  if(!['nfl','nba'].includes(sp))return;
  const key=parlayKey(sp,g),old=matchupParlayBoards.get(key);if(old?.status==='loading'||!force&&old&&Date.now()-old.at<120000)return;
  const b={status:'loading',at:Date.now(),progress:'Loading the recorded pregame matchup…'};matchupParlayBoards.set(key,b);if(parlayIsVisible(sp,g))render();
- const research=Promise.all(['research-predictions','research-results'].map(kind=>fetch('./research-ledger/matchup-decisions/'+kind+'/'+sp+'/'+encodeURIComponent(g.id)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():[]).catch(()=>[]))).then(([rows,grades])=>{b.research=window.CurrentscyMatchupBoard.researchCheckpoints(rows,sp,g);b.researchGrades=Array.isArray(grades)?grades:[]}).catch(()=>{});
- try{const r=await fetch('./research-ledger/matchup-decisions/predictions/'+sp+'/'+encodeURIComponent(g.id)+'.json',{signal:AbortSignal.timeout(8000),cache:'no-cache'});if(!r.ok)throw Error('Recorded matchup not available yet');const rows=await r.json(),closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g),kick=Date.parse(g.date);const board=closed?(Array.isArray(rows)?rows:[]).filter(v=>{const t=Date.parse(v.capturedAt);return Number.isFinite(t)&&t<kick&&window.CurrentscyMatchupBoard.valid(v,sp,g,t)}).sort((a,b)=>Number(!!b.legs.length)-Number(!!a.legs.length)||Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]:window.CurrentscyMatchupBoard.latest(rows,sp,g);if(closed&&board){try{const rr=await fetch('./research-ledger/matchup-decisions/results/'+sp+'/'+encodeURIComponent(g.id)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)});if(rr.ok){const results=await rr.json();b.settlement=Array.isArray(results)?results.find(x=>x.id===board.id):null}}catch{}}if(!board)throw Error('Current pregame record unavailable or stale');Object.assign(b,{status:'ready',board,precomputed:true});}
+ const V=window.CurrentscyMatchupBoard,closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
+ const research=Promise.all([matchupLedgerRows('research-predictions',sp,g),closed?matchupLedgerRows('research-results',sp,g):[]]).then(([rows,grades])=>{
+  b.research=V.researchCheckpoints(rows,sp,g,Date.now());b.researchGrades=grades;
+ }).catch(()=>{});
+ try{
+  const [rows,grades]=await Promise.all([matchupLedgerRows('predictions',sp,g),closed?matchupLedgerRows('results',sp,g):[]]);
+  const board=closed?rows.sort((a,b)=>Number(!!b.legs.length)-Number(!!a.legs.length)||Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]:V.latest(rows,sp,g,Date.now());
+  if(!board)throw Error('Current pregame record unavailable or stale');
+  if(closed)b.settlement=grades.find(x=>x.id===board.id);
+  Object.assign(b,{status:'ready',board,precomputed:true});
+ }
  catch(e){b.status='error';b.error=String(e.message||e).slice(0,150)}finally{await research;b.at=Date.now();if(parlayIsVisible(sp,g))render()}
 }
 function liveLegActual(detail,p,sp){
@@ -3197,7 +3238,7 @@ function refreshSavedParlaySettlement(sp,g,b,researchBoard=null){
  const key=parlayKey(sp,g),pollKey=key+'|'+kind+'|'+board?.id,old=parlaySettlementPoll.get(pollKey);
  if(!board?.id||old?.busy||old&&Date.now()-old.at<120000||board.legs.every(p=>previous?.legs?.filter(x=>x.key===p.key&&['hit','miss','void'].includes(x.status)).length===1)&&(!board.higherThresholds||board.higherThresholds.every(p=>previous?.higherThresholds?.filter(x=>x.key===p.key&&['hit','miss','void'].includes(x.status)).length===1)))return;
  const entry={busy:true,at:Date.now()};parlaySettlementPoll.set(pollKey,entry);
- fetch('./research-ledger/matchup-decisions/'+kind+'/'+sp+'/'+encodeURIComponent(g.id)+'.json',{cache:'no-cache',signal:AbortSignal.timeout(8000)}).then(r=>r.ok?r.json():null).then(rows=>{const result=Array.isArray(rows)?rows.find(x=>x.id===board.id&&x.sport===sp&&String(x.gameId)===String(g.id)):null;if(result&&matchupParlayBoards.get(key)===b){if(researchBoard){b.researchGrades=[...(b.researchGrades||[]).filter(x=>x.id!==result.id),result]}else b.settlement=result;if(parlayIsVisible(sp,g))render()}}).catch(()=>{}).finally(()=>{entry.busy=false;entry.at=Date.now()});
+ matchupLedgerRows(kind,sp,g).then(rows=>{const result=Array.isArray(rows)?rows.find(x=>x.id===board.id&&x.sport===sp&&String(x.gameId)===String(g.id)):null;if(result&&matchupParlayBoards.get(key)===b){if(researchBoard){b.researchGrades=[...(b.researchGrades||[]).filter(x=>x.id!==result.id),result]}else b.settlement=result;if(parlayIsVisible(sp,g))render()}}).catch(()=>{}).finally(()=>{entry.busy=false;entry.at=Date.now()});
 }
 function playerPortrait(p,sp){
  const initials=String(p?.name||'').split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase(),id=String(p?.playerId??p?.id??''),headshot=/^\d+$/.test(id)&&['nfl','nba','nhl'].includes(sp)?'https://a.espncdn.com/i/headshots/'+sp+'/players/full/'+id+'.png':'';

@@ -99,3 +99,26 @@ test('pregame summary shows matchup projection and recent performance while reta
  assert.match(card,/Detailed tactical analysis.*Adaptive offensive factors/);
  assert.match(card,/Locks at kickoff/);
 });
+
+test('matchup refresh picks the latest verified pregame record across Pages and main, preserving freshness and fixture checks',async()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const src=html.slice(html.indexOf('async function matchupLedgerRows('),html.indexOf('function liveLegActual('));
+ const game={...g,id:'12345'},base=archive('nfl',rank('nfl',[candidate('nfl',1),candidate('nfl',2)]));
+ const old=JSON.parse(JSON.stringify(base).replaceAll('"g:', '"12345:').replaceAll('"gameId":"g"', '"gameId":"12345"'));
+ const latest={...old,id:'updated',capturedAt:new Date(now+1000).toISOString()};
+ const load=async(site,main,at=now+2000)=>{
+  const boards=new Map(),vm=require('node:vm');
+  const run=vm.runInNewContext(src+';loadMatchupParlays',{window:{CurrentscyMatchupBoard:V},matchupParlayBoards:boards,
+   parlayKey:()=>game.id,parlayIsVisible:()=>false,isCompletedGame:()=>false,AbortSignal,Date:class extends Date{static now(){return at}},
+   fetch:async url=>{const body=url.startsWith('./')?site:main;if(!body)throw Error('offline');return {ok:true,json:async()=>url.includes('research-predictions')?[]:body}}});
+  await run('nfl',game);return boards.get(game.id);
+ };
+ assert.equal((await load([old],[latest])).board.id,latest.id);
+ assert.equal((await load([latest],[old])).board.id,latest.id);
+ assert.equal((await load(null,[latest])).board.id,latest.id);
+ assert.equal((await load([old],null)).board.id,old.id);
+ for(const bad of [{awayId:'z'},{gameId:'99'},{capturedAt:new Date(now+9000).toISOString()},{personnelVerified:false},{kickoff:'2026-12-25T18:00Z'}]){
+  assert.equal((await load([old],[{...latest,...bad}])).board.id,old.id);
+ }
+ assert.equal((await load([old],[latest],now+96*60000)).status,'error');
+});
