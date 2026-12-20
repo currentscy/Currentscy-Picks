@@ -2,6 +2,7 @@
  * Each capture is immutable. No full box scores or raw histories in this ledger.
  */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),A=require('./pick-audit.cjs'),H=require('../matchup-history.js'),N=require('../nfl-player-picks.js'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js'),E=require('../nfl-winner-evidence.js'),L=require('./postgame-learning.cjs');
+const League=require('./league-matchups.cjs');
 const W=require('./player-workload.cjs'),F=require('./defender-matchups.cjs');
 const ROOT=path.join(__dirname,'../research-ledger'),DIR=path.join(ROOT,'matchup-decisions'),BASE='https://site.api.espn.com/apis/site/v2/sports/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',routes={nfl:'football/nfl',nba:'basketball/nba'},finite=Number.isFinite,ts=Date.parse;
 const file=(kind,sport,id)=>path.join(DIR,kind,sport,String(id)+'.json');
@@ -180,7 +181,7 @@ function tacticalWeightSnapshot(reports,metric,researchOnly,now=Date.now(),offen
  return {policy:offensive?'nfl-offensive-adaptive-v1':'nfl-defensive-adaptive-v1',mode,metric,weights,evidence};
 }
 function coachingWeight(report,metric,researchOnly,now=Date.now()){return tacticalWeight(report,'coachingTrial',metric,researchOnly,now);}
-async function generate(sport,g,charting={status:'not_configured',rows:[]},researchOnly=false){
+async function generate(sport,g,charting={status:'not_configured',rows:[]},researchOnly=false,onLeaguePool=null){
  const now=Date.now(),hist=read(path.join(ROOT,'matchup-history',sport,g.id+'.json'),null);
  if(!H.valid(hist,sport,g,now))return null;
  const sum=await get(BASE+routes[sport]+'/summary?event='+g.id);if(!verifiedSummary(g,sum))return null;
@@ -194,7 +195,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
    for(const [id,v] of Object.entries(r.availability||{})){if(!['out','uncertain'].includes(v.status))continue;const d=p.depth.find(x=>String(x.id)===id);if(d)p.players.push({id,name:d.name,status:v.status==='out'?'Out':'Questionable',questionableThisWeek:v.status==='uncertain'});}
   }
   const ev=tactical(g),pairFeedback=read(path.join(DIR,'football-player-pair-feedback.json'),null),tacticalAudits=Object.fromEntries(Object.entries({...TACTICAL_AUDITS,...OFFENSIVE_AUDITS}).map(([k,v])=>[k,read(path.join(DIR,v+'.json'),null)]));
-  if(personnelVerified)candidates=N.candidates({fixtures:[fixture],teams,personnel:{[g.id]:{teams:ps}},now:Date.now(),matchupOnly:true}).pool.map(p=>{const s=String(p.teamId)===fixture.awayId?'away':'home';const evidence=ev?{own:ev[s],opponent:ev[s==='away'?'home':'away'],observedAt:ev.observedAt,authorizedRouteReady:ev.authorizedRouteReady===true}:null,own=ps.find(x=>x.id===String(p.teamId)),opp=ps.find(x=>x.id!==String(p.teamId));const replacement=R.playerImpact(impact[s],p.playerId,p.metric,g.date,Date.now());return {...p,replacementImpact:replacement,replacementEvaluatedAt:Date.now(),matchupInputs:{...p.matchupInputs,roleChanged:p.matchupInputs?.roleChanged&&!replacement},pairWeightMode:researchOnly?'research':'priced',pairWeightAt:now,pairWeightPolicy:pairFeedback?.policies?.['nfl-player:'+(researchOnly?'research':'priced')+':'+p.metric]||null,teamForecastContext:pred?.teamForecastContext||null,tacticalEvidence:evidence,offensiveLine:F.offensiveLine(own,evidence&&!(process.env.NFL_FULL_ROUTE_ENABLED==='true'||process.env.NFL_FULL_ROUTE_EXPORT||process.env.NFL_FULL_ROUTE_URL&&process.env.NFL_FULL_ROUTE_TOKEN)?{...evidence,own:{...evidence.own,authorizedBlocking:null}}:evidence,Date.now(),g.date),qbMatchupSignal:qbSignal(p,own,evidence),pocketMatchupSignal:pocketSignal(p,own,evidence),runMatchupSignal:runSignal(p,own,evidence),schemeMatchupSignal:schemeSignal(p,own,evidence),hybridRouteSignal:hybridRouteSignal(p,own,evidence),authorizedRouteSignal:hybridRouteSignal(p,own,evidence,true),targetAreaSignal:targetAreaSignal(p,own,evidence),defensivePersonnel:F.personnelImpact(p,opp,evidence,Date.now(),g.date),situationSignal:situationSignal(p,own,evidence),coachingSignal:coachingSignal(p,own,evidence),tacticalWeights:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now).weights,tacticalWeightEvidence:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now).evidence,offensiveWeights:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now,true).weights,offensiveWeightEvidence:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now,true).evidence,receivingTracking:['recYds','receptions'].includes(p.metric)?evidence?.own?.receivingTracking?.[String(p.playerId)]||null:null,coverageTrends:['passYds','passCmp','recYds','receptions'].includes(p.metric)?evidence?.opponent?.coverageTrends||null:null,frontMatchup:p.position==='QB'||p.metric==='rushYds'?F.frontMatchup(own,opp,evidence):null,defenderMatchup:F.projected(p,own,opp,evidence,charting.rows.filter(x=>ts(x.observedAt)<ts(g.date))),lineupStatus:own?.starters.includes(String(p.playerId))?'reported starter':'depth chart verified; starter not confirmed'}});
+  if(personnelVerified)candidates=League.nflCandidates({fixtures:[fixture],teams,personnel:{[g.id]:{teams:ps}},now:Date.now(),matchupOnly:true},!!onLeaguePool).map(p=>{const s=String(p.teamId)===fixture.awayId?'away':'home';const evidence=ev?{own:ev[s],opponent:ev[s==='away'?'home':'away'],observedAt:ev.observedAt,authorizedRouteReady:ev.authorizedRouteReady===true}:null,own=ps.find(x=>x.id===String(p.teamId)),opp=ps.find(x=>x.id!==String(p.teamId));const replacement=R.playerImpact(impact[s],p.playerId,p.metric,g.date,Date.now());return {...p,replacementImpact:replacement,replacementEvaluatedAt:Date.now(),matchupInputs:{...p.matchupInputs,roleChanged:p.matchupInputs?.roleChanged&&!replacement},pairWeightMode:researchOnly?'research':'priced',pairWeightAt:now,pairWeightPolicy:pairFeedback?.policies?.['nfl-player:'+(researchOnly?'research':'priced')+':'+p.metric]||null,teamForecastContext:pred?.teamForecastContext||null,tacticalEvidence:evidence,offensiveLine:F.offensiveLine(own,evidence&&!(process.env.NFL_FULL_ROUTE_ENABLED==='true'||process.env.NFL_FULL_ROUTE_EXPORT||process.env.NFL_FULL_ROUTE_URL&&process.env.NFL_FULL_ROUTE_TOKEN)?{...evidence,own:{...evidence.own,authorizedBlocking:null}}:evidence,Date.now(),g.date),qbMatchupSignal:qbSignal(p,own,evidence),pocketMatchupSignal:pocketSignal(p,own,evidence),runMatchupSignal:runSignal(p,own,evidence),schemeMatchupSignal:schemeSignal(p,own,evidence),hybridRouteSignal:hybridRouteSignal(p,own,evidence),authorizedRouteSignal:hybridRouteSignal(p,own,evidence,true),targetAreaSignal:targetAreaSignal(p,own,evidence),defensivePersonnel:F.personnelImpact(p,opp,evidence,Date.now(),g.date),situationSignal:situationSignal(p,own,evidence),coachingSignal:coachingSignal(p,own,evidence),tacticalWeights:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now).weights,tacticalWeightEvidence:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now).evidence,offensiveWeights:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now,true).weights,offensiveWeightEvidence:tacticalWeightSnapshot(tacticalAudits,p.metric,researchOnly,now,true).evidence,receivingTracking:['recYds','receptions'].includes(p.metric)?evidence?.own?.receivingTracking?.[String(p.playerId)]||null:null,coverageTrends:['passYds','passCmp','recYds','receptions'].includes(p.metric)?evidence?.opponent?.coverageTrends||null:null,frontMatchup:p.position==='QB'||p.metric==='rushYds'?F.frontMatchup(own,opp,evidence):null,defenderMatchup:F.projected(p,own,opp,evidence,charting.rows.filter(x=>ts(x.observedAt)<ts(g.date))),lineupStatus:own?.starters.includes(String(p.playerId))?'reported starter':'depth chart verified; starter not confirmed'}});
   // A fresh independently matched positive injury designation may withhold a pick; absence never means healthy.
   candidates=candidates.filter(p=>{const side=String(p.teamId)===fixture.awayId?'away':'home';return !['out','uncertain'].includes(impact[side]?.availability?.[String(p.playerId)]?.status)&&!provider?.sides?.[side]?.riskyStarterIds.includes(String(p.playerId));});
  }else{
@@ -208,7 +209,12 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,fixture,candidates,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true,factorResearch:sport==='nfl'});if(!stage||!personnelVerified||!ranked.legs.length)return null;const meta={modelVersion:'matchup-conservative-research-v2',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})};const b=archive(sport,g,ranked,at,meta);if(b&&sport==='nfl'&&ranked.factorCandidates?.length)b.factorResearchBoard=archiveFactorResearch(g,ranked.factorCandidates,at,meta);return b;}
  // v5.1 uses the same quality and dependence checks without requiring prices.
  if(!personnelVerified)return null;
- const rank=selectionPolicy=>P.rank({sport,gameId:g.id,fixture,candidates,selectionPolicy,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true});
+ const options={sport,gameId:g.id,fixture,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true};
+ if(onLeaguePool&&sport==='nfl'){
+  P.rank({...options,candidates,onLeaguePool});
+  candidates=candidates.filter(p=>!p.leagueOnly);
+ }
+ const rank=selectionPolicy=>P.rank({...options,candidates,selectionPolicy,onLeaguePool:sport==='nba'?onLeaguePool:null});
  const ranked=rank(null),shadow=rank('stress-quality-1.05-v1');
  if(ranked.legs.length&&ranked.legs.length===shadow.legs.length)ranked.shadow=shadow;
  const quoteAudit={status:'disabled',checked:0,rejected:0,combinedPriceVerified:false};
@@ -295,7 +301,16 @@ function refreshTacticalAudits(now=Date.now()){
  for(const [field,name] of Object.entries({...TACTICAL_AUDITS,...OFFENSIVE_AUDITS}))write(path.join(DIR,name+'.json'),coverageTrialReport(allBoards,allResults,now,field));
  write(path.join(DIR,'football-player-pair-feedback.json'),require('./football-player-pair-feedback.cjs').compute(allBoards.filter(b=>!b.factorResearchPolicy),allResults,now));
 }
+async function settleLeague(now=Date.now()){
+ const boards=scan('league-predictions').flatMap(League.settlementBoards);
+ const due=GR.due(boards,scan('league-results'),now,60);
+ for(let i=0;i<due.length;i+=6)await Promise.all(due.slice(i,i+6).map(async b=>{
+  const result=grade(b,await get(BASE+routes[b.sport]+'/summary?event='+encodeURIComponent(b.gameId)),Date.now());
+  if(result)saveGrade(file('league-results',b.sport,b.day),result);
+ }));
+}
 async function gradeOnly(now=Date.now()){
+ await settleLeague(now);
  let graded=0;for(const [boardKind,resultKind] of [['predictions','results'],['research-predictions','research-results'],['factor-predictions','factor-results']]){
  const boards=scan(boardKind),results=scan(resultKind),due=GR.due(boards,results,now,60);
  for(let i=0;i<due.length;i+=6)await Promise.all(due.slice(i,i+6).map(async b=>{const j=await get(BASE+routes[b.sport]+'/summary?event='+encodeURIComponent(b.gameId)),r=grade(b,j,Date.now());if(r){saveGrade(file(resultKind,b.sport,b.gameId),r);graded++}}));}
@@ -310,8 +325,42 @@ async function main(){
  // Time-sensitive final snapshots must run before expensive market generation or historical settlement.
  await researchCheckpoints(Date.now(),charting,'final');
  graded+=await prepareNflFeedback(Date.now());
- for(const sport of Object.keys(routes)){const games=new Map();for(const day of [code(now),code(now+86400000)]){const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');for(const e of q?.events||[])if(e.status?.type?.state==='pre'&&ts(e.date)>now&&ts(e.date)<now+36*3600000)games.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors})}
- const list=[...games.values()];for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{try{const b=await generate(sport,g,charting);if(b&&V.valid(b,sport,g,Date.now())){b.probabilityCohort=PC.VERSION;PC.capture(b,probabilityManifest,Date.now());if(append(file('predictions',sport,g.id),b))published++}else if(b){console.warn('Board withheld by independent selection gate',sport,g.id)}}catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}}));}
+ for(const sport of Object.keys(routes)){
+  const games=new Map(),scheduled=new Map(),verified=new Map(),dayKey=B.ptDay(now);
+  let complete=true;
+  for(const day of new Set([dayKey,code(now),code(now+86400000)])){
+   const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');
+   if(!Array.isArray(q?.events)){complete=false;continue}
+   for(const e of q.events){
+    if(/cancel|postpon/i.test(e.status?.type?.description||''))continue;
+    if(!e.id||!finite(ts(e.date))){complete=false;continue}
+    const g={id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors};
+    const pre=e.status?.type?.state==='pre'&&ts(g.date)>now;
+    if(B.ptDay(g.date)===dayKey)scheduled.set(g.id,{...g,started:!pre});
+    if(pre&&ts(g.date)<now+36*3600000)games.set(g.id,g);
+   }
+  }
+  const dest=file('league-predictions',sport,dayKey),prior=read(dest,[]);
+  const collect=complete&&League.nextEdition(sport,[...scheduled.values()],Date.now(),prior);
+  const list=[...games.values()];
+  for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{
+   try{
+    let pool=[];
+    const b=await generate(sport,g,charting,false,collect&&scheduled.has(g.id)?rows=>{pool=rows}:null);
+    if(b&&V.valid(b,sport,g,Date.now())){
+     if(collect&&scheduled.has(g.id))verified.set(g.id,{board:b,pool});
+     b.probabilityCohort=PC.VERSION;PC.capture(b,probabilityManifest,Date.now());
+     if(append(file('predictions',sport,g.id),b))published++;
+    }else if(b)console.warn('Board withheld by independent selection gate',sport,g.id);
+   }catch(e){console.warn('Board unavailable',sport,g.id,String(e.message).slice(0,100))}
+  }));
+  if(collect&&dayKey===B.ptDay(Date.now())){
+   const board=League.capture(sport,[...scheduled.values()],verified,Date.now(),prior);
+   if(board&&append(dest,board))console.log(JSON.stringify({league:board.id,games:board.games.length,scheduled:board.scheduled,
+     screened:board.screened,individual:board.picks.length,dynamic:board.legs.length}));
+  }
+ }
+ await settleLeague();
  const boards=scan('predictions');let results=scan('results');const reviewed=new Set(scan('reviews').map(x=>x.id));
  for(const b of GR.due(boards,results,now)){const s=await get(BASE+routes[b.sport]+'/summary?event='+b.gameId),r=grade(b,s);if(r){saveGrade(file('results',b.sport,b.gameId),r);graded++}}results=scan('results');
  // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.

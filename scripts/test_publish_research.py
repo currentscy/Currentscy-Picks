@@ -15,6 +15,18 @@ def merged(file,ours,theirs):
  return json.loads(data),why
 
 class PublisherTests(unittest.TestCase):
+ def test_league_editions_freeze_and_grades_reconcile(self):
+  initial={"id":"nba-opening","picks":["a"]}
+  final={"id":"nba-pregame","picks":["b"]}
+  editions,_=merged("matchup-decisions/league-predictions/nba/20261220.json",[{**initial,"picks":["c"]},final],[initial])
+  self.assertEqual(editions,[initial,final])
+  row={"id":"nba-opening|timestamp|1","sport":"nba","gameId":"1","source":"summary","observedAt":"2026-12-20T23:00:00Z"}
+  hit={"key":"old","observedAt":row["observedAt"],"status":"hit","actual":11,"marketSettlement":False}
+  new={**hit,"key":"new"}
+  old={**row,"legs":[hit,{"key":"new","status":"unverified"}]}
+  results,_=merged("matchup-decisions/league-results/nba/20261220.json",[{**row,"legs":[{**hit,"status":"miss"},new]}],[old])
+  self.assertEqual(results[0]["legs"],[hit,new])
+
  def test_never_replace_existing_pregame_prediction(self):
   remote=[{"predictionId":"p1","baselineProbability":.6}]
   job=[{"predictionId":"p1","baselineProbability":.9},{"predictionId":"p2","baselineProbability":.4}]
