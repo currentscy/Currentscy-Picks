@@ -269788,5 +269788,40 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "0767c0ce4ef4b51cfe238932592cb6a250824ee37f93a36fd393b6f41ae06ae0",
+    "capturedAt": "2026-12-21T07:26:04.029425+00:00",
+    "observation": {
+      "eventKey": "nba:401910158",
+      "sport": "nba",
+      "scheduledStart": "2026-12-21T03:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "12",
+          "name": "LA Clippers",
+          "homeAway": "home",
+          "score": "124",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "11",
+          "name": "Indiana Pacers",
+          "homeAway": "away",
+          "score": "132",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261220&limit=300",
+      "observedAt": "2026-12-21T07:25:53.107744+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
