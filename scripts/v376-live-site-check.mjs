@@ -143,12 +143,20 @@ async function run(){
   const history=await readJSON('research-ledger/nfl/kickoff-history.json');
   const {default:K}=await import('../nfl-kickoff.js');
   const games=K.decode(history);
+  const {default:M}=await import('../nfl-kickoff-money.js');
+  const [trends,live]=await Promise.all(['money-trends','money-now'].map(file=>readJSON('research-ledger/nfl/'+file+'.json')));
+  const mapped=M.inputs(trends,games);
+  result.nflMoney={status:live.status,history:mapped.size,current:Object.keys(live.games).length};
+  result.nflMoneyVerified=trends.version===1 && mapped.size===Object.keys(trends.results).length &&
+    live.version===1 && ['inactive','connected','idle','unavailable'].includes(live.status) &&
+    (live.status==='connected'||!Object.keys(live.games).length) &&
+    page.text.includes('src="./nfl-kickoff-money.js?v=') && !/api[_-]?key|handle_pct|dk_event_id/i.test(JSON.stringify([trends,live]));
   const {selected}=K.groups(games,{window:'Monday night',stage:'Regular season'});
   const group=K.stats(selected);
   result.nflKickoffHistory={games:games.length,mondayGames:group.games,decidedSpreads:group.cover.n,
     pregamePicks:K.stats(games).ai.n,through:games.at(-1).date};
   result.nflKickoffVerified=page.text.includes('CurrentscyKickoffUI?.mount(view,game)')&&
-    games.length>=1647&&group.games>=109&&group.cover.n>=107&&history.splits===null;
+    games.length>=1647&&group.games>=109&&group.cover.n>=107&&history.splits===null&&result.nflMoneyVerified;
  }catch(e){result.nflKickoffVerified=false;result.nflKickoffHistory={error:String(e)}}
  try{
   const [atp,wta]=await Promise.all(['atp','wta'].map(t=>readJSON('research-ledger/tennis/history-'+t+'.json')));

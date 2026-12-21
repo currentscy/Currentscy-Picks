@@ -38,6 +38,8 @@ jobs:
           python -m unittest discover -s scripts -p 'test_publish_research.py' 2>&1 | tee test-results/publisher.txt
           python -m unittest discover -s scripts -p 'test_settle_archived_forecasts.py' 2>&1 | tee test-results/settlement.txt
           node scripts/phase5-production-audit.cjs > test-results/production-evidence.json
+      - name: Check NFL money and ticket display in a temporary mobile browser
+        run: node scripts/nfl-kickoff-browser.cjs
       - name: Archive regression results
         if: always()
         uses: actions/upload-artifact@v4

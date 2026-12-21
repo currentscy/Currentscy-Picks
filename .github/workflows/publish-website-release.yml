@@ -17,6 +17,9 @@ on:
       - 'scripts/nfl-kickoff*'
       - 'scripts/nfl_kickoff_history.py'
       - 'scripts/nfl_betting_splits.py'
+      - 'scripts/nfl_propline.py'
+      - 'scripts/test_nfl_propline.py'
+      - 'research-ledger/nfl/money-*.json'
       - 'scripts/test_nfl_kickoff.py'
       - 'scripts/game-capture.test.cjs'
       - 'ai-core/soccer-score-floor.js'
@@ -64,8 +67,9 @@ jobs:
         run: node --test scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/matchup-grade-reconcile.test.cjs
       - name: Check NFL history and pregame isolation
         run: |
-          node --test scripts/nfl-kickoff.test.cjs scripts/market-access.test.cjs
+          node --test scripts/nfl-kickoff*.test.cjs scripts/market-access.test.cjs
           python3 -m unittest discover -s scripts -p 'test_nfl_kickoff.py'
+          python3 -m unittest discover -s scripts -p 'test_nfl_propline.py'
       - uses: actions/configure-pages@v5
       - name: Build existing Pages site
         uses: actions/jekyll-build-pages@v1
@@ -97,6 +101,13 @@ jobs:
           grep -F "function nhlBoardHTML" _site/index.html >/dev/null
           grep -F "function tennisCaptureSlate" _site/index.html >/dev/null
           grep -F "sp.id==='nhl'&&state.sportTab==='Player Picks'?nhlBoardHTML(sp)" _site/index.html >/dev/null
+      - name: Prepare individual pregame percentages in the site copy only
+        if: github.repository == 'currentscy/Currentscy-Picks'
+        timeout-minutes: 1
+        continue-on-error: true
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+        run: python3 scripts/nfl_propline.py --display "$RUNNER_TEMP/release/_site/research-ledger/nfl/money-now.json"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ${{ runner.temp }}/release/_site

@@ -6,6 +6,7 @@ on:
       - 'scripts/pick-audit.cjs'
       - 'scripts/nfl-kickoff-picks.cjs'
       - 'scripts/nfl_kickoff_history.py'
+      - 'scripts/nfl_propline.py'
       - 'scripts/game-capture.cjs'
       - 'scripts/game-capture.test.cjs'
       - 'ai-core/soccer-score-floor.js'
@@ -52,4 +53,11 @@ jobs:
       - name: Update independent NFL history after settlement
         continue-on-error: true
         run: python scripts/nfl_kickoff_history.py --update
+      - name: Update NFL split outcomes independently of predictions
+        if: github.ref == 'refs/heads/main' && github.repository == 'currentscy/Currentscy-Picks'
+        continue-on-error: true
+        timeout-minutes: 4
+        env:
+          PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+        run: python scripts/nfl_propline.py
       - run: python scripts/publish-research-ledger.py
