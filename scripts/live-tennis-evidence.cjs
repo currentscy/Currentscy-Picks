@@ -22,11 +22,25 @@ function discovery(rows,primary,kalshi,now){
  return {schemaVersion:1,observedAt:new Date(now).toISOString(),matches:matches.filter(r=>counts.get(r.id)===1),productionChanged:false}
 }
 function apply(rows,cache,now){const at=Date.parse(cache?.observedAt);if(cache?.schemaVersion!==1||!Number.isFinite(at)||at>now||now-at>6*3600000)return 0;let n=0;for(const r of rows){const x=cache.matches?.[r.id];if(!x||r.completed||r.exceptional||r.stamp<=now||r.stamp!==x.stamp||r.ids?.length!==2||!r.ids.every((id,i)=>id===x.ids?.[i]))continue;if((r.surface&&x.surface&&r.surface!==x.surface)||(r.bestOf&&x.bestOf&&r.bestOf!==x.bestOf))continue;let changed=false;if(!r.surface&&['Hard','Clay','Grass'].includes(x.surface)){r.surface=x.surface;r.surfaceInferred=false;changed=true}if(!r.bestOf&&[3,5].includes(x.bestOf)){r.bestOf=x.bestOf;changed=true}if(changed){r.liveTennisMetadataSource=x.source;n++}}return n}
-async function main(){const now=Date.now(),key=process.env.LIVE_TENNIS_API_KEY,observedAt=new Date(now).toISOString();if(!key){console.log('Live Tennis secret unavailable');process.exitCode=1;return}const u=await request('/usage',key),b=u.body||{},health={schemaVersion:1,observedAt,authStatus:u.status,tier:typeof b.tier==='string'?b.tier:null,remainingDay:Number.isInteger(b.today?.remaining_day)?b.today.remaining_day:null,requests:0,rawResearchRetained:0};if(u.status!==200){write('live-tennis-health.json',health);process.exitCode=1;return}
- if(health.remainingDay!==null&&health.remainingDay<5){health.state='quota-reserve';write('live-tennis-health.json',health);return}
+// Share the hourly research run. One list refresh per cycle at most. Detail calls
+// keep the old six-hour cadence and the provider reserve, even after a restart.
+function planCycle(prior,now){
+ const elapsed=now-Date.parse(prior?.observedAt),lastDetail=prior?.lastDetailAt||prior?.lowerTourRecovery&&prior.observedAt;
+ return {skip:elapsed>=0&&elapsed<40*60000&&prior?.schemaValid===true,
+  detail:!Number.isFinite(Date.parse(lastDetail))||now-Date.parse(lastDetail)>=6*3600000,lastDetail};
+}
+async function main(){const now=Date.now(),previous=read('live-tennis-health.json',{}),cycle=planCycle(previous,now);
+ if(cycle.skip){console.log('Reusing recent Live Tennis collection');return}
+ const key=process.env.LIVE_TENNIS_API_KEY,observedAt=new Date(now).toISOString();if(!key){console.log('Live Tennis secret unavailable');process.exitCode=1;return}const u=await request('/usage',key),b=u.body||{},health={schemaVersion:1,observedAt,history:previous.history||null,lastDetailAt:cycle.lastDetail||null,lowerTourRecovery:previous.lowerTourRecovery||null,authStatus:u.status,tier:typeof b.tier==='string'?b.tier:null,remainingDay:Number.isInteger(b.today?.remaining_day)?b.today.remaining_day:null,requests:0,rawResearchRetained:0};if(u.status!==200){write('live-tennis-health.json',health);process.exitCode=1;return}
+ if(health.remainingDay===null||health.remainingDay<15){health.state='quota-reserve';write('live-tennis-health.json',health);return}
  const list=await request('/matches?status=upcoming&draw=singles&limit=100',key);health.requests++;health.upcomingStatus=list.status;health.schemaValid=Array.isArray(list.body?.data);const rows=normalize(list.body?.data,now);health.upcoming=rows.length;health.tours={};for(const r of rows)health.tours[r.tour]=(health.tours[r.tour]||0)+1;const primary=['atp','wta'].flatMap(t=>read('history-'+t+'.json',{rows:[]}).rows||[]),matches=reconcile(rows,primary,now);health.matched=Object.keys(matches).length;
  if(health.schemaValid){write('live-tennis-metadata.json',{schemaVersion:1,observedAt,matches});const d=discovery(rows,primary,null,now);write('live-tennis-discovery.json',d);health.additionalFixtures=d.matches.length;health.crossVerifiedFixtures=d.matches.filter(x=>x.source==='Live Tennis + Kalshi').length;}
  const Recovery=require('./tennis-lower-tour-recovery.cjs'),tracked=Recovery.track(read('lower-tour-tracked.json',null),rows,now);
+ if(!cycle.detail||!health.schemaValid){
+  if(health.schemaValid)write('lower-tour-tracked.json',tracked);
+  write('live-tennis-health.json',health);console.log(JSON.stringify(health));return
+ }
+ health.lastDetailAt=observedAt;
  const pending=Recovery.plan(tracked,Number.isInteger(health.remainingDay)?health.remainingDay-health.requests:null,now);let detailCalls=0;
  for(const f of pending){const q=await request('/matches/'+encodeURIComponent(f.id),key);health.requests++;detailCalls++;Recovery.accept(tracked,f,q,Date.now());if([401,403,429].includes(q.status))break}
  write('lower-tour-tracked.json',tracked);health.lowerTourRecovery={tracked:Object.keys(tracked.fixtures).length,detailCalls,completed:Object.values(tracked.detail).filter(x=>x.final).length,blockedMonth:tracked.blockedMonth,conflicts:tracked.conflicts.length};
@@ -42,4 +56,4 @@ async function main(){const now=Date.now(),key=process.env.LIVE_TENNIS_API_KEY,o
  write('live-tennis-health.json',health);console.log(JSON.stringify(health));if(!health.schemaValid)process.exitCode=1
 }
 if(require.main===module)main().catch(()=>{console.error('Live Tennis collection failed; sensitive details suppressed');process.exitCode=1});
-module.exports={normalize,reconcile,apply,request,discovery};
+module.exports={planCycle,normalize,reconcile,apply,request,discovery};

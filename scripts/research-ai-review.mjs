@@ -255,6 +255,15 @@ async function run(now=Date.now()){
   .map(x=>[x.gameKey+':'+x.hash,x]));
  const diagnosis=read(PREFIX+'postgame-diagnosis/report.json',{}),session=D.providerSession([],now);
  D.mergeProviderCooldowns(session,diagnosis.recovery?.providerCooldowns,now);D.mergeProviderCooldowns(session,before.providerCooldowns,now);session.budget=pregameBudget(diagnosis,now);
+ // Tennis shares this job's existing provider budget and cooldowns. No AI output is a pick.
+ try{
+  const file=PREFIX+'tennis/ai-reviews.json',prior=read(file,null);
+  const tennis=await require('./tennis-ai-review.cjs').review({forecasts:read(PREFIX+'tennis/forecasts.json',[]),lower:read(PREFIX+'tennis/lower-tour-shadow.json',null),outcomes:read(PREFIX+'tennis/outcomes.json',[]),prior,session,request:fetchJSON});
+  if(!prior||JSON.stringify({...prior,observedAt:null})!==JSON.stringify({...tennis,observedAt:null})||now-Date.parse(prior.observedAt)>=6*3600000){
+   mkdirSync(PREFIX+'tennis',{recursive:true});writeFileSync(file,JSON.stringify(tennis)+'\n');
+  }
+  console.log(JSON.stringify({tennis:tennis.providers,eligible:tennis.eligible,reviews:tennis.rows.length}));
+ }catch{console.log('Tennis advisory review unavailable')}
  const reviewed=[],limit=session.budget;
  let newReviews=0;
  for(const p of pool){
@@ -279,7 +288,7 @@ async function run(now=Date.now()){
   }
  }
  const providerCooldowns=Object.fromEntries(Object.entries(session.cooldowns).filter(([,v])=>v>Date.now()).map(([k,v])=>[k,new Date(v).toISOString()]));
- const unchanged=newReviews===0&&before.version==='V4.0.0'&&before.providerBudget===session.budget&&JSON.stringify(before.providerCooldowns||{})===JSON.stringify(providerCooldowns)&&
+ const unchanged=callCount(session)===0&&newReviews===0&&before.version==='V4.0.0'&&before.providerBudget===session.budget&&JSON.stringify(before.providerCooldowns||{})===JSON.stringify(providerCooldowns)&&
   before.eligibleGames===pool.length&&
   !(before.reviews||[]).some(x=>x.status!=='reviewed'&&Date.parse(x.kickoff)>now);
  if(unchanged){

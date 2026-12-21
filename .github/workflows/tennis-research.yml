@@ -16,6 +16,9 @@ on:
       - 'ai-core/individual-production-learning.js'
       - 'scripts/individual-production-learning.test.cjs'
       - 'scripts/tennis-research.cjs'
+      - 'scripts/live-tennis-evidence.cjs'
+      - 'scripts/tennis-cycle.cjs'
+      - 'scripts/tennis-evaluation.test.cjs'
       - 'scripts/tennis-daily-coverage.cjs'
       - 'scripts/tennis-parity-audit*'
       - 'scripts/tennis-retention*'
@@ -99,7 +102,14 @@ jobs:
         if: steps.scope.outputs.run_tests == 'true'
         run: |
           node --check scripts/tennis-research.cjs
+          node --test scripts/tennis-evaluation.test.cjs scripts/live-tennis-evidence.test.cjs
           node --test scripts/tennis-daily-coverage.test.cjs scripts/tennis-evidence-impact.test.cjs scripts/tennis-provider-integration.test.cjs scripts/tennis-valuebetennis-audit.test.cjs scripts/tennis-fixture-discovery.test.cjs scripts/tennis-recovery-v453.test.cjs ai-core/tennis.test.cjs ai-core/tennis-surface.test.cjs ai-core/tennis-tactical.test.cjs ai-core/tennis-serve-return.test.cjs ai-core/tennis-format.test.cjs ai-core/tennis-format-policy.test.cjs ai-core/paired-model-learning.test.cjs ai-core/tennis-integrated-learning.test.cjs scripts/recovery-regression.test.cjs scripts/tennis-lower-tour-identity.test.cjs scripts/tennis-lower-tour-recovery.test.cjs scripts/cito-evidence.test.cjs ai-core/tennis-sources.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis-factor-learning.test.cjs scripts/individual-production-learning.test.cjs
+      - name: Refresh Live Tennis before evaluating the slate
+        if: steps.scope.outputs.collect == 'true'
+        continue-on-error: true
+        env:
+          LIVE_TENNIS_API_KEY: ${{ secrets.LIVE_TENNIS_API_KEY }}
+        run: node scripts/live-tennis-evidence.cjs
       - name: Collect and settle tennis evidence
         if: steps.scope.outputs.collect == 'true'
         run: node scripts/tennis-research.cjs

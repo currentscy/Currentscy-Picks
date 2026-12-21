@@ -55,7 +55,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify conservative matchup and live indicators
-        run: node --test ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/matchup-grade-reconcile.test.cjs
+        run: node --test scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/matchup-grade-reconcile.test.cjs
       - uses: actions/configure-pages@v5
       - name: Build existing Pages site
         uses: actions/jekyll-build-pages@v1

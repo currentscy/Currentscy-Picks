@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/research-ai-review.mjs'
+      - 'scripts/tennis-ai-review.cjs'
+      - 'scripts/tennis-evaluation.test.cjs'
       - 'scripts/postgame-diagnosis.cjs'
       - 'ai-core/**'
       - 'scripts/ai-shadow-evaluation.mjs'
@@ -47,7 +49,7 @@ jobs:
           python -m unittest discover -s scripts -p 'test_publish_research.py'
           python -m unittest discover -s scripts -p 'test_nfl_season_backfill.py'
           node --check scripts/research-ai-review.mjs
-          node --test scripts/test_research_ai_review.mjs
+          node --test scripts/test_research_ai_review.mjs scripts/tennis-evaluation.test.cjs
           node --check research-ledger-bridge.js
           node --test scripts/test_research_bridge.cjs
           node --test ai-matchup.test.mjs
