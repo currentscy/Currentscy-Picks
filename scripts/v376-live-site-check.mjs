@@ -140,6 +140,17 @@ async function run(){
   return JSON.parse(p.text)
  };
  try{
+  const history=await readJSON('research-ledger/nfl/kickoff-history.json');
+  const {default:K}=await import('../nfl-kickoff.js');
+  const games=K.decode(history);
+  const {selected}=K.groups(games,{window:'Monday night',stage:'Regular season'});
+  const group=K.stats(selected);
+  result.nflKickoffHistory={games:games.length,mondayGames:group.games,decidedSpreads:group.cover.n,
+    pregamePicks:K.stats(games).ai.n,through:games.at(-1).date};
+  result.nflKickoffVerified=page.text.includes('CurrentscyKickoffUI?.mount(view,game)')&&
+    games.length>=1647&&group.games>=109&&group.cover.n>=107&&history.splits===null;
+ }catch(e){result.nflKickoffVerified=false;result.nflKickoffHistory={error:String(e)}}
+ try{
   const [atp,wta]=await Promise.all(['atp','wta'].map(t=>readJSON('research-ledger/tennis/history-'+t+'.json')));
   const counts=[atp,wta].map(x=>x.rows.filter(r=>r.completed===true&&!r.exceptional&&r.stamp<now&&[0,1].includes(r.winner)&&r.ids?.length===2).length);
   coverage.tennis={status:counts.every(n=>n>0)?'pass':'fail',atp:counts[0],wta:counts[1],observedAt:[atp.observedAt,wta.observedAt]};
@@ -159,7 +170,16 @@ async function run(){
   const pages=await Promise.all(Array.from({length:15},(_,i)=>get('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+code(now+i*86400000)+'&limit=500')));
   if(!pages.some(p=>p.status===200))throw Error('Bundesliga daily schedule unavailable');
   const events=pages.filter(p=>p.status===200).flatMap(p=>JSON.parse(p.text).events||[]);
-  const upcoming=events.filter(e=>e.status?.type?.completed!==true&&Date.parse(e.date)>now&&e.competitions?.[0]?.competitors?.length===2);
+  const scheduled=e=>e.status?.type?.completed!==true&&Date.parse(e.date)>now&&e.competitions?.[0]?.competitors?.length===2&&
+    !/postpon|cancel|suspend|abandon/i.test(String(e.status?.type?.name||''));
+  let upcoming=events.filter(scheduled);
+  // Keep the real Bundesliga check during the winter break. One bounded range
+  // request covers the next month without adding daily calls to the app.
+  if(!upcoming.length){
+   const dates=code(now+15*86400000)+'-'+code(now+45*86400000);
+   const extended=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+dates+'&limit=500');
+   upcoming=extended.events.filter(scheduled).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  }
   const target=upcoming.find(e=>e.competitions[0].competitors.some(c=>String(c.team?.id)==='133')&&e.competitions[0].competitors.some(c=>String(c.team?.id)==='124'))||upcoming[0];
   if(!target)throw Error('No upcoming Bundesliga fixture for live match test');
   const fixture={id:target.id,date:target.date,competitors:target.competitions[0].competitors};
@@ -239,7 +259,7 @@ async function run(){
  result.ncaaPhase10Verified=!!asset&&page.text.includes(asset)&&js?.status===200&&result.ncaaPhase10.scriptMatches&&feedback.provenanceVersion==='ncaa-phase9-v1'&&result.ncaaPhase10.ledgerFresh&&result.ncaaPhase10.forecastIntegrity;
  }catch(e){result.ncaaPhase10Verified=false;result.ncaaPhase10={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
- if(!result.ncaaPhase10Verified||!result.historicalPlayerResearchPublished||!result.fixtureRecoveryVerified||!result.dataReliabilityVerified||!result.recentMatchupVerified||!result.workloadStandardVerified||!result.parlayAuditVerified||!result.modelAccuracyVerified||!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.nflKickoffVerified||!result.ncaaPhase10Verified||!result.historicalPlayerResearchPublished||!result.fixtureRecoveryVerified||!result.dataReliabilityVerified||!result.recentMatchupVerified||!result.workloadStandardVerified||!result.parlayAuditVerified||!result.modelAccuracyVerified||!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
