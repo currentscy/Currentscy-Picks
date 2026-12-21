@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-20T21:55:11.897054+00:00",
+  "generatedAt": "2026-12-21T05:20:23.302903+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,29 +13,27 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Notes |\n|------|-------------|-------|\n| **Counts of forecasts vs outcomes** |"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 468,
-    "savedFinalOutcomes": 422,
+    "savedFinalOutcomes": 438,
     "evaluationSummary": {
-      "gamesAvailable": 2328,
+      "gamesAvailable": 2329,
       "validPregamePredictions": 468,
-      "scoredBaselinePredictions": 422,
+      "scoredBaselinePredictions": 438,
       "scoredCandidatePredictions": 0,
       "pairedSample": 0,
-      "unscoredPredictions": 46,
+      "unscoredPredictions": 30,
       "rejectedRecords": 0
     },
     "learningBySport": {
       "nba": {
-        "n": 189,
+        "n": 198,
         "promotionEligible": false
       },
       "nfl": {
@@ -43,7 +41,7 @@
         "promotionEligible": false
       },
       "nhl": {
-        "n": 219,
+        "n": 226,
         "promotionEligible": false
       }
     },
