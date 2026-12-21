@@ -1,24 +1,94 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-20T22:28:23.548Z",
+  "generatedAt": "2026-12-21T02:12:02.332Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 3,
-    "Groq": 1
+    "Gemini": 1
   },
-  "providerCooldowns": {},
-  "eligibleGames": 17,
-  "successfulAIReviews": 102,
+  "providerCooldowns": {
+    "Groq": "2026-12-21T02:32:42.162Z",
+    "Gemini": "2026-12-21T02:17:02.331Z"
+  },
+  "eligibleGames": 15,
+  "successfulAIReviews": 99,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
+    {
+      "gameKey": "nba:401910158",
+      "gameId": "401910158",
+      "kickoff": "2026-12-21T03:00:00.000Z",
+      "sport": "nba",
+      "hash": "aec6fcfd565109c0a17b",
+      "reviewedAt": "2026-12-21T02:12:02.332Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910158",
+        "gameKey": "nba:401910158",
+        "kickoff": "2026-12-21T03:00:00.000Z",
+        "away": {
+          "id": "11",
+          "name": "Indiana Pacers"
+        },
+        "home": {
+          "id": "12",
+          "name": "LA Clippers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-18T00:00Z",
+          "homeLatest": "2026-12-19T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 119,
+          "homeScored": 105.5,
+          "awayAllowed": 109,
+          "homeAllowed": 111.5
+        },
+        "projection": {
+          "awayScore": 115,
+          "homeScore": 107,
+          "defensive": {
+            "away": 113,
+            "home": 107
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-18T14:19:45.930Z",
+          "homeWinBaseline": 0.44975503325713895,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261220&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261220&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
     {
       "gameKey": "nba:401910152",
       "gameId": "401910152",
@@ -9131,83 +9201,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261217&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892946",
-      "gameId": "401892946",
-      "kickoff": "2026-12-18T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "b72a501f4c6d09cb7b3b",
-      "reviewedAt": "2026-12-16T08:15:53.452Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Boston Bruins or St. Louis Blues conditional advantage based on model projection",
-        "what": "The numerical baseline projects Boston to score 4 goals and allow 4, while St. Louis is projected to score 3 and allow 3. Defensive sensitivity points to Boston at 4 and St. Louis at 3.",
-        "where": "Boston averages 3.625 goals scored and 4 allowed per game, facing St. Louis who averages 2.875 goals scored and 3.625 allowed per game.",
-        "when": "Game kickoff is 2026-12-18T00:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Boston's home scoring rate of 3.625 goals per game meets a St. Louis defense allowing 3.625 goals per game, while St. Louis averages 2.875 goals scored against a Boston defense allowing 4 goals per game.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending, special teams, and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892946",
-        "gameKey": "nhl:401892946",
-        "kickoff": "2026-12-18T00:00:00.000Z",
-        "away": {
-          "id": "19",
-          "name": "St. Louis Blues"
-        },
-        "home": {
-          "id": "1",
-          "name": "Boston Bruins"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-16T01:00Z",
-          "homeLatest": "2026-12-16T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.875,
-          "homeScored": 3.625,
-          "awayAllowed": 3.625,
-          "homeAllowed": 4
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 4,
-          "defensive": {
-            "away": 3,
-            "home": 4
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-14T02:30:24.338178+00:00",
-          "homeWinBaseline": 0.49682202133585107,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261217&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261217&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
