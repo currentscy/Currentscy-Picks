@@ -178,9 +178,12 @@ async function main(){
  const snapshot={schemaVersion:1,observedAt:new Date(now).toISOString(),day:date(0),candidateCount:pool.length,unlisted:unlisted.map(c=>c.id),providerCatalogStatus,providerLeagueCount,kalshiCatalogStatus:catalog.status,kalshiCatalogObservedAt:catalog.observedAt,seriesCount:catalog.seriesCount,competitions:competitions.sort((a,b)=>a.id.localeCompare(b.id)),failed,unmapped,noSeries:[],today};
  if(!R.validSnapshot(snapshot,Date.now()))throw Error('Invalid snapshot');
  fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(snapshot)+'\n');
+ const capture=require('./game-capture.cjs'),days=[start,start+86400000];
+ for(const c of competitions)capture.save('soccer:'+c.id,c.games.filter(e=>days.includes(W.pacificDate(Date.parse(e.date)))).map(e=>e.game),now,{day:date(0),partial:!!c.failedDates?.length});
+ for(const c of failed)capture.save('soccer:'+c.id,[],now,{day:date(0),partial:true});
  try{await collectDuty(now)}catch(e){console.warn('International workload snapshot unavailable: '+e.message)}
  // Keep existing nine daily publishers while adding only verified leagues with fixtures today.
- const scopes=['nfl','nba','ncaab','nhl','mlb','ufc',...[...new Set([...R.legacy,...today])].map(x=>'soccer:'+x)];
+ const scopes=['nfl','nba','ncaab','nhl','mlb','ufc',...[...new Set([...R.legacy,...today,...competitions.filter(c=>c.games.some(e=>W.pacificDate(Date.parse(e.date))===start+86400000)).map(c=>c.id)])].map(x=>'soccer:'+x)];
  if(process.env.GITHUB_OUTPUT)fs.appendFileSync(process.env.GITHUB_OUTPUT,'scopes='+JSON.stringify(scopes)+'\n');
  console.log(JSON.stringify({candidates:snapshot.candidateCount,verified:competitions.length,failed:failed.length,unmapped:unmapped.length,today:today.length}));
 }

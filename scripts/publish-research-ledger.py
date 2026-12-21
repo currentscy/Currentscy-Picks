@@ -289,6 +289,19 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
   if relative in COMPACT_ARCHIVES:
    return (json.dumps(merged,separators=(",",":"),ensure_ascii=False)+"\n").encode(),"merged-immutable"
   return (json.dumps(merged,indent=2,ensure_ascii=False)+"\n").encode(),"merged-immutable"
+ # Fixture observations are independent of forecasts: retain all identities and earliest sighting.
+ if relative.startswith('game-capture/') and relative!='game-capture/coverage.json' and isinstance(ours,dict) and isinstance(theirs,dict) and isinstance(ours.get('fixtures'),list) and isinstance(theirs.get('fixtures'),list) and ours.get('scope')==theirs.get('scope') and ours.get('day')==theirs.get('day'):
+  rows={x['id']:x for x in theirs['fixtures'] if isinstance(x,dict) and x.get('id')}
+  for item in ours['fixtures']:
+   if not isinstance(item,dict) or not item.get('id'):continue
+   old=rows.get(item['id'])
+   if not old:rows[item['id']]=item;continue
+   newer,older=(item,old) if latest_time(item) and (not latest_time(old) or latest_time(item)>=latest_time(old)) else (old,item)
+   best=older if older.get('state')=='final-observed' and newer.get('state') not in ('final-observed','exceptional') else newer
+   first=min((x for x in (old.get('firstObserved'),item.get('firstObserved')) if x),default=None)
+   rows[item['id']]={**best,'firstObserved':first,'reason':newer.get('reason') or older.get('reason')}
+  base=ours if latest_time(ours) and (not latest_time(theirs) or latest_time(ours)>=latest_time(theirs)) else theirs
+  return (json.dumps({**base,'fixtures':sorted(rows.values(),key=lambda x:(x.get('kickoff',''),x['id']))},separators=(',',':'),ensure_ascii=False)+'\n').encode(),'merged-fixture-observations'
  # Never remove snapshot objects already published under their content hash.
  if relative.startswith("stage5/snapshots/"):return remote,"existing-immutable-snapshot"
  # Keep the first published daily tennis ranking for the Pacific date.

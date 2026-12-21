@@ -240,3 +240,13 @@ class NHLPlayerArchiveReconciliation(unittest.TestCase):
   job={**old,"legs":[{**a,"actual":0,"status":"miss"},b]}
   self.assertEqual(merged("daily-player-picks/nhl/results/20261215.json",job,old)[0]["legs"],[a,b])
   self.assertEqual(merged("daily-player-picks/nhl/results/20261215.json",{**job,"capturedAt":"different"},old)[0],old)
+
+class GameCapture533Tests(unittest.TestCase):
+ def test_merge_distinct_fixtures_and_preserve_observed_final(self):
+  old={"id":"a","kickoff":"2026-12-21T00:00:00Z","firstObserved":"2026-12-20T12:00:00Z","observedAt":"2026-12-21T03:00:00Z","state":"final-observed","reason":"pregame-record-created","scores":{"home":2,"away":1}}
+  incoming={**old,"firstObserved":"2026-12-20T14:00:00Z","observedAt":"2026-12-21T04:00:00Z","state":"awaiting-final","scores":None,"reason":None}
+  base={"schemaVersion":1,"scope":"nhl","day":"20261220"}
+  result,why=merged("game-capture/nhl/20261220.json",{**base,"observedAt":incoming['observedAt'],"fixtures":[incoming,{**incoming,"id":"b"}]},{**base,"observedAt":old['observedAt'],"fixtures":[old]})
+  self.assertEqual(why,"merged-fixture-observations")
+  self.assertEqual(result['fixtures'][0],old)
+  self.assertEqual(len(result['fixtures']),2)

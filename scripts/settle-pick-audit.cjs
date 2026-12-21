@@ -4,7 +4,7 @@
 const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),L=require('./postgame-learning.cjs');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/',DAY=86400000;
 const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
-const F=require('./ncaa-qb-feedback.cjs');
+const F=require('./ncaa-qb-feedback.cjs'),capture=require('./game-capture.cjs');
 const stamp=Date.parse,finite=Number.isFinite,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
 function sourcePath(p){const canonical=adapters[p.scope]||(/^soccer:[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(p.scope)?'soccer/'+p.scope.split(':')[1]:/^tennis:(atp|wta)$/.test(p.scope)?'tennis/'+p.scope.split(':')[1]:null);if(p.scope==='soccer:all')return /^soccer\/[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(p.sourcePath||'')&&p.sourcePath!=='soccer/all'?p.sourcePath:null;if(p.scope==='tennis')return /^tennis\/(atp|wta)$/.test(p.sourcePath||'')?p.sourcePath:null;return canonical&&(!p.sourcePath||p.sourcePath===canonical)?canonical:null}
 function readAll(dir){if(!fs.existsSync(dir))return [];return fs.readdirSync(dir,{withFileTypes:true}).flatMap(d=>d.isDirectory()?readAll(path.join(dir,d.name)):d.name.endsWith('.json')?A.read(path.join(dir,d.name),[]):[])}
@@ -135,13 +135,18 @@ function report(predictions,results,now=Date.now()){
 }
 async function json(url){const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
 async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
- const predictions=readAll(path.join(A.root,'predictions')),results=readAll(path.join(A.root,'results')),settled=new Set(results.map(r=>r.id)),now=Date.now(),pending=predictions.filter(p=>(!ncaaOnly||p.scope==='ncaa')&&!settled.has(p.id)&&finite(stamp(p.kickoff))&&stamp(p.kickoff)<now&&stamp(p.capturedAt)<stamp(p.kickoff)),groups=new Map();
+ // Recover only original, time-verified published board entries; never recreate a forecast after kickoff.
+ const existing=readAll(path.join(A.root,'predictions')),known=new Set(existing.map(p=>p.id)),restored=[...new Map(capture.recoverFrozenBoards().filter(p=>(!ncaaOnly||p.scope==='ncaa')&&!known.has(p.id)).map(p=>[p.id,p])).values()];
+ for(const scope of new Set(restored.map(p=>p.scope)))A.append(scope,restored.filter(p=>p.scope===scope));
+ const predictions=[...existing,...restored],results=readAll(path.join(A.root,'results')),settled=new Set(results.map(r=>r.id)),now=Date.now(),pending=predictions.filter(p=>(!ncaaOnly||p.scope==='ncaa')&&!settled.has(p.id)&&finite(stamp(p.kickoff))&&stamp(p.kickoff)<now&&stamp(p.capturedAt)<stamp(p.kickoff)),groups=new Map();
  for(const p of pending){const sport=sourcePath(p);if(!sport)continue;const day=A.dateKey(p.kickoff),key=sport+'|'+day;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(p)}
- let count=0;const attemptsFile=path.join(A.root,'settlement-attempts.json'),attempts=A.read(attemptsFile,{}).groups||{},ordered=[...groups].sort(([a],[b])=>(stamp(attempts[a]?.at)||0)-(stamp(attempts[b]?.at)||0)||a.localeCompare(b));
- for(const [key,picks] of ordered.slice(0,48)){const [sport,day]=key.split('|'),utc=Date.UTC(+day.slice(0,4),+day.slice(4,6)-1,+day.slice(6,8)),dates=[day,code(utc+DAY)],boards=[];
+ let count=0;const attemptsFile=path.join(A.root,'settlement-attempts.json'),attempts=A.read(attemptsFile,{}).groups||{},ordered=capture.selectGroups(groups,attempts,now,ncaaOnly?[]:capture.coverageGroups(now));
+ for(const [key,picks] of ordered){const [sport,day]=key.split('|'),utc=Date.UTC(+day.slice(0,4),+day.slice(4,6)-1,+day.slice(6,8)),dates=[day,code(utc+DAY)],boards=[];
   for(const d of dates){const url=BASE+sport+'/scoreboard?dates='+d+'&limit=500'+(sport==='football/college-football'?'&groups=80':sport==='basketball/mens-college-basketball'?'&groups=50':'');try{boards.push({data:await json(url),url})}catch(_){}}
   if(sport.startsWith('mma/')||sport.startsWith('tennis/')){const url=BASE+sport+'/scoreboard?dates='+dates.join('-')+'&limit=500';try{boards.push({data:await json(url),url})}catch(_){}}
-  attempts[key]={at:new Date(now).toISOString(),requested:picks.length,successfulBoards:boards.length};const summaries=new Map(),byFile=new Map();
+  const observed=capture.scoreboardGames(sport,boards,day),scope=capture.scopeFor(sport);
+  if(scope)capture.save(scope,observed,now,{day,partial:boards.length<(sport.startsWith('mma/')||sport.startsWith('tennis/')?3:2)||boards.some(b=>!Array.isArray(b.data?.events)||b.data.events.length>=500)});
+  attempts[key]={at:new Date(now).toISOString(),requested:picks.length,successfulBoards:boards.length,fixturesObserved:observed.length};const summaries=new Map(),byFile=new Map();
   for(const p of picks){const result=finalFrom(p,boards,now);if(!result)continue;
    let summary=null;if(reviewMetrics[p.scope.split(':')[0]]&&result.status!=='void' ){
     if(!summaries.has(p.eventId)){const url=BASE+sport+'/summary?event='+encodeURIComponent(p.eventId);try{summaries.set(p.eventId,await json(url))}catch(_){summaries.set(p.eventId,null)}}summary=summaries.get(p.eventId);
@@ -152,9 +157,10 @@ async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
   for(const [file,rows] of byFile)A.write(file,rows);
  }
  if(ncaaOnly){console.log(JSON.stringify({scope:'ncaa',newSettlements:count}));return;}
+ capture.writeCoverage(predictions,results,now);
  A.write(attemptsFile,{generatedAt:new Date(now).toISOString(),groups:attempts});A.write(path.join(A.root,'report.json'),report(predictions,results,now));
  // V4.2.28: dedicated postgame diagnosis workflow consumes immutable results.
- A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count}));
+ A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count,restoredPregameRecords:restored.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={finalFrom,makeReview,report,dailyAudit,target,soccerRegulationProof};

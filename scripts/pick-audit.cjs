@@ -39,6 +39,7 @@ function teamBoard(scope,b,forecasts={},games=[],forecastCapturedAt=null){
  // A newly generated NFL weekly board and its game forecasts share the actual observation time.
  const current=Date.now(),actualCapture=scope==='nfl'&&finite(forecastCapturedAt)&&forecastCapturedAt<=current?forecastCapturedAt:current;const all=games.map(g=>makeRecord(scope,g,forecasts[g.id],actualCapture,'matchup'));
  append(scope,[...top,...all,...(scope==='nfl'?nflTacticalCaptures(forecasts,games,actualCapture):[])]);
+ const saved=new Set(all.filter(Boolean).map(r=>r.gameId));require('./game-capture.cjs').save(scope,games,actualCapture,{reason:g=>stamp(g.date)>actualCapture?(saved.has(String(g.id))?'pregame-record-created':'forecast-unavailable-or-ineligible'):null});
  if(scope==='nfl'){
   const C=require('./score-validation-capture.cjs'),groups=new Map();let candidates=0,uncaptured=0,newCaptures=0;
   for(const p of all.filter(Boolean)){const day=dateKey(p.kickoff),file=path.join(root,'..','live-intelligence','score-captures',day+'.json');if(!groups.has(day))groups.set(day,{file,rows:read(file,[]),originals:new Map(read(path.join(root,'predictions','nfl',day+'.json'),[]).map(r=>[r.id,r]))});const group=groups.get(day),captures=C.capture(group.originals.get(p.id),p,actualCapture);if(!captures.length)uncaptured++;for(const x of captures){candidates++;if(!group.rows.some(r=>r.id===x.id)){group.rows.push(x);newCaptures++}}}

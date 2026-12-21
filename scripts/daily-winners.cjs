@@ -1,6 +1,6 @@
 /* Daily Top Winners: run the existing browser model before kickoff, on GitHub Actions. */
 const fs=require('node:fs'),path=require('node:path'),audit=require('./pick-audit.cjs');
-const upset=require('./upset-picks.cjs');
+const upset=require('./upset-picks.cjs'),capture=require('./game-capture.cjs');
 const ProductionForecast=require('../ai-core/production-forecast.js');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../period-score.js');
@@ -60,7 +60,7 @@ function buildBoard(games,forecasts,now,report=null,limit=5){
 // Discovery already validated the competition and fetched each day in
 // its window. Reuse that short-lived receipt instead of asking the provider
 // for the same schedule in every daily matrix job.
-function registeredSchedule(snapshot,league,now){
+function registeredSchedule(snapshot,league,now,includeTomorrow=false){
  const R=require('../soccer-competition-registry.js');
  if(!R.validSnapshot(snapshot,now)||snapshot.day!==api.pacificDay(now)||now-Date.parse(snapshot.observedAt)>=30*60000)return null;
  const matches=snapshot.competitions.filter(c=>c.id===league);
@@ -70,7 +70,7 @@ function registeredSchedule(snapshot,league,now){
     !(c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=R.visibilityDays(league)))return null;
  const seen=new Set(),games=[];
  for(const e of c.games){
-  if(api.pacificDay(e.date)!==snapshot.day)continue;
+  if(api.pacificDay(e.date)!==snapshot.day&&!(includeTomorrow&&api.pacificDay(e.date)===api.pacificDay(now+86400000)))continue;
   const game=e.game;
   if(!/^\d+$/.test(game.id)||seen.has(String(game.id))||!window.CurrentscySoccerEvidence.sides(game))return null;
   if(Date.parse(game.date)>now&&(game.statusState!=='pre'||game.completed!==false))return null;
@@ -84,12 +84,16 @@ async function main(){
  const start=Date.now(),day=api.pacificDay(start),file=path.join(root,'research-ledger/daily',scope.replace(':','-'),day+'.json');
  let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
  // Existing board remains immutable; continue collecting newly eligible matchup forecasts.
- const verified=sport==='soccer'?registeredSchedule(read('research-ledger/soccer-registry/latest.json',null),soccerLeague,start):null;
+ const verified=sport==='soccer'?registeredSchedule(read('research-ledger/soccer-registry/latest.json',null),soccerLeague,start,true):null;
  const result=verified||await api.fetchSchedule(sport,sport==='soccer'),next=new Date(weekly.pacificDate(start)+86400000).toISOString().slice(0,10).replace(/-/g,'');
  if(sport==='ufc'&&result.cards?.length){const dest=path.join(root,'research-ledger/ufc/schedule.json');fs.writeFileSync(dest,JSON.stringify(result)+'\n');console.log(JSON.stringify({ufcCards:result.cards.length,bouts:result.games.length,partialRequests:result.failedDays.length}));}
- if(result.failedDays.some(d=>sport==='ufc'?!result.cards?.length:d===day||d===next))throw Error('Incomplete daily schedule '+scope);
+ const partial=result.failedDays.some(d=>sport==='ufc'?!result.cards?.length:d===day||d===next);
  const games=result.games.filter(g=>api.pacificDay(g.date)===day);
- const future=games.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend/i.test(g.status||''));
+ const observed=result.games.filter(g=>[day,next].includes(api.pacificDay(g.date)));
+ capture.save(scope,observed,Date.now(),{partial,day});
+ // Capture tomorrow before midnight where the existing schedule already supplies it.
+ // Partial coverage may yield valid individual forecasts; it must not publish a definitive board.
+ const future=observed.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&!/cancel|postpon|abandon|suspend/i.test(g.status||''));
  if(sport==='soccer'&&future.length){try{window.CURRENTSCY_SOCCER_EVIDENCE=await require('./soccer-evidence.cjs').collect(soccerLeague,future)}catch(e){console.warn('Soccer evidence collection failed',e.message)}}
  // Capture basketball evidence before any headless forecast or board selection; frozen boards stay immutable.
  const preselection=['nba','ncaab'].includes(scope)?require('./basketball-preselection.cjs').capture(scope,future):{};
@@ -101,10 +105,12 @@ async function main(){
  if(['nba','ncaab'].includes(scope))for(const g of future){const p=predictionCache[sport]?.[g.id],ref=require('./basketball-preselection.cjs').link(scope,g,preselection[String(g.id)],Date.now());if(p&&ref)predictionCache[sport][g.id]={...p,basketballPreselection:ref,...(p.productionBoardBaseline?{productionBoardBaseline:{...p.productionBoardBaseline,basketballPreselection:ref}}:{})};}
  const now=Date.now();if(api.pacificDay(now)!==day)throw Error('Pacific date changed during forecast collection');
  const boardForecasts=ProductionForecast.forBoard(sport,predictionCache[sport]);
+ capture.save(scope,observed,now,{partial,day,reason:g=>future.includes(g)?(audit.makeRecord(scope,g,predictionCache[sport]?.[g.id],now)?'pregame-record-created':'forecast-unavailable-or-ineligible'):null});
+ if(partial){audit.teamBoard(scope,{day,observedAt:new Date(now).toISOString(),entries:[]},predictionCache[sport]||{},future);console.warn('Partial schedule; qualified matchup records retained, board unchanged:',scope);return;}
  const pinned=prior?.day===day&&prior.entries?.length,report=read('research-ledger/pick-audit/report.json',null),board=pinned?prior:buildBoard(games,boardForecasts,now,report);
  if(!pinned&&board.entries.length){const pool=buildBoard(games,boardForecasts,now,report,Infinity);board.entries=require('./capture-selection.cjs').choose(scope,'top',day,pool.entries,board.entries,now)}
- await upset.publish(scope,day,future,boardForecasts,window.CURRENTSCY_SOCCER_EVIDENCE,predictionCache[sport]||{}).catch(e=>console.warn('Upset publication:',e.message));
- if(!board.entries.length&&future.length&&sport!=='soccer'&&sport!=='ufc')throw Error('No supported pregame predictions yet for '+scope);
+ await upset.publish(scope,day,future.filter(g=>api.pacificDay(g.date)===day),boardForecasts,window.CURRENTSCY_SOCCER_EVIDENCE,predictionCache[sport]||{}).catch(e=>console.warn('Upset publication:',e.message));
+ if(!board.entries.length&&future.length&&sport!=='soccer'&&sport!=='ufc'){audit.teamBoard(scope,{day,observedAt:new Date(now).toISOString(),entries:[]},predictionCache[sport]||{},future);console.warn('No qualified board; preserved individual forecasts and observed fixtures:',scope);return;}
  // A cup with little regulation history must not discard verified quotes or
  // suppress other competitions. An empty board remains eligible for retry.
  if(sport==='soccer'&&!pinned&&future.length){
@@ -140,7 +146,13 @@ function saveNFLSchedule(result,now){
  fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,source:'ESPN complete NFL scoreboard',observedAt:new Date(now).toISOString(),requestedDays:23,windowStart:code(start),windowEnd:code(start+22*86400000),games})+'\n');
 }
 async function nflWeekly(){
- const requestedAt=Date.now(),result=await api.fetchSchedule('nfl'),now=Date.now();if(result.failedDays.length)throw Error('Incomplete NFL schedule; weekly board unchanged');
+ const requestedAt=Date.now(),result=await api.fetchSchedule('nfl'),now=Date.now();
+ capture.save('nfl',result.games,now,{partial:!!result.failedDays.length,day:api.pacificDay(now)});
+ if(result.failedDays.length){
+  const future=result.games.filter(g=>Date.parse(g.date)>Date.now()&&!isCompletedGame(g)&&api.pacificDay(g.date)<=api.pacificDay(now+86400000));
+  if(future.length){await api.buildForecasts('nfl',future);audit.teamBoard('nfl',{observedAt:new Date().toISOString(),entries:[]},predictionCache.nfl||{},future);}
+  console.warn('Incomplete NFL schedule; weekly board unchanged');return;
+ }
  if(weekly.mondayKey(requestedAt)===weekly.mondayKey(now))saveNFLSchedule(result,now);
  const cohort=weekly.cohort(result.games,now);if(!cohort.weekKey||cohort.allFinal||!cohort.slate.length)return;
  const file=path.join(root,'research-ledger/weekly/nfl',cohort.weekKey+'.json');let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}

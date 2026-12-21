@@ -90,3 +90,4 @@ jobs:
       - run: node scripts/settle-pick-audit.cjs --ncaa-only
       - run: node scripts/ncaa-daily.cjs
       - run: python scripts/publish-research-ledger.py
+        if: ${{ always() && !cancelled() }}

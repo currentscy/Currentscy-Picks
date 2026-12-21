@@ -1,11 +1,19 @@
 name: Publish website release from main
 on:
   workflow_dispatch:
+  # GitHub Actions ledger commits do not themselves trigger this source-path release.
+  # Refresh the sports-only artifact after a successful main settlement cycle.
+  workflow_run:
+    workflows: ["Prediction record and outcome learning"]
+    types: [completed]
+    branches: [main]
   push:
     branches: [main]
     paths:
       - '.github/workflows/publish-website-release.yml'
       - 'index.html'
+      - 'scripts/game-capture.test.cjs'
+      - 'scripts/game-capture.cjs'
       - 'dynamic-parlay.js'
       - 'matchup-parlays.js'
       - 'matchup-board.js'
@@ -31,7 +39,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
@@ -39,11 +47,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - name: Verify conservative matchup and live indicators
-        run: node --test scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/matchup-grade-reconcile.test.cjs
+        run: node --test scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/matchup-grade-reconcile.test.cjs
       - uses: actions/configure-pages@v5
       - name: Build existing Pages site
         uses: actions/jekyll-build-pages@v1

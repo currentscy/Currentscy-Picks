@@ -8,6 +8,9 @@ on:
       - 'scripts/v376-live-site-check.mjs'
       - 'scripts/recovery-regression.test.cjs'
       - 'scripts/daily-winners.cjs'
+      - 'scripts/game-capture.cjs'
+      - 'scripts/game-capture.test.cjs'
+      - 'scripts/publish-research-ledger.py'
       - 'scripts/basketball-preselection.cjs'
       - 'scripts/basketball-preselection.test.cjs'
       - 'weekly-picks.js'
@@ -91,7 +94,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --test worker/football-v47-evidence.test.mjs
-      - run: node --test scripts/basketball-preselection.test.cjs
+      - run: node --test scripts/game-capture.test.cjs scripts/basketball-preselection.test.cjs
       - run: node --test scripts/global-soccer-picks.test.cjs scripts/upset-picks.test.cjs scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs scripts/pick-audit.test.cjs scripts/nfl-production-learning.test.cjs scripts/soccer-production-learning.test.cjs scripts/individual-production-learning.test.cjs
       - run: node --test scripts/score-research-v453.test.cjs scripts/nfl-hybrid-feedback.test.cjs ai-core/soccer-context.test.cjs ai-core/soccer-accuracy-recovery.test.cjs ai-core/soccer-tactical-interactions.test.cjs ai-core/soccer-hybrid.test.cjs ai-core/soccer-draw-risk.test.cjs ai-core/paired-model-learning.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
@@ -166,6 +169,7 @@ jobs:
           python-version: '3.12'
       - run: node scripts/daily-winners.cjs "${{ matrix.scope }}"
       - run: python scripts/publish-research-ledger.py
+        if: ${{ always() && !cancelled() }}
 
   daily:
     needs: [validate, discover-soccer]
@@ -195,6 +199,7 @@ jobs:
         env:
           NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
       - run: python scripts/publish-research-ledger.py
+        if: ${{ always() && !cancelled() }}
 
   global-soccer:
     needs: [validate, daily]
@@ -218,3 +223,4 @@ jobs:
       - name: Publish soccer recovery audit and prospective validation
         run: node scripts/publish-production-learning.cjs --scope soccer
       - run: python scripts/publish-research-ledger.py
+        if: ${{ always() && !cancelled() }}
