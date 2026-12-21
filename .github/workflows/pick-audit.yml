@@ -4,6 +4,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/pick-audit.cjs'
+      - 'scripts/nfl-kickoff-picks.cjs'
+      - 'scripts/nfl_kickoff_history.py'
       - 'scripts/game-capture.cjs'
       - 'scripts/game-capture.test.cjs'
       - 'ai-core/soccer-score-floor.js'
@@ -47,4 +49,7 @@ jobs:
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
       - name: Update compact cross-sport evidence report (no additional provider requests)
         run: node scripts/phase5-production-audit.cjs --write
+      - name: Update independent NFL history after settlement
+        continue-on-error: true
+        run: python scripts/nfl_kickoff_history.py --update
       - run: python scripts/publish-research-ledger.py

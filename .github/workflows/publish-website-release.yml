@@ -12,6 +12,12 @@ on:
     paths:
       - '.github/workflows/publish-website-release.yml'
       - 'index.html'
+      - 'nfl-kickoff*'
+      - 'research-ledger/nfl/kickoff-history.json'
+      - 'scripts/nfl-kickoff*'
+      - 'scripts/nfl_kickoff_history.py'
+      - 'scripts/nfl_betting_splits.py'
+      - 'scripts/test_nfl_kickoff.py'
       - 'scripts/game-capture.test.cjs'
       - 'ai-core/soccer-score-floor.js'
       - 'ai-core/soccer-score-floor.test.cjs'
@@ -56,6 +62,10 @@ jobs:
           node-version: '22'
       - name: Verify conservative matchup and live indicators
         run: node --test scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/matchup-grade-reconcile.test.cjs
+      - name: Check NFL history and pregame isolation
+        run: |
+          node --test scripts/nfl-kickoff.test.cjs scripts/market-access.test.cjs
+          python3 -m unittest discover -s scripts -p 'test_nfl_kickoff.py'
       - uses: actions/configure-pages@v5
       - name: Build existing Pages site
         uses: actions/jekyll-build-pages@v1
@@ -69,6 +79,9 @@ jobs:
           mkdir -p "$RUNNER_TEMP/release"
           cp -R _site "$RUNNER_TEMP/release/"
           node scripts/pages-sports-only.cjs "$RUNNER_TEMP/release/_site"
+      - name: Verify the filtered NFL history in the Pages copy
+        run: |
+          node -e "const rows=require('./nfl-kickoff.js').decode(require(process.argv[1])); console.log('NFL games checked', rows.length)" "$RUNNER_TEMP/release/_site/research-ledger/nfl/kickoff-history.json"
       - name: Confirm NHL and tennis corrections are included
         run: |
           test -f _site/game-card.js

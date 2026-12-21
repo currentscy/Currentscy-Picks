@@ -1,0 +1,40 @@
+.nfl-kickoff {
+  --kh-gold:#f1c370;
+  margin:12px 0;
+  text-align:left;
+  color:#f5f5f5;
+  background:#101318;
+  border:1px solid #665233;
+  border-radius:15px;
+  font-size:14px;
+  line-height:1.45;
+  min-width:0;
+  font-variant-numeric:tabular-nums;
+  grid-column:1/-1;
+}
+.nfl-kickoff summary {cursor:pointer;color:var(--kh-gold);font-weight:750;padding:10px 0}
+.nfl-kickoff>summary {display:flex;align-items:center;justify-content:space-between;padding:13px 15px;font-size:16px}
+.nfl-kickoff>summary::-webkit-details-marker {display:none}
+.nfl-kickoff>summary::after {content:'+';font-size:22px;font-weight:500}
+.nfl-kickoff[open]>summary::after {content:'−'}
+.nfl-kickoff small,.nfl-kickoff label {display:block;font-size:12px;color:#bfc6d1;font-weight:500}
+.nfl-kickoff .kh-body {padding:0 13px 13px}
+.nfl-kickoff .kh-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nfl-kickoff select,.nfl-kickoff button {
+  width:100%;padding:8px;border-radius:9px;border:1px solid #49505e;background:#191e26;
+  color:#fff;font-size:16px;min-height:43px;margin-top:4px;text-overflow:ellipsis;
+}
+.nfl-kickoff [hidden] {display:none}
+.nfl-kickoff .kh-stat {padding:11px 9px;border-radius:11px;background:#1c222b;font-size:13px}
+.nfl-kickoff .kh-stat strong {display:block;color:var(--kh-gold);font-size:clamp(22px,6vw,30px)}
+.nfl-kickoff .kh-stat small {margin-top:4px}
+.nfl-kickoff .kh-count,.nfl-kickoff .kh-source {color:#c2c9d2;font-size:12px}
+.nfl-kickoff .kh-warn,.nfl-kickoff a {color:var(--kh-gold)}
+.nfl-kickoff h4,.nfl-kickoff caption {color:#fff;font-size:14px;font-weight:750;text-align:left;margin:16px 0 4px}
+.nfl-kickoff p {margin:4px 0 10px;font-size:13px;line-height:1.48;overflow-wrap:anywhere}
+.nfl-kickoff table {border-collapse:collapse;width:100%;font-size:13px}
+.nfl-kickoff th,.nfl-kickoff td {text-align:right;padding:6px 1px;border-bottom:1px solid #343a43}
+.nfl-kickoff th:first-child {text-align:left}
+.nfl-kickoff thead th {color:#c4cad4;font-weight:500;font-size:12px}
+.nfl-kickoff .kh-source {margin:7px 0 0;border-top:1px solid #343a43;padding-top:9px}
+.nfl-kickoff :focus-visible {outline:2px solid var(--kh-gold);outline-offset:2px}
