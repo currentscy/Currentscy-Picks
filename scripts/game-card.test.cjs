@@ -46,6 +46,7 @@ test('actual team and individual sport list adapters render their fixture throug
  const extract=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)+a.length));
  const source=extract('function sportPage()','// V4.2.6: one Pacific')+
   extract('function ufcSportPage()','function calibrationSportPage()')+
+  extract('function tennisChecks()', 'function tennisReviewHTML(')+
   extract('function tennisSportPage()','function tennisDailyLoad()');
  const sports=['nfl','nba','ncaa','ncaab','nhl','mlb','soccer','ufc','tennis'].map(id=>({id,name:id.toUpperCase(),color:'#ffffff'}));
  const fixture={id:'fixture-123',date:new Date(Date.now()+3600000).toISOString(),name:'Sample matchup',status:'Scheduled',sourcePath:'tennis/atp',sourceEventId:'fight-card',competitors:[{homeAway:'away',team:{id:'101',displayName:'Away',color:'345678'}},{homeAway:'home',team:{id:'102',displayName:'Home',color:'123456'}}]};
@@ -55,7 +56,7 @@ test('actual team and individual sport list adapters render their fixture throug
   scheduleHealth:{ufc:{cards:[{id:'fight-card',name:'Sample fight event',date:fixture.date}]}},predictionCache:{soccer:{[fixture.id]:{winner:'Away',rankScore:.72,awayScore:2,homeScore:1,soccerIntelligence:{draw:.26}}}},
   soccerLeagues:[['eng.1','Premier League']],soccerLeague:'eng.1',selectedUfcCard:'fight-card',
   sharedNFLBoard:()=>({ranked:[]}),dailyWinnerBoard:(_sport,g)=>g,dailyTopResult:()=>'<span>Original settlement evidence</span>',
-  confirmedTennisGame:()=>true,tennisDailyState:{},tennisListScore:()=>'<span>Verified score detail</span>',tennisDiscoveryPanel:()=>'',ufcLoadProfiles:()=>{},
+  confirmedTennisGame:()=>true,tennisDiscoveryState:{checking:true},tennisDailyState:{},tennisListScore:()=>'<span>Verified score detail</span>',tennisDiscoveryPanel:()=>'',ufcLoadProfiles:()=>{},
   isCompletedGame:g=>g.completed===true,esc:String,teamColor:comp=>'#'+comp.team.color,leagueMark:()=>'',matchupTeams:()=>'<span>Away vs Home</span>',Date};
  vm.createContext(ctx);vm.runInContext(source,ctx);
  for(const sport of sports.map(s=>s.id)){
