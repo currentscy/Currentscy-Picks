@@ -173,12 +173,13 @@ async function run(){
   const scheduled=e=>e.status?.type?.completed!==true&&Date.parse(e.date)>now&&e.competitions?.[0]?.competitors?.length===2&&
     !/postpon|cancel|suspend|abandon/i.test(String(e.status?.type?.name||''));
   let upcoming=events.filter(scheduled);
-  // Keep the real Bundesliga check during the winter break. One bounded range
-  // request covers the next month without adding daily calls to the app.
-  if(!upcoming.length){
-   const dates=code(now+15*86400000)+'-'+code(now+45*86400000);
-   const extended=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+dates+'&limit=500');
-   upcoming=extended.events.filter(scheduled).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
+  // The soccer scoreboard expects single dates. During a winter break
+  // check the next three weeks in small batches and stop at the first fixture.
+  for(let day=15;!upcoming.length&&day<36;day+=3){
+   const next=await Promise.allSettled([day,day+1,day+2].map(offset=>
+    readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates='+code(now+offset*86400000)+'&limit=500')));
+   upcoming=next.flatMap(page=>page.status==='fulfilled'?page.value.events:[]).filter(scheduled)
+    .sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
   }
   const target=upcoming.find(e=>e.competitions[0].competitors.some(c=>String(c.team?.id)==='133')&&e.competitions[0].competitors.some(c=>String(c.team?.id)==='124'))||upcoming[0];
   if(!target)throw Error('No upcoming Bundesliga fixture for live match test');
