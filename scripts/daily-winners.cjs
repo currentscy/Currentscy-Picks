@@ -16,6 +16,7 @@ window.CurrentscySoccerEvidence=require('../soccer-evidence.js');
 window.CurrentscyMatchupRecent=require('../matchup-recent-evidence.js');
 window.CurrentscySoccerProductionLearning=require('../ai-core/soccer-production-learning.js');
 window.CurrentscySoccerContext=require('../ai-core/soccer-context.js');
+window.CurrentscySoccerScoreFloor=require('../ai-core/soccer-score-floor.js');
 window.CurrentscySoccerRecoveryCore=require('../ai-core/soccer-recovery-core.js');
 window.CurrentscySoccerTactics=require('../ai-core/soccer-tactical-interactions.js');
 window.CurrentscySoccerHybrid=require('../ai-core/soccer-hybrid.js');
