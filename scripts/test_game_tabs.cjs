@@ -158,3 +158,17 @@ test('verified scoreboard stays consistent across game tabs and indicates stale 
  const old=context.liveDetail,oldDate=game.date,oldSport=sp.id,oldName=sp.name;
  try{sp.id='nfl';sp.name='NFL';game.date='2026-12-01T18:00:00Z';const observation={away:10,home:21,awayId:'8',homeId:'1',period:2,clock:'10:12',final:false,observedAt:new Date().toISOString()};context.liveDetail=()=>({observation});const banner=out=>out.match(/<section class="game-banner cp-live-banner"[\s\S]*?<\/section>/)?.[0];const a=banner(page('Prediction'));assert.ok(a);assert.match(a,/10:12/);assert.match(a,/Q2/);assert.match(a,/21/);assert.equal(banner(page('Players')),a);assert.equal(banner(page('Matchup')),a);assert.equal(banner(page('Injuries')),a);observation.observedAt=new Date(Date.now()-180000).toISOString();assert.match(banner(page('Prediction')),/LAST OBSERVED/);observation.final=true;assert.match(banner(page('Postgame')),/FINAL/)}finally{context.liveDetail=old;game.date=oldDate;sp.id=oldSport;sp.name=oldName;state.tab='Prediction'}
 });
+
+test('soccer renders fractional matchup goals and separate scoring chances without rounding a weak team to one',()=>{
+ const oldSp={...sp},oldPrediction=context.predictionCache.soccer,oldFloor=context.window.CurrentscySoccerScoreFloor,oldState={...state};
+ try{
+  sp.id='soccer';sp.name='Soccer';state.game=game.id;context.scheduleCache.soccer=[game];
+  context.window.CurrentscySoccerScoreFloor=require('../ai-core/soccer-score-floor.js');
+  context.predictionCache.soccer={[game.id]:{awayScore:2,homeScore:1,winner:game.competitors[0].team.displayName,comparison:{awayScored:2,homeScored:.4,awayAllowed:.6,homeAllowed:3,awaySample:5,homeSample:5},soccerIntelligence:{awayXg:2.5,homeXg:.5,awayWin:.81,homeWin:.15,draw:.04}}};
+  const out=page('Prediction');
+  assert.match(out,/Projected score · matchup adjusted/);
+  assert.match(out,/Adjusted expected goals/);assert.match(out,/Chance to score 1\+ goal/);
+  assert.match(out,/>0.47</);assert.match(out,/>37%</);assert.match(out,/>0<\/strong>/);
+  assert.match(out,/Original engine score 2–1 retained/);
+ }finally{Object.assign(sp,oldSp);Object.assign(state,oldState);context.predictionCache.soccer=oldPrediction;context.window.CurrentscySoccerScoreFloor=oldFloor}
+});
