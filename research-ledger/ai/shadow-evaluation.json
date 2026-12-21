@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 19,
+      "pairs": 18,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-21T09:00:08.734Z",
+  "generatedAt": "2026-12-21T14:43:47.666Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 439,
-    "pairedWithPregameAI": 38,
+    "pairedWithPregameAI": 37,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5695
     },
     "pairedBaseline": {
-      "n": 38,
-      "brier": 0.23185,
-      "logLoss": 0.654945,
-      "accuracy": 0.6316
+      "n": 37,
+      "brier": 0.234157,
+      "logLoss": 0.659608,
+      "accuracy": 0.6216
     },
     "pairedCandidate": {
-      "n": 38,
-      "brier": 0.230416,
-      "logLoss": 0.651598,
-      "accuracy": 0.6316
+      "n": 37,
+      "brier": 0.232561,
+      "logLoss": 0.65591,
+      "accuracy": 0.6216
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.688178,
         "accuracy": 0.5398
       },
-      "pairedN": 22,
+      "pairedN": 21,
       "pairedBaseline": {
-        "n": 22,
-        "brier": 0.242042,
-        "logLoss": 0.677165,
-        "accuracy": 0.6364
+        "n": 21,
+        "brier": 0.246593,
+        "logLoss": 0.686438,
+        "accuracy": 0.619
       },
       "pairedCandidate": {
-        "n": 22,
-        "brier": 0.240995,
-        "logLoss": 0.675018,
-        "accuracy": 0.6364
+        "n": 21,
+        "brier": 0.245278,
+        "logLoss": 0.68373,
+        "accuracy": 0.619
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 2,
     "noOutcome": 29,
-    "noReview": 399
+    "noReview": 400
   },
   "liveModelActivated": false,
   "productionEligible": false,
