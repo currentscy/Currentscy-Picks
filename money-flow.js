@@ -12,7 +12,10 @@ function sameTeam(team,name,id,scope){if(!team||!name)return false;const ids=NS[
  if(id&&ids.some(n=>id===n+':'+team.id))return true;
  // A provider ID in our namespace which disagrees is not a name match.
  if(id&&team.id!=null&&ids.some(n=>id.startsWith(n+':')))return false;
- const n=norm(name);return n.length>=4&&[team.displayName,team.name,team.shortDisplayName,team.fullName].some(x=>norm(x)===n);
+ const n=norm(name);if(n.length<4)return false;
+ if([team.displayName,team.name,team.shortDisplayName,team.fullName].some(x=>norm(x)===n))return true;
+ // DraftKings sometimes supplies only NHL cities. Never match a shared city.
+ return scope==='nhl'&&!['newyork','ny','losangeles','la'].includes(n)&&norm(team.location)===n;
 }
 function verifyOffer(o,kind,scope,type){
  if(!o||!Array.isArray(o.sides))return null;
@@ -32,8 +35,12 @@ function match(feed,g,scope,now=Date.now()/1000){
  if(feed?.version!==1||!finite(feed.generatedAt)||feed.generatedAt>now+5||now-feed.generatedAt>7200||!eligible(g,now))return null;
  const league=feed.leagues?.[scope], pair=teams(g);
  if(!pair||league?.status!=='connected'||!['splits','odds-only'].includes(league.type)||!Array.isArray(league.games))return null;
+ // NBA and NHL feeds report tipoff/puck drop rather than advertised start;
+ // production verifies a +10 minute offset. Require both competitors, same
+ // direction, same scope, and one unique pair in a bounded 15-minute window.
+ const tolerance=['nba','nhl'].includes(scope)?900:0;
  const candidates=league.games.flatMap(r=>{
-  if(!r||r.start!==kick(g)||!finite(r.asOf)||r.asOf>now||now-r.asOf>7200||r.asOf>=r.start)return [];
+  if(!r||!finite(r.start)||r.start<=now||Math.abs(r.start-kick(g))>tolerance||!finite(r.asOf)||r.asOf>now||now-r.asOf>7200||r.asOf>=Math.min(r.start,kick(g)))return [];
   const matches=flip=>['away','home'].every(k=>{const v=flip?(k==='away'?'home':'away'):k;return sameTeam(pair[k],r.names?.[v],r.ids?.[v],scope)});
   if(matches(false))return [{r,flip:false}];
   if(['ufc','tennis'].includes(scope)&&matches(true))return [{r,flip:true}];

@@ -10,3 +10,20 @@ test('malformed split or line stays absent',()=>{let o=structuredClone(spread);o
 test('soccer draw is required and scope preserved',()=>{const sides=['away','home','draw'].map((s,i)=>({side:s,money:[30,40,30][i],tickets:[20,45,35][i],line:null}));assert.equal(F.verifyOffer({favorite:'home',sides},'moneyline','soccer:eng.1','splits').sides.length,3);assert.equal(F.verifyOffer({favorite:'home',sides:sides.slice(0,2)},'moneyline','soccer:eng.1','splits'),null);assert.equal(F.scopeFor('soccer','soccer:all',{sourcePath:'soccer:wrong'}),null);assert.equal(F.scopeFor('soccer','soccer:all',{sourcePath:'soccer/eng.1'}),'soccer:eng.1');});
 test('schedule fallback is read-only, labeled and contains no guessed money share',()=>{const g={...game,sportsbookObservedAt:stamp(now-60),sportsbookOdds:[{provider:{name:'DraftKings'},awayTeamOdds:{moneyLine:125,spread:3.5},homeTeamOdds:{moneyLine:-145,spread:-3.5},overUnder:44.5}]};const q=F.fallback(g,'nfl',now);assert.equal(q.offers.moneyline.favorite,'home');assert.equal(q.offers.spread.sides[0].money,null);assert.equal(q.source,'DraftKings via schedule');assert.equal(F.fallback({...g,sportsbookObservedAt:stamp(now-200)},'nfl',now),null);g.sportsbookOdds[0].provider.name='Unknown';assert.equal(F.fallback(g,'nfl',now),null);});
 test('new display has no prediction/learning writes or secret',()=>{let s=require('fs').readFileSync(require('path').join(__dirname,'../money-flow.js'),'utf8');assert.doesNotMatch(s,/PROPLINE_API_KEY|api\.prop-line\.com|localStorage|predictionCache|sendBeacon|method:\s*['"]POST/);});
+
+test('NBA tipoff and NHL puck drop allow only a bounded verified team-pair offset',()=>{
+ const nba=structuredClone(data);nba.leagues.nba=nba.leagues.nfl;delete nba.leagues.nfl;
+ const r=nba.leagues.nba.games[0];r.start+=600;r.ids={home:null,away:null};
+ assert.equal(F.match(nba,game,'nba',now).offers.spread.favorite,'home');
+ r.start=start+901;assert.equal(F.match(nba,game,'nba',now),null);
+ r.start=start+600;let wrong=structuredClone(game);wrong.competitors[1].team.displayName='Other Team';
+ assert.equal(F.match(nba,wrong,'nba',now),null);
+ let nhl=structuredClone(nba);nhl.leagues.nhl=nhl.leagues.nba;delete nhl.leagues.nba;
+ const h=nhl.leagues.nhl.games[0];h.names={away:'St. Louis',home:'Tampa Bay'};
+ const fixture={...game,competitors:[{homeAway:'away',team:{displayName:'St. Louis Blues',location:'St. Louis'}},{homeAway:'home',team:{displayName:'Tampa Bay Lightning',location:'Tampa Bay'}}]};
+ assert.equal(F.match(nhl,fixture,'nhl',now).offers.spread.favorite,'home');
+ h.names.home='New York';fixture.competitors[1].team={displayName:'New York Rangers',location:'New York'};
+ assert.equal(F.match(nhl,fixture,'nhl',now),null);
+ h.names.home='New York Rangers';assert.ok(F.match(nhl,fixture,'nhl',now));
+ nhl.leagues.nhl.games.push({...h,start:start+300});assert.equal(F.match(nhl,fixture,'nhl',now),null);
+});
