@@ -55,7 +55,7 @@ test('completed grade recognises exact NCAA archive, mismatched record is unveri
 });
 test('all-leagues soccer renders the shared completed grade panel, scoped archives, and preserves collapse state',()=>{
  assert.match(globalUI,/variant:'completed'/);assert.match(globalUI,/paintGlobalSoccerCompleted\(panel,shown\.filter/);
- assert.match(html,/entries\.map\(e=>'soccer:'\+e\.league\)/);assert.match(html,/completedEvidence\(scope,day\)/);assert.match(html,/BUILD v6\.1\.1/);
+ assert.match(html,/entries\.map\(e=>'soccer:'\+e\.league\)/);assert.match(html,/completedEvidence\(scope,day\)/);assert.match(html,/BUILD v6\.2\.0/);
  const g=game(),p={id:'p',scope:'soccer:tur.1',kind:'matchup',gameId:'42',kickoff:g.date,capturedAt:new Date(before).toISOString(),sides:C.identity('soccer:tur.1',g).sides,winnerId:'draw',sourcePath:'soccer/tur.1'};
  assert.equal(ctx.completedGrade('soccer',g,'soccer:tur.1',[p],[],null,after).status,'miss');
  assert.equal(ctx.completedGrade('soccer',g,'soccer:ned.1',[p],[],null,after).status,'missing');
@@ -67,3 +67,4 @@ test('recover only immutable board selections captured and published pregame; pr
  assert.equal(C.frozenBoardRecords('nhl',{...board,observedAt:new Date(after).toISOString()},after).length,0);
  assert.equal(C.frozenBoardRecords('nhl',{...board,entries:[{...entry,capturedAt:new Date(after).toISOString()}]},after).length,0);
 });
+

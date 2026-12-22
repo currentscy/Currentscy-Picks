@@ -1,0 +1,268 @@
+"""Transient, display-only sportsbook summaries for the existing Pages release.
+
+Only bounded pregame individual-match summaries leave the private runner.
+No raw provider history, exchange quotes, bookmaker identifiers or credentials
+are stored or published. Do not import into predictions or learning.
+"""
+import argparse
+import datetime as dt
+import gzip
+import json
+import math
+import os
+from pathlib import Path
+import time
+import unicodedata
+import urllib.error
+import urllib.parse
+import urllib.request
+
+from nfl_propline import NoRedirect, LIMIT, START, PREGAME_WINDOW, stamp, Invalid, current, upcoming, write, BASE
+
+# Explicitly documented splits sports; PropLine calls tennis "tennis" for all tours.
+SPECS = {
+    "nfl": ("football_nfl", "splits"), "nba": ("basketball_nba", "splits"),
+    "ncaa": ("football_ncaaf", "splits"), "ncaab": ("basketball_ncaab", "splits"),
+    "nhl": ("hockey_nhl", "splits"), "mlb": ("baseball_mlb", "splits"),
+    "ufc": ("mma_ufc", "splits"), "soccer:eng.1": ("soccer_epl", "splits"),
+    "soccer:uefa.champions": ("soccer_uefa_champions_league", "splits"),
+    "soccer:uefa.europa": ("soccer_uefa_europa_league", "splits"),
+    "soccer:usa.1": ("soccer_mls", "splits"),
+    "tennis": ("tennis", "odds"),
+    "soccer:esp.1": ("soccer_la_liga", "odds"), "soccer:ita.1": ("soccer_serie_a", "odds"),
+    "soccer:ger.1": ("soccer_bundesliga", "odds"), "soccer:fra.1": ("soccer_ligue_1", "odds"),
+    "soccer:mex.1": ("soccer_liga_mx", "odds"),
+}
+ROOT = BASE.parents[2]
+HOST = "https://api.prop-line.com/v1/sports/"
+FRESH = 7200
+MAX_GAMES = 32  # only near-term display cards, not a historical feed
+SIDES = ("away", "home", "draw", "over", "under")
+
+
+def norm(value):
+    return "".join(c for c in unicodedata.normalize("NFKD", str(value or "")).casefold() if c.isalnum())
+
+
+def valtime(s):
+    try:
+        return stamp(s)
+    except (Invalid, ValueError, TypeError, OverflowError):
+        return None
+
+
+def pct(x):
+    return type(x) in (int,float) and math.isfinite(x) and 0 <= x <= 100
+
+
+def line(x):
+    return type(x) in (int,float) and math.isfinite(x) and abs(x) <= 500 and x*4 % 1 == 0
+
+
+def implied(price):
+    if type(price) not in (int,float) or not math.isfinite(price) or not 100 <= abs(price) <= 100000:
+        return None
+    return -price/(-price+100) if price < 0 else 100/(price+100)
+
+
+def favorite(prices):
+    if len(prices) < 2 or any(v is None for v in prices.values()):
+        return None
+    order = sorted(prices, key=prices.get, reverse=True)
+    return order[0] if prices[order[0]] > prices[order[1]] else None
+
+
+def provider_identity(row, now):
+    start = valtime(row.get("commence_time"))
+    home, away = row.get("home_team"), row.get("away_team")
+    if not (start is not None and now < start <= now+PREGAME_WINDOW and
+            all(isinstance(n,str) and 1 <= len(n) <= 120 and norm(n) for n in (home,away)) and norm(home)!=norm(away)):
+        return None
+    # Keep only externally namespaced team/athlete IDs (never provider event IDs).
+    def safeid(v):
+        if isinstance(v,str) and v.startswith("espn") and ":" in v and v.rsplit(":",1)[1].isdigit():
+            return v
+        return None
+    return {"start":int(start),"names":{"away":away,"home":home},
+            "ids":{"away":safeid(row.get("away_team_id")),"home":safeid(row.get("home_team_id"))}}
+
+
+def split_market(rows, kind, source, now, start, soccer=False):
+    if not isinstance(rows,list) or not all(isinstance(x,dict) for x in rows):
+        return None
+    by = {x.get("side"):x for x in rows}
+    expected = {"over","under"} if kind=="total" else ({"away","home","draw"} if soccer and kind=="moneyline" else {"away","home"})
+    if set(by)!=expected or len(rows)!=len(expected):
+        return None
+    out, prices = [], {}
+    for k in SIDES:
+        if k not in by: continue
+        x=by[k]
+        at=valtime(x.get("last_change_at"))
+        if at is None or not START<=at<=now or at>=start:
+            return None
+        if k in ("away","home"):
+            teamid=source.get(k+"_team_id")
+            if teamid and x.get("team_id") != teamid:
+                return None
+        m,t=x.get("handle_pct"),x.get("bets_pct")
+        if not pct(m) or not pct(t): return None
+        pt=x.get("point") if kind!="moneyline" else None
+        if kind!="moneyline" and not line(pt): return None
+        out.append({"side":k,"money":m,"tickets":t,"line":pt})
+        prices[k]=implied(x.get("price"))
+    tolerance=1 if len(out)==3 else 0
+    if any(abs(sum(r[field] for r in out)-100)>tolerance for field in ("money","tickets")):
+        return None
+    if kind=="spread":
+        if out[0]["line"] != -out[1]["line"]: return None
+        fav=next((x["side"] for x in out if x["line"]<0),None)
+    elif kind=="total":
+        if out[0]["line"]!=out[1]["line"] or out[0]["line"]<=0: return None
+        fav=None
+    else:
+        fav=favorite(prices)
+    return {"favorite":fav,"sides":out}
+
+
+def fresh(at, now):
+    return at is not None and 0<=now-at<FRESH
+
+
+def splits(doc, league, now):
+    if not isinstance(doc,dict) or doc.get("sport")!=league or doc.get("source")!="draftkings" or not isinstance(doc.get("games"),list) or doc.get("count")!=len(doc["games"]) or doc.get("truncated") is True:
+        raise Invalid()
+    asof=valtime(doc.get("source_updated_at"))
+    # An empty slate is not a verified reading. It can have no source timestamp.
+    if not doc["games"]:
+        return []
+    if not fresh(asof,now): raise Invalid()
+    result=[]
+    for r in doc["games"]:
+        if not isinstance(r,dict): continue
+        g=provider_identity(r,now)
+        if g is None or not isinstance(r.get("markets"),dict) or not r.get("event_id"): continue
+        offers={}
+        for kind in ("moneyline","spread","total"):
+            sample=split_market(r["markets"].get(kind),kind,r,now,g["start"],league.startswith("soccer_"))
+            if sample: offers[kind]=sample
+        if offers:
+            result.append({**g,"asOf":int(asof),"offers":offers})
+    return dedupe(result)
+
+
+def dedupe(rows):
+    keys={}
+    for r in rows:
+        key=(r["start"],norm(r["names"]["away"]),norm(r["names"]["home"]))
+        keys.setdefault(key,[]).append(r)
+    return sorted((xs[0] for xs in keys.values() if len(xs)==1),key=lambda r:r["start"])[:MAX_GAMES]
+
+
+def odds(doc, league, now):
+    """For odds-only leagues: known DraftKings line/favorite, never fabricated splits."""
+    if not isinstance(doc,list): raise Invalid()
+    results=[]
+    for r in doc:
+        if not isinstance(r,dict) or r.get("sport_key")!=league or r.get("live") is True or r.get("is_outright") is True: continue
+        g=provider_identity(r,now)
+        if g is None: continue
+        books=[b for b in r.get("bookmakers",[]) if isinstance(b,dict) and b.get("key")=="draftkings"]
+        if len(books)!=1: continue
+        b=books[0]
+        if not isinstance(b.get("markets"),list): continue
+        offers={}
+        for kind,token in (("moneyline","h2h"),("spread","spreads"),("total","totals")):
+            candidates=[m for m in b["markets"] if isinstance(m,dict) and m.get("key")==token and m.get("period") is None and m.get("team") is None]
+            if len(candidates)!=1: continue
+            m=candidates[0]; at=valtime(m.get("last_update") or b.get("last_update") or r.get("last_update"))
+            if not fresh(at,now) or at>=g["start"]: continue
+            if not isinstance(m.get("outcomes"),list): continue
+            by={}; prices={}
+            for o in m["outcomes"]:
+                if not isinstance(o,dict): continue
+                name=norm(o.get("name"))
+                side=next((k for k,n in g["names"].items() if norm(n)==name),None)
+                if kind=="total": side=name if name in ("over","under") else None
+                elif kind=="moneyline" and league.startswith("soccer_") and name=="draw": side="draw"
+                if side is None or side in by: by={};break
+                pt=o.get("point") if kind!="moneyline" else None
+                if kind!="moneyline" and not line(pt): by={};break
+                prices[side]=implied(o.get("price"));by[side]={"side":side,"money":None,"tickets":None,"line":pt}
+            expected={"over","under"} if kind=="total" else ({"away","home","draw"} if league.startswith("soccer_") and kind=="moneyline" else {"away","home"})
+            if set(by)!=expected or any(v is None for v in prices.values()): continue
+            if kind=="spread" and by["away"]["line"]!=-by["home"]["line"]: continue
+            if kind=="total" and (by["over"]["line"]!=by["under"]["line"] or by["over"]["line"]<=0): continue
+            fav=favorite(prices) if kind=="moneyline" else next((k for k in by if by[k]["line"]<0),None) if kind=="spread" else None
+            offers[kind]={"favorite":fav,"sides":[by[k] for k in SIDES if k in by],"asOf":int(at)}
+        if offers: results.append({**g,"asOf":min(o["asOf"] for o in offers.values()),"offers":offers})
+    return dedupe(results)
+
+
+class Feed:
+    def __init__(self,key):
+        self.key=key;self.next_at=0;self.requests=0;self.stopped=False
+        self.opener=urllib.request.build_opener(NoRedirect())
+    def get(self, league, action):
+        if (league,action) not in SPECS.values() or self.stopped or self.requests>=len(SPECS):
+            raise Invalid()
+        time.sleep(max(0,self.next_at-time.monotonic()))
+        self.next_at=time.monotonic()+1.05;self.requests+=1
+        query=urllib.parse.urlencode({"markets":"h2h,spreads,totals","bookmakers":"draftkings","includePregameOnly":"true"}) if action=="odds" else ""
+        req=urllib.request.Request(HOST+league+"/"+action+("?" + query if query else ""),headers={"X-API-Key":self.key,"Accept":"application/json","Accept-Encoding":"gzip"})
+        with self.opener.open(req,timeout=8) as r:
+            if r.status!=200 or r.headers.get_content_type()!="application/json": raise Invalid()
+            remaining=r.headers.get("X-Daily-Remaining")
+            if remaining and remaining.isdigit() and int(remaining)<75: self.stopped=True
+            stream=gzip.GzipFile(fileobj=r) if r.headers.get("Content-Encoding")=="gzip" else r
+            raw=stream.read(LIMIT+1)
+            if len(raw)>LIMIT: raise Invalid()
+            return json.loads(raw)
+
+
+def generate(feed, now):
+    result={"version":1,"generatedAt":int(now),"leagues":{}}
+    legacy={"version":1,"status":"inactive" if feed is None else "unavailable","games":{}}
+    for scope,(league,action) in SPECS.items():
+        status="inactive" if feed is None else "unavailable"
+        games=[]
+        if feed is not None and not getattr(feed,"stopped",False):
+            try:
+                raw=feed.get(league,action)
+                sample_now=time.time() if isinstance(feed,Feed) else now
+                result["generatedAt"]=max(result["generatedAt"],int(sample_now))
+                games=splits(raw,league,sample_now) if action=="splits" else odds(raw,league,sample_now)
+                status="connected" if games else "empty"
+                if scope=="nfl":
+                    try:
+                        fixtures=upcoming(json.loads(BASE.with_name("schedule.json").read_text()),sample_now)
+                        legacy=current(lambda _:raw,fixtures,sample_now)
+                    except Exception:
+                        # Generic display is independent of legacy fixture validation.
+                        pass
+            except urllib.error.HTTPError as e:
+                status="unavailable"
+                print("Money flow",scope,"HTTP",e.code)
+                if e.code in (401,403,429):
+                    # Authorization errors can be sport-specific; stop only on rate limit.
+                    if e.code in (401,429): feed.stopped=True
+            except Exception:
+                print("Money flow",scope,"response or transport unavailable")
+        result["leagues"][scope]={"status":status,"type":"odds-only" if action=="odds" else "splits","games":games}
+        print("Money flow",scope,status,len(games))
+    return result,legacy
+
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--site",type=Path,required=True)
+    site=parser.parse_args().site.resolve()
+    if site.name!="_site" or not site.is_dir() or site==ROOT: raise SystemExit("Expected generated site")
+    key=os.environ.get("PROPLINE_API_KEY","").strip()
+    feed=Feed(key) if key else None
+    result,legacy=generate(feed,time.time())
+    write(site/"research-ledger"/"flow-display.json",result)
+    write(site/"research-ledger"/"nfl"/"money-now.json",legacy)
+    print("Money flow requests:",feed.requests if feed else 0)
+
+if __name__=="__main__": main()

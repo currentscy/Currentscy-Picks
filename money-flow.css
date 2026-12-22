@@ -1,0 +1,20 @@
+.money-flow{background:#12151a;border:1px solid #74613c;border-radius:15px;margin:12px 0;padding:13px 12px;color:#f2f3f6;text-align:left}
+.mf-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.money-flow h3{font-size:1.05rem;line-height:1.3;margin:0;color:#efc777}
+.mf-title small,.mf-note{color:#adb4c0;font-size:.76rem;line-height:1.4;font-weight:400}
+.mf-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
+.money-flow button{font:inherit;font-size:.82rem;background:#1d222a;color:#e6e8ed;border:1px solid #353c48;border-radius:8px;padding:8px 4px;cursor:pointer}
+.money-flow button.active{background:#e7bf72;color:#15120c;border-color:#e7bf72;font-weight:700}
+.mf-card{border-top:1px solid #343943;padding:10px 0 7px;margin:0}
+.mf-match{font-size:.95rem;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+.mf-context{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.74rem;color:#e6c788;margin:4px 0 7px}
+.mf-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.72fr) minmax(0,.48fr);align-items:center;gap:5px;border-top:1px solid #2d333c;padding:7px 0;font-size:.85rem;text-align:right;font-variant-numeric:tabular-nums}
+.mf-row>:first-child{text-align:left;overflow-wrap:anywhere}
+.mf-th{color:#abb1be;font-size:.72rem;border-top:0;padding:4px 0}
+.mf-team{font-weight:600}
+.mf-metric{color:#efc777;font-weight:700;display:flex;flex-direction:column;gap:3px}
+.mf-bar{display:block;height:4px;border-radius:3px;background:#343a43;overflow:hidden}
+.mf-fill{display:block;background:#dfb764;height:100%;border-radius:3px}
+.mf-more{width:100%;margin:5px 0}
+.money-flow .mf-note{display:block;margin:4px 0 0}
+@media(min-width:700px){.money-flow{padding:15px 20px}.mf-row{grid-template-columns:minmax(100px,1.5fr) 1fr .8fr .5fr}.mf-tabs{max-width:420px}}

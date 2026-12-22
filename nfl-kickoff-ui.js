@@ -215,8 +215,9 @@
     const moneyBox=document.createElement('section'), switches=document.createElement('div'), current=document.createElement('div');
     moneyBox.className='kh-money';
     switches.className='kh-grid';
-    moneyBox.innerHTML='<h4>Money &amp; tickets</h4><small>Money is the share of dollars wagered. Tickets are the share of bets.</small>';
-    moneyBox.append(switches,current);
+    moneyBox.innerHTML='<h4>Historical money &amp; ticket filters</h4>';
+    moneyBox.append(switches);
+    if (!root.CurrentscyMoneyFlowUI) moneyBox.append(current);
     const reference=document.createElement('details');
     reference.innerHTML='<summary>Published research · 2023–25</summary>'+
       '<p>In a separate DraftKings study, teams with most of the spread money covered 138 of 288 times (47.9%). Teams with most of the tickets covered 137 of 285 times (48.1%).</p>'+
@@ -232,7 +233,7 @@
       const active = [values.situation,values.band,role.hidden ? null : values.role].filter(x=>x && ![K.situations[0],K.bands[0],'Either role'].includes(x));
       extra.querySelector('summary').textContent = ['More filters',...active].join(' · ');
       reference.hidden=values.type!=='Spread';
-      if (rendered!==values.type) {rendered=values.type;pregame(current,info,game,values.type.toLowerCase())}
+      if (!root.CurrentscyMoneyFlowUI && rendered!==values.type) {rendered=values.type;pregame(current,info,game,values.type.toLowerCase())}
       output.innerHTML = report(rows,values,info,matchup);
     }
     const source = document.createElement('p');
@@ -240,10 +241,14 @@
     source.innerHTML = (info.fallback ? 'Saved history · ' : '')+'Finals through '+rows.at(-1).date+
       ' · Adapted from <a href="https://github.com/nflverse/nflverse-data/releases/tag/schedules" target="_blank" rel="noopener">nflverse / Lee Sharpe</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>';
     update();
-    body.replaceChildren(moneyBox,filters,extra,output,source);
-    if (game && now()<Date.parse(game.date)/1000) {
+    const controls = document.createElement('details');
+    controls.className = 'kh-history-controls';
+    controls.innerHTML = '<summary>Historical filters</summary>';
+    controls.append(filters,extra,moneyBox);
+    body.replaceChildren(controls,output,source);
+    if (!root.CurrentscyMoneyFlowUI && game && now()<Date.parse(game.date)/1000) {
       const tick=()=>{
-        if (!body.isConnected || body.firstElementChild!==moneyBox) return;
+        if (!body.isConnected || !controls.contains(moneyBox)) return;
         if (now()>=Date.parse(game.date)/1000) {current.replaceChildren();return}
         if (!current.querySelector('details[open]') && info.live?.status==='connected') pregame(current,info,game,values.type.toLowerCase());
         root.setTimeout(tick,30000);
@@ -259,8 +264,8 @@
     const when = game && K.slot(Date.parse(game.date));
     const panel = document.createElement('details'), body = document.createElement('div');
     panel.className = 'nfl-kickoff';
-    panel.innerHTML = '<summary><span>Favorites by kickoff<small>'+
-      (when ? when.window+' · ' : '')+'Money, tickets, spreads &amp; team history</small></span></summary>';
+    panel.innerHTML = '<summary><span>Historical favorites by kickoff<small>'+
+      (when ? when.window+' · ' : '')+'Completed NFL games · kickoff trends</small></span></summary>';
     body.className = 'kh-body';
     panel.append(body);
     async function open() {
