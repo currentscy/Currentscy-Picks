@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-22T08:59:13.298Z",
+  "generatedAt": "2026-12-22T15:42:20.679Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 3,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 3,
-    "Groq": 1
+    "Gemini": 2,
+    "Groq": 2
   },
   "providerCooldowns": {
-    "Gemini": "2026-12-22T09:04:12.099Z"
+    "Gemini": "2026-12-22T15:47:18.141Z"
   },
   "eligibleGames": 16,
   "successfulAIReviews": 100,
@@ -103,19 +103,19 @@
       "gameId": "401892983",
       "kickoff": "2026-12-23T00:00:00.000Z",
       "sport": "nhl",
-      "hash": "821c6a6b8ef72fa497df",
-      "reviewedAt": "2026-12-21T19:02:56.870Z",
+      "hash": "3bd4eb1725dc2e1ac479",
+      "reviewedAt": "2026-12-22T15:42:16.682Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
-        "scenario": "uncertain",
-        "who": "St. Louis Blues or Tampa Bay Lightning conditional advantage per model projection",
-        "what": "The numerical baseline projects an even 3 to 3 score with defensive ratings at 3 for both teams.",
-        "where": "St. Louis scores 3.5 and allows 3.875 goals per game over 8 games, while Tampa Bay scores 2.875 and allows 3.25 goals per game over 8 games.",
-        "when": "Kickoff is 2026-12-23T00:00:00.000Z; quarter, half, and possession timing unavailable from scoreboard data.",
-        "why": "St. Louis averages 3.5 goals scored against Tampa Bay allowing 3.25, while Tampa Bay averages 2.875 goals scored against St. Louis allowing 3.875.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+        "scenario": "baseline",
+        "who": "St. Louis Blues conditional advantage",
+        "what": "The numerical baseline projects St. Louis scoring 4 goals and Tampa Bay scoring 3 goals, with defensive metrics showing St. Louis allowed 4 and Tampa Bay allowed 3.25.",
+        "where": "St. Louis averages 3.75 goals scored per game against Tampa Bay's 3.25 goals allowed per game, while Tampa Bay averages 2.875 goals scored per game against St. Louis's 4 goals allowed per game.",
+        "when": "Game kickoff is scheduled for 2026-12-23T00:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "St. Louis enters with a higher per-game scoring average of 3.75 compared to Tampa Bay's 2.875, offsetting their higher allowed goals average of 4 against Tampa Bay's 3.25 allowed.",
+        "risks": "Scoreboard data comes from a single unverified source with zero independent observations verified.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "nhl",
@@ -133,20 +133,20 @@
         "sample": {
           "away": 8,
           "home": 8,
-          "awayLatest": "2026-12-20T00:00Z",
+          "awayLatest": "2026-12-22T00:00Z",
           "homeLatest": "2026-12-20T22:00Z"
         },
         "matchup": {
-          "awayScored": 3.5,
+          "awayScored": 3.75,
           "homeScored": 2.875,
-          "awayAllowed": 3.875,
+          "awayAllowed": 4,
           "homeAllowed": 3.25
         },
         "projection": {
-          "awayScore": 3,
+          "awayScore": 4,
           "homeScore": 3,
           "defensive": {
-            "away": 3,
+            "away": 4,
             "home": 3
           }
         },
@@ -372,6 +372,237 @@
           "homeScored": 3.375,
           "awayAllowed": 3.125,
           "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-19T05:42:14.866299+00:00",
+          "homeWinBaseline": 0.5374298453437496,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892987",
+      "gameId": "401892987",
+      "kickoff": "2026-12-23T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "8803b7ffd4db9720ab19",
+      "reviewedAt": "2026-12-22T15:42:19.338Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Columbus Blue Jackets",
+        "what": "Baseline home advantage per model (58% win probability). Defensive sensitivity: home offense 3.625 vs away defense 2.875 gives +0.75 advantage; away offense 3.375 vs home defense 4 gives -0.625 disadvantage. Home defense weaker (4 allowed) but home offense str",
+        "where": "Home attack 3.625   away defense 2.875; away attack 3.375   home defense 4.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Observed scoring: home averages 3.625 goals per game, away 3.375. Home allowed 4 goals, away allowed 2.875. Model baseline supports home win.",
+        "risks": "Data from single source, no independent verification, no advanced metrics, no injury/lineup info, limited sample size (8 games each).",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892987",
+        "gameKey": "nhl:401892987",
+        "kickoff": "2026-12-23T00:00:00.000Z",
+        "away": {
+          "id": "10",
+          "name": "Montreal Canadiens"
+        },
+        "home": {
+          "id": "29",
+          "name": "Columbus Blue Jackets"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T00:00Z",
+          "homeLatest": "2026-12-22T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.375,
+          "homeScored": 3.625,
+          "awayAllowed": 2.875,
+          "homeAllowed": 4
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-19T05:42:14.866299+00:00",
+          "homeWinBaseline": 0.5781813792021709,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910170",
+      "gameId": "401910170",
+      "kickoff": "2026-12-23T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "7393555e4a05bbb761af",
+      "reviewedAt": "2026-12-22T15:42:20.678Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Oklahoma City Thunder",
+        "what": "Baseline home win probability 0.519 indicates a slight advantage, but defensive sensitivity shows home allowed 110.5 points per game versus away's 109.5, making the advantage marginal.",
+        "where": "Away team averages 108.125 points per game against home defense of 110.5, while home averages 114.25 points per game against away defense of 109.5, giving home a higher offensive matchup advantage.",
+        "when": "Game scheduled for 2026-12-23; both teams had a 2‑day rest from their last games on 2026-12-21. Quarter/half and possession timing not available.",
+        "why": "Home team's higher scoring average and baseline win probability align with their offensive matchup advantage, though their defense allows slightly more points than the away defense.",
+        "risks": "No verified injury or lineup data; single source scoreboard; defensive matchup details not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source verification."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910170",
+        "gameKey": "nba:401910170",
+        "kickoff": "2026-12-23T01:00:00.000Z",
+        "away": {
+          "id": "8",
+          "name": "Detroit Pistons"
+        },
+        "home": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-21T01:00Z",
+          "homeLatest": "2026-12-21T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 108.125,
+          "homeScored": 114.25,
+          "awayAllowed": 109.5,
+          "homeAllowed": 110.5
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 112,
+          "defensive": {
+            "away": 109,
+            "home": 110
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-20T08:23:23.746Z",
+          "homeWinBaseline": 0.5188472981727282,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401892983",
+      "gameId": "401892983",
+      "kickoff": "2026-12-23T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "821c6a6b8ef72fa497df",
+      "reviewedAt": "2026-12-21T19:02:56.870Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "St. Louis Blues or Tampa Bay Lightning conditional advantage per model projection",
+        "what": "The numerical baseline projects an even 3 to 3 score with defensive ratings at 3 for both teams.",
+        "where": "St. Louis scores 3.5 and allows 3.875 goals per game over 8 games, while Tampa Bay scores 2.875 and allows 3.25 goals per game over 8 games.",
+        "when": "Kickoff is 2026-12-23T00:00:00.000Z; quarter, half, and possession timing unavailable from scoreboard data.",
+        "why": "St. Louis averages 3.5 goals scored against Tampa Bay allowing 3.25, while Tampa Bay averages 2.875 goals scored against St. Louis allowing 3.875.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401892983",
+        "gameKey": "nhl:401892983",
+        "kickoff": "2026-12-23T00:00:00.000Z",
+        "away": {
+          "id": "19",
+          "name": "St. Louis Blues"
+        },
+        "home": {
+          "id": "20",
+          "name": "Tampa Bay Lightning"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T00:00Z",
+          "homeLatest": "2026-12-20T22:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.5,
+          "homeScored": 2.875,
+          "awayAllowed": 3.875,
+          "homeAllowed": 3.25
         },
         "projection": {
           "awayScore": 3,
@@ -8948,275 +9179,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-germany:401884699",
-      "gameId": "401884699",
-      "kickoff": "2026-12-19T17:30:00.000Z",
-      "sport": "soccer-germany",
-      "hash": "5afe8febc051515aa30e",
-      "reviewedAt": "2026-12-18T22:03:18.880Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "RB Leipzig or Borussia Dortmund conditional upon scoring profile",
-        "what": "The numerical baseline projects 2 goals for each side, with defensive parameters rated at 2 for away and 1 for home.",
-        "where": "RB Leipzig averages 3 goals scored and 2 goals allowed per game, while Borussia Dortmund averages 1.6666666666666667 goals scored and 0.8333333333333334 goals allowed per game.",
-        "when": "Kickoff is scheduled for 2026-12-19T17:30:00.000Z; quarter or half and possession timing unavailable beyond provided kickoff timestamp.",
-        "why": "Leipzig demonstrates a high scoring rate of 3 goals per match against an opponent allowing 0.8333333333333334 goals, while Dortmund scores 1.6666666666666667 against a home defense conceding 2 goals per game.",
-        "risks": "Borussia Dortmund has recorded 1 blown halftime lead out of 3 halftime leads across 6 observed matches in the soccerHalftimePatterns dataset.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-germany",
-        "gameId": "401884699",
-        "gameKey": "soccer-germany:401884699",
-        "kickoff": "2026-12-19T17:30:00.000Z",
-        "away": {
-          "id": "124",
-          "name": "Borussia Dortmund"
-        },
-        "home": {
-          "id": "11420",
-          "name": "RB Leipzig"
-        },
-        "sample": {
-          "away": 6,
-          "home": 6,
-          "awayLatest": "2026-12-12T14:30Z",
-          "homeLatest": "2026-12-12T14:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.6666666666666667,
-          "homeScored": 3,
-          "awayAllowed": 0.8333333333333334,
-          "homeAllowed": 2
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 2,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "124",
-            "games": 6,
-            "halftimeLeads": 3,
-            "leadsLost": 1,
-            "halftimeDeficits": 0,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 4,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": -0.17,
-            "examples": [
-              {
-                "gameKey": "soccer-germany:401884709",
-                "halfMargin": 4,
-                "finalMargin": 2,
-                "opponent": "FC Augsburg"
-              },
-              {
-                "gameKey": "soccer-germany:401884711",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Schalke 04"
-              },
-              {
-                "gameKey": "soccer-germany:401884727",
-                "halfMargin": 1,
-                "finalMargin": -1,
-                "opponent": "Bayer Leverkusen"
-              },
-              {
-                "gameKey": "soccer-germany:401884731",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Borussia Mönchengladbach"
-              },
-              {
-                "gameKey": "soccer-germany:401884745",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "SV Elversberg"
-              }
-            ],
-            "qualified": true
-          },
-          "home": null,
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882760",
-      "gameId": "401882760",
-      "kickoff": "2026-12-19T17:30:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "121e540e55203b1a8e06",
-      "reviewedAt": "2026-12-16T05:54:03.073Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Villarreal conditional advantage",
-        "what": "Villarreal projects for 2 goals scored and 2 defensive goals allowed, while Osasuna projects for 1 goal scored and 1 defensive goal allowed.",
-        "where": "Villarreal averages 1.83 goals scored and 1.17 goals allowed, facing Osasuna who averages 1 goal scored and 1.29 goals allowed.",
-        "when": "Kickoff is 2026-12-19T17:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Villarreal's higher scoring average of 1.83 goals per game compared to Osasuna's 1 goal per game underpins the projections.",
-        "risks": "Single source data limitation and lack of defensive matchup verification.",
-        "missing": "unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882760",
-        "gameKey": "soccer-spain:401882760",
-        "kickoff": "2026-12-19T17:30:00.000Z",
-        "away": {
-          "id": "102",
-          "name": "Villarreal"
-        },
-        "home": {
-          "id": "97",
-          "name": "Osasuna"
-        },
-        "sample": {
-          "away": 6,
-          "home": 7,
-          "awayLatest": "2026-12-12T15:15Z",
-          "homeLatest": "2026-12-13T20:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.8333333333333333,
-          "homeScored": 1,
-          "awayAllowed": 1.1666666666666667,
-          "homeAllowed": 1.2857142857142858
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892962",
-      "gameId": "401892962",
-      "kickoff": "2026-12-19T18:00:00.000Z",
-      "sport": "nhl",
-      "hash": "711f3bbe036f6b6d590f",
-      "reviewedAt": "2026-12-19T01:21:36.634Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Florida Panthers conditional advantage",
-        "what": "The numerical baseline projects 4 goals for Florida and 3 goals for Calgary, with defensive ratings set at 4 for Florida and 3 for Calgary based on goals allowed samples.",
-        "where": "Florida averages 3.75 goals scored per game against Calgary's 4.25 goals allowed per game, while Calgary averages 2.625 goals scored per game against Florida's 2.875 goals allowed per game.",
-        "when": "Game kickoff is scheduled for 2026-12-19T18:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Florida's higher scoring average of 3.75 aligns with facing a Calgary defense allowing 4.25 goals, whereas Calgary's lower scoring average of 2.625 faces a sturdier Florida defense allowing 2.875 goals.",
-        "risks": "Single-source scoreboard data without independent verification; defensive figures represent goals scored and allowed rather than validated advanced metrics or goalie forecasts.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892962",
-        "gameKey": "nhl:401892962",
-        "kickoff": "2026-12-19T18:00:00.000Z",
-        "away": {
-          "id": "3",
-          "name": "Calgary Flames"
-        },
-        "home": {
-          "id": "26",
-          "name": "Florida Panthers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-18T00:00Z",
-          "homeLatest": "2026-12-16T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.625,
-          "homeScored": 3.75,
-          "awayAllowed": 4.25,
-          "homeAllowed": 2.875
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 4,
-          "defensive": {
-            "away": 3,
-            "home": 4
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-16T01:08:27.496249+00:00",
-          "homeWinBaseline": 0.6169703950062003,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261219&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261219&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
