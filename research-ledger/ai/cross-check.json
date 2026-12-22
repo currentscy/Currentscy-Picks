@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-22T14:34:05.120639+00:00",
+  "generatedAt": "2026-12-22T23:31:14.176651+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,13 +13,11 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved Forecasts vs. Scored Baseline Predictions** | 483 pre\u2011game predictions were saved, but only 454 baseline predictions were scored. | 29 predictions lack outcome data, preventing full calibration assessment. |\n| **Scored Candidate Predictions** | 0 candidate predictions were scored. | No comparison between baseline and candidate models; calibration cannot be evaluated. |\n| **Paired\u2011Sample Evaluation** | 0 paired samples. | No direct head\u2011to\u2011head comparison of baseline vs. candidate predictions. |\n| **Learning By Sport** | NBA: 209, NFL: 14, NHL: 231 (total 454). | Matches the number of scored baseline predictions, confirming that all scored predictions belong to these sports. |\n| **Recent Forecasts** | Five NBA games listed with only `baselineProbability`. | No accompanying lineup, injury, or outcome information. |\n| **Missing Lineup/Injury Data** | No player or"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 483,
