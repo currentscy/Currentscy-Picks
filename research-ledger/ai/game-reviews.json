@@ -1,21 +1,19 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-22T16:09:36.158Z",
+  "generatedAt": "2026-12-22T16:14:18.230Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 3
-  },
+  "providerCalls": {},
   "providerCooldowns": {
     "Groq": "2026-12-22T16:23:15.657Z",
     "Gemini": "2026-12-22T16:14:36.158Z"
   },
   "eligibleGames": 16,
-  "successfulAIReviews": 99,
+  "successfulAIReviews": 97,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -509,83 +507,6 @@
       }
     },
     {
-      "gameKey": "nba:401910170",
-      "gameId": "401910170",
-      "kickoff": "2026-12-23T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "7393555e4a05bbb761af",
-      "reviewedAt": "2026-12-22T15:42:20.678Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Oklahoma City Thunder",
-        "what": "Baseline home win probability 0.519 indicates a slight advantage, but defensive sensitivity shows home allowed 110.5 points per game versus away's 109.5, making the advantage marginal.",
-        "where": "Away team averages 108.125 points per game against home defense of 110.5, while home averages 114.25 points per game against away defense of 109.5, giving home a higher offensive matchup advantage.",
-        "when": "Game scheduled for 2026-12-23; both teams had a 2‑day rest from their last games on 2026-12-21. Quarter/half and possession timing not available.",
-        "why": "Home team's higher scoring average and baseline win probability align with their offensive matchup advantage, though their defense allows slightly more points than the away defense.",
-        "risks": "No verified injury or lineup data; single source scoreboard; defensive matchup details not independently authenticated.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source verification."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910170",
-        "gameKey": "nba:401910170",
-        "kickoff": "2026-12-23T01:00:00.000Z",
-        "away": {
-          "id": "8",
-          "name": "Detroit Pistons"
-        },
-        "home": {
-          "id": "25",
-          "name": "Oklahoma City Thunder"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-21T01:00Z",
-          "homeLatest": "2026-12-21T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 108.125,
-          "homeScored": 114.25,
-          "awayAllowed": 109.5,
-          "homeAllowed": 110.5
-        },
-        "projection": {
-          "awayScore": 109,
-          "homeScore": 112,
-          "defensive": {
-            "away": 109,
-            "home": 110
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-20T08:23:23.746Z",
-          "homeWinBaseline": 0.5188472981727282,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
       "gameKey": "nba:401910171",
       "gameId": "401910171",
       "kickoff": "2026-12-23T03:30:00.000Z",
@@ -950,6 +871,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261224&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910170",
+      "gameId": "401910170",
+      "kickoff": "2026-12-23T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "7393555e4a05bbb761af",
+      "reviewedAt": "2026-12-22T15:42:20.678Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Oklahoma City Thunder",
+        "what": "Baseline home win probability 0.519 indicates a slight advantage, but defensive sensitivity shows home allowed 110.5 points per game versus away's 109.5, making the advantage marginal.",
+        "where": "Away team averages 108.125 points per game against home defense of 110.5, while home averages 114.25 points per game against away defense of 109.5, giving home a higher offensive matchup advantage.",
+        "when": "Game scheduled for 2026-12-23; both teams had a 2‑day rest from their last games on 2026-12-21. Quarter/half and possession timing not available.",
+        "why": "Home team's higher scoring average and baseline win probability align with their offensive matchup advantage, though their defense allows slightly more points than the away defense.",
+        "risks": "No verified injury or lineup data; single source scoreboard; defensive matchup details not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source verification."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910170",
+        "gameKey": "nba:401910170",
+        "kickoff": "2026-12-23T01:00:00.000Z",
+        "away": {
+          "id": "8",
+          "name": "Detroit Pistons"
+        },
+        "home": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-21T01:00Z",
+          "homeLatest": "2026-12-21T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 108.125,
+          "homeScored": 114.25,
+          "awayAllowed": 109.5,
+          "homeAllowed": 110.5
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 112,
+          "defensive": {
+            "away": 109,
+            "home": 110
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-20T08:23:23.746Z",
+          "homeWinBaseline": 0.5188472981727282,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261222&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
