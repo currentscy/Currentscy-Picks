@@ -1,6 +1,6 @@
-# v6.2.1 — multi-sport market display
+# v6.2.2 — multi-sport market display
 
-One independent, read-only pregame card on league and individual match pages. Market selections: spread, moneyline and total. The displayed favorite is the source's moneyline favorite when known, otherwise the spread favorite (labeled). A money/tickets gap is percentage points, not a dollar amount or a prediction. Soccer moneylines include draw when offered. Missing, stale, unmatched, cancelled and started events never acquire an inferred split.
+One independent, read-only pregame card only on the selected individual match’s Prediction tab. League lists, rankings and navigation never mount or fetch the card. If a match has no verified reading, show one short status instead of a table or inactive controls. Market selections: spread, moneyline and total. The displayed favorite is the source's moneyline favorite when known, otherwise the spread favorite (labeled). A money/tickets gap is percentage points, not a dollar amount or a prediction. Soccer moneylines include draw when offered. Missing, stale, unmatched, cancelled and started events never acquire an inferred split.
 
 - PropLine / DraftKings splits: NFL, NBA, NHL, MLB, NCAAF, NCAAB, UFC, EPL, UCL, UEL, MLS.
 - PropLine / DraftKings odds only: tennis, La Liga, Serie A, Bundesliga, Ligue 1, Liga MX; money and ticket shares unavailable.

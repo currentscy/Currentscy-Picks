@@ -27,3 +27,64 @@ test('NBA tipoff and NHL puck drop allow only a bounded verified team-pair offse
  h.names.home='New York Rangers';assert.ok(F.match(nhl,fixture,'nhl',now));
  nhl.leagues.nhl.games.push({...h,start:start+300});assert.equal(F.match(nhl,fixture,'nhl',now),null);
 });
+
+function displayHarness(feed) {
+ const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
+ let calls=0;
+ class Node {
+  constructor(tag){this.tag=tag;this.className='';this.children=[];this.textContent='';this.style={};this.attrs={};this.isConnected=true;}
+  append(...nodes){this.children.push(...nodes);}
+  replaceChildren(...nodes){this.children=nodes;}
+  setAttribute(k,v){this.attrs[k]=v;}
+ }
+ const mod={exports:{}};
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../money-flow.js'),'utf8'),{
+  module:mod,Date:class extends Date{static now(){return now*1000;}},
+  document:{createElement:tag=>new Node(tag)},
+  fetch:async()=>{calls++;return {ok:true,json:async()=>feed}},setTimeout:()=>{}
+ });
+ function view(isGame=true){const nodes=[],target={after:n=>nodes.push(n)};
+  return {nodes,querySelector:s=>s==='.money-flow'?nodes[0]||null:isGame&&s==='.game-layout .score-card'?target:null};}
+ function walk(n){return [n,...n.children.flatMap(walk)];}
+ return {api:mod.exports,view,walk,calls:()=>calls};
+}
+test('money-flow is not mounted or fetched for a sport list',async()=>{
+ const h=displayHarness(data),v=h.view(false);
+ h.api.mount(v,'nfl',null,'nfl');
+ h.api.mount(v,'nfl',game,'nfl'); // a fixture alone cannot attach to a sport list
+ await new Promise(setImmediate);
+ assert.equal(v.nodes.length,0);assert.equal(h.calls(),0);
+});
+test('selected fixture renders only its own market chart and available tabs',async()=>{
+ const feed=structuredClone(data),second={...structuredClone(game),id:'456',date:stamp(start+7200)};
+ second.competitors[0].team={id:'3',displayName:'Other Away'};
+ second.competitors[1].team={id:'4',displayName:'Other Home'};
+ feed.leagues.nfl.games.push({start:start+7200,asOf:now-20,names:{away:'Other Away',home:'Other Home'},ids:{away:'espn.nfl:3',home:'espn.nfl:4'},offers:{spread:{favorite:'away',sides:[{side:'away',money:78,tickets:70,line:-5},{side:'home',money:22,tickets:30,line:5}]}}});
+ const h=displayHarness(feed),first=h.view();
+ h.api.mount(first,'nfl',game,'nfl');h.api.mount(first,'nfl',game,'nfl');
+ await new Promise(setImmediate);
+ assert.equal(first.nodes.length,1);
+ let out=h.walk(first.nodes[0]);
+ assert.equal(out.filter(x=>x.className==='mf-card').length,1);
+ assert.ok(out.some(x=>x.textContent==='56%'));assert.ok(!out.some(x=>x.textContent==='78%'));
+ assert.ok(out.find(x=>x.tag==='button'&&x.textContent==='Moneyline').disabled);
+ assert.ok(!out.some(x=>/Show more matchups/.test(x.textContent)));
+ first.nodes[0].isConnected=false;
+ const next=h.view();h.api.mount(next,'nfl',second,'nfl');await new Promise(setImmediate);
+ out=h.walk(next.nodes[0]);assert.equal(out.filter(x=>x.className==='mf-card').length,1);
+ assert.ok(out.some(x=>x.textContent==='78%'));assert.ok(!out.some(x=>x.textContent==='56%'));
+ assert.equal(h.calls(),1); // reuse the same display snapshot, independently reconcile each game
+});
+test('selected game without a verified reading shows only a compact status',async()=>{
+ const h=displayHarness({version:1,generatedAt:now,leagues:{}}),v=h.view();
+ h.api.mount(v,'nfl',game,'nfl');await new Promise(setImmediate);
+ const out=h.walk(v.nodes[0]);assert.ok(out.some(x=>x.textContent==='No verified pregame market reading.'));
+ assert.equal(out.filter(x=>x.tag==='button').length,0);assert.equal(out.filter(x=>x.className==='mf-card').length,0);
+});
+test('website calls the shared card only from selected game Prediction',()=>{
+ const html=require('fs').readFileSync(require('path').join(__dirname,'../index.html'),'utf8');
+ const section=html.slice(html.indexOf("safeUI('money flow'"),html.indexOf("safeUI('market'",html.indexOf("safeUI('money flow'")));
+ assert.match(section,/if\(state\.page!=='game'\|\|state\.tab!=='Prediction'\)return;/);
+ assert.match(section,/\.find\(g=>String\(g\.id\)===String\(state\.game\)\)/);
+ assert.match(section,/mount\(view,sport,game,/);assert.doesNotMatch(section,/state\.page==='sport'|cachedGames|flatMap/);
+});

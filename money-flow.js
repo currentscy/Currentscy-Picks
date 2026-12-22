@@ -73,7 +73,7 @@ let cached=null,pending=null,loaded=0;
 async function get(){if(cached&&Date.now()-loaded<120000)return cached;if(pending)return pending;
  pending=(async()=>{try{const r=await fetch('./research-ledger/flow-display.json?minute='+Math.floor(Date.now()/60000),{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error();const d=await r.json();if(d?.version!==1||!d.leagues)throw Error();cached=d;loaded=Date.now();return d;}catch{return null;}finally{pending=null;}})();return pending;}
 const el=(tag,cls,value)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(value!=null)x.textContent=value;return x;};
-const selected=new Map(), shown=new Map();
+const selected=new Map();
 const signed=n=>n==null?'—':n>0?'+'+n:String(n);
 function card(g,quote,kind){
  const c=el('article','mf-card'), pair=teams(g), label=side=>side==='draw'?'Draw':side==='over'?'Over':side==='under'?'Under':pair?.[side]?.abbreviation||pair?.[side]?.shortDisplayName||pair?.[side]?.displayName||side;
@@ -96,31 +96,33 @@ function card(g,quote,kind){
  c.append(el('small','mf-note',quote.source+' · '+stamp+' PT'+(quote.type==='odds-only'?' · splits unavailable':'')));
  return c;
 }
-function mount(view,sport,games,game,scope){
- const target=(game?(view.querySelector('.game-layout .score-card')||view.querySelector('.game-layout .versus')||view.querySelector('.game-layout .game-back')):(view.querySelector('#status')||view.querySelector('.section-title')||view.querySelector('.tabs')));
+function mount(view,sport,game,scope){
+ // Never mount on sport-wide lists; render exactly one selected fixture.
+ const sc=game&&scopeFor(sport,scope,game);
+ if(!game||!sc||!game.id||!teams(game))return;
+ const target=view.querySelector('.game-layout .score-card')||view.querySelector('.game-layout .versus')||view.querySelector('.game-layout .game-back');
  if(!target||view.querySelector('.money-flow'))return;
- const key=scope+'|'+(game?.id||'league'), panel=el('section','money-flow'), top=el('div','mf-title'), title=el('h3','','Market money flow'), body=el('div','mf-body');
+ const key=sc+'|'+game.id+'|'+game.date, panel=el('section','money-flow'), top=el('div','mf-title'), title=el('h3','','Market money flow'), body=el('div','mf-body');
  top.append(title,el('small','','Pregame'));panel.append(top,body);target.after(panel);
- const candidates=(game?[game]:games||[]).filter(g=>eligible(g,Date.now()/1000)&&teams(g)&&scopeFor(sport,scope,g)).sort((a,b)=>kick(a)-kick(b));
+ function unavailable(now){
+  return game.completed||kick(game)<=now?'Pregame market readings are unavailable after the match starts.':kick(game)>now+259200?'Market readings appear within 72 hours of the scheduled start.':'No verified pregame market reading.';
+ }
  function render(doc){
   if(!panel.isConnected)return;
   body.replaceChildren();
-  if(game&&!candidates.length){body.append(el('p','mf-note',game.completed||kick(game)<=Date.now()/1000?'Pregame market readings are unavailable after the match starts.':'Market readings appear when the confirmed match is within 72 hours.'));return;}
-  const now=Date.now()/1000,active=candidates.filter(g=>eligible(g,now));
-  const rows=active.map(g=>{const sc=scopeFor(sport,scope,g);return {g,q:match(doc,g,sc,now)||fallback(g,sc,now)};});
-  let kind=selected.get(key)||(rows.some(x=>x.q?.offers.spread)?'spread':rows.some(x=>x.q?.offers.moneyline)?'moneyline':'spread');
-  const controls=el('div','mf-tabs');for(const k of TYPES){const b=el('button',k===kind?'active':'',LABEL[k]);b.type='button';b.setAttribute('aria-pressed',String(k===kind));b.onclick=()=>{selected.set(key,k);render(doc);};controls.append(b);}
-  body.append(controls);
-  if(!rows.length){body.append(el('p','mf-note','No confirmed matchups within the next 72 hours yet.'));return;}
-  // Schedule order, not betting support or predicted outcomes. Never order by data.
-  const count=game?1:shown.get(key)||2;
-  for(const row of rows.slice(0,count))body.append(card(row.g,row.q,kind));
-  if(rows.length>count){const b=el('button','mf-more','Show more matchups ('+(rows.length-count)+')');b.type='button';b.onclick=()=>{shown.set(key,count+5);render(doc)};body.append(b);}
-  body.append(el('small','mf-note','Money = share of dollars, not total dollar volume. Tickets = share of bets. Gap = percentage points.'));
+  const now=Date.now()/1000;
+  if(!eligible(game,now)){body.append(el('p','mf-note',unavailable(now)));return;}
+  const quote=match(doc,game,sc,now)||fallback(game,sc,now);
+  if(!quote){body.append(el('p','mf-note','No verified pregame market reading.'));return;}
+  const available=TYPES.filter(k=>quote.offers[k]);
+  const preferred=selected.get(key),kind=available.includes(preferred)?preferred:available[0];
+  const controls=el('div','mf-tabs');for(const k of TYPES){const b=el('button',k===kind?'active':'',LABEL[k]);b.type='button';b.disabled=!available.includes(k);b.setAttribute('aria-pressed',String(k===kind));b.onclick=()=>{if(!b.disabled){selected.set(key,k);render(doc);}};controls.append(b);}
+  body.append(controls,card(game,quote,kind));
+  if(quote.type==='splits')body.append(el('small','mf-note','Money = share of dollars, not total dollar volume. Tickets = share of bets. Gap = percentage points.'));
  }
- if(game&&!candidates.length){render(null);return;}
+ if(!eligible(game,Date.now()/1000)){render(null);return;}
  body.append(el('p','mf-note','Loading automatic market readings…'));
- get().then(doc=>{render(doc);const refresh=()=>{if(!panel.isConnected)return;get().then(next=>{render(next);if(panel.isConnected)root.setTimeout(refresh,120000);});};if(panel.isConnected)root.setTimeout(refresh,120000);});
+ get().then(doc=>{render(doc);const refresh=()=>{if(!panel.isConnected)return;get().then(next=>{render(next);if(panel.isConnected&&eligible(game,Date.now()/1000))root.setTimeout(refresh,120000);});};if(panel.isConnected&&eligible(game,Date.now()/1000))root.setTimeout(refresh,120000);});
 }
 const api=Object.freeze({mount,match,fallback,scopeFor,verifyOffer});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;

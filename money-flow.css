@@ -15,6 +15,6 @@
 .mf-metric{color:#efc777;font-weight:700;display:flex;flex-direction:column;gap:3px}
 .mf-bar{display:block;height:4px;border-radius:3px;background:#343a43;overflow:hidden}
 .mf-fill{display:block;background:#dfb764;height:100%;border-radius:3px}
-.mf-more{width:100%;margin:5px 0}
+.money-flow button:disabled{opacity:.48;cursor:default}
 .money-flow .mf-note{display:block;margin:4px 0 0}
 @media(min-width:700px){.money-flow{padding:15px 20px}.mf-row{grid-template-columns:minmax(100px,1.5fr) 1fr .8fr .5fr}.mf-tabs{max-width:420px}}
