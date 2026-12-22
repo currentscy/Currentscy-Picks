@@ -1,20 +1,20 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-21T19:16:39.845Z",
+  "generatedAt": "2026-12-22T01:41:32.914Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 22,
     "effectiveArchivedFactors": 23,
-    "verifiedLaterFeedbackFactors": 21
+    "verifiedLaterFeedbackFactors": 22
   },
   "factors": {
     "offensiveWorkloadTrial": {
       "audit": "offensive-workload-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 636,
+      "eligible": 638,
       "graded": 315,
-      "effectiveArchivedLegs": 1999,
+      "effectiveArchivedLegs": 2006,
       "effectiveArchivedGames": 61,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -23,10 +23,10 @@
       "audit": "offensive-script-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 355,
+      "eligible": 362,
       "graded": 268,
-      "effectiveArchivedLegs": 1019,
-      "effectiveArchivedGames": 40,
+      "effectiveArchivedLegs": 1026,
+      "effectiveArchivedGames": 41,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     },
@@ -36,7 +36,7 @@
       "reportApplied": true,
       "eligible": 119,
       "graded": 65,
-      "effectiveArchivedLegs": 426,
+      "effectiveArchivedLegs": 428,
       "effectiveArchivedGames": 44,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -47,38 +47,18 @@
       "reportApplied": true,
       "eligible": 57,
       "graded": 27,
-      "effectiveArchivedLegs": 201,
+      "effectiveArchivedLegs": 202,
       "effectiveArchivedGames": 38,
       "verifiedLaterFeedback": true,
-      "feedbackVerification": "historical-archive",
-      "historicalFeedbackTrace": {
-        "feedback": {
-          "latest": {
-            "boardId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "gameId": "401873109",
-            "resultId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "observedAt": "2026-12-11T05:02:33.535Z",
-            "playerId": "3042519",
-            "metric": "rushYds",
-            "actual": 34
-          }
-        },
-        "nextForecast": {
-          "boardId": "d7a774b8f62a9af7754add4ee5d4a446",
-          "gameId": "401873110",
-          "playerId": "4430807",
-          "weight": 0.9969232526267442,
-          "projectedMean": 83.63324382723309
-        }
-      }
+      "feedbackVerification": "current-report"
     },
     "offensiveWrEfficiencyTrial": {
       "audit": "offensive-wr-efficiency-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 159,
+      "eligible": 160,
       "graded": 80,
-      "effectiveArchivedLegs": 486,
+      "effectiveArchivedLegs": 489,
       "effectiveArchivedGames": 52,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
@@ -140,63 +120,23 @@
       "audit": "offensive-te-participation-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 76,
+      "eligible": 77,
       "graded": 69,
-      "effectiveArchivedLegs": 267,
-      "effectiveArchivedGames": 32,
+      "effectiveArchivedLegs": 268,
+      "effectiveArchivedGames": 33,
       "verifiedLaterFeedback": true,
-      "feedbackVerification": "historical-archive",
-      "historicalFeedbackTrace": {
-        "feedback": {
-          "latest": {
-            "boardId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "gameId": "401873109",
-            "resultId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "observedAt": "2026-12-11T05:02:33.535Z",
-            "playerId": "3046439",
-            "metric": "receptions",
-            "actual": 3
-          }
-        },
-        "nextForecast": {
-          "boardId": "d0f4b95df22dbbe84a3a33e5f1355cdc",
-          "gameId": "401873112",
-          "playerId": "5083315",
-          "weight": 0.9762483325268362,
-          "projectedMean": 2.0811069618431226
-        }
-      }
+      "feedbackVerification": "current-report"
     },
     "offensiveTeHistoricalRoleTrial": {
       "audit": "offensive-te-historical-role-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 71,
+      "eligible": 72,
       "graded": 64,
-      "effectiveArchivedLegs": 211,
-      "effectiveArchivedGames": 32,
+      "effectiveArchivedLegs": 212,
+      "effectiveArchivedGames": 33,
       "verifiedLaterFeedback": true,
-      "feedbackVerification": "historical-archive",
-      "historicalFeedbackTrace": {
-        "feedback": {
-          "latest": {
-            "boardId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "gameId": "401873109",
-            "resultId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "observedAt": "2026-12-11T05:02:33.535Z",
-            "playerId": "3046439",
-            "metric": "receptions",
-            "actual": 3
-          }
-        },
-        "nextForecast": {
-          "boardId": "2b9ffde200a6bbd9251fb39ee6eafdd6",
-          "gameId": "401873112",
-          "playerId": "4808766",
-          "weight": 0.9990645740198009,
-          "projectedMean": 2.9810872858298505
-        }
-      }
+      "feedbackVerification": "current-report"
     },
     "offensiveLinePassTrial": {
       "audit": "offensive-line-pass-audit.json",
@@ -244,10 +184,10 @@
       "audit": "offensive-scheme-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 134,
+      "eligible": 136,
       "graded": 103,
-      "effectiveArchivedLegs": 584,
-      "effectiveArchivedGames": 37,
+      "effectiveArchivedLegs": 586,
+      "effectiveArchivedGames": 38,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     },
@@ -255,10 +195,10 @@
       "audit": "offensive-route-family-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 93,
+      "eligible": 96,
       "graded": 71,
-      "effectiveArchivedLegs": 357,
-      "effectiveArchivedGames": 29,
+      "effectiveArchivedLegs": 360,
+      "effectiveArchivedGames": 30,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     },
@@ -277,7 +217,7 @@
       "audit": "coverage-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 464,
+      "eligible": 466,
       "graded": 43,
       "effectiveArchivedLegs": 251,
       "effectiveArchivedGames": 29,
@@ -308,10 +248,10 @@
       "audit": "qb-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 190,
+      "eligible": 191,
       "graded": 162,
-      "effectiveArchivedLegs": 1043,
-      "effectiveArchivedGames": 35,
+      "effectiveArchivedLegs": 1044,
+      "effectiveArchivedGames": 36,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     },
@@ -319,10 +259,10 @@
       "audit": "pocket-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 91,
+      "eligible": 93,
       "graded": 70,
-      "effectiveArchivedLegs": 387,
-      "effectiveArchivedGames": 33,
+      "effectiveArchivedLegs": 389,
+      "effectiveArchivedGames": 34,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     },
@@ -330,74 +270,34 @@
       "audit": "run-defense-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 15,
+      "eligible": 16,
       "graded": 11,
-      "effectiveArchivedLegs": 161,
-      "effectiveArchivedGames": 17,
+      "effectiveArchivedLegs": 162,
+      "effectiveArchivedGames": 18,
       "verifiedLaterFeedback": true,
-      "feedbackVerification": "historical-archive",
-      "historicalFeedbackTrace": {
-        "feedback": {
-          "latest": {
-            "boardId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "gameId": "401873109",
-            "resultId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "observedAt": "2026-12-11T05:02:33.535Z",
-            "playerId": "4360569",
-            "metric": "rushYds",
-            "actual": 38
-          }
-        },
-        "nextForecast": {
-          "boardId": "d7a774b8f62a9af7754add4ee5d4a446",
-          "gameId": "401873110",
-          "playerId": "4430807",
-          "weight": 0.9997340332146455,
-          "projectedMean": 83.63324382723309
-        }
-      }
+      "feedbackVerification": "current-report"
     },
     "schemeTrial": {
       "audit": "coverage-scheme-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 12,
+      "eligible": 17,
       "graded": 12,
-      "effectiveArchivedLegs": 12,
-      "effectiveArchivedGames": 2,
-      "verifiedLaterFeedback": false,
-      "feedbackVerification": "not-verified"
+      "effectiveArchivedLegs": 17,
+      "effectiveArchivedGames": 3,
+      "verifiedLaterFeedback": true,
+      "feedbackVerification": "current-report"
     },
     "targetAreaTrial": {
       "audit": "target-area-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 31,
+      "eligible": 33,
       "graded": 28,
-      "effectiveArchivedLegs": 183,
-      "effectiveArchivedGames": 17,
+      "effectiveArchivedLegs": 185,
+      "effectiveArchivedGames": 18,
       "verifiedLaterFeedback": true,
-      "feedbackVerification": "historical-archive",
-      "historicalFeedbackTrace": {
-        "feedback": {
-          "latest": {
-            "boardId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "gameId": "401873109",
-            "resultId": "74d9c56bd8c4a789a6797fc047493ca4",
-            "observedAt": "2026-12-11T05:02:33.535Z",
-            "playerId": "4262921",
-            "metric": "recYds",
-            "actual": 83
-          }
-        },
-        "nextForecast": {
-          "boardId": "946e536507951cab0bae73f25e5915e3",
-          "gameId": "401873111",
-          "playerId": "4685278",
-          "weight": 1.001789232992385,
-          "projectedMean": 57.37909631418006
-        }
-      }
+      "feedbackVerification": "current-report"
     },
     "personnelTrial": {
       "audit": "defensive-personnel-shadow-audit.json",
@@ -414,10 +314,10 @@
       "audit": "situational-defense-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 206,
+      "eligible": 212,
       "graded": 164,
-      "effectiveArchivedLegs": 986,
-      "effectiveArchivedGames": 44,
+      "effectiveArchivedLegs": 992,
+      "effectiveArchivedGames": 45,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     },
@@ -425,10 +325,10 @@
       "audit": "coaching-adjustments-shadow-audit.json",
       "reportAvailable": true,
       "reportApplied": true,
-      "eligible": 417,
+      "eligible": 424,
       "graded": 314,
-      "effectiveArchivedLegs": 1854,
-      "effectiveArchivedGames": 45,
+      "effectiveArchivedLegs": 1861,
+      "effectiveArchivedGames": 46,
       "verifiedLaterFeedback": true,
       "feedbackVerification": "current-report"
     }
@@ -440,12 +340,12 @@
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "runFront": {
-      "sameLegs": 99,
+      "sameLegs": 100,
       "maxMarginalSum": 0.054809338029321204,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "coverageAndRoutes": {
-      "sameLegs": 426,
+      "sameLegs": 429,
       "maxMarginalSum": 0.022556390646931553,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
@@ -455,7 +355,7 @@
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     },
     "opportunityAndScript": {
-      "sameLegs": 1477,
+      "sameLegs": 1484,
       "maxMarginalSum": 0.1814257077902251,
       "interpretation": "co-occurrence screening only; not an independent causal effect or proof of duplicate evidence"
     }
@@ -478,7 +378,7 @@
       "verifiedTeams": 32,
       "expectedTeams": 32,
       "missingTeamIds": [],
-      "validFixtures": 17,
+      "validFixtures": 16,
       "invalidFixtures": 0,
       "expiredFixtures": 0
     },
@@ -494,8 +394,8 @@
     "uniqueTeams": 32,
     "expected": 32,
     "missingTeamIds": [],
-    "snapshotFixtures": 17,
-    "observedAt": "2026-12-21T19:15:46.001332+00:00",
+    "snapshotFixtures": 16,
+    "observedAt": "2026-12-22T01:40:36.321862+00:00",
     "scope": "rolling tactical fixture snapshot, not all-team browser acceptance"
   },
   "providers": {
@@ -503,12 +403,17 @@
     "currentParticipation": "unavailable",
     "privateDiagnostics": {
       "state": "diagnostic-received",
-      "checkedAt": "2026-12-21T19:15:47.147Z",
+      "checkedAt": "2026-12-22T01:40:37.208Z",
       "providers": {
         "apiSports": {
-          "authorization": "rate-limited",
+          "authorization": "verified",
           "checks": {
             "status": {
+              "state": "verified",
+              "httpStatus": 200,
+              "records": null
+            },
+            "league": {
               "state": "rate-limited",
               "httpStatus": 200,
               "records": null
