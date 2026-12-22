@@ -1,20 +1,21 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-22T15:44:00.421Z",
+  "generatedAt": "2026-12-22T16:09:36.158Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 3,
   "providerBudget": 4,
   "providerCalls": {
-    "Groq": 4
+    "Gemini": 3
   },
   "providerCooldowns": {
-    "Gemini": "2026-12-22T15:47:18.141Z"
+    "Groq": "2026-12-22T16:23:15.657Z",
+    "Gemini": "2026-12-22T16:14:36.158Z"
   },
   "eligibleGames": 16,
-  "successfulAIReviews": 101,
+  "successfulAIReviews": 99,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -805,6 +806,248 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261223&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "ncaa-football:401874414",
+      "gameId": "401874414",
+      "kickoff": "2026-12-24T02:00:00.000Z",
+      "sport": "ncaa-football",
+      "hash": "bf898ce1244898d3d207",
+      "reviewedAt": "2026-12-22T16:09:28.470Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Liberty Flames or New Mexico Lobos conditional model edge",
+        "what": "The numerical baseline projects 26 points for Liberty and 26 points for New Mexico, while defensive projections estimate 20 points allowed for Liberty and 22 points allowed for New Mexico.",
+        "where": "Liberty averages 36.0 points scored against opponents allowing 19.25 points, while New Mexico allows 16.5 points. New Mexico averages 31.75 points scored against opponents allowing 36.0 points, while Liberty allows 19.25 points.",
+        "when": "Kickoff is scheduled for 2026-12-24T02:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Liberty comes in scoring 36.0 points per game against a New Mexico defense allowing 16.5 points, while New Mexico scores 31.75 points per game against a Liberty defense allowing 19.25 points.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "ncaa-football",
+        "gameId": "401874414",
+        "gameKey": "ncaa-football:401874414",
+        "kickoff": "2026-12-24T02:00:00.000Z",
+        "away": {
+          "id": "2335",
+          "name": "Liberty Flames"
+        },
+        "home": {
+          "id": "167",
+          "name": "New Mexico Lobos"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-12-04T23:00Z",
+          "homeLatest": "2026-12-05T02:00Z"
+        },
+        "matchup": {
+          "awayScored": 36,
+          "homeScored": 31.75,
+          "awayAllowed": 19.25,
+          "homeAllowed": 16.5
+        },
+        "projection": {
+          "awayScore": 26,
+          "homeScore": 26,
+          "defensive": {
+            "away": 20,
+            "home": 22
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261223&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "ncaa-football:401874415",
+      "gameId": "401874415",
+      "kickoff": "2026-12-24T19:30:00.000Z",
+      "sport": "ncaa-football",
+      "hash": "d303619b809bd8e742dd",
+      "reviewedAt": "2026-12-22T16:09:35.051Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Tulane Green Wave conditional advantage",
+        "what": "Numerical baseline projects a 24 to 22 home edge with defensive projections at 19 for Tulane and 22 for Wyoming.",
+        "where": "Tulane averages 30.25 points per game against Wyoming allowing 17, while Wyoming averages 17.75 points per game against Tulane allowing 26.5.",
+        "when": "Kickoff is scheduled for 2026-12-24T19:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Tulane's higher scoring average of 30.25 points per game supports the baseline advantage compared to Wyoming's 17.75 points per game.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "ncaa-football",
+        "gameId": "401874415",
+        "gameKey": "ncaa-football:401874415",
+        "kickoff": "2026-12-24T19:30:00.000Z",
+        "away": {
+          "id": "2751",
+          "name": "Wyoming Cowboys"
+        },
+        "home": {
+          "id": "2655",
+          "name": "Tulane Green Wave"
+        },
+        "sample": {
+          "away": 4,
+          "home": 4,
+          "awayLatest": "2026-11-28T17:00Z",
+          "homeLatest": "2026-11-28T20:30Z"
+        },
+        "matchup": {
+          "awayScored": 17.75,
+          "homeScored": 30.25,
+          "awayAllowed": 17,
+          "homeAllowed": 26.5
+        },
+        "projection": {
+          "awayScore": 22,
+          "homeScore": 24,
+          "defensive": {
+            "away": 22,
+            "home": 19
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261224&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873140",
+      "gameId": "401873140",
+      "kickoff": "2026-12-25T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "35502339c40c09250b8b",
+      "reviewedAt": "2026-12-22T16:09:36.158Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873140",
+        "gameKey": "nfl:401873140",
+        "kickoff": "2026-12-25T01:15:00.000Z",
+        "away": {
+          "id": "34",
+          "name": "Houston Texans"
+        },
+        "home": {
+          "id": "21",
+          "name": "Philadelphia Eagles"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T18:00Z",
+          "homeLatest": "2026-12-19T22:00Z"
+        },
+        "matchup": {
+          "awayScored": 22.5,
+          "homeScored": 19.375,
+          "awayAllowed": 19.125,
+          "homeAllowed": 28.625
+        },
+        "projection": {
+          "awayScore": 26,
+          "homeScore": 19,
+          "defensive": {
+            "away": 26,
+            "home": 19
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 1.38,
+            "recentFourthQuarterMargin": 0.12,
+            "halftimeLeadsLost": 2,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 3,
+            "overtimeGames": 3,
+            "overtimeLosses": 2,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 3,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 3
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -7.12,
+            "recentFourthQuarterMargin": -4.38,
+            "halftimeLeadsLost": 3,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 3,
+            "q3LeadsLost": 2,
+            "q3LeadGames": 3,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 5
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261224&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -2407,69 +2650,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261221&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "ncaa-football:401874414",
-      "gameId": "401874414",
-      "kickoff": "2026-12-24T02:00:00.000Z",
-      "sport": "ncaa-football",
-      "hash": "bf898ce1244898d3d207",
-      "reviewedAt": "2026-12-21T19:02:57.388Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
-      "evidence": {
-        "sport": "ncaa-football",
-        "gameId": "401874414",
-        "gameKey": "ncaa-football:401874414",
-        "kickoff": "2026-12-24T02:00:00.000Z",
-        "away": {
-          "id": "2335",
-          "name": "Liberty Flames"
-        },
-        "home": {
-          "id": "167",
-          "name": "New Mexico Lobos"
-        },
-        "sample": {
-          "away": 4,
-          "home": 4,
-          "awayLatest": "2026-12-04T23:00Z",
-          "homeLatest": "2026-12-05T02:00Z"
-        },
-        "matchup": {
-          "awayScored": 36,
-          "homeScored": 31.75,
-          "awayAllowed": 19.25,
-          "homeAllowed": 16.5
-        },
-        "projection": {
-          "awayScore": 26,
-          "homeScore": 26,
-          "defensive": {
-            "away": 20,
-            "home": 22
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261223&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8653,289 +8833,6 @@
           }
         },
         "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879199",
-      "gameId": "401879199",
-      "kickoff": "2026-12-19T15:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "1dcd4f25fbd626962e50",
-      "reviewedAt": "2026-12-16T01:34:40.655Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Manchester City",
-        "what": "Baseline: Hull City averages 1.67 goals per game; Manchester City averages 1.57. Defensive sensitivity: Hull’s attack vs Manchester City’s defense is 1.67 vs 1.71 (slightly below). Manchester City’s attack vs Hull’s defense is 1.57 vs 0.67 (well above).",
-        "where": "Hull City’s 1.67 goals per game against Manchester City’s 1.71 allowed; Manchester City’s 1.57 goals per game against Hull City’s 0.67 allowed.",
-        "when": "Kickoff 2026‑12‑19; rest and possession timing data not available.",
-        "why": "Manchester City’s defense has allowed fewer goals than Hull City’s offense typically scores, while Hull City’s defense has allowed far fewer goals than Manchester City’s offense typically scores. Manchester City’s halftime pattern shows 1 lead, 0 lost, 4 defic",
-        "risks": "Unverified injuries, lineup changes, and individual matchup data could alter the expected outcome.",
-        "missing": "No independent verification of injuries, lineups, or defensive matchups; data sourced solely from ESPN scoreboards."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879199",
-        "gameKey": "soccer-england:401879199",
-        "kickoff": "2026-12-19T15:00:00.000Z",
-        "away": {
-          "id": "306",
-          "name": "Hull City"
-        },
-        "home": {
-          "id": "382",
-          "name": "Manchester City"
-        },
-        "sample": {
-          "away": 6,
-          "home": 7,
-          "awayLatest": "2026-12-14T20:00Z",
-          "homeLatest": "2026-12-12T17:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.6666666666666667,
-          "homeScored": 1.5714285714285714,
-          "awayAllowed": 0.6666666666666666,
-          "homeAllowed": 1.7142857142857142
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "382",
-            "games": 6,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 4,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 7,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": 0.33,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401878742",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Chelsea"
-              },
-              {
-                "gameKey": "soccer-england:401879218",
-                "halfMargin": 2,
-                "finalMargin": 2,
-                "opponent": "Leeds United"
-              },
-              {
-                "gameKey": "soccer-england:401878753",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Arsenal"
-              },
-              {
-                "gameKey": "soccer-england:401879233",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Fulham"
-              },
-              {
-                "gameKey": "soccer-england:401878757",
-                "halfMargin": -2,
-                "finalMargin": -2,
-                "opponent": "Nottingham Forest"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879201",
-      "gameId": "401879201",
-      "kickoff": "2026-12-19T15:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "19bbfccd5a24935749b3",
-      "reviewedAt": "2026-12-16T02:55:27.830Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Leeds United conditional advantage according to numerical model",
-        "what": "Leeds United home scoring average is 1.57 goals per game with 0.71 goals allowed, while Fulham away scoring average is 1.00 goal per game with 1.29 goals allowed. Defensive sensitivity projects 1 goal for each side.",
-        "where": "Leeds United attack scoring 1.57 goals per game faces Fulham defense allowing 1.285 goals per game. Fulham attack scoring 1.00 goal per game faces Leeds United defense allowing 0.714 goals per game.",
-        "when": "Kickoff is scheduled for 2026-12-19T15:00:00.000Z; quarter/half and possession timing unavailable from scoreboard data.",
-        "why": "Leeds United holds a higher goal-scoring average and stronger defensive record than Fulham across the observed sample.",
-        "risks": "Soccer halftime patterns show Fulham secured 2 halftime leads in 6 games with 0 leads lost, while Leeds United had 1 halftime lead in 5 games with 0 leads lost, limiting clear indicators of second-half collapse.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879201",
-        "gameKey": "soccer-england:401879201",
-        "kickoff": "2026-12-19T15:00:00.000Z",
-        "away": {
-          "id": "370",
-          "name": "Fulham"
-        },
-        "home": {
-          "id": "357",
-          "name": "Leeds United"
-        },
-        "sample": {
-          "away": 7,
-          "home": 7,
-          "awayLatest": "2026-12-12T15:00Z",
-          "homeLatest": "2026-12-12T15:00Z"
-        },
-        "matchup": {
-          "awayScored": 1,
-          "homeScored": 1.5714285714285714,
-          "awayAllowed": 1.2857142857142858,
-          "homeAllowed": 0.7142857142857143
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "370",
-            "games": 6,
-            "halftimeLeads": 2,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 4,
-            "secondHalfGoalDiff": -0.17,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879206",
-                "halfMargin": -2,
-                "finalMargin": -2,
-                "opponent": "Brentford"
-              },
-              {
-                "gameKey": "soccer-england:401879212",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Everton"
-              },
-              {
-                "gameKey": "soccer-england:401878749",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Tottenham Hotspur"
-              },
-              {
-                "gameKey": "soccer-england:401879233",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Manchester City"
-              },
-              {
-                "gameKey": "soccer-england:401879241",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Newcastle United"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "357",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 2,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 0,
-            "secondHalfGoalDiff": 0.6,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401878743",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Liverpool"
-              },
-              {
-                "gameKey": "soccer-england:401879218",
-                "halfMargin": -2,
-                "finalMargin": -2,
-                "opponent": "Manchester City"
-              },
-              {
-                "gameKey": "soccer-england:401879227",
-                "halfMargin": 2,
-                "finalMargin": 3,
-                "opponent": "Coventry City"
-              },
-              {
-                "gameKey": "soccer-england:401878758",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Tottenham Hotspur"
-              },
-              {
-                "gameKey": "soccer-england:401879260",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Manchester United"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
