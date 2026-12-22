@@ -1,21 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-22T16:28:54.133Z",
+  "generatedAt": "2026-12-22T16:51:55.354Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 4,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2,
-    "Groq": 2
+    "Gemini": 4
   },
-  "providerCooldowns": {
-    "Gemini": "2026-12-22T16:33:51.323Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 16,
-  "successfulAIReviews": 98,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -991,10 +988,19 @@
       "kickoff": "2026-12-25T01:15:00.000Z",
       "sport": "nfl",
       "hash": "35502339c40c09250b8b",
-      "reviewedAt": "2026-12-22T16:28:54.133Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-22T16:51:31.053Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Houston Texans",
+        "what": "The numerical projection favors Houston with 26 points to Philadelphia's 19, while defensive metrics project 26 for away and 19 for home.",
+        "where": "Houston averages 22.5 points scored against 19.125 allowed, compared to Philadelphia scoring 19.375 and allowing 28.625 points per game.",
+        "when": "Kickoff is scheduled for 2026-12-25T01:15:00.000Z; quarter and half possession timing unavailable.",
+        "why": "Houston's scoring history of 22.5 points per game contrasts with Philadelphia allowing 28.625 points per game, supporting the baseline model.",
+        "risks": "Philadelphia exhibits second-half struggles with a recent second-half margin of -7.12 and 3 regulation halftime leads lost out of 4 halftime lead games (8 total sample games).",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
       "evidence": {
         "sport": "nfl",
         "gameId": "401873140",
@@ -1073,6 +1079,327 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261224&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873141",
+      "gameId": "401873141",
+      "kickoff": "2026-12-25T18:00:00.000Z",
+      "sport": "nfl",
+      "hash": "55322d619dd314e37998",
+      "reviewedAt": "2026-12-22T16:51:40.330Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Chicago Bears hold a conditional numerical advantage in projected score",
+        "what": "The numerical baseline projects Chicago Bears to score 27 points and Green Bay Packers to score 24, with defensive models estimating allowed scores at 25 for the away team and 23 for the home team",
+        "where": "Green Bay Packers average 26.25 points scored and 23.625 points allowed against Chicago Bears averaging 29.375 points scored and 22.375 points allowed",
+        "when": "Scheduled kickoff is December 25, 2026 at 18:00:00.000Z; quarter and half possession timing are unavailable from the scoreboard source",
+        "why": "Chicago Bears' higher average points scored of 29.375 align with their home projection advantage, while Green Bay Packers show 1 regulation halftime lead lost out of 4 halftime lead games and a Q4 margin of -2.25 over 8 recent games",
+        "risks": "Green Bay Packers have lost 1 regulation halftime lead out of 4 halftime lead games (25.0 percent) and 1 Q3 lead out of 5 Q3 lead games (20.0 percent), while Chicago Bears have lost 1 regulation halftime lead out of 7 halftime lead games (14.3 percent)",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source verification"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873141",
+        "gameKey": "nfl:401873141",
+        "kickoff": "2026-12-25T18:00:00.000Z",
+        "away": {
+          "id": "9",
+          "name": "Green Bay Packers"
+        },
+        "home": {
+          "id": "3",
+          "name": "Chicago Bears"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T18:00Z",
+          "homeLatest": "2026-12-20T01:20Z"
+        },
+        "matchup": {
+          "awayScored": 26.25,
+          "homeScored": 29.375,
+          "awayAllowed": 23.625,
+          "homeAllowed": 22.375
+        },
+        "projection": {
+          "awayScore": 24,
+          "homeScore": 27,
+          "defensive": {
+            "away": 23,
+            "home": 25
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 0.5,
+            "recentFourthQuarterMargin": -2.25,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 5,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 3
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 3.25,
+            "recentFourthQuarterMargin": 1.25,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 7,
+            "halftimeComebacks": 1,
+            "halftimeDeficitGames": 1,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 6,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 2
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261225&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873142",
+      "gameId": "401873142",
+      "kickoff": "2026-12-25T21:30:00.000Z",
+      "sport": "nfl",
+      "hash": "2d3fa022c7ae37c02127",
+      "reviewedAt": "2026-12-22T16:51:49.412Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Buffalo Bills conditional advantage according to numerical model",
+        "what": "explain the numerical baseline and defensive sensitivity",
+        "where": "compare BOTH attacks against the opposing defenses using the supplied points/goals per game, not invented advanced statistics",
+        "when": "discuss date / rest only if provided; otherwise say quarter/half and possession timing unavailable",
+        "why": "tie to observed scoring history and opponent defenses",
+        "risks": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism",
+        "missing": "mention unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873142",
+        "gameKey": "nfl:401873142",
+        "kickoff": "2026-12-25T21:30:00.000Z",
+        "away": {
+          "id": "2",
+          "name": "Buffalo Bills"
+        },
+        "home": {
+          "id": "7",
+          "name": "Denver Broncos"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T01:20Z",
+          "homeLatest": "2026-12-20T21:25Z"
+        },
+        "matchup": {
+          "awayScored": 28.375,
+          "homeScored": 27.875,
+          "awayAllowed": 17.25,
+          "homeAllowed": 21.75
+        },
+        "projection": {
+          "awayScore": 25,
+          "homeScore": 23,
+          "defensive": {
+            "away": 23,
+            "home": 19
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 9.88,
+            "recentFourthQuarterMargin": 6.88,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 5,
+            "halftimeComebacks": 2,
+            "halftimeDeficitGames": 3,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 5,
+            "q3Comebacks": 2,
+            "q3DeficitGames": 3
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 4.62,
+            "recentFourthQuarterMargin": 4.5,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 5,
+            "halftimeComebacks": 2,
+            "halftimeDeficitGames": 3,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 0,
+            "q3LeadGames": 3,
+            "q3Comebacks": 4,
+            "q3DeficitGames": 5
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261225&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873143",
+      "gameId": "401873143",
+      "kickoff": "2026-12-26T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "d8d3a39db754b4f9ff04",
+      "reviewedAt": "2026-12-22T16:51:55.354Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Seattle Seahawks conditional advantage",
+        "what": "The numerical baseline projects a close game with a home score of 20 and an away score of 19, driven by defensive projections of 17 for Seattle and 16 for Los Angeles.",
+        "where": "Los Angeles scores 23.875 points per game against Seattle allowing 13.75, while Seattle scores 23.875 points per game against Los Angeles allowing 16.125.",
+        "when": "Kickoff is scheduled for 2026-12-26T01:15:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Both teams share identical scoring averages of 23.875 points per game, but Seattle features a lower defensive allowance of 13.75 points per game compared to Los Angeles at 16.125.",
+        "risks": "Seattle lost 1 regulation halftime lead out of 5 halftime lead games (with 1 total halftime leads lost out of 5), and lost 1 Q3 lead out of 6 Q3 lead games in the sample.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873143",
+        "gameKey": "nfl:401873143",
+        "kickoff": "2026-12-26T01:15:00.000Z",
+        "away": {
+          "id": "14",
+          "name": "Los Angeles Rams"
+        },
+        "home": {
+          "id": "26",
+          "name": "Seattle Seahawks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T21:25Z",
+          "homeLatest": "2026-12-19T22:00Z"
+        },
+        "matchup": {
+          "awayScored": 23.875,
+          "homeScored": 23.875,
+          "awayAllowed": 16.125,
+          "homeAllowed": 13.75
+        },
+        "projection": {
+          "awayScore": 19,
+          "homeScore": 20,
+          "defensive": {
+            "away": 16,
+            "home": 17
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 6.38,
+            "recentFourthQuarterMargin": -0.38,
+            "halftimeLeadsLost": 0,
+            "halftimeLeadGames": 3,
+            "halftimeComebacks": 2,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 0,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 6,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 1
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": 3.75,
+            "recentFourthQuarterMargin": 1.38,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 5,
+            "halftimeComebacks": 2,
+            "halftimeDeficitGames": 3,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 6,
+            "q3Comebacks": 1,
+            "q3DeficitGames": 2
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261225&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8551,318 +8878,6 @@
           }
         },
         "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-germany:401884695",
-      "gameId": "401884695",
-      "kickoff": "2026-12-19T14:30:00.000Z",
-      "sport": "soccer-germany",
-      "hash": "70e0adc5ae447dabc957",
-      "reviewedAt": "2026-12-16T01:27:25.414Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "FC Cologne",
-        "what": "Both teams average 1.57 goals per game; FC Cologne’s defense allows 0.86 goals, Mainz allows 2.57, giving FC Cologne a defensive edge.",
-        "where": "FC Cologne attack vs Mainz defense: 1.57 vs 2.57; Mainz attack vs Cologne defense: 1.57 vs 0.86.",
-        "when": "2026-12-19; rest data unavailable.",
-        "why": "FC Cologne has not lost a halftime lead in 5 games and their defense allows fewer goals, while Mainz’s defense is weaker.",
-        "risks": "Unverified injuries, lineup changes, and lack of independent source may affect outcome.",
-        "missing": "No verified injury, lineup, or defensive matchup data; source not independently authenticated."
-      },
-      "evidence": {
-        "sport": "soccer-germany",
-        "gameId": "401884695",
-        "gameKey": "soccer-germany:401884695",
-        "kickoff": "2026-12-19T14:30:00.000Z",
-        "away": {
-          "id": "122",
-          "name": "FC Cologne"
-        },
-        "home": {
-          "id": "2950",
-          "name": "Mainz"
-        },
-        "sample": {
-          "away": 7,
-          "home": 7,
-          "awayLatest": "2026-12-12T14:30Z",
-          "homeLatest": "2026-12-13T14:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.5714285714285714,
-          "homeScored": 1.5714285714285714,
-          "awayAllowed": 0.8571428571428571,
-          "homeAllowed": 2.5714285714285716
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "122",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 1,
-            "secondHalfGoalDiff": 0.4,
-            "examples": [
-              {
-                "gameKey": "soccer-germany:401884721",
-                "halfMargin": 3,
-                "finalMargin": 5,
-                "opponent": "SV Elversberg"
-              },
-              {
-                "gameKey": "soccer-germany:401884736",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Bayern Munich"
-              },
-              {
-                "gameKey": "soccer-germany:401884750",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "1. FC Union Berlin"
-              },
-              {
-                "gameKey": "soccer-germany:401884756",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Schalke 04"
-              },
-              {
-                "gameKey": "soccer-germany:401884770",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Eintracht Frankfurt"
-              }
-            ],
-            "qualified": true
-          },
-          "home": null,
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-germany:401884696",
-      "gameId": "401884696",
-      "kickoff": "2026-12-19T14:30:00.000Z",
-      "sport": "soccer-germany",
-      "hash": "bc6523d99cee367fdc56",
-      "reviewedAt": "2026-12-16T01:27:26.482Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "FC Augsburg",
-        "what": "Projected 2-2 with defensive 2-2; home scoring slightly higher (2.33 vs 2) and defense slightly better (1.83 vs 2).",
-        "where": "Away attack 2 vs home defense 1.83; home attack 2.33 vs away defense 2.",
-        "when": "2026-12-19, rest unavailable.",
-        "why": "Home team averages higher scoring and better defense per sample.",
-        "risks": "Unverified injuries, lineups, individual matchups, independent source.",
-        "missing": "Halftime patterns, late game tendencies, injury/lineup verification, independent source."
-      },
-      "evidence": {
-        "sport": "soccer-germany",
-        "gameId": "401884696",
-        "gameKey": "soccer-germany:401884696",
-        "kickoff": "2026-12-19T14:30:00.000Z",
-        "away": {
-          "id": "3307",
-          "name": "SC Paderborn 07"
-        },
-        "home": {
-          "id": "3841",
-          "name": "FC Augsburg"
-        },
-        "sample": {
-          "away": 6,
-          "home": 6,
-          "awayLatest": "2026-12-12T14:30Z",
-          "homeLatest": "2026-12-12T14:30Z"
-        },
-        "matchup": {
-          "awayScored": 2,
-          "homeScored": 2.3333333333333335,
-          "awayAllowed": 2,
-          "homeAllowed": 1.8333333333333333
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 2,
-          "defensive": {
-            "away": 2,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261219&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-germany:401884698",
-      "gameId": "401884698",
-      "kickoff": "2026-12-19T14:30:00.000Z",
-      "sport": "soccer-germany",
-      "hash": "21d5b84cb497ed599287",
-      "reviewedAt": "2026-12-16T01:27:27.674Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Bayer Leverkusen",
-        "what": "Baseline projection favors home: 2.8 goals scored vs 1.125 allowed; defensive sensitivity low for both but home lower allowed. Model projects 2–1 win.",
-        "where": "Away attack 1.625 vs home defense 0.6; Home attack 2.8 vs away defense 1.125.",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Historical data shows home teams score 2.8 avg, concede 0.6; away teams score 1.625, concede 1.125. Halftime patterns: away team has 1 halftime lead, 0 lost, 0 comebacks; second half goals for 5, against 2, diff 0.5. No evidence of late comeback for home.",
-        "risks": "Unverified injuries, lineups, individual matchups, independent source not authenticated.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source."
-      },
-      "evidence": {
-        "sport": "soccer-germany",
-        "gameId": "401884698",
-        "gameKey": "soccer-germany:401884698",
-        "kickoff": "2026-12-19T14:30:00.000Z",
-        "away": {
-          "id": "125",
-          "name": "Eintracht Frankfurt"
-        },
-        "home": {
-          "id": "131",
-          "name": "Bayer Leverkusen"
-        },
-        "sample": {
-          "away": 8,
-          "home": 5,
-          "awayLatest": "2026-12-12T17:30Z",
-          "homeLatest": "2026-12-13T18:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.625,
-          "homeScored": 2.8,
-          "awayAllowed": 1.125,
-          "homeAllowed": 0.6
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 2,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "125",
-            "games": 6,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 0,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 5,
-            "secondHalfGoalsAgainst": 2,
-            "secondHalfGoalDiff": 0.5,
-            "examples": [
-              {
-                "gameKey": "soccer-germany:401884705",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Borussia Mönchengladbach"
-              },
-              {
-                "gameKey": "soccer-germany:401884714",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Werder Bremen"
-              },
-              {
-                "gameKey": "soccer-germany:401884734",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "TSG Hoffenheim"
-              },
-              {
-                "gameKey": "soccer-germany:401884752",
-                "halfMargin": 0,
-                "finalMargin": 2,
-                "opponent": "Hamburg SV"
-              },
-              {
-                "gameKey": "soccer-germany:401884763",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Borussia Dortmund"
-              }
-            ],
-            "qualified": true
-          },
-          "home": null,
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
