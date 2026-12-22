@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 import time
 import urllib.parse
+import urllib.error
 import urllib.request
 
 from nfl_kickoff_history import BASE, ET
@@ -23,6 +24,7 @@ CODES = "ATL BUF CHI CIN CLE DAL DEN DET GB TEN IND KC LV LAR MIA MIN NE NO NYG 
 IDS = {name: f"espn.nfl:{i}" for i, name in enumerate(CODES, 1) if name != "-"}
 TRENDS = BASE.with_name("money-trends.json")
 LIMIT = 4_000_000
+PREGAME_WINDOW = 72 * 3600  # three days; no extra per-game requests
 
 
 class Invalid(Exception):
@@ -55,7 +57,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 class Feed:
     def __init__(self, key, limit):
-        self.key, self.left = key, limit
+        self.key, self.left, self.requests = key, limit, 0
         self.opener = urllib.request.build_opener(NoRedirect())
         self.next_at = 0
 
@@ -63,6 +65,7 @@ class Feed:
         check(self.key and action in ("scores", "splits", "splits/history") and self.left > 0)
         time.sleep(max(0, self.next_at - time.monotonic()))
         self.left -= 1
+        self.requests += 1
         self.next_at = time.monotonic() + 1.05
         request = urllib.request.Request(HOST + action + "?" + urllib.parse.urlencode(params),
             headers={"X-API-Key": self.key, "Accept-Encoding": "gzip", "Accept":"application/json"})
@@ -207,6 +210,7 @@ def historical(feed, games, old, now):
     if not batch and results == old["results"]:
         return old
     events = scores(feed, batch) if batch else {}
+    complete = 0
     for g in batch:
         event = events.get(g[0])
         if not event:
@@ -219,11 +223,15 @@ def historical(feed, games, old, now):
                 raise
             continue
         if summary:
+            complete += 1
             row = results.setdefault(g[0], {"game":g[2:8]})
             for k,v in summary.items():
                 row.setdefault(k,v)
     return {"version":1, "checked":str(local.date()), "generatedAt":dt.datetime.fromtimestamp(now,dt.timezone.utc).isoformat(),
-            "cursor":(off+36) % max(1,len(remaining)), "results":results}
+            "cursor":(off+36) % max(1,len(remaining)), "results":results,
+            "coverage":{"eligible":len(valid),"attempted":len(batch),
+                        "matchedFinals":sum(bool(v) for v in events.values()),
+                        "gamesWithNewObservations":complete}}
 
 
 def upcoming(source, now):
@@ -232,7 +240,7 @@ def upcoming(source, now):
         if r.get("statusState") != "pre" or r.get("completed") is not False:
             continue
         kickoff = stamp(r["date"])
-        if not now < kickoff <= now+86400:
+        if not now < kickoff <= now+PREGAME_WINDOW:
             continue
         teams = {s["homeAway"]:s["team"] for s in r["competitors"]}
         away, home = (teams[t]["abbreviation"] for t in ("away","home"))
@@ -297,20 +305,33 @@ def main():
         if path:
             check(path.name == "money-now.json" and "_site" in path.resolve().parts)
             fixtures = upcoming(json.loads(BASE.with_name("schedule.json").read_text()), now)
-            data = current(Feed(key,1), fixtures, now)
+            feed = Feed(key,1)
+            data = current(feed, fixtures, now)
             write(path,data)
-            print("NFL pregame display:",data["status"],len(data["games"]))
+            print("NFL pregame display:",data["status"],len(data["games"]), "eligible games:",len(fixtures), "requests:",feed.requests)
         else:
             old = json.loads(TRENDS.read_text())
-            data = historical(Feed(key,75),json.loads(BASE.read_text())["games"],old,now)
+            feed = Feed(key,75)
+            data = historical(feed,json.loads(BASE.read_text())["games"],old,now)
             if data != old:
                 write(TRENDS,data)
-            print("NFL trend games:",len(data["results"]))
-    except Exception:
+            print("NFL trend games:",len(data["results"]), "requests:",feed.requests)
+            if data.get("coverage"):
+                print("NFL backfill counts:", json.dumps(data["coverage"],separators=(",",":")))
+    except Exception as error:
         # Never log an exception body, request URL, response, or header.
         if path and path.name == "money-now.json" and "_site" in path.resolve().parts:
             write(path,{"version":1,"status":"unavailable","games":{}})
-        print("::warning::NFL money comparison unavailable. Previous verified results retained.")
+        # Only a bounded diagnostic classification is safe, never the exception text.
+        if isinstance(error, urllib.error.HTTPError):
+            reason = "HTTP " + str(error.code) if 100 <= error.code <= 599 else "HTTP error"
+        elif isinstance(error, Invalid):
+            reason = "response validation failed"
+        elif isinstance(error, (OSError, TimeoutError)):
+            reason = "transport or local input unavailable"
+        else:
+            reason = "unexpected response or local input"
+        print("::warning::NFL money comparison unavailable ("+reason+"). Previous verified results retained.")
         raise SystemExit(1) from None
 
 

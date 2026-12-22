@@ -51,6 +51,22 @@
     if (!/^\d+$/.test(id) || !Number.isSafeInteger(start) || ![away,home].every(t=>typeof t==='string' && /^[A-Z]{2,3}$/.test(t)) || away===home) return null;
     return {id,start,away,home};
   }
+  // A checked historical run can survive a stale generic Pages build. Never
+  // let it imply that a current per-game reading is available.
+  function feedStatus(liveData, summary, now, kickoff) {
+    const status=liveData?.status;
+    const verified=Date.parse(summary?.generatedAt)/1000;
+    const checked=summary?.version===1 && Number.isInteger(summary?.coverage?.attempted) && summary.coverage.attempted>0 && typeof summary?.checked==='string' &&
+      /^\d{4}-\d{2}-\d{2}$/.test(summary.checked) && Number.isFinite(verified) &&
+      verified<=now && now-verified<=172800;
+    if (status==='unavailable') return 'Automatic feed temporarily unavailable. The next scheduled refresh will retry.';
+    if (status==='inactive' && !checked) return 'Automatic feed inactive. Waiting for a successful scheduled provider check.';
+    if (kickoff && kickoff-now>259200) return 'Automatic updates begin within 72 hours of kickoff.';
+    if (status==='idle') return 'No eligible pregame fixtures in the current automatic refresh.';
+    if (status==='connected') return 'No recent verified shares for this game in the latest automatic refresh.';
+    if (checked) return 'Historical provider check succeeded. Waiting for the next verified pregame refresh.';
+    return 'Automatic feed status unavailable. The next scheduled refresh will retry.';
+  }
   function live(data,g,kind,now) {
     const r=data?.games?.[g?.id], v=r?.[kind];
     if (!g || !kinds.includes(kind) || data?.version!==1 || data.status!=='connected' ||
@@ -110,7 +126,7 @@
     }
     return map;
   }
-  const api = {inputs,compare,live,identity,note,save,notes,read,band};
+  const api = {inputs,compare,feedStatus,live,identity,note,save,notes,read,band};
   if (typeof module!=='undefined' && module.exports) module.exports=api;
   else root.CurrentscyNFLMoney=Object.freeze(api);
 })(globalThis);

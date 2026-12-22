@@ -65,6 +65,7 @@ class SplitFeedTests(unittest.TestCase):
         self.assertEqual(calls[-1][1],dict(event_id="45"))
         self.assertEqual(out["results"][GAME[0]]["spread"],[3,-1,1,None,None,1])
         self.assertEqual(len(out["results"]),1)
+        self.assertEqual(out["coverage"],dict(eligible=1,attempted=1,matchedFinals=1,gamesWithNewObservations=1))
         self.assertEqual(p.historical(feed,[GAME],out,NOW+1),out)
         self.assertEqual(p.historical(feed,[GAME],out,NOW+86400),out)
         self.assertEqual(len(calls),2)
@@ -97,7 +98,8 @@ class SplitFeedTests(unittest.TestCase):
                  competitors=[dict(homeAway="away",team=dict(id="6",abbreviation="DAL")),
                               dict(homeAway="home",team=dict(id="26",abbreviation="SEA"))])
         self.assertEqual(len(p.upcoming(dict(games=[row]),KO-50)),1)
-        for t in (KO,KO+100,KO-86401):
+        self.assertEqual(len(p.upcoming(dict(games=[row]),KO-2*86400)),1)
+        for t in (KO,KO+100,KO-p.PREGAME_WINDOW-1):
             self.assertFalse(p.upcoming(dict(games=[row]),t))
         row["statusState"]="in"
         self.assertFalse(p.upcoming(dict(games=[row]),KO-1))

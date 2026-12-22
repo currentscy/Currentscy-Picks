@@ -12,7 +12,7 @@
   };
 
   const fetchData=async file=>{
-    const r=await fetch('./research-ledger/nfl/'+file+'.json?v=610',{cache:'no-cache'});
+    const r=await fetch('./research-ledger/nfl/'+file+'.json?v=611',{cache:'no-cache'});
     if (!r.ok) throw Error('Unavailable');
     return r.json();
   };
@@ -23,7 +23,7 @@
       request=Promise.all([fetchData('kickoff-history'),fetchData('money-trends').catch(()=>null),
         fetchData('money-now').catch(()=>null)]).then(([data,summary,live])=>{
         const games=K.decode(data);
-        return {games,fallback:data.fallback,splits:!!data.splits,trends:M.inputs(summary,games),live};
+        return {games,fallback:data.fallback,splits:!!data.splits,trends:M.inputs(summary,games),summary,live};
       }).catch(error=>{request=null;throw error});
     }
     return request;
@@ -82,12 +82,11 @@
       const spread=kind==='spread';
       box.innerHTML='<h4>'+g.away+' at '+g.home+' · '+(spread?'Spread':'Moneyline')+'</h4>'+
         (book ? shares(g,book,'DraftKings via PropLine') :
-        '<p class="kh-muted">'+(info.live?.status==='inactive' ? 'Automatic feed inactive.' :
-          g.start-at>86400?'Updates start within 24 hours of kickoff.':'No recent verified shares for this game.')+'</p>')+
+        '<p class="kh-muted">'+M.feedStatus(info.live,info.summary,at,g.start)+'</p>')+
         (personal?shares(g,personal.last,'My entry',personal.first.at===personal.last.at?null:
           personal.last.money-personal.first.money):'')+
         '<details class="kh-enter"><summary>'+(personal?'Update my entry':'Record my own percentages')+'</summary>'+
-        '<p>Use the same sportsbook and bet type for both values. Enter the home side. The other team gets the remainder.</p>'+
+        '<p>Optional personal backup only. Automatic collection does not require an entry. If used, enter the home side from the same sportsbook and bet type.</p>'+
         '<form><div class="kh-grid">'+['Money','Tickets'].map(x=>'<label>'+g.home+' '+x.toLowerCase()+' %'+
           '<input type="number" inputmode="numeric" name="'+x+'" required min="0" max="100" step="1"></label>').join('')+'</div>'+
         (spread?'<label>'+g.home+' spread including sign (− if favored, + if underdog)'+
@@ -127,7 +126,7 @@
     const heading='<h4>'+source+' · '+f.window+'</h4>';
     if (!x.n) {
       const msg=source==='My entries'?'No matching saved entries yet. Use a scheduled matchup to save your readings before kickoff.':
-        (!info.trends.size && info.live?.status==='inactive'?'Automatic money and ticket data are inactive. You can record your own figures in a scheduled game’s Prediction tab.':
+        (!info.trends.size?M.feedStatus(info.live,info.summary,now())+' No verified historical shares yet.':
         'No verified pregame shares match these filters.');
       return heading+'<p>'+msg+'</p><small>'+ (y.n?y.n+' matched games in other kickoff windows. ':'')+
         'Unavailable shares are excluded. Spreads cannot tell us how much was wagered.</small>';

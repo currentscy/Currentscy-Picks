@@ -86,3 +86,13 @@ test('neither model nor archive reads local notes or provider data, and no key r
   const live=JSON.parse(read('research-ledger/nfl/money-now.json'));
   assert.deepEqual(live,{version:1,status:'inactive',games:{}});
 });
+
+test('automatic provider health distinguishes inactive, idle, stale deploy and unavailable',()=>{
+  const summary={version:1,coverage:{attempted:1},checked:'2026-12-07',generatedAt:new Date((at-60)*1000).toISOString()};
+  assert.match(M.feedStatus({status:'inactive'},null,at),/inactive/);
+  assert.match(M.feedStatus({status:'inactive'},summary,at),/Historical provider check succeeded/);
+  assert.match(M.feedStatus({status:'idle'},summary,at,at+100),/No eligible/);
+  assert.match(M.feedStatus({status:'connected'},summary,at,at+260000),/72 hours/);
+  assert.match(M.feedStatus({status:'unavailable'},summary,at),/temporarily unavailable/);
+  assert.match(M.feedStatus({status:'inactive'},summary,at+172801),/inactive/);
+});
