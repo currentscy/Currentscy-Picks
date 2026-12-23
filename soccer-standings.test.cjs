@@ -57,3 +57,15 @@ test('mount isolated to soccer game Matchup; descriptive data not in model pipel
  assert.doesNotMatch(model,/CurrentscySoccerStandings|standingsContext|performanceContext/);
  assert.match(collector,/standingsContext,performanceContext,source:'ESPN summary'/);
 });
+test('on-demand shot quality uses only already-loaded same-competition verified final matches and reconciled scores',async()=>{
+ const E=require('./soccer-evidence.js'),g=mk(),teamIds=['1','2'],rows=new Map(),summaries=new Map();
+ for(const id of teamIds){const a=[];for(let i=0;i<5;i++){const gameId=id+'0'+i,date=iso(NOW-(i+1)*86400000),venue=i%2?'home':'away',opponentId='9'+i;
+  a.push({gameId,date,venue,opponentId,scored:1,allowed:2,sourcePath:'soccer/ger.1',regulationVerified:true});
+  const own={homeAway:venue,team:{id},score:'1'},opp={homeAway:venue==='home'?'away':'home',team:{id:opponentId},score:'2'};
+  summaries.set(gameId,{header:{competitions:[{id:gameId,date,competitors:[own,opp],status:{type:{completed:true,name:'STATUS_FINAL'}}}]},boxscore:{teams:[{team:{id},statistics:[{name:'expectedGoals',value:2.1}]},{team:{id:opponentId},statistics:[{name:'expectedGoals',value:1.2}]}]}});
+ }a.push({...a[0],gameId:'cup'+id,sourcePath:'soccer/ger.dfb_pokal'});rows.set(id,a);}
+ let calls=0;const request=async url=>{calls++;const key=new URL(url).searchParams.get('event');assert.ok(summaries.has(key));return {ok:true,json:async()=>summaries.get(key)};};
+ const p=await S.performanceFromRecords(g,'ger.1',rows,request,()=>NOW,E);assert.equal(calls,10);assert.equal(p.away.xg.n,5);assert.equal(p.home.matched.points,0);assert.ok(Math.abs(p.home.matched.xpts-5*S.xPoints(2.1,1.2))<1e-10);
+ await S.performanceFromRecords(g,'ger.1',rows,request,()=>NOW,E);assert.equal(calls,10);
+ assert.equal(await S.performanceFromRecords(g,'ger.1',rows,request,()=>NOW+70000,E),null);
+});
