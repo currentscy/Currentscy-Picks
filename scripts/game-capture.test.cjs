@@ -55,7 +55,7 @@ test('completed grade recognises exact NCAA archive, mismatched record is unveri
 });
 test('all-leagues soccer renders the shared completed grade panel, scoped archives, and preserves collapse state',()=>{
  assert.match(globalUI,/variant:'completed'/);assert.match(globalUI,/paintGlobalSoccerCompleted\(panel,shown\.filter/);
- assert.match(html,/entries\.map\(e=>'soccer:'\+e\.league\)/);assert.match(html,/completedEvidence\(scope,day\)/);assert.match(html,/BUILD v6\.3/);
+ assert.match(html,/entries\.map\(e=>'soccer:'\+e\.league\)/);assert.match(html,/completedEvidence\(scope,day\)/);assert.match(html,/BUILD v6\.4/);
  const g=game(),p={id:'p',scope:'soccer:tur.1',kind:'matchup',gameId:'42',kickoff:g.date,capturedAt:new Date(before).toISOString(),sides:C.identity('soccer:tur.1',g).sides,winnerId:'draw',sourcePath:'soccer/tur.1'};
  assert.equal(ctx.completedGrade('soccer',g,'soccer:tur.1',[p],[],null,after).status,'miss');
  assert.equal(ctx.completedGrade('soccer',g,'soccer:ned.1',[p],[],null,after).status,'missing');
