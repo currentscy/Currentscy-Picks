@@ -274443,5 +274443,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "49d3b959bdf18708f110f3cae1e6dd8ae4dce4fd11a467d16559b5a4e3fd5e03",
+    "capturedAt": "2026-12-23T22:17:30.793041+00:00",
+    "observation": {
+      "eventKey": "ncaa-football:401874412",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-23T19:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "55",
+          "name": "Jacksonville State Gamecocks",
+          "homeAway": "home",
+          "score": "25",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "309",
+          "name": "Louisiana Ragin' Cajuns",
+          "homeAway": "away",
+          "score": "31",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261223&limit=300",
+      "observedAt": "2026-12-23T22:17:19.006369+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "88160ec32c9a0f8b0c47229f6295d1d23b0c2452f9727724c5ba289adadc7dab",
+    "capturedAt": "2026-12-23T22:17:30.793041+00:00",
+    "observation": {
+      "eventKey": "ncaa-basketball:401920578",
+      "sport": "ncaa-basketball",
+      "scheduledStart": "2026-12-23T20:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "41",
+          "name": "UConn Huskies",
+          "homeAway": "home",
+          "score": "87",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "46",
+          "name": "Georgetown Hoyas",
+          "homeAway": "away",
+          "score": "63",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261223&limit=300",
+      "observedAt": "2026-12-23T22:17:19.006369+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
