@@ -1,0 +1,12 @@
+/* v6.3 — the panel lives inside the selected game's Matchup tab. */
+.v63-standings h2{margin:0 0 12px}
+.v63-standings h3{margin:18px 0 8px;font-size:16px}
+.v63-standings .v63-row,.v63-standings .v63-team-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,1.3fr) minmax(0,1fr);gap:8px;align-items:center;text-align:center;padding:9px 0;border-bottom:1px solid #ffffff18}
+.v63-row strong,.v63-team-head strong{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.v63-row span,.v63-team-head span{color:#b7bdc9;font-size:12px;line-height:1.35}
+.v63-standings .note{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.v63-table-scroll{overflow-x:auto}
+.v63-table{width:100%;border-collapse:collapse;font-size:12px;text-align:right;font-variant-numeric:tabular-nums}
+.v63-table th,.v63-table td{padding:8px 5px;border-bottom:1px solid #ffffff16}
+.v63-table th:nth-child(2),.v63-table th[scope=row]{text-align:left;overflow-wrap:anywhere}
+.v63-table .v63-selected{background:#e9c87516;color:#f4d07a}
