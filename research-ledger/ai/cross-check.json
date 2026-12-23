@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T14:16:46.006031+00:00",
+  "generatedAt": "2026-12-23T23:29:24.353202+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,13 +13,11 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. outcomes** | 499 forecasts saved, 468 outcomes recorded. | 31 predictions lack outcome data \u2192 incomplete evaluation. |\n| **Evaluation summary** | `scoredBaselinePredictions` = 468, `scoredCandidatePredictions` = 0, `pairedSample` = 0. | No candidate predictions were scored, so no comparative performance or calibration can be assessed. |\n| **Recent forecasts** | Five NBA games listed with only `baselineProbability`. | No accompanying lineup, injury, or context information; probabilities are isolated figures. |\n| **Learning by sport** | NBA 212, NFL 14, NHL 242. | Recent forecasts only show NBA; NFL and NHL predictions are absent from the sample, limiting sport\u2011specific analysis. |\n| **Missing lineup/injury data** | No player or roster details are provided for any game. | Inability to assess how player availability might influence predictions or to explain outliers. |\n| **Calibration assessment** | No paired sample or candidate predictions \u2192 no calibration metrics (e.g., Brier score, reliability diagram). | Calibration cannot be evaluated; baseline"
+      "status": "error",
+      "errorType": "ValueError"
     }
   },
-  "availableProviders": [
-    "groq"
-  ],
+  "availableProviders": [],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 499,
