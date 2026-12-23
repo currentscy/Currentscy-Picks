@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-23T02:39:41.335Z",
+  "generatedAt": "2026-12-23T10:31:54.224Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 22,
@@ -415,7 +415,7 @@
     "expected": 32,
     "missingTeamIds": [],
     "snapshotFixtures": 16,
-    "observedAt": "2026-12-23T02:38:54.445835+00:00",
+    "observedAt": "2026-12-23T10:31:07.799793+00:00",
     "scope": "rolling tactical fixture snapshot, not all-team browser acceptance"
   },
   "providers": {
@@ -423,18 +423,13 @@
     "currentParticipation": "unavailable",
     "privateDiagnostics": {
       "state": "diagnostic-received",
-      "checkedAt": "2026-12-23T02:38:55.085Z",
+      "checkedAt": "2026-12-23T10:31:08.653Z",
       "providers": {
         "apiSports": {
-          "authorization": "verified",
+          "authorization": "rate-limited",
           "checks": {
             "status": {
-              "state": "verified",
-              "httpStatus": 200,
-              "records": null
-            },
-            "league": {
-              "state": "plan-restricted",
+              "state": "rate-limited",
               "httpStatus": 200,
               "records": null
             }
