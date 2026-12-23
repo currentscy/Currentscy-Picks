@@ -4,11 +4,11 @@
     "nba": {
       "early": {
         "metrics": {
-          "count": 455,
-          "brier": 0.23902499951537196,
-          "logLoss": 0.6701994088326041,
-          "actualWinRate": 0.5296703296703297,
-          "meanPredicted": 0.5454824380475551
+          "count": 462,
+          "brier": 0.2392922660790892,
+          "logLoss": 0.670743540510141,
+          "actualWinRate": 0.525974025974026,
+          "meanPredicted": 0.5454036615446958
         },
         "calibrationBins": [
           {
@@ -57,11 +57,11 @@
               0.5
             ],
             "metrics": {
-              "count": 124,
-              "brier": 0.24501743038102955,
-              "logLoss": 0.6831060771820946,
-              "actualWinRate": 0.46774193548387094,
-              "meanPredicted": 0.45548849371848193
+              "count": 126,
+              "brier": 0.24493607885036717,
+              "logLoss": 0.6829442930594177,
+              "actualWinRate": 0.46825396825396826,
+              "meanPredicted": 0.4559768763064701
             }
           },
           {
@@ -70,11 +70,11 @@
               0.6
             ],
             "metrics": {
-              "count": 162,
-              "brier": 0.24845620013587805,
-              "logLoss": 0.6900141216623061,
-              "actualWinRate": 0.5123456790123457,
-              "meanPredicted": 0.5508524147889875
+              "count": 166,
+              "brier": 0.24960607864605677,
+              "logLoss": 0.6923337822398671,
+              "actualWinRate": 0.5,
+              "meanPredicted": 0.5506692924537187
             }
           },
           {
@@ -83,11 +83,11 @@
               0.7
             ],
             "metrics": {
-              "count": 102,
-              "brier": 0.25746278779968307,
-              "logLoss": 0.7093591974299546,
-              "actualWinRate": 0.5490196078431373,
-              "meanPredicted": 0.6408016985354772
+              "count": 103,
+              "brier": 0.2562462844998143,
+              "logLoss": 0.706858983857033,
+              "actualWinRate": 0.5533980582524272,
+              "meanPredicted": 0.6407595245398613
             }
           },
           {
@@ -224,5 +224,5 @@
   "rejected": {},
   "liveModelPromoted": false,
   "limitations": "No causal injury/lineup attribution without matched same-state counterfactuals; no model promotion or automatic live deployment.",
-  "generatedAt": "2026-12-23T03:36:04.315073+00:00"
+  "generatedAt": "2026-12-23T10:51:03.250874+00:00"
 }
