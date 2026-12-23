@@ -10,3 +10,8 @@
 .v63-table th,.v63-table td{padding:8px 5px;border-bottom:1px solid #ffffff16}
 .v63-table th:nth-child(2),.v63-table th[scope=row]{text-align:left;overflow-wrap:anywhere}
 .v63-table .v63-selected{background:#e9c87516;color:#f4d07a}
+/* v6.4 common competition context */
+.v64-meeting{display:grid;grid-template-columns:minmax(84px,1fr) minmax(0,1fr);gap:4px 8px;border-bottom:1px solid #ffffff18;padding:9px 0;font-size:13px}
+.v64-meeting span{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.v64-meeting small{grid-column:1/-1;color:#b7bdc9;font-size:11px}
+.v64-context a{color:inherit;text-decoration:underline;text-underline-offset:2px}

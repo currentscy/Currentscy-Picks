@@ -52,7 +52,7 @@ test('network only on selected future fixture, cached league request, no lookahe
 });
 test('mount isolated to soccer game Matchup; descriptive data not in model pipeline',()=>{
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8'),collector=fs.readFileSync(path.join(__dirname,'scripts/soccer-evidence.cjs'),'utf8');
- assert.match(html,/BUILD v6\.3/);assert.match(html,/state\.tab==='Matchup'\?\(sp\.id==='soccer'\?window\.CurrentscySoccerStandings/);assert.match(html,/state\.page!=='game'\|\|state\.sport!=='soccer'\|\|state\.tab!=='Matchup'/);
+ assert.match(html,/BUILD v6\.4/);assert.match(html,/state\.tab==='Matchup'\?\(sp\.id==='soccer'\?window\.CurrentscySoccerStandings/);assert.match(html,/state\.page!=='game'\|\|state\.sport!=='soccer'\|\|state\.tab!=='Matchup'/);
  const model=html.slice(html.indexOf('function soccerTeamStrength'),html.indexOf('function compactSoccerAuditRows'));
  assert.doesNotMatch(model,/CurrentscySoccerStandings|standingsContext|performanceContext/);
  assert.match(collector,/standingsContext,performanceContext,source:'ESPN summary'/);

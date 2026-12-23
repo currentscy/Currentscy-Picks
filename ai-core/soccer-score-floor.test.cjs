@@ -33,7 +33,7 @@ test('only pregame identity-matched correction may enter the archive; original p
 });
 test('source uses the same policy in the displayed score, total and headless archive',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),server=fs.readFileSync(path.join(__dirname,'../scripts/daily-winners.cjs'),'utf8');
- assert.match(html,/BUILD v6\.3/);assert.match(html,/esc\(displayedAway\+displayedHome\)/);assert.match(html,/Scoreline outcome:/);assert.match(html,/CurrentscySoccerScoreFloor\?\.project\(g,p,floorComparison,floorAt\)/);assert.match(server,/require\('\.\.\/ai-core\/soccer-score-floor\.js'\)/);
+ assert.match(html,/BUILD v6\.4/);assert.match(html,/esc\(displayedAway\+displayedHome\)/);assert.match(html,/Scoreline outcome:/);assert.match(html,/CurrentscySoccerScoreFloor\?\.project\(g,p,floorComparison,floorAt\)/);assert.match(server,/require\('\.\.\/ai-core\/soccer-score-floor\.js'\)/);
 });
 
 test('contextual decimal scoreline preserves the original prediction and shows scoring probability, not percent-of-a-goal',()=>{
@@ -78,3 +78,5 @@ test('contextual estimates are captured even if score unchanged and evaluated se
 
 // v6.3: standings display must never alter frozen predictions or score-floor behavior.
 require('../soccer-standings.test.cjs');
+// v6.4: all-sport competition context and rivalry checks in permanent regression gate.
+require('../competition-context.test.cjs');
