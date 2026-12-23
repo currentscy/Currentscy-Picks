@@ -113,6 +113,43 @@ function capturePerformance(g,league,rows,observedAt){
  const s=sides(g,league),at=ts(observedAt);if(!s||!finite(at)||at>=ts(g.date))return null;
  return {version:VERSION,gameId:String(g.id),league,kickoff:g.date,observedAt,awayId:s.away,homeId:s.home,away:recent(rows.away,at),home:recent(rows.home,at)};
 }
+// On-demand descriptive sample from already loaded, competition-bound regulation results.
+// No new schedule scans and at most ten summary requests per selected fixture.
+const summaryCache=new Map(),performanceCache=new Map();
+function provenRows(rows,g,league,now,teamId){
+ const seen=new Map(),bad=new Set();
+ for(const r of rows||[]){const key=id(r?.gameId),date=ts(r?.date),op=id(r?.opponentId);
+  if(!key||key===String(g.id)||!op||op===teamId||r.sourcePath!=='soccer/'+league||r.regulationVerified!==true||r.extraTime===true||!['away','home'].includes(r.venue)||!integer(r.scored)||!integer(r.allowed)||r.scored<0||r.allowed<0||!finite(date)||date>=Math.min(now,ts(g.date))||date<now-120*864e5)continue;
+  const old=seen.get(key),sig=x=>JSON.stringify([x.date,x.opponentId,x.venue,x.scored,x.allowed]);if(old&&sig(old)!==sig(r))bad.add(key);else seen.set(key,r);
+ }
+ return [...seen].filter(([k])=>!bad.has(k)).map(([,r])=>r).sort((a,b)=>ts(b.date)-ts(a.date)).slice(0,8);
+}
+function historicalSummary(league,key,request,clock){
+ const k=league+'|'+key,old=summaryCache.get(k),now=clock();if(old&&now-old.at<TTL)return old.promise;
+ const promise=(async()=>{try{const r=await request('https://site.api.espn.com/apis/site/v2/sports/soccer/'+encodeURIComponent(league)+'/summary?event='+encodeURIComponent(key),{signal:AbortSignal.timeout(8000),credentials:'omit'});return r.ok?await r.json():null;}catch(_){return null;}})();
+ summaryCache.set(k,{at:now,promise});if(summaryCache.size>200)summaryCache.delete(summaryCache.keys().next().value);return promise;
+}
+function performanceFromRecords(g,league,records,request=root.fetch,clock=Date.now,E=root.CurrentscySoccerEvidence){
+ const s=sides(g,league),now=clock();if(!s||!records?.get||now>=ts(g.date)||!E?.historical)return Promise.resolve(null);
+ const input=Object.fromEntries(['away','home'].map(k=>[k,provenRows(records.get(s[k]),g,league,now,s[k])]));
+ if(!input.away.length&&!input.home.length)return Promise.resolve(null);
+ const key=league+'|'+g.id+'|'+g.date+'|'+JSON.stringify(['away','home'].map(k=>input[k].map(r=>[r.gameId,r.date,r.opponentId,r.venue,r.scored,r.allowed]))),cached=performanceCache.get(key);
+ if(cached&&now-cached.at<TTL)return cached.promise;
+ const promise=(async()=>{const rows={away:[],home:[]};
+  const tasks=['away','home'].flatMap(k=>input[k].map((r,i)=>({k,r,i})));
+  for(let i=0;i<tasks.length;i+=4)await Promise.all(tasks.slice(i,i+4).map(async ({k,r,i:index})=>{
+   const teamId=s[k],base={gameId:r.gameId,date:r.date,venue:r.venue,verifiedScore:{gf:r.scored,ga:r.allowed}};
+   if(index>=5){rows[k].push(base);return;}
+   const summary=await historicalSummary(league,r.gameId,request,clock),other=r.venue==='home'?'away':'home';
+   const historic={id:r.gameId,date:r.date,competitors:[{homeAway:r.venue,team:{id:teamId}},{homeAway:other,team:{id:r.opponentId}}]};
+   const at=clock(),e=E.historical(summary,historic,teamId,new Date(at).toISOString(),g.date);
+   // Match the observed summary result to the known scoreboard before admitting xG.
+   const cs=summary?.header?.competitions?.[0]?.competitors||[],own=cs.find(c=>id(c.team?.id||c.id)===teamId),opp=cs.find(c=>id(c.team?.id||c.id)===id(r.opponentId)),score=c=>n(typeof c?.score==='object'?c.score?.value??c.score?.displayValue:c?.score);
+   if(e&&score(own)===r.scored&&score(opp)===r.allowed)rows[k].push({...base,stats:e.stats,against:e.against});else rows[k].push(base);
+  }));
+  const at=clock();return at<ts(g.date)?capturePerformance(g,league,rows,new Date(at).toISOString()):null;
+ })();performanceCache.set(key,{at:now,promise});if(performanceCache.size>50)performanceCache.delete(performanceCache.keys().next().value);return promise;
+}
 function validPerformance(g,league,c,now){
  const s=sides(g,league),at=ts(c?.observedAt);
  return !!(s&&c?.version===VERSION&&c.gameId===String(g.id)&&c.league===league&&ts(c.kickoff)===ts(g.date)&&c.awayId===s.away&&c.homeId===s.home&&finite(at)&&at<=now&&at<ts(g.date));
@@ -148,24 +185,33 @@ function section(g,league,ctx,performance,mode,table,ev){
   html+=row('Recent matches with scores',k=>sample(p(k)?.recent))+row('Recent points',k=>metric(p(k)?.recent,'points'))+row('Home points / matches',k=>p(k)?.home?p(k).home.points+' / '+p(k).home.n:'—')+row('Away points / matches',k=>p(k)?.away?p(k).away.points+' / '+p(k).away.n:'—');
   html+=row('Matched xG + score sample',k=>sample(p(k)?.matched))+row('Actual points (sample)',k=>metric(p(k)?.matched,'points'))+row('Expected points (sample)',k=>metric(p(k)?.matched,'xpts',2))+row('Actual − expected points',k=>{const m=p(k)?.matched;return m?signed(m.points-m.xpts,2):'—';});
  }
- html+='<p class="note">Recent xG uses available completed matches in this competition (up to five). Expected points are a descriptive independent-Poisson estimate on the same verified score/xG sample, not a season xPTS table. Venue samples use up to eight recent matches. Missing data stays unavailable. These figures do not alter published forecasts.</p>';
+ html+='<p class="note">Recent xG uses available completed matches in this competition (up to five).  Expected points are a descriptive independent-Poisson estimate on the same verified score/xG sample, not a season xPTS table. Venue samples use up to eight recent matches. Missing data stays unavailable. These figures do not alter published forecasts.</p>';
  return html;
 }
 function shell(){return '<section class="panel v63-standings" data-v63-standings aria-label="Standings and team performance"><h2>Standings &amp; Team Performance</h2><div data-v63-content aria-live="polite"><p class="muted">Checking competition standings…</p></div></section>';}
-function mount(view,g,league,ev,request=root.fetch,clock=Date.now,opened=[]){
+function mount(view,g,league,ev,request=root.fetch,clock=Date.now,opened=[],records=null){
  const el=view.querySelector('[data-v63-content]'),s=sides(g,league);if(!el||!s)return;
  const now=clock(),closed=ts(g.date)<=now||g.completed===true||g.statusState==='post'||g.statusState==='in';
  const validEv=ev&&String(ev.gameId)===String(g.id)&&ts(ev.kickoff)===ts(g.date)&&ev.awayId===s.away&&ev.homeId===s.home&&finite(ts(ev.observedAt))&&ts(ev.observedAt)<ts(g.date)&&ts(ev.observedAt)<=now?ev:null;
  const saved=validSnapshot(g,league,validEv?.standingsContext,now)?validEv.standingsContext:null,perf=validPerformance(g,league,validEv?.performanceContext,now)?validEv.performanceContext:null;
- const paint=(c,mode,t)=>{if(!el.isConnected)return;const active=new Set([...opened,...Array.from(el.querySelectorAll?.('details[open]')||[]).map(d=>d.dataset.predFold)]);el.innerHTML=section(g,league,c,perf,mode,t,validEv);for(const d of el.querySelectorAll?.('details[data-pred-fold]')||[])if(active.has(d.dataset.predFold))d.open=true;};
+ let shownPerf=perf;
+ const paint=(c,mode,t)=>{if(!el.isConnected)return;const active=new Set([...opened,...Array.from(el.querySelectorAll?.('details[open]')||[]).map(d=>d.dataset.predFold)]);el.innerHTML=section(g,league,c,shownPerf,mode,t,validEv);for(const d of el.querySelectorAll?.('details[data-pred-fold]')||[])if(active.has(d.dataset.predFold))d.open=true;};
  if(closed){paint(saved,saved?'pregame':'closed',null);return;}
  if(saved)paint(saved,'pregame',null);
- return getTable(league,request,clock).then(t=>{
-  const at=clock();if(!el.isConnected||at>=ts(g.date)){if(el.isConnected)paint(saved,saved?'pregame':'closed',null);return;}
+ let current=null,currentTable=null,tableReady=false,mode=saved?'pregame':'unavailable';
+ const tablePromise=getTable(league,request,clock).then(t=>{
+  const at=clock();if(!el.isConnected||at>=ts(g.date)){if(el.isConnected){shownPerf=perf;paint(saved,saved?'pregame':'closed',null);}return;}
   const ctx=t&&ts(t.observedAt)<=at&&ts(t.observedAt)<ts(g.date)?resolve(t,g,league):null;
-  if(ctx)paint(ctx,'current',t);else paint(saved,saved?'pregame':'unavailable',null);
+  current=ctx||saved;currentTable=ctx?t:null;tableReady=true;mode=ctx?'current':saved?'pregame':'unavailable';paint(current,mode,currentTable);
  });
+ // Published pregame data is preferred; this view-only fallback uses already loaded same-competition rows.
+ const perfPromise=(!perf?.away?.xg||!perf?.home?.xg)&&records?performanceFromRecords(g,league,records,request,clock).then(next=>{
+  if(!el.isConnected||clock()>=ts(g.date)||!validPerformance(g,league,next,clock()))return;
+  shownPerf=next;
+  if(tableReady||saved)paint(current||saved,mode,currentTable);
+ }):Promise.resolve();
+ return Promise.all([tablePromise,perfPromise]);
 }
-const api={VERSION,parse,resolve,validSnapshot,fetchTable,getTable,xPoints,recent,capturePerformance,validPerformance,section,shell,mount};
+const api={VERSION,parse,resolve,validSnapshot,fetchTable,getTable,xPoints,recent,capturePerformance,validPerformance,performanceFromRecords,section,shell,mount};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CurrentscySoccerStandings=api;
 })(typeof window!=='undefined'?window:globalThis);
