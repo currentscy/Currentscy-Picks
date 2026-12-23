@@ -31,6 +31,23 @@ function row(e,index,sp){
  if(r.diff===null&&r.pf!==null&&r.pa!==null)r.diff=r.pf-r.pa;
  return {id:key,name,listed:index+1,conference,division,...r};
 }
+// Provider array order is not necessarily standings order. Create a separately
+// labeled record-order comparison when an official rank is absent, not a tiebreaker.
+function performanceOrder(rows,sp){
+ const basis=sp==='nhl'?'standings points':['ncaa','ncaab'].includes(sp)?'conference record':'win percentage';
+ const metric=r=>{
+  if(sp==='nhl')return r.points;
+  if(['ncaa','ncaab'].includes(sp)){
+   const parts=r.conference?.split('-').map(Number);if(!parts||parts.length<2)return null;
+   const [w,l,t=0]=parts;return w+l+t?(w+t/2)/(w+l+t):null;
+  }
+  if(finite(r.pct))return r.pct;
+  const ties=sp==='nfl'?r.ties:0;return finite(ties)&&r.wins+r.losses+ties?(r.wins+ties/2)/(r.wins+r.losses+ties):null;
+ };
+ const scored=rows.map(r=>({r,m:metric(r)}));
+ if(scored.some(x=>!finite(x.m)))return rows.map(r=>({...r,orderRank:null,orderBasis:null}));
+ return scored.map(({r,m})=>({...r,orderRank:1+scored.filter(x=>x.m>m).length,orderBasis:basis}));
+}
 function parseTable(payload,sp,at){
  if(!routes[sp]||!finite(at)||!payload)return null;
  const expected=routes[sp].split('/')[1];if(typeof payload.slug==='string'&&payload.slug!==expected&&!(sp==='ncaab'&&payload.slug==='mens-college-basketball'))return null;
@@ -44,7 +61,7 @@ function parseTable(payload,sp,at){
    if(rows.every(Boolean)&&new Set(rows.map(r=>r.id)).size===rows.length){
     for(const r of rows)if(r.rank!==null&&r.rank>rows.length)r.rank=null;
     const key=id(node.id)+'|'+group+'|'+rows.map(r=>r.id).sort().join(',');
-    if(!seen.has(key)){seen.add(key);groups.push({key,name:group,season:label(node.standings.seasonDisplayName||node.seasonDisplayName||payload.seasonDisplayName||payload.season?.displayName)||null,rows});}
+    if(!seen.has(key)){seen.add(key);groups.push({key,name:group,season:label(node.standings.seasonDisplayName||node.seasonDisplayName||payload.seasonDisplayName||payload.season?.displayName)||null,rows:performanceOrder(rows,sp)});}
    }
   }
   for(const child of Array.isArray(node.children)?node.children:[])walk(child,depth+1,group);
@@ -86,7 +103,7 @@ function meetings(data,g,sp,now){
  const s=sides(g);if(!s||!Array.isArray(data?.events))return [];
  const aId=id(s.away.team.id),hId=id(s.home.team.id),cut=Math.min(now,st(g.date)),out=[];
  for(const e of data.events){const c=e.competitions?.[0],status=c?.status?.type||e.status?.type,at=st(c?.date||e.date),cs=c?.competitors||[],a=cs.find(x=>id(x.team?.id)===aId),h=cs.find(x=>id(x.team?.id)===hId);
-  if(!e.id||[id(g.id),id(g.sourceEventId)].includes(id(e.id))||!finite(at)||at>=cut||!status?.completed||/cancel|postpon|abandon|suspend|forfeit|walkover/i.test([status.name,status.description,status.detail].join(' '))||cs.length!==2||!a||!h||a===h||!['away','home'].includes(a.homeAway)||!['away','home'].includes(h.homeAway)||a.homeAway===h.homeAway||(['nfl','nba','nhl','mlb'].includes(sp)&&Number(e.season?.type)===1))continue;
+  if(!e.id||[id(g.id),id(g.sourceEventId)].includes(id(e.id))||!finite(at)||at>=cut||status?.completed!==true||/cancel|postpon|abandon|suspend|forfeit|walkover/i.test([status.name,status.description,status.detail].join(' '))||cs.length!==2||!a||!h||a===h||!['away','home'].includes(a.homeAway)||!['away','home'].includes(h.homeAway)||a.homeAway===h.homeAway||(['nfl','nba','nhl','mlb'].includes(sp)&&Number(e.season?.type)===1))continue;
   const x=score(a.score),y=score(h.score);if(x===null||y===null||(['nba','ncaab','nhl','mlb','ncaa'].includes(sp)&&x===y))continue;
   // Soccer shootouts / extra time are deliberately omitted rather than mislabeled as regulation.
   if(sp==='soccer'&&(/extra.time|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test([status.name,status.description,status.detail].join(' '))||cs.some(z=>Number(z.shootoutScore)>0)))continue;
@@ -102,7 +119,7 @@ function mmaMeetings(careers,g,now){const s=sides(g);if(!s||!careers?.away?.figh
 }
 const cache=new Map();
 function cached(url,request,clock){const now=clock(),old=cache.get(url);if(old&&now-old.at<(old.ok?TTL:120000))return old.promise;const entry={at:now,ok:false};entry.promise=(async()=>{try{const r=await request(url,{signal:AbortSignal.timeout(9000),credentials:'omit'});if(!r.ok)return null;const j=await r.json();entry.ok=!!j;entry.observedAt=clock();return j;}catch{return null;}})();cache.set(url,entry);if(cache.size>128)cache.delete(cache.keys().next().value);return entry.promise;}
-async function currentTable(sp,g,request,clock){if(!routes[sp]||closed(g,clock()))return null;const url=BASE+'v2/sports/'+routes[sp]+'/standings'+(sp==='ncaa'?'?group=80':sp==='ncaab'?'?group=50':'');const data=await cached(url,request,clock);const at=cache.get(url)?.observedAt??clock();if(!data||closed(g,clock())||at>=st(g.date))return null;return resolve(parseTable(data,sp,at),sp,g);}
+async function currentTable(sp,g,request,clock){if(!routes[sp]||closed(g,clock()))return null;const url=BASE+'v2/sports/'+routes[sp]+'/standings'+(sp==='ncaa'?'?group=80':sp==='ncaab'?'?group=50':['nfl','nhl','mlb'].includes(sp)?'?type=2':sp==='nba'?'?type=1':'');const data=await cached(url,request,clock);const at=cache.get(url)?.observedAt??clock();if(!data||closed(g,clock())||at>=st(g.date))return null;return resolve(parseTable(data,sp,at),sp,g);}
 async function previousMeetings(sp,g,league,request,clock){const s=sides(g),p=route(sp,g,league);if(!s||!p||!routes[sp]&&sp!=='soccer')return null;
  const base=BASE+'site/v2/sports/'+p+'/teams/'+encodeURIComponent(id(s.away.team.id))+'/schedule';
  const first=await cached(base,request,clock),year=n(first?.season?.year);
@@ -121,14 +138,14 @@ function tableHTML(g,sp,x,mode){
  if(!x)return html+'<p class="muted">'+(mode==='closed'?'No pregame standings saved on this device. Current standings are not substituted.':'Standings unavailable for this competition or season.')+'</p>';
  const row=(name,f)=>compare(name,...['away','home'].map(k=>x.pair[k]?f(x.pair[k]):'—'));
  const unit=sp==='nhl'?'Goals':sp==='mlb'?'Runs':'Points';
- html+='<p class="note">'+(mode==='saved'?'Saved pregame standings on this device':'Current provider standings')+' · ESPN · '+esc(new Date(x.at).toLocaleString())+'</p>'+row('Division / conference',r=>r.group)+row('Provider season',r=>r.season||'—')+row('Position in table',r=>r.rank!==null?r.rank+' / '+r.size:r.listed+' / '+r.size+' (listed)')+row('Games played',r=>fmt(r.gp))+row(sp==='nhl'?'W–L–OTL':['nfl','ncaa'].includes(sp)?'W–L–T':'W–L',r=>[r.wins,r.losses,...(sp==='nhl'?[r.otl]:['nfl','ncaa'].includes(sp)?[r.ties]:[])].map(v=>fmt(v)).join('–'))+row('Win percentage',r=>finite(r.pct)?fmt(r.pct*100,1)+'%':'—');
+ html+='<p class="note">'+(mode==='saved'?'Saved pregame standings on this device':'Current provider standings')+' · ESPN · '+esc(new Date(x.at).toLocaleString())+'</p>'+row('Division / conference',r=>r.group)+row('Provider season',r=>r.season||'—')+row('Position in table',r=>finite(r.rank)?r.rank+' / '+r.size:finite(r.orderRank)?r.orderRank+' / '+r.size+' (record order)':'—')+row('Games played',r=>fmt(r.gp))+row(sp==='nhl'?'W–L–OTL':['nfl','ncaa'].includes(sp)?'W–L–T':'W–L',r=>[r.wins,r.losses,...(sp==='nhl'?[r.otl]:['nfl','ncaa'].includes(sp)?[r.ties]:[])].map(v=>fmt(v)).join('–'))+row('Win percentage',r=>finite(r.pct)?fmt(r.pct*100,1)+'%':'—');
  if(sp==='nhl')html+=row('Standings points',r=>fmt(r.points));
  if(['ncaa','ncaab'].includes(sp))html+=row('Conference record',r=>r.conference||'—');
  if(['nfl','nba','nhl','mlb'].includes(sp))html+=row('Division record',r=>r.division||'—');
  html+=row(unit+' for',r=>fmt(r.pf))+row(unit+' against',r=>fmt(r.pa))+row(unit+' differential',r=>fmt(r.diff))+row(unit+' scored / game',r=>r.gp&&finite(r.pf)?fmt(r.pf/r.gp,2):'—')+row(unit+' allowed / game',r=>r.gp&&finite(r.pa)?fmt(r.pa/r.gp,2):'—');
  if(['nba','mlb','nhl'].includes(sp))html+=row('Games behind',r=>fmt(r.gb,1));
- if(x.pair.away&&x.pair.home)html+='<p class="note">'+(x.pair.away.groupKey===x.pair.home.groupKey?'Same standings group.':'Different standings groups; positions are not directly comparable.')+' Listed positions use provider order when no explicit rank is supplied.</p>';
- for(const q of x.groups||[])html+='<details class="prediction-fold" data-pred-fold="v64-'+esc(q.key)+'"><summary>'+esc(q.name)+' · full table</summary><div class="v63-table-scroll"><table class="v63-table"><thead><tr><th scope="col">Pos</th><th scope="col">Team</th><th scope="col">W</th><th scope="col">L</th><th scope="col">'+(sp==='nhl'?'Pts':'Win %')+'</th></tr></thead><tbody>'+q.rows.map(r=>'<tr'+([x.awayId,x.homeId].includes(r.id)?' class="v63-selected"':'')+'><td>'+esc(r.rank??r.listed)+'</td><th scope="row">'+esc(r.name)+'</th><td>'+esc(r.wins)+'</td><td>'+esc(r.losses)+'</td><td>'+esc(sp==='nhl'?fmt(r.points):finite(r.pct)?fmt(r.pct*100,1)+'%':'—')+'</td></tr>').join('')+'</tbody></table></div></details>';
+ if(x.pair.away&&x.pair.home)html+='<p class="note">'+(x.pair.away.groupKey===x.pair.home.groupKey?'Same standings group.':'Different standings groups; positions are not directly comparable.')+' When no explicit rank is supplied, record order uses win percentage, conference record or standings points within the displayed group. Equal records share a position; official tiebreakers are not inferred.</p>';
+ for(const q of x.groups||[])html+='<details class="prediction-fold" data-pred-fold="v64-'+esc(q.key)+'"><summary>'+esc(q.name)+' · full table</summary><div class="v63-table-scroll"><table class="v63-table"><thead><tr><th scope="col">Pos</th><th scope="col">Team</th><th scope="col">W</th><th scope="col">L</th><th scope="col">'+(sp==='nhl'?'Pts':'Win %')+'</th></tr></thead><tbody>'+q.rows.slice().sort((a,b)=>(a.rank??a.orderRank??999)-(b.rank??b.orderRank??999)).map(r=>'<tr'+([x.awayId,x.homeId].includes(r.id)?' class="v63-selected"':'')+'><td>'+esc(r.rank??r.orderRank??'—')+'</td><th scope="row">'+esc(r.name)+'</th><td>'+esc(r.wins)+'</td><td>'+esc(r.losses)+'</td><td>'+esc(sp==='nhl'?fmt(r.points):finite(r.pct)?fmt(r.pct*100,1)+'%':'—')+'</td></tr>').join('')+'</tbody></table></div></details>';
  return html;
 }
 function individualHTML(sp,g,now,careers){const s=sides(g);if(!s)return '';let html='<div class="v63-team-head"><strong>'+esc(s.away.team.displayName)+'</strong><span>'+(sp==='tennis'?'Tour':'Division')+'</span><strong>'+esc(s.home.team.displayName)+'</strong></div>';
@@ -142,7 +159,7 @@ function individualHTML(sp,g,now,careers){const s=sides(g);if(!s)return '';let h
 }
 function historyHTML(sp,g,ctx,result){const s=sides(g);if(!s)return '';const named=rivalry(sp,g);let html='<h3>Rivalry &amp; head-to-head</h3>';
  if(named)html+='<p><strong>'+esc(named.name)+'</strong> · <a href="'+esc(named.source)+'" target="_blank" rel="noopener">Source</a></p>';
- else if(ctx?.pair?.away&&ctx.pair?.home&&ctx.pair.away.groupKey===ctx.pair.home.groupKey)html+='<p class="note">Same division / conference standings group. Shared group is competitive context, not proof of a historic rivalry.</p>';
+ else if(ctx?.pair?.away&&ctx.pair?.home&&ctx.pair.away.groupKey===ctx.pair.home.groupKey)html+='<p class="note">Same provider standings group. Shared group is competitive context, not proof of a historic rivalry.</p>';
  else html+='<p class="note">No named rivalry verified in the current registry. Prior meetings are shown independently.</p>';
  const rows=result?.rows||[];
  if(!rows.length)return html+'<p class="muted">'+(result?'No verified prior meetings found in the available sample. This does not mean they have never met.':'Prior meeting data unavailable or not yet loaded.')+'</p>';
@@ -162,6 +179,6 @@ async function mount(view,sp,g,league,extra={},request=root.fetch,clock=Date.now
  if(!individual)work.push(previousMeetings(sp,g,league,request,clock).then(x=>{result=x;paint();}));
  await Promise.all(work);
 }
-const api={VERSION,route,sides,parseTable,resolve,rivalry,meetings,tennisMeetings,mmaMeetings,tableHTML,historyHTML,individualHTML,currentTable,previousMeetings,readSaved,save,shell,mount};
+const api={VERSION,route,sides,performanceOrder,parseTable,resolve,rivalry,meetings,tennisMeetings,mmaMeetings,tableHTML,historyHTML,individualHTML,currentTable,previousMeetings,readSaved,save,shell,mount};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CurrentscyCompetitionContext=api;
 })(typeof window!=='undefined'?window:globalThis);
