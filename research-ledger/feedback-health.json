@@ -1,43 +1,22 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-24T02:45:17.082844+00:00",
+  "asOf": "2026-12-24T06:40:33.287558+00:00",
   "pipeline": {
     "stage1Events": 100,
-    "stage2Games": 90,
-    "legacyMultisportGames": 1119,
-    "legacyFootballGames": 353,
-    "stage5Snapshots": 21944,
-    "unifiedEventHistory": 2366,
+    "stage2Games": 100,
+    "legacyMultisportGames": 1137,
+    "legacyFootballGames": 354,
+    "stage5Snapshots": 21998,
+    "unifiedEventHistory": 2401,
     "sportsWithCoverageChecks": 18,
-    "liveModelForecasts": 499,
-    "ESPNFinalOutcomes": 471,
-    "stage3Scored": 471,
-    "stage4Scored": 471
+    "liveModelForecasts": 506,
+    "ESPNFinalOutcomes": 483,
+    "stage3Scored": 483,
+    "stage4Scored": 483
   },
   "verification": {
     "sameProviderGamesCompared": 94,
-    "sameProviderDisagreements": [
-      {
-        "gameKey": "ncaa-football:401874413",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910172",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910173",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      },
-      {
-        "gameKey": "nba:401910174",
-        "field": "completed",
-        "reason": "collection disagreement or different polling times"
-      }
-    ],
+    "sameProviderDisagreements": [],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
