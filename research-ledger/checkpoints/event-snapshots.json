@@ -277698,5 +277698,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "1bafdc359741d93da324b5a7f8575cb6e947b99af13d6d03127dcf05ad1da0d3",
+    "capturedAt": "2026-12-25T08:53:58.270638+00:00",
+    "observation": {
+      "eventKey": "ncaa-football:401874416",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-25T00:00Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "2439",
+          "name": "UNLV Rebels",
+          "homeAway": "home",
+          "score": "47",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "21",
+          "name": "San Diego State Aztecs",
+          "homeAway": "away",
+          "score": "25",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261224&limit=300",
+      "observedAt": "2026-12-25T08:53:55.905605+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "cc771c445200a59ff2ca07686bde8871a104bb24d6ae9a623733c1e386fcdb04",
+    "capturedAt": "2026-12-25T08:53:58.270638+00:00",
+    "observation": {
+      "eventKey": "nfl:401873140",
+      "sport": "nfl",
+      "scheduledStart": "2026-12-25T01:15Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "21",
+          "name": "Philadelphia Eagles",
+          "homeAway": "home",
+          "score": "13",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "34",
+          "name": "Houston Texans",
+          "homeAway": "away",
+          "score": "17",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261224&limit=300",
+      "observedAt": "2026-12-25T08:53:55.905605+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
