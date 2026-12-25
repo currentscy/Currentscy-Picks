@@ -28,6 +28,31 @@ test('NBA tipoff and NHL puck drop allow only a bounded verified team-pair offse
  nhl.leagues.nhl.games.push({...h,start:start+300});assert.equal(F.match(nhl,fixture,'nhl',now),null);
 });
 
+test('NBA abbreviated provider names match both complete club identities, never the wrong city or side',()=>{
+ const nba=structuredClone(data);nba.leagues.nba=nba.leagues.nfl;delete nba.leagues.nfl;
+ const r=nba.leagues.nba.games[0];r.start+=600;r.ids={home:null,away:null};
+ const clubs=[
+   ['PHI','Philadelphia','76ers','PHI 76ers'],['LAL','Los Angeles','Lakers','LA Lakers'],
+   ['DEN','Denver','Nuggets','DEN Nuggets'],['GSW','Golden State','Warriors','GS Warriors'],
+   ['OKC','Oklahoma City','Thunder','OKC Thunder'],['MIN','Minnesota','Timberwolves','MIN Timberwolves'],
+   ['MIA','Miami','Heat','MIA Heat'],['BOS','Boston','Celtics','BOS Celtics']
+ ];
+ const fixture=structuredClone(game);
+ for(let i=0;i<clubs.length;i+=2){
+  for(const [j,side] of ['away','home'].entries()){
+   const [abbreviation,location,name,provider]=clubs[i+j];r.names[side]=provider;
+   fixture.competitors[j].team={id:String(j+1),location,name,abbreviation,displayName:location+' '+name};
+  }
+  assert.ok(F.match(nba,fixture,'nba',now));
+  const names=r.names;
+  for(const wrong of [{...names,away:'ZZ '+clubs[i][2]},{...names,home:'LA Clippers'},
+   {...names,home:'Los Angeles'},{home:names.away,away:names.home}]){
+    r.names=wrong;assert.equal(F.match(nba,fixture,'nba',now),null);
+  }
+  r.names=names;r.ids.away='espn.nba:999';assert.equal(F.match(nba,fixture,'nba',now),null);
+  r.ids.away=null;assert.equal(F.match(nba,fixture,'nba',start),null);
+ }
+});
 function displayHarness(feed) {
  const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
  let calls=0;
