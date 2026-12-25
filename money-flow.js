@@ -8,12 +8,26 @@ const pct=x=>typeof x==='number'&&finite(x)&&x>=0&&x<=100, line=x=>typeof x==='n
 const kindSides=(kind,scope)=>kind==='total'?['over','under']:kind==='moneyline'&&scope.startsWith('soccer:')?['away','home','draw']:['away','home'];
 const kick=g=>Date.parse(g?.date)/1000, eligible=(g,now)=>finite(kick(g))&&kick(g)>now&&kick(g)<=now+259200&&!g.completed&&(!g.statusState||g.statusState==='pre')&&!/cancel|postpon|suspend|withdraw|abandon/i.test([g.status,g.statusName,g.statusDetail].join(' '));
 function teams(g){const xs=g?.competitors;if(!Array.isArray(xs)||xs.length!==2)return null;const by=Object.fromEntries(xs.map(x=>[x?.homeAway,x?.team||x?.athlete]));return by.home&&by.away?by:null}
+// Match a complete NBA abbreviation + nickname pair. Never use a city,
+// prefix, or substring on its own. The two LA clubs share a city code.
+function nbaLabel(team,n){
+ const display=norm(team.displayName||team.fullName),abbr=norm(team.abbreviation);
+ const codes=new Set([abbr]);
+ if(display==='losangeleslakers'||display==='losangelesclippers'||display==='laclippers')codes.add('la');
+ if(display==='goldenstatewarriors'){codes.add('gs');codes.add('gsw');}
+ const location=norm(team.location);
+ const names=[norm(team.name),norm(team.shortDisplayName)];
+ if(location&&display.startsWith(location))names.push(display.slice(location.length));
+ return names.some(name=>name.length>=3&&display.endsWith(name)&&
+  [...codes].some(code=>/^[a-z]{2,3}$/.test(code)&&n===code+name));
+}
 function sameTeam(team,name,id,scope){if(!team||typeof name!=='string'||!name||(id!=null&&typeof id!=='string'))return false;const ids=NS[scope.split(':')[0]]||[];
  if(id&&team.id!=null&&ids.some(n=>id===n+':'+team.id))return true;
  // A provider ID in our namespace which disagrees is not a name match.
  if(id&&team.id!=null&&ids.some(n=>id.startsWith(n+':')))return false;
  const n=norm(name);if(n.length<4)return false;
  if([team.displayName,team.name,team.shortDisplayName,team.fullName].some(x=>norm(x)===n))return true;
+ if(scope==='nba')return nbaLabel(team,n);
  // DraftKings sometimes supplies only NHL cities. Never match a shared city.
  return scope==='nhl'&&!['newyork','ny','losangeles','la'].includes(n)&&norm(team.location)===n;
 }
