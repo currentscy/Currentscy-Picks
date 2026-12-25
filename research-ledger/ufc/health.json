@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-12-24T18:44:10.853896+00:00",
+  "collectedAt": "2026-12-25T18:42:44.472628+00:00",
   "quality": {
     "fighterCount": 155,
     "verifiedCrossProvider": 0
@@ -31,7 +31,11 @@
   ],
   "failures": [
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=b&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=c&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=d&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
@@ -39,7 +43,7 @@
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=t&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     }
   ],
