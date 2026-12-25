@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-25T18:58:45.576417+00:00",
-  "scoredPredictions": 483,
+  "generatedAt": "2026-12-25T21:31:57.016727+00:00",
+  "scoredPredictions": 484,
   "bySport": {
     "nba": {
-      "n": 227,
-      "trainCount": 197,
+      "n": 228,
+      "trainCount": 198,
       "holdoutCount": 30,
       "actualArchivedShadow": {
         "n": 15,
@@ -79,18 +79,18 @@
         }
       },
       "originalBrier": {
-        "n": 227,
-        "brier": 0.232249,
-        "logLoss": 0.655867,
+        "n": 228,
+        "brier": 0.231928,
+        "logLoss": 0.655222,
         "calibrationBins": [
           {
             "range": [
               0.2,
               0.4
             ],
-            "n": 28,
-            "meanPrediction": 0.3365,
-            "observedRate": 0.3571
+            "n": 29,
+            "meanPrediction": 0.3387,
+            "observedRate": 0.3448
           },
           {
             "range": [
@@ -119,8 +119,8 @@
       "holdout": {
         "baseline": {
           "n": 30,
-          "brier": 0.237223,
-          "logLoss": 0.665962,
+          "brier": 0.237964,
+          "logLoss": 0.667526,
           "calibrationBins": [
             {
               "range": [
@@ -128,7 +128,7 @@
                 0.4
               ],
               "n": 8,
-              "meanPrediction": 0.3536,
+              "meanPrediction": 0.3572,
               "observedRate": 0.25
             },
             {
@@ -153,8 +153,8 @@
         },
         "candidate": {
           "n": 30,
-          "brier": 0.229283,
-          "logLoss": 0.647714,
+          "brier": 0.229955,
+          "logLoss": 0.649265,
           "calibrationBins": [
             {
               "range": [
@@ -162,7 +162,7 @@
                 0.4
               ],
               "n": 11,
-              "meanPrediction": 0.3081,
+              "meanPrediction": 0.311,
               "observedRate": 0.2727
             },
             {
@@ -187,7 +187,6 @@
         },
         "improvesBoth": true,
         "holdoutGameKeys": [
-          "nba:401910157",
           "nba:401910158",
           "nba:401910159",
           "nba:401910160",
@@ -216,7 +215,8 @@
           "nba:401910183",
           "nba:401910184",
           "nba:401910185",
-          "nba:401910186"
+          "nba:401910186",
+          "nba:401909097"
         ]
       },
       "promotionEligible": true,
