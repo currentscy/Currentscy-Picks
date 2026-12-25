@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-25T19:39:29.657Z",
+  "generatedAt": "2026-12-25T19:53:27.225Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -130,19 +130,29 @@
       "gameId": "401909099",
       "kickoff": "2026-12-25T22:00:00.000Z",
       "sport": "nba",
-      "hash": "810c9b5a4529053e59cb",
-      "reviewedAt": "2026-12-24T11:33:26.029Z",
+      "hash": "1ec5d425c5f82cb5aa79",
+      "reviewedAt": "2026-12-25T19:53:27.225Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Los Angeles Lakers conditional baseline advantage",
-        "what": "The numerical baseline projects Los Angeles to score 115 points against a Philadelphia defense allowing 113.75 points per game, while defensive sensitivity projects Philadelphia to score 108 points against a Los Angeles defense allowing 114.5 points per game.",
-        "where": "Philadelphia averages 101.875 points scored per game against Los Angeles allowing 114.5 points allowed per game, whereas Los Angeles averages 116.5 points scored per game against Philadelphia allowing 113.75 points allowed per game.",
-        "when": "Game kickoff is scheduled for 2026-12-25T22:00:00.000Z; quarter and half possession timing unavailable.",
-        "why": "The projection aligns with Los Angeles averaging 116.5 points scored and Philadelphia allowing 113.75 points per game, alongside Philadelphia averaging 101.875 points scored against Los Angeles allowing 114.5 points per game in the sampled observations.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+        "who": "Los Angeles Lakers conditional advantage per model projection",
+        "what": "The numerical baseline projects Los Angeles Lakers to score 115 points and Philadelphia 76ers to score 108 points, with defensive baselines at 114 for the home side and 108 for the away side.",
+        "where": "Philadelphia 76ers averages 101.875 points scored and 113.75 points allowed, while Los Angeles Lakers averages 116.5 points scored and 114.5 points allowed based on the supplied sample.",
+        "when": "2026-12-25T22:00:00.000Z; quarter and half timing unavailable",
+        "why": "Los Angeles Lakers holds a higher average scoring output of 116.5 points compared to Philadelphia 76ers at 101.875 points, against opposing defenses allowing 114.5 and 113.75 points respectively.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+            "status": "insufficient_current_evidence"
+          },
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
       },
       "evidence": {
         "sport": "nba",
@@ -199,7 +209,36 @@
           "Individual injury, lineup and defensive matchups are not verified",
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "ea7dd85a294b672127765b0033dc700e",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+              "signalLabel": "Three-point percentage",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "three-point %",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            },
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 1,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -1999,6 +2038,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261227&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401909099",
+      "gameId": "401909099",
+      "kickoff": "2026-12-25T22:00:00.000Z",
+      "sport": "nba",
+      "hash": "810c9b5a4529053e59cb",
+      "reviewedAt": "2026-12-24T11:33:26.029Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Los Angeles Lakers conditional baseline advantage",
+        "what": "The numerical baseline projects Los Angeles to score 115 points against a Philadelphia defense allowing 113.75 points per game, while defensive sensitivity projects Philadelphia to score 108 points against a Los Angeles defense allowing 114.5 points per game.",
+        "where": "Philadelphia averages 101.875 points scored per game against Los Angeles allowing 114.5 points allowed per game, whereas Los Angeles averages 116.5 points scored per game against Philadelphia allowing 113.75 points allowed per game.",
+        "when": "Game kickoff is scheduled for 2026-12-25T22:00:00.000Z; quarter and half possession timing unavailable.",
+        "why": "The projection aligns with Los Angeles averaging 116.5 points scored and Philadelphia allowing 113.75 points per game, alongside Philadelphia averaging 101.875 points scored against Los Angeles allowing 114.5 points per game in the sampled observations.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401909099",
+        "gameKey": "nba:401909099",
+        "kickoff": "2026-12-25T22:00:00.000Z",
+        "away": {
+          "id": "20",
+          "name": "Philadelphia 76ers"
+        },
+        "home": {
+          "id": "13",
+          "name": "Los Angeles Lakers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-24T00:30Z",
+          "homeLatest": "2026-12-24T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 101.875,
+          "homeScored": 116.5,
+          "awayAllowed": 113.75,
+          "homeAllowed": 114.5
+        },
+        "projection": {
+          "awayScore": 108,
+          "homeScore": 115,
+          "defensive": {
+            "away": 108,
+            "home": 114
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-23T10:50:57.218Z",
+          "homeWinBaseline": 0.6283795801546462,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8972,83 +9088,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910152",
-      "gameId": "401910152",
-      "kickoff": "2026-12-20T23:00:00.000Z",
-      "sport": "nba",
-      "hash": "023999e359bed1903a80",
-      "reviewedAt": "2026-12-20T17:11:01.959Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Utah Jazz conditional advantage according to numerical model projection",
-        "what": "The numerical baseline projects Utah at 118 points and Cleveland at 116 points, with a defensive baseline projection of 118 for Utah and 116 for Cleveland based on an archived model version.",
-        "where": "Utah averages 117.75 points per game and allows 123.375 points per game across 8 sampled games, facing a Cleveland defense that allows 118.5 points per game. Cleveland averages 109.375 points per game across 8 sampled games, facing a Utah defense that allows 1",
-        "when": "Game date is 2026-12-20T23:00:00.000Z; exact quarter or half and possession timing unavailable from scoreboard source.",
-        "why": "Utah's scoring average of 117.75 points per game aligns closely with their 118 projected score, while facing a Cleveland defense allowing 118.5 points per game. Cleveland's scoring average of 109.375 points per game is lower than their 116 projected score agai",
-        "risks": "Scoreboard data has one source only and is not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, defensive matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910152",
-        "gameKey": "nba:401910152",
-        "kickoff": "2026-12-20T23:00:00.000Z",
-        "away": {
-          "id": "26",
-          "name": "Utah Jazz"
-        },
-        "home": {
-          "id": "5",
-          "name": "Cleveland Cavaliers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-19T00:30Z",
-          "homeLatest": "2026-12-19T00:30Z"
-        },
-        "matchup": {
-          "awayScored": 117.75,
-          "homeScored": 109.375,
-          "awayAllowed": 123.375,
-          "homeAllowed": 118.5
-        },
-        "projection": {
-          "awayScore": 118,
-          "homeScore": 116,
-          "defensive": {
-            "away": 118,
-            "home": 116
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-18T14:19:45.930Z",
-          "homeWinBaseline": 0.6344002432383775,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261220&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261220&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
