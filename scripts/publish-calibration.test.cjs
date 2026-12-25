@@ -25,3 +25,32 @@ test('evidence fingerprint detects changed, added, removed, and code files',()=>
  const fs=require('node:fs'),os=require('node:os'),path=require('node:path'),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'cp-calibration-'));
  try{const ledger=path.join(tmp,'ledger'),src=path.join(tmp,'src'),pred=path.join(ledger,'pick-audit/predictions'),code=path.join(src,'scripts');fs.mkdirSync(pred,{recursive:true});fs.mkdirSync(code,{recursive:true});const p=path.join(pred,'p.json'),s=path.join(code,'model.cjs');fs.writeFileSync(p,'{}');fs.writeFileSync(s,'one');const a=P.evidenceDigest(ledger,src);assert.equal(a,P.evidenceDigest(ledger,src));fs.writeFileSync(p,'{"x":1}');assert.notEqual(a,P.evidenceDigest(ledger,src));fs.writeFileSync(p,'{}');assert.equal(a,P.evidenceDigest(ledger,src));const q=path.join(pred,'q.json');fs.writeFileSync(q,'{}');assert.notEqual(a,P.evidenceDigest(ledger,src));fs.unlinkSync(q);assert.equal(a,P.evidenceDigest(ledger,src));fs.writeFileSync(s,'two');assert.notEqual(a,P.evidenceDigest(ledger,src))}finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
+
+test('exchange-ranked predictions and quoted player boards cannot train calibration',()=>{
+ const altered={...p,marketComparison:{home:.6}};
+ const checked=P.evaluate([altered],[r],null,[],now);
+ assert.equal(checked.audit['nba|matchup'].n,1);
+ assert.equal(checked.groups[P.group(p)].eligibleSettled,0);
+ assert.equal(checked.independent.has(p.id),false);
+ assert.deepEqual(P.playerRows([{sport:'nba',sportsOnly:true,quotesAvailable:true,legs:[]}],[],now),{});
+});
+test('after rollback a new ID requires fresh pregame evidence and a paired forward win',()=>{
+ const {nextPolicy}=require('./refit-calibration.cjs'),key='ncaab',iso=t=>new Date(t).toISOString();
+ const make=(i,base)=>({kickoff:base+i*1000+100,captured:base+i*1000,observed:base+i*1000+200,
+   game:String(base+i),id:String(base+i),x:i%10<5 ? .02+.01*(i%5) : .94+.01*(i%5),y:Number(i%10>=5)});
+ const historical=Array.from({length:300},(_,i)=>make(i,now-1000000));
+ const previous={id:'first',key,version:C.VERSION,state:'rolled_back',frozenAt:iso(now-2000000),
+   rolledBackAt:iso(now-2000),params:{reference:.5,slope:0,intercept:-1},usedGames:[]};
+ assert.equal(nextPolicy(key,historical.slice(0,120),previous,now,[]),previous);
+ const frozen=nextPolicy(key,historical,previous,now,[]);
+ assert.equal(frozen.state,'prospective');assert.notEqual(frozen.id,previous.id);
+ assert.deepEqual(frozen.refit.previous,previous);
+ const future=Array.from({length:50},(_,i)=>make(i,now+1000));
+ assert.equal(nextPolicy(key,historical,frozen,now+60000,[...historical,...future.slice(0,49)]).state,'prospective');
+ const pass=nextPolicy(key,historical,frozen,now+60000,future);
+ assert.equal(pass.state,'active');assert.equal(pass.incumbent.n,50);
+ const tie=structuredClone(frozen);tie.refit.previous.params=tie.params;
+ const hold=nextPolicy(key,historical,tie,now+60000,future);
+ assert.equal(hold.state,'rejected');assert.equal(hold.activatedAt,undefined);
+ assert.equal(previous.state,'rolled_back');
+});

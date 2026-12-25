@@ -18,3 +18,10 @@
 .money-flow button:disabled{opacity:.48;cursor:default}
 .money-flow .mf-note{display:block;margin:4px 0 0}
 @media(min-width:700px){.money-flow{padding:15px 20px}.mf-row{grid-template-columns:minmax(100px,1.5fr) 1fr .8fr .5fr}.mf-tabs{max-width:420px}}
+
+.sports-prices{margin:0 0 14px;padding:0 12px;border:1px solid #58492d;border-radius:12px;background:#101115;color:#f0cf87;text-align:left}
+.sports-prices summary{cursor:pointer;font-size:.87rem;line-height:1.4;font-weight:700;padding:12px 0}
+.sports-prices summary span{float:right;color:#c4c7cf;font-size:.76rem;font-weight:500}
+.sports-prices p{color:#c4c7cf;font-size:.8rem;line-height:1.4;margin:0 0 10px}
+.sports-prices iframe{display:block;border-radius:8px;margin:0 0 12px}
+@media(max-width:365px){.sports-prices summary span{display:none}}

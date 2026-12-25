@@ -14,8 +14,11 @@
    v?.soccerHybrid?.parts?.some?.(p=>p?.name==='market')||v?.quotesAvailable===true||v?.quote?.ticker||v?.market?.ticker||
    v?.legs?.some?.(p=>p?.quote?.ticker||p?.market?.ticker)||v?.upsetMarket);
  }
+ function eligibleForLearning(v){
+  return !exchangeRow(v)&&!influenced(v)&&!influenced(v?.forecast)&&!influenced(v?.p)&&!exchangeRow(v?.p);
+ }
  function learningRows(rows){
-  return sportsOnly(rows.filter(v=>!influenced(v)&&!influenced(v?.forecast)&&!influenced(v?.p)&&!exchangeRow(v?.p)));
+  return sportsOnly(rows.filter(eligibleForLearning));
  }
  function sportsOnly(data){
   if(typeof data==='string'&&/\bKX[A-Z]{2,}[A-Z0-9]*-|\bkalshi\b/i.test(data))return null;
@@ -51,7 +54,7 @@
    return Response.json(row,{status:response.status,headers:{'Cache-Control':'no-store'}});
   };
  }
- if(typeof module!=='undefined'&&module.exports)module.exports={sportsOnly,learningRows,prohibited,guarded};
+ if(typeof module!=='undefined'&&module.exports)module.exports={sportsOnly,learningRows,prohibited,guarded,eligibleForLearning};
  else if(root.fetch){
   root.fetch=guarded(root.fetch.bind(root),root.location.href);
   root.CurrentscyMarketAccess=Object.freeze({sportsOnly,enabled:false});

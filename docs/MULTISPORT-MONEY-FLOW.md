@@ -10,3 +10,7 @@ One independent, read-only pregame card only on the selected individual match’
 - The NFL historical kickoff section is separate and collapsed. Existing historical records and result learning are unchanged. No market share data is ingested into predictions, rankings, parlay generation or learning. No Kalshi data is used.
 
 Provider documentation: https://prop-line.com/docs — Betting Splits: DraftKings. The feed offers percentages, not absolute dollar volume. A feed connection does not guarantee all markets or all active fixtures have data.
+
+## Phase 1D in v6.4.1
+
+The details panel retries unavailable feeds with a shared cooldown, expires stale readings on screen, and distinguishes empty competitions from transport failures. A fresh schedule-only reading shows the available lines without empty share columns. The separate, user-opened sports ticker has no connection to this feed. See [the release notes](PERFORMANCE-V5.4.md) for the Pages deployment setting and the isolated display.

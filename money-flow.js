@@ -7,9 +7,9 @@ const finite=Number.isFinite, text=v=>String(v??''), norm=v=>text(v).normalize('
 const pct=x=>typeof x==='number'&&finite(x)&&x>=0&&x<=100, line=x=>typeof x==='number'&&finite(x)&&Math.abs(x)<=500&&Number.isInteger(x*4);
 const kindSides=(kind,scope)=>kind==='total'?['over','under']:kind==='moneyline'&&scope.startsWith('soccer:')?['away','home','draw']:['away','home'];
 const kick=g=>Date.parse(g?.date)/1000, eligible=(g,now)=>finite(kick(g))&&kick(g)>now&&kick(g)<=now+259200&&!g.completed&&(!g.statusState||g.statusState==='pre')&&!/cancel|postpon|suspend|withdraw|abandon/i.test([g.status,g.statusName,g.statusDetail].join(' '));
-function teams(g){const xs=g?.competitors;if(!Array.isArray(xs)||xs.length!==2)return null;const by=Object.fromEntries(xs.map(x=>[x.homeAway,x.team||x.athlete]));return by.home&&by.away?by:null}
-function sameTeam(team,name,id,scope){if(!team||!name)return false;const ids=NS[scope.split(':')[0]]||[];
- if(id&&ids.some(n=>id===n+':'+team.id))return true;
+function teams(g){const xs=g?.competitors;if(!Array.isArray(xs)||xs.length!==2)return null;const by=Object.fromEntries(xs.map(x=>[x?.homeAway,x?.team||x?.athlete]));return by.home&&by.away?by:null}
+function sameTeam(team,name,id,scope){if(!team||typeof name!=='string'||!name||(id!=null&&typeof id!=='string'))return false;const ids=NS[scope.split(':')[0]]||[];
+ if(id&&team.id!=null&&ids.some(n=>id===n+':'+team.id))return true;
  // A provider ID in our namespace which disagrees is not a name match.
  if(id&&team.id!=null&&ids.some(n=>id.startsWith(n+':')))return false;
  const n=norm(name);if(n.length<4)return false;
@@ -32,7 +32,7 @@ function verifyOffer(o,kind,scope,type){
  return {favorite:o.favorite??null,sides:sides.map(x=>({side:x.side,money:x.money,tickets:x.tickets,line:x.line}))};
 }
 function match(feed,g,scope,now=Date.now()/1000){
- if(feed?.version!==1||!finite(feed.generatedAt)||feed.generatedAt>now+5||now-feed.generatedAt>7200||!eligible(g,now))return null;
+ if(feed?.version!==1||!finite(feed.generatedAt)||feed.generatedAt>now+5||now-feed.generatedAt>=7200||!eligible(g,now))return null;
  const league=feed.leagues?.[scope], pair=teams(g);
  if(!pair||league?.status!=='connected'||!['splits','odds-only'].includes(league.type)||!Array.isArray(league.games))return null;
  // NBA and NHL feeds report tipoff/puck drop rather than advertised start;
@@ -40,10 +40,12 @@ function match(feed,g,scope,now=Date.now()/1000){
  // direction, same scope, and one unique pair in a bounded 15-minute window.
  const tolerance=['nba','nhl'].includes(scope)?900:0;
  const candidates=league.games.flatMap(r=>{
-  if(!r||!finite(r.start)||r.start<=now||Math.abs(r.start-kick(g))>tolerance||!finite(r.asOf)||r.asOf>now||now-r.asOf>7200||r.asOf>=Math.min(r.start,kick(g)))return [];
+  if(!r||!finite(r.start)||r.start<=now||Math.abs(r.start-kick(g))>tolerance||!finite(r.asOf)||r.asOf>now||r.asOf>feed.generatedAt||now-r.asOf>=7200||r.asOf>=Math.min(r.start,kick(g)))return [];
   const matches=flip=>['away','home'].every(k=>{const v=flip?(k==='away'?'home':'away'):k;return sameTeam(pair[k],r.names?.[v],r.ids?.[v],scope)});
-  if(matches(false))return [{r,flip:false}];
-  if(['ufc','tennis'].includes(scope)&&matches(true))return [{r,flip:true}];
+  const normal=matches(false),reversed=matches(true);
+  if(normal&&reversed)return [];
+  if(normal)return [{r,flip:false}];
+  if(['ufc','tennis'].includes(scope)&&reversed)return [{r,flip:true}];
   return [];
  });
  if(candidates.length!==1)return null;
@@ -56,7 +58,7 @@ function american(x){if(!/^[+-]?\d+$/.test(text(x)))return null;const n=Number(x
 function point(x){if(typeof x==='string'&&/^(?:PK|PICK(?:'EM)?)$/i.test(x))return 0;if(typeof x==='string'&&!/^[+-]?\d+(?:\.\d+)?$/.test(x.trim()))return null;const n=typeof x==='number'||typeof x==='string'?Number(x):NaN;return line(n)?n:null;}
 function fallback(g,scope,now=Date.now()/1000){
  const at=Date.parse(g?.sportsbookObservedAt)/1000;
- if(!eligible(g,now)||!finite(at)||at>now||at>=kick(g)||now-at>180||!Array.isArray(g.sportsbookOdds))return null;
+ if(!eligible(g,now)||!finite(at)||at>now||at>=kick(g)||now-at>=180||!Array.isArray(g.sportsbookOdds))return null;
  const candidates=g.sportsbookOdds.filter(o=>/^draftkings(?: sportsbook)?$/i.test(text(o?.provider?.name).trim()));if(candidates.length!==1)return null;
  const row=candidates[0], offers={}, sideRow=(side,n)=>({side,money:null,tickets:null,line:n});
  const keys=kindSides('moneyline',scope);
@@ -69,9 +71,37 @@ function fallback(g,scope,now=Date.now()/1000){
  return Object.keys(offers).length?{offers,asOf:at,source:'DraftKings via schedule',type:'odds-only'}:null;
 }
 function scopeFor(sport,base,g){if(sport!=='soccer')return sport;return String(g?.sourcePath||'').startsWith('soccer/')?'soccer:'+g.sourcePath.split('/')[1]:base==='soccer:all'?null:base}
-let cached=null,pending=null,loaded=0;
-async function get(){if(cached&&Date.now()-loaded<120000)return cached;if(pending)return pending;
- pending=(async()=>{try{const r=await fetch('./research-ledger/flow-display.json?minute='+Math.floor(Date.now()/60000),{cache:'no-store',credentials:'same-origin'});if(!r.ok)throw Error();const d=await r.json();if(d?.version!==1||!d.leagues)throw Error();cached=d;loaded=Date.now();return d;}catch{return null;}finally{pending=null;}})();return pending;}
+// Concurrent rerenders share one read. On transport failure keep only a
+// previously verified, still fresh snapshot. A newer empty feed takes priority.
+let cached=null,pending=null,retryAt=0;
+async function get(){
+ const now=Date.now();
+ if(now<retryAt)return cached;
+ if(pending)return pending;
+ pending=(async()=>{
+  try{
+   const r=await fetch('./research-ledger/flow-display.json?minute='+Math.floor(now/60000),{
+    cache:'no-store',credentials:'same-origin',redirect:'error',
+    ...(root.AbortSignal?.timeout?{signal:root.AbortSignal.timeout(6500)}:{})
+   });
+   if(!r.ok)throw Error();
+   const d=await r.json();
+   if(d?.version!==1||!d.leagues||typeof d.leagues!=='object'||Array.isArray(d.leagues)||
+      !finite(d.generatedAt)||d.generatedAt>Date.now()/1000+5||d.generatedAt<(cached?.generatedAt??0))throw Error();
+   cached=d;retryAt=Date.now()+120000;
+  }catch{retryAt=Date.now()+30000;}
+  return cached;
+ })();
+ try{return await pending;}finally{pending=null;}
+}
+function missing(doc,sc,now){
+ if(!doc)return 'Market feed temporarily unavailable. Retrying automatically.';
+ if(now-doc.generatedAt>=7200)return 'Market feed is over two hours old. Waiting for a fresh reading.';
+ const status=doc.leagues?.[sc]?.status;
+ if(status==='empty')return 'No pregame readings published for this competition.';
+ if(status==='inactive'||status==='unavailable')return 'Market feed unavailable for this competition.';
+ return 'No verified pregame market reading.';
+}
 const el=(tag,cls,value)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(value!=null)x.textContent=value;return x;};
 const selected=new Map();
 const signed=n=>n==null?'—':n>0?'+'+n:String(n);
@@ -83,6 +113,9 @@ function card(g,quote,kind){
  head.append(el('span','', 'Favorite: '+(ml?.favorite?label(ml.favorite):sp?.favorite?label(sp.favorite)+' (spread)':'—')),
  el('span','', 'Spread: '+(sp?sp.sides.map(s=>label(s.side)+' '+signed(s.line)).join(' / '):'—')));
  c.append(head);
+ if(quote.type==='odds-only'){
+  if(quote.offers.total)head.append(el('span','','Total: '+quote.offers.total.sides[0].line));
+ }else{
  const offer=quote.offers[kind];
  if(!offer){c.append(el('p','mf-note', LABEL[kind]+' not available for this match.'));}
  else {
@@ -91,6 +124,7 @@ function card(g,quote,kind){
   for(const s of offer.sides){const row=el('div','mf-row');const n=el('span','mf-team',label(s.side)+(s.line==null?'':' '+(kind==='spread'?signed(s.line):s.line)));row.append(n);
    const m=el('span','mf-metric',s.money==null?'—':s.money+'%');if(s.money!=null){const bar=el('span','mf-bar');const fill=el('span','mf-fill');fill.style.width=s.money+'%';bar.append(fill);m.append(bar);}row.append(m,el('span','',s.tickets==null?'—':s.tickets+'%'),el('span','',s.money==null||s.tickets==null?'—':signed(Math.round((s.money-s.tickets)*10)/10)));table.append(row);}
   c.append(table);
+ }
  }
  const stamp=new Date(quote.asOf*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
  c.append(el('small','mf-note',quote.source+' · '+stamp+' PT'+(quote.type==='odds-only'?' · splits unavailable':'')));
@@ -113,18 +147,38 @@ function mount(view,sport,game,scope){
   const now=Date.now()/1000;
   if(!eligible(game,now)){body.append(el('p','mf-note',unavailable(now)));return;}
   const quote=match(doc,game,sc,now)||fallback(game,sc,now);
-  if(!quote){body.append(el('p','mf-note','No verified pregame market reading.'));return;}
+  if(!quote){body.append(el('p','mf-note',missing(doc,sc,now)));return;}
   const available=TYPES.filter(k=>quote.offers[k]);
   const preferred=selected.get(key),kind=available.includes(preferred)?preferred:available[0];
+  if(quote.type==='odds-only'){
+   body.append(card(game,quote,kind));return;
+  }
   const controls=el('div','mf-tabs');for(const k of TYPES){const b=el('button',k===kind?'active':'',LABEL[k]);b.type='button';b.disabled=!available.includes(k);b.setAttribute('aria-pressed',String(k===kind));b.onclick=()=>{if(!b.disabled){selected.set(key,k);render(doc);}};controls.append(b);}
   body.append(controls,card(game,quote,kind));
   if(quote.type==='splits')body.append(el('small','mf-note','Money = share of dollars, not total dollar volume. Tickets = share of bets. Gap = percentage points.'));
  }
  if(!eligible(game,Date.now()/1000)){render(null);return;}
- body.append(el('p','mf-note','Loading automatic market readings…'));
- get().then(doc=>{render(doc);const refresh=()=>{if(!panel.isConnected)return;get().then(next=>{render(next);if(panel.isConnected&&eligible(game,Date.now()/1000))root.setTimeout(refresh,120000);});};if(panel.isConnected&&eligible(game,Date.now()/1000))root.setTimeout(refresh,120000);});
+ if(fallback(game,sc))render(null);
+ else body.append(el('p','mf-note','Loading automatic market readings…'));
+ const refresh=async()=>{
+  if(!panel.isConnected)return;
+  const now=Date.now()/1000;
+  if(!eligible(game,now)){render(null);return;}
+  // Expire the previous reading immediately even on a slow connection.
+  if(cached||retryAt||fallback(game,sc,now))render(cached);
+  const doc=await get();
+  if(!panel.isConnected)return;
+  render(doc);
+  const stamp=Date.now(),t=stamp/1000;
+  if(!eligible(game,t))return;
+  const current=match(doc,game,sc,t)||fallback(game,sc,t);
+  const expiry=current?(current.asOf+(current.source.endsWith('schedule')?180:7200))*1000:Infinity;
+  const next=Math.min(retryAt,kick(game)*1000,expiry);
+  root.setTimeout(refresh,Math.max(250,next-stamp+5));
+ };
+ refresh();
 }
-const api=Object.freeze({mount,match,fallback,scopeFor,verifyOffer});
+const api=Object.freeze({mount,match,fallback,scopeFor,verifyOffer,missing});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.CurrentscyMoneyFlowUI=api;
 })(globalThis);
