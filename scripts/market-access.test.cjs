@@ -61,9 +61,17 @@ test('Pages redaction removes old quotes, preserves scores and leaves the source
   assert.throws(()=>publish(site),/Dedicated market/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
-test('no exchange embeds, marketing or outbound market links while display approval is pending',()=>{
+test('only the official user-opened informational sports ticker, with no outbound links or data bridge',()=>{
  const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
- assert.doesNotMatch(html,/kalshi|sports-ticker|markets-open|sports-markets/i);
+ const frames=html.match(/<iframe[^>]+>/gi)||[];
+ assert.equal(frames.length,1);
+ const url=new URL(frames[0].match(/src="([^"]+)"/)[1].replaceAll('&amp;','&'));
+ assert.equal(url.href,'https://widgets.kalshi.com/banner?category=Sports&colorTheme=light&logocolor=%2300B67A&utm_medium=widget&links=none');
+ assert.match(frames[0],/sandbox="allow-scripts allow-same-origin"/);
+ assert.match(frames[0],/referrerpolicy="no-referrer"/);
+ assert.match(html,/<template><iframe/);
+ assert.match(html,/if\(panel.open\)host.append/);
+ assert.doesNotMatch(html.replace(frames[0],''),/kalshi\.com|trade-api|api\/kalshi/i);
  for(const url of ['https://widgets.kalshi.com/banner','https://kalshi.com/category/sports']){
   assert.equal(prohibited(url,'https://example.org/'),true);
  }

@@ -6,6 +6,9 @@ on:
       - 'ai-core/probability-calibration.js'
       - 'scripts/calibration-backtest.cjs'
       - 'scripts/calibration-backtest.test.cjs'
+      - 'scripts/performance-snapshot.cjs'
+      - 'scripts/store-performance.cjs'
+      - 'scripts/refit-calibration.cjs'
       - 'scripts/publish-calibration.cjs'
       - 'scripts/publish-calibration.test.cjs'
       - 'calibration-ui.js'
@@ -51,6 +54,12 @@ jobs:
             node scripts/publish-calibration.cjs
           fi
       - run: python scripts/publish-research-ledger.py
+      - name: Publish changed private performance windows when configured
+        if: github.ref == 'refs/heads/main' && github.repository == 'currentscy/Currentscy-Picks'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PERFORMANCE_D1_TOKEN: ${{ secrets.PERFORMANCE_D1_TOKEN }}
+        run: node scripts/store-performance.cjs
       - name: Archive V4.4.7 source
         if: github.event_name == 'push'
         run: git archive --format=zip --output=Currentscy-Picks-V4.4.7.zip HEAD

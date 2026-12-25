@@ -88,3 +88,29 @@ test('website calls the shared card only from selected game Prediction',()=>{
  assert.match(section,/\.find\(g=>String\(g\.id\)===String\(state\.game\)\)/);
  assert.match(section,/mount\(view,sport,game,/);assert.doesNotMatch(section,/state\.page==='sport'|cachedGames|flatMap/);
 });
+test('unavailable, empty and stale have distinct states with no invented values',()=>{
+ assert.match(F.missing(null,'nfl',now),/temporarily unavailable/);
+ assert.match(F.missing({generatedAt:now,leagues:{nfl:{status:'empty'}}},'nfl',now),/No pregame/);
+ assert.match(F.missing({...data,generatedAt:now-7200},'nfl',now),/two hours/);
+ const bad=structuredClone(data);
+ bad.leagues.nfl.games[0].ids.away={id:'espn.nfl:1'};
+ assert.equal(F.match(bad,game,'nfl',now),null);
+ assert.equal(F.match(data,{...game,competitors:[null,null]},'nfl',now),null);
+});
+test('odds alone show a labeled schedule fallback without empty money and ticket columns',async()=>{
+ const g={...game,sportsbookObservedAt:stamp(now-30),sportsbookOdds:[{provider:{name:'DraftKings'},overUnder:56.5}]};
+ const h=displayHarness(null),v=h.view();h.api.mount(v,'nfl',g,'nfl');
+ await new Promise(setImmediate);
+ const out=h.walk(v.nodes[0]);assert.ok(out.some(x=>x.textContent==='Total: 56.5'));
+ assert.ok(out.some(x=>/splits unavailable/.test(x.textContent)));
+ assert.ok(!out.some(x=>x.className==='mf-table'));
+});
+test('a failed release request is shared and does not repeat for each view',async()=>{
+ const h=displayHarness(null);
+ for(const v of [h.view(),h.view()]){
+  h.api.mount(v,'nfl',game,'nfl');
+  await new Promise(setImmediate);
+  assert.ok(h.walk(v.nodes[0]).some(x=>/temporarily unavailable/.test(x.textContent)));
+ }
+ assert.equal(h.calls(),1);
+});
