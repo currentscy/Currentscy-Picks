@@ -38,6 +38,21 @@ class FlowTests(unittest.TestCase):
         self.assertNotIn('moneyline',M.splits(doc,league,NOW)[0]['offers'])
         row['commence_time']=iso(NOW-5)
         self.assertEqual(M.splits(doc,league,NOW),[])
+    def test_live_cancelled_or_ambiguous_events_cannot_be_archived_as_pregame(self):
+        for bad in (dict(live=True), dict(is_live=True), dict(started=True), dict(status='final'),
+                    dict(status='cancelled'), dict(status='postponed'), dict(home_team_id='espn.nfl:1')):
+            doc=sample('football_nfl')
+            doc['games'][0].update(bad)
+            self.assertEqual(M.splits(doc,'football_nfl',NOW),[])
+    def test_current_side_change_and_capture_have_distinct_clocks(self):
+        doc=sample('football_nfl')
+        side=doc['games'][0]['markets']['spread'][0]
+        side['last_change_at']=iso(NOW-1)
+        game=M.splits(doc,'football_nfl',NOW)[0]
+        self.assertEqual((game['asOf'],game['capturedAt']),(NOW-1,NOW))
+        self.assertAlmostEqual(game['offers']['spread']['weights']['away'],105/205)
+        side['last_change_at']=iso(NOW+1)
+        self.assertNotIn('spread',M.splits(doc,'football_nfl',NOW)[0]['offers'])
     def test_duplicate_games_excluded(self):
         doc=sample('football_nfl');doc['games']*=2;doc['count']=2
         self.assertEqual(M.splits(doc,'football_nfl',NOW),[])

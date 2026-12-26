@@ -25,3 +25,17 @@
 .sports-prices p{color:#c4c7cf;font-size:.8rem;line-height:1.4;margin:0 0 10px}
 .sports-prices iframe{display:block;border-radius:8px;margin:0 0 12px}
 @media(max-width:365px){.sports-prices summary span{display:none}}
+.mf-signal{background:#0d1117;border-left:3px solid #788599;border-radius:7px;margin:11px 0;padding:10px 12px;line-height:1.35;font-size:.82rem}
+.mf-possible{border-color:#e5b757;background:#201c14}
+.mf-headline{display:block;color:#f4ce82;overflow-wrap:anywhere;font-size:.91rem}
+.mf-leans{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:10px 0}
+.mf-leans small,.mf-leans strong{display:block;overflow-wrap:anywhere}
+.mf-leans small{color:#bfc7d2;font-size:.75rem}
+.mf-leans strong{font-size:.95rem;margin-top:2px}
+.mf-signal p{margin:5px 0}
+.mf-line,.mf-history{font-variant-numeric:tabular-nums}
+.mf-help{font-size:.82rem;color:#d9c58f;padding:6px 0}
+.mf-help summary{cursor:pointer}
+.money-flow .mf-help p{margin:8px 0;color:#c2cbda}
+.mf-history{margin:6px 0;padding:8px 5px;background:#191d24;border:1px solid #605441;border-radius:6px;color:#f5f5f5;max-width:100%;font-size:.87rem}
+@media(max-width:400px){.money-flow{padding:12px 9px}.mf-row{font-size:.78rem;grid-template-columns:1.2fr 1fr .94fr .65fr}.mf-th{font-size:.7rem}.mf-title small{max-width:35%;text-align:right}.mf-title h3{font-size:.95rem}}

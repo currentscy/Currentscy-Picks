@@ -12,6 +12,7 @@ import math
 import os
 from pathlib import Path
 import time
+import subprocess
 import unicodedata
 import urllib.error
 import urllib.parse
@@ -73,6 +74,13 @@ def favorite(prices):
 
 
 def provider_identity(row, now):
+    # A future schedule alone cannot establish that the market is still pregame.
+    if any(row.get(flag) for flag in ("live", "is_live", "started", "completed", "cancelled", "canceled", "postponed")):
+        return None
+    if row.get("status") is not None and norm(row["status"]) not in ("scheduled", "pre", "pregame", "notstarted", "upcoming"):
+        return None
+    if row.get("home_team_id") and row.get("home_team_id") == row.get("away_team_id"):
+        return None
     start = valtime(row.get("commence_time"))
     home, away = row.get("home_team"), row.get("away_team")
     if not (start is not None and now < start <= now+PREGAME_WINDOW and
@@ -122,7 +130,10 @@ def split_market(rows, kind, source, now, start, soccer=False):
         fav=None
     else:
         fav=favorite(prices)
-    return {"favorite":fav,"sides":out}
+    result={"favorite":fav,"sides":out}
+    if all(p is not None for p in prices.values()):
+        result["weights"]=prices
+    return result
 
 
 def fresh(at, now):
@@ -147,7 +158,10 @@ def splits(doc, league, now):
             sample=split_market(r["markets"].get(kind),kind,r,now,g["start"],league.startswith("soccer_"))
             if sample: offers[kind]=sample
         if offers:
-            result.append({**g,"asOf":int(asof),"offers":offers})
+            # A side can change after the provider's envelope timestamp.
+            # All accepted changes have already passed the pregame time gates.
+            latest=max(valtime(x["last_change_at"]) for k in offers for x in r["markets"][k])
+            result.append({**g,"asOf":int(max(asof,latest)),"capturedAt":int(now),"offers":offers})
     return dedupe(result)
 
 
@@ -261,7 +275,10 @@ def main():
     key=os.environ.get("PROPLINE_API_KEY","").strip()
     feed=Feed(key) if key else None
     result,legacy=generate(feed,time.time())
-    write(site/"research-ledger"/"flow-display.json",result)
+    # The release child sees neither the API key nor the Actions environment.
+    subprocess.run(["node", str(Path(__file__).with_name("market-release.cjs")), str(site)],
+                   input=json.dumps(result, allow_nan=False), text=True, check=True,
+                   timeout=45, env={"PATH":os.environ["PATH"]})
     write(site/"research-ledger"/"nfl"/"money-now.json",legacy)
     print("Money flow requests:",feed.requests if feed else 0)
 

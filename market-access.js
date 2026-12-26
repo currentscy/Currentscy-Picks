@@ -1,21 +1,24 @@
 /* Application data stays sports-only. The external display has no data bridge. */
 (function(root){
  'use strict';
- const fields=new Set(['market','markets','marketComparison','marketOdds','marketFavorite','marketProbability','marketProbabilities','marketDisagreement','marketValue','marketQuotes','quote','quotes','quoteAudit','eventTicker','seriesTicker','ticker','event_ticker','series_ticker','yes_ask_dollars','yes_bid_dollars','no_ask_dollars','no_bid_dollars','asks','ask','bid','midpoint','priceGap','leagueQuotes','recoverySelection','marketSelection','marketGap','upsetMarket','marketSide','winnerMarket','marketMatched','marketSnapshot','modelIncludesMarket','historicalGap','quoteObservedAt','yes_ask','yes_bid','no_ask','no_bid','last_price_dollars']);
+ const fields=new Set(['moneyFlow','marketIntelligence','flowSignals','marketReview','publicMoney','sharpMoney','handle_pct','bets_pct','handlePct','ticketPct','market','markets','marketComparison','marketOdds','marketFavorite','marketProbability','marketProbabilities','marketDisagreement','marketValue','marketQuotes','quote','quotes','quoteAudit','eventTicker','seriesTicker','ticker','event_ticker','series_ticker','yes_ask_dollars','yes_bid_dollars','no_ask_dollars','no_bid_dollars','asks','ask','bid','midpoint','priceGap','leagueQuotes','recoverySelection','marketSelection','marketGap','upsetMarket','marketSide','winnerMarket','marketMatched','marketSnapshot','modelIncludesMarket','historicalGap','quoteObservedAt','yes_ask','yes_bid','no_ask','no_bid','last_price_dollars']);
+ function flowRow(v){
+  return v?.displayPolicy==='flow-v1'||v?.version==='flow-v1'||v?.source==='propline-draftkings'||v?.source==='DraftKings via PropLine';
+ }
  function exchangeRow(v){
-  return v?.kind==='upset'||/^kalshi\b/i.test(v?.feed||'')||/^KX[A-Z]{2,}[A-Z0-9]*-/.test(v?.id)||
+  return flowRow(v)||v?.kind==='upset'||/^kalshi\b/i.test(v?.feed||'')||/^KX[A-Z]{2,}[A-Z0-9]*-/.test(v?.id)||
    ['market_comparison','market_snapshot','market_disagreement'].some(t=>v?.type===t||v?.category===t||v?.diagnostic?.key===t)||
    /^(?:https?:\/\/(?:[a-z0-9-]+\.)*)?kalshi\b/i.test(v?.source||'');
  }
  // Removing a price cannot undo a rank penalty or an already blended forecast.
  // Exclude those samples from training, without changing the historical ledger.
  function influenced(v){
-  return !!(v?.marketComparison||v?.recoverySelection?.marketSide||v?.modelIncludesMarket||
+  return !!(v?.marketIntelligence||v?.flowSignals||v?.moneyFlow||v?.marketReview||v?.marketComparison||v?.recoverySelection?.marketSide||v?.modelIncludesMarket||
    v?.soccerHybrid?.parts?.some?.(p=>p?.name==='market')||v?.quotesAvailable===true||v?.quote?.ticker||v?.market?.ticker||
    v?.legs?.some?.(p=>p?.quote?.ticker||p?.market?.ticker)||v?.upsetMarket);
  }
  function eligibleForLearning(v){
-  return !exchangeRow(v)&&!influenced(v)&&!influenced(v?.forecast)&&!influenced(v?.p)&&!exchangeRow(v?.p);
+  return !exchangeRow(v)&&!flowRow(v?.forecast)&&!influenced(v)&&!influenced(v?.forecast)&&!influenced(v?.p)&&!exchangeRow(v?.p);
  }
  function learningRows(rows){
   return sportsOnly(rows.filter(eligibleForLearning));
@@ -41,7 +44,7 @@
  function prohibited(input,base){
   const u=new URL(input?.url||input,base),host=u.hostname.toLowerCase().replace(/\.$/,'');
   const path=decodeURIComponent(u.pathname);
-  return /(^|\.)kalshi\.(com|co)$/.test(host)||/\/(nfl-player-markets|basketball-markets|api\/kalshi)(\/|$)/i.test(path)||
+  return /(^|\.)prop-line\.com$/.test(host)||/(^|\.)kalshi\.(com|co)$/.test(host)||/\/(nfl-player-markets|basketball-markets|api\/kalshi)(\/|$)/i.test(path)||
    /\/research-ledger\/(winner-markets\.json|upsets\/|tennis\/(fixture-discovery|market-comparison)\.json|unified-competition\/market-captures\/|(?:weekly|daily)-player-picks\/[^/]+\/quotes\/|matchup-decisions\/market-)/.test(path);
  }
  function guarded(request,base){

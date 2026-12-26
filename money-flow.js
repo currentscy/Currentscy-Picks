@@ -1,4 +1,4 @@
-/* Read-only pregame market display. Not an input to picks, rankings or learning. */
+/* Independent match display with a private, device-local pregame record. */
 (function(root){
 'use strict';
 const TYPES=['spread','moneyline','total'], LABEL={spread:'Spread',moneyline:'Moneyline',total:'Total'};
@@ -45,27 +45,94 @@ function verifyOffer(o,kind,scope,type){
  if(kind==='spread'&&o.favorite!==(sides.find(x=>x.line<0)?.side??null))return null;
  return {favorite:o.favorite??null,sides:sides.map(x=>({side:x.side,money:x.money,tickets:x.tickets,line:x.line}))};
 }
-function match(feed,g,scope,now=Date.now()/1000){
- if(feed?.version!==1||!finite(feed.generatedAt)||feed.generatedAt>now+5||now-feed.generatedAt>=7200||!eligible(g,now))return null;
- const league=feed.leagues?.[scope], pair=teams(g);
- if(!pair||league?.status!=='connected'||!['splits','odds-only'].includes(league.type)||!Array.isArray(league.games))return null;
- // NBA and NHL feeds report tipoff/puck drop rather than advertised start;
- // production verifies a +10 minute offset. Require both competitors, same
- // direction, same scope, and one unique pair in a bounded 15-minute window.
+const intel=typeof require==='function'&&typeof module!=='undefined'?require('./market-intelligence.js'):root.CurrentscyFlowSignals;
+const token=v=>typeof v==='string'&&/^[0-9a-f]{32}$/.test(v);
+const sideName=(side,flip)=>flip&&['away','home'].includes(side)?(side==='away'?'home':'away'):side;
+function orient(value,flip){
+ if(!value||!flip)return value;
+ const x={...value};
+ for(const k of ['bets','handle','bigger','toward'])x[k]=sideName(x[k],true);
+ if(finite(x.line))x.line=-x.line;
+ if(x.crossed)x.crossed=x.crossed.map(v=>-v);
+ return x;
+}
+function identify(rows,g,scope){
+ const pair=teams(g);if(!pair||!finite(kick(g))||!Array.isArray(rows))return null;
  const tolerance=['nba','nhl'].includes(scope)?900:0;
- const candidates=league.games.flatMap(r=>{
-  if(!r||!finite(r.start)||r.start<=now||Math.abs(r.start-kick(g))>tolerance||!finite(r.asOf)||r.asOf>now||r.asOf>feed.generatedAt||now-r.asOf>=7200||r.asOf>=Math.min(r.start,kick(g)))return [];
-  const matches=flip=>['away','home'].every(k=>{const v=flip?(k==='away'?'home':'away'):k;return sameTeam(pair[k],r.names?.[v],r.ids?.[v],scope)});
+ const candidates=rows.flatMap(r=>{
+  if(!r||!finite(r.start)||Math.abs(r.start-kick(g))>tolerance)return [];
+  const matches=flip=>['away','home'].every(k=>{const v=sideName(k,flip);return sameTeam(pair[k],r.names?.[v],r.ids?.[v],scope)});
   const normal=matches(false),reversed=matches(true);
   if(normal&&reversed)return [];
   if(normal)return [{r,flip:false}];
   if(['ufc','tennis'].includes(scope)&&reversed)return [{r,flip:true}];
   return [];
  });
- if(candidates.length!==1)return null;
- const {r,flip}=candidates[0], offers={}, side=x=>flip&&['home','away'].includes(x)?(x==='home'?'away':'home'):x;
- for(const k of TYPES){const raw=r.offers?.[k],o=verifyOffer(raw,k,scope,league.type);if(o)offers[k]={favorite:side(o.favorite),sides:o.sides.map(x=>({...x,side:side(x.side)}))};}
- return Object.keys(offers).length?{offers,asOf:r.asOf,source:'DraftKings via PropLine',type:league.type}:null;
+ return candidates.length===1?candidates[0]:null;
+}
+function locate(feed,g,scope,now){
+ if(feed?.version!==1||!finite(feed.generatedAt)||feed.generatedAt>now+5||now-feed.generatedAt>=7200||!eligible(g,now))return null;
+ const league=feed.leagues?.[scope];
+ if(league?.status!=='connected'||!['splits','odds-only'].includes(league.type))return null;
+ const found=identify(league.games,g,scope);if(!found)return null;
+ const r=found.r,cutoff=Math.min(r.start,kick(g)),cap=r.capturedAt??feed.generatedAt;
+ if(!finite(cap)||cap>=cutoff||cap>now||cap>feed.generatedAt||r.start<=now||!finite(r.asOf)||r.asOf>cap||now-r.asOf>=7200)return null;
+ return {...found,type:league.type};
+}
+function match(feed,g,scope,now=Date.now()/1000){
+ const got=locate(feed,g,scope,now);if(!got)return null;
+ const {r,flip,type}=got,offers={},signals={},side=x=>sideName(x,flip);
+ for(const k of TYPES){
+  const raw=r.offers?.[k],o=verifyOffer(raw,k,scope,type);if(!o)continue;
+  offers[k]={favorite:side(o.favorite),sides:o.sides.map(x=>({...x,side:side(x.side)}))};
+  if(!intel||type!=='splits')continue;
+  const current=intel.observe(scope,r.card||String(g.id),k,raw,r.asOf,r.capturedAt??feed.generatedAt,r.start);
+  if(!current)continue;
+  const first=r.first?.[k],base=intel.same(first,current)&&first.capturedAt<kick(g)?first:null;
+  const s=orient(intel.analyze(base,current),flip);
+  if(s)signals[k]={...s,...(base&&s.firstAt<s.asOf?{firstLine:k==='spread'&&flip?-base.line:base.line}:{})};
+ }
+ return Object.keys(offers).length?{offers,asOf:r.asOf,source:'DraftKings via PropLine',type,signals}:null;
+}
+function past(g,now){
+ return finite(kick(g))&&kick(g)<=now&&!/cancel|postpon|abandon|suspend|withdraw|forfeit|no.contest/i.test([g.status,g.statusName,g.statusDetail].join(' '));
+}
+function review(feed,g,sc,now){
+ if(!intel||feed?.displayPolicy!==intel.POLICY||!past(g,now)||!Array.isArray(feed.reviews)||!finite(feed.generatedAt)||feed.generatedAt>now+5||now-kick(g)>14*86400)return null;
+ const found=identify(feed.reviews.filter(x=>x?.scope===sc&&token(x.card)),g,sc);if(!found)return null;
+ const {r,flip}=found,signals={};
+ for(const k of TYPES){
+  const q=intel.review(r.summary?.[k],k,sc,r.start);
+  if(q&&q.capturedAt<kick(g)&&q.capturedAt<=feed.generatedAt)signals[k]=orient(q,flip);
+ }
+ return Object.keys(signals).length?signals:null;
+}
+// A release exposes only a fixture index and per-match display cards. Never
+// use a filename taken from a provider response or fetch an entire odds feed.
+const loaded=new Map();
+async function hydrate(feed,g,scope,now){
+ const got=locate(feed,g,scope,now);
+ if(!got||feed?.displayPolicy!==intel?.POLICY||!intel)return feed;
+ const {r,type}=got;
+ if(!token(r.card))return null;
+ const key=r.card+'-'+r.capturedAt;
+ if(!loaded.has(key)){
+  if(loaded.size>=64)loaded.delete(loaded.keys().next().value);
+  loaded.set(key,(async()=>{
+   const res=await fetch('./market-cards/'+r.card+'.json?at='+r.capturedAt,{cache:'no-store',credentials:'omit',redirect:'error',
+    ...(root.AbortSignal?.timeout?{signal:root.AbortSignal.timeout(5000)}:{})});
+   if(!res.ok)throw Error();
+   const card=await res.json();
+   if(card?.version!==intel.POLICY||card.scope!==scope||card.type!==type||
+      ['card','start','asOf','capturedAt'].some(k=>card[k]!==r[k])||
+      ['home','away'].some(k=>card.names?.[k]!==r.names?.[k]||card.ids?.[k]!==r.ids?.[k]))throw Error();
+   return card;
+  })());
+ }
+ try{
+  const card=await loaded.get(key);
+  return {...feed,leagues:{[scope]:{...feed.leagues[scope],games:[card]}}};
+ }catch{loaded.delete(key);return null;}
 }
 // Fallback is from the match's already-loaded schedule only. No new third-party calls.
 function american(x){if(!/^[+-]?\d+$/.test(text(x)))return null;const n=Number(x);return finite(n)&&Math.abs(n)>=100&&Math.abs(n)<=100000?n<0?-n/(-n+100):100/(n+100):null;}
@@ -94,7 +161,7 @@ async function get(){
  if(pending)return pending;
  pending=(async()=>{
   try{
-   const r=await fetch('./research-ledger/flow-display.json?minute='+Math.floor(now/60000),{
+   const r=await fetch('./market-cards/index.json?minute='+Math.floor(now/60000),{
     cache:'no-store',credentials:'same-origin',redirect:'error',
     ...(root.AbortSignal?.timeout?{signal:root.AbortSignal.timeout(6500)}:{})
    });
@@ -116,9 +183,122 @@ function missing(doc,sc,now){
  if(status==='inactive'||status==='unavailable')return 'Market feed unavailable for this competition.';
  return 'No verified pregame market reading.';
 }
+// Private exact readings stay in this browser's dedicated database. Never
+// write schedule odds, stale readings, or any personal betting information.
+const KEEP=90*86400;
+function localKey(g,sc){
+ const pair=teams(g);
+ if(!pair||!pair.away.id||!pair.home.id||String(pair.away.id)===String(pair.home.id)||!g.id||!finite(kick(g)))return null;
+ return JSON.stringify([sc,String(g.id),kick(g),String(pair.away.id),String(pair.home.id)]);
+}
+function cleanSample(sample,g,sc,now){
+ if(!intel||!sample||sample.key!==localKey(g,sc)||!sample.key||sample.source!==intel.SOURCE||!Number.isSafeInteger(sample.asOf)||
+    !finite(sample.savedAt)||sample.asOf>sample.savedAt||sample.savedAt>now||sample.savedAt>=kick(g)||now-kick(g)>KEEP||
+    sample.savedAt-sample.asOf>=7200||kick(g)-sample.savedAt>259200)return null;
+ const offers={},signals={};
+ for(const k of TYPES){
+  const offer=verifyOffer(sample.offers?.[k],k,sc,'splits');
+  const s=intel.review(sample.signals?.[k],k,sc,kick(g));
+  if(!offer||!s||s.asOf!==sample.asOf||s.capturedAt>sample.savedAt)continue;
+  const check=intel.observe(sc,sample.key,k,offer,s.asOf,s.capturedAt,kick(g));
+  if(!check||['bets','handle','bigger'].some(key=>s[key]!==check[key]))continue;
+  offers[k]=offer;signals[k]=s;
+  const first=sample.signals[k].firstLine;
+  if(k!=='moneyline'&&line(first)&&s.firstAt<s.asOf)signals[k].firstLine=first;
+ }
+ if(!Object.keys(offers).length)return null;
+ return {key:sample.key,source:intel.SOURCE,asOf:sample.asOf,savedAt:sample.savedAt,offers,signals};
+}
+function storage(g,sc,quote=null,now=Date.now()/1000){
+ const key=localKey(g,sc);
+ if(!key||!intel||!root.indexedDB)return Promise.resolve(null);
+ const sample=quote&&eligible(g,now)&&quote.type==='splits'&&quote.source==='DraftKings via PropLine'?
+  cleanSample({key,source:intel.SOURCE,asOf:quote.asOf,savedAt:now,offers:quote.offers,signals:quote.signals},g,sc,now):null;
+ if(quote&&!sample)return Promise.resolve(null);
+ return new Promise(resolve=>{
+  const req=root.indexedDB.open('currentscy-display-v1',1);
+  req.onupgradeneeded=()=>{req.result.createObjectStore('fixtures',{keyPath:'key'}).createIndex('start','start')};
+  req.onerror=req.onblocked=()=>resolve(null);
+  req.onsuccess=()=>{
+   const db=req.result;let result=null;
+   try{
+    const tx=db.transaction('fixtures','readwrite'),table=tx.objectStore('fixtures'),read=table.get(key);
+    tx.oncomplete=()=>{db.close();resolve(result)};
+    tx.onabort=tx.onerror=()=>{db.close();resolve(null)};
+    const expired=table.index('start').openCursor(root.IDBKeyRange.upperBound(now-KEEP));
+    expired.onsuccess=()=>{const c=expired.result;if(c){c.delete();c.continue()}};
+    read.onsuccess=()=>{
+     const old=read.result?.rows;
+     const rows=(Array.isArray(old)?old:[]).map(x=>cleanSample(x,g,sc,now)).filter(Boolean);
+     if(sample&&(!rows.length||sample.asOf>rows[rows.length-1].asOf)){
+      rows.push(sample);if(rows.length>128)rows.splice(1,rows.length-128);
+      table.put({key,start:kick(g),rows});
+     }
+     result=rows;
+    };
+   }catch{db.close();resolve(null)}
+  };
+ }).catch(()=>null);
+}
 const el=(tag,cls,value)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(value!=null)x.textContent=value;return x;};
 const selected=new Map();
 const signed=n=>n==null?'—':n>0?'+'+n:String(n);
+const formatTime=t=>new Date(t*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})+' PT';
+function signalPanel(g,kind,s,offer){
+ const pair=teams(g),label=k=>k==='draw'?'Draw':k==='over'?'Over':k==='under'?'Under':pair?.[k]?.abbreviation||pair?.[k]?.shortDisplayName||pair?.[k]?.displayName||k;
+ const box=el('div','mf-signal'+(s.possible?' mf-possible':''));
+ const publicSide=s.bets?label(s.bets):'No majority',handle=s.handle?label(s.handle):'No majority';
+ const title=s.possible?'Possible sharp action · '+label(s.bigger):s.reverse?'Reverse movement · '+label(s.toward):s.bigger?'Larger bets · '+label(s.bigger):'No combined signal';
+ box.append(el('b','mf-headline',title));
+ const columns=el('div','mf-leans');
+ for(const [k,v] of [['Ticket majority',publicSide],['Money wagered',handle]]){
+  const col=el('div','');col.append(el('small','',k),el('strong','',v));columns.append(col);
+ }
+ box.append(columns);
+ const b=offer?.sides.find(v=>v.side===s.bigger);
+ if(b){
+  const gap=Math.round(10*(b.money-b.tickets))/10,ratio=intel.relativeSize(offer.sides,b.side);
+  box.append(el('p','',label(b.side)+' took '+b.money+'% of dollars on '+b.tickets+'% of bets (+'+gap+' pp).'));
+  if(ratio)box.append(el('p','', 'Estimated average bet on '+label(b.side)+' ≈ '+ratio+'× the average on '+label(offer.sides.find(r=>r.side!==b.side).side)+'.'));
+ }
+ if(s.firstAt<s.asOf){
+  let movement=s.toward?(s.reverse?'Reverse ':'')+(s.basis==='price'?'price':'line')+' move toward '+label(s.toward):s.basis==='flat'?'No material move observed':'Price movement unavailable';
+  movement=movement[0].toUpperCase()+movement.slice(1);
+  const current=offer?.sides.find(x=>x.side===(kind==='spread'?'away':'over'))?.line;
+  if(finite(s.firstLine)&&finite(current)){
+   const focus=kind==='spread'&&(s.toward||s.bigger)==='home'?'home':'away';
+   const sign=focus==='home'?-1:1;
+   const values=kind==='spread'?label(focus)+' '+signed(sign*s.firstLine)+' → '+signed(sign*current):s.firstLine+' → '+current;
+   box.append(el('p','mf-line','First seen → latest · '+values));
+   if(kind==='spread'){
+    const crossed=[];
+    for(let i=Math.floor(Math.min(current,s.firstLine))+1;i<Math.max(current,s.firstLine);i++)crossed.push(Math.abs(i));
+    if(crossed.length>0&&crossed.length<=5)movement+=' · crossed '+[...new Set(crossed)].join(', ');
+   }
+  }
+  box.append(el('p','',movement+(s.early?' · observed 24h+ before start':'')),el('small','mf-note',formatTime(s.firstAt)+' → '+formatTime(s.asOf)));
+ }else box.append(el('p','','One reading · movement unverified.'));
+ return box;
+}
+function controlsFor(available,kind,onSelect){
+ const controls=el('div','mf-tabs');
+ for(const k of TYPES){
+  const b=el('button',k===kind?'active':'',LABEL[k]);b.type='button';b.disabled=!available.includes(k);
+  b.setAttribute('aria-pressed',String(k===kind));b.onclick=()=>{if(!b.disabled)onSelect(k)};controls.append(b);
+ }
+ return controls;
+}
+function explanation(){
+ const box=el('details','mf-help');box.append(el('summary','','How to read this signal'));
+ for(const msg of [
+  'Tickets count bets at DraftKings. Handle measures dollars wagered there. The gap is handle minus tickets in percentage points (pp). Average bet sizes are estimates from rounded shares. Actual amounts and bettor identities are unknown.',
+  'Larger bets means a side has fewer than half the tickets, more than half the dollars and a gap of at least 10 pp.',
+  'Possible sharp action requires a move toward that side while the opposing ticket majority holds at both readings. First seen can be later than the opening line.',
+  'When a line stays fixed, the price signal requires at least a 1 pp rise in implied share after removing the margin. A move may also reflect news or low volume.',
+  'One sportsbook cannot identify professional bettors or confirm a multi-book steam move. These signals never affect picks.'
+ ])box.append(el('p','mf-note',msg));
+ return box;
+}
 function card(g,quote,kind){
  const c=el('article','mf-card'), pair=teams(g), label=side=>side==='draw'?'Draw':side==='over'?'Over':side==='under'?'Under':pair?.[side]?.abbreviation||pair?.[side]?.shortDisplayName||pair?.[side]?.displayName||side;
  c.append(el('div','mf-match',label('away')+' vs '+label('home')));
@@ -133,8 +313,9 @@ function card(g,quote,kind){
  const offer=quote.offers[kind];
  if(!offer){c.append(el('p','mf-note', LABEL[kind]+' not available for this match.'));}
  else {
+  if(quote.signals?.[kind])c.append(signalPanel(g,kind,quote.signals[kind],offer));
   const table=el('div','mf-table'), h=el('div','mf-row mf-th');
-  for(const x of ['Side','Money','Tickets','Gap'])h.append(el('span','',x));table.append(h);
+  for(const x of ['Side','Handle','Tickets','Gap'])h.append(el('span','',x));table.append(h);
   for(const s of offer.sides){const row=el('div','mf-row');const n=el('span','mf-team',label(s.side)+(s.line==null?'':' '+(kind==='spread'?signed(s.line):s.line)));row.append(n);
    const m=el('span','mf-metric',s.money==null?'—':s.money+'%');if(s.money!=null){const bar=el('span','mf-bar');const fill=el('span','mf-fill');fill.style.width=s.money+'%';bar.append(fill);m.append(bar);}row.append(m,el('span','',s.tickets==null?'—':s.tickets+'%'),el('span','',s.money==null||s.tickets==null?'—':signed(Math.round((s.money-s.tickets)*10)/10)));table.append(row);}
   c.append(table);
@@ -145,44 +326,81 @@ function card(g,quote,kind){
  return c;
 }
 function mount(view,sport,game,scope){
- // Never mount on sport-wide lists; render exactly one selected fixture.
  const sc=game&&scopeFor(sport,scope,game);
  if(!game||!sc||!game.id||!teams(game))return;
  const target=view.querySelector('.game-layout .score-card')||view.querySelector('.game-layout .versus')||view.querySelector('.game-layout .game-back');
  if(!target||view.querySelector('.money-flow'))return;
- const key=sc+'|'+game.id+'|'+game.date, panel=el('section','money-flow'), top=el('div','mf-title'), title=el('h3','','Market money flow'), body=el('div','mf-body');
- top.append(title,el('small','','Pregame'));panel.append(top,body);target.after(panel);
- function unavailable(now){
-  return game.completed||kick(game)<=now?'Pregame market readings are unavailable after the match starts.':kick(game)>now+259200?'Market readings appear within 72 hours of the scheduled start.':'No verified pregame market reading.';
+ const key=sc+'|'+game.id+'|'+game.date,panel=el('section','money-flow'),top=el('div','mf-title'),body=el('div','mf-body'),badge=el('small','','Pregame');
+ top.append(el('h3','','Market money flow'),badge);panel.append(top,body);target.after(panel);
+ const choose=available=>available.includes(selected.get(key))?selected.get(key):available[0];
+ let closed=false;
+ async function afterStart(){
+  if(closed||!panel.isConnected)return;
+  closed=true;badge.textContent='Pregame review';
+  body.replaceChildren(el('p','mf-note','Checking saved pregame readings…'));
+  const now=Date.now()/1000;
+  if(!past(game,now)){body.replaceChildren(el('p','mf-note','No verified pregame market reading.'));return;}
+  const [saved,doc]=await Promise.all([storage(game,sc).catch(()=>null),get()]);
+  if(!panel.isConnected)return;
+  const publicReview=review(doc,game,sc,now);
+  const available=TYPES.filter(k=>publicReview?.[k]||saved?.some(x=>x.offers[k]));
+  if(!available.length){
+   body.replaceChildren(el('p','mf-note','No verified pregame snapshot for this match.'));return;
+  }
+  function show(at){
+   const kind=choose(available),rows=(saved||[]).filter(x=>x.offers[kind]),latest=rows.at(-1),summary=publicReview?.[kind];
+   const local=at===undefined?latest:rows.find(x=>x.asOf===at);
+   body.replaceChildren(controlsFor(available,kind,k=>{selected.set(key,k);show()}));
+   if(summary&&(!latest||summary.asOf>latest.asOf)){
+    body.append(el('small','mf-note','Last pregame signal · DraftKings via PropLine · '+formatTime(summary.asOf)),signalPanel(game,kind,summary));
+   }
+   if(local){
+    body.append(el('small','mf-note','Saved on this device · '+rows.length+' reading'+(rows.length===1?'':'s')));
+    if(rows.length>1){
+     const list=el('select','mf-history');list.setAttribute('aria-label','Saved pregame time');
+     for(const r of rows.slice().reverse()){
+      const option=el('option','',formatTime(r.asOf));option.value=String(r.asOf);option.selected=local.asOf===r.asOf;list.append(option);
+     }
+     list.onchange=()=>show(Number(list.value));body.append(list);
+    }
+    body.append(card(game,{...local,source:'DraftKings via PropLine',type:'splits'},kind));
+   }else body.append(el('small','mf-note','Exact percentages are saved on the device that viewed the match before it started.'));
+   body.append(explanation());
+  }
+  show();
  }
  function render(doc){
-  if(!panel.isConnected)return;
-  body.replaceChildren();
+  if(!panel.isConnected||closed)return;
   const now=Date.now()/1000;
-  if(!eligible(game,now)){body.append(el('p','mf-note',unavailable(now)));return;}
+  if(kick(game)<=now||game.completed||game.statusState&&game.statusState!=='pre'){afterStart();return;}
+  body.replaceChildren();
+  if(!eligible(game,now)){body.append(el('p','mf-note',kick(game)>now+259200?'Market readings appear within 72 hours of the scheduled start.':'No verified pregame market reading.'));return;}
   const quote=match(doc,game,sc,now)||fallback(game,sc,now);
   if(!quote){body.append(el('p','mf-note',missing(doc,sc,now)));return;}
-  const available=TYPES.filter(k=>quote.offers[k]);
-  const preferred=selected.get(key),kind=available.includes(preferred)?preferred:available[0];
-  if(quote.type==='odds-only'){
-   body.append(card(game,quote,kind));return;
+  const available=TYPES.filter(k=>quote.offers[k]),kind=choose(available);
+  if(quote.type==='odds-only'){body.append(card(game,quote,kind));return;}
+  body.append(controlsFor(available,kind,k=>{selected.set(key,k);render(doc)}),card(game,quote,kind),explanation());
+  if(doc?.displayPolicy===intel?.POLICY&&intel){
+   const info=el('small','mf-note','');body.append(info);
+   storage(game,sc,quote,now).then(rows=>{
+    info.textContent=rows?.some(r=>r.asOf===quote.asOf)?'Pregame split saved on this device.':'Device storage unavailable. Only the shared signal may be retained.';
+   }).catch(()=>{info.textContent='Device storage unavailable.'});
   }
-  const controls=el('div','mf-tabs');for(const k of TYPES){const b=el('button',k===kind?'active':'',LABEL[k]);b.type='button';b.disabled=!available.includes(k);b.setAttribute('aria-pressed',String(k===kind));b.onclick=()=>{if(!b.disabled){selected.set(key,k);render(doc);}};controls.append(b);}
-  body.append(controls,card(game,quote,kind));
-  if(quote.type==='splits')body.append(el('small','mf-note','Money = share of dollars, not total dollar volume. Tickets = share of bets. Gap = percentage points.'));
  }
  if(!eligible(game,Date.now()/1000)){render(null);return;}
  if(fallback(game,sc))render(null);
  else body.append(el('p','mf-note','Loading automatic market readings…'));
+ let previous=null;
  const refresh=async()=>{
-  if(!panel.isConnected)return;
+  if(!panel.isConnected||closed)return;
   const now=Date.now()/1000;
   if(!eligible(game,now)){render(null);return;}
-  // Expire the previous reading immediately even on a slow connection.
-  if(cached||retryAt||fallback(game,sc,now))render(cached);
-  const doc=await get();
+  if(previous||fallback(game,sc,now))render(previous);
+  const index=await get();
   if(!panel.isConnected)return;
-  render(doc);
+  const doc=await hydrate(index,game,sc,Date.now()/1000);
+  if(!panel.isConnected)return;
+  previous=doc;render(doc);
   const stamp=Date.now(),t=stamp/1000;
   if(!eligible(game,t))return;
   const current=match(doc,game,sc,t)||fallback(game,sc,t);
@@ -192,7 +410,7 @@ function mount(view,sport,game,scope){
  };
  refresh();
 }
-const api=Object.freeze({mount,match,fallback,scopeFor,verifyOffer,missing});
+const api=Object.freeze({mount,match,fallback,scopeFor,verifyOffer,missing,...(typeof module!=='undefined'?{hydrate,review,cleanSample,localKey,storage}:{})});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.CurrentscyMoneyFlowUI=api;
 })(globalThis);

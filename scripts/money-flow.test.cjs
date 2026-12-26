@@ -139,3 +139,137 @@ test('a failed release request is shared and does not repeat for each view',asyn
  }
  assert.equal(h.calls(),1);
 });
+
+const I=require('../market-intelligence.js'),R=require('./market-release.cjs');
+const splits=(line=-3.5,tickets=78,money=45)=>({favorite:line===0?null:line<0?'away':'home',sides:[
+ {side:'away',line,tickets,money},{side:'home',line:-line,tickets:100-tickets,money:100-money}]});
+const sample=(offer,t=now,kind='spread',fixture='123',scope='test',kick=start)=>I.observe(scope,fixture,kind,offer,t-10,t,kick);
+const baseline=sample(splits(),now-3600),latest=sample(splits(-2.5));
+const release=(t,o=splits())=>{
+ const f=structuredClone(data),r=f.leagues.nfl.games[0];f.generatedAt=t;r.capturedAt=t;r.asOf=t-10;r.offers.spread=o;return f;
+};
+test('78% tickets against 45% handle, -3.5 to -2.5 flags the minority side only after a verified move',()=>{
+ const s=I.analyze(baseline,latest);
+ assert.equal(s.bets,'away');assert.equal(s.handle,'home');assert.equal(s.bigger,'home');
+ assert.equal(s.possible,true);assert.equal(s.toward,'home');assert.equal(s.reverse,true);assert.deepEqual(s.crossed,[-3]);
+ assert.equal(I.analyze(null,latest).possible,false);
+ assert.equal(I.analyze(baseline,sample(splits(-4.5))).possible,false);
+ assert.equal(I.analyze(baseline,sample(splits(-2.5,55,48))).possible,false);
+ assert.equal(I.analyze(baseline,sample(splits(-2.5,50,40))).reverse,false);
+ assert.equal(I.analyze(baseline,sample(splits(-2.5,15,70))).reverse,false);
+ assert.equal(I.analyze(baseline,sample(splits(-3))).crossed.length,0);
+ assert.equal(I.analyze(sample(splits(-7.5),now-300),sample(splits(-6.5))).crossed[0],-7);
+ assert.equal(I.analyze(null,sample(splits(-3.5,100,35))).bigger,null);
+});
+test('no change attributed across book, matchup, time, market, scope or orientation boundaries',()=>{
+ for(const edit of [{start:start+1},{source:'elsewhere'},{scope:'other'},{fixture:'other'},{kind:'total'},{capturedAt:now},{asOf:now+1}]){
+  assert.equal(I.analyze({...baseline,...edit},latest).basis,'unknown');
+ }
+ assert.equal(sample(splits(),start),null);
+ assert.equal(I.analyze(latest,baseline).possible,false);
+ assert.equal(I.observe('test','game','spread',splits(),now-7200,now,start),null);
+ assert.equal(I.observe('test','game','spread',splits(),now+1,now,start),null);
+ const invalid=splits();invalid.sides[0].money='45';assert.equal(sample(invalid),null);
+ assert.equal(sample({...splits(),sides:[null,null]}),null);
+ assert.equal(sample({...splits(),sides:[...splits().sides,splits().sides[0]]}),null);
+ const early=start-86400;
+ assert.ok(I.analyze(sample(splits(),early-60),sample(splits(-2.5),early)).early);
+});
+test('total, moneyline price, same-line price and tie handling',()=>{
+ const total=n=>({sides:[{side:'over',line:n,money:62,tickets:28},{side:'under',line:n,money:38,tickets:72}]});
+ const up=I.analyze(sample(total(44),now-600,'total'),sample(total(45),now,'total'));
+ assert.equal(up.toward,'over');assert.equal(up.possible,true);assert.deepEqual(up.crossed,[]);
+ assert.equal(I.analyze(sample(total(45),now-600,'total'),sample(total(44),now,'total')).toward,'under');
+ const price=(p,ml)=>({...splits(),sides:splits().sides.map(x=>({...x,line:ml?null:x.line})),weights:{away:p,home:1.04-p}});
+ for(const kind of ['moneyline','spread']){
+  const obs=(v,t)=>sample(price(v,kind==='moneyline'),t,kind);
+  const r=I.analyze(obs(.54,now-300),obs(.49,now));assert.equal(r.toward,'home');assert.equal(r.basis,'price');assert.equal(r.possible,true);
+  assert.equal(I.analyze(obs(.54,now-300),obs(.535,now)).toward,null);
+ }
+ const odds=price(.6,true);delete odds.weights;
+ assert.equal(I.analyze(sample(odds,now-60,'moneyline'),sample(odds,now,'moneyline')).basis,'unknown');
+});
+test('rapid movement requires distinct aligned sources with a bounded time window',()=>{
+ const steps=['a','b','c'].map((book,i)=>({scope:'test',fixture:'g',kind:'spread',book,toward:'away',basis:'line',from:now+i,to:now+30+i,start}));
+ assert.equal(I.steam(steps).books,3);
+ for(const bad of [{book:'a'},{book:' A '},{book:'  '},{scope:1},{toward:'home'},{kind:'total'},{from:now-400},{to:start},{fixture:'z'}])assert.equal(I.steam([...steps.slice(0,2),{...steps[2],...bad}]),null);
+ assert.equal(I.steam(steps.slice(0,2)),null);
+});
+test('two releases and a final retain a directional review, with no bulk public snapshot history',async()=>{
+ const one=await R.build(release(now-3600),null);
+ const two=await R.build(release(now,splits(-2.5)),one.index,async()=>[...one.cards.values()][0]);
+ const empty=release(start+3600);empty.leagues.nfl.games=[];empty.leagues.nfl.status='empty';
+ const three=await R.build(empty,two.index);
+ assert.equal(three.cards.size,0);assert.equal(three.index.reviews.length,1);
+ const archived=F.review(three.index,{...game,completed:true,statusState:'post'},'nfl',start+5000);
+ assert.equal(archived.spread.possible,true);assert.equal(archived.spread.bets,'away');
+ assert.equal(F.review(three.index,{...game,statusName:'CANCELED'},'nfl',start+5000),null);
+ assert.equal(F.review(three.index,{...game,date:stamp(start+1)},'nfl',start+5000),null);
+ assert.equal(F.review(three.index,game,'nba',start+5000),null);
+ assert.equal(F.review(three.index,game,'nfl',start+15*86400),null);
+ assert.equal(F.review(two.index,game,'nfl',now),null);
+ assert.doesNotMatch(JSON.stringify(three.index),/"(tickets|money|weights|shares|price|line|event_id|offers|api_key)"\s*:/);
+ const later=await R.build({...empty,generatedAt:start+15*86400},three.index);assert.deepEqual(later.index.reviews,[]);
+ const duplicate=structuredClone(three.index);duplicate.reviews.push(three.index.reviews[0]);
+ assert.equal(F.review(duplicate,game,'nfl',start+5000),null);
+});
+test('per-match card pinned to the display index, local sample excludes provider data and survives only the correct game',async()=>{
+ const one=await R.build(release(now-3600),null);
+ const two=await R.build(release(now,splits(-2.5)),one.index,async()=>[...one.cards.values()][0]);
+ const card=[...two.cards.values()][0],old=global.fetch;
+ let calls=0;
+ global.fetch=async url=>{calls++;assert.match(url,/^\.\/market-cards\/[a-f0-9]{32}\.json\?at=\d+$/);return Response.json(card)};
+ try{
+  const feed=await F.hydrate(two.index,game,'nfl',now);
+  const q=F.match(feed,game,'nfl',now);
+  assert.equal(q.signals.spread.possible,true);assert.equal(q.signals.spread.firstLine,-3.5);
+  assert.equal(F.match(feed,game,'nfl',start),null);
+  const local={...q,source:I.SOURCE,raw:'sensitive',savedAt:now,key:F.localKey(game,'nfl')};
+  const clean=F.cleanSample(local,game,'nfl',start+90);assert.equal(clean.offers.spread.sides[0].tickets,78);
+  assert.equal(clean.raw,undefined);
+  for(const bad of [{savedAt:start},{asOf:now+1},{source:'unknown'},{key:'wrong'}])assert.equal(F.cleanSample({...local,...bad},game,'nfl',start+60),null);
+  assert.equal(F.cleanSample(local,{...game,id:'other'},'nfl',start+60),null);
+  assert.equal(F.cleanSample(local,game,'nfl',start+91*86400),null);
+  assert.equal(await F.hydrate(two.index,game,'nfl',start),two.index);
+  const injection=structuredClone(two.index);injection.leagues.nfl.games[0].card='../private';
+  assert.equal(await F.hydrate(injection,game,'nfl',now),null);assert.equal(calls,1);
+ }finally{global.fetch=old}
+});
+test('missing earlier data, mismatched events and partial offers never invent a move',async()=>{
+ const one=await R.build(release(now-3600),null),old=[...one.cards.values()][0];
+ for(const read of [async()=>{throw Error('offline')},async()=>({...old,scope:'nba'}),async()=>({...old,start:old.start+1})]){
+  const two=await R.build(release(now,splits(-2.5)),one.index,read);
+  assert.equal(two.index.reviews[0].summary.spread.possible,false);
+ }
+ const missing=release(now);missing.leagues.nfl.games=[];
+ const stale=await R.build(missing,one.index);assert.deepEqual(stale.index.reviews,one.index.reviews);
+});
+test('signals and exact splits never enter learning, and cannot change sports-only card selection',()=>{
+ const access=require('../market-access.js'),P=require('../matchup-parlays.js'),W=require('../weekly-picks.js');
+ const player={gameId:'g',playerId:'p',teamId:'a',metric:'recYds',threshold:50,hit:9,sample:10,recentHit:5,recentSample:5,score:.8,role:'WR1',position:'WR',matchupInputs:{values:[70,70,70,70,70,70,70,70,70,30],workloads:Array(10).fill(8),opponentAllowed:150,opponentBaseline:140,opponentGames:10,margin:0,available:true}};
+ const original=structuredClone(player),run=()=>P.rank({sport:'nfl',gameId:'g',candidates:[player],conservativePolicy:true,qualityGate:true,dynamicPolicy:true});
+ const initial=run(),before=W.selectNFLWeekly([game],{123:{rankScore:.8}},now*1000);
+ const signal=I.analyze(baseline,latest),row={kind:'matchup',score:8};
+ assert.deepEqual(access.learningRows([row,signal,I.review(signal,'spread','test',start),{...row,marketIntelligence:signal},baseline,{forecast:baseline},{displayPolicy:'flow-v1',reviews:[signal]}]),[row]);
+ assert.deepEqual(access.sportsOnly({score:8,publicMoney:66,sharpMoney:75,flowSignals:signal,quote:null}),{score:8,quote:null});
+ assert.equal(access.prohibited('https://api.prop-line.com/v1/sports', 'https://example.org'),true);
+ assert.ok(initial.legs.length);assert.deepEqual(run(),initial);assert.deepEqual(player,original);
+ assert.deepEqual(W.selectNFLWeekly([game],{123:{rankScore:.8}},now*1000),before);
+});
+
+test('relative average stake is estimated for two complete sides only',()=>{
+ assert.equal(I.relativeSize(splits().sides,'home'),4.3);
+ assert.equal(I.relativeSize(splits(-3.5,100,45).sides,'home'),null);
+ assert.equal(I.relativeSize(splits(-3.5,78,0).sides,'home'),null);
+ assert.equal(I.relativeSize([...splits().sides,{side:'draw'}],'home'),null);
+});
+
+const mobile=require('./market-browser.cjs');
+test('375px browser saves and reopens exact pregame splits, then shows only directional review without a local record',
+ {skip:!mobile.chrome&&'Google Chrome unavailable on this machine'},async()=>{
+  const one=await R.build(release(now-3600),null);
+  const two=await R.build(release(now,splits(-2.5)),one.index,async()=>[...one.cards.values()][0]);
+  const final=release(start+800);final.leagues.nfl.games=[];final.leagues.nfl.status='empty';
+  const three=await R.build(final,two.index);
+  await mobile.run({game,now,start,builds:[one,two,three]});
+ });

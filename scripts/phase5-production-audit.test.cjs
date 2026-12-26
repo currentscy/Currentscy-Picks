@@ -31,9 +31,14 @@ test('all nine sport families and missing league/player boards stay visible unde
  }finally{fs.rmSync(root,{recursive:true,force:true})}
 });
 test('post-deploy smoke detects mismatching bytes and network failure',async()=>{
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'phase5-smoke-'));try{for(const file of S.ASSETS){fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),file)}
- const rows=await S.compare(root,'https://example.org/',async url=>{const file=new URL(url).pathname.slice(1);if(file==='market-favorite.js')return Buffer.from('old');if(file==='upset-ui.js')throw Error('HTTP 503');return Buffer.from(file)});
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'phase5-smoke-'));
+ const fixture=file=>file==='market-cards/index.json'?JSON.stringify({displayPolicy:'flow-v1',version:1,generatedAt:now/1000,reviews:[],leagues:{}}):file;
+ try{for(const file of S.ASSETS){fs.mkdirSync(path.dirname(path.join(root,file)),{recursive:true});fs.writeFileSync(path.join(root,file),fixture(file))}
+ const rows=await S.compare(root,'https://example.org/',async url=>{const file=new URL(url).pathname.slice(1);if(file==='market-favorite.js')return Buffer.from('old');if(file==='upset-ui.js')throw Error('HTTP 503');return Buffer.from(fixture(file))});
  assert.equal(rows.filter(r=>r.ok).length,S.ASSETS.length-2);assert.equal(rows.find(r=>r.file==='market-favorite.js').ok,false);assert.match(rows.find(r=>r.file==='upset-ui.js').error,/503/);
+ const file='market-cards/index.json';
+ fs.writeFileSync(path.join(root,file),JSON.stringify({...JSON.parse(fixture(file)),reviews:[{tickets:75}]}));
+ await assert.rejects(S.compare(root,'https://example.org/',async()=>Buffer.alloc(0)),/Invalid market display index/);
  }finally{fs.rmSync(root,{recursive:true,force:true})}
 });
 
