@@ -80,4 +80,124 @@ class FlowTests(unittest.TestCase):
         self.assertEqual(len(f.calls),17)
         self.assertEqual(out['leagues']['nfl']['status'],'connected')
 
+
+SPORT='football_nfl'
+def board():
+    def market(label,side1,side2,point1,point2):
+        def item(name,point):
+            return dict(name=name,price=-110,point=point,last_seen_at=iso(NOW-10),
+                        last_change_at=iso(NOW-1200),book_updated_at=iso(NOW-15),line_type='main')
+        return dict(key=label,last_update=iso(NOW-10),outcomes=[item(side1,point1),item(side2,point2)])
+    row=sample(SPORT)['games'][0]
+    row.update(id=42,sport_key=SPORT,bookmakers=[
+        dict(key=book,markets=[market('h2h','Away Team','Home Team',None,None),
+                               market('spreads','Away Team','Home Team',3.5,-3.5),
+                               market('totals','Over','Under',44.5,44.5)])
+        for book in (*M.PRICE_BOOKS,'caesars','dk_predictions','kalshi')])
+    return [row]
+
+def reports():
+    players=[dict(team=name,player_name='Private Name',status_since=iso(NOW-1800),
+                  status_code='out',source_updated_at=iso(NOW-1805)) for name in ('Away Team','Home Team')]
+    teams=[dict(team=p['team'],home=i==1,players=[dict(status='confirmed',since=iso(NOW-45),role='starter')])
+           for i,p in enumerate(players)]
+    return dict(sport=SPORT,players=players,count=2),dict(sport=SPORT,count=1,games=[dict(event_id=42,teams=teams)])
+
+class EvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.game=M.splits(sample(SPORT),SPORT,NOW)[0]
+    def prices(self,rows):
+        return M.price_check(rows,SPORT,self.game,42,NOW)
+    def test_only_independent_current_main_lines_and_requested_games(self):
+        rows=board()
+        offers=self.prices(rows)
+        self.assertEqual(set(offers),{'spread','moneyline','total'})
+        for prices in offers.values():self.assertEqual(set(prices),set(M.PRICE_BOOKS))
+        self.assertAlmostEqual(offers['spread']['pinnacle']['weights']['away'],110/210)
+        self.assertEqual(offers['spread']['betmgm']['point'],3.5)
+        self.assertNotIn('event_id',json.dumps(offers))
+        self.assertEqual(self.prices(rows*2),{})
+        for change in [dict(id=43),dict(live=True),dict(home_team_id='espn.nfl:40'),
+                       dict(commence_time=iso(NOW+3601)),dict(sport_key='basketball_nba')]:
+            self.assertEqual(self.prices([{**rows[0],**change}]),{})
+        rows[0]['bookmakers'][1]['same_prices_as']='draftkings'
+        rows[0]['bookmakers'].append(rows[0]['bookmakers'][2])
+        self.assertEqual(set(self.prices(rows)['spread']),{'draftkings','betmgm'})
+    def test_withdrawn_stale_partial_or_ambiguous_quotes(self):
+        for bad in [dict(last_seen_at=iso(NOW-11)),dict(book_updated_at=None),
+                    dict(book_updated_at=iso(NOW-901)),dict(last_change_at=iso(NOW+1)),
+                    dict(price=None),dict(point=4.5),dict(name='Other Team'),
+                    dict(line_type='alternate'),dict(suspended=True)]:
+            rows=board()
+            rows[0]['bookmakers'][1]['markets'][1]['outcomes'][0].update(bad)
+            self.assertNotIn('pinnacle',self.prices(rows)['spread'])
+        for bad in [dict(last_update=iso(NOW-950)),dict(last_update=iso(NOW+1)),
+                    dict(period='q1'),dict(line_type='alternate'),dict(suspended_at=iso(NOW-1))]:
+            rows=board()
+            rows[0]['bookmakers'][1]['markets'][1].update(bad)
+            self.assertNotIn('pinnacle',self.prices(rows)['spread'])
+        rows=board()
+        choices=rows[0]['bookmakers'][1]['markets'][1]['outcomes']
+        choices.append({**choices[0],'point':8,'line_type':'alternate'})
+        self.assertIn('pinnacle',self.prices(rows)['spread'])
+        choices[-1]['line_type']='main'
+        self.assertNotIn('pinnacle',self.prices(rows)['spread'])
+    def test_status_change_not_refresh_time_and_no_player_data_retained(self):
+        doc,_=reports()
+        doc['players'][0]['source_updated_at']=iso(NOW-1)
+        self.assertEqual(M.injury_check(doc,SPORT,self.game,NOW),dict(at=NOW-1800,complete=True))
+        doc['players'][1]['team']='Different Team'
+        self.assertFalse(M.injury_check(doc,SPORT,self.game,NOW)['complete'])
+        doc['players'][0]['status_since']=iso(NOW-60)
+        self.assertEqual(M.injury_check(doc,SPORT,self.game,NOW)['at'],NOW-60)
+        doc['players'][0]['status_since']=iso(NOW+1)
+        self.assertIsNone(M.injury_check(doc,SPORT,self.game,NOW))
+        self.assertIsNone(M.injury_check({**reports()[0],'truncated':True},SPORT,self.game,NOW))
+    def test_only_confirmed_matched_lineups_have_coverage(self):
+        _,doc=reports()
+        check=lambda:M.lineup_check(doc,SPORT,self.game,42,NOW)
+        self.assertEqual(check(),dict(at=NOW-45,complete=True))
+        self.assertIsNone(M.lineup_check(doc,SPORT,self.game,43,NOW))
+        teams=doc['games'][0]['teams']
+        teams[0]['players'][0]['status']='expected'
+        self.assertFalse(check()['complete'])
+        teams[1]['players'][0]['status']='expected'
+        self.assertIsNone(check())
+        teams[0]['players'][0]['status']='confirmed'
+        teams[0]['home']=True
+        self.assertIsNone(check())
+    def test_optional_requests_bounded_and_fail_closed(self):
+        class Client:
+            stopped=False
+            def __init__(self,n):
+                self.remaining=n
+                self.calls=[]
+            def get(self,sport,action):
+                self.calls.append((sport,action))
+                if action=='prices':return board()
+                return reports()[int(action=='lineups')]
+        # Full names on the event match abbreviated split labels by exact team IDs.
+        self.game['names']['away']='A. Team'
+        doc=dict(generatedAt=NOW,leagues={'nfl':dict(type='splits',games=[self.game])})
+        key={('nfl',M.fixture_key(self.game)):42}
+        for n in [None,100]:
+            f=Client(n)
+            M.enrich(f,doc,key,lambda:NOW)
+            self.assertEqual(f.calls,[])
+        f=Client(940)
+        M.enrich(f,doc,key,lambda:NOW)
+        self.assertEqual(f.calls,[(SPORT,k) for k in ('prices','injuries','lineups')])
+        self.assertNotIn('Private Name',json.dumps(doc))
+        self.assertEqual(self.game['names']['away'],'A. Team')
+        self.assertEqual(self.game['lineups']['at'],NOW-45)
+        self.assertEqual(self.game['injuries']['at'],NOW-1800)
+        self.assertEqual(set(self.game['prices']['spread']),set(M.PRICE_BOOKS))
+        f=Client(940)
+        f.get=lambda *_: (_ for _ in ()).throw(M.urllib.error.HTTPError('',429,'',None,None))
+        M.enrich(f,doc,key,lambda:NOW)
+        self.assertTrue(f.stopped)
+        f=Client(940)
+        with patch.object(M,'MAX_EXTRA',1):M.enrich(f,doc,key,lambda:NOW)
+        self.assertEqual(len(f.calls),1)
+
 if __name__=='__main__':unittest.main()

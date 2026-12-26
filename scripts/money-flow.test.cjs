@@ -267,10 +267,130 @@ test('relative average stake is estimated for two complete sides only',()=>{
 const mobile=require('./market-browser.cjs');
 test('375px browser saves and reopens exact pregame splits, then shows only directional review without a local record',
  {skip:!mobile.chrome&&'Google Chrome unavailable on this machine'},async()=>{
-  const one=await R.build(release(now-3600),null);
-  const two=await R.build(release(now,splits(-2.5)),one.index,async()=>[...one.cards.values()][0]);
+  const one=await published(snapshot(now-3600,-3.5,booksAt(-3.5)));
+  const two=await published(snapshot(now,-2.5,booksAt(-2.5)),one);
   const final=release(start+800);final.leagues.nfl.games=[];final.leagues.nfl.status='empty';
   const three=await R.build(final,two.index);
   const views=await mobile.run({game,now,start,builds:[one,two,three]});
   assert.equal(views,5,'all five pregame and review page loads must finish');
  });
+function snapshot(t,line,ref={},injuries={complete:true,at:t-86400},lineups={complete:true,at:t-86400}){
+ const doc=release(t,splits(line)),g=doc.leagues.nfl.games[0];
+ g.injuries=injuries;g.lineups=lineups;
+ g.prices={spread:Object.fromEntries(Object.entries(ref).map(([name,n])=>[name,
+   typeof n==='object'?n:{at:t-10,point:n,weights:{away:.52,home:.52}}]))};
+ return doc;
+}
+async function published(doc,prev){
+ return R.build(doc,prev?.index,async name=>prev.cards.get(name.split('/').at(-1).split('.')[0]));
+}
+const proof=x=>x.index.reviews[0].summary.spread.evidence;
+const booksAt=point=>({pinnacle:point,fanduel:point,betmgm:point});
+test('Phase 2 requires independent movement, injury checks and distinct aligned books',async()=>{
+ const a=await published(snapshot(now-3600,-3.5,booksAt(-3.5)));
+ assert.equal(proof(a).tier,'potential');
+ assert.equal(proof(a).band,'unknown');assert.equal(proof(a).support.length,0);
+ const b=await published(snapshot(now,-2.5,booksAt(-2.5)),a);
+ assert.deepEqual(proof(b).keys,[3]);assert.equal(proof(b).tier,'very-strong');
+ assert.deepEqual(proof(b).support,I.BOOKS);assert.equal(proof(b).seconds,null);
+ assert.equal(proof(b).band,'spans');
+ const fewer=await published(snapshot(now,-2.5,{pinnacle:-2.5}),a);
+ assert.equal(proof(fewer).tier,'strong');assert.equal(proof(fewer).support.length,1);
+ const flat=await published(snapshot(now,-2.5,booksAt(-3.5)),a);
+ assert.equal(proof(flat).support.length,0);assert.equal(proof(flat).tier,'strong');
+ const missing=await published(snapshot(now,-2.5,booksAt(-2.5),null),a);
+ assert.equal(proof(missing).tier,'potential');
+ const conflict=await published(snapshot(now,-2.5,{...booksAt(-2.5),betmgm:-4}),a);
+ assert.deepEqual(proof(conflict).opposed,['betmgm']);assert.equal(proof(conflict).tier,'insufficient');
+ for(const change of [{injuries:{complete:false,at:now-60}},{lineups:{complete:true,at:now-300}}]){
+  const r=snapshot(now,-2.5,booksAt(-2.5));Object.assign(r.leagues.nfl.games[0],change);
+  assert.equal(proof(await published(r,a)).tier,'insufficient');
+ }
+ const publicReading=await published(release(now,splits(-2.5,78,79)),a);
+ assert.equal(proof(publicReading).tier,'public');
+ const noReading=await published(release(now,splits(-2.5,50,50)),a);
+ assert.equal(proof(noReading).tier,'insufficient');
+ const access=require('../market-access.js');
+ assert.equal(access.eligibleForLearning(proof(b)),false);
+ assert.doesNotMatch(JSON.stringify(b.index),/"(line|tickets|money|weights|shares|board|point|price|offers|players|raw|headline)"\s*:/);
+});
+test('Phase 2 will not double count duplicates, skipped windows, or stale book observations',async()=>{
+ const a=await published(snapshot(now-240,-3.5,booksAt(-3.5)));
+ const b=await published(snapshot(now,-2.5,booksAt(-2.5)),a);
+ assert.equal(proof(b).seconds,240);assert.equal(proof(b).band,'late');
+ const old={point:-2.5,at:now-1900,weights:{away:.53,home:.53}};
+ const c=await published(snapshot(now,-2.5,{pinnacle:old,draftkings:-2.5,caesars:-2.5,kalshi:-2.5,dk_predictions:-2.5,fanduel:-2.5}),a);
+ assert.deepEqual(proof(c).available,['fanduel']);assert.equal(proof(c).tier,'strong');
+ const q=await published(snapshot(now,-2.5,{pinnacle:{...old,at:now-255},fanduel:{...old,at:now+1}}),a);
+ assert.equal(proof(q).support.length,0);
+ const earlier=await published(snapshot(start-92000,-7.5,booksAt(-7.5)));
+ const early=await published(snapshot(start-90000,-6.5,booksAt(-6.5)),earlier);
+ assert.equal(proof(early).band,'early');assert.deepEqual(proof(early).keys,[7]);
+ const gapped=await published(snapshot(now,-6,booksAt(-6)),early);
+ assert.equal(proof(gapped).longGap,true);assert.equal(proof(gapped).tier,'potential');
+ const dup=snapshot(now,-2.5,booksAt(-2.5));
+ dup.leagues.nfl.games[0].asOf=now-250;
+ assert.equal(proof(await published(dup,a)).support.length,0);
+ const bad=structuredClone(b.index.reviews[0].summary.spread);
+ bad.evidence.support=['pinnacle','pinnacle'];assert.equal(I.review(bad,'spread','nfl',start),null);
+});
+test('Phase 2 identifies reversals, changed majorities and a split board disagreement',async()=>{
+ const a=await published(snapshot(now-3600,-3.5));
+ const b=await published(snapshot(now-1800,-2.5),a);
+ const back=await published(snapshot(now,-3),b);
+ assert.equal(proof(back).reversal,true);assert.equal(proof(back).tier,'insufficient');
+ const flip=await published(release(now,splits(-2,30,65)),b);
+ assert.equal(proof(flip).flipped,true);assert.equal(proof(flip).tier,'insufficient');
+ const mismatch=await published(snapshot(now,-2.5,{draftkings:-3}),a);
+ assert.equal(proof(mismatch).dislocated,true);assert.equal(proof(mismatch).tier,'insufficient');
+});
+test('Phase 2 catches fixed-line price changes only with matched sources and increasing times',async()=>{
+ function prices(t,p){
+  const q=snapshot(t,-3.5);
+  q.leagues.nfl.games[0].prices.spread=Object.fromEntries(['draftkings',...I.BOOKS].map(k=>[k,
+    {at:t-15,point:-3.5,weights:{away:p,home:1.04-p}}]));
+  return q;
+ }
+ const a=await published(prices(now-600,.54)),b=await published(prices(now,.49),a);
+ const signal=b.index.reviews[0].summary.spread;
+ assert.equal(signal.basis,'price');assert.equal(signal.evidence.tier,'very-strong');
+ assert.equal(signal.evidence.keys.length,0);
+ const card=[...b.cards.values()][0],feed=structuredClone(b.index);
+ feed.leagues.nfl.games=[card];
+ const quote=F.match(feed,game,'nfl',now);
+ assert.equal(quote.signals.spread.change,4.8);
+ const mixed=prices(now,.49);mixed.leagues.nfl.games[0].offers.spread.weights={away:.49,home:.55};
+ const m=await published(mixed,a);assert.equal(proof(m).aligned,false);
+ card.signals.spread.bets='home';assert.equal(F.match(feed,game,'nfl',now),null);
+});
+test('Phase 2 restricts local breaking news to dated matching headlines before kickoff',async()=>{
+ const a=await published(snapshot(now-3600,-3.5));
+ const b=await published(snapshot(now,-2.5),a);
+ const q=b.index.reviews[0].summary.spread;
+ const news=(title,t=now-30)=>I.headlines([{headline:title,published:stamp(t)}],['Away Team','Home Team'],now,start);
+ assert.equal(news('Other Team starter injured'),null);
+ assert.equal(news('Away Team injury report',now+1),null);
+ const recent=news('Away Team starter ruled out');
+ const held=I.withNews(q,recent,'spread','nfl',start,now);
+ assert.equal(held.evidence.tier,'insufficient');assert.equal(held.evidence.news,'alert');
+ assert.equal(q.evidence.tier,'strong');assert.doesNotMatch(JSON.stringify(held),/Away Team|ruled out/);
+ assert.equal(I.withNews(q,recent,'spread','nfl',start,start),q);
+ assert.equal(I.withNews(q,news('Away Team starter ruled out',now-7200),'spread','nfl',start,now).evidence.tier,'strong');
+ assert.equal(I.withNews(q,news('Home Team fan recap'),'spread','nfl',start,now).evidence.news,'checked');
+ const feed=structuredClone(b.index);feed.leagues.nfl.games=[...b.cards.values()];
+ const summary={header:{id:'different',competitions:[{competitors:game.competitors}]},news:{articles:[{headline:'Home Team starter injured',published:stamp(now-15)}]}};
+ F.noteHeadlines('nfl',game,summary,now);
+ assert.equal(F.match(feed,game,'nfl',now).signals.spread.evidence.tier,'strong');
+ summary.header.id=game.id;F.noteHeadlines('nfl',game,summary,now);
+ assert.equal(F.match(feed,game,'nfl',now).signals.spread.evidence.tier,'insufficient');
+ const final=F.review(b.index,game,'nfl',start+60);
+ assert.equal(final.spread.evidence.tier,'strong');
+});
+test('a simultaneous gain on both sides of a three-way market cannot confirm a reverse move',()=>{
+ const read=(t,away,home)=>I.observe('soccer:eng.1','eng-record','moneyline',{
+  weights:{away,home,draw:1-away-home},sides:['away','home','draw'].map((side,i)=>({
+   side,line:null,tickets:[62,22,16][i],money:[28,60,12][i]}))},t,t,start);
+ const a=read(now-3600,.3,.4);
+ assert.equal(I.analyze(a,read(now,.31,.42)).reverse,false);
+ assert.equal(I.analyze(a,read(now,.28,.42)).reverse,true);
+});

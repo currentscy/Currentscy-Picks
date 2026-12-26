@@ -1,18 +1,29 @@
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFile}=require('node:child_process'),{promisify}=require('node:util');
 const run=promisify(execFile),ASSETS=['index.html','market-intelligence.js','money-flow.js','money-flow.css','market-cards/index.json','nfl-kickoff.js','nfl-kickoff-money.js','nfl-kickoff-ui.js','research-ledger/nfl/money-trends.json','research-ledger/nfl/money-now.json','nfl-kickoff.css','research-ledger/nfl/kickoff-history.json','live-intelligence-v450-ui.js','research-ledger-bridge.js','calibration-ui.js','market-access.js','basketball-data.js','ai-core/production-forecast.js','provider-verification-ui.js','soccer-research.js','soccer-game-learning.js','ai-core/soccer-draw-risk.js','ai-core/soccer-score-floor.js','ai-core/tennis-daily.js','ai-core/tennis-evaluation.js','weekly-picks.js','nfl-player-picks.js','basketball-picks.js','ai-core/ncaa-daily.js','ai-core/ufc.js','ai-core/tennis-market.js','ai-core/soccer-hybrid.js','matchup-recent-evidence.js','game-card.js','upset-picks.js','soccer-evidence.js','soccer-competition-registry.js','soccer-schedules.js','nfl-winner-evidence.js','nfl-market-compare.js','market-favorite.js','upset-ui.js','v4814-settlement.js','historical-player-research.js','workload-standard-ui.js','ai-core/tactical-intelligence.js','ai-core/tennis.js','tactical-intelligence-ui.js','dynamic-parlay.js','matchup-parlays.js','matchup-board.js'];
+const I=require('../market-intelligence.js'),access=require('../market-access.js');
 const digest=v=>crypto.createHash('sha256').update(v).digest('hex');
 async function compare(root,base,read=async url=>(await run('curl',['--fail','--silent','--show-error','--location','--max-time','12',url],{encoding:'buffer',maxBuffer:4*1024*1024})).stdout){
  const files=ASSETS.slice();
  const index=path.join(root,'market-cards/index.json');
  if(fs.existsSync(index)){
   const d=JSON.parse(fs.readFileSync(index,'utf8'));
-  if(d?.displayPolicy!=='flow-v1'||!Array.isArray(d.reviews)||!d.leagues||/"(?:offers|tickets|money|weights|price|dk_event_id|handle_pct|bets_pct)"\s*:/.test(JSON.stringify(d)))throw Error('Invalid market display index');
+  if(d?.displayPolicy!=='flow-v1'||!Array.isArray(d.reviews)||!d.leagues||/"(?:offers|tickets|money|weights|shares|board|point|line|price|dk_event_id|handle_pct|bets_pct|players|headline)"\s*:/.test(JSON.stringify(d)))throw Error('Invalid market display index');
   const rows=Object.values(d.leagues).filter(l=>l.type==='splits').flatMap(l=>l.games);
+  if(rows.length&&d.phase!==2)throw Error('Missing Phase 2 market check');
   for(const x of rows){
    if(!/^[a-f0-9]{32}$/.test(x.card))throw Error('Invalid match reference');
    const file='market-cards/'+x.card+'.json',card=JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
    if(card.card!==x.card||card.capturedAt!==x.capturedAt||card.asOf!==x.asOf||card.start!==x.start||!Object.keys(card.offers).length||
       !(card.asOf<=card.capturedAt&&card.capturedAt<card.start))throw Error('Invalid published match');
+   for(const [kind,offer] of Object.entries(card.offers)){
+    const s=I.analyze(card.first?.[kind],I.observe(card.scope,x.card,kind,offer,x.asOf,x.capturedAt,x.start));
+    const raw=card.signals?.[kind],verified=I.review(raw,kind,card.scope,x.start);
+    if(!verified?.evidence||!s||access.eligibleForLearning(raw)||access.eligibleForLearning(verified.evidence)||
+       ['firstAt','asOf','capturedAt','bets','handle','bigger','toward','basis','reverse','possible'].some(k=>s[k]!==verified[k])||
+       JSON.stringify(raw.evidence)!==JSON.stringify(verified.evidence)||
+       verified.evidence.available.some(b=>!card.board?.[kind]?.[b]))
+      throw Error('Invalid Phase 2 market evidence');
+   }
   }
   for(const x of rows.slice(0,2))files.push('market-cards/'+x.card+'.json');
  }

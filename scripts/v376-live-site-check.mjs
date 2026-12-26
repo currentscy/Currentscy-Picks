@@ -150,12 +150,14 @@ async function run(){
      !page.text.includes('CurrentscyMoneyFlowUI?.mount(view,sport,game,')||page.text.indexOf('./market-intelligence.js?')>page.text.indexOf('./money-flow.js?'))
     throw Error('Market display assets differ from the release');
   const clock=Date.now()/1000;
-  if(d.version!==1||d.displayPolicy!==I.POLICY||!Number.isSafeInteger(d.generatedAt)||d.generatedAt>clock+5||
+  if(d.version!==1||d.phase!==2||d.displayPolicy!==I.POLICY||!Number.isSafeInteger(d.generatedAt)||d.generatedAt>clock+5||
      !d.leagues||!Array.isArray(d.reviews)||d.reviews.length>1500||access.sportsOnly(d)!==null||
-     /"(?:offers|weights|shares|money|tickets|line|price|handle_pct|bets_pct|dk_event_id|api_key)"\s*:/.test(JSON.stringify(d)))
+     /"(?:offers|weights|shares|money|tickets|line|price|board|point|players|headline|handle_pct|bets_pct|dk_event_id|api_key)"\s*:/.test(JSON.stringify(d)))
     throw Error('Invalid public market index');
   const reviews=new Map();
   let comparisons=0,possible=0;
+  const ratings={insufficient:0,public:0,potential:0,strong:0,'very-strong':0};
+  let priced=0,compared=0;
   for(const row of d.reviews){
    const keys=Object.keys(row.summary);
    if(!/^[a-f0-9]{32}$/.test(row.card)||reviews.has(row.card)||!keys.length||d.leagues[row.scope]?.type!=='splits'||
@@ -164,6 +166,15 @@ async function run(){
     const original=row.summary[k],signal=I.review(original,k,row.scope,row.start);
     if(!signal||access.eligibleForLearning(original)||signal.capturedAt>d.generatedAt||signal.possible!==original.possible)
      throw Error('Unverified market signal');
+    if(signal.evidence){
+     const e=signal.evidence;
+     if(access.eligibleForLearning(e)||JSON.stringify(e)!==JSON.stringify(original.evidence))throw Error('Invalid evidence level');
+     if(row.start>clock&&clock-signal.asOf<7200){
+      ratings[e.tier]++;
+      if(e.available.length)priced++;
+      if(e.compared.length)compared++;
+     }
+    }
     return signal;
    });
    if(summaries.some(s=>s.firstAt<s.asOf))comparisons++;
@@ -183,11 +194,14 @@ async function run(){
     const signal=I.analyze(card.first[kind],observation);
     if(!signal||access.eligibleForLearning(signal))throw Error('Invalid pregame market card');
     const saved=reviews.get(id).summary[kind];
-    if(!saved||saved.asOf<asOf||saved.asOf===asOf&&['bets','handle','bigger','toward','possible'].some(k=>saved[k]!==signal[k]))
+    const rated=I.review(card.signals?.[kind],kind,scope,start);
+    if(!rated?.evidence||!saved||saved.asOf<asOf||saved.asOf===asOf&&(
+       JSON.stringify(rated.evidence)!==JSON.stringify(saved.evidence)||
+       ['bets','handle','bigger','toward','possible','basis','reverse'].some(k=>saved[k]!==signal[k])))
      throw Error('Market card and retained direction disagree');
    }
   }
-  result.marketFoundation={splitCards:matches.length,reviews:reviews.size,comparisons,possible,checkedFreshCard:!!current};
+  result.marketFoundation={splitCards:matches.length,reviews:reviews.size,comparisons,possible,ratings,priced,compared,checkedFreshCard:!!current};
   result.marketFoundationVerified=true;
  }catch(e){result.marketFoundationVerified=false;result.marketFoundation={error:String(e)}}
  try{

@@ -24,6 +24,7 @@ async function exercise({game,now,start}){
   check(innerWidth===375&&document.documentElement.scrollWidth<=innerWidth,'Mobile overflow');
   if(step===0)check(text().includes('One reading')&&!text().includes('Possible sharp action'),'False movement');
   if(step===1)check(text().includes('4.3×')&&text().includes('crossed 3')&&text().includes('Possible sharp action'),'Missing evidence');
+  if(step>=1)check(['Very strong evidence','Pinnacle','FanDuel','Injuries checked','NFL key number crossed'].every(s=>text().includes(s)),'Missing Phase 2 evidence on step '+step);
   if(step===3){
    check(text().includes('2 readings')&&text().includes('55%'),'Lost or duplicated device history');
    const chooser=document.querySelector('.mf-history');

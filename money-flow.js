@@ -79,6 +79,17 @@ function locate(feed,g,scope,now){
  if(!finite(cap)||cap>=cutoff||cap>now||cap>feed.generatedAt||r.start<=now||!finite(r.asOf)||r.asOf>cap||now-r.asOf>=7200)return null;
  return {...found,type:league.type};
 }
+// Only locally classified time/alert pairs are cached, separately from sports.
+const localAlerts=new Map();
+function noteHeadlines(sport,g,summary,clock=Date.now()/1000){
+ const pair=teams(g),event=summary?.header?.competitions?.[0];
+ if(!intel||!pair||!eligible(g,clock)||!event||String(summary.header.id??event.id)!==String(g.sourceEventId??g.id))return;
+ if(!['away','home'].every(side=>pair[side].id&&event.competitors?.some(x=>x.homeAway===side&&String(x.team?.id)===String(pair[side].id))))return;
+ const info=intel.headlines(summary.news?.articles,[pair.away.displayName,pair.home.displayName],Math.floor(clock),kick(g));
+ if(!info)return;
+ if(localAlerts.size>=64)localAlerts.delete(localAlerts.keys().next().value);
+ localAlerts.set(localKey(g,sport),info);
+}
 function match(feed,g,scope,now=Date.now()/1000){
  const got=locate(feed,g,scope,now);if(!got)return null;
  const {r,flip,type}=got,offers={},signals={},side=x=>sideName(x,flip);
@@ -89,8 +100,18 @@ function match(feed,g,scope,now=Date.now()/1000){
   const current=intel.observe(scope,r.card||String(g.id),k,raw,r.asOf,r.capturedAt??feed.generatedAt,r.start);
   if(!current)continue;
   const first=r.first?.[k],base=intel.same(first,current)&&first.capturedAt<kick(g)?first:null;
-  const s=orient(intel.analyze(base,current),flip);
-  if(s)signals[k]={...s,...(base&&s.firstAt<s.asOf?{firstLine:k==='spread'&&flip?-base.line:base.line}:{})};
+  const pattern=intel.analyze(base,current);
+  const saved=intel.review(r.signals?.[k],k,scope,r.start);
+  if(feed.phase===2){
+   if(!saved?.evidence||!pattern||['bets','handle','bigger','asOf','firstAt','capturedAt','toward','basis','reverse','possible'].some(v=>saved[v]!==pattern[v])){
+    delete offers[k];continue;
+   }
+   pattern.evidence=saved.evidence;
+  }
+  const rawSignal=intel.withNews(pattern,localAlerts.get(localKey(g,scope.split(':')[0])),k,scope,kick(g),now);
+  const s=orient(rawSignal,flip);
+  const change=s?.basis==='price'?intel.priceDelta(base,current,pattern.toward):null;
+  if(s)signals[k]={...s,change,...(base&&s.firstAt<s.asOf?{firstLine:k==='spread'&&flip?-base.line:base.line}:{})};
  }
  return Object.keys(offers).length?{offers,asOf:r.asOf,source:'DraftKings via PropLine',type,signals}:null;
 }
@@ -203,6 +224,8 @@ function cleanSample(sample,g,sc,now){
   const check=intel.observe(sc,sample.key,k,offer,s.asOf,s.capturedAt,kick(g));
   if(!check||['bets','handle','bigger'].some(key=>s[key]!==check[key]))continue;
   offers[k]=offer;signals[k]=s;
+  const change=sample.signals[k].change;
+  if(s.basis==='price'&&finite(change)&&change>=1&&change<=100)signals[k].change=change;
   const first=sample.signals[k].firstLine;
   if(k!=='moneyline'&&line(first)&&s.firstAt<s.asOf)signals[k].firstLine=first;
  }
@@ -233,6 +256,18 @@ function storage(g,sc,quote=null,now=Date.now()/1000){
      if(sample&&(!rows.length||sample.asOf>rows[rows.length-1].asOf)){
       rows.push(sample);if(rows.length>128)rows.splice(1,rows.length-128);
       table.put({key,start:kick(g),rows});
+     }else if(sample&&sample.asOf===rows.at(-1)?.asOf){
+      // A verified headline may arrive after the first render. Preserve
+      // the warning without duplicating a sample or rewriting its splits.
+      const last=rows.at(-1);
+      let changed=false;
+      for(const k of TYPES){
+       const proof=last.signals[k]?.evidence;
+       if(!proof||proof.news==='alert'||sample.signals[k]?.evidence?.news!=='alert')continue;
+       const alert=intel.evidence({...proof,news:'alert'},last.signals[k],k,sc,kick(g));
+       if(alert){last.signals[k].evidence=alert;changed=true}
+      }
+      if(changed)table.put({key,start:kick(g),rows});
      }
      result=rows;
     };
@@ -244,12 +279,50 @@ const el=(tag,cls,value)=>{const x=document.createElement(tag);if(cls)x.classNam
 const selected=new Map();
 const signed=n=>n==null?'—':n>0?'+'+n:String(n);
 const formatTime=t=>new Date(t*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'})+' PT';
+const bookLabel={pinnacle:'Pinnacle',fanduel:'FanDuel',betmgm:'BetMGM'};
+const tierLabel={insufficient:'Insufficient evidence',public:'Public tickets',potential:'Potential sharp money',strong:'Strong evidence','very-strong':'Very strong evidence'};
+function detailsFor(box,s,kind,label){
+ const e=s.evidence;if(!e)return;
+ const list=items=>items.map(b=>bookLabel[b]).join(', ');
+ const notes=[];
+ if(e.injuries==='alert')notes.push('A recent injury status changed.');
+ if(e.lineups==='alert')notes.push('A lineup or availability update was announced.');
+ if(e.news==='alert')notes.push('Recent team news could explain the move.');
+ if(e.opposed.length)notes.push(list(e.opposed)+' moved against the larger wagers.');
+ if(e.reversal)notes.push('The most recent move reversed an earlier move.');
+ if(e.flipped)notes.push('The ticket majority changed.');
+ if(e.dislocated)notes.push('The current line differs from the split report.');
+ if(e.thin)notes.push('An extreme rounded share makes bet size uncertain.');
+ if(e.longGap)notes.push('The observations are more than three hours apart.');
+ if(s.bigger&&s.toward&&s.bigger!==s.toward)notes.push('The move went against the larger wagers.');
+ if(e.keys.length)box.append(el('p','mf-key','NFL key number crossed · '+e.keys.join(' and ')));
+ if(e.from){
+  const when={early:'Early · at least 24h out',late:'Late · final 90 min',mid:'Between 24h and 90 min',spans:'Timing uncertain · readings span windows'};
+  box.append(el('p','mf-window',when[e.band]+' · '+formatTime(e.from)+' → '+formatTime(s.asOf)));
+ }
+ const check=e.support.length?list(e.support)+' moved the same way as DraftKings.':
+  e.compared.length?'Compared with '+list(e.compared)+'. No matching move confirmed.':
+  e.available.length?'Watching '+list(e.available)+'. Waiting for comparable readings.':'Other book comparisons unavailable.';
+ box.append(el('p','mf-books',check));
+ if(e.seconds!==null)box.append(el('p','mf-key','Rapid move · '+(1+e.support.length)+' books in at most '+e.seconds+' seconds'));
+ if(notes.length)box.append(el('p','mf-warning',notes.join(' ')));
+ else if(e.tier==='potential'&&s.bigger){
+  const reason=!s.possible?'Waiting for a move against a stable ticket majority.':
+    !e.aligned?'No new confirming move in the latest interval.':'Injury coverage is incomplete.';
+  box.append(el('p','mf-note',reason));
+ }
+ const status={unknown:'unavailable',checked:'checked',alert:'update'};
+ box.append(el('small','mf-note','Injuries '+status[e.injuries]+' · Lineups '+status[e.lineups]+' · Team news '+status[e.news]));
+}
 function signalPanel(g,kind,s,offer){
  const pair=teams(g),label=k=>k==='draw'?'Draw':k==='over'?'Over':k==='under'?'Under':pair?.[k]?.abbreviation||pair?.[k]?.shortDisplayName||pair?.[k]?.displayName||k;
- const box=el('div','mf-signal'+(s.possible?' mf-possible':''));
+ const level=s.evidence?.tier;
+ const box=el('div','mf-signal'+(level?' mf-'+level:s.possible?' mf-possible':''));
  const publicSide=s.bets?label(s.bets):'No majority',handle=s.handle?label(s.handle):'No majority';
  const title=s.possible?'Possible sharp action · '+label(s.bigger):s.reverse?'Reverse movement · '+label(s.toward):s.bigger?'Larger bets · '+label(s.bigger):'No combined signal';
- box.append(el('b','mf-headline',title));
+ const side=level==='public'?s.bets:level==='insufficient'?null:s.bigger;
+ box.append(el('b','mf-headline',level?tierLabel[level]+(side?' · '+label(side):''):title));
+ if(s.possible&&level&&level!=='insufficient')box.append(el('small','mf-note','Possible sharp action · '+label(s.bigger)));
  const columns=el('div','mf-leans');
  for(const [k,v] of [['Ticket majority',publicSide],['Money wagered',handle]]){
   const col=el('div','');col.append(el('small','',k),el('strong','',v));columns.append(col);
@@ -276,8 +349,11 @@ function signalPanel(g,kind,s,offer){
     if(crossed.length>0&&crossed.length<=5)movement+=' · crossed '+[...new Set(crossed)].join(', ');
    }
   }
-  box.append(el('p','',movement+(s.early?' · observed 24h+ before start':'')),el('small','mf-note',formatTime(s.firstAt)+' → '+formatTime(s.asOf)));
+  if(s.basis==='price'&&finite(s.change))movement+=' · +'+s.change+' pp after margin removal';
+  box.append(el('p','',movement));
+  if(s.evidence?.from!==s.firstAt)box.append(el('small','mf-note',formatTime(s.firstAt)+' → '+formatTime(s.asOf)));
  }else box.append(el('p','','One reading · movement unverified.'));
+ detailsFor(box,s,kind,label);
  return box;
 }
 function controlsFor(available,kind,onSelect){
@@ -295,7 +371,9 @@ function explanation(){
   'Larger bets means a side has fewer than half the tickets, more than half the dollars and a gap of at least 10 pp.',
   'Possible sharp action requires a move toward that side while the opposing ticket majority holds at both readings. First seen can be later than the opening line.',
   'When a line stays fixed, the price signal requires at least a 1 pp rise in implied share after removing the margin. A move may also reflect news or low volume.',
-  'One sportsbook cannot identify professional bettors or confirm a multi-book steam move. These signals never affect picks.'
+  'Strong evidence requires a fresh reverse move, a size gap, and injury coverage. Very strong evidence also needs two other books moving in the same direction. Cross-book checks compare prices only.',
+  'The final 90 minutes count as late. Updates, reversals or conflicting prices can limit a rating. A checked feed can still miss news. Only dated team headlines already on this device are screened.',
+  'These ratings describe market evidence. They do not identify professional bettors, estimate win probability, or affect picks.'
  ])box.append(el('p','mf-note',msg));
  return box;
 }
@@ -410,7 +488,7 @@ function mount(view,sport,game,scope){
  };
  refresh();
 }
-const api=Object.freeze({mount,match,fallback,scopeFor,verifyOffer,missing,...(typeof module!=='undefined'?{hydrate,review,cleanSample,localKey,storage}:{})});
+const api=Object.freeze({mount,noteHeadlines,match,fallback,scopeFor,verifyOffer,missing,...(typeof module!=='undefined'?{hydrate,review,cleanSample,localKey,storage}:{})});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.CurrentscyMoneyFlowUI=api;
 })(globalThis);

@@ -37,11 +37,12 @@ function anchor(prior,now){
  if(!I.same(prior,now)||prior.capturedAt>now.capturedAt||prior.asOf>now.asOf)return now;
  const {version,source,scope,fixture,kind,asOf,capturedAt,start,bets,handle,bigger,line,shares}=prior;
  return {version,source,scope,fixture,kind,asOf,capturedAt,start,bets,handle,bigger,line,
+  ...(prior.priceSource==='board'?{priceSource:'board',priceAt:prior.priceAt}:{}),
   shares:shares?Object.fromEntries(['away','home','draw','under','over'].filter(k=>Number.isFinite(shares[k])).map(k=>[k,shares[k]])):null};
 }
 async function build(feed,previous,read=readSite){
  const now=feed.generatedAt,review=new Map(),active=new Set(),tasks=[],cards=new Map();
- const index={version:1,displayPolicy:I.POLICY,generatedAt:now,leagues:{},reviews:[]};
+ const index={version:1,phase:2,displayPolicy:I.POLICY,generatedAt:now,leagues:{},reviews:[]};
  const ok=previous?.displayPolicy===I.POLICY&&Number.isSafeInteger(previous.generatedAt)&&previous.generatedAt<=now;
  if(ok&&Array.isArray(previous.reviews)){
   for(const r of previous.reviews.slice(0,limit)){
@@ -61,25 +62,32 @@ async function build(feed,previous,read=readSite){
    active.add(id.card);
    games.push({...id,asOf:r.asOf,capturedAt:at});
    tasks.push(async allowRead=>{
-    const card={...id,scope,type,version:I.POLICY,asOf:r.asOf,capturedAt:at,offers:{},first:{}};
+    const card={...id,scope,type,version:I.POLICY,asOf:r.asOf,capturedAt:at,offers:{},first:{},signals:{},board:{}};
     let prior=null;
     if(type==='splits'&&allowRead&&Array.isArray(priorRows)&&priorRows.some(p=>p.card===id.card)){
      try{const old=await read('market-cards/'+id.card+'.json');
-      if(old?.version===I.POLICY&&old.scope===scope&&old.type===type&&identity(scope,old)?.card===id.card&&old.asOf<=r.asOf)prior=old;
+      if(old?.version===I.POLICY&&old.card===id.card&&old.scope===scope&&old.type===type&&identity(scope,old)?.card===id.card&&old.asOf<=r.asOf&&
+          old.capturedAt<=at&&priorRows.some(p=>p.card===id.card&&p.asOf===old.asOf&&p.capturedAt===old.capturedAt))prior=old;
      }catch{ /* Degrade to a single observation. Never infer a line move. */ }
     }
     const summary={...review.get(id.card)?.summary};
     for(const k of I.KINDS){
      const offer=r.offers[k];if(!offer)continue;
-     const current=type==='splits'?I.observe(scope,id.card,k,offer,r.asOf,at,r.start):null;
-     if(type==='splits'&&!current)continue;
-     card.offers[k]={favorite:offer.favorite,sides:offer.sides.map(({side,line,money,tickets})=>({side,line,money,tickets}))};
+     if(type!=='splits'){
+      card.offers[k]={favorite:offer.favorite,sides:offer.sides.map(({side,line,money,tickets})=>({side,line,money,tickets}))};
+      continue;
+     }
+     if(!I.observe(scope,id.card,k,offer,r.asOf,at,r.start))continue;
+     const normalized=I.normalizeOffer(offer,r.prices?.[k]?.draftkings,at,r.asOf,k,scope);
+     const current=I.observe(scope,id.card,k,normalized,r.asOf,at,r.start);
      if(!current)continue;
-     if(current.shares)card.offers[k].weights=current.shares;
      const initial=anchor(prior?.first?.[k],current);
-     card.first[k]=initial;
-     const signal=I.review(I.analyze(initial,current),k,scope,r.start);
-     if(signal&&(!summary[k]||summary[k].asOf<signal.asOf))summary[k]=signal;
+     const {signal,board}=I.assess(initial,current,prior,r);
+     const clean=I.review(signal,k,scope,r.start);
+     if(!clean?.evidence)throw Error('Market evidence failed integrity checks');
+     card.offers[k]=normalized;card.first[k]=initial;card.signals[k]=clean;
+     card.board[k]=board;
+     if(!summary[k]||summary[k].asOf<=clean.asOf)summary[k]=clean;
     }
     if(Object.keys(summary).length)review.set(id.card,{...id,scope,displayPolicy:I.POLICY,summary});
     cards.set(id.card,card);
@@ -126,6 +134,12 @@ async function main(){
   fs.writeFileSync(path.join(directory,key+'.json'),JSON.stringify(card)+'\n',{flag:'wx'});
  }
  fs.writeFileSync(path.join(site,INDEX),JSON.stringify(index)+'\n');
+ const evidence=[...cards.values()].flatMap(c=>Object.values(c.signals).map(s=>s.evidence));
+ console.log('Phase 2 coverage',JSON.stringify({markets:evidence.length,
+  books:Object.fromEntries(I.BOOKS.map(b=>[b,evidence.filter(x=>x.available.includes(b)).length])),
+  compared:evidence.filter(x=>x.compared.length).length,corroborated:evidence.filter(x=>x.support.length>=2).length,
+  injuries:evidence.filter(x=>x.injuries!=='unknown').length,lineups:evidence.filter(x=>x.lineups!=='unknown').length,
+  tiers:Object.fromEntries(['insufficient','public','potential','strong','very-strong'].map(k=>[k,evidence.filter(e=>e.tier===k).length]))}));
  console.log('Market foundation',JSON.stringify({prior:!!prior,displayCards:cards.size,reviewed:index.reviews.length,
   comparisons:index.reviews.filter(r=>Object.values(r.summary).some(x=>x.firstAt<x.asOf)).length}));
 }

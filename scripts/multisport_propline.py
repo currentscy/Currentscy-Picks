@@ -1,7 +1,7 @@
 """Transient, display-only sportsbook summaries for the existing Pages release.
 
 Only bounded pregame individual-match summaries leave the private runner.
-No raw provider history, exchange quotes, bookmaker identifiers or credentials
+No raw provider history, exchange quotes, provider event IDs or credentials
 are stored or published. Do not import into predictions or learning.
 """
 import argparse
@@ -213,28 +213,222 @@ def odds(doc, league, now):
     return dedupe(results)
 
 
+# These price checks use game lines only. Each external book can supply one
+# independent direction. DraftKings can fill its own missing price, never vote.
+REFERENCE_BOOKS = ("pinnacle", "fanduel", "betmgm")
+PRICE_BOOKS = ("draftkings",) + REFERENCE_BOOKS
+INJURIES = {"nfl","nba","ncaa","ncaab","nhl","mlb","soccer:eng.1","soccer:uefa.champions"}
+LINEUPS = {"nfl","nba","nhl","soccer:eng.1","soccer:uefa.champions"}
+MAX_EXTRA = 14
+PRICE_AGE = 900
+
+
+def checked_price(m, names, kind, now, soccer, book):
+    """Reject relists, copy books, spreads with alternates and partial boards."""
+    at=valtime(m.get("last_update"))
+    if at is None or not 0<=now-at<=PRICE_AGE or not isinstance(m.get("outcomes"),list):
+        return None
+    keys=("over","under") if kind=="total" else (("away","home","draw") if kind=="moneyline" and soccer else ("away","home"))
+    prices,points={},{}
+    observed=at
+    for item in m["outcomes"]:
+        if not isinstance(item,dict):return None
+        if item.get("line_type") in ("alternate","milestone") or item.get("is_alternate"):continue
+        if item.get("line_type") not in (None,"main") or item.get("suspended") or item.get("is_suspended") or item.get("suspended_at"):
+            return None
+        seen=valtime(item.get("last_seen_at"))
+        if seen is None or not at<=seen<=now:
+            return None
+        if item.get("last_change_at") is not None:
+            changed=valtime(item.get("last_change_at"))
+            if changed is None or changed>seen:return None
+        if book=="pinnacle":
+            published=valtime(item.get("book_updated_at"))
+            if published is None or not 0<=now-published<=PRICE_AGE:return None
+            observed=min(observed,published)
+        label=norm(item.get("name"))
+        side=next((k for k in keys if label==norm(names.get(k,k))),None)
+        price=implied(item.get("price"))
+        if not side or side in prices or price is None:return None
+        prices[side]=price
+        pt=item.get("point") if kind!="moneyline" else None
+        if kind!="moneyline" and not line(pt):return None
+        points[side]=pt
+    if set(prices)!=set(keys) or not .95<=sum(prices.values())<=1.3:return None
+    if kind=="spread" and points["away"]!=-points["home"]:return None
+    if kind=="total" and (points["over"]!=points["under"] or points["over"]<=0):return None
+    return {"at":int(observed),"point":points[keys[0]],"weights":prices}
+
+
+def unique_event(rows,event,field):
+    if not isinstance(rows,list) or not event:return None
+    matches=[x for x in rows if isinstance(x,dict) and str(x.get(field))==str(event)]
+    return matches[0] if len(matches)==1 else None
+
+
+def price_check(doc, sport, g, event, now):
+    row=unique_event(doc,event,"id")
+    if not row or row.get("sport_key")!=sport or row.get("is_outright") or not isinstance(row.get("bookmakers"),list):return {}
+    identity=provider_identity(row,now)
+    if not identity or identity["start"]!=g["start"]:return {}
+    for k in ("away","home"):
+        a,b=g["ids"][k],identity["ids"][k]
+        if a and b:
+            if a!=b:return {}
+        elif norm(g["names"][k])!=norm(identity["names"][k]):return {}
+    out={}
+    for key in PRICE_BOOKS:
+        book=unique_event(row["bookmakers"],key,"key")
+        if not book or book.get("same_prices_as") or book.get("same_prices_match") or not isinstance(book.get("markets"),list):continue
+        for kind,code in (("moneyline","h2h"),("spread","spreads"),("total","totals")):
+            if kind not in g["offers"]:continue
+            candidates=[m for m in book["markets"] if isinstance(m,dict) and m.get("key")==code and
+                        m.get("period") is None and m.get("team") is None and not m.get("is_alternate") and
+                        m.get("line_type") in (None,"main") and not m.get("suspended_at") and
+                        not m.get("suspended") and not m.get("same_prices_as")]
+            if len(candidates)!=1:continue
+            p=checked_price(candidates[0],identity["names"],kind,now,sport.startswith("soccer_"),key)
+            if not p or abs(p["at"]-g["asOf"])>PRICE_AGE:continue
+            out.setdefault(kind,{})[key]=p
+    return out
+
+
+def checked_rows(doc,sport,field):
+    if not isinstance(doc,dict) or doc.get("sport")!=sport or doc.get("truncated"):return None
+    rows=doc.get(field)
+    if not isinstance(rows,list) or doc.get("count")!=len(rows) or not rows or not all(isinstance(x,dict) for x in rows):return None
+    return rows
+
+
+def injury_check(doc,sport,g,now):
+    # Use a dated status change, not "last fetched", to identify new information.
+    players=checked_rows(doc,sport,"players")
+    if not players:return None
+    events=[];teams={norm(n) for n in g["names"].values()}
+    found=set()
+    for row in players:
+        name=norm(row.get("team"))
+        if name not in teams:continue
+        found.add(name)
+        since=valtime(row.get("status_since"))
+        updated=valtime(row.get("source_updated_at"))
+        if since is None or not 0<since<=now or (updated is not None and updated>now):return None
+        if not row.get("status_code"):return None
+        events.append(since)
+        if row.get("official_status") and row.get("official_status")!=row.get("status"):
+            official=valtime(row.get("official_report_at"))
+            if official is not None and 0<official<=now:events.append(official)
+    if not events:return None
+    return {"complete":found==teams,"at":int(max(events))}
+
+
+def lineup_check(doc,sport,g,event,now):
+    row=unique_event(checked_rows(doc,sport,"games"),event,"event_id")
+    if not row or not isinstance(row.get("teams"),list) or len(row["teams"])!=2:return None
+    events=[];seen=set();confirmed=set()
+    for t in row["teams"]:
+        if not isinstance(t,dict) or type(t.get("home")) is not bool:return None
+        k="home" if t["home"] else "away"
+        if k in seen or norm(t.get("team"))!=norm(g["names"][k]) or not isinstance(t.get("players"),list):return None
+        seen.add(k)
+        for player in t["players"]:
+            if not isinstance(player,dict):return None
+            if player.get("status")!="confirmed" or player.get("role") not in ("starter","inactive","scratched","scratch","starting_goalie"):continue
+            at=valtime(player.get("since"))
+            if at is None or not 0<at<=now:return None
+            events.append(at)
+            confirmed.add(k)
+    return {"complete":len(confirmed)==2,"at":int(max(events))} if events else None
+
+
+def enrich(feed,result,events,clock=time.time):
+    """Optional data runs after every existing call. Never displace the core feed."""
+    active=[(sc,v["games"]) for sc,v in result["leagues"].items() if v["type"]=="splits" and v["games"]]
+    active.sort(key=lambda pair:pair[1][0]["start"])
+    deadline=time.monotonic()+40
+    used=0
+    matched_names={}
+    for action in ("prices","injuries","lineups"):
+        for sc,games in active:
+            now=clock()
+            if action=="injuries" and sc not in INJURIES:continue
+            if action=="lineups" and (sc not in LINEUPS or games[0]["start"]-now>21600):continue
+            # Hold enough requests for the remaining hourly base refreshes plus
+            # the existing NFL history collector. Missing quota disables extras.
+            reserve=100+len(SPECS)*math.ceil((86400-now%86400)/3600)
+            if used>=MAX_EXTRA or feed.stopped or feed.remaining is None or feed.remaining<=reserve or time.monotonic()>=deadline:return
+            sport=SPECS[sc][0]
+            used+=1
+            try:
+                data=feed.get(sport,action)
+            except urllib.error.HTTPError as e:
+                if e.code in (401,429):feed.stopped=True
+                print("Market context",sc,action,"HTTP",e.code)
+                continue
+            except Exception:
+                print("Market context",sc,action,"unavailable")
+                continue
+            now=clock()
+            result["generatedAt"]=max(result["generatedAt"],int(now))
+            matched=0
+            for g in games:
+                if now>=g["start"] or now-g["asOf"]>=FRESH:continue
+                key=(sc,fixture_key(g))
+                event=events.get(key)
+                try:
+                    if action=="prices":
+                        extra=price_check(data,sport,g,event,now)
+                        # Only adopt canonical team labels after the event, both
+                        # teams and exact start have matched the split report.
+                        if extra:
+                            matched_names[key]=provider_identity(unique_event(data,event,"id"),now)["names"]
+                    else:
+                        context={**g,"names":matched_names.get(key,g["names"])}
+                        if action=="injuries":extra=injury_check(data,sport,context,now)
+                        else:extra=lineup_check(data,sport,context,event,now)
+                except (TypeError,ValueError,OverflowError,KeyError,AttributeError):
+                    continue
+                if not extra:continue
+                g[action]=extra
+                g["capturedAt"]=int(now)
+                matched+=1
+            print("Market context",sc,action,matched,"of",len(games))
+
+
+def fixture_key(g):
+    return (g["start"],norm(g["names"]["away"]),norm(g["names"]["home"]))
+
+
 class Feed:
     def __init__(self,key):
-        self.key=key;self.next_at=0;self.requests=0;self.stopped=False
+        self.key=key;self.next_at=0;self.requests=0;self.stopped=False;self.remaining=None
         self.opener=urllib.request.build_opener(NoRedirect())
     def get(self, league, action):
-        if (league,action) not in SPECS.values() or self.stopped or self.requests>=len(SPECS):
+        extra=action in ("prices","injuries","lineups") and (league,"splits") in SPECS.values()
+        if (not extra and (league,action) not in SPECS.values()) or self.stopped or self.requests>=len(SPECS)+MAX_EXTRA:
             raise Invalid()
         time.sleep(max(0,self.next_at-time.monotonic()))
         self.next_at=time.monotonic()+1.05;self.requests+=1
         query=urllib.parse.urlencode({"markets":"h2h,spreads,totals","bookmakers":"draftkings","includePregameOnly":"true"}) if action=="odds" else ""
-        req=urllib.request.Request(HOST+league+"/"+action+("?" + query if query else ""),headers={"X-API-Key":self.key,"Accept":"application/json","Accept-Encoding":"gzip"})
+        if action=="prices":
+            query=urllib.parse.urlencode({"markets":"h2h,spreads,totals","bookmakers":",".join(PRICE_BOOKS),"max_age":PRICE_AGE})
+        endpoint="odds" if action=="prices" else action
+        self.remaining=None  # Never spend more on the basis of a failed request.
+        req=urllib.request.Request(HOST+league+"/"+endpoint+("?" + query if query else ""),headers={"X-API-Key":self.key,"Accept":"application/json","Accept-Encoding":"gzip"})
         with self.opener.open(req,timeout=8) as r:
             if r.status!=200 or r.headers.get_content_type()!="application/json": raise Invalid()
             remaining=r.headers.get("X-Daily-Remaining")
-            if remaining and remaining.isdigit() and int(remaining)<75: self.stopped=True
+            self.remaining=int(remaining) if remaining and remaining.isdigit() else None
+            if self.remaining is not None and self.remaining<75: self.stopped=True
             stream=gzip.GzipFile(fileobj=r) if r.headers.get("Content-Encoding")=="gzip" else r
-            raw=stream.read(LIMIT+1)
-            if len(raw)>LIMIT: raise Invalid()
+            limit=12_000_000 if action=="prices" else LIMIT
+            raw=stream.read(limit+1)
+            if len(raw)>limit: raise Invalid()
             return json.loads(raw)
 
 
 def generate(feed, now):
+    events={}
     result={"version":1,"generatedAt":int(now),"leagues":{}}
     legacy={"version":1,"status":"inactive" if feed is None else "unavailable","games":{}}
     for scope,(league,action) in SPECS.items():
@@ -247,6 +441,12 @@ def generate(feed, now):
                 result["generatedAt"]=max(result["generatedAt"],int(sample_now))
                 games=splits(raw,league,sample_now) if action=="splits" else odds(raw,league,sample_now)
                 status="connected" if games else "empty"
+                if action=="splits" and games:
+                    for row in raw["games"]:
+                        g=provider_identity(row,sample_now) if isinstance(row,dict) else None
+                        if g:
+                            key=(scope,fixture_key(g))
+                            events[key]=row.get("event_id") if key not in events else None
                 if scope=="nfl":
                     try:
                         fixtures=upcoming(json.loads(BASE.with_name("schedule.json").read_text()),sample_now)
@@ -264,6 +464,7 @@ def generate(feed, now):
                 print("Money flow",scope,"response or transport unavailable")
         result["leagues"][scope]={"status":status,"type":"odds-only" if action=="odds" else "splits","games":games}
         print("Money flow",scope,status,len(games))
+    if isinstance(feed,Feed):enrich(feed,result,events)
     return result,legacy
 
 
