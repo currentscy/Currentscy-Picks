@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26T18:27:47.131810+00:00",
+  "generatedAt": "2026-12-26T22:23:54.879685+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,11 +13,13 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports\u2011forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Count mismatch** | `savedForecasts`\u202f=\u202f548, but `learningBySport` totals 232\u202f+\u202f242\u202f+\u202f14\u202f=\u202f488. | 60 forecasts are not attributed to the three sports listed. They may belong to other sports or be duplicates, creating an incomplete sport\u2011level summary. |\n| **Outcome coverage** | `scoredBaselinePredictions`\u202f=\u202f488, `unscoredPredictions`\u202f=\u202f60. | Exactly"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 548,
