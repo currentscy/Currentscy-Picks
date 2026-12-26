@@ -279588,5 +279588,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "239ff6de73943c686ab33a200bf04b9100151234492747563570bf5a18fad54a",
+    "capturedAt": "2026-12-26T14:29:43.429318+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401878737",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-12-26T12:30Z",
+      "status": "STATUS_FULL_TIME",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "362",
+          "name": "Aston Villa",
+          "homeAway": "home",
+          "score": "2",
+          "winner": true
+        },
+        {
+          "sourceTeamId": "357",
+          "name": "Leeds United",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
+      "observedAt": "2026-12-26T14:29:39.025488+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "186aea63f8117207f90fc692e5fc84415b70cd5e95d2b14fe44e33b9efaa63b4",
+    "capturedAt": "2026-12-26T14:29:43.429318+00:00",
+    "observation": {
+      "eventKey": "soccer-england:401878737",
+      "sport": "soccer-england",
+      "scheduledStart": "2026-12-26T12:30Z",
+      "status": "STATUS_SECOND_HALF",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "362",
+          "name": "Aston Villa",
+          "homeAway": "home",
+          "score": "2",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "357",
+          "name": "Leeds United",
+          "homeAway": "away",
+          "score": "0",
+          "winner": false
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
+      "observedAt": "2026-12-26T13:42:12.252231+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-26T13:42:25.359560+00:00",
+  "asOf": "2026-12-26T14:29:43.305382+00:00",
   "pipeline": {
     "stage1Events": 134,
     "stage2Games": 134,
@@ -9,14 +9,20 @@
     "stage5Snapshots": 22067,
     "unifiedEventHistory": 2454,
     "sportsWithCoverageChecks": 18,
-    "liveModelForecasts": 544,
+    "liveModelForecasts": 548,
     "ESPNFinalOutcomes": 488,
     "stage3Scored": 488,
     "stage4Scored": 488
   },
   "verification": {
     "sameProviderGamesCompared": 112,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "soccer-england:401878737",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
