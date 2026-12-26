@@ -220,6 +220,55 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  const quoteAudit={status:'disabled',checked:0,rejected:0,combinedPriceVerified:false};
  return archive(sport,g,ranked,Date.now(),{modelVersion:'matchup-v5.2.1-sports-conservative-v2',sportsOnly:true,selectionValidation:'independent-selection-v1',personnelVerified,quotesAvailable:false,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt});
 }
+// A missing row alone cannot establish zero. For receptions only, require a
+// positive return, complete team passing totals and every catch accounted for.
+// A total from a receiving table alone cannot prove the table is complete.
+function receptionBalance(summary,p){
+ if(p.metric!=='receptions'||!p.playerId||!p.teamId)return null;
+ const id=String(p.playerId),team=String(p.teamId);
+ const unique=xs=>xs.length===1?xs[0]:null;
+ const sides=summary.boxscore?.players||[],side=unique(sides.filter(s=>String(s.team?.id)===team));
+ const stats=side?.statistics;
+ if(!Array.isArray(stats))return null;
+ const hasId=r=>String(r.athlete?.id)===id;
+ if(sides.some(s=>s!==side&&s.statistics?.some(t=>t.athletes?.some(hasId))))return null;
+ const inactive=r=>r.didNotPlay||r.dnp||r.inactive;
+ if(stats.some(t=>t.athletes?.some(r=>hasId(r)&&inactive(r))))return null;
+ const kind=t=>String(t.name||t.displayName||'').toLowerCase().replace(/[^a-z]/g,'');
+ const receiving=unique(stats.filter(t=>kind(t)==='receiving'));
+ const nat=v=>/^[0-9]{1,3}$/.test(String(v))&&['string','number'].includes(typeof v)?Number(v):null;
+ const column=(s,re)=>unique((s.labels||s.keys||[]).flatMap((v,i)=>re.test(String(v))?[i]:[]));
+ const returns=stats.filter(t=>/^(kickoff|kick|punt)returns?$/.test(kind(t)));
+ const played=returns.some(t=>{
+  const i=column(t,/^(no|ret|kr|pr|returns|kickReturns|puntReturns|kickoffReturns)$/i);
+  return i!==null&&t.athletes?.some(r=>hasId(r)&&nat(r.stats?.[i])>0);
+ });
+ if(!played||!receiving?.athletes?.length||receiving.athletes.some(hasId))return null;
+ const index=column(receiving,/^(rec|receptions|catches)$/i);
+ if(index===null)return null;
+ const seen=new Set();let catches=0;
+ for(const r of receiving.athletes){
+  const rid=String(r.athlete?.id||''),v=nat(r.stats?.[index]);
+  if(!rid||seen.has(rid)||inactive(r)||v===null)return null;
+  seen.add(rid);catches+=v;
+ }
+ const teamRow=unique((summary.boxscore.teams||[]).filter(s=>String(s.team?.id)===team));
+ const total=unique((teamRow?.statistics||[]).filter(x=>/^completionAttempts?$/i.test(x.name)));
+ const match=String(total?.displayValue??'').match(/^(\d{1,3})[-/](\d{1,3})$/);
+ if(!match||catches<=0||catches!==Number(match[1])||catches>Number(match[2]))return null;
+ const passing=unique(stats.filter(t=>kind(t)==='passing'));
+ if(!passing?.athletes?.length)return null;
+ const passIndex=column(passing,/^(C\/?ATT|CMP\/?ATT|completions\/passingAttempts)$/i);
+ if(passIndex===null)return null;
+ let cmp=0,att=0;
+ const passers=new Set();
+ for(const r of passing.athletes){
+  const rid=String(r.athlete?.id||''),v=String(r.stats?.[passIndex]).match(/^(\d{1,3})[-/](\d{1,3})$/);
+  if(!rid||passers.has(rid)||inactive(r)||!v||Number(v[1])>Number(v[2]))return null;
+  passers.add(rid);cmp+=Number(v[1]);att+=Number(v[2]);
+ }
+ return cmp===catches&&att===Number(match[2])?{policy:'nfl-receptions-balance-v1',completions:cmp,credited:catches,participation:'return'}:null;
+}
 function grade(board,summary,now=Date.now()){
  const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
  if(!verifiedSummary(g,summary,true)||now<ts(board.kickoff)||!routes[board.sport]||board.capturedAt&&(!finite(ts(board.capturedAt))||ts(board.capturedAt)>=ts(board.kickoff)))return null;
@@ -239,6 +288,11 @@ function grade(board,summary,now=Date.now()){
  };
  const gradeLegs=items=>items.map(p=>{const players=nfl?all.find(x=>x.teamId===p.teamId)?.players:B.parseBox(summary,p.teamId),person=players?.find(x=>String(x.id)===p.playerId),v=person?.stats,actual=p.metric==='pra'&&v&&['pts','reb','ast'].every(k=>finite(v[k]))?v.pts+v.reb+v.ast:v?.[p.metric];const yardage=['passYds','rushYds','recYds'].includes(p.metric),fields=p.metric==='pra'?['pts','reb','ast']: [p.metric];
  if(!person||!nfl&&!(v?.minutes>0))return {key:p.key,status:'unverified',reason:'Participation not established; never infer zero',observedAt:new Date(now).toISOString()};
+ if(nfl&&actual==null&&['over','under'].includes(p.direction)&&Number.isInteger(p.line)&&p.line>0&&[board.awayId,board.homeId].includes(p.teamId)){
+  const reconciliation=receptionBalance(summary,p);
+  if(reconciliation)return {key:p.key,status:p.direction==='under'?'hit':'miss',actual:0,marketSettlement:false,observedAt:new Date(now).toISOString(),reconciliation,
+   reason:'Return participation confirmed. Other receivers accounted for all '+reconciliation.completions+' team completions.'};
+ }
  if(!finite(actual)||!Number.isInteger(actual)||!yardage&&actual<0||conflicts(p,fields))return {key:p.key,status:'unverified',reason:'Metric missing, invalid or conflicting; never infer zero',observedAt:new Date(now).toISOString()};
  const hit=p.direction==='under'?actual<p.line:actual>=p.line;return {key:p.key,status:hit?'hit':'miss',actual,workload:W.compare(p,v),observedAt:new Date(now).toISOString(),reason:'Official box score '+(hit?'met':'missed')+' archived threshold',marketSettlement:false}});
  return {id:board.id,sport:board.sport,gameId:board.gameId,observedAt:new Date(now).toISOString(),source:BASE+routes[board.sport]+'/summary?event='+board.gameId,legs:gradeLegs(board.legs),...(Array.isArray(board.higherThresholds)?{higherThresholds:gradeLegs(board.higherThresholds)}:{}),...(board.selectionShadow?.policy==='stress-quality-1.05-v1'?{selectionShadow:{policy:board.selectionShadow.policy,legs:gradeLegs(board.selectionShadow.candidateLegs),baselineLegs:gradeLegs(board.selectionShadow.baselineLegs||board.legs)}}:{})};

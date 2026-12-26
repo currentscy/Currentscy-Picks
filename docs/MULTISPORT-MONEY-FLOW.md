@@ -1,4 +1,4 @@
-# Market intelligence for v5.4 · Phase 2 · site v6.4.4
+# Market intelligence for v5.4 · Phase 2 · site v6.4.5
 
 Open a match, select **Prediction**, then look for **Market money flow**. Switch between spread, moneyline and total. The ticket and dollar shares describe DraftKings customers. Pinnacle, FanDuel and BetMGM provide independent price comparisons where available. Ticket share counts bets. Handle share measures dollars. The public side here means the ticket majority at DraftKings. The data cannot distinguish professional and casual bettors.
 
@@ -33,7 +33,7 @@ Reviewed December 26, 2026. [PropLine terms, sections 1 and 2](https://prop-line
 
 - PropLine supplies DraftKings splits where available for NFL, NBA, NHL, MLB, NCAAF, NCAAB, UFC, EPL, UCL, UEL and MLS. A soccer moneyline must include the draw.
 - PropLine supplies DraftKings odds only for tennis, La Liga, Serie A, Bundesliga, Ligue 1 and Liga MX. The display cannot infer shares from odds.
-- No direct website collection from DraftKings, Action Network, VSiN, Pregame, Covers, Pinnacle, Circa or Bookmaker. No third-party market scraping. The official Kalshi display is a separate user-opened widget with no data bridge. No broader permissions for sports feeds or league rights are assumed.
+- No direct website collection from DraftKings, Action Network, VSiN, Pregame, Covers, Pinnacle, Circa or Bookmaker. No third-party market scraping. Kalshi frames, charts, links, storage and ingestion are disabled pending documented authorization. No broader permissions for sports feeds or league rights are assumed.
 
 ## Capture and review
 

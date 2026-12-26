@@ -131,15 +131,33 @@ function conservative(pool,{max=10,compatible=()=>true,now=Date.now()}={}){
   if(old&&String(old.teamId)!==String(p.teamId))ambiguous.add(k);else if(!old)unique.set(k,p);
  }
  const q=p=>quality(p,'matchup',now),rows=[...unique].filter(([k])=>!ambiguous.has(k)).map(([,p])=>p).sort((a,b)=>q(b)-q(a)||key(a).localeCompare(key(b)));
- const canAdd=(picked,p)=>{const prior=picked.filter(x=>String(x.playerId)===String(p.playerId));return prior.length<2&&!prior.some(x=>x.metric===p.metric||x.metric==='pra'&&['pts','reb','ast'].includes(p.metric)||p.metric==='pra'&&['pts','reb','ast'].includes(x.metric))&&picked.every(x=>compatible(x,p,limit));};
- const fill=order=>{const picked=[];for(const p of order){if(picked.length>=limit)break;if(canAdd(picked,p))picked.push(p);}return picked;};
- let best=fill(rows),bestScore=best.reduce((n,p)=>n+q(p),0);
+ // Prefer another qualified player before doubling up on one player.
+ // A second distinct, compatible metric can still complete a deeper card.
+ const canAdd=(picked,p)=>{if(picked.length&&String(picked[0].gameId)!==String(p.gameId))return false;const prior=picked.filter(x=>String(x.playerId)===String(p.playerId));return prior.length<2&&!prior.some(x=>x.metric===p.metric||x.metric==='pra'&&['pts','reb','ast'].includes(p.metric)||p.metric==='pra'&&['pts','reb','ast'].includes(x.metric))&&picked.every(x=>compatible(x,p,limit));};
+ const fill=(order,diverse=true)=>{
+  const picked=[],later=[],players=new Set();
+  for(const p of order){
+   if(picked.length>=limit)break;
+   if(diverse&&players.has(String(p.playerId))){later.push(p);continue}
+   if(canAdd(picked,p)){picked.push(p);players.add(String(p.playerId))}
+  }
+  for(const p of later){if(picked.length>=limit)break;if(canAdd(picked,p))picked.push(p)}
+  return picked;
+ };
+ const breadth=a=>new Set(a.map(p=>String(p.playerId))).size;
+ let best=fill(rows);
+ const consider=a=>{
+  if(a.length>best.length||a.length===best.length&&(breadth(a)>breadth(best)||
+    breadth(a)===breadth(best)&&a.reduce((n,p)=>n+q(p),0)>best.reduce((n,p)=>n+q(p),0)))best=a;
+ };
+ if(best.length<limit)consider(fill(rows,false));
  // A bounded multi-start avoids one early correlated leg needlessly blocking
  // several compatible players. Never relax the fixed evidence floor.
  for(const seed of rows.slice(0,40)){
-  if(best.length===limit)break;
-  const a=fill([seed,...rows.filter(p=>p!==seed)]),score=a.reduce((n,p)=>n+q(p),0);
-  if(a.length>best.length||a.length===best.length&&score>bestScore){best=a;bestScore=score;}
+  if(best.length===limit&&breadth(best)===limit)break;
+  const order=[seed,...rows.filter(p=>p!==seed)];
+  consider(fill(order));
+  if(best.length<limit)consider(fill(order,false));
  }
  const legs=best.length>=2?best.sort((a,b)=>q(b)-q(a)||key(a).localeCompare(key(b))):[];
  return {policy:CONSERVATIVE_VERSION,evidenceMode:'sports-v5.1',selectionRule:'qualified-depth-first',targetLegs:10,preferredMinimum:5,viableSizes:Array.from({length:Math.max(0,legs.length-1)},(_,i)=>i+2),kind:'matchup',status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:legs.length?CONSERVATIVE.label:null,thresholds:legs.length?{historical:CONSERVATIVE.historical,recent:CONSERVATIVE.recent,stress:CONSERVATIVE.stress,rankTolerance:0}:null,qualifiedCandidates:rows.length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};

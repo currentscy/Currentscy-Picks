@@ -45,6 +45,93 @@ def norm(value):
     return "".join(c for c in unicodedata.normalize("NFKD", str(value or "")).casefold() if c.isalnum())
 
 
+# Only paired, sport-specific club labels. Never guess from a substring or
+# accept a shared city. IDs, event, side and exact start still take precedence.
+def _club_labels(rows, cities=False):
+    labels = {}
+    for row in rows.splitlines():
+        codes, city, name = row.split("|")
+        key = norm(city+name)
+        names = [key, *(norm(code+name) for code in codes.split())]
+        if cities and norm(city) not in {"newyork", "losangeles"}:
+            names.append(norm(city))
+        for label in names:
+            if labels.setdefault(label,key) != key:
+                raise ValueError("Ambiguous club label")
+    return labels
+
+
+CLUBS = {
+    "basketball_nba": _club_labels("""ATL|Atlanta|Hawks
+BOS|Boston|Celtics
+BKN BRK|Brooklyn|Nets
+CHA|Charlotte|Hornets
+CHI|Chicago|Bulls
+CLE|Cleveland|Cavaliers
+DAL|Dallas|Mavericks
+DEN|Denver|Nuggets
+DET|Detroit|Pistons
+GS GSW|Golden State|Warriors
+HOU|Houston|Rockets
+IND|Indiana|Pacers
+LA LAC|Los Angeles|Clippers
+LA LAL|Los Angeles|Lakers
+MEM|Memphis|Grizzlies
+MIA|Miami|Heat
+MIL|Milwaukee|Bucks
+MIN|Minnesota|Timberwolves
+NO NOP|New Orleans|Pelicans
+NY NYK|New York|Knicks
+OKC|Oklahoma City|Thunder
+ORL|Orlando|Magic
+PHI|Philadelphia|76ers
+PHX PHO|Phoenix|Suns
+POR|Portland|Trail Blazers
+SAC|Sacramento|Kings
+SA SAS|San Antonio|Spurs
+TOR|Toronto|Raptors
+UT UTA|Utah|Jazz
+WAS WSH|Washington|Wizards"""),
+    "hockey_nhl": _club_labels("""ANA|Anaheim|Ducks
+BOS|Boston|Bruins
+BUF|Buffalo|Sabres
+CGY|Calgary|Flames
+CAR|Carolina|Hurricanes
+CHI|Chicago|Blackhawks
+COL|Colorado|Avalanche
+CBJ|Columbus|Blue Jackets
+DAL|Dallas|Stars
+DET|Detroit|Red Wings
+EDM|Edmonton|Oilers
+FLA|Florida|Panthers
+LA LAK|Los Angeles|Kings
+MIN|Minnesota|Wild
+MTL|Montreal|Canadiens
+NSH|Nashville|Predators
+NJ NJD|New Jersey|Devils
+NY NYI|New York|Islanders
+NY NYR|New York|Rangers
+OTT|Ottawa|Senators
+PHI|Philadelphia|Flyers
+PIT|Pittsburgh|Penguins
+SJ SJS|San Jose|Sharks
+SEA|Seattle|Kraken
+STL|St. Louis|Blues
+TB TBL|Tampa Bay|Lightning
+TOR|Toronto|Maple Leafs
+UTA|Utah|Mammoth
+VAN|Vancouver|Canucks
+VGK|Vegas|Golden Knights
+WSH WAS|Washington|Capitals
+WPG|Winnipeg|Jets""", cities=True)
+}
+
+
+def club(sport, name):
+    key = norm(name)
+    return CLUBS.get(sport, {}).get(key, key)
+
+
 def valtime(s):
     try:
         return stamp(s)
@@ -223,7 +310,7 @@ MAX_EXTRA = 14
 PRICE_AGE = 900
 
 
-def checked_price(m, names, kind, now, soccer, book):
+def checked_price(m, names, kind, now, soccer, book, sport=None):
     """Reject relists, copy books, spreads with alternates and partial boards."""
     at=valtime(m.get("last_update"))
     if at is None or not 0<=now-at<=PRICE_AGE or not isinstance(m.get("outcomes"),list):
@@ -247,7 +334,7 @@ def checked_price(m, names, kind, now, soccer, book):
             if published is None or not 0<=now-published<=PRICE_AGE:return None
             observed=min(observed,published)
         label=norm(item.get("name"))
-        side=next((k for k in keys if label==norm(names.get(k,k))),None)
+        side=next((k for k in keys if club(sport,label)==club(sport,names.get(k,k))),None)
         price=implied(item.get("price"))
         if not side or side in prices or price is None:return None
         prices[side]=price
@@ -271,11 +358,15 @@ def price_check(doc, sport, g, event, now):
     if not row or row.get("sport_key")!=sport or row.get("is_outright") or not isinstance(row.get("bookmakers"),list):return {}
     identity=provider_identity(row,now)
     if not identity or identity["start"]!=g["start"]:return {}
+    if sport in CLUBS:
+        for sides in (g["names"],identity["names"]):
+            pair=[club(sport,sides[k]) for k in ("away","home")]
+            if pair[0]==pair[1] or any(v in ("ny","newyork","la","losangeles") for v in pair):return {}
     for k in ("away","home"):
         a,b=g["ids"][k],identity["ids"][k]
         if a and b:
             if a!=b:return {}
-        elif norm(g["names"][k])!=norm(identity["names"][k]):return {}
+        elif club(sport,g["names"][k])!=club(sport,identity["names"][k]):return {}
     out={}
     for key in PRICE_BOOKS:
         book=unique_event(row["bookmakers"],key,"key")
@@ -287,7 +378,7 @@ def price_check(doc, sport, g, event, now):
                         m.get("line_type") in (None,"main") and not m.get("suspended_at") and
                         not m.get("suspended") and not m.get("same_prices_as")]
             if len(candidates)!=1:continue
-            p=checked_price(candidates[0],identity["names"],kind,now,sport.startswith("soccer_"),key)
+            p=checked_price(candidates[0],identity["names"],kind,now,sport.startswith("soccer_"),key,sport)
             if not p or abs(p["at"]-g["asOf"])>PRICE_AGE:continue
             out.setdefault(kind,{})[key]=p
     return out
@@ -304,10 +395,10 @@ def injury_check(doc,sport,g,now):
     # Use a dated status change, not "last fetched", to identify new information.
     players=checked_rows(doc,sport,"players")
     if not players:return None
-    events=[];teams={norm(n) for n in g["names"].values()}
+    events=[];teams={club(sport,n) for n in g["names"].values()}
     found=set()
     for row in players:
-        name=norm(row.get("team"))
+        name=club(sport,row.get("team"))
         if name not in teams:continue
         found.add(name)
         since=valtime(row.get("status_since"))
@@ -329,7 +420,7 @@ def lineup_check(doc,sport,g,event,now):
     for t in row["teams"]:
         if not isinstance(t,dict) or type(t.get("home")) is not bool:return None
         k="home" if t["home"] else "away"
-        if k in seen or norm(t.get("team"))!=norm(g["names"][k]) or not isinstance(t.get("players"),list):return None
+        if k in seen or club(sport,t.get("team"))!=club(sport,g["names"][k]) or not isinstance(t.get("players"),list):return None
         seen.add(k)
         for player in t["players"]:
             if not isinstance(player,dict):return None

@@ -103,11 +103,9 @@ function cohort(games,now=Date.now()){
    label:'Upcoming NFL week (Pacific)'};
  return current;
 }
-function selectNFLWeekly(games,forecasts={},now=Date.now()){
- const selected=cohort(games,now);
- const remaining=selected.slate.filter(g=>future(g,now));
- const qualified=g=>{
-  const p=forecasts?.[g.id],n=p?.nflIntelligence,h=p?.scoreIntegrity?.hybrid;
+function qualifiedNFLWinner(g,p){
+  const n=p?.nflIntelligence,h=p?.scoreIntegrity?.hybrid;
+  if(n?.eligible===false||n?.personnelRisk||n?.scoreConflict||n?.tacticalContradiction||p?.scoreIntegrity?.conflict)return false;
   if(!Number.isFinite(p?.rankScore))return false;
   // The current hybrid model must not bypass its own quality/availability gate.
   if(n?.tacticalPolicy==='nfl-hybrid-team-v1'||h?.policy==='nfl-hybrid-team-v1'||p.modelVersion==='nfl-v4.7'){
@@ -115,7 +113,12 @@ function selectNFLWeekly(games,forecasts={},now=Date.now()){
    return n?.eligible===true&&n.tacticalPolicy==='nfl-hybrid-team-v1'&&h?.policy==='nfl-hybrid-team-v1'&&[p.awayScore,p.homeScore].every(v=>Number.isFinite(v)&&v>=0)&&p.awayScore!==p.homeScore&&h.combined?.away===p.awayScore&&h.combined?.home===p.homeScore&&!!ids.awayId&&!!ids.homeId&&ids.awayId!==ids.homeId&&String(p.winnerId)===ids[side+'Id']&&o&&[o.away,o.home].every(v=>Number.isFinite(v)&&v>=0&&v<=1)&&Math.abs(o.away+o.home-1)<=1e-9&&Number.isFinite(n.modelWin)&&Math.abs(o[side]-n.modelWin)<=1e-9;
   }
   return p.modelVersion!=='nfl-v4.2.15'||n?.eligible===true;
- };
+
+}
+function selectNFLWeekly(games,forecasts={},now=Date.now()){
+ const selected=cohort(games,now);
+ const remaining=selected.slate.filter(g=>future(g,now));
+ const qualified=g=>qualifiedNFLWinner(g,forecasts?.[g.id]);
  const ranked=remaining.filter(qualified)
   .sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||
     Date.parse(a.date)-Date.parse(b.date)).slice(0,5);
@@ -234,7 +237,7 @@ function recoverSchedule(snapshot,live,failedDays,dates,now=Date.now()){
  return {games:[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)),failedDays:[...failed],requestedDays:days.length,cached:true,cacheObservedAt:snapshot.observedAt};
 }
 const api={pacificDate,mondayKey,footballWeekKey,rangeLabel,verifiedFinal,
- groupWeeks,cohort,selectNFLWeekly,weeklyBoard,mergeNFLWeekResults,recoverSchedule};
+ groupWeeks,cohort,qualifiedNFLWinner,selectNFLWeekly,weeklyBoard,mergeNFLWeekResults,recoverSchedule};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyWeeklyPicks=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -169,9 +169,16 @@ function offensiveSituationScript(p,sport){
  const reliability=Math.min(b.n/(b.n+60),q.n/(q.n+60));
  return {condition:lead?'leading early':'trailing early',baselineOpportunityRate:base,conditionedOpportunityRate:conditioned,baselineN:b.n,conditionedN:q.n,reliability,adjustment:clamp((conditioned/base-1)*reliability*.35,-.06,.06),source:'Current verified team play-by-play; own offensive tendency, not a player-specific play call',observedAt:p.tacticalEvidence?.observedAt||null};
 }
+// Empirical quantiles with linear interpolation. Retain extremes and the
+// middle half separately, without storing individual player histories.
+function distribution(values){
+ const a=[...values].sort((x,y)=>x-y);
+ const at=f=>{const i=(a.length-1)*f,k=Math.floor(i);return a[k]+(a[Math.ceil(i)]-a[k])*(i-k)};
+ return {sample:a.length,low:a[0],q1:at(.25),median:at(.5),q3:at(.75),high:a.at(-1)};
+}
 function evaluate(p,sport,wholeStats=false){
  const x=p.matchupInputs,line=p.threshold??p.line,direction=p.direction||'over',sign=direction==='under'?-1:1;
- if(!x||x.available!==true||!finite(line)||!Array.isArray(x.values)||x.values.length<7||!x.values.every(finite)||!Array.isArray(x.workloads)||x.workloads.length<5||!x.workloads.every(finite)||x.opponentGames<5||!finite(x.opponentAllowed)||!finite(x.opponentBaseline)||x.opponentBaseline<=0||x.roleChanged)return null;
+ if(!x||x.available!==true||!finite(line)||!Array.isArray(x.values)||x.values.length<7||!x.values.every(finite)||!Array.isArray(x.workloads)||x.workloads.length<5||!x.workloads.every(finite)||!Number.isInteger(x.opponentGames)||x.opponentGames<5||!finite(x.opponentAllowed)||!finite(x.opponentBaseline)||x.opponentBaseline<=0||x.roleChanged)return null;
  const values=x.values.slice(0,10),work=x.workloads.slice(0,10),w=mean(work);if(w<=0||mean(values)<=0)return null;
  const recentWork=mean(work.slice(0,5)),workRatio=recentWork/w,opRatio=x.opponentAllowed/x.opponentBaseline;
  // Conservative bounded production adjustments, using a two-team historical positional baseline, not a league-wide or individual defender grade.
@@ -223,7 +230,7 @@ function evaluate(p,sport,wholeStats=false){
  // Weighted likelihood evidence, not a calibrated win probability. Market data is deliberately absent.
  const score=clamp(.65*rate+.25*recentRate+.10*shrink(hits,values.length)+clamp(favorable*.30,-.04,.04),0,1);
  if(hits/values.length<.70||recent<3||adjHits/values.length<.70||score<.68||favorable<-.09)return null;
- return {score,adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),baselineMean,replacementTrial,...(sport==='nfl'?{unifiedTactical:{policy:'nfl-unified-overlap-v1',baselineMean:mean(values)*(1+opponent+nominalWorkload+genericScript),combinedMean:mean(adjusted),overlap:adaptive.overlap,pairWeightTrace:adaptive.pairWeightTrace}}:{}),...(situationalScript?{offensiveSituationalScript:situationalScript}:{}),coachingAdjustment,tacticalAdjustment:adaptive.adjustment,tacticalTrials:adaptive.trials,offensiveTrials,...(qbForm?{qbEfficiency:qbForm,qbAdjustment}:{}),...(rbForm?{rbEfficiency:rbForm,rbAdjustment}:{}),...(wrForm?{wrEfficiency:wrForm,wrAdjustment}:{}),...(teForm?{teEfficiency:teForm,teAdjustment}:{}),...(participationForm?{teParticipation:participationForm}:{}),...(historicalForm?{teHistoricalRole:historicalForm}:{}),...(lineForm?{offensiveLine:lineForm,lineAdjustment}:{}),...(schemeForm?{offensiveScheme:schemeForm,schemeAdjustment}:{}),...(routeForm?(fullRouteForm?{offensiveFullRoute:fullRouteForm,routeAdjustment}:{offensiveRouteFamily:routeForm,routeAdjustment}):{}),...(shareForm?(p.position==='TE'?{teShare:shareForm}:{wrShare:shareForm}):{}),coachingTrial:adaptive.trials.coachingTrial||null,opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
+ return {score,distribution:distribution(values),adjustedHits:adjHits,sample:values.length,recentHits:recent,opRatio,workRatio,script,scriptText,projectedMean:mean(adjusted),baselineMean,replacementTrial,...(sport==='nfl'?{unifiedTactical:{policy:'nfl-unified-overlap-v1',baselineMean:mean(values)*(1+opponent+nominalWorkload+genericScript),combinedMean:mean(adjusted),overlap:adaptive.overlap,pairWeightTrace:adaptive.pairWeightTrace}}:{}),...(situationalScript?{offensiveSituationalScript:situationalScript}:{}),coachingAdjustment,tacticalAdjustment:adaptive.adjustment,tacticalTrials:adaptive.trials,offensiveTrials,...(qbForm?{qbEfficiency:qbForm,qbAdjustment}:{}),...(rbForm?{rbEfficiency:rbForm,rbAdjustment}:{}),...(wrForm?{wrEfficiency:wrForm,wrAdjustment}:{}),...(teForm?{teEfficiency:teForm,teAdjustment}:{}),...(participationForm?{teParticipation:participationForm}:{}),...(historicalForm?{teHistoricalRole:historicalForm}:{}),...(lineForm?{offensiveLine:lineForm,lineAdjustment}:{}),...(schemeForm?{offensiveScheme:schemeForm,schemeAdjustment}:{}),...(routeForm?(fullRouteForm?{offensiveFullRoute:fullRouteForm,routeAdjustment}:{offensiveRouteFamily:routeForm,routeAdjustment}):{}),...(shareForm?(p.position==='TE'?{teShare:shareForm}:{wrShare:shareForm}):{}),coachingTrial:adaptive.trials.coachingTrial||null,opponent,workload,model:'v4.2.21-contextual-frequency',calibrated:false};
 }
 // Prospective research only: compare role-candidate coverage with the receiver's
 // observed per-target efficiency. Blend with (rather than add to) the existing
@@ -434,9 +441,11 @@ function tacticalContext(p,e){
  return {coach:own.coach,coachGames:own.coachGames,coachLineage:own.coachLineage||null,opponentLineage:opp.coachLineage||null,tendencies:own.offensiveTendencies||{},opponentTendencies:opp.defensiveTendencies||{},coverage:opp.coverage||null,splits:Object.fromEntries(splits),defenders:opp.defenders||[],directEvents:own.observedDefenderEvents?.[String(p.playerId)]||[],assignmentStatus:'unverified'};
 }
 function quality(p,context,wholeStats=false){
- const v=p.matchupInputs.values.slice(0,10),line=p.threshold??p.line,sign=p.direction==='under'?-1:1,multiplier=1+context.opponent+context.workload+context.script+(context.replacementTrial?.adjustment||0)+(context.tacticalAdjustment||0);
+ const v=p.matchupInputs.values.slice(0,10),line=p.threshold??p.line,sign=p.direction==='under'?-1:1;
  const hit=x=>p.direction==='under'?x<line:x>=line;
- const stress=(wholeStats?context.projectedMean/mean(v):multiplier)-sign*.05;
+ // Stress the actual projection including passing efficiency and line play.
+ // Do not silently revert to a volume-only projection on same-game cards.
+ const stress=context.projectedMean/mean(v)-sign*.05;
  const stressHits=v.filter(x=>hit(wholeStats?Math.round(x*stress):x*stress)).length,neutralHits=v.filter(hit).length;
  return {sample:v.length,stressHits,neutralHits,stressRate:stressHits/v.length,passed:stressHits/v.length>=.70&&neutralHits/v.length>=.70,scenario:'5 percentage-point adverse production multiplier; sensitivity screen, not probability'}
 }

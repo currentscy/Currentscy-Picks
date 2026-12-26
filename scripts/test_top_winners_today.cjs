@@ -46,3 +46,12 @@ test('NBA props are connected while NCAA is stats-only',()=>{
  assert.ok(inline.includes(".filter(t=>t!=='Player Picks'||!['ncaa','ncaab'].includes(sp.id))"));
  assert.match(inline,/basketballGamePlayersPanel\(sp,g,x\)/);
 });
+
+test('daily NFL rankings honor weekly personnel, score conflict and production gates',()=>{
+ context.window={CurrentscyWeeklyPicks:require('../weekly-picks.js')};
+ const game={id:'n',date:new Date(t+3600000).toISOString()};
+ const forecast={rankScore:.82,winner:'Home',modelVersion:'nfl-v4.2.15',nflIntelligence:{eligible:true}};
+ const count=patch=>context.rank([game],{n:{...forecast,...patch}},t,'nfl').length;
+ assert.equal(count({}),1);
+ for(const patch of [{nflIntelligence:{eligible:false}},{nflIntelligence:{eligible:true,personnelRisk:true}},{scoreIntegrity:{conflict:true}},{competitionShadow:true},{marketComparison:{}},{modelVersion:'nfl-v4.7'}])assert.equal(count(patch),0);
+});

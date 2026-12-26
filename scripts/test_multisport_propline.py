@@ -108,6 +108,30 @@ class EvidenceTests(unittest.TestCase):
         self.game=M.splits(sample(SPORT),SPORT,NOW)[0]
     def prices(self,rows):
         return M.price_check(rows,SPORT,self.game,42,NOW)
+    def test_cross_book_labels_preserve_event_time_sides_and_id_veto(self):
+        for sport,away,home,full_a,full_h in [
+            ('basketball_nba','GS Warriors','LA Lakers','Golden State Warriors','Los Angeles Lakers'),
+            ('basketball_nba','PHI 76ers','DEN Nuggets','Philadelphia 76ers','Denver Nuggets'),
+            ('hockey_nhl','St. Louis','Tampa Bay','St. Louis Blues','Tampa Bay Lightning'),
+            ('hockey_nhl','NY Islanders','Montréal','New York Islanders','Montreal Canadiens')]:
+            rows=board()
+            r=rows[0]
+            r.update(sport_key=sport,away_team=full_a,home_team=full_h,away_team_id=None,home_team_id=None)
+            for book in r['bookmakers']:
+                for m in book['markets'][:2]:
+                    m['outcomes'][0]['name']=away
+                    m['outcomes'][1]['name']=home
+            g=dict(self.game,names=dict(away=away,home=home),ids=dict(away=None,home=None))
+            check=lambda:M.price_check(rows,sport,g,42,NOW)
+            self.assertEqual(set(check()),{'moneyline','spread','total'})
+            for a,h in [(full_h,full_a),('New York',full_h),(full_a,'LA Clippers'),(full_a,full_a)]:
+                r.update(away_team=a,home_team=h)
+                self.assertEqual(check(),{})
+            r.update(away_team=full_a,home_team=full_h,away_team_id='espn.nba:1')
+            g['ids']['away']='espn.nba:2'
+            self.assertEqual(check(),{})
+        self.assertNotEqual(M.club('football_nfl','GS Warriors'),M.club('football_nfl','Golden State Warriors'))
+
     def test_only_independent_current_main_lines_and_requested_games(self):
         rows=board()
         offers=self.prices(rows)

@@ -221,3 +221,45 @@ test('new editions preserve prior version captures without permitting post-start
  assert.equal(League.capture('nfl',scheduled,verified,near+1,[prior,b]),null);
  assert.equal(League.capture('nfl',scheduled,verified,Date.parse(date),[prior]),null);
 });
+
+test('a full card favors ten players over two exposures when both qualify',()=>{
+ const pool=Array.from({length:10},(_,i)=>candidate('nba',i+1));
+ pool.push({...pool[0],metric:'reb',label:'15+ rebounds'});
+ const r=rank('nba',pool);
+ assert.equal(r.legs.length,10);
+ assert.equal(new Set(r.legs.map(x=>x.playerId)).size,10);
+ assert.equal(rank('nba',[pool[0],pool.at(-1)]).legs.length,2);
+});
+test('pregame range includes the tails and a perfect sample stays below certainty',()=>{
+ const p=candidate('nfl',1);
+ p.matchupInputs.values=[300,110,100,90,80,70,60,55,51];
+ const q=P.evaluate(p,'nfl');
+ assert.deepEqual(q.distribution,{sample:9,low:51,q1:60,median:80,q3:100,high:300});
+ assert.equal(q.adjustedHits,9);
+ assert.ok(q.score<1&&!q.calibrated);
+ delete p.matchupInputs.opponentGames;
+ assert.equal(P.evaluate(p,'nfl'),null);
+});
+test('return participation and balanced final receptions can resolve a missing row but never a partial box',()=>{
+ const p={key:'g:p:receptions:3:under',playerId:'p',teamId:'a',line:3,metric:'receptions',direction:'under'};
+ const b={id:'b',kickoff:date,gameId:'g',sport:'nfl',awayId:'a',homeId:'b',legs:[p]};
+ const row=(id,stats)=>({athlete:{id,displayName:'Player '+id},stats:[stats]});
+ const stats=[{name:'kickReturns',labels:['NO'],athletes:[row('p','2')]},
+  {name:'passing',labels:['C/ATT'],athletes:[row('qb','17/28')]},
+  {name:'receiving',labels:['REC'],athletes:[3,3,2,2,2,1,2,2].map((n,i)=>row('r'+i,String(n)))}];
+ const receipt={header:{competitions:[{...g,status:{type:{completed:true}}}]},boxscore:{teams:[{team:{id:'a'},statistics:[{name:'completionAttempts',displayValue:'17-28'}]}],players:[{team:{id:'a'},statistics:stats}]}};
+ const grade=x=>A.grade(b,x,Date.parse(date)+4*3600000)?.legs[0];
+ assert.equal(grade(receipt).actual,0);
+ assert.equal(grade(receipt).status,'hit');
+ assert.equal(grade(receipt).reconciliation.credited,17);
+ for(const edit of [s=>s[0].athletes[0].dnp=true,s=>s[0].athletes[0].stats=['0'],s=>s[1].athletes[0].stats=['16/28'],s=>s[2].athletes.pop(),s=>s[2].athletes.push(row('p','—')),s=>s[2].athletes[0].athlete.id='r1']){
+  const x=structuredClone(receipt);edit(x.boxscore.players[0].statistics);
+  assert.equal(grade(x).status,'unverified');
+ }
+ const live=structuredClone(receipt);live.header.competitions[0].status.type.completed=false;
+ assert.equal(grade(live),undefined);
+ const partial=structuredClone(receipt);partial.boxscore.teams=[];
+ assert.equal(grade(partial).status,'unverified');
+ p.direction='over';assert.equal(grade(receipt).status,'miss');
+ p.metric='recYds';assert.equal(grade(receipt).status,'unverified');
+});
