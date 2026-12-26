@@ -139,6 +139,57 @@ async function run(){
   if(p.status!==200)throw Error('HTTP '+p.status+' '+path);
   return JSON.parse(p.text)
  };
+ // Verify the actual public UI and review, independent of the runner's build.
+ // Report only counts. Do not copy market values into Actions or sports data.
+ try{
+  const {default:I}=await import('../market-intelligence.js');
+  const {default:access}=await import('../market-access.js');
+  const names=['market-access.js','market-intelligence.js','money-flow.js','money-flow.css'];
+  const [d,...assets]=await Promise.all([readJSON('market-cards/index.json'),...names.map(n=>get(website+n+'?verify='+Date.now()))]);
+  if(!names.every((n,i)=>assets[i].status===200&&assets[i].text===readFileSync(n,'utf8')&&page.text.includes('./'+n+'?v='))||
+     !page.text.includes('CurrentscyMoneyFlowUI?.mount(view,sport,game,')||page.text.indexOf('./market-intelligence.js?')>page.text.indexOf('./money-flow.js?'))
+    throw Error('Market display assets differ from the release');
+  const clock=Date.now()/1000;
+  if(d.version!==1||d.displayPolicy!==I.POLICY||!Number.isSafeInteger(d.generatedAt)||d.generatedAt>clock+5||
+     !d.leagues||!Array.isArray(d.reviews)||d.reviews.length>1500||access.sportsOnly(d)!==null||
+     /"(?:offers|weights|shares|money|tickets|line|price|handle_pct|bets_pct|dk_event_id|api_key)"\s*:/.test(JSON.stringify(d)))
+    throw Error('Invalid public market index');
+  const reviews=new Map();
+  let comparisons=0,possible=0;
+  for(const row of d.reviews){
+   const keys=Object.keys(row.summary);
+   if(!/^[a-f0-9]{32}$/.test(row.card)||reviews.has(row.card)||!keys.length||d.leagues[row.scope]?.type!=='splits'||
+      access.eligibleForLearning(row)||row.start<d.generatedAt-14*86400)throw Error('Invalid market review');
+   const summaries=keys.map(k=>{
+    const original=row.summary[k],signal=I.review(original,k,row.scope,row.start);
+    if(!signal||access.eligibleForLearning(original)||signal.capturedAt>d.generatedAt||signal.possible!==original.possible)
+     throw Error('Unverified market signal');
+    return signal;
+   });
+   if(summaries.some(s=>s.firstAt<s.asOf))comparisons++;
+   if(summaries.some(s=>s.possible))possible++;
+   reviews.set(row.card,row);
+  }
+  const matches=Object.entries(d.leagues).filter(([,league])=>league.type==='splits').flatMap(([scope,league])=>league.games.map(g=>({...g,scope})));
+  if(matches.some(m=>reviews.get(m.card)?.scope!==m.scope||reviews.get(m.card)?.start!==m.start))throw Error('Missing fixture review');
+  const current=matches.find(m=>m.start>clock&&m.asOf<=clock&&clock-m.asOf<7200);
+  if(current){
+   const card=await readJSON('market-cards/'+current.card+'.json');
+   const {scope,card:id,asOf,capturedAt,start}=current;
+   if(card.version!==I.POLICY||card.type!=='splits'||card.card!==id||card.scope!==scope||card.start!==start||
+      card.asOf!==asOf||card.capturedAt!==capturedAt||!Object.keys(card.offers).length)throw Error('Market card version mismatch');
+   for(const [kind,offer] of Object.entries(card.offers)){
+    const observation=I.observe(scope,id,kind,offer,asOf,capturedAt,start);
+    const signal=I.analyze(card.first[kind],observation);
+    if(!signal||access.eligibleForLearning(signal))throw Error('Invalid pregame market card');
+    const saved=reviews.get(id).summary[kind];
+    if(!saved||saved.asOf<asOf||saved.asOf===asOf&&['bets','handle','bigger','toward','possible'].some(k=>saved[k]!==signal[k]))
+     throw Error('Market card and retained direction disagree');
+   }
+  }
+  result.marketFoundation={splitCards:matches.length,reviews:reviews.size,comparisons,possible,checkedFreshCard:!!current};
+  result.marketFoundationVerified=true;
+ }catch(e){result.marketFoundationVerified=false;result.marketFoundation={error:String(e)}}
  try{
   const history=await readJSON('research-ledger/nfl/kickoff-history.json');
   const {default:K}=await import('../nfl-kickoff.js');
@@ -268,7 +319,7 @@ async function run(){
  result.ncaaPhase10Verified=!!asset&&page.text.includes(asset)&&js?.status===200&&result.ncaaPhase10.scriptMatches&&feedback.provenanceVersion==='ncaa-phase9-v1'&&result.ncaaPhase10.ledgerFresh&&result.ncaaPhase10.forecastIntegrity;
  }catch(e){result.ncaaPhase10Verified=false;result.ncaaPhase10={error:String(e)}}
  console.log(JSON.stringify(result,null,2));
- if(!result.nflKickoffVerified||!result.ncaaPhase10Verified||!result.historicalPlayerResearchPublished||!result.fixtureRecoveryVerified||!result.dataReliabilityVerified||!result.recentMatchupVerified||!result.workloadStandardVerified||!result.parlayAuditVerified||!result.modelAccuracyVerified||!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
+ if(!result.marketFoundationVerified||!result.nflKickoffVerified||!result.ncaaPhase10Verified||!result.historicalPlayerResearchPublished||!result.fixtureRecoveryVerified||!result.dataReliabilityVerified||!result.recentMatchupVerified||!result.workloadStandardVerified||!result.parlayAuditVerified||!result.modelAccuracyVerified||!result.compactTrendsVerified||!result.mobileAndArchiveRevisionPublished||!result.archivedNBAFixtureVerified||!result.dailyTrendsRevisionPublished||!result.soccerHistoryRevisionPublished||!result.allNineSportsVerified||!result.soccerFixtureVerified||!result.versionVisible||!result.filesPublished||!result.aiFoundationPublished||!result.nflWeeklySelectorPublished||!result.gameTabsOwnedByCorrectSections||!result.sportPeriodTimelinePublished||!result.nflLearningModulePublished||!result.soccerEventLearnerPublished||!result.soccerPlayerAndTendencyResearchPublished||!result.soccerRecorderPublished||!['V3.7.6','V4.0.0'].includes(review?.version)||
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
