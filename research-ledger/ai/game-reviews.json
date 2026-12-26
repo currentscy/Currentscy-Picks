@@ -1,373 +1,24 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-26T18:09:24.951Z",
+  "generatedAt": "2026-12-26T21:55:08.119Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 3,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 3,
-    "Groq": 1
+    "Groq": 1,
+    "Gemini": 3
   },
-  "providerCooldowns": {
-    "Gemini": "2026-12-26T18:14:24.950Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 20,
-  "successfulAIReviews": 99,
+  "successfulAIReviews": 100,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "soccer-england:401878732",
-      "gameId": "401878732",
-      "kickoff": "2026-12-26T20:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "d154d917ec4f790c368e",
-      "reviewedAt": "2026-12-26T18:09:22.404Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Newcastle United conditional advantage according to numerical projection",
-        "what": "The numerical model projects a baseline score of home 2, away 1, with defensive ratings favoring Newcastle United at 2 against Manchester City at 1.",
-        "where": "Manchester City averages 1.625 goals scored and 1.625 goals allowed per game, facing a Newcastle United defense that allows 0.857 goals per game. Newcastle United averages 1.857 goals scored per game against a Manchester City defense allowing 1.625 goals per g",
-        "when": "Kickoff is scheduled for 2026-12-26T20:00:00.000Z; quarter/half and possession timing unavailable from scoreboard data.",
-        "why": "Newcastle United holds a strong defensive advantage allowing only 0.857 goals per game while scoring 1.857 per game, contrasted with Manchester City allowing 1.625 goals per game across the sampled matches.",
-        "risks": "Single-source scoreboard data limitations and historical second-half scoring patterns where Manchester City has 8 goals for and 6 against across 7 games, and Newcastle United has 7 goals for and 3 against across 5 games.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401878732",
-        "gameKey": "soccer-england:401878732",
-        "kickoff": "2026-12-26T20:00:00.000Z",
-        "away": {
-          "id": "382",
-          "name": "Manchester City"
-        },
-        "home": {
-          "id": "361",
-          "name": "Newcastle United"
-        },
-        "sample": {
-          "away": 8,
-          "home": 7,
-          "awayLatest": "2026-12-19T15:00Z",
-          "homeLatest": "2026-12-19T12:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.625,
-          "homeScored": 1.8571428571428572,
-          "awayAllowed": 1.625,
-          "homeAllowed": 0.8571428571428571
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 2,
-          "defensive": {
-            "away": 1,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "382",
-            "games": 7,
-            "halftimeLeads": 2,
-            "leadsLost": 0,
-            "halftimeDeficits": 4,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 8,
-            "secondHalfGoalsAgainst": 6,
-            "secondHalfGoalDiff": 0.29,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879199",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Hull City"
-              },
-              {
-                "gameKey": "soccer-england:401878742",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Chelsea"
-              },
-              {
-                "gameKey": "soccer-england:401879218",
-                "halfMargin": 2,
-                "finalMargin": 2,
-                "opponent": "Leeds United"
-              },
-              {
-                "gameKey": "soccer-england:401878753",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Arsenal"
-              },
-              {
-                "gameKey": "soccer-england:401879233",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Fulham"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "361",
-            "games": 5,
-            "halftimeLeads": 2,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 7,
-            "secondHalfGoalsAgainst": 3,
-            "secondHalfGoalDiff": 0.8,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879203",
-                "halfMargin": 0,
-                "finalMargin": 3,
-                "opponent": "Brentford"
-              },
-              {
-                "gameKey": "soccer-england:401878744",
-                "halfMargin": 3,
-                "finalMargin": 3,
-                "opponent": "Ipswich Town"
-              },
-              {
-                "gameKey": "soccer-england:401879217",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Manchester United"
-              },
-              {
-                "gameKey": "soccer-england:401879232",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Arsenal"
-              },
-              {
-                "gameKey": "soccer-england:401879241",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Fulham"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910188",
-      "gameId": "401910188",
-      "kickoff": "2026-12-26T20:30:00.000Z",
-      "sport": "nba",
-      "hash": "8a171bb999a100db942f",
-      "reviewedAt": "2026-12-25T19:39:29.657Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Atlanta Hawks conditional advantage",
-        "what": "The numerical model projects an Atlanta Hawks score of 107 against a Charlotte Hornets projected score of 110, with defensive ratings showing Atlanta at 105 and Charlotte at 110.",
-        "where": "Atlanta averages 111.375 points scored per game facing a Charlotte defense allowing 103.375 points per game, while Charlotte averages 110.375 points scored per game against an Atlanta defense allowing 109.375 points per game.",
-        "when": "Date is 2026-12-26 at 20:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Atlanta's home scoring average of 111.375 points per game and defense allowing 109.375 points per game align with the projected defensive baseline of 105, while Charlotte's away scoring average of 110.375 points per game and defense allowing 103.375 points per",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910188",
-        "gameKey": "nba:401910188",
-        "kickoff": "2026-12-26T20:30:00.000Z",
-        "away": {
-          "id": "30",
-          "name": "Charlotte Hornets"
-        },
-        "home": {
-          "id": "1",
-          "name": "Atlanta Hawks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-24T00:00Z",
-          "homeLatest": "2026-12-24T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 110.375,
-          "homeScored": 111.375,
-          "awayAllowed": 103.375,
-          "homeAllowed": 109.375
-        },
-        "projection": {
-          "awayScore": 110,
-          "homeScore": 107,
-          "defensive": {
-            "away": 110,
-            "home": 105
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-24T09:30:42.983Z",
-          "homeWinBaseline": 0.6688031102878514,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873145",
-      "gameId": "401873145",
-      "kickoff": "2026-12-26T21:30:00.000Z",
-      "sport": "nfl",
-      "hash": "1ca2b592af39db573156",
-      "reviewedAt": "2026-12-23T07:13:16.991Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Bengals",
-        "what": "Baseline projection favors the Bengals (25–21) with a modest defensive edge: Bengals allow 24.25 points per game versus Colts’ 23.375, while Colts allow 26.75 versus Bengals’ 17.25. Defensive sensitivity is highlighted by the Bengals’ slightly better recent fo",
-        "where": "Bengals’ offense averages 26.75 points against the Colts’ 23.375‑point defense, while the Colts average 17.25 points against the Bengals’ 24.25‑point defense.",
-        "when": "Kickoff: 2026‑12‑26. Rest and possession timing data are unavailable.",
-        "why": "The Bengals have a better recent second‑half margin (-2.5 vs -1.88) and a lower rate of losing third‑quarter leads (1/5 vs 2/4). Their defensive numbers suggest they can limit the Colts’ scoring more effectively than the Colts can limit the Bengals.",
-        "risks": "Late‑game collapse patterns are only correlational; no independent verification of injuries, lineups, or defensive matchups. The single source of scoreboard data limits confidence.",
-        "missing": "Unverified injuries, lineups, individual matchup data, and independent source confirmation."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873145",
-        "gameKey": "nfl:401873145",
-        "kickoff": "2026-12-26T21:30:00.000Z",
-        "away": {
-          "id": "4",
-          "name": "Cincinnati Bengals"
-        },
-        "home": {
-          "id": "11",
-          "name": "Indianapolis Colts"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T18:00Z",
-          "homeLatest": "2026-12-20T18:00Z"
-        },
-        "matchup": {
-          "awayScored": 26.75,
-          "homeScored": 17.25,
-          "awayAllowed": 24.25,
-          "homeAllowed": 23.375
-        },
-        "projection": {
-          "awayScore": 25,
-          "homeScore": 21,
-          "defensive": {
-            "away": 24,
-            "home": 21
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -2.5,
-            "recentFourthQuarterMargin": -0.62,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 6,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 2,
-            "overtimeGames": 1,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 5,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 2
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -1.88,
-            "recentFourthQuarterMargin": -2.62,
-            "halftimeLeadsLost": 2,
-            "halftimeLeadGames": 4,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 2,
-            "q3LeadsLost": 2,
-            "q3LeadGames": 4,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 4
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261226&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nba:401910189",
       "gameId": "401910189",
@@ -990,10 +641,19 @@
       "kickoff": "2026-12-27T01:00:00.000Z",
       "sport": "nba",
       "hash": "454d8b631737f3a09cac",
-      "reviewedAt": "2026-12-26T18:09:24.951Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2026-12-26T21:55:04.682Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Chicago Bulls",
+        "what": "The numerical baseline projects a Chicago Bulls win with a projected home score of 117 compared to Detroit Pistons' away score of 112, while defensive projections stand at 115 for the home side and 112 for the away side.",
+        "where": "Detroit Pistons average 111.75 points scored and 114.5 points allowed per game, whereas Chicago Bulls average 119.375 points scored and 112.75 points allowed per game based on the provided samples.",
+        "when": "Kickoff is scheduled for 2026-12-27T01:00:00.000Z; quarter and half possession timing are unavailable from the scoreboard source.",
+        "why": "Chicago holds a higher points-scored average (119.375) than Detroit (111.75), aligning with the home scoring projection advantage against Detroit's defense allowing 114.5 points per game.",
+        "risks": "Single source data limitations, unverified independent provider status, and lack of defensive matchup verification.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
       "evidence": {
         "sport": "nba",
         "gameId": "401910192",
@@ -1033,6 +693,83 @@
           "modelVersion": "nba-record-home-v1",
           "predictedAt": "2026-12-24T09:30:42.983Z",
           "homeWinBaseline": 0.4881328961829075,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910193",
+      "gameId": "401910193",
+      "kickoff": "2026-12-27T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "b395268ed89ab5ea9b2c",
+      "reviewedAt": "2026-12-26T21:55:05.676Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Dallas Mavericks conditional home advantage according to numerical model",
+        "what": "The numerical baseline projects Dallas Mavericks to score 117 points and allow 114, against a Phoenix Suns baseline projection of 112 points scored and 112 allowed.",
+        "where": "Dallas Mavericks average 121.875 points scored and allow 111.625 points per game over 8 games, while Phoenix Suns average 111.5 points scored and allow 112.625 points per game over 8 games.",
+        "when": "Kickoff is scheduled for 2026-12-27T01:00:00.000Z; quarter and half possession timing are unavailable.",
+        "why": "Dallas maintains a higher recent scoring output of 121.875 points per game compared to Phoenix's 111.5 points per game, supporting the home projection against opposing defensive allowances.",
+        "risks": "Single-source scoreboard data without independent verification or opponent defender verification.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910193",
+        "gameKey": "nba:401910193",
+        "kickoff": "2026-12-27T01:00:00.000Z",
+        "away": {
+          "id": "21",
+          "name": "Phoenix Suns"
+        },
+        "home": {
+          "id": "6",
+          "name": "Dallas Mavericks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-24T02:00Z",
+          "homeLatest": "2026-12-24T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 111.5,
+          "homeScored": 121.875,
+          "awayAllowed": 112.625,
+          "homeAllowed": 111.625
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 117,
+          "defensive": {
+            "away": 112,
+            "home": 114
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-24T09:30:42.983Z",
+          "homeWinBaseline": 0.6133434773525512,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100"
         },
         "quality": {
@@ -1149,6 +886,78 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261226&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401878736",
+      "gameId": "401878736",
+      "kickoff": "2026-12-27T14:00:00.000Z",
+      "sport": "soccer-england",
+      "hash": "2bfb5a0155e5a588b835",
+      "reviewedAt": "2026-12-26T21:55:08.119Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Chelsea conditional advantage",
+        "what": "Numerical baseline projects 2 goals each with defensive ratings of 2 for both teams.",
+        "where": "Chelsea averages 1.57 goals scored and 2.14 goals allowed per game, facing a Coventry City side that averages 1 goal scored and 2.29 goals allowed per game.",
+        "when": "2026-12-27T14:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Projection reflects observed scoring history where both attacks meet defenses allowing over two goals per game on average.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401878736",
+        "gameKey": "soccer-england:401878736",
+        "kickoff": "2026-12-27T14:00:00.000Z",
+        "away": {
+          "id": "363",
+          "name": "Chelsea"
+        },
+        "home": {
+          "id": "388",
+          "name": "Coventry City"
+        },
+        "sample": {
+          "away": 7,
+          "home": 7,
+          "awayLatest": "2026-12-21T20:00Z",
+          "homeLatest": "2026-12-19T15:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.5714285714285714,
+          "homeScored": 1,
+          "awayAllowed": 2.142857142857143,
+          "homeAllowed": 2.2857142857142856
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261227&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -1470,6 +1279,353 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261227&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401878732",
+      "gameId": "401878732",
+      "kickoff": "2026-12-26T20:00:00.000Z",
+      "sport": "soccer-england",
+      "hash": "d154d917ec4f790c368e",
+      "reviewedAt": "2026-12-26T18:09:22.404Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Newcastle United conditional advantage according to numerical projection",
+        "what": "The numerical model projects a baseline score of home 2, away 1, with defensive ratings favoring Newcastle United at 2 against Manchester City at 1.",
+        "where": "Manchester City averages 1.625 goals scored and 1.625 goals allowed per game, facing a Newcastle United defense that allows 0.857 goals per game. Newcastle United averages 1.857 goals scored per game against a Manchester City defense allowing 1.625 goals per g",
+        "when": "Kickoff is scheduled for 2026-12-26T20:00:00.000Z; quarter/half and possession timing unavailable from scoreboard data.",
+        "why": "Newcastle United holds a strong defensive advantage allowing only 0.857 goals per game while scoring 1.857 per game, contrasted with Manchester City allowing 1.625 goals per game across the sampled matches.",
+        "risks": "Single-source scoreboard data limitations and historical second-half scoring patterns where Manchester City has 8 goals for and 6 against across 7 games, and Newcastle United has 7 goals for and 3 against across 5 games.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401878732",
+        "gameKey": "soccer-england:401878732",
+        "kickoff": "2026-12-26T20:00:00.000Z",
+        "away": {
+          "id": "382",
+          "name": "Manchester City"
+        },
+        "home": {
+          "id": "361",
+          "name": "Newcastle United"
+        },
+        "sample": {
+          "away": 8,
+          "home": 7,
+          "awayLatest": "2026-12-19T15:00Z",
+          "homeLatest": "2026-12-19T12:30Z"
+        },
+        "matchup": {
+          "awayScored": 1.625,
+          "homeScored": 1.8571428571428572,
+          "awayAllowed": 1.625,
+          "homeAllowed": 0.8571428571428571
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "382",
+            "games": 7,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 4,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 8,
+            "secondHalfGoalsAgainst": 6,
+            "secondHalfGoalDiff": 0.29,
+            "examples": [
+              {
+                "gameKey": "soccer-england:401879199",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Hull City"
+              },
+              {
+                "gameKey": "soccer-england:401878742",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Chelsea"
+              },
+              {
+                "gameKey": "soccer-england:401879218",
+                "halfMargin": 2,
+                "finalMargin": 2,
+                "opponent": "Leeds United"
+              },
+              {
+                "gameKey": "soccer-england:401878753",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Arsenal"
+              },
+              {
+                "gameKey": "soccer-england:401879233",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Fulham"
+              }
+            ],
+            "qualified": true
+          },
+          "home": {
+            "teamId": "361",
+            "games": 5,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 7,
+            "secondHalfGoalsAgainst": 3,
+            "secondHalfGoalDiff": 0.8,
+            "examples": [
+              {
+                "gameKey": "soccer-england:401879203",
+                "halfMargin": 0,
+                "finalMargin": 3,
+                "opponent": "Brentford"
+              },
+              {
+                "gameKey": "soccer-england:401878744",
+                "halfMargin": 3,
+                "finalMargin": 3,
+                "opponent": "Ipswich Town"
+              },
+              {
+                "gameKey": "soccer-england:401879217",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Manchester United"
+              },
+              {
+                "gameKey": "soccer-england:401879232",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Arsenal"
+              },
+              {
+                "gameKey": "soccer-england:401879241",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Fulham"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910188",
+      "gameId": "401910188",
+      "kickoff": "2026-12-26T20:30:00.000Z",
+      "sport": "nba",
+      "hash": "8a171bb999a100db942f",
+      "reviewedAt": "2026-12-25T19:39:29.657Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Atlanta Hawks conditional advantage",
+        "what": "The numerical model projects an Atlanta Hawks score of 107 against a Charlotte Hornets projected score of 110, with defensive ratings showing Atlanta at 105 and Charlotte at 110.",
+        "where": "Atlanta averages 111.375 points scored per game facing a Charlotte defense allowing 103.375 points per game, while Charlotte averages 110.375 points scored per game against an Atlanta defense allowing 109.375 points per game.",
+        "when": "Date is 2026-12-26 at 20:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Atlanta's home scoring average of 111.375 points per game and defense allowing 109.375 points per game align with the projected defensive baseline of 105, while Charlotte's away scoring average of 110.375 points per game and defense allowing 103.375 points per",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910188",
+        "gameKey": "nba:401910188",
+        "kickoff": "2026-12-26T20:30:00.000Z",
+        "away": {
+          "id": "30",
+          "name": "Charlotte Hornets"
+        },
+        "home": {
+          "id": "1",
+          "name": "Atlanta Hawks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-24T00:00Z",
+          "homeLatest": "2026-12-24T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 110.375,
+          "homeScored": 111.375,
+          "awayAllowed": 103.375,
+          "homeAllowed": 109.375
+        },
+        "projection": {
+          "awayScore": 110,
+          "homeScore": 107,
+          "defensive": {
+            "away": 110,
+            "home": 105
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-24T09:30:42.983Z",
+          "homeWinBaseline": 0.6688031102878514,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873145",
+      "gameId": "401873145",
+      "kickoff": "2026-12-26T21:30:00.000Z",
+      "sport": "nfl",
+      "hash": "1ca2b592af39db573156",
+      "reviewedAt": "2026-12-23T07:13:16.991Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Bengals",
+        "what": "Baseline projection favors the Bengals (25–21) with a modest defensive edge: Bengals allow 24.25 points per game versus Colts’ 23.375, while Colts allow 26.75 versus Bengals’ 17.25. Defensive sensitivity is highlighted by the Bengals’ slightly better recent fo",
+        "where": "Bengals’ offense averages 26.75 points against the Colts’ 23.375‑point defense, while the Colts average 17.25 points against the Bengals’ 24.25‑point defense.",
+        "when": "Kickoff: 2026‑12‑26. Rest and possession timing data are unavailable.",
+        "why": "The Bengals have a better recent second‑half margin (-2.5 vs -1.88) and a lower rate of losing third‑quarter leads (1/5 vs 2/4). Their defensive numbers suggest they can limit the Colts’ scoring more effectively than the Colts can limit the Bengals.",
+        "risks": "Late‑game collapse patterns are only correlational; no independent verification of injuries, lineups, or defensive matchups. The single source of scoreboard data limits confidence.",
+        "missing": "Unverified injuries, lineups, individual matchup data, and independent source confirmation."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873145",
+        "gameKey": "nfl:401873145",
+        "kickoff": "2026-12-26T21:30:00.000Z",
+        "away": {
+          "id": "4",
+          "name": "Cincinnati Bengals"
+        },
+        "home": {
+          "id": "11",
+          "name": "Indianapolis Colts"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T18:00Z",
+          "homeLatest": "2026-12-20T18:00Z"
+        },
+        "matchup": {
+          "awayScored": 26.75,
+          "homeScored": 17.25,
+          "awayAllowed": 24.25,
+          "homeAllowed": 23.375
+        },
+        "projection": {
+          "awayScore": 25,
+          "homeScore": 21,
+          "defensive": {
+            "away": 24,
+            "home": 21
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -2.5,
+            "recentFourthQuarterMargin": -0.62,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 6,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 1,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 5,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 2
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -1.88,
+            "recentFourthQuarterMargin": -2.62,
+            "halftimeLeadsLost": 2,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 2,
+            "q3LeadsLost": 2,
+            "q3LeadGames": 4,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 4
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261226&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8977,160 +9133,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261220&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892971",
-      "gameId": "401892971",
-      "kickoff": "2026-12-20T22:00:00.000Z",
-      "sport": "nhl",
-      "hash": "210773cc7021bb16d746",
-      "reviewedAt": "2026-12-20T16:50:05.321Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Tampa Bay Lightning conditional advantage",
-        "what": "The numerical model baseline projects a 3-3 tie with identical defensive ratings of 3 for both teams.",
-        "where": "Tampa Bay Lightning averages 2.75 goals scored and 3.25 goals allowed per game over 8 samples, compared to Detroit Red Wings averaging 2.625 goals scored and 4.125 goals allowed per game over 8 samples.",
-        "when": "Game date is 2026-12-20T22:00:00.000Z; quarter/half and possession timing are unavailable.",
-        "why": "Tampa Bay's scoring history of 2.75 goals per game faces a Detroit defense allowing 4.125 goals per game, while Detroit's 2.625 goals scored faces a Tampa Bay defense allowing 3.25 goals per game.",
-        "risks": "Scoreboard data has one source only; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892971",
-        "gameKey": "nhl:401892971",
-        "kickoff": "2026-12-20T22:00:00.000Z",
-        "away": {
-          "id": "20",
-          "name": "Tampa Bay Lightning"
-        },
-        "home": {
-          "id": "5",
-          "name": "Detroit Red Wings"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T00:00Z",
-          "homeLatest": "2026-12-19T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.75,
-          "homeScored": 2.625,
-          "awayAllowed": 3.25,
-          "homeAllowed": 4.125
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-          "homeWinBaseline": 0.4328315671997751,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892973",
-      "gameId": "401892973",
-      "kickoff": "2026-12-20T22:00:00.000Z",
-      "sport": "nhl",
-      "hash": "d17989cb43a031a4c5e1",
-      "reviewedAt": "2026-12-20T17:10:58.557Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Dallas Stars or Winnipeg Jets",
-        "what": "The numerical model projects an even baseline with both teams scoring 3.0 goals and defensive allowances at 3.0 goals per game.",
-        "where": "Dallas averages 3.375 goals scored and 3 allowed over 8 games, while Winnipeg averages 3.25 goals scored and 3 allowed over 8 games.",
-        "when": "2026-12-20T22:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Both teams exhibit closely matched scoring and defensive averages of roughly 3 to 3.375 goals per game.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892973",
-        "gameKey": "nhl:401892973",
-        "kickoff": "2026-12-20T22:00:00.000Z",
-        "away": {
-          "id": "9",
-          "name": "Dallas Stars"
-        },
-        "home": {
-          "id": "28",
-          "name": "Winnipeg Jets"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T00:00Z",
-          "homeLatest": "2026-12-20T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.375,
-          "homeScored": 3.25,
-          "awayAllowed": 3,
-          "homeAllowed": 3
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-          "homeWinBaseline": 0.5374298453437496,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300",
           "observationsVerified": 0
         },
         "limitations": [

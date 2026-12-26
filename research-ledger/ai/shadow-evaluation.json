@@ -11,7 +11,7 @@
       "productionEligible": false
     },
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 14,
+      "pairs": 12,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-26T18:09:45.357Z",
+  "generatedAt": "2026-12-26T21:55:27.271Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 488,
-    "pairedWithPregameAI": 44,
+    "pairedWithPregameAI": 42,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5553
     },
     "pairedBaseline": {
-      "n": 44,
-      "brier": 0.258673,
-      "logLoss": 0.709121,
-      "accuracy": 0.3864
+      "n": 42,
+      "brier": 0.256455,
+      "logLoss": 0.704594,
+      "accuracy": 0.4048
     },
     "pairedCandidate": {
-      "n": 44,
-      "brier": 0.258403,
-      "logLoss": 0.708335,
-      "accuracy": 0.3864
+      "n": 42,
+      "brier": 0.256172,
+      "logLoss": 0.703771,
+      "accuracy": 0.4048
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.690952,
         "accuracy": 0.5248
       },
-      "pairedN": 17,
+      "pairedN": 15,
       "pairedBaseline": {
-        "n": 17,
-        "brier": 0.283989,
-        "logLoss": 0.761873,
-        "accuracy": 0.2353
+        "n": 15,
+        "brier": 0.281153,
+        "logLoss": 0.756232,
+        "accuracy": 0.2667
       },
       "pairedCandidate": {
-        "n": 17,
-        "brier": 0.286729,
-        "logLoss": 0.767574,
-        "accuracy": 0.2353
+        "n": 15,
+        "brier": 0.284259,
+        "logLoss": 0.762693,
+        "accuracy": 0.2667
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 2,
     "noOutcome": 60,
-    "noReview": 442
+    "noReview": 444
   },
   "liveModelActivated": false,
   "productionEligible": false,
