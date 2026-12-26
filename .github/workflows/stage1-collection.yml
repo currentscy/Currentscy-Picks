@@ -44,6 +44,8 @@ jobs:
         with:
           python-version: '3.12'
       - name: Pack verified historical snapshots in batches of 500 or more
+        id: pack_history
+        continue-on-error: true
         if: github.ref == 'refs/heads/main' && github.repository == 'currentscy/Currentscy-Picks'
         shell: bash
         run: |
@@ -52,7 +54,7 @@ jobs:
           if [ "$(find "$folder" -maxdepth 1 -name '*.json' | wc -l)" -lt 500 ]; then exit 0; fi
           python -m unittest discover -s scripts -p 'test_stage5_archive.py'
           # Refuse to migrate if a new direct consumer bypasses the archive reader.
-          if git grep -nEi 'stage5.{0,12}snapshots' -- '*.py' '*.js' '*.cjs' '*.mjs' '*.html' '*.sh' '*.yml' ':!scripts/stage5_archive.py' ':!scripts/test_stage5_archive.py' ':!scripts/publish-research-ledger.py' ':!scripts/test_publish_research.py' ':!scripts/research_consistency.py' ':!.github/workflows/stage1-collection.yml' ':!_config.yml'; then
+          if git grep -nEi 'stage5.{0,12}snapshots' -- '*.py' '*.js' '*.cjs' '*.mjs' '*.html' '*.sh' '*.yml' ':!scripts/stage5_archive.py' ':!scripts/test_stage5_archive.py' ':!scripts/publish-research-ledger.py' ':!scripts/test_publish_research.py' ':!scripts/research_consistency.py' ':!.github/workflows/stage1-collection.yml' ':(exclude)_config.yml'; then
             echo "::error::Review direct snapshot dependencies before compacting"; exit 1
           else
             test "$?" = 1
@@ -162,6 +164,9 @@ jobs:
       - name: Integrate and audit every research layer
         if: always()
         run: python scripts/integration_health.py
+      - name: Report an isolated archive failure after collecting fresh evidence
+        if: always() && steps.pack_history.outcome == 'failure'
+        run: exit 1
       - name: Publish verifiable workflow heartbeat
         if: always()
         env:
