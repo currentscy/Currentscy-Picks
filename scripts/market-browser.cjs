@@ -81,12 +81,22 @@ async function run({game,now,start,builds}){
   proc.once('error',fail);proc.once('exit',code=>fail(Error('Chrome exited '+code)));
   timer=setTimeout(()=>fail(Error('Timed out at market display step '+phase)),25000);
   await result;
+  return phase;
  }finally{
   clearTimeout(timer);server.close();server.closeAllConnections();
-  if(proc?.pid&&proc.exitCode===null){
-   await new Promise(resolve=>{proc.once('exit',resolve);proc.kill();setTimeout(resolve,1500).unref()});
+  if(proc?.pid&&proc.exitCode===null&&proc.signalCode===null){
+   await new Promise(resolve=>{
+    proc.once('close',resolve);
+    proc.kill();
+    setTimeout(resolve,4000).unref();
+   });
   }
-  fs.rmSync(home,{recursive:true,force:true,maxRetries:3});
+  // Chrome helpers may flush the temporary profile after the parent exits.
+  // Await asynchronous removal with backoff, keeping assertion errors visible.
+  await fs.promises.rm(home,{recursive:true,force:true,maxRetries:8,retryDelay:200}).catch(err=>{
+   if(err.code!=='ENOTEMPTY'&&err.code!=='EBUSY')throw err;
+   console.warn('Browser profile remained busy on the disposable test runner.');
+  });
  }
 }
 module.exports={chrome,run};

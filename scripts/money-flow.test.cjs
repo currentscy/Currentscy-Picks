@@ -271,5 +271,6 @@ test('375px browser saves and reopens exact pregame splits, then shows only dire
   const two=await R.build(release(now,splits(-2.5)),one.index,async()=>[...one.cards.values()][0]);
   const final=release(start+800);final.leagues.nfl.games=[];final.leagues.nfl.status='empty';
   const three=await R.build(final,two.index);
-  await mobile.run({game,now,start,builds:[one,two,three]});
+  const views=await mobile.run({game,now,start,builds:[one,two,three]});
+  assert.equal(views,5,'all five pregame and review page loads must finish');
  });
