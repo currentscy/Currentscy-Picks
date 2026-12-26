@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-26T18:08:39.450Z",
+  "generatedAt": "2026-12-26T18:09:24.951Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 1,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2,
-    "Groq": 2
+    "Gemini": 3,
+    "Groq": 1
   },
   "providerCooldowns": {
-    "Gemini": "2026-12-26T18:13:38.061Z"
+    "Gemini": "2026-12-26T18:14:24.950Z"
   },
   "eligibleGames": 20,
   "successfulAIReviews": 99,
   "providersUsed": [
-    "Groq",
-    "Gemini"
+    "Gemini",
+    "Groq"
   ],
   "reviews": [
     {
@@ -27,18 +27,18 @@
       "kickoff": "2026-12-26T20:00:00.000Z",
       "sport": "soccer-england",
       "hash": "d154d917ec4f790c368e",
-      "reviewedAt": "2026-12-26T18:08:39.450Z",
-      "provider": "Groq",
+      "reviewedAt": "2026-12-26T18:09:22.404Z",
+      "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
-        "scenario": "baseline",
-        "who": "Newcastle United",
-        "what": "Baseline: City 1.625 goals/game vs Newcastle 1.857; defensive: City allows 1.625, Newcastle 0.857; projection 1-2.",
-        "where": "City attack 1.625 vs Newcastle defense 0.857; Newcastle attack 1.857 vs City defense 1.625.",
-        "when": "Kickoff 2026-12-26; rest and possession timing unavailable.",
-        "why": "Newcastle holds 2 of 5 halftime leads, 0 lost; City holds 2 of 7, 0 lost; Newcastle second‑half defense better (3 vs 6 conceded).",
-        "risks": "Injuries, lineups, defensive matchups not verified; source not independently authenticated.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+        "scenario": "defensive",
+        "who": "Newcastle United conditional advantage according to numerical projection",
+        "what": "The numerical model projects a baseline score of home 2, away 1, with defensive ratings favoring Newcastle United at 2 against Manchester City at 1.",
+        "where": "Manchester City averages 1.625 goals scored and 1.625 goals allowed per game, facing a Newcastle United defense that allows 0.857 goals per game. Newcastle United averages 1.857 goals scored per game against a Manchester City defense allowing 1.625 goals per g",
+        "when": "Kickoff is scheduled for 2026-12-26T20:00:00.000Z; quarter/half and possession timing unavailable from scoreboard data.",
+        "why": "Newcastle United holds a strong defensive advantage allowing only 0.857 goals per game while scoring 1.857 per game, contrasted with Manchester City allowing 1.625 goals per game across the sampled matches.",
+        "risks": "Single-source scoreboard data limitations and historical second-half scoring patterns where Manchester City has 8 goals for and 6 against across 7 games, and Newcastle United has 7 goals for and 3 against across 5 games.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
       },
       "evidence": {
         "sport": "soccer-england",
@@ -974,6 +974,74 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261226&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910192",
+      "gameId": "401910192",
+      "kickoff": "2026-12-27T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "454d8b631737f3a09cac",
+      "reviewedAt": "2026-12-26T18:09:24.951Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910192",
+        "gameKey": "nba:401910192",
+        "kickoff": "2026-12-27T01:00:00.000Z",
+        "away": {
+          "id": "8",
+          "name": "Detroit Pistons"
+        },
+        "home": {
+          "id": "4",
+          "name": "Chicago Bulls"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-24T00:00Z",
+          "homeLatest": "2026-12-24T00:30Z"
+        },
+        "matchup": {
+          "awayScored": 111.75,
+          "homeScored": 119.375,
+          "awayAllowed": 114.5,
+          "homeAllowed": 112.75
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 117,
+          "defensive": {
+            "away": 112,
+            "home": 115
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-24T09:30:42.983Z",
+          "homeWinBaseline": 0.4881328961829075,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261226&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -9063,78 +9131,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882761",
-      "gameId": "401882761",
-      "kickoff": "2026-12-20T17:30:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "35a562e8d61c22abf6af",
-      "reviewedAt": "2026-12-20T09:35:39.967Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Levante",
-        "what": "Baseline: away average 1.4 goals/game vs home 0.6; defensive sensitivity: away defense allows 2 vs home 1.8; projection favors away 2-1.",
-        "where": "Away attack 1.4 vs home defense 1.8; Home attack 0.6 vs away defense 2.",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Away's higher scoring average and home defense's lower average support projected advantage.",
-        "risks": "Unverified injury, lineup, defensive matchup data; single-source scoreboard; limited sample size.",
-        "missing": "Injury status, lineup confirmation, individual matchup details, independent verification of source."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882761",
-        "gameKey": "soccer-spain:401882761",
-        "kickoff": "2026-12-20T17:30:00.000Z",
-        "away": {
-          "id": "1538",
-          "name": "Levante"
-        },
-        "home": {
-          "id": "2922",
-          "name": "Getafe"
-        },
-        "sample": {
-          "away": 5,
-          "home": 5,
-          "awayLatest": "2026-12-12T13:00Z",
-          "homeLatest": "2026-12-13T17:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.4,
-          "homeScored": 0.6,
-          "awayAllowed": 2,
-          "homeAllowed": 1.8
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20261220&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
