@@ -124,6 +124,11 @@ class EvidenceTests(unittest.TestCase):
             g=dict(self.game,names=dict(away=away,home=home),ids=dict(away=None,home=None))
             check=lambda:M.price_check(rows,sport,g,42,NOW)
             self.assertEqual(set(check()),{'moneyline','spread','total'})
+            r["commence_time"]=iso(NOW+4200)
+            self.assertIn("spread",check())
+            r["commence_time"]=iso(NOW+4501)
+            self.assertEqual(check(),{})
+            r["commence_time"]=iso(NOW+3600)
             for a,h in [(full_h,full_a),('New York',full_h),(full_a,'LA Clippers'),(full_a,full_a)]:
                 r.update(away_team=a,home_team=h)
                 self.assertEqual(check(),{})

@@ -43,6 +43,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Pack verified historical snapshots in batches of 500 or more
+        if: github.ref == 'refs/heads/main' && github.repository == 'currentscy/Currentscy-Picks'
+        shell: bash
+        run: |
+          set -euo pipefail
+          folder=research-ledger/stage5/snapshots
+          if [ "$(find "$folder" -maxdepth 1 -name '*.json' | wc -l)" -lt 500 ]; then exit 0; fi
+          python -m unittest discover -s scripts -p 'test_stage5_archive.py'
+          # Refuse to migrate if a new direct consumer bypasses the archive reader.
+          if git grep -nEi 'stage5.{0,12}snapshots' -- '*.py' '*.js' '*.cjs' '*.mjs' '*.html' '*.sh' '*.yml' ':!scripts/stage5_archive.py' ':!scripts/test_stage5_archive.py' ':!scripts/publish-research-ledger.py' ':!scripts/test_publish_research.py' ':!scripts/research_consistency.py' ':!.github/workflows/stage1-collection.yml' ':!_config.yml'; then
+            echo "::error::Review direct snapshot dependencies before compacting"; exit 1
+          else
+            test "$?" = 1
+          fi
+          test -z "$(git status --porcelain -- "$folder")"
+          # Isolate the migration from the always-run research publisher.
+          work="$RUNNER_TEMP/pack-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          git worktree add --quiet --detach "$work" HEAD
+          cd "$work"
+          PYTHONPATH=scripts python -c 'import stage5_archive as s; print(s.compact())'
+          git add -A -- "$folder"
+          git diff --cached --shortstat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet -m "Consolidate verified Stage 5 snapshots without changing the evidence index"
+          for attempt in 1 2 3; do
+            if git push origin HEAD:main; then exit 0; fi
+            git fetch --no-tags origin main
+            # Never combine with changed archive inputs, code or workflows.
+            git diff --quiet HEAD^ FETCH_HEAD -- . ':(exclude)research-ledger/**'
+            git diff --quiet HEAD^ FETCH_HEAD -- research-ledger/stage5
+            git rebase --onto FETCH_HEAD HEAD^
+          done
+          git push origin HEAD:main
       - name: Initialize isolated scoreboard cache
         run: echo "CURRENTS_SCOREBOARD_CACHE=$RUNNER_TEMP/currentscy-stage1-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" >> "$GITHUB_ENV"
       - name: Verify research ledger race reconciliation

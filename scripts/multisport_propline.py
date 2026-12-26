@@ -353,20 +353,28 @@ def unique_event(rows,event,field):
     return matches[0] if len(matches)==1 else None
 
 
-def price_check(doc, sport, g, event, now):
+def price_check(doc, sport, g, event, now, diagnostics=None):
+    def reject(reason):
+        if diagnostics is not None:
+            diagnostics[reason]=diagnostics.get(reason,0)+1
+        return {}
     row=unique_event(doc,event,"id")
-    if not row or row.get("sport_key")!=sport or row.get("is_outright") or not isinstance(row.get("bookmakers"),list):return {}
+    if not row or row.get("sport_key")!=sport or row.get("is_outright") or not isinstance(row.get("bookmakers"),list):return reject("event")
     identity=provider_identity(row,now)
-    if not identity or identity["start"]!=g["start"]:return {}
+    if not identity or g["start"]<=now:return reject("inactive")
+    # The same provider event can use advertised start versus tipoff/puck drop.
+    # Both timestamps must still be pregame. No price survives the earlier start.
+    tolerance=900 if sport in CLUBS else 0
+    if abs(identity["start"]-g["start"])>tolerance:return reject("start")
     if sport in CLUBS:
         for sides in (g["names"],identity["names"]):
             pair=[club(sport,sides[k]) for k in ("away","home")]
-            if pair[0]==pair[1] or any(v in ("ny","newyork","la","losangeles") for v in pair):return {}
+            if pair[0]==pair[1] or any(v in ("ny","newyork","la","losangeles") for v in pair):return reject("identity")
     for k in ("away","home"):
         a,b=g["ids"][k],identity["ids"][k]
         if a and b:
-            if a!=b:return {}
-        elif club(sport,g["names"][k])!=club(sport,identity["names"][k]):return {}
+            if a!=b:return reject("identity")
+        elif club(sport,g["names"][k])!=club(sport,identity["names"][k]):return reject("identity")
     out={}
     for key in PRICE_BOOKS:
         book=unique_event(row["bookmakers"],key,"key")
@@ -381,7 +389,7 @@ def price_check(doc, sport, g, event, now):
             p=checked_price(candidates[0],identity["names"],kind,now,sport.startswith("soccer_"),key,sport)
             if not p or abs(p["at"]-g["asOf"])>PRICE_AGE:continue
             out.setdefault(kind,{})[key]=p
-    return out
+    return out or reject("no-fresh-line")
 
 
 def checked_rows(doc,sport,field):
@@ -462,17 +470,24 @@ def enrich(feed,result,events,clock=time.time):
             now=clock()
             result["generatedAt"]=max(result["generatedAt"],int(now))
             matched=0
+            diagnostics={}
             for g in games:
                 if now>=g["start"] or now-g["asOf"]>=FRESH:continue
                 key=(sc,fixture_key(g))
                 event=events.get(key)
                 try:
                     if action=="prices":
-                        extra=price_check(data,sport,g,event,now)
+                        extra=price_check(data,sport,g,event,now,diagnostics)
                         # Only adopt canonical team labels after the event, both
-                        # teams and exact start have matched the split report.
+                        # teams and pregame times have matched the split report.
                         if extra:
-                            matched_names[key]=provider_identity(unique_event(data,event,"id"),now)["names"]
+                            verified=provider_identity(unique_event(data,event,"id"),now)
+                            matched_names[key]=verified["names"]
+                            if verified["start"]<g["start"]:
+                                g["start"]=verified["start"]
+                                newkey=(sc,fixture_key(g))
+                                matched_names[newkey]=verified["names"]
+                                events[newkey]=event
                     else:
                         context={**g,"names":matched_names.get(key,g["names"])}
                         if action=="injuries":extra=injury_check(data,sport,context,now)
@@ -484,6 +499,7 @@ def enrich(feed,result,events,clock=time.time):
                 g["capturedAt"]=int(now)
                 matched+=1
             print("Market context",sc,action,matched,"of",len(games))
+            if diagnostics:print("Rejected price checks",sc,diagnostics)
 
 
 def fixture_key(g):

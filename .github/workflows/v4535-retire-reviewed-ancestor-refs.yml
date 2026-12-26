@@ -60,6 +60,12 @@ jobs:
             git grep -n -F -e "$branch" refs/remotes/origin/main -- '.github/**' 'scripts/**' 'worker/**' 'workers/**' 'cloudflare/**' 'backend/**' 'monitor/**' '*.toml' '*.js' '*.html' ':!.github/workflows/v4535-retire-reviewed-ancestor-refs.yml' > "$RUNNER_TEMP/branch-references.txt"
             grep_status=$?
             set -e
+            # An assertion that an obsolete .js file stays absent is not a branch consumer.
+            if [ "$grep_status" = 0 ] && [ "$branch" = v96-nfl-integrated ]; then
+              if [ "$(wc -l < "$RUNNER_TEMP/branch-references.txt")" -eq 1 ] &&
+                 grep -Eq '^refs/remotes/origin/main:.github/workflows/unified-competition-v4535.yml:[0-9]+: +for file in ' "$RUNNER_TEMP/branch-references.txt" &&
+                 ! sed "s/ $branch[.]js / /g" "$RUNNER_TEMP/branch-references.txt" | grep -Fq "$branch"; then grep_status=1; fi
+            fi
             if [ "$grep_status" = 0 ]; then record runtime_reference; cat "$RUNNER_TEMP/branch-references.txt"; continue; fi
             if [ "$grep_status" != 1 ]; then record reference_check_failed; continue; fi
             # Lease prevents deletion of a branch whose head changed after verification.

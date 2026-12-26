@@ -88,4 +88,54 @@ class ArchiveTests(unittest.TestCase):
   m2,r2=snapshot({"events":[dict(e,sourceUrl="https://example.org/other"),dict(e,scheduledStart="2026-11-21T02:00:00Z")]},m,now)
   self.assertEqual(len(r2),2)
   self.assertEqual(len(m2["entries"]),3)
+
+
+class PackingTests(unittest.TestCase):
+ def setUp(self):
+  import tempfile, json, datetime as dt
+  from pathlib import Path
+  self.tmp=tempfile.TemporaryDirectory()
+  self.addCleanup(self.tmp.cleanup)
+  self.folder=Path(self.tmp.name)
+  self.index=self.folder/"manifest.json"
+  self.archive=self.folder/"snapshots"
+  self.archive.mkdir()
+  self.manifest,records=snapshot(E,now=dt.datetime(2026,11,20,23,tzinfo=dt.timezone.utc))
+  self.index.write_text(json.dumps(self.manifest))
+  self.key,self.payload=records[0]
+  self.file=self.archive/(self.key+".json")
+  self.file.write_text(json.dumps(self.payload,indent=2)+"\n")
+
+ def test_round_trip_and_append(self):
+  import json, zipfile, stage5_archive as a
+  raw=self.file.read_bytes()
+  self.assertEqual(a.compact(self.archive,self.index)["packed"],0)
+  self.assertEqual(a.compact(self.archive,self.index,1)["verifiedMembers"],1)
+  self.assertFalse(self.file.exists())
+  with zipfile.ZipFile(self.archive/a.PACK_NAME) as z:
+   self.assertEqual(z.read("snapshots/"+self.file.name),raw)
+  self.assertEqual(a.read_snapshot(self.key,self.archive),self.payload)
+  payload=dict(self.payload,gameKey="nba:second")
+  key=a.payload_digest(payload)
+  (self.archive/(key+".json")).write_text(json.dumps(payload))
+  self.assertEqual(a.compact(self.archive,self.index,1)["verifiedMembers"],2)
+  self.assertEqual(a.read_snapshot(key,self.archive),payload)
+  self.assertEqual(a.read_snapshot(self.key,self.archive),self.payload)
+  self.assertEqual(a.compact(self.archive,self.index,1)["packed"],0)
+  with self.assertRaises(ValueError):a.read_snapshot("../foo",self.archive)
+
+ def test_corrupt_payload_preserves_source(self):
+  import stage5_archive as a
+  self.file.write_text("{}")
+  with self.assertRaises(ValueError):a.compact(self.archive,self.index,1)
+  self.assertTrue(self.file.is_file())
+  self.assertFalse((self.archive/a.PACK_NAME).exists())
+
+ def test_missing_manifest_member_preserves_source(self):
+  import json,stage5_archive as a
+  self.manifest["entries"].append(dict(digest="b"*64,path="snapshots/"+"b"*64+".json"))
+  self.index.write_text(json.dumps(self.manifest))
+  with self.assertRaises(ValueError):a.compact(self.archive,self.index,1)
+  self.assertTrue(self.file.is_file())
+
 if __name__=="__main__":unittest.main()

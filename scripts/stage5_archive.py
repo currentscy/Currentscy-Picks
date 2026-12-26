@@ -8,6 +8,10 @@ import datetime as dt
 import hashlib
 import json
 import os
+import re
+import tempfile
+import zipfile
+from functools import lru_cache
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -32,15 +36,103 @@ def state_digest_for(payload):
     state["teams"]=sorted(state["teams"],key=lambda t:(str(t.get("homeAway")),str(t.get("sourceTeamId"))))
     return payload_digest(state)
 
+PACK_NAME = "verified-snapshots.zip"
+
+
+@lru_cache(maxsize=1)
+def _pack(path, modified, size):
+    # Reuse the central directory when a collection checks older team states.
+    return zipfile.ZipFile(path, "r")
+
+
+def read_snapshot(digest, archive=None):
+    """Resolve a logical manifest path in the loose batch or the verified ZIP."""
+    archive = ARCHIVE if archive is None else archive
+    if not isinstance(digest, str) or not re.fullmatch("[a-f0-9]{64}", digest):
+        raise ValueError("Invalid snapshot ID")
+    name = digest + ".json"
+    loose = archive / name
+    if loose.is_file():
+        raw = loose.read_bytes()
+    else:
+        path = archive / PACK_NAME
+        info = path.stat()
+        raw = _pack(path, info.st_mtime_ns, info.st_size).read("snapshots/" + name)
+    data = json.loads(raw)
+    if payload_digest(data) != digest:
+        raise ValueError("Snapshot digest mismatch")
+    return data
+
+
 def load_legacy_payload(entry):
-    digest=entry.get("digest")
-    if not isinstance(digest,str) or len(digest)!=64 or any(c not in "0123456789abcdef" for c in digest):
-        return None
     try:
-        payload=json.loads((ARCHIVE/(digest+".json")).read_text())
-        return payload if payload_digest(payload)==digest else None
-    except (OSError,ValueError,TypeError):
+        return read_snapshot(entry.get("digest"))
+    except (OSError, ValueError, TypeError, KeyError, zipfile.BadZipFile):
         return None
+
+
+def compact(archive=ARCHIVE, index=INDEX, minimum=500):
+    """Only run on a clean checkout. Commit the entire verified change atomically."""
+    loose = sorted(archive.glob("*.json"))
+    if len(loose) < minimum:
+        return {"packed": 0, "loose": len(loose)}
+    dest = archive / PACK_NAME
+    if archive.is_symlink() or dest.is_symlink() or any(p.is_symlink() for p in loose):
+        raise ValueError("Unexpected snapshot link")
+    entries = json.loads(index.read_text())["entries"]
+    indexed = {e["path"] for e in entries}
+    if not indexed or any(e["path"] != "snapshots/"+e["digest"]+".json" for e in entries):
+        raise ValueError("Invalid manifest paths")
+    checks = {}
+    size = 0
+    def accept(out, name, data):
+        nonlocal size
+        if not re.fullmatch(r"snapshots/[a-f0-9]{64}\.json", name):
+            raise ValueError("Unexpected snapshot path")
+        if payload_digest(json.loads(data)) != Path(name).stem:
+            raise ValueError("Snapshot payload mismatch: "+name)
+        signature = hashlib.sha256(data).digest()
+        if name in checks:
+            if checks[name] != signature:
+                raise ValueError("Conflicting snapshot bytes")
+            return
+        checks[name] = signature
+        size += len(data)
+        # Stable metadata and order avoid rewriting the previous payloads on append.
+        out.writestr(zipfile.ZipInfo(name), data, compress_type=zipfile.ZIP_DEFLATED)
+    with tempfile.TemporaryDirectory(dir=archive) as tmp:
+        target = Path(tmp)/PACK_NAME
+        with zipfile.ZipFile(target, "x") as out:
+            if dest.exists():
+                with zipfile.ZipFile(dest) as old:
+                    for member in old.infolist():
+                        if member.filename in checks:
+                            raise ValueError("Duplicate archived member")
+                        accept(out, member.filename, old.read(member))
+            for p in loose:
+                accept(out, "snapshots/"+p.name, p.read_bytes())
+        if not indexed.issubset(checks):
+            raise ValueError("Missing manifest evidence")
+        if target.stat().st_size >= 90_000_000:
+            raise ValueError("Split the pack before approaching the Git file limit")
+        with zipfile.ZipFile(target) as check:
+            if check.namelist() != list(checks):
+                raise ValueError("Archive inventory mismatch")
+            for name, signature in checks.items():
+                if hashlib.sha256(check.read(name)).digest() != signature:
+                    raise ValueError("Archive read-back failed")
+        _pack.cache_clear()
+        os.replace(target, dest)
+    for p in loose:
+        if hashlib.sha256(p.read_bytes()).digest() != checks["snapshots/"+p.name]:
+            raise ValueError("Source changed while packing")
+        p.unlink()
+    for e in entries:
+        if not isinstance(read_snapshot(e["digest"],archive),dict):
+            raise ValueError("Reader verification failed")
+    return {"packed": len(loose), "verifiedMembers": len(checks),
+            "manifestEntries": len(entries), "originalBytes": size, "archiveBytes": dest.stat().st_size}
+
 
 def snapshot(stage1,existing=None,now=None,legacy_loader=None):
     now=now or dt.datetime.now(UTC)
