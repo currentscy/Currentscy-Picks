@@ -78,7 +78,7 @@ function nextEdition(sport,scheduled,now,previous=[]){
  if(previous.some(b=>b.id===id||ts(b.firstStart)<=now||b.policy===POLICY&&b.phase==='pregame'))return null;
  return {day,today,firstStart,phase,id};
 }
-function capture(sport,scheduled,verified,now,previous=[],validation=null){
+function capture(sport,scheduled,verified,now,previous=[],validation=null,{phase4=false,adaptiveReport=null}={}){
  const edition=nextEdition(sport,scheduled,now,previous);
  if(!edition)return null;
  const {day,today,firstStart,phase,id}=edition;
@@ -97,11 +97,11 @@ function capture(sport,scheduled,verified,now,previous=[],validation=null){
  if(!games.length||previous.some(b=>b.games.some(g=>!games.some(x=>x.gameId===g.gameId))))return null;
  const picks=select(pool,'individual');
  // Prefer contextual opportunities, then fall back to a conservative single.
- const context=pool.filter(p=>finite(p.dynamic)),sharp=D.sharp(context.length?context:pool,{kind:'league',now,max:context.length?3:1});
- const legs=sharp.legs.map(p=>pool.find(x=>x.key===p.key));
+ const context=pool.filter(p=>finite(p.dynamic)),opts={kind:'league',now,max:context.length?3:1},sharp=phase4?D.sharpV2(context.length?context:pool,{...opts,forecastFor:p=>I.fromCandidate(sport,raw.get(p.key),now,validation,true,adaptiveReport),historyFor:p=>raw.get(p.key)?.matchupInputs?.datedValues,validation:adaptiveReport?.joint}):D.sharp(context.length?context:pool,opts);
+ const legs=sharp.legs.map(p=>({...pool.find(x=>x.key===p.key),...(phase4?{intelligence:p.intelligence}: {})}));
 
  if(!picks.length&&!previous.length)return null;
- const enrich=p=>{const x=raw.get(p.key);return x?{...p,intelligence:I.fromCandidate(sport,x,now,validation,true)}:p};
+ const enrich=p=>{const x=raw.get(p.key);return x&&!Object.hasOwn(p,'intelligence')?{...p,intelligence:I.fromCandidate(sport,x,now,validation,true,adaptiveReport)}:p};
  return {policy:POLICY,id,sport,day,phase,capturedAt:new Date(now).toISOString(),firstStart:new Date(firstStart).toISOString(),
   scheduled:today.length,games,screened:pool.length,picks:picks.map(enrich),legs:legs.map(enrich),sharpContextual:context.length>0,sharpSelection:D.summary(sharp)};
 }
