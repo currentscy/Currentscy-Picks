@@ -1,7 +1,7 @@
 'use strict';
 // Context boards have their own pregame record. They never replace the original
 // weekly/daily rankings or contribute extra observations to matchup learning.
-const D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),{ptDay}=require('../basketball-picks.js');
+const I=require('../ai-core/player-intelligence-v647.js'),D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),{ptDay}=require('../basketball-picks.js');
 const POLICY='league-matchups-v3',ts=Date.parse,finite=Number.isFinite;
 const clamp=x=>Math.max(-1,Math.min(1,x));
 // These are statistical milestones, never fetched lines. The NFL selector
@@ -78,11 +78,11 @@ function nextEdition(sport,scheduled,now,previous=[]){
  if(previous.some(b=>b.id===id||ts(b.firstStart)<=now||b.policy===POLICY&&b.phase==='pregame'))return null;
  return {day,today,firstStart,phase,id};
 }
-function capture(sport,scheduled,verified,now,previous=[]){
+function capture(sport,scheduled,verified,now,previous=[],validation=null){
  const edition=nextEdition(sport,scheduled,now,previous);
  if(!edition)return null;
  const {day,today,firstStart,phase,id}=edition;
- const games=[],pool=[];
+ const games=[],pool=[],raw=new Map();
  for(const g of today.sort((a,b)=>ts(a.date)-ts(b.date)||String(a.id).localeCompare(String(b.id)))){
   const item=verified.get(String(g.id)),b=item?.board;
   if(!b||b.sport!==sport||!b.sportsOnly||!b.personnelVerified||b.gameId!==String(g.id)||
@@ -90,7 +90,7 @@ function capture(sport,scheduled,verified,now,previous=[]){
   games.push({gameId:b.gameId,kickoff:b.kickoff,awayId:b.awayId,homeId:b.homeId,checkedAt:b.capturedAt});
   for(const p of item.pool){
    if(p.gameId!==b.gameId||ts(p.date)!==ts(b.kickoff)||![b.awayId,b.homeId].includes(p.teamId))continue;
-   const row=project(p);if(row)pool.push(row);
+   const row=project(p);if(row){pool.push(row);raw.set(row.key,p)}
   }
  }
  // A transient outage must not replace a complete opening board near kickoff.
@@ -101,8 +101,9 @@ function capture(sport,scheduled,verified,now,previous=[]){
  const legs=sharp.legs.map(p=>pool.find(x=>x.key===p.key));
 
  if(!picks.length&&!previous.length)return null;
+ const enrich=p=>{const x=raw.get(p.key);return x?{...p,intelligence:I.fromCandidate(sport,x,now,validation,true)}:p};
  return {policy:POLICY,id,sport,day,phase,capturedAt:new Date(now).toISOString(),firstStart:new Date(firstStart).toISOString(),
-  scheduled:today.length,games,screened:pool.length,picks,legs,sharpContextual:context.length>0,sharpSelection:D.summary(sharp)};
+  scheduled:today.length,games,screened:pool.length,picks:picks.map(enrich),legs:legs.map(enrich),sharpContextual:context.length>0,sharpSelection:D.summary(sharp)};
 }
 function settlementBoards(b){
  const all=[...new Map([...b.picks,...b.legs].map(p=>[p.key,p])).values()];
