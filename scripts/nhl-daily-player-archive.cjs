@@ -3,7 +3,7 @@
  * participated player statistics, not estimated zeros or inferred market fills. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),H=require('../historical-player-research.js'),V=require('../v4814-settlement.js'),A=require('./pick-audit.cjs');
-const DP=require('../dynamic-parlay.js');
+const DP=require('../dynamic-parlay.js');require('../ai-core/player-intelligence-v647.js');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/',root=path.join(__dirname,'../research-ledger/daily-player-picks/nhl'),ts=Date.parse,day=A.dateKey;
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const rank=new Function(html.slice(html.indexOf('function nhlRankTargets('),html.indexOf('function loadNHLBoard('))+'\nreturn {nhlRankTargets,nhlSortTargets};')();

@@ -3,6 +3,13 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'ai-core/player-intelligence-v647.js'
+      - 'scripts/player-intelligence-*.cjs'
+      - 'scripts/matchup-board.cjs'
+      - 'scripts/matchup-grade-reconcile.cjs'
+      - 'nfl-player-picks.js'
+      - 'basketball-picks.js'
+      - 'historical-player-research.js'
       - 'dynamic-parlay.js'
       - 'matchup-parlays.js'
       - 'matchup-board.js'
@@ -28,4 +35,4 @@ jobs:
           node-version: '22'
       - name: Verify selection, historical settlement, market isolation and league snapshots
         run: |
-          node --test scripts/sharp-money.test.cjs scripts/dynamic-parlay.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/market-access.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/matchup-board.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/phase5-production-audit.test.cjs
+          node --test scripts/player-intelligence-v647.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs scripts/sharp-money.test.cjs scripts/dynamic-parlay.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/market-access.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/matchup-board.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/phase5-production-audit.test.cjs

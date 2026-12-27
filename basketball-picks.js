@@ -5,6 +5,7 @@
  */
 (function(root){
 'use strict';
+const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./ai-core/player-intelligence-v647.js'):null);
 const SERIES={pts:'KXNBAPTS',reb:'KXNBAREB',ast:'KXNBAAST',threes:'KXNBA3PT',pra:'KXNBAPRA'};
 const LABELS={pts:'points',reb:'rebounds',ast:'assists',threes:'threes',pra:'pts + reb + ast'};
 const LINES={
@@ -206,9 +207,10 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
         mean:avg,sample:values.length,hit:successes,rate:successes/values.length,
         recentHit,recentSample:last5.length,lowerBound:strong,
         h2hGames:matches.length,h2hHits:h2h,minutes:minutesMean,
-        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
+        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),date:r.date,value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
         matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
        candidate.market=null;
+       if(!matchupOnly&&I){const x=I.analyze({sport,metric,line,direction,gameId:fixture.id,kickoff:fixture.date,now,rows:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'&&['pts','reb','ast'].every(k=>Number.isFinite(g[k]))?g.pts+g.reb+g.ast:g[metric]})),availabilityVerified:injuryChecked[fixture.id]===true&&!flagged});if(x)candidate.intelligence=x;}
        pool.push(candidate);
       }
      }

@@ -107,6 +107,7 @@ def merge_matchup_grades(remote, local):
   if at is None:continue
   merged={**old,'legs':legs(old.get('legs'),row.get('legs'))}
   if isinstance(row.get('higherThresholds'),list):merged['higherThresholds']=legs(old.get('higherThresholds'),row['higherThresholds'])
+  if isinstance(row.get('playerIntelligenceResearch'),list):merged['playerIntelligenceResearch']=legs(old.get('playerIntelligenceResearch'),row['playerIntelligenceResearch'])
   s=old.get('selectionShadow') or {};n=row.get('selectionShadow') or {}
   if n.get('policy')=='stress-quality-1.05-v1' and (not s or s.get('policy')==n['policy']):
    merged['selectionShadow']={'policy':n['policy'],'legs':legs(s.get('legs'),n.get('legs')),'baselineLegs':legs(s.get('baselineLegs'),n.get('baselineLegs'))}
