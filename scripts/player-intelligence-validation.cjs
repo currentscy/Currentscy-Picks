@@ -6,7 +6,7 @@ const ts=Date.parse,finite=Number.isFinite,routes={nfl:'football/nfl',nba:'baske
 function verifiedForecast(b,p,x){
  return !!(x?.version===I.VERSION&&x.sport===b.sport&&x.gameId===b.gameId&&x.kickoff===new Date(ts(b.kickoff)).toISOString()&&ts(x.capturedAt)===ts(b.capturedAt)&&
  x.metric===p.metric&&x.line===p.line&&x.direction===p.direction&&x.mode==='threshold'&&x.availabilityVerified===true&&
- ['bounded-context-replay','recency-only'].includes(x.method)&&Number.isInteger(x.sample)&&x.sample>=8&&
+ ['bounded-context-replay','bounded-context-replay-adaptive-v1','recency-only'].includes(x.method)&&Number.isInteger(x.sample)&&x.sample>=8&&
  [x.baselineProbability,x.enhancedProbability].every(v=>finite(v)&&v>0&&v<1)&&Math.abs(x.estimatedEdge-(x.enhancedProbability-x.baselineProbability))<1e-9);
 }
 function unique(rows){const m=new Map(),bad=new Set();for(const r of rows||[]){if(!r?.id)continue;if(m.has(r.id)&&JSON.stringify(m.get(r.id))!==JSON.stringify(r))bad.add(r.id);else m.set(r.id,r)}for(const k of bad)m.delete(k);return m}
