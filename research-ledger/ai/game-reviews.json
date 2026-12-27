@@ -1,18 +1,19 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-27T08:43:44.617Z",
+  "generatedAt": "2026-12-27T08:45:46.211Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 3,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 4
+    "Gemini": 3,
+    "Groq": 1
   },
   "providerCooldowns": {},
   "eligibleGames": 20,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -994,6 +995,237 @@
           "shadow": null,
           "productionChanged": false
         }
+      }
+    },
+    {
+      "gameKey": "nhl:401893007",
+      "gameId": "401893007",
+      "kickoff": "2026-12-27T22:00:00.000Z",
+      "sport": "nhl",
+      "hash": "c8ef389d394d65820c33",
+      "reviewedAt": "2026-12-27T08:45:27.299Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "St. Louis Blues",
+        "what": "The numerical baseline projects an even score of 3 to 3, with defensive metrics also pegged at 3 for both teams.",
+        "where": "New York Rangers average 2.375 goals scored and 3.5 goals allowed per game, while St. Louis Blues average 3.375 goals scored and 3.875 goals allowed per game.",
+        "when": "Date is 2026-12-27T22:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "St. Louis holds a higher goals-scored average of 3.375 compared to New York's 2.375, although both teams show vulnerability defensively by allowing 3.5 and 3.875 goals per game respectively.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893007",
+        "gameKey": "nhl:401893007",
+        "kickoff": "2026-12-27T22:00:00.000Z",
+        "away": {
+          "id": "13",
+          "name": "New York Rangers"
+        },
+        "home": {
+          "id": "19",
+          "name": "St. Louis Blues"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-23T00:00Z",
+          "homeLatest": "2026-12-23T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.375,
+          "homeScored": 3.375,
+          "awayAllowed": 3.5,
+          "homeAllowed": 3.875
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-24T06:40:31.874022+00:00",
+          "homeWinBaseline": 0.5974161211908987,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261227&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261227&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910196",
+      "gameId": "401910196",
+      "kickoff": "2026-12-27T23:00:00.000Z",
+      "sport": "nba",
+      "hash": "3c7b0b43040127b0c599",
+      "reviewedAt": "2026-12-27T08:45:40.500Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Cleveland Cavaliers",
+        "what": "Baseline home win probability 0.603; both teams have defensive scores of 112, indicating similar defensive strength.",
+        "where": "Away attack 107.625 vs home allowed 116.125; Home attack 112.25 vs away allowed 112.375.",
+        "when": "Kickoff 2026-12-27; away team rested 1 day, home 3 days; quarter/half possession timing unavailable.",
+        "why": "Away scored 107.625 against home defense that allows 116.125; home scored 112.25 against away defense that allows 112.375.",
+        "risks": "Limited sample size (8 games each), single-source data, unverified injuries/lineups, no advanced metrics.",
+        "missing": "Unverified injuries, lineups, opponent defender details, independent source confirmation."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910196",
+        "gameKey": "nba:401910196",
+        "kickoff": "2026-12-27T23:00:00.000Z",
+        "away": {
+          "id": "27",
+          "name": "Washington Wizards"
+        },
+        "home": {
+          "id": "5",
+          "name": "Cleveland Cavaliers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-26T18:00Z",
+          "homeLatest": "2026-12-24T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 107.625,
+          "homeScored": 112.25,
+          "awayAllowed": 112.375,
+          "homeAllowed": 116.125
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 112,
+          "defensive": {
+            "away": 112,
+            "home": 112
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-25T08:53:55.328Z",
+          "homeWinBaseline": 0.6033839100985715,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910197",
+      "gameId": "401910197",
+      "kickoff": "2026-12-27T23:00:00.000Z",
+      "sport": "nba",
+      "hash": "c0b1e5ef94b0df853ff9",
+      "reviewedAt": "2026-12-27T08:45:46.211Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Charlotte Hornets conditional advantage according to numerical model",
+        "what": "The numerical baseline projects an away score of 114 and home score of 107, while defensive projections show away at 114 and home at 104.",
+        "where": "Charlotte averages 111.375 points scored and 102.5 points allowed per game, facing a Miami defense that allows 117.5 points per game. Miami averages 111.75 points scored and allows 117.5 points per game, facing a Charlotte defense that allows 102.5 points per ",
+        "when": "Kickoff is scheduled for 2026-12-27T23:00:00.000Z; quarter and half possession timing are unavailable.",
+        "why": "The projection favors Charlotte based on their strong defensive performance allowing only 102.5 points per game compared to Miami allowing 117.5 points per game.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910197",
+        "gameKey": "nba:401910197",
+        "kickoff": "2026-12-27T23:00:00.000Z",
+        "away": {
+          "id": "30",
+          "name": "Charlotte Hornets"
+        },
+        "home": {
+          "id": "14",
+          "name": "Miami Heat"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-26T20:30Z",
+          "homeLatest": "2026-12-25T19:30Z"
+        },
+        "matchup": {
+          "awayScored": 111.375,
+          "homeScored": 111.75,
+          "awayAllowed": 102.5,
+          "homeAllowed": 117.5
+        },
+        "projection": {
+          "awayScore": 114,
+          "homeScore": 107,
+          "defensive": {
+            "away": 114,
+            "home": 104
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-25T08:53:55.328Z",
+          "homeWinBaseline": 0.6902404815695246,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
       }
     },
     {
@@ -8756,227 +8988,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892975",
-      "gameId": "401892975",
-      "kickoff": "2026-12-21T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "41587f15ba1eeacebadb",
-      "reviewedAt": "2026-12-20T22:28:23.547Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "New York Islanders",
-        "what": "The numerical baseline projects an even 3 to 3 score, with both defenses set at a defensive factor of 3.",
-        "where": "New York Rangers average 2.25 goals scored per game against New York Islanders allowing 2.75 goals per game, while New York Islanders average 2.375 goals scored per game against New York Rangers allowing 4.375 goals per game.",
-        "when": "Game date is 2026-12-21T00:00:00.000Z; quarter or half and possession timing are unavailable.",
-        "why": "The projections and scoring history reflect New York Islanders scoring 2.375 goals per game and allowing 2.75 against New York Rangers allowing 4.375 goals per game.",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892975",
-        "gameKey": "nhl:401892975",
-        "kickoff": "2026-12-21T00:00:00.000Z",
-        "away": {
-          "id": "13",
-          "name": "New York Rangers"
-        },
-        "home": {
-          "id": "12",
-          "name": "New York Islanders"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-19T00:00Z",
-          "homeLatest": "2026-12-19T03:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.25,
-          "homeScored": 2.375,
-          "awayAllowed": 4.375,
-          "homeAllowed": 2.75
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-17T01:36:15.643125+00:00",
-          "homeWinBaseline": 0.47634007794855693,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261220&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "ncaa-basketball:401913533",
-      "gameId": "401913533",
-      "kickoff": "2026-12-21T00:30:00.000Z",
-      "sport": "ncaa-basketball",
-      "hash": "6710620ceb040749b64e",
-      "reviewedAt": "2026-12-20T17:16:59.253Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Illinois Fighting Illini",
-        "what": "The numerical baseline projects an away score of 98 and a home score of 69, while the defensive projection lists 91 for away and 69 for home.",
-        "where": "Illinois averages 109.0 points per game against Missouri's defense allowing 86.5 points per game, whereas Missouri averages 64.25 points per game against Illinois's defense allowing 73.4 points per game.",
-        "when": "Scheduled for kickoff on 2026-12-21T00:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Illinois shows higher observed scoring history at 109.0 points per game compared to Missouri allowing 86.5 points per game, while Missouri scores 64.25 points per game against an Illinois defense allowing 73.4 points per game.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "ncaa-basketball",
-        "gameId": "401913533",
-        "gameKey": "ncaa-basketball:401913533",
-        "kickoff": "2026-12-21T00:30:00.000Z",
-        "away": {
-          "id": "356",
-          "name": "Illinois Fighting Illini"
-        },
-        "home": {
-          "id": "142",
-          "name": "Missouri Tigers"
-        },
-        "sample": {
-          "away": 5,
-          "home": 4,
-          "awayLatest": "2026-12-12T19:00Z",
-          "homeLatest": "2026-12-18T22:30Z"
-        },
-        "matchup": {
-          "awayScored": 109,
-          "homeScored": 64.25,
-          "awayAllowed": 73.4,
-          "homeAllowed": 86.5
-        },
-        "projection": {
-          "awayScore": 98,
-          "homeScore": 69,
-          "defensive": {
-            "away": 91,
-            "home": 69
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261220&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-germany:401884693",
-      "gameId": "401884693",
-      "kickoff": "2026-12-20T18:30:00.000Z",
-      "sport": "soccer-germany",
-      "hash": "bbcdce54a605e6c3200d",
-      "reviewedAt": "2026-12-20T13:25:17.565Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Borussia Mönchengladbach or Schalke 04 conditional advantage",
-        "what": "The numerical baseline projects 2 goals each, with defensive metrics showing away at 2 and home at 2.",
-        "where": "Away attack averages 1.4 goals scored and 2.2 allowed against Schalke 04 defense conceding 2 goals per game; Home attack averages 0.8 goals scored and 2 allowed against Borussia Mönchengladbach defense conceding 2.2 goals per game.",
-        "when": "Kickoff is scheduled for 2026-12-20T18:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Borussia Mönchengladbach's observed scoring history of 1.4 goals per game and allowed of 2.2 matches against Schalke 04's 0.8 goals scored and 2 allowed.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-germany",
-        "gameId": "401884693",
-        "gameKey": "soccer-germany:401884693",
-        "kickoff": "2026-12-20T18:30:00.000Z",
-        "away": {
-          "id": "268",
-          "name": "Borussia Mönchengladbach"
-        },
-        "home": {
-          "id": "133",
-          "name": "Schalke 04"
-        },
-        "sample": {
-          "away": 5,
-          "home": 5,
-          "awayLatest": "2026-12-12T17:30Z",
-          "homeLatest": "2026-12-11T19:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.4,
-          "homeScored": 0.8,
-          "awayAllowed": 2.2,
-          "homeAllowed": 2
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 2,
-          "defensive": {
-            "away": 2,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ger.1/scoreboard?dates=20261220&limit=300",
           "observationsVerified": 0
         },
         "limitations": [

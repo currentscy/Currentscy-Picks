@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 15,
+      "pairs": 14,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-27T08:44:07.970Z",
+  "generatedAt": "2026-12-27T08:46:09.143Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 507,
-    "pairedWithPregameAI": 54,
+    "pairedWithPregameAI": 53,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5621
     },
     "pairedBaseline": {
-      "n": 54,
-      "brier": 0.241144,
-      "logLoss": 0.673862,
-      "accuracy": 0.5
+      "n": 53,
+      "brier": 0.240519,
+      "logLoss": 0.672584,
+      "accuracy": 0.5094
     },
     "pairedCandidate": {
-      "n": 54,
-      "brier": 0.239486,
-      "logLoss": 0.670112,
-      "accuracy": 0.4815
+      "n": 53,
+      "brier": 0.238831,
+      "logLoss": 0.668763,
+      "accuracy": 0.4906
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.687278,
         "accuracy": 0.5336
       },
-      "pairedN": 23,
+      "pairedN": 22,
       "pairedBaseline": {
-        "n": 23,
-        "brier": 0.253332,
-        "logLoss": 0.699796,
-        "accuracy": 0.4348
+        "n": 22,
+        "brier": 0.252383,
+        "logLoss": 0.697894,
+        "accuracy": 0.4545
       },
       "pairedCandidate": {
-        "n": 23,
-        "brier": 0.255067,
-        "logLoss": 0.703358,
-        "accuracy": 0.4348
+        "n": 22,
+        "brier": 0.254197,
+        "logLoss": 0.701618,
+        "accuracy": 0.4545
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 2,
     "noOutcome": 55,
-    "noReview": 451
+    "noReview": 452
   },
   "liveModelActivated": false,
   "productionEligible": false,
