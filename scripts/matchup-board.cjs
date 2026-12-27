@@ -206,10 +206,10 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
   candidates=candidates.filter(p=>!ps.flatMap(x=>x.rows).some(x=>x.teamId===String(p.teamId)&&((x.id&&String(x.id)===String(p.playerId))||x.name.toLowerCase()===p.name.toLowerCase())&&(B.unavailable(x.status)||B.questionable(x.status)||/limited|did not practice/i.test(x.status))));
  }
  candidates=candidates.map(p=>({...p,workloadExpectation:W.expected(p,teams.get(String(p.teamId))),lineupStatus:p.lineupStatus||(F.lineup(sum,p.teamId).includes(String(p.playerId))?'reported starter':'starter not confirmed')}));
- if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,fixture,candidates,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true,factorResearch:sport==='nfl'});if(!stage||!personnelVerified||!ranked.legs.length)return null;const meta={modelVersion:'matchup-conservative-research-v2',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})};const b=archive(sport,g,ranked,at,meta);if(b&&sport==='nfl'&&ranked.factorCandidates?.length)b.factorResearchBoard=archiveFactorResearch(g,ranked.factorCandidates,at,meta);return b;}
+ if(researchOnly){const at=Date.now(),stage=V.researchStage(g.date,at),ranked=P.rank({sport,gameId:g.id,fixture,candidates,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true,factorResearch:sport==='nfl'});if(!stage||!personnelVerified||!ranked.legs.length)return null;const meta={modelVersion:'matchup-sharp-money-research-v1',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})};const b=archive(sport,g,ranked,at,meta);if(b&&sport==='nfl'&&ranked.factorCandidates?.length)b.factorResearchBoard=archiveFactorResearch(g,ranked.factorCandidates,at,meta);return b;}
  // v5.1 uses the same quality and dependence checks without requiring prices.
  if(!personnelVerified)return null;
- const options={sport,gameId:g.id,fixture,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true};
+ const options={sport,gameId:g.id,fixture,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true};
  if(onLeaguePool){
   onLeaguePool(P.rank({...options,candidates,leaguePoolOnly:true}).leaguePool);
   if(sport==='nfl')candidates=candidates.filter(p=>!p.leagueOnly);
@@ -218,7 +218,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  const ranked=rank(null),shadow=rank('stress-quality-1.05-v1');
  if(ranked.legs.length&&ranked.legs.length===shadow.legs.length)ranked.shadow=shadow;
  const quoteAudit={status:'disabled',checked:0,rejected:0,combinedPriceVerified:false};
- return archive(sport,g,ranked,Date.now(),{modelVersion:'matchup-v5.2.1-sports-conservative-v2',sportsOnly:true,selectionValidation:'independent-selection-v1',personnelVerified,quotesAvailable:false,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt});
+ return archive(sport,g,ranked,Date.now(),{modelVersion:'matchup-sharp-money-v1',sportsOnly:true,selectionValidation:'independent-selection-v1',personnelVerified,quotesAvailable:false,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt});
 }
 // A missing row alone cannot establish zero. For receptions only, require a
 // positive return, complete team passing totals and every catch accounted for.
@@ -432,3 +432,4 @@ async function main(){
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
 module.exports={redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+

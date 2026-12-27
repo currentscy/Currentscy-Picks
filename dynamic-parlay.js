@@ -162,8 +162,109 @@ function conservative(pool,{max=10,compatible=()=>true,now=Date.now()}={}){
  const legs=best.length>=2?best.sort((a,b)=>q(b)-q(a)||key(a).localeCompare(key(b))):[];
  return {policy:CONSERVATIVE_VERSION,evidenceMode:'sports-v5.1',selectionRule:'qualified-depth-first',targetLegs:10,preferredMinimum:5,viableSizes:Array.from({length:Math.max(0,legs.length-1)},(_,i)=>i+2),kind:'matchup',status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier:legs.length?CONSERVATIVE.label:null,thresholds:legs.length?{historical:CONSERVATIVE.historical,recent:CONSERVATIVE.recent,stress:CONSERVATIVE.stress,rankTolerance:0}:null,qualifiedCandidates:rows.length,keys:legs.map(key),legs,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
 }
+// V5.2 Sharp Money: production research cards prioritize individual evidence,
+// not card length. Historical policies above remain readable for frozen grades.
+// A statistical score is not a calibrated probability or betting value.
+const SHARP_VERSION='sharp-money-v1';
+const SHARP={historical:.70,recent:.8,stress:.8,rankTolerance:0};
+function sharpEligible(p,kind){
+ return qualifies(p,SHARP,kind)&&rank(p)>=.68&&rank(p)<=1;
+}
+function strongSharp(p,kind,n){
+ const e=evidence(p,kind);
+ // Extra legs require exceptional consistency, not a universal 85% cutoff.
+ return sharpEligible(p,kind)&&e.sample>=(n===3?20:10)&&e.historical>=.95&&e.recent===1&&rank(p)>=.8&&(kind!=='matchup'||e.stress>=.9);
+}
+function cleanSharp(p){
+ // Strip quote/rank preferences. Callers supply independent sports scores.
+ const {quote,market,gap,priceGap,marketRank,marketRankScore,marketProbability,...rest}=p;
+ return {...rest,quote:null,market:null,gap:null};
+}
+function sharpScore(p,kind){
+ const e=evidence(p,kind),history=(p.hit+1)/(p.sample+2);
+ const contextual=rate(p.context?.adjustedHits,p.context?.sample);
+ const lift=contextual===null?0:clampSharp(contextual-e.historical,-.1,.1);
+ return .50*rank(p)+.25*history+.15*e.recent+.10*(e.stress??history)+.15*lift;
+}
+function clampSharp(x,lo,hi){return Math.min(hi,Math.max(lo,x))}
+function sharpIdentity(p){
+ return !!(p?.gameId&&p.playerId&&p.teamId&&p.metric&&Number.isInteger(line(p))&&line(p)>0&&
+  ['over','under'].includes(direction(p))&&finite(rank(p))&&rank(p)>=0&&rank(p)<=1&&
+  rate(p.hit,p.sample)!==null&&p.sample>=7&&rate(p.recentHit,p.recentSample??Math.min(5,p.sample))!==null&&
+  !p.questionable&&!p.questionableThisWeek&&p.injuryVerified!==false);
+}
+function sharpWatch(p){
+ return p?{key:key(p),name:String(p.name||'Player '+p.playerId).slice(0,120),
+  label:String(p.label||line(p)+' '+p.metric+' '+direction(p)).slice(0,120),
+  status:'unqualified-watchlist',hit:p.hit,sample:p.sample}:null;
+}
+function jointVerified(j,n){
+ return Number.isInteger(j?.commonGames)&&j.commonGames>=(n===3?20:7)&&Number.isInteger(j.hits)&&
+  j.hits>=0&&j.hits<=j.commonGames&&j.rate===j.hits/j.commonGames&&j.rate>=.9;
+}
+function sharp(pool,{kind='league',max=3,now=Date.now(),compatible=()=>true,joint=()=>null}={}){
+ if(!['league','matchup'].includes(kind))throw Error('Invalid sharp card kind');
+ const unique=new Map(),ambiguous=new Set();
+ for(const input of Array.isArray(pool)?pool:[]){
+  if(!sharpIdentity(input)||finite(Date.parse(input.date))&&Date.parse(input.date)<=now)continue;
+  const p=cleanSharp(input),k=key(p),old=unique.get(k);
+  if(old&&(String(old.teamId)!==String(p.teamId)||rank(old)!==rank(p)||old.hit!==p.hit||old.sample!==p.sample||old.recentHit!==p.recentHit))ambiguous.add(k);
+  else if(!old)unique.set(k,p);
+ }
+ const candidates=[...unique].filter(([k])=>!ambiguous.has(k)).map(([,p])=>p);
+ const ordered=candidates.filter(p=>sharpEligible(p,kind)).sort((a,b)=>sharpScore(b,kind)-sharpScore(a,kind)||key(a).localeCompare(key(b)));
+ const limit=Math.min(3,Math.max(0,Math.floor(max)));
+ const best=limit?ordered[0]:null,legs=best?[best]:[],viableSizes=best?[1]:[];
+ let jointEvidence=null;
+ // Only expand the strongest single with equally exceptional, distinct players.
+ // Do not substitute a weak second leg for a stronger conservative single.
+ const distinct=(a,b)=>String(a.playerId)!==String(b.playerId)&&(kind==='league'?String(a.gameId)!==String(b.gameId):String(a.gameId)===String(b.gameId));
+ if(best){
+  for(let n=2;n<=limit;n++){
+   if(!strongSharp(best,kind,n))break;
+   const choices=ordered.filter(p=>p!==best&&strongSharp(p,kind,n)&&sharpScore(best,kind)-sharpScore(p,kind)<=.025).slice(0,40);
+   let found=null,observed=null;
+   const consider=rows=>{
+    if(!rows.every((a,i)=>rows.slice(i+1).every(b=>distinct(a,b)&&compatible(a,b,n))))return;
+    const j=kind==='matchup'?joint(rows):null;
+    if(kind==='matchup'&&!jointVerified(j,n))return;
+    found=rows;observed=j?{commonGames:j.commonGames,hits:j.hits,rate:j.rate}:null;
+   };
+   if(n===2){for(const a of choices){consider([best,a]);if(found)break;}}
+   else{for(let i=0;i<choices.length&&!found;i++)for(let j=i+1;j<choices.length&&!found;j++)consider([best,choices[i],choices[j]])}
+   if(!found)break;
+   legs.splice(0,legs.length,...found);viableSizes.push(n);jointEvidence=observed;
+  }
+ }
+ const tier=legs.length===1?'Conservative single':legs.length===2?'Sharp double':legs.length===3?'Sharp triple':null;
+ const watchlist=legs.length?null:sharpWatch(candidates.sort((a,b)=>rank(b)-rank(a)||key(a).localeCompare(key(b)))[0]);
+ return {policy:SHARP_VERSION,evidenceMode:'sports-v5.1',selectionRule:'sharp-quality-first',targetLegs:null,preferredMinimum:null,
+  viableSizes,kind,status:legs.length?'research-ready':'insufficient-qualified-legs',legCount:legs.length,tier,
+  thresholds:legs.length?{...SHARP,stress:kind==='matchup'?SHARP.stress:null}:null,qualifiedCandidates:ordered.length,
+  keys:legs.map(key),legs,watchlist,jointEvidence,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,
+  marketStatus:'combo-price-and-fees-unverified'};
+}
+function validSharp(board,legs){
+ if(!board||board.policy!==SHARP_VERSION||board.evidenceMode!=='sports-v5.1'||board.selectionRule!=='sharp-quality-first'||
+  board.targetLegs!==null||board.preferredMinimum!==null||!['matchup','league'].includes(board.kind)||!Array.isArray(legs)||
+  board.legCount!==legs.length||legs.length>3||!Array.isArray(board.keys)||board.keys.length!==legs.length||
+  new Set(board.keys).size!==legs.length||board.keys.some((k,i)=>k!==key(legs[i]))||
+  board.calibrated!==false||board.jointProbability!==null||board.combinedPrice!==null||board.expectedValue!==null||
+  board.marketStatus!=='combo-price-and-fees-unverified'||!Number.isInteger(board.qualifiedCandidates)||board.qualifiedCandidates<legs.length||
+  JSON.stringify(board.viableSizes)!==JSON.stringify(Array.from({length:legs.length},(_,i)=>i+1)))return false;
+ if(!legs.length)return board.tier===null&&board.thresholds===null&&board.status==='insufficient-qualified-legs'&&board.jointEvidence===null&&
+  (board.watchlist===null||board.watchlist?.status==='unqualified-watchlist'&&typeof board.watchlist.key==='string'&&typeof board.watchlist.label==='string'&&typeof board.watchlist.name==='string'&&rate(board.watchlist.hit,board.watchlist.sample)!==null);
+ const t=board.thresholds,k=board.kind,n=legs.length;
+ if(board.status!=='research-ready'||board.tier!==['','Conservative single','Sharp double','Sharp triple'][n]||board.watchlist!==null||
+  t?.historical!==SHARP.historical||t.recent!==SHARP.recent||t.stress!==(k==='matchup'?SHARP.stress:null)||t.rankTolerance!==0||
+  !legs.every(p=>p.quote===null&&p.market==null&&sharpEligible(p,k))||
+  new Set(legs.map(p=>String(p.playerId))).size!==n||new Set(legs.map(p=>String(p.gameId))).size!==(k==='matchup'?1:n))return false;
+ if(n>1&&!legs.every(p=>strongSharp(p,k,n)))return false;
+ return k==='matchup'&&n>1?jointVerified(board.jointEvidence,n):board.jointEvidence===null;
+}
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){
+ if(board?.policy===SHARP_VERSION)return validSharp(board,legs);
  if(!board||![VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION].includes(board.policy)||!['league','matchup'].includes(board.kind)||!Array.isArray(legs)||board.legCount!==legs.length||!Array.isArray(board.keys)||board.keys.length!==legs.length||new Set(board.keys).size!==legs.length||board.keys.some((k,i)=>k!==key(legs[i]))||board.calibrated!==false||board.jointProbability!==null||board.combinedPrice!==null||board.expectedValue!==null||board.marketStatus!=='combo-price-and-fees-unverified')return false;
  const fixed=board.policy===CONSERVATIVE_VERSION?CONSERVATIVE:board.policy===LEGACY_CONSERVATIVE_VERSION?LEGACY_CONSERVATIVE:null;
  if(fixed&&(board.kind!=='matchup'||board.selectionRule!=='qualified-depth-first'||board.evidenceMode!=='sports-v5.1'||legs.length>10||legs.some(p=>p.quote!==null||rank(p)<.68)))return false;
@@ -183,9 +284,8 @@ function validLeague(b){
 function allPicks(b){const rows=new Map();for(const p of [...(b?.picks||[]),...(validLeague(b)?b.dynamicParlay.legs:[])])if(!rows.has(key(p)))rows.set(key(p),p);return [...rows.values()]}
 function leagueBoard(pool,picks,games,now){
  const eligible=(pool||[]).filter(p=>p&&Date.parse(p.date)>now&&games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&(g.competitors||[]).some(c=>String(c.team?.id)===String(p.teamId))));
- const board=select(eligible,{kind:'league',now,sportsOnly:true});
+ const board=sharp(eligible,{kind:'league',now});
  return {...board,legs:board.legs.map(p=>({...p,line:line(p),direction:direction(p),key:key(p),market:null,quote:null,marketStatus:'disabled'}))};
 }
-const api={priceAdjustment,byPrice,VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION,CONSERVATIVE,conservativeEligible,conservative,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
+const api={SHARP_VERSION,sharp,sharpEligible,validSharp,priceAdjustment,byPrice,VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION,CONSERVATIVE,conservativeEligible,conservative,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
 })(typeof window!=='undefined'?window:globalThis);
-

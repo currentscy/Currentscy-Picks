@@ -506,7 +506,7 @@ function higherThresholds(pool,legs,sport){
  const strongestMilestones=new Map();for(const p of out){const k=p.playerId+'|'+p.metric,old=strongestMilestones.get(k);if(!old||p.line>old.line)strongestMilestones.set(k,p);}
  return [...strongestMilestones.values()].sort((a,b)=>b.projectionScore-a.projectionScore||b.key.localeCompare(a.key)).slice(0,5);
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,leaguePoolOnly=false}){
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,leaguePoolOnly=false,sharpPolicy=false,now=Date.now()}){
  if(leaguePoolOnly&&(!qualityGate||!conservativePolicy||!dynamicPolicy||pricedOnly||selectionPolicy))throw Error('Expected unpriced verified league candidates');
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
@@ -533,7 +533,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const activePool=dynamicPolicy&&D&&!conservativePolicy?D.byPrice(eligiblePool):eligiblePool;
  // The league board needs alternate lines before the same-game combination is chosen.
  if(leaguePoolOnly)return {leaguePool:activePool.filter(D.conservativeEligible)};
- const dynamic=dynamicPolicy&&qualityGate&&D?(conservativePolicy&&!pricedOnly?D.conservative(activePool,{compatible:(a,b)=>{
+ const dynamic=sharpPolicy&&conservativePolicy&&!pricedOnly&&qualityGate&&D?D.sharp(activePool,{kind:'matchup',now,compatible:(a,b)=>!conflict(a,b),joint:jointHistory}):dynamicPolicy&&qualityGate&&D?(conservativePolicy&&!pricedOnly?D.conservative(activePool,{compatible:(a,b)=>{
   if(conflict(a,b))return false;
   const d=dependencies([a,b])[0];return d.n<7||d.jointHistorical>=.65;
  }}):D.select(activePool,{kind:'matchup',sportsOnly:!pricedOnly,compatible:(a,b,n)=>{
@@ -545,7 +545,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const legs=[],byPlayer=new Map(),tickers=new Set();
  // Keep one qualified statistical observation if no multiple-leg card exists.
  // The metadata explicitly identifies it as not a parlay.
- const legPool=dynamic?(dynamic.legs.length?dynamic.legs:activePool.filter(p=>conservativePolicy?D.conservativeEligible(p):D.qualifies(p,D.TIERS[0],'matchup')&&D.priceAdjustment(p,Date.now())>=0).slice(0,1)):activePool;
+ const legPool=dynamic?(sharpPolicy?dynamic.legs:dynamic.legs.length?dynamic.legs:activePool.filter(p=>conservativePolicy?D.conservativeEligible(p):D.qualifies(p,D.TIERS[0],'matchup')&&D.priceAdjustment(p,Date.now())>=0).slice(0,1)):activePool;
  for(const p of legPool){
   const prior=byPlayer.get(String(p.playerId))||[];
   if(prior.length>=2||p.quote&&tickers.has(p.quote.ticker))continue;
@@ -611,4 +611,5 @@ function roleLabel(p){return p.receivingRole?.label||(p.position==='WR'&&p.depth
 function key(p){return [p.gameId,p.playerId,p.metric,p.threshold??p.line,p.direction||'over'].join(':')}
 const api={rank,higherThresholds,factorResearchCandidates,FACTOR_RESEARCH_FIELDS,selectionIdentity,evaluate,sharedResidual,tacticalSourceWeight,quantifiedGameScript,qbEfficiency,rbEfficiency,wrEfficiency,wrShare,teEfficiency,teShare,teParticipation,teHistoricalRole,offensiveLineForm,offensiveSchemeForm,offensiveRouteForm,authorizedRouteForm,adaptiveTactics,coverageTrial,qbTrial,pocketTrial,runTrial,schemeTrial,targetAreaTrial,personnelTrial,situationTrial,coachingTrial,summary,roleLabel,key,dependencies,tacticalContext,quality,conflict,jointHistory,dependencySummary};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyParlays=api;
 })(typeof window!=='undefined'?window:globalThis);
+
 

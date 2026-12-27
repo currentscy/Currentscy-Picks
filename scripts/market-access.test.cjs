@@ -25,10 +25,10 @@ test('scheduled collectors cannot use a real exchange endpoint',async()=>{
   assert.deepEqual(requests,[]);
  }finally{globalThis.fetch=old}
 });
-test('sports-only production card can reach ten, shorten or pass without consulting old prices',()=>{
+test('sports-only production card chooses a single or exceptional doubles without consulting old prices',()=>{
  const now=Date.parse('2026-12-15T12:00Z'),date=new Date(now+3600000).toISOString();
  const rows=Array.from({length:12},(_,i)=>({date,gameId:String(i),playerId:'p'+i,teamId:'t'+i,metric:'pts',line:10,score:.9,hit:10,sample:10,recentHit:5,recentSample:5}));
- for(const [n,expected] of [[12,10],[5,5],[3,3],[1,0]]){
+ for(const [n,expected] of [[12,2],[5,2],[3,2],[1,1]]){
   const pool=rows.slice(0,n),games=pool.map(p=>({id:p.gameId,date,competitors:[{team:{id:p.teamId}}]}));
   const card=D.leagueBoard(pool,pool,games,now);
   assert.equal(card.legCount,expected);
@@ -87,3 +87,4 @@ test('keyed tactical records preserve sports facts while excluding whole exchang
  assert.deepEqual(sportsOnly(input),{games:{42:{gameId:'42',source:'ESPN summary',history:sports.history,market:null}},groups:{clean:{scope:'nba'}}});
  assert.equal(input.games[42].source,source);
 });
+
