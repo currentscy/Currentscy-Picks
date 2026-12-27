@@ -506,7 +506,7 @@ function higherThresholds(pool,legs,sport){
  const strongestMilestones=new Map();for(const p of out){const k=p.playerId+'|'+p.metric,old=strongestMilestones.get(k);if(!old||p.line>old.line)strongestMilestones.set(k,p);}
  return [...strongestMilestones.values()].sort((a,b)=>b.projectionScore-a.projectionScore||b.key.localeCompare(a.key)).slice(0,5);
 }
-function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,leaguePoolOnly=false,sharpPolicy=false,now=Date.now()}){
+function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,leaguePoolOnly=false,sharpPolicy=false,sharpV2=false,intelligenceReport=null,jointValidation=null,adaptiveReport=null,now=Date.now()}){
  if(leaguePoolOnly&&(!qualityGate||!conservativePolicy||!dynamicPolicy||pricedOnly||selectionPolicy))throw Error('Expected unpriced verified league candidates');
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
@@ -533,7 +533,8 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const activePool=dynamicPolicy&&D&&!conservativePolicy?D.byPrice(eligiblePool):eligiblePool;
  // The league board needs alternate lines before the same-game combination is chosen.
  if(leaguePoolOnly)return {leaguePool:activePool.filter(D.conservativeEligible)};
- const dynamic=sharpPolicy&&conservativePolicy&&!pricedOnly&&qualityGate&&D?D.sharp(activePool,{kind:'matchup',now,compatible:(a,b)=>!conflict(a,b),joint:jointHistory}):dynamicPolicy&&qualityGate&&D?(conservativePolicy&&!pricedOnly?D.conservative(activePool,{compatible:(a,b)=>{
+ const I=sharpV2?(root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./ai-core/player-intelligence-v647.js'):null)):null;
+ const dynamic=sharpPolicy&&conservativePolicy&&!pricedOnly&&qualityGate&&D?sharpV2&&I?D.sharpV2(activePool,{kind:'matchup',now,compatible:(a,b)=>!conflict(a,b),forecastFor:p=>I.fromCandidate(sport,p,now,intelligenceReport,true,adaptiveReport),validation:jointValidation}):D.sharp(activePool,{kind:'matchup',now,compatible:(a,b)=>!conflict(a,b),joint:jointHistory}):dynamicPolicy&&qualityGate&&D?(conservativePolicy&&!pricedOnly?D.conservative(activePool,{compatible:(a,b)=>{
   if(conflict(a,b))return false;
   const d=dependencies([a,b])[0];return d.n<7||d.jointHistorical>=.65;
  }}):D.select(activePool,{kind:'matchup',sportsOnly:!pricedOnly,compatible:(a,b,n)=>{
