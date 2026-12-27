@@ -1,0 +1,140 @@
+/* Phase 4: independent statistical card research.
+ * No market inputs, assumed independence, execution, or guaranteed outcomes. */
+(function(root){'use strict';
+const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null);
+const VERSION='sharp-money-v2',RULE='sharp-v2-statistical-qualification',finite=Number.isFinite,ts=Date.parse;
+const key=p=>[p.gameId,p.playerId,p.metric,p.line??p.threshold,p.direction||'over'].join(':');
+const pval=x=>finite(x)&&x>=0&&x<=1,close=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<1e-8;
+const sum=a=>a.reduce((s,x)=>s+x,0),bounds=a=>({lower:Math.max(0,sum(a)-a.length+1),upper:Math.min(...a)});
+function forecast(p,x,at){
+ const t=ts(x?.capturedAt),kick=ts(x?.kickoff),d=p.direction||'over';
+ if(!I||!x||x.version!==I.VERSION||!p.gameId||!p.playerId||!p.teamId||x.gameId!==String(p.gameId)||x.metric!==p.metric||x.line!==(p.line??p.threshold)||x.direction!==d||
+ x.mode!=='threshold'||!finite(at)||!finite(t)||t>at||at-t>2*3600000||!(kick>at)||p.date&&ts(p.date)!==kick||
+ !Number.isInteger(x.sample)||x.sample<8||x.sample>40||!['over','under'].includes(d)||!['recency-only','bounded-context-replay','bounded-context-replay-adaptive-v1'].includes(x.method)||
+ !Array.isArray(x.historicalInterval)||![x.baselineProbability,x.enhancedProbability,x.stressProbability,...x.historicalInterval].every(pval)||x.historicalInterval?.length!==2||x.historicalInterval[0]>x.historicalInterval[1]||
+ x.stressProbability>x.enhancedProbability+1e-8||!close(x.estimatedEdge,x.enhancedProbability-x.baselineProbability))return false;
+ return ['baseline','enhanced'].every(k=>{const o=x[k];return o&&[o.yes,o.no,o.push].every(pval)&&o.push===0&&close(o.yes+o.no,1)&&close(o[d==='under'?'no':'yes'],x[k+'Probability'])});
+}
+function qualified(x){return !!(x?.availabilityVerified===true&&x.roleStable===true&&x.contextVerified===true&&['bounded-context-replay','bounded-context-replay-adaptive-v1'].includes(x.method)&&x.sample>=10&&x.enhancedProbability>=.85&&x.estimatedEdge>0&&x.stressProbability>=.80&&x.stressProbability>x.baselineProbability&&x.historicalInterval[0]>=.45)}
+function countsFor(rows,historyFor,at){
+ if(rows.length<2||new Set(rows.map(p=>String(p.gameId))).size!==1)return null;
+ const maps=rows.map(p=>new Map(I.cleanRows(historyFor(p),p.metric,p.gameId,p.intelligence.kickoff,at).map(r=>[r.gameId,r])));
+ const counts=Array(2**rows.length).fill(0);
+ for(const [id,r] of maps[0]){
+  const v=maps.map(m=>m.get(id));if(v.some(x=>!x||x.date!==r.date))continue;
+  const mask=v.reduce((a,x,i)=>a|((rows[i].direction==='under'?x.value<rows[i].intelligence.line:x.value>=rows[i].intelligence.line)?1<<i:0),0);
+  counts[mask]++;
+ }
+ return usableCounts(counts,rows.length)?counts:null;
+}
+function usableCounts(c,n){return Array.isArray(c)&&c.length===2**n&&c.every(v=>Number.isInteger(v)&&v>=0&&v<=40)&&sum(c)>=(n===3?12:8)&&sum(c)<=40&&Array.from({length:n},(_,i)=>{const h=sum(c.map((v,j)=>j&(1<<i)?v:0));return h>0&&h<sum(c)}).every(Boolean)}
+// Positive pseudo-counts shrink sparse dependence. Iterative proportional
+// fitting uses the SAME observed dependence structure for both marginals.
+function fit(c,m){
+ const n=m.length,den=sum(c)+c.length*.5,w=c.map(v=>(v+.5)/den);
+ if(m.some(x=>!pval(x)||x<=0||x>=1))return null;
+ for(let t=0;t<100;t++){
+  for(let i=0;i<n;i++){
+   const hit=sum(w.map((v,j)=>j&(1<<i)?v:0));if(hit<=0||hit>=1)return null;
+   for(let j=0;j<w.length;j++)w[j]*=j&(1<<i)?m[i]/hit:(1-m[i])/(1-hit);
+  }
+  if(m.every((v,i)=>Math.abs(v-sum(w.map((x,j)=>j&(1<<i)?x:0)))<1e-9))return w.at(-1);
+ }
+ return null;
+}
+function correlations(c,n){
+ const total=sum(c),out=[];
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){
+  const a=sum(c.map((v,k)=>k&(1<<i)?v:0))/total,b=sum(c.map((v,k)=>k&(1<<j)?v:0))/total,h=sum(c.map((v,k)=>(k&(1<<i))&&(k&(1<<j))?v:0))/total;
+  out.push({a:i,b:j,phi:(h-a*b)/Math.sqrt(a*(1-a)*b*(1-b))});
+ }return out;
+}
+function jointModel(xs,counts=null){
+ if(!Array.isArray(xs)||xs.length<1||xs.length>3)return null;
+ const n=xs.length,paired=n>1&&usableCounts(counts,n),make=m=>{
+  const b=bounds(m),v=n===1?m[0]:paired?fit(counts,m):null;
+  return {...b,estimate:v===null?null:Math.min(b.upper,Math.max(b.lower,v))};
+ };
+ const baseline=make(xs.map(x=>x.baselineProbability)),enhanced=make(xs.map(x=>x.enhancedProbability)),stress=make(xs.map(x=>x.stressProbability));
+ const modeled=paired&&[baseline,enhanced,stress].every(x=>x.estimate!==null);
+ if(paired&&!modeled)return jointModel(xs,null);
+ return {method:n===1?'single':modeled?'paired-empirical-ipf':'dependence-unknown-bounds',baseline,enhanced,stress,edge:{estimate:enhanced.estimate===null?null:enhanced.estimate-baseline.estimate,conservative:stress.lower-baseline.upper},sample:modeled?sum(counts):null,counts:modeled?counts:null,correlations:modeled?correlations(counts,n):[]};
+}
+const passes=m=>!!(m&&m.enhanced.lower>=.85&&m.stress.lower>=.80&&m.edge.conservative>0);
+function groupKey(kind,xs,m){return [xs[0].sport,kind,xs.length,m.method].join('|')}
+function elite(kind,xs,m,report,at){
+ if(!passes(m)||xs.some(x=>!x.elite?.stars))return {stars:0,status:'unvalidated or below elite qualification'};
+ if(xs.length===1)return {...xs[0].elite};
+ if(m.enhanced.estimate===null||report?.version!==VERSION||!finite(ts(report.generatedAt))||ts(report.generatedAt)>at||at-ts(report.generatedAt)>72*3600000)return {stars:0,status:'awaiting prospective joint validation'};
+ const g=report.groups?.[groupKey(kind,xs,m)];
+ if(!g||!finite(ts(g.through))||ts(g.through)>ts(report.generatedAt)||!Number.isInteger(g.n)||g.n<60||!Number.isInteger(g.hits)||g.hits<5||g.n-g.hits<5||
+ ![g.baselineBrier,g.enhancedBrier,g.baselineLogLoss,g.enhancedLogLoss,g.ece].every(v=>finite(v)&&v>=0)||g.baselineBrier-g.enhancedBrier<.002||g.enhancedLogLoss>g.baselineLogLoss||g.ece>.08)return {stars:0,status:'awaiting prospective joint validation'};
+ for(const t of I.TIERS){
+  const b=g.tiers?.[t.stars];
+  if(xs.every(x=>x.elite.stars>=t.stars)&&m.enhanced.lower>=t.p&&m.edge.conservative>=t.edge&&m.stress.lower>=t.stress&&b?.n>=30&&Number.isInteger(b.hits)&&b.hits<=b.n&&b.hits/b.n>=t.p&&pval(b.average)&&b.average>=t.p&&Math.abs(b.average-b.hits/b.n)<=.06&&I.interval(b.hits/b.n,b.n)[0]>=t.lower)
+   return {stars:t.stars,status:'validated joint model evidence',validationSample:b.n,validationThrough:g.through};
+ }
+ return {stars:0,status:'below joint elite qualification'};
+}
+const verifiedIdentity=p=>!!(p?.gameId&&p.playerId&&p.teamId&&p.metric&&Number.isInteger(p.line??p.threshold)&&(p.line??p.threshold)>0&&['over','under'].includes(p.direction||'over')&&Number.isInteger(p.hit)&&Number.isInteger(p.sample)&&p.hit>=0&&p.hit<=p.sample&&p.sample>=7&&!p.questionable&&!p.questionableThisWeek&&p.injuryVerified!==false);
+function compatibleIdentity(a,b,kind){
+ if(kind==='league')return String(a.gameId)!==String(b.gameId)&&String(a.playerId)!==String(b.playerId);
+ if(String(a.gameId)!==String(b.gameId))return false;
+ if(String(a.playerId)!==String(b.playerId))return true;
+ return String(a.teamId)===String(b.teamId)&&a.metric!==b.metric&&!(a.metric==='pra'&&['pts','reb','ast'].includes(b.metric)||b.metric==='pra'&&['pts','reb','ast'].includes(a.metric));
+}
+function select(pool,{kind='league',max=3,now=Date.now(),forecastFor=p=>p.intelligence,historyFor=p=>p.matchupInputs?.datedValues,compatible=()=>true,fallback=()=>null,validation=null}={}){
+ if(!['matchup','league'].includes(kind))throw Error('Invalid statistical card kind');
+ const all=new Map(),bad=new Set(),limit=Math.min(3,Math.max(0,Math.floor(max)));
+ for(const p of pool||[]){
+  if(!verifiedIdentity(p)||!(ts(p.date)>now))continue;
+  const x=forecastFor(p),{quote,market,gap,priceGap,marketRank,marketRankScore,marketProbability,...clean}=p,row={...clean,line:p.line??p.threshold,direction:p.direction||'over',quote:null,market:null,gap:null,intelligence:forecast(p,x,now)?x:null};
+  const k=key(row),old=all.get(k);
+  if(old&&(String(old.teamId)!==String(row.teamId)||old.hit!==row.hit||old.sample!==row.sample||JSON.stringify(old.intelligence)!==JSON.stringify(row.intelligence)))bad.add(k);
+  else if(!old)all.set(k,row);
+ }
+ const candidates=[...all].filter(([k])=>!bad.has(k)).map(([,p])=>p),ordered=candidates.filter(p=>qualified(p.intelligence)).sort((a,b)=>b.intelligence.enhancedProbability-a.intelligence.enhancedProbability||b.intelligence.estimatedEdge-a.intelligence.estimatedEdge||key(a).localeCompare(key(b)));
+ const viable=new Set();let best=null,bestSingle=null;
+ function consider(rows){
+  if(rows.length>limit||!rows.every((a,i)=>rows.slice(i+1).every(b=>compatibleIdentity(a,b,kind)&&compatible(a,b,rows.length))))return;
+  const xs=rows.map(p=>p.intelligence),counts=countsFor(rows,historyFor,now),m=jointModel(xs,counts);if(!passes(m)||new Set(rows.map(p=>String(p.playerId))).size<rows.length&&(!counts||rows.length>2))return;
+  viable.add(rows.length);const e=elite(kind,xs,m,validation,now),score=m.enhanced.lower;
+  // Prioritize reliability; a larger card must not sacrifice probability.
+  const candidate={rows,m,elite:e,score};
+  if(rows.length===1){if(!bestSingle||score>bestSingle.score+1e-8||close(score,bestSingle.score)&&e.stars>bestSingle.elite.stars)bestSingle=candidate;best=bestSingle;return;}
+  // A multi-leg alternative may be retained only with comparably high conservative
+  // reliability and materially stronger conservative model improvement; do not add legs just to meet a quota.
+  if(!bestSingle||score<.90||score<bestSingle.score-.02||m.edge.conservative<bestSingle.m.edge.conservative+.005||e.stars<bestSingle.elite.stars)return;
+  if(best===bestSingle||m.edge.conservative>best.m.edge.conservative+1e-8||close(m.edge.conservative,best.m.edge.conservative)&&score>best.score)best=candidate;
+ }
+ // A bounded deterministic search avoids cubic scanning across whole leagues.
+ const top=ordered.slice(0,24);
+ if(limit>0)for(const p of ordered)consider([p]);
+ if(limit>1)for(let i=0;i<top.length;i++)for(let j=i+1;j<top.length;j++){
+  consider([top[i],top[j]]);if(limit>2)for(let k=j+1;k<top.length;k++)consider([top[i],top[j],top[k]]);
+ }
+ let legs=best?.rows||[],status=best?'research-ready':'insufficient-qualified-legs',m=best?.m||null,e=best?.elite||{stars:0,status:'unqualified research'};
+ if(!best&&limit){const f=fallback(candidates),row=f&&candidates.find(p=>key(p)===key(f));if(row){legs=[row];status='ordinary-research';if(row.intelligence)m=jointModel([row.intelligence]);}}
+ const w=!legs.length?candidates.sort((a,b)=>b.hit/b.sample-a.hit/a.sample||key(a).localeCompare(key(b)))[0]:null;
+ return {policy:VERSION,evidenceMode:'sports-v5.1',selectionRule:RULE,kind,status,legCount:legs.length,tier:status==='ordinary-research'?'Conservative research single':legs.length===1?'Statistical single':legs.length===2?'Statistical double':legs.length===3?'Statistical triple':null,keys:legs.map(key),legs,
+  targetLegs:null,preferredMinimum:null,viableSizes:[...viable].sort(),qualifiedCandidates:ordered.length,thresholds:legs.length?{historical:.70,recent:.80,stress:kind==='matchup'?.80:null,rankTolerance:0}:null,
+  capturedAt:new Date(now).toISOString(),jointModel:m,elite:e,watchlist:w?{key:key(w),name:String(w.name||'Player '+w.playerId).slice(0,120),label:String(w.label||w.metric).slice(0,120),hit:w.hit,sample:w.sample,status:'unqualified-watchlist'}:null,
+  jointEvidence:null,calibrated:false,jointProbability:null,combinedPrice:null,expectedValue:null,marketStatus:'combo-price-and-fees-unverified'};
+}
+function valid(b,legs){
+ if(!b||b.policy!==VERSION||b.selectionRule!==RULE||b.evidenceMode!=='sports-v5.1'||!['matchup','league'].includes(b.kind)||!Array.isArray(legs)||legs.length>3||b.legCount!==legs.length||JSON.stringify(b.keys)!==JSON.stringify(legs.map(key))||new Set(b.keys).size!==legs.length||
+ b.targetLegs!==null||b.preferredMinimum!==null||b.calibrated!==false||b.jointProbability!==null||b.combinedPrice!==null||b.expectedValue!==null||b.marketStatus!=='combo-price-and-fees-unverified'||b.jointEvidence!==null||!finite(ts(b.capturedAt))||
+ !Number.isInteger(b.qualifiedCandidates)||b.qualifiedCandidates<0||!Array.isArray(b.viableSizes)||b.viableSizes.some((n,i)=>!Number.isInteger(n)||n<1||n>3||i&&n<=b.viableSizes[i-1])||!Number.isInteger(b.elite?.stars)||b.elite.stars<0||b.elite.stars>3)return false;
+ if(!legs.length)return b.status==='insufficient-qualified-legs'&&b.tier===null&&b.thresholds===null&&b.jointModel===null&&b.elite.stars===0&&!b.viableSizes.length&&(b.watchlist===null||b.watchlist?.status==='unqualified-watchlist'&&typeof b.watchlist.key==='string'&&typeof b.watchlist.name==='string'&&typeof b.watchlist.label==='string'&&Number.isInteger(b.watchlist.hit)&&Number.isInteger(b.watchlist.sample)&&b.watchlist.hit>=0&&b.watchlist.hit<=b.watchlist.sample);
+ if(b.watchlist!==null||legs.some(p=>!verifiedIdentity(p)||p.market!=null||p.quote!=null)||!legs.every((a,i)=>legs.slice(i+1).every(c=>compatibleIdentity(a,c,b.kind)))||new Set(legs.map(p=>String(p.gameId))).size!==(b.kind==='matchup'?1:legs.length))return false;
+ if(b.thresholds?.historical!==.70||b.thresholds?.recent!==.80||b.thresholds?.stress!==(b.kind==='matchup'?.80:null)||b.thresholds?.rankTolerance!==0)return false;
+ const xs=legs.map(p=>p.intelligence),at=ts(b.capturedAt),has=legs.every((p,i)=>forecast(p,xs[i],at)),m=has?jointModel(xs,b.kind==='matchup'?b.jointModel?.counts:null):null;
+ if(JSON.stringify(m)!==JSON.stringify(b.jointModel)||new Set(legs.map(p=>String(p.playerId))).size<legs.length&&(!m?.counts||legs.length>2))return false;
+ if(b.status==='ordinary-research')return legs.length===1&&b.tier==='Conservative research single'&&b.elite.stars===0&&!b.viableSizes.length;
+ if(b.status!=='research-ready'||b.qualifiedCandidates<legs.length||!b.viableSizes.includes(legs.length)||!has||!xs.every(qualified)||!passes(m)||b.tier!==['','Statistical single','Statistical double','Statistical triple'][legs.length])return false;
+ if(b.elite.stars){const t=I.TIERS.find(x=>x.stars===b.elite.stars);if(!t||!xs.every(x=>x.elite?.stars>=t.stars)||b.elite.validationSample<30||!finite(ts(b.elite.validationThrough))||ts(b.elite.validationThrough)>at||m.enhanced.lower<t.p||m.stress.lower<t.stress||(legs.length===1?m.edge.estimate:m.edge.conservative)<t.edge)return false;}
+ return true;
+}
+const api={VERSION,RULE,forecast,qualified,bounds,jointModel,countsFor,passes,groupKey,elite,select,valid};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySharpMoneyV2=api;
+})(typeof window!=='undefined'?window:globalThis);

@@ -13,6 +13,9 @@ on:
       - '.github/workflows/publish-website-release.yml'
       - 'index.html'
       - 'ai-core/player-intelligence-v647.js'
+      - 'ai-core/sharp-money-v2.js'
+      - 'v647-dashboard.js'
+      - 'scripts/v647-*.cjs'
       - 'nfl-player-picks.js'
       - 'basketball-picks.js'
       - 'scripts/player-intelligence-v647.test.cjs'
@@ -72,7 +75,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify conservative matchup and live indicators
-        run: node --test scripts/player-intelligence-v647.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
+        run: node --test scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
       - name: Check NFL history and pregame isolation
         run: |
           node --test scripts/nfl-kickoff*.test.cjs scripts/market-access.test.cjs scripts/money-flow.test.cjs
@@ -99,6 +102,8 @@ jobs:
         run: |
           test -f _site/game-card.js
           cmp ai-core/player-intelligence-v647.js _site/ai-core/player-intelligence-v647.js
+          cmp ai-core/sharp-money-v2.js _site/ai-core/sharp-money-v2.js
+          cmp v647-dashboard.js _site/v647-dashboard.js
           cmp dynamic-parlay.js _site/dynamic-parlay.js
           cmp matchup-parlays.js _site/matchup-parlays.js
           cmp matchup-board.js _site/matchup-board.js

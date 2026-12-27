@@ -262,9 +262,16 @@ function validSharp(board,legs){
  if(n>1&&!legs.every(p=>strongSharp(p,k,n)))return false;
  return k==='matchup'&&n>1?jointVerified(board.jointEvidence,n):board.jointEvidence===null;
 }
+function sharpV2(pool,opts={}){
+ const V=root.CurrentscySharpMoneyV2||(typeof require==='function'?require('./ai-core/sharp-money-v2.js'):null);
+ if(!V)throw Error('Statistical card engine unavailable');
+ const kind=opts.kind||'league';
+ return V.select(pool,{...opts,fallback:rows=>sharp(rows,{kind,max:1,now:opts.now}).legs[0]||null});
+}
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){
  if(board?.policy===SHARP_VERSION)return validSharp(board,legs);
+ if(board?.policy==='sharp-money-v2'){const V=root.CurrentscySharpMoneyV2||(typeof require==='function'?require('./ai-core/sharp-money-v2.js'):null);return !!V&&V.valid(board,legs)&&(board.status!=='ordinary-research'||legs.every(p=>sharpEligible(p,board.kind)));}
  if(!board||![VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION].includes(board.policy)||!['league','matchup'].includes(board.kind)||!Array.isArray(legs)||board.legCount!==legs.length||!Array.isArray(board.keys)||board.keys.length!==legs.length||new Set(board.keys).size!==legs.length||board.keys.some((k,i)=>k!==key(legs[i]))||board.calibrated!==false||board.jointProbability!==null||board.combinedPrice!==null||board.expectedValue!==null||board.marketStatus!=='combo-price-and-fees-unverified')return false;
  const fixed=board.policy===CONSERVATIVE_VERSION?CONSERVATIVE:board.policy===LEGACY_CONSERVATIVE_VERSION?LEGACY_CONSERVATIVE:null;
  if(fixed&&(board.kind!=='matchup'||board.selectionRule!=='qualified-depth-first'||board.evidenceMode!=='sports-v5.1'||legs.length>10||legs.some(p=>p.quote!==null||rank(p)<.68)))return false;
@@ -279,13 +286,13 @@ function valid(board,legs){
 // but grade the union exactly once against the existing official stat source.
 function validLeague(b){
  const d=b?.dynamicParlay,cap=Date.parse(b?.capturedAt);
- return !!(d&&d.kind==='league'&&valid(d,d.legs)&&finite(cap)&&Array.isArray(b.games)&&d.legs.every(p=>p.key===key(p)&&Date.parse(p.date)>cap&&b.games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&[String(g.awayId),String(g.homeId)].includes(String(p.teamId)))));
+ return !!(d&&d.kind==='league'&&valid(d,d.legs)&&finite(cap)&&(d.policy!=='sharp-money-v2'||Date.parse(d.capturedAt)===cap)&&Array.isArray(b.games)&&d.legs.every(p=>p.key===key(p)&&Date.parse(p.date)>cap&&b.games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&[String(g.awayId),String(g.homeId)].includes(String(p.teamId)))));
 }
 function allPicks(b){const rows=new Map();for(const p of [...(b?.picks||[]),...(validLeague(b)?b.dynamicParlay.legs:[])])if(!rows.has(key(p)))rows.set(key(p),p);return [...rows.values()]}
-function leagueBoard(pool,picks,games,now){
+function leagueBoard(pool,picks,games,now,phase4=false){
  const eligible=(pool||[]).filter(p=>p&&Date.parse(p.date)>now&&games.some(g=>String(g.id)===String(p.gameId)&&Date.parse(g.date)===Date.parse(p.date)&&(g.competitors||[]).some(c=>String(c.team?.id)===String(p.teamId))));
- const board=sharp(eligible,{kind:'league',now});
+ const board=phase4?sharpV2(eligible,{kind:'league',now}):sharp(eligible,{kind:'league',now});
  return {...board,legs:board.legs.map(p=>({...p,line:line(p),direction:direction(p),key:key(p),market:null,quote:null,marketStatus:'disabled'}))};
 }
-const api={SHARP_VERSION,sharp,sharpEligible,validSharp,priceAdjustment,byPrice,VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION,CONSERVATIVE,conservativeEligible,conservative,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
+const api={SHARP_VERSION,sharp,sharpV2,sharpEligible,validSharp,priceAdjustment,byPrice,VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION,CONSERVATIVE,conservativeEligible,conservative,TIERS,tierFor,key,evidence,qualifies,select,summary,valid,validLeague,allPicks,leagueBoard};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyDynamicParlay=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -9,12 +9,12 @@ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const rank=new Function(html.slice(html.indexOf('function nhlRankTargets('),html.indexOf('function loadNHLBoard('))+'\nreturn {nhlRankTargets,nhlSortTargets};')();
 const roster=new Function(html.slice(html.indexOf('function flattenRoster('),html.indexOf('async function loadGameEvidence('))+'\nreturn flattenRoster;')();
 const pair=g=>{const a=g?.competitors?.find(x=>x.homeAway==='away'),h=g?.competitors?.find(x=>x.homeAway==='home');return g?.competitors?.length===2&&a?.team?.id&&h?.team?.id&&String(a.team.id)!==String(h.team.id)?{awayId:String(a.team.id),homeId:String(h.team.id)}:null};
-function capture(key,games,teams,now){
+function capture(key,games,teams,now,phase4=false){
  const expected=new Set(games.flatMap(g=>(g.competitors||[]).map(t=>String(g.id)+'|'+String(t.team?.id))));
  if(!games.length||games.some(g=>!pair(g)||day(g.date)!==key||ts(g.date)<=now||g.state!=='pre')||teams.length!==games.length*2||teams.some(t=>!t||!t.injuryVerified||t.historyGames<8)||new Set(teams.map(t=>t.gameId+'|'+t.teamId)).size!==expected.size||teams.some(t=>!expected.has(t.gameId+'|'+t.teamId)))return null;
  const picks=rank.nhlSortTargets(teams.flatMap(t=>t.picks)).filter(p=>games.some(g=>String(g.id)===String(p.gameId)&&g.date===p.date&&Object.values(pair(g)).includes(String(p.teamId)))&&p.playerId&&Number.isInteger(p.threshold)&&p.threshold>0&&Number.isFinite(p.rank)).map(p=>({...p,line:p.threshold,score:p.rank,key:V.playerKey(p),marketStatus:'not_checked'}));
  if(!picks.length)return null;
- return {schemaVersion:1,policy:'nhl-daily-player-v1',day:key,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:String(g.id),date:g.date,...pair(g)})),picks,dynamicParlay:DP.leagueBoard(teams.flatMap(t=>t.picks),picks,games,now)};
+ return {schemaVersion:1,policy:'nhl-daily-player-v1',day:key,capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:String(g.id),date:g.date,...pair(g)})),picks,dynamicParlay:DP.leagueBoard(teams.flatMap(t=>t.picks),picks,games,now,phase4)};
 }
 function grade(board,g,summary,now){
  const c=summary?.header?.competitions?.find(x=>String(x.id)===String(g.id));
@@ -47,7 +47,7 @@ async function main(){
   if(games.length&&games.every(g=>pair(g)&&g.state==='pre'&&ts(g.date)>Date.now())){
    const teams=[];
    for(let i=0;i<games.length;i+=2){if(games.some(g=>ts(g.date)<=Date.now()))break;const rows=await Promise.all(games.slice(i,i+2).map(async g=>{try{const summary=await D.request(BASE+'summary?event='+encodeURIComponent(g.id),2),c=summary.header?.competitions?.[0],actual=pair(c),expected=pair(g);if(!actual||String(c.id)!==g.id||ts(c.date)!==ts(g.date)||actual.awayId!==expected.awayId||actual.homeId!==expected.homeId||c.status?.type?.state!=='pre')return [null,null];return await Promise.all(g.competitors.map(t=>collect(g,t,summary,now)))}catch{return [null,null]}}));teams.push(...rows.flat())}
-   const board=capture(key,games,teams,Date.now());if(board)A.write(dest,board);else console.log('NHL shared board withheld: incomplete history, personnel, or pregame coverage');
+   const board=capture(key,games,teams,Date.now(),true);if(board)A.write(dest,board);else console.log('NHL shared board withheld: incomplete history, personnel, or pregame coverage');
   }
  }
  const dir=path.join(root,'predictions');if(!fs.existsSync(dir))return;

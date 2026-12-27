@@ -1,0 +1,35 @@
+/* Phase 6: small sports-only presentation layer. One cached report, loaded
+ * on demand. No market fetches, probability synthesis, or score changes. */
+(function(root){'use strict';
+const finite=Number.isFinite,pct=x=>finite(x)?(100*x).toFixed(1)+'%':'Unavailable',pts=x=>finite(x)?(x>=0?'+':'')+(100*x).toFixed(1)+' pts':'Unavailable',esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const interval=x=>x&&[x.lower,x.upper].every(v=>finite(v)&&v>=0&&v<=1)&&x.lower<=x.upper?(x.estimate!==null&&finite(x.estimate)?pct(x.estimate)+' estimate · ':'')+pct(x.lower)+'–'+pct(x.upper)+' dependence bounds':'Unavailable';
+function card(d){
+ if(d?.policy!=='sharp-money-v2')return '';
+ const label=d.status==='research-ready'?'Statistical research · model checks passed':d.status==='ordinary-research'?'Conservative research only · not statistically qualified':'Watchlist only · insufficient verified evidence';
+ const s=d.elite?.stars,star=d.status==='research-ready'&&[1,2,3].includes(s)&&['validated model evidence','validated joint model evidence'].includes(d.elite.status)?'<strong style="color:#e5ae42" aria-label="'+s+' validated evidence stars">'+('★'.repeat(s))+'</strong> ':'';
+ const m=d.jointModel;
+ return '<p class="cp-brief">'+star+esc(label)+' · '+esc(d.legCount)+' target'+(d.legCount===1?'':'s')+'</p>'+(m?'<div class="cp-metrics"><div class="cp-metric"><small>Baseline model</small><b>'+esc(interval(m.baseline))+'</b></div><div class="cp-metric"><small>Enhanced model</small><b>'+esc(interval(m.enhanced))+'</b></div><div class="cp-metric"><small>Adverse scenario lower bound</small><b>'+esc(pct(m.stress?.lower))+'</b></div></div><p class="muted">Modeled difference '+esc(pts(m.edge?.estimate))+' · conservative difference '+esc(pts(m.edge?.conservative))+' · '+esc(m.method==='single'?'single statistical target':m.method==='paired-empirical-ipf'?'paired historical model, '+m.sample+' matched games':'unknown dependence; no combined point estimate')+'. Bounds reflect dependence given estimated marginals, not confidence intervals. Not verified market price, expected return or guaranteed outcome.</p>':'');
+}
+let cache=null,inflight=null,loaded=0;
+async function load(){
+ if(cache&&Date.now()-loaded<300000)return cache;
+ if(!inflight)inflight=(async()=>{try{const r=await root.fetch('./research-ledger/matchup-decisions/v647-performance.json');if(!r.ok)throw Error('report unavailable');const d=await r.json();if(d?.version!=='v647-performance-v1'||!finite(Date.parse(d.generatedAt))||Date.parse(d.generatedAt)>Date.now())throw Error('invalid report');cache=d;loaded=Date.now();return d;}finally{inflight=null}})();
+ return inflight;
+}
+function performance(d,sport){
+ const s=d?.sports?.[sport];if(!s||!Number.isInteger(s.n)||s.n<1)return '<p class="muted">No verified observations for this new report. Existing sport research remains available.</p>';
+ const row=(label,v)=>'<div class="cp-metric"><small>'+esc(label)+'</small><b>'+esc(v)+'</b></div>';
+ const group=(title,rows)=>rows.length?'<h4>'+esc(title)+'</h4>'+rows.map(([k,x])=>'<p class="cp-brief">'+esc(k.split('|').slice(1).join(' · '))+': '+esc(x.hits)+'/'+esc(x.n)+' correct ('+esc(pct(x.accuracy))+')'+(x.estimatedN?' · paired estimates '+esc(x.estimatedN):'')+'</p>').join(''):'';
+ const entries=k=>Object.entries(d[k]||{}).filter(([key,x])=>key.startsWith(sport+'|')&&Number.isInteger(x?.n)&&x.n>0);
+ const stale=Date.now()-Date.parse(d.generatedAt)>72*3600000;
+ return '<p class="muted">'+(stale?'Stale report · ':'')+'Compiled '+esc(new Date(d.generatedAt).toLocaleString())+' · descriptive counts may include related observations.</p><div class="cp-metrics">'+row('Settled observations',s.n)+row('Observed frequency',pct(s.accuracy))+row('Paired model estimates',s.estimatedN)+row('Baseline Brier',finite(s.baseline?.brier)?s.baseline.brier.toFixed(4):'Unavailable')+row('Enhanced Brier',finite(s.enhanced?.brier)?s.enhanced.brier.toFixed(4):'Unavailable')+'</div>'+group('By statistical category and direction',entries('categories').slice(0,20))+group('Frozen classification performance',entries('stars'))+group('Complete card outcomes',entries('cards'))+group('By capture version',entries('versions'))+'<p class="muted">Different historical cohorts are not a matched version comparison. No profitability estimates. Adaptive changes require chronological holdout evidence.</p>';
+}
+function mount(container,sport){
+ if(!container?.querySelector||container.querySelector('[data-v647-performance]'))return;
+ const el=root.document.createElement('details');el.className='panel cp-fold';el.dataset.v647Performance='1';
+ el.innerHTML='<summary>Independent statistical performance</summary><div class="muted">Open to load verified outcomes.</div>';
+ let request=false;el.addEventListener('toggle',async()=>{if(!el.open||request)return;request=true;const body=el.lastElementChild;body.textContent='Loading verified performance…';try{body.innerHTML=performance(await load(),sport)}catch{body.textContent='Performance report unavailable. Existing research remains available.'}finally{request=false}});
+ container.appendChild(el);
+}
+const api={card,performance,mount};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyV647Dashboard=api;
+})(typeof window!=='undefined'?window:globalThis);
