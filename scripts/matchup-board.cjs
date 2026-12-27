@@ -62,7 +62,7 @@ function saveGrade(dest,row){const rows=read(dest,[]),i=rows.findIndex(x=>x.id==
 // version are ignored. Never discard the first capture or extend its freshness.
 function redundantCapture(rows,b,now){
  if(!b||b.researchOnly||!Number.isFinite(now)||!Number.isFinite(ts(b.capturedAt))||ts(b.capturedAt)>now||ts(b.capturedAt)>=ts(b.kickoff))return false;
- const signature=x=>{const {id,capturedAt,...rest}=x;return JSON.stringify(rest,function(k,v){return k==='capturedAt'&&this?.version===I.VERSION?undefined:v})};
+ const signature=x=>{const {id,capturedAt,...rest}=x;return JSON.stringify(rest,function(k,v){return k==='capturedAt'&&(this?.version===I.VERSION||this?.policy==='sharp-money-v2')?undefined:v})};
  const key=signature(b);
  return (rows||[]).some(x=>x&&!x.researchOnly&&x.sport===b.sport&&x.gameId===b.gameId&&x.kickoff===b.kickoff&&Number.isFinite(ts(x.capturedAt))&&ts(x.capturedAt)<=ts(b.capturedAt)&&ts(b.capturedAt)-ts(x.capturedAt)<20*60000&&now-ts(x.capturedAt)<20*60000&&signature(x)===key);
 }
