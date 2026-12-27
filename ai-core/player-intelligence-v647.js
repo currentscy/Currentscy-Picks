@@ -62,13 +62,21 @@ function classify(x,report,now){
  }
  return {stars:0,status:'below elite qualification'};
 }
-function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kickoff,now=Date.now(),rows,availabilityVerified=false,roleStable=true,contextMultiplier=null,validation=null}={}){
+// A prospective, held-out policy may only reduce contextual influence.
+function adaptiveWeight(report,sport,metric,now){
+ const g=report?.adaptive?.[sport+'|'+metric],at=ts(report?.generatedAt),through=ts(g?.through);
+ if(report?.version!=='v647-performance-v1'||!finite(at)||at>now||now-at>72*3600000||!finite(through)||through>at||![.8,.9].includes(g?.weight))return null;
+ const trials=[g.train,g.validation,g.test];
+ if(!Array.isArray(g.incumbent)||g.incumbent.length!==3||!trials.every((t,i)=>{const b=g.incumbent[i];return t?.n>=60&&t.hits>=5&&t.n-t.hits>=5&&b?.n===t.n&&[t.brier,t.logLoss,t.ece,b.brier,b.logLoss,b.ece].every(x=>finite(x)&&x>=0)&&b.brier-t.brier>=.002&&t.logLoss<=b.logLoss&&t.ece<=Math.min(.08,b.ece+.005)}))return null;
+ return {weight:g.weight,through:g.through};
+}
+function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kickoff,now=Date.now(),rows,availabilityVerified=false,roleStable=true,contextMultiplier=null,validation=null,adaptive=null}={}){
  sport=scope(sport);
  if(!METRICS[sport]?.[metric]||!gameId||!Number.isSafeInteger(line)||line<1||!['over','under'].includes(direction)||!['threshold','strict'].includes(mode))return null;
  const history=cleanRows(rows,metric,gameId,kickoff,now),n=history.length;if(n<8)return null;
  const values=history.map(r=>r.value),weights=values.map((_,i)=>1),recentWeights=values.map((_,i)=>i<5?2:1),effectiveN=recentWeights.reduce((a,b)=>a+b,0)**2/recentWeights.reduce((a,b)=>a+b*b,0);
  const contextVerified=availabilityVerified===true&&roleStable===true&&finite(contextMultiplier)&&contextMultiplier>=.75&&contextMultiplier<=1.25&&!rare.has(metric);
- const mult=contextVerified?contextMultiplier:1,base=distribute(values,weights),recent=distribute(values,recentWeights),method=contextVerified?'bounded-context-replay':'recency-only';
+ const mult=contextVerified?contextMultiplier:1,base=distribute(values,weights),recent=distribute(values,recentWeights),policy=contextVerified&&mode==='threshold'?adaptiveWeight(adaptive,sport,metric,now):null,method=contextVerified?(policy?'bounded-context-replay-adaptive-v1':'bounded-context-replay'):'recency-only';
  // Recent evidence is a modest blend; a verified existing projection contributes
  // bounded scenario mass, without treating a transformed log as a fresh game.
  const build=(target,ratio=mult)=>{
@@ -76,13 +84,13 @@ function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kic
   let enhanced=mix(b,r,.35);
   if(contextVerified){const scenarios=[.95,1,1.05].map(f=>smooth(outcomes(distribute(values,recentWeights,ratio*f),target,mode),effectiveN,mode));
    enhanced=mix(enhanced,mix(mix(scenarios[0],scenarios[2],.5),scenarios[1],.5),.55)}
-  return {baseline:b,enhanced};
+  return {baseline:b,enhanced:policy?mix(b,enhanced,policy.weight):enhanced};
  };
  const pair=build(line),baselineProbability=selected(pair.baseline,direction),enhancedProbability=selected(pair.enhanced,direction);
  const stressRatio=mult*(direction==='under'?1.10:.90),stressProbability=contextVerified?Math.min(enhancedProbability,selected(build(line,stressRatio).enhanced,direction)):Math.min(enhancedProbability,baselineProbability);
  const raw=selected(outcomes(base,line,mode),direction),sorted=values.slice().sort((a,b)=>a-b),q=f=>sorted[Math.round((n-1)*f)],avg=mean(values);
  const out={version:VERSION,sport,metric,line,direction,mode,method,gameId:String(gameId),kickoff:new Date(ts(kickoff)).toISOString(),capturedAt:new Date(now).toISOString(),
-  sample:n,availabilityVerified:availabilityVerified===true,roleStable:roleStable===true,contextVerified,contextMultiplier:contextVerified?mult:null,
+  sample:n,...(policy?{adaptivePolicy:policy}:{}),availabilityVerified:availabilityVerified===true,roleStable:roleStable===true,contextVerified,contextMultiplier:contextVerified?mult:null,
   baselineProbability,enhancedProbability,estimatedEdge:enhancedProbability-baselineProbability,baseline:pair.baseline,enhanced:pair.enhanced,
   modeledCents:mode==='threshold'?{baseline:baselineProbability*100,enhanced:enhancedProbability*100}:null,stressProbability,historicalInterval:interval(raw,n),distribution:{mean:avg,variance:mean(values.map(v=>(v-avg)**2)),min:sorted[0],q1:q(.25),median:q(.5),q3:q(.75),max:sorted.at(-1)},
   milestones:[...new Set([...METRICS[sport][metric],line])].sort((a,b)=>a-b).map(line=>{const y=build(line);return {line,baseline:y.baseline,enhanced:y.enhanced}}),validationStatus:'unvalidated estimate'};
@@ -90,7 +98,7 @@ function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kic
  out.elite=classify(out,validation,now);
  return out;
 }
-function fromCandidate(sport,p,now,report,verified=true){
+function fromCandidate(sport,p,now,report,verified=true,adaptive=null){
  const values=p?.matchupInputs?.values?.slice(0,10),rows=p?.matchupInputs?.datedValues;
  const avg=Array.isArray(values)&&values.length&&values.every(finite)?mean(values):null;
  const clean=cleanRows(rows,p?.metric,p?.gameId,p?.date,now);
@@ -98,7 +106,7 @@ function fromCandidate(sport,p,now,report,verified=true){
  const matched=!!(avg&&clean.length===values.length&&clean.every((r,i)=>r.value===values[i]));
  return analyze({sport,metric:p.metric,line:p.line??p.threshold,direction:p.direction||'over',gameId:p.gameId,kickoff:p.date,now,rows,
   availabilityVerified:verified&&p.matchupInputs?.available===true&&!p.questionable&&!p.questionableThisWeek,
-  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted,contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,validation:report});
+  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted,contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,validation:report,adaptive});
 }
 const valueFor=(metric,stats)=>metric==='pra'&&['pts','reb','ast'].every(k=>validValue(k,stats?.[k]))?stats.pts+stats.reb+stats.ast:stats?.[metric];
 function fromTeam(sport,p,metric,line,team,now,report,verified=false){
