@@ -97,30 +97,30 @@
           "eventId": "56717385",
           "kind": "substitution",
           "minute": 79,
-          "player": null,
+          "player": "Mathew Leckie",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56717385",
           "teamId": "11143",
-          "text": "Alessandro Lopane (Melbourne City FC) Substitution at 79'"
+          "text": "Substitution, Melbourne City. Alessandro Lopane replaces Mathew Leckie."
         },
         {
           "eventId": "56717386",
           "kind": "substitution",
           "minute": 80,
-          "player": null,
+          "player": "Marley Leuluai",
           "playerId": null,
           "reason": "unspecified",
           "sourceEventId": "56717386",
           "teamId": "22344",
-          "text": "Isa Prins (Auckland FC) Substitution at 80'"
+          "text": "Substitution, Auckland. Isa Prins replaces Marley Leuluai."
         }
       ],
       "gameKey": "soccer-aus.1:401892115",
       "league": "aus.1",
       "live": true,
-      "minute": 81,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
+      "minute": 85,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
       "scheduledStart": "2026-12-27T07:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892115",
@@ -139,7 +139,7 @@
       }
     },
     "soccer-aus.w.1:401913214": {
-      "complete": false,
+      "complete": true,
       "eventCoverage": "reported",
       "eventId": "401913214",
       "events": [
@@ -208,17 +208,39 @@
           "sourceEventId": "56716626",
           "teamId": "20286",
           "text": "Substitution, Adelaide United. Lara Gooch replaces Melissa Taranto."
+        },
+        {
+          "eventId": "56716716",
+          "kind": "substitution",
+          "minute": 89,
+          "player": "Peta Trimis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56716716",
+          "teamId": "21991",
+          "text": "Substitution, Central Coast Mariners Women. Charlotte Lancaster replaces Peta Trimis."
+        },
+        {
+          "eventId": "56716747",
+          "kind": "goal",
+          "minute": 90,
+          "player": "Taren King",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56716747",
+          "teamId": "20286",
+          "text": "Own Goal by Taren King, Central Coast Mariners Women. Adelaide United 1, Central Coast Mariners Women 1."
         }
       ],
       "gameKey": "soccer-aus.w.1:401913214",
       "league": "aus.w.1",
-      "live": true,
-      "minute": 88,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
       "scheduledStart": "2026-12-27T05:50Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
       "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.w.1/summary?event=401913214",
-      "status": "STATUS_SECOND_HALF",
+      "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
           "id": "21991",
@@ -228,1787 +250,1561 @@
         "home": {
           "id": "20286",
           "name": "Adelaide United ",
-          "score": 0
+          "score": 2
         }
       }
     },
-    "soccer-aus.w.1:401913215": {
+    "soccer-eng.4:401880694": {
       "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401913215",
+      "eventId": "401880694",
       "events": [
         {
-          "eventId": "56713603",
+          "eventId": "56699692",
           "kind": "goal",
-          "minute": 4,
-          "player": "Avaani Prakash",
+          "minute": 28,
+          "player": "Andrew Cannon",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56713603",
-          "teamId": "20280",
-          "text": "Goal! Melbourne City Women 1, Sydney Women 0. Avaani Prakash (Melbourne City Women) right footed shot from the centre of the box to the centre of the goal. Assisted by Karly Roestbakken."
+          "sourceEventId": "56699692",
+          "teamId": "3891",
+          "text": "Andrew Cannon (Fleetwood Town) Goal at 28'"
         },
         {
-          "eventId": "56713614",
-          "kind": "goal",
-          "minute": 5,
-          "player": "Melina Ayres",
-          "playerId": null,
+          "eventId": "56706535",
+          "kind": "red-card",
+          "minute": 49,
+          "player": "Jake Batty",
+          "playerId": "347330",
           "reason": "unspecified",
-          "sourceEventId": "56713614",
-          "teamId": "20280",
-          "text": "Goal! Melbourne City Women 2, Sydney Women 0. Melina Ayres (Melbourne City Women) right footed shot from very close range to the bottom right corner."
+          "sourceEventId": "56706535",
+          "teamId": "3891",
+          "text": "Jake Batty (Fleetwood Town) Red Card at 49'"
         },
         {
-          "eventId": "56713678",
-          "kind": "goal",
-          "minute": 11,
-          "player": "Avaani Prakash",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56713678",
-          "teamId": "20280",
-          "text": "Goal! Melbourne City Women 3, Sydney Women 0. Avaani Prakash (Melbourne City Women) left footed shot from the centre of the box to the bottom right corner."
-        },
-        {
-          "eventId": "56714095",
+          "eventId": "56707823",
           "kind": "substitution",
-          "minute": 36,
-          "player": "Kenzie Roling",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714095",
-          "teamId": "20285",
-          "text": "Substitution, Sydney Women. Natalie Tobin replaces Kenzie Roling."
-        },
-        {
-          "eventId": "56714292",
-          "kind": "substitution",
-          "minute": 45,
+          "minute": 55,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56714292",
-          "teamId": "20285",
-          "text": "Amber Tina Luchtmeijer (Sydney FC ) Substitution at 45'"
+          "sourceEventId": "56707823",
+          "teamId": "3891",
+          "text": "Danny Andrew (Fleetwood Town) Substitution at 55'"
         },
         {
-          "eventId": "56714532",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Karly Roestbakken",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714532",
-          "teamId": "20280",
-          "text": "Substitution, Melbourne City Women. Tully Heatley replaces Karly Roestbakken."
-        },
-        {
-          "eventId": "56714550",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Shelby McMahon",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714550",
-          "teamId": "20280",
-          "text": "Substitution, Melbourne City Women. Momo Hayashi replaces Shelby McMahon."
-        },
-        {
-          "eventId": "56714551",
-          "kind": "substitution",
-          "minute": 63,
-          "player": "Melina Ayres",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714551",
-          "teamId": "20280",
-          "text": "Substitution, Melbourne City Women. Kelli McGroarty replaces Melina Ayres."
-        },
-        {
-          "eventId": "56714596",
-          "kind": "goal",
-          "minute": 68,
-          "player": "Tully Heatley",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714596",
-          "teamId": "20280",
-          "text": "Goal! Melbourne City Women 4, Sydney Women 0. Tully Heatley (Melbourne City Women) right footed shot from the right side of the box to the bottom left corner."
-        },
-        {
-          "eventId": "56714646",
-          "kind": "substitution",
-          "minute": 73,
-          "player": "Avaani Prakash",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714646",
-          "teamId": "20280",
-          "text": "Substitution, Melbourne City Women. Mackenzie Hawkesby replaces Avaani Prakash."
-        },
-        {
-          "eventId": "56714648",
-          "kind": "substitution",
-          "minute": 74,
-          "player": "Riley Cohn",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714648",
-          "teamId": "20285",
-          "text": "Substitution, Sydney Women. Jada Taylor replaces Riley Cohn."
-        },
-        {
-          "eventId": "56714767",
-          "kind": "substitution",
-          "minute": 78,
-          "player": "Deven Jackson",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714767",
-          "teamId": "20280",
-          "text": "Substitution, Melbourne City Women. Kaya Jugovic replaces Deven Jackson."
-        },
-        {
-          "eventId": "56714852",
-          "kind": "substitution",
-          "minute": 81,
-          "player": "Milly Cassar",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56714852",
-          "teamId": "20285",
-          "text": "Substitution, Sydney Women. Sophie Aungle replaces Milly Cassar."
-        }
-      ],
-      "gameKey": "soccer-aus.w.1:401913215",
-      "league": "aus.w.1",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-27T04:15Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.w.1/summary?event=401913215",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "20285",
-          "name": "Sydney FC ",
-          "score": 0
-        },
-        "home": {
-          "id": "20280",
-          "name": "Melbourne City",
-          "score": 5
-        }
-      }
-    },
-    "soccer-eng.4:401880689": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880689",
-      "events": [
-        {
-          "eventId": "56691245",
-          "kind": "goal",
-          "minute": 8,
-          "player": "Charlie Whitaker",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56691245",
-          "teamId": "345",
-          "text": "Charlie Whitaker (Tranmere Rovers) Goal at 8'"
-        },
-        {
-          "eventId": "56697322",
-          "kind": "goal",
-          "minute": 36,
-          "player": "Charlie Whitaker",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56697322",
-          "teamId": "345",
-          "text": "Charlie Whitaker (Tranmere Rovers) Goal at 36'"
-        },
-        {
-          "eventId": "56698887",
-          "kind": "goal",
-          "minute": 44,
-          "player": "Jordan Davies",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56698887",
-          "teamId": "345",
-          "text": "Jordan Davies (Tranmere Rovers) Goal at 44'"
-        },
-        {
-          "eventId": "56699723",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56699723",
-          "teamId": "2731",
-          "text": "Joseph Anderson (Accrington Stanley) Substitution at 45'"
-        },
-        {
-          "eventId": "56699727",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56699727",
-          "teamId": "2731",
-          "text": "Tyler Walton (Accrington Stanley) Substitution at 45'"
-        },
-        {
-          "eventId": "56699731",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56699731",
-          "teamId": "345",
-          "text": "Zane Okoro (Tranmere Rovers) Substitution at 45'"
-        },
-        {
-          "eventId": "56702348",
+          "eventId": "56708409",
           "kind": "substitution",
           "minute": 58,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56702348",
-          "teamId": "2731",
-          "text": "Alex Henderson (Accrington Stanley) Substitution at 58'"
+          "sourceEventId": "56708409",
+          "teamId": "396",
+          "text": "Jordan Gibson (Crewe Alexandra) Substitution at 58'"
         },
         {
-          "eventId": "56705522",
+          "eventId": "56708410",
           "kind": "substitution",
-          "minute": 73,
+          "minute": 58,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56705522",
-          "teamId": "345",
-          "text": "Sam Finley (Tranmere Rovers) Substitution at 73'"
+          "sourceEventId": "56708410",
+          "teamId": "396",
+          "text": "Jack Lankester (Crewe Alexandra) Substitution at 58'"
         },
         {
-          "eventId": "56705523",
+          "eventId": "56708411",
           "kind": "substitution",
-          "minute": 73,
+          "minute": 58,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56705523",
-          "teamId": "345",
-          "text": "Joe Ironside (Tranmere Rovers) Substitution at 73'"
+          "sourceEventId": "56708411",
+          "teamId": "396",
+          "text": "Adrien Thibaut (Crewe Alexandra) Substitution at 58'"
         },
         {
-          "eventId": "56706461",
+          "eventId": "56710368",
           "kind": "substitution",
-          "minute": 78,
+          "minute": 70,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56706461",
-          "teamId": "2731",
-          "text": "Cole Stockton (Accrington Stanley) Substitution at 78'"
+          "sourceEventId": "56710368",
+          "teamId": "3891",
+          "text": "Mark Helm (Fleetwood Town) Substitution at 70'"
         },
         {
-          "eventId": "56708181",
+          "eventId": "56710487",
           "kind": "substitution",
-          "minute": 86,
+          "minute": 81,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56708181",
-          "teamId": "345",
-          "text": "Connor Jennings (Tranmere Rovers) Substitution at 86'"
+          "sourceEventId": "56710487",
+          "teamId": "3891",
+          "text": "Will Davies (Fleetwood Town) Substitution at 81'"
         },
         {
-          "eventId": "56708332",
+          "eventId": "56710491",
+          "kind": "substitution",
+          "minute": 81,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56710491",
+          "teamId": "3891",
+          "text": "Rafaele Cirino (Fleetwood Town) Substitution at 81'"
+        },
+        {
+          "eventId": "56710499",
           "kind": "substitution",
           "minute": 87,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56708332",
-          "teamId": "345",
-          "text": "Lee O'Connor (Tranmere Rovers) Substitution at 87'"
+          "sourceEventId": "56710499",
+          "teamId": "396",
+          "text": "Calum Agius (Crewe Alexandra) Substitution at 87'"
+        },
+        {
+          "eventId": "56710500",
+          "kind": "substitution",
+          "minute": 87,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56710500",
+          "teamId": "396",
+          "text": "Mickey Demetriou (Crewe Alexandra) Substitution at 87'"
         }
       ],
-      "gameKey": "soccer-eng.4:401880689",
+      "gameKey": "soccer-eng.4:401880694",
       "league": "eng.4",
       "live": false,
       "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T15:30Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880689",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880694",
       "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "2731",
-          "name": "Accrington Stanley",
-          "score": 0
+          "id": "396",
+          "name": "Crewe Alexandra",
+          "score": 1
         },
         "home": {
-          "id": "345",
-          "name": "Tranmere Rovers",
-          "score": 3
+          "id": "3891",
+          "name": "Fleetwood Town",
+          "score": 1
         }
       }
     },
-    "soccer-eng.4:401880690": {
+    "soccer-eng.5:401889126": {
       "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401880690",
+      "eventId": "401889126",
       "events": [
         {
-          "eventId": "56692993",
+          "eventId": "56692842",
           "kind": "goal",
           "minute": 15,
-          "player": "Ollie Palmer",
+          "player": "Alex Whitmore",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56692993",
-          "teamId": "341",
-          "text": "Ollie Palmer (Swindon Town) Goal at 15'"
+          "sourceEventId": "56692842",
+          "teamId": "645",
+          "text": "Alex Whitmore (Solihull Moors) Own Goal at 15'"
         },
         {
-          "eventId": "56693171",
-          "kind": "substitution",
-          "minute": 16,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56693171",
-          "teamId": "302",
-          "text": "Will Brook (Shrewsbury Town) Substitution at 16'"
-        },
-        {
-          "eventId": "56702881",
-          "kind": "substitution",
-          "minute": 59,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56702881",
-          "teamId": "302",
-          "text": "Lino Sousa (Shrewsbury Town) Substitution at 59'"
-        },
-        {
-          "eventId": "56702882",
-          "kind": "substitution",
-          "minute": 59,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56702882",
-          "teamId": "302",
-          "text": "Arkell Jude-Boyd (Shrewsbury Town) Substitution at 59'"
-        },
-        {
-          "eventId": "56702883",
-          "kind": "substitution",
-          "minute": 59,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56702883",
-          "teamId": "302",
-          "text": "Michael Golding (Shrewsbury Town) Substitution at 59'"
-        },
-        {
-          "eventId": "56705401",
-          "kind": "substitution",
-          "minute": 71,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705401",
-          "teamId": "341",
-          "text": "Ben Middlemas (Swindon Town) Substitution at 71'"
-        },
-        {
-          "eventId": "56705402",
-          "kind": "substitution",
-          "minute": 71,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705402",
-          "teamId": "341",
-          "text": "Antwoine Hackford (Swindon Town) Substitution at 71'"
-        },
-        {
-          "eventId": "56707351",
-          "kind": "substitution",
-          "minute": 80,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707351",
-          "teamId": "302",
-          "text": "Isaac Fletcher (Shrewsbury Town) Substitution at 80'"
-        }
-      ],
-      "gameKey": "soccer-eng.4:401880690",
-      "league": "eng.4",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880690",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "341",
-          "name": "Swindon Town",
-          "score": 1
-        },
-        "home": {
-          "id": "302",
-          "name": "Shrewsbury Town",
-          "score": 0
-        }
-      }
-    },
-    "soccer-eng.4:401880691": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880691",
-      "events": [
-        {
-          "eventId": "56696604",
+          "eventId": "56694676",
           "kind": "goal",
-          "minute": 33,
-          "player": "Sonny Finch",
+          "minute": 21,
+          "player": "Jevon Mills",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56696604",
-          "teamId": "386",
-          "text": "Sonny Finch (Grimsby Town) Goal at 33'"
+          "sourceEventId": "56694676",
+          "teamId": "13061",
+          "text": "Jevon Mills (Solihull Moors) Goal at 21'"
         },
         {
-          "eventId": "56697143",
+          "eventId": "56697611",
           "kind": "goal",
-          "minute": 35,
-          "player": "Macaulay Langstaff",
+          "minute": 36,
+          "player": "Jacob Wakeling",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56697143",
-          "teamId": "4703",
-          "text": "Macaulay Langstaff (Salford City) Goal at 35'"
+          "sourceEventId": "56697611",
+          "teamId": "13061",
+          "text": "Jacob Wakeling (Solihull Moors) Goal at 36'"
         },
         {
-          "eventId": "56699726",
+          "eventId": "56700304",
           "kind": "substitution",
           "minute": 45,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56699726",
-          "teamId": "386",
-          "text": "Kieran Green (Grimsby Town) Substitution at 45'"
+          "sourceEventId": "56700304",
+          "teamId": "645",
+          "text": "Luke Fairlamb (Tamworth) Substitution at 45'"
         },
         {
-          "eventId": "56699730",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56699730",
-          "teamId": "4703",
-          "text": "Matt Butcher (Salford City) Substitution at 45'"
-        },
-        {
-          "eventId": "56703626",
-          "kind": "substitution",
-          "minute": 65,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56703626",
-          "teamId": "4703",
-          "text": "Adebola Oluwo (Salford City) Substitution at 65'"
-        },
-        {
-          "eventId": "56703694",
-          "kind": "substitution",
-          "minute": 65,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56703694",
-          "teamId": "4703",
-          "text": "Nathan Asilmwe (Salford City) Substitution at 65'"
-        },
-        {
-          "eventId": "56703695",
-          "kind": "substitution",
-          "minute": 65,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56703695",
-          "teamId": "4703",
-          "text": "Kallum Cesay (Salford City) Substitution at 65'"
-        },
-        {
-          "eventId": "56705224",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705224",
-          "teamId": "386",
-          "text": "Charles Vernam (Grimsby Town) Substitution at 72'"
-        },
-        {
-          "eventId": "56705225",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705225",
-          "teamId": "386",
-          "text": "Justin Amaluzor (Grimsby Town) Substitution at 72'"
-        },
-        {
-          "eventId": "56705314",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705314",
-          "teamId": "4703",
-          "text": "Ryan Graydon (Salford City) Substitution at 72'"
-        },
-        {
-          "eventId": "56705972",
-          "kind": "substitution",
-          "minute": 75,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705972",
-          "teamId": "386",
-          "text": "Andy Cook (Grimsby Town) Substitution at 75'"
-        }
-      ],
-      "gameKey": "soccer-eng.4:401880691",
-      "league": "eng.4",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880691",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "386",
-          "name": "Grimsby Town",
-          "score": 1
-        },
-        "home": {
-          "id": "4703",
-          "name": "Salford City",
-          "score": 1
-        }
-      }
-    },
-    "soccer-eng.4:401880692": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880692",
-      "events": [
-        {
-          "eventId": "56700303",
+          "eventId": "56702287",
           "kind": "goal",
-          "minute": 29,
-          "player": "Harvey Gilmour",
+          "minute": 55,
+          "player": "Marvin Johnson",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56700303",
-          "teamId": "303",
-          "text": "Harvey Gilmour (Rochdale) Goal at 29'"
+          "sourceEventId": "56702287",
+          "teamId": "13061",
+          "text": "Marvin Johnson (Solihull Moors) Goal at 55'"
         },
         {
-          "eventId": "56701370",
-          "kind": "goal",
-          "minute": 33,
-          "player": "Jili Buyabu",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56701370",
-          "teamId": "402",
-          "text": "Jili Buyabu (Rotherham United) Goal at 33'"
-        },
-        {
-          "eventId": "56709532",
+          "eventId": "56703634",
           "kind": "substitution",
-          "minute": 57,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56709532",
-          "teamId": "303",
-          "text": "Luke Hannant (Rochdale) Substitution at 57'"
-        },
-        {
-          "eventId": "56709638",
-          "kind": "substitution",
-          "minute": 57,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56709638",
-          "teamId": "303",
-          "text": "Glenn Middleton (Rochdale) Substitution at 57'"
-        },
-        {
-          "eventId": "56710294",
-          "kind": "goal",
           "minute": 61,
-          "player": "Bryant Bilongo",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56710294",
-          "teamId": "303",
-          "text": "Bryant Bilongo (Rochdale) Goal at 61'"
-        },
-        {
-          "eventId": "56710494",
-          "kind": "goal",
-          "minute": 76,
-          "player": "Luke Hannant",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56710494",
-          "teamId": "402",
-          "text": "Luke Hannant (Rochdale) Own Goal at 76'"
-        },
-        {
-          "eventId": "56710498",
-          "kind": "substitution",
-          "minute": 79,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56710498",
-          "teamId": "402",
-          "text": "Aaron Nemane (Rotherham United) Substitution at 79'"
+          "sourceEventId": "56703634",
+          "teamId": "13061",
+          "text": "Oscar Rutherford (Solihull Moors) Substitution at 61'"
         },
         {
-          "eventId": "56710502",
+          "eventId": "56704613",
           "kind": "substitution",
-          "minute": 81,
+          "minute": 65,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56710502",
-          "teamId": "303",
-          "text": "Laurence Maguire (Rochdale) Substitution at 81'"
+          "sourceEventId": "56704613",
+          "teamId": "645",
+          "text": "Jake Hutchinson (Tamworth) Substitution at 65'"
         },
         {
-          "eventId": "56710507",
+          "eventId": "56704614",
           "kind": "substitution",
-          "minute": 88,
+          "minute": 65,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56710507",
-          "teamId": "402",
-          "text": "Dean Gardner (Rotherham United) Substitution at 88'"
+          "sourceEventId": "56704614",
+          "teamId": "645",
+          "text": "Teo Kurtaran (Tamworth) Substitution at 65'"
         },
         {
-          "eventId": "56710508",
+          "eventId": "56707367",
           "kind": "substitution",
-          "minute": 90,
+          "minute": 78,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56710508",
-          "teamId": "303",
-          "text": "Babajide Adeeko (Rochdale) Substitution at 90'"
-        }
-      ],
-      "gameKey": "soccer-eng.4:401880692",
-      "league": "eng.4",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880692",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "303",
-          "name": "Rochdale",
-          "score": 3
-        },
-        "home": {
-          "id": "402",
-          "name": "Rotherham United",
-          "score": 2
-        }
-      }
-    },
-    "soccer-eng.4:401880693": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880693",
-      "events": [
-        {
-          "eventId": "56690990",
-          "kind": "goal",
-          "minute": 7,
-          "player": "Gus Scott-Morriss",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56690990",
-          "teamId": "315",
-          "text": "Gus Scott-Morriss (Oldham Athletic) Own Goal at 7'"
+          "sourceEventId": "56707367",
+          "teamId": "13061",
+          "text": "Elias Kachunga (Solihull Moors) Substitution at 78'"
         },
         {
-          "eventId": "56692001",
+          "eventId": "56707368",
           "kind": "substitution",
-          "minute": 13,
+          "minute": 78,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56692001",
-          "teamId": "315",
-          "text": "Jack Hunt (York City) Substitution at 13'"
+          "sourceEventId": "56707368",
+          "teamId": "13061",
+          "text": "Joe Sbarra (Solihull Moors) Substitution at 78'"
         },
         {
-          "eventId": "56696213",
-          "kind": "goal",
-          "minute": 32,
-          "player": "Gus Scott-Morriss",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56696213",
-          "teamId": "332",
-          "text": "Gus Scott-Morriss (Oldham Athletic) Goal at 32'"
-        },
-        {
-          "eventId": "56697929",
-          "kind": "goal",
-          "minute": 40,
-          "player": "Thomas Hill",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56697929",
-          "teamId": "332",
-          "text": "Thomas Hill (Oldham Athletic) Goal at 40'"
-        },
-        {
-          "eventId": "56698888",
-          "kind": "goal",
-          "minute": 44,
-          "player": "Jamie Robson",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56698888",
-          "teamId": "332",
-          "text": "Jamie Robson (Oldham Athletic) Goal at 44'"
-        },
-        {
-          "eventId": "56700208",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56700208",
-          "teamId": "315",
-          "text": "Jovan Malcolm (York City) Substitution at 45'"
-        },
-        {
-          "eventId": "56702949",
-          "kind": "goal",
-          "minute": 59,
-          "player": "Mike Fondop-Talom",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56702949",
-          "teamId": "332",
-          "text": "Mike Fondop-Talom (Oldham Athletic) Goal at 59'"
-        },
-        {
-          "eventId": "56703998",
-          "kind": "goal",
-          "minute": 64,
-          "player": "Elliott Nevitt",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56703998",
-          "teamId": "332",
-          "text": "Elliott Nevitt (Oldham Athletic) Goal at 64'"
-        },
-        {
-          "eventId": "56704407",
-          "kind": "substitution",
-          "minute": 66,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56704407",
-          "teamId": "315",
-          "text": "Frankie Maguire (York City) Substitution at 66'"
-        },
-        {
-          "eventId": "56704519",
-          "kind": "substitution",
-          "minute": 66,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56704519",
-          "teamId": "315",
-          "text": "Joe Felix (York City) Substitution at 66'"
-        },
-        {
-          "eventId": "56705194",
-          "kind": "substitution",
-          "minute": 69,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705194",
-          "teamId": "332",
-          "text": "Kai Payne (Oldham Athletic) Substitution at 69'"
-        },
-        {
-          "eventId": "56706073",
-          "kind": "substitution",
-          "minute": 74,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706073",
-          "teamId": "332",
-          "text": "Calum Kavanagh (Oldham Athletic) Substitution at 74'"
-        },
-        {
-          "eventId": "56707573",
-          "kind": "substitution",
-          "minute": 81,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707573",
-          "teamId": "315",
-          "text": "Alex Hunt (York City) Substitution at 81'"
-        },
-        {
-          "eventId": "56708023",
+          "eventId": "56708331",
           "kind": "substitution",
           "minute": 83,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56708023",
-          "teamId": "332",
-          "text": "Kane Drummond (Oldham Athletic) Substitution at 83'"
-        }
-      ],
-      "gameKey": "soccer-eng.4:401880693",
-      "league": "eng.4",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880693",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "315",
-          "name": "York City",
-          "score": 1
-        },
-        "home": {
-          "id": "332",
-          "name": "Oldham Athletic",
-          "score": 5
-        }
-      }
-    },
-    "soccer-eng.4:401880695": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880695",
-      "events": [
-        {
-          "eventId": "56689913",
-          "kind": "goal",
-          "minute": 2,
-          "player": "Kion Etete",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56689913",
-          "teamId": "635",
-          "text": "Kion Etete (Newport County) Goal at 2'"
+          "sourceEventId": "56708331",
+          "teamId": "645",
+          "text": "Thomas McGlinchey (Tamworth) Substitution at 83'"
         },
         {
-          "eventId": "56701705",
-          "kind": "substitution",
-          "minute": 56,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56701705",
-          "teamId": "324",
-          "text": "Danny Rose (Exeter City) Substitution at 56'"
-        },
-        {
-          "eventId": "56701706",
-          "kind": "substitution",
-          "minute": 56,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56701706",
-          "teamId": "324",
-          "text": "Vincent Harper (Exeter City) Substitution at 56'"
-        },
-        {
-          "eventId": "56703831",
-          "kind": "substitution",
-          "minute": 66,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56703831",
-          "teamId": "324",
-          "text": "Reece Cole (Exeter City) Substitution at 66'"
-        },
-        {
-          "eventId": "56703961",
-          "kind": "substitution",
-          "minute": 67,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56703961",
-          "teamId": "324",
-          "text": "Sonny Cox (Exeter City) Substitution at 67'"
-        },
-        {
-          "eventId": "56705222",
-          "kind": "substitution",
-          "minute": 72,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705222",
-          "teamId": "635",
-          "text": "Dan Sassi (Newport County) Substitution at 72'"
-        },
-        {
-          "eventId": "56705678",
-          "kind": "substitution",
-          "minute": 74,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705678",
-          "teamId": "635",
-          "text": "Christian Doidge (Newport County) Substitution at 74'"
-        },
-        {
-          "eventId": "56706079",
-          "kind": "goal",
-          "minute": 76,
-          "player": "Harrison Biggins",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706079",
-          "teamId": "635",
-          "text": "Harrison Biggins (Newport County) Goal at 76'"
-        },
-        {
-          "eventId": "56707400",
-          "kind": "substitution",
-          "minute": 83,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707400",
-          "teamId": "324",
-          "text": "Anthony Scully (Exeter City) Substitution at 83'"
-        },
-        {
-          "eventId": "56707945",
+          "eventId": "56708525",
           "kind": "substitution",
           "minute": 85,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56707945",
-          "teamId": "635",
-          "text": "Matt Smith (Newport County) Substitution at 85'"
+          "sourceEventId": "56708525",
+          "teamId": "645",
+          "text": "Tom Fogarty (Tamworth) Substitution at 85'"
         },
         {
-          "eventId": "56707946",
-          "kind": "substitution",
-          "minute": 85,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707946",
-          "teamId": "635",
-          "text": "Gerard Garner (Newport County) Substitution at 85'"
-        }
-      ],
-      "gameKey": "soccer-eng.4:401880695",
-      "league": "eng.4",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880695",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "635",
-          "name": "Newport County",
-          "score": 2
-        },
-        "home": {
-          "id": "324",
-          "name": "Exeter City",
-          "score": 0
-        }
-      }
-    },
-    "soccer-eng.4:401880696": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880696",
-      "events": [
-        {
-          "eventId": "56689991",
-          "kind": "goal",
-          "minute": 2,
-          "player": "Ronan Hale",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56689991",
-          "teamId": "389",
-          "text": "Ronan Hale (Gillingham) Goal at 2'"
-        },
-        {
-          "eventId": "56693554",
-          "kind": "goal",
-          "minute": 18,
-          "player": "Charlie Barker",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56693554",
-          "teamId": "2594",
-          "text": "Charlie Barker (Crawley Town) Goal at 18'"
-        },
-        {
-          "eventId": "56696623",
-          "kind": "goal",
-          "minute": 33,
-          "player": "Ben Heneghan",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56696623",
-          "teamId": "2594",
-          "text": "Ben Heneghan (Crawley Town) Goal at 33'"
-        },
-        {
-          "eventId": "56705074",
-          "kind": "goal",
-          "minute": 70,
-          "player": "Ronan Hale",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705074",
-          "teamId": "389",
-          "text": "Ronan Hale (Gillingham) Goal at 70'"
-        },
-        {
-          "eventId": "56705547",
-          "kind": "red-card",
-          "minute": 72,
-          "player": "Armani Little",
-          "playerId": "243774",
-          "reason": "unspecified",
-          "sourceEventId": "56705547",
-          "teamId": "389",
-          "text": "Armani Little (Gillingham) Red Card at 72'"
-        },
-        {
-          "eventId": "56706928",
-          "kind": "substitution",
-          "minute": 79,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706928",
-          "teamId": "2594",
-          "text": "Dylan Morgan (Crawley Town) Substitution at 79'"
-        },
-        {
-          "eventId": "56706929",
-          "kind": "substitution",
-          "minute": 79,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706929",
-          "teamId": "2594",
-          "text": "Jonathan Russell (Crawley Town) Substitution at 79'"
-        },
-        {
-          "eventId": "56707369",
-          "kind": "substitution",
-          "minute": 81,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707369",
-          "teamId": "389",
-          "text": "Tom Eaves (Gillingham) Substitution at 81'"
-        },
-        {
-          "eventId": "56707370",
-          "kind": "substitution",
-          "minute": 82,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707370",
-          "teamId": "389",
-          "text": "Nick Freeman (Gillingham) Substitution at 82'"
-        },
-        {
-          "eventId": "56707581",
-          "kind": "substitution",
-          "minute": 82,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707581",
-          "teamId": "389",
-          "text": "Harry Waldock (Gillingham) Substitution at 82'"
-        },
-        {
-          "eventId": "56707588",
-          "kind": "substitution",
-          "minute": 82,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707588",
-          "teamId": "2594",
-          "text": "Danilo Orsi-Dadomo (Crawley Town) Substitution at 82'"
-        },
-        {
-          "eventId": "56708526",
+          "eventId": "56708914",
           "kind": "substitution",
           "minute": 87,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56708526",
-          "teamId": "389",
-          "text": "Bradley Dack (Gillingham) Substitution at 87'"
+          "sourceEventId": "56708914",
+          "teamId": "13061",
+          "text": "Junior Tiensia (Solihull Moors) Substitution at 87'"
+        },
+        {
+          "eventId": "56708915",
+          "kind": "substitution",
+          "minute": 87,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56708915",
+          "teamId": "13061",
+          "text": "Callum Mcfarlane (Solihull Moors) Substitution at 87'"
         }
       ],
-      "gameKey": "soccer-eng.4:401880696",
-      "league": "eng.4",
+      "gameKey": "soccer-eng.5:401889126",
+      "league": "eng.5",
       "live": false,
       "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
+      "observedAt": "2026-12-27T08:44:01.979074Z",
       "scheduledStart": "2026-12-26T15:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880696",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889126",
       "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "389",
-          "name": "Gillingham",
-          "score": 2
+          "id": "645",
+          "name": "Tamworth",
+          "score": 1
         },
         "home": {
-          "id": "2594",
-          "name": "Crawley Town",
-          "score": 2
-        }
-      }
-    },
-    "soccer-eng.4:401880697": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880697",
-      "events": [
-        {
-          "eventId": "56689990",
-          "kind": "goal",
-          "minute": 3,
-          "player": "Lee Bonis",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56689990",
-          "teamId": "343",
-          "text": "Lee Bonis (Chesterfield) Goal at 3'"
-        },
-        {
-          "eventId": "56694273",
-          "kind": "goal",
-          "minute": 22,
-          "player": "Lee Bonis",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56694273",
-          "teamId": "343",
-          "text": "Lee Bonis (Chesterfield) Goal at 22'"
-        },
-        {
-          "eventId": "56697868",
-          "kind": "goal",
-          "minute": 39,
-          "player": "Lee Bonis",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56697868",
-          "teamId": "343",
-          "text": "Lee Bonis (Chesterfield) Goal at 39'"
-        },
-        {
-          "eventId": "56699799",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56699799",
-          "teamId": "353",
-          "text": "Joe Wormleighton (Northampton Town) Substitution at 45'"
-        },
-        {
-          "eventId": "56704405",
-          "kind": "substitution",
-          "minute": 68,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56704405",
-          "teamId": "343",
-          "text": "Josh Koroma (Chesterfield) Substitution at 68'"
-        },
-        {
-          "eventId": "56704406",
-          "kind": "substitution",
-          "minute": 68,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56704406",
-          "teamId": "343",
-          "text": "Kiano Dyer (Chesterfield) Substitution at 68'"
-        },
-        {
-          "eventId": "56705896",
-          "kind": "substitution",
-          "minute": 75,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705896",
-          "teamId": "343",
-          "text": "Ruel Sotiriou (Chesterfield) Substitution at 75'"
-        },
-        {
-          "eventId": "56705991",
-          "kind": "substitution",
-          "minute": 75,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705991",
-          "teamId": "343",
-          "text": "Liam Mandeville (Chesterfield) Substitution at 75'"
-        },
-        {
-          "eventId": "56706464",
-          "kind": "substitution",
-          "minute": 78,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706464",
-          "teamId": "353",
-          "text": "Sam Hoskins (Northampton Town) Substitution at 78'"
-        },
-        {
-          "eventId": "56706649",
-          "kind": "substitution",
-          "minute": 78,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706649",
-          "teamId": "353",
-          "text": "Nathaniel Opoku (Northampton Town) Substitution at 78'"
-        },
-        {
-          "eventId": "56706736",
-          "kind": "substitution",
-          "minute": 80,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706736",
-          "teamId": "353",
-          "text": "Sam Chambers (Northampton Town) Substitution at 80'"
-        },
-        {
-          "eventId": "56706925",
-          "kind": "substitution",
-          "minute": 80,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706925",
-          "teamId": "343",
-          "text": "Tom Pearce (Chesterfield) Substitution at 80'"
-        }
-      ],
-      "gameKey": "soccer-eng.4:401880697",
-      "league": "eng.4",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880697",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "353",
-          "name": "Northampton Town",
-          "score": 0
-        },
-        "home": {
-          "id": "343",
-          "name": "Chesterfield",
+          "id": "13061",
+          "name": "Solihull Moors",
           "score": 3
         }
       }
     },
-    "soccer-eng.4:401880698": {
+    "soccer-eng.5:401889127": {
       "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401880698",
+      "eventId": "401889127",
       "events": [
         {
-          "eventId": "56693324",
-          "kind": "goal",
-          "minute": 18,
-          "player": "Oliver Lynch",
-          "playerId": null,
+          "eventId": "56699386",
+          "kind": "red-card",
+          "minute": 45,
+          "player": "Joseph Starbuck",
+          "playerId": "293340",
           "reason": "unspecified",
-          "sourceEventId": "56693324",
-          "teamId": "348",
-          "text": "Oliver Lynch (Port Vale) Goal at 18'"
+          "sourceEventId": "56699386",
+          "teamId": "313",
+          "text": "Joseph Starbuck (Scunthorpe United) Red Card at 45'"
         },
         {
-          "eventId": "56702117",
-          "kind": "goal",
-          "minute": 57,
-          "player": "Jake Evans",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56702117",
-          "teamId": "320",
-          "text": "Jake Evans (Cheltenham Town) Goal at 57'"
-        },
-        {
-          "eventId": "56704611",
+          "eventId": "56700270",
           "kind": "substitution",
-          "minute": 69,
+          "minute": 45,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56704611",
-          "teamId": "320",
-          "text": "Ben Stevenson (Cheltenham Town) Substitution at 69'"
+          "sourceEventId": "56700270",
+          "teamId": "313",
+          "text": "Ross Barrows (Scunthorpe United) Substitution at 45'"
         },
         {
-          "eventId": "56704612",
+          "eventId": "56700271",
           "kind": "substitution",
-          "minute": 69,
+          "minute": 45,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56704612",
-          "teamId": "320",
-          "text": "Andreas Weimann (Cheltenham Town) Substitution at 69'"
+          "sourceEventId": "56700271",
+          "teamId": "313",
+          "text": "Oliver Rose (Scunthorpe United) Substitution at 45'"
         },
         {
-          "eventId": "56705617",
+          "eventId": "56703093",
           "kind": "substitution",
-          "minute": 74,
+          "minute": 59,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56705617",
-          "teamId": "320",
-          "text": "James Wilson (Cheltenham Town) Substitution at 74'"
+          "sourceEventId": "56703093",
+          "teamId": "313",
+          "text": "Dan Batty (Scunthorpe United) Substitution at 59'"
         },
         {
-          "eventId": "56706548",
+          "eventId": "56705028",
+          "kind": "substitution",
+          "minute": 68,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705028",
+          "teamId": "633",
+          "text": "Kristian Dennis (Altrincham) Substitution at 68'"
+        },
+        {
+          "eventId": "56705029",
+          "kind": "substitution",
+          "minute": 68,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705029",
+          "teamId": "633",
+          "text": "Aidan Barlow (Altrincham) Substitution at 68'"
+        },
+        {
+          "eventId": "56705706",
+          "kind": "substitution",
+          "minute": 71,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705706",
+          "teamId": "313",
+          "text": "James Norwood (Scunthorpe United) Substitution at 71'"
+        },
+        {
+          "eventId": "56707340",
           "kind": "substitution",
           "minute": 78,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56706548",
-          "teamId": "348",
-          "text": "Ben Garrity (Port Vale) Substitution at 78'"
+          "sourceEventId": "56707340",
+          "teamId": "633",
+          "text": "Lucas Weaver (Altrincham) Substitution at 78'"
         },
         {
-          "eventId": "56706549",
-          "kind": "substitution",
-          "minute": 79,
-          "player": null,
+          "eventId": "56708307",
+          "kind": "goal",
+          "minute": 82,
+          "player": "Kristian Dennis",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56706549",
-          "teamId": "348",
-          "text": "Jasper Moon (Port Vale) Substitution at 79'"
+          "sourceEventId": "56708307",
+          "teamId": "633",
+          "text": "Kristian Dennis (Altrincham) Goal at 82'"
         },
         {
-          "eventId": "56706648",
-          "kind": "substitution",
-          "minute": 79,
-          "player": null,
+          "eventId": "56708784",
+          "kind": "goal",
+          "minute": 86,
+          "player": "Lucas Weaver",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56706648",
-          "teamId": "320",
-          "text": "George Nurse (Cheltenham Town) Substitution at 79'"
+          "sourceEventId": "56708784",
+          "teamId": "633",
+          "text": "Lucas Weaver (Altrincham) Goal at 86'"
         }
       ],
-      "gameKey": "soccer-eng.4:401880698",
-      "league": "eng.4",
+      "gameKey": "soccer-eng.5:401889127",
+      "league": "eng.5",
       "live": false,
       "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
+      "observedAt": "2026-12-27T08:44:01.979074Z",
       "scheduledStart": "2026-12-26T15:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880698",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889127",
       "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "348",
-          "name": "Port Vale",
-          "score": 1
+          "id": "633",
+          "name": "Altrincham",
+          "score": 3
         },
         "home": {
-          "id": "320",
-          "name": "Cheltenham Town",
-          "score": 1
+          "id": "313",
+          "name": "Scunthorpe United",
+          "score": 0
         }
       }
     },
-    "soccer-eng.4:401880699": {
+    "soccer-eng.5:401889128": {
       "complete": true,
       "eventCoverage": "reported",
-      "eventId": "401880699",
+      "eventId": "401889128",
       "events": [
         {
-          "eventId": "56691376",
-          "kind": "goal",
-          "minute": 8,
-          "player": "Aaron Pressley",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56691376",
-          "teamId": "401",
-          "text": "Aaron Pressley (Walsall) Goal at 8'"
-        },
-        {
-          "eventId": "56694776",
+          "eventId": "56694929",
           "kind": "goal",
           "minute": 24,
-          "player": "Tai Sodje",
+          "player": "Kyle Kelly",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56694776",
-          "teamId": "401",
-          "text": "Tai Sodje (Walsall) Goal at 24'"
+          "sourceEventId": "56694929",
+          "teamId": "282",
+          "text": "Kyle Kelly (Forest Green Rovers) Goal at 24'"
         },
         {
-          "eventId": "56696308",
-          "kind": "substitution",
-          "minute": 31,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56696308",
-          "teamId": "401",
-          "text": "Elicha Ahui (Walsall) Substitution at 31'"
-        },
-        {
-          "eventId": "56700207",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56700207",
-          "teamId": "308",
-          "text": "Joe Quigley (Bristol Rovers) Substitution at 45'"
-        },
-        {
-          "eventId": "56700301",
-          "kind": "substitution",
-          "minute": 45,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56700301",
-          "teamId": "308",
-          "text": "Ben Purrington (Bristol Rovers) Substitution at 45'"
-        },
-        {
-          "eventId": "56700394",
+          "eventId": "56696532",
           "kind": "goal",
-          "minute": 46,
-          "player": "Joe Quigley",
+          "minute": 32,
+          "player": "Kairo Mitchell",
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56700394",
-          "teamId": "308",
-          "text": "Joe Quigley (Bristol Rovers) Goal at 46'"
+          "sourceEventId": "56696532",
+          "teamId": "282",
+          "text": "Kairo Mitchell (Forest Green Rovers) Goal at 32'"
         },
         {
-          "eventId": "56703900",
+          "eventId": "56704886",
           "kind": "substitution",
-          "minute": 63,
+          "minute": 71,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56703900",
-          "teamId": "308",
-          "text": "Macauley Southam (Bristol Rovers) Substitution at 63'"
+          "sourceEventId": "56704886",
+          "teamId": "282",
+          "text": "Oliver Ewing (Forest Green Rovers) Substitution at 71'"
         },
         {
-          "eventId": "56707006",
+          "eventId": "56706227",
           "kind": "substitution",
           "minute": 77,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56707006",
-          "teamId": "308",
-          "text": "Bobby Kamwa (Bristol Rovers) Substitution at 77'"
+          "sourceEventId": "56706227",
+          "teamId": "282",
+          "text": "Sean Patton (Forest Green Rovers) Substitution at 77'"
         },
         {
-          "eventId": "56707007",
+          "eventId": "56706650",
           "kind": "substitution",
-          "minute": 77,
+          "minute": 79,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56707007",
-          "teamId": "308",
-          "text": "Mees Rijks (Bristol Rovers) Substitution at 77'"
+          "sourceEventId": "56706650",
+          "teamId": "319",
+          "text": "Zak Brown (Kidderminster Harriers) Substitution at 79'"
         },
         {
-          "eventId": "56707218",
-          "kind": "substitution",
-          "minute": 78,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707218",
-          "teamId": "401",
-          "text": "Isaac Moore (Walsall) Substitution at 78'"
-        },
-        {
-          "eventId": "56707219",
-          "kind": "substitution",
-          "minute": 78,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707219",
-          "teamId": "401",
-          "text": "Ashton Muir (Walsall) Substitution at 78'"
-        }
-      ],
-      "gameKey": "soccer-eng.4:401880699",
-      "league": "eng.4",
-      "live": false,
-      "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
-      "scheduledStart": "2026-12-26T15:00Z",
-      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880699",
-      "status": "STATUS_FULL_TIME",
-      "teams": {
-        "away": {
-          "id": "401",
-          "name": "Walsall",
-          "score": 2
-        },
-        "home": {
-          "id": "308",
-          "name": "Bristol Rovers",
-          "score": 1
-        }
-      }
-    },
-    "soccer-eng.4:401880700": {
-      "complete": true,
-      "eventCoverage": "reported",
-      "eventId": "401880700",
-      "events": [
-        {
-          "eventId": "56696317",
-          "kind": "goal",
-          "minute": 31,
-          "player": "Kane Vincent-Young",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56696317",
-          "teamId": "280",
-          "text": "Kane Vincent-Young (Colchester United) Own Goal at 31'"
-        },
-        {
-          "eventId": "56699724",
-          "kind": "goal",
-          "minute": 46,
-          "player": "Charlie Lakin",
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56699724",
-          "teamId": "280",
-          "text": "Charlie Lakin (Barnet) Goal at 46'"
-        },
-        {
-          "eventId": "56701746",
-          "kind": "substitution",
-          "minute": 57,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56701746",
-          "teamId": "339",
-          "text": "Rob Hunt (Colchester United) Substitution at 57'"
-        },
-        {
-          "eventId": "56701747",
-          "kind": "substitution",
-          "minute": 57,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56701747",
-          "teamId": "339",
-          "text": "Beryly Lubula (Colchester United) Substitution at 57'"
-        },
-        {
-          "eventId": "56705186",
-          "kind": "substitution",
-          "minute": 73,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705186",
-          "teamId": "280",
-          "text": "Evan Khouri (Barnet) Substitution at 73'"
-        },
-        {
-          "eventId": "56705245",
-          "kind": "substitution",
-          "minute": 73,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56705245",
-          "teamId": "280",
-          "text": "Damola Ajayi (Barnet) Substitution at 73'"
-        },
-        {
-          "eventId": "56706051",
-          "kind": "substitution",
-          "minute": 77,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56706051",
-          "teamId": "339",
-          "text": "Jaden Williams (Colchester United) Substitution at 77'"
-        },
-        {
-          "eventId": "56707108",
-          "kind": "substitution",
-          "minute": 82,
-          "player": null,
-          "playerId": null,
-          "reason": "unspecified",
-          "sourceEventId": "56707108",
-          "teamId": "280",
-          "text": "Bright Siaw (Barnet) Substitution at 82'"
-        },
-        {
-          "eventId": "56707401",
+          "eventId": "56707458",
           "kind": "substitution",
           "minute": 84,
           "player": null,
           "playerId": null,
           "reason": "unspecified",
-          "sourceEventId": "56707401",
-          "teamId": "339",
-          "text": "Max Jolliffe (Colchester United) Substitution at 84'"
+          "sourceEventId": "56707458",
+          "teamId": "319",
+          "text": "Ethan Moore (Kidderminster Harriers) Substitution at 84'"
+        },
+        {
+          "eventId": "56707837",
+          "kind": "goal",
+          "minute": 85,
+          "player": "Will Grigg",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707837",
+          "teamId": "282",
+          "text": "Will Grigg (Forest Green Rovers) Goal at 85'"
+        },
+        {
+          "eventId": "56708028",
+          "kind": "substitution",
+          "minute": 86,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56708028",
+          "teamId": "282",
+          "text": "Ricardo Rees (Forest Green Rovers) Substitution at 86'"
+        },
+        {
+          "eventId": "56708115",
+          "kind": "substitution",
+          "minute": 86,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56708115",
+          "teamId": "282",
+          "text": "Kyle Ajayi (Forest Green Rovers) Substitution at 86'"
         }
       ],
-      "gameKey": "soccer-eng.4:401880700",
-      "league": "eng.4",
+      "gameKey": "soccer-eng.5:401889128",
+      "league": "eng.5",
       "live": false,
       "minute": 90,
-      "observedAt": "2026-12-27T08:39:18.476660Z",
+      "observedAt": "2026-12-27T08:44:01.979074Z",
       "scheduledStart": "2026-12-26T15:00Z",
       "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
-      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.4/summary?event=401880700",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889128",
       "status": "STATUS_FULL_TIME",
       "teams": {
         "away": {
-          "id": "339",
-          "name": "Colchester United",
+          "id": "282",
+          "name": "Forest Green Rovers",
+          "score": 4
+        },
+        "home": {
+          "id": "319",
+          "name": "Kidderminster Harriers",
+          "score": 0
+        }
+      }
+    },
+    "soccer-eng.5:401889129": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401889129",
+      "events": [
+        {
+          "eventId": "56692992",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Cole Deeming",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56692992",
+          "teamId": "323",
+          "text": "Cole Deeming (Hartlepool United) Goal at 13'"
+        },
+        {
+          "eventId": "56698886",
+          "kind": "goal",
+          "minute": 42,
+          "player": "Charlie Thomas Thornton",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56698886",
+          "teamId": "323",
+          "text": "Charlie Thomas Thornton (Hartlepool United) Goal at 42'"
+        },
+        {
+          "eventId": "56700280",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56700280",
+          "teamId": "3256",
+          "text": "Connor Teale (Boston United) Substitution at 45'"
+        },
+        {
+          "eventId": "56704683",
+          "kind": "substitution",
+          "minute": 65,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56704683",
+          "teamId": "3256",
+          "text": "Lennon Wheeldon (Boston United) Substitution at 65'"
+        },
+        {
+          "eventId": "56704684",
+          "kind": "substitution",
+          "minute": 66,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56704684",
+          "teamId": "3256",
+          "text": "O'Rian Andrew Reid (Boston United) Substitution at 66'"
+        },
+        {
+          "eventId": "56705399",
+          "kind": "substitution",
+          "minute": 69,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705399",
+          "teamId": "323",
+          "text": "Luke Charman (Hartlepool United) Substitution at 69'"
+        },
+        {
+          "eventId": "56705400",
+          "kind": "substitution",
+          "minute": 70,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705400",
+          "teamId": "323",
+          "text": "Brooklyn Ilunga (Hartlepool United) Substitution at 70'"
+        },
+        {
+          "eventId": "56706197",
+          "kind": "goal",
+          "minute": 72,
+          "player": "William Harris",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56706197",
+          "teamId": "323",
+          "text": "William Harris (Hartlepool United) Goal at 72'"
+        },
+        {
+          "eventId": "56708815",
+          "kind": "substitution",
+          "minute": 84,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56708815",
+          "teamId": "323",
+          "text": "Jordan Hugill (Hartlepool United) Substitution at 84'"
+        },
+        {
+          "eventId": "56708816",
+          "kind": "substitution",
+          "minute": 84,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56708816",
+          "teamId": "323",
+          "text": "Chris Popov (Hartlepool United) Substitution at 84'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889129",
+      "league": "eng.5",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889129",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "3256",
+          "name": "Boston United",
+          "score": 1
+        },
+        "home": {
+          "id": "323",
+          "name": "Hartlepool United",
+          "score": 3
+        }
+      }
+    },
+    "soccer-eng.5:401889130": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401889130",
+      "events": [
+        {
+          "eventId": "56695776",
+          "kind": "goal",
+          "minute": 29,
+          "player": "Shawn Mccoulsky",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56695776",
+          "teamId": "19262",
+          "text": "Shawn Mccoulsky (Harrogate Town) Goal at 29'"
+        },
+        {
+          "eventId": "56700050",
+          "kind": "goal",
+          "minute": 46,
+          "player": "Chris Sze",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56700050",
+          "teamId": "312",
+          "text": "Chris Sze (FC Halifax Town) Goal at 46'"
+        },
+        {
+          "eventId": "56703304",
+          "kind": "substitution",
+          "minute": 62,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703304",
+          "teamId": "19262",
+          "text": "Ciaran Mcguckin (Harrogate Town) Substitution at 62'"
+        },
+        {
+          "eventId": "56703305",
+          "kind": "substitution",
+          "minute": 62,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703305",
+          "teamId": "19262",
+          "text": "Brayden Johnson (Harrogate Town) Substitution at 62'"
+        },
+        {
+          "eventId": "56703368",
+          "kind": "substitution",
+          "minute": 63,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703368",
+          "teamId": "312",
+          "text": "Ben Tollitt (FC Halifax Town) Substitution at 63'"
+        },
+        {
+          "eventId": "56703369",
+          "kind": "substitution",
+          "minute": 63,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703369",
+          "teamId": "312",
+          "text": "Connor Douglas (FC Halifax Town) Substitution at 63'"
+        },
+        {
+          "eventId": "56705295",
+          "kind": "substitution",
+          "minute": 72,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705295",
+          "teamId": "312",
+          "text": "Zak Gilsenan (FC Halifax Town) Substitution at 72'"
+        },
+        {
+          "eventId": "56706078",
+          "kind": "goal",
+          "minute": 75,
+          "player": "Conor Carty",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56706078",
+          "teamId": "312",
+          "text": "Conor Carty (FC Halifax Town) Goal at 75'"
+        },
+        {
+          "eventId": "56707371",
+          "kind": "substitution",
+          "minute": 82,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707371",
+          "teamId": "19262",
+          "text": "George Thomson (Harrogate Town) Substitution at 82'"
+        },
+        {
+          "eventId": "56707372",
+          "kind": "substitution",
+          "minute": 82,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707372",
+          "teamId": "19262",
+          "text": "Lewis Cass (Harrogate Town) Substitution at 82'"
+        },
+        {
+          "eventId": "56707373",
+          "kind": "substitution",
+          "minute": 82,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707373",
+          "teamId": "312",
+          "text": "Tommy Mcdermott (FC Halifax Town) Substitution at 82'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889130",
+      "league": "eng.5",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889130",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "312",
+          "name": "FC Halifax Town",
+          "score": 3
+        },
+        "home": {
+          "id": "19262",
+          "name": "Harrogate Town",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889131": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401889131",
+      "events": [
+        {
+          "eventId": "56694070",
+          "kind": "goal",
+          "minute": 13,
+          "player": "Cedwyn Scott",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56694070",
+          "teamId": "3138",
+          "text": "Cedwyn Scott (Gateshead) Goal at 13'"
+        },
+        {
+          "eventId": "56697417",
+          "kind": "goal",
+          "minute": 37,
+          "player": "Regan Linney",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56697417",
+          "teamId": "322",
+          "text": "Regan Linney (Carlisle United) Goal at 37'"
+        },
+        {
+          "eventId": "56698585",
+          "kind": "goal",
+          "minute": 42,
+          "player": "Caleb Roberts",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56698585",
+          "teamId": "3138",
+          "text": "Caleb Roberts (Gateshead) Goal at 42'"
+        },
+        {
+          "eventId": "56703590",
+          "kind": "substitution",
+          "minute": 60,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703590",
+          "teamId": "322",
+          "text": "Harvey Macadam (Carlisle United) Substitution at 60'"
+        },
+        {
+          "eventId": "56703829",
+          "kind": "substitution",
+          "minute": 60,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703829",
+          "teamId": "322",
+          "text": "Luke Armstrong (Carlisle United) Substitution at 60'"
+        },
+        {
+          "eventId": "56703632",
+          "kind": "substitution",
+          "minute": 61,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703632",
+          "teamId": "322",
+          "text": "Toby Mullarkey (Carlisle United) Substitution at 61'"
+        },
+        {
+          "eventId": "56705069",
+          "kind": "goal",
+          "minute": 65,
+          "player": "Ben Williams",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705069",
+          "teamId": "322",
+          "text": "Ben Williams (Gateshead) Own Goal at 65'"
+        },
+        {
+          "eventId": "56705185",
+          "kind": "goal",
+          "minute": 69,
+          "player": "Georgie Kelly",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705185",
+          "teamId": "322",
+          "text": "Georgie Kelly (Carlisle United) Goal at 69'"
+        },
+        {
+          "eventId": "56705892",
+          "kind": "substitution",
+          "minute": 72,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705892",
+          "teamId": "3138",
+          "text": "Ashley Boatswain (Gateshead) Substitution at 72'"
+        },
+        {
+          "eventId": "56707002",
+          "kind": "substitution",
+          "minute": 77,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707002",
+          "teamId": "3138",
+          "text": "Niall Huggins (Gateshead) Substitution at 77'"
+        },
+        {
+          "eventId": "56707107",
+          "kind": "substitution",
+          "minute": 77,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707107",
+          "teamId": "3138",
+          "text": "Callum Bone (Gateshead) Substitution at 77'"
+        },
+        {
+          "eventId": "56707266",
+          "kind": "substitution",
+          "minute": 79,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707266",
+          "teamId": "322",
+          "text": "Stephen Wearne (Carlisle United) Substitution at 79'"
+        },
+        {
+          "eventId": "56708820",
+          "kind": "substitution",
+          "minute": 87,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56708820",
+          "teamId": "322",
+          "text": "Micah Obiero (Carlisle United) Substitution at 87'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889131",
+      "league": "eng.5",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889131",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "322",
+          "name": "Carlisle United",
+          "score": 3
+        },
+        "home": {
+          "id": "3138",
+          "name": "Gateshead",
+          "score": 2
+        }
+      }
+    },
+    "soccer-eng.5:401889132": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401889132",
+      "events": [
+        {
+          "eventId": "56688397",
+          "kind": "goal",
+          "minute": 64,
+          "player": "Aaron Blair",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688397",
+          "teamId": "3897",
+          "text": "Aaron Blair (Eastleigh) Goal at 64'"
+        },
+        {
+          "eventId": "56688435",
+          "kind": "substitution",
+          "minute": 65,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688435",
+          "teamId": "3897",
+          "text": "Reece Johnson (Eastleigh) Substitution at 65'"
+        },
+        {
+          "eventId": "56688517",
+          "kind": "substitution",
+          "minute": 68,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688517",
+          "teamId": "128663",
+          "text": "Charley Kendall (Worthing) Substitution at 68'"
+        },
+        {
+          "eventId": "56688518",
+          "kind": "substitution",
+          "minute": 68,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688518",
+          "teamId": "128663",
+          "text": "Kaleb Asher Dyke (Worthing) Substitution at 68'"
+        },
+        {
+          "eventId": "56688516",
+          "kind": "substitution",
+          "minute": 69,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688516",
+          "teamId": "128663",
+          "text": "Ricky Aguiar (Worthing) Substitution at 69'"
+        },
+        {
+          "eventId": "56689122",
+          "kind": "substitution",
+          "minute": 84,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56689122",
+          "teamId": "3897",
+          "text": "Barney Stone (Eastleigh) Substitution at 84'"
+        },
+        {
+          "eventId": "56689123",
+          "kind": "substitution",
+          "minute": 84,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56689123",
+          "teamId": "3897",
+          "text": "Jonny Williams (Eastleigh) Substitution at 84'"
+        },
+        {
+          "eventId": "56689411",
+          "kind": "substitution",
+          "minute": 89,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56689411",
+          "teamId": "128663",
+          "text": "Ashley Nathaniel-George (Worthing) Substitution at 89'"
+        },
+        {
+          "eventId": "56689441",
+          "kind": "red-card",
+          "minute": 90,
+          "player": "Jordan Young",
+          "playerId": "228637",
+          "reason": "unspecified",
+          "sourceEventId": "56689441",
+          "teamId": "128663",
+          "text": "Jordan Young (Worthing) Red Card at 90'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889132",
+      "league": "eng.5",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T12:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889132",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "128663",
+          "name": "Worthing",
           "score": 0
         },
         "home": {
-          "id": "280",
-          "name": "Barnet",
+          "id": "3897",
+          "name": "Eastleigh",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889133": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401889133",
+      "events": [
+        {
+          "eventId": "56690624",
+          "kind": "goal",
+          "minute": 3,
+          "player": "Olufela Olomola",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56690624",
+          "teamId": "3887",
+          "text": "Olufela Olomola (Wealdstone) Goal at 3'"
+        },
+        {
+          "eventId": "56699125",
+          "kind": "goal",
+          "minute": 43,
+          "player": "Lewis Richardson",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56699125",
+          "teamId": "2595",
+          "text": "Lewis Richardson (Boreham Wood) Goal at 43'"
+        },
+        {
+          "eventId": "56703592",
+          "kind": "substitution",
+          "minute": 61,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703592",
+          "teamId": "3887",
+          "text": "Jayden Harris (Wealdstone) Substitution at 61'"
+        },
+        {
+          "eventId": "56703593",
+          "kind": "substitution",
+          "minute": 61,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703593",
+          "teamId": "3887",
+          "text": "Aidan Francis-Clarke (Wealdstone) Substitution at 61'"
+        },
+        {
+          "eventId": "56704249",
+          "kind": "goal",
+          "minute": 65,
+          "player": "Olufela Olomola",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56704249",
+          "teamId": "3887",
+          "text": "Olufela Olomola (Wealdstone) Goal at 65'"
+        },
+        {
+          "eventId": "56705990",
+          "kind": "substitution",
+          "minute": 73,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705990",
+          "teamId": "2595",
+          "text": "Ben Whitfield (Boreham Wood) Substitution at 73'"
+        },
+        {
+          "eventId": "56706733",
+          "kind": "substitution",
+          "minute": 77,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56706733",
+          "teamId": "2595",
+          "text": "Che Gardner (Boreham Wood) Substitution at 77'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889133",
+      "league": "eng.5",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889133",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "3887",
+          "name": "Wealdstone",
+          "score": 2
+        },
+        "home": {
+          "id": "2595",
+          "name": "Boreham Wood",
+          "score": 2
+        }
+      }
+    },
+    "soccer-eng.5:401889135": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401889135",
+      "events": [
+        {
+          "eventId": "56686149",
+          "kind": "goal",
+          "minute": 21,
+          "player": "Annisuis Lewis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56686149",
+          "teamId": "632",
+          "text": "Annisuis Lewis (Aldershot Town) Goal at 21'"
+        },
+        {
+          "eventId": "56687091",
+          "kind": "goal",
+          "minute": 41,
+          "player": "Roy Syla",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56687091",
+          "teamId": "290",
+          "text": "Roy Syla (Woking) Goal at 41'"
+        },
+        {
+          "eventId": "56688357",
+          "kind": "substitution",
+          "minute": 63,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688357",
+          "teamId": "290",
+          "text": "Tim Akinola (Woking) Substitution at 63'"
+        },
+        {
+          "eventId": "56688358",
+          "kind": "substitution",
+          "minute": 63,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688358",
+          "teamId": "290",
+          "text": "Jaiden Putman (Woking) Substitution at 63'"
+        },
+        {
+          "eventId": "56688485",
+          "kind": "goal",
+          "minute": 66,
+          "player": "John Marquis",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688485",
+          "teamId": "290",
+          "text": "John Marquis (Woking) Goal at 66'"
+        },
+        {
+          "eventId": "56688857",
+          "kind": "substitution",
+          "minute": 73,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688857",
+          "teamId": "632",
+          "text": "Kwaku Frimpong (Aldershot Town) Substitution at 73'"
+        },
+        {
+          "eventId": "56688858",
+          "kind": "substitution",
+          "minute": 73,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688858",
+          "teamId": "632",
+          "text": "Boyd Beacroft (Aldershot Town) Substitution at 73'"
+        },
+        {
+          "eventId": "56688859",
+          "kind": "substitution",
+          "minute": 74,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56688859",
+          "teamId": "632",
+          "text": "Luke Howard (Aldershot Town) Substitution at 74'"
+        },
+        {
+          "eventId": "56689017",
+          "kind": "substitution",
+          "minute": 79,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56689017",
+          "teamId": "632",
+          "text": "Mohammed-Idris Oshilaja (Aldershot Town) Substitution at 79'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889135",
+      "league": "eng.5",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T12:30Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889135",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "290",
+          "name": "Woking",
+          "score": 2
+        },
+        "home": {
+          "id": "632",
+          "name": "Aldershot Town",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889411": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401889411",
+      "events": [
+        {
+          "eventId": "56693702",
+          "kind": "goal",
+          "minute": 16,
+          "player": "Lewys Twamley",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56693702",
+          "teamId": "310",
+          "text": "Lewys Twamley (Southend United) Goal at 16'"
+        },
+        {
+          "eventId": "56702555",
+          "kind": "substitution",
+          "minute": 57,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56702555",
+          "teamId": "310",
+          "text": "Ryan Colclough (Southend United) Substitution at 57'"
+        },
+        {
+          "eventId": "56702556",
+          "kind": "substitution",
+          "minute": 57,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56702556",
+          "teamId": "310",
+          "text": "Maxwell Mcknight (Southend United) Substitution at 57'"
+        },
+        {
+          "eventId": "56703354",
+          "kind": "goal",
+          "minute": 61,
+          "player": "Joe Kizzi",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56703354",
+          "teamId": "10167",
+          "text": "Joe Kizzi (AFC Hornchurch) Goal at 61'"
+        },
+        {
+          "eventId": "56705160",
+          "kind": "substitution",
+          "minute": 70,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705160",
+          "teamId": "310",
+          "text": "Rico Richards (Southend United) Substitution at 70'"
+        },
+        {
+          "eventId": "56705223",
+          "kind": "substitution",
+          "minute": 70,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705223",
+          "teamId": "310",
+          "text": "Omari Patrick (Southend United) Substitution at 70'"
+        },
+        {
+          "eventId": "56705868",
+          "kind": "goal",
+          "minute": 74,
+          "player": "Ryan Colclough",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56705868",
+          "teamId": "310",
+          "text": "Ryan Colclough (Southend United) Goal at 74'"
+        },
+        {
+          "eventId": "56707553",
+          "kind": "substitution",
+          "minute": 82,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707553",
+          "teamId": "10167",
+          "text": "Nathan Ferguson (AFC Hornchurch) Substitution at 82'"
+        },
+        {
+          "eventId": "56707554",
+          "kind": "substitution",
+          "minute": 82,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56707554",
+          "teamId": "310",
+          "text": "Anthony Hartigan (Southend United) Substitution at 82'"
+        },
+        {
+          "eventId": "56708624",
+          "kind": "substitution",
+          "minute": 87,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56708624",
+          "teamId": "10167",
+          "text": "Josh Walker (AFC Hornchurch) Substitution at 87'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889411",
+      "league": "eng.5",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-27T08:44:01.979074Z",
+      "scheduledStart": "2026-12-26T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889411",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "10167",
+          "name": "AFC Hornchurch",
+          "score": 1
+        },
+        "home": {
+          "id": "310",
+          "name": "Southend United",
           "score": 2
         }
       }
     }
   },
-  "generatedAt": "2026-12-27T08:39:18.476660Z"
+  "generatedAt": "2026-12-27T08:44:01.979074Z"
 }
