@@ -19,7 +19,7 @@
       "productionEligible": false
     },
     "nba|nba-record-home-v1|Groq": {
-      "pairs": 5,
+      "pairs": 3,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-27T20:45:14.263Z",
+  "generatedAt": "2026-12-27T23:38:31.248Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 507,
-    "pairedWithPregameAI": 46,
+    "pairedWithPregameAI": 44,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5621
     },
     "pairedBaseline": {
-      "n": 46,
-      "brier": 0.246272,
-      "logLoss": 0.684888,
-      "accuracy": 0.4783
+      "n": 44,
+      "brier": 0.247384,
+      "logLoss": 0.687246,
+      "accuracy": 0.4773
     },
     "pairedCandidate": {
-      "n": 46,
-      "brier": 0.245017,
-      "logLoss": 0.682115,
-      "accuracy": 0.4565
+      "n": 44,
+      "brier": 0.246627,
+      "logLoss": 0.685516,
+      "accuracy": 0.4545
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -73,18 +73,18 @@
         "logLoss": 0.657291,
         "accuracy": 0.5833
       },
-      "pairedN": 27,
+      "pairedN": 25,
       "pairedBaseline": {
-        "n": 27,
-        "brier": 0.243143,
-        "logLoss": 0.678235,
-        "accuracy": 0.5185
+        "n": 25,
+        "brier": 0.244849,
+        "logLoss": 0.681853,
+        "accuracy": 0.52
       },
       "pairedCandidate": {
-        "n": 27,
-        "brier": 0.239215,
-        "logLoss": 0.669863,
-        "accuracy": 0.4815
+        "n": 25,
+        "brier": 0.241583,
+        "logLoss": 0.674868,
+        "accuracy": 0.48
       }
     },
     "nfl": {
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 1,
     "noOutcome": 55,
-    "noReview": 460
+    "noReview": 462
   },
   "liveModelActivated": false,
   "productionEligible": false,
