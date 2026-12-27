@@ -2,7 +2,7 @@
 // Context boards have their own pregame record. They never replace the original
 // weekly/daily rankings or contribute extra observations to matchup learning.
 const D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),{ptDay}=require('../basketball-picks.js');
-const POLICY='league-matchups-v2',ts=Date.parse,finite=Number.isFinite;
+const POLICY='league-matchups-v3',ts=Date.parse,finite=Number.isFinite;
 const clamp=x=>Math.max(-1,Math.min(1,x));
 // These are statistical milestones, never fetched lines. The NFL selector
 // applies its position/role bounds, history and availability checks to each.
@@ -74,7 +74,7 @@ function nextEdition(sport,scheduled,now,previous=[]){
  const day=ptDay(now),today=scheduled.filter(g=>finite(ts(g.date))&&ptDay(g.date)===day);
  if(!today.length||today.some(g=>ts(g.date)<=now||g.started))return null;
  const firstStart=Math.min(...today.map(g=>ts(g.date)));
- const phase=firstStart-now>90*60000?'opening':'pregame',id=[sport,day,phase,'v2'].join('-');
+ const phase=firstStart-now>90*60000?'opening':'pregame',id=[sport,day,phase,'v3'].join('-');
  if(previous.some(b=>b.id===id||ts(b.firstStart)<=now||b.policy===POLICY&&b.phase==='pregame'))return null;
  return {day,today,firstStart,phase,id};
 }
@@ -95,10 +95,14 @@ function capture(sport,scheduled,verified,now,previous=[]){
  }
  // A transient outage must not replace a complete opening board near kickoff.
  if(!games.length||previous.some(b=>b.games.some(g=>!games.some(x=>x.gameId===g.gameId))))return null;
- const picks=select(pool,'individual'),legs=select(pool,'dynamic');
+ const picks=select(pool,'individual');
+ // Prefer contextual opportunities, then fall back to a conservative single.
+ const context=pool.filter(p=>finite(p.dynamic)),sharp=D.sharp(context.length?context:pool,{kind:'league',now,max:context.length?3:1});
+ const legs=sharp.legs.map(p=>pool.find(x=>x.key===p.key));
+
  if(!picks.length&&!previous.length)return null;
  return {policy:POLICY,id,sport,day,phase,capturedAt:new Date(now).toISOString(),firstStart:new Date(firstStart).toISOString(),
-  scheduled:today.length,games,screened:pool.length,picks,legs};
+  scheduled:today.length,games,screened:pool.length,picks,legs,sharpContextual:context.length>0,sharpSelection:D.summary(sharp)};
 }
 function settlementBoards(b){
  const all=[...new Map([...b.picks,...b.legs].map(p=>[p.key,p])).values()];
@@ -106,3 +110,4 @@ function settlementBoards(b){
    legs:all.filter(p=>p.gameId===g.gameId)})).filter(g=>g.legs.length);
 }
 module.exports={POLICY,nflCandidates,project,select,nextEdition,capture,settlementBoards};
+

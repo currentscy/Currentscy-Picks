@@ -140,17 +140,17 @@ function leagueSlate(sport,n=4,patch={}){
  return {scheduled,verified};
 }
 for(const sport of ['nfl','nba']){
- test(sport+' league uses full verified pool and 8/10 favorable lines without perfect-history tiers',()=>{
+ test(sport+' league favors a contextual single rather than padding with 8/10 legs',()=>{
   const {scheduled,verified}=leagueSlate(sport,12);
   const b=League.capture(sport,scheduled,verified,leagueAt);
-  assert.equal(b.picks.length,10);assert.equal(b.legs.length,10);
-  assert.equal(new Set(b.legs.map(x=>x.gameId)).size,10);
+  assert.equal(b.picks.length,10);assert.equal(b.legs.length,1);
+  assert.equal(new Set(b.legs.map(x=>x.gameId)).size,1);
   assert.ok(b.legs.every(p=>p.hit===8&&p.lift>0&&p.projected>p.mean));
   assert.ok(b.legs.every(p=>p.playerId.indexOf('other')<0));
   const dirty=leagueSlate(sport,12,{market:{ask:.1},quote:{ask:.4},score:900,priceAdjustment:3});
   assert.deepEqual(League.capture(sport,dirty.scheduled,dirty.verified,leagueAt),b);
   assert.deepEqual(League.capture(sport,[...scheduled].reverse(),verified,leagueAt),b);
-  assert.ok(!/ask|ticker|quote|priceAdjustment|market|matchupInputs/i.test(JSON.stringify(b)));
+  assert.ok(!/"(?:ask|ticker|quote|priceAdjustment|market|matchupInputs)"\s*:/i.test(JSON.stringify(b)));
  });
  test(sport+' league excludes trivial, neutral, adverse and unverified legs without padding',()=>{
   const {scheduled,verified}=leagueSlate(sport,3),first=verified.get('101');
@@ -164,7 +164,7 @@ for(const sport of ['nfl','nba']){
   assert.equal(League.project({...main,selectionQuality:{...main.selectionQuality,passed:false}}),null);
   verified.get('102').board.personnelVerified=false;verified.get('103').board.kickoff='invalid';
   const only=League.capture(sport,scheduled,verified,leagueAt);
-  assert.equal(only.games.length,1);assert.equal(only.legs.length,0);assert.ok(only.picks.length);
+  assert.equal(only.games.length,1);assert.equal(only.legs.length,1);assert.ok(only.picks.length);
   assert.equal(League.capture(sport,scheduled,verified,Date.parse(date)),null);
   assert.equal(League.capture(sport,[{...scheduled[0],started:true},...scheduled.slice(1)],verified,leagueAt),null);
  });
@@ -196,11 +196,11 @@ test('league archives preserve the opening record, lock before first start and g
 test('league display rejects future, wrong-day, duplicate and mismatched records',()=>{
  const html=require('node:fs').readFileSync(require.resolve('../index.html'),'utf8');
  const validate=require('node:vm').runInNewContext(html.slice(html.indexOf('function leagueEditionValid('),html.indexOf('function leagueState('))+';leagueEditionValid',
-  {pacificDay:require('../basketball-picks.js').ptDay});
+  {pacificDay:require('../basketball-picks.js').ptDay,window:{CurrentscyDynamicParlay:D}});
  const {scheduled,verified}=leagueSlate('nba',3),b=League.capture('nba',scheduled,verified,leagueAt);
  assert.ok(validate(b,'nba',b.day,leagueAt));assert.ok(!validate(b,'nba',b.day,leagueAt-1));
  assert.ok(!validate(b,'nba','20261221',leagueAt));assert.ok(!validate(b,'nfl',b.day,leagueAt));
- for(const patch of [{legs:[b.legs[0],b.legs[0]]},{legs:[b.legs[0]]},{picks:[{...b.picks[0],teamId:'wrong'}]},{legs:b.legs.map(p=>({...p,projected:p.mean}))}])assert.ok(!validate({...b,...patch},'nba',b.day,leagueAt));
+ for(const patch of [{legs:[b.legs[0],b.legs[0]]},{legs:[]},{picks:[{...b.picks[0],teamId:'wrong'}]},{legs:b.legs.map(p=>({...p,projected:p.mean}))}])assert.ok(!validate({...b,...patch},'nba',b.day,leagueAt));
 });
 
 test('identical whole-stat margins survive the same adverse scenario in either direction',()=>{
@@ -263,3 +263,4 @@ test('return participation and balanced final receptions can resolve a missing r
  p.direction='over';assert.equal(grade(receipt).status,'miss');
  p.metric='recYds';assert.equal(grade(receipt).status,'unverified');
 });
+

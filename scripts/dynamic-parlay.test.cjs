@@ -32,12 +32,12 @@ test('production matchup rank maintains identity and quality checks and records 
 });
 test('league archive keeps original rankings and grades distinct dynamic legs only once',()=>{
  const pool=[leg(1),leg(2),leg(3),leg(4,{date:'2026-12-15T14:00:00Z'})],games=pool.map(p=>({id:p.gameId,date:p.date,competitors:[{team:{id:p.teamId}},{team:{id:'opp'+p.gameId}}]})),frozen={capturedAt:new Date(now).toISOString(),games:games.map(g=>({id:g.id,date:g.date,awayId:g.competitors[0].team.id,homeId:g.competitors[1].team.id})),picks:[pool[0]],dynamicParlay:D.leagueBoard(pool,[pool[0]],games,now)};
- assert.equal(frozen.dynamicParlay.legCount,3);assert.equal(frozen.picks.length,1);assert.equal(D.allPicks(frozen).length,3);assert.ok(D.validLeague(frozen));assert.equal(D.validLeague({...frozen,games:[]}),false);assert.equal(frozen.dynamicParlay.legs[0].quote,null);
+ assert.equal(frozen.dynamicParlay.legCount,1);assert.equal(frozen.picks.length,1);assert.equal(D.allPicks(frozen).length,1);assert.ok(D.validLeague(frozen));assert.equal(D.validLeague({...frozen,games:[]}),false);assert.equal(frozen.dynamicParlay.legs[0].quote,null);
 });
 test('NBA archive scans full pool (not only original ranking); late capture forbidden',()=>{
- const {capture}=require('./nba-daily-player-archive.cjs'),pool=[leg(1),leg(2),leg(3)],games=pool.map(p=>({id:p.gameId,date,state:'pre',competitors:[{homeAway:'away',team:{id:p.teamId}},{homeAway:'home',team:{id:'opp'+p.gameId}}]}));
+ const {capture}=require('./nba-daily-player-archive.cjs'),pool=[leg(1),leg(2,{score:.97}),leg(3)],games=pool.map(p=>({id:p.gameId,date,state:'pre',competitors:[{homeAway:'away',team:{id:p.teamId}},{homeAway:'home',team:{id:'opp'+p.gameId}}]}));
  const r={status:'ready',partial:false,scannedGames:3,usableTeams:6,injuryChecked:Object.fromEntries(games.map(g=>[g.id,true])),picks:[pool[0]],pool},b=capture('20261215',games,r,now);
- assert.equal(b.picks.length,1);assert.equal(b.dynamicParlay.legCount,3);assert.equal(D.allPicks(b).length,3);assert.equal(capture('20261215',games,r,Date.parse(date)),null);
+ assert.equal(b.picks.length,1);assert.equal(b.dynamicParlay.legCount,1);assert.equal(b.dynamicParlay.legs[0].playerId,'p2');assert.equal(D.allPicks(b).length,2);assert.equal(capture('20261215',games,r,Date.parse(date)),null);
 });
 test('size audit measures individual and whole-card success separately, never treats void as win',()=>{
  const Q=require('./dynamic-parlay-audit.cjs'),g={},d={legCount:3,tier:'Moderately aggressive'};
@@ -62,14 +62,14 @@ test('league production ignores stale quotes and offline simulations remain isol
  const quoted=(i,ask)=>leg(i,{quote:{ticker:'KXTEST-G'+i,eventTicker:'KXTEST',side:'YES',ask,source:'Kalshi public market endpoint',checkedAt:new Date(now).toISOString(),closeTime:date}});
  const pool=[1,2,3,4].map(i=>({...quoted(i,.875),hit:7,sample:8})),games=pool.map(p=>({id:p.gameId,date,competitors:[{team:{id:p.teamId}}]}));
  const card=()=>D.leagueBoard(pool.map(({quote,...p})=>p),pool,games,now).legs.map(p=>p.playerId);
- assert.deepEqual(card(),['p1','p2','p3']);
+ assert.deepEqual(card(),['p1']);
  pool[3].quote.ask=.70;
  assert.equal(D.byPrice(pool,now)[0].playerId,'p4');
- assert.deepEqual(card(),['p1','p2','p3']);
+ assert.deepEqual(card(),['p1']);
  assert.equal(pool[3].score,.826);
  assert.equal(D.priceAdjustment(pool[3],now+90001),0);
  pool[3].quote.side='NO';
- assert.deepEqual(card(),['p1','p2','p3']);
+ assert.deepEqual(card(),['p1']);
 });
 test('quality first: ten eligible legs can yield two, three or no recommendations',()=>{
  const rows=Array.from({length:10},(_,i)=>leg(i,{hit:10,recentHit:5,score:i<2?.92:.79}));
@@ -111,3 +111,4 @@ test('ten-leg target is attainable on ten-game history but never forces unsuppor
  }
  assert.equal(D.select(pool,{kind:'matchup',now,compatible:(a,b,n)=>n<6}).legCount,5);
 });
+
