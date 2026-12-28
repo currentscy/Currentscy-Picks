@@ -173,3 +173,19 @@ test('soccer preserves authoritative score and separates fractional goals, scori
   assert.match(out,/Scoreline total/);assert.match(out,/Expected total goals/);assert.match(out,/Separate scoreline research checkpoint/);assert.match(out,/Previous low-goal policy: 2–0/);
  }finally{Object.assign(sp,oldSp);Object.assign(state,oldState);context.predictionCache.soccer=oldPrediction;context.window.CurrentscySoccerScoreFloor=oldFloor;context.window.CurrentscyFormIntegrityV69=oldIntegrity}
 });
+
+test('opening a game directly uses the published NFL weekly and NCAA nested daily checkpoints before independent analysis',async()=>{
+ const P=context.window.CurrentscyProductionForecast,W=require('../weekly-picks.js'),capture='2025-12-06T00:00:00Z',fixture={...game,id:'direct-test',date:'2025-12-07T18:00:00Z'},day='20251207',forecast={...p,rankScore:.8,winnerId:'8',capturedAt:capture},oldEvidence=context.evidenceJSON,oldDay=context.pacificDay,oldW=context.window.CurrentscyWeeklyPicks;
+ try{
+  context.window.CurrentscyWeeklyPicks=W;context.pacificDay=()=>day;
+  for(const scope of ['nfl','ncaa','nba','ncaab','nhl','mlb','soccer']){
+   const g={...fixture,id:'direct-'+scope},key=scope==='soccer'?'soccer:eng.1':scope,record={scope:key,kind:'matchup',gameId:g.id,kickoff:g.date,capturedAt:capture,winner:'Atlanta Falcons',winnerId:'1',rankScore:.8,sides:[{side:'away',id:'8'},{side:'home',id:'1'}],projected:{8:10,1:21}},official={...forecast,productionFixture:P.fixtureKey(key,g)},board={scope:key,entries:[scope==='ncaa'?{game:g,forecast:official}:{game:g,id:g.id,date:g.date,capturedAt:capture,forecast:official}]},requested=[];
+   const expected=scope==='nfl'?'weekly/nfl/'+W.footballWeekKey(g.date):scope==='ncaa'?'ncaa/daily-top':'daily/'+key.replace(':','-')+'/'+day;
+   context.evidenceJSON=async url=>{requested.push(url);if(url.includes('/pick-audit/'))return [record];if(url.includes('/'+expected+'.json'))return board;throw Error('Unexpected route')};
+   await vm.runInContext('loadArchivedGameForecast',context)(scope,g);
+   const archive=vm.runInContext('archivedGameForecasts',context).get(P.fixtureKey(key,g));
+   assert.equal(archive.forecast.winner,'Detroit Lions',scope);assert.equal(archive.independentForecast.winner,'Atlanta Falcons',scope);
+   assert.equal(requested.length,2);assert.ok(requested.some(x=>x.includes('/'+expected+'.json')));
+  }
+ }finally{context.evidenceJSON=oldEvidence;context.pacificDay=oldDay;context.window.CurrentscyWeeklyPicks=oldW}
+});

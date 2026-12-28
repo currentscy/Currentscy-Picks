@@ -61,13 +61,13 @@ test('NCAA frozen Top Winners never overwrite the live canonical forecast or dis
  const now=Date.parse('2026-12-05T03:42:00Z'),g=game('g','2026-12-05T04:00:00Z'),frozen=D.build([g],{g:p('g')},now);
  const canonical={...p('g',.8),awayScore:35,ncaaOffense:{defensiveContext:{scoringEffect:false}}};
  const schedule={ncaa:[g]},forecasts={ncaa:{g:canonical}},state={board:frozen};
- const F=new Function('window','ncaaDailyState','scheduleCache','predictionCache','Date',html.slice(start,end)+';return {ncaaDailyApply,ncaaDailyBoard}')({CurrentscyNCAADaily:{...D,current:b=>D.current(b,now)}},state,schedule,forecasts,{now:()=>now});
+ const F=new Function('window','ncaaDailyState','scheduleCache','predictionCache','Date',html.slice(start,end)+';return {ncaaDailyApply,ncaaDailyBoard}')({CurrentscyProductionForecast:require('../ai-core/production-forecast.js'),CurrentscyNCAADaily:{...D,current:b=>D.current(b,now)}},state,schedule,forecasts,{now:()=>now});
  F.ncaaDailyApply();
  assert.equal(forecasts.ncaa.g,canonical);
  assert.equal(F.ncaaDailyBoard([g]).entries[0].forecast.awayScore,30);
  assert.equal(forecasts.ncaa.g.awayScore,35);
  delete forecasts.ncaa.g;
- F.ncaaDailyApply();assert.equal(forecasts.ncaa.g,frozen.entries[0].forecast);
+ F.ncaaDailyApply();assert.deepEqual(forecasts.ncaa.g,frozen.entries[0].forecast);
  schedule.ncaa=[{...g,date:'2026-12-05T05:00:00Z'}];delete forecasts.ncaa.g;
  F.ncaaDailyApply();assert.equal(forecasts.ncaa.g,undefined);
  assert.equal(F.ncaaDailyBoard(schedule.ncaa).entries.length,0);

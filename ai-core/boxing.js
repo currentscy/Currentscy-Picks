@@ -52,11 +52,12 @@ function projection(f,history,now){
  // Descriptive comparable bout endings, not a calibrated fight probability.
  const seen=new Map();for(const r of p.flatMap(x=>x.comparable))seen.set(r.id,r);
  const pool=[...seen.values()],methods=pool.length>=10&&p.every(x=>x.comparable.length>=4)?{n:pool.length,stoppages:pool.filter(x=>x.method==='stoppage').length,decisions:pool.filter(x=>x.method==='decision').length,endingRounds:Array.from({length:f.rounds},(_,i)=>pool.filter(x=>x.endRound===i+1).length)}:null;
- return {version:VERSION,fixtureId:f.id,rapidId:f.rapidId,ids:f.ids,rapidIds:f.rapidIds,start:f.start,asOf:iso(now),winner,profiles:p.map(x=>({id:x.id,form:x.form})),methods,calibrated:false,reason:'Recent professional results; opponent-adjusted and round-level calibration not established'};
+ const result={version:VERSION,fixtureId:f.id,rapidId:f.rapidId,ids:f.ids,rapidIds:f.rapidIds,start:f.start,asOf:iso(now),winner,profiles:p.map(x=>({id:x.id,form:x.form})),methods,calibrated:false,reason:'Recent professional results; opponent-adjusted and round-level calibration not established'};
+ const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null);return P.boxingEntry(result,f,now);
 }
 function settle(forecasts,primaryRows,rapidRows,now){
  const a=unique(primaryRows),b=unique(rapidRows),out=[];
- for(const p of forecasts||[]){if(![0,1].includes(p.winner)||Date.parse(p.asOf)>=p.start||p.start>=now)continue;
+ for(const p of forecasts||[]){const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null);if(!P.eligible('boxing',p)||![0,1].includes(p.winner)||!finite(Date.parse(p.asOf))||Date.parse(p.asOf)>=p.start||p.start>=now)continue;
  const rr=b.find(r=>r.id===p.rapidId);if(!rr||rr.day!==iso(p.start).slice(0,10)||!rr.ids.every(id=>p.rapidIds.includes(id)))continue;
  const matches=a.filter(r=>r.day===rr.day&&r.ids.every(id=>p.ids.includes(id))&&pair(r.names)===pair(rr.names));
  if(matches.length!==1)continue;const pp=matches[0],i=p.ids.indexOf(pp.ids[pp.winner]),j=p.rapidIds.indexOf(rr.ids[rr.winner]);if(i<0||i!==j)continue;

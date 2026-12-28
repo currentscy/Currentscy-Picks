@@ -247,8 +247,9 @@ function fixtureMatches(p,t,now,allowReschedule=true){
  const a=p?.target,at=Date.parse(p?.asOf);
  return !!(a&&t&&p.matchId===t.id&&a.id===t.id&&confirmedPair(a.ids,a.names)&&t.ids?.length===2&&a.ids.every((id,i)=>String(id)===String(t.ids[i]))&&finite(a.stamp)&&finite(t.stamp)&&Math.abs(a.stamp-t.stamp)<=(allowReschedule?3*DAY:0)&&finite(at)&&at<Math.min(a.stamp,t.stamp)&&at<=now);
 }
-function authoritativeForecast(archive,t,now){
- const rows=(archive||[]).filter(p=>!p.competitionShadow&&[0,1].includes(p.winner)&&fixtureMatches(p,t,now));
+function authoritativeForecast(archive,t,now,allowReschedule=true){
+ const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null);
+ const rows=(archive||[]).filter(p=>P.eligible('tennis',p)&&[0,1].includes(p.winner)&&fixtureMatches(p,t,now,allowReschedule));
  return rows.sort((a,b)=>Date.parse(a.asOf)-Date.parse(b.asOf)||Number(!!b.modelCompetition)-Number(!!a.modelCompetition)||String(a.forecastId).localeCompare(String(b.forecastId)))[0]||null;
 }
 function settlementMatch(p,o,now){

@@ -14,6 +14,10 @@ on:
       - 'index.html'
       - 'ai-core/player-intelligence-v647.js'
       - 'ai-core/production-forecast.js'
+      - 'ai-core/ufc-factor-learning.js'
+      - 'ai-core/ncaa-daily.js'
+      - 'weekly-picks.js'
+      - 'scripts/pick-audit.cjs'
       - 'ai-core/tactical-intelligence.js'
       - 'scripts/production-forecast.test.cjs'
       - 'scripts/tactical-intelligence.test.cjs'
@@ -87,7 +91,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify conservative matchup and live indicators
-        run: node --test scripts/production-forecast.test.cjs scripts/tactical-intelligence.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs scripts/boxing-research.test.cjs scripts/ufc-progression-v69.test.cjs scripts/v69-form-integrity.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
+        run: node --test scripts/production-forecast.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis.test.cjs scripts/test_game_tabs.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs ai-core/ufc-factor-learning.test.cjs scripts/tactical-intelligence.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs scripts/boxing-research.test.cjs scripts/ufc-progression-v69.test.cjs scripts/v69-form-integrity.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
       - name: Check NFL history and pregame isolation
         run: |
           node --test scripts/nfl-kickoff*.test.cjs scripts/market-access.test.cjs scripts/money-flow.test.cjs
@@ -115,6 +119,11 @@ jobs:
           test -f _site/game-card.js
           cmp ai-core/boxing.js _site/ai-core/boxing.js
           cmp ai-core/production-forecast.js _site/ai-core/production-forecast.js
+          cmp ai-core/ncaa-daily.js _site/ai-core/ncaa-daily.js
+          cmp ai-core/tennis.js _site/ai-core/tennis.js
+          cmp ai-core/tennis-daily.js _site/ai-core/tennis-daily.js
+          cmp ai-core/ufc-factor-learning.js _site/ai-core/ufc-factor-learning.js
+          cmp weekly-picks.js _site/weekly-picks.js
           cmp ai-core/tactical-intelligence.js _site/ai-core/tactical-intelligence.js
           cmp nfl-player-picks.js _site/nfl-player-picks.js
           cmp basketball-picks.js _site/basketball-picks.js

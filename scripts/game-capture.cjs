@@ -2,6 +2,7 @@
  * An observation is not a forecast, grade, or learning example. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs');
+const P=require('../ai-core/production-forecast.js');
 const ROOT=path.join(A.root,'..','game-capture'),DAY=86400000;
 const ROUTES={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc','tennis:atp':'tennis/atp','tennis:wta':'tennis/wta'};
 const validRoute=r=>Object.values(ROUTES).includes(r)||/^soccer\/[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(r)&&r!=='soccer/all';
@@ -11,7 +12,7 @@ const stamp=x=>typeof x==='number'?x:Date.parse(x),iso=x=>new Date(x).toISOStrin
 const number=x=>{const v=typeof x==='object'&&x!==null?x.value??x.displayValue:x;return v!==null&&v!==undefined&&v!==''&&typeof v!=='boolean'&&Number.isSafeInteger(Number(v))&&Number(v)>=0?Number(v):null};
 function identity(scope,g){
  const kickoff=stamp(g?.date),cs=g?.competitors||[];
- if(!Number.isFinite(kickoff)||!g?.id||cs.length!==2)return null;
+ if(!Number.isFinite(kickoff)||!g?.id||!P.identity(g))return null;
  const sides=cs.map(c=>({id:String(c.team?.id||''),side:c.homeAway,name:String(c.team?.displayName||'')}));
  if(sides.some(s=>!s.id||!s.name||/^(tbd|tba|unknown|to be determined)$/i.test(s.name.trim())||!['away','home'].includes(s.side))||sides[0].id===sides[1].id||sides[0].side===sides[1].side)return null;
  sides.sort((a,b)=>a.side.localeCompare(b.side));

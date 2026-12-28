@@ -16,3 +16,52 @@ test('canonical release rejects mismatched competition, embedded fixture, future
  assert.equal(P.frozen(e,{...g,competitors:[...g.competitors,g.competitors[0]]},now),null);
  assert.equal(P.eligible('ufc',{...p,eligible:false}),false);
 });
+
+test('all seven team sports share one exact forecast identity and authoritative board across display and capture',()=>{
+ const A=require('./pick-audit.cjs'),now=Date.parse('2026-12-28T17:00:00Z'),g={id:'fixture',date:'2026-12-29T02:00Z',competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'b',displayName:'B'}}]},raw={winner:'A',winnerId:'a',rankScore:.8,awayScore:3,homeScore:1};
+ for(const scope of ['nba','ncaab','nfl','ncaa','nhl','mlb','soccer:eng.1']){
+  const p=P.checkpoint(scope,g,raw,now),e={game:g,forecast:p,capturedAt:p.capturedAt},b={scope,entries:[e]},record=A.makeRecord(scope,g,p,p.capturedAt,'top'),live={...p,winner:'B',winnerId:'b'};
+  assert.equal(record.productionFixture,P.fixtureKey(scope,g));assert.equal(P.resolve(scope,g,{boards:[b],current:live,now}).winner,'A');
+  assert.equal(P.resolve(scope,g,{boards:[b],current:live,now,started:true}).winner,'A');
+  assert.equal(P.archiveRows(scope,g,[record],now).length,1);
+  const swapped={...g,competitors:g.competitors.map(c=>({...c,homeAway:c.homeAway==='away'?'home':'away'}))};
+  assert.equal(P.resolve(scope,swapped,{boards:[b],current:live,now}),null);
+  assert.equal(P.archiveRows(scope,swapped,[record],now).length,0);
+  assert.equal(P.resolve('other',g,{boards:[b],current:live,now}),null);
+  assert.equal(A.makeRecord(scope,g,{...p,shadowOnly:true},p.capturedAt),null);
+  assert.equal(A.makeRecord(scope,swapped,p,p.capturedAt),null);
+ }
+});
+test('NCAA legacy nested capture is found without recalculation, and new board validates the same record',()=>{
+ const D=require('../ai-core/ncaa-daily.js'),now=Date.parse('2026-12-28T17:00:00Z'),g={id:'ncaa1',date:'2026-12-29T02:00Z',competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'b',displayName:'B'}}]},raw={winner:'A',winnerId:'a',rankScore:.8,awayScore:30,homeScore:20,historySample:6},b=D.build([g],{[g.id]:raw},now);
+ const legacy={...b,entries:b.entries.map(e=>({game:e.game,forecast:e.forecast}))};
+ assert.ok(D.current(legacy,now));assert.equal(P.resolve('ncaa',g,{boards:[legacy],current:{...raw,awayScore:35},now}).awayScore,30);
+ assert.equal(P.frozen({game:g,forecast:{...raw,capturedAt:g.date}},g,now,'ncaa'),null);
+});
+test('authoritative UFC public grade rejects shadow and ineligible models; boxing requires both source participant identities',()=>{
+ const now=Date.parse('2026-12-28T17:00:00Z'),g={id:'mma/ufc:1',date:'2026-12-29T02:00Z',competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},p={winner:'A',winnerId:'a',rankScore:.8,eligible:true};
+ const e={game:g,forecast:P.checkpoint('ufc',g,p,now)};
+ assert.equal(P.resolve('ufc',g,{boards:[{entries:[e]}],now}).winner,'A');assert.equal(P.resolve('ufc',g,{current:{...p,eligible:false},now}),null);
+ const f={verified:true,id:'f',start:Date.parse(g.date),rapidId:'r',ids:['a','b'],rapidIds:['x','y']},q={fixtureId:'f',rapidId:'r',start:f.start,ids:f.ids,rapidIds:f.rapidIds,asOf:new Date(now).toISOString(),winner:0};
+ assert.equal(P.boxingEntry(q,f,now),q);assert.equal(P.boxingEntry({...q,rapidIds:['y','x']},f,now),null);assert.equal(P.boxingEntry(q,{...f,verified:false},now),null);assert.equal(P.boxingEntry({...q,researchOnly:true},f,now),null);
+});
+test('shared matchup identities do not merge distinct athletes who have the same name',()=>{
+ const B=require('../matchup-board.js'),g={competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]};
+ assert.deepEqual(P.playerIdentity(g,'123','a'),{playerId:'123',teamId:'a'});assert.equal(P.playerIdentity(g,'123','other'),null);
+ const rows=B.merge([{id:'123',name:'Same Name',status:'Questionable'},{id:'456',name:'Same Name',status:'Out'}],[{name:'Same Name',status:'Out'}]);
+ assert.equal(rows.find(r=>r.id==='123').status,'Questionable');assert.equal(rows.find(r=>r.id==='456').status,'Out');
+});
+test('tennis daily board and game authority both retain the first supported forecast, never a later shadow or higher ranked version',()=>{
+ const D=require('../ai-core/tennis-daily.js'),M=require('../ai-core/tennis.js'),now=Date.parse('2026-12-28T17:00:00Z'),target={id:'tennis/atp:1',stamp:now+3600000,ids:['a','b'],names:['Alpha','Beta']},old={matchId:target.id,target,asOf:new Date(now-1000).toISOString(),winner:0,score:.3,coverage:80,summaries:[{n:15},{n:15}]},late={...old,asOf:new Date(now).toISOString(),winner:1,score:.8},shadow={...old,asOf:new Date(now-2000).toISOString(),shadowOnly:true,winner:1};
+ assert.equal(D.build([late,old,shadow],now).entries[0].model,old);assert.equal(M.authoritativeForecast([late,old,shadow],target,now,false),old);
+ const unranked={...old,coverage:10};assert.equal(D.build([late,unranked],now).entries.length,0);
+ const conflicting={...old,target:{...target,ids:['a','c'],names:['Alpha','Gamma']}};assert.equal(D.build([old,conflicting],now).entries.length,0);
+});
+
+test('schedule merge retains an exact verified final but does not apply it to another participant sharing the event ID',()=>{
+ const html=fs.readFileSync('index.html','utf8'),a=html.indexOf('function mergeDailySchedule('),b=html.indexOf('// ESPN tennis line scores',a);
+ const merge=new Function('window','isCompletedGame',html.slice(a,b)+';return mergeDailySchedule')({CurrentscyProductionForecast:P},g=>g.completed);
+ const g={id:'one',date:'2026-12-28T18:00Z',completed:true,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]};
+ assert.equal(merge([g],[{...g,completed:false}])[0].completed,true);
+ const changed={...g,completed:false,competitors:[g.competitors[0],{homeAway:'home',team:{id:'c'}}]};assert.equal(merge([g],[changed])[0],changed);
+});

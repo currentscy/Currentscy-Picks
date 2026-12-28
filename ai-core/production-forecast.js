@@ -10,21 +10,59 @@ function eligible(sport,p){return production(p)&&(sport!=='ufc'||p.eligible===tr
 function forBoard(sport,forecasts){
  return Object.fromEntries(Object.entries(forecasts||{}).filter(([,p])=>eligible(sport,p)));
 }
-function frozen(entry,g,now=Date.now()){
- const k=Date.parse(g?.date),at=Date.parse(entry?.capturedAt),eg=entry?.game;
- if(!production(entry?.forecast)||!eg||String(entry.id??eg.id)!==String(g?.id)||String(eg.id)!==String(g?.id)||!Number.isFinite(k)||Date.parse(entry.date??eg.date)!==k||Date.parse(eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
- const ids=x=>{const cs=x?.competitors;if(!Array.isArray(cs)||cs.length!==2||['away','home'].some(s=>cs.filter(c=>c.homeAway===s).length!==1))return ['',''];return ['away','home'].map(s=>String(cs.find(c=>c.homeAway===s)?.team?.id??''))};
- const a=ids(g),b=ids(eg);
- if(!a[0]||!a[1]||a[0]===a[1]||a.some((x,i)=>x!==b[i]))return null;
- const p=entry.forecast;if(p.gameId!=null&&String(p.gameId)!==String(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>at)||p.winnerId!=null&&String(p.winnerId)!=='draw'&&!a.includes(String(p.winnerId)))return null;
- return {...entry.forecast,capturedAt:entry.capturedAt};
+const cleanId=x=>x==null?'':String(x).trim();
+function pair(ids){return Array.isArray(ids)&&ids.length===2&&ids.every(x=>cleanId(x)&&!/^(?:0|-1|null|undefined|tbd|tba)$/i.test(cleanId(x)))&&cleanId(ids[0])!==cleanId(ids[1])?ids.map(cleanId):null}
+function identity(g){
+ const cs=g?.competitors;if(!Array.isArray(cs)||cs.length!==2||['away','home'].some(s=>cs.filter(c=>c.homeAway===s).length!==1))return null;
+ const ids=pair(['away','home'].map(s=>cs.find(c=>c.homeAway===s)?.team?.id));
+ return ids?{awayId:ids[0],homeId:ids[1]}:null;
+}
+function fixtureKey(scope,g){
+ const k=Date.parse(g?.date),i=identity(g),ids=scope==='tennis'?pair(g?.competitors?.map(c=>c.team?.id)):i?[i.awayId,i.homeId]:null;
+ return cleanId(g?.id)&&Number.isFinite(k)&&ids?JSON.stringify([scope,cleanId(g.id),k,...ids]):null;
+}
+function sameFixture(a,b,scope='team'){
+ const key=fixtureKey(scope,a);return !!key&&key===fixtureKey(scope,b)&&(!a.sourcePath||!b.sourcePath||a.sourcePath===b.sourcePath);
+}
+function playerIdentity(g,playerId,teamId){
+ const i=g?.competitors?identity(g):g&&pair([g.awayId,g.homeId])?{awayId:cleanId(g.awayId),homeId:cleanId(g.homeId)}:null,id=cleanId(playerId),team=cleanId(teamId);
+ return i&&id&&[i.awayId,i.homeId].includes(team)?{playerId:id,teamId:team}:null;
+}
+function checkpoint(scope,g,p,at){
+ const key=fixtureKey(scope,g),k=Date.parse(g?.date),capture=typeof at==='number'?at:Date.parse(at);
+ if(!key||!eligible(scope,p)||!Number.isFinite(capture)||capture>=k||p.gameId!=null&&cleanId(p.gameId)!==cleanId(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k)return null;
+ const i=identity(g);if(p.winnerId!=null&&String(p.winnerId)!=='draw'&&i&&![i.awayId,i.homeId].includes(String(p.winnerId)))return null;
+ if(p.productionFixture&&p.productionFixture!==key||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>capture))return null;
+ return {...p,productionFixture:key,capturedAt:new Date(capture).toISOString()};
+}
+function frozen(entry,g,now=Date.now(),scope=null){
+ const k=Date.parse(g?.date),eg=entry?.game,p=entry?.forecast,recorded=entry?.capturedAt??p?.capturedAt,at=Date.parse(recorded);
+ if(!eligible(scope,p)||!sameFixture(eg,g)||String(entry.id??eg.id)!==String(g.id)||Date.parse(entry.date??eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
+ const i=identity(g);
+ if(p.gameId!=null&&String(p.gameId)!==String(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>at)||p.winnerId!=null&&String(p.winnerId)!=='draw'&&![i.awayId,i.homeId].includes(String(p.winnerId))||scope&&p.productionFixture&&p.productionFixture!==fixtureKey(scope,g))return null;
+ return {...p,capturedAt:recorded};
+}
+function archiveRows(scope,g,rows,now=Date.now()){
+ const i=identity(g),k=Date.parse(g?.date);if(!i||!Number.isFinite(k))return [];
+ return (rows||[]).filter(x=>x.scope===scope&&['matchup','top'].includes(x.kind)&&production(x)&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===k&&Number.isFinite(Date.parse(x.capturedAt))&&Date.parse(x.capturedAt)<k&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(y=>y.side==='away'&&String(y.id)===i.awayId)&&x.sides.some(y=>y.side==='home'&&String(y.id)===i.homeId)&&(!x.productionFixture||x.productionFixture===fixtureKey(scope,g))&&(!x.sourcePath||!g.sourcePath||x.sourcePath===g.sourcePath)&&(!scope.startsWith('soccer:')||!x.sourcePath||x.sourcePath==='soccer/'+scope.split(':')[1])&&(x.winnerId==null||[i.awayId,i.homeId,'draw'].includes(String(x.winnerId))));
+}
+function resolve(scope,g,{boards=[],archive=null,current=null,started=false,now=Date.now()}={}){
+ const saved=fromBoards(boards,g,now,scope);
+ if(saved)return {...saved,archived:true};
+ if(eligible(scope,archive)&&(!archive.productionFixture||archive.productionFixture===fixtureKey(scope,g)))return archive;
+ if(started||/cancel|postpon|abandon|suspend/i.test(g.status||'')||!eligible(scope,current)||current.productionFixture&&current.productionFixture!==fixtureKey(scope,g))return null;
+ return current;
+}
+function boxingEntry(p,f,now=Date.now()){
+ const at=Date.parse(p?.asOf),ids=pair(f?.ids),rapid=pair(f?.rapidIds);
+ return production(p)&&f?.verified===true&&ids&&rapid&&pair(p.rapidIds)?.every((id,i)=>id===rapid[i])&&p.fixtureId===f.id&&p.rapidId===f.rapidId&&p.start===f.start&&Number.isFinite(at)&&at<f.start&&at<=now&&pair(p.ids)?.every((id,i)=>id===ids[i])?p:null;
 }
 // Return the first exact saved checkpoint in caller-defined authority order.
 function fromBoards(boards,g,now=Date.now(),scope=null){
- for(const b of boards||[]){if(scope&&b?.scope&&b.scope!==scope)continue;for(const e of b?.entries||[]){const p=frozen(e,g,now);if(p)return p}}return null;
+ for(const b of boards||[]){if(scope&&b?.scope&&b.scope!==scope)continue;for(const e of b?.entries||[]){const p=frozen(e,g,now,scope);if(p)return p}}return null;
 }
 function tennisEntry(e,g,now=Date.now()){
- const p=e?.model,t=p?.target,k=Date.parse(g?.date),at=Date.parse(p?.asOf),ids=(g?.competitors||[]).map(x=>String(x.team?.id??''));
+ const p=e?.model,t=p?.target,k=Date.parse(g?.date),at=Date.parse(p?.asOf),ids=pair((g?.competitors||[]).map(x=>String(x.team?.id??'')))||[];
  if(!production(p)||!t||String(e.matchId)!==String(g?.id)||String(p.matchId)!==String(g?.id)||String(t.id)!==String(g?.id)||!Number.isFinite(k)||e.stamp!==k||t.stamp!==k||!Number.isFinite(at)||at>=k||at>now||ids.length!==2||!ids.every(Boolean)||ids[0]===ids[1]||![e.ids,t.ids].every(v=>Array.isArray(v)&&v.length===2&&v.every((id,i)=>String(id)===ids[i]))||![0,1].includes(p.winner)||e.winner!==t.names?.[p.winner])return null;
  return p;
 }
@@ -36,5 +74,5 @@ function comparisons(primary,entries){
  for(const e of entries||[]){const p=e?.forecast;if(!p||!Number.isFinite(p.awayScore)||!Number.isFinite(p.homeScore)||p.awayScore<0||p.homeScore<0)continue;const k=signature(p);if(seen.has(k))continue;seen.add(k);out.push(e)}
  return out;
 }
-const api={eligible,forBoard,frozen,fromBoards,tennisEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+const api={eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);

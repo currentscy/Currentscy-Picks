@@ -469,7 +469,8 @@ function selectionIdentity(p,sport,gameId,fixture=null){
  const line=sport==='nfl'?p.threshold:p.line,direction=p.direction||'over';
  const metrics=sport==='nfl'?['passYds','passCmp','rushYds','recYds','receptions']:['pts','reb','ast','threes','pra'];
  if(String(p.gameId)!==String(gameId)||!p.playerId||!p.teamId||!metrics.includes(p.metric)||!Number.isInteger(line)||line<1||!['over','under'].includes(direction)||finite(p.threshold)&&finite(p.line)&&p.threshold!==p.line)return null;
- if(fixture&&(![String(fixture.awayId),String(fixture.homeId)].includes(String(p.teamId))||!finite(Date.parse(p.date))||Date.parse(p.date)!==Date.parse(fixture.date)))return null;
+ const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./ai-core/production-forecast.js'):null);
+ if(fixture&&(!P.playerIdentity(fixture,p.playerId,p.teamId)||!finite(Date.parse(p.date))||Date.parse(p.date)!==Date.parse(fixture.date)))return null;
  return [String(gameId),String(p.playerId),p.metric,line,direction].join(':');
 }
 // Supplemental, unpriced factor observations use the same evaluated candidate
