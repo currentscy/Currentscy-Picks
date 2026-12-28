@@ -85,22 +85,24 @@ const rows=[{date:'2026-01-01',scored:2,allowed:1,quarters:[1,1],opponentQuarter
 const f=form(rows);must(f.n===3&&f.form==='L · D · W'&&f.wins===1&&f.draws===1&&f.losses===1&&f.periods===1&&form([])===null,'Trends form calculation and missing-data gate');
 // V4.4.6: actual recent-form renderer, per-fixture cutoff and all nine sports.
 const recentSource=inline.slice(inline.indexOf('const trendFixtureRequests='),inline.indexOf('function sportPage('));
-const ctx={esc:String,trendTeamKey:x=>x,trendRecords:new Map(),trendTennis:new Map(),ufcCareer:c=>c.career,queueMicrotask:()=>{}};
-const recent=new Script(recentSource+';({lastFiveForm,predictionRecentForm})').runInNewContext(ctx);
+const ctx={window:{},esc:String,trendTeamKey:x=>x,trendRecords:new Map(),trendTennis:new Map(),ufcCareer:c=>c.career,queueMicrotask:()=>{}};
+new Script(read('ai-core/form-integrity-v69.js'),{filename:'ai-core/form-integrity-v69.js'}).runInNewContext(ctx);
+const recent=new Script(recentSource+';({multiWindowForm,predictionRecentForm})').runInNewContext(ctx);
 const fixture={id:'target',date:'2099-12-06T18:00:00Z',sourcePath:'tennis/atp',competitors:[{homeAway:'away',team:{id:'1',displayName:'Away'}},{homeAway:'home',team:{id:'2',displayName:'Home'}}]};
 const now=Date.parse('2026-12-06T00:00:00Z'),history=Array.from({length:7},(_,i)=>({date:new Date(now-(i+1)*86400000).toISOString(),gameId:String(i),scored:i%2?0:2,allowed:1}));
 for(const id of ['nfl','nba','ncaa','ncaab','nhl','mlb','soccer']){
  ctx.trendRecords.set(id,{records:new Map([['1',[{date:'2099-12-07T00:00:00Z',scored:9,allowed:0},...history]],['2',history.slice(0,3)]])});
- must(recent.lastFiveForm(id,fixture,fixture.competitors[0],now).join('')==='WLWLW','latest five and future exclusion '+id);
- must(recent.lastFiveForm(id,fixture,fixture.competitors[1],now).length===3,'partial samples retained '+id);
- const html=recent.predictionRecentForm({id},fixture);must(html.includes('Last 5 games')&&(html.match(/class="prediction-form-row"/g)||[]).length===2,'two compact rows '+id);
+ must(recent.multiWindowForm(id,fixture,fixture.competitors[0],now).results.join('')==='WLWLWLW','latest ten or available and future exclusion '+id);
+ must(recent.multiWindowForm(id,fixture,fixture.competitors[1],now).results.length===3,'partial samples retained '+id);
+ const html=recent.predictionRecentForm({id},fixture);must(html.includes('Last 10 games')&&(html.match(/class="prediction-form-row v69-form-row"/g)||[]).length===2,'two compact rows '+id);
 }
 ctx.trendTennis.set('tennis/atp',{rows:[{id:'1',stamp:now-1000,completed:true,ids:['1','2'],winner:0},{id:'2',stamp:now-2000,completed:true,ids:['1','2'],winner:1},{id:'3',stamp:now-3000,completed:true,exceptional:true,ids:['1','2'],winner:0}]});
-must(recent.lastFiveForm('tennis',fixture,fixture.competitors[0],now).join('')==='WL'&&recent.predictionRecentForm({id:'tennis'},fixture).includes('Last 5 matches'),'tennis completed results only');
+must(recent.multiWindowForm('tennis',fixture,fixture.competitors[0],now).results.join('')==='WL'&&recent.predictionRecentForm({id:'tennis'},fixture).includes('Last 10 matches'),'tennis completed results only');
 fixture.competitors[0].career={recentBouts:[{fightId:1,date:'2026-10-10',result:'W'},{fightId:2,date:'2026-09-01',result:'L'}]};
-must(recent.lastFiveForm('ufc',fixture,fixture.competitors[0],now).join('')==='WL'&&recent.predictionRecentForm({id:'ufc'},fixture).includes('Last 5 fights'),'UFC completed career bouts');
+must(recent.multiWindowForm('ufc',fixture,fixture.competitors[0],now).results.join('')==='WL'&&recent.predictionRecentForm({id:'ufc'},fixture).includes('Last 10 fights'),'UFC completed career bouts');
 must(inline.includes("view.querySelectorAll('[data-stab=\"Trends\"]').forEach(b=>b.remove())")&&!inline.includes('TREND_PAGE_SIZE'),'no standalone Trends navigation or pagination');
 must(inline.includes('ranked.dependencySummary.estimablePairs')&&inline.includes('ranked.qualityRejected')&&inline.includes('sensitivity exclusions')&&inline.includes('Model Accuracy'),'V4.4.8 compact correlation and quality diagnostics');
 const print={version:'V4.1.0',status:'static-syntax-and-navigation-pass',
  modules:['evidence','tactics','research bridge'],scoreModelReplaced:false,providerTrustIndependentlyAudited:false};
 console.log(JSON.stringify(print));
+
