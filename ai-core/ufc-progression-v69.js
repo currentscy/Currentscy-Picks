@@ -10,7 +10,7 @@ function observe(profile,cutoff,rounds){
  if(!finite(observed)||observed>cutoff)return [];
  for(const r of profile.history){
   const id=String(r.boutKey||''),at=Date.parse(r.date),s=r.stats;
-  if(!id||!finite(at)||at>=cutoff||typeof r.won!=='boolean'||!methods.includes(r.method)||!finite(s?.seconds)||s.seconds<=0||s.seconds>limit||r.method==='decision'&&s.seconds!==limit)continue;
+  if(!id||!finite(at)||at>=cutoff||at>observed||typeof r.won!=='boolean'||!methods.includes(r.method)||!finite(s?.seconds)||s.seconds<=0||s.seconds>limit||r.method==='decision'&&s.seconds!==limit)continue;
   const x={id,at,seconds:s.seconds,method:r.method,won:r.won,sl:validCount(s.sl)&&validCount(s.sa)&&s.sl<=s.sa?s.sl:null,al:validCount(s.al)&&validCount(s.aa)&&s.al<=s.aa?s.al:null};
   const old=byId.get(id);if(old&&JSON.stringify(old)!==JSON.stringify(x))bad.add(id);else if(!old)byId.set(id,x);
  }
@@ -24,7 +24,7 @@ function estimate(left,right,{kickoff,now=Date.now(),rounds}={}){
  const kick=Date.parse(kickoff);
  if(!finite(kick)||!finite(now)||now>=kick||![3,5].includes(rounds)||!left?.fighterId||left.fighterId===right?.fighterId)return null;
  const a=observe(left,now,rounds),b=observe(right,now,rounds),all=new Map(),bad=new Set();
- for(const r of [...a,...b]){const old=all.get(r.id);if(old&&(old.at!==r.at||old.method!==r.method||old.seconds!==r.seconds))bad.add(r.id);else if(!old)all.set(r.id,r)}
+ for(const r of [...a,...b]){const old=all.get(r.id);if(old&&(old.at!==r.at||old.method!==r.method||old.seconds!==r.seconds||old.won===r.won))bad.add(r.id);else if(!old)all.set(r.id,r)}
  // Exclude conflicting bouts from both fighter samples and count a mirrored
  // head-to-head only once in the pooled distribution.
  const l=a.filter(r=>!bad.has(r.id)),h=b.filter(r=>!bad.has(r.id)),pool=[...all.values()].filter(r=>!bad.has(r.id));

@@ -110,8 +110,8 @@ test('mobile milestone panel distinguishes history from forecasts and rejects co
  const source=html.slice(html.indexOf('function independentPlayerIntelligence('),html.indexOf('function independentAdvancedPanel('));
  const render=require('node:vm').runInNewContext(source+';higherThresholdPanel',{esc:String,CurrentscyPlayerIntelligence:I,CurrentscySharpMoneyV2:S,Date:class extends Date{static now(){return now}},parlayKey:()=>1,matchupParlayBoards:new Map([[1,{status:'ready',board}]]),isCompletedGame:()=>false,liveLegActual:()=>null,playerPortrait:()=>''});
  const draw=()=>render({id:'nfl'},g);
- assert.match(draw(),/Independent baseline.*model equivalent.*Enhanced estimate.*Modeled difference/);
- assert.doesNotMatch(draw(),/★|NaN|History only/);
+ assert.match(draw(),/Enhanced estimate.*Model evidence.*Independent baseline.*modeled difference/);
+ assert.doesNotMatch(draw(),/★|NaN|History only|model equivalent|¢/);
  for(const bad of [undefined,board.legs[0].intelligence,{...x,playerId:'other'},{...x,capturedAt:iso(now-5)},{...x,estimatedEdge:.99},{...x,baselineProbability:NaN}]){
   p.intelligence=bad;assert.match(draw(),/History only/);assert.doesNotMatch(draw(),/★|model equivalent/);
  }

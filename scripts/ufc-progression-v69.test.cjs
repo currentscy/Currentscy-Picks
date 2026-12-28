@@ -18,3 +18,14 @@ test('reject identity, future observation, duplicate conflict and wrong duration
 test('new script and pane connected to current browser and release verifiers',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');assert.match(html,/ufc-progression-v69\.js/);assert.match(html,/ufcProgressionResearch\(g,a,b\)/);assert.match(html,/unvalidated|uncalibrated/);assert.match(fs.readFileSync(path.join(__dirname,'phase5-live-site-check.cjs'),'utf8'),/ufc-progression-v69\.js/);
 });
+
+test('a future-to-observation bout or contradictory mirrored win cannot affect fight progression',()=>{
+ const a=profile('aaaa',7),b=profile('bbbb',7);
+ const stale={...a,observedAt:new Date(now-2*86400000).toISOString()};
+ assert.ok(P.observe(stale,now,3).every(r=>r.at<=Date.parse(stale.observedAt)));
+ b.history[0]={...a.history[0]};
+ const q=P.estimate(a,b,opts);
+ assert.ok(q);assert.equal(q.sample.left,6);assert.equal(q.sample.right,6);assert.equal(q.sample.distinct,12);
+ b.history[0]={...a.history[0],won:!a.history[0].won};
+ assert.equal(P.estimate(a,b,opts).sample.distinct,13);
+});

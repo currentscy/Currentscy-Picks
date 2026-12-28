@@ -227,6 +227,9 @@ def reconcile(relative, incoming: bytes, remote: bytes|None):
   latest=theirs if latest_time(theirs) and (not latest_time(ours) or latest_time(theirs)>latest_time(ours)) else ours
   captures=merge_immutable(theirs.get('captures',[]),ours.get('captures',[]),('matchId',))
   return (json.dumps({**latest,'captures':captures},separators=(',',':'),ensure_ascii=False)+'\n').encode(),'merged-tennis-surface-shadow'
+ if relative=='boxing/latest.json' and isinstance(ours,dict) and isinstance(theirs,dict):
+  latest=theirs if latest_time(theirs) and (not latest_time(ours) or latest_time(theirs)>latest_time(ours)) else ours
+  return (json.dumps({**latest,'forecasts':merge_immutable(theirs.get('forecasts',[]),ours.get('forecasts',[]),('fixtureId',)),'settlements':merge_immutable(theirs.get('settlements',[]),ours.get('settlements',[]),('fixtureId',))},separators=(',',':'),ensure_ascii=False)+'\n').encode(),'merged-boxing-archive'
  if relative=='tennis/lower-tour-shadow.json' and isinstance(ours,dict) and isinstance(theirs,dict):
   latest=theirs if latest_time(theirs) and (not latest_time(ours) or latest_time(theirs)>latest_time(ours)) else ours
   forecasts=merge_immutable(theirs.get('forecasts',[]),ours.get('forecasts',[]),('matchId',))

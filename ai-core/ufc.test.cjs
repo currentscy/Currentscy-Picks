@@ -10,3 +10,14 @@ test('history extracts verified results and excludes future',()=>{const h=[{date
 test('Phase 11 native striking omission changes score but not default model',()=>{const a=profile('a',10),b=profile('b',10,-2),base=M.project(a,b,now),q=M.project(a,b,now,{researchOmit:'Striking'});assert.ok(base.eligible);assert.notEqual(q.rankScore,base.rankScore);assert.equal(q.coverage,base.coverage);assert.deepEqual(M.project(a,b,now),base)});
 
 test('paired UFC omission supports both factors, rejects all omitted and leaves default unchanged',()=>{const a=profile('a',10),b=profile('b',10,-2),base=M.project(a,b,now),keys=base.factors.map(f=>f.label);assert.ok(keys.length>=2);assert.equal(M.project(a,b,now,{researchOmit:keys}),null);assert.deepEqual(M.project(a,b,now,{researchOmit:[keys[0]]}),M.project(a,b,now,{researchOmit:keys[0]}));assert.deepEqual(M.project(a,b,now),base);});
+test('missing or contradictory UFC counts cannot dilute measured rate or create fictitious zero',()=>{
+ const a={date:'2026-01-01',boutKey:'a',won:true,stats:{seconds:300,sl:20,sa:40,al:8,aa:10}};
+ const b={date:'2026-02-01',boutKey:'b',won:false,stats:{seconds:600,al:12,aa:10}};
+ const q=M.summarize([a,b],now);
+ assert.equal(q.metrics.strikesLandedPerMinute,4);
+ assert.equal(q.metrics.strikingAccuracy,.5);
+ assert.ok(Math.abs(q.metrics.strikingDefense-.2)<1e-9);
+ assert.equal(q.metrics.takedownsPer15,undefined);
+ assert.equal(M.summarize([a,{...a,won:false},b],now).recent.n,1);
+ assert.equal(M.project({...profile('a',10),observedAt:'2027-01-01'},profile('b',10),now),null);
+});

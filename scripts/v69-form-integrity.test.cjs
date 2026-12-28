@@ -42,3 +42,11 @@ test('browser scripts parse and release includes live asset checker',()=>{
 test('bounded form performance, no extra data-source calls by the pure module',()=>{
  const sample=rows(Array.from({length:182},(_,i)=>['W','L','D'][i%3]));const start=performance.now();for(let i=0;i<500;i++)F.summarize(sample,options);assert.ok(performance.now()-start<2500);
 });
+
+test('verified negative NFL yardage is retained in chronological milestone evidence',()=>{
+ const F=require('../ai-core/form-integrity-v69.js');
+ const rows=[{date:100,value:-3},{date:200,value:8},{date:300,value:4}];
+ assert.equal(F.playerForm(rows,5,'under','threshold','rushYds').windows[3].hits,2);
+ assert.equal(F.playerForm(rows,5,'over','threshold','rushYds').windows[3].mean,3);
+ assert.equal(F.playerForm(rows,5,'over','threshold','pts'),null);
+});

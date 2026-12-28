@@ -4,20 +4,22 @@ const VERSION='4.2.0-ufc-2',DAY=86400000,finite=Number.isFinite,clamp=(x,a,b)=>M
 const norm=s=>String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const WEIGHTS={'Striking':20,'Wrestling':20,'Recent form':15,'Opponent quality':15,'Late-round performance':10,'Finishing and durability':10,'Reach and stance':5,'Inactivity':5};
 function summarize(history,cutoff=Infinity){
- const h=(history||[]).filter(x=>Date.parse(x.date)<cutoff).sort((a,b)=>a.date.localeCompare(b.date)),valid=h.filter(x=>x.stats&&x.stats.seconds>0),recent=h.filter(x=>typeof x.won==='boolean').slice(-5);
- const sum=(arr,k)=>arr.reduce((s,x)=>s+(x.stats[k]||0),0),sec=sum(valid,'seconds'),metrics={};
- if(sec>0){for(const [name,k,mult] of [['strikesLandedPerMinute','sl',60],['strikesAbsorbedPerMinute','al',60],['takedownsPer15','tl',900],['submissionsPer15','sub',900],['headStrikesPerMinute','head',60],['bodyStrikesPerMinute','body',60],['legStrikesPerMinute','leg',60]])metrics[name]=sum(valid,k)*mult/sec;
- for(const [name,num,den,def] of [['strikingAccuracy','sl','sa',false],['strikingDefense','al','aa',true],['takedownAccuracy','tl','ta',false],['takedownDefense','ol','oa',true]]){const d=sum(valid,den);if(d>0)metrics[name]=def?1-sum(valid,num)/d:sum(valid,num)/d}}
+ const count=v=>Number.isSafeInteger(v)&&v>=0,seen=new Map(),bad=new Set(),unkeyed=[];
+ for(const r of history||[]){if(!(Date.parse(r.date)<cutoff))continue;if(!r.boutKey){unkeyed.push(r);continue}const old=seen.get(r.boutKey);if(old&&JSON.stringify(old)!==JSON.stringify(r))bad.add(r.boutKey);else if(!old)seen.set(r.boutKey,r)}
+ const h=[...unkeyed,...[...seen].filter(([k])=>!bad.has(k)).map(([,r])=>r)].sort((a,b)=>a.date.localeCompare(b.date)),valid=h.filter(x=>finite(x.stats?.seconds)&&x.stats.seconds>0&&['sl','al','tl','sub'].some(k=>count(x.stats[k]))),recent=h.filter(x=>typeof x.won==='boolean').slice(-5);
+ const sum=(arr,k)=>arr.reduce((s,x)=>s+x.stats[k],0),sec=sum(valid,'seconds'),metrics={};
+ if(sec>0){for(const [name,k,mult] of [['strikesLandedPerMinute','sl',60],['strikesAbsorbedPerMinute','al',60],['takedownsPer15','tl',900],['submissionsPer15','sub',900],['headStrikesPerMinute','head',60],['bodyStrikesPerMinute','body',60],['legStrikesPerMinute','leg',60]]){const rows=valid.filter(x=>count(x.stats[k])),exposure=sum(rows,'seconds');if(exposure>0)metrics[name]=sum(rows,k)*mult/exposure}
+ for(const [name,num,den,def] of [['strikingAccuracy','sl','sa',false],['strikingDefense','al','aa',true],['takedownAccuracy','tl','ta',false],['takedownDefense','ol','oa',true]]){const rows=valid.filter(x=>count(x.stats[num])&&count(x.stats[den])&&x.stats[num]<=x.stats[den]),d=sum(rows,den);if(d>0)metrics[name]=def?1-sum(rows,num)/d:sum(rows,num)/d}}
  const measured={};for(const [name,num,den,def] of [['strikingAccuracy','sl','sa',false],['strikingDefense','al','aa',true],['takedownAccuracy','tl','ta',false],['takedownDefense','ol','oa',true]]){const rows=valid.filter(x=>finite(x.stats[num])&&finite(x.stats[den])&&x.stats[num]>=0&&x.stats[den]>=x.stats[num]&&x.stats[den]>0);if(rows.length>=3&&sum(rows,den)>0)measured[name]=def?1-sum(rows,num)/sum(rows,den):sum(rows,num)/sum(rows,den)}
  const decisions=h.filter(x=>x.method==='decision'&&typeof x.won==='boolean');
- const quality=recent.filter(x=>finite(x.opponentElo)&&x.opponentPrior>=3);
- const late=valid.filter(x=>x.stats.lateSeconds>=120&&x.stats.earlySeconds>=120);
+ const quality=recent.filter(x=>finite(x.opponentElo)&&finite(x.ownElo)&&x.opponentPrior>=3);
+ const late=valid.filter(x=>x.stats.lateSeconds>=120&&x.stats.earlySeconds>=120&&['lateSl','lateAl','earlySl','earlyAl'].every(k=>count(x.stats[k])));
  const finish=h.filter(x=>typeof x.won==='boolean'&&['ko','submission','decision'].includes(x.method));
  return {metrics,measured,decisions:{n:decisions.length,w:decisions.filter(x=>x.won).length},sampleBouts:valid.length,sampleMinutes:sec/60,lastFightDate:h.at(-1)?.date||null,recent:{n:recent.length,w:recent.filter(x=>x.won).length},opponentQuality:{n:quality.length,value:mean(quality.map(x=>x.opponentElo)),adjusted:mean(quality.map(x=>Number(x.won)-1/(1+10**((x.opponentElo-x.ownElo)/400))))},late:{n:late.length,value:mean(late.map(x=>{const s=x.stats;return 60*((s.lateSl-s.lateAl)/s.lateSeconds-(s.earlySl-s.earlyAl)/s.earlySeconds)}))},finish:{n:finish.length,w:finish.filter(x=>x.won&&x.method!=='decision').length,l:finish.filter(x=>!x.won&&x.method!=='decision').length}};
 }
 function effective(p,now){const m=p?.history?.length?summarize(p.history,now):p||{};return {...m,metrics:m.metrics||{},name:p?.name||'',fighterId:p?.fighterId||'',source:p?.source||'',verification:p?.verification||'',bio:p?.bio,bioObservedAt:p?.bioObservedAt||p?.observedAt}}
 function project(left,right,now=Date.now(),opts={}){
- if(!left||!right||left.fighterId===right.fighterId)return null;
+ if(!left||!right||left.fighterId===right.fighterId||[left,right].some(p=>p.observedAt&&(!finite(Date.parse(p.observedAt))||Date.parse(p.observedAt)>now)))return null;
  const a=effective(left,now),b=effective(right,now),l=a.metrics,r=b.metrics,factors=[];
  const both=(...keys)=>[l,r].every(m=>keys.every(k=>finite(m[k])&&m[k]>=0));
  const add=(label,value)=>{if(finite(value))factors.push({label,weight:WEIGHTS[label],value:clamp(value,-1,1)})};

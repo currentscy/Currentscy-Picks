@@ -2,7 +2,7 @@
  * on demand. No market fetches, probability synthesis, or score changes. */
 (function(root){'use strict';
 const finite=Number.isFinite,pct=x=>finite(x)?(100*x).toFixed(1)+'%':'Unavailable',pts=x=>finite(x)?(x>=0?'+':'')+(100*x).toFixed(1)+' pts':'Unavailable',esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const interval=x=>x&&[x.lower,x.upper].every(v=>finite(v)&&v>=0&&v<=1)&&x.lower<=x.upper?(x.estimate!==null&&finite(x.estimate)?pct(x.estimate)+' estimate · ':'')+pct(x.lower)+'–'+pct(x.upper)+' dependence bounds':'Unavailable';
+const interval=x=>x&&[x.lower,x.upper].every(v=>finite(v)&&v>=0&&v<=1)&&x.lower<=x.upper?(x.lower===x.upper?pct(x.lower):(x.estimate!==null&&finite(x.estimate)?pct(x.estimate)+' estimate · ':'')+pct(x.lower)+'–'+pct(x.upper)+' dependence bounds'):'Unavailable';
 function card(d){
  if(d?.policy!=='sharp-money-v2')return '';
  const label=d.status==='research-ready'?'Statistical research · model checks passed':d.status==='ordinary-research'?'Conservative research only · not statistically qualified':'Watchlist only · insufficient verified evidence';

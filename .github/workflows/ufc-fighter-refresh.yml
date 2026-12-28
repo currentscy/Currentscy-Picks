@@ -2,7 +2,7 @@ name: UFC announced card fighter statistics
 on:
   push:
     branches: [main]
-    paths: ['scripts/ufc_fighter_pipeline.py', 'scripts/ufc-replay.cjs', 'scripts/ufc-career*', 'scripts/test_ufc*', 'ai-core/ufc*', '.github/workflows/ufc-fighter-refresh.yml']
+    paths: ['scripts/ufc_fighter_pipeline.py', 'scripts/ufc-replay.cjs', 'scripts/ufc-career*', 'scripts/test_ufc*', 'ai-core/ufc*', 'ai-core/boxing.js', 'scripts/boxing-*', '.github/workflows/ufc-fighter-refresh.yml']
   schedule:
     - cron: '17 12 * * *'
   workflow_dispatch:
@@ -29,6 +29,13 @@ jobs:
           node-version: '22'
       - name: Validate tactical model
         run: node --test ai-core/ufc.test.cjs ai-core/ufc-factor-learning.test.cjs ai-core/ufc-career.test.cjs
+      - name: Verify professional boxing data integration
+        run: node --test scripts/boxing-research.test.cjs
+      - name: Collect bounded professional boxing sports evidence
+        env:
+          BOXING_API_KEY: ${{ secrets.BOXING_API_KEY }}
+          BOXING_RAPIDAPI_KEY: ${{ secrets.BOXING_RAPIDAPI_KEY }}
+        run: node scripts/boxing-research.cjs
       - name: Collect fighter profiles from announced cards
         id: collect
         run: python scripts/ufc_fighter_pipeline.py

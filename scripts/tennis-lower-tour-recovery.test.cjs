@@ -140,3 +140,28 @@ test('bounded detail budget cannot starve settlement of genuine frozen forecasts
  assert.ok(!work.some(x=>['7002','7003','7004','7005'].includes(x.id)));
  assert.equal(R.plan(state,15,now,prior).length,5);
 });
+
+test('complete score without point statistics independently corroborates frozen result',()=>{
+ const s=tracked(),cache=R.citoRows([{...c,score:'6-3 6-4',stats_available:false}],null,now);
+ assert.deepEqual(cache.rows[0].score.sets,[[6,6],[3,4]]);
+ assert.equal(cache.rows[0].measured,undefined);
+ const out=R.evidence(s,cache,[v],null,now);
+ assert.equal(out.rows[0].scoreProof.cito,'c1');
+ assert.deepEqual(out.rows[0].sets,[[6,6],[3,4]]);
+ const conflict=R.citoRows([{...c,score:'6-2 6-4',stats_available:false}],cache,now);
+ assert.equal(conflict.rows[0].scoreConflict,true);
+ assert.equal(R.evidence(s,conflict,[v],null,now).rows[0].scoreProof,undefined);
+});
+test('a provider detail and two independent contradicting finals are quarantined, not silently published',()=>{
+ const s=tracked(),x={id:1000,players:{p1:{id:101,name:'Alpha Player'},p2:{id:102,name:'Beta Player'}},scheduled_time:iso(stamp),gender:'men',tour:'itf',draw:'singles',status:'completed',outcome:'completed',winner:2};
+ assert.equal(R.accept(s,s.fixtures['1000'],{status:200,body:{data:x}},now),true);
+ const out=R.evidence(s,R.citoRows([c],null,now),[v],null,now);
+ assert.ok(out.conflicts.includes('1000'));assert.equal(out.rows.length,0);
+});
+test('exact unresolved ITF identity evidence is prioritized even when name matches exceed five',()=>{
+ const C=require('./cito-evidence.cjs'),f={id:'9',ids:['11','12'],names:['Alpha Player','Beta Player'],tour:'itf',gender:'atp',stamp:now+DAY,firstSeen:iso(now-DAY)};
+ const anchors={rows:Array.from({length:5},(_,i)=>({id:'c'+i,names:['Alpha Player','Opponent '+String.fromCharCode(65+i)],gender:'atp',stamp:now-(3+i)*DAY,observedAt:iso(now)}))};
+ const prior={coverage:[{matchId:'live-tennis:9',stamp:f.stamp,providerGender:f.gender,providerIds:f.ids,anchorProgress:[{distinctOpponents:1},{distinctOpponents:2}],state:'awaiting-independent-identity-anchors'}]};
+ const targets=C.planLowerTargets({fixtures:{'9':f}},anchors,now,2,prior);
+ assert.equal(targets[0].id,'atp:11');assert.equal(targets[0].partnerLinked,true);
+});

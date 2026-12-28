@@ -2,7 +2,7 @@
 'use strict';
 const B=require('./tennis-lower-tour-identity.cjs'),DAY=86400000,iso=t=>new Date(t).toISOString(),ts=Date.parse,finite=Number.isFinite;
 const name=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).sort().join(' ');
-const pair=a=>a.map(name).sort().join('|'),same=(a,b)=>a?.length===2&&b?.length===2&&new Set(a).size===2&&a.every(x=>b.includes(x)),gender=s=>['men','male'].includes(s)?'atp':['women','female'].includes(s)?'wta':null;
+const pair=a=>a.map(name).sort().join('|'),fixtureKey=f=>f.gender+'|'+pair(f.names),groupFixtures=fixtures=>{const groups=new Map();for(const f of fixtures){const k=fixtureKey(f);(groups.get(k)||groups.set(k,[]).get(k)).push(f)}return groups},same=(a,b)=>a?.length===2&&b?.length===2&&new Set(a).size===2&&a.every(x=>b.includes(x)),gender=s=>['men','male'].includes(s)?'atp':['women','female'].includes(s)?'wta':null;
 function track(prior,rows,now){
  const fixtures={},conflicts=new Set(prior?.conflicts||[]);
  for(const [id,f] of Object.entries(prior?.fixtures||{}))if(f.stamp>=now-120*DAY)fixtures[id]=f;
@@ -76,16 +76,23 @@ function citoRows(items,prior,now,extractRates=null){
  // winner-first; a complete matching score is required before downstream use.
  const score=String(x.score||'').trim(),parsed=require('../ai-core/tennis-sources.js').completedSets(score,0);
  const sets=parsed?.sets,surface=require('../ai-core/tennis.js').surface(x.surface);
+ // A completed score is result evidence even when the provider has not
+ // collected point statistics. Keep the compact score independently.
+ if(sets)r.score={sets,surface:surface||null,observedAt:iso(now)};
  if(extractRates&&x.stats_available===true&&sets?.length===2&&sets[0].length>=2){
   const stats=['winner','loser'].map(side=>extractRates({...x.stats?.[side],...x.point_stats?.[side]}));
   if(stats.every(s=>Object.keys(s).length))r.measured={sets,surface:surface||null,stats,observedAt:iso(now)};
  }
  if(!old){map.set(id,r);continue}
- if(old.statsConflict){map.set(id,old);continue}
- if(!r.measured){map.set(id,old);continue}
+ const priorScore=old.score||old.measured,scoreNow=r.score;
+ if(old.scoreConflict||priorScore&&scoreNow&&(JSON.stringify(priorScore.sets)!==JSON.stringify(scoreNow.sets)||priorScore.surface&&scoreNow.surface&&priorScore.surface!==scoreNow.surface)){
+  const {score,measured,...rest}=old;map.set(id,{...rest,scoreConflict:true,statsConflict:true});continue;
+ }
+ const saved=scoreNow&&!old.score?{...old,score:scoreNow}:old;
+ if(old.statsConflict||!r.measured){map.set(id,saved);continue}
  const o=old.measured,m=r.measured;
- if(o&&(JSON.stringify(o.sets)!==JSON.stringify(m.sets)||o.surface&&m.surface&&o.surface!==m.surface||o.stats.some((s,i)=>Object.keys(s).some(k=>finite(m.stats[i]?.[k])&&Math.abs(s[k]-m.stats[i][k])>.03)))){const {measured,...rest}=old;map.set(id,{...rest,statsConflict:true});continue}
- map.set(id,{...old,measured:m});
+ if(o&&o.stats.some((s,i)=>Object.keys(s).some(k=>finite(m.stats[i]?.[k])&&Math.abs(s[k]-m.stats[i][k])>.03))){const {measured,...rest}=saved;map.set(id,{...rest,statsConflict:true});continue}
+ map.set(id,{...saved,measured:m});
  }
  return {schemaVersion:1,observedAt:iso(now),rows:[...map.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,10000),conflicts:[...bad]};
 }
@@ -95,7 +102,7 @@ function corroborateScores(rows,index,primary,cito,now){
  const F=require('../ai-core/tennis-format.js'),by=new Map(),cb=new Map(),citoBad=new Set(cito?.conflicts||[]);
  const insert=(map,k,v)=>(map.get(k)||map.set(k,[]).get(k)).push(v);
  for(const p of primary||[]){const g=p.id?.match(/^tennis\/(atp|wta):/)?.[1];if(g&&p.completed&&!p.exceptional&&[0,1].includes(p.winner)&&finite(p.stamp)&&p.stamp<now&&same(p.ids,p.ids)&&p.names?.length===2&&String(p.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+g+'/'))insert(by,g+'|'+pair(p.names),p)}
- for(const p of cito?.rows||[]){if(!citoBad.has(p.id)&&!p.statsConflict&&p.measured&&finite(ts(p.measured.observedAt))&&ts(p.measured.observedAt)>=p.stamp&&ts(p.measured.observedAt)<=now)insert(cb,p.gender+'|'+pair(p.names),p)}
+ for(const p of cito?.rows||[]){const score=p.score||(!p.statsConflict?p.measured:null);if(!citoBad.has(p.id)&&!p.scoreConflict&&score&&finite(ts(score.observedAt))&&ts(score.observedAt)>=p.stamp&&ts(score.observedAt)<=now)insert(cb,p.gender+'|'+pair(p.names),{...p,score})}
  const align=(p,r,sets=p.sets)=>{
   if(![0,1].includes(p.winner)||name(p.names[p.winner])!==name(r.names[r.winner])||!Array.isArray(sets)||sets.length!==2)return null;
   const out=r.names.map(n=>sets[p.names.findIndex(x=>name(x)===name(n))]);
@@ -111,32 +118,32 @@ function corroborateScores(rows,index,primary,cito,now){
   const unique=new Map(b.map(p=>[JSON.stringify([p.id,p.stamp,p.ids,p.winner,p.sets]),p]));
   if(unique.size>1||d.length>1)return r;
   const proof={valuebetennis:a[0].id};
-  for(const [source,p] of [['espn',[...unique.values()][0]],['cito',d[0]]]){if(!p)continue;const s=align(p,r,source==='cito'?p.measured.sets:p.sets);if(!s){if(source==='espn'&&(!p.sets?.[0]?.length||!p.sets?.[1]?.length))continue;return r}if(JSON.stringify(s)!==JSON.stringify(sets))return r;proof[source]=p.id}
+  for(const [source,p] of [['espn',[...unique.values()][0]],['cito',d[0]]]){if(!p)continue;const s=align(p,r,source==='cito'?p.score.sets:p.sets);if(!s){if(source==='espn'&&(!p.sets?.[0]?.length||!p.sets?.[1]?.length))continue;return r}if(JSON.stringify(s)!==JSON.stringify(sets))return r;proof[source]=p.id}
   if(!proof.espn&&!proof.cito)return r;
   return {...r,sets,scoreProof:proof};
  });
 }
 function evidence(state,cito,secondary,bulk,now,primary=[]){
- const index=B.historyIndex(secondary,now),bad=new Set(state?.conflicts||[]),fixtures=Object.values(state?.fixtures||{}),out=new Map(),conflicts=new Set(bulk?.conflicts||[]);
+ const index=B.historyIndex(secondary,now),bad=new Set(state?.conflicts||[]),fixtures=Object.values(state?.fixtures||{}),groups=groupFixtures(fixtures),out=new Map(),conflicts=new Set(bulk?.conflicts||[]);
  const add=r=>{if(!r||bad.has(r.id)||conflicts.has(r.id))return;const old=out.get(r.id);if(old&&(!same(old.ids,r.ids)||old.ids[old.winner]!==r.ids[r.winner]||old.stamp!==r.stamp))conflicts.add(r.id);else out.set(r.id,old||r)};
  for(const r of bulk?.rows||[])add(r);
  for(const [id,d] of Object.entries(state?.detail||{}))if(!bad.has(id))add(d.final);
  // A missing detail can be recovered only with a frozen provider fixture and two matching independent result records.
  const citoIndex=new Map(),citoBad=new Set(cito?.conflicts||[]);for(const r of cito?.rows||[]){if(citoBad.has(r.id)||!finite(ts(r.observedAt))||ts(r.observedAt)>now||ts(r.observedAt)<r.stamp||!finite(r.stamp)||r.stamp>=now-2*DAY||!same(r.ids,r.ids)||!['atp','wta'].includes(r.gender)||![0,1].includes(r.winner)||!r.names?.every(n=>name(n).includes(' '))||r.names.length!==2)continue;const k=r.gender+'|'+pair(r.names);(citoIndex.get(k)||citoIndex.set(k,[]).get(k)).push(r)}
- for(const f of fixtures){if(bad.has(f.id)||out.has(f.id)||state?.detail?.[f.id]?.terminal||!finite(ts(f.firstSeen))||ts(f.firstSeen)>=f.stamp||f.stamp>=now-2*DAY)continue;
- const key=f.gender+'|'+pair(f.names);if(fixtures.filter(x=>x.gender===f.gender&&pair(x.names)===pair(f.names)&&Math.abs(x.stamp-f.stamp)<2*DAY).length!==1)continue;
+ for(const f of fixtures){if(bad.has(f.id)||state?.detail?.[f.id]?.terminal||!finite(ts(f.firstSeen))||ts(f.firstSeen)>=f.stamp||f.stamp>=now-2*DAY)continue;
+ const key=f.gender+'|'+pair(f.names);if((groups.get(fixtureKey(f))||[]).filter(x=>Math.abs(x.stamp-f.stamp)<2*DAY).length!==1)continue;
  const a=(index.byPair.get(key)||[]).filter(x=>Math.abs(x.stamp-f.stamp)<DAY),b=(citoIndex.get(key)||[]).filter(x=>Math.abs(x.stamp-f.stamp)<DAY);
  if(a.length!==1||b.length!==1||name(a[0].names[a[0].winner])!==name(b[0].names[b[0].winner]))continue;
  const winner=f.names.findIndex(n=>name(n)===name(a[0].names[a[0].winner]));if(winner<0)continue;
  add({id:f.id,ids:f.ids,names:f.names,stamp:f.stamp,gender:f.gender,tour:f.tour,winner,observedAt:iso(now),source:'cito+valuebetennis',proof:{cito:b[0].id,valuebetennis:a[0].id}});
  }
- const fallback=espnEvidence(state,secondary,primary,now);for(const id of fallback.conflicts)conflicts.add(id);for(const row of fallback.rows)add(row);
+ const fallback=espnEvidence(state,secondary,primary,now,index);for(const id of fallback.conflicts)conflicts.add(id);for(const row of fallback.rows)add(row);
  return {rows:corroborateScores([...out.values()].filter(r=>!conflicts.has(r.id)),index,primary,cito,now),conflicts:[...conflicts]};
 }
 // Recover a frozen lower-tour fixture from two independent completed result
 // sources. Never infer a provider ID from a name alone.
-function espnEvidence(state,secondary,primary,now){
- const ix=B.historyIndex(secondary,now),fixtures=Object.values(state?.fixtures||{}),bad=new Set(state?.conflicts||[]),rows=[],conflicts=[],by=new Map();
+function espnEvidence(state,secondary,primary,now,existingIndex=null){
+ const ix=existingIndex||B.historyIndex(secondary,now),fixtures=Object.values(state?.fixtures||{}),groups=groupFixtures(fixtures),bad=new Set(state?.conflicts||[]),rows=[],conflicts=[],by=new Map();
  for(const r of primary||[]){
   const g=r.id?.match(/^tennis\/(atp|wta):/)?.[1];
   if(!g||!String(r.source||'').startsWith('https://site.api.espn.com/apis/site/v2/sports/tennis/'+g+'/')||!r.completed||r.exceptional||![0,1].includes(r.winner)||!finite(r.stamp)||r.stamp>=now-2*DAY||r.names?.length!==2||!same(r.ids,r.ids))continue;
@@ -145,7 +152,7 @@ function espnEvidence(state,secondary,primary,now){
  for(const f of fixtures){
   if(bad.has(f.id)||state?.detail?.[f.id]?.terminal||!finite(ts(f.firstSeen))||ts(f.firstSeen)>=f.stamp||f.stamp>=now-2*DAY||f.stamp<now-120*DAY)continue;
   const k=f.gender+'|'+pair(f.names);
-  if(fixtures.filter(x=>x.gender===f.gender&&pair(x.names)===pair(f.names)&&Math.abs(x.stamp-f.stamp)<2*DAY).length!==1)continue;
+  if((groups.get(fixtureKey(f))||[]).filter(x=>Math.abs(x.stamp-f.stamp)<2*DAY).length!==1)continue;
   const a=(ix.byPair.get(k)||[]).filter(x=>Math.abs(x.stamp-f.stamp)<DAY),b=(by.get(k)||[]).filter(x=>Math.abs(x.stamp-f.stamp)<DAY);
   const unique=new Map(b.map(x=>[JSON.stringify([x.id,x.stamp,x.ids,x.winner]),x]));
   if(a.length!==1||unique.size!==1)continue;

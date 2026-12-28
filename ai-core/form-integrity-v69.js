@@ -55,9 +55,9 @@ function soccerView(p,trace=null){
 }
 // Input is the already deduplicated and time-filtered player history from the
 // existing probability engine. This feature is descriptive and cannot alter its probabilities.
-function playerForm(history,line,direction='over',mode='threshold'){
+function playerForm(history,line,direction='over',mode='threshold',metric=null){
  if(!Array.isArray(history)||!Number.isSafeInteger(line)||line<1||!['over','under'].includes(direction)||!['threshold','strict'].includes(mode))return null;
- const rows=history.filter(r=>finite(r?.date)&&validScore(r?.value)).slice().sort((a,b)=>b.date-a.date);
+ const rows=history.filter(r=>finite(r?.date)&&Number.isSafeInteger(r?.value)&&(r.value>=0||['passYds','rushYds','recYds'].includes(metric))).slice().sort((a,b)=>b.date-a.date);
  if(rows.length!==history.length||!rows.length||new Set(rows.map(r=>r.date)).size!==rows.length)return null;
  const result=v=>mode==='strict'&&v===line?'P':(direction==='under'?v<line:mode==='strict'?v>line:v>=line)?'H':'M';
  const window=n=>{const xs=rows.slice(0,n).map(r=>r.value),m=xs.map(result);
