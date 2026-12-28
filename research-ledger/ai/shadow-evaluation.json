@@ -2,16 +2,16 @@
   "schemaVersion": 1,
   "version": "v5.1",
   "cohorts": {
-    "nba|nba-record-home-v1|Gemini": {
-      "pairs": 23,
+    "nhl|research-prior20-v1|Gemini": {
+      "pairs": 15,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
       "candidate": null,
       "productionEligible": false
     },
-    "nhl|research-prior20-v1|Gemini": {
-      "pairs": 12,
+    "nba|nba-record-home-v1|Gemini": {
+      "pairs": 26,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -19,7 +19,7 @@
       "productionEligible": false
     },
     "nhl|research-prior20-v1|Groq": {
-      "pairs": 6,
+      "pairs": 7,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -27,7 +27,7 @@
       "productionEligible": false
     },
     "nba|nba-record-home-v1|Groq": {
-      "pairs": 2,
+      "pairs": 6,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,32 +35,32 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-28T01:13:12.163Z",
+  "generatedAt": "2026-12-28T07:26:04.701Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
-    "totalScoredBaseline": 509,
-    "pairedWithPregameAI": 43,
+    "totalScoredBaseline": 526,
+    "pairedWithPregameAI": 54,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 509,
-      "brier": 0.239903,
-      "logLoss": 0.672142,
-      "accuracy": 0.5599
+      "n": 526,
+      "brier": 0.239717,
+      "logLoss": 0.671781,
+      "accuracy": 0.5627
     },
     "pairedBaseline": {
-      "n": 43,
-      "brier": 0.253349,
-      "logLoss": 0.700013,
-      "accuracy": 0.4651
+      "n": 54,
+      "brier": 0.246048,
+      "logLoss": 0.685018,
+      "accuracy": 0.5185
     },
     "pairedCandidate": {
-      "n": 43,
-      "brier": 0.252796,
-      "logLoss": 0.69884,
-      "accuracy": 0.4419
+      "n": 54,
+      "brier": 0.245154,
+      "logLoss": 0.682884,
+      "accuracy": 0.5
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -68,23 +68,23 @@
   "bySport": {
     "nba": {
       "baseline": {
-        "n": 241,
-        "brier": 0.233709,
-        "logLoss": 0.658972,
-        "accuracy": 0.5809
+        "n": 252,
+        "brier": 0.231812,
+        "logLoss": 0.655121,
+        "accuracy": 0.5913
       },
-      "pairedN": 25,
+      "pairedN": 32,
       "pairedBaseline": {
-        "n": 25,
-        "brier": 0.259147,
-        "logLoss": 0.711978,
-        "accuracy": 0.48
+        "n": 32,
+        "brier": 0.239737,
+        "logLoss": 0.672304,
+        "accuracy": 0.5938
       },
       "pairedCandidate": {
-        "n": 25,
-        "brier": 0.256558,
-        "logLoss": 0.706628,
-        "accuracy": 0.44
+        "n": 32,
+        "brier": 0.237123,
+        "logLoss": 0.66645,
+        "accuracy": 0.5625
       }
     },
     "nfl": {
@@ -100,31 +100,31 @@
     },
     "nhl": {
       "baseline": {
-        "n": 254,
-        "brier": 0.247163,
-        "logLoss": 0.687492,
-        "accuracy": 0.5315
+        "n": 260,
+        "brier": 0.248721,
+        "logLoss": 0.690697,
+        "accuracy": 0.5269
       },
-      "pairedN": 18,
+      "pairedN": 22,
       "pairedBaseline": {
-        "n": 18,
-        "brier": 0.245296,
-        "logLoss": 0.683395,
-        "accuracy": 0.4444
+        "n": 22,
+        "brier": 0.255227,
+        "logLoss": 0.703512,
+        "accuracy": 0.4091
       },
       "pairedCandidate": {
-        "n": 18,
-        "brier": 0.247571,
-        "logLoss": 0.688022,
-        "accuracy": 0.4444
+        "n": 22,
+        "brier": 0.256836,
+        "logLoss": 0.706787,
+        "accuracy": 0.4091
       }
     }
   },
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 1,
-    "noOutcome": 53,
-    "noReview": 465
+    "noOutcome": 44,
+    "noReview": 471
   },
   "liveModelActivated": false,
   "productionEligible": false,
