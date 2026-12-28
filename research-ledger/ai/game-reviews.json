@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-28T21:20:26.543Z",
+  "generatedAt": "2026-12-28T21:51:20.197Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 4
+    "Gemini": 2
   },
   "providerCooldowns": {},
   "eligibleGames": 17,
-  "successfulAIReviews": 103,
+  "successfulAIReviews": 102,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -1519,6 +1519,276 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-england:401879187",
+      "gameId": "401879187",
+      "kickoff": "2026-12-30T19:30:00.000Z",
+      "sport": "soccer-england",
+      "hash": "78977c751b87f5f89046",
+      "reviewedAt": "2026-12-28T21:51:18.814Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Newcastle United holds a conditional numerical projection advantage",
+        "what": "The numerical model projects 2 goals for Newcastle United and 1 goal for Nottingham Forest, with defensive projections set at 2 for Newcastle and 1 for Nottingham Forest.",
+        "where": "Newcastle United scores 1.75 goals per game and allows 1.00 goal per game, while Nottingham Forest scores 1.375 goals per game and allows 1.375 goals per game.",
+        "when": "Kickoff is scheduled for 2026-12-30T19:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Newcastle United's higher per-game scoring average of 1.75 and lower allowed average of 1.00 align with the projected home advantage against Nottingham Forest's 1.375 goals scored and 1.375 goals allowed.",
+        "risks": "Nottingham Forest demonstrated a second-half goal differential of -0.6 across 5 observed matches, while Newcastle United recorded a +0.67 second-half goal differential across 6 matches.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401879187",
+        "gameKey": "soccer-england:401879187",
+        "kickoff": "2026-12-30T19:30:00.000Z",
+        "away": {
+          "id": "393",
+          "name": "Nottingham Forest"
+        },
+        "home": {
+          "id": "361",
+          "name": "Newcastle United"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T16:30Z",
+          "homeLatest": "2026-12-26T20:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.375,
+          "homeScored": 1.75,
+          "awayAllowed": 1.375,
+          "homeAllowed": 1
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "393",
+            "games": 5,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 2,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": -0.6,
+            "examples": [
+              {
+                "gameKey": "soccer-england:401879195",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Manchester United"
+              },
+              {
+                "gameKey": "soccer-england:401879198",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Everton"
+              },
+              {
+                "gameKey": "soccer-england:401878747",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Brighton & Hove Albion"
+              },
+              {
+                "gameKey": "soccer-england:401878757",
+                "halfMargin": 2,
+                "finalMargin": 2,
+                "opponent": "Manchester City"
+              },
+              {
+                "gameKey": "soccer-england:401878769",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Arsenal"
+              }
+            ],
+            "qualified": true
+          },
+          "home": {
+            "teamId": "361",
+            "games": 6,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 2,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 7,
+            "secondHalfGoalsAgainst": 3,
+            "secondHalfGoalDiff": 0.67,
+            "examples": [
+              {
+                "gameKey": "soccer-england:401878732",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Manchester City"
+              },
+              {
+                "gameKey": "soccer-england:401879203",
+                "halfMargin": 0,
+                "finalMargin": 3,
+                "opponent": "Brentford"
+              },
+              {
+                "gameKey": "soccer-england:401878744",
+                "halfMargin": 3,
+                "finalMargin": 3,
+                "opponent": "Ipswich Town"
+              },
+              {
+                "gameKey": "soccer-england:401879217",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Manchester United"
+              },
+              {
+                "gameKey": "soccer-england:401879232",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Arsenal"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261230&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873156",
+      "gameId": "401873156",
+      "kickoff": "2027-01-01T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "34bb7fc01fd0a466240a",
+      "reviewedAt": "2026-12-28T21:51:20.197Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Baltimore Ravens or Cincinnati Bengals conditional advantage according to numerical model",
+        "what": "Numerical baseline projects Cincinnati Bengals 27, Baltimore Ravens 22, with defensive projections of 27 for home and 22 for away",
+        "where": "Baltimore scores 20.5 points per game and allows 27.375 against Cincinnati, which scores 26.5 and allows 22.625",
+        "when": "Kickoff is 2027-01-01T01:15:00.000Z; quarter and half possession timing unavailable",
+        "why": "Ties to observed scoring history where home scores 26.5 and allows 22.625 while away scores 20.5 and allows 27.375, and away late-game data shows 3 regulation halftime leads lost out of 4 halftime lead games (plus 1 overtime loss across 3 overtime games)",
+        "risks": "Away late-game tendencies show 3 halftime leads lost in 4 halftime lead games and a recent second-half margin of -5.25 over 8 games",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873156",
+        "gameKey": "nfl:401873156",
+        "kickoff": "2027-01-01T01:15:00.000Z",
+        "away": {
+          "id": "33",
+          "name": "Baltimore Ravens"
+        },
+        "home": {
+          "id": "4",
+          "name": "Cincinnati Bengals"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T18:00Z",
+          "homeLatest": "2026-12-26T21:30Z"
+        },
+        "matchup": {
+          "awayScored": 20.5,
+          "homeScored": 26.5,
+          "awayAllowed": 27.375,
+          "homeAllowed": 22.625
+        },
+        "projection": {
+          "awayScore": 22,
+          "homeScore": 27,
+          "defensive": {
+            "away": 22,
+            "home": 27
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -5.25,
+            "recentFourthQuarterMargin": -3.12,
+            "halftimeLeadsLost": 3,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 3,
+            "overtimeLosses": 1,
+            "regulationHalftimeLeadsLost": 2,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 2,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 6
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -0.62,
+            "recentFourthQuarterMargin": -0.38,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 6,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 5,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 2
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -9171,160 +9441,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-19T05:42:14.866299+00:00",
           "homeWinBaseline": 0.4966614550203871,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892985",
-      "gameId": "401892985",
-      "kickoff": "2026-12-23T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "d410720e95aa1b99aeb8",
-      "reviewedAt": "2026-12-22T08:59:06.021Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "New Jersey Devils",
-        "what": "Numerical model baseline projects New Jersey scoring 5 goals and New York scoring 2 goals, reflecting a baseline defensive rating of 5 for away and 2 for home.",
-        "where": "New Jersey averages 4.875 goals scored per game and allows 2.375 goals per game across 8 games, while New York averages 2.25 goals scored per game and allows 4.375 goals per game across 8 games.",
-        "when": "Game date is 2026-12-23T00:00:00.000Z; exact quarter/half and possession timing are unavailable from scoreboard data.",
-        "why": "New Jersey's high scoring rate of 4.875 goals aligns with facing a New York defense allowing 4.375 goals per game, while New York's lower scoring of 2.25 faces a New Jersey defense allowing only 2.375 goals.",
-        "risks": "Scoreboard data relies on a single source without independent authentication, and recent scoring trends do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending, special teams, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892985",
-        "gameKey": "nhl:401892985",
-        "kickoff": "2026-12-23T00:00:00.000Z",
-        "away": {
-          "id": "11",
-          "name": "New Jersey Devils"
-        },
-        "home": {
-          "id": "13",
-          "name": "New York Rangers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-21T00:00Z",
-          "homeLatest": "2026-12-21T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 4.875,
-          "homeScored": 2.25,
-          "awayAllowed": 2.375,
-          "homeAllowed": 4.375
-        },
-        "projection": {
-          "awayScore": 5,
-          "homeScore": 2,
-          "defensive": {
-            "away": 5,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-19T05:42:14.866299+00:00",
-          "homeWinBaseline": 0.4103551785535147,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892986",
-      "gameId": "401892986",
-      "kickoff": "2026-12-23T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "98ff81fe6c0e486164e9",
-      "reviewedAt": "2026-12-22T08:59:07.909Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Conditional advantage for Buffalo Sabres or Pittsburgh Penguins according to numerical model",
-        "what": "Numerical baseline projects 3 goals for away and 3 goals for home, with defensive sensitivity at 3 goals allowed for both teams.",
-        "where": "Buffalo Sabres average 3.75 goals scored and 3.125 goals allowed per game, facing a Pittsburgh Penguins defense allowing 3 goals per game. Pittsburgh Penguins average 3.375 goals scored and 3 goals allowed per game, facing a Buffalo Sabres defense allowing 3.1",
-        "when": "Date is 2026-12-23T00:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Based on observed scoring history where Buffalo Sabres scored 3.75 and allowed 3.125 over 8 games, while Pittsburgh Penguins scored 3.375 and allowed 3 over 8 games.",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892986",
-        "gameKey": "nhl:401892986",
-        "kickoff": "2026-12-23T00:00:00.000Z",
-        "away": {
-          "id": "2",
-          "name": "Buffalo Sabres"
-        },
-        "home": {
-          "id": "16",
-          "name": "Pittsburgh Penguins"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T23:00Z",
-          "homeLatest": "2026-12-19T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.75,
-          "homeScored": 3.375,
-          "awayAllowed": 3.125,
-          "homeAllowed": 3
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-19T05:42:14.866299+00:00",
-          "homeWinBaseline": 0.5374298453437496,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300"
         },
         "quality": {
