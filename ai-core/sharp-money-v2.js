@@ -9,7 +9,7 @@ const sum=a=>a.reduce((s,x)=>s+x,0),bounds=a=>({lower:Math.max(0,sum(a)-a.length
 function forecast(p,x,at){
  const t=ts(x?.capturedAt),kick=ts(x?.kickoff),d=p.direction||'over';
  if(!I||!x||x.version!==I.VERSION||!p.gameId||!p.playerId||!p.teamId||x.gameId!==String(p.gameId)||x.metric!==p.metric||x.line!==(p.line??p.threshold)||x.direction!==d||
- x.mode!=='threshold'||!finite(at)||!finite(t)||t>at||at-t>2*3600000||!(kick>at)||p.date&&ts(p.date)!==kick||
+ (x.playerId!=null||x.teamId!=null)&&(String(x.playerId)!==String(p.playerId)||String(x.teamId)!==String(p.teamId))||x.milestones!=null&&!I.ladderValid(x)||x.mode!=='threshold'||!finite(at)||!finite(t)||t>at||at-t>2*3600000||!(kick>at)||p.date&&ts(p.date)!==kick||
  !Number.isInteger(x.sample)||x.sample<8||x.sample>40||!['over','under'].includes(d)||!['recency-only','bounded-context-replay','bounded-context-replay-adaptive-v1'].includes(x.method)||
  !Array.isArray(x.historicalInterval)||![x.baselineProbability,x.enhancedProbability,x.stressProbability,...x.historicalInterval].every(pval)||x.historicalInterval?.length!==2||x.historicalInterval[0]>x.historicalInterval[1]||
  x.stressProbability>x.enhancedProbability+1e-8||!close(x.estimatedEdge,x.enhancedProbability-x.baselineProbability))return false;

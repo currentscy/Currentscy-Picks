@@ -51,7 +51,7 @@ function project(p){
   .35*robustness+.30*change+.15*clamp(support*10)*evidence+.12*relevance+.08*clamp(gain*5):null;
  // Explicit allowlist. No quotes, market-derived ranks, or raw game logs.
  return {key:D.key(p),gameId:String(p.gameId),date:p.date,playerId:String(p.playerId),teamId:String(p.teamId),
-  name:p.name,position:p.position,role:P.roleLabel(p),team:p.team,opponent:p.opponent,metric:p.metric,
+  name:p.name,position:p.position,role:P.roleLabel(p),...(p.roleEvidence?{roleEvidence:p.roleEvidence}:{}),team:p.team,opponent:p.opponent,metric:p.metric,
   line:p.line,direction:p.direction,label:p.label,hit:p.hit,sample:p.sample,recentHit:p.recentHit,recentSample:5,
   stressHits,adjustedHits,mean,projected:c.projectedMean,
   workRatio:c.workRatio,opRatio:c.opRatio,opponentGames:x.opponentGames,script:c.script,scriptText:c.scriptText,

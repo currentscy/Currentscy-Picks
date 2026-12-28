@@ -95,3 +95,9 @@ test('basketball selects and scores props without consulting any market or quote
  const markets=new Proxy([],{get(){throw Error('market read during player scoring')}});
  assert.deepEqual(evaluate(a,{},markets),clean);
 });
+test('NBA measured minutes trend propagates to actual candidate and wrong-ID names do not remove players',()=>{
+ const a=team('A',[mk('P',25,6,10)]);a.games=a.games.map((g,i)=>({...g,gameId:'old'+i,players:[player('P',{pts:25,ast:6,reb:10,threes:2,minutes:i<5?35:20})]}));
+ const r=evaluate(a,{'game1':[{id:'other',name:'P',teamId:'A',status:'Out'}]});
+ assert.ok(r.picks.length);assert.equal(r.picks[0].roleEvidence.trend,'expanding');assert.equal(r.picks[0].intelligence.roleStable,false);
+ assert.equal(evaluate(a,{'game1':[{id:'P',name:'P',teamId:'A',status:'Available'},{id:'P',name:'P',teamId:'A',status:'Out'}]}).picks.length,0);
+});

@@ -20,7 +20,25 @@ function cleanRows(rows,metric,gameId,kickoff,now){
   const k=String(r.gameId),old=map.get(k),row={gameId:k,date:ts(r.date),value:r.value};
   if(old&&(old.date!==row.date||old.value!==row.value))bad.add(k);else if(!old)map.set(k,row);
  }
- return [...map].filter(([k])=>!bad.has(k)).map(([,r])=>r).sort((a,b)=>b.date-a.date||a.gameId.localeCompare(b.gameId)).slice(0,40);
+ const times=new Map(),badTimes=new Set();
+ for(const [k,r] of map){if(bad.has(k)){badTimes.add(r.date);continue}const old=times.get(r.date);if(old&&old.gameId!==k)badTimes.add(r.date);else times.set(r.date,r)}
+ return [...times.values()].filter(r=>!badTimes.has(r.date)).sort((a,b)=>b.date-a.date||a.gameId.localeCompare(b.gameId)).slice(0,40);
+}
+// A role is evidenced by measured opportunities at the same completed-game
+// checkpoints, not a roster position or a projected starter assignment.
+function workloadRole(rows,gameId,kickoff,now,metric){
+ const cut=Math.min(ts(kickoff),now),byId=new Map(),conflicts=new Set(),times=new Map(),badTimes=new Set();
+ if(!finite(cut)||!finite(now)||now>=ts(kickoff))return null;
+ for(const r of rows||[]){const id=String(r?.gameId??''),date=ts(r?.date),value=r?.value;
+  if(!id||id===String(gameId)||!finite(date)||date>=cut||!finite(value)||value<0)continue;
+  const old=byId.get(id);if(old&&(old.date!==date||old.value!==value)){conflicts.add(id);badTimes.add(old.date);badTimes.add(date)}else if(!old)byId.set(id,{id,date,value});
+ }
+ for(const r of byId.values()){if(conflicts.has(r.id))continue;const old=times.get(r.date);if(old&&old.id!==r.id)badTimes.add(r.date);else times.set(r.date,r)}
+ const a=[...times.values()].filter(r=>!badTimes.has(r.date)).sort((a,b)=>b.date-a.date).slice(0,10);
+ if(a.length<8)return null;
+ const recent=mean(a.slice(0,5).map(x=>x.value)),prior=mean(a.slice(5).map(x=>x.value));
+ const ratio=prior>0?recent/prior:null,trend=ratio===null?'insufficient baseline':ratio>=1.25?'expanding':ratio<=.8?'declining':'stable';
+ return {policy:'matched-workload-role-v1',metric,sample:a.length,recentSample:5,priorSample:a.length-5,recent,prior,trend,stable:trend==='stable'};
 }
 function interval(p,n){if(!finite(p)||!finite(n)||n<=0)return null;const z=1.96,d=1+z*z/n,m=(p+z*z/(2*n))/d,w=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [clamp(m-w,0,1),clamp(m+w,0,1)]}
 function distribute(values,weights,multiplier=1){
@@ -70,7 +88,7 @@ function adaptiveWeight(report,sport,metric,now){
  if(!Array.isArray(g.incumbent)||g.incumbent.length!==3||!trials.every((t,i)=>{const b=g.incumbent[i];return t?.n>=60&&t.hits>=5&&t.n-t.hits>=5&&b?.n===t.n&&[t.brier,t.logLoss,t.ece,b.brier,b.logLoss,b.ece].every(x=>finite(x)&&x>=0)&&b.brier-t.brier>=.002&&t.logLoss<=b.logLoss&&t.ece<=Math.min(.08,b.ece+.005)}))return null;
  return {weight:g.weight,through:g.through};
 }
-function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kickoff,now=Date.now(),rows,availabilityVerified=false,roleStable=true,contextMultiplier=null,validation=null,adaptive=null}={}){
+function analyze({sport,metric,line,direction='over',mode='threshold',gameId,playerId=null,teamId=null,kickoff,now=Date.now(),rows,availabilityVerified=false,roleStable=true,contextMultiplier=null,validation=null,adaptive=null}={}){
  sport=scope(sport);
  if(!METRICS[sport]?.[metric]||!gameId||!Number.isSafeInteger(line)||line<1||!['over','under'].includes(direction)||!['threshold','strict'].includes(mode))return null;
  const history=cleanRows(rows,metric,gameId,kickoff,now),n=history.length;if(n<8)return null;
@@ -90,15 +108,28 @@ function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kic
  const stressRatio=mult*(direction==='under'?1.10:.90),stressProbability=contextVerified?Math.min(enhancedProbability,selected(build(line,stressRatio).enhanced,direction)):Math.min(enhancedProbability,baselineProbability);
  const raw=selected(outcomes(base,line,mode),direction),sorted=values.slice().sort((a,b)=>a-b),q=f=>sorted[Math.round((n-1)*f)],avg=mean(values);
  const out={version:VERSION,sport,metric,line,direction,mode,method,gameId:String(gameId),kickoff:new Date(ts(kickoff)).toISOString(),capturedAt:new Date(now).toISOString(),
-  sample:n,...(policy?{adaptivePolicy:policy}:{}),availabilityVerified:availabilityVerified===true,roleStable:roleStable===true,contextVerified,contextMultiplier:contextVerified?mult:null,
+  sample:n,...(playerId!=null&&teamId!=null?{playerId:String(playerId),teamId:String(teamId)}:{}),...(policy?{adaptivePolicy:policy}:{}),availabilityVerified:availabilityVerified===true,roleStable:roleStable===true,contextVerified,contextMultiplier:contextVerified?mult:null,
   baselineProbability,enhancedProbability,estimatedEdge:enhancedProbability-baselineProbability,baseline:pair.baseline,enhanced:pair.enhanced,
-  modeledCents:mode==='threshold'?{baseline:baselineProbability*100,enhanced:enhancedProbability*100}:null,stressProbability,historicalInterval:interval(raw,n),distribution:{mean:avg,variance:mean(values.map(v=>(v-avg)**2)),min:sorted[0],q1:q(.25),median:q(.5),q3:q(.75),max:sorted.at(-1)},
+  stressProbability,historicalInterval:interval(raw,n),distribution:{mean:avg,variance:mean(values.map(v=>(v-avg)**2)),min:sorted[0],q1:q(.25),median:q(.5),q3:q(.75),max:sorted.at(-1)},
   milestones:[...new Set([...METRICS[sport][metric],line])].sort((a,b)=>a-b).map(line=>{const y=build(line);return {line,baseline:y.baseline,enhanced:y.enhanced}}),validationStatus:'unvalidated estimate'};
  const formAPI=root.CurrentscyFormIntegrityV69||(typeof require==='function'?require('./form-integrity-v69.js'):null);
  const form=formAPI?.playerForm(history,line,direction,mode,metric);if(form)out.chronologicalForm=form;
  const g=validationFor(out,validation,now);if(g)out.validationStatus='prospectively evaluated model';
  out.elite=classify(out,validation,now);
  return out;
+}
+function ladderValid(x){
+ if(!x||!Array.isArray(x.milestones)||!x.milestones.length)return false;
+ let previous=null,selected=null;
+ for(const r of x.milestones){
+  if(!Number.isSafeInteger(r.line)||r.line<1||previous&&r.line<=previous.line)return false;
+  for(const k of ['baseline','enhanced']){const a=r[k];
+   if(!a||!['yes','no','push'].every(q=>finite(a[q])&&a[q]>=0&&a[q]<=1)||Math.abs(a.yes+a.no+a.push-1)>1e-8||x.mode==='threshold'&&a.push!==0||previous&&(a.yes>previous[k].yes+1e-8||a.no<previous[k].no-1e-8))return false;
+  }
+  if(r.line===x.line)selected=r;
+  previous=r;
+ }
+ return !!selected&&['baseline','enhanced'].every(k=>['yes','no','push'].every(q=>Math.abs(selected[k][q]-x[k]?.[q])<1e-8));
 }
 function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=false){
  const values=p?.matchupInputs?.values?.slice(0,10),rows=p?.matchupInputs?.datedValues;
@@ -109,9 +140,9 @@ function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=fal
  // A higher line has its own outcome cohort. Never inherit a lower
  // target's validation, adaptive weights or stars.
  if(higher&&(!matched||clean.length!==p.sample))return null;
- const x=analyze({sport,metric:p.metric,line:p.line??p.threshold,direction:p.direction||'over',gameId:p.gameId,kickoff:p.date,now,rows,
+ const x=analyze({sport,metric:p.metric,line:p.line??p.threshold,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,
   availabilityVerified:verified&&p.matchupInputs?.available===true&&!p.questionable&&!p.questionableThisWeek,
-  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted,contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,validation:higher?null:report,adaptive:higher?null:adaptive});
+  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted&&(!p.roleEvidence||p.roleEvidence.stable===true),contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,validation:higher?null:report,adaptive:higher?null:adaptive});
  if(higher&&x){
   x.cohort='higher-threshold';x.playerId=String(p.playerId);x.teamId=String(p.teamId);
   if(validationFor(x,report,now))x.validationStatus='prospectively evaluated model';
@@ -124,9 +155,9 @@ function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=fal
 const valueFor=(metric,stats)=>metric==='pra'&&['pts','reb','ast'].every(k=>validValue(k,stats?.[k]))?stats.pts+stats.reb+stats.ast:stats?.[metric];
 function fromTeam(sport,p,metric,line,team,now,report,verified=false){
  const rows=(team?.games||[]).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats)}]:[]});
- return analyze({sport,metric,line,direction:p.direction||'over',gameId:p.gameId,kickoff:p.date,now,rows,availabilityVerified:verified,roleStable:!p.promoted&&!p.matchupInputs?.roleChanged,validation:report});
+ return analyze({sport,metric,line,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,availabilityVerified:verified,roleStable:!p.promoted&&!p.matchupInputs?.roleChanged&&(!p.roleEvidence||p.roleEvidence.stable===true),validation:report});
 }
-const api={VERSION,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,interval,groupKey,classify,validationFor,validValue};
+const api={VERSION,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,ladderValid,interval,groupKey,classify,validationFor,validValue};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyPlayerIntelligence=api;
 })(typeof window!=='undefined'?window:globalThis);

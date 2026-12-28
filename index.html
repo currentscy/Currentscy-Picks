@@ -519,8 +519,8 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./market-access.js?v=643"></script>
 <script src="./ai-core/evidence.js"></script>
 <script src="./matchup-history.js?v=4220"></script>
-<script src="./ai-core/player-intelligence-v647.js?v=69-form2"></script>
-<script src="./nfl-player-picks.js?v=647"></script>
+<script src="./ai-core/player-intelligence-v647.js?v=69-p1-4"></script>
+<script src="./nfl-player-picks.js?v=69-p2"></script>
 <script src="./tactical-comparison.js?v=4218"></script>
 <script src="./ai-core/nfl-replacement-impact.js?v=471-phase2"></script><script src="./ai-core/football-pair-weights.js?v=1"></script><script src="./nfl-winner-evidence.js?v=52-independent"></script><script src="./live-intelligence-v450.js?v=450"></script><script src="./score-research-v453.js?v=stage2-phase13"></script><script src="./live-intelligence-v450-ui.js?v=51"></script>
 <script src="./nfl-matchup-intelligence.js"></script>
@@ -574,17 +574,17 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./soccer-research.js?v=4432"></script>
 <script src="./soccer-game-learning.js?v=4432"></script>
 <script src="./research-ledger-bridge.js"></script>
-<script src="./basketball-picks.js?v=647"></script>
+<script src="./basketball-picks.js?v=69-p2"></script>
 <script src="./basketball-data.js?v=51-sports"></script><script src="./matchup-board.js?v=647p4-7"></script>
-<script src="./ai-core/sharp-money-v2.js?v=647p4-7"></script>
+<script src="./ai-core/sharp-money-v2.js?v=69-p4"></script>
 <script src="./v647-dashboard.js?v=69-display"></script>
 <script src="./dynamic-parlay.js?v=647p4-7"></script>
-<script src="./matchup-parlays.js?v=647-milestones"></script>
+<script src="./matchup-parlays.js?v=69-p1-4"></script>
 <script src="./game-card.js?v=phase2-1"></script><script src="./upset-picks.js?v=teams3"></script><script src="./upset-explanation.js?v=phase2-1"></script>
-<script src="./market-favorite.js?v=shared-3"></script><script src="./v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=52-independent"></script><script src="./upset-ui.js?v=533-capture"></script>
+<script src="./market-favorite.js?v=shared-3"></script><script src="./v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=69-p1"></script><script src="./upset-ui.js?v=533-capture"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
-<script src="./ai-core/tactical-intelligence.js?v=430"></script>
+<script src="./ai-core/tactical-intelligence.js?v=69-p3"></script>
 <script src="./historical-player-research.js?v=647"></script>
 <script src="./tactical-intelligence-ui.js?v=college-availability-v1"></script>
 <script src="./ai-core/probability-calibration.js?v=440"></script>
@@ -1840,7 +1840,7 @@ function topWinnersForDay(games,forecasts,now=Date.now(),sport=null,limit=5){
  const today=pacificDay(now);
  const eligible=g=>{
   const p=forecasts?.[g.id];
-  if(!p||p.productionEligible===false||p.researchOnly||p.shadowOnly||p.competitionShadow||p.marketComparison||p.recoverySelection?.marketSide||p.soccerHybrid?.parts?.some?.(x=>x.name==='market'))return false;
+  if(typeof window!=='undefined'&&typeof window.CurrentscyProductionForecast?.eligible==='function'?!window.CurrentscyProductionForecast.eligible(sport,p):!p||p.productionEligible===false||p.researchOnly||p.shadowOnly||p.competitionShadow||p.marketComparison||p.recoverySelection?.marketSide||p.soccerHybrid?.parts?.some?.(x=>x.name==='market')||sport==='ufc'&&p.eligible!==true)return false;
   if(sport==='nfl')return typeof window!=='undefined'&&window.CurrentscyWeeklyPicks?.qualifiedNFLWinner?.(g,p)===true;
   return true;
  };
@@ -2038,7 +2038,7 @@ function dailyWinnerBoard(sport,games,forecasts,now=Date.now()){
   dailyWinnerSnapshots.set(scope,saved);
   const retained=saved.entries.flatMap(e=>{let g=byId.get(String(e.id));const original=e.game,identityOK=g&&g.date===e.date&&(sport==='soccer'?(e.venueIdentity?e.venueIdentity===soccerVenueIdentity(g):original?!!soccerVenueIdentity(g)&&soccerVenueIdentity(g)===soccerVenueIdentity(original):dailyIdentity(g)===e.identity):dailyIdentity(g)===e.identity);
    if(!identityOK){if(!original||String(original.id)!==String(e.id)||original.date!==e.date||dailyIdentity(original)!==e.identity)return [];g={...original,status:'Original fixture · current schedule unavailable or changed'};if(!byId.has(String(e.id))){(scheduleCache[sport]||=[]).push(g);byId.set(String(g.id),g)}}
-   forecasts[g.id]=e.forecast;return [g]});
+   const frozen=window.CurrentscyProductionForecast?.frozen(e,g,now);if(window.CurrentscyProductionForecast&&!frozen)return [];forecasts[g.id]=frozen||e.forecast;return [g]});
   return retained;
  }
  if(sport==='soccer')return []; // Shared published board only; no device-local unaudited picks.
@@ -3506,9 +3506,12 @@ function independentPlayerIntelligence(p,sp,g,higherBoard=null){
   if(x.cohort!=='higher-threshold'||x.playerId!==p.playerId||x.teamId!==p.teamId||x.sample!==p.sample||x.availabilityVerified!==true||higherBoard.intelligenceVersion!==x.version||higherBoard.dynamicParlay?.policy!=='sharp-money-v2'||Date.parse(higherBoard.capturedAt)!==at)return '';
  }else if(x.cohort)return '';
  const edge=x.enhancedProbability-x.baselineProbability,fmt=v=>(v*100).toFixed(1)+'%';
+ const ladder=globalThis.CurrentscyPlayerIntelligence?.ladderValid?.(x)?x.milestones.filter(r=>r.line!==x.line):[];
+ const ladderHTML=ladder.length?'<p>Other milestones · same distribution, not additional picks</p>'+ladder.map(r=>'<div class="prediction-mini-row"><b>'+esc(x.direction==='under'?'Under '+r.line:r.line+'+')+'</b><span>Model estimate</span><b>'+fmt(r.enhanced[x.direction==='under'?'no':'yes'])+'</b></div>').join(''):'';
+
  const evaluated=x.validationStatus==='prospectively evaluated model',tier=globalThis.CurrentscyPlayerIntelligence?.TIERS.find(t=>t.stars===x.elite?.stars);
  const stars=evaluated&&tier&&x.elite.status==='validated model evidence'&&x.elite.validationSample>=30&&Date.parse(x.elite.validationThrough)<=at&&x.contextVerified&&x.availabilityVerified&&x.roleStable&&x.sample>=10&&x.enhancedProbability>=tier.p-1e-12&&edge>=tier.edge-1e-12&&x.stressProbability>=tier.stress&&x.historicalInterval[0]>=tier.localLower?tier.stars:0;
- return '<div class="cp-metrics" data-v647-forecast><div class="cp-metric"><small>Enhanced estimate</small><b>'+fmt(x.enhancedProbability)+'</b></div></div><p class="cp-brief">'+(stars?'<strong style="color:#e5ae42" aria-label="'+stars+' validated evidence stars">'+('★'.repeat(stars))+'</strong> ':'')+(evaluated?'Prospectively evaluated model':'Unvalidated model estimate')+'</p><details class="cp-fold"><summary>Model evidence</summary><p>Independent baseline '+fmt(x.baselineProbability)+' · modeled difference '+(edge>=0?'+':'')+(edge*100).toFixed(1)+' pts · adverse scenario '+fmt(x.stressProbability)+'.</p></details>';
+ return '<div class="cp-metrics" data-v647-forecast><div class="cp-metric"><small>Enhanced estimate</small><b>'+fmt(x.enhancedProbability)+'</b></div></div><p class="cp-brief">'+(stars?'<strong style="color:#e5ae42" aria-label="'+stars+' validated evidence stars">'+('★'.repeat(stars))+'</strong> ':'')+(evaluated?'Prospectively evaluated model':'Unvalidated model estimate')+'</p><details class="cp-fold"><summary>Model evidence</summary><p>Independent baseline '+fmt(x.baselineProbability)+' · modeled difference '+(edge>=0?'+':'')+(edge*100).toFixed(1)+' pts · adverse scenario '+fmt(x.stressProbability)+'.</p>'+ladderHTML+'</details>';
 }
 function premiumParlayLeg(p,i,q,live,sp,g,closed,options={}){
  const actual=Number.isFinite(q?.actual)?q.actual:liveLegActual(live,p,sp),fresh=!!live?.observation&&Date.now()-Date.parse(live.observation.observedAt)>=0&&Date.now()-Date.parse(live.observation.observedAt)<=90000,final=!!live?.observation?.final||options.final===true;
@@ -3598,7 +3601,7 @@ function archivedForecastFromRows(sp,g,scope,rows,now=Date.now()){
  if(!a?.team?.id||!h?.team?.id||!Number.isFinite(kick))return null;
  const aid=String(a.team.id),hid=String(h.team.id);
  const valid=(rows||[]).filter(x=>x.scope===scope&&['matchup','top'].includes(x.kind)&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===kick&&Number.isFinite(Date.parse(x.capturedAt))&&Date.parse(x.capturedAt)<kick&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(y=>y.side==='away'&&String(y.id)===aid)&&x.sides.some(y=>y.side==='home'&&String(y.id)===hid)&&Number.isFinite(x.projected?.[aid])&&Number.isFinite(x.projected?.[hid])&&x.projected[aid]>=0&&x.projected[hid]>=0&&(!x.sourcePath||sp!=='soccer'||x.sourcePath==='soccer/'+scope.split(':')[1]));
- const x=valid.sort((a,b)=>(a.kind==='matchup'?0:1)-(b.kind==='matchup'?0:1)||Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];if(!x)return null;
+ const x=valid.filter(a=>!a.marketComparison&&!a.researchOnly&&!a.shadowOnly&&!a.competitionShadow&&a.productionEligible!==false).sort((a,b)=>(a.kind==='matchup'?0:1)-(b.kind==='matchup'?0:1)||Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];if(!x)return null;
  return {awayScore:x.projected[aid],homeScore:x.projected[hid],winner:x.winner||'Not recorded',winnerId:x.winnerId,reason:x.reason||'',rankScore:x.rankScore,modelVersion:x.modelVersion,archived:true,capturedAt:x.capturedAt,probabilityUncalibrated:true,...(sp==='soccer'&&x.soccerScoreFloor?{soccerScoreFloor:x.soccerScoreFloor}:{}),...(x.marketComparison?{marketComparison:x.marketComparison}:{}),...(x.comparison?{comparison:x.comparison}:{}),...(x.scoreIntegrity?{scoreIntegrity:x.scoreIntegrity}:{}),...(x.scorePilot?{scorePilot:x.scorePilot,method:'Controlled NFL score trial; original and trial scores retained for independent review.'}:{})};
 }
 async function loadArchivedGameForecast(sp,g){
@@ -3612,7 +3615,7 @@ async function loadArchivedGameForecast(sp,g){
  let p=sp==='ufc'?window.CurrentscyUFCFactors?.archived(g,Array.isArray(audit)?audit:[],Date.now()):archivedForecastFromRows(sp,g,scope,Array.isArray(audit)?audit:[]);
  const independent=p;
  if(board?.scope===scope&&board.day===day&&Array.isArray(board.entries)){
-  const frozen=window.CurrentscyProductionForecast?.fromBoards([board],g);
+  const frozen=window.CurrentscyProductionForecast?.fromBoards([board],g,Date.now(),scope);
   if(frozen)p={...frozen,archived:true};
  }
  if(!p){const x=readForecastHistory()[sp+':'+g.id],a=g.competitors?.find(c=>c.homeAway==='away'),h=g.competitors?.find(c=>c.homeAway==='home');
@@ -3629,9 +3632,9 @@ function gamePage(){
  const logo=(x,cls)=>sp.id==='tennis'?'':sp.id==='ufc'?'<span class="ufc-portrait"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="13" fill="#777"/><path d="M5 64V57Q8 39 32 39Q56 39 59 57V64Z" fill="#777"/></svg>'+(x.team?.logo&&/^https:\/\//i.test(x.team.logo)?'<img alt="'+esc(name(x))+'" src="'+esc(x.team.logo)+'" onerror="this.remove()">':'')+'</span>':x.team?.logo?'<img class="'+cls+'" alt="'+esc(name(x))+' logo" src="'+esc(x.team.logo)+'">':'<span class="'+cls+' fallback-mark">'+esc(x.team?.abbreviation||'—')+'</span>';
  const color=x=>gameTeamColor(x,sp.id,x===away?'away':'home',sp.color);
  const scope=sp.id==='soccer'?'soccer:'+soccerLeague:sp.id,boards=sp.id==='nfl'?[...sharedNFLBoards.values()]:sp.id==='ncaa'?[ncaaDailyState.board]:[publishedDailyBoards.get(scope),dailyWinnerSnapshots.get(scope)];
- const saved=window.CurrentscyProductionForecast?.fromBoards(boards,g);
+ const saved=window.CurrentscyProductionForecast?.fromBoards(boards,g,Date.now(),scope);
  const archive=archivedGameForecasts.get(archivedForecastKey(sp.id,g)),started=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
- const p=saved?{...saved,archived:true}:archive?.forecast||(started?null:predictionCache[sp.id]?.[g.id]),e=gameEvidenceCache[sp.id+':'+g.id];
+ const p=saved?{...saved,archived:true}:archive?.forecast||(started?null:window.CurrentscyProductionForecast?.eligible?.(sp.id,predictionCache[sp.id]?.[g.id])?predictionCache[sp.id]?.[g.id]:null),e=gameEvidenceCache[sp.id+':'+g.id];
  const floorAPI=sp.id==='soccer'?window.CurrentscySoccerScoreFloor:null;
  // The published forecast is authoritative. A research score-floor trace may
  // be shown separately, but never replaces a frozen score or winner.

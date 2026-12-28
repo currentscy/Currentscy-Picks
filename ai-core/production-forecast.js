@@ -4,22 +4,24 @@
  */
 (function(root){'use strict';
 function production(p){
- return !!p&&typeof p==='object'&&!p.marketComparison&&!p.recoverySelection?.marketSide&&!p.soccerHybrid?.parts?.some?.(x=>x.name==='market')&&!p.competitionShadow&&!p.researchOnly&&!p.shadowOnly&&p.productionEligible!==false;
+ return !!p&&typeof p==='object'&&!Array.isArray(p)&&!p.marketComparison&&!p.recoverySelection?.marketSide&&!p.soccerHybrid?.parts?.some?.(x=>x.name==='market')&&!p.competitionShadow&&!p.researchOnly&&!p.shadowOnly&&p.productionEligible!==false;
 }
+function eligible(sport,p){return production(p)&&(sport!=='ufc'||p.eligible===true)}
 function forBoard(sport,forecasts){
- return Object.fromEntries(Object.entries(forecasts||{}).filter(([,p])=>production(p)&&(sport!=='ufc'||p.eligible===true)));
+ return Object.fromEntries(Object.entries(forecasts||{}).filter(([,p])=>eligible(sport,p)));
 }
 function frozen(entry,g,now=Date.now()){
  const k=Date.parse(g?.date),at=Date.parse(entry?.capturedAt),eg=entry?.game;
  if(!production(entry?.forecast)||!eg||String(entry.id??eg.id)!==String(g?.id)||String(eg.id)!==String(g?.id)||!Number.isFinite(k)||Date.parse(entry.date??eg.date)!==k||Date.parse(eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
- const ids=x=>['away','home'].map(s=>String(x?.competitors?.find(c=>c.homeAway===s)?.team?.id??''));
+ const ids=x=>{const cs=x?.competitors;if(!Array.isArray(cs)||cs.length!==2||['away','home'].some(s=>cs.filter(c=>c.homeAway===s).length!==1))return ['',''];return ['away','home'].map(s=>String(cs.find(c=>c.homeAway===s)?.team?.id??''))};
  const a=ids(g),b=ids(eg);
  if(!a[0]||!a[1]||a[0]===a[1]||a.some((x,i)=>x!==b[i]))return null;
+ const p=entry.forecast;if(p.gameId!=null&&String(p.gameId)!==String(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>at)||p.winnerId!=null&&String(p.winnerId)!=='draw'&&!a.includes(String(p.winnerId)))return null;
  return {...entry.forecast,capturedAt:entry.capturedAt};
 }
 // Return the first exact saved checkpoint in caller-defined authority order.
-function fromBoards(boards,g,now=Date.now()){
- for(const b of boards||[])for(const e of b?.entries||[]){const p=frozen(e,g,now);if(p)return p}return null;
+function fromBoards(boards,g,now=Date.now(),scope=null){
+ for(const b of boards||[]){if(scope&&b?.scope&&b.scope!==scope)continue;for(const e of b?.entries||[]){const p=frozen(e,g,now);if(p)return p}}return null;
 }
 function tennisEntry(e,g,now=Date.now()){
  const p=e?.model,t=p?.target,k=Date.parse(g?.date),at=Date.parse(p?.asOf),ids=(g?.competitors||[]).map(x=>String(x.team?.id??''));
@@ -34,5 +36,5 @@ function comparisons(primary,entries){
  for(const e of entries||[]){const p=e?.forecast;if(!p||!Number.isFinite(p.awayScore)||!Number.isFinite(p.homeScore)||p.awayScore<0||p.homeScore<0)continue;const k=signature(p);if(seen.has(k))continue;seen.add(k);out.push(e)}
  return out;
 }
-const api={forBoard,frozen,fromBoards,tennisEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+const api={eligible,forBoard,frozen,fromBoards,tennisEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);

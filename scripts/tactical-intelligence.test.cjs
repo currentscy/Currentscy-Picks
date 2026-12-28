@@ -11,3 +11,9 @@ test('native individual feature identity and independent player archive',()=>{co
 test('prospective challenger settlement checks archive, official route and replays exact edge',()=>{const x=T.build(g,p,hist,null,null,now),r={id:'p',status:'hit',actualWinnerId:'a',observedAt:'2026-12-06T23:00Z',source:T.BASE+'basketball/nba/scoreboard'},later=now+2*DAY;assert.equal(T.grade(x,p,r,later).challengerHit,1);assert.equal(T.grade(x,p,{...r,source:T.BASE+'basketball/mens-college-basketball/scoreboard'},later),null);assert.equal(T.grade({...x,challenger:{...x.challenger,edge:1}},p,r,later),null)});
 
 test('advanced NFL timestamp may follow initial collection but cannot follow capture or kickoff',()=>{const ng={...g,scope:'nfl'},ev={gameId:g.gameId,kickoff:kick,awayId:'a',homeId:'h',observedAt:new Date(now-10000).toISOString(),advanced:{observedAt:new Date(now-5000).toISOString(),metrics:{away:{epaPlay:{for:.2,against:.1,n:5}},home:{epaPlay:{for:.05,against:.2,n:5}}}}};assert.ok(T.build(ng,null,[],null,null,now,ev).metrics.some(x=>x.key==='epaPlay'));assert.equal(T.build(ng,null,[],null,null,now,{...ev,advanced:{...ev.advanced,observedAt:kick}}).metrics.length,0)});
+test('tactical source conflicts are excluded independent of arrival order and incomplete fixture identity is rejected',()=>{
+ const conflicting={...hist[0],values:{...hist[0].values,a:{...hist[0].values.a,efg:.01}}};
+ const a=T.aggregate(g,[...hist,conflicting],now),b=T.aggregate(g,[conflicting,...hist],now);
+ assert.deepEqual(a,b);assert.equal(a.away.efg.n,3);
+ const x=T.build(g,{...p,sides:[p.sides[0]]},hist,null,null,now);assert.equal(x.baseline,null);
+});

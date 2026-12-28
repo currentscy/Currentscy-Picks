@@ -8,3 +8,11 @@ test('all team boards reuse the first exact saved production checkpoint',()=>{co
 test('tennis board rejects shadow, mismatched identities, dates, and winner labels',()=>{const g={id:'tennis/atp:1',date:'2026-12-20T00:00Z',competitors:[{team:{id:'a'}},{team:{id:'b'}}]},now=Date.parse('2026-12-19T10:00Z'),stamp=Date.parse(g.date),p={matchId:g.id,asOf:'2026-12-19T00:00Z',winner:0,target:{id:g.id,stamp,ids:['a','b'],names:['A','B']}},e={matchId:g.id,stamp,ids:['a','b'],winner:'A',model:p};assert.equal(P.tennisEntry(e,g,now),p);assert.equal(P.tennisEntry({...e,winner:'B'},g,now),null);assert.equal(P.tennisEntry({...e,model:{...p,competitionShadow:true}},g,now),null);assert.equal(P.tennisEntry(e,{...g,date:'2026-12-21T00:00Z'},now),null)});
 
 test('retain distinct score trials and rich current evidence while keeping the original unchanged',()=>{const primary={winner:'A',awayScore:25,homeScore:20,modelVersion:'original'},pilot={...primary,awayScore:28,scorePilot:{baseline:{away:25,home:20},applied:{away:28,home:20}}},rich={...primary,nflIntelligence:{factors:[{label:'coverage'}]}};const rows=P.comparisons(primary,[{label:'same',forecast:{...primary}},{label:'pilot',forecast:pilot},{label:'duplicate',forecast:pilot},{label:'rich',forecast:rich}]);assert.deepEqual(rows.map(x=>x.label),['pilot','rich']);assert.equal(primary.awayScore,25)});
+test('canonical release rejects mismatched competition, embedded fixture, future capture and extra competitors',()=>{
+ const g={id:'g',date:'2026-12-20T00:00Z',competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},now=Date.parse('2026-12-19T10:00Z'),e={id:g.id,date:g.date,game:g,capturedAt:'2026-12-19T00:00Z',forecast:{...p,winnerId:'a'}};
+ assert.ok(P.fromBoards([{scope:'nba',entries:[e]}],g,now,'nba'));
+ assert.equal(P.fromBoards([{scope:'ncaab',entries:[e]}],g,now,'nba'),null);
+ for(const delta of [{gameId:'other'},{winnerId:'other'},{capturedAt:'2026-12-19T01:00Z'},{kickoff:'2026-12-21T00:00Z'},{researchOnly:true},{marketComparison:{}}])assert.equal(P.frozen({...e,forecast:{...e.forecast,...delta}},g,now),null);
+ assert.equal(P.frozen(e,{...g,competitors:[...g.competitors,g.competitors[0]]},now),null);
+ assert.equal(P.eligible('ufc',{...p,eligible:false}),false);
+});

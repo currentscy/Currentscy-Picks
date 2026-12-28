@@ -4,17 +4,17 @@ const kickoff='2026-12-27T21:00:00Z',now=Date.parse(kickoff)-3600000,gameId='g';
 const rows=values=>values.map((value,i)=>({gameId:'old'+i,date:new Date(now-(i+1)*86400000).toISOString(),value}));
 const input=(values,extra={})=>({sport:'nfl',metric:'rushYds',line:50,direction:'over',gameId,kickoff,now,rows:rows(values),availabilityVerified:true,roleStable:true,contextMultiplier:1.15,...extra});
 const forecast=(v,e)=>I.analyze(input(v,e));
-test('baseline versus enhanced, bounded scenarios, complementary YES/NO and modeled cents',()=>{
+test('baseline versus enhanced, bounded scenarios, complementary YES/NO without model-equivalent prices',()=>{
  const a=forecast([65,65,65,65,65,65,65,65,45,45]),b=forecast([65,65,65,65,65,65,65,65,45,45],{direction:'under'});
  assert.ok(a.enhancedProbability>a.baselineProbability);assert.ok(Math.abs(a.baselineProbability+b.baselineProbability-1)<1e-12);
  assert.ok(Math.abs(a.enhancedProbability+b.enhancedProbability-1)<1e-12);
- assert.equal(a.modeledCents.baseline,a.baselineProbability*100);assert.ok(a.stressProbability<=a.enhancedProbability);
+ assert.equal('modeledCents' in a,false);assert.ok(a.stressProbability<=a.enhancedProbability);
  assert.equal(a.elite.stars,0);assert.equal(a.validationStatus,'unvalidated estimate');
  assert.ok(a.milestones.every((x,i,l)=>!i||x.enhanced.yes<=l[i-1].enhanced.yes+1e-12));
 });
 test('integer strict threshold handles pushes separately; unavailable history not treated as misses',()=>{
  const x=forecast([50,50,50,40,60,55,40,60,50,50],{mode:'strict'});
- assert.ok(x.baseline.push>0);assert.ok(Math.abs(x.enhanced.yes+x.enhanced.no+x.enhanced.push-1)<1e-12);assert.equal(x.modeledCents,null);
+ assert.ok(x.baseline.push>0);assert.ok(Math.abs(x.enhanced.yes+x.enhanced.no+x.enhanced.push-1)<1e-12);assert.equal('modeledCents' in x,false);
  const a=input([50,50,50,40,60,55,40,60,50,50]);a.rows.push({gameId:'future',date:kickoff,value:100},{gameId:'g',date:a.rows[0].date,value:100},{...a.rows[0],value:99},{...a.rows[1]},{gameId:'missing',date:a.rows[0].date,value:null});
  assert.equal(I.cleanRows(a.rows,a.metric,a.gameId,a.kickoff,a.now).length,9);
  assert.equal(I.analyze({...a,rows:a.rows.slice(0,6)}),null);
@@ -81,4 +81,20 @@ test('main archive captures intelligence beside unchanged Sharp Money legs; firs
  assert.equal(y.groups[I.groupKey(b.legs[0].intelligence)].n,1);
  assert.deepEqual(IV.build([old],[result],end).groups,{});
  assert.deepEqual(IV.build([b],[{...result,source:'unverified'}],end).groups,{});
+});
+test('measured role change and stale records use exact, chronological opportunities',()=>{
+ const data=rows([12,14,12,14,13,6,7,6,7,6]),role=I.workloadRole(data,gameId,kickoff,now,'targets');
+ assert.equal(role.trend,'expanding');assert.equal(role.stable,false);assert.equal(role.sample,10);
+ assert.equal(I.workloadRole([...data,{...data[0],value:2}],gameId,kickoff,now,'targets').sample,9);
+ assert.equal(I.workloadRole(data.slice(0,7),gameId,kickoff,now,'targets'),null);
+ assert.equal(I.workloadRole(data.map(x=>({...x,value:8})),gameId,kickoff,now,'targets').trend,'stable');
+ const p={gameId,date:kickoff,playerId:'p',teamId:'a',metric:'rushYds',threshold:50,roleEvidence:role,matchupInputs:{available:true,values:Array(10).fill(60),datedValues:rows(Array(10).fill(60))},context:{projectedMean:66}};
+ const x=I.fromCandidate('nfl',p,now,null);assert.equal(x.roleStable,false);assert.equal(x.contextVerified,false);assert.equal(x.elite.stars,0);
+});
+test('identity-bound distributions and selected ladders reject cross-player copying or impossible milestones',()=>{
+ const S=require('../ai-core/sharp-money-v2.js'),p={gameId,date:kickoff,playerId:'p',teamId:'a',metric:'rushYds',line:50,direction:'over'},x=forecast([70,70,70,60,55,60,50,45,40,30],{playerId:'p',teamId:'a'});
+ assert.ok(I.ladderValid(x));assert.ok(S.forecast(p,x,now));assert.equal(S.forecast({...p,playerId:'q'},x,now),false);assert.equal(S.forecast({...p,teamId:'b'},x,now),false);
+ const bad={...x,milestones:x.milestones.map(r=>r.line===50?{...r,enhanced:{yes:1,no:0,push:0}}:r)};
+ assert.equal(I.ladderValid(bad),false);assert.equal(S.forecast(p,bad,now),false);
+ const data=rows(Array(10).fill(60));assert.equal(I.cleanRows([...data,{...data[0],gameId:'other'}],'rushYds',gameId,kickoff,now).length,9);
 });

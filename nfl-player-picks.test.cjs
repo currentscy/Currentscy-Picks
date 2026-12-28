@@ -140,3 +140,17 @@ test('passing volume survives machine-key aliases and displayed C/ATT; invalid p
  assert.deepEqual(stat('completionsPassingAttempts','C/ATT','33/32'),{passYds:245});
  assert.deepEqual(stat('completionsPassingAttempts','C/ATT','—'),{passYds:245});
 });
+test('NFL ranking excludes future/opponent or duplicate games and refuses different-ID name aliases',()=>{
+ const a=team('A',[athlete('w','WR',{recYds:72,receptions:6,targets:10})],8),b=team('B',[]);
+ a.games=a.games.map((g,i)=>({...g,gameId:'a'+i}));
+ b.games=b.games.map((g,i)=>({...g,gameId:'b'+i}));
+ const side=entry('A',depth('WR',['w']));
+ const original=board(a,b,side);
+ assert.ok(original.pool.length);
+ const polluted={...b,games:[...b.games,{...b.games[0],gameId:'future',date:event.date,allowed:{'WR:recYds':99999}},b.games[0]]};
+ assert.deepEqual(board(a,polluted,side),original);
+ assert.equal(board(a,b,entry('A',[{id:'wrong',name:'Player w',pos:'WR',rank:1}])).pool.length,0);
+ assert.deepEqual(board(a,b,entry('A',depth('WR',['w']),[{id:'other',name:'Player w',status:'Out'}])).pool.map(p=>p.playerId),original.pool.map(p=>p.playerId));
+ const conflicted={...a,games:[...a.games,{...a.games[0],players:[athlete('w','WR',{recYds:110,receptions:9,targets:15})]}]};
+ assert.equal(board(conflicted,b,side).pool.length,0);
+});
