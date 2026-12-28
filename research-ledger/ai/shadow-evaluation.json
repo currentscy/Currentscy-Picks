@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 14,
+      "pairs": 13,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-28T07:30:30.620Z",
+  "generatedAt": "2026-12-28T08:01:33.869Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 526,
-    "pairedWithPregameAI": 52,
+    "pairedWithPregameAI": 51,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5627
     },
     "pairedBaseline": {
-      "n": 52,
-      "brier": 0.247368,
-      "logLoss": 0.688044,
-      "accuracy": 0.5192
+      "n": 51,
+      "brier": 0.245401,
+      "logLoss": 0.68407,
+      "accuracy": 0.5294
     },
     "pairedCandidate": {
-      "n": 52,
-      "brier": 0.246209,
-      "logLoss": 0.685312,
-      "accuracy": 0.5
+      "n": 51,
+      "brier": 0.244079,
+      "logLoss": 0.680994,
+      "accuracy": 0.5098
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.690697,
         "accuracy": 0.5269
       },
-      "pairedN": 21,
+      "pairedN": 20,
       "pairedBaseline": {
-        "n": 21,
-        "brier": 0.250825,
-        "logLoss": 0.694596,
-        "accuracy": 0.4286
+        "n": 20,
+        "brier": 0.245982,
+        "logLoss": 0.68479,
+        "accuracy": 0.45
       },
       "pairedCandidate": {
-        "n": 21,
-        "brier": 0.252169,
-        "logLoss": 0.697322,
-        "accuracy": 0.4286
+        "n": 20,
+        "brier": 0.247036,
+        "logLoss": 0.686911,
+        "accuracy": 0.45
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 44,
-    "noReview": 474
+    "noReview": 475
   },
   "liveModelActivated": false,
   "productionEligible": false,
