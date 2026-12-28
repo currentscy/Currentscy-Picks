@@ -42,7 +42,8 @@ function profile(rows,id,fixture,now){
  const history=unique(rows).filter(r=>r.ids.includes(id)&&r.id!==fixture.rapidId&&Date.parse(r.day+'T00:00Z')<cut&&Date.parse(r.day+'T00:00Z')<now-DAY&&Date.parse(r.observedAt)<=now).sort((a,b)=>b.day.localeCompare(a.day)||a.id.localeCompare(b.id)).slice(0,20);
  const form=F?.summarize(history.map(r=>({id:r.id,at:r.day+'T00:00Z',result:r.ids[r.winner]===id?'W':'L'})),{fixtureId:fixture.rapidId,kickoff:fixture.start,now});
  const comparable=history.filter(r=>r.rounds===fixture.rounds&&r.method&&r.endRound&&r.endRound<=fixture.rounds);
- return {id,form,comparable:comparable.map(r=>({method:r.method,endRound:r.endRound,won:r.ids[r.winner]===id,id:r.id}))};
+ const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null),roleEvidence=I?.roleProfile({sport:'boxing',gameId:fixture.rapidId,kickoff:iso(fixture.start),now,playerId:id,metric:'endRound',rows:comparable.map(r=>({gameId:r.id,date:r.day+'T00:00Z',endRound:r.endRound}))});
+ return {id,form,...(roleEvidence?.sample?{roleEvidence}:{}),comparable:comparable.map(r=>({method:r.method,endRound:r.endRound,won:r.ids[r.winner]===id,id:r.id}))};
 }
 function projection(f,history,now){
  if(!f?.verified||!ids(f.rapidIds)||!finite(f.start)||f.start<=now||!f.rounds)return null;
@@ -52,7 +53,7 @@ function projection(f,history,now){
  // Descriptive comparable bout endings, not a calibrated fight probability.
  const seen=new Map();for(const r of p.flatMap(x=>x.comparable))seen.set(r.id,r);
  const pool=[...seen.values()],methods=pool.length>=10&&p.every(x=>x.comparable.length>=4)?{n:pool.length,stoppages:pool.filter(x=>x.method==='stoppage').length,decisions:pool.filter(x=>x.method==='decision').length,endingRounds:Array.from({length:f.rounds},(_,i)=>pool.filter(x=>x.endRound===i+1).length)}:null;
- const result={version:VERSION,fixtureId:f.id,rapidId:f.rapidId,ids:f.ids,rapidIds:f.rapidIds,start:f.start,asOf:iso(now),winner,profiles:p.map(x=>({id:x.id,form:x.form})),methods,calibrated:false,reason:'Recent professional results; opponent-adjusted and round-level calibration not established'};
+ const result={version:VERSION,fixtureId:f.id,rapidId:f.rapidId,ids:f.ids,rapidIds:f.rapidIds,start:f.start,asOf:iso(now),winner,profiles:p.map(x=>({id:x.id,form:x.form,...(x.roleEvidence?{roleEvidence:x.roleEvidence}:{})})),methods,calibrated:false,reason:'Recent professional results; opponent-adjusted and round-level calibration not established'};
  const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null);return P.boxingEntry(result,f,now);
 }
 function settle(forecasts,primaryRows,rapidRows,now){

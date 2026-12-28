@@ -154,3 +154,11 @@ test('NFL ranking excludes future/opponent or duplicate games and refuses differ
  const conflicted={...a,games:[...a.games,{...a.games[0],players:[athlete('w','WR',{recYds:110,receptions:9,targets:15})]}]};
  assert.equal(board(conflicted,b,side).pool.length,0);
 });
+
+test('Phase 2 sustained actual target opportunity can qualify a higher depth slot for existing receiving thresholds',()=>{
+ const a=team('A',[athlete('w','WR',{recYds:95,receptions:7,targets:9})]);a.games=a.games.map((g,i)=>({...g,gameId:'role'+i}));
+ const side=entry('A',depth('WR',['one','two','w'])),r=board(a,quiet,side);
+ assert.ok(r.pool.some(p=>p.playerId==='w'&&p.functionalReceiving&&p.threshold===RULES.WR1[0][1]&&p.metric==='recYds'));
+ assert.ok(r.pool.every(p=>!p.promoted));
+ const low={...a,games:a.games.map(g=>({...g,players:[athlete('w','WR',{recYds:95,receptions:7,targets:3})]}))};assert.ok(!board(low,quiet,side).pool.some(p=>p.functionalReceiving));
+});

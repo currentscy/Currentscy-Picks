@@ -65,6 +65,10 @@ on:
       - 'market-favorite.js'
       - 'v4814-settlement.js'
       - 'historical-player-research.js'
+      - 'ai-core/ncaa-offense.js'
+      - 'scripts/historical-player-research.test.cjs'
+      - 'scripts/nhl-daily-player-archive.test.cjs'
+      - 'scripts/v647-performance.cjs'
       - 'upset-explanation.js'
       - 'ai-core/tennis*.js'
 permissions:
@@ -91,7 +95,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify conservative matchup and live indicators
-        run: node --test scripts/production-forecast.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis.test.cjs scripts/test_game_tabs.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs ai-core/ufc-factor-learning.test.cjs scripts/tactical-intelligence.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs scripts/boxing-research.test.cjs scripts/ufc-progression-v69.test.cjs scripts/v69-form-integrity.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
+        run: node --test scripts/production-forecast.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis.test.cjs scripts/test_game_tabs.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs ai-core/ufc-factor-learning.test.cjs scripts/tactical-intelligence.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs scripts/boxing-research.test.cjs scripts/ufc-progression-v69.test.cjs scripts/v69-form-integrity.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/historical-player-research.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
       - name: Check NFL history and pregame isolation
         run: |
           node --test scripts/nfl-kickoff*.test.cjs scripts/market-access.test.cjs scripts/money-flow.test.cjs
@@ -139,6 +143,7 @@ jobs:
           cmp market-favorite.js _site/market-favorite.js
           cmp v4814-settlement.js _site/v4814-settlement.js
           cmp historical-player-research.js _site/historical-player-research.js
+          cmp ai-core/ncaa-offense.js _site/ai-core/ncaa-offense.js
           cmp upset-ui.js _site/upset-ui.js
           grep -F 'src="./game-card.js?v=' _site/index.html >/dev/null
           grep -F "function nhlBoardHTML" _site/index.html >/dev/null

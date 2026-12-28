@@ -101,3 +101,10 @@ test('NBA measured minutes trend propagates to actual candidate and wrong-ID nam
  assert.ok(r.picks.length);assert.equal(r.picks[0].roleEvidence.trend,'expanding');assert.equal(r.picks[0].intelligence.roleStable,false);
  assert.equal(evaluate(a,{'game1':[{id:'P',name:'P',teamId:'A',status:'Available'},{id:'P',name:'P',teamId:'A',status:'Out'}]}).picks.length,0);
 });
+
+test('Phase 2 verified regular teammate absence gates contextual role without reallocating minutes',()=>{
+ const a=team('A',[mk('P',25,6,10),mk('M',22,5,8)]);a.games=a.games.map((g,i)=>({...g,gameId:'role'+i}));
+ const run=reports=>select({sport:'nba',fixtures:[game],teams:new Map([['A',a],['B',team('B',[])]]),injuries:{game1:reports},injuryChecked:{game1:true},now});
+ const current=run([{id:'M',name:'M',teamId:'A',status:'Out'}]);const p=current.picks.find(q=>q.playerId==='P');assert.ok(p);assert.equal(p.roleEvidence.personnel.changed,true);assert.deepEqual(p.roleEvidence.personnel.absentIds,['M']);assert.deepEqual(p.roleEvidence.personnel.replacements,[]);assert.equal(p.roleEvidence.stable,false);assert.equal(p.minutes,32);assert.ok(!current.picks.some(q=>q.playerId==='M'));
+ const wrong=run([{id:'different',name:'M',teamId:'A',status:'Out'}]);assert.ok(wrong.picks.some(q=>q.playerId==='M'));assert.ok(!wrong.picks.find(q=>q.playerId==='P').roleEvidence.personnel);
+});

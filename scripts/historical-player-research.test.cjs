@@ -23,3 +23,27 @@ test('real historical loader coalesces successful head-to-head summaries, retrie
  const failed=await exercise(true);assert.equal(failed.calls.filter(x=>x.includes('/summary?')).length,2);assert.equal(failed.row.teams.filter(t=>t.loadedSamples===1).length,1);
  const soccer=await exercise(false,'soccer');assert.equal(soccer.row.researchScope,'soccer:eng.1');soccer.adapters.soccer='soccer:esp.1'.replace(':','/');await soccer.api.loadPlayerLogs('soccer',fixture.id);assert.equal(soccer.api.playerLogsCache['soccer:'+fixture.id].researchScope,'soccer:esp.1');assert.ok(soccer.calls.some(x=>x.includes('/soccer/esp.1/summary?')));
 });
+
+test('Phase 2 observed role coverage parses sport-native opportunities, exact completed identity and no outcome invention',()=>{
+ const examples=[
+ ['nfl','receiving',['TGT'],['8'],'WR','targets',8],
+ ['ncaa','passing',['C/ATT'],['22/31'],'QB','passAtt',31],
+ ['nba','starters',['MIN','FG','3PT'],['28:30','8-15','2-6'],'G','minutes',28.5],
+ ['ncaab','bench',['MIN'],['19:30'],'F','minutes',19.5],
+ ['nhl','defensemen',['TOI','SOG'],['21:30','3'],'D','iceTime',21.5],
+ ['soccer:eng.1','field',['MIN'],['90'],'F','minutes',90],
+ ['mlb','batting',['PA','AB'],['5','4'],'OF','plateAppearances',5],
+ ['mlb','pitching',['PC-ST'],['93-61'],'SP','pitchCount',93]
+ ];
+ for(const [scope,name,keys,stats,position,metric,value] of examples){
+  const games=Array.from({length:10},(_,i)=>{const x=game(i,scope);x.summary.boxscore.players=[{team:{id:'a'},statistics:[{name,keys,athletes:[{athlete:{id:'p',displayName:'Player',position:{abbreviation:position}},stats}]}]}];return R.readGame(scope,x.event,x.summary,'a',now)});
+  assert.ok(games.every(Boolean),scope);assert.equal(games[0].players[0].opportunities[metric],value,scope);
+  const role=R.roles(scope,'a',games,{id:'upcoming',date:kick,now})[0].role;assert.equal(role.metric,metric,scope);assert.equal(role.trend,'stable',scope);assert.equal(role.sample,10,scope);assert.equal(role.currentLineupConfirmed,false);
+  assert.equal(R.roles(scope,'wrong',games,{id:'upcoming',date:kick,now}).length,0);
+  assert.equal(R.verifiedGames(scope,'a',[...games,{...games[0],players:[]}],now).length,9);
+ }
+});
+test('Phase 2 rejects conflicting ice time while preserving independent observed stats',()=>{
+ const x=hockey(0);x.summary.boxscore.players[0].statistics.push({name:'forwards',keys:['TOI'],athletes:[{athlete:{id:'p',displayName:'Skater',position:{abbreviation:'C'}},stats:['20:30']}]});
+ const p=R.readGame(x.scope,x.event,x.summary,'a',now).players.find(x=>x.id==='p');assert.equal(p.opportunities.iceTime,undefined);assert.equal(p.values.shots,2);
+});

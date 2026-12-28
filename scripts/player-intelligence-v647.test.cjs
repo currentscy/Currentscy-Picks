@@ -98,3 +98,26 @@ test('identity-bound distributions and selected ladders reject cross-player copy
  assert.equal(I.ladderValid(bad),false);assert.equal(S.forecast(p,bad,now),false);
  const data=rows(Array(10).fill(60));assert.equal(I.cleanRows([...data,{...data[0],gameId:'other'}],'rushYds',gameId,kickoff,now).length,9);
 });
+
+test('Phase 2 role profile binds actual opportunities and starter changes; adverse change only, no fabricated promotion',()=>{
+ const id='phase2-target',kick='2026-12-20T20:00:00Z',asOf=Date.parse('2026-12-20T16:00:00Z');
+ const rows=Array.from({length:12},(_,i)=>({gameId:'history-'+i,date:new Date(asOf-(i+1)*86400000).toISOString(),minutes:i<5?15.5:30.5,fga:i<5?6:12,started:i>=5}));
+ const args={sport:'nba',gameId:id,kickoff:kick,now:asOf,teamId:'team',playerId:'player',position:'G',metric:'minutes',rows,secondary:['fga']};
+ const r=I.roleProfile(args);assert.equal(r.gameId,id);assert.equal(r.teamId,'team');assert.equal(r.playerId,'player');assert.equal(r.trend,'declining');assert.equal(r.lineup.changed,true);assert.equal(r.stable,false);assert.equal(r.currentLineupConfirmed,false);
+ assert.equal(I.roleImpact(r,'over','fga').adjustment,-.025);assert.equal(I.roleImpact(r,'under','fga').adjustment,0);
+ const polluted=I.roleProfile({...args,rows:[...rows,{...rows[0],minutes:99},{gameId:id,date:new Date(asOf-1000).toISOString(),minutes:500}]});
+ assert.notEqual(polluted.recent,99);assert.equal(I.roleProfile({...args,now:Date.parse(kick)}),null);
+ const replay=I.roleReplay(rows,'minutes',id,kick,asOf);assert.ok(replay.n>0&&Number.isFinite(replay.recentMAE));assert.equal(replay.prospective,false);
+});
+
+test('Phase 2 individual sports use observed workload/activity by exact player and bout, not synthetic positional roles',()=>{
+ const T=require('../ai-core/tennis.js'),U=require('../ai-core/ufc.js'),B=require('../ai-core/boxing.js');
+ const d=86400000,at=Date.parse('2026-12-20T12:00Z'),target={id:'tennis/atp:target',stamp:at+d,ids:['a','b'],names:['A','B'],surface:'Hard',bestOf:3};
+ const matches=Array.from({length:12},(_,i)=>[0,1].map(k=>({id:'m'+i+':'+k,stamp:at-(i+1)*d+k*1000,ids:[k?'b':'a','op'+i+k],winner:k?1:0,completed:true,surface:'Hard',bestOf:3,sets:k?[[2,3],[6,6]]:[[6,6],[2,3]],stats:[{hold:i<5?.55:.9,return:.4,firstServe:.6},{hold:.7,return:.4,firstServe:.6}]}))).flat();
+ const t=T.build(target,matches,at);assert.equal(t.summaries[0].roleEvidence.playerId,'a');assert.equal(t.summaries[0].roleEvidence.trends.hold.trend,'declining');assert.ok(t.setScores.every(x=>x===null));
+ const history=Array.from({length:10},(_,i)=>({boutKey:'b'+i,date:new Date(at-(i+1)*30*d).toISOString(),stats:{seconds:600,sa:i<5?40:80,ta:2}}));
+ const g={id:'future-bout',date:new Date(at+d).toISOString()},u=U.measuredRole({fighterId:'verified-fighter',history},g,at);
+ assert.equal(u.gameId,g.id);assert.equal(u.trends.strikesAttemptedPerMinute.trend,'declining');assert.equal(U.measuredRole({fighterId:'x',history:[]},g,at),null);assert.equal(U.measuredRole({fighterId:'x',history},g,Date.parse(g.date)),null);
+ const b={id:'boxing-fixture',rapidId:'rapid-fixture',start:at+d,day:new Date(at+d).toISOString().slice(0,10),rounds:10},bHistory=history.map((x,i)=>({id:x.boutKey,ids:['a','opp'+i],day:x.date.slice(0,10),observedAt:new Date(at-d).toISOString(),rounds:10,method:'stoppage',endRound:i<5?3:8,winner:0}));
+ const profile=B.profile(bHistory,'a',b,at);assert.equal(profile.roleEvidence.trend,'declining');assert.equal(profile.roleEvidence.metric,'endRound');assert.equal(B.profile(bHistory,'wrong',b,at).roleEvidence,undefined);
+});

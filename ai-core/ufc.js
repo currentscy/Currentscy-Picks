@@ -18,6 +18,14 @@ function summarize(history,cutoff=Infinity){
  return {metrics,measured,decisions:{n:decisions.length,w:decisions.filter(x=>x.won).length},sampleBouts:valid.length,sampleMinutes:sec/60,lastFightDate:h.at(-1)?.date||null,recent:{n:recent.length,w:recent.filter(x=>x.won).length},opponentQuality:{n:quality.length,value:mean(quality.map(x=>x.opponentElo)),adjusted:mean(quality.map(x=>Number(x.won)-1/(1+10**((x.opponentElo-x.ownElo)/400))))},late:{n:late.length,value:mean(late.map(x=>{const s=x.stats;return 60*((s.lateSl-s.lateAl)/s.lateSeconds-(s.earlySl-s.earlyAl)/s.earlySeconds)}))},finish:{n:finish.length,w:finish.filter(x=>x.won&&x.method!=='decision').length,l:finish.filter(x=>!x.won&&x.method!=='decision').length}};
 }
 function effective(p,now){const m=p?.history?.length?summarize(p.history,now):p||{};return {...m,metrics:m.metrics||{},name:p?.name||'',fighterId:p?.fighterId||'',source:p?.source||'',verification:p?.verification||'',bio:p?.bio,bioObservedAt:p?.bioObservedAt||p?.observedAt}}
+function measuredRole(p,g,now){
+ const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null);
+ if(!p?.fighterId||!g?.id||!finite(Date.parse(g.date))||now>=Date.parse(g.date)||!Array.isArray(p.history)||!I)return null;
+ const byId=new Map(),bad=new Set();for(const x of p.history){if(!x.boutKey)continue;const old=byId.get(x.boutKey);if(old&&JSON.stringify(old)!==JSON.stringify(x))bad.add(x.boutKey);else if(!old)byId.set(x.boutKey,x)}
+ const rows=[...byId.values()].filter(x=>!bad.has(x.boutKey)&&finite(x.stats?.seconds)&&x.stats.seconds>0).map(x=>({gameId:x.boutKey,date:x.date,minutes:x.stats.seconds/60,strikesAttemptedPerMinute:Number.isSafeInteger(x.stats.sa)&&x.stats.sa>=0?60*x.stats.sa/x.stats.seconds:null,takedownAttemptsPer15:Number.isSafeInteger(x.stats.ta)&&x.stats.ta>=0?900*x.stats.ta/x.stats.seconds:null}));
+ const role=I.roleProfile({sport:'ufc',gameId:g.id,kickoff:g.date,now,playerId:p.fighterId,metric:'minutes',rows,secondary:['strikesAttemptedPerMinute','takedownAttemptsPer15']});
+ return role?.sample||Object.keys(role?.trends||{}).length?{...role,scope:'observed bouts before assessment; no future style assignment'}:null
+}
 function project(left,right,now=Date.now(),opts={}){
  if(!left||!right||left.fighterId===right.fighterId||[left,right].some(p=>p.observedAt&&(!finite(Date.parse(p.observedAt))||Date.parse(p.observedAt)>now)))return null;
  const a=effective(left,now),b=effective(right,now),l=a.metrics,r=b.metrics,factors=[];
@@ -59,5 +67,5 @@ function backtest(rows){
  const candidate=hold.reduce((n,x)=>n+Number((x.factors.reduce((s,f)=>s+(weights[f.label]??f.weight)*f.value,0)>=0?0:1)===x.winner),0);
  return {model:VERSION,method:'Chronological replay; no same-day results used; retrospective, not live accuracy',eligible:predictions.length,train:train.length,holdout:{n:hold.length,correct:hold.reduce((s,x)=>s+x.correct,0)},candidate:{n:hold.length,correct:candidate,weights},bands,productionEligible:false,calibrated:false};
 }
-const api={VERSION,WEIGHTS,norm,summarize,project,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFC=api;
+const api={VERSION,WEIGHTS,norm,summarize,measuredRole,project,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFC=api;
 })(typeof window!=='undefined'?window:globalThis);

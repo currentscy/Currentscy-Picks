@@ -54,6 +54,10 @@ test('archived V2 matchup validates, settles and contributes only first official
  const end=Date.parse(date)+4*3600000,final={header:{competitions:[{id:'g',date,competitors:g.competitors,status:{type:{completed:true}}}]},boxscore:{players:[{team:{id:'a'},statistics:[{labels:['MIN','PTS'],athletes:[{athlete:{id:'p1',displayName:'Player 1'},stats:['30','25']}]}]}]}};
  const r=M.grade(b,final,end),original=JSON.stringify(b),report=AV.build([b,b],[r,r],[],[],end);
  assert.equal(report.sports.nba.n,1);assert.equal(report.sports.nba.hits,1);assert.equal(JSON.stringify(b),original);
+ const tagged={...b,legs:b.legs.map(p=>({...p,roleEvidence:{policy:'matched-workload-role-v1',sport:'nba',gameId:b.gameId,kickoff:b.kickoff,playerId:String(p.playerId),teamId:String(p.teamId),sample:10,trend:'stable',stable:true,changed:false}}))};
+ const cohort=AV.build([tagged],[r],[],[],end).roleOutcomes;assert.ok(Object.values(cohort).some(x=>x.n===1&&x.hits===1));
+ const mismatched={...tagged,legs:tagged.legs.map(p=>({...p,roleEvidence:{...p.roleEvidence,playerId:'different'}}))};
+ assert.deepEqual(AV.build([mismatched],[r],[],[],end).roleOutcomes,{});
  assert.equal(AV.build([b],[{...r,source:'unverified'}],[],[],end).sports.nba,undefined);
  assert.equal(AV.build([b],[{...r,legs:r.legs.map(q=>({...q,actual:1}))}],[],[],end).sports.nba,undefined);
  assert.match(UI.performance(report,'nba'),/Settled observations/);assert.match(UI.card(b.dynamicParlay),/Conservative research only/);

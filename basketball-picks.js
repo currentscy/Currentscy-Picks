@@ -38,6 +38,7 @@ function parseBox(payload,teamId){
    const id=String(person.id);
    const p=athletes.get(id)||{id,name:person.displayName,
     position:person.position?.abbreviation||'',stats:{}};
+   const starter=typeof entry.starter==='boolean'?entry.starter:/^starters?$/i.test(group.name||group.displayName||'')?true:/^bench$/i.test(group.name||group.displayName||'')?false:null;if(starter!==null){if(p.stats.started!==undefined&&p.stats.started!==starter){delete p.stats.started;p.starterConflict=true}else if(!p.starterConflict)p.stats.started=starter}
    entry.stats.forEach((value,i)=>{
     const k=compact(keys[i]||cols[i]||''),alt=compact(cols[i]||'');
     const keysFor=[k,alt];
@@ -153,6 +154,14 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
      p.logs.push({date:game.date,gameId:game.gameId,opponentId:String(game.opponentId||''),...a.stats});
     }
    }
+   // Confirm only exact, team-scoped absences of previously regular teammates.
+   // Do not allocate their opportunities without observed replacement evidence.
+   const reportsForTeam=(injuries[String(fixture.id)]||[]).filter(x=>x.id&&String(x.teamId||'')===String(side.id));
+   const missingRegulars=injuryChecked[fixture.id]===true?[...map.values()].filter(a=>{
+    const reports=reportsForTeam.filter(x=>String(x.id)===String(a.id));
+    const minutes=a.logs.slice(0,10).map(x=>x.minutes).filter(Number.isFinite);
+    return reports.length&&reports.every(r=>/^(?:out|inactive|suspended|ruled out|not active)$/i.test(String(r.status||'').trim()))&&minutes.length>=8&&minutes.reduce((x,y)=>x+y,0)/minutes.length>=20;
+   }).map(a=>String(a.id)):[];
    for(const p of map.values()){
     const logs=p.logs.filter(x=>Number.isFinite(x.pts)&&(!Number.isFinite(x.minutes)||x.minutes>0)).slice(0,10);
     if(logs.length<minGames)continue;
@@ -165,9 +174,24 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
     const flagged=reported&&questionable(reported.status);
     if(matchupOnly&&(flagged||/limited|did not practice|game.time.decision/i.test(reported?.status||'')))continue;
     const minutes=logs.map(l=>l.minutes).filter(Number.isFinite);
-    const roleEvidence=I?.workloadRole(logs.map(g=>({gameId:g.gameId,date:g.date,value:g.minutes})),fixture.id,fixture.date,now,'minutes')||{policy:'matched-workload-role-v1',metric:'minutes',trend:'insufficient evidence',stable:false};
+    const observedReplacements=missingRegulars.flatMap(id=>{
+     const withTeammate=[],withoutTeammate=[];
+     for(const g of (history.get(String(side.id))||[]).slice(0,12)){
+      const players=g.players||[],minutes=players.map(x=>x.stats?.minutes),total=minutes.reduce((a,b)=>a+b,0),athlete=players.filter(x=>String(x.id)===String(p.id)),mate=players.filter(x=>String(x.id)===id);
+      // Only complete rotation boxes: 240 regulation player-minutes plus 25 per OT.
+      if(!g.gameId||new Set(players.map(x=>String(x.id))).size!==players.length||players.length<8||minutes.some(x=>!Number.isFinite(x)||x<0)||total<238||Math.abs((total-240)-25*Math.round((total-240)/25))>2||athlete.length!==1||athlete[0].stats.minutes<=0||mate.length>1)continue;
+      (mate[0]?.stats.minutes>0?withTeammate:withoutTeammate).push({gameId:g.gameId,minutes:athlete[0].stats.minutes});
+     }
+     if(withTeammate.length<3||withoutTeammate.length<3)return [];
+     const avg=x=>x.reduce((n,r)=>n+r.minutes,0)/x.length;
+     return [{absentId:id,withMinutes:avg(withTeammate),withoutMinutes:avg(withoutTeammate),withGames:withTeammate.map(x=>x.gameId),withoutGames:withoutTeammate.map(x=>x.gameId),scope:'Complete rotation boxes; participation difference, not inferred cause or guaranteed replacement volume'}]
+    });
+    const roleBase=I?.roleProfile({sport,playerId:p.id,teamId:side.id,gameId:fixture.id,kickoff:fixture.date,now,position:p.position,metric:'minutes',rows:logs,secondary:['fga','threeAtt','fta'],personnel:missingRegulars.length?{changed:true,absentIds:missingRegulars,replacements:observedReplacements,scope:'verified regular teammate absence; only observed historical participation contrasts, no guaranteed redistribution'}:null})||{policy:'matched-workload-role-v1',metric:'minutes',trend:'insufficient evidence',stable:false};
     if(minutes.length>=5&&minutes.reduce((a,b)=>a+b,0)/minutes.length<(sport==='nba'?14:12))continue;
     for(const metric of Object.keys(LINES[sport])){
+     // Shot-attempt changes are relevant to scoring, not necessarily rebounds.
+     const opportunity=metric==='threes'?'threeAtt':metric==='pts'||metric==='pra'?'fga':null,trend=opportunity?roleBase.trends?.[opportunity]:null;
+     const roleEvidence={...roleBase,stable:roleBase.trend==='stable'&&!roleBase.lineup?.changed&&!roleBase.personnel?.changed&&(!trend||trend.stable),changed:['expanding','declining'].includes(roleBase.trend)||!!roleBase.lineup?.changed||!!roleBase.personnel?.changed||['expanding','declining'].includes(trend?.trend)};
      const values=logs.map(g=>metric==='pra'?
        (Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric])
        .filter(Number.isFinite);
@@ -199,7 +223,7 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
        const minutesMean=minutes.length>=5?minutes.reduce((a,b)=>a+b,0)/minutes.length:null;
        const usage=minutesMean===null?-.02:Math.min(.04,Math.max(-.04,(minutesMean-(sport==='nba'?26:26))*.004));
        const score=.65*strong+.22*recent+.10*(Math.min(1.4,avg/Math.max(1,line))/1.4)
-        +adjusted+usage-(flagged?.18:0)+(matches.length>=2&&h2h===matches.length?.025:0);
+        +adjusted+usage-(flagged?.18:0)+(matches.length>=2&&h2h===matches.length?.025:0)+(I?.roleImpact(roleEvidence,direction,opportunity)?.adjustment||0);
        const group=matchupOnly?positional?.position(p.position):null,opRows=group?(history.get(String(side.opponentId))||[]).filter(g=>Number.isFinite(g.allowed?.[group+':'+metric])).slice(0,10):[],opAllowed=opRows.length>=5?opRows.reduce((sum,g)=>sum+g.allowed[group+':'+metric],0)/opRows.length:null;
        const groupKey=group?group+':'+metric:null,baselineRows=groupKey?(baselineByMetric.has(groupKey)?baselineByMetric.get(groupKey):baselineByMetric.set(groupKey,[...history.values()].flatMap(t=>t.filter(g=>Number.isFinite(g.allowed?.[groupKey])).slice(0,10))).get(groupKey)):[],opBaseline=baselineRows.length>=5?baselineRows.reduce((sum,g)=>sum+g.allowed[groupKey],0)/baselineRows.length:null;
        const candidate={sport,gameId:String(fixture.id),date:fixture.date,
@@ -211,7 +235,7 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
         mean:avg,sample:values.length,hit:successes,rate:successes/values.length,
         recentHit,recentSample:last5.length,lowerBound:strong,
         h2hGames:matches.length,h2hHits:h2h,minutes:minutesMean,
-        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),date:r.date,value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
+        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),date:r.date,value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,roleChanged:roleEvidence.changed===true,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
         matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
        candidate.market=null;
        if(!matchupOnly&&I){const x=I.analyze({sport,metric,line,direction,gameId:fixture.id,playerId:p.id,teamId:side.id,kickoff:fixture.date,now,rows:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'&&['pts','reb','ast'].every(k=>Number.isFinite(g[k]))?g.pts+g.reb+g.ast:g[metric]})),availabilityVerified:injuryChecked[fixture.id]===true&&!flagged,roleStable:roleEvidence?.stable===true});if(x)candidate.intelligence=x;}

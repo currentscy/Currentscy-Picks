@@ -519,7 +519,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./market-access.js?v=643"></script>
 <script src="./ai-core/evidence.js"></script>
 <script src="./matchup-history.js?v=4220"></script>
-<script src="./ai-core/player-intelligence-v647.js?v=69-p1-4"></script>
+<script src="./ai-core/player-intelligence-v647.js?v=69-p2"></script>
 <script src="./nfl-player-picks.js?v=69-p2"></script>
 <script src="./tactical-comparison.js?v=4218"></script>
 <script src="./ai-core/nfl-replacement-impact.js?v=471-phase2"></script><script src="./ai-core/football-pair-weights.js?v=1"></script><script src="./nfl-winner-evidence.js?v=52-independent"></script><script src="./live-intelligence-v450.js?v=450"></script><script src="./score-research-v453.js?v=stage2-phase13"></script><script src="./live-intelligence-v450-ui.js?v=51"></script>
@@ -540,15 +540,15 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./ai-core/factor-policy.js?v=1"></script>
 <script src="./ai-core/production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=cross-engine-defense-v1"></script>
-<script src="./ai-core/ncaa-offense.js?v=stage2-phase14-defense"></script>
+<script src="./ai-core/ncaa-offense.js?v=69-p2"></script>
 <script src="./soccer-schedules.js?v=52"></script><script src="./soccer-competition-registry.js?v=46122"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=4611"></script><script src="./ai-core/form-integrity-v69.js?v=2"></script><script src="./ai-core/soccer-score-floor.js?v=contextual-v2"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=46131"></script><script src="./ai-core/soccer-hybrid.js?v=52-independent"></script><script src="./ai-core/soccer-draw-risk.js?v=4614"></script>
 <script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
 <script src="./ai-core/ufc-factor-learning.js?v=69-p1-final"></script>
-<script src="./ai-core/tennis.js?v=69-p1-final"></script>
+<script src="./ai-core/tennis.js?v=69-p2"></script>
 <script src="./ai-core/tennis-daily.js?v=69-p1-final"></script>
 <script src="./ai-core/tennis-evaluation.js?v=540"></script>
 <script src="./ai-core/tennis-market.js?v=t7-first-quote"></script>
-<script src="./ai-core/ufc.js?v=69-evidence"></script><script src="./ai-core/boxing.js?v=69-p1-final"></script><script src="./ai-core/ufc-progression-v69.js?v=2"></script>
+<script src="./ai-core/ufc.js?v=69-p2"></script><script src="./ai-core/boxing.js?v=69-p2"></script><script src="./ai-core/ufc-progression-v69.js?v=2"></script>
 <script src="./ai-core/ufc-career.js?v=467"></script>
 <link rel="stylesheet" href="./ai-core/tennis.css?v=418"><style>
 .tennis-read>.tennis-player-factor{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0;border-top:1px solid rgba(255,255,255,.13)}
@@ -579,13 +579,13 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./ai-core/sharp-money-v2.js?v=69-p4"></script>
 <script src="./v647-dashboard.js?v=69-display"></script>
 <script src="./dynamic-parlay.js?v=647p4-7"></script>
-<script src="./matchup-parlays.js?v=69-p1-final"></script>
+<script src="./matchup-parlays.js?v=69-p2"></script>
 <script src="./game-card.js?v=phase2-1"></script><script src="./upset-picks.js?v=teams3"></script><script src="./upset-explanation.js?v=phase2-1"></script>
 <script src="./market-favorite.js?v=shared-3"></script><script src="./v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=69-p1-final"></script><script src="./upset-ui.js?v=533-capture"></script>
 <script src="./postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-p3"></script>
-<script src="./historical-player-research.js?v=647"></script>
+<script src="./historical-player-research.js?v=69-p2"></script>
 <script src="./tactical-intelligence-ui.js?v=college-availability-v1"></script>
 <script src="./ai-core/probability-calibration.js?v=440"></script>
 <script src="./calibration-ui.js?v=641"></script><script src="./provider-verification-ui.js?v=51-comparisons"></script><script src="./workload-standard-ui.js?v=449"></script><script src="./matchup-recent-evidence.js?v=46112"></script>
@@ -1392,7 +1392,7 @@ function openCompletedResult(button){
  const id=String(button?.dataset?.game||''),sport=state.sport;
  if(state.page!=='sport'||!id||!(scheduleCache[sport]||[]).some(g=>String(g.id)===id&&isCompletedGame(g)))return;
  completedTapUntil=0;state.game=id;state.page='game';state.tab='Prediction';render();
- safeUI('completed evidence',()=>loadGameEvidence(sport,id));safeUI('completed player logs',()=>loadPlayerLogs(sport,id));
+ safeUI('completed evidence',()=>loadGameEvidence(sport,id));if(sport!=='mlb')safeUI('completed player logs',()=>loadPlayerLogs(sport,id));
 }
 document.addEventListener('click',event=>{
  const button=event.target?.closest?.('[data-completed-key] [data-game]');if(!button)return;
@@ -1751,10 +1751,10 @@ function nhlRankTargets(fixture,team,history,roster,injuries,injuryVerified,now)
  const id=String(team.team.id),opponent=fixture.competitors.find(c=>String(c.team?.id)!==id);
  if(!opponent||!Array.isArray(roster)||!roster.length)return [];
  const blocked=/\b(out|inactive|injured reserve|ir|suspended|doubtful|questionable|game.time.decision|day.to.day|non.roster|not.active)\b/i;
- const rosterById=new Map(roster.filter(p=>p.id&&!blocked.test(p.status||'')).map(p=>[String(p.id),p]));
- const excluded=new Set((injuries||[]).filter(p=>blocked.test(p.status||'')).map(p=>String(p.id)));
- const excludedNames=new Set((injuries||[]).filter(p=>blocked.test(p.status||'')).map(p=>String(p.name||'').toLowerCase()));
- const seen=new Set(),records=(history||[]).filter(g=>g.scope==='nhl'&&g.teamId===id&&g.eventId&&Date.parse(g.kickoff)<Math.min(now,Date.parse(fixture.date))).sort((a,b)=>Date.parse(b.kickoff)-Date.parse(a.kickoff)).filter(g=>{if(seen.has(g.eventId))return false;seen.add(g.eventId);return true}).slice(0,12);
+ const rosterById=new Map(roster.filter(p=>p.id&&!blocked.test(p.status||'')&&roster.filter(x=>String(x.id)===String(p.id)).length===1).map(p=>[String(p.id),p]));
+ const excluded=new Set((injuries||[]).filter(p=>p.id&&blocked.test(p.status||'')).map(p=>String(p.id)));
+ const excludedNames=new Set((injuries||[]).filter(p=>!p.id&&blocked.test(p.status||'')).map(p=>String(p.name||'').toLowerCase()));
+ const R=globalThis.CurrentscyHistoricalPlayerResearch,records=(R?.verifiedGames('nhl',id,history,Math.min(now,Date.parse(fixture.date)))||[]).slice(0,12);
  const metrics={shots:[2,3,4,5],points:[1,2],assists:[1,2],goals:[1,2],blocks:[1,2,3]};
  const labels={shots:'shots on goal',points:'points',assists:'assists',goals:'goals',blocks:'blocked shots'};
  const byPlayer=new Map();
@@ -1762,9 +1762,9 @@ function nhlRankTargets(fixture,team,history,roster,injuries,injuryVerified,now)
   const gameSeen=new Set();
   for(const p of game.players||[]){
    const pid=String(p.id),person=rosterById.get(pid);
-   if(!person||gameSeen.has(pid)||excluded.has(pid)||excludedNames.has(String(person.name||'').toLowerCase())||/^(g|gk|goalie|goaltender)$/i.test(person.position||''))continue;
+   if(!person||gameSeen.has(pid)||game.players.filter(x=>String(x.id)===pid).length!==1||excluded.has(pid)||excludedNames.has(String(person.name||'').toLowerCase())||/^(g|gk|goalie|goaltender)$/i.test(person.position||''))continue;
    gameSeen.add(pid);
-   const row=byPlayer.get(pid)||{person,games:[]};row.games.push({...p.values,gameId:game.eventId,date:game.kickoff});byPlayer.set(pid,row);
+   const row=byPlayer.get(pid)||{person,games:[]};row.games.push({...p.values,...p.opportunities,started:p.started,gameId:game.eventId,date:game.kickoff});byPlayer.set(pid,row);
   }
  }
  const out=[];
@@ -1777,8 +1777,8 @@ function nhlRankTargets(fixture,team,history,roster,injuries,injuryVerified,now)
     const hit=values.filter(v=>v>=threshold).length,recentHit=values.slice(0,5).filter(v=>v>=threshold).length,sample=values.length,rate=hit/sample;
     if(rate<.8||recentHit<4)continue;
     const mean=values.reduce((a,b)=>a+b,0)/sample,z=1.96,rank=(rate+z*z/(2*sample)-z*Math.sqrt(rate*(1-rate)/sample+z*z/(4*sample*sample)))/(1+z*z/sample);
-    const I=globalThis.CurrentscyPlayerIntelligence,intelligence=I?.analyze({sport:'nhl',metric,line:threshold,gameId:fixture.id,kickoff:fixture.date,now,rows:games.map(g=>({gameId:g.gameId,date:g.date,value:g[metric]})),availabilityVerified:injuryVerified===true});
-    out.push({...(intelligence?{intelligence}:{}),playerId,teamId:id,name:person.name,position:person.position,gameId:String(fixture.id),team:team.team.displayName,opponent:opponent.team.displayName,date:fixture.date,direction:'over',metric,label:threshold+'+ '+labels[metric],threshold,hit,sample,rate,recentHit,recentSample:5,mean,rank,teamGames:records.length,injuryVerified});
+    const I=globalThis.CurrentscyPlayerIntelligence,roleEvidence=I?.roleProfile({sport:'nhl',playerId,teamId:id,gameId:fixture.id,kickoff:fixture.date,now,position:person.position,metric:'iceTime',rows:games,secondary:metric==='blocks'?[]:['shots']}),intelligence=I?.analyze({sport:'nhl',metric,line:threshold,gameId:fixture.id,playerId,teamId:id,kickoff:fixture.date,now,rows:games.map(g=>({gameId:g.gameId,date:g.date,value:g[metric]})),availabilityVerified:injuryVerified===true,roleStable:roleEvidence?.stable===true});
+    out.push({...(intelligence?{intelligence}:{}),...(roleEvidence?{roleEvidence}:{}),playerId,teamId:id,name:person.name,position:person.position,gameId:String(fixture.id),team:team.team.displayName,opponent:opponent.team.displayName,date:fixture.date,direction:'over',metric,label:threshold+'+ '+labels[metric],threshold,hit,sample,rate,recentHit,recentSample:5,mean,rank:rank+(I?.roleImpact(roleEvidence,'over',metric==='blocks'?null:'shots')?.adjustment||0),teamGames:records.length,injuryVerified});
    }
   }
  }
@@ -1860,7 +1860,7 @@ function boxingLoad(){
 }
 function boxingPage(){
  const d=boxingState.data,now=Date.now(),fresh=d&&now-Date.parse(d.observedAt)<72*3600000,fixtures=fresh?d.fixtures.filter(f=>f.verified===true&&f.start>now):[],primary=fresh?(d.primarySchedule||[]).filter(f=>f.start>now&&!fixtures.some(x=>x.id===f.id)):[];
- const form=p=>p?.form?.available?['Recent results: '+p.form.results.join(' · '),...[3,5,10,20].flatMap(n=>p.form.windows?.[n]?.n===n?['Last '+n+': '+p.form.windows[n].w+' W / '+p.form.windows[n].l+' L']:[])].map(v=>'<p class="cp-brief">'+esc(v)+'</p>').join(''):'<p class="muted">Verified historical sample unavailable.</p>';
+ const form=p=>p?.form?.available?['Recent results: '+p.form.results.join(' · '),...(p.roleEvidence?.sample>=8?['Comparable bout ending-round exposure: '+p.roleEvidence.trend+' · '+p.roleEvidence.recent.toFixed(1)+' vs '+p.roleEvidence.prior.toFixed(1)]:[]),...[3,5,10,20].flatMap(n=>p.form.windows?.[n]?.n===n?['Last '+n+': '+p.form.windows[n].w+' W / '+p.form.windows[n].l+' L']:[])].map(v=>'<p class="cp-brief">'+esc(v)+'</p>').join(''):'<p class="muted">Verified historical sample unavailable.</p>';
  const card=f=>{const matches=p=>!!window.CurrentscyProductionForecast.boxingEntry(p,f,now);const p=(d.forecasts||[]).find(matches),r=p||(d.analysis||[]).find(matches),m=r?.methods;
  return '<article class="panel cp-premium-board"><h3>'+esc(f.names.join(' vs '))+'</h3><p>'+esc(new Date(f.start).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · '+esc(f.rounds)+' rounds'+(f.division?' · '+esc(f.division):'')+'</p><p class="muted">Matched by two independent schedule sources.</p>'+(p&&[0,1].includes(p.winner)?'<p><b>Provisional winner lean: '+esc(f.names[p.winner])+'</b></p><p class="muted">Historical form model · not calibrated or eligible for all-sport rankings.</p>':'<p>No supported winner lean.</p>')+'<details class="cp-fold"><summary>Verified matchup history</summary>'+f.names.map((n,i)=>'<h4>'+esc(n)+'</h4>'+form(r?.profiles?.[i])).join('')+(m?'<p>Comparable historical endings: '+esc(m.stoppages)+' stoppages, '+esc(m.decisions)+' decisions across '+esc(m.n)+' bouts.</p><p>'+esc(m.endingRounds.map((n,i)=>n?'Round '+(i+1)+': '+n:null).filter(Boolean).join(' · '))+'</p>':'<p class="muted">Comparable round and method evidence insufficient.</p>')+'<p class="muted">Punch milestones and calibrated round probabilities unavailable without measured round data.</p></details></article>'};
  const settled=(d?.settlements||[]).filter(x=>['hit','miss'].includes(x.status)),s=settled.length;
@@ -2533,7 +2533,8 @@ async function loadGameEvidence(sportId,gameId){
   const boxTeams=(summary.boxscore?.teams||[]).map(t=>({name:t.team?.displayName||'Team',stats:(t.statistics||[]).map(a=>({name:a.label||a.name,value:a.displayValue||''}))}));
   const boxPlayers=(summary.boxscore?.players||[]).map(t=>({team:t.team?.displayName||'Team',categories:(t.statistics||[]).map(cat=>({name:cat.name||'Stats',labels:cat.labels||[],athletes:(cat.athletes||[]).map(a=>({name:a.athlete?.displayName||'Player',stats:a.stats||[]}))}))}));
   const related=(summary.news?.articles||[]).filter(a=>{const text=(a.headline||'').toLowerCase();return names.some(n=>text.includes(n.toLowerCase())||text.includes(n.split(' ').slice(-1)[0].toLowerCase()))}).slice(0,2).map(a=>a.headline);
-  gameEvidenceCache[key]={status:'ready',injuries,completed,finalScore:verifiedFinal,boxTeams,boxPlayers,related,teamData:[],updated:Date.now()};
+  const lineupAt=new Date().toISOString(),lineups=sportId==='soccer'?window.CurrentscySoccerEvidence?.lineup(summary,g,lineupAt):null;
+  gameEvidenceCache[key]={status:'ready',injuries,completed,lineups,lineupAt,lineupFixture:lineups?{id:String(g.id),date:g.date,participants:(g.competitors||[]).map(c=>c.homeAway+':'+String(c.team?.id)).sort().join('|')}:null,finalScore:verifiedFinal,boxTeams,boxPlayers,related,teamData:[],updated:Date.now()};
   if(state.page==='game'&&state.sport===sportId&&state.game===gameId)render();
   const teamData=await Promise.all(teams.map(async c=>{
    const id=c.team.id,team=c.team.displayName;
@@ -2557,28 +2558,29 @@ async function loadGameEvidence(sportId,gameId){
 
 const playerLogsCache={};
 async function loadPlayerLogs(sportId,gameId){
- if(!['nfl','ncaa','nba','ncaab','soccer','nhl'].includes(sportId))return;
+ if(!['nfl','ncaa','nba','ncaab','soccer','nhl','mlb'].includes(sportId))return;
  const key=sportId+':'+gameId;
  const g=(scheduleCache[sportId]||[]).find(x=>String(x.id)===String(gameId));
  const researchPath=sportId==='soccer'&&/^soccer\/[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(g?.sourcePath||'')?g.sourcePath:adapters[sportId];
- const researchScope=sportId==='soccer'&&/^soccer\/[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(researchPath||'')?'soccer:'+researchPath.split('/')[1]:sportId==='nhl'?'nhl':null;
+ const researchScope=sportId==='soccer'&&/^soccer\/[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*$/.test(researchPath||'')?'soccer:'+researchPath.split('/')[1]:sportId==='soccer'?null:sportId;
  const previous=playerLogsCache[key],researchKickoff=g?.date;
- const matchesResearch=!researchScope||previous?.researchScope===researchScope&&previous?.researchKickoff===researchKickoff;
- if(matchesResearch&&(previous?.status==='loading'||previous?.status==='ready'&&previous.teams?.some(t=>t.athletes.length)))return;
- const request={status:'loading',researchScope,researchKickoff,researchGameId:String(gameId)};playerLogsCache[key]=request;
+ const participantKey=(g?.competitors||[]).map(t=>String(t.homeAway)+':'+String(t.team?.id)).sort().join('|');
+ const matchesResearch=previous?.researchScope===researchScope&&previous?.researchKickoff===researchKickoff&&previous?.participantKey===participantKey;
+ if(matchesResearch&&(previous?.status==='loading'||previous?.status==='ready'&&previous.teams?.some(t=>t.athletes.length||t.research?.length)))return;
+ const request={status:'loading',researchScope,researchKickoff,researchGameId:String(gameId),participantKey};playerLogsCache[key]=request;
  if(!g){playerLogsCache[key]={status:'error',message:'Game schedule unavailable'};return}
- const urlFor=path=>researchScope?'https://site.api.espn.com/apis/site/v2/sports/'+researchPath+'/'+path:evidenceUrl(sportId,path);
+ const urlFor=path=>['soccer','nhl'].includes(sportId)&&researchScope?'https://site.api.espn.com/apis/site/v2/sports/'+researchPath+'/'+path:evidenceUrl(sportId,path);
  // A head-to-head historical match can occur in both teams' schedules. Reuse its
  // successful summary within this request only; a failed shared request may retry.
- const reuseSummaries=!!researchScope||['ncaa','ncaab'].includes(sportId);
+ const reuseSummaries=!!researchScope&&!!window.CurrentscyHistoricalPlayerResearch||['ncaa','ncaab'].includes(sportId);
  const summaryRequests=new Map(),summaryFor=url=>{if(!reuseSummaries)return evidenceJSON(url);if(summaryRequests.has(url))return summaryRequests.get(url).catch(()=>evidenceJSON(url));const pending=evidenceJSON(url);summaryRequests.set(url,pending);return pending};
  try{
   const kickoff=new Date(g.date);
   const dateCode=d=>d.toISOString().slice(0,10).replace(/-/g,'');
   const seasonYear=kickoff.getMonth()<6?kickoff.getFullYear()-1:kickoff.getFullYear();
-  const start=['soccer','nhl'].includes(sportId)?new Date(kickoff.getTime()-120*86400000):new Date(Date.UTC(seasonYear,['nfl','ncaa'].includes(sportId)?(sportId==='ncaa'?7:8):(sportId==='nba'?9:10),1));
+  const start=['soccer','nhl','mlb'].includes(sportId)?new Date(kickoff.getTime()-120*86400000):new Date(Date.UTC(seasonYear,['nfl','ncaa'].includes(sportId)?(sportId==='ncaa'?7:8):(sportId==='nba'?9:10),1));
   const college=sportId==='ncaa';
-  const [scoreboard,ncaaLedger]=await Promise.all([college?Promise.resolve({events:[]}):evidenceJSON(urlFor('scoreboard?dates='+dateCode(start)+'-'+dateCode(kickoff)+'&limit=500')).catch(()=>({events:[]})),college?evidenceJSON('./research-ledger/ncaa/fbs-unified-season.json?minute='+Math.floor(Date.now()/60000)).catch(()=>null):Promise.resolve(null)]);
+  const [scoreboard,ncaaLedger]=await Promise.all([college||sportId==='mlb'?Promise.resolve({events:[]}):evidenceJSON(urlFor('scoreboard?dates='+dateCode(start)+'-'+dateCode(kickoff)+'&limit=500')).catch(()=>({events:[]})),college?evidenceJSON('./research-ledger/ncaa/fbs-unified-season.json?minute='+Math.floor(Date.now()/60000)).catch(()=>null):Promise.resolve(null)]);
   const teamResults=await Promise.all(gameTeams(g).map(async c=>{
    const id=String(c.team.id),team=c.team.displayName;
    const schedulePath='teams/'+encodeURIComponent(id)+'/schedule';
@@ -2592,7 +2594,7 @@ async function loadPlayerLogs(sportId,gameId){
     const finished=ev.status?.type?.completed||ev.competitions?.[0]?.status?.type?.completed;
     if(isTeam&&finished&&new Date(ev.date)<kickoff)unique.set(String(ev.id),ev);
    }
-   const past=[...unique.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).filter(ev=>new Date(ev.date)>=start).slice(0,['nfl','ncaa'].includes(sportId)?18:24);
+   const past=[...unique.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).filter(ev=>new Date(ev.date)>=start).slice(0,sportId==='mlb'?15:['nfl','ncaa'].includes(sportId)?18:24);
    const readRecord=async ev=>{
     try{
      const primary=urlFor('summary?event='+encodeURIComponent(ev.id));
@@ -3095,7 +3097,7 @@ function ufcProjection(g){
  const now=Date.now(),kick=Date.parse(g.date),F=window.CurrentscyUFCFactors;
  if(!Number.isFinite(kick)||now>=kick||g.completed)return null;
  const established=window.CurrentscyUFC.project(l,r,now),adapt=(p,x,y)=>F?F.apply(g,p,x,y,now,window.CURRENTSCY_INDIVIDUAL_POLICY?.ufcFactors):p;
- if(established?.eligible)return adapt(established,l,r);
+ if(established?.eligible){const selected=adapt(established,l,r),roleEvidence=[l,r].map(x=>window.CurrentscyUFC.measuredRole(x,g,now));return roleEvidence.some(Boolean)?{...selected,roleEvidence}:selected}
  const cl=ufcCareer(a),cr=ufcCareer(b),career=window.CurrentscyUFCCareer?.project(cl,cr,now);return career?adapt(career,cl,cr):established;
 }
 function ufcSupplementalPanel(g,a,b){
@@ -3136,11 +3138,13 @@ function ufcFightPanel(g,a,b){
  if(!p&&!Object.keys(l).length&&!Object.keys(r).length&&!ufcCareer(a)&&!ufcCareer(b))return '<section class="score-card ufc-panel"><h2>Fight prediction</h2><p class="muted">'+(ufcProfiles.status==='loading'?'Loading fighter statistics…':'Fighter statistics unavailable from the published research feed.')+'</p></section>';
  const fmt=x=>Number.isFinite(x)?String(Math.round(x*10)/10):'—';
  const pace=(x,y)=>Number.isFinite(x.strikesLandedPerMinute)&&Number.isFinite(y.strikesAbsorbedPerMinute)?(x.strikesLandedPerMinute+y.strikesAbsorbedPerMinute)/2:null;
- const pa=pace(l,r),pb=pace(r,l),project=(p,m)=>p===null?null:Math.round(p*m);
+ const roles=live?.roleEvidence||[],declining=roles.some(x=>x?.trends?.strikesAttemptedPerMinute?.trend==='declining'||x?.trends?.takedownAttemptsPer15?.trend==='declining');
+ const pa=declining?null:pace(l,r),pb=declining?null:pace(r,l),project=(p,m)=>p===null?null:Math.round(p*m);
+ const roleNote=roles.some(x=>x?.sample||Object.keys(x?.trends||{}).length)?'<p class="note">Observed bout workload: '+esc(roles.map((x,i)=>[name(i===0?a:b),x?.trend||'insufficient evidence',...(x?.trends?.strikesAttemptedPerMinute?['striking activity '+x.trends.strikesAttemptedPerMinute.trend]:[]),...(x?.trends?.takedownAttemptsPer15?['grappling activity '+x.trends.takedownAttemptsPer15.trend]:[])].join(' · ')).join(' | '))+(declining?' · full-distance pace withheld after measured activity decline.':'')+'</p>':'';
  const row=(label,x,y)=>'<div class="ufc-stat"><b>'+fmt(x)+'</b><span>'+esc(label)+'</span><b>'+fmt(y)+'</b></div>';
  const stats=[['Significant strikes',rounds?project(pa,rounds*5):null,rounds?project(pb,rounds*5):null],['Head strikes',rounds&&Number.isFinite(l.headStrikesPerMinute)?project(l.headStrikesPerMinute,rounds*5):null,rounds&&Number.isFinite(r.headStrikesPerMinute)?project(r.headStrikesPerMinute,rounds*5):null],['Body strikes',rounds&&Number.isFinite(l.bodyStrikesPerMinute)?project(l.bodyStrikesPerMinute,rounds*5):null,rounds&&Number.isFinite(r.bodyStrikesPerMinute)?project(r.bodyStrikesPerMinute,rounds*5):null],['Leg strikes',rounds&&Number.isFinite(l.legStrikesPerMinute)?project(l.legStrikesPerMinute,rounds*5):null,rounds&&Number.isFinite(r.legStrikesPerMinute)?project(r.legStrikesPerMinute,rounds*5):null],['Kicks landed',null,null],['Takedowns',rounds&&Number.isFinite(l.takedownsPer15)?l.takedownsPer15*rounds/3:null,rounds&&Number.isFinite(r.takedownsPer15)?r.takedownsPer15*rounds/3:null],['Submission attempts',rounds&&Number.isFinite(l.submissionsPer15)?l.submissionsPer15*rounds/3:null,rounds&&Number.isFinite(r.submissionsPer15)?r.submissionsPer15*rounds/3:null]];
  const roundRows=rounds?Array.from({length:rounds},(_,i)=>{const x=project(pa,(i+1)*5),y=project(pb,(i+1)*5),max=Math.max(x||0,y||0,1);return '<div class="ufc-round"><small>Round '+(i+1)+'</small><div class="ufc-stat"><b>'+fmt(x)+'</b><span class="ufc-bars"><i style="width:'+((x||0)/max*50)+'%"></i><i style="width:'+((y||0)/max*50)+'%"></i></span><b>'+fmt(y)+'</b></div></div>'}).join(''):'<p class="muted">Scheduled round count not confirmed.</p>';
- return '<section class="score-card ufc-panel"><h2>Fight prediction</h2><div class="winner-line">'+(p?'Predicted winner: ':'')+esc(p?.winner||'No supported winner')+(!p&&live?.careerOnly&&live.winner?'<p class="muted">Research career lean (not qualified): '+esc(live.winner)+'</p>':'')+'</div>'+ufcEvidenceNote(g,a,b)+ufcSupplementalPanel(g,a,b)+(typeof ufcProgressionResearch==='function'?ufcProgressionResearch(g,a,b):'')+(p?'<div class="ufc-stat"><b>'+Math.round(p.rankScore*1000)/10+'/100</b><span>Rank score · coverage</span><b>'+(Number.isFinite(p.coverage)?p.coverage+'%':'—')+'</b></div><p class="muted">'+esc(p.eligible?p.reason:p.reason+(p.careerOnly?' · Regional transfer unvalidated':' · Limited evidence'))+'</p>':'')+'<details class="prediction-fold" data-pred-fold="ufc-stats"><summary>Fight statistics &amp; tactical matchup</summary><div class="prediction-fold-body">'+((p?.careerOnly||!p)&& (ufcCareer(a)||ufcCareer(b))?ufcCareerRows(a,b,g):'')+(stats.some(x=>Number.isFinite(x[1])||Number.isFinite(x[2]))?'<h3>Full-distance pace estimates</h3>':'')+stats.filter(x=>Number.isFinite(x[1])||Number.isFinite(x[2])).map(x=>row(...x)).join('')+'<p class="muted" style="font-size:11px">Full-distance pace estimates only.</p>'+(pa!==null&&pb!==null&&rounds?'<h3>Cumulative pace by scheduled round</h3>'+roundRows:'')+'<h3>Tactical matchup</h3>'+row('Strikes landed / min',l.strikesLandedPerMinute,r.strikesLandedPerMinute)+row('Strikes absorbed / min',l.strikesAbsorbedPerMinute,r.strikesAbsorbedPerMinute)+row('Takedowns / 15 min',l.takedownsPer15,r.takedownsPer15)+row('Submission attempts / 15 min',l.submissionsPer15,r.submissionsPer15)+'<details class="tennis-technical"><summary>Technical notes &amp; sources</summary><p class="muted">Rank score is not a win probability. Biometrics are displayed when sourced; age, stance, reach and readiness are not assigned unvalidated model weights. UFCStats mirror · <a href="https://fightcanon.com/" target="_blank" rel="noopener">Fight Canon</a> (MIT) · '+esc(window.CurrentscyUFC?.VERSION||'')+'</p></details></div></details></section>';
+ return '<section class="score-card ufc-panel"><h2>Fight prediction</h2><div class="winner-line">'+(p?'Predicted winner: ':'')+esc(p?.winner||'No supported winner')+(!p&&live?.careerOnly&&live.winner?'<p class="muted">Research career lean (not qualified): '+esc(live.winner)+'</p>':'')+'</div>'+roleNote+ufcEvidenceNote(g,a,b)+ufcSupplementalPanel(g,a,b)+(typeof ufcProgressionResearch==='function'?ufcProgressionResearch(g,a,b):'')+(p?'<div class="ufc-stat"><b>'+Math.round(p.rankScore*1000)/10+'/100</b><span>Rank score · coverage</span><b>'+(Number.isFinite(p.coverage)?p.coverage+'%':'—')+'</b></div><p class="muted">'+esc(p.eligible?p.reason:p.reason+(p.careerOnly?' · Regional transfer unvalidated':' · Limited evidence'))+'</p>':'')+'<details class="prediction-fold" data-pred-fold="ufc-stats"><summary>Fight statistics &amp; tactical matchup</summary><div class="prediction-fold-body">'+((p?.careerOnly||!p)&& (ufcCareer(a)||ufcCareer(b))?ufcCareerRows(a,b,g):'')+(stats.some(x=>Number.isFinite(x[1])||Number.isFinite(x[2]))?'<h3>Full-distance pace estimates</h3>':'')+stats.filter(x=>Number.isFinite(x[1])||Number.isFinite(x[2])).map(x=>row(...x)).join('')+'<p class="muted" style="font-size:11px">Full-distance pace estimates only.</p>'+(pa!==null&&pb!==null&&rounds?'<h3>Cumulative pace by scheduled round</h3>'+roundRows:'')+'<h3>Tactical matchup</h3>'+row('Strikes landed / min',l.strikesLandedPerMinute,r.strikesLandedPerMinute)+row('Strikes absorbed / min',l.strikesAbsorbedPerMinute,r.strikesAbsorbedPerMinute)+row('Takedowns / 15 min',l.takedownsPer15,r.takedownsPer15)+row('Submission attempts / 15 min',l.submissionsPer15,r.submissionsPer15)+'<details class="tennis-technical"><summary>Technical notes &amp; sources</summary><p class="muted">Rank score is not a win probability. Biometrics are displayed when sourced; age, stance, reach and readiness are not assigned unvalidated model weights. UFCStats mirror · <a href="https://fightcanon.com/" target="_blank" rel="noopener">Fight Canon</a> (MIT) · '+esc(window.CurrentscyUFC?.VERSION||'')+'</p></details></div></details></section>';
 }
 const tennisHistoryCache={},tennisModels={};let tennisReportPromise,tennisForecastPromise,tennisAnalysisPromise,tennisArchiveAt=0;const tennisCaptureRetry=new Map();let tennisCaptureBusy=false,tennisGameRefreshBusy=false;let tennisDailyState={day:'',status:'idle',board:null,retryAt:0};
 function tennisHistory(path){
@@ -3540,7 +3544,9 @@ function premiumParlayLeg(p,i,q,live,sp,g,closed,options={}){
  const check=closed&&q?.reconciliation?.policy==='nfl-receptions-balance-v1'?'<p>'+esc(q.reason)+'</p>':'';
  const cf=p.intelligence?.chronologicalForm,formWindows=[3,5,10,20].flatMap(n=>{const w=cf?.windows?.[n];return w&&w.n===n&&Number.isFinite(w.mean)&&[w.hits,w.misses,w.pushes].every(v=>Number.isSafeInteger(v)&&v>=0)&&w.hits+w.misses+w.pushes===n?['Last '+n+': '+w.hits+'/'+n+' hits · average '+w.mean.toFixed(1)]:[]});
  const formDetail=cf?.version==='v6.9-form-integrity-1'&&Array.isArray(cf.results)&&cf.results.length<=10&&cf.results.every(v=>['H','M','P'].includes(v))&&formWindows.length?'<p>Chronological milestone history (newest first): '+esc(cf.results.join(' · '))+' · '+esc(formWindows.join(' | '))+' · historical evidence only.</p>':'';
- const detail=formDetail+spread+script+check+why.map(v=>'<p>'+esc(v)+'</p>').join('')+(p.workloadExpectation?'<p>Pregame workload: '+esc(Number.isFinite(p.workloadExpectation.expected)?p.workloadExpectation.expected.toFixed(1):'—')+' '+esc(p.workloadExpectation.metric)+' · '+esc(p.workloadExpectation.n)+' games</p>':'')+(p.defenderMatchup?'<p>Individual matchup: '+esc(String(p.defenderMatchup.status||'').replaceAll('_',' '))+' · alignment '+esc(p.defenderMatchup.alignment||'unavailable')+'</p>'+(p.defenderMatchup.candidates||[]).map(d=>'<p>'+esc(d.name)+' · '+esc(d.slot)+' · '+esc(d.lineup)+(Number.isFinite(d.profile?.yardsPerTarget)?' · '+esc(d.profile.yardsPerTarget.toFixed(1))+' yds/target allowed'+(Number.isFinite(d.profile.targets)?' · '+esc(d.profile.targets)+' targets / '+esc(d.profile.games??'—')+' games':'')+' · '+esc(({last3:'last 3',last5:'last 5',season:'season'})[d.profile.profileWindow]||'archived sample')+(d.profile.sampleAdequate===false?' · limited sample':''):' · coverage data unavailable')+'</p>').join('')+(p.defenderMatchup.historical||[]).map(d=>'<p>Provider-charted historical: defender '+esc(d.defenderId)+' · '+esc(d.completions)+'/'+esc(d.targets)+' targets completed · '+esc(d.yards)+' yards</p>').join(''):'')+(p.lineupStatus?'<p>'+esc(p.lineupStatus)+'</p>':'')+(p.selectionQuality?'<p>Adverse scenario: '+esc(p.selectionQuality.stressHits)+'/'+esc(p.selectionQuality.sample)+' historical outcomes met line.</p>':'')+(rate!==null?'<p>Historical hits · '+esc(p.hit)+' of '+esc(p.sample)+' games.</p>':'')+'<p>Matchup score is not a calibrated probability. Individual probability is shown only from a frozen policy that passed independent chronological and prospective validation at capture. Historical intervals describe sample uncertainty, not a game forecast. Named defenders are not confirmed assignments.</p>';
+ const role=p.roleEvidence,roleBound=role?.policy==='matched-workload-role-v1'&&String(role.gameId)===String(g.id)&&String(role.playerId)===String(p.playerId)&&String(role.teamId)===String(p.teamId)&&Date.parse(role.kickoff)===Date.parse(g.date);
+ const roleDetail=roleBound&&role.sample>=8?'<p>Observed role: '+esc(role.functionalRole)+' · '+esc(role.trend)+' · last 5 '+esc(role.recent.toFixed(1))+' vs prior '+esc(role.prior.toFixed(1))+(role.lineup?.changed?' · starter participation changed':'')+(role.personnel?.changed||role.personnel?.elevated?' · confirmed personnel change; replacement volume not guaranteed':'')+'</p>':'';
+ const detail=roleDetail+formDetail+spread+script+check+why.map(v=>'<p>'+esc(v)+'</p>').join('')+(p.workloadExpectation?'<p>Pregame workload: '+esc(Number.isFinite(p.workloadExpectation.expected)?p.workloadExpectation.expected.toFixed(1):'—')+' '+esc(p.workloadExpectation.metric)+' · '+esc(p.workloadExpectation.n)+' games</p>':'')+(p.defenderMatchup?'<p>Individual matchup: '+esc(String(p.defenderMatchup.status||'').replaceAll('_',' '))+' · alignment '+esc(p.defenderMatchup.alignment||'unavailable')+'</p>'+(p.defenderMatchup.candidates||[]).map(d=>'<p>'+esc(d.name)+' · '+esc(d.slot)+' · '+esc(d.lineup)+(Number.isFinite(d.profile?.yardsPerTarget)?' · '+esc(d.profile.yardsPerTarget.toFixed(1))+' yds/target allowed'+(Number.isFinite(d.profile.targets)?' · '+esc(d.profile.targets)+' targets / '+esc(d.profile.games??'—')+' games':'')+' · '+esc(({last3:'last 3',last5:'last 5',season:'season'})[d.profile.profileWindow]||'archived sample')+(d.profile.sampleAdequate===false?' · limited sample':''):' · coverage data unavailable')+'</p>').join('')+(p.defenderMatchup.historical||[]).map(d=>'<p>Provider-charted historical: defender '+esc(d.defenderId)+' · '+esc(d.completions)+'/'+esc(d.targets)+' targets completed · '+esc(d.yards)+' yards</p>').join(''):'')+(p.lineupStatus?'<p>'+esc(p.lineupStatus)+'</p>':'')+(p.selectionQuality?'<p>Adverse scenario: '+esc(p.selectionQuality.stressHits)+'/'+esc(p.selectionQuality.sample)+' historical outcomes met line.</p>':'')+(rate!==null?'<p>Historical hits · '+esc(p.hit)+' of '+esc(p.sample)+' games.</p>':'')+'<p>Matchup score is not a calibrated probability. Individual probability is shown only from a frozen policy that passed independent chronological and prospective validation at capture. Historical intervals describe sample uncertainty, not a game forecast. Named defenders are not confirmed assignments.</p>';
  const independent=typeof independentPlayerIntelligence==='function'?independentPlayerIntelligence(p,sp,g):'';
  const value=target===null?stat:p.direction==='under'?stat+' / under '+target:stat+' / '+target;
  return '<article class="cp-premium-leg'+(closed?' result-'+(q?.status==='hit'?'hit':q?.status==='miss'?'miss':q?.status==='void'?'void':'pending'):'')+'"><div class="cp-player">'+(options.leagueBoard?'<span class="league-pick-rank">#'+esc(p.boardRank)+'</span>':'')+playerPortrait(p,sp)+'<div><b class="cp-player-name">'+esc(p.name)+'</b><small class="cp-player-role">'+esc([team,p.role||p.position].filter(Boolean).join(' · '))+'</small><strong class="cp-prop">'+esc(p.label)+'</strong></div></div>'+(options.leagueBoard?'<p class="cp-brief">'+esc(p.boardMatchup||'')+' · '+esc(Number.isFinite(Date.parse(g.date))?new Date(g.date).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT':'')+'</p>':'')+'<div class="cp-metrics">'+cell('Matchup score',score===null?'—':String(score),score===null?'':'/100')+cell(options.leagueBoard?'Past hits':'History',rate===null?'—':p.hit+'/'+p.sample)+'</div>'+'<p class="cp-brief">'+(independent?'Historical sample':validated?'Calibrated score probability: '+esc(probabilityText):'Individual probability: '+esc(probabilityText))+(interval?' · 95% interval '+Math.round(interval[0]*100)+'–'+Math.round(interval[1]*100)+'%; not a forecast':'')+'</p>'+independent+(closed?'<div class="cp-progress-title"><span>'+esc(final?'Final progress':fresh?'Live progress':'Latest verified progress')+'</span><span class="cp-leg-status '+cls+'">'+esc(status)+'</span></div><div class="cp-progress-value">'+esc(value+(unit?' '+unit:''))+'</div>'+progress:'<div class="cp-progress-title"><span>Pregame selection</span><span class="cp-leg-status">'+(sp==='nba'?'Locks at tipoff':sp==='nhl'?'Locks at puck drop':'Locks at kickoff')+'</span></div>')+(brief?'<p class="cp-brief">'+esc(brief)+'</p>':'')+'<details class="cp-fold" data-pred-fold="premium-parlay-'+esc(p.key)+'"><summary>Detailed tactical analysis</summary>'+detail+'</details>'+(options.leagueBoard?'<button type="button" class="game-back" data-game="'+esc(p.gameId)+'">View matchup ›</button>':'')+'</article>';
@@ -3679,9 +3685,9 @@ function nflTouchdownPanel(sp,g){
   body+'<p class="v328-note">These are observed scoring frequencies, not calibrated touchdown probabilities. First-TD picks require verified play-by-play scoring order; season touchdown totals alone cannot identify the first scorer.</p></section>';
 }
 function playerPicksSection(sp,g){
- if(['soccer','nhl'].includes(sp.id)&&window.CurrentscyHistoricalPlayerResearch&&typeof playerLogsCache!=='undefined'){
-  const scope=sp.id==='soccer'?'soccer:'+(String(g.sourcePath||'').startsWith('soccer/')?g.sourcePath.split('/')[1]:soccerLeague):'nhl';
-  return window.CurrentscyHistoricalPlayerResearch.render(playerLogsCache[sp.id+':'+g.id],scope,g);
+ if(['soccer','nhl','ncaa','ncaab','mlb'].includes(sp.id)&&window.CurrentscyHistoricalPlayerResearch&&typeof playerLogsCache!=='undefined'){
+  const scope=sp.id==='soccer'?'soccer:'+(String(g.sourcePath||'').startsWith('soccer/')?g.sourcePath.split('/')[1]:soccerLeague):sp.id;
+  return window.CurrentscyHistoricalPlayerResearch.render(playerLogsCache[sp.id+':'+g.id],scope,g,Date.now(),typeof gameEvidenceCache!=='undefined'?gameEvidenceCache[sp.id+':'+g.id]:null);
  }
  if(sp.id==='ncaa'||sp.id==='ncaab'||sp.id==='soccer')return '';
  const supported=['nfl','nba'].includes(sp.id);

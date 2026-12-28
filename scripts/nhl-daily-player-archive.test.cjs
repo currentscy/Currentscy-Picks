@@ -12,3 +12,13 @@ test('NHL shared settlement requires official completed event, exact teams, part
  assert.deepEqual(N.grade(b,b.games[0],{...summary,boxscore:{players:[]}},after),[]);
  assert.deepEqual(N.grade(b,b.games[0],{...summary,header:{competitions:[{...c,status:{type:{name:'STATUS_POSTPONED',completed:true}}}]}},after),[]);
 });
+
+test('Phase 2 browser and headless NHL ranking shares actual workload and exact injury identity',()=>{
+ const HTML=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),rank=new Function(HTML.slice(HTML.indexOf('function nhlRankTargets('),HTML.indexOf('function loadNHLBoard('))+'\nreturn nhlRankTargets')();
+ const side=g.competitors[0],history=Array.from({length:10},(_,i)=>({scope:'nhl',teamId:'a',eventId:'old'+i,kickoff:new Date(now-(i+1)*86400000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=old'+i,players:[{id:'p',name:'Same Name',values:{shots:3},opportunities:{iceTime:i<5?12:22}}]})),roster=[{id:'p',name:'Same Name',position:'C'}];
+ const rows=rank(g,side,history,roster,[{id:'other',name:'Same Name',status:'Out'}],true,now);
+ assert.ok(rows.length);assert.equal(rows[0].roleEvidence.trend,'declining');assert.equal(rows[0].intelligence.roleStable,false);
+ assert.equal(rank(g,side,history,roster,[{id:'p',name:'Same Name',status:'Out'}],true,now).length,0);
+ const stable=rank(g,side,history.map(x=>({...x,players:[{...x.players[0],opportunities:{iceTime:22}}]})),roster,[],true,now);
+ assert.ok(stable[0].rank>rows[0].rank);
+});

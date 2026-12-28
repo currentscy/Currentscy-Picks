@@ -1,6 +1,6 @@
 /* Currentscy Picks v6.4.7 phases 1–3. Independent sports research.
  * Statistical thresholds, not contracts, market prices, or promises of outcomes.
- * No network access, market input, ranking changes or historical rewrites. */
+ * No network access, market input or historical rewrites. Observed role risks only. */
 (function(root){'use strict';
 const VERSION='player-intelligence-v647-p1-3',finite=Number.isFinite,ts=Date.parse,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const METRICS=Object.freeze({
@@ -39,6 +39,50 @@ function workloadRole(rows,gameId,kickoff,now,metric){
  const recent=mean(a.slice(0,5).map(x=>x.value)),prior=mean(a.slice(5).map(x=>x.value));
  const ratio=prior>0?recent/prior:null,trend=ratio===null?'insufficient baseline':ratio>=1.25?'expanding':ratio<=.8?'declining':'stable';
  return {policy:'matched-workload-role-v1',metric,sample:a.length,recentSample:5,priorSample:a.length-5,recent,prior,trend,stable:trend==='stable'};
+}
+// Existing workload trend is the authority. The profile only binds actual
+// opportunities/lineup observations to the athlete and target fixture.
+function roleProfile({sport,gameId,kickoff,now=Date.now(),playerId,teamId,position='',metric,rows=[],secondary=[],expectedRole=null,personnel=null}={}){
+ const k=ts(kickoff);if(!gameId||!playerId||!finite(k)||!finite(now)||now>=k||!metric)return null;
+ const known=Array.isArray(rows)?rows:[],primary=workloadRole(known.map(r=>({gameId:r.gameId,date:r.date,value:r[metric]})),gameId,kickoff,now,metric);
+ const trends={};for(const m of [...new Set(secondary)].filter(m=>m!==metric)){const q=workloadRole(known.map(r=>({gameId:r.gameId,date:r.date,value:r[m]})),gameId,kickoff,now,m);if(q)trends[m]=q}
+ const starts=workloadRole(known.map(r=>({gameId:r.gameId,date:r.date,value:typeof r.started==='boolean'?Number(r.started):null})),gameId,kickoff,now,'starts');
+ // Explicit starter flags can confirm changed participation, not future lineup.
+ const lineupChanged=!!starts&&Math.abs(starts.recent-starts.prior)>=.4;
+ const measuredChange=q=>q&&['expanding','declining'].includes(q.trend);
+ const changed=!!(measuredChange(primary)||Object.values(trends).some(measuredChange)||lineupChanged||personnel?.elevated===true||personnel?.changed===true);
+ const stable=primary?.stable===true&&!changed;
+ return {...(primary||{policy:'matched-workload-role-v1',metric,trend:'insufficient evidence',stable:false}),sport:scope(sport),gameId:String(gameId),kickoff:new Date(k).toISOString(),playerId:String(playerId),...(teamId!=null?{teamId:String(teamId)}:{}),position,expectedRole,stable,changed,trends,...(starts?{lineup:{recentRate:starts.recent,priorRate:starts.prior,sample:starts.sample,changed:lineupChanged}}:{}),...(personnel?{personnel}:{}),functionalRole:roleLabel(sport,position,metric,primary,trends),currentLineupConfirmed:false};
+}
+function roleLabel(sport,position,metric,primary,trends={}){
+ const pos=String(position||'').toUpperCase(),s=scope(sport);
+ if(s==='nfl'||s==='ncaa'){if(metric==='passAtt')return 'Passing workload';if(metric==='rushAtt')return 'Rushing workload';if(metric==='targets')return pos==='RB'||pos==='FB'?'Backfield receiving workload':'Receiving workload'}
+ if(['nba','ncaab'].includes(s))return metric==='fga'||metric==='threeAtt'?'Shooting workload':'Rotation minutes';
+ if(s==='soccer')return /^(GK|G)$/.test(pos)?'Goalkeeper participation':/^(F|FW|ST|CF|LW|RW)$/.test(pos)?'Attacking participation':/^(D|DF|CB|LB|RB)$/.test(pos)?'Defensive participation':'Field participation';
+ if(s==='nhl')return /^(G|GK)$/.test(pos)?'Goaltender exposure':/^(D|LD|RD)$/.test(pos)?'Defensive ice time':'Skater ice time';
+ if(s==='mlb')return metric==='pitchCount'?'Pitching workload':'Batting opportunities';
+ if(s==='tennis')return metric==='hold'?'Service-game performance':metric==='return'?'Return-game performance':'Observed match workload';
+ if(s==='ufc'||s==='boxing')return metric==='takedownAttemptsPer15'?'Grappling activity':metric==='strikesAttemptedPerMinute'?'Striking activity':'Observed bout exposure';
+ return 'Observed '+metric+' workload';
+}
+// The model already uses recency. Do not multiply a recent-stat effect twice:
+// a proven adverse opportunity shift may reduce ranking and deny contextual
+// uplift; a favorable shift alone never promotes a pick or creates a stat.
+function roleImpact(role,direction='over',metric=null){
+ const trends=[role,metric&&role?.trends?.[metric]].filter(x=>x&&x.sample>=8);
+ const adverse=trends.some(x=>direction==='under'?x.trend==='expanding':x.trend==='declining');
+ const adjustment=adverse?-.025:0;
+ return {adjustment,adverse,contextStable:role?.stable===true,policy:'observed-role-risk-v1'};
+}
+// Replay each next measured opportunity with only the prefix available at
+// that checkpoint; report actual errors for review, never grant a new weight.
+function roleReplay(rows,metric,gameId,kickoff,now){
+ const k=ts(kickoff);if(!finite(k)||now>=k)return null;
+ const idMap=new Map(),bad=new Set(),times=new Map();for(const r of rows||[]){const id=String(r.gameId||''),date=ts(r.date),value=r[metric];if(!id||id===String(gameId)||!finite(date)||date>=now||!finite(value)||value<0)continue;const old=idMap.get(id);if(old&&(old.date!==date||old.value!==value)){bad.add(id);bad.add(old.date);bad.add(date)}else if(!old)idMap.set(id,{gameId:id,date,value})}
+ for(const r of idMap.values()){if(times.has(r.date))bad.add(r.date);else times.set(r.date,r)}
+ const valid=[...times.values()].filter(r=>!bad.has(r.gameId)&&!bad.has(r.date)).sort((a,b)=>a.date-b.date).slice(-40);let n=0,changed=0,baselineMAE=0,recentMAE=0;
+ for(let i=8;i<valid.length;i++){const next=valid[i],prior=valid.slice(Math.max(0,i-10),i),role=workloadRole(prior.map(x=>({...x,date:new Date(x.date).toISOString()})),next.gameId,new Date(next.date).toISOString(),next.date-1,metric);if(!role)continue;const all=mean(prior.map(x=>x.value));baselineMAE+=Math.abs(next.value-all);recentMAE+=Math.abs(next.value-role.recent);changed+=Number(!role.stable);n++}
+ return n?{metric,n,changed,baselineMAE:baselineMAE/n,recentMAE:recentMAE/n,prospective:false}:null;
 }
 function interval(p,n){if(!finite(p)||!finite(n)||n<=0)return null;const z=1.96,d=1+z*z/n,m=(p+z*z/(2*n))/d,w=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [clamp(m-w,0,1),clamp(m+w,0,1)]}
 function distribute(values,weights,multiplier=1){
@@ -157,7 +201,7 @@ function fromTeam(sport,p,metric,line,team,now,report,verified=false){
  const rows=(team?.games||[]).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats)}]:[]});
  return analyze({sport,metric,line,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,availabilityVerified:verified,roleStable:!p.promoted&&!p.matchupInputs?.roleChanged&&(!p.roleEvidence||p.roleEvidence.stable===true),validation:report});
 }
-const api={VERSION,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,ladderValid,interval,groupKey,classify,validationFor,validValue};
+const api={VERSION,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,interval,groupKey,classify,validationFor,validValue};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyPlayerIntelligence=api;
 })(typeof window!=='undefined'?window:globalThis);
