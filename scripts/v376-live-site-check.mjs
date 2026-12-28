@@ -273,7 +273,11 @@ async function run(){
  try{
   const [audit,board]=await Promise.all([readJSON('research-ledger/pick-audit/predictions/nba/20261205.json'),readJSON('research-ledger/daily/nba/20261205.json')]);
   const entry=board.entries.find(x=>x.id==='401909453');
-  const fn=new Function(extract(page.text,'function archivedForecastFromRows(','async function loadArchivedGameForecast(')+';return archivedForecastFromRows')();
+  // Execute the deployed reader with the same exact deployed dependency as the browser.
+  const asset=await get(website+'ai-core/production-forecast.js?verify='+Date.now()),root={};
+  if(asset.status!==200||asset.text!==readFileSync('ai-core/production-forecast.js','utf8'))throw Error('Production forecast module does not match main');
+  new Function('window',asset.text)(root);
+  const fn=new Function('window',extract(page.text,'function archivedForecastFromRows(','async function loadArchivedGameForecast(')+';return archivedForecastFromRows')(root);
   const p=fn('nba',entry.game,'nba',audit,Date.parse('2026-12-06T03:23:00Z'));
   const rejected=fn('nba',entry.game,'nba',audit.map(x=>({...x,capturedAt:'2026-12-06T03:01:00Z'})),Date.parse('2026-12-06T03:23:00Z'))===null;
   result.archivedNBAFixture={id:entry.id,away:p?.awayScore,home:p?.homeScore,capturedAt:p?.capturedAt,lateCaptureRejected:rejected};
