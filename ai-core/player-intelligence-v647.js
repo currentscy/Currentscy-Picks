@@ -94,6 +94,8 @@ function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kic
   baselineProbability,enhancedProbability,estimatedEdge:enhancedProbability-baselineProbability,baseline:pair.baseline,enhanced:pair.enhanced,
   modeledCents:mode==='threshold'?{baseline:baselineProbability*100,enhanced:enhancedProbability*100}:null,stressProbability,historicalInterval:interval(raw,n),distribution:{mean:avg,variance:mean(values.map(v=>(v-avg)**2)),min:sorted[0],q1:q(.25),median:q(.5),q3:q(.75),max:sorted.at(-1)},
   milestones:[...new Set([...METRICS[sport][metric],line])].sort((a,b)=>a-b).map(line=>{const y=build(line);return {line,baseline:y.baseline,enhanced:y.enhanced}}),validationStatus:'unvalidated estimate'};
+ const formAPI=root.CurrentscyFormIntegrityV69||(typeof require==='function'?require('./form-integrity-v69.js'):null);
+ const form=formAPI?.playerForm(history,line,direction,mode);if(form)out.chronologicalForm=form;
  const g=validationFor(out,validation,now);if(g)out.validationStatus='prospectively evaluated model';
  out.elite=classify(out,validation,now);
  return out;

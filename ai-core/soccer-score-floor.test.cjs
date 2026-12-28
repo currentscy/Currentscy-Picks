@@ -31,9 +31,9 @@ test('only pregame identity-matched correction may enter the archive; original p
  assert.equal(F.evaluate(archived,{...r,regulationVerified:false},kick+7300000),null);
  assert.equal(F.evaluate({...archived,soccerScoreFloor:undefined},r,kick+7300000),null);
 });
-test('source uses the same policy in the displayed score, total and headless archive',()=>{
+test('source preserves authoritative forecast and retains score floor as separate headless research',()=>{
  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),server=fs.readFileSync(path.join(__dirname,'../scripts/daily-winners.cjs'),'utf8');
- assert.match(html,/BUILD v6\.4/);assert.match(html,/esc\(displayedAway\+displayedHome\)/);assert.match(html,/Scoreline outcome:/);assert.match(html,/CurrentscySoccerScoreFloor\?\.project\(g,p,floorComparison,floorAt\)/);assert.match(server,/require\('\.\.\/ai-core\/soccer-score-floor\.js'\)/);
+ assert.match(html,/BUILD v6\.9/);assert.match(html,/esc\(displayedAway\+displayedHome\)/);assert.match(html,/Separate scoreline research checkpoint/);assert.match(html,/soccerView\(p,soccerFloor\)/);assert.match(html,/CurrentscySoccerScoreFloor\?\.project\(g,p,floorComparison,floorAt\)/);assert.match(server,/require\('\.\.\/ai-core\/soccer-score-floor\.js'\)/);
 });
 
 test('contextual decimal scoreline preserves the original prediction and shows scoring probability, not percent-of-a-goal',()=>{
