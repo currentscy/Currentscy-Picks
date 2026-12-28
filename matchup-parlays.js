@@ -484,7 +484,7 @@ function factorResearchCandidates(pool,legs){
 }
 const HIGH_MILESTONES={nfl:{passYds:[300,350,400],passCmp:[25,30,35],rushYds:[75,100,125],recYds:[75,100,125],receptions:[6,8,10]},nba:{pts:[25,30,35,40],reb:[10,12,15],ast:[8,10,12],threes:[4,5,6],pra:[40,50,60]}};
 const HIGH_LABELS={passYds:'passing yards',passCmp:'completions',rushYds:'rushing yards',recYds:'receiving yards',receptions:'receptions',pts:'points',reb:'rebounds',ast:'assists',threes:'made threes',pra:'PTS + REB + AST'};
-function higherThresholds(pool,legs,sport){
+function higherThresholds(pool,legs,sport,forecastFor=null){
  const groups=new Map(),selected=new Map(legs.filter(p=>p.direction==='over').map(p=>[String(p.playerId)+'|'+p.metric,p.line]));
  for(const p of pool){
   if(p.direction!=='over'||!p.selectionQuality?.passed||!HIGH_MILESTONES[sport]?.[p.metric])continue;
@@ -504,7 +504,13 @@ function higherThresholds(pool,legs,sport){
  }
  // Distinct player/metric; prioritize evidence over severity, not a price claim.
  const strongestMilestones=new Map();for(const p of out){const k=p.playerId+'|'+p.metric,old=strongestMilestones.get(k);if(!old||p.line>old.line)strongestMilestones.set(k,p);}
- return [...strongestMilestones.values()].sort((a,b)=>b.projectionScore-a.projectionScore||b.key.localeCompare(a.key)).slice(0,5);
+ const rows=[...strongestMilestones.values()].sort((a,b)=>b.projectionScore-a.projectionScore||b.key.localeCompare(a.key)).slice(0,5);
+ if(!forecastFor)return rows;
+ return rows.map(row=>{
+  const source=groups.get(row.playerId+'|'+row.metric);
+  const intelligence=forecastFor({...source,line:row.line,threshold:row.line,direction:'over'});
+  return {...row,intelligence};
+ });
 }
 function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,leaguePoolOnly=false,sharpPolicy=false,sharpV2=false,intelligenceReport=null,jointValidation=null,adaptiveReport=null,now=Date.now()}){
  if(leaguePoolOnly&&(!qualityGate||!conservativePolicy||!dynamicPolicy||pricedOnly||selectionPolicy))throw Error('Expected unpriced verified league candidates');
@@ -558,7 +564,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const chosen=new Set(legs.map(key));for(const p of pool)evaluated.push({key:key(p),playerId:String(p.playerId),teamId:String(p.teamId),metric:p.metric,line:p.line,direction:p.direction,status:chosen.has(key(p))?'selected':pricedOnly&&!p.quote?'research_only':'qualified_not_selected'});
  // Only the capture job needs this shortlist. Verify alternatives before deciding card size.
  const review=previewQuotes&&dynamic?activePool.filter(p=>p.quote&&D.qualifies(p,D.TIERS[0],'matchup')).slice(0,16):null;
- return {...(review?{review}:{}),...(conservativePolicy&&!pricedOnly?{higherThresholds:higherThresholds(pool,legs,sport)}:{}),legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),...(dynamic?{dynamicParlay:D.summary(dynamic)}:{}),...(sport==='nfl'&&!pricedOnly&&qualityGate&&factorResearch?{factorCandidates:factorResearchCandidates(pool,legs)}:{}),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
+ return {...(review?{review}:{}),...(conservativePolicy&&!pricedOnly?{higherThresholds:higherThresholds(pool,legs,sport,I&&dynamic?.policy==='sharp-money-v2'?p=>I.fromCandidate(sport,p,now,intelligenceReport,true,null,true):null)}:{}),legs:legs.map(x=>({...x,samePlayer:repeated.has(String(x.playerId))})),...(dynamic?{dynamicParlay:D.summary(dynamic)}:{}),...(sport==='nfl'&&!pricedOnly&&qualityGate&&factorResearch?{factorCandidates:factorResearchCandidates(pool,legs)}:{}),qualified:pool.length,research:pricedOnly?pool.filter(x=>!x.quote).slice(0,10):[],unpriced:pricedOnly?pool.filter(x=>!x.quote).length:legs.filter(x=>!x.quote).length,priced:legs.filter(x=>x.quote).length,sort:'matchup',dependencies:dependencies(legs),dependencySummary:dependencySummary(legs),jointHistory:jointHistory(legs),selectionAudit:{policy:'independent-selection-v1',qualified:pool.length,identityRejected:identityRejected.length,qualityRejected:qualityRejected.length,selected:legs.length,candidates:evaluated},qualityRejected:qualityRejected.length,correlationRejected:correlationRejected.length,correlationExclusions:correlationRejected.slice(0,20),correlated:legs.length>1,calibrated:false};
 }
 function summary(p){
  const out=[],f=x=>finite(x)?x.toFixed(1):null;
