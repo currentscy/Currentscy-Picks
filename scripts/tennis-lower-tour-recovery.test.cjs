@@ -94,3 +94,26 @@ test('lower-tour score settlement requires two complete matching scores and pres
  const cito=R.citoRows([{...c,score:'6-3 6-4',surface:'Hard',stats_available:true,stats:{winner:{first_serve_won_pct:75},loser:{first_serve_won_pct:60}}}],null,now,require('./cito-evidence.cjs').rates);
  const q2=R.evidence(s,cito,[v],null,now);assert.equal(q2.rows[0].scoreProof.cito,'c1');assert.deepEqual(q2.rows[0].sets,[[6,6],[3,4]]);
 });
+
+test('ITF targeted Cito queries prioritize new underserved players without matching identities from names',()=>{
+ const C=require('./cito-evidence.cjs'),make=(id,ids,names,tour='itf')=>({id,ids,names,tour,gender:'atp',stamp:now+DAY,firstSeen:iso(now-DAY)});
+ const fixtures=[make('9',['11','12'],['Alpha Player','Beta Player']),make('8',['13','14'],['Gamma Player','Delta Player'],'challenger'),make('7',['15','16'],['Bad Player','Other Player'])];
+ const state={fixtures:Object.fromEntries(fixtures.map(x=>[x.id,x])),conflicts:['7']};
+ const anchors={rows:[],targetRequests:{'atp:11':{at:iso(now-DAY),rows:1}}};
+ const targets=C.planLowerTargets(state,anchors,now);
+ assert.deepEqual(targets.map(x=>x.id),['atp:12','atp:13']);
+ assert.equal(targets[0].lowerTour,'itf');
+ assert.equal(C.resolvePlayer({items:[{id:'atp_x',name:'Beta Player',tour:'atp'},{id:'atp_y',name:'Beta Player',tour:'atp'}]},targets[0]),null);
+ assert.equal(C.resolvePlayer({items:[{id:'atp_x',name:'Beta Player',tour:'atp'}]},targets[0]),'atp_x');
+ const prior=Array.from({length:5},(_,i)=>({id:'c'+i,names:['Beta Player','Opponent '+String.fromCharCode(65+i)],gender:'atp',stamp:now-(3+i)*DAY,observedAt:iso(now)}));
+ assert.ok(!C.planLowerTargets(state,{...anchors,rows:prior},now).some(x=>x.id==='atp:12'));
+ assert.ok(C.planLowerTargets(state,{...anchors,rows:prior,conflicts:['c0']},now).some(x=>x.id==='atp:12'));
+ assert.ok(!C.planLowerTargets(state,{...anchors,targetRequests:{'atp:12':{at:iso(now-DAY),rows:0}}},now).some(x=>x.id==='atp:12'));
+});
+
+test('conflicted or pre-result Cito observations cannot recover an ITF fixture',()=>{
+ const cache=R.citoRows([c],null,now);
+ assert.equal(R.evidence(tracked(),cache,[v],null,now).rows.length,1);
+ assert.equal(R.evidence(tracked(),{...cache,conflicts:['c1']},[v],null,now).rows.length,0);
+ assert.equal(R.evidence(tracked(),{...cache,rows:cache.rows.map(x=>({...x,observedAt:iso(stamp-DAY)}))},[v],null,now).rows.length,0);
+});

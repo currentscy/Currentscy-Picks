@@ -104,7 +104,7 @@ function evidence(state,cito,secondary,bulk,now,primary=[]){
  for(const r of bulk?.rows||[])add(r);
  for(const [id,d] of Object.entries(state?.detail||{}))if(!bad.has(id))add(d.final);
  // A missing detail can be recovered only with a frozen provider fixture and two matching independent result records.
- const citoIndex=new Map();for(const r of cito?.rows||[]){if(!finite(ts(r.observedAt))||ts(r.observedAt)>now)continue;const k=r.gender+'|'+pair(r.names);(citoIndex.get(k)||citoIndex.set(k,[]).get(k)).push(r)}
+ const citoIndex=new Map(),citoBad=new Set(cito?.conflicts||[]);for(const r of cito?.rows||[]){if(citoBad.has(r.id)||!finite(ts(r.observedAt))||ts(r.observedAt)>now||ts(r.observedAt)<r.stamp||!finite(r.stamp)||r.stamp>=now-2*DAY||!same(r.ids,r.ids)||!['atp','wta'].includes(r.gender)||![0,1].includes(r.winner)||!r.names?.every(n=>name(n).includes(' '))||r.names.length!==2)continue;const k=r.gender+'|'+pair(r.names);(citoIndex.get(k)||citoIndex.set(k,[]).get(k)).push(r)}
  for(const f of fixtures){if(bad.has(f.id)||out.has(f.id)||state?.detail?.[f.id]?.terminal||!finite(ts(f.firstSeen))||ts(f.firstSeen)>=f.stamp||f.stamp>=now-2*DAY)continue;
  const key=f.gender+'|'+pair(f.names);if(fixtures.filter(x=>x.gender===f.gender&&pair(x.names)===pair(f.names)&&Math.abs(x.stamp-f.stamp)<2*DAY).length!==1)continue;
  const a=(index.byPair.get(key)||[]).filter(x=>Math.abs(x.stamp-f.stamp)<DAY),b=(citoIndex.get(key)||[]).filter(x=>Math.abs(x.stamp-f.stamp)<DAY);
