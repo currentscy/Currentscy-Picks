@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-28T21:51:20.197Z",
+  "generatedAt": "2026-12-28T23:21:47.459Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2
+    "Gemini": 1
   },
   "providerCooldowns": {},
   "eligibleGames": 17,
-  "successfulAIReviews": 102,
+  "successfulAIReviews": 101,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -433,19 +433,25 @@
       "gameId": "401910208",
       "kickoff": "2026-12-29T01:00:00.000Z",
       "sport": "nba",
-      "hash": "3417f942a29a12cd0591",
-      "reviewedAt": "2026-12-28T07:30:11.754Z",
-      "provider": "Groq",
+      "hash": "426ad64eed5ff6c710b6",
+      "reviewedAt": "2026-12-28T23:21:47.459Z",
+      "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Boston Celtics",
-        "what": "Baseline win probability 0.696; defensive projection 113 vs 107; home advantage.",
-        "where": "Cleveland scored 116.5 vs allowed 111.75; Boston 120.25 vs allowed 104.875.",
-        "when": "Kickoff 2026-12-29; Cleveland rest 2 days; Boston rest 4 days.",
-        "why": "Cleveland offense slightly above its allowed; Boston offense higher than allowed; home defense stronger.",
-        "risks": "Unverified injuries, lineups, individual matchups, source not independently authenticated.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+        "who": "Boston Celtics (conditional advantage according to numerical model)",
+        "what": "The numerical baseline projects Boston to score 116 points and allow 113, while Cleveland is projected to score 111 and allow 107.",
+        "where": "Cleveland averages 116.5 scored and 111.75 allowed, facing a Boston defense that allows 104.875. Boston averages 120.25 scored and 104.875 allowed, facing a Cleveland defense that allows 111.75.",
+        "when": "Kickoff is scheduled for 2026-12-29T01:00:00.000Z; quarter or half and possession timing unavailable.",
+        "why": "Boston's home scoring average of 120.25 points per game and solid defensive allowance of 104.875 support the baseline projection against Cleveland's 111.75 allowed.",
+        "risks": "Single source data, unverified injuries, lineups, and individual matchups.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
       },
       "evidence": {
         "sport": "nba",
@@ -502,7 +508,26 @@
           "Individual injury, lineup and defensive matchups are not verified",
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "4a498f0a035ff2602c626c43996f5325",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 1,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -1789,6 +1814,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910208",
+      "gameId": "401910208",
+      "kickoff": "2026-12-29T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "3417f942a29a12cd0591",
+      "reviewedAt": "2026-12-28T07:30:11.754Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Boston Celtics",
+        "what": "Baseline win probability 0.696; defensive projection 113 vs 107; home advantage.",
+        "where": "Cleveland scored 116.5 vs allowed 111.75; Boston 120.25 vs allowed 104.875.",
+        "when": "Kickoff 2026-12-29; Cleveland rest 2 days; Boston rest 4 days.",
+        "why": "Cleveland offense slightly above its allowed; Boston offense higher than allowed; home defense stronger.",
+        "risks": "Unverified injuries, lineups, individual matchups, source not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910208",
+        "gameKey": "nba:401910208",
+        "kickoff": "2026-12-29T01:00:00.000Z",
+        "away": {
+          "id": "5",
+          "name": "Cleveland Cavaliers"
+        },
+        "home": {
+          "id": "2",
+          "name": "Boston Celtics"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T23:00Z",
+          "homeLatest": "2026-12-25T19:30Z"
+        },
+        "matchup": {
+          "awayScored": 116.5,
+          "homeScored": 120.25,
+          "awayAllowed": 111.75,
+          "homeAllowed": 104.875
+        },
+        "projection": {
+          "awayScore": 111,
+          "homeScore": 116,
+          "defensive": {
+            "away": 107,
+            "home": 113
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-26T14:29:38.800Z",
+          "homeWinBaseline": 0.6958472890234677,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -9364,83 +9466,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-19T05:42:14.866299+00:00",
           "homeWinBaseline": 0.5374298453437496,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401892984",
-      "gameId": "401892984",
-      "kickoff": "2026-12-23T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "b95d08965be58e9bc021",
-      "reviewedAt": "2026-12-22T01:30:54.813Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Boston Bruins or New York Islanders conditional advantage",
-        "what": "The numerical baseline projects an even score of 3 goals for both the Boston Bruins and the New York Islanders, with defensive projections set at 3 goals each.",
-        "where": "Boston averages 2.75 goals scored and 4.25 goals allowed per game over 8 samples, facing a New York Islanders defense allowing 2.875 goals per game. New York averages 2.5 goals scored and 2.875 goals allowed per game over 8 samples, facing a Boston defense all",
-        "when": "Kickoff is scheduled for 2026-12-23T00:00:00.000Z; exact quarter or half and possession timing are unavailable from scoreboard data.",
-        "why": "The projections are tied to observed scoring history where Boston scored 2.75 and allowed 4.25 per game, while New York scored 2.5 and allowed 2.875 per game over their respective 8-game samples.",
-        "risks": "Scoreboard data has one source only, and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending specifics, special teams, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401892984",
-        "gameKey": "nhl:401892984",
-        "kickoff": "2026-12-23T00:00:00.000Z",
-        "away": {
-          "id": "1",
-          "name": "Boston Bruins"
-        },
-        "home": {
-          "id": "12",
-          "name": "New York Islanders"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T18:00Z",
-          "homeLatest": "2026-12-21T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.75,
-          "homeScored": 2.5,
-          "awayAllowed": 4.25,
-          "homeAllowed": 2.875
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-19T05:42:14.866299+00:00",
-          "homeWinBaseline": 0.4966614550203871,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261222&limit=300"
         },
         "quality": {
