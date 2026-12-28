@@ -279,22 +279,27 @@ async function run(){
   result.archivedNBAFixture={id:entry.id,away:p?.awayScore,home:p?.homeScore,capturedAt:p?.capturedAt,lateCaptureRejected:rejected};
   result.archivedNBAFixtureVerified=p?.awayScore===105&&p?.homeScore===107&&p.archived===true&&rejected;
  }catch(e){result.archivedNBAFixtureVerified=false;result.archivedNBAFixture={error:String(e)}}
- // Test deployed match-specific last-five form, using the actual live history loader.
+ // Test deployed match-specific multi-window form using the actual live history loader and published module.
  try{
   const source=extract(page.text,'const trendFixtureRequests=','function sportPage(');
   const hist=new Function('return '+extract(page.text,'async function trendFetchHistory(','function trendLoadTeams('))();
+  const formAsset=expectedHTML.match(/src="\.\/(ai-core\/form-integrity-v69\.js\?v=[^"\s]+)"/)?.[1];
+  if(!formAsset||!page.text.includes('src="./'+formAsset+'"'))throw Error('Published form module reference missing');
+  const formJS=await get(website+formAsset+'&verify='+Date.now()),root={};
+  if(formJS.status!==200||formJS.text!==readFileSync('ai-core/form-integrity-v69.js','utf8'))throw Error('Published form module differs from checked-out source');
+  new Function('window',formJS.text)(root);
   const records=new Map(),tennis=new Map();
-  const api=new Function('esc','trendTeamKey','trendRecords','trendTennis','ufcCareer','queueMicrotask',source+';return {lastFiveForm,predictionRecentForm}')(String,x=>x,records,tennis,c=>c.career,()=>{});
+  const api=new Function('window','esc','trendTeamKey','trendRecords','trendTennis','ufcCareer','queueMicrotask',source+';return {multiWindowForm,predictionRecentForm}')(root,String,x=>x,records,tennis,c=>c.career,()=>{});
   const data=await hist('nba','basketball/nba',now);
   records.set('nba',data);
-  const teams=[...data.records.entries()].filter(([id,rows])=>rows.length>=5).slice(0,2);
+  const teams=[...data.records.entries()].filter(([id,rows])=>rows.length>=5&&new Set(rows.map(x=>Date.parse(x.date))).size===rows.length&&rows.every(x=>x.gameId&&Number.isSafeInteger(x.scored)&&Number.isSafeInteger(x.allowed))).sort((a,b)=>b[1].length-a[1].length).slice(0,2);
   if(teams.length!==2)throw Error('Insufficient NBA records');
   const fixture={id:'verification',date:new Date(now+86400000).toISOString(),sourcePath:'tennis/atp',competitors:teams.map(([id,rows],i)=>({homeAway:i?'home':'away',team:{id,displayName:rows[0].teamName}}))};
-  const expected=fixture.competitors.map(c=>data.records.get(c.team.id).filter(x=>Date.parse(x.date)<now).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5).map(x=>x.scored>x.allowed?'W':x.scored<x.allowed?'L':'D').join(''));
-  const actual=fixture.competitors.map(c=>api.lastFiveForm('nba',fixture,c,now).join(''));
+  const expected=fixture.competitors.map(c=>data.records.get(c.team.id).filter(x=>Date.parse(x.date)<now).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)) .slice(0,10).map(x=>x.scored>x.allowed?'W':x.scored<x.allowed?'L':'D').join(''));
+  const actual=fixture.competitors.map(c=>api.multiWindowForm('nba',fixture,c,now).results.join(''));
   const sample=api.predictionRecentForm({id:'nba'},fixture);
-  result.matchRecentForm={expected,actual,teams:fixture.competitors.map(c=>c.team.displayName),rows:(sample.match(/class="prediction-form-row"/g)||[]).length};
-  result.compactTrendsVerified=expected.every((v,i)=>v.length===5&&v===actual[i])&&result.matchRecentForm.rows===2&&sample.includes('Last 5 games')&&!page.text.includes('function trendsSportPage(')&&page.text.includes("view.querySelectorAll('[data-stab=\"Trends\"]').forEach(b=>b.remove())")&&page.text.includes('+predictionRecentForm(sp,g)+predictionExtras(sp,g,p,e)');
+  result.matchRecentForm={expected,actual,teams:fixture.competitors.map(c=>c.team.displayName),rows:(sample.match(/class="prediction-form-row v69-form-row"/g)||[]).length};
+  result.compactTrendsVerified=expected.every((v,i)=>v.length>=5&&v.length<=10&&v===actual[i])&&result.matchRecentForm.rows===2&&sample.includes('Last 10 games')&&!page.text.includes('function trendsSportPage(')&&page.text.includes("view.querySelectorAll('[data-stab=\"Trends\"]').forEach(b=>b.remove())")&&page.text.includes('+predictionRecentForm(sp,g)+predictionExtras(sp,g,p,e)');
  }catch(e){result.compactTrendsVerified=false;result.matchRecentForm={error:String(e)}}
  try{
   const published=await readJSON('research-ledger/calibration/report.json'),root={CurrentscyCalibration:{VERSION:published.version}};
@@ -337,3 +342,4 @@ async function run(){
     !(review?.successfulAIReviews>0))process.exitCode=1;
 }
 await run();
+
