@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-27T22:38:32.112227+00:00",
+  "asOf": "2026-12-28T00:00:57.683449+00:00",
   "pipeline": {
-    "stage1Events": 151,
+    "stage1Events": 141,
     "stage2Games": 151,
     "legacyMultisportGames": 1237,
     "legacyFootballGames": 368,
@@ -10,13 +10,29 @@
     "unifiedEventHistory": 2476,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 562,
-    "ESPNFinalOutcomes": 507,
-    "stage3Scored": 507,
-    "stage4Scored": 507
+    "ESPNFinalOutcomes": 509,
+    "stage3Scored": 509,
+    "stage4Scored": 509
   },
   "verification": {
-    "sameProviderGamesCompared": 125,
-    "sameProviderDisagreements": [],
+    "sameProviderGamesCompared": 114,
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "nhl:401893005",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910195",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nfl:401873152",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
