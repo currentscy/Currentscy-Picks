@@ -10,9 +10,21 @@ const push=(m,k,v)=>{if(!m.has(k))m.set(k,new Set());m.get(k).add(v)};
 function historyPlan(rows,prior,now){
  const month=iso(now).slice(0,7),same=prior?.month===month,calls=same?prior.callsThisMonth||0:0,last=ts(prior?.lastAttemptAt);
  if(calls>=8||finite(last)&&now-last<3*DAY||same&&[401,403,429].includes(prior?.status))return null;
- const seen=new Set(),counts=new Map();for(const r of prior?.rows||[])for(const id of r.ids||[])counts.set(id,(counts.get(id)||0)+1);
- for(const r of rows||[])if(['challenger','itf'].includes(r.tour)&&gender(r.gender)&&goodIds(r.ids))for(const id of r.ids)if(/^\d+$/.test(id))seen.add(id);
- const ids=[...seen].sort((a,b)=>(counts.get(a)||0)-(counts.get(b)||0)||a.localeCompare(b)).slice(0,50);
+ // Allocate the limited monthly budget to distinct-opponent evidence,
+ // not raw match count. A capped response triggers smaller rotating queries.
+ const seen=new Map(),opponents=new Map(),requests=prior?.playerRequests||{};
+ const key=(g,id)=>g+'|'+id;
+ for(const r of prior?.rows||[])if(['atp','wta'].includes(r.gender)&&goodIds(r.ids)&&finite(r.stamp)&&r.stamp<now-2*DAY&&r.stamp>=now-365*DAY){
+  for(let i=0;i<2;i++)push(opponents,key(r.gender,r.ids[i]),r.ids[1-i]);
+ }
+ for(const r of rows||[])if(['challenger','itf'].includes(r.tour)&&gender(r.gender)&&goodIds(r.ids))for(const id of r.ids)if(/^\d+$/.test(id)){
+  const k=key(gender(r.gender),id),n=opponents.get(k)?.size||0,old=seen.get(id),priority=n===1?0:n===0?1:2;
+  const requested=ts(requests[id]);const last=finite(requested)?requested:-Infinity;
+  const item={id,priority,last,n};
+  if(!old||priority<old.priority)seen.set(id,item);
+ }
+ const cap=prior?.capped===true?20:50;
+ const ids=[...seen.values()].sort((a,b)=>a.last===b.last?a.priority-b.priority||a.n-b.n||a.id.localeCompare(b.id):a.last-b.last).slice(0,cap).map(x=>x.id);
  if(!ids.length)return null;
  const from=iso(now-120*DAY).slice(0,10),to=iso(now-2*DAY).slice(0,10);
  return {month,calls:calls+1,ids,from,to,route:'/matches?status=completed&draw=singles&limit=200&from='+from+'&to='+to+ids.map(id=>'&player='+encodeURIComponent(id)).join('')};
@@ -29,7 +41,9 @@ function mergeHistory(prior,plan,response,now){
   if(old&&old.version===r.version&&(old.gender!==r.gender||old.stamp!==r.stamp||old.ids[old.winner]!==r.ids[r.winner]||old.ids.slice().sort().join('|')!==r.ids.slice().sort().join('|'))){bad.add(r.id);continue}
   if(!old||r.version>old.version)by.set(r.id,r);
  }
- return {schemaVersion:1,month:plan.month,callsThisMonth:plan.calls,lastAttemptAt:iso(now),observedAt:iso(now),status:response.status,schemaValid:!!data,capped:!!data&&data.length>=200,rows:[...by.values()].filter(r=>!bad.has(r.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,2000),conflicts:[...bad].slice(0,2000),complete:false};
+ const playerRequests=Object.fromEntries(Object.entries(prior?.playerRequests||{}).filter(([id,at])=>/^\d+$/.test(id)&&finite(ts(at))&&ts(at)>=now-120*DAY&&ts(at)<=now));
+ for(const id of plan.ids)if(/^\d+$/.test(id))playerRequests[id]=iso(now);
+ return {schemaVersion:1,playerRequests,month:plan.month,callsThisMonth:plan.calls,lastAttemptAt:iso(now),observedAt:iso(now),status:response.status,schemaValid:!!data,capped:!!data&&data.length>=200,rows:[...by.values()].filter(r=>!bad.has(r.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,2000),conflicts:[...bad].slice(0,2000),complete:false};
 }
 function historyIndex(rows,now,lookback=365*DAY){
  const unique=new Map(),bad=new Set();
@@ -45,8 +59,18 @@ function historyIndex(rows,now,lookback=365*DAY){
 }
 function bridge(index,finals,now,diagnostics=null){
  const forward=new Map(),reverse=new Map(),anchors=new Map(),matches=new Map(),bad=new Set(),counts={sourceRows:0,invalid:0,embargoed:0,noPairDate:0,ambiguousPairDate:0,winnerConflict:0,corroborated:0,duplicateHistoryMatches:0,oneAnchorPlayers:0,verifiedPlayers:0,ambiguousPlayers:0};
+ // A provider match identifier may not point to two different opponents,
+ // results or dates. Quarantine both conflicting variants before identity linking.
+ const providerMatches=new Map(),providerConflicts=new Set();
  for(const r of finals||[]){
-  counts.sourceRows++;
+  if(!r?.id||!goodIds(r.ids)||!validNames(r.names)||!['atp','wta'].includes(r.gender)||![0,1].includes(r.winner)||!finite(r.stamp)||r.stamp>=now-2*DAY||!(ts(r.observedAt)<=now)||ts(r.observedAt)<r.stamp)continue;
+  const identity=JSON.stringify([r.gender,r.stamp,r.ids.map((id,i)=>[id,name(r.names[i])]).sort((a,b)=>a[0].localeCompare(b[0])),r.ids[r.winner]]);
+  const old=providerMatches.get(r.id);
+  if(old&&old!==identity)providerConflicts.add(r.id);else if(!old)providerMatches.set(r.id,identity);
+ }
+ counts.providerIdConflicts=providerConflicts.size;
+ for(const r of finals||[]){
+  counts.sourceRows++;if(providerConflicts.has(r?.id)){counts.invalid++;continue}
   if(!r?.id||!goodIds(r.ids)||!validNames(r.names)||!['atp','wta'].includes(r.gender)||![0,1].includes(r.winner)||!finite(r.stamp)||!(ts(r.observedAt)<=now)||ts(r.observedAt)<r.stamp){counts.invalid++;continue}
   if(r.stamp>=now-2*DAY){counts.embargoed++;continue}
   const options=(index.byPair.get(r.gender+'|'+pair(r.names))||[]).filter(x=>Math.abs(x.stamp-r.stamp)<DAY);

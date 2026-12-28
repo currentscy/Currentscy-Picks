@@ -68,3 +68,21 @@ test('already reconciled Cito archive can transfer only on exact ESPN identity a
  assert.equal(B.enrichStats(B.historyIndex(h,now),{primary:[p],archive:{...archive,conflicts:[p.id]}},now).matched,0);
  assert.equal(B.enrichStats(B.historyIndex(h,now),{primary:[{...p,ids:['bad','102']}],archive},now).matched,0);
 });
+
+test('history quota rotates capped batches and prioritizes unrequested distinct-opponent evidence',()=>{
+ const fixtures=Array.from({length:31},(_,i)=>({ids:[String(100+i),String(200+i)],gender:'men',tour:'itf'}));
+ const prior={month:'2026-12',callsThisMonth:1,lastAttemptAt:iso(now-4*DAY),capped:true,rows:[{id:'r1',ids:['130','800'],gender:'atp',stamp:now-5*DAY},{id:'r2',ids:['130','800'],gender:'atp',stamp:now-7*DAY}]};
+ const first=B.historyPlan(fixtures,prior,now);assert.equal(first.ids.length,20);assert.equal(first.ids[0],'130');
+ const merged=B.mergeHistory(prior,first,{status:200,body:{data:[]}},now);
+ assert.equal(Object.keys(merged.playerRequests).length,20);
+ const next=B.historyPlan(fixtures,{...merged,capped:true},now+4*DAY);
+ assert.equal(next.ids.length,20);assert.ok(next.ids.every(id=>!first.ids.includes(id)));
+ assert.equal(B.historyPlan(fixtures,{...merged,callsThisMonth:8},now+4*DAY),null);
+});
+test('same provider match ID reused for contradictory results cannot verify an ITF identity',()=>{
+ const d={};const ix=B.historyIndex(h,now);
+ const bad=[...finals,{...finals[0],winner:1}];
+ assert.equal(B.bridge(ix,bad,now,d).has('atp:100'),false);assert.equal(d.providerIdConflicts,1);
+ const mirror={...finals[0],ids:finals[0].ids.slice().reverse(),names:finals[0].names.slice().reverse(),winner:1};
+ const good={};assert.ok(B.bridge(ix,[...finals,mirror],now,good).has('atp:100'));assert.equal(good.providerIdConflicts,0);
+});
