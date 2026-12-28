@@ -17,12 +17,18 @@ async function load(){
  return inflight;
 }
 function performance(d,sport){
- const s=d?.sports?.[sport];if(!s||!Number.isInteger(s.n)||s.n<1)return '<p class="muted">No verified observations for this new report. Existing sport research remains available.</p>';
+ const s=d?.sports?.[sport],paired=d?.paired?.[sport];if(!paired&&(!s||!Number.isInteger(s.n)||s.n<1))return '<p class="muted">No verified observations for this new report. Existing sport research remains available.</p>';
  const row=(label,v)=>'<div class="cp-metric"><small>'+esc(label)+'</small><b>'+esc(v)+'</b></div>';
  const group=(title,rows)=>rows.length?'<h4>'+esc(title)+'</h4>'+rows.map(([k,x])=>'<p class="cp-brief">'+esc(k.split('|').slice(1).join(' · '))+': '+esc(x.hits)+'/'+esc(x.n)+' correct ('+esc(pct(x.accuracy))+')'+(x.estimatedN?' · paired estimates '+esc(x.estimatedN):'')+'</p>').join(''):'';
  const entries=k=>Object.entries(d[k]||{}).filter(([key,x])=>key.startsWith(sport+'|')&&Number.isInteger(x?.n)&&x.n>0);
  const stale=Date.now()-Date.parse(d.generatedAt)>72*3600000;
- return '<p class="muted">'+(stale?'Stale report · ':'')+'Compiled '+esc(new Date(d.generatedAt).toLocaleString())+' · descriptive counts may include related observations.</p><div class="cp-metrics">'+row('Settled observations',s.n)+row('Observed frequency',pct(s.accuracy))+row('Paired model estimates',s.estimatedN)+row('Baseline Brier',finite(s.baseline?.brier)?s.baseline.brier.toFixed(4):'Unavailable')+row('Enhanced Brier',finite(s.enhanced?.brier)?s.enhanced.brier.toFixed(4):'Unavailable')+'</div>'+group('By statistical category and direction',entries('categories').slice(0,20))+group('Frozen classification performance',entries('stars'))+group('Complete card outcomes',entries('cards'))+group('By capture version',entries('versions'))+'<p class="muted">Different historical cohorts are not a matched version comparison. No profitability estimates. Adaptive changes require chronological holdout evidence.</p>';
+ const compare=(title,x)=>{
+  if(!x?.n||![x.baselineBrier,x.enhancedBrier].every(finite))return '<p class="muted">'+title+' · awaiting paired outcomes.</p>';
+  return '<h4>'+title+'</h4><div class="cp-metrics">'+row('Paired model estimates',x.n)+row('Games',x.games)+row('Baseline Brier',x.baselineBrier.toFixed(4))+row('Enhanced Brier',x.enhancedBrier.toFixed(4))+'</div>';
+ };
+ return '<p class="muted">'+(stale?'Stale report · ':'')+'Compiled '+esc(new Date(d.generatedAt).toLocaleString())+' · each pair compares two estimates of the same outcome. Lower Brier scores indicate less error. Observations within a game may be related.</p>'+
+  compare('V6.4.7 player forecasts',paired?.standard)+compare('Higher milestones',paired?.higher)+
+  (s?.n?'<h4>Historical results across versions</h4><div class="cp-metrics">'+row('Settled observations',s.n)+row('Observed frequency',pct(s.accuracy))+'</div>':'')+group('By statistical category and direction',entries('categories').slice(0,20))+group('Frozen classification performance',entries('stars'))+group('Complete card outcomes',entries('cards'))+group('By capture version',entries('versions'))+'<p class="muted">Different historical cohorts are not a matched version comparison. No profitability estimates. Adaptive changes require chronological holdout evidence.</p>';
 }
 function mount(container,sport){
  if(!container?.querySelector||container.querySelector('[data-v647-performance]'))return;

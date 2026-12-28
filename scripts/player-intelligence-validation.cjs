@@ -2,12 +2,17 @@
 // Prospective evidence only. Fixed forecasting policy; no training of legacy
 // ranking, no retrospective forecasts and no exchange settlement.
 const I=require('../ai-core/player-intelligence-v647.js'),V=require('../matchup-board.js'),A=require('../market-access.js'),C=require('../ai-core/probability-calibration.js');
+const S=require('../ai-core/sharp-money-v2.js');
 const ts=Date.parse,finite=Number.isFinite,routes={nfl:'football/nfl',nba:'basketball/nba'},source='https://site.api.espn.com/apis/site/v2/sports/';
 function verifiedForecast(b,p,x){
  return !!(x?.version===I.VERSION&&x.sport===b.sport&&x.gameId===b.gameId&&x.kickoff===new Date(ts(b.kickoff)).toISOString()&&ts(x.capturedAt)===ts(b.capturedAt)&&
  x.metric===p.metric&&x.line===p.line&&x.direction===p.direction&&x.mode==='threshold'&&x.availabilityVerified===true&&
  ['bounded-context-replay','bounded-context-replay-adaptive-v1','recency-only'].includes(x.method)&&Number.isInteger(x.sample)&&x.sample>=8&&
  [x.baselineProbability,x.enhancedProbability].every(v=>finite(v)&&v>0&&v<1)&&Math.abs(x.estimatedEdge-(x.enhancedProbability-x.baselineProbability))<1e-9);
+}
+function verifiedHigher(b,p,x){
+ return verifiedForecast(b,p,x)&&x.cohort==='higher-threshold'&&x.playerId===p.playerId&&x.teamId===p.teamId&&x.sample===p.sample&&
+  S.forecast({...p,gameId:b.gameId,date:b.kickoff},x,ts(b.capturedAt))&&x.direction==='over'&&b.dynamicParlay?.policy==='sharp-money-v2'&&p.quote===null;
 }
 function unique(rows){const m=new Map(),bad=new Set();for(const r of rows||[]){if(!r?.id)continue;if(m.has(r.id)&&JSON.stringify(m.get(r.id))!==JSON.stringify(r))bad.add(r.id);else m.set(r.id,r)}for(const k of bad)m.delete(k);return m}
 function build(boards,results,now=Date.now()){
@@ -25,21 +30,29 @@ function build(boards,results,now=Date.now()){
   // One observation per metric/direction/method per physical fixture. Choose
   // the first archived row before settlement; never select on its outcome.
   const seen=new Set();
-  for(const [p,grades] of [...b.legs.map(p=>[p,r.legs]),...(b.playerIntelligenceResearch||[]).map(p=>[p,r.playerIntelligenceResearch])]){
-   const x=p.intelligence;if(!verifiedForecast(b,p,x)||![b.awayId,b.homeId].includes(p.teamId)||p.key!==[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':'))continue;
+  for(const [p,grades,higher] of [...b.legs.map(p=>[p,r.legs]),...(b.playerIntelligenceResearch||[]).map(p=>[p,r.playerIntelligenceResearch]),...(b.higherThresholds||[]).map(p=>[p,r.higherThresholds,true])]){
+   const x=p.intelligence;if(!A.eligibleForLearning(p)||(higher?!verifiedHigher(b,p,x):x?.cohort!=null||!verifiedForecast(b,p,x))||![b.awayId,b.homeId].includes(p.teamId)||p.key!==[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':'))continue;
    const k=I.groupKey(x);if(seen.has(k))continue;seen.add(k);
    const a=(grades||[]).filter(q=>q.key===p.key),q=a[0],obs=ts(q?.observedAt);
    if(a.length!==1||!['hit','miss'].includes(q.status)||q.marketSettlement!==false||!I.validValue(p.metric,q.actual)||!finite(obs)||obs<=kick||obs>at||(q.status==='hit')!==(p.direction==='under'?q.actual<p.line:q.actual>=p.line))continue;
    (groups[k]||=[]).push({game,kick,p:x.enhancedProbability,base:x.baselineProbability,y:Number(q.status==='hit'),observed:obs,edge:x.estimatedEdge,stress:x.stressProbability,lower:x.historicalInterval?.[0]});
   }
  }
+ const paired={};
  const report=Object.fromEntries(Object.entries(groups).map(([k,rows])=>{
   rows.sort((a,b)=>a.kick-b.kick||a.game.localeCompare(b.game));
   // Recent 500 fixtures per group, fixed prospective policy evaluation.
   const records=rows.slice(-500),m=C.metrics(records),base=C.metrics(records.map(x=>({...x,p:x.base})));
+  const sport=k.split('|')[0],bucket=k.endsWith('|higher-threshold')?'higher':'standard';
+  const target=(paired[sport]||={standard:[],higher:[]})[bucket];
+  target.push(...records);
   const tiers=Object.fromEntries(I.TIERS.map(t=>{const xs=records.filter(x=>x.p>=t.p&&x.edge>=t.edge&&x.stress>=t.stress&&x.lower>=t.localLower);return [t.stars,{n:xs.length,hits:xs.reduce((s,x)=>s+x.y,0),average:xs.length?xs.reduce((s,x)=>s+x.p,0)/xs.length:null}]}));
   return [k,{n:m.n,hits:m.hits,baselineBrier:base.brier,enhancedBrier:m.brier,baselineLogLoss:base.logLoss,enhancedLogLoss:m.logLoss,ece:m.ece,through:new Date(Math.max(...records.map(x=>x.observed))).toISOString(),tiers}];
  }));
- return {version:I.VERSION,generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
+ for(const cohorts of Object.values(paired))for(const [key,xs] of Object.entries(cohorts)){
+  const enhanced=C.metrics(xs),baseline=C.metrics(xs.map(x=>({...x,p:x.base})));
+  cohorts[key]={n:xs.length,games:new Set(xs.map(x=>x.game)).size,baselineBrier:baseline.brier,enhancedBrier:enhanced.brier,baselineLogLoss:baseline.logLoss,enhancedLogLoss:enhanced.logLoss};
+ }
+ return {version:I.VERSION,paired,generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
 }
 module.exports={build,verifiedForecast};

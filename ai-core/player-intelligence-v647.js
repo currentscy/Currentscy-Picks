@@ -41,7 +41,7 @@ function outcomes(mass,line,mode){
 function smooth(o,n,mode){const k=mode==='strict'?3:2,d=n+k*.5;return {yes:(o.yes*n+.5)/d,no:(o.no*n+.5)/d,push:mode==='strict'?(o.push*n+.5)/d:0}}
 function mix(a,b,w){return Object.fromEntries(['yes','no','push'].map(k=>[k,a[k]*(1-w)+b[k]*w]))}
 const selected=(o,d)=>d==='under'?o.no:o.yes;
-function groupKey(x){return [x.sport,x.metric,x.direction,x.method,x.mode].join('|')}
+function groupKey(x){return [x.sport,x.metric,x.direction,x.method,x.mode].join('|')+(x.cohort==='higher-threshold'?'|higher-threshold':'')}
 const TIERS=[{stars:3,p:.95,edge:.10,stress:.90,lower:.85,localLower:.65},{stars:2,p:.90,edge:.07,stress:.85,lower:.80,localLower:.55},{stars:1,p:.85,edge:.05,stress:.80,lower:.70,localLower:.45}];
 function validationFor(x,report,now){
  const g=report?.groups?.[groupKey(x)],at=ts(report?.generatedAt);
@@ -98,15 +98,26 @@ function analyze({sport,metric,line,direction='over',mode='threshold',gameId,kic
  out.elite=classify(out,validation,now);
  return out;
 }
-function fromCandidate(sport,p,now,report,verified=true,adaptive=null){
+function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=false){
  const values=p?.matchupInputs?.values?.slice(0,10),rows=p?.matchupInputs?.datedValues;
  const avg=Array.isArray(values)&&values.length&&values.every(finite)?mean(values):null;
  const clean=cleanRows(rows,p?.metric,p?.gameId,p?.date,now);
  // Do not borrow an existing contextual projection unless its sample matches.
  const matched=!!(avg&&clean.length===values.length&&clean.every((r,i)=>r.value===values[i]));
- return analyze({sport,metric:p.metric,line:p.line??p.threshold,direction:p.direction||'over',gameId:p.gameId,kickoff:p.date,now,rows,
+ // A higher line has its own outcome cohort. Never inherit a lower
+ // target's validation, adaptive weights or stars.
+ if(higher&&(!matched||clean.length!==p.sample))return null;
+ const x=analyze({sport,metric:p.metric,line:p.line??p.threshold,direction:p.direction||'over',gameId:p.gameId,kickoff:p.date,now,rows,
   availabilityVerified:verified&&p.matchupInputs?.available===true&&!p.questionable&&!p.questionableThisWeek,
-  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted,contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,validation:report,adaptive});
+  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted,contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,validation:higher?null:report,adaptive:higher?null:adaptive});
+ if(higher&&x){
+  x.cohort='higher-threshold';x.playerId=String(p.playerId);x.teamId=String(p.teamId);
+  if(validationFor(x,report,now))x.validationStatus='prospectively evaluated model';
+  x.elite=classify(x,report,now);
+  // Only persist the exact threshold, never the source player's game log.
+  delete x.milestones;
+ }
+ return x;
 }
 const valueFor=(metric,stats)=>metric==='pra'&&['pts','reb','ast'].every(k=>validValue(k,stats?.[k]))?stats.pts+stats.reb+stats.ast:stats?.[metric];
 function fromTeam(sport,p,metric,line,team,now,report,verified=false){
