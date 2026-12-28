@@ -86,3 +86,29 @@ test('same provider match ID reused for contradictory results cannot verify an I
  const mirror={...finals[0],ids:finals[0].ids.slice().reverse(),names:finals[0].names.slice().reverse(),winner:1};
  const good={};assert.ok(B.bridge(ix,[...finals,mirror],now,good).has('atp:100'));assert.equal(good.providerIdConflicts,0);
 });
+
+
+test('ITF phase profiles preserve chronology, surface, and pregame embargo without inventing measured rates',()=>{
+ const I=require('./itf-phase-readiness.cjs'),ix=B.historyIndex([...h,{...row('bad','Delta Player','d',now-9*DAY),score:'6-3 1-2'}],now);
+ assert.equal(ix.list.length,2);
+ const p=I.profiles(['valuebetennis:atp:a'],ix.byPlayer,now+DAY,now,'Hard')[0];
+ assert.equal(p.windows[10].sequence,'WW');assert.equal(p.windows[10].observed,2);assert.equal(p.momentum,null);assert.equal(p.measured,0);assert.equal(p.sameSurface.observed,2);
+ const recent={...ix.list[0],id:'future',stamp:now-DAY};const q=I.profiles([p.id],new Map([[p.id,[recent,...ix.list]]]),now+DAY,now,'Hard')[0];assert.equal(q.available,2);
+});
+
+test('ITF full path freezes a supported forecast, rejects a changed selection, and reports exact cohort readiness',()=>{
+ const t=Date.now()-100,history=[],results=[];
+ for(let i=0;i<14;i++)for(const side of ['a','b']){
+  const a=side==='a',opp='Opponent '+(a?'Alpha ':'Beta ')+String.fromCharCode(65+i),oppId=side+i,at=t-(5+i)*DAY;
+  const id=side+String(i),player=a?'Alpha Player':'Beta Player';
+  history.push({match_id:id,date:iso(at),joueur1:player,joueur2:opp,joueur1_id:side,joueur2_id:oppId,vainqueur_id:a?side:oppId,genre:'atp',score:'6-3 6-4',surface:'Hard',categorie:'ITF M25'});
+  if(i<2)results.push({id:'live'+id,ids:[a?'100':'200','900'+side+i],names:[player,opp],stamp:at,gender:'atp',winner:a?0:1,observedAt:iso(t)});
+ }
+ const f={id:'live-tennis:99',sourceMatchId:'99',providerTour:'itf',providerGender:'men',providerPlayerIds:['100','200'],playerNames:['Alpha Player','Beta Player'],providerStart:iso(t+DAY),observedAt:iso(t),surface:'Hard',tour:'ITF'};
+ const valid=B.report(history,[f],{rows:results},null,t,(_,base)=>base);
+ assert.equal(valid.coverage[0].linkedPlayers,2);assert.equal(valid.coverage[0].state,'production-forecast-frozen');assert.equal(valid.forecasts.length,1);
+ assert.equal(B.report(history,[f],{rows:results},null,t,(_,base)=>({...base,winner:null})).forecasts.length,0);
+ assert.equal(B.report(history,[f],{rows:results},null,t,(_,base)=>({...base,target:{...base.target,providerIds:['200','100']}})).forecasts.length,0);
+ const I=require('./itf-phase-readiness.cjs'),ready=I.readiness(valid,{upcomingStatus:200,schemaValid:true,observedAt:iso(Date.now())},{lowerTour:{status:200},observedAt:iso(Date.now())},Date.now());
+ assert.equal(ready.current.eligible,1);assert.equal(ready.byCohort['atp|Hard'].verifiedBoth,1);assert.equal(ready.phaseComplete,false);assert.ok(ready.blockers.includes('no-verified-itf-settlements'));
+});

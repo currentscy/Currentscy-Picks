@@ -66,3 +66,10 @@ test('ITF detail displays proof counts and explains a withheld evaluation',()=>{
  const result=vm.runInContext("tennisDiscoveryState.selected=fixture;tennisDiscoveryState.cycle={entries:[{matchId:fixture.id,stamp:Date.parse(fixture.start),ids:fixture.providerPlayerIds,names:fixture.playerNames,state:'awaiting-independent-identity-anchors',linkedPlayers:1,anchors:[2,0]}]};tennisDiscoveryGamePage()",box);
  assert.match(result,/Player identities verified 1\/2/);assert.match(result,/Alpha Player · 2 verified opponents/);assert.match(result,/Beta Player · 0 verified opponents/);
 });
+
+test('ITF verified form renders ten-game order only with the matching fixture identity',()=>{
+ const box={window:{CurrentscyTennisEvaluation:E},state:{},esc:String,fixture:{...future,providerStart:iso(Date.now()+hour),start:iso(Date.now()+hour)}};
+ vm.createContext(box);vm.runInContext(dom.slice(dom.indexOf('const tennisDiscoveryState='),dom.indexOf('function tennisSportPage(')),box);
+ const markup=vm.runInContext(`(()=>{const p={available:15,measured:3,windows:{10:{observed:10,wins:7,sequence:'WWWLWWLWLW'}},sameSurface:{wins:5,observed:8}};const c={linkedPlayers:2,ids:fixture.providerPlayerIds,stamp:Date.parse(fixture.providerStart),checkedAt:new Date(Date.now()-1000).toISOString(),profiles:[p,p]};return [tennisVerifiedITFForm(fixture,c),tennisVerifiedITFForm(fixture,{...c,ids:['wrong','14']}),tennisVerifiedITFForm(fixture,{...c,linkedPlayers:1})]})()`,box);
+ assert.match(markup[0],/Verified ITF form · Last 10/);assert.match(markup[0],/7\/10/);assert.equal(markup[1],'');assert.equal(markup[2],'');
+});

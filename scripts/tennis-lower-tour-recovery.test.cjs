@@ -117,3 +117,26 @@ test('conflicted or pre-result Cito observations cannot recover an ITF fixture',
  assert.equal(R.evidence(tracked(),{...cache,conflicts:['c1']},[v],null,now).rows.length,0);
  assert.equal(R.evidence(tracked(),{...cache,rows:cache.rows.map(x=>({...x,observedAt:iso(stamp-DAY)}))},[v],null,now).rows.length,0);
 });
+
+
+test('settlement excludes contradicted results or reused provider fixture IDs',()=>{
+ const q=R.evidence(tracked(),R.citoRows([c],null,now),[v],null,now),p={matchId:'live-tennis:1000',asOf:iso(stamp-DAY),winner:0,target:{sourceMatchId:'1000',stamp,providerIds:f.ids,providerGender:'atp'}};
+ assert.equal(R.settle([p],{...q,conflicts:['1000']},now).settled,0);
+ assert.equal(R.settle([p],{rows:[...q.rows,{...q.rows[0],winner:1}]},now).settled,0);
+});
+
+test('bounded detail budget cannot starve settlement of genuine frozen forecasts behind the general backlog',()=>{
+ const old=Array.from({length:20},(_,i)=>({id:String(6000+i),ids:['11','12'],gender:'atp',tour:'itf',stamp:now-12*DAY+i}));
+ const fixture=(id)=>({id,ids:['41','42'],gender:'atp',tour:'itf',stamp:now-2*DAY});
+ const past=['7001','7002','7003','7004','7005'].map(fixture),state={fixtures:Object.fromEntries([...old,...past].map(f=>[f.id,f])),detail:{},conflicts:['7004']};
+ const pick=f=>({matchId:'live-tennis:'+f.id,shadowOnly:false,winner:0,asOf:iso(f.stamp-DAY),target:{sourceMatchId:f.id,stamp:f.stamp,providerIds:f.ids,providerGender:f.gender,providerTour:f.tour}});
+ const prior={forecasts:past.map(pick),settlement:{results:[{matchId:'live-tennis:7002'}]}};
+ prior.forecasts[2].target={...prior.forecasts[2].target,providerIds:['41','99']};
+ prior.forecasts[4].shadowOnly=true;
+ const work=R.plan(state,100,now,prior);
+ assert.equal(work.length,12);
+ assert.deepEqual(work.slice(0,3).map(x=>x.id),['6000','6001','6002']);
+ assert.equal(work[3].id,'7001');
+ assert.ok(!work.some(x=>['7002','7003','7004','7005'].includes(x.id)));
+ assert.equal(R.plan(state,15,now,prior).length,5);
+});

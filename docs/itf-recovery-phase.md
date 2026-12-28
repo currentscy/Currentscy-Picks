@@ -14,3 +14,18 @@ Baseline (2026-12-27 PT): Live Tennis auth and upcoming list HTTP 200, 79 listin
 
 First implementation: prioritize ITF in the existing Cito targeted-history queue, prioritize the ITF lower-circuit page, keep existing per-run request ceiling and credit reserve, retain per-player cooldowns. Existing ATP/WTA target selection remains in the queue and Challenger remains eligible for targeted recovery. A name lookup is only a search hint; no identity or forecast promotion based on names. Quarantine conflicting or pre-result Cito rows from result recovery. Local targeted tests: 26 passed, 0 failed. No live targeted Cito calls confirmed yet; next authorized daily collector must execute. No changes to probability weights or historical frozen picks.
 
+
+
+## Whole-phase implementation batch (production verification required)
+
+- Reuse the existing Cito and Live Tennis scheduled jobs; use exact fixture-linked prior anchor progress to prioritize scarce detail and history requests. No request ceiling, reserve, cron frequency, or access permission changed.
+- Reserve bounded detail slots for exact past frozen forecast fixtures awaiting settlement (up to half the existing detail budget), while preserving FIFO and upcoming-player recovery. No extra provider requests or schedules.
+- Keep two distinct independent opponent anchors; reject incomplete or unsupported historical set-score strings instead of assuming an ordinary completed result. This can reduce available history for uncommon scoring formats. Recheck representative coverage before accepting.
+- Add verified chronological 3/5/10/20 evidence, same-surface record and measured-stat sample, all before the existing 48-hour cutoff. No probability weights are changed. Show the compact verified ten-match sequence on the ITF detail page, and separate it from name-only descriptive history.
+- Validate the selected model's exact provider fixture, player orientation, capture time and valid winner; an abstaining or mismatched selector cannot create a production forecast.
+- Reject conflicting source finals before settlement. Preserve frozen historical forecasts and existing paired calibration policy.
+- Embed ITF fixture, identity, supported forecast and verified settlement counts by gender/surface in the two existing tennis report objects. No new generated ledger file or new job. Readiness explicitly remains false until representative coverage, calibration and live forecast/settlement evidence are reviewed.
+
+Local validation: 39 tennis tests passed, including a synthetic fully supported forecast, snapshot identity mismatch/abstention, chronology, and conflict settlement. Broader local subset: 411 passed, 1 skipped, 0 failed; website static gate passed. Full GitHub CI and prospective data collection must verify the release revision.
+
+Production cutover: one reviewed source change on main; run full existing regressions, publish through the existing workflow, verify exact website assets and live ITF collector output. Do not force push or reset history. Keep V6.9 and Phase 13 blocked while actual evidence is insufficient. The last live checkpoint still had 46 of 49 lower-tour fixtures awaiting identity anchors and three insufficient model evidence; live Cito improved retained results 494 to 498, measured 239 to 241, but did not improve that slate's prediction coverage.

@@ -41,7 +41,7 @@ async function main(){const now=Date.now(),previous=read('live-tennis-health.jso
   write('live-tennis-health.json',health);console.log(JSON.stringify(health));return
  }
  health.lastDetailAt=observedAt;
- const pending=Recovery.plan(tracked,Number.isInteger(health.remainingDay)?health.remainingDay-health.requests:null,now);let detailCalls=0;
+ const pending=Recovery.plan(tracked,Number.isInteger(health.remainingDay)?health.remainingDay-health.requests:null,now,read('lower-tour-shadow.json',null));let detailCalls=0;
  for(const f of pending){const q=await request('/matches/'+encodeURIComponent(f.id),key);health.requests++;detailCalls++;Recovery.accept(tracked,f,q,Date.now());if([401,403,429].includes(q.status))break}
  write('lower-tour-tracked.json',tracked);health.lowerTourRecovery={tracked:Object.keys(tracked.fixtures).length,detailCalls,completed:Object.values(tracked.detail).filter(x=>x.final).length,blockedMonth:tracked.blockedMonth,conflicts:tracked.conflicts.length};
  // Existing scheduled collector; no new cron or paid plan. Save only compact completed evidence.
