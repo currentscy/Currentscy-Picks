@@ -1,4 +1,658 @@
 {
-  "games": {},
-  "generatedAt": "2026-12-28T05:59:12.530823Z"
+  "games": {
+    "soccer-aus.1:401892113": {
+      "complete": true,
+      "eventCoverage": "reported",
+      "eventId": "401892113",
+      "events": [
+        {
+          "eventId": "56728571",
+          "kind": "goal",
+          "minute": 44,
+          "player": "Alexandar Popovic",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56728571",
+          "teamId": "19340",
+          "text": "Own Goal by Alexandar Popovic, Sydney. Sydney 0, Macarthur 1."
+        },
+        {
+          "eventId": "56728734",
+          "kind": "goal",
+          "minute": 54,
+          "player": "Al Hassan Toure",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56728734",
+          "teamId": "5327",
+          "text": "Goal! Sydney 1, Macarthur 1. Al Hassan Touré (Sydney) right footed shot from the centre of the box to the centre of the goal. Assisted by Tiago Quintal."
+        },
+        {
+          "eventId": "56728858",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Wataru Kamijo",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56728858",
+          "teamId": "5327",
+          "text": "Substitution, Sydney. Jake Hollman replaces Wataru Kamijo."
+        },
+        {
+          "eventId": "56728859",
+          "kind": "substitution",
+          "minute": 61,
+          "player": "Tiago Quintal",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56728859",
+          "teamId": "5327",
+          "text": "Substitution, Sydney. Takahiro Sekine replaces Tiago Quintal."
+        },
+        {
+          "eventId": "56728990",
+          "kind": "substitution",
+          "minute": 71,
+          "player": "Oriola Sunday",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56728990",
+          "teamId": "5327",
+          "text": "Substitution, Sydney. Gabriel Popovic replaces Oriola Sunday."
+        },
+        {
+          "eventId": "56729006",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Ben Garuccio",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729006",
+          "teamId": "5327",
+          "text": "Substitution, Sydney. Jacob Farrell replaces Ben Garuccio."
+        },
+        {
+          "eventId": "56729007",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Luke Vickery",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729007",
+          "teamId": "19340",
+          "text": "Substitution, Macarthur. Connor Pain replaces Luke Vickery."
+        },
+        {
+          "eventId": "56729008",
+          "kind": "substitution",
+          "minute": 72,
+          "player": "Jing Reec",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729008",
+          "teamId": "19340",
+          "text": "Substitution, Macarthur. Kosta Grozos replaces Jing Reec."
+        },
+        {
+          "eventId": "56729123",
+          "kind": "substitution",
+          "minute": 80,
+          "player": "Al Hassan Touré",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729123",
+          "teamId": "5327",
+          "text": "Substitution, Sydney. Joe Lacey replaces Al Hassan Touré."
+        },
+        {
+          "eventId": "56729190",
+          "kind": "substitution",
+          "minute": 84,
+          "player": "Apostolos Stamatelopoulos",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729190",
+          "teamId": "19340",
+          "text": "Substitution, Macarthur. Ben Gibson replaces Apostolos Stamatelopoulos."
+        }
+      ],
+      "gameKey": "soccer-aus.1:401892113",
+      "league": "aus.1",
+      "live": false,
+      "minute": 90,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T08:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/aus.1/summary?event=401892113",
+      "status": "STATUS_FULL_TIME",
+      "teams": {
+        "away": {
+          "id": "19340",
+          "name": "Macarthur FC",
+          "score": 1
+        },
+        "home": {
+          "id": "5327",
+          "name": "Sydney FC",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889114": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889114",
+      "events": [
+        {
+          "eventId": "56729336",
+          "kind": "goal",
+          "minute": 10,
+          "player": "Daniel Cummings",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729336",
+          "teamId": "632",
+          "text": "Daniel Cummings (Aldershot Town) Goal at 10'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889114",
+      "league": "eng.5",
+      "live": true,
+      "minute": 55,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889114",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "632",
+          "name": "Aldershot Town",
+          "score": 1
+        },
+        "home": {
+          "id": "128663",
+          "name": "Worthing",
+          "score": 0
+        }
+      }
+    },
+    "soccer-eng.5:401889115": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889115",
+      "events": [
+        {
+          "eventId": "56729380",
+          "kind": "goal",
+          "minute": 58,
+          "player": "Jaiden Putman",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729380",
+          "teamId": "290",
+          "text": "Jaiden Putman (Woking) Goal at 58'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889115",
+      "league": "eng.5",
+      "live": true,
+      "minute": 61,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889115",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "284",
+          "name": "Yeovil Town",
+          "score": 0
+        },
+        "home": {
+          "id": "290",
+          "name": "Woking",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889117": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889117",
+      "events": [
+        {
+          "eventId": "56729344",
+          "kind": "goal",
+          "minute": 23,
+          "player": "Ramell Carter",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729344",
+          "teamId": "645",
+          "text": "Ramell Carter (Tamworth) Goal at 23'"
+        },
+        {
+          "eventId": "56729345",
+          "kind": "red-card",
+          "minute": 24,
+          "player": "Luke Fairlamb",
+          "playerId": "309669",
+          "reason": "unspecified",
+          "sourceEventId": "56729345",
+          "teamId": "645",
+          "text": "Luke Fairlamb (Tamworth) Red Card at 24'"
+        },
+        {
+          "eventId": "56729359",
+          "kind": "goal",
+          "minute": 41,
+          "player": "Sam Austin",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729359",
+          "teamId": "319",
+          "text": "Sam Austin (Kidderminster Harriers) Goal at 41'"
+        },
+        {
+          "eventId": "56729365",
+          "kind": "goal",
+          "minute": 44,
+          "player": "Reece Hall",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729365",
+          "teamId": "319",
+          "text": "Reece Hall (Kidderminster Harriers) Goal at 44'"
+        },
+        {
+          "eventId": "56729374",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729374",
+          "teamId": "645",
+          "text": "Morgan Roberts (Tamworth) Substitution at 45'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889117",
+      "league": "eng.5",
+      "live": true,
+      "minute": 56,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889117",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "319",
+          "name": "Kidderminster Harriers",
+          "score": 3
+        },
+        "home": {
+          "id": "645",
+          "name": "Tamworth",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889118": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889118",
+      "events": [
+        {
+          "eventId": "56729340",
+          "kind": "goal",
+          "minute": 18,
+          "player": "Sahid Kamara",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729340",
+          "teamId": "310",
+          "text": "Sahid Kamara (Southend United) Goal at 18'"
+        },
+        {
+          "eventId": "56729354",
+          "kind": "goal",
+          "minute": 35,
+          "player": "Sahid Kamara",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729354",
+          "teamId": "310",
+          "text": "Sahid Kamara (Southend United) Goal at 35'"
+        },
+        {
+          "eventId": "56729371",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729371",
+          "teamId": "3231",
+          "text": "Charlie Bell (Sutton United) Substitution at 45'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889118",
+      "league": "eng.5",
+      "live": true,
+      "minute": 60,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889118",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "310",
+          "name": "Southend United",
+          "score": 2
+        },
+        "home": {
+          "id": "3231",
+          "name": "Sutton United",
+          "score": 0
+        }
+      }
+    },
+    "soccer-eng.5:401889120": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889120",
+      "events": [
+        {
+          "eventId": "56729332",
+          "kind": "goal",
+          "minute": 3,
+          "player": "James Norwood",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729332",
+          "teamId": "313",
+          "text": "James Norwood (Scunthorpe United) Goal at 3'"
+        },
+        {
+          "eventId": "56729376",
+          "kind": "goal",
+          "minute": 50,
+          "player": "Craig Hewitt",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729376",
+          "teamId": "313",
+          "text": "Craig Hewitt (Scunthorpe United) Goal at 50'"
+        },
+        {
+          "eventId": "56729383",
+          "kind": "substitution",
+          "minute": 58,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729383",
+          "teamId": "312",
+          "text": "Tayt-Lemar Trusty (FC Halifax Town) Substitution at 58'"
+        },
+        {
+          "eventId": "56729384",
+          "kind": "substitution",
+          "minute": 58,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729384",
+          "teamId": "312",
+          "text": "Chris Sze (FC Halifax Town) Substitution at 58'"
+        },
+        {
+          "eventId": "56729385",
+          "kind": "substitution",
+          "minute": 58,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729385",
+          "teamId": "312",
+          "text": "Cruz Allen (FC Halifax Town) Substitution at 58'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889120",
+      "league": "eng.5",
+      "live": true,
+      "minute": 59,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889120",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "313",
+          "name": "Scunthorpe United",
+          "score": 2
+        },
+        "home": {
+          "id": "312",
+          "name": "FC Halifax Town",
+          "score": 0
+        }
+      }
+    },
+    "soccer-eng.5:401889121": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889121",
+      "events": [
+        {
+          "eventId": "56729337",
+          "kind": "substitution",
+          "minute": 13,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729337",
+          "teamId": "322",
+          "text": "Micah Obiero (Carlisle United) Substitution at 13'"
+        },
+        {
+          "eventId": "56729349",
+          "kind": "goal",
+          "minute": 29,
+          "player": "Luke Charman",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729349",
+          "teamId": "323",
+          "text": "Luke Charman (Hartlepool United) Goal at 29'"
+        },
+        {
+          "eventId": "56729375",
+          "kind": "goal",
+          "minute": 46,
+          "player": "Nathan Sheron",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729375",
+          "teamId": "323",
+          "text": "Nathan Sheron (Hartlepool United) Goal at 46'"
+        },
+        {
+          "eventId": "56729378",
+          "kind": "goal",
+          "minute": 48,
+          "player": "Miguel Azeez",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729378",
+          "teamId": "322",
+          "text": "Miguel Azeez (Carlisle United) Goal at 48'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889121",
+      "league": "eng.5",
+      "live": true,
+      "minute": 57,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889121",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "323",
+          "name": "Hartlepool United",
+          "score": 2
+        },
+        "home": {
+          "id": "322",
+          "name": "Carlisle United",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889123": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889123",
+      "events": [],
+      "gameKey": "soccer-eng.5:401889123",
+      "league": "eng.5",
+      "live": true,
+      "minute": 56,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889123",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "642",
+          "name": "Barrow",
+          "score": 0
+        },
+        "home": {
+          "id": "633",
+          "name": "Altrincham",
+          "score": 0
+        }
+      }
+    },
+    "soccer-eng.5:401889124": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889124",
+      "events": [
+        {
+          "eventId": "56729348",
+          "kind": "goal",
+          "minute": 28,
+          "player": "Sean Mcgurk",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729348",
+          "teamId": "13884",
+          "text": "Sean Mcgurk (AFC Fylde) Goal at 28'"
+        },
+        {
+          "eventId": "56729370",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729370",
+          "teamId": "3138",
+          "text": "Michael Spellman (Gateshead) Substitution at 45'"
+        },
+        {
+          "eventId": "56729382",
+          "kind": "goal",
+          "minute": 57,
+          "player": "Cedwyn Scott",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729382",
+          "teamId": "3138",
+          "text": "Cedwyn Scott (Gateshead) Goal at 57'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889124",
+      "league": "eng.5",
+      "live": true,
+      "minute": 61,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889124",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "3138",
+          "name": "Gateshead",
+          "score": 1
+        },
+        "home": {
+          "id": "13884",
+          "name": "AFC Fylde",
+          "score": 1
+        }
+      }
+    },
+    "soccer-eng.5:401889410": {
+      "complete": false,
+      "eventCoverage": "reported",
+      "eventId": "401889410",
+      "events": [
+        {
+          "eventId": "56729334",
+          "kind": "goal",
+          "minute": 6,
+          "player": "James Clarke",
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729334",
+          "teamId": "2595",
+          "text": "James Clarke (Boreham Wood) Goal at 6'"
+        },
+        {
+          "eventId": "56729372",
+          "kind": "substitution",
+          "minute": 45,
+          "player": null,
+          "playerId": null,
+          "reason": "unspecified",
+          "sourceEventId": "56729372",
+          "teamId": "10167",
+          "text": "Aaron Rowe (AFC Hornchurch) Substitution at 45'"
+        }
+      ],
+      "gameKey": "soccer-eng.5:401889410",
+      "league": "eng.5",
+      "live": true,
+      "minute": 58,
+      "observedAt": "2026-12-28T16:17:51.696597Z",
+      "scheduledStart": "2026-12-28T15:00Z",
+      "source": "ESPN public soccer match summary (single-source, incomplete coverage)",
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.5/summary?event=401889410",
+      "status": "STATUS_SECOND_HALF",
+      "teams": {
+        "away": {
+          "id": "2595",
+          "name": "Boreham Wood",
+          "score": 1
+        },
+        "home": {
+          "id": "10167",
+          "name": "AFC Hornchurch",
+          "score": 0
+        }
+      }
+    }
+  },
+  "generatedAt": "2026-12-28T16:17:51.696597Z"
 }
