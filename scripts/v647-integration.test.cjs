@@ -69,3 +69,50 @@ test('bounded statistical search regression and HTML display avoids fake probabi
  const pool=Array.from({length:1000},(_,i)=>{const p=row(i,{gameId:'g'+i});return {...p,intelligence:forecast(p,.75,.96,.92)}});
  const start=performance.now(),d=D.sharpV2(pool,{kind:'league',now});assert.ok(performance.now()-start<4000);assert.ok(D.valid(d,d.legs));assert.doesNotMatch(UI.card(d),/NaN|Infinity/);
 });
+
+function milestoneBoard(sport,change=()=>{},research=false){
+ const nfl=sport==='nfl',g={id:'g',date,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},fixture={awayId:'a',homeId:'b',date};
+ const values=nfl?[105,120,90,110,90,115,80,75,90,40]:[31,35,24,30,25,29,26,20,21,10];
+ const p=row(1,{...(nfl?{metric:'recYds',position:'WR',line:50,threshold:50}:{hit:9}),matchupInputs:{values,datedValues:values.map((value,i)=>({gameId:'old'+i,date:iso(now-(i+2)*86400000),value})),workloads:Array(10).fill(nfl?8:30),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true}});
+ change(p);
+ const ranked=P.rank({sport,gameId:'g',fixture,candidates:[p],qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true,sharpV2:true,now});
+ const board=M.archive(sport,g,ranked,now,{...(research?{researchOnly:true,researchStage:'pregame',modelVersion:'matchup-sharp-money-research-v2'}:{modelVersion:'matchup-sharp-money-v2',sportsOnly:true}),personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1',intelligenceCandidates:[p],intelligenceTeams:new Map()});
+ assert.ok((research?V.researchValid:V.valid)(board,sport,g,now));
+ return {board,g};
+}
+for(const sport of ['nfl','nba'])test(sport+' higher targets use exact dated histories, separate evidence and V2 checkpoints',()=>{
+ const {board}=milestoneBoard(sport),p=board.higherThresholds[0],x=p.intelligence;
+ assert.equal(x.line,p.line);assert.ok(x.line>board.legs[0].line);assert.equal(x.playerId,p.playerId);
+ assert.ok(Math.abs(x.baselineProbability-(p.hit+.5)/(p.sample+1))<1e-9);
+ assert.equal(x.elite.stars,0);assert.match(I.groupKey(x),/higher-threshold$/);assert.equal(x.milestones,undefined);
+ const check=milestoneBoard(sport,undefined,true).board;
+ assert.deepEqual(check.higherThresholds,board.higherThresholds);assert.equal(check.dynamicParlay.policy,S.VERSION);
+ assert.ok(check.legs[0].intelligence);
+ const bad=milestoneBoard(sport,p=>{p.matchupInputs.datedValues[0].date=date}).board;
+ assert.equal(bad.higherThresholds[0].intelligence,null);
+});
+test('paired report uses first model capture even after a legacy board and isolates higher outcomes',()=>{
+ const {board:b}=milestoneBoard('nba'),hi=b.higherThresholds[0],end=Date.parse(date)+3600000;
+ const grade=p=>({key:p.key,status:25>=p.line?'hit':'miss',actual:25,observedAt:iso(end),marketSettlement:false});
+ const result={id:b.id,sport:b.sport,gameId:b.gameId,source:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event=g',observedAt:iso(end),legs:b.legs.map(grade),higherThresholds:[grade(hi)]};
+ const legacy={...b,id:'first',intelligenceVersion:undefined,modelVersion:'matchup-v5.1-sports',capturedAt:iso(now-1000),dynamicParlay:{...b.dynamicParlay,capturedAt:iso(now-1000)}};
+ const report=AV.build([legacy,b,b],[result,result],[],[],end);
+ assert.equal(report.paired.nba.standard.n,1);assert.equal(report.paired.nba.higher.n,1);assert.equal(report.sports.nba.n,1);
+ assert.equal(report.paired.nba.higher.enhancedBrier,(hi.intelligence.enhancedProbability-Number(25>=hi.line))**2);
+ assert.match(UI.performance(report,'nba'),/Higher milestones.*Enhanced Brier/);
+ for(const wrong of [{...result,higherThresholds:[grade(hi),grade(hi)]},{...result,higherThresholds:[{...grade(hi),observedAt:date}]}]){
+  assert.equal(AV.build([b],[wrong],[],[],end).paired.nba.higher.n,0);
+ }
+});
+test('mobile milestone panel distinguishes history from forecasts and rejects copied or malformed estimates',()=>{
+ const {board,g}=milestoneBoard('nfl'),p=board.higherThresholds[0],x=p.intelligence;
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const source=html.slice(html.indexOf('function independentPlayerIntelligence('),html.indexOf('function independentAdvancedPanel('));
+ const render=require('node:vm').runInNewContext(source+';higherThresholdPanel',{esc:String,CurrentscyPlayerIntelligence:I,CurrentscySharpMoneyV2:S,Date:class extends Date{static now(){return now}},parlayKey:()=>1,matchupParlayBoards:new Map([[1,{status:'ready',board}]]),isCompletedGame:()=>false,liveLegActual:()=>null,playerPortrait:()=>''});
+ const draw=()=>render({id:'nfl'},g);
+ assert.match(draw(),/Independent baseline.*model equivalent.*Enhanced estimate.*Modeled difference/);
+ assert.doesNotMatch(draw(),/★|NaN|History only/);
+ for(const bad of [undefined,board.legs[0].intelligence,{...x,playerId:'other'},{...x,capturedAt:iso(now-5)},{...x,estimatedEdge:.99},{...x,baselineProbability:NaN}]){
+  p.intelligence=bad;assert.match(draw(),/History only/);assert.doesNotMatch(draw(),/★|model equivalent/);
+ }
+});
