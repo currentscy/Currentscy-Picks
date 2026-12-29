@@ -58,6 +58,93 @@ function project(left,right,now=Date.now(),opts={}){
  const eligible=minBouts>=5&&coverage>=45&&finite(da)&&finite(db)&&Math.max(da,db)<=730&&Math.abs(score)>=.06&&rankScore>=.015;
  return {version:VERSION,winner:(side===0?a:b).name,side,edge:Math.abs(score),rankScore,coverage,minBouts,reliability,supplementalWeight:factors.filter(f=>f.provisional).reduce((s,f)=>s+f.weight,0),eligible,reason:strengths.slice(0,2).map(f=>f.label).join(' + ')+' advantage',risk:risks[0]?.label||'Unmeasured matchup factors',factors,summaries:[a,b],calibrated:false};
 }
+const PROGRESSION_VERSION='ufc-progression-v69-2',validCount=x=>Number.isSafeInteger(x)&&x>=0;
+const methods=['ko','submission','decision'],MIN=5;
+function observeProgression(profile,cutoff,rounds){
+ const byId=new Map(),bad=new Set(),limit=rounds*300;
+ if(!/^ufcstats:[a-f0-9]+$/i.test(profile?.fighterId||'')||!Array.isArray(profile.history))return [];
+ const observed=Date.parse(profile.observedAt);
+ if(!finite(observed)||observed>cutoff)return [];
+ for(const r of profile.history){
+  const id=String(r.boutKey||''),at=Date.parse(r.date),s=r.stats;
+  // A full-distance decision establishes its format. An early finish alone does not.
+  const format=r.scheduledRounds??(r.method==='decision'&&[900,1500].includes(s?.seconds)?s.seconds/300:null);
+  if(format!==rounds||!id||!finite(at)||at>=cutoff||at>observed||typeof r.won!=='boolean'||!methods.includes(r.method)||!finite(s?.seconds)||s.seconds<=0||s.seconds>limit||r.method==='decision'&&s.seconds!==limit)continue;
+  const x={id,at,seconds:s.seconds,method:r.method,won:r.won,sl:validCount(s.sl)&&validCount(s.sa)&&s.sl<=s.sa?s.sl:null,al:validCount(s.al)&&validCount(s.aa)&&s.al<=s.aa?s.al:null,
+   tl:validCount(s.tl)&&validCount(s.ta)&&s.tl<=s.ta?s.tl:null,ol:validCount(s.ol)&&validCount(s.oa)&&s.ol<=s.oa?s.ol:null,
+   sub:validCount(s.sub)?s.sub:null,
+   ...Object.fromEntries(['head','body','leg'].map(k=>[k,validCount(s.sl)&&validCount(s[k])&&s[k]<=s.sl?s[k]:null]))};
+  const old=byId.get(id);if(old&&JSON.stringify(old)!==JSON.stringify(x))bad.add(id);else if(!old)byId.set(id,x);
+ }
+ return [...byId.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.at-a.at||a.id.localeCompare(b.id)).slice(0,20);
+}
+function progressionRate(rows,key){
+ const sample=rows.filter(x=>validCount(x[key])),seconds=sample.reduce((a,x)=>a+x.seconds,0);
+ return sample.length>=MIN&&seconds>=900?sample.reduce((a,x)=>a+x[key],0)*60/seconds:null;
+}
+function estimateProgression(left,right,{kickoff,now=Date.now(),rounds}={}){
+ const kick=Date.parse(kickoff);
+ if(!finite(kick)||!finite(now)||now>=kick||![3,5].includes(rounds)||!left?.fighterId||left.fighterId===right?.fighterId)return null;
+ const a=observeProgression(left,now,rounds),b=observeProgression(right,now,rounds),all=new Map(),bad=new Set();
+ for(const r of [...a,...b]){const old=all.get(r.id);if(old&&(old.at!==r.at||old.method!==r.method||old.seconds!==r.seconds||old.won===r.won))bad.add(r.id);else if(!old)all.set(r.id,r)}
+ // Exclude conflicting bouts from both fighter samples and count a mirrored
+ // head-to-head only once in the pooled distribution.
+ const l=a.filter(r=>!bad.has(r.id)),h=b.filter(r=>!bad.has(r.id)),pool=[...all.values()].filter(r=>!bad.has(r.id));
+ if(l.length<MIN||h.length<MIN||pool.length<MIN*2)return null;
+ const weights=pool.map(r=>1/pool.length),mean=pool.reduce((s,r,i)=>s+r.seconds*weights[i],0);
+ const methodShares=Object.fromEntries(methods.map(m=>[m,pool.filter(r=>r.method===m).length/pool.length]));
+ const roundShares=Array.from({length:rounds},(_,i)=>({round:i+1,share:pool.filter(r=>Math.ceil(r.seconds/300)===i+1).length/pool.length}));
+ const average=(a,b)=>a===null||b===null?null:(a+b)/2;
+ const pace=[average(progressionRate(l,'sl'),progressionRate(h,'al')),average(progressionRate(h,'sl'),progressionRate(l,'al'))];
+ const expectedMinutes=mean/60,scale=(x,m=expectedMinutes)=>x===null?null:x*m,pair=(a,b)=>({left:a,right:b});
+ const strikes=pair(scale(pace[0]),scale(pace[1]));
+ const takedowns=pair(scale(average(progressionRate(l,'tl'),progressionRate(h,'ol'))),scale(average(progressionRate(h,'tl'),progressionRate(l,'ol'))));
+ const submissionAttempts=pair(scale(progressionRate(l,'sub')),scale(progressionRate(h,'sub')));
+ const targetKeys=['head','body','leg'];
+ const split=(rows,total)=>{const observed=rows.filter(r=>validCount(r.sl)&&targetKeys.every(k=>validCount(r[k]))&&targetKeys.reduce((n,k)=>n+r[k],0)===r.sl),landed=observed.reduce((n,r)=>n+r.sl,0),seconds=observed.reduce((n,r)=>n+r.seconds,0);return Object.fromEntries(targetKeys.map(k=>[k,total===null||observed.length<MIN||seconds<900||!landed?null:total*observed.reduce((n,r)=>n+r[k],0)/landed]))};
+ const lt=split(l,strikes.left),rt=split(h,strikes.right),targets=Object.fromEntries(targetKeys.map(k=>[k,pair(lt[k],rt[k])]));
+ // Expected exposure includes early stoppages. Round estimates are incremental
+ // (not misleading full-distance cumulative pace).
+ const roundsDetail=roundShares.map(x=>{const m=pool.reduce((n,r)=>n+Math.max(0,Math.min(300,r.seconds-(x.round-1)*300)),0)/pool.length/60;return {...x,reachShare:pool.filter(r=>r.seconds>(x.round-1)*300).length/pool.length,expectedMinutes:m,strikes:pair(scale(pace[0],m),scale(pace[1],m))}});
+ return {version:PROGRESSION_VERSION,calibrated:false,rounds,sample:{left:l.length,right:h.length,distinct:pool.length},methodShares,roundShares,roundsDetail,expectedMinutes,strikes,takedowns,submissionAttempts,targets};
+}
+
+// The sole fixture forecast entry point for browser and headless consumers.
+// Historical scoring functions remain stable so existing adaptive traces replay
+// exactly. Career evidence is a fallback, not a silently promoted winner.
+function forecast(g,{stats=[],careers=[],policy=null}={},now=Date.now()){
+ const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null),
+ C=root.CurrentscyUFCCareer||(typeof require==='function'?require('./ufc-career.js'):null),
+ F=root.CurrentscyUFCFactors||(typeof require==='function'?require('./ufc-factor-learning.js'):null);
+ const identity=P?.identity(g),kick=Date.parse(g?.date);
+ if(!identity||!finite(kick)||!finite(now)||now>=kick||g.completed||/cancel|postpon|abandon|suspend|final|complete|in progress/i.test(g.status||''))return null;
+ const sides=['away','home'].map(side=>g.competitors.find(x=>x.homeAway===side)),ids=[identity.awayId,identity.homeId];
+ const checked=(p,i)=>{const observed=Date.parse(p?.observedAt||p?.bioObservedAt);return p?.fighterId&&norm(p.name)===norm(sides[i]?.team?.displayName)&&finite(observed)&&observed<=now?p:null};
+ const l=checked(stats[0],0),r=checked(stats[1],1),cl=checked(careers[0],0),cr=checked(careers[1],1);
+ if([ [l,r],[cl,cr] ].some(([a,b])=>a&&b&&a.fighterId===b.fighterId)||[ [l,cl],[r,cr] ].some(([a,b])=>a&&b&&a.fighterId!==b.fighterId))return null;
+ const established=project(l,r,now);
+ let selected=established?.eligible?established:C?.project(cl,cr,now)||established;
+ if(selected&&F)selected=F.apply(g,selected,selected.careerOnly?cl:l,selected.careerOnly?cr:r,now,policy);
+ const roles=[l,r].map(x=>measuredRole(x,g,now));
+ const progression=estimateProgression(l,r,{kickoff:g.date,rounds:g.scheduledRounds,now});
+ if(!selected&&!progression)return null;
+ const asOf=new Date(now).toISOString();
+ const q=progression?{...progression,gameId:String(g.id),kickoff:g.date,ids,fighterIds:[l.fighterId,r.fighterId],capturedAt:asOf}:null;
+ const output={...(selected||{version:VERSION,eligible:false,calibrated:false,reason:'Winner evidence insufficient'}),...(roles.some(Boolean)?{roleEvidence:roles}:{}),...(q?{fightProgression:q}:{}),...(selected?.side===0||selected?.side===1?{winnerId:ids[selected.side],winner:sides[selected.side].team.displayName}:{}),analysisRevision:P.ANALYSIS_REVISION};
+ // Scope and date binding is identical to the team-sport archive contract.
+ return P.checkpoint('ufc',g,output,now)||(!output.eligible?output:null);
+}
+function savedProgression(q,g,now=Date.now()){
+ const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null),i=P?.identity(g),at=Date.parse(q?.capturedAt),kick=Date.parse(g?.date);
+ if(!i||q?.version!==PROGRESSION_VERSION||q.calibrated!==false||q.gameId!==String(g.id)||Date.parse(q.kickoff)!==kick||!finite(at)||at>=kick||at>now||!['awayId','homeId'].every((k,j)=>q.ids?.[j]===i[k])||!Array.isArray(q.fighterIds)||q.fighterIds.length!==2||q.fighterIds[0]===q.fighterIds[1]||!q.fighterIds.every(x=>/^ufcstats:[a-f0-9]+$/i.test(x))||![3,5].includes(q.rounds)||g.scheduledRounds!=null&&q.rounds!==g.scheduledRounds)return null;
+ const sample=q.sample;
+ if(!sample||![sample.left,sample.right,sample.distinct].every(Number.isSafeInteger)||sample.left<MIN||sample.right<MIN||sample.distinct<MIN*2||sample.distinct>sample.left+sample.right||!finite(q.expectedMinutes)||q.expectedMinutes<=0||q.expectedMinutes>q.rounds*5)return null;
+ const share=x=>finite(x)&&x>=0&&x<=1,near=(a,b)=>Math.abs(a-b)<1e-8,number=x=>x===null||finite(x)&&x>=0,validPair=x=>x&&number(x.left)&&number(x.right);
+ if(!methods.every(k=>share(q.methodShares?.[k]))||!near(methods.reduce((s,k)=>s+q.methodShares[k],0),1)||!Array.isArray(q.roundShares)||!Array.isArray(q.roundsDetail)||q.roundShares.length!==q.rounds||q.roundsDetail.length!==q.rounds||!q.roundShares.every((r,j)=>r.round===j+1&&share(r.share))||!near(q.roundShares.reduce((s,r)=>s+r.share,0),1)||!q.roundsDetail.every((r,j)=>r.round===j+1&&r.share===q.roundShares[j].share&&share(r.reachShare)&&finite(r.expectedMinutes)&&r.expectedMinutes>=0&&r.expectedMinutes<=5&&validPair(r.strikes))||!near(q.roundsDetail.reduce((s,r)=>s+r.expectedMinutes,0),q.expectedMinutes)||![q.strikes,q.takedowns,q.submissionAttempts,...['head','body','leg'].map(k=>q.targets?.[k])].every(validPair))return null;
+ if(['left','right'].some(side=>q.strikes[side]===null?q.roundsDetail.some(r=>r.strikes[side]!==null):q.roundsDetail.some(r=>r.strikes[side]===null)||!near(q.roundsDetail.reduce((s,r)=>s+r.strikes[side],0),q.strikes[side])))return null;
+ if(['left','right'].some(side=>{const t=['head','body','leg'].map(k=>q.targets[k][side]);return t.some(v=>v!==null)&&(t.some(v=>v===null)||q.strikes[side]===null||!near(t.reduce((a,b)=>a+b,0),q.strikes[side]))}))return null;
+ return q;
+}
 function backtest(rows){
  const sorted=[...rows].sort((a,b)=>a.date.localeCompare(b.date)),byName=new Map(),predictions=[];
  // Replay by event date: all fights from the same day remain hidden until that day is complete.
@@ -67,5 +154,5 @@ function backtest(rows){
  const candidate=hold.reduce((n,x)=>n+Number((x.factors.reduce((s,f)=>s+(weights[f.label]??f.weight)*f.value,0)>=0?0:1)===x.winner),0);
  return {model:VERSION,method:'Chronological replay; no same-day results used; retrospective, not live accuracy',eligible:predictions.length,train:train.length,holdout:{n:hold.length,correct:hold.reduce((s,x)=>s+x.correct,0)},candidate:{n:hold.length,correct:candidate,weights},bands,productionEligible:false,calibrated:false};
 }
-const api={VERSION,WEIGHTS,norm,summarize,measuredRole,project,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFC=api;
+const api={VERSION,WEIGHTS,norm,summarize,measuredRole,project,forecast,PROGRESSION_VERSION,observeProgression,estimateProgression,savedProgression,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFC=api;
 })(typeof window!=='undefined'?window:globalThis);

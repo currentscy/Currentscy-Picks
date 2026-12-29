@@ -14,6 +14,7 @@ on:
       - 'index.html'
       - 'ai-core/player-intelligence-v647.js'
       - 'ai-core/production-forecast.js'
+      - 'ai-core/ufc.js'
       - 'ai-core/ufc-factor-learning.js'
       - 'ai-core/ncaa-daily.js'
       - 'weekly-picks.js'
@@ -131,6 +132,7 @@ jobs:
           cmp ai-core/ncaa-daily.js _site/ai-core/ncaa-daily.js
           cmp ai-core/tennis.js _site/ai-core/tennis.js
           cmp ai-core/tennis-daily.js _site/ai-core/tennis-daily.js
+          cmp ai-core/ufc.js _site/ai-core/ufc.js
           cmp ai-core/ufc-factor-learning.js _site/ai-core/ufc-factor-learning.js
           cmp weekly-picks.js _site/weekly-picks.js
           cmp ai-core/tactical-intelligence.js _site/ai-core/tactical-intelligence.js

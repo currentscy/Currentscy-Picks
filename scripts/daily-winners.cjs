@@ -54,7 +54,7 @@ function make(fetcher=globalThis.fetch,Clock=Date,options={}){
  }
  const timed=(url,opts={})=>fetcher(url,{...opts,signal:opts.signal||AbortSignal.timeout(15000)});
  const evidenceJSON=async url=>{const day=weekly.pacificDate(Clock.now()),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');const res=await timed(url.replace(/dates=\d+-\d+/,'dates='+code(day)+'-'+code(day+86400000)));if(!res.ok)throw Error('HTTP '+res.status);return res.json()};
- const api=new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON','Date',source)(runtime,routes,cache,isCompletedGame,()=>{},()=>{},league,soccerLoadToken,ufcProfiles,timed,evidenceJSON,Clock);
+ const api=new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON','Date',source)(runtime,routes,cache,isCompletedGame,()=>{},()=>{},league,soccerLoadToken,options.ufcProfiles||ufcProfiles,timed,evidenceJSON,Clock);
  return {...api,runtime};
 }
 const api=make(globalThis.fetch,Date,{runtime:window,cache:predictionCache});

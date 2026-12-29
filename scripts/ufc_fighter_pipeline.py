@@ -134,6 +134,7 @@ def historical_profiles(names, reader=mirror_csv, now=None, replay=None):
     bouts={}
     outcomes={}
     histories=defaultdict(list)
+    conflicting=set()
     result_rows=reader("ufc_fight_results.csv")
     for row in result_rows:
         k=key(row)
@@ -141,15 +142,24 @@ def historical_profiles(names, reader=mirror_csv, now=None, replay=None):
         try:
             n=int(row["ROUND"]); mm,ss=map(int,row["TIME"].split(":"))
             fmt=row["TIME FORMAT"].strip()
-            if not (1<=n<=5 and 0<=ss<60 and 0<mm*60+ss<=300 and re.fullmatch(r"[35] Rnd \(5(?:-5){2,4}\)",fmt)): continue
-            bouts[k]=(n,mm*60+ss)
+            scheduled={"3 Rnd (5-5-5)":3,"5 Rnd (5-5-5-5-5)":5}.get(fmt)
+            if not (scheduled and 1<=n<=scheduled and 0<=ss<60 and 0<mm*60+ss<=300): continue
+            timing=(n,mm*60+ss,scheduled)
+            if k in bouts and bouts[k]!=timing: conflicting.add(k)
+            bouts[k]=timing
             pair_names=[normalized_name(x) for x in re.split(r"\s+vs\.?\s+",row["BOUT"],flags=re.I)]
             outcome=row.get("OUTCOME","").strip().upper()
             method=row.get("METHOD","").strip().lower()
             category="ko" if method.startswith("ko") else "submission" if method.startswith("submission") else "decision" if method.startswith("decision") else None
             if len(pair_names)==2 and len(set(pair_names))==2 and outcome in {"W/L","L/W"}:
-                outcomes[k]={"names":pair_names,"winner":pair_names[0 if outcome=="W/L" else 1],"method":category}
+                if category=="decision" and (n!=scheduled or timing[1]!=300):
+                    conflicting.add(k); continue
+                result={"names":pair_names,"winner":pair_names[0 if outcome=="W/L" else 1],"method":category}
+                if k in outcomes and outcomes[k]!=result: conflicting.add(k)
+                outcomes[k]=result
         except (ValueError,KeyError): continue
+    for k in conflicting:
+        bouts.pop(k,None);outcomes.pop(k,None)
     grouped=defaultdict(list)
     stats_rows=reader("ufc_fight_stats.csv")
     for row in stats_rows:
@@ -173,7 +183,7 @@ def historical_profiles(names, reader=mirror_csv, now=None, replay=None):
     totals=defaultdict(lambda:defaultdict(float))
     diagnostics=defaultdict(int)
     for k,rows in grouped.items():
-        n,last=bouts[k]
+        n,last,scheduled=bouts[k]
         rounds=defaultdict(dict)
         bad=False
         for row in rows:
@@ -214,7 +224,7 @@ def historical_profiles(names, reader=mirror_csv, now=None, replay=None):
         if outcome and set(outcome["names"])==names_in_bout and all(len(identities[x])==1 for x in names_in_bout):
             for name in names_in_bout:
                 other=next(x for x in names_in_bout if x!=name)
-                histories[name].append({"date":dates[k[0]].isoformat(),"opponent":other,"won":name==outcome["winner"],"method":outcome["method"],"stats":dict(per_bout[name]),"boutKey":"|".join(k)})
+                histories[name].append({"date":dates[k[0]].isoformat(),"opponent":other,"won":name==outcome["winner"],"method":outcome["method"],"scheduledRounds":scheduled,"stats":dict(per_bout[name]),"boutKey":"|".join(k)})
     # Opponent rating is calculated from prior dated results only; same-day results are not visible.
     ratings=defaultdict(lambda:1500.0)
     prior=defaultdict(int)
