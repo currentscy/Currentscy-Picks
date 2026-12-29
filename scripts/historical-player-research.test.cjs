@@ -47,3 +47,22 @@ test('Phase 2 rejects conflicting ice time while preserving independent observed
  const x=hockey(0);x.summary.boxscore.players[0].statistics.push({name:'forwards',keys:['TOI'],athletes:[{athlete:{id:'p',displayName:'Skater',position:{abbreviation:'C'}},stats:['20:30']}]});
  const p=R.readGame(x.scope,x.event,x.summary,'a',now).players.find(x=>x.id==='p');assert.equal(p.opportunities.iceTime,undefined);assert.equal(p.values.shots,2);
 });
+
+test('Phase 4 uses sport and section specific columns, negative yards and original workload rows',()=>{
+ for(const [scope,name,keys,stats,metric,value] of [
+  ['ncaa','rushing',['CAR','YDS'],['12','-2'],'rushYds',-2],
+  ['ncaab','starters',['MIN','PTS','TO'],['27','21','2'],'turnovers',2],
+  ['mlb','pitching',['PC-ST','K','H'],['85-52','7','3'],'strikeouts',7],
+  ['mlb','batting',['PA','K','H'],['4','2','1'],'hits',1],
+  ['soccer:eng.1','field',['MIN','SOT'],['90','3'],'shotsOnTarget',3]
+ ]){
+  const games=Array.from({length:10},(_,i)=>{const x=game(i,scope);
+   x.summary.boxscore.players=[{team:{id:'a'},statistics:[{name,keys,athletes:[{athlete:{id:'p',displayName:'Player'},stats}]}]}];
+   return R.readGame(scope,x.event,x.summary,'a',now);
+  });
+  const rows=R.summarize(scope,'a',games,now,{id:'upcoming',date:kick,now}),p=rows.find(x=>x.metric===metric);
+  assert.equal(p.average,value);assert.equal(p.intelligence.workloadConversion.n,10);
+  if(scope==='mlb'||scope==='ncaa')assert.equal(rows.length,1);
+  assert.ok(p.intelligence.milestones.length>1);assert.equal(p.intelligence.elite.stars,0);
+ }
+});

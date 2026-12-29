@@ -121,3 +121,45 @@ test('Phase 2 individual sports use observed workload/activity by exact player a
  const b={id:'boxing-fixture',rapidId:'rapid-fixture',start:at+d,day:new Date(at+d).toISOString().slice(0,10),rounds:10},bHistory=history.map((x,i)=>({id:x.boutKey,ids:['a','opp'+i],day:x.date.slice(0,10),observedAt:new Date(at-d).toISOString(),rounds:10,method:'stoppage',endRound:i<5?3:8,winner:0}));
  const profile=B.profile(bHistory,'a',b,at);assert.equal(profile.roleEvidence.trend,'declining');assert.equal(profile.roleEvidence.metric,'endRound');assert.equal(B.profile(bHistory,'wrong',b,at).roleEvidence,undefined);
 });
+
+test('Phase 4 pairs measured workloads by event, keeps ties together and scores each direction',()=>{
+ const data=rows([55,80,70,68,64,50,41,35,22,10]).map((r,i)=>({...r,workload:i<5?18:8}));
+ const a=forecast([],{rows:data}),b=forecast([],{rows:data,direction:'under'});
+ assert.deepEqual(a.workloadConversion.lower,{n:5,hits:1});
+ assert.deepEqual(b.workloadConversion.upper,{n:5,hits:0});
+ assert.equal(a.workloadConversion.metric,'rushAtt');
+ for(const x of [a,b]){
+  assert.ok(I.ladderValid(x));
+  for(const r of x.milestones){
+   assert.equal(r.hits,data.filter(d=>x===a?d.value>=r.line:d.value<r.line).length);
+   assert.ok(r.stress<=r.enhanced[x===a?'yes':'no']);
+  }
+ }
+ assert.equal(forecast([],{rows:[...data,{...data[0],workload:3}]}).workloadConversion.n,9);
+ assert.equal(forecast([],{rows:data.map((r,i)=>i<3?{...r,workload:null}:r)}).workloadConversion,undefined);
+ const bad=structuredClone(a);bad.milestones[0].stress=1.2;assert.equal(I.ladderValid(bad),false);
+});
+test('Recovered NBA turnover labels flow through research, settlement and exact-line validation',()=>{
+ const B=require('../basketball-picks.js'),V=require('../v647-dashboard.js');
+ const stats=value=>({boxscore:{players:[{team:{id:'a'},statistics:[{labels:['MIN','TO'],athletes:[{athlete:{id:'p',displayName:'Guard'},stats:['30:00',value]}]}]}]}});
+ const p={gameId,date:kickoff,teamId:'a',playerId:'p',name:'Guard',position:'G',matchupInputs:{available:true}};
+ const team={games:rows([2,3,2,1,4,3,1,0,0,1]).map(r=>({...r,players:B.parseBox(stats(r.value),'a')}))};
+ const [row]=M.advancedResearch('nba',{id:gameId},[p],new Map([['a',team]]),[],now,null);
+ assert.equal(row.metric,'turnovers');assert.equal(row.intelligence.workloadConversion.n,10);
+ assert.equal(B.parseBox(stats('—'),'a')[0].stats.turnovers,undefined);
+ const pick={...row,date:kickoff,gameId},capturedAt=new Date(now).toISOString(),end=Date.parse(kickoff)+3600000;
+ const game={id:gameId,date:kickoff,awayId:'a',homeId:'b'},observedAt=new Date(end).toISOString();
+ const board={policy:'nba-daily-player-v1',day:'20261227',capturedAt,games:[game],picks:[pick]};
+ const final={...stats(2),header:{competitions:[{id:gameId,date:kickoff,status:{type:{completed:true}},competitors:['a','b'].map((id,i)=>({homeAway:i?'home':'away',team:{id}}))}]}};
+ const grade=M.grade({id:'grade',sport:'nba',gameId,kickoff,awayId:'a',homeId:'b',legs:[pick]},final,end);
+ assert.equal(grade.legs[0].actual,2);
+ const result={day:board.day,capturedAt,generatedAt:observedAt,legs:grade.legs};
+ const run=(b,r)=>IV.build([],[],end,[],[],[1,2].map(()=>({sport:'nba',board:b,result:r}))).milestoneScores;
+ const scores=run(board,result);
+ assert.deepEqual(Object.values(scores).map(x=>[x.n,x.hits]),[[1,1],[1,1],[1,0],[1,0]]);
+ assert.match(V.performance({milestoneScores:scores,generatedAt:observedAt},'nba'),/Milestones against final results/);
+ assert.deepEqual(run(board,{...result,legs:[...result.legs,...result.legs]}),{});
+ assert.deepEqual(run(board,{...result,generatedAt:kickoff}),{});
+ assert.deepEqual(run({...board,picks:[{...pick,teamId:'b'}]},result),{});
+ assert.deepEqual(run({...board,picks:[{...pick,quote:{ticker:'X'}}]},result),{});
+});

@@ -42,6 +42,8 @@ jobs:
           PUBLISH_PROVIDER_DIAGNOSTICS: 'true'
         run: node scripts/ai-provider-diagnostics.mjs
       - run: node scripts/provider-verification.cjs
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
       - run: python scripts/publish-research-ledger.py
       - if: github.event_name == 'push'
         run: git archive --format=zip --output=/tmp/Currentscy-Picks-V4.5.2.zip HEAD

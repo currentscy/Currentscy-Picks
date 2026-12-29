@@ -5,7 +5,9 @@ const I=require('../ai-core/player-intelligence-v647.js'),V=require('../matchup-
 const S=require('../ai-core/sharp-money-v2.js');
 const ts=Date.parse,finite=Number.isFinite,routes={nfl:'football/nfl',nba:'basketball/nba'},source='https://site.api.espn.com/apis/site/v2/sports/';
 function verifiedForecast(b,p,x){
- return !!(x?.version===I.VERSION&&x.sport===b.sport&&x.gameId===b.gameId&&x.kickoff===new Date(ts(b.kickoff)).toISOString()&&ts(x.capturedAt)===ts(b.capturedAt)&&
+ return !!(x?.version===I.VERSION&&x.sample<=40&&
+ (x.playerId==null&&x.teamId==null||x.playerId===String(p.playerId)&&x.teamId===String(p.teamId))&&
+ (x.milestones==null||I.ladderValid(x))&&x.sport===b.sport&&x.gameId===b.gameId&&x.kickoff===new Date(ts(b.kickoff)).toISOString()&&ts(x.capturedAt)===ts(b.capturedAt)&&
  (!x.method?.startsWith('bounded-context-tactical')||x.playerId===String(p.playerId)&&x.teamId===String(p.teamId)&&x.contextVerified===true&&(x.scenarioReplay==null||I.validScenarioReplay(x.scenarioReplay)))&&x.metric===p.metric&&x.line===p.line&&x.direction===p.direction&&x.mode==='threshold'&&x.availabilityVerified===true&&
  ['bounded-context-replay','bounded-context-replay-adaptive-v1','bounded-context-tactical-v1','bounded-context-tactical-adaptive-v1','recency-only'].includes(x.method)&&Number.isInteger(x.sample)&&x.sample>=8&&
  [x.baselineProbability,x.enhancedProbability].every(v=>finite(v)&&v>0&&v<1)&&Math.abs(x.estimatedEdge-(x.enhancedProbability-x.baselineProbability))<1e-9);
@@ -37,13 +39,84 @@ function tacticalCaptures(boards,now){
  }
  return [...first].filter(([k])=>!bad.has(k)).map(([,v])=>v);
 }
-function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[]){
+// Descriptive line-by-line scoring stays separate from tier qualification and
+// learning. Grade only probabilities actually frozen before the game.
+function milestoneScores(){
+ const groups=new Map();
+ function add(x,actual,origin){
+  if(!x.playerId||!x.teamId||!I.ladderValid(x)||!I.validValue(x.metric,actual))return;
+  const game=[x.sport,x.gameId,ts(x.kickoff)].join('|');
+  for(const r of x.milestones){
+   const k=[x.sport,x.metric,x.direction,r.line,x.method,origin].join('|');
+   if(!groups.has(k))groups.set(k,new Map());
+   const rows=groups.get(k),id=game+'|'+x.teamId+'|'+x.playerId,prior=rows.get(id);
+   const side=x.direction==='under'?'no':'yes',p=r.enhanced[side],base=r.baseline[side];
+   const row={game,p,base,y:Number(side==='no'?actual<r.line:actual>=r.line),at:ts(x.capturedAt),actual};
+   if(!prior)rows.set(id,row);
+   else if(prior.actual!==actual)prior.conflict=true;
+   else if(row.at<prior.at)rows.set(id,row);
+   else if(row.at===prior.at&&(prior.p!==p||prior.base!==base))prior.conflict=true;
+  }
+ }
+ function report(){
+  const out={};
+  for(const [k,m] of groups){
+   const rows=[...m.values()].filter(x=>!x.conflict&&x.p>0&&x.p<1&&x.base>0&&x.base<1);
+   if(!rows.length)continue;
+   const enhanced=C.metrics(rows),baseline=C.metrics(rows.map(x=>({...x,p:x.base})));
+   out[k]={n:enhanced.n,hits:enhanced.hits,games:new Set(rows.map(x=>x.game)).size,
+    baselineBrier:baseline.brier,enhancedBrier:enhanced.brier,enhancedLogLoss:enhanced.logLoss};
+  }
+  return out;
+ }
+ return {add,report};
+}
+function scoreSlate({sport,board:b,result:r},now,scores){
+ const period=sport==='nfl'?'week':'day',at=ts(b?.capturedAt),end=ts(r?.generatedAt);
+ if(!['nfl','nba','nhl'].includes(sport)||b?.policy!==sport+(sport==='nfl'?'-weekly':'-daily')+'-player-v1'||
+  !b[period]||r?.[period]!==b[period]||r.capturedAt!==b.capturedAt||!finite(at)||!finite(end)||end>now||
+  !Array.isArray(b.games)||!Array.isArray(b.picks)||!Array.isArray(r.legs)||!A.eligibleForLearning(b)||!A.eligibleForLearning(r))return;
+ for(const p of b.picks){
+  const games=b.games.filter(g=>String(g.id)===String(p.gameId)),g=games[0],x=p.intelligence;
+  if(games.length!==1||!g.awayId||!g.homeId||g.awayId===g.homeId||![g.awayId,g.homeId].includes(String(p.teamId))||
+   ts(p.date)!==ts(g.date)||!A.eligibleForLearning(p)||p.key!==[g.id,p.playerId,p.metric,p.line,p.direction].join(':')||
+   !x||x.sport!==sport||x.availabilityVerified!==true||!S.forecast(p,x,at))continue;
+  const grades=r.legs.filter(q=>q.key===p.key),q=grades[0];
+  if(grades.length!==1||q.marketSettlement!==false||!A.eligibleForLearning(q)||!(ts(q.observedAt)>ts(p.date)&&ts(q.observedAt)<=end)||
+   !I.validValue(p.metric,q.actual)||q.status!==((p.direction==='under'?q.actual<p.line:q.actual>=p.line)?'hit':'miss'))continue;
+  scores.add(x,q.actual,'slate');
+ }
+}
+function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[],slates=[]){
+ const scores=milestoneScores();
+ for(const slate of slates)scoreSlate(slate,now,scores);
  const first=new Map(),bad=new Set(),rs=unique(results),groups={};
+ const captures=new Map(),ambiguous=new Set();
  for(const b of unique(boards).values()){
   const at=ts(b.capturedAt),g={id:b.gameId,date:b.kickoff,competitors:['away','home'].map(homeAway=>({homeAway,team:{id:b[homeAway+'Id']}}))};
   if(!routes[b.sport]||b.intelligenceVersion!==I.VERSION||!A.eligibleForLearning(b)||b.sportsOnly!==true||!b.personnelVerified||!finite(at)||at>now||!V.valid(b,b.sport,g,at))continue;
   const id=[b.sport,b.gameId,ts(b.kickoff)].join('|'),old=first.get(id);
+  // A game may have a legacy first board or add a new athlete later. Freeze
+  // each identity-bound distribution before looking up any final statistics.
+  for(const field of ['legs','playerIntelligenceResearch'])for(const p of b[field]||[]){
+   const x=p.intelligence;
+   if(!x?.playerId||!x.teamId||!x.milestones||x.cohort!=null||tactical(x)||!A.eligibleForLearning(p)||
+    ![b.awayId,b.homeId].includes(p.teamId)||p.key!==[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':')||
+    !verifiedForecast(b,p,x)||!S.forecast({...p,gameId:b.gameId,date:b.kickoff},x,at))continue;
+   const key=[id,p.teamId,p.playerId,p.metric,p.direction,x.method].join('|'),prior=captures.get(key);
+   if(!prior||at<prior.at){captures.set(key,{at,b,p,field});ambiguous.delete(key)}
+   else if(at===prior.at&&(prior.b.id!==b.id||prior.p.key===p.key&&JSON.stringify(prior.p.intelligence)!==JSON.stringify(x)))ambiguous.add(key);
+  }
   if(!old||at<ts(old.capturedAt)){first.set(id,b);bad.delete(id)}else if(at===ts(old.capturedAt)&&JSON.stringify(old)!==JSON.stringify(b))bad.add(id);
+ }
+ for(const [key,{b,p,field}] of captures){
+  if(ambiguous.has(key))continue;
+  const r=rs.get(b.id),grades=(r?.[field]||[]).filter(q=>q.key===p.key),q=grades[0];
+  if(r?.gameId!==b.gameId||r.sport!==b.sport||r.source!==source+routes[b.sport]+'/summary?event='+b.gameId||
+   grades.length!==1||q.marketSettlement!==false||!A.eligibleForLearning(r)||!A.eligibleForLearning(q)||
+   !(ts(q.observedAt)>ts(b.kickoff)&&ts(q.observedAt)<=ts(r.observedAt)&&ts(r.observedAt)<=now)||
+   q.status!==((p.direction==='under'?q.actual<p.line:q.actual>=p.line)?'hit':'miss'))continue;
+  scores.add(p.intelligence,q.actual,'matchup');
  }
  for(const [game,b] of first){
   if(bad.has(game))continue;
@@ -64,6 +137,7 @@ function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[
  for(const {b,p,field,game,key} of tacticalCaptures([...boards,...researchBoards],now)){
   const r=tacticalResults.get(b.id),at=ts(r?.observedAt),kick=ts(b.kickoff),x=p.intelligence,a=(r?.[field]||[]).filter(q=>q.key===p.key),q=a[0],obs=ts(q?.observedAt);
   if(!r||r.sport!==b.sport||r.gameId!==b.gameId||r.source!==source+routes[b.sport]+'/summary?event='+b.gameId||!finite(at)||at<=kick||at>now||a.length!==1||!['hit','miss'].includes(q.status)||q.marketSettlement!==false||!I.validValue(p.metric,q.actual)||!finite(obs)||obs<=kick||obs>at||(q.status==='hit')!==(p.direction==='under'?q.actual<p.line:q.actual>=p.line))continue;
+  if(A.eligibleForLearning(r)&&A.eligibleForLearning(q)&&S.forecast({...p,gameId:b.gameId,date:b.kickoff},x,ts(b.capturedAt)))scores.add(x,q.actual,'matchup');
   (groups[key]||=[]).push({game,kick,p:x.enhancedProbability,base:x.baselineProbability,y:Number(q.status==='hit'),observed:obs,edge:x.estimatedEdge,stress:x.stressProbability,lower:x.historicalInterval?.[0]});
  }
  const paired={};
@@ -81,6 +155,6 @@ function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[
   const enhanced=C.metrics(xs),baseline=C.metrics(xs.map(x=>({...x,p:x.base})));
   cohorts[key]={n:xs.length,games:new Set(xs.map(x=>x.game)).size,baselineBrier:baseline.brier,enhancedBrier:enhanced.brier,baselineLogLoss:baseline.logLoss,enhancedLogLoss:enhanced.logLoss};
  }
- return {version:I.VERSION,paired,generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
+ return {version:I.VERSION,paired,milestoneScores:scores.report(),generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
 }
 module.exports={build,verifiedForecast,tacticalCaptures};

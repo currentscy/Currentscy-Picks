@@ -13,3 +13,14 @@ test('connection UI shows stale and missing information without fabricating veri
  test('V4.5.3.2 historical audit checks original and Pacific date without weakening exact identity',()=>{const old={id:'nfl:g',start:Date.parse('2026-12-05T03:00:00Z'),ids:['a','b'],source:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261204'};assert.deepEqual(M.historicalDates(old),['20261204','20261205']);const good={gameId:'g',start:old.start,ids:['a','b'],completed:true};assert.equal(M.matchHistorical(old,[{...good,ids:['a','c']},good]),good);assert.equal(M.matchHistorical(old,[{...good,completed:false},{...good,start:old.start+1}]),undefined)});
 
  test('V4.5.3.2 failed providers trigger bounded free-source discovery and validated payload checks',()=>{const p=M.freeSourcePlan({'striker':{state:'upstream-unavailable'},'sportsdb':{state:'verified-payload'},'api-football':{state:'verified-payload'},'ufc-independent':{state:'partial-payload'}},now);assert.ok(p.some(x=>x.id==='openfootball-en.1'));assert.ok(p.some(x=>x.id==='fight-canon-release'));assert.ok(!p.some(x=>x.id==='sportsdb-public'));const s=p.find(x=>x.kind==='fixtures');assert.match(s.url,/2026-27/);assert.equal(M.validateFreeSource(s,{matches:[{team1:'A',team2:'B',date:'2026-12-01',score:{ft:[1,0]}}]},now).state,'candidate-payload-verified');assert.equal(M.validateFreeSource(s,{matches:[{team1:'A',team2:'A',date:'2026-12-01',score:{ft:[1,0]}}]},now).state,'unverified-payload');assert.deepEqual(M.freeSourcePlan(Object.fromEntries(['striker','sportsdb','api-football','ufc-independent'].map(k=>[k,{state:'verified-payload'}])),now),[])});
+
+test('V88 directories require two distinct NBA identities and cannot promote player statistics',()=>{
+ const fixture={participants:[{name:'Team A'},{name:'Team B'}]},data=fixture.participants.map(({name},i)=>({id:i+1,full_name:name}));
+ const probe=rows=>M.nbaDirectory('balldontlie',{data:rows},fixture);
+ assert.equal(probe(data).state,'verified-payload');assert.equal(probe(data).productionEligible,false);
+ assert.equal(probe([...data,data[0]]).state,'identity-unconfirmed');
+ assert.equal(probe([data[0],{...data[1],id:1}]).state,'identity-unconfirmed');
+ const teams=data.map(t=>({strTeam:t.full_name,idTeam:t.id,idLeague:'4387',strSport:'Basketball'}));
+ assert.equal(M.nbaDirectory('sportsdb-nba',{teams},fixture).state,'verified-payload');
+ teams[0].idLeague='wrong';assert.equal(M.nbaDirectory('sportsdb-nba',{teams},fixture).state,'identity-unconfirmed');
+});

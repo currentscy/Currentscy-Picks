@@ -88,3 +88,9 @@ test('keyed tactical records preserve sports facts while excluding whole exchang
  assert.equal(input.games[42].source,source);
 });
 
+
+test('legacy synthetic prices are removed only from published copies',()=>{
+ const archived={intelligence:{modeledCents:{enhanced:75},enhancedProbability:.75}};
+ assert.deepEqual(sportsOnly(archived),{intelligence:{enhancedProbability:.75}});
+ assert.equal(archived.intelligence.modeledCents.enhanced,75);
+});

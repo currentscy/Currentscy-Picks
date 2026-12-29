@@ -35,14 +35,14 @@ function archive(sport,g,ranked,now,meta={}){
 // Additional verified, non-card player categories. One row per team and metric,
 // chosen on evidence completeness, not on the most flattering probability.
 function advancedResearch(sport,g,candidates,teams,legs,now,report){
- const metrics=sport==='nfl'?{QB:['passAtt','passTD'],RB:['rushAtt','rushTD','targets','recTD'],FB:['rushAtt','rushTD','targets','recTD'],WR:['targets','recTD'],TE:['targets','recTD']}:{all:['stl','blk','fga','fta','threeAtt']};
+ const metrics=sport==='nfl'?{QB:['passAtt','passTD'],RB:['rushAtt','rushTD','targets','recTD'],FB:['rushAtt','rushTD','targets','recTD'],WR:['targets','recTD'],TE:['targets','recTD']}:{all:['stl','blk','fga','fta','threeAtt','turnovers']};
  const used=new Set(legs.map(p=>p.key)),players=new Map(),best=new Map();
  for(const p of candidates){const id=String(p.teamId)+'|'+String(p.playerId);if(!players.has(id)&&!p.questionable&&!p.questionableThisWeek&&!p.promoted&&!p.matchupInputs?.roleChanged&&p.matchupInputs?.available===true)players.set(id,p)}
  for(const p of players.values())for(const metric of metrics[sport==='nfl'?p.position:'all']||[]){
   const line=I.METRICS[sport][metric][0],x=I.fromTeam(sport,{...p,direction:'over'},metric,line,teams.get(String(p.teamId)),now,report,true);
   if(!x)continue;const key=[String(g.id),p.playerId,metric,line,'over'].join(':'),group=String(p.teamId)+'|'+metric,old=best.get(group);
   if(used.has(key))continue;
-  const row={key,playerId:String(p.playerId),teamId:String(p.teamId),name:p.name,position:p.position,metric,line,direction:'over',label:line+'+ '+({passTD:'passing touchdowns',rushTD:'rushing touchdowns',recTD:'receiving touchdowns',passAtt:'pass attempts',rushAtt:'carries',targets:'targets',stl:'steals',blk:'blocks',fga:'field goal attempts',fta:'free throw attempts',threeAtt:'three-point attempts'}[metric]||metric),intelligence:x};
+  const row={key,playerId:String(p.playerId),teamId:String(p.teamId),name:p.name,position:p.position,metric,line,direction:'over',label:line+'+ '+({passTD:'passing touchdowns',rushTD:'rushing touchdowns',recTD:'receiving touchdowns',passAtt:'pass attempts',rushAtt:'carries',targets:'targets',turnovers:'turnovers',stl:'steals',blk:'blocks',fga:'field goal attempts',fta:'free throw attempts',threeAtt:'three-point attempts'}[metric]||metric),intelligence:x};
   if(!old||x.sample>old.intelligence.sample||x.sample===old.intelligence.sample&&row.playerId.localeCompare(old.playerId)<0)best.set(group,row);
  }
  return [...best.values()].sort((a,b)=>a.teamId.localeCompare(b.teamId)||a.metric.localeCompare(b.metric)).slice(0,24);
@@ -327,6 +327,18 @@ function learning(boards,results){
  for(const b of boards.sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt))){if(!finite(ts(b.capturedAt))||ts(b.capturedAt)>=ts(b.kickoff))continue;const r=by.get(b.id);if(!r||ts(r.observedAt)<ts(b.kickoff))continue;for(const p of b.legs){const x=r.legs.find(x=>x.key===p.key),key=b.sport+'|'+b.modelVersion+'|'+b.gameId+'|'+p.key;if(!x||!['hit','miss'].includes(x.status)||seen.has(key))continue;seen.add(key);const k=b.sport+'|'+b.modelVersion;(groups[k]||=[]).push({game:b.gameId,kickoff:b.kickoff,score:p.confidence,history:p.hit/p.sample,hit:Number(x.status==='hit')})}}
  return Object.fromEntries(Object.entries(groups).map(([k,v])=>{const games=[...new Set(v.sort((a,b)=>ts(a.kickoff)-ts(b.kickoff)).map(x=>x.game))],cut=Math.max(0,games.length-Math.max(30,Math.ceil(games.length*.3))),trainSet=new Set(games.slice(0,cut)),train=v.filter(x=>trainSet.has(x.game)),hold=v.filter(x=>!trainSet.has(x.game)),bins=[.68,.76,.85].map((lo,i)=>{const hi=[.76,.85,1.01][i],a=train.filter(x=>x.score>=lo&&x.score<hi),z=hold.filter(x=>x.score>=lo&&x.score<hi);return {lo,hi,trainN:a.length,trainHit:a.length?a.reduce((s,x)=>s+x.hit,0)/a.length:null,holdoutN:z.length,holdoutHit:z.length?z.reduce((s,x)=>s+x.hit,0)/z.length:null}});return [k,{games:games.length,legs:v.length,hits:v.reduce((s,x)=>s+x.hit,0),trainGames:cut,holdoutGames:games.length-cut,bins,active:false,scope:'First archived selection per game and line; empirical score bands, not probabilities; no automatic promotion'}]}));
 }
+function settledPlayerSlates(){
+ const rows=[];
+ for(const sport of ['nfl','nba','nhl']){
+  const dir=path.join(ROOT,sport==='nfl'?'weekly-player-picks':'daily-player-picks',sport);
+  if(!fs.existsSync(path.join(dir,'results')))continue;
+  for(const name of fs.readdirSync(path.join(dir,'results')).filter(n=>n.endsWith('.json')).sort().slice(-90)){
+   const board=read(path.join(dir,'predictions',name),null),result=read(path.join(dir,'results',name),null);
+   if(board&&result)rows.push({sport,board,result});
+  }
+ }
+ return rows;
+}
 function scan(kind){const out=[];for(const sport of Object.keys(routes)){const dir=path.join(DIR,kind,sport);if(fs.existsSync(dir))for(const n of fs.readdirSync(dir).filter(x=>x.endsWith('.json')))out.push(...read(path.join(dir,n),[]))}return out}
 // Compare the same prospectively archived player/metric against the same final
 // box score. Select the board before checking outcomes; do not pool yards and catches.
@@ -446,7 +458,7 @@ async function main(){
  // Grade every saved board, but learn only from independently selected player legs.
  const independent=require('../market-access.js').learningRows(boards);
  write(probabilityPath,PC.build(independent,results,probabilityManifest,Date.now()));
- const evaluatedAt=Date.now(),researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults);
+ const evaluatedAt=Date.now(),researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults,settledPlayerSlates());
  write(intelligencePath,validation);
  write(adaptivePath,AV.build(boards,results,scan('league-predictions'),scan('league-results'),evaluatedAt,validation,researchBoards,researchResults));
  const audit=require('./parlay-audit-v448.cjs').statisticalReport(boards,results,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
@@ -458,5 +470,5 @@ async function main(){
  write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(scan('research-predictions'),scan('research-results'),Date.now())});
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={advancedResearch,redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+module.exports={settledPlayerSlates,advancedResearch,redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
 

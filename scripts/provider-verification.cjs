@@ -71,7 +71,20 @@ function validateFreeSource(spec,data,now){
  if(spec.kind==='release')return {state:arr(data?.assets).some(x=>x.name==='canon.db')?'archive-release-verified':'unverified-payload',publishedAt:data?.published_at||null};
  return {state:'unverified-payload'}
 }
-async function run({now=Date.now(),fetcher=fetch,load=read}={}){
+// Recovered V88 NBA directories. Compare both participants against the
+// scheduled fixture without joining unrelated provider IDs or using odds.
+function nbaDirectory(provider,data,fixture){
+ const bdl=provider==='balldontlie',rows=arr(bdl?data?.data:data?.teams);
+ const norm=x=>typeof x==='string'?x.trim().toLowerCase().replace(/\s+/g,' '):'';
+ const teams=rows.filter(x=>x&&(bdl||String(x.idLeague)==='4387'&&x.strSport==='Basketball'))
+  .map(x=>({id:id(bdl?x.id:x.idTeam),name:norm(bdl?x.full_name:x.strTeam)})).filter(t=>validId(t.id)&&t.name);
+ const names=arr(fixture?.participants).map(t=>norm(t.name));
+ const matches=names.map(name=>teams.filter(t=>t.name===name));
+ const ok=names.length===2&&new Set(names).size===2&&matches.every(m=>m.length===1&&teams.filter(t=>t.id===m[0].id).length===1);
+ return {state:ok?'verified-payload':teams.length?'identity-unconfirmed':'unverified-payload',
+  records:teams.length,coverage:'NBA team names only',productionEligible:false};
+}
+async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BALLDONTLIE_API_KEY?.trim()}={}){
  const currentDate=day(now),dates=[day(now-DAY),currentDate,day(now+DAY)],scopes={},providers={};let requests=0;
  const get=async(url,options)=>{requests++;return request(url,fetcher,options)};
  const timed=(r,v,ttl)=>probeResult(r,v,Date.now(),ttl);
@@ -97,6 +110,14 @@ async function run({now=Date.now(),fetcher=fetch,load=read}={}){
  check('striker',workerUrl('/striker-health'),j=>inspectHealth(j,'striker')),
  check('ufc-independent',workerUrl('/ufc-status'),j=>inspectHealth(j,'ufc')),
  ]);
+ const nba=scopes.nba?.fixture;
+ if(nba){
+  await check('sportsdb-nba','https://www.thesportsdb.com/api/v1/json/123/lookup_all_teams.php?id=4387',j=>nbaDirectory('sportsdb-nba',j,nba),DAY);
+  if(nbaKey){
+   const response=await get('https://api.balldontlie.io/v1/teams',{headers:{Authorization:nbaKey}});
+   providers.balldontlie=timed(response,nbaDirectory('balldontlie',response.data,nba),DAY);
+  }else providers.balldontlie={state:'not-configured',productionEligible:false};
+ }
  const nfl=scopes.nfl?.fixture;if(nfl){const team=nfl.participants.find(x=>x.side==='away');if(team)await check('nfl-personnel',WORKER+'/nfl-week-personnel?event='+encodeURIComponent(nfl.eventId)+'&team='+encodeURIComponent(team.id),j=>j?.ok===true&&id(j.gameId)===nfl.eventId&&id(j.teamId)===team.id?{state:j.depthVerified&&j.injuryReportAvailable?'verified-payload':'partial-payload',depthRecords:arr(j.depth).length,injuryRecords:arr(j.players).length,sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval',completeLineupVerified:false}:{state:'identity-unconfirmed'},30*60000)}
  const diag=load('provider-verification/ai-direct.json',{});for(const name of ['groq','gemini']){const x=diag[name],fresh=freshness(diag.runAt,now,24*3600000),attempts=name==='gemini'?arr(x?.generationAttempts):x?.testedModel?[{model:x.testedModel,status:x.generationStatus,answerPresent:x.generatedAnswerPresent}]:[],passed=attempts.find(y=>y.status===200&&y.answerPresent===true),configured=diag.existingCredentialsPresent?.[name];providers['direct-'+name]={state:fresh!=='fresh'?'unverified-or-stale':configured!==true?'not-configured-in-actions':passed?'inference-verified':attempts.some(y=>y.status===429)?'rate-limited':x?.modelListStatus===401||x?.modelListStatus===403?'authorization-blocked':'inference-unverified',observedAt:diag.runAt||null,model:passed?.model||null,modelListStatus:x?.modelListStatus??null,sourceFreshness:fresh,workerBindingVerified:false}}
  const ai=load('ai/game-reviews.json',{});providers['archived-ai-reviews']={state:ai.successfulAIReviews>0?'archive-available':'archive-unavailable',records:ai.successfulAIReviews??null,providers:arr(ai.providersUsed).filter(x=>['Gemini','Groq','Workers AI'].includes(x)),reportGeneratedAt:ai.generatedAt||null,sourceFreshness:freshness(ai.generatedAt,now,48*3600000),independentLiveProbe:false};
@@ -106,4 +127,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read}={}){
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
+module.exports={VERSION,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
