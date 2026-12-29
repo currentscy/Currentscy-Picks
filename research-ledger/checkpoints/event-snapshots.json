@@ -287043,5 +287043,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "0bf09dbf60fb2df9b2ad2d75e17c7a0fcdd4c4858912fddfb78a8094b5c71de3",
+    "capturedAt": "2026-12-29T07:44:54.478239+00:00",
+    "observation": {
+      "eventKey": "nhl:401893018",
+      "sport": "nhl",
+      "scheduledStart": "2026-12-29T02:30Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "22",
+          "name": "Vancouver Canucks",
+          "homeAway": "home",
+          "score": "2",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "8",
+          "name": "Los Angeles Kings",
+          "homeAway": "away",
+          "score": "3",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261228&limit=300",
+      "observedAt": "2026-12-29T07:44:43.583847+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "0954703705c37745e6ce608935e38f0861eebcb6e3a0f92d6da9e81224671fbb",
+    "capturedAt": "2026-12-29T07:44:54.478239+00:00",
+    "observation": {
+      "eventKey": "nba:401910210",
+      "sport": "nba",
+      "scheduledStart": "2026-12-29T03:30Z",
+      "status": "STATUS_FINAL",
+      "completed": true,
+      "teams": [
+        {
+          "sourceTeamId": "7",
+          "name": "Denver Nuggets",
+          "homeAway": "home",
+          "score": "101",
+          "winner": false
+        },
+        {
+          "sourceTeamId": "16",
+          "name": "Minnesota Timberwolves",
+          "homeAway": "away",
+          "score": "113",
+          "winner": true
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=300",
+      "observedAt": "2026-12-29T07:44:43.583847+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
