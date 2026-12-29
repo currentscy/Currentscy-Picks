@@ -26,3 +26,42 @@ test('Phase 3 rejects contradictory fixture, box group, metric aliases and marke
  const tg={...g,scope:'tennis:atp',gameId:'tennis/atp:1'},tp={...p,scope:'tennis',sourcePath:'tennis/atp',gameId:tg.gameId,tacticalInputs:{ids:['a','h'],source:'Archived ESPN tennis model inputs',factors:[{label:'Kalshi price',weight:40,value:1},{label:'Serve and return',weight:20,value:.2},{label:'Serve and return',weight:20,value:-.2}]}};
  assert.deepEqual(T.native(tg,tp,now),[]);
 });
+
+test('Phase 3 add-on: exact score checkpoints across team sports, including absence and conflicting sources',()=>{
+ const make=(a,h)=>({status:{type:{completed:true,name:'STATUS_FINAL'}},competitors:[{homeAway:'away',team:{id:'a'},score:String(a.reduce((n,v)=>n+v,0)),linescores:a.map(value=>({value}))},{homeAway:'home',team:{id:'h'},score:String(h.reduce((n,v)=>n+v,0)),linescores:h.map(value=>({value}))}]});
+ for(const [sp,a,h] of [['nfl',[7,7,0,3],[0,3,7,0]],['ncaa',[7,7,0,3],[0,3,7,0]],['nba',[30,30,20,20],[20,20,30,25]],['ncaab',[45,40],[30,40]],['nhl',[2,1,0],[0,0,2]],['mlb',[0,1,1,2,1,0,0,0,0],[0,0,0,0,0,1,1,0,0]],['soccer:epl',[1,0],[0,0]]]){
+  const c=make(a,h),f=T.scoreFlow(sp,c);assert.ok(f,sp);assert.equal(T.flowFor(sp,f,'a').state,'leading',sp);assert.equal(T.flowFor(sp,f,'h').state,'trailing',sp);
+  assert.equal(T.scoreFlow(sp,{...c,competitors:c.competitors.map((x,i)=>i?x:{...x,score:'999'})}),null);
+ }
+ const c=make([30,30,20,20],[20,20,30,25]),flow=T.scoreFlow('nba',c),rows=Array.from({length:10},(_,i)=>({scope:'nba',id:'flow'+i,kickoff:new Date(now-(i+1)*DAY).toISOString(),observedAt:new Date(now).toISOString(),ids:['a','h'],source:T.BASE+'basketball/nba/summary?event=flow'+i,flow}));
+ const profiles=T.flowProfile(g,rows,now);assert.equal(profiles.sides.away.windows[10].leadProtection.wins,10);assert.equal(profiles.sides.home.windows[3].deficitRecovery.wins,0);assert.equal(profiles.coachIdentityVerified,false);
+ const conflict={...rows[0],flow:{...flow,checkpointMargin:0}};assert.equal(T.flowProfile(g,[...rows,conflict],now).sides.away.windows[10],undefined);
+ assert.equal(T.scoreFlow('nhl',{...make([1,1,0,0,1],[0,1,1,0,0]),status:{type:{completed:true,detail:'Final/SO'}}}),null);
+});
+
+test('Phase 3 add-on: matched opportunity scenarios and secondary player evidence change the active replay, not market data',()=>{
+ const H=require('../matchup-history.js'),I=require('../ai-core/player-intelligence-v647.js'),P=require('../matchup-parlays.js');
+ const f={id:'g',date:kick},side={id:'a',opponentId:'h'},player={id:'p',name:'Secondary',position:'F'};
+ const makeRows=(id,other)=>Array.from({length:10},(_,i)=>{
+  const state=[14,0,-14,14,0,-14,14,0,-14,14][i],margin=id==='a'?state:-state,low=i%2===0,shots=low?20:34,secondary=low?17:11;
+  const roster=[{id:'primary',name:'Primary',position:'G',stats:{minutes:30,fga:shots,threeAtt:5,pts:30,reb:2,ast:5}},{...player,stats:{minutes:30,fga:secondary,threeAtt:4,pts:secondary+8,reb:5,ast:4}},...Array.from({length:6},(_,j)=>({id:'other'+j,name:'Other'+j,position:j===0?'G':'F',stats:{minutes:30,fga:8,threeAtt:2,pts:12,reb:4,ast:3}}))];
+  return {scope:'nba',gameId:id+i,teamId:id,opponentId:other+i,date:new Date(now-(i+1)*DAY).toISOString(),source:T.BASE+'basketball/nba/summary?event='+id+i,observedAt:new Date(now-1000).toISOString(),players:roster,flow:{policy:'verified-score-flow-v1',checkpoint:2,awayId:id,homeId:other+i,firstMargin:margin,checkpointMargin:margin,finalMargin:margin},defenseShares:{fga:{total:90,groups:{G:.12,F:.88}}}};
+ });
+ const history=new Map([['a',makeRows('a','x')],['h',makeRows('h','y')]]),binding={sport:'nba',gameId:'g',date:kick,teamId:'a',opponentId:'h',playerId:'p',metric:'pts',roleEvidence:{stable:true}},e=H.scenarioProfile('nba',f,side,player,'pts',history,now,{verified:true}),q=H.scenarioAdjustments(e,binding,now);
+ assert.ok(q?.mix);assert.equal(q.mix.reduce((n,s)=>n+s.ownCount,0),10);assert.ok(q.secondary>0);assert.ok(Math.abs(q.mix.reduce((n,s)=>n+s.probability,0)-1)<1e-8);
+ assert.equal(H.scenarioProfile('nba',f,side,player,'pts',history,now,{verified:false}),null);
+ assert.equal(H.scenarioProfile('nba',f,side,player,'pts',history,now,{verified:true,reports:[{id:'primary',status:'Out'}]}).secondary,null);
+ assert.equal(H.scenarioAdjustments(e,{...binding,playerId:'p2'},now),null);
+ assert.equal(H.scenarioAdjustments(e,{...binding,roleEvidence:{stable:false}},now),null);
+ assert.equal(H.scenarioAdjustments({...e,observedAt:kick},binding,now),null);
+ assert.equal(H.scenarioAdjustments({...e,scenarios:{...e.scenarios,opponentEvents:e.scenarios.opponentEvents.map((x,i)=>i?'z'+i:e.scenarios.states.find(s=>s.events.length).events[0])},secondary:null},binding,now),null);
+ const values=history.get('a').map(r=>r.players[1].stats.pts),datedValues=history.get('a').map((r,i)=>({gameId:r.gameId,date:r.date,value:values[i]}));
+ const p={...binding,position:'F',threshold:19,direction:'over',tacticalScenario:e,matchupInputs:{values,datedValues,workloads:Array(10).fill(30),opponentGames:10,opponentAllowed:100,opponentBaseline:100,available:true,margin:0}};
+ const c=P.evaluate(p,'nba',false,now);assert.ok(c?.tacticalScenario?.mix);assert.ok(c.projectedMean>P.evaluate({...p,tacticalScenario:null},'nba',false,now).projectedMean);
+ const x=I.fromCandidate('nba',{...p,context:c},now),old=I.fromCandidate('nba',{...p,context:{...c,tacticalScenario:null}},now);
+ assert.equal(x.method,'bounded-context-tactical-v1');assert.ok(I.ladderValid(x));assert.notEqual(x.method,old.method);
+ assert.deepEqual(I.fromCandidate('nba',{...p,quote:{price:.99},context:c},now),x);
+ assert.equal(I.fromCandidate('nba',{...p,context:{...c,tacticalScenario:{...c.tacticalScenario,evidence:{...e,playerId:'wrong'}}}},now).method,'bounded-context-replay');
+ const a={...p,context:{tacticalScenario:{evidence:e,mix:q.mix.map((s,i)=>({...s,hitRate:i===0?1:0}))}}},b={...a,playerId:'p2',context:{tacticalScenario:{evidence:{...e,playerId:'p2'},mix:q.mix.map((s,i)=>({...s,hitRate:i===2?1:0}))}}};assert.match(P.conflict(a,b),/Contradictory/);
+ assert.equal(P.conflict(a,{...b,gameId:'other',matchupInputs:{...b.matchupInputs,datedValues:[]}}),null);
+});

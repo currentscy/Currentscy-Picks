@@ -16,7 +16,7 @@ async function history(sport,g,t){const base=BASE[sport],kick=Date.parse(g.date)
   const sum=await get(base+'summary?event='+encodeURIComponent(e.id));if(sport!=='nfl')return H.historyRecord(sport,e,sum,String(t.id),parse,Date.now(),kick);
   const side=H.sides(e);if(!side||!sum)return null;const teams=[side.away,side.home],mapped=new Map();
   await Promise.all(teams.map(async team=>{const id=String(team.id),players=parse(sum,id);if(players.some(p=>!p.pos)){const lookup=await rosterPositions(base,id);for(const p of players)if(!p.pos&&lookup.get(String(p.id)))p.pos=lookup.get(String(p.id))}mapped.set(id,players)}));
-  return H.historyRecord(sport,e,sum,String(t.id),(_,id)=>mapped.get(String(id))||[],now,kick);
+  return H.historyRecord(sport,e,sum,String(t.id),(_,id)=>mapped.get(String(id))||[],Date.now(),kick);
  }));games.push(...rows.filter(Boolean))}
  return {id:String(t.id),name:t.displayName,games}
 }

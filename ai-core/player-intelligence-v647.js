@@ -125,34 +125,41 @@ function classify(x,report,now){
  return {stars:0,status:'below elite qualification'};
 }
 // A prospective, held-out policy may only reduce contextual influence.
-function adaptiveWeight(report,sport,metric,now){
- const g=report?.adaptive?.[sport+'|'+metric],at=ts(report?.generatedAt),through=ts(g?.through);
+function adaptiveWeight(report,sport,metric,now,tactical=false,direction='over'){
+ const g=report?.adaptive?.[sport+'|'+metric+(tactical?'|tactical|'+direction:'')],at=ts(report?.generatedAt),through=ts(g?.through);
  if(report?.version!=='v647-performance-v1'||!finite(at)||at>now||now-at>72*3600000||!finite(through)||through>at||![.8,.9].includes(g?.weight))return null;
  const trials=[g.train,g.validation,g.test];
  if(!Array.isArray(g.incumbent)||g.incumbent.length!==3||!trials.every((t,i)=>{const b=g.incumbent[i];return t?.n>=60&&t.hits>=5&&t.n-t.hits>=5&&b?.n===t.n&&[t.brier,t.logLoss,t.ece,b.brier,b.logLoss,b.ece].every(x=>finite(x)&&x>=0)&&b.brier-t.brier>=.002&&t.logLoss<=b.logLoss&&t.ece<=Math.min(.08,b.ece+.005)}))return null;
  return {weight:g.weight,through:g.through};
 }
-function analyze({sport,metric,line,direction='over',mode='threshold',gameId,playerId=null,teamId=null,kickoff,now=Date.now(),rows,availabilityVerified=false,roleStable=true,contextMultiplier=null,validation=null,adaptive=null}={}){
+function validScenarioReplay(mix){
+ return Array.isArray(mix)&&mix.length===3&&mix.every((s,i)=>s.state===['trailing','competitive','leading'][i]&&finite(s.probability)&&s.probability>=0&&s.probability<=1&&finite(s.multiplier)&&s.multiplier>=.75&&s.multiplier<=1.30&&Number.isInteger(s.ownCount)&&s.ownCount>=0&&Number.isInteger(s.opponentCount)&&s.opponentCount>=0)&&Math.abs(mix.reduce((n,s)=>n+s.probability,0)-1)<1e-8&&Math.abs(mix.reduce((n,s)=>n+s.probability*s.multiplier,0)-1)<1e-8
+}
+function analyze({sport,metric,line,direction='over',mode='threshold',gameId,playerId=null,teamId=null,kickoff,now=Date.now(),rows,availabilityVerified=false,roleStable=true,contextMultiplier=null,scenarioMix=null,tacticalContext=false,validation=null,adaptive=null}={}){
  sport=scope(sport);
  if(!METRICS[sport]?.[metric]||!gameId||!Number.isSafeInteger(line)||line<1||!['over','under'].includes(direction)||!['threshold','strict'].includes(mode))return null;
  const history=cleanRows(rows,metric,gameId,kickoff,now),n=history.length;if(n<8)return null;
  const values=history.map(r=>r.value),weights=values.map((_,i)=>1),recentWeights=values.map((_,i)=>i<5?2:1),effectiveN=recentWeights.reduce((a,b)=>a+b,0)**2/recentWeights.reduce((a,b)=>a+b*b,0);
  const contextVerified=availabilityVerified===true&&roleStable===true&&finite(contextMultiplier)&&contextMultiplier>=.75&&contextMultiplier<=1.25&&!rare.has(metric);
- const mult=contextVerified?contextMultiplier:1,base=distribute(values,weights),recent=distribute(values,recentWeights),policy=contextVerified&&mode==='threshold'?adaptiveWeight(adaptive,sport,metric,now):null,method=contextVerified?(policy?'bounded-context-replay-adaptive-v1':'bounded-context-replay'):'recency-only';
+ const verifiedMix=contextVerified&&tacticalContext===true&&validScenarioReplay(scenarioMix)?scenarioMix:null;
+ const tactical=contextVerified&&tacticalContext===true&&(scenarioMix==null||verifiedMix!==null),mult=contextVerified?contextMultiplier:1,base=distribute(values,weights),recent=distribute(values,recentWeights),policy=contextVerified&&mode==='threshold'?adaptiveWeight(adaptive,sport,metric,now,tactical,direction):null,method=contextVerified?(tactical?(policy?'bounded-context-tactical-adaptive-v1':'bounded-context-tactical-v1'):(policy?'bounded-context-replay-adaptive-v1':'bounded-context-replay')):'recency-only';
  // Recent evidence is a modest blend; a verified existing projection contributes
  // bounded scenario mass, without treating a transformed log as a fresh game.
  const build=(target,ratio=mult)=>{
   const b=smooth(outcomes(base,target,mode),n,mode),r=smooth(outcomes(recent,target,mode),effectiveN,mode);
   let enhanced=mix(b,r,.35);
-  if(contextVerified){const scenarios=[.95,1,1.05].map(f=>smooth(outcomes(distribute(values,recentWeights,ratio*f),target,mode),effectiveN,mode));
-   enhanced=mix(enhanced,mix(mix(scenarios[0],scenarios[2],.5),scenarios[1],.5),.55)}
+  if(contextVerified){
+   let replay;if(verifiedMix){const weighted={yes:0,no:0,push:0};for(const s of verifiedMix){const x=outcomes(distribute(values,recentWeights,ratio*s.multiplier),target,mode);for(const k of ['yes','no','push'])weighted[k]+=s.probability*x[k]}replay=smooth(weighted,effectiveN,mode)}
+   else{const scenarios=[.95,1,1.05].map(f=>smooth(outcomes(distribute(values,recentWeights,ratio*f),target,mode),effectiveN,mode));replay=mix(mix(scenarios[0],scenarios[2],.5),scenarios[1],.5)}
+   enhanced=mix(enhanced,replay,.55)
+  }
   return {baseline:b,enhanced:policy?mix(b,enhanced,policy.weight):enhanced};
  };
  const pair=build(line),baselineProbability=selected(pair.baseline,direction),enhancedProbability=selected(pair.enhanced,direction);
  const stressRatio=mult*(direction==='under'?1.10:.90),stressProbability=contextVerified?Math.min(enhancedProbability,selected(build(line,stressRatio).enhanced,direction)):Math.min(enhancedProbability,baselineProbability);
  const raw=selected(outcomes(base,line,mode),direction),sorted=values.slice().sort((a,b)=>a-b),q=f=>sorted[Math.round((n-1)*f)],avg=mean(values);
  const out={version:VERSION,sport,metric,line,direction,mode,method,gameId:String(gameId),kickoff:new Date(ts(kickoff)).toISOString(),capturedAt:new Date(now).toISOString(),
-  sample:n,...(playerId!=null&&teamId!=null?{playerId:String(playerId),teamId:String(teamId)}:{}),...(policy?{adaptivePolicy:policy}:{}),availabilityVerified:availabilityVerified===true,roleStable:roleStable===true,contextVerified,contextMultiplier:contextVerified?mult:null,
+  sample:n,...(playerId!=null&&teamId!=null?{playerId:String(playerId),teamId:String(teamId)}:{}),...(policy?{adaptivePolicy:policy}:{}),...(verifiedMix?{scenarioReplay:verifiedMix.map(({state,probability,multiplier,ownCount,opponentCount})=>({state,probability,multiplier,ownCount,opponentCount}))}:{}),availabilityVerified:availabilityVerified===true,roleStable:roleStable===true,contextVerified,contextMultiplier:contextVerified?mult:null,
   baselineProbability,enhancedProbability,estimatedEdge:enhancedProbability-baselineProbability,baseline:pair.baseline,enhanced:pair.enhanced,
   stressProbability,historicalInterval:interval(raw,n),distribution:{mean:avg,variance:mean(values.map(v=>(v-avg)**2)),min:sorted[0],q1:q(.25),median:q(.5),q3:q(.75),max:sorted.at(-1)},
   milestones:[...new Set([...METRICS[sport][metric],line])].sort((a,b)=>a-b).map(line=>{const y=build(line);return {line,baseline:y.baseline,enhanced:y.enhanced}}),validationStatus:'unvalidated estimate'};
@@ -184,9 +191,10 @@ function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=fal
  // A higher line has its own outcome cohort. Never inherit a lower
  // target's validation, adaptive weights or stars.
  if(higher&&(!matched||clean.length!==p.sample))return null;
+ const H=root.CurrentscyMatchupHistory||(typeof require==='function'?require('../matchup-history.js'):null),t=p.context?.tacticalScenario,scenario=t&&matched?H?.scenarioAdjustments(t.evidence,{...p,sport},now):null;
  const x=analyze({sport,metric:p.metric,line:p.line??p.threshold,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,
   availabilityVerified:verified&&p.matchupInputs?.available===true&&!p.questionable&&!p.questionableThisWeek,
-  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted&&(!p.roleEvidence||p.roleEvidence.stable===true),contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,validation:higher?null:report,adaptive:higher?null:adaptive});
+  roleStable:!p.matchupInputs?.roleChanged&&!p.promoted&&(!p.roleEvidence||p.roleEvidence.stable===true),contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,scenarioMix:scenario?.mix,tacticalContext:!!scenario,validation:higher?null:report,adaptive:higher?null:adaptive});
  if(higher&&x){
   x.cohort='higher-threshold';x.playerId=String(p.playerId);x.teamId=String(p.teamId);
   if(validationFor(x,report,now))x.validationStatus='prospectively evaluated model';
@@ -201,7 +209,7 @@ function fromTeam(sport,p,metric,line,team,now,report,verified=false){
  const rows=(team?.games||[]).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats)}]:[]});
  return analyze({sport,metric,line,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,availabilityVerified:verified,roleStable:!p.promoted&&!p.matchupInputs?.roleChanged&&(!p.roleEvidence||p.roleEvidence.stable===true),validation:report});
 }
-const api={VERSION,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,interval,groupKey,classify,validationFor,validValue};
+const api={VERSION,validScenarioReplay,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,interval,groupKey,classify,validationFor,validValue};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyPlayerIntelligence=api;
 })(typeof window!=='undefined'?window:globalThis);

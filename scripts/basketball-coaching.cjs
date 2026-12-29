@@ -66,11 +66,12 @@ function build(g,history,now=Date.now()){
  }
  const sides={};
  for(const side of ['away','home']){
-  const id=pair[side].id,rows=[...unique.values()].filter(x=>!bad.has(x.id)&&x.ids.includes(id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,5);
-  const out={};
+  const id=pair[side].id,rows=[...unique.values()].filter(x=>!bad.has(x.id)&&x.ids.includes(id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,10);
+  const out={},windows={};
   const metrics=[['rotation','participants',5,20],['rotation','topFiveMinuteShare',0,1],['rotation','outsideReportedStarterMinutes',0,390],['bench','entries',5,150],['bench','firstEntryMinute',0,80],['bench','lateRegulationEntries',0,150],['bench','overtimeEntries',0,150],['bench','recordedTeamTimeouts',0,30]];
-  for(const [kind,key,min,max] of metrics){const qualified=rows.filter(r=>bounded(r.teams?.[id]?.[kind]?.[key],min,max));if(qualified.length>=3)out[key]={value:qualified.reduce((n,r)=>n+r.teams[id][kind][key],0)/qualified.length,games:qualified.length,eventIds:qualified.map(r=>r.id)}}
-  if(Object.keys(out).length)sides[side]={teamId:id,metrics:out};
+  for(const [kind,key,min,max] of metrics){const qualified=rows.slice(0,5).filter(r=>bounded(r.teams?.[id]?.[kind]?.[key],min,max));if(qualified.length>=3)out[key]={value:qualified.reduce((n,r)=>n+r.teams[id][kind][key],0)/qualified.length,games:qualified.length,eventIds:qualified.map(r=>r.id)}}
+  for(const n of [3,5,10]){const m={};if(rows.length<n)continue;for(const [kind,key,min,max] of metrics){const q=rows.slice(0,n).filter(r=>bounded(r.teams?.[id]?.[kind]?.[key],min,max));if(q.length===n)m[key]={value:q.reduce((a,r)=>a+r.teams[id][kind][key],0)/n,games:n,eventIds:q.map(r=>r.id)}}if(Object.keys(m).length)windows[n]=m}
+  if(Object.keys(out).length)sides[side]={teamId:id,metrics:out,windows};
  }
  return Object.keys(sides).length?{version:VERSION,scope:g.scope,gameId:String(g.gameId),kickoff:g.kickoff,observedAt:new Date(now).toISOString(),sides,coachIdentityVerified:false,productionChanged:false}:null
 }

@@ -2,7 +2,8 @@
 (function(root){'use strict';
 const finite=Number.isFinite,ts=Date.parse,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mean=x=>x.reduce((a,b)=>a+b,0)/x.length;
 const basketball=s=>s==='nba'||s==='ncaab';
-const basketballSource=(sport,id)=>'https://site.api.espn.com/apis/site/v2/sports/basketball/'+(sport==='nba'?'nba':'mens-college-basketball')+'/summary?event='+encodeURIComponent(id);
+const sourceFor=(sport,id)=>'https://site.api.espn.com/apis/site/v2/sports/'+(sport==='nfl'?'football/nfl':sport==='nhl'?'hockey/nhl':'basketball/'+(sport==='nba'?'nba':'mens-college-basketball'))+'/summary?event='+encodeURIComponent(id);
+const tacticalAPI=()=>root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./ai-core/tactical-intelligence.js'):null);
 const exceptional=s=>/cancel|abandon|postpon|suspend|forfeit|walkover|retir|disqual|no.contest/i.test([s?.name,s?.detail,s?.description].join(' '));
 function sides(g){const cs=g?.competitors||g?.competitions?.[0]?.competitors||[],a=cs.filter(c=>c.homeAway==='away'),h=cs.filter(c=>c.homeAway==='home');return cs.length===2&&a.length===1&&h.length===1&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
 function position(p){const k=String(p||'').toUpperCase().replace(/[^A-Z]/g,'');return ['PG','SG','G','POINTGUARD','SHOOTINGGUARD','GUARD'].includes(k)?'G':['SF','PF','F','SMALLFORWARD','POWERFORWARD','FORWARD'].includes(k)?'F':['C','CENTER'].includes(k)?'C':null}
@@ -41,22 +42,89 @@ function historyRecord(sport,event,summary,teamId,parse,now,kick){
  const players=parse(summary,String(teamId)),opp=parse(summary,String(other.id));if(!players?.length||!opp?.length)return null;
  const identity=xs=>xs.every(p=>p.id)&&new Set(xs.map(p=>String(p.id))).size===xs.length;
  if(!identity(players)||!identity(opp)||players.some(p=>opp.some(q=>String(q.id)===String(p.id))))return null;
- const record={date:event.date,gameId:String(event.id),opponentId:String(other.id),players,allowed:allowed(opp,sport)};
+ const sched=event.competitions?.[0],sameScore=sched?.competitors?.length===2&&c.competitors.every(x=>{const y=sched.competitors.find(q=>q.homeAway===x.homeAway&&String(q.team?.id)===String(x.team?.id));return y&&/^\d+$/.test(String(x.score??''))&&String(x.score)===String(y.score)}),flow=tacticalAPI()?.scoreFlow(sport,c)||(sameScore?tacticalAPI()?.scoreFlow(sport,sched):null),record={date:event.date,gameId:String(event.id),opponentId:String(other.id),players,allowed:allowed(opp,sport),teamId:String(teamId),scope:sport,source:sourceFor(sport,event.id),observedAt:new Date(now).toISOString(),...(flow?{flow}:{}),defenseShares:opportunityShares(opp,sport)};
+ 
  if(basketball(sport)){
   const score=id=>{const x=c.competitors.find(q=>String(q.team?.id)===String(id))?.score;return typeof x!=='boolean'&&/^\d+$/.test(String(x??''))?Number(x):null},a=score(teamId),b=score(other.id);
-  Object.assign(record,{teamId:String(teamId),scope:sport,source:basketballSource(sport,event.id),observedAt:new Date(now).toISOString(),defenseRates:defenseRates(opp,sport),completeRotation:completeRotation(players,sport),...(finite(a)&&finite(b)&&a!==b?{scoreFor:a,scoreAgainst:b}:{})});
+  Object.assign(record,{teamId:String(teamId),scope:sport,source:sourceFor(sport,event.id),observedAt:new Date(now).toISOString(),defenseRates:defenseRates(opp,sport),completeRotation:completeRotation(players,sport),...(finite(a)&&finite(b)&&a!==b?{scoreFor:a,scoreAgainst:b}:{})});
  }return record
 }
-function verifiedRows(history,teamId,fixture,now){
+function verifiedRows(history,teamId,fixture,now,sport='nba'){
  const list=history.get(String(teamId))||[],seen=new Set(),bad=new Set();
  for(const r of list){if(seen.has(String(r.gameId)))bad.add(String(r.gameId));seen.add(String(r.gameId))}
- return list.filter(r=>r.scope==='nba'&&r.gameId&&r.source===basketballSource('nba',r.gameId)&&r.teamId===String(teamId)&&r.opponentId&&r.opponentId!==r.teamId&&r.gameId!==String(fixture.id)&&!bad.has(String(r.gameId))&&finite(ts(r.date))&&ts(r.date)<ts(r.observedAt)&&ts(r.observedAt)<=now&&ts(r.observedAt)<ts(fixture.date));
+ return list.filter(r=>r.scope===sport&&r.gameId&&r.source===sourceFor(sport,r.gameId)&&r.teamId===String(teamId)&&r.opponentId&&r.opponentId!==r.teamId&&r.gameId!==String(fixture.id)&&!bad.has(String(r.gameId))&&finite(ts(r.date))&&ts(r.date)<ts(r.observedAt)&&ts(r.observedAt)<=now&&ts(r.observedAt)<ts(fixture.date));
 }
 function matchedRate(rows,minGames=5,minExposure=20){
  const usable=rows.filter(r=>r.id&&finite(r.value)&&r.value>=0&&finite(r.exposure)&&r.exposure>0),unique=new Map();
  for(const r of usable){const old=unique.get(r.id);if(old===null)continue;if(old&&(old.value!==r.value||old.exposure!==r.exposure))unique.set(r.id,null);else if(!old)unique.set(r.id,r)}
  const a=[...unique.values()].filter(Boolean),exposure=a.reduce((n,r)=>n+r.exposure,0);
  return a.length>=minGames&&exposure>=minExposure?{rate:a.reduce((n,r)=>n+r.value,0)/exposure,exposure,events:a.map(r=>r.id)}:null
+}
+const stateNames=['trailing','competitive','leading'];
+function exposureMode(sport,metric){return sport==='nfl'?(['recYds','receptions','targets'].includes(metric)?'targets':['rushYds','rushAtt'].includes(metric)?'rushAtt':['passYds','passCmp','passAtt'].includes(metric)?'passAtt':null):sport==='nba'?(['pts','fga'].includes(metric)?'fga':['threes','threeAtt'].includes(metric)?'threeAtt':['reb','ast','pra'].includes(metric)?'minutes':null):sport==='nhl'?'iceTime':null}
+function opportunityShares(players,sport,includePlayers=false){
+ const modes=sport==='nfl'?['targets']:basketball(sport)?['fga','threeAtt']:[],out={};
+ const group=p=>sport==='nfl'?footballPos(p.pos):position(p.position);
+ for(const mode of modes){
+  let active=players;
+  if(basketball(sport)){if(!completeRotation(players,sport))continue;active=players.filter(p=>p.stats.minutes>0);if(active.some(p=>!finite(p.stats?.[mode])||p.stats[mode]<0||!group(p)))continue}
+  else{
+   // Reconcile receivers with actual passer completions and attempts; no inferred targets.
+   const sum=k=>players.reduce((n,p)=>n+(finite(p.stats?.[k])?p.stats[k]:0),0),attempts=sum('passAtt'),cmp=sum('passCmp'),catches=sum('receptions'),targets=sum('targets');
+   if(mode==='targets'&&(!(attempts>0&&cmp===catches&&targets>=cmp&&targets>=.85*attempts&&targets<=attempts)||players.some(p=>p.stats?.receptions>0&&!finite(p.stats.targets))))continue;
+   // A rush opportunity is from a reported carry, not an inferred zero.
+   active=players.filter(p=>finite(p.stats?.[mode]));if(active.some(p=>p.stats[mode]<0||p.stats[mode]>0&&!group(p)))continue;
+  }
+  const total=active.reduce((n,p)=>n+p.stats[mode],0);if(!(total>0))continue;
+  const groups={},athletes={};for(const p of active){const pos=group(p);if(!pos)continue;groups[pos]=(groups[pos]||0)+p.stats[mode]/total;if(includePlayers)athletes[String(p.id)]={group:pos,share:p.stats[mode]/total,quantity:p.stats[mode]}}
+  out[mode]={total,groups,...(includePlayers?{athletes}:{})};
+ }return out
+}
+function actualValue(sport,p,metric){const s=p.stats||{};return metric==='pra'&&['pts','reb','ast'].every(k=>finite(s[k]))?s.pts+s.reb+s.ast:s[metric]}
+function scenarioProfile(sport,fixture,side,p,metric,history,now,{verified=false,reports=[],depth=null}={}){
+ const mode=exposureMode(sport,metric),T=tacticalAPI();if(!mode||!T||!verified||now>=ts(fixture.date))return null;
+ const id=String(p.id),own=verifiedRows(history,side.id,fixture,now,sport).slice(0,10),opponent=verifiedRows(history,side.opponentId,fixture,now,sport).slice(0,10);
+ const samples=own.flatMap(r=>{const player=r.players.filter(x=>String(x.id)===id),state=T.flowFor(sport,r.flow,String(side.id)),v=player[0]?.stats?.[mode];return player.length===1&&state&&finite(v)&&v>=0&&(v>0||sport==='nba'&&player[0].stats.minutes>0||sport==='nfl'&&['targets','rushAtt','passAtt','receptions'].some(k=>player[0].stats[k]>0))&&finite(actualValue(sport,player[0],metric))?[{eventId:r.gameId,state:state.state,early:state.early,quantity:v,value:actualValue(sport,player[0],metric)}]:[]});
+ const opposed=opponent.filter(r=>!samples.some(s=>String(s.eventId)===String(r.gameId))).flatMap(r=>{const flow=T.flowFor(sport,r.flow,String(side.opponentId));return flow?[{eventId:r.gameId,state:flow.state==='leading'?'trailing':flow.state==='trailing'?'leading':'competitive'}]:[]});
+ let scenarios=null;
+ if(samples.length>=8&&(opposed.length>=8||sport==='nhl'&&opposed.length===0)){
+  const base=mean(samples.map(x=>x.quantity));if(!(base>0))return null;const states=stateNames.map(state=>{
+   const group=samples.filter(r=>r.state===state),n=group.length,m=opposed.filter(r=>r.state===state).length,ratio=n>=3?1+clamp((mean(group.map(r=>r.quantity))/base-1)*n/(n+5),-.12,.12):1;
+   return {state,ownCount:n,opponentCount:m,probability:opposed.length?(n/samples.length+m/opposed.length)/2:n/samples.length,opportunityMultiplier:ratio,events:group.map(r=>String(r.eventId))}
+  });
+  if(states.filter(s=>s.ownCount>=3).length>=2)scenarios={states,ownSample:samples.length,opponentSample:opposed.length,opponentEvents:opposed.map(x=>String(x.eventId)),baselineOpportunity:base,observedMix:states.reduce((n,s)=>n+s.ownCount/samples.length*s.opportunityMultiplier,0)};
+ }
+ // Conditional opportunity redistribution, not defender attention or a guaranteed injury replacement.
+ let secondary=null;
+ if(['fga','threeAtt','targets','rushAtt'].includes(mode)&&own.length>=8&&opponent.length>=8){
+  const rotations=own.flatMap(r=>{const q=opportunityShares(r.players,sport,true)[mode];return q&&q.athletes[id]?[{r,...q}]:[]}),occ=new Map();
+  for(const row of rotations)for(const [pid,a] of Object.entries(row.athletes)){if(!occ.has(pid))occ.set(pid,[]);occ.get(pid).push(a.share)}
+  const leaders=[...occ].filter(([,xs])=>xs.length>=8).map(([pid,xs])=>({id:pid,share:mean(xs)})).sort((a,b)=>b.share-a.share||a.id.localeCompare(b.id)),primary=leaders[0];
+  if(primary&&primary.id!==id&&primary.share>=.20&&(!leaders[1]||primary.share-leaders[1].share>=.025)&&(!depth||depth.some(d=>String(d.id)===primary.id))&&!reports.some(r=>(String(r.id||r.playerId||'')===primary.id||!r.id&&String(r.name||'').trim().toLowerCase()===rotations.find(x=>x.r.players.some(p=>String(p.id)===primary.id))?.r.players.find(p=>String(p.id)===primary.id)?.name?.trim().toLowerCase())&&/out|inactive|suspend|questionable|doubtful|limited|injured reserve|not active|will not play|\bir\b/i.test(String(r.status||'')))){
+   const rows=rotations.filter(r=>r.athletes[primary.id]&&r.athletes[primary.id].quantity>0),groups=new Set(rows.map(r=>r.athletes[primary.id].group)),group=[...groups][0],low=rows.filter(r=>r.athletes[primary.id].share<.85*primary.share),typical=rows.filter(r=>r.athletes[primary.id].share>=primary.share);
+   const allowed=opponent.filter(r=>!rows.some(x=>x.r.gameId===r.gameId)).flatMap(r=>{const a=r.defenseShares?.[mode];return a&&finite(a.groups?.[group])?[{id:r.gameId,share:a.groups[group]}]:[]});
+   if(rows.length>=8&&groups.size===1&&low.length>=3&&typical.length>=3&&allowed.length>=5){
+    const baseline=mean(rows.map(r=>r.athletes[id].quantity)),baseShare=mean(rows.map(r=>r.groups[group])),opponentShare=mean(allowed.map(x=>x.share)),lowMean=mean(low.map(r=>r.athletes[id].quantity)),typicalMean=mean(typical.map(r=>r.athletes[id].quantity));
+    if(baseline>0&&baseShare>0&&opponentShare<baseShare*.90&&mean(rows.map(r=>r.athletes[id].share))>=.05)secondary={primaryId:primary.id,primaryGroup:group,primaryShare:primary.share,baseline,baseShare,opponentShare,lowMean,typicalMean,lowEvents:low.map(r=>String(r.r.gameId)),typicalEvents:typical.map(r=>String(r.r.gameId)),opponentEvents:allowed.map(x=>String(x.id))}
+   }
+  }
+ }
+ return scenarios||secondary?{policy:'verified-player-tactical-scenarios-v1',sport,gameId:String(fixture.id),kickoff:fixture.date,teamId:String(side.id),opponentId:String(side.opponentId),playerId:id,metric,mode,observedAt:new Date(now).toISOString(),scenarios,secondary}:null
+}
+// Central validation/reconstruction used by ranking, player replay and card compatibility.
+function scenarioAdjustments(e,p,now){
+ if(!e||e.policy!=='verified-player-tactical-scenarios-v1'||e.gameId!==String(p.gameId)||e.kickoff!==p.date||e.teamId!==String(p.teamId)||e.opponentId!==String(p.opponentId)||e.playerId!==String(p.playerId)||e.metric!==p.metric||p.sport&&e.sport!==p.sport||e.mode!==exposureMode(e.sport,p.metric)||!finite(ts(e.observedAt))||ts(e.observedAt)>now||now-ts(e.observedAt)>8*3600000||now>=ts(p.date)||p.roleEvidence?.stable!==true)return null;
+ const ids=(a,n)=>Array.isArray(a)&&a.length>=n&&a.length<=12&&a.every(x=>typeof x==='string'&&x&&x!==String(p.gameId))&&new Set(a).size===a.length;
+ let script=null,mix=null,secondary=null;
+ const q=e.scenarios;if(q&&Number.isInteger(q.ownSample)&&q.ownSample>=8&&q.ownSample<=10&&(ids(q.opponentEvents,8)||e.sport==='nhl'&&ids(q.opponentEvents,0)&&q.opponentEvents.length===0)&&q.opponentEvents.length===q.opponentSample&&finite(q.baselineOpportunity)&&q.baselineOpportunity>0&&Array.isArray(q.states)&&q.states.length===3&&q.states.every((s,i)=>s.state===stateNames[i]&&Number.isInteger(s.ownCount)&&Number.isInteger(s.opponentCount)&&s.ownCount>=0&&s.opponentCount>=0&&ids(s.events,0)&&s.events.length===s.ownCount&&finite(s.opportunityMultiplier)&&s.opportunityMultiplier>=.88&&s.opportunityMultiplier<=1.12&&(s.ownCount>=3||s.opportunityMultiplier===1)&&finite(s.probability)&&Math.abs(s.probability-(q.opponentSample?(s.ownCount/q.ownSample+s.opponentCount/q.opponentSample)/2:s.ownCount/q.ownSample))<1e-9)&&q.states.reduce((n,s)=>n+s.ownCount,0)===q.ownSample&&q.states.reduce((n,s)=>n+s.opponentCount,0)===q.opponentSample&&new Set(q.states.flatMap(s=>s.events)).size===q.ownSample&&!q.states.some(s=>s.events.some(id=>q.opponentEvents.includes(id)))&&q.states.filter(s=>s.ownCount>=3).length>=2){
+  const expected=q.states.reduce((n,s)=>n+s.probability*s.opportunityMultiplier,0),reference=q.states.reduce((n,s)=>n+s.ownCount/q.ownSample*s.opportunityMultiplier,0);
+  script=clamp(expected/reference-1,-.05,.05);mix=q.states.map(s=>({state:s.state,probability:s.probability,multiplier:s.opportunityMultiplier/expected,ownCount:s.ownCount,opponentCount:s.opponentCount}));
+ }
+ const d=e.secondary;if(d&&d.primaryId&&d.primaryId!==String(p.playerId)&&ids(d.lowEvents,3)&&ids(d.typicalEvents,3)&&ids(d.opponentEvents,5)&&!d.lowEvents.some(x=>d.typicalEvents.includes(x)||d.opponentEvents.includes(x))&&!d.typicalEvents.some(x=>d.opponentEvents.includes(x))&&[d.baseline,d.baseShare,d.opponentShare,d.lowMean,d.typicalMean,d.primaryShare].every(finite)&&d.baseline>0&&d.baseShare>0&&d.baseShare<=1&&d.opponentShare>=0&&d.opponentShare<d.baseShare*.90&&d.primaryShare>=.20&&d.primaryShare<=1&&d.lowMean>=0&&d.typicalMean>=0){
+  const reliability=Math.min(d.lowEvents.length,d.typicalEvents.length)/(Math.min(d.lowEvents.length,d.typicalEvents.length)+5);
+  secondary=clamp((d.lowMean-d.typicalMean)/d.baseline*clamp(1-d.opponentShare/d.baseShare,0,.35)*reliability*.35,-.04,.04);
+ }
+ return mix||secondary!==null?{policy:'verified-player-tactical-scenarios-v1',script,mix,secondary,evidence:e}:null
 }
 function basketballTactical(fixture,side,p,metric,history,now,injuries=[],injuryVerified=false){
  const group=position(p.position),key=group+':'+metric,kick=ts(fixture.date);
@@ -105,5 +173,5 @@ function basketballAdjustments(e,p,now,margin){
  }
  return used.length?{opponent,script,used,evidence:e}:null
 }
-const api={sides,position,allowed,valid,historyRecord,basketballTactical,basketballAdjustments};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupHistory=api;
+const api={sides,position,allowed,valid,historyRecord,basketballTactical,basketballAdjustments,scenarioProfile,scenarioAdjustments};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMatchupHistory=api;
 })(typeof window!=='undefined'?window:globalThis);

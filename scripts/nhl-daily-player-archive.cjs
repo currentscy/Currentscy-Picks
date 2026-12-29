@@ -3,7 +3,7 @@
  * participated player statistics, not estimated zeros or inferred market fills. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),H=require('../historical-player-research.js'),V=require('../v4814-settlement.js'),A=require('./pick-audit.cjs');
-const DP=require('../dynamic-parlay.js');require('../ai-core/player-intelligence-v647.js');
+const DP=require('../dynamic-parlay.js');require('../ai-core/player-intelligence-v647.js');require('../matchup-history.js');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/',root=path.join(__dirname,'../research-ledger/daily-player-picks/nhl'),ts=Date.parse,day=A.dateKey;
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const rank=new Function(html.slice(html.indexOf('function nhlRankTargets('),html.indexOf('function loadNHLBoard('))+'\nreturn {nhlRankTargets,nhlSortTargets};')();
@@ -34,8 +34,8 @@ async function collect(g,t,summary,now){
  const rosterRows=roster(rosterData),injuryGroup=summary?.injuries?.find(x=>String(x.team?.id)===teamId),injuryVerified=Array.isArray(injuryGroup?.injuries);
  if(!rosterRows.length||!injuryVerified)return null;
  const seen=new Set(),past=(schedule.events||[]).filter(e=>e.id&&ts(e.date)<Math.min(now,ts(g.date))&&(e.status?.type?.completed===true||e.competitions?.[0]?.status?.type?.completed===true)&&(e.competitions?.[0]?.competitors||[]).some(x=>String(x.team?.id)===teamId)).sort((a,b)=>ts(b.date)-ts(a.date)).filter(e=>{if(seen.has(String(e.id)))return false;seen.add(String(e.id));return true}).slice(0,12);
- const history=(await Promise.all(past.map(async e=>{try{return H.readGame('nhl',e,await D.request(BASE+'summary?event='+encodeURIComponent(e.id)),teamId,Math.min(now,ts(g.date)))}catch{return null}}))).filter(Boolean);
- return {gameId:String(g.id),teamId,historyGames:history.length,injuryVerified,picks:rank.nhlRankTargets(g,t,history,rosterRows,B.parseInjuries(summary,teamId),injuryVerified,now)};
+ const history=(await Promise.all(past.map(async e=>{try{return H.readGame('nhl',e,await D.request(BASE+'summary?event='+encodeURIComponent(e.id)),teamId,Math.min(Date.now(),ts(g.date)))}catch{return null}}))).filter(Boolean);
+ return {gameId:String(g.id),teamId,historyGames:history.length,injuryVerified,picks:rank.nhlRankTargets(g,t,history,rosterRows,B.parseInjuries(summary,teamId),injuryVerified,Date.now())};
 }
 async function main(){
  const now=Date.now(),key=day(now),dest=path.join(root,'predictions',key+'.json');

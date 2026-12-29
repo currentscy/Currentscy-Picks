@@ -6,8 +6,8 @@ const S=require('../ai-core/sharp-money-v2.js');
 const ts=Date.parse,finite=Number.isFinite,routes={nfl:'football/nfl',nba:'basketball/nba'},source='https://site.api.espn.com/apis/site/v2/sports/';
 function verifiedForecast(b,p,x){
  return !!(x?.version===I.VERSION&&x.sport===b.sport&&x.gameId===b.gameId&&x.kickoff===new Date(ts(b.kickoff)).toISOString()&&ts(x.capturedAt)===ts(b.capturedAt)&&
- x.metric===p.metric&&x.line===p.line&&x.direction===p.direction&&x.mode==='threshold'&&x.availabilityVerified===true&&
- ['bounded-context-replay','bounded-context-replay-adaptive-v1','recency-only'].includes(x.method)&&Number.isInteger(x.sample)&&x.sample>=8&&
+ (!x.method?.startsWith('bounded-context-tactical')||x.playerId===String(p.playerId)&&x.teamId===String(p.teamId)&&x.contextVerified===true&&(x.scenarioReplay==null||I.validScenarioReplay(x.scenarioReplay)))&&x.metric===p.metric&&x.line===p.line&&x.direction===p.direction&&x.mode==='threshold'&&x.availabilityVerified===true&&
+ ['bounded-context-replay','bounded-context-replay-adaptive-v1','bounded-context-tactical-v1','bounded-context-tactical-adaptive-v1','recency-only'].includes(x.method)&&Number.isInteger(x.sample)&&x.sample>=8&&
  [x.baselineProbability,x.enhancedProbability].every(v=>finite(v)&&v>0&&v<1)&&Math.abs(x.estimatedEdge-(x.enhancedProbability-x.baselineProbability))<1e-9);
 }
 function verifiedHigher(b,p,x){
