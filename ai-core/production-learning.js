@@ -6,14 +6,18 @@ const VERSION='team-score-defense-v1',BASE_VERSION='website-v4.2.9',POLICY='defe
 function supported(scope){return sports.includes(scope)}
 function inputValid(x){return x&&[x.as,x.aa,x.hs,x.ha,x.venueA,x.venueH,x.restA,x.strengthA,x.strengthH,x.scale].every(finite)&&x.scale>0&&[x.as,x.aa,x.hs,x.ha].every(v=>v>=0)}
 function normalCdf(x){const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2),v=1-d*(0.319381530*t-0.356563782*t*t+1.781477937*t*t*t-1.821255978*t*t*t*t+1.330274429*t*t*t*t*t);return x>=0?v:1-v}
-function predict(x,multiplier=1,omit=null){
+function predict(x,multiplier=1,omit=null,scope=null){
  if(!inputValid(x)||![1,1.05].includes(multiplier))return null;
  const omitted=k=>Array.isArray(omit)?omit.includes(k):omit===k;
  // Both scoring inputs omitted leaves no defensible baseline.
  if(omitted('offense')&&omitted('defense'))return null;
  // Identical arithmetic to the production formula at multiplier 1.
  const baselineAway=omitted('offense')?x.ha:omitted('defense')?x.as:multiplier===1?(x.as+x.ha)/2:(x.as+multiplier*x.ha)/(1+multiplier),baselineHome=omitted('offense')?x.aa:omitted('defense')?x.hs:multiplier===1?(x.hs+x.aa)/2:(x.hs+multiplier*x.aa)/(1+multiplier);
- const adjAway=baselineAway+(omitted('venue')?0:x.venueA)+(omitted('rest')?0:x.restA)+(omitted('opponentStrength')?0:x.strengthA),adjHome=baselineHome+(omitted('venue')?0:x.venueH)-(omitted('rest')?0:x.restA)+(omitted('opponentStrength')?0:x.strengthH),awayScore=Math.max(0,Math.round(adjAway)),homeScore=Math.max(0,Math.round(adjHome)),homeChance=normalCdf((adjHome-adjAway)/x.scale),rankScore=Math.max(homeChance,1-homeChance);
+ const adjAway=baselineAway+(omitted('venue')?0:x.venueA)+(omitted('rest')?0:x.restA)+(omitted('opponentStrength')?0:x.strengthA),adjHome=baselineHome+(omitted('venue')?0:x.venueH)-(omitted('rest')?0:x.restA)+(omitted('opponentStrength')?0:x.strengthH),homeChance=normalCdf((adjHome-adjAway)/x.scale),rankScore=Math.max(homeChance,1-homeChance);
+ let awayScore=Math.max(0,Math.round(adjAway)),homeScore=Math.max(0,Math.round(adjHome));
+ // The two basketball leagues share the existing production regulation-tie
+ // rule. Old archived replay calls omit scope and retain their original result.
+ if(['nba','ncaab'].includes(scope)&&awayScore===homeScore&&adjAway!==adjHome){if(adjAway>adjHome)awayScore++;else homeScore++;}
  return {awayScore,homeScore,margin:Math.abs(homeScore-awayScore),side:awayScore===homeScore?null:awayScore>homeScore?'away':'home',rankScore};
 }
 const ABLATION_FACTORS=Object.freeze(['offense','defense','venue','rest','opponentStrength']);

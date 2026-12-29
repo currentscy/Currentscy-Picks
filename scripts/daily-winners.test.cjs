@@ -71,3 +71,20 @@ test('daily soccer publication reuses only verified, current, complete competiti
   assert.equal(registeredSchedule({...snapshot,competitions:[{...c,...patch}]},league,now),null);
  }
 });
+
+test('professional and NCAA leagues run one forecast runtime with isolated evidence and exact sport routes',async()=>{
+ const f=make(fake,Clock,{scope:'nba'}),college=make(fake,Clock,{scope:'ncaab'}),football=make(fake,Clock,{scope:'ncaa'});
+ assert.notEqual(f.forecasts,college.forecasts);assert.notEqual(f.runtime,college.runtime);
+ assert.equal(f.runtime.CurrentscyEvents,football.runtime.CurrentscyEvents);
+ assert.equal(f.runtime.CurrentscyProductionLearning,football.runtime.CurrentscyProductionLearning);
+ assert.equal(f.runtime.CurrentscyTacticalIntelligence,college.runtime.CurrentscyTacticalIntelligence);
+ assert.ok(football.runtime.CurrentscyNCAAOffense);
+ assert.ok(football.runtime.CurrentscyContextualLessons);
+ for(const [runner,scope] of [[f,'nba'],[college,'ncaab']]){
+  const r=await runner.fetchSchedule(scope);await runner.buildForecasts(scope,r.games);
+  assert.equal(runner.forecasts[scope].today.winner,'Away');
+  assert.equal(runner.forecasts[scope].today.productionFixture,JSON.stringify([scope,'today',Date.parse(upcoming.date),'1','2']));
+ }
+ assert.deepEqual(f.forecasts.nba.today.comparison,college.forecasts.ncaab.today.comparison);
+ assert.equal(f.forecasts.ncaab,undefined);
+});

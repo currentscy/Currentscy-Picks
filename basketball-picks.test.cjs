@@ -141,3 +141,17 @@ test('Phase 3 historical basketball record rejects wrong identity and excludes u
  assert.equal(H.historyRecord('nba',event,{header:{competitions:[{...c,id:'other'}]}},'A',parse,now,Date.parse(game.date)),null);
  assert.equal(H.historyRecord('nba',event,summary,'A',()=>[mk('same',25,3,6)],now,Date.parse(game.date)),null);
 });
+
+test('NBA and NCAA basketball use identical tactical math with separate source identities',()=>{
+ const H=require('./matchup-history.js'),T=require('./ai-core/tactical-intelligence.js'),fixture={id:'shared',date:new Date(now+3600000).toISOString()},side={id:'a',opponentId:'b'},player={id:'p',position:'G'};
+ for(const sport of ['nba','ncaab']){
+  const route=sport==='nba'?'basketball/nba':'basketball/mens-college-basketball',checkpoint=sport==='nba'?2:1;
+  const rows=(id,opp)=>Array.from({length:10},(_,i)=>{const event=id+i,margin=[15,0,-15][i%3];return {scope:sport,teamId:id,opponentId:opp+i,gameId:event,date:new Date(now-(i+1)*86400000).toISOString(),observedAt:new Date(now-1000).toISOString(),source:T.BASE+route+'/summary?event='+event,players:[{id:'p',position:'G',stats:{pts:20+i,minutes:30,fga:10+i}}],defenseRates:{'G:pts':{value:id==='a'?20:26,exposure:15}},flow:{policy:'verified-score-flow-v1',checkpoint,awayId:id,homeId:opp+i,firstMargin:margin,checkpointMargin:margin,finalMargin:margin}}});
+  const history=new Map([['a',rows('a','x')],['b',rows('b','y')]]),binding={sport,gameId:fixture.id,date:fixture.date,teamId:'a',opponentId:'b',playerId:'p',metric:'pts',position:'G',roleEvidence:{stable:true}};
+  const evidence=H.basketballTactical(fixture,side,player,'pts',history,now,[],true,sport),effect=H.basketballAdjustments(evidence,binding,now,0);
+  assert.ok(effect?.opponent>0);assert.equal(evidence.policy,sport+'-observed-matchup-v1');
+  assert.ok(H.scenarioAdjustments(H.scenarioProfile(sport,fixture,side,player,'pts',history,now,{verified:true}),binding,now)?.mix);
+  assert.equal(H.basketballAdjustments(evidence,{...binding,sport:sport==='nba'?'ncaab':'nba'},now,0),null);
+  assert.equal(H.basketballTactical(fixture,side,player,'pts',history,now,[],true,sport==='nba'?'ncaab':'nba'),null);
+ }
+});

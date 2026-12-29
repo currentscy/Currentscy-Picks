@@ -518,7 +518,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <div id="view"></div></div></main>
 <script src="./market-access.js?v=643"></script>
 <script src="./ai-core/evidence.js"></script>
-<script src="./matchup-history.js?v=69-p3-addon"></script>
+<script src="./matchup-history.js?v=69-p3-shared"></script>
 <script src="./ai-core/player-intelligence-v647.js?v=69-p3-addon"></script>
 <script src="./nfl-player-picks.js?v=69-p3-addon"></script>
 <script src="./tactical-comparison.js?v=4218"></script>
@@ -538,7 +538,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./period-score.js"></script>
 <script src="./ai-core/adaptive.js"></script>
 <script src="./ai-core/factor-policy.js?v=1"></script>
-<script src="./ai-core/production-learning.js?v=factor-policy-v1"></script>
+<script src="./ai-core/production-learning.js?v=69-p3-shared"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=cross-engine-defense-v1"></script>
 <script src="./ai-core/ncaa-offense.js?v=69-p2"></script>
 <script src="./soccer-schedules.js?v=52"></script><script src="./soccer-competition-registry.js?v=46122"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=69-universal-1"></script><script src="./ai-core/form-integrity-v69.js?v=69-universal-1"></script><script src="./ai-core/soccer-score-floor.js?v=contextual-v2"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=69-universal-1"></script><script src="./ai-core/soccer-hybrid.js?v=52-independent"></script><script src="./ai-core/soccer-draw-risk.js?v=4614"></script>
@@ -574,7 +574,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./soccer-research.js?v=4432"></script>
 <script src="./soccer-game-learning.js?v=4432"></script>
 <script src="./research-ledger-bridge.js"></script>
-<script src="./basketball-picks.js?v=69-p3-addon"></script>
+<script src="./basketball-picks.js?v=69-p3-shared"></script>
 <script src="./basketball-data.js?v=69-p3-live"></script><script src="./matchup-board.js?v=69-p1-final"></script>
 <script src="./ai-core/sharp-money-v2.js?v=69-p3-addon"></script>
 <script src="./v647-dashboard.js?v=69-display"></script>
@@ -976,9 +976,6 @@ async function buildForecasts(id,games,loadToken=0){
   const defensiveStrength=arr=>{if(leagueAvg===null)return 0;const vals=arr.map(x=>(records.get(x.opponentId)||[]).filter(y=>Date.parse(y.date)<Date.parse(x.date)).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,5)).filter(x=>x.length>=3).map(x=>avg(x,'scored'));return vals.length>=2?Math.max(-2,Math.min(2,-.15*(avg(vals.map(scored=>({scored})),'scored')-leagueAvg))):0;};
   const scoreIntegrity=id==='nfl'&&window.CurrentscyScore453?.matchupGuard({awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha},{away:venueA+restA+strengthA+defensiveStrength(h),home:venueH-restA+strengthH+defensiveStrength(a),drive:driveScore,tactical:tacticalScore,hybrid:true},eventSimulation);
   if(scoreIntegrity){eventSimulation=null;footballLearningInput=null;}
-  const finalAway=scoreIntegrity?.away??eventSimulation?.away??(representative?representative.away:awayScore);
-  const finalHome=scoreIntegrity?.home??eventSimulation?.home??(representative?representative.home:homeScore);
-  const margin=Math.abs(finalHome-finalAway);
   // V3.6.43: score-difference uncertainty estimated from completed pre-kickoff games.
   // This is an explicitly UNCALIBRATED model estimate, not a measured success rate.
   const normalCdf=x=>{const t=1/(1+0.2316419*Math.abs(x)),d=0.3989422804014327*Math.exp(-x*x/2),v=1-d*(0.319381530*t-0.356563782*t*t+1.781477937*t*t*t-1.821255978*t*t*t*t+1.330274429*t*t*t*t*t);return x>=0?v:1-v;};
@@ -986,11 +983,13 @@ async function buildForecasts(id,games,loadToken=0){
   const meanDiff=historicalDiff.reduce((n,x)=>n+x,0)/historicalDiff.length;
   const variance=historicalDiff.reduce((n,x)=>n+(x-meanDiff)**2,0)/Math.max(1,historicalDiff.length-1);
   const scale=Math.sqrt(Math.max(id==='nfl'||id==='ncaa'?110:id==='nba'||id==='ncaab'?140:2,variance*1.3));
-  const scoreDiff=adjHome-adjAway;
-  const homeChance=normalCdf(scoreDiff/scale),awayChance=1-homeChance;
-  const estimatedWinnerChance=Math.max(homeChance,awayChance);
+  const canonical=learning?.supported(id)?learning.predict({as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},1,null,id):null;
+  const finalAway=scoreIntegrity?.away??eventSimulation?.away??(representative?representative.away:canonical?.awayScore??awayScore);
+  const finalHome=scoreIntegrity?.home??eventSimulation?.home??(representative?representative.home:canonical?.homeScore??homeScore);
+  const margin=Math.abs(finalHome-finalAway);
+  const estimatedWinnerChance=canonical?.rankScore??(()=>{const homeChance=normalCdf((adjHome-adjAway)/scale);return Math.max(homeChance,1-homeChance)})();
   const uncertaintyGames=Math.min(a.length,h.length);
-  const rankingChance=scoreIntegrity?Math.min(scoreIntegrity.conflict?.60:.90,normalCdf(Math.abs(finalHome-finalAway)/scale)):eventSimulation?Math.max(eventSimulation.awayWin,eventSimulation.homeWin):soccerModel?Math.max(soccerModel.outcome.home,soccerModel.outcome.away,soccerModel.outcome.draw):estimatedWinnerChance;
+  const rankingChance=scoreIntegrity?Math.min(scoreIntegrity.conflict?.60:.90,normalCdf(Math.abs(finalHome-finalAway)/scale)):eventSimulation?Math.max(eventSimulation.awayWin,eventSimulation.homeWin):soccerModel?Math.max(soccerModel.outcome.home,soccerModel.outcome.away,soccerModel.outcome.draw):canonical?.rankScore??estimatedWinnerChance;
   const periodModel=window.CurrentscyPeriodScore?.predictHistorical(id,a,h,{kickoff:g.date})||null;
   const nflScenario=id==='nfl'&&window.NFLMatchupIntelligence?window.NFLMatchupIntelligence.preview({
    awayScore:finalAway,homeScore:finalHome,
@@ -1747,7 +1746,7 @@ function basketballBoardHTML(sp){
  if(!list.length)return '<section class="panel"><strong>No player targets cleared the filters</strong><p class="muted">No invented picks: at least '+
   (sp.id==='nba'?'8':'7')+' recent recorded appearances, 80% observed hit rate, and 4/5 recent consistency are required. Missing feeds and availability restrict coverage.</p></section>'+coverage;
  const rows=list.map((c,i)=>basketballPlayerCard(c,i,sp)).join('');
- return '<section class="panel"><h3>Sharp Money · league research</h3><p class="muted">Awaiting a verified shared pregame capture.</p></section><p class="nfl-pick-intro">NBA daily Top 10 · '+list.length+'/10 · Pacific</p>'+
+ return '<section class="panel"><h3>Sharp Money · league research</h3><p class="muted">Awaiting a verified shared pregame capture.</p></section><p class="nfl-pick-intro">'+esc(sp.name)+' daily Top 10 · '+list.length+'/10 · Pacific</p>'+
   coverage+rows+
   '<p class="note">Historical hit rates are not calibrated probabilities of the next game. Opponent statistics and prior head-to-head games are considered; individual defender matchups are not verified. A ten-leg parlay can be far less likely to win than any single leg. Selections use sports data only.</p>';
 }

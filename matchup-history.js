@@ -1,8 +1,8 @@
 /* Shared pregame history, not forecasts or prices. Exact fixture and source identity. */
 (function(root){'use strict';
 const finite=Number.isFinite,ts=Date.parse,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mean=x=>x.reduce((a,b)=>a+b,0)/x.length;
-const basketball=s=>s==='nba'||s==='ncaab';
-const sourceFor=(sport,id)=>'https://site.api.espn.com/apis/site/v2/sports/'+(sport==='nfl'?'football/nfl':sport==='nhl'?'hockey/nhl':'basketball/'+(sport==='nba'?'nba':'mens-college-basketball'))+'/summary?event='+encodeURIComponent(id);
+const basketball=s=>s==='nba'||s==='ncaab',football=s=>s==='nfl'||s==='ncaa';
+const sourceFor=(sport,id)=>'https://site.api.espn.com/apis/site/v2/sports/'+(football(sport)?'football/'+(sport==='nfl'?'nfl':'college-football'):sport==='nhl'?'hockey/nhl':'basketball/'+(sport==='nba'?'nba':'mens-college-basketball'))+'/summary?event='+encodeURIComponent(id);
 const tacticalAPI=()=>root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./ai-core/tactical-intelligence.js'):null);
 const exceptional=s=>/cancel|abandon|postpon|suspend|forfeit|walkover|retir|disqual|no.contest/i.test([s?.name,s?.detail,s?.description].join(' '));
 function sides(g){const cs=g?.competitors||g?.competitions?.[0]?.competitors||[],a=cs.filter(c=>c.homeAway==='away'),h=cs.filter(c=>c.homeAway==='home');return cs.length===2&&a.length===1&&h.length===1&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
@@ -61,10 +61,10 @@ function matchedRate(rows,minGames=5,minExposure=20){
  return a.length>=minGames&&exposure>=minExposure?{rate:a.reduce((n,r)=>n+r.value,0)/exposure,exposure,events:a.map(r=>r.id)}:null
 }
 const stateNames=['trailing','competitive','leading'];
-function exposureMode(sport,metric){return sport==='nfl'?(['recYds','receptions','targets'].includes(metric)?'targets':['rushYds','rushAtt'].includes(metric)?'rushAtt':['passYds','passCmp','passAtt'].includes(metric)?'passAtt':null):sport==='nba'?(['pts','fga'].includes(metric)?'fga':['threes','threeAtt'].includes(metric)?'threeAtt':['reb','ast','pra'].includes(metric)?'minutes':null):sport==='nhl'?'iceTime':null}
+function exposureMode(sport,metric){return football(sport)?(['recYds','receptions','targets'].includes(metric)?'targets':['rushYds','rushAtt'].includes(metric)?'rushAtt':['passYds','passCmp','passAtt'].includes(metric)?'passAtt':null):basketball(sport)?(['pts','fga'].includes(metric)?'fga':['threes','threeAtt'].includes(metric)?'threeAtt':['reb','ast','pra'].includes(metric)?'minutes':null):sport==='nhl'?'iceTime':null}
 function opportunityShares(players,sport,includePlayers=false){
- const modes=sport==='nfl'?['targets']:basketball(sport)?['fga','threeAtt']:[],out={};
- const group=p=>sport==='nfl'?footballPos(p.pos):position(p.position);
+ const modes=football(sport)?['targets']:basketball(sport)?['fga','threeAtt']:[],out={};
+ const group=p=>football(sport)?footballPos(p.pos):position(p.position);
  for(const mode of modes){
   let active=players;
   if(basketball(sport)){if(!completeRotation(players,sport))continue;active=players.filter(p=>p.stats.minutes>0);if(active.some(p=>!finite(p.stats?.[mode])||p.stats[mode]<0||!group(p)))continue}
@@ -84,7 +84,7 @@ function actualValue(sport,p,metric){const s=p.stats||{};return metric==='pra'&&
 function scenarioProfile(sport,fixture,side,p,metric,history,now,{verified=false,reports=[],depth=null}={}){
  const mode=exposureMode(sport,metric),T=tacticalAPI();if(!mode||!T||!verified||now>=ts(fixture.date))return null;
  const id=String(p.id),own=verifiedRows(history,side.id,fixture,now,sport).slice(0,10),opponent=verifiedRows(history,side.opponentId,fixture,now,sport).slice(0,10);
- const samples=own.flatMap(r=>{const player=r.players.filter(x=>String(x.id)===id),state=T.flowFor(sport,r.flow,String(side.id)),v=player[0]?.stats?.[mode];return player.length===1&&state&&finite(v)&&v>=0&&(v>0||sport==='nba'&&player[0].stats.minutes>0||sport==='nfl'&&['targets','rushAtt','passAtt','receptions'].some(k=>player[0].stats[k]>0))&&finite(actualValue(sport,player[0],metric))?[{eventId:r.gameId,state:state.state,early:state.early,quantity:v,value:actualValue(sport,player[0],metric)}]:[]});
+ const samples=own.flatMap(r=>{const player=r.players.filter(x=>String(x.id)===id),state=T.flowFor(sport,r.flow,String(side.id)),v=player[0]?.stats?.[mode];return player.length===1&&state&&finite(v)&&v>=0&&(v>0||basketball(sport)&&player[0].stats.minutes>0||football(sport)&&['targets','rushAtt','passAtt','receptions'].some(k=>player[0].stats[k]>0))&&finite(actualValue(sport,player[0],metric))?[{eventId:r.gameId,state:state.state,early:state.early,quantity:v,value:actualValue(sport,player[0],metric)}]:[]});
  const opposed=opponent.filter(r=>!samples.some(s=>String(s.eventId)===String(r.gameId))).flatMap(r=>{const flow=T.flowFor(sport,r.flow,String(side.opponentId));return flow?[{eventId:r.gameId,state:flow.state==='leading'?'trailing':flow.state==='trailing'?'leading':'competitive'}]:[]});
  let scenarios=null;
  if(samples.length>=8&&(opposed.length>=8||sport==='nhl'&&opposed.length===0)){
@@ -126,10 +126,11 @@ function scenarioAdjustments(e,p,now){
  }
  return mix||secondary!==null?{policy:'verified-player-tactical-scenarios-v1',script,mix,secondary,evidence:e}:null
 }
-function basketballTactical(fixture,side,p,metric,history,now,injuries=[],injuryVerified=false){
+function basketballTactical(fixture,side,p,metric,history,now,injuries=[],injuryVerified=false,sport='nba'){
+ if(!basketball(sport))return null;
  const group=position(p.position),key=group+':'+metric,kick=ts(fixture.date);
  if(!group||!['pts','threes','reb','ast'].includes(metric)||!finite(now)||now>=kick||!injuryVerified)return null;
- const own=verifiedRows(history,side.id,fixture,now),opp=verifiedRows(history,side.opponentId,fixture,now),minimum=metric==='threes'?20:metric==='pts'?40:100;
+ const own=verifiedRows(history,side.id,fixture,now,sport),opp=verifiedRows(history,side.opponentId,fixture,now,sport),minimum=metric==='threes'?20:metric==='pts'?40:100;
  const rows=rs=>rs.flatMap(r=>{const x=r.defenseRates?.[key];return x?[{id:String(r.gameId),...x}]:[]});
  const current=matchedRate(rows(opp),5,minimum);
  // Use only the other side's verified defensive group rate: identical in daily
@@ -156,10 +157,11 @@ function basketballTactical(fixture,side,p,metric,history,now,injuries=[],injury
  const wide=scored.filter(({r})=>Math.abs(r.scoreFor-r.scoreAgainst)>=10),close=scored.filter(({r})=>Math.abs(r.scoreFor-r.scoreAgainst)<10);
  const scenario=wide.length>=3&&close.length>=3?{wideMinutes:mean(wide.map(x=>x.m)),baselineMinutes:mean(scored.map(x=>x.m)),wideEvents:wide.map(x=>String(x.r.gameId)),closeEvents:close.map(x=>String(x.r.gameId))}:null;
  if(!comparable&&!individual&&!scenario)return null;
- return {policy:'nba-observed-matchup-v1',gameId:String(fixture.id),kickoff:fixture.date,playerId:String(p.id),teamId:String(side.id),opponentId:String(side.opponentId),metric,group,observedAt:new Date(now).toISOString(),comparable,individual,absence,scenario};
+ return {policy:sport+'-observed-matchup-v1',sport,gameId:String(fixture.id),kickoff:fixture.date,playerId:String(p.id),teamId:String(side.id),opponentId:String(side.opponentId),metric,group,observedAt:new Date(now).toISOString(),comparable,individual,absence,scenario};
 }
 function basketballAdjustments(e,p,now,margin){
- if(!e||e.policy!=='nba-observed-matchup-v1'||e.gameId!==String(p.gameId)||e.kickoff!==p.date||e.playerId!==String(p.playerId)||e.teamId!==String(p.teamId)||e.opponentId!==String(p.opponentId)||e.metric!==p.metric||e.group!==position(p.position)||!finite(ts(e.observedAt))||ts(e.observedAt)>now||now-ts(e.observedAt)>8*3600000||now>=ts(p.date)||p.roleEvidence?.stable!==true)return null;
+ const sport=p.sport||'nba';
+ if(!basketball(sport)||!e||e.policy!==sport+'-observed-matchup-v1'||e.sport&&e.sport!==sport||e.gameId!==String(p.gameId)||e.kickoff!==p.date||e.playerId!==String(p.playerId)||e.teamId!==String(p.teamId)||e.opponentId!==String(p.opponentId)||e.metric!==p.metric||e.group!==position(p.position)||!finite(ts(e.observedAt))||ts(e.observedAt)>now||now-ts(e.observedAt)>8*3600000||now>=ts(p.date)||p.roleEvidence?.stable!==true)return null;
  const check=(r,n)=>r&&finite(r.rate)&&r.rate>=0&&finite(r.exposure)&&r.exposure>0&&Array.isArray(r.events)&&r.events.length>=n&&new Set(r.events).size===r.events.length&&!r.events.includes(String(p.gameId));
  const effect=(a,b)=>clamp((a.rate/b.rate-1)*.35*Math.min(a.events.length,b.events.length)/(Math.min(a.events.length,b.events.length)+5),-.10,.10);
  let opponent=null,script=0,used=[];

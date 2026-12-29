@@ -201,9 +201,9 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
      const avg=values.reduce((a,b)=>a+b,0)/values.length;
      const last5=values.slice(0,5);
      const margin=Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null;
-     const tactical=roleEvidence.stable&&!flagged?positional?.basketballTactical(fixture,side,p,metric,history,now,injuries[String(fixture.id)]||[],injuryChecked[fixture.id]===true):null;
-     const applied=positional?.basketballAdjustments(tactical,{gameId:fixture.id,date:fixture.date,playerId:p.id,teamId:side.id,opponentId:side.opponentId,metric,position:p.position,roleEvidence},now,margin);
-     const binding={gameId:fixture.id,date:fixture.date,playerId:p.id,teamId:side.id,opponentId:side.opponentId,metric,position:p.position,roleEvidence};
+     const tactical=roleEvidence.stable&&!flagged?positional?.basketballTactical(fixture,side,p,metric,history,now,injuries[String(fixture.id)]||[],injuryChecked[fixture.id]===true,sport):null;
+     const applied=positional?.basketballAdjustments(tactical,{sport,gameId:fixture.id,date:fixture.date,playerId:p.id,teamId:side.id,opponentId:side.opponentId,metric,position:p.position,roleEvidence},now,margin);
+     const binding={sport,gameId:fixture.id,date:fixture.date,playerId:p.id,teamId:side.id,opponentId:side.opponentId,metric,position:p.position,roleEvidence};
      const scenario=roleEvidence.stable&&!flagged?positional?.scenarioProfile(sport,fixture,side,p,metric,history,now,{verified:injuryChecked[fixture.id]===true,reports:(injuries[String(fixture.id)]||[]).filter(x=>!x.teamId||String(x.teamId)===String(side.id))}):null,scenarioEffect=positional?.scenarioAdjustments(scenario,binding,now);
      const bounds=LINES[sport][metric],lines=matchupOnly?Array.from({length:bounds[bounds.length-1]-bounds[0]+1},(_,i)=>bounds[0]+i):bounds;
      for(const line of lines){

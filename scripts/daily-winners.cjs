@@ -24,7 +24,7 @@ window.CurrentscySoccerHybrid=require('../ai-core/soccer-hybrid.js');
 window.CurrentscySoccerDrawRisk=require('../ai-core/soccer-draw-risk.js');
 window.CurrentscyIndividualProductionLearning=require('../ai-core/individual-production-learning.js');
 window.CurrentscyUFCFactors=require('../ai-core/ufc-factor-learning.js');
-const adapters={nfl:'football/nfl',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
+const adapters={nfl:'football/nfl',ncaa:'football/college-football',nba:'basketball/nba',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',soccer:'soccer/eng.1',ufc:'mma/ufc'};
 const scope=process.argv[2]||'nba',sport=scope.split(':')[0],soccerLeague=scope.split(':')[1]||'eng.1',soccerLoadToken=0;
 if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
 const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|complete/i.test(String(g.status||''));
@@ -40,12 +40,24 @@ const ufcProfiles={fighters:read('research-ledger/ufc/latest.json',{}).fighters|
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing browser model boundary '+a);return html.slice(i,j)}
 const source=segment('function pacificDay(value)','async function loadTodayPicks')+'\n'+segment('async function individualSchedule(','/* V3.6.27:')+'\n'+segment('function topWinnersForDay(','let selectedUfcCard=null;')+'\n'+segment('function ufcRecord(x)','function ufcCareerRows(')+'\n'+segment('function ufcProjection(g)','function ufcMatchupPanel(')+'\nreturn {pacificDay,fetchSchedule,buildForecasts,topWinnersForDay,ufcProjection,forecasts:predictionCache};';
 // Headless model execution deliberately has no browser document or recent-form UI cache.
-function make(fetcher=globalThis.fetch,Clock=Date){
+// Both football leagues and both basketball leagues run this exact production
+// source and dependency registry; only the input adapter/policy differs.
+function make(fetcher=globalThis.fetch,Clock=Date,options={}){
+ const selected=options.scope||scope,league=selected.split(':')[1]||'eng.1';
+ const runtime=options.runtime||{...window},cache=options.cache||{},routes={...adapters,soccer:'soccer/'+league};
+ if(selected==='ncaa'){
+  runtime.CurrentscyNCAAOffense=require('../ai-core/ncaa-offense.js');
+  runtime.CurrentscyNCAAProductionLearning=require('../ai-core/ncaa-production-learning.js');
+  runtime.CURRENTSCY_NCAA_LEARNING_POLICY=read('research-ledger/stabilization/ncaa-policy.json',null);
+  runtime.CURRENTSCY_NCAA_QB_FEEDBACK=require('./ncaa-qb-feedback.cjs').fromLedger();
+  for(const [key,file] of Object.entries({OFFICIAL:'official-stats',CFBD:'cfbd-evidence',SDV:'sportsdataverse',DEFENSE:'fbs-prospective-fixtures'}))runtime['CURRENTSCY_NCAA_'+key]=read('research-ledger/ncaa/'+file+'.json',null);
+ }
  const timed=(url,opts={})=>fetcher(url,{...opts,signal:opts.signal||AbortSignal.timeout(15000)});
  const evidenceJSON=async url=>{const day=weekly.pacificDate(Clock.now()),code=x=>new Date(x).toISOString().slice(0,10).replace(/-/g,'');const res=await timed(url.replace(/dates=\d+-\d+/,'dates='+code(day)+'-'+code(day+86400000)));if(!res.ok)throw Error('HTTP '+res.status);return res.json()};
- return new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON','Date',source)(window,adapters,predictionCache,isCompletedGame,()=>{},()=>{},soccerLeague,soccerLoadToken,ufcProfiles,timed,evidenceJSON,Clock);
+ const api=new Function('window','adapters','predictionCache','isCompletedGame','savePregameForecasts','reconcileForecastHistory','soccerLeague','soccerLoadToken','ufcProfiles','fetch','evidenceJSON','Date',source)(runtime,routes,cache,isCompletedGame,()=>{},()=>{},league,soccerLoadToken,ufcProfiles,timed,evidenceJSON,Clock);
+ return {...api,runtime};
 }
-const api=make();
+const api=make(globalThis.fetch,Date,{runtime:window,cache:predictionCache});
 // Only a stricter threshold can be adopted; never alter frozen predictions or loosen the initial quality gate.
 function learnedSoccerThreshold(report,scope,now){
  const fallback=.65,generated=Date.parse(report?.generatedAt);
@@ -83,6 +95,7 @@ function registeredSchedule(snapshot,league,now,includeTomorrow=false){
 async function main(){
  if(!adapters[sport])throw Error('Unknown daily scope '+scope);
  if(sport==='nfl')return nflWeekly();
+ if(sport==='ncaa')return require('./ncaa-daily.cjs').main();
  const start=Date.now(),day=api.pacificDay(start),file=path.join(root,'research-ledger/daily',scope.replace(':','-'),day+'.json');
  let prior;try{prior=JSON.parse(fs.readFileSync(file,'utf8'))}catch(_){}
  // Existing board remains immutable; continue collecting newly eligible matchup forecasts.
