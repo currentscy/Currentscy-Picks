@@ -129,3 +129,9 @@ test('Phase 5 pregame AI receives only matching archived contextual questions an
  assert.equal(sanitizeAI(answer,ev),null);assert.equal(sanitizeAI({...answer,contextualChecks:[{lessonId:'other',status:'recheck'}]},ev),null);
  assert.deepEqual(sanitizeAI({...answer,contextualChecks:[{lessonId:'lesson-1',status:'insufficient_current_evidence'}]},ev).contextualChecks,[{lessonId:'lesson-1',status:'insufficient_current_evidence'}]);
 });
+
+test('Gateway routing is limited to verified Groq requests and separates provider and gateway credentials',async()=>{
+ const {gatewayRoute}=await import('./research-ai-review.mjs');const url='https://api.groq.com/openai/v1/chat/completions',opts={headers:{Authorization:'Bearer provider-test'}},env={CLOUDFLARE_AI_GATEWAY_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_AI_GATEWAY_TOKEN:'gateway-test'};
+ assert.equal(gatewayRoute(url,opts,{},env),null);assert.equal(gatewayRoute('https://example.test',opts,{gatewayEnabled:true},env),null);
+ const result=gatewayRoute(url,opts,{gatewayEnabled:true},env);assert.match(result.url,/currentscy-picks\/groq\/chat\/completions$/);assert.equal(result.options.headers.Authorization,'Bearer provider-test');assert.equal(result.options.headers['cf-aig-authorization'],'Bearer gateway-test');assert.equal(opts.headers['cf-aig-authorization'],undefined);
+});

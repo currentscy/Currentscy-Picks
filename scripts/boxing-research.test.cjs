@@ -38,3 +38,12 @@ test('collector stays within two primary and three Rapid calls per day, does not
 test('boxing is connected to actual page, shared collector and asset verification',()=>{
  const html=fs.readFileSync('index.html','utf8');assert.match(html,/ai-core\/boxing\.js/);assert.match(html,/if\(id==='boxing'\)/);assert.match(html,/research-ledger\/boxing\/latest\.json/);assert.match(fs.readFileSync('.github/workflows/ufc-fighter-refresh.yml','utf8'),/node scripts\/boxing-research\.cjs/);assert.match(fs.readFileSync('scripts/phase5-live-site-check.cjs','utf8'),/ai-core\/boxing\.js/);
 });
+test('RapidAPI permission refusal is not polled every day; primary evidence continues and explicit retry is allowed',async()=>{
+ const calls=[],fake=async(url)=>{calls.push(url);const restricted=url.includes('rapidapi');return {status:restricted?403:200,ok:!restricted,json:async()=>({data:[]})}};
+ const first=await C.collect({},now,{primary:'test',rapid:'test'},fake);
+ assert.equal(first.status.rapidSchedule.status,403);assert.equal(first.usage.rapid,1);
+ const next=await C.collect(first,now+DAY,{primary:'test',rapid:'test'},fake);
+ assert.equal(next.status.rapidSchedule.status,'permission-cooldown');assert.equal(next.status.rapidSchedule.lastHttpStatus,403);assert.equal(next.usage.rapid,1);assert.equal(calls.length,5);
+ const retry=await C.collect(next,now+2*DAY,{primary:'test',rapid:'test',retryRapid:true},fake);
+ assert.equal(retry.status.rapidSchedule.status,403);assert.equal(calls.length,8);
+});

@@ -178,13 +178,37 @@ function pregameBudget(report,now=Date.now()){
  return Number.isFinite(age)&&age>=0&&age<=90*60000&&Number.isInteger(misses)&&misses===0?20:4;
 }
 function callCount(session){return Object.values(session.calls).reduce((n,x)=>n+x,0)}
+// Use the existing authenticated BYOK-only gateway only after its own
+// real inference probe succeeds. No synthetic answer and no paid fallback.
+function gatewayRoute(url,options,session,env=process.env){
+ const account=env.CLOUDFLARE_AI_GATEWAY_ACCOUNT_ID,token=env.CLOUDFLARE_AI_GATEWAY_TOKEN;
+ if(!session.gatewayEnabled||url!=='https://api.groq.com/openai/v1/chat/completions'||!token||!options.headers?.Authorization||!(/^[a-f0-9]{32}$/.test(account||'')))return null;
+ return {url:'https://gateway.ai.cloudflare.com/v1/'+account+'/currentscy-picks/groq/chat/completions',options:{...options,headers:{...options.headers,'cf-aig-authorization':'Bearer '+token}}};
+}
 async function fetchJSON(url,options,provider,session,fetcher=fetch){
  if((session.cooldowns[provider]||0)>Date.now())throw Error('provider cooldown');
- if(callCount(session)>=session.budget)throw Error('pregame provider budget exhausted');
- session.calls[provider]=(session.calls[provider]||0)+1;
- const response=await fetcher(url,{...options,signal:AbortSignal.timeout(12000)});
+ const call=async(target,init)=>{
+  if(callCount(session)>=session.budget)throw Error('pregame provider budget exhausted');
+  session.calls[provider]=(session.calls[provider]||0)+1;
+  return fetcher(target,{...init,redirect:'error',signal:AbortSignal.timeout(12000)});
+ };
+ const routed=provider==='Groq'?gatewayRoute(url,options,session):null;
+ let response;
+ if(routed){
+  session.gatewayCalls=(session.gatewayCalls||0)+1;
+  response=await call(routed.url,routed.options);
+  if(response.ok)session.gatewaySuccesses=(session.gatewaySuccesses||0)+1;
+  else if([401,403,404].includes(response.status)){
+   // A definitive permission/route refusal cannot contain a generated answer.
+   // Disable the gateway for this job, charge both calls, never retry an
+   // ambiguous timeout or a rate-limited generation via another endpoint.
+   session.gatewayEnabled=false;
+   try{await response.body?.cancel()}catch{}
+   response=await call(url,options);
+  }
+ }else response=await call(url,options);
  if(response.ok)return response.json();
- if(response.status===429||response.status===503)session.cooldowns[provider]=D.retryDelay(response,Date.now());
+ if([401,403,429,503].includes(response.status))session.cooldowns[provider]=D.retryDelay(response,Date.now());
  throw Error('provider HTTP '+response.status);
 }
 async function gemini(evidence,session){
@@ -255,6 +279,8 @@ async function run(now=Date.now()){
   .map(x=>[x.gameKey+':'+x.hash,x]));
  const diagnosis=read(PREFIX+'postgame-diagnosis/report.json',{}),session=D.providerSession([],now);
  D.mergeProviderCooldowns(session,diagnosis.recovery?.providerCooldowns,now);D.mergeProviderCooldowns(session,before.providerCooldowns,now);session.budget=pregameBudget(diagnosis,now);
+ const gateway=read(PREFIX+'provider-verification/ai-direct.json',{}).gateway;
+ session.gatewayEnabled=gateway?.provider==='Groq'&&gateway.status===200&&gateway.answerPresent===true;
  // Tennis shares this job's existing provider budget and cooldowns. No AI output is a pick.
  try{
   const file=PREFIX+'tennis/ai-reviews.json',prior=read(file,null);
@@ -301,7 +327,7 @@ async function run(now=Date.now()){
   generatedAt:new Date().toISOString(),
   method:'evidence-checked-github-actions-ai-5w',
   modelTrainingMode:'shadow-only',independentVerification:false,
-  newReviewsAttempted:newReviews,providerBudget:session.budget,providerCalls:session.calls,providerCooldowns,eligibleGames:pool.length,
+  newReviewsAttempted:newReviews,providerBudget:session.budget,providerCalls:session.calls,gatewayCalls:session.gatewayCalls||0,gatewaySuccesses:session.gatewaySuccesses||0,providerCooldowns,eligibleGames:pool.length,
   successfulAIReviews:reviewed.filter(x=>x.status==='reviewed').length,
   providersUsed:[...new Set(reviewed.map(x=>x.provider).filter(Boolean))],
   reviews:reviewed.slice(0,100)};
@@ -310,11 +336,11 @@ async function run(now=Date.now()){
  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'changed=true\n');
  console.log(JSON.stringify({version:next.version,eligibleGames:pool.length,
   newReviewsAttempted:newReviews,successfulAIReviews:next.successfulAIReviews,
-  providerNames:next.providersUsed,incompleteEvidence:true}));
+  providerNames:next.providersUsed,gatewayCalls:next.gatewayCalls,gatewaySuccesses:next.gatewaySuccesses,incompleteEvidence:true}));
  return next;
 }
 if(process.argv[1]?.endsWith('research-ai-review.mjs'))run().catch(e=>{
  console.error('Research AI batch could not be completed: '+String(e.message||e).slice(0,160));
  process.exitCode=1;
 });
-export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON,contextualEvidence};
+export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON,gatewayRoute,contextualEvidence};

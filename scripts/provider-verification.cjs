@@ -28,7 +28,53 @@ function schedule(data,sport,from,to){if(!Array.isArray(data?.events))return {st
  for(const c of comps){const x=fixture(c,e,sport,slugs.length>0&&singles.has(c));if(!x||x.start<from||x.start>=to)continue;const prev=seen.get(x.gameId);if(prev&&(prev.start!==x.start||prev.ids.join('|')!==x.ids.join('|')))conflicts.add(x.gameId);else seen.set(x.gameId,x)}}const fixtures=[...seen.values()].filter(x=>!conflicts.has(x.gameId));return {state:conflicts.size?'conflict':fixtures.length?'verified-payload':data.events.length?'unverified-payload':'empty-schedule',count:fixtures.length,rawEvents:data.events.length,conflicts:conflicts.size,fixtures}}
 function sameFixture(g,data,sport){const c=data?.header?.competitions?.find(x=>id(x.id||data.header.id)===g.gameId);if(!c)return false;const v=fixture(c,{id:g.eventId,date:c.date},sport);return !!v&&v.gameId===g.gameId&&v.start===g.start&&v.ids.join('|')===g.ids.join('|')&&(individual(sport)||g.participants.every(p=>v.participants.some(x=>x.id===p.id&&x.side===p.side)))&&(!g.completed||v.completed)}
 function classifyHttp(status){return status===401||status===403?'authorization-blocked':status===429?'rate-limited':status===404?'route-unavailable':status>=500?'upstream-unavailable':'http-error'}
-async function request(url,fetcher=fetch,options={},clock=Date.now){const start=clock();try{const res=await fetcher(url,{...options,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(18000),headers:{Accept:'application/json',Origin:ORIGIN,...options.headers}});const observedAt=new Date(clock()).toISOString(),meta={httpStatus:res.status,observedAt,latencyMs:Math.max(0,clock()-start),responseAgeSeconds:null,cors:res.headers?.get('access-control-allow-origin')||null};const age=res.headers?.get('age');if(age!==null&&age!==undefined&&/^\d+$/.test(age))meta.responseAgeSeconds=+age;if(!res.ok)return {meta:{...meta,state:classifyHttp(res.status)},data:null};let data;try{data=await res.json()}catch{return {meta:{...meta,state:'invalid-json'},data:null}}return {meta:{...meta,state:'reachable'},data}}catch(e){return {meta:{httpStatus:null,observedAt:new Date(clock()).toISOString(),latencyMs:Math.max(0,clock()-start),state:e.name==='TimeoutError'||e.name==='AbortError'?'timeout':'network-error'},data:null}}}
+// One bounded JSON request policy for the existing scheduled collectors.
+// Do not write raw provider responses or credentials to the ledger.
+function quotaNumber(headers,keys){for(const k of keys){const v=headers?.get?.(k);if(v!=null&&/^\d+$/.test(v)&&Number.isSafeInteger(Number(v)))return Number(v)}return null}
+function quotaInfo(headers,now=Date.now()){
+ const raw=headers?.get?.('retry-after'),delay=raw==null?null:/^\d+$/.test(raw)?Number(raw):Math.ceil((Date.parse(raw)-now)/1000);
+ return {remaining:quotaNumber(headers,['x-ratelimit-requests-remaining','x-cito-credits-remaining','ratelimit-remaining','x-ratelimit-remaining','x-ratelimit-requests-left']),limit:quotaNumber(headers,['x-ratelimit-requests-limit','ratelimit-limit','x-ratelimit-limit']),retryAfterSeconds:Number.isFinite(delay)&&delay>=0?Math.min(delay,86400):null};
+}
+async function request(url,fetcher=fetch,options={},clock=Date.now){
+ const start=clock(),{timeoutMs=18000,...init}=options;
+ try{
+  const res=await fetcher(url,{...init,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(timeoutMs),headers:{Accept:'application/json',Origin:ORIGIN,...init.headers}});
+  const observedAt=new Date(clock()).toISOString(),meta={httpStatus:res.status,observedAt,latencyMs:Math.max(0,clock()-start),responseAgeSeconds:quotaNumber(res.headers,['age']),cors:res.headers?.get?.('access-control-allow-origin')||null,quota:quotaInfo(res.headers,clock())};
+  if(!res.ok)return {meta:{...meta,state:classifyHttp(res.status)},data:null};
+  let data;try{data=await res.json()}catch{return {meta:{...meta,state:'invalid-json'},data:null}}
+  return {meta:{...meta,state:'reachable'},data}
+ }catch(e){return {meta:{httpStatus:null,observedAt:new Date(clock()).toISOString(),latencyMs:Math.max(0,clock()-start),state:e.name==='TimeoutError'||e.name==='AbortError'?'timeout':'network-error'},data:null}}
+}
+// Session-local to a single job, not shared across tenants or retained across runs.
+// Exact URL and normalized headers distinguish credentials, routes and repeated
+// parameters; a 403 on one entitlement must not disable a different product.
+function createRequestManager({fetcher=fetch,clock=Date.now,maxRequests=500,maxEntries=256}={}){
+ const entries=new Map(),cooldowns=new Map(),metrics={logical:0,network:0,reused:0,suppressed:0,reachable:0,failed:0,byHost:{}};
+ const get=async(url,options={})=>{
+  metrics.logical++;
+  const u=new URL(url),host=u.hostname,headers=[...new Headers(options.headers||{}).entries()];
+  const key=JSON.stringify([u.href,headers]),scope=JSON.stringify([host,host.endsWith('.workers.dev')?(u.searchParams.get('endpoint')||u.pathname):null,headers]);
+  if(entries.has(key)){metrics.reused++;return entries.get(key)}
+  const block=cooldowns.get(scope);
+  if(block&&block.until>clock()||metrics.network>=maxRequests){
+   metrics.suppressed++;return {meta:{state:block&&block.until>clock()?block.state:'request-budget-exhausted',httpStatus:null,observedAt:new Date(clock()).toISOString(),requestSuppressed:true},data:null};
+  }
+  metrics.network++;const tally=metrics.byHost[host]??={requests:0,reachable:0,failed:0,quotaRemaining:null};
+  tally.requests++;
+  const pending=(async()=>{
+   const r=await request(u.href,fetcher,{...options,headers:Object.fromEntries(headers)},clock),q=r.meta.quota;
+   if(q?.remaining!=null)tally.quotaRemaining=q.remaining;
+   if(r.meta.state==='reachable'){metrics.reachable++;tally.reachable++}else{metrics.failed++;tally.failed++}
+   // Only rate limits are cross-route. Unauthorized scope/plan errors remain
+   // per-request; never treat an unavailable credential as a valid payload.
+   if(r.meta.state==='rate-limited'||q?.remaining===0)cooldowns.set(scope,{state:'rate-limited',until:clock()+Math.max(60,q?.retryAfterSeconds??60)*1000});
+   return r;
+  })();
+  entries.set(key,pending);
+  try{return await pending}finally{while(entries.size>maxEntries)entries.delete(entries.keys().next().value)}
+ };
+ return {get,metrics};
+}
 function probeResult(r,validation,now,ttl=15*60000){const state=r.meta.state!=='reachable'?r.meta.state:validation.state;const stamp=validation.sourceTimestamp||null;const age=r.meta.responseAgeSeconds;const timestampState=stamp?freshness(stamp,now,ttl):'unknown';const stale=timestampState==='stale'||timestampState==='future'||finite(age)&&age*1000>ttl;return {...r.meta,...validation,state:stale&&['verified-payload','partial-payload','empty-schedule','reachable'].includes(state)?'stale-payload':state,sourceTimestamp:stamp,sourceFreshness:timestampState,timestampKind:validation.timestampKind||'not-supplied',providerDataTimestampVerified:validation.timestampKind==='provider-data'&&timestampState==='fresh',responseCacheAgeKnown:finite(age),browserCorsVerified:r.meta.cors===ORIGIN||r.meta.cors==='*'}}
 function inspectHealth(j,kind){
  if(!j||typeof j!=='object'||j.ok!==true)return {state:'unverified-payload'};
@@ -129,15 +175,38 @@ async function nbaTeamSearch(nba,get,now){
  const weakest=checks.find(c=>c.state!=='verified-payload')||checks[0];
  return {...weakest,lookup:'team-search',requests:2};
 }
+// Reuse quota/status evidence from the actual paid collectors instead of
+// issuing duplicate probes. Distinguish observed payloads from prediction use.
+function collectorEvidence(load,now){
+ const out={},status=(stamp,fields,ttl=48*3600000)=>({...fields,observedAt:stamp||null,sourceFreshness:freshness(stamp,now,ttl),independentLiveProbe:false,state:freshness(stamp,now,ttl)==='fresh'?fields.state:'unverified-or-stale'});
+ const live=load('tennis/live-tennis-health.json',{}),cito=load('tennis/cito-health.json',{}),box=load('boxing/latest.json',{});
+ const n=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+ out['live-tennis']=status(live.observedAt,{state:live.authStatus===200&&live.upcomingStatus===200&&live.schemaValid===true?'partial-payload':live.authStatus===401||live.authStatus===403?'authorization-blocked':live.authStatus===429?'rate-limited':'unverified-payload',httpStatus:live.upcomingStatus??live.authStatus??null,records:n(live.upcoming),matched:n(live.matched),remaining:n(live.remainingDay),requests:n(live.requests),coverage:'Upcoming singles; ITF fixture and player identity gates remain'},6*3600000);
+ out.cito=status(cito.observedAt,{state:arr(cito.tennis).some(x=>x.status===200&&x.schemaValid===true)?'partial-payload':'unverified-payload',records:arr(cito.tennis).reduce((sum,x)=>sum+(n(x.rows)||0),0),matched:n(cito.matched),remaining:n(cito.creditsRemaining),requests:n(cito.requests),coverage:'Tennis measured history and bounded reconciliation; UFC access separately recorded'});
+ for(const [key,check] of [['boxing',box.status?.primarySchedule],['boxing-rapidapi',box.status?.rapidSchedule]])out[key]=status(box.observedAt,{state:check?.status===200&&check.valid===true?'partial-payload':check?.status==='permission-cooldown'?'authorization-blocked':Number.isInteger(check?.status)&&check.status>=400?classifyHttp(check.status):'unverified-payload',httpStatus:n(check?.lastHttpStatus??check?.status),records:n(check?.rows),matched:arr(box.fixtures).length,coverage:'Schedule; independent fighter-history and settlement gates remain',...(key==='boxing-rapidapi'?{monthlyRequests:n(box.usage?.rapid),retryAt:check?.retryAt||null}:{})});
+ const cfbd=load('ncaa/cfbd-health.json',{});out['cfbd-production']=status(cfbd.attemptedAt,{state:cfbd.authenticated===true&&cfbd.status==='active_evidence'?'archive-available':'unverified-payload',records:n(cfbd.coverage?.matchedFinals),requests:n(cfbd.requests),coverage:'Matched NCAA completed-game evidence'});
+ // Mon-Sun key already used by the NFL weekly evidence ledger.
+ const monday=require('../weekly-picks.js').mondayKey(now),nfl=load('nfl-winner-evidence/'+monday+'.json',{});
+ const counts={bigballs:0,statyx:0};
+ for(const [id,g] of Object.entries(nfl.games||{})){
+  const x=g?.providerEvidence;if(!x||x.gameId!==id||x.awayId!==g.awayId||x.homeId!==g.homeId||x.kickoff!==g.kickoff||freshness(x.observedAt,now,6*3600000)!=='fresh'||Date.parse(x.kickoff)<=now||Date.parse(x.observedAt)>=Date.parse(x.kickoff))continue;
+  const sides=[x.sides?.away,x.sides?.home];if(!sides.every(Boolean))continue;
+  if(sides.every(z=>Number.isInteger(z.matchedFinals)&&z.matchedFinals>0&&z.conflictingFinals===0))counts.bigballs++;
+  if(sides.every(z=>Number.isInteger(z.depthIdentityMatched)&&z.depthIdentityMatched>0))counts.statyx++;
+ }
+ for(const [k,count] of Object.entries(counts))out[k]=status(nfl.generatedAt,{state:count?'archive-available':'unverified-payload',records:count,coverage:k==='bigballs'?'NFL matched final history':'NFL identity-checked personnel depth evidence'},6*3600000);
+ out.propline={state:'display-only',coverage:'Existing website release feed; excluded from prediction and learning',independentLiveProbe:false};
+ return out;
+}
 async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BALLDONTLIE_API_KEY?.trim()}={}){
- const currentDate=day(now),dates=[day(now-DAY),currentDate,day(now+DAY)],scopes={},providers={};let requests=0;
- const get=async(url,options)=>{requests++;return request(url,fetcher,options)};
+ const currentDate=day(now),dates=[day(now-DAY),currentDate,day(now+DAY)],scopes={},providers={};
+ const manager=createRequestManager({fetcher,maxRequests:200});const get=manager.get;
  const timed=(r,v,ttl)=>probeResult(r,v,Date.now(),ttl);
  async function eachScope([sport,[route]]){
   const current=[];let games=[];for(const date of dates){const r=await get(boardUrl(route,date,sport)),mid=ts(date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6,8)+'T00:00:00Z'),v=schedule(r.data,sport,mid-12*3600000,mid+36*3600000);games.push(...v.fixtures);const {fixtures,...summary}=v;current.push({...timed(r,summary),date,requestType:'daily-scoreboard'})}
   const primary=games.sort((a,b)=>Math.abs(a.start-now)-Math.abs(b.start-now))[0],archive=load('stabilization/results/'+sport+'.json',[]),old=verifiedHistorical(sport,archive,now);let history=null,detail=null,fallback=null;
   if(old){const attempted=[];let matched=null;for(const date of historicalDates(old)){const r=await get(boardUrl(route,date,sport)),v=schedule(r.data,sport,old.start-DAY,old.start+DAY);matched=matchHistorical(old,v.fixtures);attempted.push(date);history=timed(r,{state:matched?'verified-payload':'historical-fixture-unconfirmed',fixtureId:old.id.split(':').at(-1),date,attemptedDates:attempted.slice(),archiveResultCount:archive.length});if(matched)break}if(!primary&&matched)games.push(matched)}
-  const g=primary||games[0];if(g&&!individual(sport)){const r=await get(BASE+route+'/summary?event='+encodeURIComponent(g.eventId));detail=timed(r,{state:sameFixture(g,r.data,sport)?'verified-payload':'identity-unconfirmed',fixtureId:g.eventId,historical:!primary});const team=g.participants.find(x=>x.side==='away');if(team){const p=await get(BASE+route+'/teams/'+encodeURIComponent(team.id)+'/schedule');const rows=arr(p.data?.events),match=rows.some(e=>{const x=fixture(e.competitions?.[0],e,sport);return x?.gameId===g.gameId&&x.start===g.start&&x.ids.join('|')===g.ids.join('|')&&g.participants.every(p=>x.participants.some(y=>y.id===p.id&&y.side===p.side))});fallback=timed(p,{state:match?'verified-payload':rows.length?'unverified-payload':'empty-payload',fixtureId:g.eventId,provider:'ESPN',independentProvider:false})}}
+  const g=primary||games[0];if(g&&!individual(sport)){const r=await get(BASE+route+'/summary?event='+encodeURIComponent(g.eventId));detail=timed(r,{state:sameFixture(g,r.data,sport)?'verified-payload':'identity-unconfirmed',fixtureId:g.eventId,historical:!primary});const team=g.participants.find(x=>x.side==='away');if(team&&detail.state==='verified-payload')fallback={state:'not-needed-detail-verified',provider:'ESPN',independentProvider:false};if(team&&detail.state!=='verified-payload'){const p=await get(BASE+route+'/teams/'+encodeURIComponent(team.id)+'/schedule');const rows=arr(p.data?.events),match=rows.some(e=>{const x=fixture(e.competitions?.[0],e,sport);return x?.gameId===g.gameId&&x.start===g.start&&x.ids.join('|')===g.ids.join('|')&&g.participants.every(p=>x.participants.some(y=>y.id===p.id&&y.side===p.side))});fallback=timed(p,{state:match?'verified-payload':rows.length?'unverified-payload':'empty-payload',fixtureId:g.eventId,provider:'ESPN',independentProvider:false})}}
   if(sport.startsWith('tennis-')){const j=load('tennis/history-'+sport.split('-')[1]+'.json',{});fallback=archivedStatus(j,arr(j.rows).filter(x=>x.tourVerified===sport.split('-')[1]&&R.tennisRow(x,sport,now)),now)}
   if(sport==='ufc'){const j=load('ufc/latest.json',{});fallback={...archivedStatus(j,arr(j.fighters).filter(x=>validId(x.fighterId)&&typeof x.source==='string'),now),source:'UFCStats historical mirror',crossProviderVerified:arr(j.fighters).filter(x=>x.verification?.verified===true).length}}
   scopes[sport]={route,current,history,detail,fallback,state:scopeState(current,history,detail),currentFixtures:new Set(games.filter(x=>x.start>=now-DAY&&x.start<=now+2*DAY).map(x=>x.gameId)).size,fixture:primary||null,sourceTimestampVerified:false};
@@ -168,12 +237,14 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
   }else providers.balldontlie={state:'not-configured',productionEligible:false};
  }
  const nfl=scopes.nfl?.fixture;if(nfl){const team=nfl.participants.find(x=>x.side==='away');if(team)await check('nfl-personnel',WORKER+'/nfl-week-personnel?event='+encodeURIComponent(nfl.eventId)+'&team='+encodeURIComponent(team.id),j=>j?.ok===true&&id(j.gameId)===nfl.eventId&&id(j.teamId)===team.id?{state:j.depthVerified&&j.injuryReportAvailable?'verified-payload':'partial-payload',depthRecords:arr(j.depth).length,injuryRecords:arr(j.players).length,sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval',completeLineupVerified:false}:{state:'identity-unconfirmed'},30*60000)}
+ Object.assign(providers,collectorEvidence(load,now));
  const diag=load('provider-verification/ai-direct.json',{});for(const name of ['groq','gemini']){const x=diag[name],fresh=freshness(diag.runAt,now,24*3600000),attempts=name==='gemini'?arr(x?.generationAttempts):x?.testedModel?[{model:x.testedModel,status:x.generationStatus,answerPresent:x.generatedAnswerPresent}]:[],passed=attempts.find(y=>y.status===200&&y.answerPresent===true),configured=diag.existingCredentialsPresent?.[name];providers['direct-'+name]={state:fresh!=='fresh'?'unverified-or-stale':configured!==true?'not-configured-in-actions':passed?'inference-verified':attempts.some(y=>y.status===429)?'rate-limited':x?.modelListStatus===401||x?.modelListStatus===403?'authorization-blocked':'inference-unverified',observedAt:diag.runAt||null,model:passed?.model||null,modelListStatus:x?.modelListStatus??null,sourceFreshness:fresh,workerBindingVerified:false}}
+ providers['ai-gateway']={state:diag.gateway?.status===200&&diag.gateway?.answerPresent===true?(freshness(diag.runAt,now,48*3600000)==='fresh'?'inference-verified':'archive-stale-or-unverified'):diag.gateway?.status===401||diag.gateway?.status===403?'authorization-blocked':'inference-unverified',observedAt:diag.runAt||null,httpStatus:Number.isInteger(diag.gateway?.status)?diag.gateway.status:null,coverage:'Authenticated BYOK-only Groq route; Worker credentials tracked separately'};
  const ai=load('ai/game-reviews.json',{});providers['archived-ai-reviews']={state:ai.successfulAIReviews>0?'archive-available':'archive-unavailable',records:ai.successfulAIReviews??null,providers:arr(ai.providersUsed).filter(x=>['Gemini','Groq','Workers AI'].includes(x)),reportGeneratedAt:ai.generatedAt||null,sourceFreshness:freshness(ai.generatedAt,now,48*3600000),independentLiveProbe:false};
  const freeAlternatives={};await Promise.all(freeSourcePlan(providers,now).map(async spec=>{const r=await get(spec.url);freeAlternatives[spec.id]={...timed(r,validateFreeSource(spec,r.data,now),48*3600000),source:spec.url,coverage:spec.coverage,productionEligible:false}}));
- const archiveUfc=load('ufc/health.json',{}),archiveTennis=load('tennis/health.json',{});const report={schemaVersion:1,version:VERSION,generatedAt:new Date().toISOString(),pacificDate:currentDate,scopes,providers,freeAlternatives,requests,summary:{competitionFeeds:Object.keys(scopes).length,schedulePayloadVerified:Object.values(scopes).filter(x=>x.current.some(y=>y.state==='verified-payload')).length,scheduleAndDetailVerified:Object.values(scopes).filter(x=>x.state==='schedule-and-detail-verified').length,historicalFixtureVerified:Object.values(scopes).filter(x=>x.history?.state==='verified-payload').length,providerPayloadVerified:Object.values(providers).filter(x=>x.state==='verified-payload').length,providerChecks:Object.keys(providers).length},archivedCollectors:{ufc:archiveUfc.collectedAt||archiveUfc.generatedAt||archiveUfc.observedAt||null,tennis:archiveTennis.generatedAt||archiveTennis.observedAt||null},phase2Complete:false,productionChanged:false,limitations:['HTTP success is not payload validation. Empty schedules are not outages or verified coverage.','Observation time is not an exchange or provider data timestamp.','Same-provider fallback and archived records are not independent live confirmation.','AI bindings and historical reviews do not prove current inference; existing credential diagnostic remains separate.','No missing data, unsupported route, or absent quote is converted to a prediction.']};
+ const archiveUfc=load('ufc/health.json',{}),archiveTennis=load('tennis/health.json',{});const report={schemaVersion:1,version:VERSION,generatedAt:new Date().toISOString(),pacificDate:currentDate,scopes,providers,freeAlternatives,requests:manager.metrics.network,requestEfficiency:manager.metrics,summary:{competitionFeeds:Object.keys(scopes).length,schedulePayloadVerified:Object.values(scopes).filter(x=>x.current.some(y=>y.state==='verified-payload')).length,scheduleAndDetailVerified:Object.values(scopes).filter(x=>x.state==='schedule-and-detail-verified').length,historicalFixtureVerified:Object.values(scopes).filter(x=>x.history?.state==='verified-payload').length,providerPayloadVerified:Object.values(providers).filter(x=>x.state==='verified-payload').length,providerChecks:Object.keys(providers).length},archivedCollectors:{ufc:archiveUfc.collectedAt||archiveUfc.generatedAt||archiveUfc.observedAt||null,tennis:archiveTennis.generatedAt||archiveTennis.observedAt||null},phase2Complete:false,productionChanged:false,limitations:['HTTP success is not payload validation. Empty schedules are not outages or verified coverage.','Observation time is not an exchange or provider data timestamp.','Same-provider fallback and archived records are not independent live confirmation.','AI bindings and historical reviews do not prove current inference; existing credential diagnostic remains separate.','No missing data, unsupported route, or absent quote is converted to a prediction.']};
  // Avoid publishing raw fixture/player data, credentials, response bodies, or provider error messages.
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
+module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};

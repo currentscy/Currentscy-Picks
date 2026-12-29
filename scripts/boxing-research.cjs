@@ -9,7 +9,9 @@ async function collect(prior,now,keys,fetcher=fetch){
  const date=day(now),month=date.slice(0,7),usage={day:date,month,rapid:prior.usage?.month===month?prior.usage.rapid||0:0};
  if(prior.usage?.day===date)return prior;
  const status={},pa=keys.primary?{'Authorization':'Bearer '+keys.primary}:null,ra=keys.rapid?{'X-RapidAPI-Key':keys.rapid,'X-RapidAPI-Host':'boxing-data-api.p.rapidapi.com'}:null;
- const get=async(label,url,headers,rapid=false)=>{if(!headers||rapid&&usage.rapid>=75){status[label]={status:!headers?'secret-unavailable':'monthly-budget'};return null}if(rapid)usage.rapid++;const r=await request(url,headers,fetcher);status[label]={status:r.status,valid:!!r.valid,rows:r.rows.length};return r.valid?r.rows:null};
+ const previousRapid=prior.status?.rapidSchedule||{},blocked=[401,403].includes(previousRapid.status)?Date.parse(prior.observedAt)+7*DAY:Date.parse(previousRapid.retryAt);
+ const permissionCooldown=Number.isFinite(blocked)&&blocked>now&&!keys.retryRapid;
+ const get=async(label,url,headers,rapid=false)=>{if(rapid&&permissionCooldown){status[label]={status:'permission-cooldown',lastHttpStatus:previousRapid.lastHttpStatus??previousRapid.status,retryAt:iso(blocked)};return null}if(!headers||rapid&&usage.rapid>=75){status[label]={status:!headers?'secret-unavailable':'monthly-budget'};return null}if(rapid)usage.rapid++;const r=await request(url,headers,fetcher);status[label]={status:r.status,valid:!!r.valid,rows:r.rows.length};return r.valid?r.rows:null};
  const ps=await get('primarySchedule',primaryBase+'/fights/upcoming?days=30&per_page=50',pa),pr=await get('primaryResults',primaryBase+'/results/yesterday?kind=professional&per_page=50',pa);
  const rs=await get('rapidSchedule',rapidBase+'/fights/schedule?days=30&page_size=50&date_sort=ASC',ra,true);
  const primary=(ps||[]).map(x=>B.primary(x,now)).filter(Boolean),rapid=(rs||[]).map(x=>B.rapid(x,now)).filter(Boolean),fixtures=B.fixtures(primary,rapid,now);
@@ -24,5 +26,5 @@ async function collect(prior,now,keys,fetcher=fetch){
  const keep=new Set([...fixtures.flatMap(f=>f.rapidIds),...old.flatMap(p=>p.rapidIds)]);history=history.filter(x=>x.ids.some(id=>keep.has(id))).slice(-1200);
  return {schemaVersion:1,version:B.VERSION,observedAt:iso(now),usage,status,fixtures,analysis,primarySchedule:primary,rapidSchedule:rapid,history,queried,primaryFinals,forecasts:forecast,settlements,calibrated:false};
 }
-async function main(){const prior=read(),next=await collect(prior,Date.now(),{primary:process.env.BOXING_API_KEY,rapid:process.env.BOXING_RAPIDAPI_KEY});if(next===prior)return;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(next)+'\n');console.log(JSON.stringify({status:next.status,fixtures:next.fixtures.length,forecasts:next.forecasts.length,settlements:next.settlements.length,usage:next.usage}));}
+async function main(){const prior=read(),next=await collect(prior,Date.now(),{primary:process.env.BOXING_API_KEY,rapid:process.env.BOXING_RAPIDAPI_KEY,retryRapid:process.env.BOXING_RETRY_PERMISSION==='true'});if(next===prior)return;fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(next)+'\n');console.log(JSON.stringify({status:next.status,fixtures:next.fixtures.length,forecasts:next.forecasts.length,settlements:next.settlements.length,usage:next.usage}));}
 if(require.main===module)main().catch(e=>{console.error(String(e.message));process.exitCode=1});module.exports={collect,request};

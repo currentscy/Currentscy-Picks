@@ -55,3 +55,33 @@ test('BALLDONTLIE confirms exact NBA fixture sides and time, quarantines mismatc
  assert.equal(M.bdlFinalCheck(data,event,'other',{scoreFor:112,scoreAgainst:110}),'unconfirmed');
  const u=new URL(M.bdlSlateUrl(M.bdlDays(Date.parse(start))));assert.equal(u.hostname,'api.balldontlie.io');assert.equal(u.searchParams.getAll('dates[]').length,3);
 });
+
+test('shared request manager coalesces concurrent identical requests, preserves credentials and original observation time',async()=>{
+ const calls=[];const manager=M.createRequestManager({clock:()=>now,fetcher:async(url,opts)=>{calls.push([url,opts.headers.authorization]);return new Response(JSON.stringify({data:[1]}),{headers:{'x-ratelimit-remaining':'5'}})}});
+ const opts={headers:{Authorization:'test-only-key'}},url='https://example.test/games?dates[]=1&dates[]=2';
+ const [a,b]=await Promise.all([manager.get(url,opts),manager.get(url,{headers:{authorization:'test-only-key'}})]);
+ assert.equal(a,b);assert.equal(a.meta.observedAt,date);assert.equal(manager.metrics.network,1);assert.equal(manager.metrics.reused,1);
+ await manager.get(url,{headers:{Authorization:'another-test-key'}});assert.equal(calls.length,2);assert.equal(manager.metrics.byHost['example.test'].quotaRemaining,5);
+ assert.doesNotMatch(JSON.stringify(manager.metrics),/test-only-key|another-test-key|dates/);
+});
+test('rate limit suppresses more routes only in the same provider scope; a restricted entitlement does not poison other routes',async()=>{
+ let time=now,called=0;const manager=M.createRequestManager({clock:()=>time,maxRequests:4,fetcher:async(url)=>{called++;return new Response('{}',{status:url.includes('/limited')?429:url.includes('/restricted')?403:200,headers:{'retry-after':'120'}})}});
+ await manager.get('https://paid.test/limited');
+ assert.equal((await manager.get('https://paid.test/other')).meta.requestSuppressed,true);
+ assert.equal((await manager.get('https://free.test/restricted')).meta.state,'authorization-blocked');
+ assert.equal((await manager.get('https://free.test/available')).meta.state,'reachable');
+ time+=121000;assert.equal((await manager.get('https://paid.test/other')).meta.state,'reachable');
+ assert.equal((await manager.get('https://paid.test/next')).meta.state,'request-budget-exhausted');assert.equal(called,4);assert.equal(manager.metrics.suppressed,2);
+});
+test('range scoreboard batches five dates; capped or invalid range falls back to individual dates',async()=>{
+ const {upcomingBoards}=require('./precompute-matchup-history.cjs'),days=Array.from({length:15},(_,i)=>'202612'+String(i+1).padStart(2,'0')),urls=[];
+ const rows=await upcomingBoards('https://example.test/',days,async u=>{urls.push(u);return {events:[{id:new URL(u).searchParams.get('dates')}]}});assert.equal(urls.length,3);assert.equal(rows.length,3);
+ urls.length=0;const fallback=await upcomingBoards('https://example.test/',days.slice(0,5),async u=>{urls.push(u);return u.includes('limit=500')?{events:Array(500).fill({})}:{events:[{id:u}]}});assert.equal(urls.length,6);assert.equal(fallback.length,5);
+});
+test('existing collector health is reused without pretending schedules are forecast validation',()=>{
+ const stamp=date,records={'tennis/live-tennis-health.json':{observedAt:stamp,authStatus:200,upcomingStatus:200,schemaValid:true,upcoming:75,matched:0,remainingDay:50},
+ 'boxing/latest.json':{observedAt:stamp,status:{primarySchedule:{status:200,valid:true,rows:36},rapidSchedule:{status:'permission-cooldown',lastHttpStatus:403}},fixtures:[]}};
+ const r=M.collectorEvidence((k,d)=>records[k]||d,now);
+ assert.equal(r['live-tennis'].state,'partial-payload');assert.equal(r['live-tennis'].matched,0);assert.equal(r.boxing.state,'partial-payload');assert.equal(r['boxing-rapidapi'].state,'authorization-blocked');assert.equal(r['boxing-rapidapi'].httpStatus,403);
+ assert.equal(r.propline.state,'display-only');assert.equal(M.collectorEvidence((k,d)=>records[k]||d,now+3*86400000).boxing.state,'unverified-or-stale');
+});

@@ -31,7 +31,7 @@ function planCycle(prior,now){
 }
 async function main(){const now=Date.now(),previous=read('live-tennis-health.json',{}),cycle=planCycle(previous,now);
  if(cycle.skip){console.log('Reusing recent Live Tennis collection');return}
- const key=process.env.LIVE_TENNIS_API_KEY,observedAt=new Date(now).toISOString();if(!key){console.log('Live Tennis secret unavailable');process.exitCode=1;return}const u=await request('/usage',key),b=u.body||{},health={schemaVersion:1,observedAt,history:previous.history||null,lastDetailAt:cycle.lastDetail||null,lowerTourRecovery:previous.lowerTourRecovery||null,authStatus:u.status,tier:typeof b.tier==='string'?b.tier:null,remainingDay:Number.isInteger(b.today?.remaining_day)?b.today.remaining_day:null,requests:0,rawResearchRetained:0};if(u.status!==200){write('live-tennis-health.json',health);process.exitCode=1;return}
+ const key=process.env.LIVE_TENNIS_API_KEY,observedAt=new Date(now).toISOString();if(!key){console.log('Live Tennis secret unavailable');process.exitCode=1;return}const u=await request('/usage',key),b=u.body||{},health={schemaVersion:1,observedAt,history:previous.history||null,lastDetailAt:cycle.lastDetail||null,lowerTourRecovery:previous.lowerTourRecovery||null,authStatus:u.status,tier:typeof b.tier==='string'?b.tier:null,remainingDay:Number.isInteger(b.today?.remaining_day)?b.today.remaining_day:null,requests:0,usageRequests:1,rawResearchRetained:0};if(u.status!==200){write('live-tennis-health.json',health);process.exitCode=1;return}
  if(health.remainingDay===null||health.remainingDay<15){health.state='quota-reserve';write('live-tennis-health.json',health);return}
  const list=await request('/matches?status=upcoming&draw=singles&limit=100',key);health.requests++;health.upcomingStatus=list.status;health.schemaValid=Array.isArray(list.body?.data);const rows=normalize(list.body?.data,now);health.upcoming=rows.length;health.tours={};for(const r of rows)health.tours[r.tour]=(health.tours[r.tour]||0)+1;const primary=['atp','wta'].flatMap(t=>read('history-'+t+'.json',{rows:[]}).rows||[]),matches=reconcile(rows,primary,now);health.matched=Object.keys(matches).length;
  if(health.schemaValid){write('live-tennis-metadata.json',{schemaVersion:1,observedAt,matches});const d=discovery(rows,primary,null,now);write('live-tennis-discovery.json',d);health.additionalFixtures=d.matches.length;health.crossVerifiedFixtures=d.matches.filter(x=>x.source==='Live Tennis + Kalshi').length;}
@@ -41,18 +41,18 @@ async function main(){const now=Date.now(),previous=read('live-tennis-health.jso
   write('live-tennis-health.json',health);console.log(JSON.stringify(health));return
  }
  health.lastDetailAt=observedAt;
- const pending=Recovery.plan(tracked,Number.isInteger(health.remainingDay)?health.remainingDay-health.requests:null,now,read('lower-tour-shadow.json',null));let detailCalls=0;
- for(const f of pending){const q=await request('/matches/'+encodeURIComponent(f.id),key);health.requests++;detailCalls++;Recovery.accept(tracked,f,q,Date.now());if([401,403,429].includes(q.status))break}
+ const pending=Recovery.plan(tracked,Number.isInteger(health.remainingDay)?health.remainingDay-health.requests:null,now,read('lower-tour-shadow.json',null));let detailCalls=0,blocked=false;
+ for(const f of pending){const q=await request('/matches/'+encodeURIComponent(f.id),key);health.requests++;detailCalls++;Recovery.accept(tracked,f,q,Date.now());if([401,403,429].includes(q.status)){blocked=true;break}}
  write('lower-tour-tracked.json',tracked);health.lowerTourRecovery={tracked:Object.keys(tracked.fixtures).length,detailCalls,completed:Object.values(tracked.detail).filter(x=>x.final).length,blockedMonth:tracked.blockedMonth,conflicts:tracked.conflicts.length};
  // Existing scheduled collector; no new cron or paid plan. Save only compact completed evidence.
- if(health.schemaValid&&Number.isInteger(health.remainingDay)&&health.remainingDay-health.requests>=10){
+ if(!blocked&&health.schemaValid&&Number.isInteger(health.remainingDay)&&health.remainingDay-health.requests>=10){
   const B=require('./tennis-lower-tour-identity.cjs'),prior=read('lower-tour-source-history.json',null),plan=B.historyPlan(rows,prior,now);
-  if(plan){const q=await request(plan.route,key);health.requests++;const result=B.mergeHistory(prior,plan,q,now);write('lower-tour-source-history.json',result);health.lowerTourHistory={status:q.status,rows:result.rows.length,callsThisMonth:result.callsThisMonth,capped:result.capped,complete:false};}
+  if(plan){const q=await request(plan.route,key);health.requests++;if([401,403,429].includes(q.status))blocked=true;const result=B.mergeHistory(prior,plan,q,now);write('lower-tour-source-history.json',result);health.lowerTourHistory={status:q.status,rows:result.rows.length,callsThisMonth:result.callsThisMonth,capped:result.capped,complete:false};}
  }
 
  // At most one monthly historical coverage probe. Never request paid tape automatically.
  const prior=read('live-tennis-health.json',{}),month=observedAt.slice(0,7);health.history=prior.history||null;
- if(health.history?.month!==month&&list.status===200){const q=await request('/history/coverage',key);health.requests++;health.history={month,status:q.status,coverageAvailable:q.status===200&&!!q.body?.buckets,asOf:typeof q.body?.as_of==='string'?q.body.as_of:null};}
+ if(!blocked&&health.history?.month!==month&&list.status===200&&health.remainingDay-health.requests>=10){const q=await request('/history/coverage',key);health.requests++;health.history={month,status:q.status,coverageAvailable:q.status===200&&!!q.body?.buckets,asOf:typeof q.body?.as_of==='string'?q.body.as_of:null};}
  write('live-tennis-health.json',health);console.log(JSON.stringify(health));if(!health.schemaValid)process.exitCode=1
 }
 if(require.main===module)main().catch(()=>{console.error('Live Tennis collection failed; sensitive details suppressed');process.exitCode=1});

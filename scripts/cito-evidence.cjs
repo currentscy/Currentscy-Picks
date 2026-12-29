@@ -94,7 +94,7 @@ async function main(){const now=Date.now(),today=day(now),key=process.env.CITO_A
  const Recovery=require('./tennis-lower-tour-recovery.cjs');
  let anchors=Recovery.citoRows(items,priorAnchors,now,rates);
  // Reserve the existing lower-circuit page for ITF while its coverage is impaired; targeted Challenger history remains eligible.
- if(!sameDay&&health.requests<12&&Number.isInteger(health.creditsRemaining)&&health.creditsRemaining>100&&!health.tennis.some(x=>[401,403,429].includes(x.status))){
+ if(!sameDay&&health.requests<12&&Number.isInteger(health.creditsRemaining)&&health.creditsRemaining>100&&!health.tennis.some(x=>[401,403,429].includes(x.status))&&!targeted.some(x=>[401,403,429].includes(x.searchStatus)||[401,403,429].includes(x.historyStatus))){
   const level='itf',q=await request('/tennis/matches?'+new URLSearchParams({level,date_start:start,date_end:end,page_size:'100',page:'1',include:'stats'}),key);health.requests++;if(q.remaining!=null)health.creditsRemaining=q.remaining;
   if(q.status===200&&q.body?.success===true&&Array.isArray(q.body.items))anchors=Recovery.citoRows(q.body.items,anchors,now,rates);
   health.lowerTour={level,status:q.status,rows:anchors.rows.length,measuredRows:anchors.rows.filter(x=>x.measured&&!x.statsConflict).length,capped:q.body?.has_next===true};

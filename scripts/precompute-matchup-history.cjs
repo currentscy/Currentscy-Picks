@@ -1,21 +1,34 @@
 const fs=require('node:fs'),path=require('node:path'),H=require('../matchup-history.js'),N=require('../nfl-player-picks.js'),B=require('../basketball-picks.js');
-const ROOT=path.join(__dirname,'..'),now=Date.now(),end=now+14*86400000,cache=new Map(),teamHistory=new Map(),V=require('../matchup-board.js');
+const ROOT=path.join(__dirname,'..'),now=Date.now(),end=now+14*86400000,teamHistory=new Map(),V=require('../matchup-board.js');
 const BASE={nfl:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/',nba:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/'};
-const {bdlSlateUrl,bdlFinalCheck,request}=require('./provider-verification.cjs');
+const {bdlSlateUrl,bdlFinalCheck,createRequestManager}=require('./provider-verification.cjs');
+const manager=createRequestManager({maxRequests:1000,maxEntries:768});
 let independentNBA=null;
 const bdlStats={verified:0,conflict:0,unconfirmed:0};
 async function nbaIndependentSlate(){
  if(!independentNBA)independentNBA=(async()=>{
   const key=process.env.BALLDONTLIE_API_KEY?.trim();if(!key)return null;
   const days=[0,1,2].map(i=>new Date(now-i*86400000).toISOString().slice(0,10));
-  const r=await request(bdlSlateUrl(days),fetch,{headers:{Authorization:key}});
+  const r=await manager.get(bdlSlateUrl(days),{headers:{Authorization:key}});
   console.log(JSON.stringify({provider:'BALLDONTLIE',state:r.meta.state,httpStatus:r.meta.httpStatus,records:Array.isArray(r.data?.data)?r.data.data.length:null}));
   return r.meta.state==='reachable'?r.data:null;
  })();
  return independentNBA;
 }
 const code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
-function get(url){if(!cache.has(url))cache.set(url,(async()=>{try{const r=await fetch(url,{signal:AbortSignal.timeout(12000),headers:{Accept:'application/json'}});if(!r.ok)return null;return await r.json()}catch{return null}})());return cache.get(url)}
+async function get(url){const r=await manager.get(url,{timeoutMs:12000});return r.meta.state==='reachable'?r.data:null}
+// Use the supported date range scoreboard already used by other sports.
+// Split back into the original individual day calls on invalid/capped pages.
+async function upcomingBoards(base,days,getter=get){
+ const events=[];
+ for(let i=0;i<days.length;i+=5){
+  const chunk=days.slice(i,i+5),suffix=chunk.length===1?chunk[0]:chunk[0]+'-'+chunk.at(-1);
+  const board=await getter(base+'scoreboard?dates='+suffix+'&limit=500');
+  if(Array.isArray(board?.events)&&board.events.length>0&&board.events.length<500){events.push(...board.events);continue}
+  for(const date of chunk){const single=await getter(base+'scoreboard?dates='+date+'&limit=100');if(Array.isArray(single?.events))events.push(...single.events)}
+ }
+ return events;
+}
 async function rosterPositions(base,id){
  const roster=await get(base+'teams/'+encodeURIComponent(id)+'/roster'),positions=new Map();
  for(const group of roster?.athletes||[])for(const a of Array.isArray(group.items)?group.items:group.id?[group]:[]){const id=String(a.id||''),pos=a.position?.abbreviation;if(!id||!pos)continue;if(positions.has(id)&&positions.get(id)!==pos)positions.set(id,null);else positions.set(id,pos)}
@@ -48,16 +61,17 @@ function weeklyRefresh(g,at,week,prior){
  if(weekly.footballWeekKey(g.date)!==week||Date.parse(g.date)<=at)return false;
  return !H.valid(prior,'nfl',g,at)||at-Date.parse(prior.generatedAt)>=4*3600000;
 }
+function reusableHistory(prior,sport,g,at){return Date.parse(g.date)-at>24*3600000&&H.valid(prior,sport,g,at)&&at-Date.parse(prior.generatedAt)<4*3600000}
 function loadJSON(...parts){
  try{return JSON.parse(fs.readFileSync(path.join(ROOT,'research-ledger',...parts),'utf8'))}catch{return null}
 }
 async function main(){for(const sport of ['nfl','nba']){const rows=new Map(),week=weekly.mondayKey(now);
  let pending=sport==='nfl'&&!loadJSON('weekly-player-picks/nfl/predictions',week+'.json');
- for(const day of Array.from({length:15},(_,i)=>code(now+i*86400000))){const x=await get(BASE[sport]+'scoreboard?dates='+day+'&limit=100');for(const e of x?.events||[]){const s=H.sides(e),kick=Date.parse(e.date);if(pending&&s&&kick<=now&&weekly.footballWeekKey(e.date)===week)pending=false;
- if(s&&e.id&&kick>now&&kick<=end&&e.status?.type?.state==='pre')rows.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions[0].competitors})}}
+ for(const e of await upcomingBoards(BASE[sport],Array.from({length:15},(_,i)=>code(now+i*86400000)))){const s=H.sides(e),kick=Date.parse(e.date);if(pending&&s&&kick<=now&&weekly.footballWeekKey(e.date)===week)pending=false;
+ if(s&&e.id&&kick>now&&kick<=end&&e.status?.type?.state==='pre')rows.set(String(e.id),{id:String(e.id),date:e.date,competitors:e.competitions[0].competitors})}
 
- let saved=0;const list=[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).filter(g=>{if(Date.parse(g.date)-now<=48*3600000)return true;
+ let saved=0;const list=[...rows.values()].sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)).filter(g=>{if(Date.parse(g.date)-now<=48*3600000){const old=loadJSON('matchup-history/'+sport,g.id+'.json');return !reusableHistory(old,sport,g,now);}
  if(pending&&weeklyRefresh(g,now,week,loadJSON('matchup-history/nfl',g.id+'.json')))return true;
- const stage=V.researchStage(g.date,now);if(!stage)return false;let old=[];try{old=JSON.parse(fs.readFileSync(path.join(ROOT,'research-ledger/matchup-decisions/research-predictions',sport,g.id+'.json'),'utf8'))}catch{}return !V.researchCheckpoints(old,sport,g,now).some(b=>b.researchStage===stage)});for(let i=0;i<list.length;i+=2)await Promise.all(list.slice(i,i+2).map(async g=>{const s=H.sides(g),teams=await Promise.all([s.away,s.home].map(t=>sharedHistory(sport,g,t))),stamp=new Date().toISOString(),data={schemaVersion:1,sport,gameId:g.id,kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),generatedAt:stamp,teams};if(!H.valid(data,sport,g))return;const dir=path.join(ROOT,'research-ledger/matchup-history',sport);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,g.id+'.json'),JSON.stringify(data)+'\n');saved++}));console.log(JSON.stringify({sport,upcoming:list.length,precomputed:saved,...(sport==='nba'?{independentFinalChecks:bdlStats}:{})}))}}
-module.exports={weeklyRefresh};
+ const stage=V.researchStage(g.date,now);if(!stage)return false;let old=[];try{old=JSON.parse(fs.readFileSync(path.join(ROOT,'research-ledger/matchup-decisions/research-predictions',sport,g.id+'.json'),'utf8'))}catch{}return !V.researchCheckpoints(old,sport,g,now).some(b=>b.researchStage===stage)});for(let i=0;i<list.length;i+=2)await Promise.all(list.slice(i,i+2).map(async g=>{const s=H.sides(g),teams=await Promise.all([s.away,s.home].map(t=>sharedHistory(sport,g,t))),stamp=new Date().toISOString(),data={schemaVersion:1,sport,gameId:g.id,kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),generatedAt:stamp,teams};if(!H.valid(data,sport,g))return;const dir=path.join(ROOT,'research-ledger/matchup-history',sport);fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,g.id+'.json'),JSON.stringify(data)+'\n');saved++}));console.log(JSON.stringify({sport,upcoming:list.length,precomputed:saved,...(sport==='nba'?{independentFinalChecks:bdlStats}:{})}))}console.log(JSON.stringify({requestEfficiency:manager.metrics}));}
+module.exports={weeklyRefresh,upcomingBoards,reusableHistory};
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});

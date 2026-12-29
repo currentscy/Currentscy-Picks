@@ -6,7 +6,7 @@ async function checked(url,headers={},method='GET',body){
  const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);
  try{
   const r=await fetch(url,{method,headers:{Accept:'application/json',...headers},
-   body:body?JSON.stringify(body):undefined,signal:c.signal});
+   body:body?JSON.stringify(body):undefined,redirect:'error',signal:c.signal});
   let data={};try{data=await r.json()}catch{}
   return {status:r.status,body:data};
  }catch(e){return {status:null,error:e?.name==='AbortError'?'timeout':'network error'}}
@@ -33,6 +33,12 @@ if(groqKey){
    result.groq.testedModel=candidate;
    result.groq.generationStatus=statusOnly(verify);
    result.groq.generatedAnswerPresent=!!verify.body?.choices?.[0]?.message?.content;
+   const token=process.env.CLOUDFLARE_AI_GATEWAY_TOKEN,account=process.env.CLOUDFLARE_AI_GATEWAY_ACCOUNT_ID;
+   if(token&&/^[0-9a-f]{32}$/.test(account||'')&&verify.status===200&&result.groq.generatedAnswerPresent){
+    const via=await checked('https://gateway.ai.cloudflare.com/v1/'+account+'/currentscy-picks/groq/chat/completions',
+     {...headers,'cf-aig-authorization':'Bearer '+token},'POST',{model:candidate,messages:[{role:'user',content:'Reply with OK only.'}],max_completion_tokens:160,temperature:0});
+    result.gateway={provider:'Groq',status:statusOnly(via),answerPresent:!!via.body?.choices?.[0]?.message?.content};
+   }else result.gateway={status:'not-configured-or-direct-unverified',answerPresent:false};
   }
  }
 }else result.groq={status:'not-configured-in-actions'};
