@@ -205,12 +205,34 @@ function analyze({sport,metric,line,direction='over',mode='threshold',gameId,pla
  out.elite=classify(out,validation,now);
  return out;
 }
+// One probability integrity check for renderers, selection and prospective
+// validation. Keep the archived estimate, but never learn from a contradictory
+// scalar, outcome vector, stress estimate or historical interval.
+function probabilitySummaryValid(x){
+ if(!x||!['threshold','strict'].includes(x.mode)||!['over','under'].includes(x.direction))return false;
+ const p=v=>finite(v)&&v>=0&&v<=1,close=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<1e-8;
+ const range=x.historicalInterval;
+ if(!Array.isArray(range)||range.length!==2||!range.every(p)||range[0]>range[1]||
+  ![x.baselineProbability,x.enhancedProbability,x.stressProbability].every(p)||
+  x.stressProbability>x.enhancedProbability+1e-8||!close(x.estimatedEdge,x.enhancedProbability-x.baselineProbability))return false;
+ return ['baseline','enhanced'].every(k=>{
+  const o=x[k];
+  return o&&[o.yes,o.no,o.push].every(p)&&close(o.yes+o.no+o.push,1)&&
+   (x.mode!=='threshold'||o.push===0)&&close(selected(o,x.direction),x[k+'Probability']);
+ });
+}
 function ladderValid(x){
  if(!x||!['threshold','strict'].includes(x.mode)||!['over','under'].includes(x.direction)||!Array.isArray(x.milestones)||!x.milestones.length)return false;
  // A legacy ladder can lack per-line stress/hits throughout. Never accept a
  // mixture of complete and missing evidence, or silently grade a partial ladder.
  const evidence=x.milestones.some(r=>r?.hits!=null||r?.stress!=null);
- if(evidence&&(!Number.isInteger(x.sample)||x.sample<8||x.sample>40||!x.milestones.every(r=>r?.hits!=null&&r?.stress!=null)))return false;
+ if(evidence){
+  const expected=METRICS[scope(x.sport)]?.[x.metric];
+  if(!Array.isArray(expected)||!Number.isInteger(x.sample)||x.sample<8||x.sample>40||
+   !x.milestones.every(r=>r?.hits!=null&&r?.stress!=null)||
+   x.milestones.length!==new Set([...expected,x.line]).size||
+   !expected.every(line=>x.milestones.some(r=>r.line===line)))return false;
+ }
  let previous=null,selected=null;
  for(const r of x.milestones){
   if(!r||!Number.isSafeInteger(r.line)||r.line<1||previous&&r.line<=previous.line)return false;
@@ -226,7 +248,7 @@ function ladderValid(x){
   if(r.line===x.line)selected=r;
   previous=r;
  }
- return !!selected&&['baseline','enhanced'].every(k=>['yes','no','push'].every(q=>Math.abs(selected[k][q]-x[k]?.[q])<1e-8));
+ return !!selected&&probabilitySummaryValid(x)&&['baseline','enhanced'].every(k=>['yes','no','push'].every(q=>Math.abs(selected[k][q]-x[k]?.[q])<1e-8));
 }
 function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=false){
  const values=p?.matchupInputs?.values?.slice(0,10),rows=p?.matchupInputs?.datedValues;
@@ -256,7 +278,7 @@ function fromTeam(sport,p,metric,line,team,now,report,verified=false){
  const rows=(team?.games||[]).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1&&(!['nba','ncaab'].includes(scope(sport))||players[0].stats?.minutes>0)?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats),workload:players[0].stats?.[workloadKey(sport,metric)]}]:[]});
  return analyze({sport,metric,line,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,availabilityVerified:verified,roleStable:!p.promoted&&!p.matchupInputs?.roleChanged&&(!p.roleEvidence||p.roleEvidence.stable===true),validation:report});
 }
-const api={VERSION,workloadKey,validScenarioReplay,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,interval,groupKey,classify,validationFor,validValue};
+const api={VERSION,workloadKey,validScenarioReplay,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,probabilitySummaryValid,interval,groupKey,classify,validationFor,validValue};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyPlayerIntelligence=api;
 })(typeof window!=='undefined'?window:globalThis);

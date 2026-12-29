@@ -11,9 +11,8 @@ function forecast(p,x,at){
  if(!I||!x||x.version!==I.VERSION||!p.gameId||!p.playerId||!p.teamId||x.gameId!==String(p.gameId)||x.metric!==p.metric||x.line!==(p.line??p.threshold)||x.direction!==d||
  (x.playerId!=null||x.teamId!=null)&&(String(x.playerId)!==String(p.playerId)||String(x.teamId)!==String(p.teamId))||x.milestones!=null&&!I.ladderValid(x)||x.mode!=='threshold'||x.scenarioReplay!=null&&!I.validScenarioReplay(x.scenarioReplay)||!finite(at)||!finite(t)||t>at||at-t>2*3600000||!(kick>at)||p.date&&ts(p.date)!==kick||
  !Number.isInteger(x.sample)||x.sample<8||x.sample>40||!['over','under'].includes(d)||!['recency-only','bounded-context-replay','bounded-context-replay-adaptive-v1','bounded-context-tactical-v1','bounded-context-tactical-adaptive-v1'].includes(x.method)||
- !Array.isArray(x.historicalInterval)||![x.baselineProbability,x.enhancedProbability,x.stressProbability,...x.historicalInterval].every(pval)||x.historicalInterval?.length!==2||x.historicalInterval[0]>x.historicalInterval[1]||
- x.stressProbability>x.enhancedProbability+1e-8||!close(x.estimatedEdge,x.enhancedProbability-x.baselineProbability))return false;
- return ['baseline','enhanced'].every(k=>{const o=x[k];return o&&[o.yes,o.no,o.push].every(pval)&&o.push===0&&close(o.yes+o.no,1)&&close(o[d==='under'?'no':'yes'],x[k+'Probability'])});
+ !I.probabilitySummaryValid(x))return false;
+ return true;
 }
 function qualified(x){return !!(x?.availabilityVerified===true&&x.roleStable===true&&x.contextVerified===true&&['bounded-context-replay','bounded-context-replay-adaptive-v1','bounded-context-tactical-v1','bounded-context-tactical-adaptive-v1'].includes(x.method)&&x.sample>=10&&x.enhancedProbability>=.85&&x.estimatedEdge>0&&x.stressProbability>=.80&&x.stressProbability>x.baselineProbability&&x.historicalInterval[0]>=.45)}
 function countsFor(rows,historyFor,at){

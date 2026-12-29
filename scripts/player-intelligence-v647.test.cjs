@@ -81,6 +81,10 @@ test('main archive captures intelligence beside unchanged Sharp Money legs; firs
  assert.equal(y.groups[I.groupKey(b.legs[0].intelligence)].n,1);
  assert.deepEqual(IV.build([old],[result],end).groups,{});
  assert.deepEqual(IV.build([b],[{...result,source:'unverified'}],end).groups,{});
+ for(const polluted of [{...result,modelIncludesMarket:true},{...result,legs:result.legs.map(q=>({...q,quote:{ticker:'KXNBA-EXAMPLE'}}))}]){
+  const v=IV.build([b],[polluted],end);
+  assert.deepEqual(v.groups,{});assert.deepEqual(v.milestoneScores,{});
+ }
 });
 test('measured role change and stale records use exact, chronological opportunities',()=>{
  const data=rows([12,14,12,14,13,6,7,6,7,6]),role=I.workloadRole(data,gameId,kickoff,now,'targets');
@@ -174,4 +178,36 @@ test('Phase 4 quarantines both timestamps of conflicting events and rejects part
  assert.equal(I.ladderValid(bad),false);
  assert.equal(I.ladderValid({...x,direction:'invalid'}),false);
  assert.equal(I.ladderValid({...x,mode:'invalid'}),false);
+});
+
+test('Phase 4 selected probabilities and alternate milestones must agree before prospective scoring',()=>{
+ const x=forecast([70,71,72,73,74,65,53,47,41,33],{playerId:'p',teamId:'a'});
+ const b={sport:'nfl',gameId,kickoff,capturedAt:new Date(now).toISOString()},p={gameId,date:kickoff,playerId:'p',teamId:'a',metric:'rushYds',line:50,direction:'over'};
+ const S=require('../ai-core/sharp-money-v2.js');
+ assert.ok(I.probabilitySummaryValid(x));assert.ok(IV.verifiedForecast(b,p,x));assert.ok(S.forecast(p,x,now));
+ const forged={...x,enhancedProbability:.99,estimatedEdge:.99-x.baselineProbability};
+ const incomplete={...x,milestones:x.milestones.filter(r=>r.line===x.line||r.line===75)};
+ for(const bad of [forged,incomplete,{...x,stressProbability:1.5},{...x,historicalInterval:[.95,.05]},{...x,baseline:{yes:.5,no:.4,push:.1}}]){
+  assert.equal(IV.verifiedForecast(b,p,bad),false);assert.equal(S.forecast(p,bad,now),false);
+ }
+ assert.equal(IV.verifiedForecast(b,p,{...x,modelIncludesMarket:true}),false);
+ // A genuinely legacy archive without per-line evidence can still be read.
+ const legacy={...x,milestones:x.milestones.map(({hits,stress,...r})=>r)};
+ assert.ok(I.ladderValid(legacy));assert.ok(IV.verifiedForecast(b,p,legacy));
+ assert.equal(IV.verifiedForecast({...b,kickoff:'invalid'},p,x),false);
+});
+test('Phase 4 contradicting final statistics remain quarantined even if an earlier forecast is visited last',()=>{
+ const values=[20,21,22,23,24,25,26,27,28,29],end=Date.parse(kickoff)+3600000;
+ const make=(at,actual)=>{
+  const x=I.analyze(input(values,{sport:'nba',metric:'pts',line:15,playerId:'p',teamId:'a',now:at}));
+  const p={key:gameId+':p:pts:15:over',gameId,date:kickoff,playerId:'p',teamId:'a',metric:'pts',line:15,direction:'over',intelligence:x};
+  const capturedAt=new Date(at).toISOString(),day='20261227',observedAt=new Date(end).toISOString();
+  return {sport:'nba',board:{policy:'nba-daily-player-v1',day,capturedAt,games:[{id:gameId,date:kickoff,awayId:'a',homeId:'b'}],picks:[p]},
+   result:{day,capturedAt,generatedAt:observedAt,legs:[{key:p.key,status:'hit',actual,observedAt,marketSettlement:false}]}};
+ };
+ const older=make(now,20),later=make(now+1000,20),conflict=make(now+2000,21);
+ const score=slates=>IV.build([],[],end,[],[],slates).milestoneScores;
+ assert.ok(Object.values(score([later,older])).every(x=>x.n===1));
+ assert.ok(Object.keys(score([later,older])).length>0);
+ for(const order of [[later,conflict,older],[conflict,later,older],[older,later,conflict]])assert.deepEqual(score(order),{});
 });

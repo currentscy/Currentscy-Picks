@@ -540,6 +540,8 @@ test('Phase 3 tactical learning retains earliest exact scenario capture even whe
  const result={id:first.id,sport:scope,gameId,source:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+gameId,observedAt:iso(end),legs:[{key:p.key,status:'hit',actual:20,observedAt:iso(end),marketSettlement:false}]};
  assert.equal(IV.tacticalCaptures([early,first,later],end)[0].b.id,'first');
  const key=I.groupKey(first.legs[0].intelligence);assert.equal(IV.build([early,first,later],[result],end).groups[key].n,1);
+ assert.equal(IV.build([early,first,later],[{...result,modelIncludesMarket:true}],end).groups[key],undefined);
+ assert.equal(IV.build([early,first,later],[{...result,legs:result.legs.map(q=>({...q,quote:{ticker:'KXNBA-EXAMPLE'}}))}],end).groups[key],undefined);
  assert.equal(IV.build([early,first,later],[{...result,id:later.id}],end).groups[key],undefined);
  const corrupt=structuredClone(first);corrupt.legs[0].context.tacticalScenario.mix[0].multiplier=1.25;assert.equal(IV.tacticalCaptures([corrupt],end).length,0);
 });
