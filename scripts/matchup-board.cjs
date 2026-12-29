@@ -296,7 +296,7 @@ function receptionBalance(summary,p){
 function grade(board,summary,now=Date.now()){
  const g={id:board.gameId,date:board.kickoff,competitors:[{homeAway:'away',team:{id:board.awayId}},{homeAway:'home',team:{id:board.homeId}}]};
  if(!verifiedSummary(g,summary,true)||now<ts(board.kickoff)||!routes[board.sport]||board.capturedAt&&(!finite(ts(board.capturedAt))||ts(board.capturedAt)>=ts(board.kickoff)))return null;
- const nfl=board.sport==='nfl',all=nfl?N.parseBox(summary):null,T=require('../ai-core/tactical-intelligence.js'),flow=board.legs?.some(p=>p.context?.tacticalScenario)||board.playerIntelligenceResearch?.some(p=>p.context?.tacticalScenario)?T.scoreFlow(board.sport,summary.header?.competitions?.[0]):null;
+ const nfl=board.sport==='nfl',all=nfl?N.parseBox(summary):null,T=require('../ai-core/tactical-intelligence.js'),flow=board.legs?.some(p=>p.context?.tacticalScenario)||board.playerIntelligenceResearch?.some(p=>p.context?.tacticalScenario)?T.scoreFlow(board.sport,summary.header?.competitions?.[0],summary.plays):null;
  const conflicts=(p,keys)=>{
   const sides=(summary?.boxscore?.players||[]).filter(x=>String(x.team?.id)===String(p.teamId));
   if(sides.length!==1)return true;
@@ -318,7 +318,7 @@ function grade(board,summary,now=Date.now()){
    reason:'Return participation confirmed. Other receivers accounted for all '+reconciliation.completions+' team completions.'};
  }
  if(!finite(actual)||!Number.isInteger(actual)||!yardage&&actual<0||conflicts(p,fields))return {key:p.key,status:'unverified',reason:'Metric missing, invalid or conflicting; never infer zero',observedAt:new Date(now).toISOString()};
- const hit=p.direction==='under'?actual<p.line:actual>=p.line,t=p.context?.tacticalScenario,e=t?.evidence,state=flow&&e?.playerId===String(p.playerId)&&e.teamId===String(p.teamId)&&e.gameId===String(board.gameId)&&e.metric===p.metric&&e.kickoff===board.kickoff?T.flowFor(board.sport,flow,p.teamId):null,usage=e&&v?.[e.mode];return {key:p.key,status:hit?'hit':'miss',actual,...(state?{tacticalOutcome:{state:state.state,early:state.early,observedOpportunity:finite(usage)&&usage>=0?usage:null,actualFinalMargin:state.finalMargin,lateSwing:state.lateSwing}}:{}),workload:W.compare(p,v),observedAt:new Date(now).toISOString(),reason:'Official box score '+(hit?'met':'missed')+' archived threshold',marketSettlement:false}});
+ const hit=p.direction==='under'?actual<p.line:actual>=p.line,t=p.context?.tacticalScenario,e=t?.evidence,state=flow&&e?.playerId===String(p.playerId)&&e.teamId===String(p.teamId)&&e.gameId===String(board.gameId)&&e.metric===p.metric&&Date.parse(e.kickoff)===Date.parse(board.kickoff)?T.flowFor(board.sport,flow,p.teamId):null,usage=e&&v?.[e.mode];return {key:p.key,status:hit?'hit':'miss',actual,...(state?{tacticalOutcome:{state:state.state,early:state.early,observedOpportunity:finite(usage)&&usage>=0?usage:null,actualFinalMargin:state.finalMargin,lateSwing:state.lateSwing}}:{}),workload:W.compare(p,v),observedAt:new Date(now).toISOString(),reason:'Official box score '+(hit?'met':'missed')+' archived threshold',marketSettlement:false}});
  return {id:board.id,sport:board.sport,gameId:board.gameId,observedAt:new Date(now).toISOString(),source:BASE+routes[board.sport]+'/summary?event='+board.gameId,legs:gradeLegs(board.legs),...(board.intelligenceVersion===I.VERSION&&Array.isArray(board.playerIntelligenceResearch)?{playerIntelligenceResearch:gradeLegs(board.playerIntelligenceResearch)}:{}),...(Array.isArray(board.higherThresholds)?{higherThresholds:gradeLegs(board.higherThresholds)}:{}),...(board.selectionShadow?.policy==='stress-quality-1.05-v1'?{selectionShadow:{policy:board.selectionShadow.policy,legs:gradeLegs(board.selectionShadow.candidateLegs),baselineLegs:gradeLegs(board.selectionShadow.baselineLegs||board.legs)}}:{})};
 }
 async function reviewLeg(board,p,r,summary){const fake={eventId:board.gameId,kickoff:board.kickoff,sides:[{id:board.awayId,side:'away'},{id:board.homeId,side:'home'}],winner:p.name+' '+p.label,reason:p.reason.slice(0,5).join('; '),playerId:p.playerId,playerName:p.name,playerWorkload:r.workload||null},result={status:r.status,review:p.name+' actual '+r.actual+'; forecast '+p.label+'; pregame projected mean '+p.context.projectedMean+'. '+r.reason};return L.aiReview(fake,result,summary)}
@@ -446,9 +446,9 @@ async function main(){
  // Grade every saved board, but learn only from independently selected player legs.
  const independent=require('../market-access.js').learningRows(boards);
  write(probabilityPath,PC.build(independent,results,probabilityManifest,Date.now()));
- const evaluatedAt=Date.now(),validation=IV.build(boards,results,evaluatedAt);
+ const evaluatedAt=Date.now(),researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults);
  write(intelligencePath,validation);
- write(adaptivePath,AV.build(boards,results,scan('league-predictions'),scan('league-results'),evaluatedAt,validation));
+ write(adaptivePath,AV.build(boards,results,scan('league-predictions'),scan('league-results'),evaluatedAt,validation,researchBoards,researchResults));
  const audit=require('./parlay-audit-v448.cjs').statisticalReport(boards,results,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
  write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(independent,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
  await researchCheckpoints(Date.now(),charting,'final');

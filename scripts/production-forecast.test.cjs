@@ -65,3 +65,30 @@ test('schedule merge retains an exact verified final but does not apply it to an
  assert.equal(merge([g],[{...g,completed:false}])[0].completed,true);
  const changed={...g,completed:false,competitors:[g.competitors[0],{homeAway:'home',team:{id:'c'}}]};assert.equal(merge([g],[changed])[0],changed);
 });
+
+test('universal fixture matrix: every registered soccer competition shares the exact production, archive, form and tactical boundaries',()=>{
+ const R=require('../soccer-competition-registry.js'),T=require('../ai-core/tactical-intelligence.js'),F=require('../ai-core/form-integrity-v69.js'),A=require('./pick-audit.cjs'),now=Date.parse('2026-12-28T17:00:00Z'),date='2026-12-29T02:00Z',cs=[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'b',displayName:'B'}}],p={winner:'A',winnerId:'a',rankScore:.7,awayScore:2,homeScore:1,soccerIntelligence:{awayXg:2.1,homeXg:1,awayWin:.7,homeWin:.17,draw:.13},analysisRevision:P.ANALYSIS_REVISION};
+ assert.ok(R.candidates.length>=100);
+ for(const {id} of R.candidates){
+  const g={id:'g',date,sourcePath:'soccer/'+id,competitors:cs},scope='soccer:'+id;
+  const captured=P.checkpoint(scope,g,p,now);assert.ok(captured,id);assert.equal(T.route(scope),g.sourcePath,id);assert.equal(P.fixtureKey('soccer:all',g),P.fixtureKey(scope,g),id);
+  assert.equal(P.fixtureKey('soccer:other.1',g),null);
+  const row=A.makeRecord(scope,g,captured,now,'analysis',null,P.ANALYSIS_REVISION);
+  assert.ok(row,id);assert.deepEqual(row.soccerIntelligence,p.soccerIntelligence);assert.equal(P.archiveRows(scope,g,[row],now,['analysis']).length,1);
+  assert.equal(P.archiveRows(scope,g,[row],now).length,0);assert.equal(P.currentAnalysis(scope,g,captured,Date.parse(date)),null);
+  const board={scope,entries:[{game:g,forecast:{...captured,awayScore:1},capturedAt:captured.capturedAt}]};
+  assert.equal(P.resolve(scope,g,{boards:[board],current:captured,now}).awayScore,1);
+  assert.equal(F.soccerView({...captured}).scorelineTotal,3);
+ }
+});
+test('shared score-response uses actual scoreboards in every team sport, rejects wrong routes and missing checkpoints',()=>{
+ const T=require('../ai-core/tactical-intelligence.js'),now=Date.parse('2026-12-28T17:00:00Z'),date='2026-12-29T02:00Z',segments={nfl:4,ncaa:4,nba:4,ncaab:2,nhl:3,mlb:9,'soccer:eng.4':2,'soccer:fifa.world':2};
+ for(const [scope,n] of Object.entries(segments)){
+  const status={type:{completed:true,name:'STATUS_FINAL'}},start='2026-12-25T01:00Z';
+  const e={id:'old',date:start,status,competitions:[{id:'old',date:start,status,competitors:['away','home'].map((homeAway,i)=>({homeAway,team:{id:i?'b':'a'},score:String((i?1:2)*n),linescores:Array.from({length:n},()=>({value:i?1:2}))}))}]};
+  const source=T.BASE+T.route(scope)+'/scoreboard',r=T.scoreboardFlow(scope,e,source,now);assert.ok(r,scope);
+  assert.equal(T.scoreboardFlow(scope,e,T.BASE+'wrong/scoreboard',now),null,scope);
+  const g={scope,gameId:'g',kickoff:date,sides:[{side:'away',id:'a'},{side:'home',id:'c'}]},rows=Array.from({length:5},(_,i)=>({...r,id:'old'+i,kickoff:new Date(Date.parse(start)-i*86400000).toISOString()}));
+  const q=T.flowProfile(g,rows,now);assert.equal(q.sides.away.windows[5].sample,5,scope);assert.equal(q.coachIdentityVerified,false);assert.equal(q.sides.home,undefined);
+ }
+});

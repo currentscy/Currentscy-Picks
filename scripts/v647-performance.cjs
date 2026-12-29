@@ -47,7 +47,8 @@ function jointGroups(rows){
  const m=new Map();for(const r of rows){if(!finite(r.p)||!finite(r.base)||!r.group)continue;if(!m.has(r.group))m.set(r.group,[]);m.get(r.group).push(r)}
  return Object.fromEntries([...m].map(([key,v])=>{const xs=ordered(v).slice(-500),s=summary(xs),tiers=Object.fromEntries(I.TIERS.map(t=>{const a=xs.filter(x=>x.lower>=t.p&&x.edge>=t.edge&&x.stress>=t.stress);return [t.stars,{n:a.length,hits:a.reduce((n,x)=>n+x.y,0),average:a.length?a.reduce((n,x)=>n+x.p,0)/a.length:null}]}));return [key,{n:s.n,hits:s.hits,baselineBrier:s.baseline.brier,enhancedBrier:s.enhanced.brier,baselineLogLoss:s.baseline.logLoss,enhancedLogLoss:s.enhanced.logLoss,ece:s.enhanced.ece,through:new Date(Math.max(...xs.map(x=>x.observed))).toISOString(),tiers}]}))
 }
-function build(boards,results,leagueBoards=[],leagueResults=[],now=Date.now(),validation=IV.build(boards,results,now)){
+function build(boards,results,leagueBoards=[],leagueResults=[],now=Date.now(),validation=null,researchBoards=[],researchResults=[]){
+ validation=validation||IV.build(boards,results,now,researchBoards,researchResults);
  const rs=unique(results),ls=unique(leagueResults),eligible=[...unique(boards).values()].filter(b=>routes[b.sport]&&b.sportsOnly===true&&b.personnelVerified===true&&A.eligibleForLearning(b)&&ts(b.capturedAt)<=now&&V.valid(b,b.sport,{id:b.gameId,date:b.kickoff,competitors:['away','home'].map(homeAway=>({homeAway,team:{id:b[homeAway+'Id']}}))},ts(b.capturedAt)));
  const games=first(eligible,b=>[b.sport,b.gameId,ts(b.kickoff),b.modelVersion==='matchup-sharp-money-v2'?'v2':'legacy'].join('|')),individual=[],cards=[],prospective=[],counts={pending:0,unverified:0,voidOrPush:0};
  const gradeCard=(b,d,legs,record,kind,id)=>{
@@ -73,8 +74,17 @@ function build(boards,results,leagueBoards=[],leagueResults=[],now=Date.now(),va
    const actualState=scenarioBound?q.tacticalOutcome?.state:null,stateEstimate=actualState?scenario.mix?.find(s=>s.state===actualState):null;
    const row={tacticalCohort:scenarioBound?'measured-scenario-opportunity':tacticalBound?'observed-opportunity':nflTactical?'active-nfl-tactical':null,scenarioScore:stateEstimate&&finite(stateEstimate.probability)?(scenario.mix||[]).reduce((n,s)=>n+(s.probability-Number(s.state===actualState))**2,0):null,opportunityError:scenarioBound&&finite(q.tacticalOutcome?.observedOpportunity)&&finite(ev.scenarios?.baselineOpportunity)&&ev.scenarios.baselineOpportunity>0?Math.abs(q.tacticalOutcome.observedOpportunity-ev.scenarios.baselineOpportunity*(1+(scenario.script||0)+(scenario.secondaryAdjustment||0))):null,roleCohort:bound?(role.changed?'changed':role.stable?'stable':'uncertain'):null,id:id+'|'+key+'|'+b.modelVersion,fixture:id,kick,captured:ts(b.capturedAt),sport:b.sport,playerId:p.playerId,metric:p.metric,direction:p.direction,method:verified?x.method:'unmodeled',version:b.modelVersion,p:verified?x.enhancedProbability:null,base:verified?x.baselineProbability:null,stars:verified?x.elite?.stars||0:0,...q};
    individual.push(row);
-   if(verified)prospective.push(row);
+   if(verified&&!x.method?.startsWith('bounded-context-tactical'))prospective.push(row);
+   if(scenarioBound){row.scenarioScore=null;row.opportunityError=null;}
   }
+ }
+ const tacticalResults=unique([...results,...researchResults]),scenarioSettlements=[];
+ for(const {b,p,field,game} of IV.tacticalCaptures([...boards,...researchBoards],now)){
+  const r=tacticalResults.get(b.id),q=outcome(b,p,r,r?.[field],now),x=p.intelligence;if(!q)continue;
+  const scenario=p.context?.tacticalScenario,ev=scenario?.evidence,actual=q.tacticalOutcome?.state,mix=x.scenarioReplay,state=mix?.find(s=>s.state===actual);
+  const row={id:game+'|'+p.key+'|'+b.id,fixture:game,kick:ts(b.kickoff),captured:ts(b.capturedAt),sport:b.sport,playerId:p.playerId,metric:p.metric,direction:p.direction,method:x.method,version:b.modelVersion,p:x.enhancedProbability,base:x.baselineProbability,stars:x.elite?.stars||0,...q,scenarioScore:state?mix.reduce((n,s)=>n+(s.probability-Number(s.state===actual))**2,0):null,opportunityError:state&&finite(q.tacticalOutcome?.observedOpportunity)&&finite(ev?.scenarios?.baselineOpportunity)?Math.abs(q.tacticalOutcome.observedOpportunity-ev.scenarios.baselineOpportunity*state.multiplier*(1+(scenario.script||0)+(scenario.secondaryAdjustment||0))):null};
+  if(field!=='higherThresholds')prospective.push(row);
+  scenarioSettlements.push(row);
  }
  for(const b of first([...unique(leagueBoards).values()].filter(b=>routes[b.sport]&&b.sharpSelection&&D.valid(b.sharpSelection,b.legs)&&ts(b.capturedAt)<=now&&ts(b.capturedAt)<ts(b.firstStart)&&A.eligibleForLearning(b)),b=>[b.sport,b.day,b.sharpSelection.policy].join('|'))){
   const byGame=new Map(L.settlementBoards(b).map(g=>[g.gameId,g]));
@@ -87,7 +97,7 @@ function build(boards,results,leagueBoards=[],leagueResults=[],now=Date.now(),va
  const modelRows=[...distinct.values()],trainGroups=new Map();
  for(const r of modelRows.filter(r=>r.method==='bounded-context-replay'&&r.direction==='over'||r.method==='bounded-context-tactical-v1'&&['over','under'].includes(r.direction))){const k=r.sport+'|'+r.metric+(r.method==='bounded-context-tactical-v1'?'|tactical|'+r.direction:'');if(!trainGroups.has(k))trainGroups.set(k,[]);trainGroups.get(k).push(r)}
  const adaptive=Object.fromEntries([...trainGroups].map(([k,rows])=>[k,propose(rows)]).filter(([,v])=>v));
- const generatedAt=new Date(now).toISOString(),scenarioRows=[...new Map(individual.filter(x=>finite(x.scenarioScore)).map(x=>[x.fixture,x])).values()],usageRows=[...new Map(individual.filter(x=>finite(x.opportunityError)).map(x=>[[x.fixture,x.playerId,x.metric].join("|"),x])).values()];
+ const generatedAt=new Date(now).toISOString(),scenarioRows=[...new Map(scenarioSettlements.filter(x=>finite(x.scenarioScore)).map(x=>[x.fixture,x])).values()],usageRows=[...new Map(scenarioSettlements.filter(x=>finite(x.opportunityError)).map(x=>[[x.fixture,x.playerId,x.metric].join("|"),x])).values()];
  return {version:VERSION,generatedAt,paired:validation.paired,scope:'Verified frozen NFL/NBA matchup records and league cards; other sports retain existing separate analytics. Descriptive totals may contain correlated observations.',counts,scenarioValidation:{n:scenarioRows.length,brier:scenarioRows.length?scenarioRows.reduce((n,x)=>n+x.scenarioScore,0)/scenarioRows.length:null,opportunityN:usageRows.length,meanAbsoluteOpportunityError:usageRows.length?usageRows.reduce((n,x)=>n+x.opportunityError,0)/usageRows.length:null},tacticalOutcomes:grouping(individual.filter(x=>x.tacticalCohort),r=>[r.sport,r.metric,r.direction,r.tacticalCohort].join('|')),roleOutcomes:grouping(individual.filter(x=>x.roleCohort),r=>[r.sport,r.metric,r.direction,r.roleCohort].join('|')),sports:grouping(individual,r=>r.sport),categories:grouping(individual,r=>[r.sport,r.metric,r.direction].join('|')),players:grouping(individual,r=>[r.sport,r.playerId].join('|'),150),versions:grouping(individual,r=>[r.sport,r.version].join('|')),stars:grouping(modelRows,r=>[r.sport,r.stars].join('|')),cards:grouping(cards,r=>[r.sport,r.kind,r.version,r.size,r.stars].join('|')),adaptive,joint:{version:S.VERSION,generatedAt,groups:jointGroups(cards)}};
 }
 module.exports={VERSION,build,propose,outcome,summary};

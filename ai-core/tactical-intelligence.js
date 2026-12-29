@@ -58,7 +58,7 @@ const flowSpec={nfl:{first:1,checkpoint:2,reg:4,band:7},ncaa:{first:1,checkpoint
 const flowStates=['trailing','competitive','leading'];
 function scoreState(scope,margin){const s=flowSpec[sportOf(scope)];return s&&finite(margin)?margin>=s.band?'leading':margin<=-s.band?'trailing':'competitive':null}
 function scoreFlow(scope,c,plays=null){
- const sp=sportOf(scope),spec=flowSpec[sp],a=c?.competitors?.find(x=>x.homeAway==='away'),h=c?.competitors?.find(x=>x.homeAway==='home');if(!spec||!a?.team?.id||!h?.team?.id||String(a.team.id)===String(h.team.id)||c.competitors.length!==2||c.status?.type?.completed!==true||/cancel|postpon|abandon|forfeit|shootout|penalt|suspend|\bSO\b/i.test([c.status.type.name,c.status.type.detail,c.status.type.description].join(' ')))return null;
+ const sp=sportOf(scope),spec=flowSpec[sp],a=c?.competitors?.find(x=>x.homeAway==='away'),h=c?.competitors?.find(x=>x.homeAway==='home');if(!spec||!a?.team?.id||!h?.team?.id||String(a.team.id)===String(h.team.id)||c.competitors.length!==2||c.status?.type?.completed!==true||/cancel|postpon|abandon|forfeit|shootout|penalt|suspend|extra.time|final_et|final_pk|\bSO\b/i.test([c.status.type.name,c.status.type.detail,c.status.type.description].join(' ')))return null;
  const integer=x=>typeof x!=='boolean'&&/^\d+$/.test(String(x??''))&&Number.isSafeInteger(Number(x))?Number(x):null;
  const lines=x=>Array.isArray(x.linescores)?x.linescores.map((q,i)=>q?.period!=null&&Number(q.period)!==i+1?null:integer(q?.value??q?.score??q?.displayValue)):[],aa=lines(a),hh=lines(h),af=integer(a.score),hf=integer(h.score),sum=x=>x.reduce((n,v)=>n+v,0);
  if([af,hf].some(x=>x===null)||af===hf&&!["nfl","soccer"].includes(sp))return null;
@@ -88,9 +88,14 @@ function sharedFlowRows(g,data,now){
  }));
 }
 // 3/5/10-game windows; team response, never individual coaching attribution.
+function scoreboardFlow(scope,e,source,now){
+ const r=route(scope),c=e?.competitions?.[0],start=ts(e?.date),id=String(e?.id||'');
+ if(!r||!id||!finite(start)||start>=now||e.status?.type?.completed!==true||e.competitions?.length!==1||c.id!=null&&String(c.id)!==id||c.date&&ts(c.date)!==start||source!==BASE+r+'/scoreboard'||/cancel|postpon|abandon|forfeit|suspend/i.test([e.status.type.name,e.status.type.description].join(' ')))return null;
+ const flow=scoreFlow(scope,{...c,status:c.status||e.status});return flow?{id,scope,kickoff:new Date(start).toISOString(),observedAt:new Date(now).toISOString(),ids:[flow.awayId,flow.homeId],source,flow}:null;
+}
 function flowProfile(g,history,now){
  const pair=sides(g);if(!pair||!flowSpec[sportOf(g.scope)])return null;
- const map=new Map(),bad=new Set();for(const r of history||[]){const at=ts(r.observedAt),start=ts(r.kickoff);if(!r.id||r.id===String(g.gameId)||r.scope!==g.scope||r.source!==BASE+route(g.scope)+'/summary?event='+encodeURIComponent(r.id)||!(start<at&&at<=now&&at<ts(g.kickoff))||!r.flow||!Array.isArray(r.ids)||r.ids.length!==2||r.ids[0]!==r.flow.awayId||r.ids[1]!==r.flow.homeId)continue;const prior=map.get(r.id);if(prior&&(ts(prior.kickoff)!==ts(r.kickoff)||JSON.stringify(prior.flow)!==JSON.stringify(r.flow)))bad.add(r.id);else if(!prior)map.set(r.id,r)}
+ const map=new Map(),bad=new Set();for(const r of history||[]){const at=ts(r.observedAt),start=ts(r.kickoff);if(!r.id||r.id===String(g.gameId)||r.scope!==g.scope||![BASE+route(g.scope)+'/summary?event='+encodeURIComponent(r.id),BASE+route(g.scope)+'/scoreboard'].includes(r.source)||!(start<at&&at<=now&&at<ts(g.kickoff))||!r.flow||!Array.isArray(r.ids)||r.ids.length!==2||r.ids[0]!==r.flow.awayId||r.ids[1]!==r.flow.homeId)continue;const prior=map.get(r.id);if(prior&&(ts(prior.kickoff)!==ts(r.kickoff)||JSON.stringify(prior.flow)!==JSON.stringify(r.flow)))bad.add(r.id);else if(!prior)map.set(r.id,r)}
  const out={},sideRows={};for(const side of ['away','home']){const id=pair[side].id,list=[...map.values()].filter(r=>!bad.has(r.id)&&r.ids.includes(id)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).flatMap(r=>{const f=flowFor(g.scope,r.flow,id);return f?[{id:r.id,...f}]:[]}).slice(0,10);
   sideRows[side]=list;const windows={};for(const n of [3,5,10])if(list.length>=n){const rows=list.slice(0,n),counts=Object.fromEntries(flowStates.map(s=>[s,rows.filter(x=>x.state===s).length])),lead=rows.filter(x=>x.checkpointMargin>0),trail=rows.filter(x=>x.checkpointMargin<0);windows[n]={sample:n,events:rows.map(x=>x.id),checkpointCounts:counts,earlyCounts:Object.fromEntries(flowStates.map(s=>[s,rows.filter(x=>x.early===s).length])),averageLateSwing:rows.reduce((a,x)=>a+x.lateSwing,0)/n,leadProtection:lead.length?{n:lead.length,wins:lead.filter(x=>x.finalMargin>0).length}:null,deficitRecovery:trail.length?{n:trail.length,wins:trail.filter(x=>x.finalMargin>0).length}:null}}
   if(Object.keys(windows).length)out[side]={teamId:id,windows}
@@ -187,5 +192,5 @@ function grade(packet,p,r,now){if(!p||!valid(packet,{...p,scope:scopeOf(p)},now)
  const q=challenger(packet.metrics),pair=sides(packet);if(!q||q.side!==packet.challenger.side||q.edge!==packet.challenger.edge||pair[q.side].id!==packet.challenger.winnerId)return null;const actual=r.actualOutcome==='draw'?'draw':r.actualWinnerId;if(![pair.away.id,pair.home.id,...(packet.scope.startsWith('soccer:')?['draw']:[])].includes(actual)||(actual===p.winnerId)!==(r.status==='hit'))return null;
  return {id:packet.id,scope:packet.scope,baselineHit:Number(actual===p.winnerId),challengerHit:Number(actual===packet.challenger.winnerId),changed:p.winnerId!==packet.challenger.winnerId}
 }
-const api={VERSION,BASE,scopes,route,scopeOf,sides,safeId,identity,stats,scoreFlow,scoreState,flowFor,flowProfile,sharedFlowRows,historical,aggregate,compare,native,personnel,playerContext,challenger,build,valid,grade};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTacticalIntelligence=api;
+const api={VERSION,BASE,scopes,route,scopeOf,sides,safeId,identity,stats,scoreFlow,scoreState,flowFor,scoreboardFlow,flowProfile,sharedFlowRows,historical,aggregate,compare,native,personnel,playerContext,challenger,build,valid,grade};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyTacticalIntelligence=api;
 })(typeof window!=='undefined'?window:globalThis);

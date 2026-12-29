@@ -50,3 +50,8 @@ test('verified negative NFL yardage is retained in chronological milestone evide
  assert.equal(F.playerForm(rows,5,'over','threshold','rushYds').windows[3].mean,3);
  assert.equal(F.playerForm(rows,5,'over','threshold','pts'),null);
 });
+test('dominant and winless streaks are never classified mixed or stable across shared sport form',()=>{
+ for(const results of [Array(10).fill('W'),['W','W','W','W','W','D','W','W','W','D']])assert.equal(F.summarize(rows(results),options).classification,'winning-streak');
+ assert.equal(F.summarize(rows(Array(10).fill('L')),options).classification,'losing-streak');
+ assert.equal(F.summarize(rows(['W','D','W','D','W']),options).classification,'unbeaten');
+});

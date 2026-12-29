@@ -15,7 +15,28 @@ function verifiedHigher(b,p,x){
   S.forecast({...p,gameId:b.gameId,date:b.kickoff},x,ts(b.capturedAt))&&x.direction==='over'&&b.dynamicParlay?.policy==='sharp-money-v2'&&p.quote===null;
 }
 function unique(rows){const m=new Map(),bad=new Set();for(const r of rows||[]){if(!r?.id)continue;if(m.has(r.id)&&JSON.stringify(m.get(r.id))!==JSON.stringify(r))bad.add(r.id);else m.set(r.id,r)}for(const k of bad)m.delete(k);return m}
-function build(boards,results,now=Date.now()){
+const tactical=x=>x?.method?.startsWith('bounded-context-tactical');
+function tacticalCaptures(boards,now){
+ const first=new Map(),bad=new Set();
+ for(const b of [...unique(boards).values()].sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt)||a.id.localeCompare(b.id))){
+  const at=ts(b.capturedAt),g={id:b.gameId,date:b.kickoff,competitors:['away','home'].map(homeAway=>({homeAway,team:{id:b[homeAway+'Id']}}))};
+  const regular=b.researchOnly!==true&&b.sportsOnly===true&&V.valid(b,b.sport,g,at),research=b.researchOnly===true&&b.modelVersion==='matchup-sharp-money-research-v2'&&b.quotesAvailable===false&&b.selectionValidation==='independent-selection-v1'&&V.researchValid(b,b.sport,g,at);
+  if(!routes[b.sport]||b.intelligenceVersion!==I.VERSION||!A.eligibleForLearning(b)||b.personnelVerified!==true||!finite(at)||at>now||!(regular||research))continue;
+  const game=[b.sport,b.gameId,ts(b.kickoff)].join('|');
+  for(const [p,field,higher] of [...b.legs.map(p=>[p,'legs']),...(b.playerIntelligenceResearch||[]).map(p=>[p,'playerIntelligenceResearch']),...(b.higherThresholds||[]).map(p=>[p,'higherThresholds',true])]){
+   const x=p.intelligence;if(!tactical(x)||!A.eligibleForLearning(p)||(higher?!verifiedHigher(b,p,x):x?.cohort!=null||!verifiedForecast(b,p,x))||![b.awayId,b.homeId].includes(p.teamId)||p.key!==[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':'))continue;
+   // Replay stored scenario evidence against the original exact fixture, not a new history lookup.
+   const scenario=p.context?.tacticalScenario;
+   if(x.scenarioReplay!=null){const e=scenario?.evidence,q=require('../matchup-history.js').scenarioAdjustments(e,{...p,sport:b.sport,gameId:b.gameId,date:e?.kickoff,opponentId:p.teamId===b.awayId?b.homeId:b.awayId},at);
+    if(!q||ts(e.kickoff)!==ts(b.kickoff)||JSON.stringify(q.mix)!==JSON.stringify(x.scenarioReplay)||JSON.stringify(q.mix)!==JSON.stringify(scenario.mix))continue;}
+   const key=I.groupKey(x),k=game+'|'+key,old=first.get(k);
+   if(!old)first.set(k,{b,p,field,game,key,higher});
+   else if(ts(old.b.capturedAt)===at&&old.b.id!==b.id&&JSON.stringify(old.p)!==JSON.stringify(p))bad.add(k);
+  }
+ }
+ return [...first].filter(([k])=>!bad.has(k)).map(([,v])=>v);
+}
+function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[]){
  const first=new Map(),bad=new Set(),rs=unique(results),groups={};
  for(const b of unique(boards).values()){
   const at=ts(b.capturedAt),g={id:b.gameId,date:b.kickoff,competitors:['away','home'].map(homeAway=>({homeAway,team:{id:b[homeAway+'Id']}}))};
@@ -31,12 +52,18 @@ function build(boards,results,now=Date.now()){
   // the first archived row before settlement; never select on its outcome.
   const seen=new Set();
   for(const [p,grades,higher] of [...b.legs.map(p=>[p,r.legs]),...(b.playerIntelligenceResearch||[]).map(p=>[p,r.playerIntelligenceResearch]),...(b.higherThresholds||[]).map(p=>[p,r.higherThresholds,true])]){
-   const x=p.intelligence;if(!A.eligibleForLearning(p)||(higher?!verifiedHigher(b,p,x):x?.cohort!=null||!verifiedForecast(b,p,x))||![b.awayId,b.homeId].includes(p.teamId)||p.key!==[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':'))continue;
+   const x=p.intelligence;if(tactical(x)||!A.eligibleForLearning(p)||(higher?!verifiedHigher(b,p,x):x?.cohort!=null||!verifiedForecast(b,p,x))||![b.awayId,b.homeId].includes(p.teamId)||p.key!==[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':'))continue;
    const k=I.groupKey(x);if(seen.has(k))continue;seen.add(k);
    const a=(grades||[]).filter(q=>q.key===p.key),q=a[0],obs=ts(q?.observedAt);
    if(a.length!==1||!['hit','miss'].includes(q.status)||q.marketSettlement!==false||!I.validValue(p.metric,q.actual)||!finite(obs)||obs<=kick||obs>at||(q.status==='hit')!==(p.direction==='under'?q.actual<p.line:q.actual>=p.line))continue;
    (groups[k]||=[]).push({game,kick,p:x.enhancedProbability,base:x.baselineProbability,y:Number(q.status==='hit'),observed:obs,edge:x.estimatedEdge,stress:x.stressProbability,lower:x.historicalInterval?.[0]});
   }
+ }
+ const tacticalResults=unique([...results,...researchResults]);
+ for(const {b,p,field,game,key} of tacticalCaptures([...boards,...researchBoards],now)){
+  const r=tacticalResults.get(b.id),at=ts(r?.observedAt),kick=ts(b.kickoff),x=p.intelligence,a=(r?.[field]||[]).filter(q=>q.key===p.key),q=a[0],obs=ts(q?.observedAt);
+  if(!r||r.sport!==b.sport||r.gameId!==b.gameId||r.source!==source+routes[b.sport]+'/summary?event='+b.gameId||!finite(at)||at<=kick||at>now||a.length!==1||!['hit','miss'].includes(q.status)||q.marketSettlement!==false||!I.validValue(p.metric,q.actual)||!finite(obs)||obs<=kick||obs>at||(q.status==='hit')!==(p.direction==='under'?q.actual<p.line:q.actual>=p.line))continue;
+  (groups[key]||=[]).push({game,kick,p:x.enhancedProbability,base:x.baselineProbability,y:Number(q.status==='hit'),observed:obs,edge:x.estimatedEdge,stress:x.stressProbability,lower:x.historicalInterval?.[0]});
  }
  const paired={};
  const report=Object.fromEntries(Object.entries(groups).map(([k,rows])=>{
@@ -55,4 +82,4 @@ function build(boards,results,now=Date.now()){
  }
  return {version:I.VERSION,paired,generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
 }
-module.exports={build,verifiedForecast};
+module.exports={build,verifiedForecast,tacticalCaptures};

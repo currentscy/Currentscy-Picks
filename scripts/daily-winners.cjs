@@ -6,6 +6,7 @@ const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.
 const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../period-score.js');
 const U=require('../ai-core/ufc.js'),C=require('../ai-core/ufc-career.js');
 const window={CurrentscyProductionForecast:ProductionForecast,CurrentscyWeeklyPicks:weekly,CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period,CurrentscyUFC:U,CurrentscyUFCCareer:C};
+window.CurrentscyTacticalIntelligence=require('../ai-core/tactical-intelligence.js');
 window.CurrentscyFixtureRecovery=require('../fixture-data-recovery.js');
 window.CurrentscyContextualLessons=require('../ai-core/contextual-lesson-retrieval.js');window.CURRENTSCY_CONTEXTUAL_MEMORY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/learning-memory.json'),null);window.CURRENTSCY_CONTEXTUAL_POLICY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/contextual-validation.json'),null);
 window.NFLMatchupIntelligence=require('../nfl-matchup-intelligence.js');

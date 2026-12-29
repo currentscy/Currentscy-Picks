@@ -37,9 +37,10 @@ function predict(x,override={},omit=null){
  const awayXg=goal(x.away,x.layerAway,x.domesticAway,x.leagueEdge,x.tournamentAway,x.loadAway),homeXg=goal(x.home,x.layerHome,x.domesticHome,-x.leagueEdge,x.tournamentHome,x.loadHome),o=distribution(awayXg,homeXg,w.draw,omitted('draw')),stress=distribution(cap(awayXg+(o.side==='away'?-.2:.2),.15,4.8),cap(homeXg+(o.side==='home'?-.2:.2),.15,4.8),w.draw,omitted('draw'));
  return {...o,awayXg,homeXg,rankScore:o[o.side],sensitivityFloor:stress[o.side],weights:w};
 }
-const domesticPath=p=>/^soccer\/[a-z]{3}\.\d+$/.test(p||'');
+const domesticPath=p=>/^soccer\/[a-z]{3}(?:\.w|\.ncaa\.[mw])?\.\d+$/.test(p||'');
 const cupPaths=new Set(['eng.fa','eng.league_cup','esp.copa_del_rey','ita.coppa_italia','ger.dfb_pokal','fra.coupe_de_france','usa.open','mex.copa','concacaf.champions','concacaf.leagues','fifa.club','uefa.super_cup'].map(p=>'soccer/'+p));
-const tournamentPath=p=>/^soccer\/uefa\.(champions|europa|europa\.conf)$/.test(p||'')||cupPaths.has(p);
+const clubContinental=p=>/^soccer\/(?:uefa\.(?:champions|europa|europa\.conf|wchampions|super_cup)|conmebol\.(?:libertadores|sudamericana|recopa)|concacaf\.(?:champions|leagues)|fifa\.(?:club|cwc|intercontinental(?:_cup)?)|afc\.champions(?:\.[a-z0-9_]+)?|caf\.champions(?:\.[a-z0-9_]+)?)$/.test(p||'');
+const tournamentPath=p=>clubContinental(p)||cupPaths.has(p)||/^soccer\/[a-z]{3}\.(?:[a-z0-9_]*cup[a-z0-9_]*|[a-z0-9_]*copa[a-z0-9_]*|[a-z0-9_]*pokal[a-z0-9_]*|taca(?:\.[a-z0-9_]+)?)$/.test(p||'')&&!/^soccer\/(?:fifa|afc|caf)\./.test(p||'');
 function tournamentContext(form,pool,id,cut,targetPath,fixtureId){
  const valid=r=>r&&r.gameId&&String(r.gameId)!==String(fixtureId)&&finite(ts(r.date))&&ts(r.date)<cut&&tournamentPath(r.sourcePath)&&r.sourcePath!==targetPath&&Number.isInteger(r.scored)&&Number.isInteger(r.allowed)&&r.scored>=0&&r.allowed>=0;
  const unique=new Map(),bad=new Set();for(const r of form.get(id)||[]){if(!valid(r))continue;const key=String(r.gameId),old=unique.get(key);if(old&&(old.scored!==r.scored||old.allowed!==r.allowed||old.sourcePath!==r.sourcePath))bad.add(key);else if(!old)unique.set(key,r)}
@@ -59,7 +60,7 @@ function domesticIdentity(rows,id,cut,targetPath){
  const supported=[...counts].filter(([,n])=>n>=3);return supported.length===1?supported[0][0]:null;
 }
 function context(records,form,pool,teams,g,now,targetPath){
- const cut=Math.min(now,ts(g.date)),a=String(g.competitors?.find(c=>c.homeAway==='away')?.team?.id||''),h=String(g.competitors?.find(c=>c.homeAway==='home')?.team?.id||''),continental=targetPath.includes('uefa.');
+ const cut=Math.min(now,ts(g.date)),a=String(g.competitors?.find(c=>c.homeAway==='away')?.team?.id||''),h=String(g.competitors?.find(c=>c.homeAway==='home')?.team?.id||''),continental=clubContinental(targetPath);
  const neutral={domesticAway:0,domesticHome:0,leagueEdge:0,tournamentAway:0,tournamentHome:0,loadAway:0,loadHome:0,coverage:{away:0,home:0,awayLeague:null,homeLeague:null,bridgeAway:0,bridgeHome:0}};
  if(!finite(cut)||!a||!h||!form)return neutral;
  const ta=tournamentContext(form,pool,a,cut,targetPath,g.id),th=tournamentContext(form,pool,h,cut,targetPath,g.id),tournaments={tournamentAway:domesticPath(targetPath)?ta.value:0,tournamentHome:domesticPath(targetPath)?th.value:0,loadAway:ta.load,loadHome:th.load},tournamentCoverage={awayTournament:ta,homeTournament:th};

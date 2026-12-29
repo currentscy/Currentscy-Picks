@@ -38,7 +38,9 @@ function summarize(rows,options){
  const results=all.slice(0,10).map(x=>x.result),last3=window(3),prior3=all.slice(3,6),delta=all.length>=6?last3.resultIndex-mean(prior3.map(x=>rates[x.result])):null;
  let length=0;while(length<results.length&&results[length]===results[0])length++;
  const direction=delta===null?'insufficient-sample':delta>=.25?'improving':delta<=-.25?'declining':'mixed-or-stable';
- return {version:VERSION,results,available:all.length,excluded:r.excluded,windows:Object.fromEntries([3,5,10,20].map(n=>[n,window(n)])),direction,delta,streak:results.length?{result:results[0],length}:null};
+ const last5=window(5),last10=window(10);
+ const classification=length>=3&&results[0]==='W'?'winning-streak':length>=3&&results[0]==='L'?'losing-streak':last5.n>=3&&last5.w/last5.n>=.8?'strong':last5.n>=3&&last5.l/last5.n>=.8?'poor':last5.n>=3&&last5.l===0?'unbeaten':last5.n>=3&&last5.w===0?'winless':last5.n<3?'insufficient-sample':direction==='improving'?'improving':direction==='declining'?'declining':'mixed';
+ return {version:VERSION,classification,results,available:all.length,excluded:r.excluded,windows:Object.fromEntries([3,5,10,20].map(n=>[n,window(n)])),direction,delta,streak:results.length?{result:results[0],length}:null};
 }
 function soccerView(p,trace=null){
  if(!validScore(p?.awayScore)||!validScore(p?.homeScore))return null;
@@ -49,7 +51,7 @@ function soccerView(p,trace=null){
  const matching=trace?.base?.away===score.away&&trace?.base?.home===score.home;
  const a=intel?.awayXg??(matching?trace.away?.xg:null),h=intel?.homeXg??(matching?trace.home?.xg:null);
  const goals=[a,h].every(x=>finite(x)&&x>=0&&x<=10)?{away:a,home:h,total:a+h,awayScoreChance:-Math.expm1(-a),homeScoreChance:-Math.expm1(-h)}:null;
- const probs=[intel?.awayWin,intel?.draw,intel?.homeWin];
+ const probs=[intel?.awayWin??p.outcomeModel?.away,intel?.draw??p.outcomeModel?.draw,intel?.homeWin??p.outcomeModel?.home];
  const outcome=probs.every(x=>finite(x)&&x>=0&&x<=1)&&Math.abs(probs.reduce((s,x)=>s+x,0)-1)<=1e-6?{away:probs[0],draw:probs[1],home:probs[2]}:null;
  return {version:VERSION,score,scorelineTotal,goals,outcome,scorelineSide:score.away===score.home?'draw':score.away>score.home?'away':'home'};
 }

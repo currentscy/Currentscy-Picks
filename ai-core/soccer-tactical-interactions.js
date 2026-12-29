@@ -78,16 +78,17 @@ function personnelKey(p){
  return JSON.stringify([p?.coach?.id||null,p?.formation||null,fullXI(p?.starters)?p.starters.map(x=>[String(x.id),String(x.position||'')]).sort((a,b)=>a[0].localeCompare(b[0])):null]);
 }
 function coachingSide(rows,current,cut){
- const recent=distinctHistory(rows,cut).slice(0,8),coach=current?.coach?.id||null,spell=[];
+ const recent=distinctHistory(rows,cut).slice(0,10),coach=current?.coach?.id||null,spell=[];
  if(coach)for(const r of recent){if(r.own?.coach?.id!==coach)break;spell.push(r)}
  const earlier=recent[spell.length],boundary=coach&&earlier?.own?.coach?.id&&earlier.own.coach.id!==coach?'different-reported-coach':coach&&earlier?'unknown-coach':null;
  const formations={};for(const r of spell)if(r.own?.formation)formations[r.own.formation]=(formations[r.own.formation]||0)+1;
  const formation=current?.formation||null,xi=fullXI(current?.starters)?new Set(current.starters.map(x=>String(x.id))):null;
- const comparable=spell.filter(r=>formation&&r.own?.formation===formation&&xi&&fullXI(r.own?.starters)&&[r.stats?.xg,r.against?.xg].every(v=>finite(v)&&v>=0&&v<=10)).map(r=>({overlap:r.own.starters.filter(p=>xi.has(String(p.id))).length,for:r.stats.xg,against:r.against.xg}));
+ const comparable=spell.slice(0,8).filter(r=>formation&&r.own?.formation===formation&&xi&&fullXI(r.own?.starters)&&[r.stats?.xg,r.against?.xg].every(v=>finite(v)&&v>=0&&v<=10)).map(r=>({overlap:r.own.starters.filter(p=>xi.has(String(p.id))).length,for:r.stats.xg,against:r.against.xg}));
  const high=comparable.filter(x=>x.overlap>=8),low=comparable.filter(x=>x.overlap<=7);
  const mean=rs=>({n:rs.length,for:rs.reduce((s,x)=>s+x.for,0)/rs.length,against:rs.reduce((s,x)=>s+x.against,0)/rs.length});
  const pair=high.length>=3&&low.length>=3?{matched:mean(high),other:mean(low)}:null;
- return {coachId:coach,formation,reportedXI:!!xi,observedSpellGames:spell.length,boundary,formations,comparableXI:comparable.length,meanOverlap:comparable.length?comparable.reduce((s,x)=>s+x.overlap,0)/comparable.length:null,continuity:pair};
+ const windows=Object.fromEntries([3,5,10].filter(n=>spell.length>=n).map(n=>{const rows=spell.slice(0,n),completed=rows.filter(r=>r.scoreState&&['leading','trailing','level'].includes(r.scoreState.state)&&['firstFor','firstAgainst','secondFor','secondAgainst'].every(k=>Number.isInteger(r.scoreState[k])&&r.scoreState[k]>=0)),formationCounts={};for(const r of rows)if(r.own?.formation)formationCounts[r.own.formation]=(formationCounts[r.own.formation]||0)+1;const lead=completed.filter(r=>r.scoreState.state==='leading'),trail=completed.filter(r=>r.scoreState.state==='trailing'),wins=rs=>rs.filter(r=>r.scoreState.firstFor+r.scoreState.secondFor>r.scoreState.firstAgainst+r.scoreState.secondAgainst).length;return [n,{sample:n,formationCounts,scoreStateSample:completed.length,leadProtection:lead.length?{n:lead.length,wins:wins(lead)}:null,deficitRecovery:trail.length?{n:trail.length,wins:wins(trail)}:null}]}));
+ return {coachId:coach,formation,reportedXI:!!xi,windows,observedSpellGames:spell.length,boundary,formations,comparableXI:comparable.length,meanOverlap:comparable.length?comparable.reduce((s,x)=>s+x.overlap,0)/comparable.length:null,continuity:pair};
 }
 function coachingProbability(trace,base,league){
  if(trace?.version!=='coach-lineup-continuity-v1'||trace.league!==league||![trace.away,trace.home].every(x=>x?.coachId&&x.formation&&x.reportedXI===true&&x.observedSpellGames>=6&&x.continuity))return null;

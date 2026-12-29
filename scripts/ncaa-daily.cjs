@@ -5,6 +5,7 @@ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 function segment(a,b){const i=html.indexOf(a),j=html.indexOf(b,i+1);if(i<0||j<i)throw Error('Missing forecast source boundary '+a);return html.slice(i,j)}
 const cache={},window={CurrentscyProductionForecast:require('../ai-core/production-forecast.js'),CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period,CurrentscyWeeklyPicks:weekly};
 window.CurrentscyTacticalIntelligence=require('../ai-core/tactical-intelligence.js');
+window.CurrentscyTacticalIntelligence=require('../ai-core/tactical-intelligence.js');
 window.CurrentscyContextualLessons=require('../ai-core/contextual-lesson-retrieval.js');window.CURRENTSCY_CONTEXTUAL_MEMORY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/learning-memory.json'),null);window.CurrentscyNCAAOffense=require('../ai-core/ncaa-offense.js');
 window.CurrentscyProductionLearning=require('../ai-core/production-learning.js');window.CurrentscyNCAAProductionLearning=require('../ai-core/ncaa-production-learning.js');window.CURRENTSCY_NCAA_LEARNING_POLICY=audit.read(path.join(__dirname,'../research-ledger/stabilization/ncaa-policy.json'),null);
 window.CURRENTSCY_NCAA_QB_FEEDBACK=require('./ncaa-qb-feedback.cjs').fromLedger();

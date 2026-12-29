@@ -5,13 +5,13 @@ const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
 const names=v=>Array.isArray(v)&&v.length===2&&v.every(x=>normalize(x).includes(' '))&&normalize(v[0])!==normalize(v[1]);
 const ids=v=>Array.isArray(v)&&v.length===2&&v.every(x=>typeof x==='string'&&x.length>0)&&v[0]!==v[1];
 const day=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(s)&&finite(Date.parse(s.slice(0,10)+'T00:00Z'))?s.slice(0,10):null;
-const rounds=n=>Number.isInteger(n)&&n>=1&&n<=12?n:null;
+const rounds=n=>typeof n!=='boolean'&&/^([1-9]|1[0-2])$/.test(String(n??''))?Number(n):null;
 const pair=v=>v.map(normalize).sort().join('|');
 function primary(x,now,final=false){
  const d=day(x?.date),p=[x?.a,x?.b],pid=p.map(v=>v?.id),pn=p.map(v=>v?.name),id=x?.id;
  if(!d||!/^((fx|bt)_[a-z0-9]+)$/i.test(id||'')||!ids(pid)||!pid.every(v=>/^fi_[a-z0-9]+$/i.test(v))||!names(pn))return null;
- const time=typeof x.start_time_utc==='string'&&/^\d{2}:\d{2}$/.test(x.start_time_utc)?Date.parse(d+'T'+x.start_time_utc+'Z'):null;
- const r={id,names:pn,ids:pid,day:d,start:finite(time)?time:null,rounds:rounds(x.rounds_scheduled),observedAt:iso(now)};
+ const time=x.date_set!==false&&typeof x.start_time_utc==='string'&&/^\d{2}:\d{2}$/.test(x.start_time_utc)?Date.parse(d+'T'+x.start_time_utc+'Z'):null;
+ const r={id,names:pn,ids:pid,day:d,start:finite(time)?time:null,dateConfirmed:x.date_set!==false,rounds:rounds(x.rounds_scheduled),observedAt:iso(now)};
  if(!final)return x.kind&&x.kind!=='professional'?null:r;
  if(x.kind!=='professional'||x.status!=='completed'||x.disputed===true||x.outcome!=='win'||!pid.includes(x.winner?.id)||Date.parse(d+'T00:00Z')>=now)return null;
  return {...r,winner:pid.indexOf(x.winner.id)};
