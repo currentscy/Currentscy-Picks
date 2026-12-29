@@ -100,15 +100,33 @@ function marketFor(g,league,events,observedAt){
 function stat(t,keys){for(const k of keys){const x=(t?.statistics||[]).find(v=>norm(v.name||v.label)===norm(k));if(!x)continue;const raw=x.value??x.displayValue;if(raw===null||raw===undefined||raw==='')continue;const n=Number(String(raw).replace(/%$/,''));if(finite(n)&&n>=0)return n}return null}
 const METRICS={xg:['expectedGoals','xG'],shots:['totalShots','shotsTotal'],sot:['shotsOnTarget'],corners:['wonCorners','cornerKicks','corners'],possession:['possessionPct','possession'],pressures:['pressures','totalPressures'],ppda:['ppda'],counterShots:['counterAttackShots','fastBreakShots'],setPieceXg:['setPieceExpectedGoals','setPieceXg'],tackles:['totalTackles','tackles'],interceptions:['interceptions'],clearances:['clearances'],crosses:['totalCrosses','crosses'],offsides:['offsides'],fouls:['foulsCommitted','fouls'],saves:['saves','goalkeeperSaves']};
 function identity(summary,g){const s=sides(g),c=summary?.header?.competitions?.[0];return !!(s&&c&&String(c.id||summary.header?.id)===String(g.id)&&c.competitors?.length===2&&['away','home'].every(k=>c.competitors.some(x=>x.homeAway===k&&String(x.team?.id||x.id)===String(s[k].id)))&&finite(stamp(c.date))&&Math.abs(stamp(c.date)-stamp(g.date))<=15*60000)}
+const reportedXI=rows=>Array.isArray(rows)&&rows.length===11&&rows.every(x=>x?.id&&x.name)&&new Set(rows.map(x=>String(x.id))).size===11;
+function validLineups(lineups){
+ if(!lineups||(!lineups.away&&!lineups.home))return false;
+ const a=lineups.away?.players,h=lineups.home?.players;
+ if((lineups.away&&!reportedXI(a))||(lineups.home&&!reportedXI(h)))return false;
+ return !a||!h||!a.some(x=>h.some(y=>String(x.id)===String(y.id)));
+}
+// Do not select an arbitrary roster or attribute the same starter to both teams.
+function lineupConflict(summary,g){
+ if(!identity(summary,g)||!Array.isArray(summary.rosters))return false;
+ const s=sides(g),seen=new Set();
+ for(const side of ['away','home']){
+  const rows=summary.rosters.filter(x=>String(x?.team?.id)===String(s[side].id));if(rows.length>1)return true;
+  const starters=Array.isArray(rows[0]?.roster)?rows[0].roster.filter(x=>x?.starter===true):[];
+  for(const x of starters){const id=String(x.athlete?.id||'');if(!id)continue;if(seen.has(id))return true;seen.add(id)}
+ }
+ return false;
+}
 function lineup(summary,g,observedAt){
- if(!identity(summary,g)||stamp(observedAt)>=stamp(g.date)||!finite(stamp(observedAt)))return null;
+ if(!identity(summary,g)||stamp(observedAt)>=stamp(g.date)||!finite(stamp(observedAt))||lineupConflict(summary,g))return null;
  const s=sides(g),out={};
  for(const side of ['away','home']){
-  const r=(summary.rosters||[]).find(x=>String(x.team?.id)===String(s[side].id));if(!r)continue;
-  const xi=(r.roster||[]).filter(x=>x.starter===true).map(x=>({id:String(x.athlete?.id||''),name:x.athlete?.displayName||x.athlete?.fullName||'',position:x.position?.abbreviation||x.position?.displayName||'',place:x.formationPlace??null}));
-  if(xi.length===11&&xi.every(x=>x.id&&x.name)&&new Set(xi.map(x=>x.id)).size===11)out[side]={formation:typeof r.formation==='string'?r.formation:null,players:xi};
+  const r=(Array.isArray(summary.rosters)?summary.rosters:[]).find(x=>String(x?.team?.id)===String(s[side].id));if(!r||!Array.isArray(r.roster))continue;
+  const xi=r.roster.filter(x=>x?.starter===true).map(x=>({id:String(x.athlete?.id||''),name:x.athlete?.displayName||x.athlete?.fullName||'',position:x.position?.abbreviation||x.position?.displayName||x.position?.name||'',positionName:x.position?.displayName||x.position?.name||'',place:x.formationPlace??null}));
+  if(reportedXI(xi))out[side]={formation:typeof r.formation==='string'?r.formation:null,players:xi};
  }
- return out.away||out.home?out:null;
+ return validLineups(out)?out:null;
 }
 function historical(summary,g,teamId,observedAt,kickoff){
  if(!identity(summary,g)||summary.header.competitions[0].status?.type?.completed!==true||stamp(g.date)>=stamp(kickoff)||stamp(g.date)>=stamp(observedAt))return null;
@@ -149,5 +167,5 @@ function render(g,p,ev){
  let roles='';if(ev.lineups?.away&&ev.lineups?.home){const position=x=>{const v=String(x.position||'').toLowerCase();return /^(f|fw|st|cf|lw|rw|fwd)$|forward|striker/.test(v)?'attack':/^(d|df|cb|lb|rb|def|lwb|rwb)$|defender|back/.test(v)?'defense':/^(m|mf|cm|dm|am|mid|lm|rm)$|midfield/.test(v)?'midfield':null};const names=(side,role)=>ev.lineups[side].players.filter(x=>position(x)===role).map(x=>x.name).join(', ');const pairs=[['Away attack vs home defense',names('away','attack'),names('home','defense')],['Midfield matchup',names('away','midfield'),names('home','midfield')],['Away defense vs home attack',names('away','defense'),names('home','attack')]].filter(x=>x[1]&&x[2]);if(pairs.length)roles='<details class="v328-panel"><summary>Positional matchups</summary>'+pairs.map(x=>'<p><b>'+esc(x[0])+'</b><br>'+esc(x[1])+' vs '+esc(x[2])+'</p>').join('')+'<small class="muted">Position groups, not confirmed individual marking assignments.</small></details>'}
  const t=ev.tactical,validT=t&&String(t.gameId)===String(g.id)&&t.awayId===String(s.away.id)&&t.homeId===String(s.home.id)&&stamp(t.kickoff)===stamp(g.date)&&stamp(t.observedAt)<=stamp(ev.observedAt)&&stamp(t.observedAt)<stamp(g.date);let tactical='';if(validT){const lines=['away','home'].map(k=>{const x=t[k];if(!x)return '';return '<p><b>'+esc(s[k].displayName)+'</b> · '+esc(x.coach?.name||'Coach not verified')+' · '+esc(x.formation||'Formation unreported')+' · '+esc(x.dominantStyle||'Style not established')+' · '+esc(x.n)+' matched historical games</p>'}).join('');const states=['away','home'].map(k=>{const x=t[k]?.gameStates;if(!x||x.all.n<3)return '';return '<p><b>'+esc(s[k].displayName)+' halftime response samples:</b> '+['leading','level','trailing'].map(v=>esc(v)+' '+esc(x[v].n)).join(' · ')+'</p>'}).join('');const interactions=(t.interactions||[]).slice(0,12).map(x=>'<p>'+esc(s[x.side].displayName)+' vs '+esc(x.condition)+' · '+esc(x.metric)+' · '+esc(x.n)+' matched games · attack difference '+esc(x.attackRelative.toFixed(2))+' · defensive concession difference '+esc(x.defenseRelative.toFixed(2))+'</p>').join('');const v=t.environment||{};const field=[v.venueName,v.neutral===true?'Neutral site':null,v.surface,v.weather,v.windSpeed!=null&&v.windUnit?v.windSpeed+' '+v.windUnit+' wind':null].filter(Boolean).join(' · ');tactical='<details class="v328-panel"><summary>Coaching, tactical interactions &amp; field context</summary>'+lines+states+(field?'<p>'+esc(field)+'</p>':'<p>Field conditions not verified.</p>')+(interactions||'<p>Insufficient comparable tactical matchups.</p>')+'<small class="muted">Research-only interactions; not confirmed individual assignments or coaching instructions. No automatic score adjustment.</small></details>';}return market+hist+xi+roles+tactical;
 }
-const api={SERIES,regulationRules,applyRegistry,sides,marketFor,validMarket,identity,lineup,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
+const api={SERIES,regulationRules,applyRegistry,sides,marketFor,validMarket,identity,lineup,lineupConflict,validLineups,historical,aggregate,compare,corroboration,validEvidence,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySoccerEvidence=api;
 })(typeof window!=='undefined'?window:globalThis);

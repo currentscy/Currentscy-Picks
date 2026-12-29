@@ -55,3 +55,15 @@ test('soccer exchange shorthands require the correct league, both clubs, date an
  ev.markets[0].ticker=event_ticker+'-OTHER';assert.equal(match(),null);
  ev.markets[0].ticker=event_ticker+'-PSV';ev.markets[2].rules_primary='Including extra time';assert.equal(match(),null);
 });
+
+test('reported lineup identity rejects duplicate team rosters and cross-team starter identities',()=>{
+ const roster=(id,prefix)=>({team:{id},roster:Array.from({length:11},(_,i)=>({athlete:{id:prefix+i,displayName:prefix+i},starter:true,position:{abbreviation:'F',displayName:'Center Forward'}}))});
+ const away=roster('2','a'),home=roster('3','h'),summary={header:{competitions:[{id:g.id,date:g.date,competitors:g.competitors}]},rosters:[away,home]};
+ const lineup=E.lineup(summary,g,at);assert.ok(E.validLineups(lineup));assert.equal(lineup.away.players[0].positionName,'Center Forward');
+ assert.ok(E.lineupConflict({...summary,rosters:[away,away,home]},g));assert.equal(E.lineup({...summary,rosters:[away,away,home]},g,at),null);
+ home.roster[0].athlete.id=away.roster[0].athlete.id;
+ assert.ok(E.lineupConflict(summary,g));assert.equal(E.lineup(summary,g,at),null);
+ assert.equal(require('../ai-core/soccer-tactical-interactions.js').build(summary,g,{away:[],home:[]},at,'eng.1'),null);
+ const conflicting={...lineup,home:{...lineup.home,players:[{...lineup.home.players[0],id:lineup.away.players[0].id},...lineup.home.players.slice(1)]}};
+ assert.equal(E.validLineups(conflicting),false);
+});

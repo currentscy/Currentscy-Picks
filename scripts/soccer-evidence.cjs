@@ -49,14 +49,14 @@ async function collect(league,games){
    const previousTable=priorEvidence?.standingsContext,standingsCandidate=table?S.resolve(table,g,league):null;
    const standingsContext=S.validSnapshot(g,league,previousTable,Date.parse(observedAt))?previousTable:S.validSnapshot(g,league,standingsCandidate,Date.parse(observedAt))?standingsCandidate:null;
    const performanceContext=(performanceRows.away.length||performanceRows.home.length)?S.capturePerformance(g,league,performanceRows,observedAt):S.validPerformance(g,league,priorEvidence?.performanceContext,Date.parse(observedAt))?priorEvidence.performanceContext:null;
-  const latestXi=E.lineup(summary,g,observedAt),xi=latestXi||priorEvidence?.lineups||null;
+  const conflictingXi=E.lineupConflict(summary,g),latestXi=E.lineup(summary,g,observedAt),cachedXi=priorEvidence?.lineups,xi=conflictingXi?null:latestXi||(E.validLineups(cachedXi)?cachedXi:null);
   const tactics=tacticalRows.away.length||tacticalRows.home.length?T.build(summary,g,tacticalRows,observedAt,league):null;
   const cached=priorEvidence?.tactical,ctx=cached?.coachingContext;
   // Do not carry a pregame tactical trace across a newly reported XI,
   // coach or formation. A changed lineup requires fresh historical matching.
   const awayNow=T.personnel(summary,s.away.id),homeNow=T.personnel(summary,s.home.id);
   const changed=ctx&&((awayNow&&T.personnelKey(awayNow)!==ctx.awayKey)||(homeNow&&T.personnelKey(homeNow)!==ctx.homeKey));
-  const tactical=tactics||(!changed?cached:null)||T.build(summary,g,tacticalRows,observedAt,league);
+  const tactical=conflictingXi?null:tactics||(!changed?cached:null)||T.build(summary,g,tacticalRows,observedAt,league);
   if(changed&&!tactics&&tactical)tactical.needsPersonnelRefresh=true;
   const playerProfiles=tacticalRows.away.length||tacticalRows.home.length?{away:T.playerProfiles(tacticalRows.away,Date.parse(observedAt)),home:T.playerProfiles(tacticalRows.home,Date.parse(observedAt))}:priorEvidence?.playerProfiles||null;
   out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market:E.validMarket(g,market,league,Date.parse(observedAt))?market:null,lineups:xi,history:hist,tactical,playerProfiles,standingsContext,performanceContext,source:'ESPN summary'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
