@@ -13,7 +13,7 @@ async function history(sport,g,t){const base=BASE[sport],kick=Date.parse(g.date)
  const past=[...new Map((data?.events||[]).filter(e=>{const c=e.competitions?.[0],s=H.sides(e);return s&&e.id&&(String(s.away.id)===String(t.id)||String(s.home.id)===String(t.id))&&(c?.status?.type?.completed===true||e.status?.type?.completed===true)&&Date.parse(e.date)<now&&Date.parse(e.date)<kick}).map(e=>[String(e.id),e])).values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,sport==='nfl'?10:12);
  const parse=sport==='nba'?B.parseBox:(sum,id)=>N.parseBox(sum).find(x=>x.teamId===String(id))?.players||[];
  const games=[];for(let i=0;i<past.length;i+=5){const rows=await Promise.all(past.slice(i,i+5).map(async e=>{
-  const sum=await get(base+'summary?event='+encodeURIComponent(e.id));if(sport!=='nfl')return H.historyRecord(sport,e,sum,String(t.id),parse,now,kick);
+  const sum=await get(base+'summary?event='+encodeURIComponent(e.id));if(sport!=='nfl')return H.historyRecord(sport,e,sum,String(t.id),parse,Date.now(),kick);
   const side=H.sides(e);if(!side||!sum)return null;const teams=[side.away,side.home],mapped=new Map();
   await Promise.all(teams.map(async team=>{const id=String(team.id),players=parse(sum,id);if(players.some(p=>!p.pos)){const lookup=await rosterPositions(base,id);for(const p of players)if(!p.pos&&lookup.get(String(p.id)))p.pos=lookup.get(String(p.id))}mapped.set(id,players)}));
   return H.historyRecord(sport,e,sum,String(t.id),(_,id)=>mapped.get(String(id))||[],now,kick);

@@ -7,6 +7,7 @@
 const BASE='https://site.api.espn.com/apis/site/v2/sports/basketball/';
 const ROUTES={nba:'nba',ncaab:'mens-college-basketball'};
 const WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev';
+const H=root.CurrentscyMatchupHistory||(typeof require==='function'?require('./matchup-history.js'):null);
 const cache=new Map(),queue=[];
 let active=0;
 const CONCURRENT=7;
@@ -67,12 +68,9 @@ async function collectTeam(sport,fixture,teamId,startTime,progress){
  const records=await Promise.all(past.map(async e=>{
   try{
    const sum=await request(base+'summary?event='+encodeURIComponent(e.id),1);
-   const players=root.BasketballPicks.parseBox(sum,teamId);
-   if(!players.length)return null;
-   const sides=e.competitions?.[0]?.competitors||[];
-   const opponent=sides.find(c=>String(c.team?.id)!==String(teamId));
+   const record=H?.historyRecord(sport,e,sum,teamId,root.BasketballPicks.parseBox,Date.now(),Date.parse(fixture.date));
    progress('report');
-   return {date:e.date,gameId:String(e.id),opponentId:String(opponent?.team?.id||''),players,allowed:root.CurrentscyMatchupHistory?.allowed(root.BasketballPicks.parseBox(sum,opponent?.team?.id),'nba')||{}};
+   return record||null;
   }catch{progress('report');return null}
  }));
  return {id:String(teamId),name:fixture.names[teamId]||'Team',games:records.filter(Boolean)};
@@ -116,7 +114,8 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  const gameIssues=Promise.all(selected.fixtures.map(async f=>{
   try{
    const sum=await request(BASE+ROUTES[sport]+'/summary?event='+encodeURIComponent(f.id),0);
-   injuries[f.id]=parseGameInjuries(sum,f);injuryChecked[f.id]=Array.isArray(sum.injuries)&&[f.awayId,f.homeId].every(id=>sum.injuries.some(x=>String(x.team?.id)===String(id)&&Array.isArray(x.injuries)));
+   const T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./ai-core/tactical-intelligence.js'):null),verified=T?.identity({scope:sport,eventId:f.id,gameId:f.id,kickoff:f.date,sides:[{side:'away',id:f.awayId},{side:'home',id:f.homeId}]},sum,false);
+   injuries[f.id]=verified?parseGameInjuries(sum,f):[];injuryChecked[f.id]=!!verified&&Array.isArray(sum.injuries)&&[f.awayId,f.homeId].every(id=>sum.injuries.some(x=>String(x.team?.id)===String(id)&&Array.isArray(x.injuries)));
   }catch{injuries[f.id]=[]}
  }));
  // All teams have a separate tracked source result. Missing teams are excluded.

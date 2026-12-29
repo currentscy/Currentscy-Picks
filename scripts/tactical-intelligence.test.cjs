@@ -17,3 +17,12 @@ test('tactical source conflicts are excluded independent of arrival order and in
  assert.deepEqual(a,b);assert.equal(a.away.efg.n,3);
  const x=T.build(g,{...p,sides:[p.sides[0]]},hist,null,null,now);assert.equal(x.baseline,null);
 });
+
+test('Phase 3 rejects contradictory fixture, box group, metric aliases and market inputs',()=>{
+ const old={...g,gameId:'past',eventId:'past',kickoff:new Date(now-DAY).toISOString()},s=summary(old),c=s.header.competitions[0];
+ assert.equal(T.historical(old,{...s,competitions:[{...c,status:{type:{completed:true,name:'STATUS_FORFEIT'}}}]},now),null);
+ assert.equal(T.historical(old,{...s,boxscore:{teams:[...s.boxscore.teams,s.boxscore.teams[0]]}},now),null);
+ const t=s.boxscore.teams[0];t.statistics.push({name:'fieldGoalsMadeFieldGoalsAttempted',displayValue:'30-80'});assert.equal(T.stats('nba',t,100).efg,undefined);
+ const tg={...g,scope:'tennis:atp',gameId:'tennis/atp:1'},tp={...p,scope:'tennis',sourcePath:'tennis/atp',gameId:tg.gameId,tacticalInputs:{ids:['a','h'],source:'Archived ESPN tennis model inputs',factors:[{label:'Kalshi price',weight:40,value:1},{label:'Serve and return',weight:20,value:.2},{label:'Serve and return',weight:20,value:-.2}]}};
+ assert.deepEqual(T.native(tg,tp,now),[]);
+});

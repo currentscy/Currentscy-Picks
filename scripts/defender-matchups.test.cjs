@@ -45,6 +45,10 @@ test('Phase 6 personnel distinguishes absence, uncertainty and ambiguous replace
  assert.equal(x.changes.find(c=>c.original.id==='3').confirmedOut,false);
  assert.equal(x.changes.find(c=>c.original.id==='3').replacement,null);
  assert.equal(x.contrast.defenderId,'1');
+ assert.equal(F.personnelImpact(p,{...opp,players:[{id:'1',status:'Out'},{id:'1',status:'Available'}]},e,now,kickoff).contrast,null);
+ assert.equal(F.personnelImpact(p,{...opp,players:[{id:'different',name:'Starter',status:'Out'}]},e,now,kickoff).contrast,null);
+ assert.equal(F.personnelImpact(p,{...opp,players:[{name:'Starter',status:'Out'}]},e,now,kickoff).contrast,null);
+ assert.equal(F.personnelImpact(p,{...opp,players:[{id:'1',status:'Out'},{id:'3',status:'Out'}]},e,now,kickoff).contrast,null);
  assert.equal(F.personnelImpact(p,{...opp,players:[{id:'1',status:'Questionable'}]},e,now,kickoff).contrast,null);
  assert.equal(F.personnelImpact(p,{...opp,statusFetchedAt:new Date(now-7200000).toISOString()},e,now,kickoff),null);
  assert.equal(F.personnelImpact(p,{...opp,defensiveDepth:[...opp.defensiveDepth,{id:'5',name:'Other',slot:'LCB',rank:2}]},e,now,kickoff).changes.find(c=>c.original.id==='1').replacement,null);

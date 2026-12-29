@@ -22,3 +22,10 @@ test('Phase 2 browser and headless NHL ranking shares actual workload and exact 
  const stable=rank(g,side,history.map(x=>({...x,players:[{...x.players[0],opportunities:{iceTime:22}}]})),roster,[],true,now);
  assert.ok(stable[0].rank>rows[0].rank);
 });
+
+test('Phase 3 uses observed NHL player opponent rates in existing shared selection, not unverified opponents',()=>{
+ const HTML=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),rank=new Function(HTML.slice(HTML.indexOf('function nhlRankTargets('),HTML.indexOf('function loadNHLBoard('))+'\nreturn nhlRankTargets')();
+ const side=g.competitors[0],history=Array.from({length:10},(_,i)=>({scope:'nhl',teamId:'a',opponentId:i%3===0?'b':'c',eventId:'tactical'+i,kickoff:new Date(now-(i+1)*86400000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/summary?event=tactical'+i,players:[{id:'p',name:'Player',values:{shots:i%3===0?2:4},opportunities:{iceTime:22}}]})),roster=[{id:'p',name:'Player',position:'C'}];
+ const active=rank(g,side,history,roster,[],true,now).find(x=>x.metric==='shots'&&x.threshold===2),legacy=rank(g,side,history.map(x=>({...x,opponentId:undefined})),roster,[],true,now).find(x=>x.metric==='shots'&&x.threshold===2);
+ assert.ok(active?.tacticalMatchup);assert.ok(active.rank<legacy.rank);assert.equal(legacy.tacticalMatchup,undefined);
+});

@@ -108,3 +108,36 @@ test('Phase 2 verified regular teammate absence gates contextual role without re
  const current=run([{id:'M',name:'M',teamId:'A',status:'Out'}]);const p=current.picks.find(q=>q.playerId==='P');assert.ok(p);assert.equal(p.roleEvidence.personnel.changed,true);assert.deepEqual(p.roleEvidence.personnel.absentIds,['M']);assert.deepEqual(p.roleEvidence.personnel.replacements,[]);assert.equal(p.roleEvidence.stable,false);assert.equal(p.minutes,32);assert.ok(!current.picks.some(q=>q.playerId==='M'));
  const wrong=run([{id:'different',name:'M',teamId:'A',status:'Out'}]);assert.ok(wrong.picks.some(q=>q.playerId==='M'));assert.ok(!wrong.picks.find(q=>q.playerId==='P').roleEvidence.personnel);
 });
+
+test('Phase 3 verified complete rotations influence the same active NBA projection in both directions',()=>{
+ const H=require('./matchup-history.js'),P=require('./matchup-parlays.js');
+ const fixture={...game,awayScore:125,homeScore:110},teams=new Map();
+ const make=(id,opponent,i)=>{
+  const date=new Date(now-(i+1)*86400000).toISOString(),gameId=id+'-old-'+i;
+  const players=(team,own)=>Array.from({length:8},(_,j)=>{
+   const minutes=30+(j===0&&own?(i<5?2:-2):j===1&&own?(i<5?-2:2):0),pts=own&&j===0?26:team==='A'?24:12;
+   return {id:team+'-p'+j,name:team+'-'+j,position:'C',stats:{minutes,pts,fga:15,fta:4,reb:6,ast:3,threes:2,threeAtt:5,started:j<5}};
+  });
+  const a=players(id,true),b=players(opponent,false),competitors=[{homeAway:'away',team:{id},score:i%2?'110':'125'},{homeAway:'home',team:{id:opponent},score:'108'}];
+  const event={id:gameId,date,competitions:[{competitors}]},summary={header:{competitions:[{id:gameId,date,competitors,status:{type:{completed:true,name:'STATUS_FINAL'}}}]}};
+  const record=H.historyRecord('nba',event,summary,id,(_,team)=>team===id?a:b,now-1000,Date.parse(fixture.date));assert.ok(record);return record;
+ };
+ for(const id of ['A','B'])teams.set(id,{id,name:id,games:Array.from({length:10},(_,i)=>make(id,id==='A'?(i<3?'B':'X'):(i<3?'A':'Y'),i))});
+ const result=select({sport:'nba',fixtures:[fixture],teams,now,matchupOnly:true,injuryChecked:{game1:true}});
+ const p=result.pool.find(x=>x.playerId==='A-p0'&&x.metric==='pts'&&x.direction==='over'&&x.line===25);
+ assert.ok(p?.basketballTactical?.individual);assert.ok(p.basketballTactical.scenario);assert.ok(p.basketballTactical.comparable);
+ const withContext=P.evaluate(p,'nba',false,now),without=P.evaluate({...p,basketballTactical:null},'nba',false,now);
+ assert.ok(withContext?.basketballTactical);assert.ok(without);assert.notEqual(withContext.projectedMean,without.projectedMean);
+ assert.equal(without.script,0);assert.notEqual(withContext.opponent,without.opponent);
+ const wrong=P.evaluate({...p,basketballTactical:{...p.basketballTactical,playerId:'different'}},'nba',false,now);assert.equal(wrong.projectedMean,without.projectedMean);
+ const down={...p,line:30,direction:'under'},under=P.evaluate(down,'nba',false,now);assert.ok(under);assert.equal(under.projectedMean,withContext.projectedMean);
+ assert.equal(H.basketballAdjustments(p.basketballTactical,p,now-5000,15),null);
+ assert.equal(H.basketballAdjustments(p.basketballTactical,{...p,roleEvidence:{stable:false}},now,15),null);
+});
+test('Phase 3 historical basketball record rejects wrong identity and excludes unverified rotation rates',()=>{
+ const H=require('./matchup-history.js'),date=new Date(now-86400000).toISOString(),competitors=[{homeAway:'away',team:{id:'A'},score:'101'},{homeAway:'home',team:{id:'B'},score:'90'}],event={id:'old',date,competitions:[{competitors}]},c={id:'old',date,competitors,status:{type:{completed:true,name:'STATUS_FINAL'}}},summary={header:{competitions:[c]}},parse=(_,id)=>[mk(id,25,3,6)];
+ const r=H.historyRecord('nba',event,summary,'A',parse,now,Date.parse(game.date));assert.ok(r);assert.deepEqual(r.defenseRates,{});assert.equal(r.scoreFor,101);
+ assert.equal(H.historyRecord('nba',event,{header:{competitions:[c,{...c,status:{type:{completed:true,name:'STATUS_FORFEIT'}}}]}},'A',parse,now,Date.parse(game.date)),null);
+ assert.equal(H.historyRecord('nba',event,{header:{competitions:[{...c,id:'other'}]}},'A',parse,now,Date.parse(game.date)),null);
+ assert.equal(H.historyRecord('nba',event,summary,'A',()=>[mk('same',25,3,6)],now,Date.parse(game.date)),null);
+});

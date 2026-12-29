@@ -26,7 +26,7 @@ function timeMinutes(value){
  return numeric(value);
 }
 function parseBox(payload,teamId){
- const side=(payload?.boxscore?.players||[]).find(x=>String(x.team?.id)===String(teamId));
+ const sides=(payload?.boxscore?.players||[]).filter(x=>String(x.team?.id)===String(teamId)),side=sides.length===1?sides[0]:null;
  if(!side)return [];
  const athletes=new Map();
  for(const group of side.statistics||[]){
@@ -37,39 +37,41 @@ function parseBox(payload,teamId){
    if(entry.didNotPlay===true||entry.dnp===true)continue;
    const id=String(person.id);
    const p=athletes.get(id)||{id,name:person.displayName,
-    position:person.position?.abbreviation||'',stats:{}};
+    position:person.position?.abbreviation||'',stats:{},conflicts:new Set()};
+   if(p.position&&person.position?.abbreviation&&p.position!==person.position.abbreviation)p.positionConflict=true;
+   const set=(key,value)=>{if(p.conflicts.has(key))return;if(Object.hasOwn(p.stats,key)&&p.stats[key]!==value){p.conflicts.add(key);delete p.stats[key]}else p.stats[key]=value};
    const starter=typeof entry.starter==='boolean'?entry.starter:/^starters?$/i.test(group.name||group.displayName||'')?true:/^bench$/i.test(group.name||group.displayName||'')?false:null;if(starter!==null){if(p.stats.started!==undefined&&p.stats.started!==starter){delete p.stats.started;p.starterConflict=true}else if(!p.starterConflict)p.stats.started=starter}
    entry.stats.forEach((value,i)=>{
     const k=compact(keys[i]||cols[i]||''),alt=compact(cols[i]||'');
     const keysFor=[k,alt];
     const has=(...words)=>words.some(x=>keysFor.includes(x));
     const n=numeric(value);
-    if(has('min','minutes','minutesplayed')){const m=timeMinutes(value);if(m!==null)p.stats.minutes=m}
-    if(has('pts','points','pointsscored')&&n!==null)p.stats.pts=n;
-    if(has('reb','treb','rebs','rebounds','totalrebounds')&&n!==null)p.stats.reb=n;
-    if(has('ast','assists')&&n!==null)p.stats.ast=n;
-    for(const [labels,key] of [[['fg','fgmfga','fieldgoalsmadefieldgoalsattempted','fieldgoals'],'fga'],[['ft','ftmfta','freethrows'],'fta'],[['3pt','3pm3pa','threepointfieldgoals','threepointfieldgoalsmade'],'threeAtt']]){if(has(...labels)){const pair=/^(\d+)\s*[-/]\s*(\d+)$/.exec(String(value));if(pair)p.stats[key]=Number(pair[2])}}
-    if(has('fga','fieldgoalsattempted')&&n!==null)p.stats.fga=n;
-    if(has('fta','freethrowsattempted')&&n!==null)p.stats.fta=n;
-    if(has('3pa','threepointfieldgoalsattempted')&&n!==null)p.stats.threeAtt=n;
-    if(has('stl','steals')&&n!==null)p.stats.stl=n;
-    if(has('blk','blocks')&&n!==null)p.stats.blk=n;
+    if(has('min','minutes','minutesplayed')){const m=timeMinutes(value);if(m!==null)set('minutes',m)}
+    if(has('pts','points','pointsscored')&&n!==null)set('pts',n);
+    if(has('reb','treb','rebs','rebounds','totalrebounds')&&n!==null)set('reb',n);
+    if(has('ast','assists')&&n!==null)set('ast',n);
+    for(const [labels,key] of [[['fg','fgmfga','fieldgoalsmadefieldgoalsattempted','fieldgoals'],'fga'],[['ft','ftmfta','freethrows'],'fta'],[['3pt','3pm3pa','threepointfieldgoals','threepointfieldgoalsmade'],'threeAtt']]){if(has(...labels)){const pair=/^(\d+)\s*[-/]\s*(\d+)$/.exec(String(value));if(pair)set(key,Number(pair[2]))}}
+    if(has('fga','fieldgoalsattempted')&&n!==null)set('fga',n);
+    if(has('fta','freethrowsattempted')&&n!==null)set('fta',n);
+    if(has('3pa','threepointfieldgoalsattempted')&&n!==null)set('threeAtt',n);
+    if(has('stl','steals')&&n!==null)set('stl',n);
+    if(has('blk','blocks')&&n!==null)set('blk',n);
     if(has('3pt','3pm','3p','3ptfg','threepointfieldgoals','threepointfieldgoalsmade')){
      const str=String(value);
      const made=/^(\d+)\s*-\s*\d+$/.exec(str);
-     if(made)p.stats.threes=Number(made[1]);
-     else if(n!==null)p.stats.threes=n;
+     if(made)set('threes',Number(made[1]));
+     else if(n!==null)set('threes',n);
     }
    });
    athletes.set(id,p);
   }
  }
- return [...athletes.values()].filter(p=>Number.isFinite(p.stats.pts)||Number.isFinite(p.stats.minutes));
+ return [...athletes.values()].map(({conflicts,positionConflict,starterConflict,...p})=>({...p,position:positionConflict?'':p.position})).filter(p=>Number.isFinite(p.stats.pts)||Number.isFinite(p.stats.minutes));
 }
 function parseInjuries(payload,teamId){
  const groups=Array.isArray(payload?.injuries)?payload.injuries:[];
- const side=groups.find(x=>String(x.team?.id)===String(teamId));
- return (side?.injuries||[]).map(p=>({
+ const sides=groups.filter(x=>String(x.team?.id)===String(teamId)&&Array.isArray(x.injuries));
+ return sides.flatMap(x=>x.injuries).map(p=>({
   id:String(p.athlete?.id||''),
   name:p.athlete?.displayName||'',
   status:String(typeof p.status==='object'?(p.status.description||p.status.name||p.status.displayName||p.status.type?.description||''):(p.status||p.type?.description||p.details?.detail||''))
@@ -198,6 +200,9 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
      if(values.length<minGames)continue;
      const avg=values.reduce((a,b)=>a+b,0)/values.length;
      const last5=values.slice(0,5);
+     const margin=Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null;
+     const tactical=roleEvidence.stable&&!flagged?positional?.basketballTactical(fixture,side,p,metric,history,now,injuries[String(fixture.id)]||[],injuryChecked[fixture.id]===true):null;
+     const applied=positional?.basketballAdjustments(tactical,{gameId:fixture.id,date:fixture.date,playerId:p.id,teamId:side.id,opponentId:side.opponentId,metric,position:p.position,roleEvidence},now,margin);
      const bounds=LINES[sport][metric],lines=matchupOnly?Array.from({length:bounds[bounds.length-1]-bounds[0]+1},(_,i)=>bounds[0]+i):bounds;
      for(const line of lines){
       for(const direction of ['over','under']){
@@ -219,11 +224,12 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
        const leagueBaseline=sport==='nba'?112:72;
        const defenseFactor=Number.isFinite(allowed)&&allowed>0
         ?Math.max(-.06,Math.min(.06,(allowed/leagueBaseline-1)*.16)):0;
-       const adjusted=direction==='over'?defenseFactor:-defenseFactor;
+       const tacticalFactor=applied?(applied.opponent??defenseFactor)+applied.script:defenseFactor;
+       const adjusted=(direction==='over'?1:-1)*tacticalFactor;
        const minutesMean=minutes.length>=5?minutes.reduce((a,b)=>a+b,0)/minutes.length:null;
        const usage=minutesMean===null?-.02:Math.min(.04,Math.max(-.04,(minutesMean-(sport==='nba'?26:26))*.004));
        const score=.65*strong+.22*recent+.10*(Math.min(1.4,avg/Math.max(1,line))/1.4)
-        +adjusted+usage-(flagged?.18:0)+(matches.length>=2&&h2h===matches.length?.025:0)+(I?.roleImpact(roleEvidence,direction,opportunity)?.adjustment||0);
+        +adjusted+usage-(flagged?.18:0)+(!applied?.used.includes('player versus opponent per opportunity')&&matches.length>=2&&h2h===matches.length?.025:0)+(I?.roleImpact(roleEvidence,direction,opportunity)?.adjustment||0);
        const group=matchupOnly?positional?.position(p.position):null,opRows=group?(history.get(String(side.opponentId))||[]).filter(g=>Number.isFinite(g.allowed?.[group+':'+metric])).slice(0,10):[],opAllowed=opRows.length>=5?opRows.reduce((sum,g)=>sum+g.allowed[group+':'+metric],0)/opRows.length:null;
        const groupKey=group?group+':'+metric:null,baselineRows=groupKey?(baselineByMetric.has(groupKey)?baselineByMetric.get(groupKey):baselineByMetric.set(groupKey,[...history.values()].flatMap(t=>t.filter(g=>Number.isFinite(g.allowed?.[groupKey])).slice(0,10))).get(groupKey)):[],opBaseline=baselineRows.length>=5?baselineRows.reduce((sum,g)=>sum+g.allowed[groupKey],0)/baselineRows.length:null;
        const candidate={sport,gameId:String(fixture.id),date:fixture.date,
@@ -235,7 +241,7 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
         mean:avg,sample:values.length,hit:successes,rate:successes/values.length,
         recentHit,recentSample:last5.length,lowerBound:strong,
         h2hGames:matches.length,h2hHits:h2h,minutes:minutesMean,
-        score,...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),date:r.date,value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,roleChanged:roleEvidence.changed===true,margin:Number.isFinite(fixture.awayScore)&&Number.isFinite(fixture.homeScore)?(String(side.id)===String(fixture.homeId)?fixture.homeScore-fixture.awayScore:fixture.awayScore-fixture.homeScore):null,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
+        score,...(applied?{basketballTactical:tactical}:{}),...(matchupOnly?{matchupOnly:true,modelEstimate:(successes+1)/(values.length+2),modelCalibrated:false,opponentPosition:group,opponentAllowed:opAllowed,opponentGames:opRows.length,matchupInputs:{values,datedValues:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'?(Number.isFinite(g.pts)&&Number.isFinite(g.reb)&&Number.isFinite(g.ast)?g.pts+g.reb+g.ast:null):g[metric]})).filter(r=>r.gameId&&Number.isFinite(r.value)).map(r=>({gameId:String(r.gameId),date:r.date,value:r.value})),workloads:minutes,opponentAllowed:opAllowed,opponentBaseline:opBaseline,opponentGames:opRows.length,roleChanged:roleEvidence.changed===true,margin,available:true}}:{}),questionable:!!flagged,availability:reported?.status||'Not confirmed',
         matchup:'Team defense and previous player-versus-opponent games; individual defender assignment unavailable'};
        candidate.market=null;
        if(!matchupOnly&&I){const x=I.analyze({sport,metric,line,direction,gameId:fixture.id,playerId:p.id,teamId:side.id,kickoff:fixture.date,now,rows:logs.map(g=>({gameId:g.gameId,date:g.date,value:metric==='pra'&&['pts','reb','ast'].every(k=>Number.isFinite(g[k]))?g.pts+g.reb+g.ast:g[metric]})),availabilityVerified:injuryChecked[fixture.id]===true&&!flagged,roleStable:roleEvidence?.stable===true});if(x)candidate.intelligence=x;}
