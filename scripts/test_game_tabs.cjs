@@ -189,3 +189,26 @@ test('opening a game directly uses the published NFL weekly and NCAA nested dail
   }
  }finally{context.evidenceJSON=oldEvidence;context.pacificDay=oldDay;context.window.CurrentscyWeeklyPicks=oldW}
 });
+
+test('soccer matchup rest values render at a readable precision without changing the forecast',()=>{
+ const previous=context.window.CurrentscyTacticalComparison;
+ try{
+  context.window.CurrentscyTacticalComparison=require('../tactical-comparison.js');
+  const prediction={...p,comparison:{...p.comparison,awayRest:13.9166666667,homeRest:14.1145833333}};
+  const render=vm.runInContext('predictionExtras',context),out=render({id:'soccer'},game,prediction,evidence);
+  assert.match(out,/>13\.9<\/b><span>Days since known match<\/span><b[^>]*>14\.1<\/b>/);
+  assert.doesNotMatch(out,/13\.916666|14\.114583/);
+  assert.equal(prediction.comparison.awayRest,13.9166666667);
+ }finally{context.window.CurrentscyTacticalComparison=previous}
+});
+test('completed dashboard separates preliminary scoreboard grades from settled shared outcomes',()=>{
+ const fields={'.grade-hits':{},'.grade-misses':{},'.grade-other':{}};
+ const summary={querySelector:k=>fields[k]},panel={querySelectorAll:()=>[],querySelector:()=>summary};
+ const ctx=vm.createContext({completedGrade:(_sp,g)=>g.grade});
+ const paint=new vm.Script(extract('completedGradeReceipt','async function paintCompletedGrades')+'\npaintGradeCards').runInContext(ctx);
+ const groups=[{status:'hit',pick:'A',sharedSettled:true},{status:'miss',pick:'B',sharedSettled:true},{status:'hit',pick:'A'},{status:'miss',pick:'B'},{status:'miss',pick:'B'}].map((grade,i)=>({g:{id:String(i),grade},sp:'soccer',scope:'soccer:esp.1',evidence:{audit:{ok:true,rows:[]},results:{rows:[]}}}));
+ paint(panel,groups);
+ assert.equal(fields['.grade-hits'].textContent,'1 settled hit');
+ assert.equal(fields['.grade-misses'].textContent,'1 settled miss');
+ assert.match(fields['.grade-other'].textContent,/2 settled · 3 pending settlement · 1 preliminary hit \/ 2 preliminary miss/);
+});

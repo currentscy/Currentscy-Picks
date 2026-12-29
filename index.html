@@ -377,7 +377,7 @@ body:not(.is-home) .official-logo{max-height:55px}
 </style><style>
 /* Compact, readable team comparisons. Scoped to tactical and prediction sections. */
 .tc-values{display:grid;grid-template-columns:minmax(54px,1fr) minmax(108px,2.2fr) minmax(54px,1fr);align-items:center;gap:5px;text-align:center;font-size:12px;line-height:1.2}
-.tc-values b{font-variant-numeric:tabular-nums}.tc-values span{font-weight:600;color:#dce1eb}.tc-labels{color:#f3c35d;padding:4px 0}.tc-labels span{font-size:10px;color:#b7bdc9}
+.tc-values b,.tc-values span{min-width:0;overflow-wrap:anywhere}.tc-values b{font-variant-numeric:tabular-nums}.tc-values span{font-weight:600;color:#dce1eb}.tc-labels{color:#f3c35d;padding:4px 0}.tc-labels span{font-size:10px;color:#b7bdc9}
 .tc-row{padding:6px 0;border-top:1px solid #ffffff14}.tc-edge{display:block;text-align:center;font-size:10px;color:#b5bdcb;margin:3px 0 0;font-weight:650}.tc-edge.tc-away,.tc-edge.tc-home{color:#f4c66e}
 .tc-bar{display:flex;height:4px;overflow:hidden;border-radius:8px;margin:5px 0 1px;background:#30343d}.tc-bar i:first-child{background:color-mix(in srgb,var(--away-color,#2678bd) 76%,white);flex:none}.tc-bar i:last-child{background:color-mix(in srgb,var(--home-color,#b72d42) 76%,white);flex:1}
 .tc-section .tc-values b.tc-away{background:linear-gradient(90deg,color-mix(in srgb,var(--away-color,#2678bd) 38%,#17191e),transparent);padding:4px 0}.tc-section .tc-values b.tc-home{background:linear-gradient(270deg,color-mix(in srgb,var(--home-color,#b72d42) 38%,#17191e),transparent);padding:4px 0}
@@ -1317,7 +1317,7 @@ function completedGradeReceipt(grade,resultRows,now=Date.now()){
  return {...grade,receipt:'Saved pregame · settlement pending'};
 }
 function paintGradeCards(panel,groups){
- const counts={hit:0,miss:0,other:0,missing:0,void:0,shared:0,settled:0,pending:0,device:0,total:groups.length};
+ const counts={hit:0,miss:0,provisionalHit:0,provisionalMiss:0,other:0,missing:0,void:0,shared:0,settled:0,pending:0,device:0,total:groups.length};
  const cards=new Map([...panel.querySelectorAll('.completed-game')].map(b=>[String(b.dataset.game),b]));
  for(const {g,sp,scope,cardId,evidence,tennisRows=[],tennisOutcomes=[],tennisOK=true,local} of groups){
   let grade=completedGrade(sp,g,scope,evidence.audit.rows,tennisRows,local,Date.now(),tennisOutcomes);
@@ -1331,7 +1331,7 @@ function paintGradeCards(panel,groups){
   grade=completedGradeReceipt(grade,evidence.results.rows);
   if(grade.device)counts.device++;
   else if(grade.pick){counts.shared++;if(grade.sharedSettled)counts.settled++;else counts.pending++;}
-  if(!grade.device)counts[grade.status==='hit'?'hit':grade.status==='miss'?'miss':grade.status==='missing'?'missing':grade.status==='void'?'void':'other']++;
+  if(!grade.device){if(grade.status==='hit'||grade.status==='miss'){if(grade.sharedSettled)counts[grade.status]++;else counts[grade.status==='hit'?'provisionalHit':'provisionalMiss']++;}else counts[grade.status==='missing'?'missing':grade.status==='void'?'void':'other']++;}
   const card=cards.get(String(cardId??g.id));if(!card)continue;
   card.dataset.grade=grade.status;
   const label=card.querySelector('.completed-grade');if(label){label.textContent=grade.label;label.dataset.grade=grade.status;}
@@ -1339,9 +1339,9 @@ function paintGradeCards(panel,groups){
  }
  const summary=panel.querySelector('.completed-grade-summary');
  if(summary){
-  summary.querySelector('.grade-hits').textContent=counts.hit+' hit';
-  summary.querySelector('.grade-misses').textContent=counts.miss+' miss';
-  summary.querySelector('.grade-other').textContent=[counts.shared+'/'+counts.total+' shared pregame',counts.settled+' settled',counts.pending?counts.pending+' pending settlement':'',counts.device?counts.device+' device only':'',counts.missing?counts.missing+' no shared pregame':'',counts.void?counts.void+' not graded':'',counts.other?counts.other+' unverified':''].filter(Boolean).join(' · ');
+  summary.querySelector('.grade-hits').textContent=counts.hit+' settled hit';
+  summary.querySelector('.grade-misses').textContent=counts.miss+' settled miss';
+  summary.querySelector('.grade-other').textContent=[counts.shared+'/'+counts.total+' shared pregame',counts.settled+' settled',counts.pending?counts.pending+' pending settlement':'',(counts.provisionalHit||counts.provisionalMiss)?counts.provisionalHit+' preliminary hit / '+counts.provisionalMiss+' preliminary miss':'',counts.device?counts.device+' device only':'',counts.missing?counts.missing+' no shared pregame':'',counts.void?counts.void+' not graded':'',counts.other?counts.other+' unverified':''].filter(Boolean).join(' · ');
   summary.hidden=false;
  }
 }
@@ -3732,7 +3732,7 @@ function predictionExtras(sp,g,p,e){
  const marketRow='';
  const tc=window.CurrentscyTacticalComparison,comp=(label,l,r,mode='high',format=fmt)=>tc?tc.row(label,l,r,{away:a,home:h},{mode,format}):finite(l)&&finite(r)?row(label,format(l),format(r)):'';
  const unit=soccer?'Goals':sp.id==='nhl'?'Goals':sp.id==='mlb'?'Runs':'Points';
- const rows=[comp(unit+' scored / game',c.awayScored,c.homeScored),comp(unit+' allowed / game',c.awayAllowed,c.homeAllowed,'low'),comp(soccer?'Days since known match':'Rest days',c.awayRest,c.homeRest,'neutral',String)].join('');
+ const rows=[comp(unit+' scored / game',c.awayScored,c.homeScored),comp(unit+' allowed / game',c.awayAllowed,c.homeAllowed,'low'),comp(soccer?'Days since known match':'Rest days',c.awayRest,c.homeRest,'neutral',fmt)].join('');
  let modeled='';if(!soccer&&p&&finite(ni?.modelWin??p.winProbability)){const win=ni?.modelWin??p.winProbability,aw=p.winner===away?.team?.displayName,hw=p.winner===home?.team?.displayName;if(aw||hw)modeled=row('Model winner estimate',aw?pct(win):'—',hw?pct(win):'—')+'<p class="prediction-mini-note">Uncalibrated model estimate'+(ni?' · rank '+Math.round(p.rankScore*100)+'/100':'')+'</p>';}
  const signals=ni?.factors||[];let key='';if(signals.length){const sign=p.winner===home?.team?.displayName?1:-1;key=signals.filter(x=>finite(x.edge)&&x.edge*sign>.05).sort((x,y)=>Math.abs(y.edge)-Math.abs(x.edge)).slice(0,2).map(x=>x.label).join(' · ');}
  if(!key&&finite(c.awayScored)&&finite(c.homeScored)&&finite(c.awayAllowed)&&finite(c.homeAllowed)){const netA=c.awayScored-c.awayAllowed,netH=c.homeScored-c.homeAllowed;key=(netA===netH?'Even':(netA>netH?a:h)+' edge')+' in recent '+(soccer?'goal':'scoring')+' differential';}
@@ -3782,11 +3782,11 @@ function matchupCompact(sp,g,p,e){
  const num=(v)=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))?Number(v).toFixed(1):'—';
  const row=(label,left,right)=>'<div class="compare-row"><strong>'+esc(left)+'</strong><span>'+esc(label)+'</span><strong>'+esc(right)+'</strong></div>';
  const unit=['soccer','nhl'].includes(sp.id)?'Goals':sp.id==='mlb'?'Runs':'Points';
- const rows=row(unit+' scored / game',num(c.awayScored),num(c.homeScored))+row(unit+' allowed / game',num(c.awayAllowed),num(c.homeAllowed))+row('Venue sample',c.awayVenueGames==null?'—':c.awayVenueGames+'/'+c.awaySample+' away',c.homeVenueGames==null?'—':c.homeVenueGames+'/'+c.homeSample+' home')+row(sp.id==='soccer'?'Days since known match':'Rest',c.awayRest==null?'—':c.awayRest+' days',c.homeRest==null?'—':c.homeRest+' days');
+ const rows=row(unit+' scored / game',num(c.awayScored),num(c.homeScored))+row(unit+' allowed / game',num(c.awayAllowed),num(c.homeAllowed))+row('Venue sample',c.awayVenueGames==null?'—':c.awayVenueGames+'/'+c.awaySample+' away',c.homeVenueGames==null?'—':c.homeVenueGames+'/'+c.homeSample+' home')+row(sp.id==='soccer'?'Days since known match':'Rest',Number.isFinite(c.awayRest)?num(c.awayRest)+' days':'—',Number.isFinite(c.homeRest)?num(c.homeRest)+' days':'—');
  const insights=[];
  if(Number.isFinite(c.awayScored)&&Number.isFinite(c.homeAllowed))insights.push(esc(away.team?.displayName||'Away')+' offense ('+num(c.awayScored)+') faces a defense allowing '+num(c.homeAllowed)+' '+unit.toLowerCase()+'/game');
  if(Number.isFinite(c.homeScored)&&Number.isFinite(c.awayAllowed))insights.push(esc(home.team?.displayName||'Home')+' offense ('+num(c.homeScored)+') faces a defense allowing '+num(c.awayAllowed)+' '+unit.toLowerCase()+'/game');
- if(c.awayRest!=null&&c.homeRest!=null&&c.awayRest!==c.homeRest)insights.push((c.homeRest>c.awayRest?esc(home.team?.displayName||'Home'):esc(away.team?.displayName||'Away'))+' has '+Math.abs(c.homeRest-c.awayRest)+' extra day(s) of rest');
+ if(Number.isFinite(c.awayRest)&&Number.isFinite(c.homeRest)&&num(c.awayRest)!==num(c.homeRest)){const diff=Math.abs(c.homeRest-c.awayRest);if(diff>=.05)insights.push((c.homeRest>c.awayRest?esc(home.team?.displayName||'Home'):esc(away.team?.displayName||'Away'))+' has about '+num(diff)+' extra day(s) of rest');}
  // Availability risk is still available to the game evidence and AI layers;
  // only the dedicated Injuries tab renders individual player statuses.
  return '<section class="matchup-card"><h2>Matchup breakdown</h2><div class="compare-head"><span>'+esc(away.team?.abbreviation||'Away')+'</span><span>'+esc(home.team?.abbreviation||'Home')+'</span></div><div class="compare-table">'+rows+'</div><p class="muted">Recent completed games: '+(c.awaySample||0)+' / '+(c.homeSample||0)+' · up to five per team.</p><h3>Key takeaways</h3>'+(insights.length?'<ul class="compact-insights">'+insights.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<p>'+(pending?'Loading recent completed games…':'No qualifying paired recent results yet.')+'</p>')+(sp.id==='ncaa'?ncaaDefensiveMatchup(g,p):'')+'<details class="technical-details"><summary>More matchup data and model notes</summary>'+(p?'<p>'+esc(p.reason)+'</p><p>'+esc(p.method)+'</p>':'<p>Projection unavailable.</p>')+'</details></section>';
