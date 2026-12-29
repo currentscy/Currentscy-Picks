@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-29T00:40:48.160932+00:00",
+  "asOf": "2026-12-29T05:03:44.324938+00:00",
   "pipeline": {
     "stage1Events": 122,
     "stage2Games": 141,
@@ -10,13 +10,64 @@
     "unifiedEventHistory": 2495,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 576,
-    "ESPNFinalOutcomes": 527,
-    "stage3Scored": 527,
-    "stage4Scored": 527
+    "ESPNFinalOutcomes": 535,
+    "stage3Scored": 535,
+    "stage4Scored": 535
   },
   "verification": {
     "sameProviderGamesCompared": 98,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "ncaa-football:401915453",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893013",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893014",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893015",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893016",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910207",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910208",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893017",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nfl:401873155",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910209",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2026-12-29T00:40:47.967897+00:00",
+  "generatedAt": "2026-12-29T05:03:44.136230+00:00",
   "total": {
-    "scored": 527,
+    "scored": 535,
     "paired": 0,
     "baseline": {
-      "n": 527,
-      "brier": 0.23957,
-      "logLoss": 0.671483,
+      "n": 535,
+      "brier": 0.239163,
+      "logLoss": 0.670637,
       "calibrationBins": [
         {
           "range": [
@@ -23,18 +23,18 @@
             0.4,
             0.6
           ],
-          "n": 322,
-          "meanPrediction": 0.5103,
-          "observedRate": 0.4938
+          "n": 326,
+          "meanPrediction": 0.5106,
+          "observedRate": 0.4969
         },
         {
           "range": [
             0.6,
             0.8
           ],
-          "n": 167,
-          "meanPrediction": 0.6621,
-          "observedRate": 0.6347
+          "n": 171,
+          "meanPrediction": 0.6619,
+          "observedRate": 0.6374
         }
       ]
     },
@@ -45,12 +45,12 @@
   },
   "bySport": {
     "nba": {
-      "scored": 252,
+      "scored": 255,
       "paired": 0,
       "baseline": {
-        "n": 252,
-        "brier": 0.231812,
-        "logLoss": 0.655121,
+        "n": 255,
+        "brier": 0.23072,
+        "logLoss": 0.652873,
         "calibrationBins": [
           {
             "range": [
@@ -66,18 +66,18 @@
               0.4,
               0.6
             ],
-            "n": 122,
-            "meanPrediction": 0.504,
-            "observedRate": 0.4262
+            "n": 123,
+            "meanPrediction": 0.5045,
+            "observedRate": 0.4309
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 99,
-            "meanPrediction": 0.6751,
-            "observedRate": 0.6667
+            "n": 101,
+            "meanPrediction": 0.6749,
+            "observedRate": 0.6733
           }
         ]
       },
@@ -120,12 +120,12 @@
       "pairedLogLossDelta": null
     },
     "nhl": {
-      "scored": 261,
+      "scored": 266,
       "paired": 0,
       "baseline": {
-        "n": 261,
-        "brier": 0.248389,
-        "logLoss": 0.690025,
+        "n": 266,
+        "brier": 0.24854,
+        "logLoss": 0.690313,
         "calibrationBins": [
           {
             "range": [
@@ -141,18 +141,18 @@
               0.4,
               0.6
             ],
-            "n": 188,
+            "n": 191,
             "meanPrediction": 0.5154,
-            "observedRate": 0.5266
+            "observedRate": 0.5288
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 66,
-            "meanPrediction": 0.6423,
-            "observedRate": 0.5758
+            "n": 68,
+            "meanPrediction": 0.6422,
+            "observedRate": 0.5735
           }
         ]
       },
@@ -206,12 +206,12 @@
       "pairedLogLossDelta": null
     },
     "2026-12": {
-      "scored": 385,
+      "scored": 393,
       "paired": 0,
       "baseline": {
-        "n": 385,
-        "brier": 0.239789,
-        "logLoss": 0.672219,
+        "n": 393,
+        "brier": 0.239232,
+        "logLoss": 0.671052,
         "calibrationBins": [
           {
             "range": [
@@ -227,18 +227,18 @@
               0.4,
               0.6
             ],
-            "n": 239,
-            "meanPrediction": 0.5087,
-            "observedRate": 0.5021
+            "n": 243,
+            "meanPrediction": 0.509,
+            "observedRate": 0.5062
           },
           {
             "range": [
               0.6,
               0.8
             ],
-            "n": 119,
-            "meanPrediction": 0.6635,
-            "observedRate": 0.6218
+            "n": 123,
+            "meanPrediction": 0.6631,
+            "observedRate": 0.626
           }
         ]
       },
@@ -248,7 +248,7 @@
       "pairedLogLossDelta": null
     }
   },
-  "pendingOutcomes": 49,
+  "pendingOutcomes": 41,
   "rejected": [],
   "diagnostics": {
     "candidateCoverage": 0,
