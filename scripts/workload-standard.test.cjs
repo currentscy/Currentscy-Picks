@@ -103,3 +103,20 @@ test('live report requires all baseline sports and validates each additional soc
   assert.equal(S.validGroups({...base,'soccer:eng.league_cup':{...base.nba,...bad}}),false);
  }
 });
+
+test('conflicting athlete IDs and supplemental dates cannot create minutes or a graded lineup',()=>{
+ const s=summary(g,true),after=Date.parse(kick)+3600000;
+ s.boxscore.players[1].statistics[0].athletes[0].athlete.id='a0';
+ const final=W.historical(g,s,after);
+ for(const side of Object.values(final.sides)){
+  assert.equal(side.lineupComplete,false);
+  assert.ok(side.players.every(x=>x.id!=='a0'));
+ }
+ const capture=S.capture(g,summary(g,false),hist,[],now);
+ assert.equal(W.grade(capture,{...final,observedAt:'unknown'},after),null);
+ assert.equal(W.grade({...capture,capturedAt:null},final,after),null);
+ for(const invalid of [{kickoff:kick},{teamId:'b'},{gameId:g.gameId}]){
+  const away=hist.map(x=>({...x.sides.away,gameId:x.gameId,kickoff:x.kickoff,...invalid}));
+  assert.equal(W.expectations(g,[],null,now,{away}).length,0);
+ }
+});

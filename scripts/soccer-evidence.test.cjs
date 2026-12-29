@@ -67,3 +67,17 @@ test('reported lineup identity rejects duplicate team rosters and cross-team sta
  const conflicting={...lineup,home:{...lineup.home,players:[{...lineup.home.players[0],id:lineup.away.players[0].id},...lineup.home.players.slice(1)]}};
  assert.equal(E.validLineups(conflicting),false);
 });
+
+test('historical xG requires distinct teams, matching competition, provider values and pregame observation',()=>{
+ const game={...g,league:'esp.1'},observed='2026-12-06T12:00:00Z',target='2026-12-07T15:00:00Z';
+ const a={team:{id:'2'},statistics:[{name:'provider_xgoal',abbreviation:'xG',displayValue:'0.00'}]};
+ const b={team:{id:'3'},statistics:[{name:'expectedGoals',value:1.25}]};
+ const input={header:{league:{slug:'esp.1'},competitions:[{...g,status:{type:{completed:true}}}]},boxscore:{teams:[a,b]}};
+ const read=()=>E.historical(input,game,'2',observed,target);
+ assert.equal(read().stats.xg,0);assert.equal(read().against.xg,1.25);
+ a.statistics.push({name:'expectedGoals',value:2});assert.equal(read().stats.xg,null);
+ a.statistics=[{name:'expectedGoals',value:'  '}];assert.equal(read().stats.xg,null);
+ assert.equal(E.historical(input,game,'2',target,target),null);
+ input.header.league.slug='eng.1';assert.equal(read(),null);
+ input.header.league.slug='esp.1';input.boxscore.teams.push(a);assert.equal(read(),null);
+});

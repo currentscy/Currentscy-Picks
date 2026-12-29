@@ -47,3 +47,21 @@ test('RapidAPI permission refusal is not polled every day; primary evidence cont
  const retry=await C.collect(next,now+2*DAY,{primary:'test',rapid:'test',retryRapid:true},fake);
  assert.equal(retry.status.rapidSchedule.status,403);assert.equal(calls.length,8);
 });
+
+test('seven-day RapidAPI schedule preserves separate thirty-day primary feed and cached histories through a denial',async()=>{
+ const calls=[],history=rawHistory.map(x=>B.rapid(x,now,true));
+ const d=await C.collect({history},now,{primary:'test',rapid:'test'},async url=>{
+  calls.push(url);return url.includes('rapidapi')?{status:403,ok:false}:{status:200,ok:true,json:async()=>({data:[]})};
+ });
+ assert.match(calls[0],/upcoming\?days=30&/);assert.match(calls[2],/schedule\?days=7&/);
+ assert.equal(d.status.rapidSchedule.requestedDays,7);assert.deepEqual(d.history,history);
+ assert.equal(d.fixtures.length,0);assert.equal(d.forecasts.length,0);
+});
+test('a pre-fight history lookup does not delay a pending result by a week',async()=>{
+ const f=fixture(),forecast=B.projection(f,rawHistory.map(x=>B.rapid(x,now,true)),now),calls=[];
+ const q=await C.collect({forecasts:[forecast],queried:{ra:new Date(now).toISOString(),rb:new Date(now).toISOString()}},f.start+DAY,{primary:'test',rapid:'test'},async url=>{
+  calls.push(url);return {status:200,ok:true,json:async()=>({data:[]})};
+ });
+ assert.equal(calls.filter(u=>u.includes('fighter_id')).length,1);
+ assert.deepEqual(q.forecasts,[forecast]);assert.equal(q.settlements.length,0);
+});

@@ -97,7 +97,19 @@ function marketFor(g,league,events,observedAt){
  }
  return matches.length===1?matches[0]:null;
 }
-function stat(t,keys){for(const k of keys){const x=(t?.statistics||[]).find(v=>norm(v.name||v.label)===norm(k));if(!x)continue;const raw=x.value??x.displayValue;if(raw===null||raw===undefined||raw==='')continue;const n=Number(String(raw).replace(/%$/,''));if(finite(n)&&n>=0)return n}return null}
+function stat(t,keys){
+ const aliases=new Set(keys.map(norm)),values=new Set();
+ for(const row of Array.isArray(t?.statistics)?t.statistics:[]){
+  if(![row?.name,row?.label,row?.abbreviation,row?.displayName].some(k=>aliases.has(norm(k))))continue;
+  const raw=String(row.value??row.displayValue??'').trim();
+  if(!raw||raw==='-')continue;
+  if(!/^\d+(?:\.\d+)?%?$/.test(raw)||raw.endsWith('%')&&!aliases.has('possession'))return null;
+  const n=Number(raw.replace(/%$/,''));
+  if(!finite(n)||((aliases.has('xg')||aliases.has('setpiecexg'))&&n>30))return null;
+  values.add(n);
+ }
+ return values.size===1?[...values][0]:null;
+}
 const METRICS={xg:['expectedGoals','xG'],shots:['totalShots','shotsTotal'],sot:['shotsOnTarget'],corners:['wonCorners','cornerKicks','corners'],possession:['possessionPct','possession'],pressures:['pressures','totalPressures'],ppda:['ppda'],counterShots:['counterAttackShots','fastBreakShots'],setPieceXg:['setPieceExpectedGoals','setPieceXg'],tackles:['totalTackles','tackles'],interceptions:['interceptions'],clearances:['clearances'],crosses:['totalCrosses','crosses'],offsides:['offsides'],fouls:['foulsCommitted','fouls'],saves:['saves','goalkeeperSaves']};
 function identity(summary,g){const s=sides(g),c=summary?.header?.competitions?.[0];return !!(s&&c&&String(c.id||summary.header?.id)===String(g.id)&&c.competitors?.length===2&&['away','home'].every(k=>c.competitors.some(x=>x.homeAway===k&&String(x.team?.id||x.id)===String(s[k].id)))&&finite(stamp(c.date))&&Math.abs(stamp(c.date)-stamp(g.date))<=15*60000)}
 const reportedXI=rows=>Array.isArray(rows)&&rows.length===11&&rows.every(x=>x?.id&&x.name)&&new Set(rows.map(x=>String(x.id))).size===11;
@@ -129,10 +141,12 @@ function lineup(summary,g,observedAt){
  return validLineups(out)?out:null;
 }
 function historical(summary,g,teamId,observedAt,kickoff){
- if(!identity(summary,g)||summary.header.competitions[0].status?.type?.completed!==true||stamp(g.date)>=stamp(kickoff)||stamp(g.date)>=stamp(observedAt))return null;
+ if(!finite(stamp(observedAt))||!finite(stamp(kickoff))||stamp(observedAt)>=stamp(kickoff)||
+    (g.league&&summary?.header?.league?.slug&&g.league!==summary.header.league.slug)||
+    !identity(summary,g)||summary.header.competitions[0].status?.type?.completed!==true||stamp(g.date)>=stamp(kickoff)||stamp(g.date)>=stamp(observedAt))return null;
  const st=summary.header.competitions[0].status.type,desc=[st.name,st.description,st.detail,st.shortDetail].filter(Boolean).join(' ');if(/extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test(desc)||summary.header.competitions[0].competitors?.some(c=>Number(c.shootoutScore)>0))return null;
  const s=sides(g),side=String(s.away.id)===String(teamId)?'away':String(s.home.id)===String(teamId)?'home':null;if(!side)return null;
- const other=side==='away'?'home':'away',groups=summary.boxscore?.teams||[],team=groups.find(x=>String(x.team?.id)===String(s[side].id)),opp=groups.find(x=>String(x.team?.id)===String(s[other].id));if(!team||!opp)return null;
+ const other=side==='away'?'home':'away',groups=summary.boxscore?.teams||[],team=groups.find(x=>String(x.team?.id)===String(s[side].id)),opp=groups.find(x=>String(x.team?.id)===String(s[other].id));if(!team||!opp||groups.filter(x=>String(x.team?.id)===String(teamId)).length!==1||groups.filter(x=>String(x.team?.id)===String(s[other].id)).length!==1)return null;
  return {gameId:String(g.id),date:g.date,stats:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(team,v)])),against:Object.fromEntries(Object.entries(METRICS).map(([k,v])=>[k,stat(opp,v)]))};
 }
 function aggregate(rows){const by=new Map(),bad=new Set();for(const x of rows||[]){if(!x?.gameId||!x.stats||!x.against)continue;const id=String(x.gameId),old=by.get(id);if(old&&JSON.stringify([old.date,old.stats,old.against])!==JSON.stringify([x.date,x.stats,x.against]))bad.add(id);else if(!old)by.set(id,x)}const clean=[...by].filter(([id])=>!bad.has(id)).map(([,x])=>x);const out={};for(const key of Object.keys(METRICS)){const r=clean.filter(x=>finite(x.stats[key])&&finite(x.against[key]));if(r.length>=3)out[key]={for:r.reduce((n,x)=>n+x.stats[key],0)/r.length,against:r.reduce((n,x)=>n+x.against[key],0)/r.length,n:r.length}}return out}

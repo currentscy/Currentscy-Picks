@@ -38,6 +38,17 @@ function workloadConversion(history,sport,metric,line,direction,mode){
  return {metric:key,...counts(rows),mean:total/rows.length,...(total>0?{perOpportunity:rows.reduce((n,r)=>n+r.value,0)/total}:{}),
   ...(Math.min(lower.length,upper.length)>=3?{cut,lower:counts(lower),upper:counts(upper)}:{})};
 }
+// Some adapters supply pre-grouped rows. Never override explicit contrary identity or timing.
+function playerRows(rows,sport,playerId,teamId,now){
+ return (Array.isArray(rows)?rows:[]).filter(r=>{
+  if(!r||r.completed===false||r.didNotPlay===true||r.participated===false)return false;
+  if(r.sport!=null&&scope(r.sport)!==scope(sport))return false;
+  if(playerId!=null&&[r.playerId,r.athleteId].some(id=>id!=null&&String(id)!==String(playerId)))return false;
+  if(teamId!=null&&r.teamId!=null&&String(r.teamId)!==String(teamId))return false;
+  if(r.observedAt!=null){const at=ts(r.observedAt);if(!finite(at)||at>now||at<ts(r.date))return false}
+  return true;
+ });
+}
 function cleanRows(rows,metric,gameId,kickoff,now){
  const cut=Math.min(ts(kickoff),now),map=new Map(),bad=new Set(),badTimes=new Set();
  if(!finite(cut)||!finite(now)||now>=ts(kickoff))return [];
@@ -71,7 +82,7 @@ function workloadRole(rows,gameId,kickoff,now,metric){
 // opportunities/lineup observations to the athlete and target fixture.
 function roleProfile({sport,gameId,kickoff,now=Date.now(),playerId,teamId,position='',metric,rows=[],secondary=[],expectedRole=null,personnel=null}={}){
  const k=ts(kickoff);if(!gameId||!playerId||!finite(k)||!finite(now)||now>=k||!metric)return null;
- const known=Array.isArray(rows)?rows:[],primary=workloadRole(known.map(r=>({gameId:r.gameId,date:r.date,value:r[metric]})),gameId,kickoff,now,metric);
+ const known=playerRows(rows,sport,playerId,teamId,now),primary=workloadRole(known.map(r=>({gameId:r.gameId,date:r.date,value:r[metric]})),gameId,kickoff,now,metric);
  const trends={};for(const m of [...new Set(secondary)].filter(m=>m!==metric)){const q=workloadRole(known.map(r=>({gameId:r.gameId,date:r.date,value:r[m]})),gameId,kickoff,now,m);if(q)trends[m]=q}
  const starts=workloadRole(known.map(r=>({gameId:r.gameId,date:r.date,value:typeof r.started==='boolean'?Number(r.started):null})),gameId,kickoff,now,'starts');
  // Explicit starter flags can confirm changed participation, not future lineup.
@@ -165,7 +176,7 @@ function validScenarioReplay(mix){
 function analyze({sport,metric,line,direction='over',mode='threshold',gameId,playerId=null,teamId=null,kickoff,now=Date.now(),rows,availabilityVerified=false,roleStable=true,contextMultiplier=null,scenarioMix=null,tacticalContext=false,validation=null,adaptive=null}={}){
  sport=scope(sport);
  if(!Array.isArray(METRICS[sport]?.[metric])||!gameId||!Number.isSafeInteger(line)||line<1||!['over','under'].includes(direction)||!['threshold','strict'].includes(mode))return null;
- const history=cleanRows(rows,metric,gameId,kickoff,now),n=history.length;if(n<8)return null;
+ const history=cleanRows(playerRows(rows,sport,playerId,teamId,now),metric,gameId,kickoff,now),n=history.length;if(n<8)return null;
  const values=history.map(r=>r.value),weights=values.map((_,i)=>1),recentWeights=values.map((_,i)=>i<5?2:1),effectiveN=recentWeights.reduce((a,b)=>a+b,0)**2/recentWeights.reduce((a,b)=>a+b*b,0);
  const contextVerified=availabilityVerified===true&&roleStable===true&&finite(contextMultiplier)&&contextMultiplier>=.75&&contextMultiplier<=1.25&&!rare.has(metric);
  const verifiedMix=contextVerified&&tacticalContext===true&&validScenarioReplay(scenarioMix)?scenarioMix:null;

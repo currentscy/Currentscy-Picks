@@ -80,3 +80,35 @@ test('Phase 3 add-on: production team cards consume freshly regenerated shared h
  assert.equal(T.scoreFlow('nba',c,plays.slice(0,2)),null);
  assert.equal(T.scoreFlow('nba',c,[...plays,{...plays[0],awayScore:29}]),null);
 });
+
+test('one starter cannot represent both teams or fill a soccer XI twice',()=>{
+ for(const [scope,count] of [['nba',5],['ncaab',5],['soccer:esp.1',11],['nhl',6],['mlb',9],['nfl',22],['ncaa',22]]){
+  const fixture={...g,scope},s=summary(fixture,false);
+  s.rosters=g.sides.map(t=>({team:{id:t.id},roster:Array.from({length:count},(_,i)=>({athlete:{id:t.id+i,displayName:'Player '+i},starter:true}))}));
+  assert.equal(T.personnel(fixture,s,now).sides.home.reportedStarters.length,count,scope);
+  s.rosters[1].roster[0]=s.rosters[0].roster[0];
+  const packet=T.build(fixture,null,[],s,null,now);
+  assert.equal(packet.personnel.sides.home.reportedStarters.length,0,scope);
+  assert.ok(packet.missing.includes('Complete source-reported starting personnel'),scope);
+  if(scope.startsWith('soccer:')){
+   s.rosters[1].roster[0]=s.rosters[1].roster[1];
+   assert.equal(T.personnel(fixture,s,now).sides.home.reportedStarters.length,0);
+  }
+ }
+});
+test('player matchups retain identity and reject switched teams, fixtures and tip times',()=>{
+ const a={playerId:'8',teamId:'a',name:'Same Name',gameId:g.gameId,date:kick};
+ const board={sport:'nba',gameId:g.gameId,kickoff:kick,capturedAt:p.capturedAt,awayId:'a',homeId:'h',personnelVerified:true};
+ const players=(...legs)=>T.playerContext(g,{...board,legs},now);
+ assert.equal(players(a).legs[0].playerId,'8');assert.equal(players(a).legs[0].teamId,'a');
+ assert.equal(players(a,{...a,teamId:'h'}),null);
+ for(const wrong of [{gameId:'other'},{date:p.capturedAt},{teamId:'invalid'}])assert.equal(players({...a,...wrong}),null);
+});
+test('soccer tactical supplements cannot cross leagues or share a starting player',()=>{
+ const fixture={...g,scope:'soccer:esp.1'},xi=prefix=>({players:Array.from({length:11},(_,i)=>({id:prefix+i,name:'P'+i}))});
+ const ev={gameId:g.gameId,kickoff:kick,awayId:'a',homeId:'h',league:'esp.1',observedAt:p.capturedAt,lineups:{away:xi('a'),home:xi('h')}};
+ const packet=e=>T.build(fixture,null,[],null,null,now,e);
+ assert.equal(packet(ev).sourceLineups.away.players.length,11);
+ assert.equal(packet({...ev,league:'eng.1'}).sourceLineups,null);
+ ev.lineups.home.players[0]=ev.lineups.away.players[0];assert.equal(packet(ev).sourceLineups,null);
+});

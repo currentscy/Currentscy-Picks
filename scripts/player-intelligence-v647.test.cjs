@@ -220,3 +220,18 @@ test('Phase 4 workload conversion is matched production per measured exposure, n
  assert.equal(x.workloadConversion.perOpportunity,300/80);
  assert.equal(x.workloadConversion.mean,80/9);
 });
+
+test('role and stat samples exclude contradictory identity, non-participation and later evidence across sports',()=>{
+ const history=rows(Array(8).fill(11)).map(x=>({...x,minutes:25,started:true,teamId:'a',playerId:'5'}));
+ const args={gameId,kickoff,now,playerId:5,teamId:'a',metric:'minutes'};
+ const wrong=[{playerId:'6'},{athleteId:'6'},{teamId:'h'},{completed:false},{didNotPlay:true},{participated:false},{observedAt:kickoff},{observedAt:'unknown'},{sport:'other'}];
+ for(const sport of ['nba','ncaab','nfl','ncaa','mlb','nhl','soccer','ufc','boxing','tennis']){
+  for(const changes of wrong){
+   const mixed=[{...history[0],...changes},...history.slice(1),null];
+   const role=I.roleProfile({...args,sport,rows:mixed});
+   assert.equal(role.stable,false,sport);assert.equal(role.lineup,undefined,sport);
+   if(sport==='nba')assert.equal(I.analyze({...args,sport,metric:'pts',line:10,rows:mixed}),null);
+  }
+  assert.equal(I.roleProfile({...args,sport,rows:history}).sample,8,sport);
+ }
+});
