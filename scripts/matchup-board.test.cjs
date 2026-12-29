@@ -524,3 +524,22 @@ test('passing completions require exact player, stat, date, line and an independ
  assert.equal(M.inspectPlayerStat(p,fixture,offline).state,'incomplete_series');
  assert.equal(M.inspectPlayerStat({...p,metric:'passYds'},fixture,offline).state,'no_exact_market');
 });
+
+test('Phase 3 tactical learning retains earliest exact scenario capture even when display mix has hit-rate enrichment',()=>{
+ const H=require('../matchup-history.js'),I=require('../ai-core/player-intelligence-v647.js'),IV=require('./player-intelligence-validation.cjs'),assert=require('node:assert/strict'),now=Date.parse('2026-12-28T17:00Z'),kickoff='2026-12-29T00:00:00.000Z',end=Date.parse(kickoff)+3600000,iso=n=>new Date(n).toISOString();
+ const scope='nba',gameId='fixture',p={key:'fixture:p:pts:15:over',playerId:'p',teamId:'a',metric:'pts',line:15,direction:'over',confidence:.7,quote:null,roleEvidence:{stable:true}};
+ const states=['trailing','competitive','leading'].map((state,i)=>({state,ownCount:[3,3,4][i],opponentCount:[2,4,4][i],events:Array.from({length:[3,3,4][i]},(_,j)=>'own'+i+j),opportunityMultiplier:[.9,1,1.1][i],probability:([3,3,4][i]+[2,4,4][i])/20}));
+ const e={policy:'verified-player-tactical-scenarios-v1',sport:scope,gameId,kickoff,teamId:'a',opponentId:'b',playerId:'p',metric:'pts',mode:'fga',observedAt:iso(now-1000),scenarios:{ownSample:10,opponentSample:10,opponentEvents:Array.from({length:10},(_,i)=>'opp'+i),baselineOpportunity:14,states}};
+ const q=H.scenarioAdjustments(e,{...p,sport:scope,gameId,date:kickoff,opponentId:'b'},now);assert.ok(q?.mix);
+ const create=(id,at,method='tactical')=>{
+  const values=[28,25,27,23,22,20,24,21,19,18],g={id:gameId,date:kickoff,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},candidate={...p,gameId,date:kickoff,opponentId:'b',name:'Player',position:'F',threshold:15,label:'15+ points',hit:10,sample:10,recentHit:5,recentSample:5,tacticalScenario:method==='tactical'?e:null,matchupInputs:{values,datedValues:values.map((value,i)=>({gameId:'prior'+i,date:iso(now-(i+1)*86400000),value})),workloads:Array(10).fill(30),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true}};
+  const ranked=P.rank({sport:scope,gameId,fixture:{awayId:'a',homeId:'b',date:kickoff},candidates:[candidate],qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true,sharpV2:true,now:at});
+  const board=A.archive(scope,g,ranked,at,{modelVersion:'matchup-sharp-money-v2',sportsOnly:true,personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1',intelligenceCandidates:[candidate],intelligenceTeams:new Map()});assert.ok(V.valid(board,scope,g,at));assert.ok(board.legs.length);return {...board,id};
+ };
+ const early=create('old',now,'legacy'),first=create('first',now+1000),later=create('late',now+2000);
+ const result={id:first.id,sport:scope,gameId,source:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event='+gameId,observedAt:iso(end),legs:[{key:p.key,status:'hit',actual:20,observedAt:iso(end),marketSettlement:false}]};
+ assert.equal(IV.tacticalCaptures([early,first,later],end)[0].b.id,'first');
+ const key=I.groupKey(first.legs[0].intelligence);assert.equal(IV.build([early,first,later],[result],end).groups[key].n,1);
+ assert.equal(IV.build([early,first,later],[{...result,id:later.id}],end).groups[key],undefined);
+ const corrupt=structuredClone(first);corrupt.legs[0].context.tacticalScenario.mix[0].multiplier=1.25;assert.equal(IV.tacticalCaptures([corrupt],end).length,0);
+});
