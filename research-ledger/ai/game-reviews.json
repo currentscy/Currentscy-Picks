@@ -1,103 +1,24 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-29T01:21:38.401Z",
+  "generatedAt": "2026-12-29T02:28:18.177Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 2
-  },
+  "providerCalls": {},
   "providerCooldowns": {
-    "Groq": "2026-12-29T01:44:21.840Z",
-    "Gemini": "2026-12-29T01:26:38.400Z"
+    "Groq": "2026-12-29T02:55:19.407Z",
+    "Gemini": "2026-12-29T02:30:27.984Z"
   },
   "eligibleGames": 16,
-  "successfulAIReviews": 100,
+  "successfulAIReviews": 99,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nba:401910209",
-      "gameId": "401910209",
-      "kickoff": "2026-12-29T02:00:00.000Z",
-      "sport": "nba",
-      "hash": "c835f620ff6dd81d1e4b",
-      "reviewedAt": "2026-12-28T08:01:13.713Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Phoenix Suns conditional advantage via model projection",
-        "what": "The numerical model projects a Phoenix Suns score of 115 and a Golden State Warriors score of 112, reflecting a baseline defensive projection of 115 for the home side and 112 for the away side.",
-        "where": "Golden State scores 112.875 points per game against defenses allowing 117.75, while Phoenix scores 112.125 points per game against defenses allowing 111.875.",
-        "when": "Kickoff is scheduled for 2026-12-29T02:00:00.000Z; quarter and half timing and possession metrics are unavailable.",
-        "why": "Phoenix's home scoring average of 112.125 and defense allowing 111.875 align closely with Golden State's scoring of 112.875 and defense allowing 117.75, supporting the tight projected margin.",
-        "risks": "Single-source scoreboard data limitations and unverified independent metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910209",
-        "gameKey": "nba:401910209",
-        "kickoff": "2026-12-29T02:00:00.000Z",
-        "away": {
-          "id": "9",
-          "name": "Golden State Warriors"
-        },
-        "home": {
-          "id": "21",
-          "name": "Phoenix Suns"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-28T01:30Z",
-          "homeLatest": "2026-12-27T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 112.875,
-          "homeScored": 112.125,
-          "awayAllowed": 117.75,
-          "homeAllowed": 111.875
-        },
-        "projection": {
-          "awayScore": 112,
-          "homeScore": 115,
-          "defensive": {
-            "away": 112,
-            "home": 115
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-26T14:29:38.800Z",
-          "homeWinBaseline": 0.56280749042892,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nhl:401893018",
       "gameId": "401893018",
@@ -1161,74 +1082,6 @@
       }
     },
     {
-      "gameKey": "nhl:401893022",
-      "gameId": "401893022",
-      "kickoff": "2026-12-30T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "0a5ef57b0ebb8c7bea3b",
-      "reviewedAt": "2026-12-29T01:21:38.400Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893022",
-        "gameKey": "nhl:401893022",
-        "kickoff": "2026-12-30T00:00:00.000Z",
-        "away": {
-          "id": "5",
-          "name": "Detroit Red Wings"
-        },
-        "home": {
-          "id": "13",
-          "name": "New York Rangers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T00:00Z",
-          "homeLatest": "2026-12-27T22:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.5,
-          "homeScored": 2.875,
-          "awayAllowed": 2.875,
-          "homeAllowed": 3
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-26T06:35:31.329634+00:00",
-          "homeWinBaseline": 0.5781813792021709,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
       "gameKey": "soccer-england:401878730",
       "gameId": "401878730",
       "kickoff": "2026-12-30T19:30:00.000Z",
@@ -1651,6 +1504,151 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910209",
+      "gameId": "401910209",
+      "kickoff": "2026-12-29T02:00:00.000Z",
+      "sport": "nba",
+      "hash": "c835f620ff6dd81d1e4b",
+      "reviewedAt": "2026-12-28T08:01:13.713Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Phoenix Suns conditional advantage via model projection",
+        "what": "The numerical model projects a Phoenix Suns score of 115 and a Golden State Warriors score of 112, reflecting a baseline defensive projection of 115 for the home side and 112 for the away side.",
+        "where": "Golden State scores 112.875 points per game against defenses allowing 117.75, while Phoenix scores 112.125 points per game against defenses allowing 111.875.",
+        "when": "Kickoff is scheduled for 2026-12-29T02:00:00.000Z; quarter and half timing and possession metrics are unavailable.",
+        "why": "Phoenix's home scoring average of 112.125 and defense allowing 111.875 align closely with Golden State's scoring of 112.875 and defense allowing 117.75, supporting the tight projected margin.",
+        "risks": "Single-source scoreboard data limitations and unverified independent metrics.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910209",
+        "gameKey": "nba:401910209",
+        "kickoff": "2026-12-29T02:00:00.000Z",
+        "away": {
+          "id": "9",
+          "name": "Golden State Warriors"
+        },
+        "home": {
+          "id": "21",
+          "name": "Phoenix Suns"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-28T01:30Z",
+          "homeLatest": "2026-12-27T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 112.875,
+          "homeScored": 112.125,
+          "awayAllowed": 117.75,
+          "homeAllowed": 111.875
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 115,
+          "defensive": {
+            "away": 112,
+            "home": 115
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-26T14:29:38.800Z",
+          "homeWinBaseline": 0.56280749042892,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401893022",
+      "gameId": "401893022",
+      "kickoff": "2026-12-30T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "0a5ef57b0ebb8c7bea3b",
+      "reviewedAt": "2026-12-29T01:21:38.400Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893022",
+        "gameKey": "nhl:401893022",
+        "kickoff": "2026-12-30T00:00:00.000Z",
+        "away": {
+          "id": "5",
+          "name": "Detroit Red Wings"
+        },
+        "home": {
+          "id": "13",
+          "name": "New York Rangers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T00:00Z",
+          "homeLatest": "2026-12-27T22:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.5,
+          "homeScored": 2.875,
+          "awayAllowed": 2.875,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-26T06:35:31.329634+00:00",
+          "homeWinBaseline": 0.5781813792021709,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
