@@ -13,7 +13,7 @@ async function collect(prior,now,keys,fetcher=fetch){
  const permissionCooldown=Number.isFinite(blocked)&&blocked>now&&!keys.retryRapid;
  const get=async(label,url,headers,rapid=false)=>{if(rapid&&permissionCooldown){status[label]={status:'permission-cooldown',lastHttpStatus:previousRapid.lastHttpStatus??previousRapid.status,retryAt:iso(blocked)};return null}if(!headers||rapid&&usage.rapid>=75){status[label]={status:!headers?'secret-unavailable':'monthly-budget'};return null}if(rapid)usage.rapid++;const r=await request(url,headers,fetcher);status[label]={status:r.status,valid:!!r.valid,rows:r.rows.length};return r.valid?r.rows:null};
  const ps=await get('primarySchedule',primaryBase+'/fights/upcoming?days=30&per_page=50',pa),pr=await get('primaryResults',primaryBase+'/results/yesterday?kind=professional&per_page=50',pa);
- const rs=await get('rapidSchedule',rapidBase+'/fights/schedule?days=30&page_size=50&date_sort=ASC',ra,true);
+ const rs=await get('rapidSchedule',rapidBase+'/fights/schedule?days=7&page_size=50&date_sort=ASC',ra,true);
  const primary=(ps||[]).map(x=>B.primary(x,now)).filter(Boolean),rapid=(rs||[]).map(x=>B.rapid(x,now)).filter(Boolean),fixtures=B.fixtures(primary,rapid,now);
  let history=prior.history||[],primaryFinals=B.unique([...(prior.primaryFinals||[]),...(pr||[]).map(x=>B.primary(x,now,true)).filter(Boolean)]).filter(x=>Date.parse(x.day)>=now-60*DAY),forecast=(prior.forecasts||[]).slice(),settlements=prior.settlements||[],queried={...prior.queried};
  // Two history reads per day at most. Prioritize exact pending settlements,
