@@ -8,10 +8,16 @@ const configs={nfl:{},ncaa:{
   passYds:[200,'200+ passing yards',['yds','yards','passingyards'],/pass/],
   rushYds:[50,'50+ rushing yards',['yds','yards','rushingyards'],/rush/],
   recYds:[50,'50+ receiving yards',['yds','yards','receivingyards'],/receiv/],
-  receptions:[3,'3+ receptions',['rec','receptions'],/receiv/]
+  receptions:[3,'3+ receptions',['rec','receptions'],/receiv/],
+  passAtt:[25,'25+ pass attempts',[]],rushAtt:[10,'10+ carries',[]],targets:[5,'5+ targets',[]],
+  passTD:[1,'1+ passing touchdowns',['td','touchdowns','passingtd','passingtouchdowns'],/pass/],
+  rushTD:[1,'1+ rushing touchdowns',['td','touchdowns','rushingtd','rushingtouchdowns'],/rush/],
+  recTD:[1,'1+ receiving touchdowns',['td','touchdowns','receivingtd','receivingtouchdowns'],/receiv/]
  },nba:{},ncaab:{
   pts:[10,'10+ points',['pts','points']],reb:[4,'4+ rebounds',['reb','rebounds','totalrebounds']],
-  ast:[2,'2+ assists',['ast','assists']],turnovers:[2,'2+ turnovers',['to','tov','turnovers']]
+  ast:[2,'2+ assists',['ast','assists']],turnovers:[2,'2+ turnovers',['to','tov','turnovers']],
+  stl:[1,'1+ steals',['stl','steals']],blk:[1,'1+ blocks',['blk','blocks']],
+  fga:[10,'10+ field goal attempts',[]],fta:[4,'4+ free throw attempts',[]],threeAtt:[3,'3+ three-point attempts',[]]
  },mlb:{
   hits:[1,'1+ hits',['h','hits'],/bat|hitting/],runs:[1,'1+ runs',['r','runs'],/bat|hitting/],
   rbi:[1,'1+ RBI',['rbi','runsbattedin'],/bat|hitting/],homeRuns:[1,'1+ home runs',['hr','homeruns'],/bat|hitting/],
@@ -84,15 +90,18 @@ function roles(scope,teamId,games,forecast){
 function summarize(scope,teamId,games,cutoff,forecast=null){const config=configs[String(scope).split(':')[0]];if(!config)return [];
  const sample=verifiedGames(scope,teamId,games,cutoff),observed=new Map(),byRole=new Map(roles(scope,teamId,games,forecast).map(p=>[p.role.playerId,p.role]));
 
- for(const g of sample){const ids=new Set();for(const p of g.players){if(!p?.id||!p.name||ids.has(p.id)||g.players.filter(x=>x.id===p.id).length!==1)continue;ids.add(p.id);for(const [metric,[threshold,label]] of Object.entries(config)){const n=measured(metric,p.values?.[metric]);if(n===null)continue;const key=p.id+'|'+metric,entry=observed.get(key)||{playerId:p.id,name:p.name,metric,label,threshold,values:[],rows:[]};entry.values.push(n);entry.rows.push({gameId:g.eventId,date:g.kickoff,value:n,workload:p.opportunities?.[I?.workloadKey(scope,metric)]});observed.set(key,entry)}}}
+ for(const g of sample){const ids=new Set();for(const p of g.players){if(!p?.id||!p.name||ids.has(p.id)||g.players.filter(x=>x.id===p.id).length!==1)continue;ids.add(p.id);for(const [metric,[threshold,label]] of Object.entries(config)){const n=measured(metric,p.values?.[metric]??(config[metric][2].length===0?p.opportunities?.[metric]:undefined));if(n===null)continue;const key=p.id+'|'+metric,entry=observed.get(key)||{playerId:p.id,name:p.name,metric,label,threshold,values:[],rows:[]};entry.values.push(n);entry.rows.push({gameId:g.eventId,date:g.kickoff,value:n,workload:p.opportunities?.[I?.workloadKey(scope,metric)]});observed.set(key,entry)}}}
  return [...observed.values()].filter(p=>p.values.length>=5).map(({values,rows,...p})=>({...p,...(byRole.has(p.playerId)?{roleEvidence:byRole.get(p.playerId)}:{}),...(forecast&&I?{intelligence:I.analyze({sport:scope,metric:p.metric,line:p.threshold,gameId:forecast.id,playerId:p.playerId,teamId,kickoff:forecast.date,now:forecast.now,roleStable:byRole.get(p.playerId)?.stable===true,rows})}:{}),n:values.length,hits:values.filter(v=>v>=p.threshold).length,average:values.reduce((a,b)=>a+b,0)/values.length})).sort((a,b)=>b.hits/b.n-a.hits/a.n||b.n-a.n||b.average-a.average||a.playerId.localeCompare(b.playerId))
 }
 function renderThresholds(x){
  if(!I?.ladderValid(x))return '';
- const lines=x.milestones.filter(r=>r.line!==x.line);
+ const lines=x.milestones,fmt=v=>(100*v).toFixed(1)+'%',d=x.distribution,w=x.workloadConversion;
  if(!lines.length)return '';
- return '<details class="cp-fold"><summary>Other thresholds · observed in '+escape(x.sample)+' appearances</summary>'+
-  lines.map(r=>'<p>'+escape(r.line)+'+ · '+escape(r.hits)+'/'+escape(x.sample)+' games</p>').join('')+'</details>';
+ const exposure={passAtt:'pass attempt',rushAtt:'carry',targets:'target',minutes:'minute',iceTime:'minute on ice',pitchCount:'pitch',plateAppearances:'plate appearance'};
+ const workload=w&&finite(w.perOpportunity)&&w.n>=8&&exposure[w.metric]?'<p>Observed production per '+escape(exposure[w.metric])+': '+escape(w.perOpportunity.toFixed(2))+' across '+escape(w.n)+' matched appearances.'+(w.lower&&w.upper?' At or below '+escape(w.cut.toFixed(1))+' opportunities: '+escape(w.lower.hits)+'/'+escape(w.lower.n)+' reached the selected milestone; above: '+escape(w.upper.hits)+'/'+escape(w.upper.n)+'.':'')+'</p>':'';
+ return '<details class="cp-fold"><summary>Milestone distribution · '+escape(x.sample)+' appearances</summary><p>Unvalidated statistical estimates, not selections or confirmed lineup predictions. Historical 95% hit-rate interval for the selected line: '+escape(fmt(x.historicalInterval[0]))+'–'+escape(fmt(x.historicalInterval[1]))+'.</p>'+
+  (d&&[d.q1,d.median,d.q3].every(finite)?'<p>Observed middle 50%: '+escape(d.q1)+'–'+escape(d.q3)+' · median '+escape(d.median)+'</p>':'')+workload+
+  lines.map(r=>'<p>'+escape(r.line)+'+ · '+escape(r.hits)+'/'+escape(x.sample)+' observed · '+escape(fmt(r.enhanced.yes))+' model estimate · '+escape(fmt(r.stress))+' conservative estimate</p>').join('')+'</details>';
 }
 function render(data,scope,fixture,now=Date.now(),current=null){const sport=String(scope).split(':')[0],config=configs[sport],cut=Math.min(now,ts(fixture?.date));if(!config||!finite(cut))return '';let body='';
  if(data?.status==='ready'&&data.researchScope===scope&&data.researchKickoff===fixture.date&&data.researchGameId===String(fixture.id)){const teams=(fixture.competitors||[]).map(t=>({id:String(t.team?.id||''),name:t.team?.displayName||t.team?.name||'',side:t.homeAway}));if(teams.length===2&&teams.every(t=>t.id)&&teams[0].id!==teams[1].id)body=teams.map(t=>{const team=(data.teams||[]).find(x=>x.teamId===t.id),rows=summarize(scope,t.id,team?.research,cut,{id:fixture.id,date:fixture.date,now});return '<h3>'+escape(t.name)+'</h3>'+Object.entries(config).map(([metric,[,label]])=>{const subset=rows.filter(x=>x.metric===metric).slice(0,3);return subset.length?'<h4>'+escape(label)+'</h4>'+subset.map(p=>'<div class="player-projection"><div><strong>'+escape(p.name)+'</strong><small>'+escape(p.hits)+'/'+escape(p.n)+' recorded appearances · '+escape(Math.round(100*p.hits/p.n))+'% observed</small>'+'</div><div class="projection-value">Avg '+escape(p.average.toFixed(1))+'</div></div>'+renderThresholds(p.intelligence)).join(''):''}).join('')+renderRoles(roles(scope,t.id,team?.research,{id:fixture.id,date:fixture.date,now}),verifiedGames(scope,t.id,team?.research,cut),sport==='soccer'&&current?.lineupFixture?.id===String(fixture.id)&&current.lineupFixture.date===fixture.date&&current.lineupFixture.participants===(fixture.competitors||[]).map(c=>c.homeAway+':'+String(c.team?.id)).sort().join('|')&&ts(current?.lineupAt)<=now&&ts(current?.lineupAt)<ts(fixture.date)?current.lineups?.[t.side]:null)+(rows.length||!Object.keys(config).length?'':'<p class="muted">Insufficient identity-verified player appearances.</p>')}).join('')}

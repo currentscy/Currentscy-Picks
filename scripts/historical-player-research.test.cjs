@@ -62,7 +62,17 @@ test('Phase 4 uses sport and section specific columns, negative yards and origin
   });
   const rows=R.summarize(scope,'a',games,now,{id:'upcoming',date:kick,now}),p=rows.find(x=>x.metric===metric);
   assert.equal(p.average,value);assert.equal(p.intelligence.workloadConversion.n,10);
-  if(scope==='mlb'||scope==='ncaa')assert.equal(rows.length,1);
+  if(scope==='mlb')assert.equal(rows.length,1);if(scope==='ncaa')assert.deepEqual(rows.map(x=>x.metric).sort(),['rushAtt','rushYds']);
   assert.ok(p.intelligence.milestones.length>1);assert.equal(p.intelligence.elite.stars,0);
+ }
+});
+
+test('Phase 4 college milestones reuse measured workload and scoring columns, never infer unobserved stats',()=>{
+ const cases=[['ncaa','rushing',['CAR','YDS','TD'],['12','60','1'],['rushAtt','rushYds','rushTD']],['ncaa','passing',['C/ATT','YDS','TD'],['18/27','215','2'],['passAtt','passYds','passTD']],['ncaab','starters',['MIN','FG','3PT','FT','STL','BLK'],['30','6-12','2-5','3-4','2','1'],['fga','threeAtt','fta','stl','blk']]];
+ for(const [scope,name,keys,stats,expected] of cases){
+  const games=Array.from({length:10},(_,i)=>{const x=game(i,scope);x.summary.boxscore.players=[{team:{id:'a'},statistics:[{name,keys,athletes:[{athlete:{id:'p',displayName:'Player'},stats}]}]}];return R.readGame(scope,x.event,x.summary,'a',now)});
+  const rows=R.summarize(scope,'a',games,now,{id:'upcoming',date:kick,now});assert.deepEqual(rows.map(x=>x.metric).sort(),expected.sort());assert.ok(rows.every(x=>x.intelligence?.milestones.length));
+  const fixture={id:'upcoming',date:kick,competitors:[{team:{id:'a'},homeAway:'away'},{team:{id:'b'},homeAway:'home'}]},data={status:'ready',researchScope:scope,researchKickoff:kick,researchGameId:'upcoming',teams:[{teamId:'a',research:games}]};
+  const html=R.render(data,scope,fixture,now);assert.match(html,/Unvalidated statistical estimates/);assert.match(html,/conservative estimate/);assert.match(html,/Observed middle 50%/);assert.match(html,/production per/);
  }
 });

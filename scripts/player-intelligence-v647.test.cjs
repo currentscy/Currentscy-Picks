@@ -162,6 +162,8 @@ test('Recovered NBA turnover labels flow through research, settlement and exact-
  const scores=run(board,result);
  assert.deepEqual(Object.values(scores).map(x=>[x.n,x.hits]),[[1,1],[1,1],[1,0],[1,0]]);
  assert.match(V.performance({milestoneScores:scores,generatedAt:observedAt},'nba'),/Milestones against final results/);
+ for(const row of Object.values(scores)){assert.equal(row.observedRate,row.hits/row.n);assert.ok(row.meanForecast>0&&row.meanForecast<1);assert.equal(row.observedInterval.length,2);assert.ok(Number.isFinite(row.ece)&&Number.isFinite(row.baselineLogLoss));}
+ assert.match(V.performance({milestoneScores:scores,generatedAt:observedAt},'nba'),/Mean pregame estimate/);
  assert.deepEqual(run(board,{...result,legs:[...result.legs,...result.legs]}),{});
  assert.deepEqual(run(board,{...result,generatedAt:kickoff}),{});
  assert.deepEqual(run({...board,picks:[{...pick,teamId:'b'}]},result),{});
@@ -210,4 +212,11 @@ test('Phase 4 contradicting final statistics remain quarantined even if an earli
  assert.ok(Object.values(score([later,older])).every(x=>x.n===1));
  assert.ok(Object.keys(score([later,older])).length>0);
  for(const order of [[later,conflict,older],[conflict,later,older],[older,later,conflict]])assert.deepEqual(score(order),{});
+});
+
+test('Phase 4 workload conversion is matched production per measured exposure, no impossible zero opportunity',()=>{
+ const data=rows([60,50,40,30,20,10,0,40,50,60]).map((r,i)=>({...r,workload:i===0?0:i===6?0:10}));
+ const x=forecast([],{rows:data});assert.equal(x.sample,10);assert.equal(x.workloadConversion.n,9);
+ assert.equal(x.workloadConversion.perOpportunity,300/80);
+ assert.equal(x.workloadConversion.mean,80/9);
 });

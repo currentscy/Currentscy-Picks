@@ -8,9 +8,9 @@ const METRICS=Object.freeze({
  nba:{turnovers:[1,2,3,4],pts:[5,10,15,20,25,30,35,40],reb:[4,6,8,10],ast:[2,4,6,8],threes:[1,2,3,4],pra:[15,25,35,45],stl:[1,2],blk:[1,2],fga:[10,15,20],fta:[2,4,6],threeAtt:[3,5,7]},
  nhl:{goals:[1,2],assists:[1,2],points:[1,2],shots:[2,3,4,5],blocks:[1,2,3],saves:[20,25,30,35]},
  soccer:{goals:[1,2],assists:[1,2],shots:[1,2,3,4],shotsOnTarget:[1,2,3]},
- ncaa:{passYds:[150,200,250,300,350],rushYds:[25,50,75,100,125],recYds:[25,50,75,100],receptions:[1,2,3,4,5,6,8]},
+ ncaa:{passYds:[150,200,250,300,350],rushYds:[25,50,75,100,125],recYds:[25,50,75,100],receptions:[1,2,3,4,5,6,8],passAtt:[20,25,30,35,40],rushAtt:[5,10,15,20,25],targets:[3,5,8,10],passTD:[1,2,3],rushTD:[1,2],recTD:[1,2]},
  mlb:{hits:[1,2,3],runs:[1,2],rbi:[1,2,3],homeRuns:[1,2],strikeouts:[3,4,5,6,7,8,9,10]},
- ncaab:{turnovers:[1,2,3,4],pts:[5,10,15,20,25,30],reb:[4,6,8],ast:[2,4,6],threes:[1,2,3],pra:[15,25,35]}
+ ncaab:{turnovers:[1,2,3,4],pts:[5,10,15,20,25,30],reb:[4,6,8],ast:[2,4,6],threes:[1,2,3],pra:[15,25,35],stl:[1,2],blk:[1,2],fga:[5,10,15,20],fta:[2,4,6],threeAtt:[3,5,7]}
 });
 const yardage=new Set(['passYds','rushYds','recYds']),rare=new Set(['passTD','rushTD','recTD','goals','assists','stl','blk','homeRuns','runs','rbi','turnovers']);
 const scope=s=>String(s||'').split(':')[0],validValue=(metric,v)=>Number.isSafeInteger(v)&&(v>=0||yardage.has(metric));
@@ -28,13 +28,14 @@ function workloadConversion(history,sport,metric,line,direction,mode){
  const key=workloadKey(sport,metric);
  if(!key||mode!=='threshold')return null;
  const timed=key==='minutes'||key==='iceTime';
- const rows=history.filter(r=>finite(r.workload)&&(timed?r.workload>0:Number.isSafeInteger(r.workload)&&r.workload>=0));
+ const rows=history.filter(r=>finite(r.workload)&&(timed?r.workload>0:Number.isSafeInteger(r.workload)&&r.workload>=0&&(r.workload>0||r.value===0)));
  if(rows.length<8)return null;
  const cut=rows.map(r=>r.workload).sort((a,b)=>a-b)[Math.floor((rows.length-1)/2)];
  const lower=rows.filter(r=>r.workload<=cut),upper=rows.filter(r=>r.workload>cut);
  // Keep tied workloads together. Report observed counts, never extrapolate a boost.
  const counts=a=>({n:a.length,hits:a.filter(r=>direction==='under'?r.value<line:r.value>=line).length});
- return {metric:key,...counts(rows),mean:mean(rows.map(r=>r.workload)),
+ const total=rows.reduce((n,r)=>n+r.workload,0);
+ return {metric:key,...counts(rows),mean:total/rows.length,...(total>0?{perOpportunity:rows.reduce((n,r)=>n+r.value,0)/total}:{}),
   ...(Math.min(lower.length,upper.length)>=3?{cut,lower:counts(lower),upper:counts(upper)}:{})};
 }
 function cleanRows(rows,metric,gameId,kickoff,now){

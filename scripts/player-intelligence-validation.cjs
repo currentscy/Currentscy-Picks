@@ -65,7 +65,8 @@ function milestoneScores(){
    if(!rows.length)continue;
    const enhanced=C.metrics(rows),baseline=C.metrics(rows.map(x=>({...x,p:x.base})));
    out[k]={n:enhanced.n,hits:enhanced.hits,games:new Set(rows.map(x=>x.game)).size,
-    baselineBrier:baseline.brier,enhancedBrier:enhanced.brier,enhancedLogLoss:enhanced.logLoss};
+    baselineBrier:baseline.brier,enhancedBrier:enhanced.brier,baselineLogLoss:baseline.logLoss,enhancedLogLoss:enhanced.logLoss,
+    meanForecast:rows.reduce((n,r)=>n+r.p,0)/rows.length,observedRate:enhanced.accuracy,observedInterval:enhanced.interval,ece:enhanced.ece};
   }
   return out;
  }

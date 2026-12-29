@@ -24,7 +24,8 @@ function performance(d,sport){
  const lines=entries('milestoneScores').filter(([,x])=>finite(x.enhancedBrier)&&finite(x.baselineBrier)).sort(([a],[b])=>a.localeCompare(b,'en',{numeric:true}));
  const detail=lines.length?'<details class="cp-fold"><summary>Milestones against final results</summary><p>Each line uses the original pregame estimate. Several lines can describe the same player and game.</p>'+lines.map(([k,x])=>{
   const [,metric,direction,line,method,origin]=k.split('|');
-  return '<p>'+esc([metric,direction==='under'?'Under '+line:line+'+',origin,method].join(' · '))+'</p><p>'+esc(x.hits)+'/'+esc(x.n)+' reached the target · '+esc(x.games)+' games · Brier '+x.enhancedBrier.toFixed(3)+' (baseline '+x.baselineBrier.toFixed(3)+')</p>';
+  return '<p>'+esc([metric,direction==='under'?'Under '+line:line+'+',origin,method].join(' · '))+'</p><p>'+esc(x.hits)+'/'+esc(x.n)+' reached the target · '+esc(x.games)+' games · Brier '+x.enhancedBrier.toFixed(3)+' (baseline '+x.baselineBrier.toFixed(3)+')</p>'+
+   (finite(x.meanForecast)&&finite(x.observedRate)&&Array.isArray(x.observedInterval)&&x.observedInterval.length===2&&x.observedInterval.every(finite)?'<p>Mean pregame estimate '+pct(x.meanForecast)+' · observed '+pct(x.observedRate)+' (95% interval '+pct(x.observedInterval[0])+'–'+pct(x.observedInterval[1])+')'+(finite(x.ece)?' · descriptive calibration error '+pct(x.ece):'')+'. Small or correlated samples do not establish calibration.</p>':'');
  }).join('')+'</details>':'';
  const stale=Date.now()-Date.parse(d.generatedAt)>72*3600000;
  const compare=(title,x)=>{
