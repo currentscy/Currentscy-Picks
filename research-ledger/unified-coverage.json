@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-29T07:39:21.998452+00:00",
+  "updatedAt": "2026-12-29T20:27:12.728207+00:00",
   "sports": {
     "nfl": {
       "requestsSucceeded": 5,
@@ -66,8 +66,8 @@
       "coverageVerifiedComplete": false
     },
     "soccer-france": {
-      "requestsSucceeded": 5,
-      "requestsFailed": 0,
+      "requestsSucceeded": 4,
+      "requestsFailed": 1,
       "eventsObservedThisRun": 0,
       "historicalEvents": 53,
       "coverageVerifiedComplete": false
@@ -129,7 +129,14 @@
       "coverageVerifiedComplete": false
     }
   },
-  "errors": [],
+  "errors": [
+    {
+      "sport": "soccer-france",
+      "date": "20261231",
+      "ok": false,
+      "error": "URLError"
+    }
+  ],
   "totalHistoricalEvents": 2508,
   "allEventsCaptured": false,
   "allPredictionsCaptured": false,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T07:39:32.082224+00:00",
+  "generatedAt": "2026-12-29T20:27:48.989151+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,11 +13,13 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Forecast counts** | `savedForecasts`\u202f=\u202f581, `scoredBaselinePredictions`\u202f=\u202f537, `unscoredPredictions`\u202f=\u202f44. | All forecasts are accounted for; 44 predictions lack outcome data, preventing full evaluation. |\n| **Candidate predictions** | `scoredCandidatePredictions`\u202f=\u202f0, `pairedSample`\u202f=\u202f0. | No candidate model predictions were scored or paired with baseline predictions, so no comparative calibration can be assessed. |\n| **Sport\u2011specific learning** | `learningBySport` totals 256\u202f(NBA)\u202f+\u202f14\u202f(NFL)\u202f+\u202f267\u202f(NHL)\u202f=\u202f537. | Matches the number of scored baseline predictions, confirming that only those 537 games were evaluated. |\n| **Recent forecasts** | Five NHL games listed with `baselineProbability` values but no outcome or lineup/injury data. | Inability to"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 581,
