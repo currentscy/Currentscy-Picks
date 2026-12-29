@@ -26,7 +26,7 @@ jobs:
           node --check monitor/adapter.js
           node --check monitor/engine.js
       - name: Run monitoring regression tests
-        run: node --test monitor/*.test.mjs
+        run: node --test monitor/*.test.mjs worker/striker-shotmap.test.mjs
       - name: Check production entrypoint and binding
         run: |
           grep -q 'main = "worker/index.js"' wrangler.toml

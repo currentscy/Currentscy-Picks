@@ -3,6 +3,7 @@
  * Cloudflare Worker adapter; preserves the existing Worker and scheduled monitor.
  * Exposes only derived, grouped shot-map data, not StrikerAPI's per-shot feed.
  */
+import {outboundFetch} from './provider-transport.mjs';
 const MATCH_PATH = '/soccer-shot-map';
 const API_URL = 'https://mcp.strikerapi.com/v1/get_shot_map';
 const CACHE_SECONDS = 12 * 60 * 60;
@@ -79,7 +80,8 @@ export function withStrikerShotMap(existingWorker) {
     ...existingWorker,
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
-      if (url.pathname !== MATCH_PATH) return existingWorker.fetch(request, env, ctx);
+      const health=url.pathname==='/striker-health'||url.searchParams.get('endpoint')==='/striker-health';
+      if (url.pathname !== MATCH_PATH && !health) return existingWorker.fetch(request, env, ctx);
 
       const allowed = env.ALLOWED_ORIGIN || 'https://currentscy.github.io';
       const origin = request.headers.get('Origin');
@@ -101,6 +103,7 @@ export function withStrikerShotMap(existingWorker) {
         return responseJSON({ok: false, error: 'Method not allowed'}, 405, allowed);
       }
 
+      if(health)return responseJSON({ok:true,configured:!!env.STRIKERAPI_API_KEY,source:'StrikerAPI',configurationOnly:true,route:MATCH_PATH},200,allowed);
       const seasonNow = new Date().getUTCMonth() >= 7
         ? new Date().getUTCFullYear() : new Date().getUTCFullYear() - 1;
       const season = Number(url.searchParams.get('season') || seasonNow);
@@ -133,7 +136,7 @@ export function withStrikerShotMap(existingWorker) {
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 16000);
       try {
-        const upstream = await fetch(API_URL, {
+        const upstream = await outboundFetch(API_URL, {
           method: 'POST',
           headers: {
             'x-api-key': env.STRIKERAPI_API_KEY,
@@ -174,7 +177,7 @@ export function withStrikerShotMap(existingWorker) {
         }
         return result;
       } catch (e) {
-        console.warn('Shot-map upstream failed', String(e));
+        console.warn('Shot-map upstream failed');
         return responseJSON({ok: false, error: 'Shot-map provider temporarily unavailable'}, 502, allowed);
       } finally {
         clearTimeout(timeout);

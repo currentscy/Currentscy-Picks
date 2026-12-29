@@ -31,4 +31,6 @@ jobs:
           node-version: '22'
       - run: node --test scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
       - run: node scripts/precompute-matchup-history.cjs
+        env:
+          BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
       - run: python3 scripts/publish-research-ledger.py

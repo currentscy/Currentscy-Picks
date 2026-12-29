@@ -6,8 +6,9 @@ import {integrateMonitoring} from '../monitor/integrate.js';
 import {withNFLWeekPersonnel} from './nfl-week-personnel.js';
 import {withAIMatchup} from './ai-matchup.js';
 import {withNFLApiSportsDiagnostic} from './nfl-api-sports-diagnostic.mjs';
+import {withStrikerShotMap} from './striker-shotmap.js';
 import {withNFLMultiProvider} from './nfl-multi-provider.mjs';
-const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withNFLWeekPersonnel(integrateMonitoring(baseline)))));
+const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withNFLWeekPersonnel(withStrikerShotMap(integrateMonitoring(baseline))))));
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;

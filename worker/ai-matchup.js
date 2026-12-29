@@ -4,7 +4,7 @@
  * are labeled, cacheable, non-calibrated, and never written back as numeric odds.
  */
 const ORIGIN='https://currentscy.github.io';
-const AI_REVISION='v413-shared-scoring-sports';
+export const AI_REVISION='v413-shared-scoring-sports';
 function response(data,status=200,allow=ORIGIN,age=0){
  return new Response(JSON.stringify(data),{status,headers:{
   'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':allow,

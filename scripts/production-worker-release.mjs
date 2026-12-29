@@ -10,7 +10,7 @@ const token=process.env.CLOUDFLARE_API_TOKEN||'';
 const host='https://currentscy-picks-api.johnnybawmie.workers.dev';
 const workerName='currentscy-picks-api';
 const origin='https://currentscy.github.io';
-const expectedRevision='gemini35-verified-20261204';
+import {AI_REVISION as expectedRevision} from '../worker/ai-matchup.js';
 function fail(message){console.error('RELEASE BLOCKED: '+message);process.exit(2)}
 if(!account||!token)fail('Cloudflare account ID or deploy token is not in GitHub Actions secrets');
 async function request(url,headers={},method='GET',body){

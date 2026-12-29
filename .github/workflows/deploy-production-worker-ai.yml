@@ -28,7 +28,7 @@ jobs:
           node --check scripts/production-worker-release.mjs
           node --check worker/ai-matchup.js
           node --check worker/index.js
-          node --test ai-matchup.test.mjs
+          node --test ai-matchup.test.mjs worker/striker-shotmap.test.mjs
   deploy:
     if: github.event_name == 'workflow_dispatch' && inputs.confirmation == 'DEPLOY_EXISTING_WORKER'
     needs: validate

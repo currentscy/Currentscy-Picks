@@ -163,3 +163,15 @@ test('Recovered NBA turnover labels flow through research, settlement and exact-
  assert.deepEqual(run({...board,picks:[{...pick,teamId:'b'}]},result),{});
  assert.deepEqual(run({...board,picks:[{...pick,quote:{ticker:'X'}}]},result),{});
 });
+
+test('Phase 4 quarantines both timestamps of conflicting events and rejects partial stress ladders',()=>{
+ const data=rows([60,62,64,66,68,70,72,74,76,78,80,82]);
+ const conflicting={...data[0],date:data[1].date,value:99};
+ const actual=I.cleanRows([...data,conflicting],'rushYds',gameId,kickoff,now);
+ assert.equal(actual.length,10);assert.ok(actual.every(r=>!['old0','old1'].includes(r.gameId)));
+ const x=forecast([],{rows:data});assert.ok(I.ladderValid(x));
+ const bad=structuredClone(x);delete bad.milestones[0].stress;delete bad.milestones[0].hits;
+ assert.equal(I.ladderValid(bad),false);
+ assert.equal(I.ladderValid({...x,direction:'invalid'}),false);
+ assert.equal(I.ladderValid({...x,mode:'invalid'}),false);
+});

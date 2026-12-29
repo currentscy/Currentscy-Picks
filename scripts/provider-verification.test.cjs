@@ -38,3 +38,20 @@ test('NBA team searches match each opponent separately, reject partial responses
  assert.equal((await M.nbaTeamSearch(fixture,()=>get(urls[0]),now)).state,'identity-unconfirmed');
  assert.equal((await M.nbaTeamSearch(fixture,async()=>({meta:{state:'rate-limited',httpStatus:429}}),now)).state,'rate-limited');
 });
+
+test('BALLDONTLIE confirms exact NBA fixture sides and time, quarantines mismatched finals',()=>{
+ const start='2026-12-28T03:00:00Z',event={id:'espn-1',date:start,competitors:[{homeAway:'away',team:{id:'espn-away',displayName:'LA Clippers'}},{homeAway:'home',team:{id:'espn-home',displayName:'Boston Celtics'}}]};
+ const fixture={start:Date.parse(start),participants:event.competitors.map(x=>({side:x.homeAway,name:x.team.displayName}))};
+ const row={id:123,datetime:start,status:'Final',visitor_team:{id:10,full_name:'Los Angeles Clippers'},home_team:{id:2,full_name:'Boston Celtics'},visitor_team_score:110,home_team_score:112};
+ const data={data:[row]};
+ assert.equal(M.bdlGameMatch(data,fixture),row);
+ assert.equal(M.bdlGameMatch({data:[row,{...row,id:456}]},fixture),null);
+ assert.equal(M.bdlGameMatch({data:[{...row,datetime:'2026-12-28T04:00:00Z'}]},fixture),null);
+ assert.equal(M.bdlGameMatch({data:[{...row,home_team:row.visitor_team,visitor_team:row.home_team}]},fixture),null);
+ assert.equal(M.bdlFinalCheck(data,event,'espn-away',{scoreFor:110,scoreAgainst:112}),'verified');
+ assert.equal(M.bdlFinalCheck(data,event,'espn-home',{scoreFor:112,scoreAgainst:110}),'verified');
+ assert.equal(M.bdlFinalCheck(data,event,'espn-home',{scoreFor:113,scoreAgainst:110}),'conflict');
+ assert.equal(M.bdlFinalCheck({data:[{...row,status:'Halftime'}]},event,'espn-home',{scoreFor:112,scoreAgainst:110}),'unconfirmed');
+ assert.equal(M.bdlFinalCheck(data,event,'other',{scoreFor:112,scoreAgainst:110}),'unconfirmed');
+ const u=new URL(M.bdlSlateUrl(M.bdlDays(Date.parse(start))));assert.equal(u.hostname,'api.balldontlie.io');assert.equal(u.searchParams.getAll('dates[]').length,3);
+});

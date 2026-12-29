@@ -84,6 +84,36 @@ function nbaDirectory(provider,data,fixture){
  return {state:ok?'verified-payload':teams.length?'identity-unconfirmed':'unverified-payload',
   records:teams.length,coverage:'NBA team names only',productionEligible:false};
 }
+// Current franchise names and exact home/away plus scheduled UTC timestamp.
+const nbaName=x=>String(x??'').trim().toLowerCase().replace(/\s+/g,' ').replace(/^la (clippers|lakers)$/,'los angeles $1');
+function nbaGameFixture(g){
+ const sides=g?.competitions?.[0]?.competitors||g?.competitors||[];
+ return {start:Date.parse(g?.date),participants:sides.map(x=>({side:x.homeAway,name:x.team?.displayName}))};
+}
+function bdlSlateUrl(days){
+ const u=new URL('https://api.balldontlie.io/v1/games');u.searchParams.set('per_page','100');
+ for(const d of [...new Set(days)].filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x)).slice(0,3))u.searchParams.append('dates[]',d);
+ return u.toString();
+}
+function bdlDays(stamp){
+ const day=t=>new Date(t).toISOString().slice(0,10);
+ return [day(stamp-86400000),day(stamp),day(stamp+86400000)];
+}
+function bdlGameMatch(data,fixture){
+ const rows=arr(data?.data),a=fixture?.participants?.find(x=>x.side==='away'),h=fixture?.participants?.find(x=>x.side==='home');
+ if(!a||!h||!nbaName(a.name)||!nbaName(h.name)||nbaName(a.name)===nbaName(h.name)||!finite(fixture.start)||!Array.isArray(data?.data))return null;
+ const matches=rows.filter(r=>validId(r?.id)&&validId(r.visitor_team?.id)&&validId(r.home_team?.id)&&String(r.visitor_team.id)!==String(r.home_team.id)&&r.postponed!==true&&nbaName(r.visitor_team.full_name)===nbaName(a.name)&&nbaName(r.home_team.full_name)===nbaName(h.name)&&finite(ts(r.datetime))&&Math.abs(ts(r.datetime)-fixture.start)<=15*60000);
+ if(matches.length!==1||rows.filter(r=>id(r?.id)===id(matches[0].id)).length!==1)return null;
+ return matches[0];
+}
+function bdlFinalCheck(data,event,teamId,record){
+ const match=bdlGameMatch(data,nbaGameFixture(event));if(!match)return 'unconfirmed';
+ if(!['final'].includes(String(match.status_state||match.status).toLowerCase())||![match.visitor_team_score,match.home_team_score,record?.scoreFor,record?.scoreAgainst].every(x=>Number.isSafeInteger(x)&&x>=0)||match.visitor_team_score===match.home_team_score)return 'unconfirmed';
+ const own=(event.competitions?.[0]?.competitors||event.competitors||[]).find(x=>String(x.team?.id)===String(teamId));
+ if(!['away','home'].includes(own?.homeAway))return 'unconfirmed';
+ const [forScore,against]=own.homeAway==='away'?[match.visitor_team_score,match.home_team_score]:[match.home_team_score,match.visitor_team_score];
+ return forScore===record.scoreFor&&against===record.scoreAgainst?'verified':'conflict';
+}
 async function nbaTeamSearch(nba,get,now){
  const names=arr(nba?.participants).map(t=>id(t.name));
  const unavailable={state:'identity-unconfirmed',productionEligible:false,coverage:'NBA team names only'};
@@ -122,15 +152,19 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  check('fpl',workerUrl('/fpl'),j=>arrayStatus(j?.elements,x=>validId(x.id)&&validId(x.team)),60*60000),
  check('sportsdb',workerUrl('/sportsdb',{team:'Arsenal'}),j=>arrayStatus(j?.teams,x=>validId(x.idTeam)&&String(x.strTeam||'').toLowerCase()==='arsenal'),60*60000),
  check('api-football',workerUrl('/teams',{search:'Arsenal'}),j=>j?.errors&&Object.keys(j.errors).length?{state:'provider-error'}:arrayStatus(j?.response,x=>validId(x.team?.id)&&String(x.team?.name||'').toLowerCase()==='arsenal'),60*60000),
- check('striker',workerUrl('/striker-health'),j=>inspectHealth(j,'striker')),
+ check('striker',WORKER+'/soccer-shot-map?team=ARS',j=>j?.ok===true&&j.source==='StrikerAPI'&&j.team==='ARS'&&finite(j.totals?.goals)&&finite(j.totals?.xg)&&Array.isArray(j.grid?.cells)?{state:'verified-payload',records:j.grid.cells.length,coverage:'Arsenal aggregated shot-map',sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval'}:{state:'unverified-payload'},12*3600000),
  check('ufc-independent',workerUrl('/ufc-status'),j=>inspectHealth(j,'ufc')),
  ]);
  const nba=scopes.nba?.fixture;
  if(nba){
   providers['sportsdb-nba']=await nbaTeamSearch(nba,get,Date.now());
   if(nbaKey){
-   const response=await get('https://api.balldontlie.io/v1/teams',{headers:{Authorization:nbaKey}});
-   providers.balldontlie=timed(response,nbaDirectory('balldontlie',response.data,nba),DAY);
+   const response=await get(bdlSlateUrl(bdlDays(nba.start)),{headers:{Authorization:nbaKey}});
+   const matched=bdlGameMatch(response.data,nba);
+   providers.balldontlie=timed(response,{state:matched?'verified-payload':Array.isArray(response.data?.data)?'identity-unconfirmed':'invalid-schema',
+    credentialResponseVerified:response.meta.state==='reachable'&&Array.isArray(response.data?.data),records:arr(response.data?.data).length,
+    fixtureIdentityVerified:!!matched,coverage:'NBA game identity, schedule and final scores; not player-stat entitlement',
+    productionEligible:!!matched,providerGameId:matched?id(matched.id):null},DAY);
   }else providers.balldontlie={state:'not-configured',productionEligible:false};
  }
  const nfl=scopes.nfl?.fixture;if(nfl){const team=nfl.participants.find(x=>x.side==='away');if(team)await check('nfl-personnel',WORKER+'/nfl-week-personnel?event='+encodeURIComponent(nfl.eventId)+'&team='+encodeURIComponent(team.id),j=>j?.ok===true&&id(j.gameId)===nfl.eventId&&id(j.teamId)===team.id?{state:j.depthVerified&&j.injuryReportAvailable?'verified-payload':'partial-payload',depthRecords:arr(j.depth).length,injuryRecords:arr(j.players).length,sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval',completeLineupVerified:false}:{state:'identity-unconfirmed'},30*60000)}
@@ -142,4 +176,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
+module.exports={VERSION,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};

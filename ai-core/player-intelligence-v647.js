@@ -38,15 +38,15 @@ function workloadConversion(history,sport,metric,line,direction,mode){
   ...(Math.min(lower.length,upper.length)>=3?{cut,lower:counts(lower),upper:counts(upper)}:{})};
 }
 function cleanRows(rows,metric,gameId,kickoff,now){
- const cut=Math.min(ts(kickoff),now),map=new Map(),bad=new Set();
+ const cut=Math.min(ts(kickoff),now),map=new Map(),bad=new Set(),badTimes=new Set();
  if(!finite(cut)||!finite(now)||now>=ts(kickoff))return [];
  for(const r of Array.isArray(rows)?rows:[]){
   if(!r?.gameId||String(r.gameId)===String(gameId)||!finite(ts(r.date))||ts(r.date)>=cut||!validValue(metric,r.value))continue;
   const k=String(r.gameId),old=map.get(k),row={gameId:k,date:ts(r.date),value:r.value,...(finite(r.workload)?{workload:r.workload}:{})};
   if(old&&old.workload!==row.workload)delete old.workload;
-  if(old&&(old.date!==row.date||old.value!==row.value))bad.add(k);else if(!old)map.set(k,row);
+  if(old&&(old.date!==row.date||old.value!==row.value)){bad.add(k);badTimes.add(old.date);badTimes.add(row.date)}else if(!old)map.set(k,row);
  }
- const times=new Map(),badTimes=new Set();
+ const times=new Map();
  for(const [k,r] of map){if(bad.has(k)){badTimes.add(r.date);continue}const old=times.get(r.date);if(old&&old.gameId!==k)badTimes.add(r.date);else times.set(r.date,r)}
  return [...times.values()].filter(r=>!badTimes.has(r.date)).sort((a,b)=>b.date-a.date||a.gameId.localeCompare(b.gameId)).slice(0,40);
 }
@@ -206,14 +206,18 @@ function analyze({sport,metric,line,direction='over',mode='threshold',gameId,pla
  return out;
 }
 function ladderValid(x){
- if(!x||!Array.isArray(x.milestones)||!x.milestones.length)return false;
+ if(!x||!['threshold','strict'].includes(x.mode)||!['over','under'].includes(x.direction)||!Array.isArray(x.milestones)||!x.milestones.length)return false;
+ // A legacy ladder can lack per-line stress/hits throughout. Never accept a
+ // mixture of complete and missing evidence, or silently grade a partial ladder.
+ const evidence=x.milestones.some(r=>r?.hits!=null||r?.stress!=null);
+ if(evidence&&(!Number.isInteger(x.sample)||x.sample<8||x.sample>40||!x.milestones.every(r=>r?.hits!=null&&r?.stress!=null)))return false;
  let previous=null,selected=null;
  for(const r of x.milestones){
   if(!r||!Number.isSafeInteger(r.line)||r.line<1||previous&&r.line<=previous.line)return false;
   for(const k of ['baseline','enhanced']){const a=r[k];
    if(!a||!['yes','no','push'].every(q=>finite(a[q])&&a[q]>=0&&a[q]<=1)||Math.abs(a.yes+a.no+a.push-1)>1e-8||x.mode==='threshold'&&a.push!==0||previous&&(a.yes>previous[k].yes+1e-8||a.no<previous[k].no-1e-8))return false;
   }
-  if(r.hits!=null||r.stress!=null){
+  if(evidence){
    const under=x.direction==='under';
    if(!Number.isInteger(r.hits)||r.hits<0||r.hits>x.sample||!finite(r.stress)||r.stress<0||r.stress>r.enhanced[under?'no':'yes']+1e-8||
     previous&&(under?r.hits<previous.hits||r.stress<previous.stress-1e-8:r.hits>previous.hits||r.stress>previous.stress+1e-8)||
