@@ -1,18 +1,19 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-29T04:44:51.447Z",
+  "generatedAt": "2026-12-29T05:03:36.680Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 4
+  "providerCalls": {},
+  "providerCooldowns": {
+    "Groq": "2026-12-29T05:15:14.764Z",
+    "Gemini": "2026-12-29T05:15:33.859Z"
   },
-  "providerCooldowns": {},
   "eligibleGames": 16,
-  "successfulAIReviews": 103,
+  "successfulAIReviews": 100,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -454,83 +455,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261229&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910211",
-      "gameId": "401910211",
-      "kickoff": "2026-12-30T00:00:00.000Z",
-      "sport": "nba",
-      "hash": "3938bc789854300f9613",
-      "reviewedAt": "2026-12-28T21:20:23.508Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Chicago Bulls",
-        "what": "The numerical model projects a baseline score of 117 for Chicago and 113 for Atlanta, with defensive projections at 115 for away and 113 for home.",
-        "where": "Chicago averages 119.375 points scored per game against Atlanta allowing 113.625 points, while Atlanta averages 111.25 points scored against Chicago allowing 114.5 points.",
-        "when": "Game date is 2026-12-30T00:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Chicago's scoring history of 119.375 points per game exceeds Atlanta's allowed average of 113.625, supporting the model's offensive outlook.",
-        "risks": "Single source scoreboard data without independent authentication.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910211",
-        "gameKey": "nba:401910211",
-        "kickoff": "2026-12-30T00:00:00.000Z",
-        "away": {
-          "id": "4",
-          "name": "Chicago Bulls"
-        },
-        "home": {
-          "id": "1",
-          "name": "Atlanta Hawks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T01:00Z",
-          "homeLatest": "2026-12-28T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 119.375,
-          "homeScored": 111.25,
-          "awayAllowed": 114.5,
-          "homeAllowed": 113.625
-        },
-        "projection": {
-          "awayScore": 117,
-          "homeScore": 113,
-          "defensive": {
-            "away": 115,
-            "home": 113
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-27T08:39:51.360Z",
-          "homeWinBaseline": 0.6421959181840755,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -1657,6 +1581,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910211",
+      "gameId": "401910211",
+      "kickoff": "2026-12-30T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "3938bc789854300f9613",
+      "reviewedAt": "2026-12-28T21:20:23.508Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Chicago Bulls",
+        "what": "The numerical model projects a baseline score of 117 for Chicago and 113 for Atlanta, with defensive projections at 115 for away and 113 for home.",
+        "where": "Chicago averages 119.375 points scored per game against Atlanta allowing 113.625 points, while Atlanta averages 111.25 points scored against Chicago allowing 114.5 points.",
+        "when": "Game date is 2026-12-30T00:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Chicago's scoring history of 119.375 points per game exceeds Atlanta's allowed average of 113.625, supporting the model's offensive outlook.",
+        "risks": "Single source scoreboard data without independent authentication.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910211",
+        "gameKey": "nba:401910211",
+        "kickoff": "2026-12-30T00:00:00.000Z",
+        "away": {
+          "id": "4",
+          "name": "Chicago Bulls"
+        },
+        "home": {
+          "id": "1",
+          "name": "Atlanta Hawks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T01:00Z",
+          "homeLatest": "2026-12-28T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 119.375,
+          "homeScored": 111.25,
+          "awayAllowed": 114.5,
+          "homeAllowed": 113.625
+        },
+        "projection": {
+          "awayScore": 117,
+          "homeScore": 113,
+          "defensive": {
+            "away": 115,
+            "home": 113
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-27T08:39:51.360Z",
+          "homeWinBaseline": 0.6421959181840755,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
