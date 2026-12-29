@@ -65,3 +65,18 @@ test('Phase 3 add-on: matched opportunity scenarios and secondary player evidenc
  const a={...p,context:{tacticalScenario:{evidence:e,mix:q.mix.map((s,i)=>({...s,hitRate:i===0?1:0}))}}},b={...a,playerId:'p2',context:{tacticalScenario:{evidence:{...e,playerId:'p2'},mix:q.mix.map((s,i)=>({...s,hitRate:i===2?1:0}))}}};assert.match(P.conflict(a,b),/Contradictory/);
  assert.equal(P.conflict(a,{...b,gameId:'other',matchupInputs:{...b.matchupInputs,datedValues:[]}}),null);
 });
+
+test('Phase 3 add-on: production team cards consume freshly regenerated shared histories without fetching them again',()=>{
+ const make=(id,other)=>Array.from({length:10},(_,i)=>({scope:'nba',gameId:id+i,teamId:id,opponentId:other+i,date:new Date(now-(i+1)*DAY).toISOString(),source:T.BASE+'basketball/nba/summary?event='+id+i,observedAt:new Date(now-2000).toISOString(),flow:{policy:'verified-score-flow-v1',checkpoint:2,awayId:id,homeId:other+i,firstMargin:i%2===0?5:-5,checkpointMargin:i%2===0?15:-15,finalMargin:i%2===0?8:-8}}));
+ const data={schemaVersion:1,sport:'nba',gameId:g.gameId,kickoff:kick,awayId:'a',homeId:'h',generatedAt:new Date(now-1000).toISOString(),teams:[{id:'a',games:make('a','x')},{id:'h',games:make('h','y')}]};
+ const x=T.build(g,p,[],summary(g,false),null,now,null,data);
+ assert.equal(x.scoreResponse.sides.away.windows[10].sample,10);
+ assert.equal(x.scoreResponse.scenarioProbabilities.states.reduce((n,s)=>n+s.probability,0),1);
+ assert.equal(x.scoreResponse.scenarioProbabilities.calibrated,false);
+ assert.equal(T.sharedFlowRows(g,{...data,homeId:'wrong'},now).length,0);
+ assert.equal(T.sharedFlowRows(g,{...data,generatedAt:kick},now).length,0);
+ const c=summary(g).header.competitions[0];c.competitors[0].score="101";const plays=[{period:{number:1},clock:{displayValue:'0:00'},type:{text:'End of 1st Quarter'},awayScore:28,homeScore:21},{period:{number:2},clock:{displayValue:'0:00'},type:{text:'End of 2nd Quarter'},awayScore:52,homeScore:43},{period:{number:4},clock:{displayValue:'0:00'},type:{text:'End of Game'},awayScore:101,homeScore:100}];
+ assert.equal(T.scoreFlow('nba',c,plays).checkpointMargin,9);
+ assert.equal(T.scoreFlow('nba',c,plays.slice(0,2)),null);
+ assert.equal(T.scoreFlow('nba',c,[...plays,{...plays[0],awayScore:29}]),null);
+});
