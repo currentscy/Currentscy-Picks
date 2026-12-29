@@ -24,3 +24,17 @@ test('V88 directories require two distinct NBA identities and cannot promote pla
  assert.equal(M.nbaDirectory('sportsdb-nba',{teams},fixture).state,'verified-payload');
  teams[0].idLeague='wrong';assert.equal(M.nbaDirectory('sportsdb-nba',{teams},fixture).state,'identity-unconfirmed');
 });
+
+test('NBA team searches match each opponent separately, reject partial responses and contain no credentials',async()=>{
+ const fixture={participants:[{name:'Team A'},{name:'Team B'}]},urls=[];
+ const get=async url=>{
+  urls.push(url);
+  const name=new URL(url).searchParams.get('t');
+  return {meta:{state:'reachable',httpStatus:200},data:{teams:[{idTeam:name.endsWith('A')?1:2,strTeam:name,idLeague:'4387',strSport:'Basketball'}]}};
+ };
+ const result=await M.nbaTeamSearch(fixture,get,now);
+ assert.equal(result.state,'verified-payload');assert.equal(result.productionEligible,false);
+ assert.equal(urls.length,2);assert.equal(urls[0].endsWith('searchteams.php?t=Team%20A'),true);
+ assert.equal((await M.nbaTeamSearch(fixture,()=>get(urls[0]),now)).state,'identity-unconfirmed');
+ assert.equal((await M.nbaTeamSearch(fixture,async()=>({meta:{state:'rate-limited',httpStatus:429}}),now)).state,'rate-limited');
+});

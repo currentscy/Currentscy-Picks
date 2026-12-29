@@ -84,6 +84,21 @@ function nbaDirectory(provider,data,fixture){
  return {state:ok?'verified-payload':teams.length?'identity-unconfirmed':'unverified-payload',
   records:teams.length,coverage:'NBA team names only',productionEligible:false};
 }
+async function nbaTeamSearch(nba,get,now){
+ const names=arr(nba?.participants).map(t=>id(t.name));
+ const unavailable={state:'identity-unconfirmed',productionEligible:false,coverage:'NBA team names only'};
+ if(names.length!==2||names.some(n=>!n||n.length>100)||new Set(names).size!==2)return unavailable;
+ // A successful league lookup can contain zero teams. Use the same bounded
+ // public search as the soccer check and require both specific opponents.
+ const responses=await Promise.all(names.map(name=>get('https://www.thesportsdb.com/api/v1/json/123/searchteams.php?t='+encodeURIComponent(name))));
+ const failed=responses.find(r=>r.meta.state!=='reachable');
+ if(failed)return {...unavailable,state:failed.meta.state,httpStatus:failed.meta.httpStatus,observedAt:failed.meta.observedAt};
+ const teams=responses.flatMap((r,i)=>arr(r.data?.teams).filter(t=>id(t?.strTeam).toLowerCase()===names[i].toLowerCase()));
+ const result=nbaDirectory('sportsdb-nba',{teams},nba);
+ const checks=responses.map(r=>probeResult(r,result,now,DAY));
+ const weakest=checks.find(c=>c.state!=='verified-payload')||checks[0];
+ return {...weakest,lookup:'team-search',requests:2};
+}
 async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BALLDONTLIE_API_KEY?.trim()}={}){
  const currentDate=day(now),dates=[day(now-DAY),currentDate,day(now+DAY)],scopes={},providers={};let requests=0;
  const get=async(url,options)=>{requests++;return request(url,fetcher,options)};
@@ -112,7 +127,7 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  ]);
  const nba=scopes.nba?.fixture;
  if(nba){
-  await check('sportsdb-nba','https://www.thesportsdb.com/api/v1/json/123/lookup_all_teams.php?id=4387',j=>nbaDirectory('sportsdb-nba',j,nba),DAY);
+  providers['sportsdb-nba']=await nbaTeamSearch(nba,get,Date.now());
   if(nbaKey){
    const response=await get('https://api.balldontlie.io/v1/teams',{headers:{Authorization:nbaKey}});
    providers.balldontlie=timed(response,nbaDirectory('balldontlie',response.data,nba),DAY);
@@ -127,4 +142,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
+module.exports={VERSION,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
