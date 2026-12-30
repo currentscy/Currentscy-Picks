@@ -29,7 +29,7 @@ function blend(base,ctx,input,aux,ev,prior,now,league,policy){
  const goalEdge=side=>{const q=pairs.filter(x=>x.side===side&&finite(x.edge));return q.length?cap(q.reduce((s,x)=>s+x.edge,0)/q.length*.18,-.18,.18):0};
  if(pairs.some(x=>finite(x.edge)))add('players',dist(base.awayXg+goalEdge('away'),base.homeXg+goalEdge('home')),.5);
  // Single xG channel: no extra additive shot, possession or formation bonus.
- const a=ev?.history?.away?.xg,h=ev?.history?.home?.xg;
+ const E=root.CurrentscySoccerEvidence||(typeof require==='function'?require('../soccer-evidence.js'):null),history=E?.cleanHistory?.(ev?.history);const a=history?.away?.xg,h=history?.home?.xg;
  if([a,h].every(x=>x?.n>=3&&finite(x.for)&&finite(x.against))){add('offenseDefense',dist((a.for+h.against)/2,(h.for+a.against)/2),Math.min(a.n,h.n)/8)}
  if(tactical?.away?.coach?.id&&tactical?.home?.coach?.id){const effect=side=>{const z=(tactical.interactions||[]).filter(x=>x.side===side&&x.metric==='xg'&&x.n>=3&&x.opponentN>=3&&finite(x.attackRelative)&&finite(x.defenseRelative)).sort((a,b)=>Number(b.condition.startsWith('formation:'))-Number(a.condition.startsWith('formation:'))||b.n-a.n)[0];return z?{a:cap(z.attackRelative*z.n/(z.n+10),-.3,.3),d:cap(z.defenseRelative*z.n/(z.n+10),-.3,.3),n:z.n}:null};const x=effect('away'),y=effect('home');if(x&&y&&!parts.some(p=>p.name==='offenseDefense'))add('coach',dist(base.awayXg+(x.a+y.d)/2,base.homeXg+(y.a+x.d)/2),Math.min(x.n,y.n)/8)}
  if(core&&aux)add('history',core.predict(input,aux,base,ctx,'hybrid'),.5);
