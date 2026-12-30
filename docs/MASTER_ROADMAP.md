@@ -20,10 +20,38 @@ The 19 phase lists below are transcribed from the owner's screenshots IMG_1604 t
 10. Kalshi is eligibility/display only. It must never influence prediction generation, confidence, ranking, scoring or adaptive learning. Every displayed actionable player prop and parlay leg across every sport must match an actual Kalshi catalog player, matchup, statistic and exact threshold. Unsupported props can remain independent analytical inputs only. Do not show unsupported legs as eligible.
 11. Target up to 10 qualified parlay legs without forcing selections. Evaluate correlations and combined uncertainty independently of Kalshi.
 12. Fail fast: on any blocker or failed operation, stop immediately. Report the exact error, completed work and what is needed next. Do not automatically retry, circumvent, troubleshoot, audit further or spend additional development minutes without owner authorization.
-13. Follow the phase sequence and verify working functionality before advancing. Phase 12A is mandatory before Phase 13. Owner-confirmed successful verification is sufficient to continue; do not demand redundant confirmation.
+13. Follow the active execution roadmap sequence and verify working functionality before advancing. Phase 12A is mandatory before dashboard-stage completion and final activation. Owner-confirmed successful verification is sufficient to continue; do not demand redundant confirmation.
 14. Run targeted regressions, deploy the existing main implementation, identify the deployment revision/version and verify the intended production behavior. Preserve all existing functionality.
 15. After every verified development change, incrementally update DEVELOPMENT_STATUS.md with requirement IDs, commit/deployment reference, evidence, blocker and next action; update PROVIDER_REGISTRY.json when provider evidence changes. Refer to these three files first in new sessions, rather than searching prior chats.
 16. Do not treat documentation, credential presence, a successful commit, or a successful HTTP response alone as proof that an API supplies usable production intelligence or that a roadmap phase is complete.
+
+## Active execution roadmap — manageable delivery stages (2026-12-30)
+
+Owner-directed execution order below supersedes the original numerical phase order where dependencies require it; the original 134 requirements and IDs remain intact as the acceptance inventory. Resume existing verified work, not a restart. Each checkpoint is independently implemented, tested, deployed where applicable, and recorded in DEVELOPMENT_STATUS.md before moving to the next. No parallel engines or new version branches. Phase 12A remains mandatory before dashboard-stage completion and final activation.
+
+### Stage A — Provider integration and sport recovery (first priority)
+- **A1 — Shared provider integration:** reconcile all 39 registered providers against existing evidence; preserve the 20 owner-reported connected providers and connect the remaining 19 if still outstanding. Include newly authorized providers in the same registry, verify actual entitlements and production consumers, and do not invent connections. Integrate missing providers in small checkpoints alongside the sport recovery they enable; avoid waiting for unrelated providers before starting a supported sport fix. P01, P05.
+- **A2 — Tennis recovery:** use all authorized fixture sources, not ESPN as the sole gate; recover ATP, WTA, Challenger and ITF schedules, identities, surface/history, predictions and settlement. Verify the 14-day view against supported fixture feeds; distinguish no fixtures from stale or failed feeds. P09, P12A.
+- **A3 — UFC recovery:** recover verified professional and cross-promotion histories, detailed fight statistics, scheduled rounds, styles and opponent-adjusted evidence; support sparse samples with validated uncertainty-aware methods rather than fabricated rates or forced winners. Verify the Spann–Sutherland and Kazama–Garza screenshot cases if still available; distinguish career lean from qualified forecast. P09, P03, P04.
+- **A4 — Boxing recovery:** connect authorized boxing sources, recover fixtures, boxer identities, records, styles, round formats and supported predictions; verify production cards, results and learning. Add Boxing to top navigation as part of this checkpoint. P10.
+- **A5 — Soccer fixture expansion:** expand verified major leagues, cups, international, women's and lower-division coverage using authorized feeds; extend beyond the current 7-day/48-hour windows where supported, with freshness-aware caching, deduplication and competition/date filters. Keep all current fixtures and completed games accessible. P08, P05, P16.
+
+### Stage B — Research accessibility and daily navigation
+- **B1 — Permanent completed-event access:** across every sport, especially NFL and soccer, completed fixtures must remain clickable from completed-game lists and historical/date views using stable event IDs. Preserve pregame predictions, lineup-adjusted predictions, matchup/player/injury data as available, final scores, verified statistics and settlement; distinguish pregame evidence from postgame data. Verify navigation after status transition and across dates, including mobile. P01.05–06, P11, P13, P17.
+- **B2 — Daily sport navigation:** keep Home fixed and include Boxing alongside all existing sports. Order sports with verified live or scheduled games today (Pacific time) before inactive sports; within the active group prioritize major professional leagues/sports, then NCAA basketball and football, then other competitions as applicable. Use stable tie-breaking and preserve access to inactive sports and historical research; do not hide tabs on provider failure. Apply equivalent ordering to home fixture groups; within soccer prioritize active major leagues before other competitions while preserving filters. P13, P08.
+- **B3 — Consistent research UI:** verify matchup cards, completed-game drilldowns, mobile layouts, Kalshi price display where exact eligible markets exist, and clearly labeled missing/stale data. Preserve independent prediction generation. P13, P17.
+
+### Stage C — Match-specific prediction intelligence
+- **C1:** complete outstanding dynamic role and confirmed lineup checkpoint P02.08, tactical intelligence and shared authoritative predictions. P02, P03, P17.
+- **C2:** complete milestones, distributions, contextual value, multi-window form and momentum with validated uncertainty. P04, P06, P14, P15.
+- **C3:** complete Sharp Money V3, exact Kalshi eligibility and correlation-aware selections without forced picks. P07.
+
+### Stage D — Learning, integrity and final activation
+- **D1:** recover historical learning and validate adaptive updates without future leakage. P11, P12.
+- **D2:** verify remaining all-sport coverage, data integrity, consistency, quota/storage optimization and dashboard requirements not already verified. P01, P05, P08, P13, P16, P17.
+- **D3:** reconcile every original requirement and P02.08 plus all supplemental execution acceptance criteria above, run targeted and all-sport regressions, deploy and verify production, then activate V7.0. P18.
+
+The new stage checkpoints are mandatory acceptance criteria, not a claim of implementation or a replacement numbering scheme. All 134 existing IDs remain tracked; new stage labels organize delivery and capture the additional owner-requested behavior. A provider failure triggers the existing fail-fast rule; no unauthorized retry or bypass.
 
 ## Phase requirements
 
@@ -245,4 +273,4 @@ The 19 phase lists below are transcribed from the owner's screenshots IMG_1604 t
 
 ## Completion gate
 
-Every requirement must have evidence appropriate to the functionality, not merely code presence. Record the exact tested path and result, the revision, sports/providers covered and any remaining limitations. Phase 18.01 explicitly verifies all 126 core steps; final activation additionally requires all seven Phase 12A steps and supplemental checkpoint P02.08.
+Every requirement must have evidence appropriate to the functionality, not merely code presence. Record the exact tested path and result, the revision, sports/providers covered and any remaining limitations. Phase 18.01 explicitly verifies all 126 core steps; final activation additionally requires all seven Phase 12A steps, supplemental checkpoint P02.08 and every active execution roadmap acceptance criterion.
