@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nba|nba-record-home-v1|Gemini": {
-      "pairs": 21,
+      "pairs": 18,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-29T23:16:24.474Z",
+  "generatedAt": "2026-12-30T00:44:10.383Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 537,
-    "pairedWithPregameAI": 46,
+    "pairedWithPregameAI": 43,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5642
     },
     "pairedBaseline": {
-      "n": 46,
-      "brier": 0.23311,
-      "logLoss": 0.658844,
-      "accuracy": 0.6087
+      "n": 43,
+      "brier": 0.232254,
+      "logLoss": 0.657009,
+      "accuracy": 0.6047
     },
     "pairedCandidate": {
-      "n": 46,
-      "brier": 0.231039,
-      "logLoss": 0.654077,
-      "accuracy": 0.587
+      "n": 43,
+      "brier": 0.229926,
+      "logLoss": 0.651617,
+      "accuracy": 0.5814
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -73,18 +73,18 @@
         "logLoss": 0.653165,
         "accuracy": 0.5938
       },
-      "pairedN": 26,
+      "pairedN": 23,
       "pairedBaseline": {
-        "n": 26,
-        "brier": 0.231087,
-        "logLoss": 0.654929,
-        "accuracy": 0.6538
+        "n": 23,
+        "brier": 0.229222,
+        "logLoss": 0.650988,
+        "accuracy": 0.6522
       },
       "pairedCandidate": {
-        "n": 26,
-        "brier": 0.227433,
-        "logLoss": 0.646637,
-        "accuracy": 0.6154
+        "n": 23,
+        "brier": 0.224882,
+        "logLoss": 0.641066,
+        "accuracy": 0.6087
       }
     },
     "nfl": {
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 44,
-    "noReview": 491
+    "noReview": 494
   },
   "liveModelActivated": false,
   "productionEligible": false,
