@@ -1,20 +1,23 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-30T03:31:10.729Z",
+  "generatedAt": "2026-12-30T03:32:16.029Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 3,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 4
+    "Gemini": 1,
+    "Groq": 3
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
-  "providerCooldowns": {},
+  "providerCooldowns": {
+    "Gemini": "2026-12-30T03:37:12.996Z"
+  },
   "eligibleGames": 16,
-  "successfulAIReviews": 104,
+  "successfulAIReviews": 103,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -707,18 +710,18 @@
       "kickoff": "2026-12-30T21:00:00.000Z",
       "sport": "nhl",
       "hash": "03187cbec86fbb951f41",
-      "reviewedAt": "2026-12-30T03:31:01.330Z",
-      "provider": "Gemini",
+      "reviewedAt": "2026-12-30T03:32:14.262Z",
+      "provider": "Groq",
       "status": "reviewed",
       "analysis": {
-        "scenario": "uncertain",
-        "who": "Washington Capitals conditional advantage",
-        "what": "The numerical baseline projects an even score of 3 to 3, with defensive metrics showing an away defense allowing 2.375 goals per game against a home defense allowing 2.875 goals per game.",
-        "where": "Washington scores 3.375 goals per game facing New York's defense that allows 2.875 goals per game, while New York scores 3 goals per game against Washington's defense that allows 2.375 goals per game.",
-        "when": "2026-12-30T21:00:00.000Z; quarter or half and possession timing unavailable.",
-        "why": "Washington holds a higher per-game scoring average (3.375) and tighter defensive allowance (2.375) compared to New York's 3 goals scored and 2.875 goals allowed.",
-        "risks": "Single source data, unverified independent provider, and narrow scoring margins indicating high variance.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+        "scenario": "baseline",
+        "who": "None",
+        "what": "Both teams project 3 goals each. Away averages 3.375 vs home 3; home averages 3 vs away 3.375. Defensive sensitivity: away allows 2.375, home allows 2.875.",
+        "where": "Away attack 3.375 vs home defense 2.875; home attack 3 vs away defense 2.375.",
+        "when": "2026-12-30, rest data not provided.",
+        "why": "Scoring averages show similar offensive output; away slightly higher attack, home slightly better defense.",
+        "risks": "Injury, lineup, matchup, and independent source verification are lacking.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source, advanced stats."
       },
       "evidence": {
         "sport": "nhl",
@@ -784,18 +787,18 @@
       "kickoff": "2026-12-31T00:00:00.000Z",
       "sport": "nba",
       "hash": "6215fef5ee944ec8e2ff",
-      "reviewedAt": "2026-12-30T03:31:02.696Z",
-      "provider": "Gemini",
+      "reviewedAt": "2026-12-30T03:32:14.985Z",
+      "provider": "Groq",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Detroit Pistons (conditional baseline advantage)",
-        "what": "The numerical baseline projects a home score of 111 for Detroit against an away score of 108 for New Orleans, reflecting a defensive projection of 111 for the home side and 108 for the away side.",
-        "where": "New Orleans averages 102.125 points scored per game against a Detroit defense allowing 113 points per game, while Detroit averages 111.875 points scored per game against a New Orleans defense allowing 111 points per game.",
-        "when": "Game date is 2026-12-31T00:00:00.000Z; specific quarter or half and possession timing unavailable.",
-        "why": "Detroit holds a higher average scoring output (111.875) than New Orleans (102.125) and benefits from home defensive projection metrics supporting a narrow edge.",
-        "risks": "Single source data limitations, unverified opponent defender metrics, and narrow scoring margins between projected and allowed points.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+        "who": "Detroit Pistons",
+        "what": "Baseline home win probability is 0.7248. Defensive sensitivity shows the Pistons allow 113 points per game while the Pelicans allow 111. Offensively, the Pistons average 111.875 points per game versus the Pelicans’ 102.125.",
+        "where": "The Pistons’ attack (111.875) exceeds the Pelicans’ defense (111), while the Pelicans’ attack (102.125) is below the Pistons’ defense (113).",
+        "when": "Quarter/half and possession timing are unavailable.",
+        "why": "The Pistons’ higher scoring average and slightly better defensive allowance give them a statistical edge over the Pelicans’ offensive and defensive numbers.",
+        "risks": "Unverified injuries, lineups, individual matchups, and independent source confirmation.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source verification."
       },
       "evidence": {
         "sport": "nba",
@@ -861,18 +864,18 @@
       "kickoff": "2026-12-31T00:00:00.000Z",
       "sport": "nhl",
       "hash": "bf217c9afb1fd1e8758c",
-      "reviewedAt": "2026-12-30T03:31:05.531Z",
-      "provider": "Gemini",
+      "reviewedAt": "2026-12-30T03:32:16.029Z",
+      "provider": "Groq",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Buffalo Sabres or Florida Panthers conditional advantage per projection",
-        "what": "The numerical baseline projects 3 goals for both the Buffalo Sabres and the Florida Panthers, with defensive allowances at 3 goals each.",
-        "where": "Buffalo Sabres average 3.875 goals scored and 2.875 goals allowed over 8 games, facing a Florida Panthers defense allowing 2.875 goals per game while scoring 3.625 themselves.",
-        "when": "Scheduled for 2026-12-31T00:00:00.000Z; date provided, but quarter/half and possession timing are unavailable.",
-        "why": "Buffalo scores 3.875 per game against Florida's 2.875 goals allowed, while Florida scores 3.625 against Buffalo's 2.875 goals allowed.",
-        "risks": "Single-source scoreboard data lacks independent authentication and advanced metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+        "who": "None",
+        "what": "Baseline 3-3 with defensive sensitivity equal at 2.875 allowed for both teams.",
+        "where": "Buffalo attack 3.875 vs Florida defense 2.875; Florida attack 3.625 vs Buffalo defense 2.875.",
+        "when": "2026-12-31; possession timing unavailable.",
+        "why": "Both teams have similar scoring and allowed rates, indicating a balanced matchup.",
+        "risks": "Unverified injuries, lineups, individual matchups, independent source; single source data.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source; advanced stats absent."
       },
       "evidence": {
         "sport": "nhl",
@@ -922,83 +925,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261230&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910221",
-      "gameId": "401910221",
-      "kickoff": "2026-12-31T00:30:00.000Z",
-      "sport": "nba",
-      "hash": "9d605cf339021c8692a5",
-      "reviewedAt": "2026-12-30T03:31:10.728Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Toronto Raptors conditional advantage based on baseline model",
-        "what": "The numerical model projects a tied score of 109 to 109 with both defensive projections at 109.",
-        "where": "Washington Wizards average 109.375 points scored and 115.75 points allowed against opponents, while Toronto Raptors average 101.625 points scored and 109.125 points allowed.",
-        "when": "Kickoff is scheduled for 2026-12-31T00:30:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Washington scores 109.375 and allows 115.75, whereas Toronto scores 101.625 and allows 109.125 based on the provided samples of 8 games each.",
-        "risks": "Single-source scoreboard data lacks independent verification, injury status, and lineup confirmations.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910221",
-        "gameKey": "nba:401910221",
-        "kickoff": "2026-12-31T00:30:00.000Z",
-        "away": {
-          "id": "27",
-          "name": "Washington Wizards"
-        },
-        "home": {
-          "id": "28",
-          "name": "Toronto Raptors"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T23:00Z",
-          "homeLatest": "2026-12-29T00:30Z"
-        },
-        "matchup": {
-          "awayScored": 109.375,
-          "homeScored": 101.625,
-          "awayAllowed": 115.75,
-          "homeAllowed": 109.125
-        },
-        "projection": {
-          "awayScore": 109,
-          "homeScore": 109,
-          "defensive": {
-            "away": 109,
-            "home": 109
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-28T16:18:44.736Z",
-          "homeWinBaseline": 0.56804340607949,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -9356,6 +9282,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401909100",
+      "gameId": "401909100",
+      "kickoff": "2026-12-26T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "dc73f9c072b76ab16ada",
+      "reviewedAt": "2026-12-24T18:48:57.803Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Oklahoma City Thunder conditionally according to the numerical model",
+        "what": "The numerical baseline projects Oklahoma City to score 115 points and allow 115, while Minnesota is projected to score 113 and allow 112 defensively.",
+        "where": "Oklahoma City scores 114.875 points per game and allows 111.125, facing a Minnesota defense that allows 114.25 points per game. Minnesota scores 114 points per game and allows 114.25, facing an Oklahoma City defense that allows 111.125.",
+        "when": "Kickoff is 2026-12-26T01:00:00.000Z; quarter/half and possession timing unavailable from scoreboard data.",
+        "why": "Oklahoma City averages 114.875 points scored against an opponent allowed average of 114.25, while Minnesota averages 114 points scored against an opponent allowed average of 111.125.",
+        "risks": "Single-source scoreboard data, unverified injuries and lineups, and lack of calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401909100",
+        "gameKey": "nba:401909100",
+        "kickoff": "2026-12-26T01:00:00.000Z",
+        "away": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "home": {
+          "id": "16",
+          "name": "Minnesota Timberwolves"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-24T01:00Z",
+          "homeLatest": "2026-12-24T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 114.875,
+          "homeScored": 114,
+          "awayAllowed": 111.125,
+          "homeAllowed": 114.25
+        },
+        "projection": {
+          "awayScore": 115,
+          "homeScore": 113,
+          "defensive": {
+            "away": 115,
+            "home": 112
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-23T10:50:57.219Z",
+          "homeWinBaseline": 0.6284801982149103,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261225&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
