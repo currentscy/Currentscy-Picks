@@ -17,6 +17,8 @@ This is the canonical handoff for the existing production system on `main`. Read
 
 ## Active execution priority — 2026-12-30
 
+**Controlling product acceptance:** MX.01–MX.08 in MASTER_ROADMAP.md, commit `1305e1d52f3a6519b6614abc56f83563af621bd9`. First deliver fixture visibility and recovery alongside provider/core integration, then independent forecasts and scripts, emerging-player intelligence, three matchup parlay tiers with exact Kalshi display, automatic refresh and performance qualification. No production implementation or accuracy verification claimed.
+
 **First mandatory foundation:** A1 provider inventory API-01–API-39 and Intelligent Core IC.01–IC.08, explicitly enumerated in MASTER_ROADMAP.md (commit `8b87f4df8f76b976f02b1da51fb633cd6c65965e`). Integrate missing providers into the existing shared core while repairing dependent sports. No provider status or production functionality changed by this documentation update.
 
 Follow the four-stage execution roadmap in MASTER_ROADMAP.md, starting at the first outstanding verified checkpoint in Stage A (provider integration alongside tennis, UFC, boxing and soccer recovery). The owner reports 20 of 39 providers connected; reconcile existing evidence before connecting only missing providers. Stage B covers permanent completed-event research and daily sport navigation. All original requirements and P02.08 remain mandatory. This supersedes the older execution ordering below where inconsistent; no completed work is reset.
