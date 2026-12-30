@@ -1,11 +1,10 @@
 {
-  "collectedAt": "2026-12-29T23:16:23.077784+00:00",
+  "collectedAt": "2026-12-30T03:50:07.966249+00:00",
   "quality": {
-    "fighterCount": 160,
+    "fighterCount": 161,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
-    "Adam Livingston",
     "Bo Hyun Park",
     "Christopher Alvidrez",
     "Dagiisuren Chagnaadorj",
@@ -32,29 +31,36 @@
   ],
   "failures": [
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=c&page=all",
-      "error": "<urlopen error timed out>"
-    },
-    {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=d&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=b&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=g&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=i&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-    },
-    {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=l&page=all",
-      "error": "<urlopen error timed out>"
     },
     {
       "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
       "error": "<urlopen error timed out>"
-    },
-    {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=t&page=all",
-      "error": "<urlopen error timed out>"
     }
   ],
+  "providerFallbacks": {
+    "observedAt": "2026-12-30T03:52:26.394281+00:00",
+    "providers": {
+      "ufcalendar": {
+        "requests": 3,
+        "profiles": 1,
+        "state": "utilized"
+      },
+      "fighterapi": {
+        "requests": 2,
+        "profiles": 0,
+        "state": "limited-or-no-matched-coverage"
+      }
+    },
+    "attempts": {
+      "5307815": "2026-12-30",
+      "5223224": "2026-12-30"
+    }
+  },
   "status": "ready"
 }
