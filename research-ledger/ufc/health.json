@@ -1,12 +1,11 @@
 {
-  "collectedAt": "2026-12-30T03:50:07.966249+00:00",
+  "collectedAt": "2026-12-30T19:30:11.852545+00:00",
   "quality": {
-    "fighterCount": 161,
+    "fighterCount": 162,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
     "Bo Hyun Park",
-    "Christopher Alvidrez",
     "Dagiisuren Chagnaadorj",
     "Damian Piwowarczyk",
     "Douglas da Lapa",
@@ -35,16 +34,20 @@
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=i&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=j&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
       "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
       "error": "<urlopen error timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2026-12-30T03:52:26.394281+00:00",
+    "observedAt": "2026-12-30T19:32:29.246326+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
@@ -59,7 +62,9 @@
     },
     "attempts": {
       "5307815": "2026-12-30",
-      "5223224": "2026-12-30"
+      "5223224": "2026-12-30",
+      "5310077": "2026-12-30",
+      "5353558": "2026-12-30"
     }
   },
   "status": "ready"
