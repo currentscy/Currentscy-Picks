@@ -1,4 +1,5 @@
 name: Sync provider bindings and deploy existing production Worker
+run-name: "Currentscy Picks v6.9.1 provider sync - ${{ github.event_name == 'workflow_dispatch' && inputs.confirmation || 'validate' }}"
 on:
   push:
     branches: [main]
@@ -108,17 +109,31 @@ jobs:
               return version_id, {b["name"]: b for b in bindings}
           
           def check_health():
+              # This is a server-to-server request. Do not invent a browser Origin.
+              # The public health route permits requests without an Origin.
               req = Request("https://currentscy-picks-api.johnnybawmie.workers.dev/?endpoint=/health",
-                            headers={"Origin": "https://currentscy.github.io", "Accept": "application/json"})
+                            headers={"Accept": "application/json", "User-Agent": "Currentscy-Picks-Release-Health/6.9.1"})
               try:
                   with urlopen(req, timeout=20) as response:
                       result = json.load(response)
               except HTTPError as exc:
-                  fail("Live sports health HTTP " + str(exc.code))
+                  media = (exc.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+                  detail = "JSON response" if media == "application/json" else "non-JSON response"
+                  if exc.headers.get("cf-mitigated", "").lower() == "challenge":
+                      detail = "Cloudflare challenge"
+                  elif media == "application/json":
+                      try:
+                          body = json.loads(exc.read(4096))
+                          if isinstance(body, dict) and body.get("error") == "Origin not permitted":
+                              detail = "Worker rejected Origin"
+                      except (ValueError, UnicodeError):
+                          pass
+                  fail("Live sports health HTTP " + str(exc.code) + " (" + detail + ")")
               except (URLError, TimeoutError, ValueError) as exc:
                   fail("Live sports health " + type(exc).__name__)
-              if result.get("ok") is not True:
+              if not isinstance(result, dict) or result.get("ok") is not True:
                   fail("Existing live sports health is not healthy")
+              print("Live sports health verified (server-to-server).")
           
           def sync():
               if not os.environ.get("CLOUDFLARE_API_TOKEN"):
