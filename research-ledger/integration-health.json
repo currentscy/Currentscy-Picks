@@ -1,89 +1,89 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-30T17:37:03.858634+00:00",
+  "generatedAt": "2026-12-30T19:53:48.388267+00:00",
   "layers": {
     "stage1": {
       "name": "stage1",
       "state": "ready",
       "path": "stage1/latest.json",
-      "updatedAt": "2026-12-30T17:36:46.710932+00:00",
-      "ageHours": 0.0
+      "updatedAt": "2026-12-30T19:53:26.581204+00:00",
+      "ageHours": 0.01
     },
     "stage2": {
       "name": "stage2",
       "state": "ready",
       "path": "stage2/latest.json",
-      "updatedAt": "2026-12-30T07:11:37.618140+00:00",
-      "ageHours": 10.42
+      "updatedAt": "2026-12-30T19:53:45.019970+00:00",
+      "ageHours": 0.0
     },
     "stage3": {
       "name": "stage3",
       "state": "ready",
       "path": "stage3/evaluation.json",
-      "updatedAt": "2026-12-30T17:37:01.334091+00:00",
+      "updatedAt": "2026-12-30T19:53:45.625548+00:00",
       "ageHours": 0.0
     },
     "stage4": {
       "name": "stage4",
       "state": "ready",
       "path": "stage4/report.json",
-      "updatedAt": "2026-12-30T17:37:01.473601+00:00",
+      "updatedAt": "2026-12-30T19:53:46.043878+00:00",
       "ageHours": 0.0
     },
     "stage5": {
       "name": "stage5",
-      "state": "ready",
+      "state": "stale",
       "path": "stage5/manifest.json",
       "updatedAt": "2026-12-30T07:11:27.183840+00:00",
-      "ageHours": 10.43
+      "ageHours": 12.71
     },
     "eventLedger": {
       "name": "eventLedger",
       "state": "ready",
       "path": "unified-events.json",
-      "updatedAt": "2026-12-30T07:11:32.103142+00:00",
-      "ageHours": 10.43
+      "updatedAt": "2026-12-30T19:53:35.674674+00:00",
+      "ageHours": 0.0
     },
     "coverage": {
       "name": "coverage",
       "state": "ready",
       "path": "unified-coverage.json",
-      "updatedAt": "2026-12-30T07:11:32.103142+00:00",
-      "ageHours": 10.43
+      "updatedAt": "2026-12-30T19:53:35.674674+00:00",
+      "ageHours": 0.0
     },
     "validation": {
       "name": "validation",
       "state": "ready",
       "path": "validation-dashboard.json",
-      "updatedAt": "2026-12-30T17:37:01.557899+00:00",
+      "updatedAt": "2026-12-30T19:53:46.118814+00:00",
       "ageHours": 0.0
     },
     "learning": {
       "name": "learning",
       "state": "ready",
       "path": "learning/report.json",
-      "updatedAt": "2026-12-30T17:37:03.122546+00:00",
+      "updatedAt": "2026-12-30T19:53:46.385145+00:00",
       "ageHours": 0.0
     },
     "forecastComparison": {
       "name": "forecastComparison",
       "state": "ready",
       "path": "forecast-vs-results.json",
-      "updatedAt": "2026-12-30T17:37:03.281780+00:00",
+      "updatedAt": "2026-12-30T19:53:46.470138+00:00",
       "ageHours": 0.0
     },
     "researchConsistency": {
       "name": "researchConsistency",
       "state": "ready",
       "path": "feedback-health.json",
-      "updatedAt": "2026-12-30T17:37:01.716963+00:00",
+      "updatedAt": "2026-12-30T19:53:46.292854+00:00",
       "ageHours": 0.0
     },
     "shadowML": {
       "name": "shadowML",
       "state": "ready",
       "path": "learning/report.json",
-      "updatedAt": "2026-12-30T17:37:03.122546+00:00",
+      "updatedAt": "2026-12-30T19:53:46.385145+00:00",
       "ageHours": 0.0
     }
   },
@@ -94,10 +94,10 @@
     "shadowLearningScored": 557
   },
   "workflow": {
-    "runId": "52725877360",
+    "runId": "52803899242",
     "lastStatus": "success"
   },
-  "allLayersHealthy": true,
+  "allLayersHealthy": false,
   "endToEndScoringVerified": true,
   "automaticProductionModelUpdates": false,
   "note": "A layer marked ready means a fresh report exists, not that its underlying data or model is accurate."
