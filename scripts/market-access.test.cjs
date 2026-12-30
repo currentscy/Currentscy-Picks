@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {sportsOnly,guarded,prohibited}=require('../market-access.js');
-const D=require('../dynamic-parlay.js');
+const {sportsOnly,guarded,prohibited}=require('../dashboard/market-access.js');
+const D=require('../dashboard/dynamic-parlay.js');
 test('v5.1 keeps all exchange transports offline, including proxies and saved data',async()=>{
  const base='https://example.org/Currentscy-Picks/',seen=[];
  const get=guarded(async u=>{seen.push(u);return Response.json({score:2,forecast:{market:{ask:.6},quote:{ticker:'example'},marketComparison:{x:1}}})},base);
@@ -20,7 +20,7 @@ test('scheduled collectors cannot use a real exchange endpoint',async()=>{
   assert.equal((await require('./tennis-fixture-discovery.cjs').collect()).status,'disabled');
   assert.equal((await require('./soccer-evidence.cjs').marketEvents('eng.1')).status,'disabled');
   assert.equal((await require('./nfl-market-snapshot.cjs').nflMarkets('20261216',globalThis.fetch)).status,'disabled');
-  assert.equal((await require('../basketball-data.js').markets()).status,'disabled');
+  assert.equal((await require('../dashboard/basketball-data.js').markets()).status,'disabled');
   await assert.rejects(require('./winner-markets.cjs').collectSeries('demo'),/disabled/);
   assert.deepEqual(requests,[]);
  }finally{globalThis.fetch=old}
@@ -70,7 +70,7 @@ test('exchange frames, links and ingestion stay disabled pending authorization',
  assert.doesNotMatch(html,/addEventListener\(['"]message['"]|\.contentWindow|\.contentDocument|\.postMessage\(/);
 });
 test('policy inputs skip market-ranked historical samples and strip comparison metadata without rewriting saved results',()=>{
- const {learningRows}=require('../market-access.js');
+ const {learningRows}=require('../dashboard/market-access.js');
  const ordinary={id:'1',kind:'matchup',rankScore:.65,points:27};
  const rows=[ordinary,{...ordinary,id:'2',marketComparison:{material:true}},{...ordinary,id:'3',soccerHybrid:{parts:[{name:'market'}]}},
   {kind:'upset'},{feed:'Kalshi'},{source:'https://api.kalshi.com/'},{legs:[{quote:{ticker:'old'}}]},

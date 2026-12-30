@@ -10,7 +10,7 @@
 import {readFileSync,writeFileSync,mkdirSync,appendFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {createRequire} from 'node:module';
-const soccerResearch=createRequire(import.meta.url)('../soccer-research.js');
+const soccerResearch=createRequire(import.meta.url)('../dashboard/soccer-research.js');
 const D=createRequire(import.meta.url)('./postgame-diagnosis.cjs');
 const require=createRequire(import.meta.url),L=require('../ai-core/contextual-lesson-retrieval.js'),T=require('../ai-core/tactical-intelligence.js'),A=require('./pick-audit.cjs');
 const PREFIX='research-ledger/';

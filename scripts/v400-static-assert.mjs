@@ -7,35 +7,43 @@ const read=p=>readFileSync(p,'utf8');
 const html=read('index.html');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 const must=(value,name)=>{if(!value)throw Error('V4.1.0 static failure: '+name)};
+for(const m of html.matchAll(/<(?:script|link)\b[^>]*(?:src|href)=["']([^"']+)["']/gi)){
+ const asset=m[1].split('?')[0];
+ if(!asset.startsWith('./'))continue;
+ const source=asset.slice(2);
+ must(source.includes('/'),'local source organized in a protected folder: '+source);
+ must(read(source).length>0,'local source exists: '+source);
+}
+
 must(/<div class="build-number">BUILD ([Vv][56]\.\d+(?:\.\d+)*|V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/.test(html),'visible build number');
 must(html.includes('src="./ai-core/evidence.js"'),'evidence source');
 must(html.includes('src="./ai-core/tactics.js"'),'AI tactical model source');
-must(html.includes('src="./ai-core/tactical-intelligence.js?v=69-universal-1"')&&/src="\.\/tactical-intelligence-ui\.js\?v=[A-Za-z0-9-]+"/.test(html)&&inline.includes('window.CurrentscyTacticalUI.disclosure()')&&inline.includes('window.CurrentscyTacticalUI.mount(')&&!inline.includes("'Parlays','Tactical'"),'V4.4.2 optional tactical disclosure integration');
-must(/src="\.\/calibration-ui\.js\?v=\d+"/.test(html)&&html.includes('src="./ai-core/probability-calibration.js?v=440"')&&inline.includes("state.sportTab==='Backtesting'"),'V4.4.0 calibration dashboard');
-must(/src="\.\/weekly-picks\.js(?:\?v=[A-Za-z0-9-]+)?"/.test(html)&&read('weekly-picks.js').includes('recoverSchedule')&&inline.includes('CurrentscyWeeklyPicks.recoverSchedule('),'NFL weekly selector and schedule recovery source');
-must(html.includes('src="./period-score.js"'),'sport scoring timeline source');
-must(html.includes('href="./period-score.css"'),'sport scoring timeline styles');
-must(html.includes('href="./nfl-game-learning.css"'),'NFL game learning styles');
-must(html.includes('src="./nfl-game-learning.js"'),'NFL game learning script');
-must(/src="\.\/soccer-game-learning\.js(?:\?v=\d+)?"/.test(html),'soccer event-sensitive predictions script');
-must(/src="\.\/soccer-research\.js(?:\?v=\d+)?"/.test(html),'soccer goal-assist and comeback analysis');
-must(html.includes('href="./soccer-research.css"'),'soccer player research styling');
+must(html.includes('src="./ai-core/tactical-intelligence.js?v=69-universal-1"')&&/src="\.\/dashboard\/tactical-intelligence-ui\.js\?v=[A-Za-z0-9-]+"/.test(html)&&inline.includes('window.CurrentscyTacticalUI.disclosure()')&&inline.includes('window.CurrentscyTacticalUI.mount(')&&!inline.includes("'Parlays','Tactical'"),'V4.4.2 optional tactical disclosure integration');
+must(/src="\.\/dashboard\/calibration-ui\.js\?v=\d+"/.test(html)&&html.includes('src="./ai-core/probability-calibration.js?v=440"')&&inline.includes("state.sportTab==='Backtesting'"),'V4.4.0 calibration dashboard');
+must(/src="\.\/dashboard\/weekly-picks\.js(?:\?v=[A-Za-z0-9-]+)?"/.test(html)&&read('dashboard/weekly-picks.js').includes('recoverSchedule')&&inline.includes('CurrentscyWeeklyPicks.recoverSchedule('),'NFL weekly selector and schedule recovery source');
+must(html.includes('src="./dashboard/period-score.js"'),'sport scoring timeline source');
+must(html.includes('href="./dashboard/game-details.css"')&&read('dashboard/game-details.css').includes('.period-score-panel'),'sport scoring timeline styles');
+must(html.includes('href="./dashboard/game-details.css"')&&read('dashboard/game-details.css').includes('.tendency-card'),'NFL game learning styles');
+must(html.includes('src="./dashboard/nfl-game-learning.js"'),'NFL game learning script');
+must(/src="\.\/dashboard\/soccer-game-learning\.js(?:\?v=\d+)?"/.test(html),'soccer event-sensitive predictions script');
+must(/src="\.\/dashboard\/soccer-research\.js(?:\?v=\d+)?"/.test(html),'soccer goal-assist and comeback analysis');
+must(html.includes('href="./dashboard/game-details.css"')&&read('dashboard/game-details.css').includes('.soccer-research-card'),'soccer player research styling');
 must(inline.includes('window.SoccerLiveLearning.players(g,soccerLeague)'),'soccer goal/assist analysis belongs in Players');
 must(inline.includes('window.SoccerLiveLearning.trends(g,soccerLeague)'),'soccer halftime collapses belong in Matchup');
-must(read('soccer-research.js').includes('validatedAsPlayerAppearances:false'),'team game counts are never called player appearances');
-must(html.includes('href="./soccer-game-learning.css"'),'soccer event-sensitive prediction styles');
+must(read('dashboard/soccer-research.js').includes('validatedAsPlayerAppearances:false'),'team game counts are never called player appearances');
+must(html.includes('href="./dashboard/game-details.css"')&&read('dashboard/game-details.css').includes('.soccer-learning-card'),'soccer event-sensitive prediction styles');
 must(inline.includes("window.SoccerLiveLearning.render(g,soccerLeague)"),'confirmed soccer incidents mounted on Prediction tab');
 must(inline.includes('setInterval(refreshSoccerGameLearning,120000)'),'soccer score and incident update polling wired');
-must(read('soccer-game-learning.js').includes('injury reported explicitly'),'soccer tactical substitution is not falsely labeled injury');
+must(read('dashboard/soccer-game-learning.js').includes('injury reported explicitly'),'soccer tactical substitution is not falsely labeled injury');
 must(read('scripts/soccer-in-game.py').includes('injury-explicit-in-source'),'soccer incident collector marks injury only on source evidence');
-must(read('nfl-game-learning.js').includes('fourth-quarter scoring excludes overtime'),'overtime excluded from pure Q4 scoring metrics');
+must(read('dashboard/nfl-game-learning.js').includes('fourth-quarter scoring excludes overtime'),'overtime excluded from pure Q4 scoring metrics');
 must(read('scripts/nfl-in-game.py').includes('overtimeFinalsIncluded'),'historical OT games included in audit');
 must(inline.includes("window.NFLGameLearning.render(g)"),'game renders actual in-game research');
 must(inline.includes("window.NFLGameLearning.load("),'NFL learns new saved states during game page visit');
 must(inline.includes('setInterval(refreshNFLGameLearning,120000)'),'NFL game page periodically checks for updated halftime forecast');
 must(inline.includes('refreshNFLGameLearning();'),'NFL game page checks upon returning to foreground');
-must(html.includes('src="./research-ledger-bridge.js"'),'historical AI review source');
-must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./research-ledger-bridge.js"'),'dependency order');
+must(html.includes('src="./dashboard/research-ledger-bridge.js"'),'historical AI review source');
+must(html.indexOf('src="./ai-core/tactics.js"')<html.indexOf('src="./dashboard/research-ledger-bridge.js"'),'dependency order');
 must(inline.includes("state.tab==='Prediction'?(liveDetail(sp.id,g)?.observation?.final?'':finalPanel)+")&&inline.includes("predictionFold('research','AI research & simulation details',ai+diag+method+sim)")&&inline.includes('aiFirstPanel(sp,g,p,e)'),'score-first compact forecast with accessible AI research');
 must(inline.includes('function startCurrentGameAI()'),'legacy live worker integration');
 must(inline.includes('function startResearchBridge()'),'async research re-render');
@@ -75,7 +83,7 @@ must(inline.includes('function aiMatchupPanel('),'old AI explanation preserved')
 must(!read('ai-core/tactics.js').includes('GEMINI_API_KEY'),'no secret exposed to browser');
 must(!read('ai-core/tactics.js').includes('GROQ_API_KEY'),'no secret exposed to browser');
 new Script(inline,{filename:'index-inline.js'});
-for(const p of ['soccer-research.js','period-score.js','weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','research-ledger-bridge.js','ai-core/ufc.js','ai-core/tactical-intelligence.js','tactical-intelligence-ui.js']){
+for(const p of ['dashboard/soccer-research.js','dashboard/period-score.js','dashboard/weekly-picks.js','ai-core/evidence.js','ai-core/tactics.js','dashboard/research-ledger-bridge.js','ai-core/ufc.js','ai-core/tactical-intelligence.js','dashboard/tactical-intelligence-ui.js']){
  new Script(read(p),{filename:p});
 }
 // Execute the production form calculator against a deterministic sample.

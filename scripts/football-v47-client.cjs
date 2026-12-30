@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),ts=Date.parse,finite=Number.isFinite,version='football-hybrid-v4.7';
-const E=require('../nfl-winner-evidence.js');
+const E=require('../dashboard/nfl-winner-evidence.js');
 function valid(g,r,now=Date.now()){
  return !!E.providerQuality(g,{providerEvidence:r},now);
 }

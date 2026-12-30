@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const model=require('../nba-shared-model.js');
+const model=require('../dashboard/nba-shared-model.js');
 const {outcomesFor}=require('./live-nba-feedback.cjs');
 test('retained historical record model uses its original prior and home edge',()=>{
  const home={records:[{type:'total',summary:'12-8'}]};

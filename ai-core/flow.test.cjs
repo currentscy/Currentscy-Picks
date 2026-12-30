@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const bridge=require('../research-ledger-bridge.js');
+const bridge=require('../dashboard/research-ledger-bridge.js');
 const evidence=require('./evidence.js');
 const engine=require('./tactics.js');
 const game={id:'401234567',date:'2099-12-07T20:00:00Z',competitors:[

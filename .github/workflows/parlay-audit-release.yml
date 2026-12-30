@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs
+      - run: node --test scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/matchup-board.test.cjs scripts/matchup-parlays.test.cjs dashboard/nfl-player-picks.test.cjs dashboard/basketball-picks.test.cjs
       - run: node scripts/parlay-audit-v448.cjs
       - run: python3 scripts/publish-research-ledger.py
       - name: Request existing Pages rebuild

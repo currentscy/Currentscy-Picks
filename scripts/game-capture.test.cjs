@@ -39,7 +39,7 @@ test('fair bounded polling preserves old pending predictions and polls outcome-o
  const selected=C.selectGroups(groups,{},after,extra);assert.equal(selected.length,48);assert.ok(selected.some(([k])=>k.endsWith('20261201')));assert.ok(selected.some(([,p])=>!p.length));
  assert.equal(new Set(selected.map(x=>x[0])).size,48);
 });
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),globalUI=fs.readFileSync(path.join(__dirname,'../upset-ui.js'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),globalUI=fs.readFileSync(path.join(__dirname,'../dashboard/upset-ui.js'),'utf8');
 const start=html.indexOf('function completedGrade('),end=html.indexOf('function completedGamesPanel(',start);
 const ctx={Date,isCompletedGame:g=>g.completed===true};
 vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);

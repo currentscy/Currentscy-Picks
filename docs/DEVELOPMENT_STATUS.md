@@ -81,3 +81,14 @@ For each verified change record:
 - If blocked: exact error, completed work, next required permission or fix, and stop.
 
 Never delete old verification history when advancing the checkpoint. Keep only essential concise evidence here; do not mirror entire raw responses, logs or old version trees.
+
+## v6.9.1 repository consolidation checkpoint — 2026-12-29
+
+- Applies to P01.02, P01.06 and P13 dashboard organization (partial evidence only; no entire roadmap phase newly verified).
+- Resumed the existing production source at `3a473da098635281b3e28abf277bc3262acbd17d`; preserved the three centralized project references added subsequently on main.
+- Relocated the 78 previously protected root files into dashboard/docs, retaining the executable API and AI interfaces, test coverage, provider settings and deployment bindings. Four adjacent CSS assets now share one stylesheet, in their original declaration order.
+- Retained 83 historical source files in one lossless, non-executable source reference and 22 historical documents in one release-notes file. The 109 loose originals are candidates for owner removal only after the release and regression gates pass. See [root-cleanup.md](root-cleanup.md).
+- Existing source and production release gates: 125/125 initial module tests, 411/411 release Node tests, 52/52 executed NFL/market Node checks (one existing skip), 27/27 Python tests; the 109 candidate originals were absent from the local release test workspace.
+- No new sports provider or AI entitlement, external endpoint, secret, paid subscription, prediction policy, historical ledger or Worker configuration is activated or changed by this cleanup. The provider registry status remains exactly as recorded; no claim of Stage 2/3 completion.
+- Release label: v6.9.1. GitHub deployment and actual deployed asset checks remain pending until the existing release workflow succeeds.
+

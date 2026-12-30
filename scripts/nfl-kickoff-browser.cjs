@@ -5,12 +5,12 @@ const fs=require('node:fs'), path=require('node:path'), os=require('node:os');
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'football-ui-'));
 try {
   const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-  const panel=['nfl-kickoff.js','nfl-kickoff-money.js','nfl-kickoff-ui.js'].map(read).join('\n');
+  const panel=['dashboard/nfl-kickoff.js','dashboard/nfl-kickoff-money.js','dashboard/nfl-kickoff-ui.js'].map(read).join('\n');
   const sample=JSON.parse(read('research-ledger/nfl/kickoff-history.json'));
   const index=path.join(tmp,'index.html');
   fs.writeFileSync(index,`<!doctype html><meta charset="utf-8">
     <style>body{margin:0;font:16px system-ui}main{width:344px}*{box-sizing:border-box}
-    ${read('nfl-kickoff.css')}</style><main><div class="game-layout"><div class="score-card"></div></div></main>
+    ${read('dashboard/nfl-kickoff.css')}</style><main><div class="game-layout"><div class="score-card"></div></div></main>
     <script>${panel}</script>
     <script>
     const now=Math.floor(Date.now()/1000), start=now+900;

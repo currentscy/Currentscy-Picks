@@ -1,7 +1,7 @@
 'use strict';
 // Historical NBA units reconstructed from explicit ESPN starters, substitution text and score chronology.
 // No possession estimates or future lineup claims.
-const T=require('../ai-core/tactical-intelligence.js'),B=require('../basketball-picks.js'),C=require('./basketball-coaching.cjs');
+const T=require('../ai-core/tactical-intelligence.js'),B=require('../dashboard/basketball-picks.js'),C=require('./basketball-coaching.cjs');
 const VERSION='nba-lineups-v1',ts=Date.parse,finite=Number.isFinite;
 const score=x=>(typeof x==='number'&&Number.isInteger(x)||typeof x==='string'&&/^\d+$/.test(x))&&+x>=0&&+x<=250?+x:null;
 const norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');

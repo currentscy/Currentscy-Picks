@@ -17,7 +17,7 @@ const game={id:'game-13',competitors:teams,date:'2026-12-06T18:00:00Z',status:'S
 const model={awayScore:32,homeScore:21,winner:'Washington Commanders',
  rankScore:.77,winProbability:.77,probabilityUncalibrated:true,
  comparison:{awayScored:26.4,homeAllowed:23.5,homeScored:18.1,awayAllowed:19.5}};
-const sandbox={window:{CurrentscyGameCard:require('../game-card.js')},predictionCache:{nfl:{'game-13':model}},Date,
+const sandbox={window:{CurrentscyGameCard:require('../dashboard/game-card.js')},predictionCache:{nfl:{'game-13':model}},Date,
  esc:x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),
  teamColor:()=> '#405060'};
 vm.createContext(sandbox);
@@ -80,6 +80,6 @@ test('NFL and NBA player picks and parlays reuse verified ID portrait renderer',
 test('saved top winner result uses actual final scores, not current projection',()=>{
  const final={...game,completed:true,status:'Final',competitors:[{...teams[0],score:'10'},{...teams[1],score:'21'}]};
  const card=sandbox.card({...final,weeklyForecast:model,weeklyCapturedAt:'2026-12-05T18:00Z'},0);
- sandbox.window.CurrentscyV4814=require('../v4814-settlement.js');sandbox.state={sport:'nfl'};sandbox.pickAuditReport={scopes:{nfl:{recentTop:[{kind:'top',gameId:game.id,kickoff:game.date,capturedAt:'2026-12-05T18:00Z',winner:model.winner,winnerId:'10',status:'miss',actual:{10:10,11:21},actualWinnerId:'11'}]}}};
+ sandbox.window.CurrentscyV4814=require('../dashboard/v4814-settlement.js');sandbox.state={sport:'nfl'};sandbox.pickAuditReport={scopes:{nfl:{recentTop:[{kind:'top',gameId:game.id,kickoff:game.date,capturedAt:'2026-12-05T18:00Z',winner:model.winner,winnerId:'10',status:'miss',actual:{10:10,11:21},actualWinnerId:'11'}]}}};
  const verifiedCard=sandbox.card({...final,weeklyForecast:model,weeklyCapturedAt:'2026-12-05T18:00Z'},0);assert.match(verifiedCard,/MISS/);assert.match(verifiedCard,/Final:/);assert.doesNotMatch(card,/data-grade="miss"/);
 });

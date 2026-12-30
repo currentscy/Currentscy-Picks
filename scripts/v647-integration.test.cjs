@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),I=require('../ai-core/player-intelligence-v647.js'),S=require('../ai-core/sharp-money-v2.js'),D=require('../dynamic-parlay.js'),A=require('../market-access.js'),P=require('../matchup-parlays.js'),M=require('./matchup-board.cjs'),V=require('../matchup-board.js'),AV=require('./v647-performance.cjs'),UI=require('../v647-dashboard.js');
+const test=require('node:test'),assert=require('node:assert/strict'),I=require('../ai-core/player-intelligence-v647.js'),S=require('../ai-core/sharp-money-v2.js'),D=require('../dashboard/dynamic-parlay.js'),A=require('../dashboard/market-access.js'),P=require('../dashboard/matchup-parlays.js'),M=require('./matchup-board.cjs'),V=require('../dashboard/matchup-board.js'),AV=require('./v647-performance.cjs'),UI=require('../dashboard/v647-dashboard.js');
 const now=Date.parse('2026-12-01T12:00:00Z'),date=new Date(now+3600000).toISOString(),iso=t=>new Date(t).toISOString();
 function row(i,opts={}){
  const p={gameId:'g',date,playerId:'p'+i,teamId:'a',name:'Player '+i,metric:'pts',line:15,direction:'over',position:'G',hit:9,sample:10,recentHit:5,recentSample:5,confidence:.9,selectionQuality:{passed:true,sample:10,stressHits:9,stressRate:.9},...opts};

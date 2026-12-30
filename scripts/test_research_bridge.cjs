@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const bridge=require('../research-ledger-bridge.js');
+const bridge=require('../dashboard/research-ledger-bridge.js');
 const game={id:'401888888',date:'2026-12-06T19:00:00Z',
  competitors:[
   {homeAway:'away',team:{id:'1',displayName:'Visitor'}},

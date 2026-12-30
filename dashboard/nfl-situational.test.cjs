@@ -5,12 +5,12 @@ const path=require('node:path');
 const vm=require('node:vm');
 const M=require('./nfl-matchup-intelligence.js');
 const K=require('./nfl-market-compare.js');
-const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');
+const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 test('production inline site code remains valid and imports both defensive and Kalshi modules',()=>{
  assert.doesNotThrow(()=>new vm.Script(inline));
- assert.match(html,/src="\.\/nfl-matchup-intelligence\.js"/);
- assert.match(html,/src="\.\/nfl-market-compare\.js(?:\?v=\d+)?"/);
+ assert.match(html,/src="\.\/dashboard\/nfl-matchup-intelligence\.js"/);
+ assert.match(html,/src="\.\/dashboard\/nfl-market-compare\.js(?:\?v=\d+)?"/);
  assert.match(html,/function nflQuoteLabel/);
  assert.match(html,/nflTouchdownPanel/);
  assert.match(inline,/p\?\.nflScenario\?\.defenseAlternative/);

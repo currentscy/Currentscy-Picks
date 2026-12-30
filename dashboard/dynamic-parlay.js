@@ -263,7 +263,7 @@ function validSharp(board,legs){
  return k==='matchup'&&n>1?jointVerified(board.jointEvidence,n):board.jointEvidence===null;
 }
 function sharpV2(pool,opts={}){
- const V=root.CurrentscySharpMoneyV2||(typeof require==='function'?require('./ai-core/sharp-money-v2.js'):null);
+ const V=root.CurrentscySharpMoneyV2||(typeof require==='function'?require('../ai-core/sharp-money-v2.js'):null);
  if(!V)throw Error('Statistical card engine unavailable');
  const kind=opts.kind||'league';
  return V.select(pool,{...opts,fallback:rows=>sharp(rows,{kind,max:1,now:opts.now}).legs[0]||null});
@@ -271,7 +271,7 @@ function sharpV2(pool,opts={}){
 function summary(board){const {legs,...meta}=board;return meta}
 function valid(board,legs){
  if(board?.policy===SHARP_VERSION)return validSharp(board,legs);
- if(board?.policy==='sharp-money-v2'){const V=root.CurrentscySharpMoneyV2||(typeof require==='function'?require('./ai-core/sharp-money-v2.js'):null);return !!V&&V.valid(board,legs)&&(board.status!=='ordinary-research'||legs.every(p=>sharpEligible(p,board.kind)));}
+ if(board?.policy==='sharp-money-v2'){const V=root.CurrentscySharpMoneyV2||(typeof require==='function'?require('../ai-core/sharp-money-v2.js'):null);return !!V&&V.valid(board,legs)&&(board.status!=='ordinary-research'||legs.every(p=>sharpEligible(p,board.kind)));}
  if(!board||![VERSION,LEGACY_CONSERVATIVE_VERSION,CONSERVATIVE_VERSION].includes(board.policy)||!['league','matchup'].includes(board.kind)||!Array.isArray(legs)||board.legCount!==legs.length||!Array.isArray(board.keys)||board.keys.length!==legs.length||new Set(board.keys).size!==legs.length||board.keys.some((k,i)=>k!==key(legs[i]))||board.calibrated!==false||board.jointProbability!==null||board.combinedPrice!==null||board.expectedValue!==null||board.marketStatus!=='combo-price-and-fees-unverified')return false;
  const fixed=board.policy===CONSERVATIVE_VERSION?CONSERVATIVE:board.policy===LEGACY_CONSERVATIVE_VERSION?LEGACY_CONSERVATIVE:null;
  if(fixed&&(board.kind!=='matchup'||board.selectionRule!=='qualified-depth-first'||board.evidenceMode!=='sports-v5.1'||legs.length>10||legs.some(p=>p.quote!==null||rank(p)<.68)))return false;

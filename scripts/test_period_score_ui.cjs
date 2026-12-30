@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const vm=require('node:vm'),fs=require('node:fs');
-const api=require('../period-score.js');
+const api=require('../dashboard/period-score.js');
 const html=fs.readFileSync('index.html','utf8');
 const inline=html.slice(html.lastIndexOf('<script>')+8,html.lastIndexOf('</script>'));
 const from=inline.indexOf('function periodScorePanel('),to=inline.indexOf('\nconst ufcProfiles=',from);

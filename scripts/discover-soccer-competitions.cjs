@@ -1,5 +1,5 @@
 /* Read-only discovery and fixture cache; one shared GitHub collection, no Cloudflare writes. */
-const fs=require('node:fs'),path=require('node:path'),R=require('../soccer-competition-registry.js'),W=require('../weekly-picks.js');
+const fs=require('node:fs'),path=require('node:path'),R=require('../dashboard/soccer-competition-registry.js'),W=require('../dashboard/weekly-picks.js');
 const E='https://site.api.espn.com/apis/site/v2/sports/soccer';
 const output=path.join(__dirname,'../research-ledger/soccer-registry/latest.json');
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
@@ -81,14 +81,14 @@ async function collectSchedule(c,start,now,fetchJSON=json,prior=null){
 // Shared, rolling international workload snapshot. One collection for
 // all league publishers; no raw summaries or player biographies stored.
 function dutyAppearance(summary,g,league){
- const E=require('../soccer-evidence.js'),c=summary?.header?.competitions?.[0],st=c?.status?.type;
+ const E=require('../dashboard/soccer-evidence.js'),c=summary?.header?.competitions?.[0],st=c?.status?.type;
  if(!E.identity(summary,g)||st?.completed!==true||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([st.name,st.description,st.detail].join(' ')))return null;
  const sides=new Set(g.competitors.map(x=>String(x.team.id))),by=new Map(),bad=new Set();
  for(const roster of summary.rosters||[]){if(!sides.has(String(roster.team?.id)))continue;for(const p of roster.roster||[]){const id=String(p.athlete?.id||''),s=(p.stats||[]).find(x=>['minutesplayed','minutes'].includes(String(x.name||'').toLowerCase())),raw=s?.value??s?.displayValue,m=Number(raw);if(!id||raw==null||raw===''||!Number.isInteger(m)||m<=0||m>120)continue;const old=by.get(id);if(old&&old!==m)bad.add(id);else by.set(id,m)}}
  return {id:String(g.id),league,date:g.date,players:[...by].filter(([id])=>!bad.has(id))};
 }
 async function collectDuty(now,fetchJSON=json){
- const M=require('../matchup-recent-evidence.js'),dest=path.join(__dirname,'../research-ledger/soccer-registry/international-duty.json');let prior;try{prior=JSON.parse(fs.readFileSync(dest,'utf8'))}catch{}
+ const M=require('../dashboard/matchup-recent-evidence.js'),dest=path.join(__dirname,'../research-ledger/soccer-registry/international-duty.json');let prior;try{prior=JSON.parse(fs.readFileSync(dest,'utf8'))}catch{}
  const at=Date.parse(prior?.observedAt);if(prior?.schemaVersion===1&&Number.isFinite(at)&&at<=now&&now-at<12*3600000)return prior;
  const days=Array.from({length:9},(_,i)=>new Date(now-i*86400000).toISOString().slice(0,10).replace(/-/g,'')),jobs=M.nationalRoutes.flatMap(league=>days.map(date=>({league,date}))),found=new Map(),bad=new Set();let failed=0;
  for(let i=0;i<jobs.length;i+=12)await Promise.all(jobs.slice(i,i+12).map(async ({league,date})=>{try{const v=await fetchJSON(E+'/'+league+'/scoreboard?dates='+date+'&limit=500');if(!Array.isArray(v.events)||v.events.length>=500||!v.leagues?.some(l=>l.slug===league))throw Error('unverified');for(const e of v.events){const t=Date.parse(e.date),s=e.status?.type,cs=e.competitions?.[0]?.competitors;if(!e.id||!Number.isFinite(t)||t>=now||t<now-8*86400000||s?.completed!==true||/cancel|abandon|postpon|suspend|forfeit|walkover/i.test([s.name,s.description].join(' '))||!Array.isArray(cs)||cs.length!==2||!['away','home'].every(k=>cs.filter(x=>x.homeAway===k&&x.team?.id).length===1)||String(cs[0].team.id)===String(cs[1].team.id))continue;const g={id:String(e.id),date:e.date,competitors:cs,league};const old=found.get(g.id);if(old&&(old.league!==league||old.date!==g.date||JSON.stringify(old.competitors.map(x=>[x.homeAway,x.team.id]).sort())!==JSON.stringify(cs.map(x=>[x.homeAway,x.team.id]).sort())))bad.add(g.id);else if(!old)found.set(g.id,g)}}catch{failed++}}));

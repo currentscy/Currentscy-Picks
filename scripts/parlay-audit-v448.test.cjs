@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),A=require('./parlay-audit-v448.cjs'),U=require('../calibration-ui.js'),P=require('../matchup-parlays.js'),K=require('./kalshi-contract-audit.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('./parlay-audit-v448.cjs'),U=require('../dashboard/calibration-ui.js'),P=require('../dashboard/matchup-parlays.js'),K=require('./kalshi-contract-audit.cjs');
 const kick='2026-12-06T00:30Z',cap='2026-12-05T23:00Z',end='2026-12-06T04:00Z',now=Date.parse(end)+1000;
 const legs=Array.from({length:10},(_,i)=>({key:'g:p'+i+':pts:10:over',playerId:'p'+i,teamId:'a',metric:'pts',line:10,direction:'over',selectionQuality:{passed:true,stressRate:.9},quote:{source:'Kalshi public market endpoint',ticker:'t'+i,side:'YES',ask:.8,bid:.6,midpoint:.7,checkedAt:cap}}));
 const b={id:'b',sport:'nba',gameId:'g',awayId:'a',homeId:'h',kickoff:kick,capturedAt:cap,legs,personnelVerified:true,quotesAvailable:true,dependencies:[{a:legs[0].key,b:legs[1].key,n:9,phi:.5}]};

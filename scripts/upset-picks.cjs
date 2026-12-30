@@ -1,5 +1,5 @@
 /* Shared pregame publication and immutable audit records. */
-const fs=require('node:fs'),path=require('node:path'),U=require('../upset-picks.js'),A=require('./pick-audit.cjs');
+const fs=require('node:fs'),path=require('node:path'),U=require('../dashboard/upset-picks.js'),A=require('./pick-audit.cjs');
 const root=path.join(__dirname,'../research-ledger/upsets');
 const file=(scope,key)=>path.join(root,A.scopePath(scope),key+'.json');
 function read(){return null}

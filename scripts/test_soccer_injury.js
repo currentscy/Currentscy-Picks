@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const m=require('../v4-7-soccer-injury.js');
+const m=require('../dashboard/v4-7-soccer-injury.js');
 const base={header:{id:'42',competitions:[{status:{type:{completed:true}}}]},keyEvents:[
  {text:'Substitution: A replaces B',clock:{displayValue:"46'"},athletes:[{athlete:{id:'3',displayName:'A'}}]},
  {text:'Injury: C',clock:{displayValue:"65'"}},

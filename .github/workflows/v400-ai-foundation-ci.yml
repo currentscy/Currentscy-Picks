@@ -4,26 +4,23 @@ on:
     branches: [main]
     paths:
       - 'ai-core/**'
-      - 'period-score.js'
-      - 'period-score.css'
-      - 'period-score.test.cjs'
-      - 'weekly-picks.js'
-      - 'weekly-picks.test.cjs'
-      - 'ai-matchup.test.mjs'
-      - 'nfl-game-learning.js'
-      - 'nfl-game-learning.css'
-      - 'nfl-game-learning.test.cjs'
-      - 'soccer-research.js'
-      - 'soccer-research.css'
-      - 'soccer-research.test.cjs'
-      - 'soccer-game-learning.js'
-      - 'soccer-game-learning.css'
-      - 'soccer-game-learning.test.cjs'
+      - 'dashboard/period-score.js'
+      - 'dashboard/game-details.css'
+      - 'dashboard/period-score.test.cjs'
+      - 'dashboard/weekly-picks.js'
+      - 'dashboard/weekly-picks.test.cjs'
+      - 'dashboard/ai-matchup.test.mjs'
+      - 'dashboard/nfl-game-learning.js'
+      - 'dashboard/nfl-game-learning.test.cjs'
+      - 'dashboard/soccer-research.js'
+      - 'dashboard/soccer-research.test.cjs'
+      - 'dashboard/soccer-game-learning.js'
+      - 'dashboard/soccer-game-learning.test.cjs'
       - 'scripts/soccer-in-game.py'
       - 'scripts/test_soccer_in_game.py'
       - 'scripts/nfl-in-game.py'
       - 'scripts/test_nfl_in_game.py'
-      - 'research-ledger-bridge.js'
+      - 'dashboard/research-ledger-bridge.js'
       - 'scripts/research-ai-review.mjs'
       - 'scripts/test_research_ai_review.mjs'
       - 'scripts/test_research_bridge.cjs'
@@ -33,7 +30,7 @@ on:
       - 'index.html'
       - 'scripts/test_game_tabs.cjs'
       - 'scripts/test_period_score_ui.cjs'
-      - 'ai-matchup-ui.js'
+      - 'dashboard/ai-matchup-ui.js'
       - '.github/workflows/v400-ai-foundation-ci.yml'
   workflow_dispatch:
 permissions:
@@ -59,15 +56,15 @@ jobs:
           node --check ai-core/tactics.js
       - name: Evidence provenance and AI decision regression tests
         run: |
-          node --test soccer-research.test.cjs soccer-game-learning.test.cjs
-          node --test nfl-game-learning.test.cjs
-          node --test period-score.test.cjs scripts/test_period_score_ui.cjs
-          node --test weekly-picks.test.cjs scripts/test_game_tabs.cjs scripts/test_compact_prediction.cjs
+          node --test dashboard/soccer-research.test.cjs dashboard/soccer-game-learning.test.cjs
+          node --test dashboard/nfl-game-learning.test.cjs
+          node --test dashboard/period-score.test.cjs scripts/test_period_score_ui.cjs
+          node --test dashboard/weekly-picks.test.cjs scripts/test_game_tabs.cjs scripts/test_compact_prediction.cjs
           node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
           node --test scripts/test_research_bridge.cjs
           node --test scripts/test_research_ai_review.mjs
-          node --test ai-matchup.test.mjs
+          node --test dashboard/ai-matchup.test.mjs
       - name: Verify immutable NFL game states and late-game learning
         run: |
           python -m unittest discover -s scripts -p 'test_soccer_in_game.py' -v

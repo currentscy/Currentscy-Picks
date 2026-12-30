@@ -1,7 +1,7 @@
 /* Supplement older Worker catalogs with the official passing-completions
  * series. The result only seeds the existing individual contract validator. */
 'use strict';
-const M=require('../nfl-market-compare.js'),series=M.SERIES.passCmp;
+const M=require('../dashboard/nfl-market-compare.js'),series=M.SERIES.passCmp;
 async function completions(){return null}
 async function supplement(snapshot,day,read=completions){
  if(!snapshot?.ok||M.snapshotState(snapshot,day)!=='ready'||

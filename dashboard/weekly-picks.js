@@ -104,7 +104,7 @@ function cohort(games,now=Date.now()){
  return current;
 }
 function qualifiedNFLWinner(g,p){
-  const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./ai-core/production-forecast.js'):null);
+  const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('../ai-core/production-forecast.js'):null);
   if(!P.eligible('nfl',p)||p.productionFixture&&p.productionFixture!==P.fixtureKey('nfl',g))return false;
   const n=p?.nflIntelligence,h=p?.scoreIntegrity?.hybrid;
   if(n?.eligible===false||n?.personnelRisk||n?.scoreConflict||n?.tacticalContradiction||p?.scoreIntegrity?.conflict)return false;

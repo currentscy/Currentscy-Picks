@@ -4,15 +4,15 @@ on:
   push:
     branches: [main]
     paths:
-      - 'v2-5-coaching-data.js'
-      - 'v4-0-coaching-math.js'
-      - 'v4-7-soccer-injury.js'
-      - 'v4-8-multisport-injury.js'
+      - 'dashboard/v2-5-coaching-data.js'
+      - 'dashboard/v4-0-coaching-math.js'
+      - 'dashboard/v4-7-soccer-injury.js'
+      - 'dashboard/v4-8-multisport-injury.js'
       - 'scripts/test_multisport_injury.js'
-      - 'script-01.js'
+      - 'dashboard/script-01.js'
       - 'index.html'
-      - 'nfl-player-picks.js'
-      - 'nfl-player-picks.test.cjs'
+      - 'dashboard/nfl-player-picks.js'
+      - 'dashboard/nfl-player-picks.test.cjs'
       - 'scripts/test_nfl_loading.cjs'
       - 'scripts/test_soccer_injury.js'
       - 'scripts/test_coaching_math.js'
@@ -30,13 +30,13 @@ jobs:
           node-version: '22'
       - name: Check JavaScript syntax
         run: |
-          node --check v2-5-coaching-data.js
-          node --check v4-0-coaching-math.js
-          node --check v4-7-soccer-injury.js
-          node --check v4-8-multisport-injury.js
-          node --check script-01.js
+          node --check dashboard/v2-5-coaching-data.js
+          node --check dashboard/v4-0-coaching-math.js
+          node --check dashboard/v4-7-soccer-injury.js
+          node --check dashboard/v4-8-multisport-injury.js
+          node --check dashboard/script-01.js
       - name: Test NFL loading and pick qualification
-        run: node --test scripts/test_nfl_loading.cjs nfl-player-picks.test.cjs
+        run: node --test scripts/test_nfl_loading.cjs dashboard/nfl-player-picks.test.cjs
       - name: Test ESPN attribution with synthetic fixtures
         run: node scripts/test_espn_attribution.js
       - name: Test coaching math with synthetic fixtures

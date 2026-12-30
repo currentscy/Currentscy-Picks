@@ -1,7 +1,7 @@
 /* Canonical archived matchup decisions: compact records, not raw player histories. */
 (function(root){'use strict';
 const finite=Number.isFinite,ts=Date.parse,norm=x=>String(x||'').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g,'');
-const P=()=>root.CurrentscyProductionForecast||(typeof require==='function'?require('./ai-core/production-forecast.js'):null);
+const P=()=>root.CurrentscyProductionForecast||(typeof require==='function'?require('../ai-core/production-forecast.js'):null);
 function identity(g){return P().identity(g)}
 // Separate descriptive milestones; never part of the conservative card or
 // its probability cohort. Old immutable boards without this field remain valid.

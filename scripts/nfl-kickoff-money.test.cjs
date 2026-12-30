@@ -1,6 +1,6 @@
 const test=require('node:test'), assert=require('node:assert/strict');
-const M=require('../nfl-kickoff-money.js'), K=require('../nfl-kickoff.js');
-const {sportsOnly}=require('../market-access.js');
+const M=require('../dashboard/nfl-kickoff-money.js'), K=require('../dashboard/nfl-kickoff.js');
+const {sportsOnly}=require('../dashboard/market-access.js');
 const fs=require('node:fs'), path=require('node:path');
 const at=1796692500;
 const g1=['10',2026,at,'DAL','SEA',22,26,3,0,1,0,0,7,7];
@@ -78,11 +78,11 @@ test('personal entries are opt-in, separated by bet type, timestamped and frozen
 
 test('neither model nor archive reads local notes or provider data, and no key reaches the page',()=>{
   const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
-  for(const f of ['scripts/daily-winners.cjs','nfl-winner-evidence.js','matchup-parlays.js','scripts/nfl-kickoff-picks.cjs'])
+  for(const f of ['scripts/daily-winners.cjs','dashboard/nfl-winner-evidence.js','dashboard/matchup-parlays.js','scripts/nfl-kickoff-picks.cjs'])
     assert.doesNotMatch(read(f),/CurrentscyNFLMoney|money-now|money-trends|nfl-kickoff-money|nfl_propline/);
-  for(const f of ['index.html','nfl-kickoff-ui.js','nfl-kickoff-money.js'])
+  for(const f of ['index.html','dashboard/nfl-kickoff-ui.js','dashboard/nfl-kickoff-money.js'])
     assert.doesNotMatch(read(f),/PROPLINE_API_KEY|api\.prop-line\.com|handle_pct|dk_event_id/);
-  assert.doesNotMatch(read('nfl-kickoff-money.js'),/fetch\(|sendBeacon|XMLHttpRequest/);
+  assert.doesNotMatch(read('dashboard/nfl-kickoff-money.js'),/fetch\(|sendBeacon|XMLHttpRequest/);
   const live=JSON.parse(read('research-ledger/nfl/money-now.json'));
   assert.deepEqual(live,{version:1,status:'inactive',games:{}});
 });

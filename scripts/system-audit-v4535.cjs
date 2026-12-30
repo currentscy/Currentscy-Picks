@@ -14,17 +14,17 @@ const runtimeReview=Object.fromEntries(Object.entries(ownership('scripts')).map(
 const legacyReview={
  recovered:[{path:'v102-ncaa-simulation.js',decision:'calculation_recovered_wrapper_retired',sourceBlob:'ef65a2dafebb5f1a68f1f37a8e200fd95957ecc5'}],
  reviewed:[
- {path:'v2-2-ncaa-advanced-simulation.js',decision:'retain_unpromoted',reason:'CFBD success-rate score shifts require matching timestamped pregame offense and defense profiles; historical finals alone cannot validate them'},
- {path:'v85-nba-defense.js',decision:'retain_unpromoted',reason:'Read-only browser adapter expects licensed /nba-defensive endpoint, not a prediction formula'},
- {path:'v86-defenders.js',decision:'retain_unpromoted',reason:'Requires licensed contest attempts/makes and verified assignments; no confirmed live endpoint or paired model evidence'},
- {path:'v87-synergy.js',decision:'retain_unpromoted',reason:'Requires licensed play-type and possession data; no confirmed historical source'},
- {path:'v87-player-research.js',decision:'retain_reference',reason:'Read-only text formatting over displayed statistics; not an independently validated prediction engine'},
- {path:'v89-matchup.js',decision:'retain_reference',reason:'Read-only UI presentation, explicitly unverified defender matchups'},
+ {path:'dashboard/v2-2-ncaa-advanced-simulation.js',decision:'retain_unpromoted',reason:'CFBD success-rate score shifts require matching timestamped pregame offense and defense profiles; historical finals alone cannot validate them'},
+ {path:'dashboard/v85-nba-defense.js',decision:'retain_unpromoted',reason:'Read-only browser adapter expects licensed /nba-defensive endpoint, not a prediction formula'},
+ {path:'dashboard/v86-defenders.js',decision:'retain_unpromoted',reason:'Requires licensed contest attempts/makes and verified assignments; no confirmed live endpoint or paired model evidence'},
+ {path:'dashboard/v87-synergy.js',decision:'retain_unpromoted',reason:'Requires licensed play-type and possession data; no confirmed historical source'},
+ {path:'dashboard/v87-player-research.js',decision:'retain_reference',reason:'Read-only text formatting over displayed statistics; not an independently validated prediction engine'},
+ {path:'dashboard/v89-matchup.js',decision:'retain_reference',reason:'Read-only UI presentation, explicitly unverified defender matchups'},
  {path:'v2/core/pipeline.js',decision:'retain_reference',reason:'Generic injected collection and evidence validation; does not generate forecasts'},
  {path:'v2/core/adapters.js',decision:'retain_reference',reason:'Generic HTTP collector configuration, not a model'},
- {path:'v2-8-coaching-backtest.js',decision:'retain_unpromoted',reason:'Historical evaluation utility, no new predictions; verified frozen player outputs needed'},
- {path:'v3-8-model-deployment-gate.js',decision:'retain_reference',reason:'Historical release gate, superseded in production by current policy integrity and prospective qualification; no direct forecast calculation'},
- {path:'script-02.js',decision:'retain_unpromoted',reason:'Old browser-global NBA and player logic; depends on older UI and exact replay inputs not established'}],
+ {path:'dashboard/v2-8-coaching-backtest.js',decision:'retain_unpromoted',reason:'Historical evaluation utility, no new predictions; verified frozen player outputs needed'},
+ {path:'dashboard/v3-8-model-deployment-gate.js',decision:'retain_reference',reason:'Historical release gate, superseded in production by current policy integrity and prospective qualification; no direct forecast calculation'},
+ {path:'dashboard/script-02.js',decision:'retain_unpromoted',reason:'Old browser-global NBA and player logic; depends on older UI and exact replay inputs not established'}],
  retired:['v2-1-hide-nfl-refresh.js','v5-4-team-font-colors.js','.github/workflows/worker-monitor-tests.yml'],
  reviewScope:'Selected legacy code inspected; all remaining static orphan candidates require dependency and feature-level review before removal. External deployments and all historical branch engine variants have not been proven equivalent.',
  promotion:'No production replacement justified by recovered research alone'
@@ -32,7 +32,7 @@ const legacyReview={
 const foundation={runtimeReview,legacyReview,entrypoints:{website:'index.html',worker:'worker/index.js',workerConfig:'wrangler.toml',archivePublisher:'scripts/publish-research-ledger.py',providerVerification:'.github/workflows/provider-verification.yml',pregameReview:'scripts/research-ai-review.mjs',postgameReview:'scripts/diagnose-postgames.cjs'},workflowInventory,scheduledWorkflows:workflowInventory.filter(w=>w.crons.length).length,sharedRuntimeCommands:ownership('scripts'),sharedRegressionCommands:ownership('tests'),note:'Only literal Node/Python file invocations are indexed. Shared invocations may be intentionally separate tests, collection jobs, or release checks. Inspect timing, arguments, data dependencies and unique behavior before removing.'};
 const reports=['tactical-intelligence/basketball-cross-engine.json','tactical-intelligence/basketball-accuracy.json','workload-standard/report.json','provider-verification/report.json','ai/game-reviews.json','data-reliability/report.json','stabilization/system-verification.json','stabilization/prospective/report.json','stabilization/selection-report.json','stabilization/player-selection-report.json','tactical-intelligence/report.json','live-intelligence/score-validation.json','live-intelligence/score-validation-v453.json','live-intelligence/parameter-replay-v4535.json','calibration/report.json','postgame-diagnosis/report.json','postgame-diagnosis/combined-model-competition.json','postgame-diagnosis/combined-policy-readiness.json','postgame-diagnosis/combined-evidence-gate.json','matchup-decisions/parlay-audit.json','matchup-decisions/research-checkpoint-audit.json','unified-competition/report.json'];
 const evidence=Object.fromEntries(reports.map(p=>{const j=read(p);return [p,{present:!!j,generatedAt:j?.generatedAt||null,version:j?.version||null}]}));
-const now=Date.now(),C=require('./score-validation-capture.cjs'),M=require('../live-intelligence-v450.js'),N=require('../score-research-v453.js');
+const now=Date.now(),C=require('./score-validation-capture.cjs'),M=require('../dashboard/live-intelligence-v450.js'),N=require('../dashboard/score-research-v453.js');
 const scan=folder=>fs.existsSync(folder)?fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?[A.read(path.join(folder,x.name),[])].flat().filter(Boolean):[]):[];
 const nflPredictions=scan(path.join(root,'pick-audit/predictions/nfl')),nflResults=scan(path.join(root,'pick-audit/results/nfl')),nflCaptures=scan(path.join(root,'live-intelligence/score-captures'));
 const scoreEvidence=Object.fromEntries([M.VERSION,N.VERSION].map(version=>[version,C.report(nflPredictions,nflResults,nflCaptures,version,now)]));

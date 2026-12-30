@@ -30,19 +30,19 @@ async function readESPNSchedule(url){
 async function run(){
  const expectedHTML=readFileSync('index.html','utf8'),readBuild=html=>html.match(/<div class="build-number">BUILD ([Vv][56]\.\d+(?:\.\d+)*|V4\.(?:1\.(?:[2-9]|\d{2,})|[2-9]\d*(?:\.\d+)*))<\/div>/)?.[1]||null,expectedVersion=readBuild(expectedHTML);
  if(!expectedVersion)throw Error('Missing or invalid checked-out build label');
- const recentAsset=expectedHTML.match(/src="\.\/(matchup-recent-evidence\.js\?v=[^"\s]+)"/)?.[1];if(!recentAsset)throw Error('Expected recent-matchup asset missing from checked-out HTML');
- const parlayAsset=expectedHTML.match(/src="\.\/(matchup-parlays\.js\?v=[^"\s]+)"/)?.[1],expectedParlay=readFileSync('matchup-parlays.js','utf8');
+ const recentAsset=expectedHTML.match(/src="\.\/(dashboard\/matchup-recent-evidence\.js\?v=[^"\s]+)"/)?.[1];if(!recentAsset)throw Error('Expected recent-matchup asset missing from checked-out HTML');
+ const parlayAsset=expectedHTML.match(/src="\.\/(dashboard\/matchup-parlays\.js\?v=[^"\s]+)"/)?.[1],expectedParlay=readFileSync('dashboard/matchup-parlays.js','utf8');
  if(!parlayAsset)throw Error('Expected versioned parlay asset missing from checked-out HTML');
- const weeklyAsset=expectedHTML.match(/src="\.\/(weekly-picks\.js(?:\?[^"\s]+)?)"/)?.[1];if(!weeklyAsset)throw Error('Expected weekly selector missing');
+ const weeklyAsset=expectedHTML.match(/src="\.\/(dashboard\/weekly-picks\.js(?:\?[^"\s]+)?)"/)?.[1];if(!weeklyAsset)throw Error('Expected weekly selector missing');
  const revisionBlocks=[['async function trendFetchHistory(','function trendLoadTeams('],['async function buildForecasts(id','/* V3.6.27:'],['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
  let page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS;
- const expectedAccuracy=readFileSync('calibration-ui.js','utf8'),expectedWorkload=readFileSync('workload-standard-ui.js','utf8'),expectedPlayerResearch=readFileSync('historical-player-research.js','utf8');
+ const expectedAccuracy=readFileSync('dashboard/calibration-ui.js','utf8'),expectedWorkload=readFileSync('dashboard/workload-standard-ui.js','utf8'),expectedPlayerResearch=readFileSync('dashboard/historical-player-research.js','utf8');
  for(let attempt=1;attempt<=9;attempt++){
   [page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS]=await Promise.all([
-   get(website+'index.html?verify='+Date.now()),get(website+'research-ledger-bridge.js'),
-   get(website+'research-ledger/ai/game-reviews.json'),get(website+'calibration-ui.js?v=451&verify='+Date.now()),get(website+'workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now()),get(website+'historical-player-research.js?verify='+Date.now()),get(website+parlayAsset+'&verify='+Date.now())
+   get(website+'index.html?verify='+Date.now()),get(website+'dashboard/research-ledger-bridge.js'),
+   get(website+'research-ledger/ai/game-reviews.json'),get(website+'dashboard/calibration-ui.js?v=451&verify='+Date.now()),get(website+'dashboard/workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now()),get(website+'dashboard/historical-player-research.js?verify='+Date.now()),get(website+parlayAsset+'&verify='+Date.now())
   ]);
   if(page.status===200&&readBuild(page.text)===expectedVersion&&page.text.includes('src="./'+parlayAsset+'"')&&parlayJS.status===200&&parlayJS.text===expectedParlay&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
@@ -61,33 +61,33 @@ async function run(){
   filesPublished:page?.status===200&&client?.status===200&&reviews?.status===200,
   limitations:'Site and archive checks do not prove independent evidence verification or live Cloudflare API-key bindings'
  };
- const [tactics,evidence,weekly,period,periodCSS,learning,soccerLearning,soccerCSS,soccerStatus,soccerCurrent,soccerForecasts,soccerResearch,soccerResearchCSS]=await Promise.all([
-  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+weeklyAsset+(weeklyAsset.includes('?')?'&':'?')+'verify='+Date.now()),get(website+'period-score.js'),get(website+'period-score.css'),get(website+'nfl-game-learning.js'),get(website+'soccer-game-learning.js'),get(website+'soccer-game-learning.css'),get(website+'research-ledger/live/soccer-live-status.json'),get(website+'research-ledger/live/soccer-latest.json'),get(website+'research-ledger/live/soccer-forecasts.json'),get(website+'soccer-research.js?v=4432'),get(website+'soccer-research.css')
+ const [tactics,evidence,weekly,period,detailCSS,learning,soccerLearning,soccerStatus,soccerCurrent,soccerForecasts,soccerResearch]=await Promise.all([
+  get(website+'ai-core/tactics.js'),get(website+'ai-core/evidence.js'),get(website+weeklyAsset+(weeklyAsset.includes('?')?'&':'?')+'verify='+Date.now()),get(website+'dashboard/period-score.js'),get(website+'dashboard/game-details.css'),get(website+'dashboard/nfl-game-learning.js'),get(website+'dashboard/soccer-game-learning.js'),get(website+'research-ledger/live/soccer-live-status.json'),get(website+'research-ledger/live/soccer-latest.json'),get(website+'research-ledger/live/soccer-forecasts.json'),get(website+'dashboard/soccer-research.js?v=4432')
  ]);
- result.sportPeriodTimelinePublished=period.status===200&&periodCSS.status===200&&
+ result.sportPeriodTimelinePublished=period.status===200&&detailCSS.status===200&&
   period.text.includes('CurrentscyPeriodScore')&&period.text.includes('End Q1')&&
   period.text.includes('length:9')&&period.text.includes(' inning')&&period.text.includes('Round 1')&&
   period.text.includes('predictHistorical')&&period.text.includes('historical-per-period-matchup')&&
-  page.text.includes('src="./period-score.js"')&&page.text.includes('periodScorePanel(sp,g,p)')&&
+  page.text.includes('src="./dashboard/period-score.js"')&&page.text.includes('periodScorePanel(sp,g,p)')&&
   page.text.includes('CurrentscyPeriodScore?.predictHistorical(id,a,h,{kickoff:g.date})')&&
   page.text.includes('This period only: ')&&
   !page.text.includes('Quarter scoring · historical share allocation');
  result.nflLearningModulePublished=learning.status===200&&learning.text.includes('NFLGameLearning')&&
   learning.text.includes('New prediction after actual halftime')&&
   learning.text.includes('fourth-quarter scoring excludes overtime')&&
-  page.text.includes('src="./nfl-game-learning.js"')&&page.text.includes('window.NFLGameLearning.render(g)');
+  page.text.includes('src="./dashboard/nfl-game-learning.js"')&&page.text.includes('window.NFLGameLearning.render(g)');
  let soccerLiveData=null,soccerGames=null,soccerSaved=null;
  try{soccerLiveData=JSON.parse(soccerStatus.text);soccerGames=JSON.parse(soccerCurrent.text);soccerSaved=JSON.parse(soccerForecasts.text)}catch{}
- result.soccerEventLearnerPublished=soccerLearning.status===200&&soccerCSS.status===200&&
+ result.soccerEventLearnerPublished=soccerLearning.status===200&&detailCSS.status===200&&
   soccerLearning.text.includes('SoccerLiveLearning')&&
   soccerLearning.text.includes('injury reported explicitly')&&
-  /src="\.\/soccer-game-learning\.js(?:\?v=\d+)?"/.test(page.text)&&
+  /src="\.\/dashboard\/soccer-game-learning\.js(?:\?v=\d+)?"/.test(page.text)&&
   page.text.includes('window.SoccerLiveLearning.render(g,soccerLeague)')&&
   page.text.includes('refreshSoccerGameLearning');
- result.soccerPlayerAndTendencyResearchPublished=soccerResearch.status===200&&soccerResearchCSS.status===200&&
+ result.soccerPlayerAndTendencyResearchPublished=soccerResearch.status===200&&detailCSS.status===200&&
   soccerResearch.text.includes('CurrentscySoccerResearch')&&
   soccerResearch.text.includes('teamMatchesWithOutcome')&&
-  /src="\.\/soccer-research\.js(?:\?v=\d+)?"/.test(page.text)&&
+  /src="\.\/dashboard\/soccer-research\.js(?:\?v=\d+)?"/.test(page.text)&&
   page.text.includes('window.SoccerLiveLearning.players(g,soccerLeague)')&&
   page.text.includes('window.SoccerLiveLearning.trends(g,soccerLeague)');
  result.soccerRecorderPublished=soccerStatus.status===200&&soccerCurrent.status===200&&soccerForecasts.status===200&&
@@ -98,7 +98,7 @@ async function run(){
   page.text.includes("gameEvidencePanel(sp,g)+'</section>'+playerPicksSection(sp,g)")&&
   !page.text.includes("heading('Significant injury impact')");
  result.nflWeeklySelectorStatus=weekly.status;
- result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&weekly.text.includes('footballWeekKey')&&weekly.text.includes('mergeNFLWeekResults')&&weekly.text.includes('weeklyBoard')&&page.text.includes('src="./'+weeklyAsset+'"')&&weekly.text===readFileSync('weekly-picks.js','utf8')&&page.text.includes('refreshNFLWeekAfterFinal');
+ result.nflWeeklySelectorPublished=weekly.status===200&&weekly.text.includes('CurrentscyWeeklyPicks')&&weekly.text.includes('footballWeekKey')&&weekly.text.includes('mergeNFLWeekResults')&&weekly.text.includes('weeklyBoard')&&page.text.includes('src="./'+weeklyAsset+'"')&&weekly.text===readFileSync('dashboard/weekly-picks.js','utf8')&&page.text.includes('refreshNFLWeekAfterFinal');
  result.aiTacticalEngineStatus=tactics.status;
  result.evidenceGateStatus=evidence.status;
  result.aiFoundationPublished=tactics.status===200&&evidence.status===200&&
@@ -111,7 +111,7 @@ async function run(){
   result.cloudflareRevision=p.revision||null;
  }catch{result.cloudflareAIHealthStatus=health.status;result.cloudflareConfigured=false}
  // Execute the deployed historical loader against real ESPN records for every team sport.
- const localHTML=readFileSync('index.html','utf8'),localSoccer=readFileSync('soccer-research.js','utf8');
+ const localHTML=readFileSync('index.html','utf8'),localSoccer=readFileSync('dashboard/soccer-research.js','utf8');
  const loaderStart=localHTML.indexOf('async function trendFetchHistory('),loaderEnd=localHTML.indexOf('function trendLoadTeams(',loaderStart);
  const formStart=localHTML.indexOf('function trendForm('),formEnd=localHTML.indexOf('function trendTennisLoad(',formStart);
  const pubLoaderStart=page.text.indexOf('async function trendFetchHistory('),pubLoaderEnd=page.text.indexOf('function trendLoadTeams(',pubLoaderStart);
@@ -142,12 +142,12 @@ async function run(){
  // Verify the actual public UI and review, independent of the runner's build.
  // Report only counts. Do not copy market values into Actions or sports data.
  try{
-  const {default:I}=await import('../market-intelligence.js');
-  const {default:access}=await import('../market-access.js');
-  const names=['market-access.js','market-intelligence.js','money-flow.js','money-flow.css'];
+  const {default:I}=await import('../dashboard/market-intelligence.js');
+  const {default:access}=await import('../dashboard/market-access.js');
+  const names=['dashboard/market-access.js','dashboard/market-intelligence.js','dashboard/money-flow.js','dashboard/money-flow.css'];
   const [d,...assets]=await Promise.all([readJSON('market-cards/index.json'),...names.map(n=>get(website+n+'?verify='+Date.now()))]);
   if(!names.every((n,i)=>assets[i].status===200&&assets[i].text===readFileSync(n,'utf8')&&page.text.includes('./'+n+'?v='))||
-     !page.text.includes('CurrentscyMoneyFlowUI?.mount(view,sport,game,')||page.text.indexOf('./market-intelligence.js?')>page.text.indexOf('./money-flow.js?'))
+     !page.text.includes('CurrentscyMoneyFlowUI?.mount(view,sport,game,')||page.text.indexOf('./dashboard/market-intelligence.js?')>page.text.indexOf('./dashboard/money-flow.js?'))
     throw Error('Market display assets differ from the release');
   const clock=Date.now()/1000;
   if(d.version!==1||d.phase!==2||d.displayPolicy!==I.POLICY||!Number.isSafeInteger(d.generatedAt)||d.generatedAt>clock+5||
@@ -206,16 +206,16 @@ async function run(){
  }catch(e){result.marketFoundationVerified=false;result.marketFoundation={error:String(e)}}
  try{
   const history=await readJSON('research-ledger/nfl/kickoff-history.json');
-  const {default:K}=await import('../nfl-kickoff.js');
+  const {default:K}=await import('../dashboard/nfl-kickoff.js');
   const games=K.decode(history);
-  const {default:M}=await import('../nfl-kickoff-money.js');
+  const {default:M}=await import('../dashboard/nfl-kickoff-money.js');
   const [trends,live]=await Promise.all(['money-trends','money-now'].map(file=>readJSON('research-ledger/nfl/'+file+'.json')));
   const mapped=M.inputs(trends,games);
   result.nflMoney={status:live.status,history:mapped.size,current:Object.keys(live.games).length};
   result.nflMoneyVerified=trends.version===1 && mapped.size===Object.keys(trends.results).length &&
     live.version===1 && ['inactive','connected','idle','unavailable'].includes(live.status) &&
     (live.status==='connected'||!Object.keys(live.games).length) &&
-    page.text.includes('src="./nfl-kickoff-money.js?v=') && !/api[_-]?key|handle_pct|dk_event_id/i.test(JSON.stringify([trends,live]));
+    page.text.includes('src="./dashboard/nfl-kickoff-money.js?v=') && !/api[_-]?key|handle_pct|dk_event_id/i.test(JSON.stringify([trends,live]));
   const {selected}=K.groups(games,{window:'Monday night',stage:'Regular season'});
   const group=K.stats(selected);
   result.nflKickoffHistory={games:games.length,mondayGames:group.games,decidedSpreads:group.cover.n,
@@ -268,7 +268,7 @@ async function run(){
  const extract=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const blocks=[['function trendCompareCard(','function trendsSportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.trend-card.panel{','</style>']];
  result.mobileAndArchiveRevisionPublished=result.version===expectedVersion&&matchesRevision(page.text);
- result.historicalPlayerResearchPublished=playerResearch.status===200&&playerResearch.text===expectedPlayerResearch&&page.text.includes('historical-player-research.js');
+ result.historicalPlayerResearchPublished=playerResearch.status===200&&playerResearch.text===expectedPlayerResearch&&page.text.includes('dashboard/historical-player-research.js');
  result.mobileAndArchiveBlocks=Object.fromEntries(revisionBlocks.map(([a,b])=>[a,!!revisionSlice(page.text,a,b)&&revisionSlice(page.text,a,b)===revisionSlice(expectedHTML,a,b)]));
  try{
   const [audit,board]=await Promise.all([readJSON('research-ledger/pick-audit/predictions/nba/20261205.json'),readJSON('research-ledger/daily/nba/20261205.json')]);
@@ -327,13 +327,13 @@ async function run(){
  new Function('window',accuracyUI.text)(root);const groups=Object.values(q.groups||{}),html=root.CurrentscyCalibrationUI.renderWorkloadStandard(q,'nba',false,null);
  result.workloadStandard={version:q.version,scopes:groups.length,fixtures:groups.reduce((n,x)=>n+x.fixtures,0),workloadFixtures:groups.reduce((n,x)=>n+x.workloadFixtures,0),history:groups.reduce((n,x)=>n+x.historyRecords,0),policies:q.existingLearning,health:q.health};
  result.workloadPublication={scriptStatus:workloadUI.status,scriptMatches:workloadUI.text===expectedWorkload,reportRevision:q.revision,gameMount:page.text.includes('CurrentscyWorkloadUI.mount')};
- result.workloadStandardVerified=workloadUI.status===200&&workloadUI.text===readFileSync('workload-standard-ui.js','utf8')&&page.text.includes('CurrentscyWorkloadUI.mount')&&q.version==='workload-v449'&&q.revision==='participation-v2'&&workloadValidation.validGroups(q.groups)&&q.productionChanged===false&&html.includes('Workload &amp; lineup validation')&&page.text.includes(expectedHTML.match(/calibration-ui\.js\?v=\d+/)?.[0]||'missing-calibration-asset');
+ result.workloadStandardVerified=workloadUI.status===200&&workloadUI.text===readFileSync('dashboard/workload-standard-ui.js','utf8')&&page.text.includes('CurrentscyWorkloadUI.mount')&&q.version==='workload-v449'&&q.revision==='participation-v2'&&workloadValidation.validGroups(q.groups)&&q.productionChanged===false&&html.includes('Workload &amp; lineup validation')&&page.text.includes(expectedHTML.match(/calibration-ui\.js\?v=\d+/)?.[0]||'missing-calibration-asset');
  }catch(e){result.workloadStandardVerified=false;result.workloadStandard={error:String(e)}}
  try{
- const js=await get(website+recentAsset+'&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyMatchupRecent,now=Date.now(),data=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=100'),e=data.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='8')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='1')),g=e&&{id:e.id,date:e.date,competitors:e.competitions[0].competitors};if(!g)throw Error('DET ATL fixture not returned');const history=await M.load('nfl',g,null,now),cmp=M.comparison('nfl',g,history,now);result.recentMatchup={fixture:g.id,comparison:cmp,scriptMatches:js.text===readFileSync('matchup-recent-evidence.js','utf8')};result.recentMatchupVerified=js.status===200&&result.recentMatchup.scriptMatches&&page.text.includes('src="./'+recentAsset+'"')&&['away','home'].every(k=>cmp[k+'Sample']>=3&&Number.isFinite(cmp[k+'Scored'])&&Number.isFinite(cmp[k+'Rest']));
+ const js=await get(website+recentAsset+'&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyMatchupRecent,now=Date.now(),data=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261206&limit=100'),e=data.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='8')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='1')),g=e&&{id:e.id,date:e.date,competitors:e.competitions[0].competitors};if(!g)throw Error('DET ATL fixture not returned');const history=await M.load('nfl',g,null,now),cmp=M.comparison('nfl',g,history,now);result.recentMatchup={fixture:g.id,comparison:cmp,scriptMatches:js.text===readFileSync('dashboard/matchup-recent-evidence.js','utf8')};result.recentMatchupVerified=js.status===200&&result.recentMatchup.scriptMatches&&page.text.includes('src="./'+recentAsset+'"')&&['away','home'].every(k=>cmp[k+'Sample']>=3&&Number.isFinite(cmp[k+'Scored'])&&Number.isFinite(cmp[k+'Rest']));
  }catch(e){result.recentMatchupVerified=false;result.recentMatchup={error:String(e)}}
  try{const q=await readJSON('research-ledger/data-reliability/report.json'),root={CurrentscyCalibration:{VERSION:'calibration-v4.4.0'}};new Function('window',accuracyUI.text)(root);const html=root.CurrentscyCalibrationUI.renderReliability(q,'nfl',false,null);result.dataReliability={version:q.version,totals:q.totals,scopes:Object.keys(q.groups||{}).length,complete:q.complete};result.dataReliabilityVerified=['data-reliability-v4411','data-reliability-v451'].includes(q.version)&&Object.keys(q.groups).length===18&&Object.values(q.groups).every(x=>x.calendar.checkedDays<=x.calendar.targetDays&&x.dataComplete===false)&&q.productionChanged===false&&html.includes('Data &amp; prediction reliability')}catch(e){result.dataReliabilityVerified=false;result.dataReliability={error:String(e)}}
- try{const js=await get(website+'fixture-data-recovery.js?v=4412&verify='+Date.now()),ai=await get(website+'ai-matchup-ui.js?v=4412&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyFixtureRecovery,now=Date.now(),b=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&groups=50&limit=500'),e=b.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='57')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='261'));const history={};if(e){const g={id:e.id,date:e.date,competitors:e.competitions[0].competitors};for(const c of g.competitors){const u='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/'+c.team.id+'/schedule',v=await readESPNSchedule(u);history[c.team.displayName]=M.completedRows(v,String(c.team.id),Math.min(now,Date.parse(g.date))).length}}result.fixtureRecovery={fixture:e?.id||null,history,scriptMatches:js.text===readFileSync('fixture-data-recovery.js','utf8'),aiMatches:ai.text===readFileSync('ai-matchup-ui.js','utf8')};result.fixtureRecoveryVerified=js.status===200&&ai.status===200&&result.fixtureRecovery.scriptMatches&&result.fixtureRecovery.aiMatches&&page.text.includes('fixture-data-recovery.js?v=4412')&&page.text.includes('CurrentscyFixtureRecovery.recoverCollege')&&page.text.includes("['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sp.id)||!p||!window.CurrentscyAI");
+ try{const js=await get(website+'dashboard/fixture-data-recovery.js?v=4412&verify='+Date.now()),ai=await get(website+'dashboard/ai-matchup-ui.js?v=4412&verify='+Date.now()),root={};new Function('window',js.text)(root);const M=root.CurrentscyFixtureRecovery,now=Date.now(),b=await readESPNSchedule('https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20261206&groups=50&limit=500'),e=b.events.find(x=>x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='57')&&x.competitions?.[0]?.competitors?.some(c=>String(c.team?.id)==='261'));const history={};if(e){const g={id:e.id,date:e.date,competitors:e.competitions[0].competitors};for(const c of g.competitors){const u='https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/teams/'+c.team.id+'/schedule',v=await readESPNSchedule(u);history[c.team.displayName]=M.completedRows(v,String(c.team.id),Math.min(now,Date.parse(g.date))).length}}result.fixtureRecovery={fixture:e?.id||null,history,scriptMatches:js.text===readFileSync('dashboard/fixture-data-recovery.js','utf8'),aiMatches:ai.text===readFileSync('dashboard/ai-matchup-ui.js','utf8')};result.fixtureRecoveryVerified=js.status===200&&ai.status===200&&result.fixtureRecovery.scriptMatches&&result.fixtureRecovery.aiMatches&&page.text.includes('dashboard/fixture-data-recovery.js?v=4412')&&page.text.includes('CurrentscyFixtureRecovery.recoverCollege')&&page.text.includes("['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sp.id)||!p||!window.CurrentscyAI");
  }catch(e){result.fixtureRecoveryVerified=false;result.fixtureRecovery={error:String(e)}}
  try{
  const asset=expectedHTML.match(/src="\.\/(ai-core\/ncaa-offense\.js\?v=[^"\s]+)"/)?.[1],js=asset?await get(website+asset+'&verify='+Date.now()):null,feedback=await readJSON('research-ledger/ncaa/qb-feedback.json');

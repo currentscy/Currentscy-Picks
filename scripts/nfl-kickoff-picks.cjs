@@ -2,7 +2,7 @@
 // Emit only the first independent matchup and its checked settlement. Never write a grade.
 const fs = require('node:fs');
 const path = require('node:path');
-const {learningRows} = require('../market-access.js');
+const {learningRows} = require('../dashboard/market-access.js');
 
 const teams = 'ATL BUF CHI CIN CLE DAL DEN DET GB TEN IND KC LV LAR MIA MIN NE NO NYG NYJ PHI ARI PIT LAC SF SEA TB WSH CAR JAX - - BAL HOU'.split(' ');
 function team(id) {

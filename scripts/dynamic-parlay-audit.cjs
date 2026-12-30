@@ -1,6 +1,6 @@
 /* Bounded, rolling evidence summary: leg accuracy and all-leg accuracy by
  * actual card size, never an expected payout or market settlement. */
-const fs=require('node:fs'),path=require('node:path'),D=require('../dynamic-parlay.js'),A=require('./pick-audit.cjs'),P=require('./parlay-audit-v448.cjs'),V=require('../v4814-settlement.js');
+const fs=require('node:fs'),path=require('node:path'),D=require('../dashboard/dynamic-parlay.js'),A=require('./pick-audit.cjs'),P=require('./parlay-audit-v448.cjs'),V=require('../dashboard/v4814-settlement.js');
 const ts=Date.parse;
 function record(groups,scope,d,grades){
  const n=d.legCount,key=scope+'|'+n,x=groups[key]??={scope,legs:n,tier:d.tier,boards:0,gradedLegs:0,hitLegs:0,voidLegs:0,fullyGradedBoards:0,allCorrectBoards:0,pendingBoards:0};

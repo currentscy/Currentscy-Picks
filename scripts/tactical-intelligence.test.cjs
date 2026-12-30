@@ -40,7 +40,7 @@ test('Phase 3 add-on: exact score checkpoints across team sports, including abse
 });
 
 test('Phase 3 add-on: matched opportunity scenarios and secondary player evidence change the active replay, not market data',()=>{
- const H=require('../matchup-history.js'),I=require('../ai-core/player-intelligence-v647.js'),P=require('../matchup-parlays.js');
+ const H=require('../dashboard/matchup-history.js'),I=require('../ai-core/player-intelligence-v647.js'),P=require('../dashboard/matchup-parlays.js');
  const f={id:'g',date:kick},side={id:'a',opponentId:'h'},player={id:'p',name:'Secondary',position:'F'};
  const makeRows=(id,other)=>Array.from({length:10},(_,i)=>{
   const state=[14,0,-14,14,0,-14,14,0,-14,14][i],margin=id==='a'?state:-state,low=i%2===0,shots=low?20:34,secondary=low?17:11;
@@ -115,7 +115,7 @@ test('soccer tactical supplements cannot cross leagues or share a starting playe
 
 
 test('Solihull–Forest Green source placeholders cannot become tactical evidence; measured zeros survive',()=>{
- const E=require('../soccer-evidence.js'),T=require('../ai-core/tactical-intelligence.js');
+ const E=require('../dashboard/soccer-evidence.js'),T=require('../ai-core/tactical-intelligence.js');
  // Dec 29 fixture 401889119: scoreboard displayed both possession, shots, shots on target and corners as zero
  // even though the summary confirmed 6–0 and omitted the team-statistics arrays.
  const fields=['possessionPct','totalShots','shotsOnTarget','wonCorners','foulsCommitted'];
@@ -141,7 +141,7 @@ test('Solihull–Forest Green source placeholders cannot become tactical evidenc
  assert.doesNotMatch(html,/Even at shown precision|>0\.0</);
 });
 test('invalid archived soccer placeholders do not enter the challenger or production xG blend',()=>{
- const E=require('../soccer-evidence.js'),T=require('../ai-core/tactical-intelligence.js'),H=require('../ai-core/soccer-hybrid.js');
+ const E=require('../dashboard/soccer-evidence.js'),T=require('../ai-core/tactical-intelligence.js'),H=require('../ai-core/soccer-hybrid.js');
  const ids=['1','2'],now=Date.parse('2026-12-29T12:00:00Z'),kick='2026-12-30T19:00:00Z';
  const fixture={scope:'soccer:eng.5',gameId:'next',kickoff:kick,sides:ids.map((id,i)=>({id,side:i?'home':'away'}))};
  const z={poss:0,shots:0,sot:0,corners:0,xg:0};

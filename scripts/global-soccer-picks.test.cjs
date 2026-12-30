@@ -6,7 +6,7 @@ test('missing league remains partial, no stale or post-kickoff data',()=>{const 
 
 test('global picks cannot be backdated from a league board after kickoff',()=>{const b={'eng.1':{scope:'soccer:eng.1',day,entries:[entry('1',.8)]}};assert.equal(G.combine('daily',day,b,Date.parse(date)).entries.length,0);const x=G.combine('daily',day,b,now+60000);assert.equal(x.entries[0].capturedAt,new Date(now+60000).toISOString());assert.equal(x.entries[0].sourceCapturedAt,new Date(now).toISOString())});
 
-const Registry=require('../soccer-competition-registry.js'), Discovery=require('./discover-soccer-competitions.cjs'), Weekly=require('../weekly-picks.js');
+const Registry=require('../dashboard/soccer-competition-registry.js'), Discovery=require('./discover-soccer-competitions.cjs'), Weekly=require('../dashboard/weekly-picks.js');
 test('global registry maps only soccer match series and flags unknown competitions',()=>{
  const r=Registry.crosswalk([{ticker:'KXSAUDIGAME',title:'Saudi Pro League Game',tags:['Soccer']},{ticker:'KXFUT',title:'Saudi Pro League Champion',tags:['Soccer']},{ticker:'KXUNKNOWNGAME',title:'Unknown League Game',tags:['Soccer']}]);
  assert.ok(Registry.candidates.length>=100);assert.equal(new Set(Registry.candidates.map(c=>c.id)).size,Registry.candidates.length);assert.deepEqual(r.mapped['ksa.1'],['KXSAUDIGAME']);assert.equal(r.unmapped.length,1);

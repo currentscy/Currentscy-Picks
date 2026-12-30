@@ -7,6 +7,7 @@ on:
       - 'ai-core/**'
       - 'scripts/**'
       - 'worker/**'
+      - 'dashboard/**'
       - '*.js'
       - '.github/workflows/**'
   workflow_dispatch:
@@ -34,7 +35,7 @@ jobs:
           mkdir -p test-results
           node --check scripts/tennis-research.cjs
           node --check scripts/daily-winners.cjs
-          node --test scripts/test_*.cjs scripts/*.test.cjs *.test.cjs ai-core/*.test.cjs worker/*.test.mjs | tee test-results/regression.tap
+          node --test scripts/test_*.cjs scripts/*.test.cjs dashboard/*.test.cjs ai-core/*.test.cjs worker/*.test.mjs | tee test-results/regression.tap
           python -m unittest discover -s scripts -p 'test_publish_research.py' 2>&1 | tee test-results/publisher.txt
           python -m unittest discover -s scripts -p 'test_settle_archived_forecasts.py' 2>&1 | tee test-results/settlement.txt
           node scripts/phase5-production-audit.cjs > test-results/production-evidence.json

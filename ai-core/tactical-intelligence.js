@@ -103,7 +103,7 @@ function flowProfile(g,history,now){
  const own=sideRows.away||[],opposed=(sideRows.home||[]).filter(x=>!own.some(y=>y.id===x.id)),scenarioProbabilities=own.length>=5&&opposed.length>=5?{policy:'observed-checkpoint-frequency-v1',perspective:'away',states:flowStates.map(state=>({state,probability:(own.filter(x=>x.state===state).length/own.length+opposed.filter(x=>x.state===(state==='leading'?'trailing':state==='trailing'?'leading':state)).length/opposed.length)/2})),samples:[own.length,opposed.length],events:[own.map(x=>x.id),opposed.map(x=>x.id)],calibrated:false}:null;
  return Object.keys(out).length?{policy:'observed-team-score-response-v1',scope:g.scope,gameId:String(g.gameId),kickoff:g.kickoff,sides:out,scenarioProbabilities,coachIdentityVerified:false}:null
 }
-function soccerEvidence(){return root.CurrentscySoccerEvidence||(typeof require==='function'?require('../soccer-evidence.js'):null)}
+function soccerEvidence(){return root.CurrentscySoccerEvidence||(typeof require==='function'?require('../dashboard/soccer-evidence.js'):null)}
 function checkedValues(scope,values,ids){
  if(!scope.startsWith('soccer:')||!values||ids?.length!==2)return values;
  const e=soccerEvidence(),a=ids[0],b=ids[1];if(!e?.validatePair)return {};

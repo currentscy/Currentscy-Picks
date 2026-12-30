@@ -12,7 +12,7 @@ function applyRegistry(snapshot){
  for(const [league,series] of Object.entries(SERIES))SERIES[league]=series.filter(t=>!owners.has(t)||owners.get(t).size===1&&owners.get(t).has(league));
  return true;
 }
-if(typeof module!=='undefined'&&module.exports){try{applyRegistry(require('./research-ledger/soccer-registry/latest.json'))}catch(_){}}
+if(typeof module!=='undefined'&&module.exports){try{applyRegistry(require('../research-ledger/soccer-registry/latest.json'))}catch(_){}}
 const norm=x=>String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\b(fc|afc|cf|sc|football club)\b/g,'').replace(/[^a-z0-9]/g,'');
 const finite=Number.isFinite,stamp=Date.parse;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

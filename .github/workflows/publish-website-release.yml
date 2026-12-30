@@ -12,32 +12,33 @@ on:
     paths:
       - '.github/workflows/publish-website-release.yml'
       - 'index.html'
-      - 'provider-verification-ui.js'
+      - 'dashboard/provider-verification-ui.js'
       - 'ai-core/player-intelligence-v647.js'
       - 'ai-core/production-forecast.js'
       - 'ai-core/ufc.js'
       - 'ai-core/ufc-factor-learning.js'
       - 'ai-core/ncaa-daily.js'
-      - 'weekly-picks.js'
+      - 'dashboard/weekly-picks.js'
       - 'scripts/pick-audit.cjs'
       - 'ai-core/tactical-intelligence.js'
       - 'scripts/production-forecast.test.cjs'
       - 'scripts/tactical-intelligence.test.cjs'
-      - 'nfl-player-picks.test.cjs'
-      - 'basketball-picks.test.cjs'
+      - 'dashboard/nfl-player-picks.test.cjs'
+      - 'dashboard/basketball-picks.test.cjs'
       - 'ai-core/sharp-money-v2.js'
-      - 'v647-dashboard.js'
+      - 'dashboard/v647-dashboard.js'
       - 'scripts/v647-*.cjs'
-      - 'nfl-player-picks.js'
-      - 'basketball-picks.js'
-      - 'basketball-data.js'
-      - 'matchup-history.js'
+      - 'dashboard/nfl-player-picks.js'
+      - 'dashboard/basketball-picks.js'
+      - 'dashboard/basketball-data.js'
+      - 'dashboard/matchup-history.js'
       - 'scripts/defender-matchups.cjs'
       - 'scripts/defender-matchups.test.cjs'
       - 'scripts/matchup-board.cjs'
       - 'scripts/player-intelligence-v647.test.cjs'
-      - 'nfl-kickoff*'
-      - 'money-flow.*'
+      - 'dashboard/**'
+      - 'dashboard/nfl-kickoff*'
+      - 'dashboard/money-flow.*'
       - 'scripts/money-flow.test.cjs'
       - 'scripts/multisport_propline.py'
       - 'scripts/test_multisport_propline.py'
@@ -59,24 +60,24 @@ on:
       - 'ai-core/soccer-score-floor.js'
       - 'ai-core/soccer-score-floor.test.cjs'
       - 'scripts/game-capture.cjs'
-      - 'dynamic-parlay.js'
-      - 'matchup-parlays.js'
-      - 'matchup-board.js'
+      - 'dashboard/dynamic-parlay.js'
+      - 'dashboard/matchup-parlays.js'
+      - 'dashboard/matchup-board.js'
       - 'scripts/phase5-live-site-check.cjs'
       - 'scripts/pages-sports-only.cjs'
-      - 'market-access.js'
+      - 'dashboard/market-access.js'
       - '_config.yml'
-      - 'workload-standard-ui.js'
-      - 'game-card.js'
-      - 'upset-ui.js'
-      - 'market-favorite.js'
-      - 'v4814-settlement.js'
-      - 'historical-player-research.js'
+      - 'dashboard/workload-standard-ui.js'
+      - 'dashboard/game-card.js'
+      - 'dashboard/upset-ui.js'
+      - 'dashboard/market-favorite.js'
+      - 'dashboard/v4814-settlement.js'
+      - 'dashboard/historical-player-research.js'
       - 'ai-core/ncaa-offense.js'
       - 'scripts/historical-player-research.test.cjs'
       - 'scripts/nhl-daily-player-archive.test.cjs'
       - 'scripts/v647-performance.cjs'
-      - 'upset-explanation.js'
+      - 'dashboard/upset-explanation.js'
       - 'ai-core/tennis*.js'
 permissions:
   actions: read
@@ -102,7 +103,7 @@ jobs:
         with:
           node-version: '22'
       - name: Verify conservative matchup and live indicators
-        run: node --test scripts/production-forecast.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis.test.cjs scripts/test_game_tabs.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs ai-core/ufc-factor-learning.test.cjs scripts/tactical-intelligence.test.cjs scripts/defender-matchups.test.cjs nfl-player-picks.test.cjs basketball-picks.test.cjs scripts/boxing-research.test.cjs scripts/ufc-progression-v69.test.cjs scripts/v69-form-integrity.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/historical-player-research.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
+        run: node --test scripts/production-forecast.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs ai-core/tennis-daily.test.cjs ai-core/tennis.test.cjs scripts/test_game_tabs.cjs scripts/pick-audit.test.cjs scripts/matchup-board.test.cjs ai-core/ufc-factor-learning.test.cjs scripts/tactical-intelligence.test.cjs scripts/defender-matchups.test.cjs dashboard/nfl-player-picks.test.cjs dashboard/basketball-picks.test.cjs scripts/boxing-research.test.cjs scripts/ufc-progression-v69.test.cjs scripts/v69-form-integrity.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/historical-player-research.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/tennis-evaluation.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/conservative-matchup.test.cjs scripts/matchup-parlays.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs
       - name: Check NFL history and pregame isolation
         run: |
           node --test scripts/nfl-kickoff*.test.cjs scripts/market-access.test.cjs scripts/money-flow.test.cjs
@@ -124,10 +125,10 @@ jobs:
           node scripts/pages-sports-only.cjs "$RUNNER_TEMP/release/_site"
       - name: Verify the filtered NFL history in the Pages copy
         run: |
-          node -e "const rows=require('./nfl-kickoff.js').decode(require(process.argv[1])); console.log('NFL games checked', rows.length)" "$RUNNER_TEMP/release/_site/research-ledger/nfl/kickoff-history.json"
+          node -e "const rows=require('./dashboard/nfl-kickoff.js').decode(require(process.argv[1])); console.log('NFL games checked', rows.length)" "$RUNNER_TEMP/release/_site/research-ledger/nfl/kickoff-history.json"
       - name: Confirm NHL and tennis corrections are included
         run: |
-          test -f _site/game-card.js
+          test -f _site/dashboard/game-card.js
           cmp ai-core/boxing.js _site/ai-core/boxing.js
           cmp ai-core/production-forecast.js _site/ai-core/production-forecast.js
           cmp ai-core/ncaa-daily.js _site/ai-core/ncaa-daily.js
@@ -135,27 +136,27 @@ jobs:
           cmp ai-core/tennis-daily.js _site/ai-core/tennis-daily.js
           cmp ai-core/ufc.js _site/ai-core/ufc.js
           cmp ai-core/ufc-factor-learning.js _site/ai-core/ufc-factor-learning.js
-          cmp weekly-picks.js _site/weekly-picks.js
+          cmp dashboard/weekly-picks.js _site/dashboard/weekly-picks.js
           cmp ai-core/tactical-intelligence.js _site/ai-core/tactical-intelligence.js
-          cmp nfl-player-picks.js _site/nfl-player-picks.js
-          cmp basketball-picks.js _site/basketball-picks.js
-          cmp basketball-data.js _site/basketball-data.js
-          cmp matchup-history.js _site/matchup-history.js
+          cmp dashboard/nfl-player-picks.js _site/dashboard/nfl-player-picks.js
+          cmp dashboard/basketball-picks.js _site/dashboard/basketball-picks.js
+          cmp dashboard/basketball-data.js _site/dashboard/basketball-data.js
+          cmp dashboard/matchup-history.js _site/dashboard/matchup-history.js
           cmp ai-core/ufc-progression-v69.js _site/ai-core/ufc-progression-v69.js
           cmp ai-core/form-integrity-v69.js _site/ai-core/form-integrity-v69.js
           cmp ai-core/player-intelligence-v647.js _site/ai-core/player-intelligence-v647.js
           cmp ai-core/sharp-money-v2.js _site/ai-core/sharp-money-v2.js
-          cmp v647-dashboard.js _site/v647-dashboard.js
-          cmp dynamic-parlay.js _site/dynamic-parlay.js
-          cmp matchup-parlays.js _site/matchup-parlays.js
-          cmp matchup-board.js _site/matchup-board.js
-          cmp game-card.js _site/game-card.js
-          cmp market-favorite.js _site/market-favorite.js
-          cmp v4814-settlement.js _site/v4814-settlement.js
-          cmp historical-player-research.js _site/historical-player-research.js
+          cmp dashboard/v647-dashboard.js _site/dashboard/v647-dashboard.js
+          cmp dashboard/dynamic-parlay.js _site/dashboard/dynamic-parlay.js
+          cmp dashboard/matchup-parlays.js _site/dashboard/matchup-parlays.js
+          cmp dashboard/matchup-board.js _site/dashboard/matchup-board.js
+          cmp dashboard/game-card.js _site/dashboard/game-card.js
+          cmp dashboard/market-favorite.js _site/dashboard/market-favorite.js
+          cmp dashboard/v4814-settlement.js _site/dashboard/v4814-settlement.js
+          cmp dashboard/historical-player-research.js _site/dashboard/historical-player-research.js
           cmp ai-core/ncaa-offense.js _site/ai-core/ncaa-offense.js
-          cmp upset-ui.js _site/upset-ui.js
-          grep -F 'src="./game-card.js?v=' _site/index.html >/dev/null
+          cmp dashboard/upset-ui.js _site/dashboard/upset-ui.js
+          grep -F 'src="./dashboard/game-card.js?v=' _site/index.html >/dev/null
           grep -F "function nhlBoardHTML" _site/index.html >/dev/null
           grep -F "function tennisCaptureSlate" _site/index.html >/dev/null
           grep -F "sp.id==='nhl'&&state.sportTab==='Player Picks'?nhlBoardHTML(sp)" _site/index.html >/dev/null

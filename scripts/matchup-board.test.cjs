@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),V=require('../matchup-board.js'),P=require('../matchup-parlays.js'),A=require('./matchup-board.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),V=require('../dashboard/matchup-board.js'),P=require('../dashboard/matchup-parlays.js'),A=require('./matchup-board.cjs');
 const g={id:'401873098',date:'2026-12-06T18:00:00Z',competitors:[{homeAway:'away',team:{id:'1'}},{homeAway:'home',team:{id:'2'}}]},now=Date.parse('2026-12-05T21:00Z');
 test('official report overrides misleading healthy row',()=>{const rows=V.merge([{id:'3',name:'Jahan Dotson',status:'Active'}],V.official(g,'ATL',now));assert.equal(rows.find(x=>x.name==='Jahan Dotson').status,'Out');assert.equal(V.official({...g,id:'other'},'ATL',now).length,0)});
 test('injury payload validates team and preserves game designation',()=>{const x=V.injuryRows({injuries:[{team:{id:'1'},injuries:[{athlete:{id:'p',displayName:'Player'},status:'Active',gameStatus:'Out'}]}]},'1');assert.equal(x.checked,true);assert.match(x.rows[0].status,/Out/);assert.equal(V.injuryRows({injuries:[{team:{id:'2'},injuries:[]}]},'1').checked,false)});
@@ -326,7 +326,7 @@ test('non-ranked NFL fixture obtains separate verified score context without fut
 
 
 test('Phase 1 NFL market matching distinguishes exact threshold and side from unavailable evidence',()=>{
- const M=require('../nfl-market-compare.js'),fixture={date:'2026-12-13T18:00:00Z',awayAbbr:'BAL',homeAbbr:'TB'},now=Date.parse('2026-12-13T17:00:00Z');
+ const M=require('../dashboard/nfl-market-compare.js'),fixture={date:'2026-12-13T18:00:00Z',awayAbbr:'BAL',homeAbbr:'TB'},now=Date.parse('2026-12-13T17:00:00Z');
  const p={name:'Cade Otton',metric:'receptions',date:fixture.date,threshold:5,direction:'under',hit:8,sample:10},ticker='KXNFLREC-26DEC13BALTB-OTTON-5',market={ticker,event_ticker:'KXNFLREC-26DEC13BALTB',status:'active',yes_sub_title:'Cade Otton 5+ receptions',yes_ask_dollars:'0.42',no_ask_dollars:'0.61'};
  const snap={ok:true,date:M.pacificDay(fixture.date),fetchedAt:new Date(now).toISOString(),markets:[market],partial:false};
  const inspect=(x=p,s=snap)=>M.inspectPlayerStat(x,fixture,s,now);
@@ -508,7 +508,7 @@ test('overlapping identical public captures are skipped without extending origin
 });
 
 test('passing completions require exact player, stat, date, line and an independent contract check',async()=>{
- const M=require('../nfl-market-compare.js'),K=require('./kalshi-contract-audit.cjs'),{supplement}=require('./nfl-market-snapshot.cjs');
+ const M=require('../dashboard/nfl-market-compare.js'),K=require('./kalshi-contract-audit.cjs'),{supplement}=require('./nfl-market-snapshot.cjs');
  const at=Date.now(),date=new Date(at+48*3600000).toISOString(),day=M.pacificDay(date),token=M.dateToken(date);
  const e='KXNFLPASSCOMP-'+token+'SFLAC',market={event_ticker:e,ticker:e+'-PLAYER-16',status:'active',yes_sub_title:'Test Quarterback: 16+',yes_ask_dollars:'0.64',no_ask_dollars:'0.37',close_time:date,market_type:'binary',strike_type:'greater',floor_strike:15.5};
  const fixture={date,awayAbbr:'SF',homeAbbr:'LAC'},p={date,metric:'passCmp',name:'Test Quarterback',threshold:16,direction:'over'};
@@ -526,7 +526,7 @@ test('passing completions require exact player, stat, date, line and an independ
 });
 
 test('Phase 3 tactical learning retains earliest exact scenario capture even when display mix has hit-rate enrichment',()=>{
- const H=require('../matchup-history.js'),I=require('../ai-core/player-intelligence-v647.js'),IV=require('./player-intelligence-validation.cjs'),assert=require('node:assert/strict'),now=Date.parse('2026-12-28T17:00Z'),kickoff='2026-12-29T00:00:00.000Z',end=Date.parse(kickoff)+3600000,iso=n=>new Date(n).toISOString();
+ const H=require('../dashboard/matchup-history.js'),I=require('../ai-core/player-intelligence-v647.js'),IV=require('./player-intelligence-validation.cjs'),assert=require('node:assert/strict'),now=Date.parse('2026-12-28T17:00Z'),kickoff='2026-12-29T00:00:00.000Z',end=Date.parse(kickoff)+3600000,iso=n=>new Date(n).toISOString();
  const scope='nba',gameId='fixture',p={key:'fixture:p:pts:15:over',playerId:'p',teamId:'a',metric:'pts',line:15,direction:'over',confidence:.7,quote:null,roleEvidence:{stable:true}};
  const states=['trailing','competitive','leading'].map((state,i)=>({state,ownCount:[3,3,4][i],opponentCount:[2,4,4][i],events:Array.from({length:[3,3,4][i]},(_,j)=>'own'+i+j),opportunityMultiplier:[.9,1,1.1][i],probability:([3,3,4][i]+[2,4,4][i])/20}));
  const e={policy:'verified-player-tactical-scenarios-v1',sport:scope,gameId,kickoff,teamId:'a',opponentId:'b',playerId:'p',metric:'pts',mode:'fga',observedAt:iso(now-1000),scenarios:{ownSample:10,opponentSample:10,opponentEvents:Array.from({length:10},(_,i)=>'opp'+i),baselineOpportunity:14,states}};

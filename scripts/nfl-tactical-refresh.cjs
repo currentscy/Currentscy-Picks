@@ -1,7 +1,7 @@
 /* Refresh research evidence independently of official daily publication.
  * One rolling compact cache, no raw data, no Cloudflare calls, no pick writes.
  */
-const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),E=require('../nfl-winner-evidence.js');
+const fs=require('node:fs'),path=require('node:path'),{execFileSync}=require('node:child_process'),E=require('../dashboard/nfl-winner-evidence.js');
 const file=path.join(__dirname,'../research-ledger/matchup-decisions/nfl-tactical-current.json');
 const BASE='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',ts=Date.parse;
 const get=async u=>{const r=await fetch(BASE+u,{signal:AbortSignal.timeout(18000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('ESPN '+r.status);return r.json()};

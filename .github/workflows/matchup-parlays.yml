@@ -4,21 +4,21 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/matchup-parlays.yml'
-      - 'basketball-data.js'
-      - 'basketball-picks.js'
-      - 'basketball-picks.test.cjs'
+      - 'dashboard/basketball-data.js'
+      - 'dashboard/basketball-picks.js'
+      - 'dashboard/basketball-picks.test.cjs'
       - 'index.html'
-      - 'game-card.js'
-      - 'upset-ui.js'
-      - 'upset-explanation.js'
+      - 'dashboard/game-card.js'
+      - 'dashboard/upset-ui.js'
+      - 'dashboard/upset-explanation.js'
       - 'scripts/game-card.test.cjs'
-      - 'matchup-history.js'
-      - 'matchup-parlays.js'
-      - 'nfl-market-compare.js'
-      - 'nfl-matchup-intelligence.js'
-      - 'nfl-player-picks.js'
-      - 'nfl-player-picks.test.cjs'
-      - 'nfl-situational.test.cjs'
+      - 'dashboard/matchup-history.js'
+      - 'dashboard/matchup-parlays.js'
+      - 'dashboard/nfl-market-compare.js'
+      - 'dashboard/nfl-matchup-intelligence.js'
+      - 'dashboard/nfl-player-picks.js'
+      - 'dashboard/nfl-player-picks.test.cjs'
+      - 'dashboard/nfl-situational.test.cjs'
       - 'scripts/matchup-parlays.test.cjs'
       - 'scripts/test_mobile_game_cards.cjs'
       - 'scripts/test_nfl_loading.cjs'
@@ -40,13 +40,13 @@ jobs:
           node-version: '22'
       - name: Verify prediction and Worker module syntax
         run: |
-          node --check basketball-data.js
-          node --check basketball-picks.js
-          node --check matchup-parlays.js
+          node --check dashboard/basketball-data.js
+          node --check dashboard/basketball-picks.js
+          node --check dashboard/matchup-parlays.js
           node --check worker/basketball-markets.js
           node --check worker/index.js
       - name: Run combined player picks, daily winners and matchup regression suite
-        run: node --test scripts/game-card.test.cjs scripts/upset-explanation.test.cjs scripts/tennis-fixture-discovery.test.cjs basketball-picks.test.cjs nfl-player-picks.test.cjs nfl-situational.test.cjs scripts/matchup-parlays.test.cjs scripts/test_mobile_game_cards.cjs scripts/test_nfl_loading.cjs scripts/test_top5_compact_cards.cjs scripts/test_top_winners_today.cjs
+        run: node --test scripts/game-card.test.cjs scripts/upset-explanation.test.cjs scripts/tennis-fixture-discovery.test.cjs dashboard/basketball-picks.test.cjs dashboard/nfl-player-picks.test.cjs dashboard/nfl-situational.test.cjs scripts/matchup-parlays.test.cjs scripts/test_mobile_game_cards.cjs scripts/test_nfl_loading.cjs scripts/test_top5_compact_cards.cjs scripts/test_top_winners_today.cjs
       - name: Package one complete main-branch snapshot
         run: git archive --format=zip --output=Currentscy-Picks-Prediction-Validation-Backup.zip HEAD
       - uses: actions/upload-artifact@v4

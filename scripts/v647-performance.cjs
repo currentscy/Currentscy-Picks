@@ -1,7 +1,7 @@
 'use strict';
 // Prospective, sports-only evaluation. No new network requests or mutations of
 // captures. A missing, stale, or failed evidence cohort means default weights.
-const I=require('../ai-core/player-intelligence-v647.js'),V=require('../matchup-board.js'),D=require('../dynamic-parlay.js'),S=require('../ai-core/sharp-money-v2.js'),L=require('./league-matchups.cjs'),IV=require('./player-intelligence-validation.cjs'),A=require('../market-access.js'),C=require('../ai-core/probability-calibration.js');
+const I=require('../ai-core/player-intelligence-v647.js'),V=require('../dashboard/matchup-board.js'),D=require('../dashboard/dynamic-parlay.js'),S=require('../ai-core/sharp-money-v2.js'),L=require('./league-matchups.cjs'),IV=require('./player-intelligence-validation.cjs'),A=require('../dashboard/market-access.js'),C=require('../ai-core/probability-calibration.js');
 const ts=Date.parse,finite=Number.isFinite,VERSION='v647-performance-v1',routes={nfl:'football/nfl',nba:'basketball/nba'},source='https://site.api.espn.com/apis/site/v2/sports/';
 const ordered=rows=>rows.slice().sort((a,b)=>a.kick-b.kick||a.id.localeCompare(b.id));
 function unique(rows){const m=new Map(),bad=new Set();for(const r of rows||[]){if(!r?.id)continue;if(m.has(r.id)&&JSON.stringify(m.get(r.id))!==JSON.stringify(r))bad.add(r.id);else m.set(r.id,r)}for(const k of bad)m.delete(k);return m}

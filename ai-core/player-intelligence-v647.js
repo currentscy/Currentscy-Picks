@@ -271,7 +271,7 @@ function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=fal
  // A higher line has its own outcome cohort. Never inherit a lower
  // target's validation, adaptive weights or stars.
  if(higher&&(!matched||clean.length!==p.sample))return null;
- const H=root.CurrentscyMatchupHistory||(typeof require==='function'?require('../matchup-history.js'):null),t=p.context?.tacticalScenario,scenario=t&&matched?H?.scenarioAdjustments(t.evidence,{...p,sport},now):null;
+ const H=root.CurrentscyMatchupHistory||(typeof require==='function'?require('../dashboard/matchup-history.js'):null),t=p.context?.tacticalScenario,scenario=t&&matched?H?.scenarioAdjustments(t.evidence,{...p,sport},now):null;
  const x=analyze({sport,metric:p.metric,line:p.line??p.threshold,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,
   availabilityVerified:verified&&p.matchupInputs?.available===true&&!p.questionable&&!p.questionableThisWeek,
   roleStable:!p.matchupInputs?.roleChanged&&!p.promoted&&(!p.roleEvidence||p.roleEvidence.stable===true),contextMultiplier:matched&&finite(p.context?.projectedMean)?p.context.projectedMean/avg:null,scenarioMix:scenario?.mix,tacticalContext:!!scenario,validation:higher?null:report,adaptive:higher?null:adaptive});

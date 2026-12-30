@@ -1,6 +1,6 @@
 'use strict';
 // Scrub generated Pages copies only. Never modify the immutable source ledger.
-const fs=require('node:fs'),path=require('node:path'),{sportsOnly,prohibited}=require('../market-access.js');
+const fs=require('node:fs'),path=require('node:path'),{sportsOnly,prohibited}=require('../dashboard/market-access.js');
 const token=/\bKX[A-Z]{2,}[A-Z0-9]*[-"]|"(?:yes_bid_dollars|yes_ask_dollars|no_bid_dollars|no_ask_dollars|ask|eventTicker|ticker)"\s*:\s*[^\sn]/;
 const evidence=/"(?:modeledCents|modelEquivalentCents)"\s*:|"(?:marketComparison|quote|market|markets|marketProbability)"\s*:\s*[\[{0-9]|"(?:market_comparison|market_snapshot|market_disagreement)"|kalshi.{0,32}(?:ask|bid|[0-9]+[¢%])/i;
 function publish(site){

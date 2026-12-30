@@ -48,8 +48,8 @@ async function run({game,now,start,builds}){
  const home=fs.mkdtempSync(path.join(os.tmpdir(),'flow-browser-'));
  const asset=name=>fs.readFileSync(path.join(__dirname,'..',name),'utf8');
  const html=asset('index.html'),style=html.slice(html.indexOf('<style>'),html.indexOf('</style></head>')+8);
- const scripts=['market-access.js','market-intelligence.js','money-flow.js'];
- const frame='<!doctype html><meta charset="utf-8">'+style+'<style>'+asset('money-flow.css')+'</style>'+
+ const scripts=['dashboard/market-access.js','dashboard/market-intelligence.js','dashboard/money-flow.js'];
+ const frame='<!doctype html><meta charset="utf-8">'+style+'<style>'+asset('dashboard/money-flow.css')+'</style>'+
   '<main class="shell"><div class="frame"><div id="view"><div class="game-layout"><div class="score-card" hidden></div></div></div></div></main>'+
   scripts.map(name=>'<script>'+asset(name)+'</script>').join('')+
   '<script>('+exercise.toString()+')('+JSON.stringify({game,now,start})+')</script>';

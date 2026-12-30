@@ -186,7 +186,7 @@ function collectorEvidence(load,now){
  for(const [key,check] of [['boxing',box.status?.primarySchedule],['boxing-rapidapi',box.status?.rapidSchedule]])out[key]=status(box.observedAt,{state:check?.status===200&&check.valid===true?'partial-payload':check?.status==='permission-cooldown'?'authorization-blocked':Number.isInteger(check?.status)&&check.status>=400?classifyHttp(check.status):'unverified-payload',httpStatus:n(check?.lastHttpStatus??check?.status),records:n(check?.rows),matched:arr(box.fixtures).length,coverage:'Schedule; independent fighter-history and settlement gates remain',...(key==='boxing-rapidapi'?{monthlyRequests:n(box.usage?.rapid),retryAt:check?.retryAt||null}:{})});
  const cfbd=load('ncaa/cfbd-health.json',{});out['cfbd-production']=status(cfbd.attemptedAt,{state:cfbd.authenticated===true&&cfbd.status==='active_evidence'?'archive-available':'unverified-payload',records:n(cfbd.coverage?.matchedFinals),requests:n(cfbd.requests),coverage:'Matched NCAA completed-game evidence'});
  // Mon-Sun key already used by the NFL weekly evidence ledger.
- const monday=require('../weekly-picks.js').mondayKey(now),nfl=load('nfl-winner-evidence/'+monday+'.json',{});
+ const monday=require('../dashboard/weekly-picks.js').mondayKey(now),nfl=load('nfl-winner-evidence/'+monday+'.json',{});
  const counts={bigballs:0,statyx:0};
  for(const [id,g] of Object.entries(nfl.games||{})){
   const x=g?.providerEvidence;if(!x||x.gameId!==id||x.awayId!==g.awayId||x.homeId!==g.homeId||x.kickoff!==g.kickoff||freshness(x.observedAt,now,6*3600000)!=='fresh'||Date.parse(x.kickoff)<=now||Date.parse(x.observedAt)>=Date.parse(x.kickoff))continue;

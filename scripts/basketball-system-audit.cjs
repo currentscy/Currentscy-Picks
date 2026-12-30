@@ -2,7 +2,7 @@
 // Read-only inventory and release review gate. It cannot activate a model or change a board.
 const scopes=['nba','ncaab'],kinds=['matchup','top','upset'],ts=Date.parse,finite=Number.isFinite;
 function audit({tactical,cross,accuracy,workload,files=[],now=Date.now()}={}){
- const required=['scripts/collect-tactical-intelligence.cjs','scripts/basketball-defense.cjs','scripts/basketball-shooting.cjs','scripts/basketball-coaching.cjs','scripts/basketball-lineups.cjs','scripts/ncaab-rotation-evidence.cjs','scripts/basketball-lineup-context.cjs','scripts/basketball-accuracy.cjs','scripts/basketball-cross-engine.cjs','scripts/basketball-preselection.cjs','scripts/workload-standard.cjs','scripts/daily-winners.cjs','scripts/upset-picks.cjs','tactical-intelligence-ui.js'];
+ const required=['scripts/collect-tactical-intelligence.cjs','scripts/basketball-defense.cjs','scripts/basketball-shooting.cjs','scripts/basketball-coaching.cjs','scripts/basketball-lineups.cjs','scripts/ncaab-rotation-evidence.cjs','scripts/basketball-lineup-context.cjs','scripts/basketball-accuracy.cjs','scripts/basketball-cross-engine.cjs','scripts/basketball-preselection.cjs','scripts/workload-standard.cjs','scripts/daily-winners.cjs','scripts/upset-picks.cjs','dashboard/tactical-intelligence-ui.js'];
  const present=new Set(files),missingModules=required.filter(x=>!present.has(x));
  const fresh=(r,version)=>r?.productionChanged===false&&(!version||r.version===version)&&finite(ts(r.generatedAt))&&ts(r.generatedAt)<=now&&now-ts(r.generatedAt)<=48*3600000;
  const reports={tactical:fresh(tactical),cross:fresh(cross,'basketball-cross-engine-v1'),accuracy:fresh(accuracy,'basketball-accuracy-v1'),workload:fresh(workload)};

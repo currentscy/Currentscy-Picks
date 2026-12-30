@@ -175,7 +175,7 @@ test('soccer preserves authoritative score and separates fractional goals, scori
 });
 
 test('opening a game directly uses the published NFL weekly and NCAA nested daily checkpoints before independent analysis',async()=>{
- const P=context.window.CurrentscyProductionForecast,W=require('../weekly-picks.js'),capture='2025-12-06T00:00:00Z',fixture={...game,id:'direct-test',date:'2025-12-07T18:00:00Z'},day='20251207',forecast={...p,rankScore:.8,winnerId:'8',capturedAt:capture},oldEvidence=context.evidenceJSON,oldDay=context.pacificDay,oldW=context.window.CurrentscyWeeklyPicks;
+ const P=context.window.CurrentscyProductionForecast,W=require('../dashboard/weekly-picks.js'),capture='2025-12-06T00:00:00Z',fixture={...game,id:'direct-test',date:'2025-12-07T18:00:00Z'},day='20251207',forecast={...p,rankScore:.8,winnerId:'8',capturedAt:capture},oldEvidence=context.evidenceJSON,oldDay=context.pacificDay,oldW=context.window.CurrentscyWeeklyPicks;
  try{
   context.window.CurrentscyWeeklyPicks=W;context.pacificDay=()=>day;
   for(const scope of ['nfl','ncaa','nba','ncaab','nhl','mlb','soccer']){
@@ -193,7 +193,7 @@ test('opening a game directly uses the published NFL weekly and NCAA nested dail
 test('soccer matchup rest values render at a readable precision without changing the forecast',()=>{
  const previous=context.window.CurrentscyTacticalComparison;
  try{
-  context.window.CurrentscyTacticalComparison=require('../tactical-comparison.js');
+  context.window.CurrentscyTacticalComparison=require('../dashboard/tactical-comparison.js');
   const prediction={...p,comparison:{...p.comparison,awayRest:13.9166666667,homeRest:14.1145833333}};
   const render=vm.runInContext('predictionExtras',context),out=render({id:'soccer'},game,prediction,evidence);
   assert.match(out,/>13\.9<\/b><span>Days since known match<\/span><b[^>]*>14\.1<\/b>/);

@@ -1,5 +1,5 @@
-const fs=require('node:fs'),path=require('node:path'),H=require('../matchup-history.js'),N=require('../nfl-player-picks.js'),B=require('../basketball-picks.js');
-const ROOT=path.join(__dirname,'..'),now=Date.now(),end=now+14*86400000,teamHistory=new Map(),V=require('../matchup-board.js');
+const fs=require('node:fs'),path=require('node:path'),H=require('../dashboard/matchup-history.js'),N=require('../dashboard/nfl-player-picks.js'),B=require('../dashboard/basketball-picks.js');
+const ROOT=path.join(__dirname,'..'),now=Date.now(),end=now+14*86400000,teamHistory=new Map(),V=require('../dashboard/matchup-board.js');
 const BASE={nfl:'https://site.api.espn.com/apis/site/v2/sports/football/nfl/',nba:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/'};
 const {bdlSlateUrl,bdlFinalCheck,createRequestManager}=require('./provider-verification.cjs');
 const manager=createRequestManager({maxRequests:1000,maxEntries:768});
@@ -56,7 +56,7 @@ async function history(sport,g,t){const base=BASE[sport],kick=Date.parse(g.date)
 }
 // The league archive needs every game in the upcoming NFL week to pass the
 // same eight-hour freshness check. A research checkpoint cannot supply that.
-const weekly=require('../weekly-picks.js');
+const weekly=require('../dashboard/weekly-picks.js');
 function weeklyRefresh(g,at,week,prior){
  if(weekly.footballWeekKey(g.date)!==week||Date.parse(g.date)<=at)return false;
  return !H.valid(prior,'nfl',g,at)||at-Date.parse(prior.generatedAt)>=4*3600000;

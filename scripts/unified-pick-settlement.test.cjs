@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),A=require('./pick-audit.cjs'),S=require('./settle-pick-audit.cjs'),V=require('../v4814-settlement.js');
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('./pick-audit.cjs'),S=require('./settle-pick-audit.cjs'),V=require('../dashboard/v4814-settlement.js');
 const date='2026-12-15T22:00:00Z',cap='2026-12-15T14:00:00Z',now=Date.parse(date)+14400000;
 const sides=[{homeAway:'away',team:{id:'1',displayName:'Away'}},{homeAway:'home',team:{id:'2',displayName:'Home'}}];
 const routes={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc',tennis:'tennis/atp','soccer:all':'soccer/eng.1'};

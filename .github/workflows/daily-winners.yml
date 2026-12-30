@@ -15,9 +15,9 @@ on:
       - 'scripts/publish-research-ledger.py'
       - 'scripts/basketball-preselection.cjs'
       - 'scripts/basketball-preselection.test.cjs'
-      - 'weekly-picks.js'
-      - 'weekly-picks.test.cjs'
-      - 'soccer-competition-registry.js'
+      - 'dashboard/weekly-picks.js'
+      - 'dashboard/weekly-picks.test.cjs'
+      - 'dashboard/soccer-competition-registry.js'
       - 'scripts/discover-soccer-competitions.cjs'
       - 'scripts/unified-competition-v4535.cjs'
       - 'ai-core/nfl-production-learning.js'
@@ -39,7 +39,7 @@ on:
       - 'scripts/soccer-openfootball.cjs'
       - 'ai-core/soccer-accuracy-recovery.test.cjs'
       - 'scripts/publish-production-learning.cjs'
-      - 'matchup-recent-evidence.js'
+      - 'dashboard/matchup-recent-evidence.js'
       - 'ai-core/individual-production-learning.js'
       - 'scripts/individual-production-learning.test.cjs'
       - 'scripts/soccer-production-learning.test.cjs'
@@ -48,18 +48,18 @@ on:
       - 'scripts/upset-picks.test.cjs'
       - 'scripts/global-soccer-picks.cjs'
       - 'scripts/global-soccer-picks.test.cjs'
-      - 'upset-picks.js'
-      - 'upset-ui.js'
+      - 'dashboard/upset-picks.js'
+      - 'dashboard/upset-ui.js'
       - 'scripts/daily-winners.test.cjs'
-      - 'nfl-winner-evidence.js'
-      - 'tactical-comparison.js'
+      - 'dashboard/nfl-winner-evidence.js'
+      - 'dashboard/tactical-comparison.js'
       - 'scripts/nfl-winner-evidence.cjs'
       - 'scripts/football-v47-client.cjs'
       - 'worker/football-v47-evidence.mjs'
       - 'worker/football-v47-evidence.test.mjs'
       - 'scripts/nfl-hybrid-feedback.cjs'
       - 'scripts/nfl-hybrid-feedback.test.cjs'
-      - 'score-research-v453.js'
+      - 'dashboard/score-research-v453.js'
       - 'scripts/nfl-tactical-data.py'
       - 'scripts/player-tactics.py'
       - 'scripts/coach-lineage.json'
@@ -67,7 +67,7 @@ on:
       - 'scripts/test_nfl_tactical_data.py'
       - 'scripts/tactical-coverage.cjs'
       - 'scripts/nfl-winner-evidence.test.cjs'
-      - 'soccer-evidence.js'
+      - 'dashboard/soccer-evidence.js'
       - 'scripts/soccer-evidence.cjs'
       - 'scripts/soccer-evidence.test.cjs'
       - 'scripts/pick-audit.cjs'
@@ -97,7 +97,7 @@ jobs:
           node-version: '22'
       - run: node --test worker/football-v47-evidence.test.mjs
       - run: node --test ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/basketball-preselection.test.cjs
-      - run: node --test scripts/global-soccer-picks.test.cjs scripts/upset-picks.test.cjs scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs weekly-picks.test.cjs scripts/pick-audit.test.cjs scripts/nfl-production-learning.test.cjs scripts/soccer-production-learning.test.cjs scripts/individual-production-learning.test.cjs
+      - run: node --test scripts/global-soccer-picks.test.cjs scripts/upset-picks.test.cjs scripts/nfl-winner-evidence.test.cjs scripts/soccer-evidence.test.cjs scripts/daily-winners.test.cjs scripts/ncaa-daily.test.cjs dashboard/weekly-picks.test.cjs scripts/pick-audit.test.cjs scripts/nfl-production-learning.test.cjs scripts/soccer-production-learning.test.cjs scripts/individual-production-learning.test.cjs
       - run: node --test scripts/score-research-v453.test.cjs scripts/nfl-hybrid-feedback.test.cjs ai-core/soccer-context.test.cjs ai-core/soccer-accuracy-recovery.test.cjs ai-core/soccer-tactical-interactions.test.cjs ai-core/soccer-hybrid.test.cjs ai-core/soccer-draw-risk.test.cjs ai-core/paired-model-learning.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py' -v
       - run: python3 -m unittest discover -s scripts -p 'test_nfl_tactical_data.py' -v
@@ -140,7 +140,7 @@ jobs:
             python scripts/publish-research-ledger.py
           else
             echo '::warning::Soccer discovery unavailable; retaining legacy daily scopes'
-            node -e 'const r=require("./soccer-competition-registry.js"); console.log("scopes="+JSON.stringify(["nfl","nba","ncaab","nhl","mlb","ufc",...r.legacy.map(x=>"soccer:"+x)]))' >> "$GITHUB_OUTPUT"
+            node -e 'const r=require("./dashboard/soccer-competition-registry.js"); console.log("scopes="+JSON.stringify(["nfl","nba","ncaab","nhl","mlb","ufc",...r.legacy.map(x=>"soccer:"+x)]))' >> "$GITHUB_OUTPUT"
           fi
       - id: other_scopes
         env:

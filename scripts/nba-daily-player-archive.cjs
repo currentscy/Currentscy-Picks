@@ -1,7 +1,7 @@
 /* Immutable daily NBA player targets; same daily selector as the browser. */
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),B=require('../basketball-picks.js'),H=require('../matchup-history.js'),D=require('../basketball-data.js'),A=require('./matchup-board.cjs'),K=require('./kalshi-contract-audit.cjs');
-const DP=require('../dynamic-parlay.js');
+const fs=require('node:fs'),path=require('node:path'),B=require('../dashboard/basketball-picks.js'),H=require('../dashboard/matchup-history.js'),D=require('../dashboard/basketball-data.js'),A=require('./matchup-board.cjs'),K=require('./kalshi-contract-audit.cjs');
+const DP=require('../dashboard/dynamic-parlay.js');
 const root=path.join(__dirname,'../research-ledger/daily-player-picks/nba'),BASE='https://site.api.espn.com/apis/site/v2/sports/basketball/nba/',dayKey=t=>B.ptDay(t).replaceAll('-',''),ts=Date.parse;
 const read=p=>{try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch{return null}},write=(p,v)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(v)+'\n')};
 // Three overlapping scoreboard dates can describe the same game. Do not let
@@ -26,7 +26,7 @@ function capture(day,games,result,now,phase4=false){
 }
 async function fetchJSON(url){const r=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function verifyPrices(data){
- return {...require('../market-access.js').sportsOnly(data),verified:[]};
+ return {...require('../dashboard/market-access.js').sportsOnly(data),verified:[]};
 }
 async function main(){const now=Date.now(),day=dayKey(now),dest=path.join(root,'predictions',day+'.json');
  if(!read(dest)){

@@ -9,7 +9,7 @@ test('missing market and scores do not fabricate stats',()=>{const out=c.extras(
 
 
 test('Top Winners show actual final and grade immutable pregame picks, never live or missing scores',()=>{
- const start=html.indexOf('function topWinnerResult('),end=html.indexOf('function dailyTopResult(',start),box={esc:String,window:{CurrentscyV4814:require('../v4814-settlement.js')},state:{sport:'nba'},pickAuditReport:{scopes:{nba:{recentTop:[]}}}};
+ const start=html.indexOf('function topWinnerResult('),end=html.indexOf('function dailyTopResult(',start),box={esc:String,window:{CurrentscyV4814:require('../dashboard/v4814-settlement.js')},state:{sport:'nba'},pickAuditReport:{scopes:{nba:{recentTop:[]}}}};
  assert.ok(start>=0&&end>start);vm.createContext(box);new vm.Script(html.slice(start,end)+';this.grade=topWinnerResult').runInContext(box);
  const game={id:'g',date:'2026-12-07T23:00:00Z',completed:true,status:'Final',competitors:[{homeAway:'away',score:'110',team:{id:'14',displayName:'Miami Heat',abbreviation:'MIA'}},{homeAway:'home',score:'138',team:{id:'11',displayName:'Indiana Pacers',abbreviation:'IND'}}]};
  const at='2026-12-07T08:00:00Z',now=Date.parse('2026-12-08T04:00:00Z'),pick={winner:'Miami Heat'};

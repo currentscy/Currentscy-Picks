@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const F=require('../money-flow.js'), {sportsOnly}=require('../market-access.js');
+const F=require('../dashboard/money-flow.js'), {sportsOnly}=require('../dashboard/market-access.js');
 const now=1797950000,start=now+3600,stamp=t=>new Date(t*1000).toISOString();
 const game={id:'123',date:stamp(start),statusState:'pre',competitors:[{homeAway:'away',team:{id:'1',displayName:'Away Team'}},{homeAway:'home',team:{id:'2',displayName:'Home Team'}}]};
 const spread={favorite:'home',sides:[{side:'away',money:44,tickets:53,line:3.5},{side:'home',money:56,tickets:47,line:-3.5}]};
@@ -9,7 +9,7 @@ test('no mismatched, poststart or stale observations',()=>{const wrong=structure
 test('malformed split or line stays absent',()=>{let o=structuredClone(spread);o.sides[0].money=90;assert.equal(F.verifyOffer(o,'spread','nfl','splits'),null);o=structuredClone(spread);o.sides[0].line=1;assert.equal(F.verifyOffer(o,'spread','nfl','splits'),null);assert.equal(F.verifyOffer(spread,'spread','tennis','odds-only'),null);});
 test('soccer draw is required and scope preserved',()=>{const sides=['away','home','draw'].map((s,i)=>({side:s,money:[30,40,30][i],tickets:[20,45,35][i],line:null}));assert.equal(F.verifyOffer({favorite:'home',sides},'moneyline','soccer:eng.1','splits').sides.length,3);assert.equal(F.verifyOffer({favorite:'home',sides:sides.slice(0,2)},'moneyline','soccer:eng.1','splits'),null);assert.equal(F.scopeFor('soccer','soccer:all',{sourcePath:'soccer:wrong'}),null);assert.equal(F.scopeFor('soccer','soccer:all',{sourcePath:'soccer/eng.1'}),'soccer:eng.1');});
 test('schedule fallback is read-only, labeled and contains no guessed money share',()=>{const g={...game,sportsbookObservedAt:stamp(now-60),sportsbookOdds:[{provider:{name:'DraftKings'},awayTeamOdds:{moneyLine:125,spread:3.5},homeTeamOdds:{moneyLine:-145,spread:-3.5},overUnder:44.5}]};const q=F.fallback(g,'nfl',now);assert.equal(q.offers.moneyline.favorite,'home');assert.equal(q.offers.spread.sides[0].money,null);assert.equal(q.source,'DraftKings via schedule');assert.equal(F.fallback({...g,sportsbookObservedAt:stamp(now-200)},'nfl',now),null);g.sportsbookOdds[0].provider.name='Unknown';assert.equal(F.fallback(g,'nfl',now),null);});
-test('new display has no prediction/learning writes or secret',()=>{let s=require('fs').readFileSync(require('path').join(__dirname,'../money-flow.js'),'utf8');assert.doesNotMatch(s,/PROPLINE_API_KEY|api\.prop-line\.com|localStorage|predictionCache|sendBeacon|method:\s*['"]POST/);});
+test('new display has no prediction/learning writes or secret',()=>{let s=require('fs').readFileSync(require('path').join(__dirname,'../dashboard/money-flow.js'),'utf8');assert.doesNotMatch(s,/PROPLINE_API_KEY|api\.prop-line\.com|localStorage|predictionCache|sendBeacon|method:\s*['"]POST/);});
 
 test('NBA tipoff and NHL puck drop allow only a bounded verified team-pair offset',()=>{
  const nba=structuredClone(data);nba.leagues.nba=nba.leagues.nfl;delete nba.leagues.nfl;
@@ -63,7 +63,7 @@ function displayHarness(feed) {
   setAttribute(k,v){this.attrs[k]=v;}
  }
  const mod={exports:{}};
- vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../money-flow.js'),'utf8'),{
+ vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../dashboard/money-flow.js'),'utf8'),{
   module:mod,Date:class extends Date{static now(){return now*1000;}},
   document:{createElement:tag=>new Node(tag)},
   fetch:async()=>{calls++;return {ok:true,json:async()=>feed}},setTimeout:()=>{}
@@ -140,7 +140,7 @@ test('a failed release request is shared and does not repeat for each view',asyn
  assert.equal(h.calls(),1);
 });
 
-const I=require('../market-intelligence.js'),R=require('./market-release.cjs');
+const I=require('../dashboard/market-intelligence.js'),R=require('./market-release.cjs');
 const splits=(line=-3.5,tickets=78,money=45)=>({favorite:line===0?null:line<0?'away':'home',sides:[
  {side:'away',line,tickets,money},{side:'home',line:-line,tickets:100-tickets,money:100-money}]});
 const sample=(offer,t=now,kind='spread',fixture='123',scope='test',kick=start)=>I.observe(scope,fixture,kind,offer,t-10,t,kick);
@@ -245,7 +245,7 @@ test('missing earlier data, mismatched events and partial offers never invent a 
  const stale=await R.build(missing,one.index);assert.deepEqual(stale.index.reviews,one.index.reviews);
 });
 test('signals and exact splits never enter learning, and cannot change sports-only card selection',()=>{
- const access=require('../market-access.js'),P=require('../matchup-parlays.js'),W=require('../weekly-picks.js');
+ const access=require('../dashboard/market-access.js'),P=require('../dashboard/matchup-parlays.js'),W=require('../dashboard/weekly-picks.js');
  const player={gameId:'g',playerId:'p',teamId:'a',metric:'recYds',threshold:50,hit:9,sample:10,recentHit:5,recentSample:5,score:.8,role:'WR1',position:'WR',matchupInputs:{values:[70,70,70,70,70,70,70,70,70,30],workloads:Array(10).fill(8),opponentAllowed:150,opponentBaseline:140,opponentGames:10,margin:0,available:true}};
  const original=structuredClone(player),run=()=>P.rank({sport:'nfl',gameId:'g',candidates:[player],conservativePolicy:true,qualityGate:true,dynamicPolicy:true});
  const initial=run(),before=W.selectNFLWeekly([game],{123:{rankScore:.8}},now*1000);
@@ -310,7 +310,7 @@ test('Phase 2 requires independent movement, injury checks and distinct aligned 
  assert.equal(proof(publicReading).tier,'public');
  const noReading=await published(release(now,splits(-2.5,50,50)),a);
  assert.equal(proof(noReading).tier,'insufficient');
- const access=require('../market-access.js');
+ const access=require('../dashboard/market-access.js');
  assert.equal(access.eligibleForLearning(proof(b)),false);
  assert.doesNotMatch(JSON.stringify(b.index),/"(line|tickets|money|weights|shares|board|point|price|offers|players|raw|headline)"\s*:/);
 });

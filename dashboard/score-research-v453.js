@@ -57,7 +57,7 @@ function tacticalAdjustment(g,e,now=Date.now()){
  const E=root.NFLWinnerEvidence||(typeof require==='function'?require('./nfl-winner-evidence.js'):null);
  if(!E?.valid(g,e,now))return null;
  const factors=E.factorFamilies(E.factors(e)).filter(x=>x.sample>=3&&f(x.edge));
- const R=root.CurrentscyNFLReplacement||(typeof require==='function'?require('./ai-core/nfl-replacement-impact.js'):null),replacement={};for(const s of ['away','home']){const r=e.replacementImpact?.[s];if(R?.validImpact(r,g.date,now)&&ts(r.observedAt)<=ts(e.observedAt)&&r.changes.length)replacement[s]=r;}
+ const R=root.CurrentscyNFLReplacement||(typeof require==='function'?require('../ai-core/nfl-replacement-impact.js'):null),replacement={};for(const s of ['away','home']){const r=e.replacementImpact?.[s];if(R?.validImpact(r,g.date,now)&&ts(r.observedAt)<=ts(e.observedAt)&&r.changes.length)replacement[s]=r;}
  if(!factors.length&&!Object.keys(replacement).length)return null;
  // Fixed six-domain budget: adding another proxy cannot enlarge its family's allocation.
  // Overall efficiency overlaps the passing/rushing domains, so it receives only a residual.
@@ -66,7 +66,7 @@ function tacticalAdjustment(g,e,now=Date.now()){
  const terms=factors.filter(x=>families.includes(x.family)).map(x=>{const r=validPolicy?policy.families?.[x.family]:null,w=r&&f(r.weight)&&r.weight>=.75&&r.weight<=1.25&&Number.isInteger(r.games)&&r.games>0&&f(ts(r.latestResultAt))&&ts(r.latestResultAt)<=ts(policy.generatedAt)?r.weight:1;
  const reliability=x.sample/(x.sample+3),residual=x.family==='overall'&&factors.some(y=>['pass','run'].includes(y.family))?.2:1;
  return {...x,weight:w,feedbackGames:w!==1?r.games:0,feedbackResultAt:w!==1?r.latestResultAt:null,contribution:clamp(x.edge,-1,1)*reliability*(x.provisional?.35:1)*residual*w*(1.5/6)};});
- const W=root.CurrentscyFootballPairWeights||(typeof require==='function'?require('./ai-core/football-pair-weights.js'):null),termMap=Object.fromEntries(terms.map(x=>[x.family,x.contribution])),selected=validPolicy&&W?W.choose(policy.pairWeights,'nfl',termMap,now,g.date):null,extra=selected?W.extra(selected,termMap):0;
+ const W=root.CurrentscyFootballPairWeights||(typeof require==='function'?require('../ai-core/football-pair-weights.js'):null),termMap=Object.fromEntries(terms.map(x=>[x.family,x.contribution])),selected=validPolicy&&W?W.choose(policy.pairWeights,'nfl',termMap,now,g.date):null,extra=selected?W.extra(selected,termMap):0;
  const edge=clamp(terms.reduce((n,x)=>n+x.contribution,0)+extra,-1.5,1.5);
  return {away:-edge,home:edge,replacement:{away:replacement.away?.teamDelta||0,home:replacement.home?.teamDelta||0,details:replacement},factors:terms,pairWeight:selected?{selected,extra}:null,policy:'nfl-hybrid-team-v1',feedbackGeneratedAt:validPolicy?policy.generatedAt:null,method:'One fixed-budget contribution per matchup family; market excluded; no inferred individual assignments'};
 }

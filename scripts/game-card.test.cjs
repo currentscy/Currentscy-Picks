@@ -1,7 +1,7 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const G=require('../game-card.js');
-const html=fs.readFileSync('index.html','utf8'),upset=fs.readFileSync('upset-ui.js','utf8');
+const G=require('../dashboard/game-card.js');
+const html=fs.readFileSync('index.html','utf8'),upset=fs.readFileSync('dashboard/upset-ui.js','utf8');
 test('row preserves ranked and unranked fixtures, escaped route IDs and supplied evidence',()=>{
  const card=G.row({id:'cup:1"&<',rank:1,team:'<b>Club A vs Club B</b>',summary:'Draw model 29%',footer:'<span>Verified final</span>',colors:{away:'#012345',home:'#abcdef'}});
  assert.match(card,/data-game="cup:1&quot;&amp;&lt;"/);
@@ -30,15 +30,15 @@ test('unknown route and variants fail closed; metadata and color values cannot i
  assert.match(out,/--away-color:#a6adbb;--home-color:#00FF00/);
 });
 test('all current fixture list paths share one card contract and load before consumers',()=>{
- assert.ok(html.indexOf('src="./game-card.js?')<html.indexOf('src="./upset-explanation.js?'));
- assert.ok(html.indexOf('src="./game-card.js?')<html.indexOf('src="./upset-ui.js?'));
+ assert.ok(html.indexOf('src="./dashboard/game-card.js?')<html.indexOf('src="./dashboard/upset-explanation.js?'));
+ assert.ok(html.indexOf('src="./dashboard/game-card.js?')<html.indexOf('src="./dashboard/upset-ui.js?'));
  for(const marker of ["variant:'winner'","variant:'completed'","route:'ufcCard'","route:'tennisDiscovery'","variant:'tennisDaily'","colors:{away:teamColor(g.competitors"]){assert.ok(html.includes(marker),marker);}
  assert.match(upset,/CurrentscyGameCard\.row\(\{id:e\.id,entry:i/);
  assert.match(upset,/CurrentscyGameCard\.shell\(\{id:e\.id,entry:i,variant:'globalWinner'/);
  assert.doesNotMatch(html,/<button[^>]*class="game-row(?: |")/);
  assert.doesNotMatch(upset,/<button[^>]*class="game-row(?: |")/);
  // Test browser script loading independently without Node module globals.
- const env={window:{}};vm.runInNewContext(fs.readFileSync('game-card.js','utf8'),env);
+ const env={window:{}};vm.runInNewContext(fs.readFileSync('dashboard/game-card.js','utf8'),env);
  assert.equal(env.window.CurrentscyGameCard.row({id:'fixture'}),G.row({id:'fixture'}));
 });
 

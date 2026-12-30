@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),A=require('./ncaab-rotation-evidence.cjs'),T=require('../ai-core/tactical-intelligence.js'),U=require('../tactical-intelligence-ui.js');
+const test=require('node:test'),assert=require('node:assert/strict'),A=require('./ncaab-rotation-evidence.cjs'),T=require('../ai-core/tactical-intelligence.js'),U=require('../dashboard/tactical-intelligence-ui.js');
 const now=Date.parse('2026-12-10T18:00Z'),g={scope:'ncaab',gameId:'1',kickoff:'2026-12-11T20:00Z',sides:[{id:'1',name:'A',side:'away'},{id:'2',name:'B',side:'home'}]},players=Array.from({length:5},(_,i)=>({id:String(i+1),name:'Player '+i})),unit={players,seconds:600,possessions:12,oppPossessions:12,points:15,oppPoints:12},side={teamId:'1',lineups:[unit],players:[{id:'1',name:'Player 0',seconds:1200,stints:3}]};
 const row=(id,day)=>({gameId:id,kickoff:'2026-12-0'+day+'T20:00Z',finalObservedAt:'2026-12-0'+(day+1)+'T00:00Z',observedAt:'2026-12-09T18:00Z',sides:{away:side,home:{teamId:'9'}}});
 const d={version:'ncaab-cbbd-rotations-v1',generatedAt:'2026-12-10T17:00Z',productionChanged:false,games:{3:row('3',4),4:row('4',6)}};

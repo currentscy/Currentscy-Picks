@@ -1,0 +1,57 @@
+/* Consolidated from period-score.css */
+/* V4.0.6: score at checkpoint AND individual quarter/period market total. */
+.period-score-panel{margin:12px 0;padding:12px 14px;border:1px solid #967239;border-radius:15px;background:linear-gradient(150deg,#171a23,#111117);color:#f5f4f1}
+.period-score-panel h3{color:#f0c77a;font-size:1rem;margin:0 0 5px;line-height:1.3}
+.period-score-panel .period-subtitle{font-size:.77rem;color:#cdd0d8;line-height:1.4;margin:0 0 7px}
+.period-score-list{display:flex;flex-direction:column}
+.period-score-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #353943;flex-wrap:wrap}
+.period-score-row:last-child{border-bottom:0}
+.period-score-label{font-size:.87rem;font-weight:750;color:#e4e0d8;flex:1}
+.period-score-values{font-size:1rem;font-weight:900;font-variant-numeric:tabular-nums;color:#f7f4e9;text-align:right;white-space:nowrap;margin-left:auto}
+.period-score-values span{color:#d5ad63;padding:0 3px;font-size:.8rem}
+.period-score-extra{font-size:.68rem;color:#b6bac5;line-height:1.5;text-align:right;font-weight:500;display:block;margin-top:3px;flex-basis:100%}
+.period-score-row:last-child .period-score-values{color:#efc477}
+.period-score-note{font-size:.7rem;color:#abb0ba;line-height:1.45;margin:8px 0 0}
+@media(max-width:420px){.period-score-panel{padding:11px}.period-score-label{font-size:.81rem}.period-score-values{font-size:.92rem}.period-score-row{gap:6px;padding:9px 0}}
+
+/* Consolidated from nfl-game-learning.css */
+/* V4.0.7 NFL in-game learning + live halftime reforecast */
+.tendency-card{border:1px solid #a37e40;border-radius:15px;padding:13px;background:linear-gradient(145deg,#17191e,#12131a);margin:12px 0;color:#f3f2ef}
+.tendency-card h3{color:#f0c477;font-size:1rem;margin:0 0 9px}
+.tendency-team{display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid #393431}
+.tendency-team strong{font-size:.9rem;color:#f4c978}
+.tendency-team span{font-size:.82rem;color:#ededf0;font-variant-numeric:tabular-nums}
+.tendency-team small,.tendency-live small{color:#aeb4c0;font-size:.74rem;line-height:1.4}
+.tendency-live{border:1px solid #cda05b;background:#29241c;padding:10px;border-radius:10px;margin:8px 0 11px}
+.tendency-live strong{display:block;color:#f7cf85;margin-bottom:5px}
+.tendency-score{font-size:1rem;font-weight:800;line-height:1.5}
+.tendency-note{font-size:.73rem;line-height:1.45;color:#c6c8d0;margin:8px 0 0}
+
+/* Consolidated from soccer-game-learning.css */
+/* V4.0.9 mobile-first conditional soccer forecasts; original theme retained. */
+.soccer-learning-card{margin:12px 0;border:1px solid #aa8847;border-radius:15px;padding:13px;background:linear-gradient(140deg,#17191e,#10141a);color:#f3f4f7}
+.soccer-learning-card h3{color:#f0c674;margin:0 0 6px;font-size:1rem;line-height:1.4}
+.soccer-source{color:#b4bac7;display:block;font-size:.71rem;margin-bottom:9px}
+.soccer-live-events{border-top:1px solid #47413a;margin:8px 0}
+.soccer-event{padding:8px 0;border-bottom:1px solid #373a45;display:flex;flex-direction:column;gap:2px;font-size:.8rem}
+.soccer-event strong{color:#edca88}
+.soccer-event span{color:#e2e4eb}
+.soccer-live-forecast{border-radius:12px;background:#1c2429;border:1px solid #786644;padding:10px;margin:10px 0}
+.soccer-live-forecast h4{font-size:.88rem;color:#f0cc88;margin:0 0 7px}
+.soccer-outcome{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;text-align:center;font-size:.77rem;font-weight:800}
+.soccer-outcome span{border-radius:7px;background:#13181f;padding:8px 3px;font-variant-numeric:tabular-nums}
+.soccer-live-forecast p{font-size:.75rem;line-height:1.45;margin:8px 0}
+.soccer-live-forecast small{font-size:.7rem;color:#adb4c2;line-height:1.4}
+.soccer-risk{font-size:.78rem;color:#e0e3e9;line-height:1.5;margin:10px 0}
+.soccer-caveat,.soccer-note{font-size:.72rem;color:#adb4bf;line-height:1.5;margin:8px 0 0}
+
+/* Consolidated from soccer-research.css */
+/* V4.1.0: consistent compact mobile soccer trends + player event research */
+.soccer-research-card{border:1px solid #846a36;background:linear-gradient(150deg,#171a21,#101317);border-radius:14px;padding:12px 14px;color:#f5f3ef;margin:12px 0}
+.soccer-research-card h3{color:#eec77d;font-size:1rem;margin:0 0 7px;line-height:1.3}
+.soccer-trend-item,.soccer-player-candidate{padding:10px 0;border-bottom:1px solid #373c42;display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.soccer-trend-item:last-of-type,.soccer-player-candidate:last-of-type{border-bottom:0}
+.soccer-trend-item strong,.soccer-player-candidate b{color:#efc67a;font-size:.88rem}
+.soccer-trend-item div,.soccer-player-candidate span{color:#edf1f3;font-size:.81rem;line-height:1.4}
+.soccer-trend-item small,.soccer-player-candidate small{color:#b9c3cd;font-size:.76rem}
+.soccer-research-note{font-size:.72rem;line-height:1.5;margin:9px 0 0;color:#b4bdc9}

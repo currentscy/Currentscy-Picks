@@ -1,7 +1,7 @@
 /* Shared publication and settlement of actual NFL/NBA player decisions.
  * Each capture is immutable. No full box scores or raw histories in this ledger.
  */
-const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),A=require('./pick-audit.cjs'),H=require('../matchup-history.js'),N=require('../nfl-player-picks.js'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js'),E=require('../nfl-winner-evidence.js'),L=require('./postgame-learning.cjs');
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),A=require('./pick-audit.cjs'),H=require('../dashboard/matchup-history.js'),N=require('../dashboard/nfl-player-picks.js'),B=require('../dashboard/basketball-picks.js'),D=require('../dashboard/basketball-data.js'),P=require('../dashboard/matchup-parlays.js'),V=require('../dashboard/matchup-board.js'),E=require('../dashboard/nfl-winner-evidence.js'),L=require('./postgame-learning.cjs');
 const League=require('./league-matchups.cjs');
 const I=require('../ai-core/player-intelligence-v647.js'),IV=require('./player-intelligence-validation.cjs');
 const W=require('./player-workload.cjs'),F=require('./defender-matchups.cjs');
@@ -387,7 +387,7 @@ async function prepareNflFeedback(now,{scanRows=scan,fetchSummary=b=>get(BASE+ro
  return graded;
 }
 function refreshTacticalAudits(now=Date.now()){
- const allBoards=require('../market-access.js').learningRows([...scan('predictions'),...scan('research-predictions'),...scan('factor-predictions')]),allResults=[...scan('results'),...scan('research-results'),...scan('factor-results')];
+ const allBoards=require('../dashboard/market-access.js').learningRows([...scan('predictions'),...scan('research-predictions'),...scan('factor-predictions')]),allResults=[...scan('results'),...scan('research-results'),...scan('factor-results')];
  for(const [field,name] of Object.entries({...TACTICAL_AUDITS,...OFFENSIVE_AUDITS}))write(path.join(DIR,name+'.json'),coverageTrialReport(allBoards,allResults,now,field));
  write(path.join(DIR,'football-player-pair-feedback.json'),require('./football-player-pair-feedback.cjs').compute(allBoards.filter(b=>!b.factorResearchPolicy),allResults,now));
 }
@@ -456,7 +456,7 @@ async function main(){
  // V4.2.28: dedicated diagnosis workflow consumes archived per-leg results.
  write(path.join(DIR,'market-accuracy.json'),{schemaVersion:1,status:'disabled'});
  // Grade every saved board, but learn only from independently selected player legs.
- const independent=require('../market-access.js').learningRows(boards);
+ const independent=require('../dashboard/market-access.js').learningRows(boards);
  write(probabilityPath,PC.build(independent,results,probabilityManifest,Date.now()));
  const evaluatedAt=Date.now(),researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults,settledPlayerSlates());
  write(intelligencePath,validation);

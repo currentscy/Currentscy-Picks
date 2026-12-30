@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {compact,collectSeries}=require('./winner-markets.cjs'),F=require('../market-favorite.js');
-const U=require('../upset-picks.js'),S=require('../soccer-evidence.js'),N=require('../nfl-winner-evidence.js');
+const {compact,collectSeries}=require('./winner-markets.cjs'),F=require('../dashboard/market-favorite.js');
+const U=require('../dashboard/upset-picks.js'),S=require('../dashboard/soccer-evidence.js'),N=require('../dashboard/nfl-winner-evidence.js');
 const now=Date.parse('2026-12-16T17:00:00Z'),date=new Date(now+3600000).toISOString(),iso=new Date(now).toISOString();
 function fixture(away,home){
  return {id:'game',date,competitors:[away,home].map((displayName,i)=>({homeAway:i?'home':'away',team:{id:String(i+1),displayName}}))};

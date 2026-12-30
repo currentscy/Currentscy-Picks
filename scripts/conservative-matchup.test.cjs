@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js'),A=require('./matchup-board.cjs'),GR=require('./matchup-grade-reconcile.cjs'),M=require('../market-access.js');
+const test=require('node:test'),assert=require('node:assert/strict'),D=require('../dashboard/dynamic-parlay.js'),P=require('../dashboard/matchup-parlays.js'),V=require('../dashboard/matchup-board.js'),A=require('./matchup-board.cjs'),GR=require('./matchup-grade-reconcile.cjs'),M=require('../dashboard/market-access.js');
 const now=Date.parse('2026-12-19T17:00:00Z'),date='2026-12-20T18:00:00Z',g={id:'g',date,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},fixture={awayId:'a',homeId:'b',date};
 function candidate(sport,i,patch={}){
  const nfl=sport==='nfl',metric=nfl?'recYds':'pts',line=nfl?50:15,values=nfl?[105,120,90,110,90,115,80,75,90,40]:[31,35,24,30,25,29,26,20,21,10];
@@ -196,7 +196,7 @@ test('league archives preserve the opening record, lock before first start and g
 test('league display rejects future, wrong-day, duplicate and mismatched records',()=>{
  const html=require('node:fs').readFileSync(require.resolve('../index.html'),'utf8');
  const validate=require('node:vm').runInNewContext(html.slice(html.indexOf('function leagueEditionValid('),html.indexOf('function leagueState('))+';leagueEditionValid',
-  {pacificDay:require('../basketball-picks.js').ptDay,window:{CurrentscyDynamicParlay:D}});
+  {pacificDay:require('../dashboard/basketball-picks.js').ptDay,window:{CurrentscyDynamicParlay:D}});
  const {scheduled,verified}=leagueSlate('nba',3),b=League.capture('nba',scheduled,verified,leagueAt);
  assert.ok(validate(b,'nba',b.day,leagueAt));assert.ok(!validate(b,'nba',b.day,leagueAt-1));
  assert.ok(!validate(b,'nba','20261221',leagueAt));assert.ok(!validate(b,'nfl',b.day,leagueAt));

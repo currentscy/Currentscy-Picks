@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js');
+const test=require('node:test'),assert=require('node:assert/strict'),D=require('../dashboard/dynamic-parlay.js'),P=require('../dashboard/matchup-parlays.js'),V=require('../dashboard/matchup-board.js');
 const now=Date.parse('2026-12-15T16:00:00Z'),date='2026-12-16T04:00:00Z';
 function leg(i,opts={}){return {gameId:'g'+i,playerId:'p'+i,teamId:'t'+i,metric:'pts',line:10,direction:'over',date,score:.83-i*.001,hit:9,sample:10,recentHit:4,recentSample:5,...opts}}
 function ask(i,price){return {ticker:'KXTEST-G'+i,eventTicker:'KXTEST',side:'YES',ask:price,source:'Kalshi public market endpoint',checkedAt:new Date(now).toISOString(),closeTime:date}}

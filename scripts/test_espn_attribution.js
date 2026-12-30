@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const sandbox={window:{},setTimeout,clearTimeout,AbortController,fetch:()=>{throw Error('Network not used in unit test')}};
-vm.runInNewContext(fs.readFileSync('v2-5-coaching-data.js','utf8'),sandbox);
+vm.runInNewContext(fs.readFileSync('dashboard/v2-5-coaching-data.js','utf8'),sandbox);
 const parse=sandbox.window.CurrentscyCoachingDataV25.parseESPN;
 const plays=(team,n,period)=>Array.from({length:n},(_,i)=>({id:String(team)+'-'+period+'-'+i,period:{number:period},text:'Pass complete',type:{text:'Pass'}}));
 const summary={drives:{previous:[{team:{id:'1'},plays:[...plays(1,20,1),...plays(1,20,3)]},{team:{id:'2'},plays:[...plays(2,20,2),...plays(2,20,4)]}]}};

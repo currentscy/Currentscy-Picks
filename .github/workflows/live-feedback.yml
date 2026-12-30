@@ -9,8 +9,8 @@ on:
       - 'scripts/learning_calibration.py'
       - 'scripts/forecast_vs_results.py'
       - 'scripts/publish-research-ledger.py'
-      - 'nba-shared-model.js'
-      - 'v87-daily-three.js'
+      - 'dashboard/nba-shared-model.js'
+      - 'dashboard/v87-daily-three.js'
       - '.github/workflows/live-feedback.yml'
   schedule:
     - cron: '7,22,37,52 * * * *'
@@ -39,7 +39,7 @@ jobs:
       - name: Syntax check source collectors
         run: |
           python -m compileall -q scripts
-          node --check nba-shared-model.js
+          node --check dashboard/nba-shared-model.js
           node --check scripts/live-nba-feedback.cjs
       - name: Test archived NBA record-model replay and outcome extraction
         run: node --test scripts/test-live-nba-feedback.cjs

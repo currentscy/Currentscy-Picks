@@ -48,7 +48,7 @@ test('NBA props are connected while NCAA is stats-only',()=>{
 });
 
 test('daily NFL rankings honor weekly personnel, score conflict and production gates',()=>{
- context.window={CurrentscyWeeklyPicks:require('../weekly-picks.js')};
+ context.window={CurrentscyWeeklyPicks:require('../dashboard/weekly-picks.js')};
  const game={id:'n',date:new Date(t+3600000).toISOString()};
  const forecast={rankScore:.82,winner:'Home',modelVersion:'nfl-v4.2.15',nflIntelligence:{eligible:true}};
  const count=patch=>context.rank([game],{n:{...forecast,...patch}},t,'nfl').length;

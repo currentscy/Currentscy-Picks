@@ -27,7 +27,7 @@ function storage(root){
 // Validate the same rolling data the game cards consume. Counts describe
 // exchange events, not confirmed matches to a fixture or executable combos.
 function marketCoverage(snapshot,registry,now){
- const U=require('../upset-picks.js'),M=require('../market-favorite.js');
+ const U=require('../dashboard/upset-picks.js'),M=require('../dashboard/market-favorite.js');
  const fixed={...U.SERIES,nfl:['KXNFLGAME']};
  const known=new Set(Object.values(fixed).flat());
  const expected={...fixed,soccer:require('./winner-markets.cjs').seriesList(registry,now).filter(t=>!known.has(t))};
@@ -49,8 +49,8 @@ function marketCoverage(snapshot,registry,now){
 // A healthy catalog does not imply an individual matchup has a price.
 // Exercise the actual archived game-card matcher on the 48-hour slate.
 function soccerFixturePrices(snapshot,registry,now){
- const U=require('../upset-picks.js'),S=require('../soccer-evidence.js'),M=require('../market-favorite.js');
- const Registry=require('../soccer-competition-registry.js');
+ const U=require('../dashboard/upset-picks.js'),S=require('../dashboard/soccer-evidence.js'),M=require('../dashboard/market-favorite.js');
+ const Registry=require('../dashboard/soccer-competition-registry.js');
  if(!Registry.validSnapshot(registry,now))return {status:'schedule-unavailable',checked:null,matched:null};
  const scheduled=require('./verified-fixtures.cjs').soccerGames(registry,now);
  const ids=new Set(scheduled.map(x=>x.scope+'|'+x.gameId));
@@ -72,7 +72,7 @@ function soccerFixturePrices(snapshot,registry,now){
  return {status:!checked?'no-upcoming':unmatched.length?'incomplete':'matched',checked,matched:checked-unmatched.length,unmatched};
 }
 function build(root=ROOT,now=Date.now(),storageFn=storage){
- const read=p=>A.read(path.join(root,'research-ledger',p),null),day=A.dateKey(now),monday=require('../weekly-picks.js').mondayKey(now);
+ const read=p=>A.read(path.join(root,'research-ledger',p),null),day=A.dateKey(now),monday=require('../dashboard/weekly-picks.js').mondayKey(now);
  const picks=read('pick-audit/report.json'),tactical=read('tactical-intelligence/report.json'),workload=read('workload-standard/report.json'),provider=read('provider-verification/report.json'),registry=read('soccer-registry/latest.json');
  const today=registry?.day===day&&freshness(registry.observedAt,now)==='current'&&Array.isArray(registry.today)?registry.today:[];
  const leagues=today.map(id=>({league:id,winners:board(read('daily/soccer-'+id+'/'+day+'.json'),day),upsets:{status:'disabled'}}));
@@ -92,7 +92,7 @@ function build(root=ROOT,now=Date.now(),storageFn=storage){
  for(const sport of SPORTS)sports[sport].winnerMarkets={status:'disabled'};
  const providerStatus=Object.fromEntries(Object.entries(provider?.providers||{}).map(([k,v])=>[k,{state:v.state??null,http:v.httpStatus??null,observedAt:v.observedAt??null}]));
  for(const name of ['kalshi-direct','basketball-markets','nfl-player-markets'])providerStatus[name]={state:'disabled'};
- const soccer={displayWindows:registry?.competitions?.filter(c=>c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=require('../soccer-competition-registry.js').visibilityDays(c.id)).length??0,status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unlistedCompetitions:registry?.unlisted?.length??0,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,providerLeagueCount:registry?.providerLeagueCount??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
+ const soccer={displayWindows:registry?.competitions?.filter(c=>c.coverage==='14-day'||c.coverage==='visibility-window'&&c.windowDays>=require('../dashboard/soccer-competition-registry.js').visibilityDays(c.id)).length??0,status:freshness(registry?.observedAt,now),candidateCount:registry?.candidateCount??null,verifiedCompetitions:registry?.competitions?.length??null,unverifiedCompetitions:registry?.failed?.length??null,unlistedCompetitions:registry?.unlisted?.length??0,unmappedSeries:registry?.unmapped?.length??null,providerCatalogStatus:registry?.providerCatalogStatus??null,providerLeagueCount:registry?.providerLeagueCount??null,kalshiCatalogStatus:registry?.kalshiCatalogStatus??'legacy-snapshot',fullWindow:registry?.competitions?.filter(c=>c.coverage==='14-day').length??null,partialWindow:registry?.competitions?.filter(c=>c.coverage!=='14-day').length??null,today:leagues};
  const sources=Object.fromEntries(Object.entries({picks,tactical,workload,provider}).map(([k,v])=>[k,{observedAt:v?.generatedAt??null,status:freshness(v?.generatedAt,now)}]));
  const blockers=[];
  for(const [sport,v] of Object.entries(sports)){

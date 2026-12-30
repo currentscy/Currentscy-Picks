@@ -46,7 +46,7 @@ test('authoritative UFC public grade rejects shadow and ineligible models; boxin
  assert.equal(P.boxingEntry(q,f,now),q);assert.equal(P.boxingEntry({...q,rapidIds:['y','x']},f,now),null);assert.equal(P.boxingEntry(q,{...f,verified:false},now),null);assert.equal(P.boxingEntry({...q,researchOnly:true},f,now),null);
 });
 test('shared matchup identities do not merge distinct athletes who have the same name',()=>{
- const B=require('../matchup-board.js'),g={competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]};
+ const B=require('../dashboard/matchup-board.js'),g={competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]};
  assert.deepEqual(P.playerIdentity(g,'123','a'),{playerId:'123',teamId:'a'});assert.equal(P.playerIdentity(g,'123','other'),null);
  const rows=B.merge([{id:'123',name:'Same Name',status:'Questionable'},{id:'456',name:'Same Name',status:'Out'}],[{name:'Same Name',status:'Out'}]);
  assert.equal(rows.find(r=>r.id==='123').status,'Questionable');assert.equal(rows.find(r=>r.id==='456').status,'Out');
@@ -67,7 +67,7 @@ test('schedule merge retains an exact verified final but does not apply it to an
 });
 
 test('universal fixture matrix: every registered soccer competition shares the exact production, archive, form and tactical boundaries',()=>{
- const R=require('../soccer-competition-registry.js'),T=require('../ai-core/tactical-intelligence.js'),F=require('../ai-core/form-integrity-v69.js'),A=require('./pick-audit.cjs'),now=Date.parse('2026-12-28T17:00:00Z'),date='2026-12-29T02:00Z',cs=[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'b',displayName:'B'}}],p={winner:'A',winnerId:'a',rankScore:.7,awayScore:2,homeScore:1,soccerIntelligence:{awayXg:2.1,homeXg:1,awayWin:.7,homeWin:.17,draw:.13},analysisRevision:P.ANALYSIS_REVISION};
+ const R=require('../dashboard/soccer-competition-registry.js'),T=require('../ai-core/tactical-intelligence.js'),F=require('../ai-core/form-integrity-v69.js'),A=require('./pick-audit.cjs'),now=Date.parse('2026-12-28T17:00:00Z'),date='2026-12-29T02:00Z',cs=[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'b',displayName:'B'}}],p={winner:'A',winnerId:'a',rankScore:.7,awayScore:2,homeScore:1,soccerIntelligence:{awayXg:2.1,homeXg:1,awayWin:.7,homeWin:.17,draw:.13},analysisRevision:P.ANALYSIS_REVISION};
  assert.ok(R.candidates.length>=100);
  for(const {id} of R.candidates){
   const g={id:'g',date,sourcePath:'soccer/'+id,competitors:cs},scope='soccer:'+id;

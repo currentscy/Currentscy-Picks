@@ -6,7 +6,7 @@ const root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'postgam
 const routes={nfl:'football/nfl',nba:'basketball/nba',ncaa:'football/college-football',ncaab:'basketball/mens-college-basketball',nhl:'hockey/nhl',mlb:'baseball/mlb',ufc:'mma/ufc'};
 function scan(folder){
  // Filter archived comparisons at ingestion, before evidence assembly, AI prompts or learning.
- return require('../market-access.js').learningRows(scanFiles(folder));
+ return require('../dashboard/market-access.js').learningRows(scanFiles(folder));
 }
 function scanFiles(folder){if(!fs.existsSync(folder))return [];return fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scanFiles(path.join(folder,x.name)):x.name.endsWith('.json')?A.read(path.join(folder,x.name),[]):[]).filter(Boolean)}
 function collectJobs(predictions,results,boards,boardResults,now=Date.now()){
@@ -14,7 +14,7 @@ function collectJobs(predictions,results,boards,boardResults,now=Date.now()){
  const by=new Map(results.map(x=>[x.id,x]));
  for(const p of predictions){if(!['top','matchup','upset','tactical_trial'].includes(p.kind))continue;const sport=p.scope.split(':')[0],sourcePath=p.sourcePath||(sport==='soccer'&&p.scope!=='soccer:all'?'soccer/'+p.scope.split(':')[1]:routes[sport]);const r=by.get(p.id);if(r)add({...p,sport,sourcePath},{...r,summarySource:sourcePath?BASE+sourcePath+'/summary?event='+encodeURIComponent(p.eventId):null})}
  const br=new Map(boardResults.map(x=>[x.id,x]));
- const audit=require('./parlay-audit-v448.cjs'),V=require('../matchup-board.js');
+ const audit=require('./parlay-audit-v448.cjs'),V=require('../dashboard/matchup-board.js');
  for(const b of boards){const result=br.get(b.id);if(!result||String(result.gameId)!==String(b.gameId)||result.sport!==b.sport)continue;
  if(b.researchOnly===true&&!V.researchValid(b,b.sport,{id:b.gameId,date:b.kickoff,competitors:[{homeAway:'away',team:{id:b.awayId}},{homeAway:'home',team:{id:b.homeId}}]},now))continue;
  const boardLegs=b.legs||[],validGrades=boardLegs.map(l=>audit.stat(b,l,result,now));

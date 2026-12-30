@@ -1,4 +1,4 @@
-const assert=require('node:assert/strict'),v=require('../v4814-settlement.js');
+const assert=require('node:assert/strict'),v=require('../dashboard/v4814-settlement.js');
 const g={id:'401892928',date:'2026-12-15T00:30Z',competitors:[{homeAway:'away',team:{id:'6',displayName:'Edmonton Oilers'}},{homeAway:'home',team:{id:'10',displayName:'Montreal Canadiens'}}]};
 const at='2026-12-14T09:30:55.372Z',now=Date.parse('2026-12-15T05:52Z'),row={kind:'upset',gameId:g.id,kickoff:g.date,capturedAt:at,winner:'Edmonton Oilers',winnerId:'6',status:'miss',actual:{6:1,10:4}};
 const report={scopes:{nhl:{recentUpsets:[row]}}};

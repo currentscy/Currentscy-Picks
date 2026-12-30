@@ -33,7 +33,7 @@ jobs:
           node --check scripts/production-worker-release.mjs
           node --check worker/ai-matchup.js
           node --check worker/index.js
-          node --test ai-matchup.test.mjs worker/striker-shotmap.test.mjs
+          node --test dashboard/ai-matchup.test.mjs worker/striker-shotmap.test.mjs
   sync-bindings:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: validate

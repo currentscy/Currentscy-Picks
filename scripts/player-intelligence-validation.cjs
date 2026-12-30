@@ -1,7 +1,7 @@
 'use strict';
 // Prospective evidence only. Fixed forecasting policy; no training of legacy
 // ranking, no retrospective forecasts and no exchange settlement.
-const I=require('../ai-core/player-intelligence-v647.js'),V=require('../matchup-board.js'),A=require('../market-access.js'),C=require('../ai-core/probability-calibration.js');
+const I=require('../ai-core/player-intelligence-v647.js'),V=require('../dashboard/matchup-board.js'),A=require('../dashboard/market-access.js'),C=require('../ai-core/probability-calibration.js');
 const S=require('../ai-core/sharp-money-v2.js');
 const ts=Date.parse,finite=Number.isFinite,routes={nfl:'football/nfl',nba:'basketball/nba'},source='https://site.api.espn.com/apis/site/v2/sports/';
 function verifiedForecast(b,p,x){
@@ -29,7 +29,7 @@ function tacticalCaptures(boards,now){
    const x=p.intelligence;if(!tactical(x)||!A.eligibleForLearning(p)||(higher?!verifiedHigher(b,p,x):x?.cohort!=null||!verifiedForecast(b,p,x))||![b.awayId,b.homeId].includes(p.teamId)||p.key!==[b.gameId,p.playerId,p.metric,p.line,p.direction].join(':'))continue;
    // Replay stored scenario evidence against the original exact fixture, not a new history lookup.
    const scenario=p.context?.tacticalScenario;
-   if(x.scenarioReplay!=null){const e=scenario?.evidence,q=require('../matchup-history.js').scenarioAdjustments(e,{...p,sport:b.sport,gameId:b.gameId,date:e?.kickoff,opponentId:p.teamId===b.awayId?b.homeId:b.awayId},at);
+   if(x.scenarioReplay!=null){const e=scenario?.evidence,q=require('../dashboard/matchup-history.js').scenarioAdjustments(e,{...p,sport:b.sport,gameId:b.gameId,date:e?.kickoff,opponentId:p.teamId===b.awayId?b.homeId:b.awayId},at);
     const policyMix=mix=>Array.isArray(mix)?mix.map(({state,probability,multiplier,ownCount,opponentCount})=>({state,probability,multiplier,ownCount,opponentCount})):null;
     if(!q||ts(e.kickoff)!==ts(b.kickoff)||JSON.stringify(policyMix(q.mix))!==JSON.stringify(policyMix(x.scenarioReplay))||JSON.stringify(policyMix(q.mix))!==JSON.stringify(policyMix(scenario.mix)))continue;}
    const key=I.groupKey(x),k=game+'|'+key,old=first.get(k);

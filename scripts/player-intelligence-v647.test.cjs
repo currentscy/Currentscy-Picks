@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),I=require('../ai-core/player-intelligence-v647.js'),N=require('../nfl-player-picks.js'),M=require('./matchup-board.cjs'),IV=require('./player-intelligence-validation.cjs'),G=require('./matchup-grade-reconcile.cjs');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),I=require('../ai-core/player-intelligence-v647.js'),N=require('../dashboard/nfl-player-picks.js'),M=require('./matchup-board.cjs'),IV=require('./player-intelligence-validation.cjs'),G=require('./matchup-grade-reconcile.cjs');
 const kickoff='2026-12-27T21:00:00Z',now=Date.parse(kickoff)-3600000,gameId='g';
 const rows=values=>values.map((value,i)=>({gameId:'old'+i,date:new Date(now-(i+1)*86400000).toISOString(),value}));
 const input=(values,extra={})=>({sport:'nfl',metric:'rushYds',line:50,direction:'over',gameId,kickoff,now,rows:rows(values),availabilityVerified:true,roleStable:true,contextMultiplier:1.15,...extra});
@@ -69,7 +69,7 @@ test('bounded workload: 1,000 forecasts finish within a generous 3 second budget
  for(let i=0;i<1000;i++)assert.ok(I.analyze(a));assert.ok(performance.now()-start<3000);
 });
 test('main archive captures intelligence beside unchanged Sharp Money legs; first verified final drives validation',()=>{
- const P=require('../matchup-parlays.js'),V=require('../matchup-board.js'),game={id:gameId,date:kickoff,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},fixture={awayId:'a',homeId:'b',date:kickoff};
+ const P=require('../dashboard/matchup-parlays.js'),V=require('../dashboard/matchup-board.js'),game={id:gameId,date:kickoff,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},fixture={awayId:'a',homeId:'b',date:kickoff};
  const values=[35,31,28,24,27,29,26,29,28,23],candidate={gameId,date:kickoff,playerId:'p',teamId:'a',name:'Player',position:'G',metric:'pts',line:15,direction:'over',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values,datedValues:rows(values),workloads:Array(10).fill(30),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true}};
  const rank=P.rank({sport:'nba',gameId,fixture,candidates:[candidate],qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true,now});
  const meta={modelVersion:'matchup-sharp-money-v1',sportsOnly:true,personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1'};
@@ -144,7 +144,7 @@ test('Phase 4 pairs measured workloads by event, keeps ties together and scores 
  const bad=structuredClone(a);bad.milestones[0].stress=1.2;assert.equal(I.ladderValid(bad),false);
 });
 test('Recovered NBA turnover labels flow through research, settlement and exact-line validation',()=>{
- const B=require('../basketball-picks.js'),V=require('../v647-dashboard.js');
+ const B=require('../dashboard/basketball-picks.js'),V=require('../dashboard/v647-dashboard.js');
  const stats=value=>({boxscore:{players:[{team:{id:'a'},statistics:[{labels:['MIN','TO'],athletes:[{athlete:{id:'p',displayName:'Guard'},stats:['30:00',value]}]}]}]}});
  const p={gameId,date:kickoff,teamId:'a',playerId:'p',name:'Guard',position:'G',matchupInputs:{available:true}};
  const team={games:rows([2,3,2,1,4,3,1,0,0,1]).map(r=>({...r,players:B.parseBox(stats(r.value),'a')}))};

@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'matchup-recent-evidence.js'
+      - 'dashboard/matchup-recent-evidence.js'
       - 'scripts/matchup-recent-evidence.test.cjs'
       - '.github/workflows/matchup-recent-v4410.yml'
   workflow_dispatch:

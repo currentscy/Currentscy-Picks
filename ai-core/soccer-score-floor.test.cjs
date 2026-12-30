@@ -77,6 +77,6 @@ test('contextual estimates are captured even if score unchanged and evaluated se
 
 
 // v6.3: standings display must never alter frozen predictions or score-floor behavior.
-require('../soccer-standings.test.cjs');
+require('../dashboard/soccer-standings.test.cjs');
 // v6.4: all-sport competition context and rivalry checks in permanent regression gate.
-require('../competition-context.test.cjs');
+require('../dashboard/competition-context.test.cjs');

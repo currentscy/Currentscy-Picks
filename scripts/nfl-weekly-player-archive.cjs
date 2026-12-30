@@ -1,7 +1,7 @@
 /* Immutable NFL league-wide weekly player board, independent of game parlays. */
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),N=require('../nfl-player-picks.js'),M=require('../nfl-market-compare.js'),H=require('../matchup-history.js'),W=require('../weekly-picks.js'),A=require('./matchup-board.cjs'),K=require('./kalshi-contract-audit.cjs'),D=require('../basketball-data.js'),L=require('./player-workload.cjs');
-const DP=require('../dynamic-parlay.js');
+const fs=require('node:fs'),path=require('node:path'),N=require('../dashboard/nfl-player-picks.js'),M=require('../dashboard/nfl-market-compare.js'),H=require('../dashboard/matchup-history.js'),W=require('../dashboard/weekly-picks.js'),A=require('./matchup-board.cjs'),K=require('./kalshi-contract-audit.cjs'),D=require('../dashboard/basketball-data.js'),L=require('./player-workload.cjs');
+const DP=require('../dashboard/dynamic-parlay.js');
 const ledger=path.join(__dirname,'../research-ledger'),root=path.join(ledger,'weekly-player-picks/nfl'),BASE='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',ts=Date.parse;
 const read=p=>{try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch{return null}},write=(p,v)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,JSON.stringify(v)+'\n')},code=t=>new Date(t).toISOString().slice(0,10).replaceAll('-','');
 async function get(url){try{const r=await fetch(url,{signal:AbortSignal.timeout(12000)});return r.ok?await r.json():null}catch{return null}}

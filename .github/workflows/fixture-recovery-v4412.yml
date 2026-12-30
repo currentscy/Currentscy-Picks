@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'fixture-data-recovery.js'
+      - 'dashboard/fixture-data-recovery.js'
       - 'scripts/fixture-data-recovery.test.cjs'
       - '.github/workflows/fixture-recovery-v4412.yml'
   workflow_dispatch:

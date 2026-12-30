@@ -1,5 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),V=require('../matchup-board.js'),A=require('./matchup-board.cjs'),M=require('../market-access.js');
+const D=require('../dashboard/dynamic-parlay.js'),P=require('../dashboard/matchup-parlays.js'),V=require('../dashboard/matchup-board.js'),A=require('./matchup-board.cjs'),M=require('../dashboard/market-access.js');
 const now=Date.parse('2026-12-26T18:00:00Z'),date=new Date(now+86400000).toISOString();
 const candidate=(i,opts={})=>({gameId:'g'+i,playerId:'p'+i,teamId:'t'+i,name:'Player '+i,metric:'pts',line:10,direction:'over',date,score:.88,hit:8,sample:10,recentHit:4,recentSample:5,...opts});
 const card=(rows,opts={})=>D.sharp(rows,{now,...opts});

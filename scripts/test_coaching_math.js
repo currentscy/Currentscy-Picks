@@ -1,5 +1,5 @@
 const assert=require('node:assert/strict');
-const m=require('../v4-0-coaching-math.js');
+const m=require('../dashboard/v4-0-coaching-math.js');
 const games=Array.from({length:5},()=>({pass:28,run:22}));
 assert.equal(m.weightedRate(games).plays,250);
 const input={offense:{games,attributionVerified:true},defense:{games,attributionVerified:true},player:{targetShare:.25,targetsSample:45},context:{projectedPlays:65,gameScriptPassDelta:0,injuryShareMultiplier:1},provenance:{asOf:'2026-11-19T12:00:00Z',kickoff:'2026-11-22T18:00:00Z',sources:['https://example.com/a','https://example.com/b']}};

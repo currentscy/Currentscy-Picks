@@ -1,4 +1,4 @@
-const fs=require('node:fs'),path=require('node:path'),E=require('../nfl-winner-evidence.js'),W=require('../weekly-picks.js');
+const fs=require('node:fs'),path=require('node:path'),E=require('../dashboard/nfl-winner-evidence.js'),W=require('../dashboard/weekly-picks.js');
 const ROOT=path.join(__dirname,'..'),ESPN='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev/nfl-week-personnel';
 async function json(url){const r=await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 const safe=async u=>{try{return await json(u)}catch{return null}};
@@ -38,7 +38,7 @@ async function collect(games,weekKey){const now=Date.now(),future=games.filter(g
  const seasonCache=new Map(),scheduleCache=new Map();for(let i=0;i<Object.keys(out).length;i+=4)await Promise.all(Object.values(out).slice(i,i+4).map(async ev=>{ev.seasonQb={};for(const side of ['away','home']){const qb=ev.history?.[side]?.qb;if(!qb?.id)continue;const game=future.find(x=>String(x.id)===String(ev.gameId)),team=E.sides(game)?.[side],key=qb.id+':'+team?.id;if(!seasonCache.has(key))seasonCache.set(key,(async()=>await seasonQb(qb,season)||await teamSeasonQb(qb,team,season,now,Date.parse(ev.kickoff),summary,scheduleCache))());const val=await seasonCache.get(key);if(val&&Date.parse(val.observedAt)<Date.parse(ev.kickoff))ev.seasonQb[side]=val;else if(old[ev.gameId]?.seasonQb?.[side]?.id===qb.id&&old[ev.gameId].seasonQb[side].season===season&&Date.parse(old[ev.gameId].seasonQb[side].observedAt)<Date.parse(ev.kickoff))ev.seasonQb[side]=old[ev.gameId].seasonQb[side];}}));console.log(JSON.stringify({seasonQbFixtures:Object.values(out).filter(x=>x.seasonQb?.away&&x.seasonQb?.home).length}));
  const provider=require('./football-v47-client.cjs'),providerFixtures=tacticalFixtures.map(f=>{const ev=out[f.id];return {gameId:String(f.id),kickoff:f.kickoff,away:f.away,home:f.home,awayId:ev.awayId,homeId:ev.homeId,history:f.history,players:Object.fromEntries(['away','home'].map(s=>[s,ev.personnel?.[s]?.providerCandidates||[]]))};});
  const apiEvidence=await provider.collect(providerFixtures);
- const R=require('../ai-core/nfl-replacement-impact.js'),N=require('../nfl-player-picks.js');
+ const R=require('../ai-core/nfl-replacement-impact.js'),N=require('../dashboard/nfl-player-picks.js');
  for(const [id,ev] of Object.entries(out)){const g=future.find(x=>String(x.id)===id),r=apiEvidence.games[id]||old[id]?.providerEvidence;if(provider.valid(g,r,Date.now()))ev.providerEvidence=r;
  ev.replacementImpact={};for(const s of ['away','home']){
   const p=ev.personnel?.[s],teamId=ev[s+'Id'];if(!p?.depthVerified||!p.reported||!p.providerCandidates||!Number.isFinite(Date.parse(p.observedAt))||Date.now()-Date.parse(p.observedAt)>6*3600000)continue;
@@ -50,6 +50,6 @@ async function collect(games,weekKey){const now=Date.now(),future=games.filter(g
  // the advanced sample. No late result may turn into pregame evidence.
  const observed=Date.now(),feedback=require('./nfl-hybrid-feedback.cjs').fromLedger(observed);
  for(const [id,ev] of Object.entries(out)){if(observed>=Date.parse(ev.kickoff)){delete out[id];continue;}ev.observedAt=new Date(observed).toISOString();ev.hybridFeedback=feedback;ev.coverage=require('./tactical-coverage.cjs').report(ev,'nfl');}
- fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,weekKey,generatedAt:new Date().toISOString(),games:require('../market-access.js').sportsOnly({...old,...out})})+'\n');console.log(JSON.stringify({nflFixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,metrics:Object.values(out).filter(x=>Object.keys(x.history.away).length&&Object.keys(x.history.home).length).length}));return out
+ fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,weekKey,generatedAt:new Date().toISOString(),games:require('../dashboard/market-access.js').sportsOnly({...old,...out})})+'\n');console.log(JSON.stringify({nflFixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,metrics:Object.values(out).filter(x=>Object.keys(x.history.away).length&&Object.keys(x.history.home).length).length}));return out
 }
 module.exports={collect};

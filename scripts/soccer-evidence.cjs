@@ -1,6 +1,6 @@
 /* Read-only collection; historical details are never future or post-kickoff. */
-const fs=require('node:fs'),path=require('node:path'),E=require('../soccer-evidence.js'),T=require('../ai-core/soccer-tactical-interactions.js');
-const S=require('../soccer-standings.js');
+const fs=require('node:fs'),path=require('node:path'),E=require('../dashboard/soccer-evidence.js'),T=require('../ai-core/soccer-tactical-interactions.js');
+const S=require('../dashboard/soccer-standings.js');
 const root=path.join(__dirname,'..'),BASE='https://site.api.espn.com/apis/site/v2/sports/soccer/',K='https://fixtures.invalid/trade-api/v2/events';
 async function json(url){const r=await fetch(url,{signal:AbortSignal.timeout(10000),headers:{Accept:'application/json'}});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
 async function marketEvents(league,fetchJSON){
@@ -61,7 +61,7 @@ async function collect(league,games){
   const playerProfiles=tacticalRows.away.length||tacticalRows.home.length?{away:T.playerProfiles(tacticalRows.away,Date.parse(observedAt)),home:T.playerProfiles(tacticalRows.home,Date.parse(observedAt))}:priorEvidence?.playerProfiles||null;
   out[g.id]={gameId:String(g.id),kickoff:g.date,awayId:String(s.away.id),homeId:String(s.home.id),observedAt,market:E.validMarket(g,market,league,Date.parse(observedAt))?market:null,lineups:xi,history:hist,tactical,playerProfiles,standingsContext,performanceContext,source:'ESPN summary'};out[g.id].coverage=require('./tactical-coverage.cjs').report(out[g.id],'soccer');
  }));
- fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,league,day,generatedAt:new Date().toISOString(),games:require('../market-access.js').sportsOnly({...old,...out})})+'\n');console.log(JSON.stringify({league,fixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,marketCatalog:{complete:catalog.complete,failed:catalog.failed,conflicts:catalog.conflicts},lineups:Object.values(out).filter(x=>x.lineups?.away&&x.lineups?.home).length,xg:Object.values(out).filter(x=>x.history.away.xg&&x.history.home.xg).length}));return out;
+ fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(file,JSON.stringify({schemaVersion:1,league,day,generatedAt:new Date().toISOString(),games:require('../dashboard/market-access.js').sportsOnly({...old,...out})})+'\n');console.log(JSON.stringify({league,fixtures:Object.keys(out).length,markets:Object.values(out).filter(x=>x.market).length,marketCatalog:{complete:catalog.complete,failed:catalog.failed,conflicts:catalog.conflicts},lineups:Object.values(out).filter(x=>x.lineups?.away&&x.lineups?.home).length,xg:Object.values(out).filter(x=>x.history.away.xg&&x.history.home.xg).length}));return out;
 }
 async function refreshNearKickoff(){
  const now=Date.now(),day=dayKey(now),end=now+2*3600000,dates=[...new Set([new Date(now),new Date(end)].map(x=>x.toISOString().slice(0,10).replace(/-/g,'')))];

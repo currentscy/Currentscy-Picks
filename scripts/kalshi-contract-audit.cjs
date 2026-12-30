@@ -1,5 +1,5 @@
 /* Read-only contract identity and settlement audit. No user accounts, combo pricing or orders. */
-const SERIES={...require('../nfl-market-compare.js').SERIES,...require('../basketball-picks.js').SERIES};
+const SERIES={...require('../dashboard/nfl-market-compare.js').SERIES,...require('../dashboard/basketball-picks.js').SERIES};
 const finite=Number.isFinite,ts=Date.parse,BASE='https://external-api.kalshi.com/trade-api/v2/markets/';
 const compact=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'');
 const words=s=>String(s||'').normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();

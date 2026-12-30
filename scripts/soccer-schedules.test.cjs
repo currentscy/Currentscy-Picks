@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
-const S=require('../soccer-schedules.js'),R=require('../soccer-competition-registry.js');
+const S=require('../dashboard/soccer-schedules.js'),R=require('../dashboard/soccer-competition-registry.js');
 const now=Date.parse('2026-12-20T09:16:00Z');
 const date='2026-12-20T13:00Z';
 const fixture={id:'1',league:'bel.1',date,game:{date,id:'1',statusState:'pre',competitors:['home','away'].map(homeAway=>({homeAway,team:{id:homeAway,displayName:homeAway}}))}};

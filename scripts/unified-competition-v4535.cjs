@@ -105,7 +105,7 @@ const fourKey=p=>[p.scope,p.modelVersion,p.window,p.mode].join('|');
 function fourWindow(kick,now){const h=(kick-now)/3600000;return h>336?null:h>168?'two-week':h>24?'one-week':h>1?'day':'hour'}
 function uniqueWinner(scores){const a=Object.entries(scores).sort((a,b)=>b[1]-a[1]);return a.length>1&&a[0][1]-a[1][1]>1e-9?a[0][0]:null}
 function fourInputs(scope,g,forecast,market,now){
- const A=require('./pick-audit.cjs'),U=require('../upset-picks.js'),kick=Date.parse(g?.date),at=Date.parse(market?.observedAt),window=fourWindow(kick,now);
+ const A=require('./pick-audit.cjs'),U=require('../dashboard/upset-picks.js'),kick=Date.parse(g?.date),at=Date.parse(market?.observedAt),window=fourWindow(kick,now);
  if(!window||!U.eligible(g,now)||!forecast||!market||!Number.isFinite(at)||at>now||now-at>MAX_QUOTE_AGE||at>=kick)return null;
  if(scope==='tennis'&&(!Number.isFinite(Date.parse(forecast.asOf))||Date.parse(forecast.asOf)>now||now-Date.parse(forecast.asOf)>MAX_QUOTE_AGE))return null;
  const p=A.makeRecord(scope,g,forecast,now,'matchup');if(!p)return null;
@@ -132,7 +132,7 @@ function fourDecisions(input,policy=null){
  return {independent:baseline,market:uniqueWinner(market),hybrid:grid[String(weight)],tactical:tactical?.supported?tactical.pick:null,grid,weight,policy:weight===policy?.weight&&policy?.n>=100&&Date.parse(policy.generatedAt)<=at&&Date.parse(policy.trainingThrough)<at?policy:null};
 }
 function captureFour(scope,games,forecasts,markets,now=Date.now()){
- const A=require('./pick-audit.cjs'),U=require('../upset-picks.js'),path=require('node:path'),dir=path.join(A.root,'..','unified-competition'),prior=A.read(path.join(dir,'report.json'),null)?.fourWay?.nextPolicies||{},groups=new Map();let added=0;
+ const A=require('./pick-audit.cjs'),U=require('../dashboard/upset-picks.js'),path=require('node:path'),dir=path.join(A.root,'..','unified-competition'),prior=A.read(path.join(dir,'report.json'),null)?.fourWay?.nextPolicies||{},groups=new Map();let added=0;
  for(const g of games||[]){if(!U.uniqueDailyFixture(g,games))continue;const input=fourInputs(scope,g,forecasts?.[g.id],markets?.[g.id],now);if(!input)continue;
   const key=A.dateKey(input.kickoff),file=path.join(dir,'market-captures',A.scopePath(scope),key+'.json');if(!groups.has(file))groups.set(file,A.read(file,[]));const rows=groups.get(file);
   if(rows.some(r=>r.id===input.id))continue;const decisions=fourDecisions(input,prior[fourKey(input)]);rows.push({...input,decisions});added++;
@@ -195,7 +195,7 @@ module.exports={family,predict,evaluate,recoveredBootstrap,legacyReplay,legacyPr
 if(require.main===module){
  const fs=require('node:fs'),path=require('node:path'),A=require('./pick-audit.cjs'),root=path.join(__dirname,'../research-ledger'),dir=path.join(root,'unified-competition');
  const scan=folder=>fs.existsSync(folder)?fs.readdirSync(folder,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(folder,x.name)):x.name.endsWith('.json')?[A.read(path.join(folder,x.name),[])].flat().filter(Boolean):[]):[];
- const now=Date.now(),predictions=require('../market-access.js').learningRows(scan(path.join(A.root,'predictions'))),results=scan(path.join(A.root,'results')),file=path.join(dir,'captures.json'),captures=A.read(file,[]),seen=new Set(captures.map(c=>c.id));let added=0;
+ const now=Date.now(),predictions=require('../dashboard/market-access.js').learningRows(scan(path.join(A.root,'predictions'))),results=scan(path.join(A.root,'results')),file=path.join(dir,'captures.json'),captures=A.read(file,[]),seen=new Set(captures.map(c=>c.id));let added=0;
  for(const p of predictions){const c=predict(p,now);if(c&&!seen.has(c.id)){captures.push(c);seen.add(c.id);added++;}}
  A.write(file,captures);const report={version:'V4.5.3.5-factor-competition-v1',generatedAt:new Date(now).toISOString(),added,captures:captures.length,...evaluate(captures,predictions,results,now),legacyRecovery:legacyReplay(A.read(path.join(root,'unified-events.json'),{}).events||[],now),legacyProspective:legacyProspective(predictions,results,now),ncaaDefense:ncaaDefenseReport(predictions,results,now),fourWay:{status:'disabled',productionChanged:false}};A.write(path.join(dir,'report.json'),report);console.log(JSON.stringify({added,captures:captures.length,groups:Object.keys(report.groups).length,invalid:report.invalidCaptures}));
 }

@@ -7,7 +7,7 @@ const defaults=()=>({auditRoot:A.root,dir:path.join(__dirname,'../research-ledge
 // Lazy shared archive traversal. Preserve each legacy directory's ordering,
 // one-level JSON array flattening, missing-file fallback and filtering rules.
 function archiveReader(read=A.read){
- const cache=new Map(),{learningRows}=require('../market-access.js');
+ const cache=new Map(),{learningRows}=require('../dashboard/market-access.js');
  function scan(folder){
   const key=path.resolve(folder);if(cache.has(key))return cache.get(key).slice();
   const rows=fs.existsSync(key)?fs.readdirSync(key,{withFileTypes:true}).flatMap(x=>x.isDirectory()?scan(path.join(key,x.name)):x.name.endsWith('.json')?learningRows([].concat(read(path.join(key,x.name),[]))):[]):[];

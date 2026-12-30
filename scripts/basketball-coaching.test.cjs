@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),C=require('./basketball-coaching.cjs'),T=require('../ai-core/tactical-intelligence.js'),U=require('../tactical-intelligence-ui.js');
+const test=require('node:test'),assert=require('node:assert/strict'),C=require('./basketball-coaching.cjs'),T=require('../ai-core/tactical-intelligence.js'),U=require('../dashboard/tactical-intelligence-ui.js');
 const now=Date.parse('2026-12-10T18:00Z'),g={scope:'ncaab',gameId:'99',kickoff:'2026-12-11T20:00Z',sides:[{id:'1',name:'Away',side:'away'},{id:'2',name:'Home',side:'home'}]};
 function sample(scope,id,day){
  const x={...g,scope,gameId:String(id),kickoff:'2026-12-0'+day+'T20:00Z'},reg=scope==='nba'?4:2,min=scope==='nba'?48:40,length=scope==='nba'?12:20;

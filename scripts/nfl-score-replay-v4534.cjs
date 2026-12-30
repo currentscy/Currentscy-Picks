@@ -1,6 +1,6 @@
 /* Historical score-only replay; never modifies prospective samples. */
 'use strict';
-const fs=require('node:fs'),path=require('node:path'),N=require('../score-research-v453.js'),M=require('../live-intelligence-v450.js');
+const fs=require('node:fs'),path=require('node:path'),N=require('../dashboard/score-research-v453.js'),M=require('../dashboard/live-intelligence-v450.js');
 const DAY=86400000,ts=Date.parse,finite=Number.isFinite,mean=a=>a.reduce((s,x)=>s+x,0)/a.length,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,'');
 function normalize(payload,now){
  const out=[];

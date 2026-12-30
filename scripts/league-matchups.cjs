@@ -1,13 +1,13 @@
 'use strict';
 // Context boards have their own pregame record. They never replace the original
 // weekly/daily rankings or contribute extra observations to matchup learning.
-const I=require('../ai-core/player-intelligence-v647.js'),D=require('../dynamic-parlay.js'),P=require('../matchup-parlays.js'),{ptDay}=require('../basketball-picks.js');
+const I=require('../ai-core/player-intelligence-v647.js'),D=require('../dashboard/dynamic-parlay.js'),P=require('../dashboard/matchup-parlays.js'),{ptDay}=require('../dashboard/basketball-picks.js');
 const POLICY='league-matchups-v3',ts=Date.parse,finite=Number.isFinite;
 const clamp=x=>Math.max(-1,Math.min(1,x));
 // These are statistical milestones, never fetched lines. The NFL selector
 // applies its position/role bounds, history and availability checks to each.
 function nflCandidates(input,expand){
- const N=require('../nfl-player-picks.js'),base=N.candidates(input).pool;
+ const N=require('../dashboard/nfl-player-picks.js'),base=N.candidates(input).pool;
  if(!expand)return base;
  const yardage=Array.from({length:24},(_,i)=>(i+1)*5);
  const lines={recYds:yardage,rushYds:yardage,passYds:[175,200,225,250,275,300,325,350],

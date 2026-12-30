@@ -2,7 +2,7 @@
  * A listing never creates a prediction. Use the same fixture identity in both jobs. */
 'use strict';
 const T=require('../ai-core/tactical-intelligence.js');
-const Registry=require('../soccer-competition-registry.js');
+const Registry=require('../dashboard/soccer-competition-registry.js');
 const R=require('./stabilize-learning.cjs');
 const M=require('../ai-core/tennis.js');
 const ts=Date.parse,DAY=86400000;

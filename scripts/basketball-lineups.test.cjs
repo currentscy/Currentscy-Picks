@@ -1,4 +1,4 @@
-const test=require('node:test'),assert=require('node:assert/strict'),L=require('./basketball-lineups.cjs'),I=require('./basketball-lineup-context.cjs'),T=require('../ai-core/tactical-intelligence.js'),U=require('../tactical-intelligence-ui.js');
+const test=require('node:test'),assert=require('node:assert/strict'),L=require('./basketball-lineups.cjs'),I=require('./basketball-lineup-context.cjs'),T=require('../ai-core/tactical-intelligence.js'),U=require('../dashboard/tactical-intelligence-ui.js');
 const now=Date.parse('2026-12-10T18:00Z'),g={scope:'nba',gameId:'99',kickoff:'2026-12-11T20:00Z',sides:[{id:'1',name:'Away',side:'away'},{id:'2',name:'Home',side:'home'}]};
 function sample(id,day){
  const x={...g,gameId:String(id),kickoff:'2026-12-0'+day+'T20:00Z'},competitors=x.sides.map(t=>({team:{id:t.id},homeAway:t.side,score:t.side==='away'?'8':'12'})),plays=[];

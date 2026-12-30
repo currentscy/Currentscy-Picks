@@ -2,8 +2,8 @@
  * Read-only: uses already fetched, identity-checked completed summaries.
  * Shared workload evidence is used by existing player rankings; no new picks or market input. */
 (function(root){'use strict';
-const T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./ai-core/tactical-intelligence.js'):null),ts=Date.parse,finite=Number.isFinite;
-const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./ai-core/player-intelligence-v647.js'):null);
+const T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('../ai-core/tactical-intelligence.js'):null),ts=Date.parse,finite=Number.isFinite;
+const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('../ai-core/player-intelligence-v647.js'):null);
 const configs={nfl:{},ncaa:{
   passYds:[200,'200+ passing yards',['yds','yards','passingyards'],/pass/],
   rushYds:[50,'50+ rushing yards',['yds','yards','rushingyards'],/rush/],

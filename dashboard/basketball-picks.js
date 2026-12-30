@@ -5,7 +5,7 @@
  */
 (function(root){
 'use strict';
-const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./ai-core/player-intelligence-v647.js'):null);
+const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('../ai-core/player-intelligence-v647.js'):null);
 const SERIES={pts:'KXNBAPTS',reb:'KXNBAREB',ast:'KXNBAAST',threes:'KXNBA3PT',pra:'KXNBAPRA'};
 const LABELS={pts:'points',reb:'rebounds',ast:'assists',threes:'threes',pra:'pts + reb + ast'};
 const LINES={
@@ -80,7 +80,7 @@ function parseInjuries(payload,teamId){
 }
 function unavailable(s){return /\b(out|inactive|injured reserve|ir|suspended|ruled out|will not play|doubtful)\b/i.test(String(s||''))}
 function questionable(s){return /\b(questionable|game.time.decision|game time decision)\b/i.test(String(s||''))}
-function wilson(hits,n){const stats=typeof module!=='undefined'&&module.exports?require('./ai-core/evidence.js'):root.CurrentscyEvidence;return stats.wilson(hits,n);}
+function wilson(hits,n){const stats=typeof module!=='undefined'&&module.exports?require('../ai-core/evidence.js'):root.CurrentscyEvidence;return stats.wilson(hits,n);}
 function ptDay(value){
  const parts=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',
   year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(value));

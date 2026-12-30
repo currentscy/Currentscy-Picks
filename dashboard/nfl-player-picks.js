@@ -2,7 +2,7 @@
    Data model deliberately separates observed hit rates from calibrated probabilities. */
 (function(root){
 'use strict';
-const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./ai-core/player-intelligence-v647.js'):null);
+const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('../ai-core/player-intelligence-v647.js'):null);
 const RULES={
  QB:[['passYds',200,'200+ passing yards'],['passCmp',16,'16+ completions'],['rushYds',20,'20+ rushing yards']],
  RB:[['rushYds',71,'Over 70 rushing yards'],['receptions',3,'3+ receptions'],['recYds',20,'20+ receiving yards']],
@@ -118,7 +118,7 @@ function gameRole(depth,personnel,slot){
  }
  return {original:slot.rank,effective:slot.rank-absent,elevated:absent>0&&!unknown,unverifiedAbove:unknown,...(absentIds.length?{absentIds}: {})};
 }
-function wilson(hits,n){const stats=typeof module!=='undefined'&&module.exports?require('./ai-core/evidence.js'):root.CurrentscyEvidence;return stats.wilson(hits,n);}
+function wilson(hits,n){const stats=typeof module!=='undefined'&&module.exports?require('../ai-core/evidence.js'):root.CurrentscyEvidence;return stats.wilson(hits,n);}
 function selectRules(pos,rank){
  if(pos==='QB')return RULES.QB;
  if(pos==='RB')return RULES['RB'+Math.min(3,Math.max(1,rank))]||RULES.RB;

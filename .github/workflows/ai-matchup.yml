@@ -5,8 +5,8 @@ on:
     paths:
       - 'worker/ai-matchup.js'
       - 'worker/index.js'
-      - 'ai-matchup-ui.js'
-      - 'ai-matchup.test.mjs'
+      - 'dashboard/ai-matchup-ui.js'
+      - 'dashboard/ai-matchup.test.mjs'
       - 'index.html'
       - '.github/workflows/ai-matchup.yml'
   workflow_dispatch:
@@ -24,12 +24,12 @@ jobs:
         run: |
           node --check worker/ai-matchup.js
           node --check worker/index.js
-          node --check ai-matchup-ui.js
+          node --check dashboard/ai-matchup-ui.js
       - name: Regression test security, Groq and fallback, five Ws, period evidence
         run: |
-          node --test ai-matchup.test.mjs
-          node --test nfl-situational.test.cjs
-          node --test basketball-picks.test.cjs
+          node --test dashboard/ai-matchup.test.mjs
+          node --test dashboard/nfl-situational.test.cjs
+          node --test dashboard/basketball-picks.test.cjs
       - name: Backup main branch
         run: |
           mkdir -p /tmp/currentscy-ai-main

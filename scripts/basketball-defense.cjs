@@ -1,6 +1,6 @@
 'use strict';
 // Shared NBA/NCAAB defensive context. Source-reported position groups, never individual assignments.
-const T=require('../ai-core/tactical-intelligence.js'),B=require('../basketball-picks.js'),H=require('../matchup-history.js');
+const T=require('../ai-core/tactical-intelligence.js'),B=require('../dashboard/basketball-picks.js'),H=require('../dashboard/matchup-history.js');
 const VERSION='basketball-defense-v1',ts=Date.parse,finite=Number.isFinite,scopes=['nba','ncaab'],positions=['G','F','C'];
 function historical(g,summary,now){
  if(!scopes.includes(g.scope))return null;

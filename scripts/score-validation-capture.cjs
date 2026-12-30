@@ -1,6 +1,6 @@
 /* Existing NFL score validation: freeze research comparisons independently of published picks. */
 'use strict';
-const M=require('../live-intelligence-v450.js'),N=require('../score-research-v453.js');
+const M=require('../dashboard/live-intelligence-v450.js'),N=require('../dashboard/score-research-v453.js');
 const ts=Date.parse,finite=Number.isFinite,score=x=>Number.isInteger(x)&&x>=0;
 const fields={[M.VERSION]:'scoreChallenger',[N.VERSION]:'scoreChallenger453'};
 function ids(p){const a=p?.sides?.filter(x=>x.side==='away')||[],h=p?.sides?.filter(x=>x.side==='home')||[];return p?.sides?.length===2&&a.length===1&&h.length===1&&a[0].id&&h[0].id&&a[0].id!==h[0].id?[a[0].id,h[0].id]:null}

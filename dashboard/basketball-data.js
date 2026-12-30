@@ -114,7 +114,7 @@ async function load(sport,games,forecasts,onProgress=()=>{},options={}){
  const gameIssues=Promise.all(selected.fixtures.map(async f=>{
   try{
    const sum=await request(BASE+ROUTES[sport]+'/summary?event='+encodeURIComponent(f.id),0);
-   const T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./ai-core/tactical-intelligence.js'):null),verified=T?.identity({scope:sport,eventId:f.id,gameId:f.id,kickoff:f.date,sides:[{side:'away',id:f.awayId},{side:'home',id:f.homeId}]},sum,false);
+   const T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('../ai-core/tactical-intelligence.js'):null),verified=T?.identity({scope:sport,eventId:f.id,gameId:f.id,kickoff:f.date,sides:[{side:'away',id:f.awayId},{side:'home',id:f.homeId}]},sum,false);
    injuries[f.id]=verified?parseGameInjuries(sum,f):[];injuryChecked[f.id]=!!verified&&Array.isArray(sum.injuries)&&[f.awayId,f.homeId].every(id=>sum.injuries.some(x=>String(x.team?.id)===String(id)&&Array.isArray(x.injuries)));
   }catch{injuries[f.id]=[]}
  }));

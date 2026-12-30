@@ -1,5 +1,5 @@
 'use strict';
-const test=require('node:test'),assert=require('node:assert/strict'),F=require('../market-favorite.js'),fs=require('node:fs'),vm=require('node:vm');
+const test=require('node:test'),assert=require('node:assert/strict'),F=require('../dashboard/market-favorite.js'),fs=require('node:fs'),vm=require('node:vm');
 const now=Date.parse('2026-12-15T20:00:00Z'),game={id:'g',date:new Date(now+3600000).toISOString(),status:'Scheduled',competitors:[{homeAway:'away',team:{id:'a',displayName:'Alpha'}},{homeAway:'home',team:{id:'b',displayName:'Beta'}}]},pick={winnerId:'a',winner:'Alpha',rankScore:.91};
 const make=(sp,values,at=now)=>{const eventTicker='KXTESTGAME-26DEC15AB';return {source:'Kalshi public markets',eventTicker,observedAt:new Date(at).toISOString(),quotes:Object.fromEntries((sp==='soccer'?['away','home','draw']:['away','home']).map((k,i)=>[k,{ticker:eventTicker+'-'+k.toUpperCase(),bid:values[i]-.01,ask:values[i]+.01}]))}};
 test('all nine sports use the same verified bid/ask and disagreement rule without mutating rank or forecast',()=>{
@@ -58,7 +58,7 @@ test('saved tennis uses exact original model, event, participants, quote and tim
  assert.equal(F.savedTennis(p,{...m,savedAt:new Date(m.stamp+1).toISOString()},m.stamp+10),null);
 });
 test('actual browser display uses explicit unavailable status and never assigns sportsbook a star',()=>{
- const src=fs.readFileSync('upset-ui.js','utf8'),a=src.indexOf('function marketPanel('),b=src.indexOf('function paintMarkets(',a);
+ const src=fs.readFileSync('dashboard/upset-ui.js','utf8'),a=src.indexOf('function marketPanel('),b=src.indexOf('function paintMarkets(',a);
  const el=()=>({dataset:{},style:{},children:[],append(x){this.children.push(x)},replaceChildren(){this.children=[]}});
  const node=el();node.querySelector=()=>node.children[0]||null;
  const ctx={window:{CurrentscyMarketFavorite:F},document:{createElement:el}};vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);
@@ -72,12 +72,12 @@ test('actual browser display uses explicit unavailable status and never assigns 
  assert.match(node.children[0].children[1].textContent,/Example sportsbook/);
 });
 test('the public board has no direct or fallback exchange transport',()=>{
- const source=fs.readFileSync('upset-ui.js','utf8');
+ const source=fs.readFileSync('dashboard/upset-ui.js','utf8');
  assert.doesNotMatch(source,/kalshi\.com|winner-markets\.json|marketCatalog\(/);
  assert.match(source,/Market-based upsets are paused/);
 });
 test('NFL saved evidence survives catalog failure with ask and timestamp, never live',()=>{
- const source=fs.readFileSync(require.resolve('../upset-ui.js'),'utf8');
+ const source=fs.readFileSync(require.resolve('../dashboard/upset-ui.js'),'utf8');
  const ctx={window:{CurrentscyMarketFavorite:F,NFLWinnerEvidence:{valid:()=>true},CURRENTSCY_NFL_EVIDENCE:{g:{market:make('nfl',[.84,.16],now-7200000)}}}};
  vm.runInNewContext(source.slice(source.indexOf('function savedMarket('),source.indexOf('function marketPanel(')),ctx);
  const d=ctx.savedMarket('nfl',game,pick,now);

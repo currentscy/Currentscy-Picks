@@ -2,7 +2,7 @@
 // Pages-only publish step. Input is the already validated display projection,
 // never the provider response. No writes into the research or learning ledgers.
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
-const I=require('../market-intelligence.js');
+const I=require('../dashboard/market-intelligence.js');
 const BASE='https://currentscy.github.io/Currentscy-Picks/',INDEX='market-cards/index.json';
 const retention=14*86400,limit=1500;
 const text=x=>typeof x==='string'&&x.length>0&&x.length<=120&&!/[\0-\x1f<>]/.test(x);

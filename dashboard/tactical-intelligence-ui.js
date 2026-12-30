@@ -1,6 +1,6 @@
 /* V4.3.0 shared, read-only tactical tab. No network calls to new external services. */
 (function(root){'use strict';
-const T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./ai-core/tactical-intelligence.js'):null),cache=new Map(),finite=Number.isFinite,ts=Date.parse,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('../ai-core/tactical-intelligence.js'):null),cache=new Map(),finite=Number.isFinite,ts=Date.parse,esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=x=>finite(x)?Number(x.toFixed(2)).toString():'—';
 function fixture(sp,g,league){const scope=sp==='soccer'?'soccer:'+league:sp==='tennis'?'tennis:'+String(g.sourcePath||g.id).match(/tennis\/(atp|wta)/)?.[1]:sp;return {scope,gameId:String(g.id),kickoff:g.date,sides:(g.competitors||[]).map(x=>({id:String(x.team?.id||''),side:x.homeAway,name:x.team?.displayName||''}))}}
 function latest(rows,g,now=Date.now()){return (Array.isArray(rows)?rows:[]).filter(x=>T.valid(x,g,now)).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt))[0]||null}

@@ -3,18 +3,18 @@ const fs=require('node:fs'),path=require('node:path'),audit=require('./pick-audi
 const upset=require('./upset-picks.cjs'),capture=require('./game-capture.cjs');
 const ProductionForecast=require('../ai-core/production-forecast.js');
 const root=path.join(__dirname,'..'),html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const weekly=require('../weekly-picks.js'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../period-score.js');
+const weekly=require('../dashboard/weekly-picks.js'),D=require('../ai-core/ncaa-daily.js'),events=require('../ai-core/events.js'),period=require('../dashboard/period-score.js');
 const U=require('../ai-core/ufc.js'),C=require('../ai-core/ufc-career.js');
 const window={CurrentscyProductionForecast:ProductionForecast,CurrentscyWeeklyPicks:weekly,CurrentscyNCAADaily:D,CurrentscyEvents:events,CurrentscyPeriodScore:period,CurrentscyUFC:U,CurrentscyUFCCareer:C};
 window.CurrentscyTacticalIntelligence=require('../ai-core/tactical-intelligence.js');
-window.CurrentscyFixtureRecovery=require('../fixture-data-recovery.js');
+window.CurrentscyFixtureRecovery=require('../dashboard/fixture-data-recovery.js');
 window.CurrentscyContextualLessons=require('../ai-core/contextual-lesson-retrieval.js');window.CURRENTSCY_CONTEXTUAL_MEMORY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/learning-memory.json'),null);window.CURRENTSCY_CONTEXTUAL_POLICY=audit.read(path.join(__dirname,'../research-ledger/postgame-diagnosis/contextual-validation.json'),null);
-window.NFLMatchupIntelligence=require('../nfl-matchup-intelligence.js');
-window.NFLWinnerEvidence=require('../nfl-winner-evidence.js');
-window.CurrentscyLive450=require('../live-intelligence-v450.js');
-window.CurrentscyScore453=require('../score-research-v453.js');
-window.CurrentscySoccerEvidence=require('../soccer-evidence.js');
-window.CurrentscyMatchupRecent=require('../matchup-recent-evidence.js');
+window.NFLMatchupIntelligence=require('../dashboard/nfl-matchup-intelligence.js');
+window.NFLWinnerEvidence=require('../dashboard/nfl-winner-evidence.js');
+window.CurrentscyLive450=require('../dashboard/live-intelligence-v450.js');
+window.CurrentscyScore453=require('../dashboard/score-research-v453.js');
+window.CurrentscySoccerEvidence=require('../dashboard/soccer-evidence.js');
+window.CurrentscyMatchupRecent=require('../dashboard/matchup-recent-evidence.js');
 window.CurrentscySoccerProductionLearning=require('../ai-core/soccer-production-learning.js');
 window.CurrentscySoccerContext=require('../ai-core/soccer-context.js');
 window.CurrentscySoccerScoreFloor=require('../ai-core/soccer-score-floor.js');
@@ -28,7 +28,7 @@ const adapters={nfl:'football/nfl',ncaa:'football/college-football',nba:'basketb
 const scope=process.argv[2]||'nba',sport=scope.split(':')[0],soccerLeague=scope.split(':')[1]||'eng.1',soccerLoadToken=0;
 if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
 const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|complete/i.test(String(g.status||''));
-const read=(p,d)=>require('../market-access.js').sportsOnly(audit.read(path.join(root,p),d));
+const read=(p,d)=>require('../dashboard/market-access.js').sportsOnly(audit.read(path.join(root,p),d));
 window.CurrentscyProductionLearning=require('../ai-core/production-learning.js');window.CURRENTSCY_PRODUCTION_POLICY=read('research-ledger/stabilization/production-policy.json',null);
 window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soccer-policy.json',null);
 window.CURRENTSCY_SOCCER_HISTORICAL_PRIOR=read('research-ledger/stabilization/soccer-historical-prior.json',null);
@@ -75,7 +75,7 @@ function buildBoard(games,forecasts,now,report=null,limit=5){
 // its window. Reuse that short-lived receipt instead of asking the provider
 // for the same schedule in every daily matrix job.
 function registeredSchedule(snapshot,league,now,includeTomorrow=false){
- const R=require('../soccer-competition-registry.js');
+ const R=require('../dashboard/soccer-competition-registry.js');
  if(!R.validSnapshot(snapshot,now)||snapshot.day!==api.pacificDay(now)||now-Date.parse(snapshot.observedAt)>=30*60000)return null;
  const matches=snapshot.competitions.filter(c=>c.id===league);
  if(matches.length!==1)return null;

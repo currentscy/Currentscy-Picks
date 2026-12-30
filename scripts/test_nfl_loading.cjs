@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const playerPicks = require('../nfl-player-picks.js');
+const playerPicks = require('../dashboard/nfl-player-picks.js');
 
 const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
 const scriptStart = html.lastIndexOf('<script>');
@@ -19,7 +19,7 @@ const source = mainScript.slice(start, end);
 function scenario(requester) {
   const calls = [];
   const sandbox = {
-    window: {NFLPlayerPicks: playerPicks,CurrentscyMatchupHistory:require('../matchup-history.js')},
+    window: {NFLPlayerPicks: playerPicks,CurrentscyMatchupHistory:require('../dashboard/matchup-history.js')},
     Date, Promise, Number, Math, String, Map, Set, Array, Object,
     AbortController, setTimeout, clearTimeout,
     fetch: async (url) => {

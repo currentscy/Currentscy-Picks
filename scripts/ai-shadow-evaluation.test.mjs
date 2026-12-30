@@ -33,7 +33,7 @@ test('v5.1 scores each game once and rejects conflicting or future outcomes',()=
  assert.equal(one([{...o,gameKey:'nba:other'}]).sample.pairedWithPregameAI,0);
 });
 test('v5.1 compares the saved site pick against a pregame AI scenario in the right sport',async()=>{
- const {default:E}=await import('./engine-scorecard.cjs'),{default:ui}=await import('../provider-verification-ui.js');
+ const {default:E}=await import('./engine-scorecard.cjs'),{default:ui}=await import('../dashboard/provider-verification-ui.js');
  const pick={id:'f',kind:'matchup',scope:'nba',gameId:'401888888',sides:[{side:'home',id:'2'},{side:'away',id:'1'}],winnerId:'1',modelVersion:'v1',capturedAt:p.predictedAt,kickoff:start};
  const final={id:'f',actualOutcome:'2',actualWinnerId:'2',status:'miss',observedAt:o.verifiedAt};
  const review={...r,sport:'nba',gameId:pick.gameId,kickoff:start,evidence:{...r.evidence,gameId:pick.gameId,sport:'nba',gameKey}};

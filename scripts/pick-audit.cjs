@@ -6,7 +6,7 @@ const finite=Number.isFinite,stamp=x=>typeof x==='number'?x:Date.parse(x);
 const iso=x=>new Date(stamp(x)).toISOString();
 function read(file,fallback){try{
  const row=JSON.parse(fs.readFileSync(file,'utf8'));
- if(/[/\\](?:nfl-winner-evidence|soccer-evidence|weekly|daily|tactical-intelligence)[/\\]/.test(file))return require('../market-access.js').sportsOnly(row);
+ if(/[/\\](?:nfl-winner-evidence|soccer-evidence|weekly|daily|tactical-intelligence)[/\\]/.test(file))return require('../dashboard/market-access.js').sportsOnly(row);
  return row;
 }catch(_){return fallback}}
 function write(file,v){fs.mkdirSync(path.dirname(file),{recursive:true});const temp=file+'.tmp';fs.writeFileSync(temp,JSON.stringify(v)+'\n');fs.renameSync(temp,file)}

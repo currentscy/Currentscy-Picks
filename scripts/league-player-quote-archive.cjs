@@ -1,13 +1,13 @@
 /* First independently verified pregame quote for each frozen league-board leg.
  * The original capture quote is immutable; later observations are separate. */
-const fs=require('node:fs'),path=require('node:path'),B=require('../basketball-picks.js'),D=require('../basketball-data.js'),M=require('../nfl-market-compare.js'),K=require('./kalshi-contract-audit.cjs');
+const fs=require('node:fs'),path=require('node:path'),B=require('../dashboard/basketball-picks.js'),D=require('../dashboard/basketball-data.js'),M=require('../dashboard/nfl-market-compare.js'),K=require('./kalshi-contract-audit.cjs');
 const ts=Date.parse,read=p=>{try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch{return null}};
 function eligible(p,b,now){return !!p.key&&Number.isFinite(ts(p.date))&&now<ts(p.date)&&ts(b.capturedAt)<=now}
 async function collect(){return 0}
 // The original top ten can be concentrated in just a few games. Check
 // exact contracts from other qualified fixtures before the parlay is frozen.
 async function verifySlate(ranking,inspect,verify){
- const DP=require('../dynamic-parlay.js'),rows=new Map(),candidates=new Map();
+ const DP=require('../dashboard/dynamic-parlay.js'),rows=new Map(),candidates=new Map();
  const remember=p=>{
   const key=DP.key(p);
   if(!rows.has(key))rows.set(key,{p,...inspect(p)});

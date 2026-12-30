@@ -16,7 +16,7 @@ on:
       - 'scripts/test_research_ai_review.mjs'
       - 'scripts/publish-research-ledger.py'
       - 'scripts/test_publish_research.py'
-      - 'research-ledger-bridge.js'
+      - 'dashboard/research-ledger-bridge.js'
       - 'scripts/test_research_bridge.cjs'
       - 'index.html'
       - '.github/workflows/v376-research-ai.yml'
@@ -50,9 +50,9 @@ jobs:
           python -m unittest discover -s scripts -p 'test_nfl_season_backfill.py'
           node --check scripts/research-ai-review.mjs
           node --test scripts/test_research_ai_review.mjs scripts/tennis-evaluation.test.cjs
-          node --check research-ledger-bridge.js
+          node --check dashboard/research-ledger-bridge.js
           node --test scripts/test_research_bridge.cjs
-          node --test ai-matchup.test.mjs
+          node --test dashboard/ai-matchup.test.mjs
           node --test ai-core/evidence.test.cjs ai-core/tactics.test.cjs ai-core/flow.test.cjs
           node --test scripts/ai-shadow-evaluation.test.mjs
           node --check ai-core/evidence.js

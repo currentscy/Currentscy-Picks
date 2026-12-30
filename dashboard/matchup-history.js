@@ -3,7 +3,7 @@
 const finite=Number.isFinite,ts=Date.parse,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mean=x=>x.reduce((a,b)=>a+b,0)/x.length;
 const basketball=s=>s==='nba'||s==='ncaab',football=s=>s==='nfl'||s==='ncaa';
 const sourceFor=(sport,id)=>'https://site.api.espn.com/apis/site/v2/sports/'+(football(sport)?'football/'+(sport==='nfl'?'nfl':'college-football'):sport==='nhl'?'hockey/nhl':'basketball/'+(sport==='nba'?'nba':'mens-college-basketball'))+'/summary?event='+encodeURIComponent(id);
-const tacticalAPI=()=>root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./ai-core/tactical-intelligence.js'):null);
+const tacticalAPI=()=>root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('../ai-core/tactical-intelligence.js'):null);
 const exceptional=s=>/cancel|abandon|postpon|suspend|forfeit|walkover|retir|disqual|no.contest/i.test([s?.name,s?.detail,s?.description].join(' '));
 function sides(g){const cs=g?.competitors||g?.competitions?.[0]?.competitors||[],a=cs.filter(c=>c.homeAway==='away'),h=cs.filter(c=>c.homeAway==='home');return cs.length===2&&a.length===1&&h.length===1&&a[0].team?.id&&h[0].team?.id&&String(a[0].team.id)!==String(h[0].team.id)?{away:a[0].team,home:h[0].team}:null}
 function position(p){const k=String(p||'').toUpperCase().replace(/[^A-Z]/g,'');return ['PG','SG','G','POINTGUARD','SHOOTINGGUARD','GUARD'].includes(k)?'G':['SF','PF','F','SMALLFORWARD','POWERFORWARD','FORWARD'].includes(k)?'F':['C','CENTER'].includes(k)?'C':null}

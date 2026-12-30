@@ -2,7 +2,7 @@
  * One rolling observation file. Never used to reconstruct a historical wager or price a combo. */
 'use strict';
 const fs=require('node:fs'),path=require('node:path');
-const U=require('../upset-picks.js'),S=require('../soccer-evidence.js'),R=require('../soccer-competition-registry.js');
+const U=require('../dashboard/upset-picks.js'),S=require('../dashboard/soccer-evidence.js'),R=require('../dashboard/soccer-competition-registry.js');
 const root=path.resolve(__dirname,'../research-ledger'),file=path.join(root,'winner-markets.json');
 const read=p=>{try{return JSON.parse(fs.readFileSync(p,'utf8'))}catch{return null}};
 function seriesList(registry,now){
@@ -61,7 +61,7 @@ function needsRefresh(snapshot,registry,now){
  const at=Date.parse(snapshot?.generatedAt);
  if(!Number.isFinite(at)||at>now||now-at>=15*60000||!Array.isArray(snapshot.failed)||snapshot.failed.length)return true;
  const ids=seriesList(registry,now);
- return !require('../market-favorite.js').snapshotCatalogs(snapshot,ids,now);
+ return !require('../dashboard/market-favorite.js').snapshotCatalogs(snapshot,ids,now);
 }
 // The production publisher has no exchange transport or credentials.
 async function run(){
