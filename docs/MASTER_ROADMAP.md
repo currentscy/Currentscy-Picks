@@ -2,7 +2,7 @@
 
 Central requirements reference • 2026-12-29
 
-**Scope:** 5 batches, 18 core phases × 7 steps = 126 core steps, plus 7 mandatory Phase 12A ITF steps = **133 total implementation requirements**.
+**Scope:** 5 batches, 18 core phases × 7 steps = 126 core steps, plus 7 mandatory Phase 12A ITF steps = **133 original implementation requirements**, plus mandatory supplemental checkpoint P02.08 (**134 total**).
 
 The 19 phase lists below are transcribed from the owner's screenshots IMG_1604 through IMG_1622. Stable IDs (e.g. P05.01 and P12A.07) are added for progress tracking, not new requirements. For current implementation/deployment evidence, read [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md); for all 39 named integrations, read [PROVIDER_REGISTRY.json](PROVIDER_REGISTRY.json). This is a requirements document, not proof of completion.
 
@@ -48,6 +48,20 @@ The 19 phase lists below are transcribed from the owner's screenshots IMG_1604 t
 5. **P02.05** — Identify changing responsibilities and usage.
 6. **P02.06** — Integrate role intelligence into player projections.
 7. **P02.07** — Validate dynamic roles across all supported sports.
+
+### Mandatory supplemental checkpoint — P02.08: Dynamic Lineup & Match-Specific Intelligence
+
+**Status: Pending implementation and production verification.** Owner-requested addition, 2026-12-30. Extends P02.03–P02.07 and P03.01–P03.07 without replacing or renumbering the original requirements.
+
+- Retrieve and synchronize verified current starting lineups, substitutes, injuries, suspensions and formations; distinguish confirmed, projected, historical and unavailable data.
+- Identify actual match-specific positions, tactical responsibilities, direct opponents, replacement players, expected playing time and substitution probabilities using supported evidence.
+- Adjust historical player statistics and milestone projections for availability, expected minutes, roles, opponent and formation; distinguish observed historical achievement rates from current-match probabilities. Never treat a nonstarter as a confirmed starter or assume missing lineup data.
+- Recalculate player projections, team probabilities, expected goals and scorelines when confirmed lineups or material availability changes arrive; synchronize all website sections using the existing engines and shared identities.
+- Keep Kalshi independent of prediction generation and apply exact catalog eligibility to actionable player props and parlay legs.
+- Preserve original pregame predictions and separately timestamp lineup-adjusted predictions with provenance for prospective evaluation and adaptive learning; avoid future-data leakage and redundant storage.
+- Apply equivalent sport-specific availability, workload and role intelligence across all supported sports, using existing authorized providers and shared request coordination.
+- Mandatory regression case: Arsenal vs. Fulham, 2026-12-30. Owner screenshots show Saka absent from the displayed starting XI while historical shot milestone lists rank him first. Verify lineup identity/status against authorized evidence, appropriate projection adjustment, historical-rate labeling and consistent outputs; do not infer bench or injury status from absence alone.
+- Verify the active production path, targeted regressions, all-sport applicability and deployed behavior before marking P02.08 complete. Record evidence in DEVELOPMENT_STATUS.md. Final activation requires this checkpoint in addition to the original 133 requirements.
 
 ### Phase 3 — Tactical Matchup Intelligence
 
@@ -231,4 +245,4 @@ The 19 phase lists below are transcribed from the owner's screenshots IMG_1604 t
 
 ## Completion gate
 
-Every requirement must have evidence appropriate to the functionality, not merely code presence. Record the exact tested path and result, the revision, sports/providers covered and any remaining limitations. Phase 18.01 explicitly verifies all 126 core steps; final activation additionally requires all seven Phase 12A steps.
+Every requirement must have evidence appropriate to the functionality, not merely code presence. Record the exact tested path and result, the revision, sports/providers covered and any remaining limitations. Phase 18.01 explicitly verifies all 126 core steps; final activation additionally requires all seven Phase 12A steps and supplemental checkpoint P02.08.
