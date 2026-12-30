@@ -1,4 +1,4 @@
-name: Deploy existing Cloudflare Worker with verified Groq and Gemini
+name: Sync provider bindings and deploy existing production Worker
 on:
   push:
     branches: [main]
@@ -8,13 +8,17 @@ on:
   workflow_dispatch:
     inputs:
       confirmation:
-        description: 'Choose DEPLOY_EXISTING_WORKER to release to the current production domain'
+        description: 'Choose SYNC_PROVIDER_BINDINGS to connect existing Actions keys, or DEPLOY_EXISTING_WORKER to release main'
         required: true
         type: choice
         options:
+          - SYNC_PROVIDER_BINDINGS
           - DEPLOY_EXISTING_WORKER
 permissions:
   contents: read
+concurrency:
+  group: currentscy-main-production-worker-release
+  cancel-in-progress: false
 jobs:
   validate:
     runs-on: ubuntu-latest
@@ -29,49 +33,164 @@ jobs:
           node --check worker/ai-matchup.js
           node --check worker/index.js
           node --test ai-matchup.test.mjs worker/striker-shotmap.test.mjs
-  deploy:
-    if: github.event_name == 'workflow_dispatch' && inputs.confirmation == 'DEPLOY_EXISTING_WORKER'
+  sync-bindings:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     needs: validate
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || 'bcc904c33f381fd151df11c7a2ca0566' }}
+      API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      BIGBALLS_API_KEY: ${{ secrets.BIGBALLS_API_KEY }}
+      CFBD_API_KEY: ${{ secrets.CFBD_API_KEY }}
+      STATYX_API_KEY: ${{ secrets.STATYX_API_KEY }}
+      STRIKERAPI_API_KEY: ${{ secrets.STRIKERAPI_API_KEY }}
+      API_TENNIS_KEY: ${{ secrets.API_TENNIS_KEY }}
+      BALLDONTLIE_API_KEY: ${{ secrets.BALLDONTLIE_API_KEY }}
+      BOXING_API_KEY: ${{ secrets.BOXING_API_KEY }}
+      BOXING_RAPIDAPI_KEY: ${{ secrets.BOXING_RAPIDAPI_KEY }}
+      CITO_API_KEY: ${{ secrets.CITO_API_KEY }}
+      CLOUDFLARE_AI_GATEWAY_TOKEN: ${{ secrets.CLOUDFLARE_AI_GATEWAY_TOKEN }}
+      FIGHTERAPI_KEY: ${{ secrets.FIGHTERAPI_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      HIGHLIGHTLY_API_KEY: ${{ secrets.HIGHLIGHTLY_API_KEY }}
+      LIVETENNISAPI_KEY: ${{ secrets.LIVETENNISAPI_KEY }}
+      LIVE_TENNIS_API_KEY: ${{ secrets.LIVE_TENNIS_API_KEY }}
+      PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
+      SPORTSGAMEODDS_API_KEY: ${{ secrets.SPORTSGAMEODDS_API_KEY }}
+      SPORTSTATS_API_KEY: ${{ secrets.SPORTSTATS_API_KEY }}
+      UFCALENDAR_API_KEY: ${{ secrets.UFCALENDAR_API_KEY }}
+    steps:
+      - name: Synchronize missing provider secrets into the existing production Worker
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json
+          import os
+          from urllib.request import Request, urlopen
+          from urllib.error import HTTPError, URLError
+          
+          NAMES = ["API_FOOTBALL_KEY","BIGBALLS_API_KEY","CFBD_API_KEY","STATYX_API_KEY","STRIKERAPI_API_KEY","API_TENNIS_KEY","BALLDONTLIE_API_KEY","BOXING_API_KEY","BOXING_RAPIDAPI_KEY","CITO_API_KEY","CLOUDFLARE_AI_GATEWAY_TOKEN","FIGHTERAPI_KEY","GEMINI_API_KEY","GROQ_API_KEY","HIGHLIGHTLY_API_KEY","LIVETENNISAPI_KEY","LIVE_TENNIS_API_KEY","PROPLINE_API_KEY","SPORTSGAMEODDS_API_KEY","SPORTSTATS_API_KEY","UFCALENDAR_API_KEY"]
+          ACCOUNT = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          ROOT = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT + "/workers/scripts/currentscy-picks-api"
+          
+          def fail(message):
+              raise SystemExit("PROVIDER BINDING SYNC BLOCKED: " + message)
+          
+          def api(method, path, body=None):
+              headers = {"Authorization": "Bearer " + os.environ["CLOUDFLARE_API_TOKEN"], "Accept": "application/json"}
+              if body is not None:
+                  headers["Content-Type"] = "application/merge-patch+json"
+              request = Request(ROOT + path, headers=headers, method=method,
+                                data=json.dumps(body).encode() if body is not None else None)
+              try:
+                  with urlopen(request, timeout=30) as response:
+                      payload = json.load(response)
+              except HTTPError as exc:
+                  fail(method + " " + path + " HTTP " + str(exc.code))
+              except (URLError, TimeoutError, ValueError) as exc:
+                  fail(method + " " + path + " " + type(exc).__name__)
+              if not payload.get("success"):
+                  fail(method + " " + path + " unsuccessful Cloudflare API response")
+              return payload["result"]
+          
+          def active():
+              deployments = api("GET", "/deployments")["deployments"]
+              versions = deployments[0]["versions"] if deployments else []
+              if len(versions) != 1 or versions[0]["percentage"] != 100:
+                  fail("Expected one active version receiving 100% of traffic")
+              version_id = versions[0]["version_id"]
+              bindings = api("GET", "/versions/" + version_id)["resources"]["bindings"]
+              return version_id, {b["name"]: b for b in bindings}
+          
+          def check_health():
+              req = Request("https://currentscy-picks-api.johnnybawmie.workers.dev/?endpoint=/health",
+                            headers={"Origin": "https://currentscy.github.io", "Accept": "application/json"})
+              try:
+                  with urlopen(req, timeout=20) as response:
+                      result = json.load(response)
+              except HTTPError as exc:
+                  fail("Live sports health HTTP " + str(exc.code))
+              except (URLError, TimeoutError, ValueError) as exc:
+                  fail("Live sports health " + type(exc).__name__)
+              if result.get("ok") is not True:
+                  fail("Existing live sports health is not healthy")
+          
+          def sync():
+              if not os.environ.get("CLOUDFLARE_API_TOKEN"):
+                  fail("CLOUDFLARE_API_TOKEN is not configured in GitHub Actions")
+              if ACCOUNT != "bcc904c33f381fd151df11c7a2ca0566":
+                  fail("Account does not match the verified Currentscy production account")
+              before_id, before = active()
+              if before.get("PREDICTIONS_DB", {}).get("type") != "d1":
+                  fail("Active D1 prediction binding is missing")
+              for internal in ("NFL_DIAGNOSTIC_TOKEN", "PREDICTIONS_WRITE_TOKEN"):
+                  if before.get(internal, {}).get("type") != "secret_text":
+                      fail("Active internal binding is missing: " + internal)
+              check_health()
+              # Sync only absent secrets. Existing production credentials are never overwritten.
+              required = set(NAMES)
+              canonical, alias = "LIVE_TENNIS_API_KEY", "LIVETENNISAPI_KEY"
+              a, b = os.environ.get(canonical), os.environ.get(alias)
+              if a and b and a == b and alias not in before:
+                  required.discard(alias)
+                  print("Live Tennis: stored credential values are identical; using canonical binding.")
+              elif a and b:
+                  print("Live Tennis: credential values differ or both bindings exist; provider identity requires verification.")
+              changes, missing = {}, []
+              for name in sorted(required):
+                  if name in before:
+                      if before[name]["type"] != "secret_text":
+                          fail("Existing binding has unexpected type: " + name)
+                  elif os.environ.get(name):
+                      changes[name] = {"name": name, "type": "secret_text", "text": os.environ[name]}
+                  else:
+                      missing.append(name)
+              if missing:
+                  fail("Absent from both production bindings and Actions secrets: " + ", ".join(missing))
+              if changes:
+                  api("PATCH", "/secrets-bulk", {"secrets": changes})
+              after_id, after = active()
+              for name, old in before.items():
+                  if name not in after or after[name]["type"] != old["type"]:
+                      fail("Prior binding was not preserved: " + name)
+                  if old["type"] == "d1" and (after[name].get("id") != old.get("id") or after[name].get("database_id") != old.get("database_id")):
+                      fail("Prior D1 identity was not preserved: " + name)
+              for name in sorted(required):
+                  if after.get(name, {}).get("type") != "secret_text":
+                      fail("Missing from active production version: " + name)
+              check_health()
+              print(json.dumps({"previous_version": before_id, "active_version": after_id,
+                                "added_bindings": sorted(changes), "verified_provider_bindings": sorted(required),
+                                "previous_bindings_preserved": True, "existing_sports_health": True,
+                                "note": "Binding verification only; each provider still requires entitlement and integration verification."}))
+          
+          if __name__ == "__main__":
+              sync()
+          PY
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.confirmation == 'DEPLOY_EXISTING_WORKER'
+    needs: [validate, sync-bindings]
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 15
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || vars.CLOUDFLARE_ACCOUNT_ID || 'bcc904c33f381fd151df11c7a2ca0566' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Require deployment permission and existing provider keys
-        shell: bash
-        run: |
-          if [[ -z "$CLOUDFLARE_API_TOKEN" || -z "$CLOUDFLARE_ACCOUNT_ID" ]]; then
-            echo "Cloudflare deployment authorization is not available in this GitHub environment."
-            exit 2
-          fi
-          if [[ -z "$GROQ_API_KEY" || -z "$GEMINI_API_KEY" ]]; then
-            echo "Existing GitHub Groq or Gemini secrets are not available in this GitHub environment."
-            exit 2
-          fi
       - name: Verify deployed Worker, existing sports routes, and D1 bindings before release
         run: node scripts/production-worker-release.mjs pre
-      - name: Deploy original Worker with server-only provider secrets
-        shell: bash
-        run: |
-          set -euo pipefail
-          umask 077
-          python3 - <<'PY'
-          import json,os
-          from pathlib import Path
-          path=Path(os.environ['RUNNER_TEMP'])/'currentscy-ai-secrets.json'
-          path.write_text(json.dumps({'GROQ_API_KEY':os.environ['GROQ_API_KEY'],
-                                      'GEMINI_API_KEY':os.environ['GEMINI_API_KEY']}))
-          path.chmod(0o600)
-          PY
-          trap 'rm -f "$RUNNER_TEMP/currentscy-ai-secrets.json"' EXIT
-          npx --yes wrangler@4 deploy --secrets-file "$RUNNER_TEMP/currentscy-ai-secrets.json"
+      - name: Deploy the original Worker while retaining existing secrets and variables
+        run: npx --yes wrangler@4 deploy --keep-vars
       - name: Confirm live deployment, bindings, API health and real AI response
         run: node scripts/production-worker-release.mjs post
