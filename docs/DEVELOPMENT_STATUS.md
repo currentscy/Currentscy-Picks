@@ -1,6 +1,6 @@
 # Currentscy Picks — Development Status
 
-Last updated: **2026-12-29**.
+Last updated: **2026-12-30**.
 
 This is the canonical handoff for the existing production system on `main`. Read [MASTER_ROADMAP.md](MASTER_ROADMAP.md) for the 133 original requirement IDs and [PROVIDER_REGISTRY.json](PROVIDER_REGISTRY.json) for the 39 requested integrations. Keep this file current as development proceeds. Do not mistake an unverified status for proof that a feature is missing or permission to restart earlier work.
 
@@ -14,6 +14,10 @@ This is the canonical handoff for the existing production system on `main`. Read
 - Previous owner-confirmed deployment success is accepted; no exact deployed version or commit was supplied in this conversation. Current Cloudflare production revision: **not confirmed here**.
 - Existing API keys are reported by the owner to be in GitHub or Cloudflare. Credential location, active authentication, authorized endpoint capabilities, and production consumption are not yet verified in this reference initialization.
 - No live production integration test, deployment, infrastructure change or additional phase completion was performed.
+
+## Active execution priority — 2026-12-30
+
+Follow the four-stage execution roadmap in MASTER_ROADMAP.md, starting at the first outstanding verified checkpoint in Stage A (provider integration alongside tennis, UFC, boxing and soccer recovery). The owner reports 20 of 39 providers connected; reconcile existing evidence before connecting only missing providers. Stage B covers permanent completed-event research and daily sport navigation. All original requirements and P02.08 remain mandatory. This supersedes the older execution ordering below where inconsistent; no completed work is reset.
 
 ## Immediate next development action
 
@@ -92,3 +96,7 @@ Never delete old verification history when advancing the checkpoint. Keep only e
 - No new sports provider or AI entitlement, external endpoint, secret, paid subscription, prediction policy, historical ledger or Worker configuration is activated or changed by this cleanup. The provider registry status remains exactly as recorded; no claim of Stage 2/3 completion.
 - Release label: v6.9.1. GitHub deployment and actual deployed asset checks remain pending until the existing release workflow succeeds.
 
+
+## Roadmap documentation checkpoint — 2026-12-30
+
+- Master roadmap updated on main at `3f4733d68bdd047f628bb6a3593e4fd170b30d38`; four delivery stages and supplemental acceptance criteria added. P02.08 remains pending. Documentation only; no new API, sport recovery, UI or deployment verification claimed.
