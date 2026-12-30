@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-30T04:35:51.111Z",
+  "generatedAt": "2026-12-30T07:58:15.907Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -13,8 +13,8 @@
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {},
-  "eligibleGames": 16,
-  "successfulAIReviews": 104,
+  "eligibleGames": 37,
+  "successfulAIReviews": 103,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -1116,6 +1116,437 @@
       "gameId": "401910222",
       "kickoff": "2026-12-31T01:00:00.000Z",
       "sport": "nba",
+      "hash": "4010f8e355488f7a9dd2",
+      "reviewedAt": "2026-12-30T07:58:07.935Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Boston Celtics",
+        "what": "The numerical model projects a baseline score of 120 for Boston and 114 for Chicago, with defensive sensitivity projections of 117 for Boston and 111 for Chicago.",
+        "where": "Boston averages 125.25 points scored and 109.375 allowed per game, facing Chicago which allows 115.125 and scores 118.875 per game.",
+        "when": "Game date is 2026-12-31T01:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
+        "why": "Boston's scoring history of 125.25 points per game and allowance of 109.375 align with their model projections against Chicago's defense allowing 115.125.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910222",
+        "gameKey": "nba:401910222",
+        "kickoff": "2026-12-31T01:00:00.000Z",
+        "away": {
+          "id": "2",
+          "name": "Boston Celtics"
+        },
+        "home": {
+          "id": "4",
+          "name": "Chicago Bulls"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-29T01:00Z",
+          "homeLatest": "2026-12-30T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 125.25,
+          "homeScored": 118.875,
+          "awayAllowed": 109.375,
+          "homeAllowed": 115.125
+        },
+        "projection": {
+          "awayScore": 120,
+          "homeScore": 114,
+          "defensive": {
+            "away": 117,
+            "home": 111
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-28T16:18:44.736Z",
+          "homeWinBaseline": 0.3885770790861632,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "f2f15b09b7a1aae4fa46a538f19b012d",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 1,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
+      }
+    },
+    {
+      "gameKey": "nba:401910223",
+      "gameId": "401910223",
+      "kickoff": "2026-12-31T02:00:00.000Z",
+      "sport": "nba",
+      "hash": "8424b368d30aa4b8de2c",
+      "reviewedAt": "2026-12-30T07:58:09.331Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Phoenix Suns conditional advantage",
+        "what": "The numerical baseline projects a Phoenix Suns score of 112 against a Philadelphia 76ers projected score of 109, backed by a home defensive allowance of 108.875 points per game compared to an away defensive allowance of 112.",
+        "where": "Phoenix scores 111 points per game and allows 108.875, while Philadelphia scores 109.75 points per game and allows 112.",
+        "when": "Kickoff is scheduled for 2026-12-31T02:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
+        "why": "The projection aligns with home scoring history of 111 points per game and opponent defensive allowance of 108.875, alongside Philadelphia allowing 112 points per game.",
+        "risks": "Single-source scoreboard data limitation, unverified independent provider status, and lack of calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910223",
+        "gameKey": "nba:401910223",
+        "kickoff": "2026-12-31T02:00:00.000Z",
+        "away": {
+          "id": "20",
+          "name": "Philadelphia 76ers"
+        },
+        "home": {
+          "id": "21",
+          "name": "Phoenix Suns"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T03:00Z",
+          "homeLatest": "2026-12-29T02:00Z"
+        },
+        "matchup": {
+          "awayScored": 109.75,
+          "homeScored": 111,
+          "awayAllowed": 112,
+          "homeAllowed": 108.875
+        },
+        "projection": {
+          "awayScore": 109,
+          "homeScore": 112,
+          "defensive": {
+            "away": 109,
+            "home": 112
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-28T16:18:44.736Z",
+          "homeWinBaseline": 0.4659526523918801,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910224",
+      "gameId": "401910224",
+      "kickoff": "2026-12-31T02:00:00.000Z",
+      "sport": "nba",
+      "hash": "03bd7091429bc9722d1f",
+      "reviewedAt": "2026-12-30T07:58:14.418Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "New York Knicks conditional advantage",
+        "what": "The numerical baseline projects New York scoring 116 and Utah scoring 113, while the defensive projection sets New York at 116 and Utah at 110.",
+        "where": "New York averages 106.25 points scored and allows 108.125 points per game against opponents, whereas Utah averages 117.625 points scored and allows a higher 124.875 points allowed per game.",
+        "when": "Game kickoff is scheduled for 2026-12-31T02:00:00.000Z; quarter and half possession timing are unavailable from the scoreboard source.",
+        "why": "New York exhibits tighter defensive numbers allowing 108.125 points compared to Utah allowing 124.875 points per game, supporting the projected baseline scoring outputs.",
+        "risks": "Single-source scoreboard data lacks independent authentication and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910224",
+        "gameKey": "nba:401910224",
+        "kickoff": "2026-12-31T02:00:00.000Z",
+        "away": {
+          "id": "18",
+          "name": "New York Knicks"
+        },
+        "home": {
+          "id": "26",
+          "name": "Utah Jazz"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T23:00Z",
+          "homeLatest": "2026-12-27T23:00Z"
+        },
+        "matchup": {
+          "awayScored": 106.25,
+          "homeScored": 117.625,
+          "awayAllowed": 108.125,
+          "homeAllowed": 124.875
+        },
+        "projection": {
+          "awayScore": 116,
+          "homeScore": 113,
+          "defensive": {
+            "away": 116,
+            "home": 110
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "nba-record-home-v1",
+          "predictedAt": "2026-12-28T16:18:44.736Z",
+          "homeWinBaseline": 0.43408512194245724,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=100"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401893033",
+      "gameId": "401893033",
+      "kickoff": "2026-12-31T02:30:00.000Z",
+      "sport": "nhl",
+      "hash": "a6310243c80bdb3fccd3",
+      "reviewedAt": "2026-12-30T07:58:15.907Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893033",
+        "gameKey": "nhl:401893033",
+        "kickoff": "2026-12-31T02:30:00.000Z",
+        "away": {
+          "id": "124292",
+          "name": "Seattle Kraken"
+        },
+        "home": {
+          "id": "22",
+          "name": "Vancouver Canucks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T02:40Z",
+          "homeLatest": "2026-12-29T02:30Z"
+        },
+        "matchup": {
+          "awayScored": 3.625,
+          "homeScored": 2.125,
+          "awayAllowed": 3.875,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-27T06:28:36.379528+00:00",
+          "homeWinBaseline": 0.515427351085525,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261230&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261230&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873156",
+      "gameId": "401873156",
+      "kickoff": "2027-01-01T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "34bb7fc01fd0a466240a",
+      "reviewedAt": "2026-12-28T21:51:20.197Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Baltimore Ravens or Cincinnati Bengals conditional advantage according to numerical model",
+        "what": "Numerical baseline projects Cincinnati Bengals 27, Baltimore Ravens 22, with defensive projections of 27 for home and 22 for away",
+        "where": "Baltimore scores 20.5 points per game and allows 27.375 against Cincinnati, which scores 26.5 and allows 22.625",
+        "when": "Kickoff is 2027-01-01T01:15:00.000Z; quarter and half possession timing unavailable",
+        "why": "Ties to observed scoring history where home scores 26.5 and allows 22.625 while away scores 20.5 and allows 27.375, and away late-game data shows 3 regulation halftime leads lost out of 4 halftime lead games (plus 1 overtime loss across 3 overtime games)",
+        "risks": "Away late-game tendencies show 3 halftime leads lost in 4 halftime lead games and a recent second-half margin of -5.25 over 8 games",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873156",
+        "gameKey": "nfl:401873156",
+        "kickoff": "2027-01-01T01:15:00.000Z",
+        "away": {
+          "id": "33",
+          "name": "Baltimore Ravens"
+        },
+        "home": {
+          "id": "4",
+          "name": "Cincinnati Bengals"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T18:00Z",
+          "homeLatest": "2026-12-26T21:30Z"
+        },
+        "matchup": {
+          "awayScored": 20.5,
+          "homeScored": 26.5,
+          "awayAllowed": 27.375,
+          "homeAllowed": 22.625
+        },
+        "projection": {
+          "awayScore": 22,
+          "homeScore": 27,
+          "defensive": {
+            "away": 22,
+            "home": 27
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -5.25,
+            "recentFourthQuarterMargin": -3.12,
+            "halftimeLeadsLost": 3,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 3,
+            "overtimeLosses": 1,
+            "regulationHalftimeLeadsLost": 2,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 2,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 6
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -0.62,
+            "recentFourthQuarterMargin": -0.38,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 6,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 5,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 2
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910222",
+      "gameId": "401910222",
+      "kickoff": "2026-12-31T01:00:00.000Z",
+      "sport": "nba",
       "hash": "e736a32990e7c7c2888e",
       "reviewedAt": "2026-12-30T04:35:46.757Z",
       "provider": "Gemini",
@@ -1280,113 +1711,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873156",
-      "gameId": "401873156",
-      "kickoff": "2027-01-01T01:15:00.000Z",
-      "sport": "nfl",
-      "hash": "34bb7fc01fd0a466240a",
-      "reviewedAt": "2026-12-28T21:51:20.197Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Baltimore Ravens or Cincinnati Bengals conditional advantage according to numerical model",
-        "what": "Numerical baseline projects Cincinnati Bengals 27, Baltimore Ravens 22, with defensive projections of 27 for home and 22 for away",
-        "where": "Baltimore scores 20.5 points per game and allows 27.375 against Cincinnati, which scores 26.5 and allows 22.625",
-        "when": "Kickoff is 2027-01-01T01:15:00.000Z; quarter and half possession timing unavailable",
-        "why": "Ties to observed scoring history where home scores 26.5 and allows 22.625 while away scores 20.5 and allows 27.375, and away late-game data shows 3 regulation halftime leads lost out of 4 halftime lead games (plus 1 overtime loss across 3 overtime games)",
-        "risks": "Away late-game tendencies show 3 halftime leads lost in 4 halftime lead games and a recent second-half margin of -5.25 over 8 games",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873156",
-        "gameKey": "nfl:401873156",
-        "kickoff": "2027-01-01T01:15:00.000Z",
-        "away": {
-          "id": "33",
-          "name": "Baltimore Ravens"
-        },
-        "home": {
-          "id": "4",
-          "name": "Cincinnati Bengals"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T18:00Z",
-          "homeLatest": "2026-12-26T21:30Z"
-        },
-        "matchup": {
-          "awayScored": 20.5,
-          "homeScored": 26.5,
-          "awayAllowed": 27.375,
-          "homeAllowed": 22.625
-        },
-        "projection": {
-          "awayScore": 22,
-          "homeScore": 27,
-          "defensive": {
-            "away": 22,
-            "home": 27
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -5.25,
-            "recentFourthQuarterMargin": -3.12,
-            "halftimeLeadsLost": 3,
-            "halftimeLeadGames": 4,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 3,
-            "overtimeLosses": 1,
-            "regulationHalftimeLeadsLost": 2,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 2,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 6
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -0.62,
-            "recentFourthQuarterMargin": -0.38,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 6,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 2,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 5,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 2
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -8754,529 +9078,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261226&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401878731",
-      "gameId": "401878731",
-      "kickoff": "2026-12-26T15:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "c5f90c6fe79b6705cd25",
-      "reviewedAt": "2026-12-23T06:37:33.098Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Tottenham Hotspur",
-        "what": "Both teams average 1.14 goals scored per game; Tottenham’s defense allows 0.875 goals per game versus Bournemouth’s 1.142857. Tottenham’s attack (1.125) is slightly below Bournemouth’s (1.142857), but its defensive sensitivity is higher, holding opponents belo",
-        "where": "Bournemouth’s attack vs Tottenham’s defense: 1.142857 scored vs 0.875 allowed. Tottenham’s attack vs Bournemouth’s defense: 1.125 scored vs 1.142857 allowed.",
-        "when": "Kickoff 2026‑12‑26; rest and possession timing not provided.",
-        "why": "Tottenham has 3 of 7 halftime leads, 0 leads lost, and a positive second‑half goal differential (0.43) over 7 games, indicating a tendency to maintain or extend leads. Bournemouth’s recent scoring is slightly higher but their defense is weaker.",
-        "risks": "Bournemouth could exploit Tottenham’s marginally weaker attack early; Tottenham’s defense may be tested if Bournemouth scores first.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source confirmation."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401878731",
-        "gameKey": "soccer-england:401878731",
-        "kickoff": "2026-12-26T15:00:00.000Z",
-        "away": {
-          "id": "349",
-          "name": "AFC Bournemouth"
-        },
-        "home": {
-          "id": "367",
-          "name": "Tottenham Hotspur"
-        },
-        "sample": {
-          "away": 7,
-          "home": 8,
-          "awayLatest": "2026-12-19T15:00Z",
-          "homeLatest": "2026-12-19T17:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.1428571428571428,
-          "homeScored": 1.125,
-          "awayAllowed": 1.1428571428571428,
-          "homeAllowed": 0.875
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "367",
-            "games": 7,
-            "halftimeLeads": 3,
-            "leadsLost": 0,
-            "halftimeDeficits": 2,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 6,
-            "secondHalfGoalsAgainst": 3,
-            "secondHalfGoalDiff": 0.43,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879200",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Liverpool"
-              },
-              {
-                "gameKey": "soccer-england:401879209",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Arsenal"
-              },
-              {
-                "gameKey": "soccer-england:401878749",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Fulham"
-              },
-              {
-                "gameKey": "soccer-england:401879224",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Sunderland"
-              },
-              {
-                "gameKey": "soccer-england:401878754",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Ipswich Town"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401878734",
-      "gameId": "401878734",
-      "kickoff": "2026-12-26T15:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "43062090975e60c36e82",
-      "reviewedAt": "2026-12-23T06:37:35.663Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Brighton & Hove Albion",
-        "what": "Baseline model projects a 2‑1 score; Brighton averages 1.57 goals per game versus Fulham's 0.875, while Brighton's defense allows 0.57 goals per game compared to Fulham's 1.5. Defensive sensitivity shows Brighton’s defense is stronger.",
-        "where": "Brighton attack vs Fulham defense: 1.57 vs 1.5; Fulham attack vs Brighton defense: 0.875 vs 0.571.",
-        "when": "Kickoff 2026-12-26; rest and possession timing unavailable.",
-        "why": "Brighton has 5 recent games with 3 halftime leads and no lead losses, second‑half goal differential +1. Fulham has 6 games with 2 halftime leads, 1 deficit, and a second‑half goal differential –0.17.",
-        "risks": "Injuries, lineups, and individual matchups are unverified; source is a single ESPN scoreboard.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401878734",
-        "gameKey": "soccer-england:401878734",
-        "kickoff": "2026-12-26T15:00:00.000Z",
-        "away": {
-          "id": "331",
-          "name": "Brighton & Hove Albion"
-        },
-        "home": {
-          "id": "370",
-          "name": "Fulham"
-        },
-        "sample": {
-          "away": 7,
-          "home": 8,
-          "awayLatest": "2026-12-20T14:00Z",
-          "homeLatest": "2026-12-19T15:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.5714285714285714,
-          "homeScored": 0.875,
-          "awayAllowed": 0.5714285714285714,
-          "homeAllowed": 1.5
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "331",
-            "games": 5,
-            "halftimeLeads": 3,
-            "leadsLost": 0,
-            "halftimeDeficits": 0,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 6,
-            "secondHalfGoalsAgainst": 1,
-            "secondHalfGoalDiff": 1,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401878739",
-                "halfMargin": 1,
-                "finalMargin": 4,
-                "opponent": "Ipswich Town"
-              },
-              {
-                "gameKey": "soccer-england:401878745",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Everton"
-              },
-              {
-                "gameKey": "soccer-england:401878747",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Nottingham Forest"
-              },
-              {
-                "gameKey": "soccer-england:401879223",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "AFC Bournemouth"
-              },
-              {
-                "gameKey": "soccer-england:401879261",
-                "halfMargin": 3,
-                "finalMargin": 5,
-                "opponent": "Crystal Palace"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "370",
-            "games": 6,
-            "halftimeLeads": 2,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 4,
-            "secondHalfGoalDiff": -0.17,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879206",
-                "halfMargin": -2,
-                "finalMargin": -2,
-                "opponent": "Brentford"
-              },
-              {
-                "gameKey": "soccer-england:401879212",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Everton"
-              },
-              {
-                "gameKey": "soccer-england:401878749",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Tottenham Hotspur"
-              },
-              {
-                "gameKey": "soccer-england:401879233",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Manchester City"
-              },
-              {
-                "gameKey": "soccer-england:401879241",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Newcastle United"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879196",
-      "gameId": "401879196",
-      "kickoff": "2026-12-26T15:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "cadd6b521ef17cea29cb",
-      "reviewedAt": "2026-12-23T07:08:59.524Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Brentford conditional advantage",
-        "what": "The numerical baseline projects Brentford to score 2 goals and Ipswich Town to score 1, with defensive ratings of 2 for away and 1 for home.",
-        "where": "Brentford averages 2.16 goals scored per game and allows 1 goal per game, while Ipswich Town averages 0.5 goals scored per game and allows 2.5 goals allowed per game.",
-        "when": "Kickoff is scheduled for 2026-12-26T15:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Brentford's higher scoring rate of 2.16 goals per game matches up against an Ipswich Town defense allowing 2.5 goals per game.",
-        "risks": "Ipswich Town has recorded 5 halftime deficits out of 5 games with 0 comebacks, 1 second-half goal for, and 5 second-half goals against.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879196",
-        "gameKey": "soccer-england:401879196",
-        "kickoff": "2026-12-26T15:00:00.000Z",
-        "away": {
-          "id": "337",
-          "name": "Brentford"
-        },
-        "home": {
-          "id": "373",
-          "name": "Ipswich Town"
-        },
-        "sample": {
-          "away": 6,
-          "home": 6,
-          "awayLatest": "2026-12-19T12:30Z",
-          "homeLatest": "2026-12-20T14:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.1666666666666665,
-          "homeScored": 0.5,
-          "awayAllowed": 1,
-          "homeAllowed": 2.5
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "373",
-            "games": 5,
-            "halftimeLeads": 0,
-            "leadsLost": 0,
-            "halftimeDeficits": 5,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 1,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": -0.8,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401878739",
-                "halfMargin": -1,
-                "finalMargin": -4,
-                "opponent": "Brighton & Hove Albion"
-              },
-              {
-                "gameKey": "soccer-england:401878744",
-                "halfMargin": -3,
-                "finalMargin": -3,
-                "opponent": "Newcastle United"
-              },
-              {
-                "gameKey": "soccer-england:401879221",
-                "halfMargin": -1,
-                "finalMargin": -2,
-                "opponent": "Coventry City"
-              },
-              {
-                "gameKey": "soccer-england:401878752",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Aston Villa"
-              },
-              {
-                "gameKey": "soccer-england:401878754",
-                "halfMargin": -1,
-                "finalMargin": -2,
-                "opponent": "Tottenham Hotspur"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879197",
-      "gameId": "401879197",
-      "kickoff": "2026-12-26T15:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "9479dd88a4bddfd056da",
-      "reviewedAt": "2026-12-23T07:09:04.854Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Conditional advantage favors Sunderland based on the numerical model projection of awayScore 2 to homeScore 1, but no certain winner is implied.",
-        "what": "The numerical baseline projects 2 goals for Sunderland and 1 for Everton, with defensive metrics indicating 2 for away and 1 for home.",
-        "where": "Everton averages 0.857 goals scored and 2.143 allowed per game, while Sunderland averages 0.857 goals scored and 1.429 allowed per game based on 7 sample matches each.",
-        "when": "Date is 2026-12-26T15:00:00.000Z; quarter or half and possession timing are otherwise unavailable.",
-        "why": "Everton's home defense allows 2.143 goals per game over 7 matches, aligning with Sunderland's projected offensive output.",
-        "risks": "Everton's home defensive vulnerability allows 2.143 goals per game, and home halftime patterns show 1 lead lost out of 1 halftime lead over 7 games.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879197",
-        "gameKey": "soccer-england:401879197",
-        "kickoff": "2026-12-26T15:00:00.000Z",
-        "away": {
-          "id": "366",
-          "name": "Sunderland"
-        },
-        "home": {
-          "id": "368",
-          "name": "Everton"
-        },
-        "sample": {
-          "away": 7,
-          "home": 7,
-          "awayLatest": "2026-12-20T14:00Z",
-          "homeLatest": "2026-12-20T14:00Z"
-        },
-        "matchup": {
-          "awayScored": 0.8571428571428571,
-          "homeScored": 0.8571428571428571,
-          "awayAllowed": 1.4285714285714286,
-          "homeAllowed": 2.142857142857143
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "368",
-            "games": 7,
-            "halftimeLeads": 1,
-            "leadsLost": 1,
-            "halftimeDeficits": 4,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 8,
-            "secondHalfGoalDiff": -0.71,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879198",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Nottingham Forest"
-              },
-              {
-                "gameKey": "soccer-england:401878745",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Brighton & Hove Albion"
-              },
-              {
-                "gameKey": "soccer-england:401879212",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Fulham"
-              },
-              {
-                "gameKey": "soccer-england:401878751",
-                "halfMargin": 1,
-                "finalMargin": -1,
-                "opponent": "Aston Villa"
-              },
-              {
-                "gameKey": "soccer-england:401879229",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Liverpool"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20261226&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
