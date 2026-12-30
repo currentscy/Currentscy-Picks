@@ -1,0 +1,83 @@
+# Currentscy Picks — Development Status
+
+Last updated: **2026-12-29**.
+
+This is the canonical handoff for the existing production system on `main`. Read [MASTER_ROADMAP.md](MASTER_ROADMAP.md) for the 133 original requirement IDs and [PROVIDER_REGISTRY.json](PROVIDER_REGISTRY.json) for the 39 requested integrations. Keep this file current as development proceeds. Do not mistake an unverified status for proof that a feature is missing or permission to restart earlier work.
+
+## Current checkpoint
+
+- Repository: [currentscy/Currentscy-Picks](https://github.com/currentscy/Currentscy-Picks); default branch: `main`.
+- Baseline GitHub main commit observed immediately before creating these references: [`3a473da098635281b3e28abf277bc3262acbd17d`](https://github.com/currentscy/Currentscy-Picks/commit/3a473da098635281b3e28abf277bc3262acbd17d) — Delete AI-FIVE-W-LIVE-SETUP.md.
+- This documentation session is intentionally limited to three centralized reference files; no production code, worker configuration, bindings, secrets, database, routes, historical records or provider integrations are changed.
+- Latest owner-directed priority: connect all listed missing or incomplete APIs using existing encrypted credentials, implement their authorized capabilities in the existing unified production paths, and verify usable data before moving on.
+- Earlier owner instructions indicate prior work in Phases 1–3 and requests to complete Phase 4 and Phase 5. No individual roadmap completion or current deployed release was established from the available evidence in this documentation session. Do not repeat completed work: reuse existing implementation and prior verified evidence, confirm only what is needed for the active change.
+- Previous owner-confirmed deployment success is accepted; no exact deployed version or commit was supplied in this conversation. Current Cloudflare production revision: **not confirmed here**.
+- Existing API keys are reported by the owner to be in GitHub or Cloudflare. Credential location, active authentication, authorized endpoint capabilities, and production consumption are not yet verified in this reference initialization.
+- No live production integration test, deployment, infrastructure change or additional phase completion was performed.
+
+## Immediate next development action
+
+1. Read these three references and identify the active production provider dispatcher/adapters and current Cloudflare Worker path using minimal necessary inspection, not old-branch searches.
+2. Resolve real provider identity and existing secure credential names; check actual provider access and authorized capabilities in the registry. Reuse working integrations rather than recreating them. Treat the provider list as an inventory, not proof of subscription rights.
+3. Complete missing provider connections and integrate useful data in the active prediction engine(s), with shared identities, data normalization, deduplication, caching and minimal quota/storage use. Verify live production consumers, not just connectivity.
+4. Reconcile Phase 4 and Phase 5 requirements with existing implementation/verification evidence, continuing from the last verified working state (not restarting Phases 1–3); complete and verify the first remaining active-phase requirement before advancing.
+5. For each change, run targeted regressions, deploy the existing implementation on main when needed, identify the deployment version for owner verification, and record relevant evidence here and in the provider registry. Continue on owner-confirmed success without repeated requests for confirmation.
+
+**Fail-fast:** If any development operation or integration fails, immediately stop. Record the exact error, what worked, what remains and what permission/decision is needed. Do not automatically troubleshoot or retry until the owner authorizes it.
+
+## Roadmap phase tracker
+
+Status labels: prior work reported (preserve/reuse; not a fresh verification), not independently verified, in progress, blocked, verified complete. Use Pxx.yy IDs from MASTER_ROADMAP.md in each verification entry. Only mark verified complete when all seven applicable requirements are supported by evidence. Phase 12A is an independent mandatory gate.
+
+| Phase | Objective | Evidence status at initialization | Next note |
+|---|---|---|---|
+| 1 | Unified Architecture | Prior work reported; do not restart | — |
+| 2 | Dynamic Player Roles | Prior work reported; do not restart | — |
+| 3 | Tactical Matchup Intelligence | Prior work reported; do not restart | — |
+| 4 | Milestone & Probability Intelligence | Not independently verified | Prior requested target; reconcile existing evidence |
+| 5 | Unified API Intelligence | Not independently verified | Current provider integration priority; resume existing work |
+| 6 | Contextual Value Intelligence | Not independently verified | — |
+| 7 | Sharp Money V3 | Not independently verified | — |
+| 8 | All-Sport Expansion | Not independently verified | — |
+| 9 | UFC & Tennis Integration Recovery | Not independently verified | — |
+| 10 | Professional Boxing Integration | Not independently verified | — |
+| 11 | Historical Learning Recovery | Not independently verified | — |
+| 12 | Adaptive Learning V2 | Not independently verified | — |
+| 12A | Complete ITF Recovery | Not independently verified | Mandatory gate before Phase 13 |
+| 13 | Dashboard Optimization | Not independently verified | — |
+| 14 | Multi-Window Form Intelligence | Not independently verified | — |
+| 15 | Momentum & Streak Intelligence | Not independently verified | — |
+| 16 | Automated Conflict Detection & Data Integrity | Not independently verified | — |
+| 17 | Prediction Consistency & Intelligence Integration | Not independently verified | — |
+| 18 | Testing & Production Activation | Not independently verified | — |
+
+This initialization has no new verified phase completions; it does not reset previous project progress.
+
+## Provider integration tracker
+
+The complete 39-entry machine-readable inventory is maintained in PROVIDER_REGISTRY.json. Record each provider's secure credential reference (name only), permission and endpoint evidence, production consumers, quota and last verification date there. Distinguish authenticated, capability verified and production verified. Never expose actual credentials; this repository is public.
+
+Keep Kalshi strictly catalog eligibility/display only — exact player, matchup, stat and threshold for every actionable prop/parlay leg. Never use Kalshi to drive predictions, probabilities, confidence, rankings or learning. Unsupported props may be analytical inputs only. Do not count blocked or unverified integrations as production verified.
+
+## Verification and deployment log
+
+| Date | Requirement(s) | Change / verification | Commit / deployment | Result |
+|---|---|---|---|---|
+| 2026-12-29 | Reference setup (not a phase step) | Existing GitHub main access confirmed; 19 roadmap screenshots transcribed; 133 requirements and 39 provider entries validated; references initialized. | Baseline 3a473da09863; documentation-only commit follows | No production verification claimed. |
+
+## Open items / blockers
+
+- Current deployed Worker revision and individual phase evidence are not established in this file; fill them from existing evidence at the first relevant implementation checkpoint.
+- The requested provider integration and production-use verification is outstanding until recorded with evidence, including the question of whether Boxing Data / RapidAPI and BoxingAPI are distinct.
+- There is no new operational failure reported from this documentation initialization. Do not infer that all existing production services are healthy.
+
+## Append after each implementation checkpoint
+
+For each verified change record:
+- Date/time, requirement IDs, implementation paths and reused functionality.
+- Git commit, production deployment/version, and relevant test or owner-confirmed evidence (including coverage and limitations).
+- Provider status changes and resource impact; use actual metrics if available.
+- Whether each requirement is verified or still pending, with the exact next action.
+- If blocked: exact error, completed work, next required permission or fix, and stop.
+
+Never delete old verification history when advancing the checkpoint. Keep only essential concise evidence here; do not mirror entire raw responses, logs or old version trees.
