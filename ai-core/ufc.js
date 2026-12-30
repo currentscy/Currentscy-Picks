@@ -52,11 +52,16 @@ function project(left,right,now=Date.now(),opts={}){
  // Small samples shrink toward no edge; unknown exposure further reduces reliability.
  const sample=minBouts/(minBouts+4),minutes=finite(a.sampleMinutes)&&finite(b.sampleMinutes)?Math.min(1,Math.min(a.sampleMinutes,b.sampleMinutes)/45):.8;
  const freshness=finite(da)&&finite(db)?Math.exp(-Math.max(0,Math.max(da,db)-180)/730):.65;
- const reliability=sample*minutes*freshness*(coverage/100);
+ // Provider summaries lack comparable per-bout exposure; mixed-promotion
+ // averages cannot be treated as an elite UFC-only measurement. Retain a
+ // limited-evidence matchup without promoting it into fully qualified picks.
+ const summaryTransfer=p=>p.measurementScope==='cross-promotion-mma'?.60:p.measurementScope==='ufc-only'&&p.source==='ufcalendar'?.85:p.measurementScope==='ufc-career-summary'?.85:1;
+ const transfer=Math.min(summaryTransfer(a),summaryTransfer(b));
+ const reliability=sample*minutes*freshness*(coverage/100)*transfer;
  const rankScore=Math.abs(score)*reliability,side=score>=0?0:1,sign=side===0?1:-1;
  const strengths=factors.filter(f=>f.value*sign>0).sort((x,y)=>Math.abs(y.value*y.weight)-Math.abs(x.value*x.weight)),risks=factors.filter(f=>f.value*sign<0).sort((x,y)=>Math.abs(y.value*y.weight)-Math.abs(x.value*x.weight));
- const eligible=minBouts>=5&&coverage>=45&&finite(da)&&finite(db)&&Math.max(da,db)<=730&&Math.abs(score)>=.06&&rankScore>=.015;
- return {version:VERSION,winner:(side===0?a:b).name,side,edge:Math.abs(score),rankScore,coverage,minBouts,reliability,supplementalWeight:factors.filter(f=>f.provisional).reduce((s,f)=>s+f.weight,0),eligible,reason:strengths.slice(0,2).map(f=>f.label).join(' + ')+' advantage',risk:risks[0]?.label||'Unmeasured matchup factors',factors,summaries:[a,b],calibrated:false};
+ const eligible=transfer===1&&minBouts>=5&&coverage>=45&&finite(da)&&finite(db)&&Math.max(da,db)<=730&&Math.abs(score)>=.06&&rankScore>=.015;
+ return {version:VERSION,winner:(side===0?a:b).name,side,edge:Math.abs(score),rankScore,coverage,minBouts,reliability,...(transfer<1?{limitedEvidence:true,transferWeight:transfer}:{}),supplementalWeight:factors.filter(f=>f.provisional).reduce((s,f)=>s+f.weight,0),eligible,reason:strengths.slice(0,2).map(f=>f.label).join(' + ')+' advantage',risk:risks[0]?.label||'Unmeasured matchup factors',factors,summaries:[a,b],calibrated:false};
 }
 const PROGRESSION_VERSION='ufc-progression-v69-2',validCount=x=>Number.isSafeInteger(x)&&x>=0;
 const methods=['ko','submission','decision'],MIN=5;
@@ -119,9 +124,10 @@ function forecast(g,{stats=[],careers=[],policy=null}={},now=Date.now()){
  const identity=P?.identity(g),kick=Date.parse(g?.date);
  if(!identity||!finite(kick)||!finite(now)||now>=kick||g.completed||/cancel|postpon|abandon|suspend|final|complete|in progress/i.test(g.status||''))return null;
  const sides=['away','home'].map(side=>g.competitors.find(x=>x.homeAway===side)),ids=[identity.awayId,identity.homeId];
- const checked=(p,i)=>{const observed=Date.parse(p?.observedAt||p?.bioObservedAt);return p?.fighterId&&norm(p.name)===norm(sides[i]?.team?.displayName)&&finite(observed)&&observed<=now?p:null};
+ const summarySource=p=>['ufcalendar','fighterapi'].includes(p?.source);
+ const checked=(p,i)=>{const observed=Date.parse(p?.observedAt||p?.bioObservedAt);return p?.fighterId&&norm(p.name)===norm(sides[i]?.team?.displayName)&&finite(observed)&&observed<=now&&(!summarySource(p)||(String(p.espnAthleteId)===String(ids[i])&&p.verification==='fixture-identity-matched-provider-summary'&&now-observed<=7*DAY))?p:null};
  const l=checked(stats[0],0),r=checked(stats[1],1),cl=checked(careers[0],0),cr=checked(careers[1],1);
- if([ [l,r],[cl,cr] ].some(([a,b])=>a&&b&&a.fighterId===b.fighterId)||[ [l,cl],[r,cr] ].some(([a,b])=>a&&b&&a.fighterId!==b.fighterId))return null;
+ if([ [l,r],[cl,cr] ].some(([a,b])=>a&&b&&a.fighterId===b.fighterId)||[ [l,cl],[r,cr] ].some(([a,b])=>a&&b&&a.fighterId!==b.fighterId&&!summarySource(a)))return null;
  const established=project(l,r,now);
  let selected=established?.eligible?established:C?.project(cl,cr,now)||established;
  if(selected&&F)selected=F.apply(g,selected,selected.careerOnly?cl:l,selected.careerOnly?cr:r,now,policy);
@@ -156,3 +162,4 @@ function backtest(rows){
 }
 const api={VERSION,WEIGHTS,norm,summarize,measuredRole,project,forecast,PROGRESSION_VERSION,observeProgression,estimateProgression,savedProgression,backtest};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyUFC=api;
 })(typeof window!=='undefined'?window:globalThis);
+

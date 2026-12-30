@@ -9,9 +9,13 @@ from collections import defaultdict
 import datetime as dt
 import html
 import json
+import math
+import os
 import unicodedata
 import re
 import urllib.request
+import urllib.parse
+import urllib.error
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -262,7 +266,7 @@ def historical_profiles(names, reader=mirror_csv, now=None, replay=None):
     print(json.dumps({"mirrorDiagnostics":{"eventsRead":len(event_rows),"datedEvents":len(dates),"identitiesRead":len(identity_rows),"matchedIdentities":len(identities),"resultsRead":len(result_rows),"eligibleResults":len(bouts),"statsRead":len(stats_rows),"joinedBouts":len(grouped),"fightersWithTotals":len(totals),"profiles":len(profiles),**diagnostics}}),flush=True)
     return profiles
 
-def upcoming_names():
+def upcoming_targets():
     now=dt.datetime.now(dt.timezone.utc)
     end=now+dt.timedelta(days=365)
     dates=now.strftime("%Y%m%d")+"-"+end.strftime("%Y%m%d")
@@ -270,7 +274,7 @@ def upcoming_names():
     req=urllib.request.Request(url,headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"})
     with urllib.request.urlopen(req,timeout=30) as response:
         payload=json.load(response)
-    names=set()
+    targets=defaultdict(list)
     for event in payload["events"]:
         bouts=list(event.get("competitions") or [])
         for group in event.get("groupings") or []:
@@ -279,15 +283,148 @@ def upcoming_names():
             if (bout.get("status") or {}).get("type",{}).get("completed"): continue
             date=bout.get("date") or bout.get("startDate") or event.get("date")
             if not date or dt.datetime.fromisoformat(date.replace("Z","+00:00"))<now: continue
+            contestants=[]
             for c in bout.get("competitors") or []:
                 athlete=c.get("athlete") or {}
                 name=athlete.get("displayName") or athlete.get("fullName")
-                if name: names.add(name)
-    return sorted(names)
+                athlete_id=str(athlete.get("id") or c.get("id") or "")
+                if name:
+                    targets[name] # Preserve primary-source discovery even without a valid ID.
+                    contestants.append((name,athlete_id))
+            if len(contestants)!=2 or contestants[0][1]==contestants[1][1]: continue
+            for i,(name,athlete_id) in enumerate(contestants):
+                if not athlete_id.isdigit():continue
+                targets[name].append({"espnAthleteId":athlete_id,"opponent":contestants[1-i][0],"date":date[:10]})
+    return dict(targets)
+
+def upcoming_names():
+    return sorted(upcoming_targets())
+
+# Both APIs are supplemental, never independent duplicates of UFCStats.
+# Persist only derived fields and provenance. Never publish provider prices,
+# ratings, predictions, raw response bodies, or authenticated URLs.
+class NoProviderRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        return None
+
+def provider_json(url,key,provider,body=None):
+    headers={"Accept":"application/json"}
+    if provider=="ufcalendar":headers["Authorization"]="Bearer "+key
+    else:headers.update({"x-api-key":key,"Content-Type":"application/json"})
+    req=urllib.request.Request(url,headers=headers,data=json.dumps(body).encode() if body is not None else None)
+    try:
+        with urllib.request.build_opener(NoProviderRedirect()).open(req,timeout=15) as response:
+            raw=response.read(2_000_001)
+            if len(raw)>2_000_000:raise RuntimeError(provider+" response exceeded safety limit")
+            payload=json.loads(raw)
+            if not isinstance(payload,dict) or "data" not in payload:raise RuntimeError(provider+" invalid response schema")
+            quota=response.headers.get("X-RateLimit-Remaining" if provider=="ufcalendar" else "x-credits-remaining")
+            return payload,int(quota) if quota and quota.isdigit() else None
+    except urllib.error.HTTPError as exc:
+        if exc.code in (402,429):return None,0
+        if exc.code==404:return None,None
+        raise RuntimeError(provider+" HTTP "+str(exc.code)) from None
+    except (urllib.error.URLError,TimeoutError,ValueError) as exc:
+        raise RuntimeError(provider+" "+type(exc).__name__) from None
+
+def _number(x,high):
+    return x if type(x) in (int,float) and math.isfinite(x) and 0<=x<=high else None
+
+def _day(value):
+    try:return dt.date.fromisoformat(str(value)[:10])
+    except ValueError:return None
+
+def _profile(name,target,identity,source,now,metrics,bouts,last,scope,bio,minutes=None,recent=None):
+    if not metrics or type(bouts) is not int or bouts<1 or not last or last>=now.date():return None
+    result={"fighterId":source+":"+str(identity),"espnAthleteId":target["espnAthleteId"],"name":name,
+            "source":source,"observedAt":now.isoformat(),"lastFightDate":last.isoformat(),"sampleBouts":bouts,
+            "measurementScope":scope,"metrics":metrics,"bio":bio,
+            "verification":"fixture-identity-matched-provider-summary"}
+    if minutes is not None and minutes>0:result["sampleMinutes"]=minutes
+    if recent and recent["n"]>0:result["recent"]=recent
+    return result
+
+def ufcalendar_profile(data,name,target,identity,now):
+    if not isinstance(data,dict) or str(data.get("id"))!=str(identity) or normalized_name(str(data.get("name") or ""))!=normalized_name(name):return None
+    next_fight=data.get("next_fight") or {}
+    scheduled,expected=_day(next_fight.get("date")),_day(target["date"])
+    if next_fight.get("org_slug")!="ufc" or next_fight.get("sport")!="mma" or not scheduled or not expected or abs((scheduled-expected).days)>1 or normalized_name(str(next_fight.get("opponent_name") or ""))!=normalized_name(target["opponent"]):return None
+    panel=data.get("stats") or {};basis=panel.get("basis") or {};values=panel.get("values") or {}
+    if basis.get("scope") not in ("pro-mma","ufc-only") or not basis.get("orgs"):return None
+    keys={"slpm":"strikesLandedPerMinute","sapm":"strikesAbsorbedPerMinute","str_acc":"strikingAccuracy","str_def":"strikingDefense","td_avg":"takedownsPer15","td_acc":"takedownAccuracy","td_def":"takedownDefense","sub_avg":"submissionsPer15"}
+    metrics={k:a for field,k in keys.items() if (a:=_number(values.get(field),1 if field in ("str_acc","str_def","td_acc","td_def") else 100)) is not None}
+    scope="ufc-only" if basis.get("orgs")==["ufc"] and basis.get("scope")=="ufc-only" else "cross-promotion-mma"
+    bio={k:a for field,k in (("height_inches","heightIn"),("reach_inches","reachIn")) if (a:=_number(data.get(field),100)) is not None and a>0}
+    last=data.get("last_fight") or {}
+    if last.get("sport")!="mma" or last.get("result") not in ("win","loss","draw","nc"):return None
+    return _profile(name,target,identity,"ufcalendar",now,metrics,basis.get("bouts"),_day(last.get("date")),scope,bio)
+
+def fighterapi_profile(data,name,target,search,now):
+    if not isinstance(data,dict):return None
+    f=data.get("fighter") or {};identity=target["espnAthleteId"]
+    if str(f.get("fighter_id"))!=identity or normalized_name(str(f.get("name") or ""))!=normalized_name(name):return None
+    if str(search.get("fighter_id"))!=identity:return None
+    rates=data.get("career_rates") or {};minutes=_number(rates.get("minutes_fought"),1_000_000)
+    if not minutes:return None
+    keys={"sig_landed_per_15":("strikesLandedPerMinute",15,1500),"sig_absorbed_per_15":("strikesAbsorbedPerMinute",15,1500),"sig_accuracy":("strikingAccuracy",1,1),"sig_defense":("strikingDefense",1,1),"td_per_15":("takedownsPer15",1,100),"td_accuracy":("takedownAccuracy",1,1),"td_defense":("takedownDefense",1,1),"sub_attempts_per_15":("submissionsPer15",1,100)}
+    metrics={k:a/m for field,(k,m,high) in keys.items() if (a:=_number(rates.get(field),high)) is not None}
+    valid={}
+    for bout in data.get("recent_fights") or []:
+        date=_day(bout.get("event_date"));sides={str(bout.get("fighter_a")),str(bout.get("fighter_b"))};winner=str(bout.get("winner"))
+        if bout.get("status")=="final" and date and date<now.date() and identity in sides and len(sides)==2 and winner in sides and bout.get("bout_id"):
+            valid[str(bout["bout_id"])]=(date,winner==identity)
+    recent=sorted(valid.values(),reverse=True)[:5]
+    bio={k:a for field,k in (("height_in","heightIn"),("reach_in","reachIn")) if (a:=_number(f.get(field),100)) is not None and a>0}
+    return _profile(name,target,identity,"fighterapi",now,metrics,search.get("ufc_bouts"),_day(search.get("last_bout")),"ufc-career-summary",bio,minutes,{"n":len(recent),"w":sum(w for _,w in recent)})
+
+def authorized_fallbacks(targets,missing,prior,now,request=provider_json):
+    profiles=[];report={"ufcalendar":{"requests":0,"profiles":0},"fighterapi":{"requests":0,"profiles":0}}
+    attempts=dict(prior.get("attempts") or {})
+    # One missing fighter per provider per daily cycle. Respect provider quota
+    # headers, reserve a buffer for other authorized consumers, and don't
+    # repeatedly query unmatched names within a week.
+    queue=[]
+    for name in missing:
+        rows=targets.get(name) or []
+        if len({r["espnAthleteId"] for r in rows})!=1:continue
+        target=min(rows,key=lambda r:r["date"]);when=_day(attempts.get(target["espnAthleteId"]))
+        if when and (now.date()-when).days<7:continue
+        queue.append((name,target))
+    usage=None
+    remaining_names=list(queue)
+    key=os.environ.get("UFCALENDAR_API_KEY","")
+    if key and queue:
+        rec=report["ufcalendar"];usage,left=request("https://api.ufcalendar.com/v1/usage",key,"ufcalendar");rec["requests"]+=1
+        # The usage endpoint is plan-aware; if quota metadata is absent, do not spend further.
+        if usage and left is not None and left>10:
+            name,target=queue[0];attempts[target["espnAthleteId"]]=now.date().isoformat()
+            payload,left=request("https://api.ufcalendar.com/v1/fighters?"+urllib.parse.urlencode({"q":name,"limit":20}),key,"ufcalendar");rec["requests"]+=1
+            rows=(payload or {}).get("data") or [];pagination=((payload or {}).get("meta") or {}).get("pagination") or {}
+            matched=[r for r in rows if isinstance(r,dict) and normalized_name(str(r.get("name") or ""))==normalized_name(name)] if isinstance(rows,list) else []
+            if len(matched)==1 and not pagination.get("next_cursor") and str(matched[0].get("id","")).isdigit() and left is not None and left>10:
+                ident=matched[0]["id"];payload,left=request("https://api.ufcalendar.com/v1/fighters/"+str(ident),key,"ufcalendar");rec["requests"]+=1
+                profile=ufcalendar_profile((payload or {}).get("data"),name,target,ident,now)
+                if profile:profiles.append(profile);rec["profiles"]+=1;remaining_names=remaining_names[1:]
+        rec["state"]="utilized" if rec["profiles"] else "limited-or-no-matched-coverage"
+    else:report["ufcalendar"]["state"]="not-needed" if key else "unconfigured"
+    key=os.environ.get("FIGHTERAPI_KEY","")
+    if key and remaining_names:
+        name,target=remaining_names[0];rec=report["fighterapi"];attempts[target["espnAthleteId"]]=now.date().isoformat()
+        payload,left=request("https://mcp.fighterapi.com/v1/search_fighters",key,"fighterapi",{"query":name,"limit":20});rec["requests"]+=1
+        rows=((payload or {}).get("data") or {}).get("fighters") or []
+        found=[r for r in rows if str(r.get("fighter_id"))==target["espnAthleteId"] and normalized_name(str(r.get("name") or ""))==normalized_name(name)]
+        if len(found)==1 and left is not None and left>100:
+            payload,left=request("https://mcp.fighterapi.com/v1/get_fighter",key,"fighterapi",{"fighter_id":target["espnAthleteId"]});rec["requests"]+=1
+            profile=fighterapi_profile((payload or {}).get("data"),name,target,found[0],now)
+            if profile:profiles.append(profile);rec["profiles"]+=1
+        rec["state"]="utilized" if rec["profiles"] else "limited-or-no-matched-coverage"
+    else:report["fighterapi"]["state"]="not-needed" if key else "unconfigured"
+    return profiles,{"observedAt":now.isoformat(),"providers":report,"attempts":{k:v for k,v in attempts.items() if _day(v) and (now.date()-_day(v)).days<30}}
 
 def main():
     import sys
-    names=sys.argv[1:] or upcoming_names()
+    targets={} if sys.argv[1:] else upcoming_targets()
+    names=sys.argv[1:] or sorted(targets)
     if not names: raise SystemExit("No upcoming fighters returned; existing snapshot preserved")
     names=[n for n in names if normalized_name(n) not in {"tba","opponent tba","tbd","unknown"}]
     result={"collectedAt":dt.datetime.now(dt.timezone.utc).isoformat(),"fighters":[],"failures":[],"unmatchedNames":names,"quality":{"fighterCount":0,"verifiedCrossProvider":0}}
@@ -309,18 +446,35 @@ def main():
             result["failures"].append({"source":"ufcstats-direct","error":str(exc)})
             print("Direct fallback error: "+str(exc),flush=True)
     have={normalized_name(f["name"]) for f in result["fighters"] if f.get("metrics")}
+    now=dt.datetime.now(dt.timezone.utc)
+    # Keep prior verified snapshots during a transient upstream gap; never
+    # consume quota again for a recent, already matched fallback.
+    target=OUT/"latest.json"
+    previous=json.loads(target.read_text()) if target.exists() else {}
+    for row in previous.get("fighters",[]):
+        observed=_day(row.get("observedAt"))
+        if row.get("metrics") and observed and 0<=(now.date()-observed).days<7:
+            have.add(normalized_name(row["name"]))
+    fallback,provider_status=authorized_fallbacks(targets,[n for n in names if normalized_name(n) not in have],previous.get("providerFallbacks") or {},now)
+    result["fighters"].extend(fallback);result["providerFallbacks"]=provider_status
+    have.update(normalized_name(f["name"]) for f in fallback)
     result["unmatchedNames"]=[name for name in names if normalized_name(name) not in have]
-    result["source"]="ufcstats and UFCStats historical mirror"
+    result["source"]="UFCStats, historical mirror, authorized MMA provider fallback"
     # Preserve previously sourced profiles during transient or partial failures.
     OUT.mkdir(parents=True,exist_ok=True)
     if replay:
         # Temporary replay input is consumed by the Node model, never published as a bulky ledger.
         (OUT/".replay-input.tmp").write_text(json.dumps(replay))
-    target=OUT/"latest.json"
-    previous=json.loads(target.read_text()) if target.exists() else {}
     merged={f["fighterId"]:f for f in previous.get("fighters",[]) if f.get("metrics")}
     for fighter in result["fighters"]:
         if not fighter.get("metrics"): continue
+        # If the primary source returns the same athlete, retain the primary
+        # history and remove only the redundant supplemental summary.
+        if fighter["fighterId"].startswith("ufcstats:"):
+            for old_id,old in list(merged.items()):
+                if old.get("source") in ("fighterapi","ufcalendar") and normalized_name(old["name"])==normalized_name(fighter["name"]):del merged[old_id]
+        elif any(old.get("metrics") and old_id.startswith("ufcstats:") and normalized_name(old["name"])==normalized_name(fighter["name"]) for old_id,old in merged.items()):
+            continue
         old=merged.get(fighter["fighterId"])
         # Do not let a career-rate-only roster response replace dated, bout-level evidence.
         if old and old.get("history") and not fighter.get("history"): continue
@@ -334,7 +488,8 @@ def main():
     tmp=target.with_suffix(".tmp")
     tmp.write_text(json.dumps(result,indent=2)+"\n")
     tmp.replace(target)
-    (OUT/"health.json").write_text(json.dumps({"collectedAt":result["collectedAt"],"quality":result["quality"],"unmatchedNames":result["unmatchedNames"],"failures":result["failures"],"status":"ready"},indent=2)+"\n")
+    (OUT/"health.json").write_text(json.dumps({"collectedAt":result["collectedAt"],"quality":result["quality"],"unmatchedNames":result["unmatchedNames"],"failures":result["failures"],"providerFallbacks":provider_status,"status":"ready"},indent=2)+"\n")
     print(json.dumps(result["quality"]))
     if result["unmatchedNames"]: print("Partial coverage: "+json.dumps(result["unmatchedNames"]))
 if __name__=="__main__":main()
+

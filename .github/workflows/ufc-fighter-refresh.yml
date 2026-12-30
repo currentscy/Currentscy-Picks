@@ -38,6 +38,9 @@ jobs:
         run: node scripts/boxing-research.cjs
       - name: Collect fighter profiles from announced cards
         id: collect
+        env:
+          UFCALENDAR_API_KEY: ${{ secrets.UFCALENDAR_API_KEY }}
+          FIGHTERAPI_KEY: ${{ secrets.FIGHTERAPI_KEY }}
         run: python scripts/ufc_fighter_pipeline.py
       - name: Replay historical UFC outcomes
         if: steps.collect.outcome == 'success'
@@ -51,3 +54,4 @@ jobs:
       - name: Publish available profiles, including partial coverage
         if: always() && steps.collect.outcome != 'skipped'
         run: python scripts/publish-research-ledger.py
+
