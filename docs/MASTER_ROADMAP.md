@@ -36,6 +36,77 @@ Owner-directed execution order below supersedes the original numerical phase ord
 - **A4 — Boxing recovery:** connect authorized boxing sources, recover fixtures, boxer identities, records, styles, round formats and supported predictions; verify production cards, results and learning. Add Boxing to top navigation as part of this checkpoint. P10.
 - **A5 — Soccer fixture expansion:** expand verified major leagues, cups, international, women's and lower-division coverage using authorized feeds; extend beyond the current 7-day/48-hour windows where supported, with freshness-aware caching, deduplication and competition/date filters. Keep all current fixtures and completed games accessible. P08, P05, P16.
 
+### Foundation gate — complete provider inventory and unified Intelligent Core (A1)
+
+All 39 named integrations below are mandatory integration targets, subject to verified authorization and actual available capabilities. Some are permitted public/reference sources rather than conventional APIs. Preserve the owner-reported 20 connected providers; reconcile existing evidence and connect the remaining 19 if outstanding. Unchecked entries mean verification evidence is not established in the canonical registry, not that the connection is necessarily absent. The registry remains the authoritative per-provider status and credential-reference record; never commit secrets. Add every subsequently owner-authorized provider to both this inventory and the registry before its integration checkpoint. Do not silently omit a provider or claim unsupported access.
+
+#### Multisport and league data
+
+- [ ] **API-01 — API-Sports:** Every authorized sport and statistical capability; tennis where supported.
+- [ ] **API-02 — API-Football:** Soccer, lower divisions, player statistics, fixtures, tactical intelligence.
+- [ ] **API-03 — Highlightly:** All authorized multisport capabilities, including tennis where supported.
+- [ ] **API-04 — BALLDONTLIE:** All authorized sports, historical statistics, player profiles and available advanced metrics.
+- [ ] **API-05 — TheSportsDB:** Multisport profiles, schedules, events and results; tennis where supported.
+- [ ] **API-06 — SportStatsAPI:** All authorized sports and statistical capabilities.
+- [ ] **API-07 — StrikerAPI:** Soccer and applicable statistical intelligence.
+- [ ] **API-08 — Statyx:** All authorized statistical capabilities.
+- [ ] **API-09 — Cito:** All authorized useful data capabilities.
+- [ ] **API-10 — BigBalls:** All authorized useful data capabilities.
+- [ ] **API-11 — CollegeFootballData (CFBD):** College football intelligence.
+- [ ] **API-12 — Sportscore:** Tennis and all other authorized supported sports.
+- [ ] **API-13 — ESPN public endpoints:** Permitted multisport schedules, results and statistical information; tennis where supported.
+- [ ] **API-14 — NHL public API:** Permitted hockey statistics and historical information.
+- [ ] **API-15 — MLB StatsAPI:** Permitted baseball statistics and historical information.
+
+#### Combat sports
+
+- [ ] **API-16 — UFCalendar:** UFC events, schedules and available fighter information.
+- [ ] **API-17 — FighterAPI:** Authorized fighter profiles, records and historical information.
+- [ ] **API-18 — BoxingAPI:** Authorized boxing records, schedules and matchup information.
+- [ ] **API-19 — Boxing Data / Boxing RapidAPI:** Additional authorized boxing coverage; determine if distinct from BoxingAPI.
+- [ ] **API-20 — UFCStats:** Permitted detailed UFC fight statistics.
+- [ ] **API-21 — Sherdog:** Permitted professional MMA career history.
+- [ ] **API-22 — Tapology:** Permitted regional, developmental, professional and relevant amateur fight history.
+- [ ] **API-23 — FightMatrix:** Permitted cross-promotion rankings and opponent-quality information.
+- [ ] **API-24 — BoxRec:** Authorized professional boxing records.
+- [ ] **API-25 — CompuBox:** Authorized punch statistics.
+- [ ] **API-26 — Association of Boxing Commissions:** Permitted official records and regulatory references.
+- [ ] **API-27 — WBC:** Permitted official boxing rankings and championship information.
+- [ ] **API-28 — WBA:** Permitted official boxing rankings and championship information.
+- [ ] **API-29 — IBF:** Permitted official boxing rankings and championship information.
+- [ ] **API-30 — WBO:** Permitted official boxing rankings and championship information.
+
+#### Tennis
+
+- [ ] **API-31 — API-Tennis:** Authorized professional, developmental and lower-level tennis information.
+- [ ] **API-32 — Live Tennis API:** Authorized schedules, results, player information and available statistics.
+
+#### Milestones and market eligibility
+
+- [ ] **API-33 — PropLine:** Authorized historical player props, statistical trends, hit rates and applicable parlay research.
+- [ ] **API-34 — SportsGameOdds:** Authorized player statistics, player props, alternate thresholds, results and settlement information.
+- [ ] **API-35 — Kalshi:** Authorized catalog eligibility and display only.
+
+#### AI infrastructure
+
+- [ ] **API-36 — Gemini:** Authorized AI support for evidence-backed analysis and intelligence.
+- [ ] **API-37 — Groq:** Authorized AI support for evidence-backed analysis and intelligence.
+- [ ] **API-38 — Cloudflare AI Gateway:** Authorized AI request routing, observability and efficiency.
+- [ ] **API-39 — Cloudflare Workers AI:** Authorized AI inference via existing Worker binding.
+
+#### Intelligent Core — mandatory foundation acceptance criteria
+
+- [ ] **IC.01 — Shared ingestion:** reuse existing provider adapters and dispatcher, normalize identities, fixtures, players, results, lineups and statistics into shared contracts; coordinate requests, freshness, caching, deduplication and quota.
+- [ ] **IC.02 — Evidence intelligence:** validate provenance, completeness, recency, sample size, conflicts and coverage; distinguish missing data from zero and verified facts from estimates; reconcile authorized sources without double counting.
+- [ ] **IC.03 — Shared analytical core:** integrate existing sport-specific engines with common role, matchup, workload, form, momentum, probability, uncertainty and simulation services. One authoritative engine per sport; no parallel replacement engine.
+- [ ] **IC.04 — AI orchestration:** reuse authorized Gemini, Groq, Workers AI and AI Gateway capabilities for evidence-backed analysis, structured validation and efficient routing; never fabricate data or substitute AI text for validated quantitative calculations.
+- [ ] **IC.05 — Production consumers:** verify that connected providers supply usable intelligence to actual fixture, matchup, player, prediction, settlement and learning paths, prioritizing tennis, UFC, boxing and soccer recovery as their dependencies become ready.
+- [ ] **IC.06 — Learning and publication:** preserve original timestamped predictions, verified outcomes and factor-level evidence; synchronize outputs across website sections, prevent future leakage and activate only validated adaptive changes.
+- [ ] **IC.07 — Independence and efficiency:** Kalshi catalog/prices remain a separate eligibility/display layer, never a prediction or learning input; minimize API, Worker, D1 and R2 usage without sacrificing necessary evidence.
+- [ ] **IC.08 — Foundation verification:** verify each provider's identity, permitted access, endpoint, entitlement, normalized output and production consumer; run targeted regression and cross-sport tests; record evidence in DEVELOPMENT_STATUS.md and PROVIDER_REGISTRY.json. A blocked or unauthorized source is not a completed integration; stop and report under fail-fast rules. Final activation requires all foundation criteria and resolution of mandatory provider targets with owner-approved decisions for unavailable access.
+
+Execute A1 and the Intelligent Core as the first development priority, integrating each provider into the shared core and repairing dependent sports as their data becomes available. Do not postpone core architecture until after sport recovery, and do not restart previously verified functionality.
+
 ### Stage B — Research accessibility and daily navigation
 - **B1 — Permanent completed-event access:** across every sport, especially NFL and soccer, completed fixtures must remain clickable from completed-game lists and historical/date views using stable event IDs. Preserve pregame predictions, lineup-adjusted predictions, matchup/player/injury data as available, final scores, verified statistics and settlement; distinguish pregame evidence from postgame data. Verify navigation after status transition and across dates, including mobile. P01.05–06, P11, P13, P17.
 - **B2 — Daily sport navigation:** keep Home fixed and include Boxing alongside all existing sports. Order sports with verified live or scheduled games today (Pacific time) before inactive sports; within the active group prioritize major professional leagues/sports, then NCAA basketball and football, then other competitions as applicable. Use stable tie-breaking and preserve access to inactive sports and historical research; do not hide tabs on provider failure. Apply equivalent ordering to home fixture groups; within soccer prioritize active major leagues before other competitions while preserving filters. P13, P08.
@@ -273,4 +344,4 @@ The new stage checkpoints are mandatory acceptance criteria, not a claim of impl
 
 ## Completion gate
 
-Every requirement must have evidence appropriate to the functionality, not merely code presence. Record the exact tested path and result, the revision, sports/providers covered and any remaining limitations. Phase 18.01 explicitly verifies all 126 core steps; final activation additionally requires all seven Phase 12A steps, supplemental checkpoint P02.08 and every active execution roadmap acceptance criterion.
+Every requirement must have evidence appropriate to the functionality, not merely code presence. Record the exact tested path and result, the revision, sports/providers covered and any remaining limitations. Phase 18.01 explicitly verifies all 126 core steps; final activation additionally requires all seven Phase 12A steps, supplemental checkpoint P02.08 and every active execution roadmap acceptance criterion, including the complete provider inventory and Intelligent Core foundation gate.
