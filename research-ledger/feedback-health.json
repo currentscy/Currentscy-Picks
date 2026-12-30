@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-29T22:08:56.327898+00:00",
+  "asOf": "2026-12-30T02:47:39.247170+00:00",
   "pipeline": {
-    "stage1Events": 122,
+    "stage1Events": 171,
     "stage2Games": 122,
     "legacyMultisportGames": 1278,
     "legacyFootballGames": 369,
@@ -10,13 +10,18 @@
     "unifiedEventHistory": 2508,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 581,
-    "ESPNFinalOutcomes": 537,
-    "stage3Scored": 537,
-    "stage4Scored": 537
+    "ESPNFinalOutcomes": 543,
+    "stage3Scored": 543,
+    "stage4Scored": 543
   },
   "verification": {
-    "sameProviderGamesCompared": 98,
+    "sameProviderGamesCompared": 135,
     "sameProviderDisagreements": [
+      {
+        "gameKey": "ncaa-football:401874424",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
       {
         "gameKey": "soccer-england:401879186",
         "field": "completed",
@@ -29,6 +34,41 @@
       },
       {
         "gameKey": "soccer-england:401879192",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "ncaa-football:401874425",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910211",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910212",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910213",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893019",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893020",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893023",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }
