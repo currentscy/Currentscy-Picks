@@ -112,3 +112,44 @@ test('soccer tactical supplements cannot cross leagues or share a starting playe
  assert.equal(packet({...ev,league:'eng.1'}).sourceLineups,null);
  ev.lineups.home.players[0]=ev.lineups.away.players[0];assert.equal(packet(ev).sourceLineups,null);
 });
+
+
+test('Solihull–Forest Green source placeholders cannot become tactical evidence; measured zeros survive',()=>{
+ const E=require('../soccer-evidence.js'),T=require('../ai-core/tactical-intelligence.js');
+ // Dec 29 fixture 401889119: scoreboard displayed both possession, shots, shots on target and corners as zero
+ // even though the summary confirmed 6–0 and omitted the team-statistics arrays.
+ const fields=['possessionPct','totalShots','shotsOnTarget','wonCorners','foulsCommitted'];
+ const ids=['13061','282'],kick='2026-12-29T19:00:00Z',observed='2026-12-30T00:00:00Z',future='2027-01-01T19:00:00Z';
+ const fixture={id:'401889119',league:'eng.5',date:kick,competitors:ids.map((id,i)=>({team:{id,displayName:i?'Forest Green Rovers':'Solihull Moors'},homeAway:i?'home':'away',score:i?'6':'0'}))};
+ const comp={...fixture,status:{type:{completed:true,name:'STATUS_FULL_TIME'}}};
+ const make=stats=>({header:{league:{slug:'eng.5'},competitions:[comp]},boxscore:{teams:ids.map(id=>({team:{id},...(stats?{statistics:fields.map(name=>({name,displayValue:'0'}))}:{})}))}});
+ for(const summary of [make(false),make(true)]){
+  const row=E.historical(summary,fixture,ids[0],observed,future);
+  assert.ok(row);assert.equal(row.stats.shots,null);assert.equal(row.stats.possession,null);assert.equal(row.against.sot,null);
+  const historic=T.historical({scope:'soccer:eng.5',gameId:fixture.id,eventId:fixture.id,kickoff:kick,sides:ids.map((id,i)=>({id,side:i?'home':'away'}))},summary,Date.parse(observed));
+  assert.ok(historic);assert.deepEqual(historic.values,{[ids[0]]:{},[ids[1]]:{}});
+ }
+ const bad={possession:0,shots:0,sot:0,corners:0,xg:0};
+ assert.deepEqual(E.aggregate([1,2,3].map(i=>({gameId:String(i),stats:bad,against:bad}))),{});
+ const pair=E.validatePair({possession:40,shots:0,sot:0,corners:0},{possession:60,shots:7,sot:3,corners:0});
+ assert.equal(pair.own.shots,0);assert.equal(pair.own.corners,0);assert.equal(pair.opp.sot,3);
+ const history={away:Object.fromEntries(Object.keys(bad).map(k=>[k,{for:0,against:0,n:3}])),home:Object.fromEntries(Object.keys(bad).map(k=>[k,{for:0,against:0,n:3}]))};
+ assert.deepEqual(E.cleanHistory(history),{away:{},home:{}});
+ const nextFixture={...fixture,id:'next',date:future};
+ const html=E.render(nextFixture,null,{gameId:'next',kickoff:future,awayId:ids[0],homeId:ids[1],observedAt:observed,history});
+ assert.match(html,/Unavailable: no verified paired historical tactical measurements/);
+ assert.doesNotMatch(html,/Even at shown precision|>0\.0</);
+});
+test('invalid archived soccer placeholders do not enter the challenger or production xG blend',()=>{
+ const E=require('../soccer-evidence.js'),T=require('../ai-core/tactical-intelligence.js'),H=require('../ai-core/soccer-hybrid.js');
+ const ids=['1','2'],now=Date.parse('2026-12-29T12:00:00Z'),kick='2026-12-30T19:00:00Z';
+ const fixture={scope:'soccer:eng.5',gameId:'next',kickoff:kick,sides:ids.map((id,i)=>({id,side:i?'home':'away'}))};
+ const z={poss:0,shots:0,sot:0,corners:0,xg:0};
+ const rows=[1,2,3].map(i=>({id:String(i),scope:fixture.scope,kickoff:new Date(now-(i+1)*86400000).toISOString(),observedAt:new Date(now-i*86400000).toISOString(),ids,source:T.BASE+'soccer/eng.5/summary?event='+i,values:{'1':z,'2':z}}));
+ assert.deepEqual(T.compare(fixture,rows,now),[]);
+ const history={away:{possession:{for:0,against:0,n:3},shots:{for:0,against:0,n:3},sot:{for:0,against:0,n:3},xg:{for:0,against:0,n:3}},home:{possession:{for:0,against:0,n:3},shots:{for:0,against:0,n:3},sot:{for:0,against:0,n:3},xg:{for:0,against:0,n:3}}};
+ const base={away:.3,home:.5,draw:.2,awayXg:1,homeXg:1.5,side:'home',awayScore:1,homeScore:2};
+ const result=H.blend(base,{distribution:()=>{throw Error('placeholder xG must not be evaluated')}},{},null,{history},null,now,'eng.5');
+ assert.ok(!result.hybrid?.parts?.some(x=>x.name==='offenseDefense'));
+ assert.deepEqual(E.cleanHistory(history),{away:{},home:{}});
+});
