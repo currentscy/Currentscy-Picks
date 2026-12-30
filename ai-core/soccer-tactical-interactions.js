@@ -3,7 +3,7 @@
 (function(root){'use strict';
 const VERSION='soccer-tactical-interactions-v2',ts=Date.parse,finite=Number.isFinite,keys=['xg','shots','sot','corners','possession','ppda','pressures','counterShots','setPieceXg','crosses','tackles','interceptions','clearances','saves'];
 const E=()=>root.CurrentscySoccerEvidence||(typeof require==='function'?require('../soccer-evidence.js'):null);
-const num=x=>x!=null&&x!==''&&typeof x!=='boolean'&&finite(Number(x))?Number(x):null;
+const num=x=>(typeof x==='number'||typeof x==='string'&&/^[+-]?\d+(?:\.\d+)?$/.test(x.trim()))&&finite(Number(x))?Number(x):null;
 function roster(summary,id){const rs=(summary?.rosters||[]).filter(r=>String(r.team?.id)===String(id));return rs.length===1?rs[0]:null}
 function personnel(summary,id){
  const r=roster(summary,id);if(!r)return null;
