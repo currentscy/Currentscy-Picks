@@ -10,6 +10,7 @@ const DAY=86400000,code=t=>new Date(t).toISOString().slice(0,10).replace(/-/g,''
 async function main(){
  const Impact=require('./tennis-evidence-impact.cjs'),evidenceComparisons=[];
  const now=Date.now(),asOf=new Date(now).toISOString(),recovery=read('history-recovery.json',{tours:{}}),health={},all=[],dailyRows=[],forecast=read('forecasts.json',[]),outcomes=read('outcomes.json',[]),seen=new Set(forecast.map(f=>f.matchId+'|'+f.version));
+ const P=require('./tennis-provider-integration.cjs'),priorProviders=read('provider-integration.json',null),apiTennis=await P.apiTennis(process.env.API_TENNIS_KEY,priorProviders?.apiTennisEvidence,now),apiTennisContributions={};
  const priorEvaluation=read('evaluation.json',null),competitionPrior=priorEvaluation?.modelCompetition||null,scorePrior=priorEvaluation?.scoreCompetition||null,factorPolicy=read('factor-policy.json',null),workingHistory={},workingReplay={},workingServe={},workingSupplement={},workingAudit={},freshFixtures=new Map(),priorProofs=[],matchAnalyses=[],tacticalIndexes={},cycleWork={fixtures:0,productionBuilds:0,shadowBuilds:0,dailyReuse:0,rescheduledReused:0,learningReused:0,learningEvaluated:0,historyContextHits:0,historyContextBuilds:0};
  const Surface=require('../ai-core/tennis-surface.js'),surfacePrior=read('surface-shadow.json',null),surfaceCaptures=(surfacePrior?.captures||[]).slice(),surfaceSeen=new Set(surfaceCaptures.map(p=>p.matchId));
  const Serve=require('../ai-core/tennis-serve-return.js'),servePrior=read('serve-return-shadow.json',null),serveCaptures=(servePrior?.captures||[]).slice(),serveSeen=new Set(serveCaptures.map(p=>p.matchId)),serveCoverage={},serveArchive=read('cito-serve-return-archive.json',null);
@@ -66,7 +67,7 @@ async function main(){
   const recovered=S.supplement(rows,secondary,tour,now),baselineRows=[...rows,...recovered.rows],modelRows=baselineRows.map(r=>({...r,stats:r.stats?.map(x=>({...x}))}));
   // Supplemental IDs are linked through at least two matching primary completed fixtures.
   const anchored=new Set(recovered.verifiedPrimaryIds||[]);
-  for(const m of rows)if(!m.completed&&m.ids?.length===2&&m.ids.every(id=>anchored.has(id))&&!m.tourVerified){m.tourVerified=tour;map.set(m.id,m)}const citoEnriched=require('./cito-evidence.cjs').apply(modelRows,read('cito-match-stats.json',null),now);workingSupplement[tour]=recovered;workingHistory[tour]=modelRows;const retrospective=S.supplement(rows,secondary,tour,now,{replay:true});workingReplay[tour]=[...modelRows.filter(r=>!r.secondary),...retrospective.rows];workingAudit[tour]=Parity.auditTour(tour,rows);delete workingAudit[tour].verifiedPlayerIds;
+  for(const m of rows)if(!m.completed&&m.ids?.length===2&&m.ids.every(id=>anchored.has(id))&&!m.tourVerified){m.tourVerified=tour;map.set(m.id,m)}const citoEnriched=require('./cito-evidence.cjs').apply(modelRows,read('cito-match-stats.json',null),now);apiTennisContributions[tour]=P.applyApiTennis(modelRows,apiTennis,now);workingSupplement[tour]=recovered;workingHistory[tour]=modelRows;const retrospective=S.supplement(rows,secondary,tour,now,{replay:true});workingReplay[tour]=[...modelRows.filter(r=>!r.secondary),...retrospective.rows];workingAudit[tour]=Parity.auditTour(tour,rows);delete workingAudit[tour].verifiedPlayerIds;
   // Full source rows exist only in process memory. Persist bounded fixture metadata after capture.
   const upcoming=rows.filter(m=>freshFixtures.has(m.id)&&!m.completed&&!m.exceptional&&!m.schedulePending&&m.stamp>now&&m.stamp<=now+14*DAY);
   if(citoEnriched&&succeeded)for(const m of upcoming){const capture=Date.now(),comparison=Impact.compare(m,baselineRows,read('cito-match-stats.json',null),capture);if(comparison&&Date.now()<m.stamp)evidenceComparisons.push(comparison)}
@@ -108,21 +109,22 @@ async function main(){
   lowerReport=bridge.report(secondary,extraFixtures,source,prior,capture,(target,base,history,at)=>{
    const q=Integrated.challenge(target,history,at,base);if(q&&!ids.has(q.matchId)){captures.push(q);ids.add(q.matchId)}
    const integrated=Integrated.apply(base,q,lowerPolicy,at),f=Format.challenge(target,history,at,base),format=FormatPolicy.apply(base,f,null,at),idx=Tactical.index(history,at),context=Tactical.challenge(base,idx,at);const chosen=Scores.attach(Competition.select(base,{wtaSample:{model:M.wtaSampleChallenger(base,at),signature:base.version+'+'+M.WTA_SAMPLE_VERSION},opponentContext:{model:context.model,signature:context.model?.version},integrated:{model:integrated,signature:q&&[integrated.version,Integrated.key(q)].join('|')},format:{model:format,signature:f&&[format.version,f.method,f.evidence?.rules?.key].join('|')}},competitionPrior,at),base,history,f,scorePrior,at);return {...chosen,tactical:Tactical.inspect(target,idx,at)};
-  },{primary:all,archive:read('cito-serve-return-archive.json',null),cito:read('lower-tour-cito-results.json',null)});
+  },{primary:all,archive:read('cito-serve-return-archive.json',null),cito:read('lower-tour-cito-results.json',null),apiTennis});
   lowerReport.discovery={state:freshDiscovery(liveDiscovery)?'fresh':'stale-or-unavailable',observedAt:liveDiscovery?.observedAt||null,reportedFixtures:liveDiscovery?.matches?.length||0,currentFixtures:extraFixtures.filter(f=>['itf','challenger'].includes(f.providerTour)).length,trackedFixtures:Object.keys(read('lower-tour-tracked.json',{}).fixtures||{}).length,historyStatus:read('lower-tour-source-history.json',{}).status||null};lowerReport.learningCaptures=captures;lowerReport.policy=lowerPolicy;lowerReport.settlement=R.settle(lowerReport.forecasts,source,Date.now());lowerReport.sources=Object.fromEntries([...new Set(source.rows.map(r=>r.source||'live-tennis-history'))].map(k=>[k,source.rows.filter(r=>(r.source||'live-tennis-history')===k).length]));lowerReport.itfReadiness=require('./itf-phase-readiness.cjs').readiness(lowerReport,read('live-tennis-health.json',null),read('cito-health.json',null),Date.now());write('lower-tour-shadow.json',lowerReport);
  }
 
  const cycleAt=Date.now();
  write('evaluation-status.json',cycle.report({fixtures,lower:lowerReport,prior:read('evaluation-status.json',null),tracked,live:read('live-tennis-health.json',null),cito:read('cito-health.json',null),health,now:cycleAt}));
  // Integrate registered providers in order; reuse live evidence, store only bounded findings.
- const P=require('./tennis-provider-integration.cjs'),priorProviders=read('provider-integration.json',null),providerResults=[];
+ const providerResults=[];
  providerResults.push(P.espn(health,all,now));
  const priorSample=priorProviders?.providers?.find(x=>x.id==='tennisdataset'&&x.status==='sample-research'),sampleAt=Date.parse(priorSample?.observedAt);
  if(priorSample&&sampleAt<=now&&now-sampleAt<7*DAY)providerResults.push(priorSample);
  else try{providerResults.push(await P.sample(fetch,now))}catch(e){providerResults.push({id:'tennisdataset',status:'sample-unavailable',observedAt:asOf,error:String(e.message).slice(0,160),priorResearch:priorSample||null,productionChanged:false})}
  providerResults.push(P.sackmann());
  providerResults.push({id:'kalshi',status:'disabled',productionChanged:false});
- write('provider-integration.json',{schemaVersion:1,observedAt:asOf,providers:providerResults,rawResearchRetained:0});
+ providerResults.push({id:'api-tennis',status:apiTennis.status,observedAt:apiTennis.attemptedAt,requests:apiTennis.requests,fixtureCandidates:apiTennis.rows.length,contributions:apiTennisContributions,lowerTour:lowerReport?.statsCoverage?.apiTennis||null,rawResearchRetained:0});
+ write('provider-integration.json',{schemaVersion:1,observedAt:asOf,providers:providerResults,apiTennisEvidence:apiTennis,rawResearchRetained:0});
  all.splice(0,all.length,...new Map([...priorProofs,...all].map(r=>[r.id,r])).values());
  const settled=new Set(outcomes.map(x=>x.forecastId||x.matchId+'|4.1.5-tennis-1')),byId=new Map(all.map(m=>[m.id,m]));
  for(const f of [...forecast,...matchups]){const m=byId.get(f.matchId);if(!m||(!m.completed&&!m.exceptional)||settled.has(f.forecastId||f.matchId+'|'+f.version)||!m.exceptional&&![0,1].includes(m.winner))continue;const verifiedAt=Date.now(),record={forecastId:f.forecastId||f.matchId+'|'+f.version,matchId:m.id,observedAt:new Date(verifiedAt).toISOString(),source:m.source,actualWinner:m.winner===null?null:m.ids[m.winner],actualSets:m.sets,ids:m.ids,exceptional:!!m.exceptional,status:m.status||null,actualStats:m.stats?.map(x=>Object.fromEntries(Object.entries(x||{}).filter(([k,v])=>['firstServe','secondServe','hold','return','breakConvert','breakSave'].includes(k)&&Number.isFinite(v)))),stamp:m.stamp};if(!M.settlementMatch({...f,forecastId:record.forecastId},record,verifiedAt))continue;outcomes.push(record);settled.add(f.forecastId||f.matchId+'|'+f.version)}
@@ -152,3 +154,4 @@ async function main(){
  console.log(JSON.stringify({health,report}));if(Object.values(health).every(h=>!h.successfulRanges))process.exitCode=1;
 }
 main().catch(e=>{console.error(e);process.exitCode=1});
+

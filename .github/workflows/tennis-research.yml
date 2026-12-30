@@ -112,6 +112,8 @@ jobs:
         run: node scripts/live-tennis-evidence.cjs
       - name: Collect and settle tennis evidence
         if: steps.scope.outputs.collect == 'true'
+        env:
+          API_TENNIS_KEY: ${{ secrets.API_TENNIS_KEY }}
         run: node scripts/tennis-research.cjs
       - name: Verify retention and readiness tests
         if: steps.scope.outputs.run_tests == 'true'
@@ -122,3 +124,4 @@ jobs:
       - name: Publish research on current main
         if: steps.scope.outputs.collect == 'true'
         run: python scripts/publish-research-ledger.py
+

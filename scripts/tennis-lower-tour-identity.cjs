@@ -116,6 +116,7 @@ function enrichStats(index,evidence,now){
 }
 function report(secondary,fixtures,source,prior,now,select=null,statsEvidence=null){
  const index=historyIndex(secondary,now),statsCoverage=enrichStats(index,statsEvidence,now),identityDiagnostics={},links=bridge(index,source?.rows,now,identityDiagnostics),old=Array.isArray(prior?.forecasts)?prior.forecasts:[],forecasts=old.slice(),seen=new Set(old.map(p=>p.matchId)),coverage=[];
+ if(statsEvidence?.apiTennis)statsCoverage.apiTennis=require('./tennis-provider-integration.cjs').applyApiTennis(index.list,statsEvidence.apiTennis,now);
  for(const f of fixtures||[]){
   const stamp=ts(f.providerStart),at=ts(f.observedAt),g=gender(f.providerGender),pid=f.providerPlayerIds,matchId='live-tennis:'+f.sourceMatchId;
   if(!['itf','challenger'].includes(f.providerTour)||!f.sourceMatchId||!g||!goodIds(pid)||!validNames(f.playerNames)||!finite(stamp)||stamp<=now||!finite(at)||at>now||now-at>6*3600000||at>=stamp)continue;
@@ -138,3 +139,4 @@ function report(secondary,fixtures,source,prior,now,select=null,statsEvidence=nu
  const {progress,...diagnosticCounts}=identityDiagnostics;return {schemaVersion:1,version:'lower-tour-identity-v1',observedAt:iso(now),sourceRows:source?.rows?.length||0,verifiedPlayerLinks:links.size,identityDiagnostics:diagnosticCounts,statsCoverage,coverage,forecasts,productionChanged:forecasts.some(p=>!p.shadowOnly),calibrated:false,limitations:'Two distinct cross-source opponent/result anchors required; same-provider IDs retained; no name-only promotion, no invented statistics. Forecasts require verified identities; lower-tour results are graded separately.'};
 }
 module.exports={historyPlan,normalizeFinal,mergeHistory,historyIndex,enrichStats,bridge,report};
+
