@@ -34,7 +34,7 @@ async function verifyGameCardFeed(fetcher=fetch,clock=Date.now){
  return Promise.all(['KXNFLGAME','KXNBAGAME'].map(async series=>{
   const response=await fetcher(base+'?series='+series,{method:'GET',headers:{Accept:'application/json',Origin:'https://currentscy.github.io'},redirect:'error',signal:AbortSignal.timeout(15000)});
   const data=await response.json();
-  if(!response.ok||!data.ok)throw Error('Game-card '+series+' HTTP '+response.status+': '+String(data.error||'unavailable')+(data.upstreamStatus?' (upstream '+data.upstreamStatus+')':''));
+  if(!response.ok||!data.ok){let direct='not checked';try{const anchor=new URL('https://external-api-read.kalshi.com/trade-api/v2/events');anchor.search=new URLSearchParams({series_ticker:series,status:'open',with_nested_markets:'true',limit:'1'});const probe=await fetcher(anchor.href,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(8000)});direct='HTTP '+probe.status;if(probe.ok){const x=await probe.json();direct+='; '+(Array.isArray(x.events)?x.events.length:'invalid')+' event(s)';}}catch(e){direct=String(e.name)+': '+String(e.message).slice(0,100)}throw Error('Game-card '+series+' HTTP '+response.status+': '+String(data.error||'unavailable')+(data.upstreamStatus?' (upstream '+data.upstreamStatus+')':'')+' '+[data.stage,data.reason,data.detail].filter(Boolean).join(' ')+'; official API probe: '+direct);}
   const at=Date.parse(data.observedAt),now=clock();
   if(data.series!==series||!Array.isArray(data.events)||!Number.isFinite(at)||at>now||now-at>90000||response.headers.get('access-control-allow-origin')!=='*')throw Error('Invalid public game-card catalog '+series);
   for(const e of data.events){
