@@ -545,3 +545,16 @@ test('Phase 3 tactical learning retains earliest exact scenario capture even whe
  assert.equal(IV.build([early,first,later],[{...result,id:later.id}],end).groups[key],undefined);
  const corrupt=structuredClone(first);corrupt.legs[0].context.tacticalScenario.mix[0].multiplier=1.25;assert.equal(IV.tacticalCaptures([corrupt],end).length,0);
 });
+
+test('Opponent counter-response and offensive style alter individual forecast within the existing coaching budget',()=>{
+ const ctx={opponent:0,workload:0,script:0,projectedMean:80},base={metric:'recYds',date:'2026-12-31T22:00:00Z'},v={before:8,after:8,games:8,matchedN:150};
+ const signal={defense:{games:10,halftime:{recYds:v},baseline:{recYds:{value:8,n:300}}}};
+ const plain=P.coachingTrial({...base,coachingSignal:signal},'nfl',ctx);
+ const contrast=(after,value)=>({...signal,offenseStyle:'passHeavy',styleEvidence:{games:5,metrics:{recYds:{value,n:150}}},defense:{...signal.defense,earlyFailureResponse:{recYds:{before:8,after,games:5,matchedN:90,gameDates:['2026-11-01','2026-11-08','2026-11-15','2026-11-22','2026-11-29']}}}});
+ const strong=P.coachingTrial({...base,coachingSignal:contrast(4,4)},'nfl',ctx),weak=P.coachingTrial({...base,coachingSignal:contrast(12,12)},'nfl',ctx);
+ assert.ok(strong.appliedMean<plain.appliedMean&&weak.appliedMean>plain.appliedMean);
+ assert.deepEqual(strong.opponentResponses.map(x=>x.kind),['halftime','earlyFailureResponse','offenseStyle:passHeavy']);
+ assert.ok(Math.abs(strong.adjustment)<=.05&&Math.abs(weak.adjustment)<=.05);
+ const stale=contrast(4,4);stale.styleEvidence.games=1;stale.defense.earlyFailureResponse.recYds.gameDates[0]='2027-01-01';
+ assert.equal(P.coachingTrial({...base,coachingSignal:stale},'nfl',ctx).appliedMean,plain.appliedMean);
+});

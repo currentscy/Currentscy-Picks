@@ -345,11 +345,24 @@ function coachingTrial(p,sport,context){
  const q=p.coachingSignal,v=q?.defense?.halftime?.[p.metric];
  if(sport!=='nfl'||!context||!['passYds','passCmp','recYds','receptions','rushYds'].includes(p.metric)||!v||![v.before,v.after,v.games,v.matchedN].every(finite)||v.before<=0||v.after<0||v.games<3||v.matchedN<20)return null;
  if(['passCmp','receptions'].includes(p.metric)&&[v.before,v.after].some(x=>x>1))return null;
- const effect=clamp((v.after/v.before-1)*.5,-.10,.10),blend=.5*Math.min(v.games/(v.games+8),v.matchedN/(v.matchedN+60));
+ // Opponent-specific responses supplement the unconditional halftime contrast,
+ // within the SAME coaching budget. Historical style and failure subsets overlap;
+ // blend, never stack them or infer a future defensive call.
+ const validDates=x=>!x.gameDates||Array.isArray(x.gameDates)&&x.gameDates.length===x.games&&x.gameDates.every(d=>finite(Date.parse(d))&&Date.parse(d)<Date.parse(p.date));
+ const rateOK=x=>finite(x)&&x>=0&&(!['passCmp','receptions'].includes(p.metric)||x<=1);
+ const response=x=>x&&finite(x.before)&&x.before>0&&rateOK(x.before)&&rateOK(x.after)&&Number.isInteger(x.games)&&x.games>=3&&finite(x.matchedN)&&x.matchedN>=20&&finite(q.defense.games)&&x.games<=q.defense.games&&validDates(x);
+ const estimates=[{kind:'halftime',effect:clamp((v.after/v.before-1)*.5,-.10,.10),weight:1}];
+ const failures=['earlyFailureResponse','halftimeFailureResponse'].map(kind=>({kind,row:q.defense[kind]?.[p.metric]})).filter(x=>response(x.row)).sort((a,b)=>b.row.matchedN-a.row.matchedN);
+ if(failures.length){const {kind,row}=failures[0];estimates.push({kind,effect:clamp((row.after/row.before-1)*.5,-.10,.10),weight:.5*Math.min(row.games/q.defense.games,row.matchedN/(row.matchedN+60)),games:row.games,matchedN:row.matchedN,before:row.before,after:row.after});}
+ const style=q.styleEvidence,baseline=q.defense.baseline?.[p.metric],matched=style?.metrics?.[p.metric];
+ if(['passHeavy','balanced','runHeavy'].includes(q.offenseStyle)&&finite(q.defense.games)&&Number.isInteger(style?.games)&&style.games>=3&&style.games<=q.defense.games&&rateOK(baseline?.value)&&baseline.value>0&&rateOK(matched?.value)&&finite(baseline.n)&&finite(matched.n)&&matched.n>=40&&matched.n<=baseline.n){
+  estimates.push({kind:'offenseStyle:'+q.offenseStyle,effect:clamp((matched.value/baseline.value-1)*.5,-.10,.10),weight:.5*Math.min(style.games/q.defense.games,matched.n/(matched.n+80)),games:style.games,matchedN:matched.n,before:baseline.value,after:matched.value});
+ }
+ const effect=estimates.reduce((sum,x)=>sum+x.effect*x.weight,0)/estimates.reduce((sum,x)=>sum+x.weight,0),blend=.5*Math.min(v.games/(v.games+8),v.matchedN/(v.matchedN+60));
  const weight=finite(p.coachingWeight)?clamp(p.coachingWeight,.25,1.75):1,nominalAdjustment=effect*blend,adjustment=clamp(nominalAdjustment*weight,-.05,.05);
  const base=1+context.opponent+context.workload+context.script,trial=base+nominalAdjustment,applied=base+adjustment;
  if(![base,trial,applied,context.projectedMean].every(finite)||Math.min(base,trial,applied)<=0)return null;
- return {policy:'coaching-adjustments-shadow-v1',status:'paired_active',active:true,before:v.before,after:v.after,games:v.games,matchedN:v.matchedN,baselineMean:context.projectedMean,trialMean:context.projectedMean*trial/base,appliedMean:context.projectedMean*applied/base,weight,adjustment,nominalAdjustment,blend,evidenceObservedAt:q.evidenceObservedAt||null,assumption:'Matched halftime team-unit efficiency contrast; fixed opportunities; bounded active adjustment, not causal or a confirmed coordinator call; nominal comparison retained for feedback'};
+ return {policy:'coaching-adjustments-shadow-v1',status:'paired_active',active:true,before:v.before,after:v.after,games:v.games,matchedN:v.matchedN,opponentResponses:estimates,baselineMean:context.projectedMean,trialMean:context.projectedMean*trial/base,appliedMean:context.projectedMean*applied/base,weight,adjustment,nominalAdjustment,blend,evidenceObservedAt:q.evidenceObservedAt||null,assumption:'Matched team-unit efficiency and observed conditional response; overlapping subsets blended in one coaching budget; not causal or a confirmed coordinator call; nominal comparison retained for feedback'};
 }
 // Every usable tactical contrast enters the forecast immediately. Shared budget
 // prevents correlated signals from stacking as independent effects.
