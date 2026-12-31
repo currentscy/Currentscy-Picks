@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/ufc-history')return ufcHistoryConnection(request,env);
   if(path==='/internal/providers/boxing-rapidapi')return boxingRapidConnection(request,env);
   if(path==='/internal/providers/boxingapi')return boxingApiConnection(request,env);
   if(path==='/internal/providers/fighterapi')return fighterApiConnection(request,env);
@@ -336,4 +337,19 @@ async function boxingRapidConnection(request,env){
  if(!Object.hasOwn(body,'data')||(body.error&&Object.keys(body.error).length))return reply({ok:false,error:'invalid-provider-response',quota},502);
  return reply({ok:true,provider:'boxing-rapidapi',quota,data:body.data,pagination:body.pagination});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function ufcHistoryConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ if(!env.NFL_DIAGNOSTIC_TOKEN||request.headers.get('Authorization')!=='Bearer '+env.NFL_DIAGNOSTIC_TOKEN)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ const files={fights:'ufc_all_fights_wide.csv',rounds:'ufc_judge_rounds.csv',crosswalk:'id_crosswalk_all.csv',judges:'judge_names.csv',jurisdictions:'jurisdiction_lookup.csv'};
+ const resource=new URL(request.url).searchParams.get('resource')||'fights';
+ if(!Object.hasOwn(files,resource))return reply({ok:false,error:'unsupported-resource'},400);
+ try{
+ const upstream=await fetch('https://raw.githubusercontent.com/nlbair/ufc-data/main/data/'+files[resource],{signal:AbortSignal.timeout(20000),redirect:'error'});
+ if(!upstream.ok||!upstream.body)return reply({ok:false,error:'dataset-unavailable',upstreamStatus:upstream.status},502);
+ return new Response(upstream.body,{headers:{'Content-Type':'text/csv; charset=utf-8','Cache-Control':'no-store','X-Data-License':'CC-BY-4.0','X-Data-Attribution':'Noah Bair, UFC Data v0.1.1; UFCStats, MMA Decisions, BestFightOdds, UFC rankings archive, UFCalendar','Link':'<https://doi.org/10.5281/zenodo.23458636>; rel="cite-as", <https://creativecommons.org/licenses/by/4.0/>; rel="license"'}});
+ }catch{return reply({ok:false,error:'dataset-unavailable'},502);}
 }
