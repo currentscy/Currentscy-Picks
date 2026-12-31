@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/espn')return espnConnection(request,env);
   if(path==='/internal/providers/sportscore')return sportScoreConnection(request,env);
   if(path==='/internal/providers/bigballs')return bigBallsConnection(request,env);
   if(path==='/internal/providers/cito')return citoConnection(request,env);
@@ -192,5 +193,23 @@ async function sportScoreConnection(request,env){
  const response=await fetch(upstream,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
  if(!response.ok)return reply({ok:false,provider:'sportscore',upstreamStatus:response.status},502);
  return reply({ok:true,provider:'sportscore',sport,attribution:{text:'Powered by SportScore',url:'https://sportscore.com/'},data:await response.json()});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function espnConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ const q=new URL(request.url).searchParams,sport=q.get('sport')||'football',league=q.get('league')||'nfl',resource=q.get('resource')||'scoreboard';
+ if(!['football','basketball','baseball','hockey','soccer','tennis','mma','golf','racing','cricket','rugby','volleyball','lacrosse','australian-football','field-hockey','water-polo','rugby-league'].includes(sport)||! /^[a-z0-9][a-z0-9.-]{0,60}$/.test(league)||!['scoreboard','summary','teams','standings'].includes(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://'+(resource==='standings'?'site.web.api.espn.com/apis/v2/sports/':'site.api.espn.com/apis/site/v2/sports/')+sport+'/'+league+'/'+resource);
+ for(const k of ['dates','event','week','seasontype','season','groups','group','level','limit','page']){const v=q.get(k);if(v&&/^[0-9-]{1,24}$/.test(v))upstream.searchParams.set(k,v);}
+ if(resource==='summary'&&!upstream.searchParams.has('event'))return reply({ok:false,error:'event-required'},400);
+ try{
+ const {cachedProviderJSON}=await import('./provider-transport.mjs');
+ const result=await cachedProviderJSON(upstream.toString(),{origin:new URL(request.url).origin,headers:{Accept:'application/json'},ttl:resource==='scoreboard'?120:900,validate:j=>!!j&&typeof j==='object'&&!Array.isArray(j)&&!j.error&&!j.errors&&(resource!=='scoreboard'||Array.isArray(j.events))});
+ return reply({ok:true,provider:'espn',sport,league,resource,data:result.data,observedAt:result.observedAt,cacheState:result.cacheState});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
