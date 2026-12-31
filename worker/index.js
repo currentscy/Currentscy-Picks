@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/fighterapi')return fighterApiConnection(request,env);
   if(path==='/internal/providers/ufcalendar')return ufcalendarConnection(request,env);
   if(path==='/internal/providers/mlb')return mlbConnection(request,env);
   if(path==='/internal/providers/nhl')return nhlConnection(request,env);
@@ -269,5 +270,26 @@ async function ufcalendarConnection(request,env){
  const body=await response.json();
  if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',quota},502);
  return reply({ok:true,provider:'ufcalendar',quota,data:body.data,meta:body.meta});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function fighterApiConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='POST')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.FIGHTERAPI_KEY)return reply({ok:false,error:'missing-secret'},503);
+ let input;try{const raw=await request.text();if(raw.length>8192)return reply({ok:false,error:'request-too-large'},413);input=JSON.parse(raw);}catch{return reply({ok:false,error:'invalid-json'},400);}
+ const tools=new Set(['list_events','get_event','get_schedule','get_fight','search_fighters','get_fighter','get_fighter_fights','get_leaders','get_ratings','get_odds','get_line_movement','get_data_status']);
+ if(!tools.has(input?.tool)||!input.params||typeof input.params!=='object'||Array.isArray(input.params))return reply({ok:false,error:'unsupported-request'},400);
+ if(input.params.league&&!['mma','pfl','bellator'].includes(input.params.league))return reply({ok:false,error:'unsupported-league'},400);
+ try{
+ const upstream=await fetch('https://mcp.fighterapi.com/v1/'+input.tool,{method:'POST',headers:{'x-api-key':env.FIGHTERAPI_KEY,'content-type':'application/json',accept:'application/json'},body:JSON.stringify(input.params),redirect:'error',signal:AbortSignal.timeout(20000)});
+ const credits={used:upstream.headers.get('x-credits-used'),remaining:upstream.headers.get('x-credits-remaining')};
+ if(!upstream.ok)return reply({ok:false,provider:'fighterapi',upstreamStatus:upstream.status,credits},upstream.status===429?429:502);
+ const body=await upstream.json();
+ if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',credits},502);
+ return reply({ok:true,provider:'fighterapi',credits,data:body.data});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
