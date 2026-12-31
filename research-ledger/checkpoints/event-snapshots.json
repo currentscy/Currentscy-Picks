@@ -294993,5 +294993,75 @@
         "playerStatisticsVerified": false
       }
     }
+  },
+  {
+    "snapshotId": "9fd3a61f2855b34010b4d5d32950f8cd1388fe2be777cbc0a5283f7dc08e72cf",
+    "capturedAt": "2026-12-31T18:59:04.148889+00:00",
+    "observation": {
+      "eventKey": "ncaa-football:401874429",
+      "sport": "ncaa-football",
+      "scheduledStart": "2026-12-31T17:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "158",
+          "name": "Nebraska Cornhuskers",
+          "homeAway": "home",
+          "score": "10",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "57",
+          "name": "Florida Gators",
+          "homeAway": "away",
+          "score": "13",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?dates=20261231&limit=300",
+      "observedAt": "2026-12-31T18:58:57.295302+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
+  },
+  {
+    "snapshotId": "3977445b316cf4b66cd581329b64db3067b87c32ff055a961318f6e69a14b560",
+    "capturedAt": "2026-12-31T18:59:04.148889+00:00",
+    "observation": {
+      "eventKey": "nba:401910226",
+      "sport": "nba",
+      "scheduledStart": "2026-12-31T18:00Z",
+      "status": "STATUS_IN_PROGRESS",
+      "completed": false,
+      "teams": [
+        {
+          "sourceTeamId": "30",
+          "name": "Charlotte Hornets",
+          "homeAway": "home",
+          "score": "47",
+          "winner": null
+        },
+        {
+          "sourceTeamId": "24",
+          "name": "San Antonio Spurs",
+          "homeAway": "away",
+          "score": "42",
+          "winner": null
+        }
+      ],
+      "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
+      "observedAt": "2026-12-31T18:58:57.295302+00:00",
+      "quality": {
+        "scoreboardObserved": true,
+        "injuriesVerified": false,
+        "lineupsVerified": false,
+        "playerStatisticsVerified": false
+      }
+    }
   }
 ]
