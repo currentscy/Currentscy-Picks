@@ -1,20 +1,23 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-31T20:15:37.970Z",
+  "generatedAt": "2026-12-31T20:24:45.927Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 3,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 4
+    "Gemini": 2,
+    "Groq": 2
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
-  "providerCooldowns": {},
+  "providerCooldowns": {
+    "Gemini": "2026-12-31T20:29:43.557Z"
+  },
   "eligibleGames": 40,
-  "successfulAIReviews": 104,
+  "successfulAIReviews": 103,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -97,19 +100,25 @@
       "gameId": "401910231",
       "kickoff": "2026-12-31T23:00:00.000Z",
       "sport": "nba",
-      "hash": "447eacf7deb43a6a8a84",
-      "reviewedAt": "2026-12-31T18:50:10.651Z",
+      "hash": "55f156f5230feaa85d08",
+      "reviewedAt": "2026-12-31T20:24:43.016Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
         "who": "Brooklyn Nets conditional advantage",
-        "what": "The numerical baseline projects Brooklyn scoring 114 and Sacramento scoring 108, with defensive projections aligning at 114 for away and 108 for home.",
-        "where": "Brooklyn averages 107.375 points scored and allows 109.125 points per game against Sacramento's defense allowing 121.125 points per game, while Sacramento averages 107.25 points scored against Brooklyn's defense allowing 109.125 points per game.",
-        "when": "Date is 2026-12-31T23:00:00.000Z; quarter, half, and possession timing are unavailable.",
-        "why": "Observed scoring history shows Brooklyn scoring 107.375 per game against Sacramento's 121.125 points allowed, while Sacramento scores 107.25 against Brooklyn's 109.125 points allowed.",
-        "risks": "Single-source scoreboard data lacks independent authentication and calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+        "what": "The numerical baseline projects Brooklyn to score 114 and Sacramento to score 108, with defensive projections aligned at 114 for the away team and 108 for the home team.",
+        "where": "Brooklyn averages 107.375 points scored and allows 109.125 points per game, while Sacramento averages 107.25 points scored and allows 121.125 points per game.",
+        "when": "Game date is 2026-12-31T23:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "The projection relies on observed scoring and allowed averages over 8 sampled games for each team, with Sacramento showing a higher defensive allowance of 121.125 points per game.",
+        "risks": "Projection relies on limited sample sizes and high defensive allowance figures without verified opponent match-ups.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+            "status": "insufficient_current_evidence"
+          }
+        ]
       },
       "evidence": {
         "sport": "nba",
@@ -161,7 +170,26 @@
           "Individual injury, lineup and defensive matchups are not verified",
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "680489f3a22a8a0654fad93732c7cd41",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+              "signalLabel": "Three-point percentage",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "three-point %",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -2224,6 +2252,222 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-france:401876367",
+      "gameId": "401876367",
+      "kickoff": "2027-01-02T16:00:00.000Z",
+      "sport": "soccer-france",
+      "hash": "8cb848b6bdef0412a5a3",
+      "reviewedAt": "2026-12-31T20:24:44.973Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Marseille",
+        "what": "Marseille averages 2.33 goals per game versus Brest's 1.25, while allowing 1 goal per game compared to Brest's 1.25. This gives Marseille a numerical baseline advantage and a slightly better defensive profile.",
+        "where": "Marseille's attack (2.33) outpaces Brest's defense (1.25). Brest's attack (1.25) slightly exceeds Marseille's defense (1).",
+        "when": "Kickoff 2027-01-02; rest and possession timing unavailable.",
+        "why": "Historical scoring shows Marseille consistently outscoring Brest and conceding fewer goals, indicating a favorable matchup against Brest's defense.",
+        "risks": "Single-source data, no independent verification, lack of injury/lineup details, no advanced metrics.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source confirmation."
+      },
+      "evidence": {
+        "sport": "soccer-france",
+        "gameId": "401876367",
+        "gameKey": "soccer-france:401876367",
+        "kickoff": "2027-01-02T16:00:00.000Z",
+        "away": {
+          "id": "176",
+          "name": "Marseille"
+        },
+        "home": {
+          "id": "6997",
+          "name": "Brest"
+        },
+        "sample": {
+          "away": 6,
+          "home": 4,
+          "awayLatest": "2026-12-13T19:45Z",
+          "homeLatest": "2026-12-12T19:45Z"
+        },
+        "matchup": {
+          "awayScored": 2.3333333333333335,
+          "homeScored": 1.25,
+          "awayAllowed": 1,
+          "homeAllowed": 1.25
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401875076",
+      "gameId": "401875076",
+      "kickoff": "2027-01-02T17:00:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "b7e2daa63d08de0807c6",
+      "reviewedAt": "2026-12-31T20:24:45.926Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Roma",
+        "what": "Projected 2-2. Roma's defense allows 1.43 goals/game versus Frosinone's 2.5. Frosinone's attack averages 2.375 versus Roma's 2.285.",
+        "where": "Frosinone attack 2.375 vs Roma defense 1.43; Roma attack 2.285 vs Frosinone defense 2.5.",
+        "when": "Kickoff 2027-01-02T17:00:00Z. Rest and possession timing unavailable.",
+        "why": "Historical averages show Roma's defense better; Frosinone's offense slightly higher but against weaker defense.",
+        "risks": "Injuries, lineups, matchups, source not independently verified.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401875076",
+        "gameKey": "soccer-italy:401875076",
+        "kickoff": "2027-01-02T17:00:00.000Z",
+        "away": {
+          "id": "4057",
+          "name": "Frosinone"
+        },
+        "home": {
+          "id": "104",
+          "name": "AS Roma"
+        },
+        "sample": {
+          "away": 8,
+          "home": 7,
+          "awayLatest": "2026-12-18T17:30Z",
+          "homeLatest": "2026-12-19T19:45Z"
+        },
+        "matchup": {
+          "awayScored": 2.375,
+          "homeScored": 2.2857142857142856,
+          "awayAllowed": 2.5,
+          "homeAllowed": 1.4285714285714286
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910231",
+      "gameId": "401910231",
+      "kickoff": "2026-12-31T23:00:00.000Z",
+      "sport": "nba",
+      "hash": "447eacf7deb43a6a8a84",
+      "reviewedAt": "2026-12-31T18:50:10.651Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Brooklyn Nets conditional advantage",
+        "what": "The numerical baseline projects Brooklyn scoring 114 and Sacramento scoring 108, with defensive projections aligning at 114 for away and 108 for home.",
+        "where": "Brooklyn averages 107.375 points scored and allows 109.125 points per game against Sacramento's defense allowing 121.125 points per game, while Sacramento averages 107.25 points scored against Brooklyn's defense allowing 109.125 points per game.",
+        "when": "Date is 2026-12-31T23:00:00.000Z; quarter, half, and possession timing are unavailable.",
+        "why": "Observed scoring history shows Brooklyn scoring 107.375 per game against Sacramento's 121.125 points allowed, while Sacramento scores 107.25 against Brooklyn's 109.125 points allowed.",
+        "risks": "Single-source scoreboard data lacks independent authentication and calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910231",
+        "gameKey": "nba:401910231",
+        "kickoff": "2026-12-31T23:00:00.000Z",
+        "away": {
+          "id": "17",
+          "name": "Brooklyn Nets"
+        },
+        "home": {
+          "id": "23",
+          "name": "Sacramento Kings"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T03:00Z",
+          "homeLatest": "2026-12-30T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 107.375,
+          "homeScored": 107.25,
+          "awayAllowed": 109.125,
+          "homeAllowed": 121.125
+        },
+        "projection": {
+          "awayScore": 114,
+          "homeScore": 108,
+          "defensive": {
+            "away": 114,
+            "home": 108
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -9071,301 +9315,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261227&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910196",
-      "gameId": "401910196",
-      "kickoff": "2026-12-27T23:00:00.000Z",
-      "sport": "nba",
-      "hash": "359b9e59ecc046b0a4e3",
-      "reviewedAt": "2026-12-27T08:54:41.819Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Cleveland Cavaliers",
-        "what": "Baseline model shows 60.3% home win probability; defensive sensitivity indicates both teams allow ~112 points, suggesting similar defensive matchups.",
-        "where": "Wizards offense 107.6 vs Cavs defense 116.1; Cavaliers offense 112.3 vs Wizards defense 112.4.",
-        "when": "Game on 2026-12-27; Wizards rested 1 day, Cavaliers 3 days; possession timing unavailable.",
-        "why": "Scoring history shows Wizards underperform against Cavs defense; Cavaliers slightly outperform Wizards defense.",
-        "risks": "Unverified injuries, lineups, defensive matchups; data from single source.",
-        "missing": "Injury status, lineup confirmation, defensive matchup details, independent verification.",
-        "contextualChecks": [
-          {
-            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-            "status": "insufficient_current_evidence"
-          }
-        ]
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910196",
-        "gameKey": "nba:401910196",
-        "kickoff": "2026-12-27T23:00:00.000Z",
-        "away": {
-          "id": "27",
-          "name": "Washington Wizards"
-        },
-        "home": {
-          "id": "5",
-          "name": "Cleveland Cavaliers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-26T18:00Z",
-          "homeLatest": "2026-12-24T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 107.625,
-          "homeScored": 112.25,
-          "awayAllowed": 112.375,
-          "homeAllowed": 116.125
-        },
-        "projection": {
-          "awayScore": 112,
-          "homeScore": 112,
-          "defensive": {
-            "away": 112,
-            "home": 112
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-25T08:53:55.328Z",
-          "homeWinBaseline": 0.6033839100985715,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "contextualLessons": {
-          "version": "stage2-phase5-v1",
-          "sourcePredictionId": "c67bf799007a7532791c5b5c6b8c7d98",
-          "sourceModelVersion": "website-v4.2.9",
-          "questions": [
-            {
-              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-              "signalLabel": "Three-point percentage",
-              "signalOrigin": "advisory_snapshot",
-              "observedMetric": "three-point %",
-              "independentFixtures": 2,
-              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
-              "requiresFeatureMapping": true,
-              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
-            }
-          ],
-          "shadow": null,
-          "productionChanged": false
-        }
-      }
-    },
-    {
-      "gameKey": "nba:401910197",
-      "gameId": "401910197",
-      "kickoff": "2026-12-27T23:00:00.000Z",
-      "sport": "nba",
-      "hash": "253d79fbc7b417af25be",
-      "reviewedAt": "2026-12-27T08:54:42.750Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Charlotte Hornets",
-        "what": "Projected win margin 7 points; Hornets defense 114 vs Heat 104",
-        "where": "Hornets average 111.375 points, allow 102.5; Heat average 111.75, allow 117.5",
-        "when": "quarter/half and possession timing unavailable",
-        "why": "Hornets have higher scoring average and better defensive allowance; projection aligns with matchup",
-        "risks": "Data from single source, no injury/lineup verification, limited sample",
-        "missing": "unverified injuries, lineups, individual matchups, independent source",
-        "contextualChecks": [
-          {
-            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-            "status": "insufficient_current_evidence"
-          },
-          {
-            "lessonId": "lesson-4842ded99bcf487313942962",
-            "status": "insufficient_current_evidence"
-          }
-        ]
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910197",
-        "gameKey": "nba:401910197",
-        "kickoff": "2026-12-27T23:00:00.000Z",
-        "away": {
-          "id": "30",
-          "name": "Charlotte Hornets"
-        },
-        "home": {
-          "id": "14",
-          "name": "Miami Heat"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-26T20:30Z",
-          "homeLatest": "2026-12-25T19:30Z"
-        },
-        "matchup": {
-          "awayScored": 111.375,
-          "homeScored": 111.75,
-          "awayAllowed": 102.5,
-          "homeAllowed": 117.5
-        },
-        "projection": {
-          "awayScore": 114,
-          "homeScore": 107,
-          "defensive": {
-            "away": 114,
-            "home": 104
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-25T08:53:55.328Z",
-          "homeWinBaseline": 0.6902404815695246,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "contextualLessons": {
-          "version": "stage2-phase5-v1",
-          "sourcePredictionId": "8437c47aba41845327d28377bc8ffced",
-          "sourceModelVersion": "website-v4.2.9",
-          "questions": [
-            {
-              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-              "signalLabel": "Three-point percentage",
-              "signalOrigin": "advisory_snapshot",
-              "observedMetric": "three-point %",
-              "independentFixtures": 2,
-              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
-              "requiresFeatureMapping": true,
-              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
-            },
-            {
-              "lessonId": "lesson-4842ded99bcf487313942962",
-              "signalLabel": "Offensive rebounds",
-              "signalOrigin": "advisory_snapshot",
-              "observedMetric": "offensive rebounds",
-              "independentFixtures": 1,
-              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
-              "requiresFeatureMapping": true,
-              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
-            }
-          ],
-          "shadow": null,
-          "productionChanged": false
-        }
-      }
-    },
-    {
-      "gameKey": "nba:401910198",
-      "gameId": "401910198",
-      "kickoff": "2026-12-27T23:00:00.000Z",
-      "sport": "nba",
-      "hash": "75bdc560d24c19c0f777",
-      "reviewedAt": "2026-12-27T08:54:43.649Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "New York Knicks",
-        "what": "Baseline home win probability 0.62; defensive sensitivity shows home allowed 106 points vs away 107.",
-        "where": "Brooklyn scored 106 vs allowed 105.875; Knicks scored 106.125 vs allowed 107.75.",
-        "when": "Game on 2026-12-27; Brooklyn last game 2026-12-26 (1 day rest), Knicks last game 2026-12-25 (2 days rest).",
-        "why": "Brooklyn’s scoring matches allowed; Knicks slightly higher scoring but also higher allowed; baseline favors Knicks.",
-        "risks": "Unverified injuries, lineups, defensive matchups; single source scoreboard data.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source verification."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910198",
-        "gameKey": "nba:401910198",
-        "kickoff": "2026-12-27T23:00:00.000Z",
-        "away": {
-          "id": "17",
-          "name": "Brooklyn Nets"
-        },
-        "home": {
-          "id": "18",
-          "name": "New York Knicks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-26T23:00Z",
-          "homeLatest": "2026-12-25T17:00Z"
-        },
-        "matchup": {
-          "awayScored": 106,
-          "homeScored": 106.125,
-          "awayAllowed": 105.875,
-          "homeAllowed": 107.75
-        },
-        "projection": {
-          "awayScore": 107,
-          "homeScore": 106,
-          "defensive": {
-            "away": 107,
-            "home": 106
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-25T08:53:55.328Z",
-          "homeWinBaseline": 0.6200978895681111,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261227&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
