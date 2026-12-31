@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/ufcalendar')return ufcalendarConnection(request,env);
   if(path==='/internal/providers/mlb')return mlbConnection(request,env);
   if(path==='/internal/providers/nhl')return nhlConnection(request,env);
   if(path==='/internal/providers/espn')return espnConnection(request,env);
@@ -247,5 +248,26 @@ async function mlbConnection(request,env){
  const {cachedProviderJSON}=await import('./provider-transport.mjs');
  const result=await cachedProviderJSON(upstream.toString(),{origin:new URL(request.url).origin,headers:{Accept:'application/json'},ttl:resource.startsWith('game/')||resource==='schedule'?120:900,validate:j=>!!j&&typeof j==='object'&&!Array.isArray(j)&&!j.error&&!j.errors&&!j.message});
  return reply({ok:true,provider:'mlb',resource,data:result.data,observedAt:result.observedAt,cacheState:result.cacheState});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function ufcalendarConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.UFCALENDAR_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,resource=q.get('resource')||'events';
+ if(!/^(?:plans|orgs(?:\/[a-z0-9-]+(?:\/divisions\/[a-z0-9-]+)?)?|events(?:\/[a-z0-9-]+(?:\/live)?)?|fighters(?:\/[a-z0-9-]+(?:\/history)?)?|fights\/\d+(?:\/scorecards|\/stats)?|rankings(?:\/[a-z0-9-]+)?)$/.test(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://api.ufcalendar.com/v1/'+resource);
+ for(const k of ['org','status','date','division','cursor','limit','search','from','to']){const v=q.get(k);if(v&&v.length<=200)upstream.searchParams.set(k,v);}
+ try{
+ const response=await fetch(upstream,{headers:{Authorization:'Bearer '+env.UFCALENDAR_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ const quota={remaining:response.headers.get('X-RateLimit-Remaining'),limit:response.headers.get('X-RateLimit-Limit'),reset:response.headers.get('X-RateLimit-Reset')};
+ if(!response.ok)return reply({ok:false,provider:'ufcalendar',upstreamStatus:response.status,quota},response.status===429?429:502);
+ const body=await response.json();
+ if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',quota},502);
+ return reply({ok:true,provider:'ufcalendar',quota,data:body.data,meta:body.meta});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
