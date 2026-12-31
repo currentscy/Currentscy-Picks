@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/mlb')return mlbConnection(request,env);
   if(path==='/internal/providers/nhl')return nhlConnection(request,env);
   if(path==='/internal/providers/espn')return espnConnection(request,env);
   if(path==='/internal/providers/sportscore')return sportScoreConnection(request,env);
@@ -228,5 +229,23 @@ async function nhlConnection(request,env){
  const {cachedProviderJSON}=await import('./provider-transport.mjs');
  const result=await cachedProviderJSON('https://api-web.nhle.com/v1/'+resource,{origin:new URL(request.url).origin,headers:{Accept:'application/json'},ttl:/^(score|gamecenter)/.test(resource)?120:900,validate:j=>!!j&&typeof j==='object'&&!Array.isArray(j)&&!j.error&&!j.errors});
  return reply({ok:true,provider:'nhl',resource,data:result.data,observedAt:result.observedAt,cacheState:result.cacheState});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function mlbConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ const q=new URL(request.url).searchParams,resource=q.get('resource')||'schedule';
+ if(!/^(?:schedule|sports|teams|standings|stats|seasons|seasons\/all|people\/\d+(?:\/stats)?|teams\/\d+(?:\/roster|\/stats)?|game\/\d+\/(?:boxscore|linescore|playByPlay|feed\/live))$/.test(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://statsapi.mlb.com/api/'+(resource.endsWith('/feed/live')?'v1.1':'v1')+'/'+resource);
+ for(const k of ['sportId','date','startDate','endDate','season','teamId','leagueId','gamePk','gameType','stats','group','rosterType','fields','limit','offset']){const v=q.get(k);if(v&&v.length<=500)upstream.searchParams.set(k,v);}
+ if(['schedule','teams','seasons','seasons/all'].includes(resource)&&!upstream.searchParams.has('sportId'))upstream.searchParams.set('sportId','1');
+ try{
+ const {cachedProviderJSON}=await import('./provider-transport.mjs');
+ const result=await cachedProviderJSON(upstream.toString(),{origin:new URL(request.url).origin,headers:{Accept:'application/json'},ttl:resource.startsWith('game/')||resource==='schedule'?120:900,validate:j=>!!j&&typeof j==='object'&&!Array.isArray(j)&&!j.error&&!j.errors&&!j.message});
+ return reply({ok:true,provider:'mlb',resource,data:result.data,observedAt:result.observedAt,cacheState:result.cacheState});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
