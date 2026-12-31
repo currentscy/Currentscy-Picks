@@ -1,14 +1,13 @@
 {
-  "collectedAt": "2026-12-31T22:54:33.971472+00:00",
+  "collectedAt": "2026-12-31T23:27:38.884469+00:00",
   "quality": {
-    "fighterCount": 165,
+    "fighterCount": 166,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
     "Bo Hyun Park",
     "Dagiisuren Chagnaadorj",
     "Jiniushiyue",
-    "Louis Lee Scott",
     "Meng Bo",
     "Mike Davis",
     "Piero Guaylupo",
@@ -32,24 +31,24 @@
     },
     {
       "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=i&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=t&page=all",
       "error": "<urlopen error timed out>"
-    },
-    {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=l&page=all",
-      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
-    },
-    {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
-      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2026-12-31T22:56:37.175170+00:00",
+    "observedAt": "2026-12-31T23:30:31.441924+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
-        "profiles": 0,
-        "state": "limited-or-no-matched-coverage"
+        "profiles": 1,
+        "state": "utilized"
       },
       "fighterapi": {
         "requests": 2,
@@ -65,7 +64,9 @@
       "5122908": "2026-12-31",
       "5401598": "2026-12-31",
       "5279283": "2026-12-31",
-      "5135132": "2026-12-31"
+      "5135132": "2026-12-31",
+      "5212852": "2026-12-31",
+      "4236540": "2026-12-31"
     }
   },
   "status": "ready"
