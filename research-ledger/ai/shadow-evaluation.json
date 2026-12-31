@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 15,
+      "pairs": 14,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-31T18:50:10.725Z",
+  "generatedAt": "2026-12-31T19:48:45.375Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 568,
-    "pairedWithPregameAI": 52,
+    "pairedWithPregameAI": 51,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5722
     },
     "pairedBaseline": {
-      "n": 52,
-      "brier": 0.214738,
-      "logLoss": 0.620212,
-      "accuracy": 0.6731
+      "n": 51,
+      "brier": 0.21514,
+      "logLoss": 0.620979,
+      "accuracy": 0.6667
     },
     "pairedCandidate": {
-      "n": 52,
-      "brier": 0.213142,
-      "logLoss": 0.616229,
-      "accuracy": 0.6731
+      "n": 51,
+      "brier": 0.213406,
+      "logLoss": 0.6167,
+      "accuracy": 0.6667
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.68831,
         "accuracy": 0.5336
       },
-      "pairedN": 26,
+      "pairedN": 25,
       "pairedBaseline": {
-        "n": 26,
-        "brier": 0.232946,
-        "logLoss": 0.658227,
-        "accuracy": 0.6154
+        "n": 25,
+        "brier": 0.234495,
+        "logLoss": 0.661313,
+        "accuracy": 0.6
       },
       "pairedCandidate": {
-        "n": 26,
-        "brier": 0.233658,
-        "logLoss": 0.659553,
-        "accuracy": 0.6154
+        "n": 25,
+        "brier": 0.235016,
+        "logLoss": 0.662247,
+        "accuracy": 0.6
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 35,
-    "noReview": 516
+    "noReview": 517
   },
   "liveModelActivated": false,
   "productionEligible": false,
