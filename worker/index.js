@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/sportscore')return sportScoreConnection(request,env);
   if(path==='/internal/providers/bigballs')return bigBallsConnection(request,env);
   if(path==='/internal/providers/cito')return citoConnection(request,env);
   if(path==='/internal/providers/statyx')return statyxConnection(request,env);
@@ -172,5 +173,24 @@ async function bigBallsConnection(request,env){
  if(resource==='user/me')return reply({ok:true,provider:'bigballs',authenticated:true});
  if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response'},502);
  return reply({ok:true,provider:'bigballs',version:response.headers.get('Bbs-Version'),data:body.data,meta:body.meta});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function sportScoreConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ const q=new URL(request.url).searchParams,sport=q.get('sport')||'football',resource=q.get('resource')||'matches';
+ if(!['football','basketball','cricket','tennis'].includes(sport)||!['matches','match','team','standings','topscorers','player','leaders','team-leaders','bracket','tracker'].includes(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://sportscore.com/api/widget/'+resource+'/');
+ upstream.searchParams.set('sport',sport);upstream.searchParams.set('src','currentscy-picks');
+ for(const k of ['slug','id','stat']){const v=q.get(k);if(v&&v.length<=200)upstream.searchParams.set(k,v);}
+ if(q.has('limit')){const n=Number(q.get('limit'));if(!Number.isInteger(n)||n<1||n>50)return reply({ok:false,error:'invalid-limit'},400);upstream.searchParams.set('limit',String(n));}
+ try{
+ const response=await fetch(upstream,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(!response.ok)return reply({ok:false,provider:'sportscore',upstreamStatus:response.status},502);
+ return reply({ok:true,provider:'sportscore',sport,attribution:{text:'Powered by SportScore',url:'https://sportscore.com/'},data:await response.json()});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
