@@ -200,3 +200,16 @@ test('API-Football quota and plan cooldowns survive verification runs without fa
  assert.equal(quota.requests,1);assert.equal(quota.diagnostics[0].diagnostic.category,'quota');
  calls=0;await M.footballHistory([f,other],get,now+13*3600000,'fake',null,prev);assert.ok(calls>0);
 });
+
+test('historical diagnostic reuse retains exact immutable identity and original observation',()=>{
+ const start=now-2*86400000,old={id:'nba:765',start,ids:['1','2']},stamp=new Date(now-3600000).toISOString();
+ const history={state:'verified-payload',fixtureId:'765',fixtureStart:start,participantIds:['1','2'],observedAt:stamp,date:M.historicalDates(old)[0]};
+ const detail={state:'verified-payload',fixtureId:'765',historical:true,observedAt:stamp};
+ const p={version:M.VERSION,scopes:{nba:{history,detail}}};
+ assert.deepEqual(M.reusableHistorical(p,'nba',old,now),{...history,reusedFromPriorReport:true});
+ assert.deepEqual(M.reusableHistoricalDetail(p,'nba',old,now),{...detail,reusedFromPriorReport:true});
+ assert.equal(M.reusableHistorical(p,'nba',{...old,ids:['1','3']},now),null);
+ assert.equal(M.reusableHistorical(p,'nba',{...old,start:start+1000},now),null);
+ assert.equal(M.reusableHistorical(p,'nba',old,now+86400000),null);
+ assert.equal(M.reusableHistoricalDetail({...p,scopes:{nba:{history,detail:{...detail,historical:false}}}},'nba',old,now),null);
+});
