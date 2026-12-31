@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
   if(path==='/internal/providers/balldontlie')return ballDontLieConnection(request,env);
   if(path==='/api/v1/performance/summary')return performance(request,env);
   if(['/basketball-markets','/nfl-player-markets','/api/kalshi/markets'].includes(path))
@@ -36,4 +37,23 @@ async function ballDontLieConnection(request,env){
  const data=await upstream.json();
  return Response.json({ok:true,provider:'balldontlie',sport,data},{headers:{'Cache-Control':'no-store'}});
  }catch{return Response.json({ok:false,error:'provider-unavailable'},{status:502});}
+}
+
+
+async function highlightlyConnection(request,env){
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.HIGHLIGHTLY_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,sport=q.get('sport')||'football',resource=q.get('resource')||'teams';
+ const sports=['football','american-football','nba','baseball','nhl','cricket','basketball','hockey','rugby','volleyball','handball'];
+ if(!sports.includes(sport)||!['teams','matches','standings'].includes(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://sports.highlightly.net/'+sport+'/'+resource);
+ for(const [k,v] of q)if(['date','season','league','leagueId','leagueType','name','displayName','offset','limit'].includes(k))upstream.searchParams.set(k,v);
+ try{
+ const response=await fetch(upstream,{headers:{'x-rapidapi-key':env.HIGHLIGHTLY_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(!response.ok)return reply({ok:false,provider:'highlightly',sport,upstreamStatus:response.status},502);
+ return reply({ok:true,provider:'highlightly',sport,data:await response.json()});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
