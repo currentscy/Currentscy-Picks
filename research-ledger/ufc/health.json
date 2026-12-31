@@ -1,14 +1,12 @@
 {
-  "collectedAt": "2026-12-30T19:30:11.852545+00:00",
+  "collectedAt": "2026-12-31T19:48:56.124676+00:00",
   "quality": {
-    "fighterCount": 162,
+    "fighterCount": 164,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
     "Bo Hyun Park",
     "Dagiisuren Chagnaadorj",
-    "Damian Piwowarczyk",
-    "Douglas da Lapa",
     "George Mangos",
     "Jiniushiyue",
     "Louis Lee Scott",
@@ -30,24 +28,20 @@
   ],
   "failures": [
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=b&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=c&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=j&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=g&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
-      "error": "<urlopen error timed out>"
-    },
-    {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=t&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2026-12-30T19:32:29.246326+00:00",
+    "observedAt": "2026-12-31T19:50:33.622932+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
@@ -56,15 +50,17 @@
       },
       "fighterapi": {
         "requests": 2,
-        "profiles": 0,
-        "state": "limited-or-no-matched-coverage"
+        "profiles": 1,
+        "state": "utilized"
       }
     },
     "attempts": {
       "5307815": "2026-12-30",
       "5223224": "2026-12-30",
       "5310077": "2026-12-30",
-      "5353558": "2026-12-30"
+      "5353558": "2026-12-30",
+      "5122908": "2026-12-31",
+      "5401598": "2026-12-31"
     }
   },
   "status": "ready"
