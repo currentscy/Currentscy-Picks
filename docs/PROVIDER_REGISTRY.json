@@ -83,9 +83,9 @@
         "scripts/provider-verification.cjs footballHistory / footballFinalEvidence",
         "ai-core/production-forecast.js independentHistoryCheck; index.html buildForecasts stageSoccerHistory"
       ],
-      "last_verified_at": "2026-12-31T20:49:30.252Z",
-      "evidence": "research-ledger/provider-verification/report.json (20:49 UTC; safe diagnostic category quota).",
-      "blocker": "Team lookup succeeded; provider rejected fixture history request due to quota. No qualifying football history records from this provider; honor quota."
+      "last_verified_at": "2026-12-31T20:53:42.743Z",
+      "evidence": "research-ledger/provider-verification/report.json; diagnostic category plan on latest report.",
+      "blocker": "Team lookup succeeded; fixture history requests were provider-rejected (quota on the 20:49 run, plan on the 20:53 run). No qualifying history; respect entitlement and quota."
     },
     {
       "id": 3,
@@ -348,7 +348,8 @@
       "credential_location": null,
       "connection_status": "production_integrated",
       "verified_capabilities": [
-        "Public SportScore widget returned a reachable authenticated internal route payload"
+        "Public SportScore widget returned a reachable authenticated internal route payload",
+        "Deployed public fixtures route returned HTTP 200 with seven soccer records under the existing protected Worker route."
       ],
       "endpoint": null,
       "authentication_scheme": null,
@@ -362,9 +363,9 @@
         "scripts/provider-verification.cjs sportScoreHistory / sportScoreFinalEvidence",
         "ai-core/production-forecast.js independentHistoryCheck (soccer actual finals only)"
       ],
-      "last_verified_at": "2026-12-31T20:39:28.404Z",
-      "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Initial post-change provider run received unsupported-request HTTP 400 before new Worker deployment completed; verify the deployed fixtures route before claiming provider consumption."
+      "last_verified_at": "2026-12-31T20:53:42.743Z",
+      "evidence": "research-ledger/provider-verification/report.json (20:53 UTC); deployed route verified; model gate independently regression-tested.",
+      "blocker": "No qualifying exact identities and final results in the seven returned records. Independent source cannot affect history until all match identity, kickoff and score requirements pass."
     },
     {
       "id": 13,
