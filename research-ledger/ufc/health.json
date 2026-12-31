@@ -1,13 +1,12 @@
 {
-  "collectedAt": "2026-12-31T19:48:56.124676+00:00",
+  "collectedAt": "2026-12-31T21:58:35.258379+00:00",
   "quality": {
-    "fighterCount": 164,
+    "fighterCount": 165,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
     "Bo Hyun Park",
     "Dagiisuren Chagnaadorj",
-    "George Mangos",
     "Jiniushiyue",
     "Louis Lee Scott",
     "Meng Bo",
@@ -32,21 +31,25 @@
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=g&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=i&page=all",
+      "error": "<urlopen error timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=t&page=all",
-      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
+      "error": "<urlopen error timed out>"
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2026-12-31T19:50:33.622932+00:00",
+    "observedAt": "2026-12-31T22:01:28.194023+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
-        "profiles": 1,
-        "state": "utilized"
+        "profiles": 0,
+        "state": "limited-or-no-matched-coverage"
       },
       "fighterapi": {
         "requests": 2,
@@ -60,7 +63,8 @@
       "5310077": "2026-12-30",
       "5353558": "2026-12-30",
       "5122908": "2026-12-31",
-      "5401598": "2026-12-31"
+      "5401598": "2026-12-31",
+      "5279283": "2026-12-31"
     }
   },
   "status": "ready"
