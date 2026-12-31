@@ -101,3 +101,17 @@ test('BALLDONTLIE final evidence reaches the production NBA history gate without
  assert.equal(P.nbaHistoryCheck(report,event,now+7*3600000),'unknown');
  assert.equal(M.bdlFinalEvidence({data:[{...row,status:'In Progress'}]},[fixture],observedAt).length,0);
 });
+
+test('API-Sports soccer final checks use exact competition, participants and regulation status',()=>{
+ const P=require('../ai-core/production-forecast.js'),kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+ const f={sport:'soccer-england',eventId:'1234',start:kick,completed:true,participants:[{side:'away',id:'1',name:'Arsenal'},{side:'home',id:'2',name:'Chelsea'}]};
+ const group=M.footballPlan([f],now)[0],row={league:{id:39},fixture:{id:100,date:stamp,status:{short:'FT'}},teams:{away:{id:20,name:'Arsenal'},home:{id:40,name:'Chelsea'}},goals:{away:1,home:1}};
+ const finalEvidence=M.footballFinalEvidence([row],group,observedAt);assert.equal(finalEvidence.length,1);
+ const report={version:'provider-verification-v452',generatedAt:observedAt,providers:{'api-football':{credentialResponseVerified:true,finalEvidence}}};
+ const game={id:'1234',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:'1'},{homeAway:'home',team:{id:'2'},score:'1'}]}]};
+ assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'verified');
+ assert.equal(P.independentHistoryCheck(report,game,'soccer:esp.1',now),'unknown');
+ assert.equal(P.independentHistoryCheck(report,{...game,competitions:[{competitors:[game.competitions[0].competitors[0],{...game.competitions[0].competitors[1],score:'2'}]}]},'soccer:eng.1',now),'conflict');
+ assert.equal(M.footballFinalEvidence([{...row,league:{id:140}}],group,observedAt).length,0);
+ assert.equal(M.footballFinalEvidence([{...row,fixture:{...row.fixture,status:{short:'PEN'}}}],group,observedAt).length,0);
+});
