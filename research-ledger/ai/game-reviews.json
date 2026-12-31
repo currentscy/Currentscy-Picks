@@ -1,21 +1,23 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-31T21:47:40.152Z",
+  "generatedAt": "2026-12-31T21:58:39.981Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
-  "providerCalls": {},
+  "providerCalls": {
+    "Gemini": 2,
+    "Groq": 1
+  },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {
-    "Groq": "2026-12-31T21:54:49.542Z",
-    "Gemini": "2026-12-31T21:54:59.297Z"
+    "Gemini": "2026-12-31T22:03:38.898Z"
   },
   "eligibleGames": 40,
-  "successfulAIReviews": 100,
+  "successfulAIReviews": 102,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -193,6 +195,103 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
+      }
+    },
+    {
+      "gameKey": "nba:401910232",
+      "gameId": "401910232",
+      "kickoff": "2027-01-01T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "b026061052846efd7e6b",
+      "reviewedAt": "2026-12-31T21:58:35.554Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Los Angeles Lakers (conditional model advantage)",
+        "what": "The numerical baseline projects a 114 to 108 victory for the away team, supported by a defensive sensitivity projection of 112 for the away side and 108 for the home side.",
+        "where": "Los Angeles scores 116.25 points per game and allows 114.625, while New Orleans scores 101.375 points per game and allows 111.5.",
+        "when": "Kickoff is scheduled for 2027-01-01T01:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
+        "why": "The Lakers exhibit a higher scoring average (116.25) compared to the Pelicans' defensive allowance (111.5) and offensive production (101.375).",
+        "risks": "Single-source scoreboard data may not capture full team context or variance.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910232",
+        "gameKey": "nba:401910232",
+        "kickoff": "2027-01-01T01:00:00.000Z",
+        "away": {
+          "id": "13",
+          "name": "Los Angeles Lakers"
+        },
+        "home": {
+          "id": "3",
+          "name": "New Orleans Pelicans"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T03:30Z",
+          "homeLatest": "2026-12-31T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 116.25,
+          "homeScored": 101.375,
+          "awayAllowed": 114.625,
+          "homeAllowed": 111.5
+        },
+        "projection": {
+          "awayScore": 114,
+          "homeScore": 108,
+          "defensive": {
+            "away": 112,
+            "home": 108
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "7068976ba01a2ba33ec4ef6db198fd37",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -965,6 +1064,117 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
+      }
+    },
+    {
+      "gameKey": "nba:401910235",
+      "gameId": "401910235",
+      "kickoff": "2027-01-01T22:00:00.000Z",
+      "sport": "nba",
+      "hash": "245159decf9376ed3403",
+      "reviewedAt": "2026-12-31T21:58:39.981Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "San Antonio Spurs",
+        "what": "Baseline projection favors Spurs: projected 112 vs 104, with Spurs’ defense allowing 98 points versus Wizards’ 113.125, giving Spurs a +12.25 defensive margin over Wizards’ –4.125. Defensive sensitivity shows Spurs likely to hold Wizards below their average 11",
+        "where": "Spurs’ attack vs Wizards’ defense: projected 112 points; Wizards’ attack vs Spurs’ defense: projected 104 points.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Spurs average 110.25 points per game and allow 98, while Wizards average 109 and allow 113.125; the matchup favors Spurs’ stronger defense and slightly higher scoring output.",
+        "risks": "Data sourced from a single ESPN scoreboard; no independent verification of injuries, lineups, or defensive matchups; limited sample size (8 games each).",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+            "status": "insufficient_current_evidence"
+          },
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "insufficient_current_evidence"
+          }
+        ]
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910235",
+        "gameKey": "nba:401910235",
+        "kickoff": "2027-01-01T22:00:00.000Z",
+        "away": {
+          "id": "24",
+          "name": "San Antonio Spurs"
+        },
+        "home": {
+          "id": "27",
+          "name": "Washington Wizards"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T01:00Z",
+          "homeLatest": "2026-12-31T00:30Z"
+        },
+        "matchup": {
+          "awayScored": 110.25,
+          "homeScored": 109,
+          "awayAllowed": 98,
+          "homeAllowed": 113.125
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 104,
+          "defensive": {
+            "away": 112,
+            "home": 100
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "a932eb7da75e6e10849df5843a785805",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+              "signalLabel": "Three-point percentage",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "three-point %",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            },
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        }
       }
     },
     {
@@ -9222,190 +9432,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910209",
-      "gameId": "401910209",
-      "kickoff": "2026-12-29T02:00:00.000Z",
-      "sport": "nba",
-      "hash": "c835f620ff6dd81d1e4b",
-      "reviewedAt": "2026-12-28T08:01:13.713Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Phoenix Suns conditional advantage via model projection",
-        "what": "The numerical model projects a Phoenix Suns score of 115 and a Golden State Warriors score of 112, reflecting a baseline defensive projection of 115 for the home side and 112 for the away side.",
-        "where": "Golden State scores 112.875 points per game against defenses allowing 117.75, while Phoenix scores 112.125 points per game against defenses allowing 111.875.",
-        "when": "Kickoff is scheduled for 2026-12-29T02:00:00.000Z; quarter and half timing and possession metrics are unavailable.",
-        "why": "Phoenix's home scoring average of 112.125 and defense allowing 111.875 align closely with Golden State's scoring of 112.875 and defense allowing 117.75, supporting the tight projected margin.",
-        "risks": "Single-source scoreboard data limitations and unverified independent metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910209",
-        "gameKey": "nba:401910209",
-        "kickoff": "2026-12-29T02:00:00.000Z",
-        "away": {
-          "id": "9",
-          "name": "Golden State Warriors"
-        },
-        "home": {
-          "id": "21",
-          "name": "Phoenix Suns"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-28T01:30Z",
-          "homeLatest": "2026-12-27T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 112.875,
-          "homeScored": 112.125,
-          "awayAllowed": 117.75,
-          "homeAllowed": 111.875
-        },
-        "projection": {
-          "awayScore": 112,
-          "homeScore": 115,
-          "defensive": {
-            "away": 112,
-            "home": 115
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-26T14:29:38.800Z",
-          "homeWinBaseline": 0.56280749042892,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261228&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873155",
-      "gameId": "401873155",
-      "kickoff": "2026-12-29T01:15:00.000Z",
-      "sport": "nfl",
-      "hash": "811039574dab3ed27494",
-      "reviewedAt": "2026-12-28T08:01:12.617Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Detroit Lions (conditional model projection preference)",
-        "what": "The numerical baseline projects Detroit to score 25 points and allow 24, while New York Giants are projected for 21 points scored and 20 allowed.",
-        "where": "Detroit averages 27.125 points scored per game against New York's 23.5 points allowed, while New York averages 22.25 points scored against Detroit's 19.25 points allowed.",
-        "when": "Kickoff is scheduled for 2026-12-29T01:15:00.000Z; quarter and half possession timing are unavailable from the scoreboard source.",
-        "why": "Detroit's higher scoring average of 27.125 matches up against a Giants defense allowing 23.5 points per game, supporting the home projection edge.",
-        "risks": "Home late-game tendencies show 1 regulation halftime lead lost out of 6 halftime lead games (8 total recent games), indicating some observed late game variance.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873155",
-        "gameKey": "nfl:401873155",
-        "kickoff": "2026-12-29T01:15:00.000Z",
-        "away": {
-          "id": "19",
-          "name": "New York Giants"
-        },
-        "home": {
-          "id": "8",
-          "name": "Detroit Lions"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T18:00Z",
-          "homeLatest": "2026-12-21T01:20Z"
-        },
-        "matchup": {
-          "awayScored": 22.25,
-          "homeScored": 27.125,
-          "awayAllowed": 23.5,
-          "homeAllowed": 19.25
-        },
-        "projection": {
-          "awayScore": 21,
-          "homeScore": 25,
-          "defensive": {
-            "away": 20,
-            "home": 24
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -0.12,
-            "recentFourthQuarterMargin": 0.25,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 1,
-            "halftimeComebacks": 3,
-            "halftimeDeficitGames": 6,
-            "overtimeGames": 1,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 2,
-            "q3Comebacks": 2,
-            "q3DeficitGames": 5
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 2.38,
-            "recentFourthQuarterMargin": -1.88,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 6,
-            "halftimeComebacks": 1,
-            "halftimeDeficitGames": 1,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 7,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 0
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261228&limit=300",
           "observationsVerified": 0
         },
         "limitations": [

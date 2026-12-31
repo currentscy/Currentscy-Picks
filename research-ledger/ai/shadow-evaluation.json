@@ -2,14 +2,6 @@
   "schemaVersion": 1,
   "version": "v5.1",
   "cohorts": {
-    "nba|nba-record-home-v1|Gemini": {
-      "pairs": 10,
-      "eligibleHoldout": 0,
-      "reviewSampleReady": false,
-      "baseline": null,
-      "candidate": null,
-      "productionEligible": false
-    },
     "nhl|research-prior20-v1|Gemini": {
       "pairs": 9,
       "eligibleHoldout": 0,
@@ -33,13 +25,21 @@
       "baseline": null,
       "candidate": null,
       "productionEligible": false
+    },
+    "nba|nba-record-home-v1|Gemini": {
+      "pairs": 9,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-31T21:52:08.989Z",
+  "generatedAt": "2026-12-31T21:58:40.251Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 568,
-    "pairedWithPregameAI": 28,
+    "pairedWithPregameAI": 27,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5722
     },
     "pairedBaseline": {
-      "n": 28,
-      "brier": 0.199006,
-      "logLoss": 0.58773,
-      "accuracy": 0.75
+      "n": 27,
+      "brier": 0.199298,
+      "logLoss": 0.588208,
+      "accuracy": 0.7407
     },
     "pairedCandidate": {
-      "n": 28,
-      "brier": 0.196748,
-      "logLoss": 0.582452,
-      "accuracy": 0.75
+      "n": 27,
+      "brier": 0.197293,
+      "logLoss": 0.583421,
+      "accuracy": 0.7407
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -73,18 +73,18 @@
         "logLoss": 0.646406,
         "accuracy": 0.6052
       },
-      "pairedN": 14,
+      "pairedN": 13,
       "pairedBaseline": {
-        "n": 14,
-        "brier": 0.187709,
-        "logLoss": 0.563097,
-        "accuracy": 0.7143
+        "n": 13,
+        "brier": 0.187445,
+        "logLoss": 0.562196,
+        "accuracy": 0.6923
       },
       "pairedCandidate": {
-        "n": 14,
-        "brier": 0.18272,
-        "logLoss": 0.551682,
-        "accuracy": 0.7143
+        "n": 13,
+        "brier": 0.182771,
+        "logLoss": 0.551326,
+        "accuracy": 0.6923
       }
     },
     "nfl": {
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 35,
-    "noReview": 540
+    "noReview": 541
   },
   "liveModelActivated": false,
   "productionEligible": false,
