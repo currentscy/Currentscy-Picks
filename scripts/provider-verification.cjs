@@ -254,7 +254,7 @@ async function nativeHistory(fixtures,sport,get,now){
 }
 async function universalConnections(get,token){
  if(!token)return {};
- const specs=[{id:'highlightly',params:{sport:'football',resource:'teams',limit:'1'}},{id:'sportstats',params:{}},{id:'sportscore',params:{sport:'tennis',resource:'matches',limit:'1'}}];
+ const specs=[{id:'highlightly',params:{sport:'football',resource:'teams',limit:'1'}},{id:'sportstats',params:{}},{id:'sportscore',params:{sport:'tennis',resource:'matches',limit:'1'}},{id:'sportsgameodds',params:{league:'NBA'}}];
  const out={};
  for(const x of specs){
   const u=new URL(WORKER+'/internal/providers/'+x.id);for(const [k,v] of Object.entries(x.params))u.searchParams.set(k,v);

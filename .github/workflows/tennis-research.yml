@@ -114,6 +114,7 @@ jobs:
         if: steps.scope.outputs.collect == 'true'
         env:
           API_TENNIS_KEY: ${{ secrets.API_TENNIS_KEY }}
+          NFL_DIAGNOSTIC_TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
         run: node scripts/tennis-research.cjs
       - name: Verify retention and readiness tests
         if: steps.scope.outputs.run_tests == 'true'

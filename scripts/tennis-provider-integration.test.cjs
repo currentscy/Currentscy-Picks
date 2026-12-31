@@ -22,3 +22,14 @@ test('API-Tennis sends one batch and reuses compact evidence without fetching od
  const again=await P.apiTennis('test-only',first,now+3600000,fetcher);assert.equal(again.requests,0);assert.equal(n,1);
  assert.equal(JSON.stringify(first).includes('test-only'),false);
 });
+
+test('optional API-Tennis failure does not abort tennis coverage, and Worker uses existing credential only when direct key is absent',async()=>{
+ const now=Date.parse('2026-12-31T12:00:00Z');
+ const failure=await P.apiTennis('test-only',null,now,async()=>new Response('',{status:403}));
+ assert.equal(failure.status,'authorization-blocked');assert.equal(failure.rows.length,0);
+ const network=await P.apiTennis('test-only',null,now,async()=>{throw Error('network')});
+ assert.equal(network.status,'network-unavailable');
+ let called=0;
+ const proxy=await P.apiTennis(null,null,now,async(url,opts)=>{called++;assert.match(url,/\/internal\/providers\/api-tennis\?/);assert.equal(opts.headers.Authorization,'Bearer test-token');assert.doesNotMatch(url,/APIkey/);return Response.json({ok:true,data:{success:1,result:[]}})},'test-token');
+ assert.equal(proxy.status,'retrieved');assert.equal(proxy.source,'worker');assert.equal(called,1);
+});

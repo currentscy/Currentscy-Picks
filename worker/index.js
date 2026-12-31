@@ -28,6 +28,8 @@ export default {
   if(path==='/internal/providers/statyx')return statyxConnection(request,env);
   if(path==='/internal/providers/api-sports')return apiSportsConnection(request,env);
   if(path==='/internal/providers/sportstats')return sportStatsConnection(request,env);
+  if(path==='/internal/providers/api-tennis')return apiTennisConnection(request,env);
+  if(path==='/internal/providers/sportsgameodds')return sportsGameOddsConnection(request,env);
   if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
   if(path==='/internal/providers/balldontlie')return ballDontLieConnection(request,env);
   if(path==='/api/v1/performance/summary')return performance(request,env);
@@ -57,6 +59,45 @@ async function ballDontLieConnection(request,env){
 }
 
 
+
+async function apiTennisConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ if(!env.NFL_DIAGNOSTIC_TOKEN||request.headers.get('Authorization')!=='Bearer '+env.NFL_DIAGNOSTIC_TOKEN)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.API_TENNIS_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,from=q.get('date_start'),to=q.get('date_stop'),day=86400000,a=Date.parse(from),b=Date.parse(to),now=Date.now();
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(from||'')||!/^\d{4}-\d{2}-\d{2}$/.test(to||'')||!Number.isFinite(a)||!Number.isFinite(b)||b<a||b-a>3*day||a<now-120*day||b>now)return reply({ok:false,error:'invalid-date-range'},400);
+ const target=new URL('https://api.api-tennis.com/tennis/');
+ target.search=new URLSearchParams({method:'get_fixtures',APIkey:env.API_TENNIS_KEY,date_start:from,date_stop:to,timezone:'UTC'});
+ try{
+  const r=await outboundFetch(target.toString(),{headers:{Accept:'application/json'},signal:transportSignal(18000)});
+  if(!r.ok)return reply({ok:false,provider:'api-tennis',upstreamStatus:r.status},[401,402,403,429].includes(r.status)?r.status:502);
+  const raw=await r.text();if(raw.length>16e6)return reply({ok:false,error:'oversized-payload'},502);
+  const j=JSON.parse(raw);if(Number(j?.success)!==1||!Array.isArray(j.result))return reply({ok:false,error:'invalid-schema'},502);
+  const fields=['event_key','event_date','event_time','event_first_player','first_player_key','event_second_player','second_player_key','event_final_result','event_winner','event_status','event_type_type','event_qualification','scores','statistics'];
+  const result=j.result.filter(x=>String(x?.event_status).toLowerCase()==='finished'&&String(x.event_type_type).toLowerCase().includes('singles')).map(x=>Object.fromEntries(fields.filter(k=>Object.hasOwn(x,k)).map(k=>[k,x[k]])));
+  return reply({ok:true,provider:'api-tennis',data:{success:1,result}});
+ }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}
+}
+// Read-only event catalog. Never expose odds, prices, wagers or player market data to the model.
+async function sportsGameOddsConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ if(!env.NFL_DIAGNOSTIC_TOKEN||request.headers.get('Authorization')!=='Bearer '+env.NFL_DIAGNOSTIC_TOKEN)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.SPORTSGAMEODDS_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const league=new URL(request.url).searchParams.get('league')||'NBA';
+ if(!['NBA','NFL','NHL','MLB','NCAAF','NCAAB','WNBA'].includes(league))return reply({ok:false,error:'unsupported-league'},400);
+ const target=new URL('https://api.sportsgameodds.com/v2/events');
+ target.search=new URLSearchParams({leagueID:league,type:'match',startsAfter:new Date(Date.now()-86400000).toISOString(),startsBefore:new Date(Date.now()+86400000).toISOString(),limit:'10',oddID:'points-home-game-ml-home',includeOpposingOdds:'false',includeAltLines:'false'});
+ try{
+  const r=await outboundFetch(target.toString(),{headers:{'x-api-key':env.SPORTSGAMEODDS_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
+  if(!r.ok)return reply({ok:false,provider:'sportsgameodds',upstreamStatus:r.status},502);
+  const body=await r.json();if(body?.success!==true||!Array.isArray(body.data))return reply({ok:false,error:'invalid-schema'},502);
+  const data=body.data.filter(x=>x?.leagueID===league&&x.type==='match'&&x.eventID&&x.teams?.home?.teamID&&x.teams?.away?.teamID&&x.status?.startsAt).map(x=>({id:x.eventID,league,start:x.status.startsAt,home:{id:x.teams.home.teamID,name:x.teams.home.names?.long||null},away:{id:x.teams.away.teamID,name:x.teams.away.names?.long||null},finalized:x.status.finalized===true}));
+  return reply({ok:true,provider:'sportsgameodds',data});
+ }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}
+}
+
 async function highlightlyConnection(request,env){
  const token=env.NFL_DIAGNOSTIC_TOKEN;
  const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
@@ -72,7 +113,7 @@ async function highlightlyConnection(request,env){
  const response=await outboundFetch(upstream,{headers:{'x-rapidapi-key':env.HIGHLIGHTLY_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'highlightly',sport,upstreamStatus:response.status},502);
  return reply({ok:true,provider:'highlightly',sport,data:await response.json()});
- }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+ }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}
 }
 
 
@@ -92,7 +133,7 @@ async function sportStatsConnection(request,env){
  if(!response.ok)return reply({ok:false,provider:'sportstats',upstreamStatus:response.status},502);
  const body=await response.json();
  return reply({ok:body.success!==false,provider:'sportstats',data:body.data});
- }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+ }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}
 }
 
 
@@ -203,7 +244,7 @@ async function sportScoreConnection(request,env){
  const response=await outboundFetch(upstream,{headers:{Accept:'application/json'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'sportscore',upstreamStatus:response.status},502);
  return reply({ok:true,provider:'sportscore',sport,attribution:{text:'Powered by SportScore',url:'https://sportscore.com/'},data:await response.json()});
- }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+ }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}
 }
 
 

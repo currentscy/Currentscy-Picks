@@ -46,21 +46,22 @@ function apiTennisRows(body,now){
  }
  return [...rows.values()].filter(x=>!bad.has(x.id));
 }
-async function apiTennis(key,prior,now,fetcher=fetch){
+async function apiTennis(key,prior,now,fetcher=fetch,workerToken=null){
  const old=prior?.schemaVersion===1?(prior.rows||[]).filter(x=>x.stamp>=now-120*DAY&&Date.parse(x.observedAt)<=now):[],last=Date.parse(prior?.attemptedAt);
- if(!key)return {schemaVersion:1,attemptedAt:prior?.attemptedAt||null,status:'unconfigured',rows:old,requests:0};
+ if(!key&&!workerToken)return {schemaVersion:1,attemptedAt:prior?.attemptedAt||null,status:'unconfigured',rows:old,requests:0};
  if(Number.isFinite(last)&&last<=now&&now-last<20*3600000)return {...prior,rows:old,requests:0};
- const day=t=>new Date(t).toISOString().slice(0,10),url=new URL(API_TENNIS);
- url.search=new URLSearchParams({method:'get_fixtures',APIkey:key,date_start:day(now-5*DAY),date_stop:day(now-2*DAY),timezone:'UTC'});
- let r;try{r=await fetcher(url.toString(),{redirect:'error',signal:AbortSignal.timeout(25000),headers:{Accept:'application/json'}})}catch(e){throw Error('API-Tennis request failed: '+(e?.name==='TimeoutError'?'timeout':'network error'))}
- const attemptedAt=new Date(now).toISOString();
- if([402,429].includes(r.status))return {schemaVersion:1,attemptedAt,status:'quota-or-plan-limited',rows:old,requests:1};
- if(!r.ok)throw Error('API-Tennis HTTP '+r.status);
- const payload=await r.text();if(payload.length>16e6)throw Error('API-Tennis fixture response exceeds size limit');
- let parsed;try{parsed=JSON.parse(payload)}catch{throw Error('API-Tennis returned invalid JSON')}
- const fresh=apiTennisRows(parsed,now),by=new Map(old.map(x=>[x.id,x])),bad=new Set(prior?.conflicts||[]);
+ const day=t=>new Date(t).toISOString().slice(0,10),url=new URL(key?API_TENNIS:'https://currentscy-picks-api.johnnybawmie.workers.dev/internal/providers/api-tennis');
+ const params={date_start:day(now-5*DAY),date_stop:day(now-2*DAY)};
+ url.search=new URLSearchParams(key?{...params,method:'get_fixtures',APIkey:key,timezone:'UTC'}:params);
+ const attemptedAt=new Date(now).toISOString(),source=key?'direct':'worker',failure=(status,httpStatus=null)=>({schemaVersion:1,attemptedAt,status,httpStatus,source,rows:old,requests:1,conflicts:prior?.conflicts||[]});
+ let r;try{r=await fetcher(url.toString(),{redirect:'error',signal:AbortSignal.timeout(25000),headers:{Accept:'application/json',...(key?{}:{Authorization:'Bearer '+workerToken})}})}catch(e){return failure(e?.name==='TimeoutError'?'timeout':'network-unavailable')}
+ if([401,403].includes(r.status))return failure('authorization-blocked',r.status);
+ if([402,429].includes(r.status))return failure('quota-or-plan-limited',r.status);
+ if(!r.ok)return failure('upstream-unavailable',r.status);
+ let parsed,fresh;try{const payload=await r.text();if(payload.length>16e6)return failure('oversized-payload');parsed=JSON.parse(payload);if(!key)parsed=parsed.data;fresh=apiTennisRows(parsed,now)}catch{return failure('invalid-payload',r.status)}
+ const by=new Map(old.map(x=>[x.id,x])),bad=new Set(prior?.conflicts||[]);
  for(const x of fresh){const p=by.get(x.id);if(p&&(JSON.stringify([p.ids,p.names,p.stamp,p.winner,p.sets])!==JSON.stringify([x.ids,x.names,x.stamp,x.winner,x.sets])||p.stats.some((s,i)=>Object.keys(s).some(k=>validRate(x.stats[i][k])&&Math.abs(s[k]-x.stats[i][k])>.03)))){bad.add(x.id);by.delete(x.id)}else if(!bad.has(x.id))by.set(x.id,p?{...x,stats:x.stats.map((s,i)=>({...s,...p.stats[i]}))}:x)}
- return {schemaVersion:1,attemptedAt,status:'retrieved',requests:1,retrievedFixtures:parsed.result.length,rows:[...by.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,MAX_ROWS),conflicts:[...bad].slice(-MAX_ROWS)};
+ return {schemaVersion:1,attemptedAt,status:'retrieved',source,requests:1,retrievedFixtures:parsed.result.length,rows:[...by.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,MAX_ROWS),conflicts:[...bad].slice(-MAX_ROWS)};
 }
 function applyApiTennis(rows,cache,now){
  const count={candidates:0,matched:0,filled:0,conflicts:0},proposals=new Map(),blocked=new Set(),joined=new Map(),reverse=new Map();
