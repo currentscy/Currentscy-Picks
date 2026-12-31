@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/boxingapi')return boxingApiConnection(request,env);
   if(path==='/internal/providers/fighterapi')return fighterApiConnection(request,env);
   if(path==='/internal/providers/ufcalendar')return ufcalendarConnection(request,env);
   if(path==='/internal/providers/mlb')return mlbConnection(request,env);
@@ -291,5 +292,25 @@ async function fighterApiConnection(request,env){
  const body=await upstream.json();
  if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',credits},502);
  return reply({ok:true,provider:'fighterapi',credits,data:body.data});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function boxingApiConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.BOXING_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,resource=q.get('resource')||'fights/upcoming';
+ if(!/^(?:usage|coverage|rankings|results\/(?:today|yesterday)|fights\/upcoming|fights\/fx_[a-z0-9]+|bouts(?:\/bt_[a-z0-9]+(?:\/cards)?)?|fighters(?:\/fi_[a-z0-9]+(?:\/vs\/fi_[a-z0-9]+(?:\/common)?)?)?|events(?:\/ev_[a-z0-9]+\/bouts)?|stats\/(?:favourites|methods|rounds|kinds|countries|unbeaten|streaks|finishers|busiest|rematches|careers|debuts|titles|judges\/agreement|judges\/margins|ages|heights|champions|venues|women|movers|activity|quality))$/.test(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://api.boxingapi.net/v1/'+resource);
+ for(const [k,v] of q)if(k!=='resource'&&!/key|token|authorization/i.test(k)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=1000)upstream.searchParams.append(k,v);
+ try{
+ const response=await fetch(upstream,{headers:{'X-API-Key':env.BOXING_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ if(!response.ok)return reply({ok:false,provider:'boxingapi',upstreamStatus:response.status},response.status===429?429:502);
+ const body=await response.json();
+ if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response'},502);
+ return reply({ok:true,provider:'boxingapi',data:body.data,meta:body.meta});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
