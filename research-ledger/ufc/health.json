@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2026-12-31T21:58:35.258379+00:00",
+  "collectedAt": "2026-12-31T22:54:33.971472+00:00",
   "quality": {
     "fighterCount": 165,
     "verifiedCrossProvider": 0
@@ -35,16 +35,16 @@
       "error": "<urlopen error timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=l&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
       "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
-      "error": "<urlopen error timed out>"
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2026-12-31T22:01:28.194023+00:00",
+    "observedAt": "2026-12-31T22:56:37.175170+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
@@ -53,8 +53,8 @@
       },
       "fighterapi": {
         "requests": 2,
-        "profiles": 1,
-        "state": "utilized"
+        "profiles": 0,
+        "state": "limited-or-no-matched-coverage"
       }
     },
     "attempts": {
@@ -64,7 +64,8 @@
       "5353558": "2026-12-30",
       "5122908": "2026-12-31",
       "5401598": "2026-12-31",
-      "5279283": "2026-12-31"
+      "5279283": "2026-12-31",
+      "5135132": "2026-12-31"
     }
   },
   "status": "ready"
