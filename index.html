@@ -3512,7 +3512,7 @@ async function loadMatchupParlays(sp,g,force=false){
   if(closed)b.settlement=grades.find(x=>x.id===board.id);
   Object.assign(b,{status:'ready',board,precomputed:true});
  }
- catch(e){b.status='error';b.error=String(e.message||e).slice(0,150)}finally{await research;b.at=Date.now();if(parlayIsVisible(sp,g)||(state.page==='game'&&state.sport===sp&&String(state.game)===String(g.id)&&state.tab==='Prediction'))render()}
+ catch(e){b.status='error';b.error=String(e.message||e).slice(0,150)}finally{await research;b.at=Date.now();if(parlayIsVisible(sp,g)||(typeof state!=='undefined'&&state.page==='game'&&state.sport===sp&&String(state.game)===String(g.id)&&state.tab==='Prediction'))render()}
 }
 function liveLegActual(detail,p,sp){
  if(!detail?.observation||!Array.isArray(detail.players))return null;
@@ -3638,6 +3638,14 @@ function matchupScriptPanel(sp,g,p){
  const e=typeof gameEvidenceCache!=='undefined'?gameEvidenceCache[sp.id+':'+g.id]:null,validEvidence=!closed&&e?.status==='ready'&&e.updated<kick&&e.updated<=now&&now-e.updated<=30*60000;
  const team=t=>validEvidence?e.teamData?.find(x=>x.team===t?.team?.displayName):null,at=team(a),ht=team(h);
  if(at?.season?.n>=5&&ht?.season?.n>=5)parts.push('Season schedule: '+an+' '+at.season.w+'W '+at.season.l+'L'+(at.season.d?' '+at.season.d+'D':'')+' ('+at.season.scored.toFixed(1)+' scored/'+at.season.allowed.toFixed(1)+' allowed) vs '+hn+' '+ht.season.w+'W '+ht.season.l+'L'+(ht.season.d?' '+ht.season.d+'D':'')+' ('+ht.season.scored.toFixed(1)+'/'+ht.season.allowed.toFixed(1)+').');
+ // Report the strongest contributing football matchup domain, not a second scoring forecast.
+ if(sp.id==='nfl'&&s.winnerSide!=='draw'){
+  const sign=s.winnerSide==='home'?1:-1,factors=(p.nflIntelligence?.factors||[]).filter(x=>x&&!x.provisional&&Number.isFinite(x.edge)&&x.edge*sign>.05&&typeof x.label==='string'&&/^NFL [a-z /-]+ matchup$/i.test(x.label)).sort((x,y)=>Math.abs(y.edge)-Math.abs(x.edge));
+  if(factors.length)parts.push('Strongest confirmed football model factor: '+factors[0].label+'.');
+  const saved=p.nflEvidence,stamp=Date.parse(saved?.observedAt),local=typeof nflPersonnelCache!=='undefined'?nflPersonnelCache[g.id]:null;
+  const quarterbacks=['away','home'].map(side=>{const team=side==='away'?a:h;let q=stamp<=cutoff&&Number.isFinite(stamp)?saved?.personnel?.[side]:null;if(!q&&!closed&&local?.status==='loaded'&&local.updated<=now&&local.updated<kick&&now-local.updated<30*60000){const t=local.teams?.find(x=>String(x.id)===String(team?.team?.id));if(t?.depthVerified&&t.reported){const qb=t.qbs?.find(x=>x.rank===1);if(qb)q={depthVerified:true,reported:true,qb1:{name:qb.name,flag:(t.players||[]).find(x=>x.name===qb.name)?.status||null}}}}return q?.depthVerified===true&&q.reported===true&&q.qb1?.name?q.qb1.name+' ('+name(team)+' depth-chart QB1'+(/out|doubtful|questionable|inactive|injured reserve|game.time/i.test(q.qb1.flag||'')?', availability flagged':'')+')':null}).filter(Boolean);
+  if(quarterbacks.length)parts.push('Quarterback context: '+quarterbacks.join('; ')+'. Actual starters require confirmation.');
+ }
  const S=window.CurrentscySharpMoneyV2,b=typeof matchupParlayBoards!=='undefined'&&['nfl','nba'].includes(sp.id)?matchupParlayBoards.get(parlayKey(sp.id,g)):null;
  if(['nfl','nba'].includes(sp.id)&&!b&&typeof loadMatchupParlays==='function')queueMicrotask(()=>loadMatchupParlays(sp.id,g));
  const boards=[b?.board,...(b?.research||[])].filter(x=>x&&P.scriptMatches(x.scriptContext,s)&&S?.validScriptTiers(x.scriptTiers,x.scriptContext,now)).sort((x,y)=>Date.parse(y.capturedAt)-Date.parse(x.capturedAt)),board=boards[0];
