@@ -213,3 +213,12 @@ test('historical diagnostic reuse retains exact immutable identity and original 
  assert.equal(M.reusableHistorical(p,'nba',old,now+86400000),null);
  assert.equal(M.reusableHistoricalDetail({...p,scopes:{nba:{history,detail:{...detail,historical:false}}}},'nba',old,now),null);
 });
+
+test('non-production candidate checks reuse only verified identical sources, not fresh data or forecast evidence',()=>{
+ const spec={id:'catalog',url:'https://data.example/catalog'},row={state:'catalog-verified-key-required',observedAt:new Date(now-60000).toISOString(),source:spec.url,productionEligible:false};
+ const p={version:M.VERSION,freeAlternatives:{catalog:row}};
+ assert.deepEqual(M.reusableCandidate(p,spec,now),{...row,reusedFromPriorReport:true});
+ assert.equal(M.reusableCandidate(p,{...spec,url:'https://data.example/new'},now),null);
+ assert.equal(M.reusableCandidate(p,spec,now+86400000),null);
+ assert.equal(M.reusableCandidate({...p,freeAlternatives:{catalog:{...row,state:'authorization-blocked'}}},spec,now),null);
+});
