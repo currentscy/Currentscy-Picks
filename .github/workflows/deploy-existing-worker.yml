@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/deploy-existing-worker.yml'
+      - 'worker/index.js'
 permissions:
   contents: read
 concurrency:
@@ -38,7 +39,7 @@ jobs:
         run: |
           test -n "$BASE_URL"
           test -n "$TOKEN"
-          curl --fail --silent --show-error --max-time 60 -H "Authorization: Bearer $TOKEN" -D "$RUNNER_TEMP/ufc-headers" "${BASE_URL%/}/internal/providers/ufc-history?resource=fights" -o "$RUNNER_TEMP/ufc.csv"
+          curl --fail-with-body --silent --show-error --max-time 60 -H "Authorization: Bearer $TOKEN" -D "$RUNNER_TEMP/ufc-headers" "${BASE_URL%/}/internal/providers/ufc-history?resource=fights" -o "$RUNNER_TEMP/ufc.csv" || { head -c 500 "$RUNNER_TEMP/ufc.csv"; exit 1; }
           grep -qi '^content-type: text/csv' "$RUNNER_TEMP/ufc-headers"
           test "$(wc -l < "$RUNNER_TEMP/ufc.csv")" -gt 1
           rm -f "$RUNNER_TEMP/ufc.csv" "$RUNNER_TEMP/ufc-headers"
