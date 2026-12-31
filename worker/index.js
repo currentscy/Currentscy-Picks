@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/cito')return citoConnection(request,env);
   if(path==='/internal/providers/statyx')return statyxConnection(request,env);
   if(path==='/internal/providers/api-sports')return apiSportsConnection(request,env);
   if(path==='/internal/providers/sportstats')return sportStatsConnection(request,env);
@@ -126,5 +127,27 @@ async function statyxConnection(request,env){
  const body=await response.json();
  if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',quota},502);
  return reply({ok:true,provider:'statyx',sport,quota,data:body.data,meta:body.meta});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function citoConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.CITO_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,resource=q.get('resource')||'health';
+ const groups=['cs2','valorant','lol','dota2','cod','tennis','golf','ufc','mma','raf','bkfc','bellator','pfl','oktagon','fnc','brave-cf','one','cage-warriors','lfa','ksw','rizin'];
+ if(resource!=='health'&&(!groups.includes(resource.split('/')[0])||! /^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+){1,5}$/.test(resource)||resource.length>200))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://api.citoapi.com/api/v1/'+resource);
+ for(const [k,v] of q)if(k!=='resource'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
+ try{
+ const response=await fetch(upstream,{headers:{'x-api-key':env.CITO_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const quota={remaining:response.headers.get('x-ratelimit-remaining'),limit:response.headers.get('x-ratelimit-limit'),reset:response.headers.get('x-ratelimit-reset')};
+ if(!response.ok)return reply({ok:false,provider:'cito',upstreamStatus:response.status,quota},502);
+ const body=await response.json();
+ if(body.success!==true||!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',quota},502);
+ return reply({ok:true,provider:'cito',quota,data:body.data,meta:body.meta});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
