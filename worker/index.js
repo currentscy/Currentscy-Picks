@@ -348,7 +348,7 @@ async function ufcHistoryConnection(request,env){
  const resource=new URL(request.url).searchParams.get('resource')||'fights';
  if(!Object.hasOwn(files,resource))return reply({ok:false,error:'unsupported-resource'},400);
  try{
- const upstream=await fetch('https://raw.githubusercontent.com/nlbair/ufc-data/main/data/'+files[resource],{signal:AbortSignal.timeout(20000),redirect:'error'});
+ const upstream=await fetch('https://media.githubusercontent.com/media/nlbair/ufc-data/main/data/'+files[resource],{signal:AbortSignal.timeout(20000),redirect:'error'});
  if(!upstream.ok||!upstream.body)return reply({ok:false,error:'dataset-unavailable',upstreamStatus:upstream.status},502);
  return new Response(upstream.body,{headers:{'Content-Type':'text/csv; charset=utf-8','Cache-Control':'no-store','X-Data-License':'CC-BY-4.0','X-Data-Attribution':'Noah Bair, UFC Data v0.1.1; UFCStats, MMA Decisions, BestFightOdds, UFC rankings archive, UFCalendar','Link':'<https://doi.org/10.5281/zenodo.23458636>; rel="cite-as", <https://creativecommons.org/licenses/by/4.0/>; rel="license"'}});
  }catch{return reply({ok:false,error:'dataset-unavailable'},502);}
