@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-31T23:36:02.541Z",
+  "generatedAt": "2026-12-31T23:47:52.661Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -21,361 +21,6 @@
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nba:401910233",
-      "gameId": "401910233",
-      "kickoff": "2027-01-01T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "87d617e9beaa0a3728ac",
-      "reviewedAt": "2026-12-31T23:27:51.874Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Oklahoma City Thunder",
-        "what": "The numerical baseline projects Oklahoma City Thunder at 118 points and Miami Heat at 110 points, backed by home scoring averages of 114.5 and allowed averages of 108.875, while the defensive projection estimates 118 for the home side and 109 for the away side",
-        "where": "Oklahoma City registers a superior home effective field goal percentage of 0.582 against Miami's away allowed rate of 0.572, alongside an offensive rating of 121.183 compared to Miami's away allowed rating of 121.751 over 4 historical scorecard samples. From b",
-        "when": "Quarter and half possession timing are unavailable from the scoreboard source data.",
-        "why": "Oklahoma City exhibits stronger efficiency profiles across multiple tactical metrics, including an eFG home matchup of 0.577 and higher three-point conversion volume, whereas Miami allows higher opponent scoring averages (120.75) and lower offensive output rel",
-        "risks": "Miami's free throw generation sits at 30.25 attempts on 4 samples which could test Oklahoma City's defensive foul discipline (allowing 16.5), and turnover rates remain elevated for both squads.",
-        "missing": "Unverified injuries, confirmed starting lineups, individual defensive player matchups, and independent source verification.",
-        "contextualChecks": [
-          {
-            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-            "status": "insufficient_current_evidence"
-          }
-        ]
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910233",
-        "gameKey": "nba:401910233",
-        "kickoff": "2027-01-01T01:00:00.000Z",
-        "away": {
-          "id": "14",
-          "name": "Miami Heat"
-        },
-        "home": {
-          "id": "25",
-          "name": "Oklahoma City Thunder"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T01:00Z",
-          "homeLatest": "2026-12-30T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 110.875,
-          "homeScored": 114.5,
-          "awayAllowed": 120.75,
-          "homeAllowed": 108.875
-        },
-        "projection": {
-          "awayScore": 110,
-          "homeScore": 118,
-          "defensive": {
-            "away": 109,
-            "home": 118
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "contextualLessons": {
-          "version": "stage2-phase5-v1",
-          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
-          "sourceModelVersion": "website-v4.2.9",
-          "questions": [
-            {
-              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-              "signalLabel": "Three-point percentage",
-              "signalOrigin": "advisory_snapshot",
-              "observedMetric": "three-point %",
-              "independentFixtures": 2,
-              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
-              "requiresFeatureMapping": true,
-              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
-            }
-          ],
-          "shadow": null,
-          "productionChanged": false
-        },
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
-          "metrics": [
-            {
-              "metric": "efg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 0.515,
-              "awayAllowed": 0.572,
-              "homeAttack": 0.582,
-              "homeAllowed": 0.549,
-              "awayMatchup": 0.532,
-              "homeMatchup": 0.577
-            },
-            {
-              "metric": "ortg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 105.978,
-              "awayAllowed": 121.751,
-              "homeAttack": 121.183,
-              "homeAllowed": 114.809,
-              "awayMatchup": 110.393,
-              "homeMatchup": 121.467
-            },
-            {
-              "metric": "pace",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 104.06,
-              "awayAllowed": 103.38,
-              "homeAttack": 94.77,
-              "homeAllowed": 96.51,
-              "awayMatchup": 100.285,
-              "homeMatchup": 99.075
-            },
-            {
-              "metric": "three",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 34.8,
-              "awayAllowed": 44,
-              "homeAttack": 44.4,
-              "homeAllowed": 34.4,
-              "awayMatchup": 34.6,
-              "homeMatchup": 44.2
-            },
-            {
-              "metric": "orb",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 10,
-              "awayAllowed": 11.8,
-              "homeAttack": 11.6,
-              "homeAllowed": 13.4,
-              "awayMatchup": 11.7,
-              "homeMatchup": 11.7
-            },
-            {
-              "metric": "to",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                5
-              ],
-              "awayAttack": 14.75,
-              "awayAllowed": 11.75,
-              "homeAttack": 14,
-              "homeAllowed": 13.4,
-              "awayMatchup": 14.075,
-              "homeMatchup": 12.875
-            },
-            {
-              "metric": "ft",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 30.25,
-              "awayAllowed": 20.75,
-              "homeAttack": 20.5,
-              "homeAllowed": 16.5,
-              "awayMatchup": 23.375,
-              "homeMatchup": 20.625
-            }
-          ],
-          "scoreResponse": {
-            "away": {
-              "sample": 10,
-              "averageLateSwing": -7.3,
-              "leadProtection": {
-                "games": 7,
-                "wins": 5
-              },
-              "deficitRecovery": {
-                "games": 3,
-                "wins": 0
-              }
-            },
-            "home": {
-              "sample": 10,
-              "averageLateSwing": 4.8,
-              "leadProtection": {
-                "games": 6,
-                "wins": 6
-              },
-              "deficitRecovery": {
-                "games": 4,
-                "wins": 2
-              }
-            }
-          },
-          "scheme": {},
-          "matchupZones": {
-            "away": [
-              {
-                "zone": "rim",
-                "ownFg": 0.664,
-                "opponentAllowedFg": 0.624,
-                "ownShare": 0.278,
-                "opponentAllowedShare": 0.323,
-                "attempts": [
-                  119,
-                  141
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.462,
-                "opponentAllowedFg": 0.559,
-                "ownShare": 0.061,
-                "opponentAllowedShare": 0.078,
-                "attempts": [
-                  26,
-                  34
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.491,
-                "opponentAllowedFg": 0.417,
-                "ownShare": 0.124,
-                "opponentAllowedShare": 0.138,
-                "attempts": [
-                  53,
-                  60
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.353,
-                "opponentAllowedFg": 0.356,
-                "ownShare": 0.484,
-                "opponentAllowedShare": 0.413,
-                "attempts": [
-                  207,
-                  180
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ],
-            "home": [
-              {
-                "zone": "rim",
-                "ownFg": 0.585,
-                "opponentAllowedFg": 0.68,
-                "ownShare": 0.319,
-                "opponentAllowedShare": 0.281,
-                "attempts": [
-                  135,
-                  128
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.579,
-                "opponentAllowedFg": 0.324,
-                "ownShare": 0.09,
-                "opponentAllowedShare": 0.081,
-                "attempts": [
-                  38,
-                  37
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.56,
-                "opponentAllowedFg": 0.516,
-                "ownShare": 0.199,
-                "opponentAllowedShare": 0.14,
-                "attempts": [
-                  84,
-                  64
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.434,
-                "opponentAllowedFg": 0.441,
-                "ownShare": 0.343,
-                "opponentAllowedShare": 0.443,
-                "attempts": [
-                  145,
-                  202
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ]
-          },
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
-      }
-    },
     {
       "gameKey": "nhl:401893040",
       "gameId": "401893040",
@@ -3168,6 +2813,361 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
+      }
+    },
+    {
+      "gameKey": "nba:401910233",
+      "gameId": "401910233",
+      "kickoff": "2027-01-01T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "87d617e9beaa0a3728ac",
+      "reviewedAt": "2026-12-31T23:27:51.874Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Oklahoma City Thunder",
+        "what": "The numerical baseline projects Oklahoma City Thunder at 118 points and Miami Heat at 110 points, backed by home scoring averages of 114.5 and allowed averages of 108.875, while the defensive projection estimates 118 for the home side and 109 for the away side",
+        "where": "Oklahoma City registers a superior home effective field goal percentage of 0.582 against Miami's away allowed rate of 0.572, alongside an offensive rating of 121.183 compared to Miami's away allowed rating of 121.751 over 4 historical scorecard samples. From b",
+        "when": "Quarter and half possession timing are unavailable from the scoreboard source data.",
+        "why": "Oklahoma City exhibits stronger efficiency profiles across multiple tactical metrics, including an eFG home matchup of 0.577 and higher three-point conversion volume, whereas Miami allows higher opponent scoring averages (120.75) and lower offensive output rel",
+        "risks": "Miami's free throw generation sits at 30.25 attempts on 4 samples which could test Oklahoma City's defensive foul discipline (allowing 16.5), and turnover rates remain elevated for both squads.",
+        "missing": "Unverified injuries, confirmed starting lineups, individual defensive player matchups, and independent source verification.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+            "status": "insufficient_current_evidence"
+          }
+        ]
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910233",
+        "gameKey": "nba:401910233",
+        "kickoff": "2027-01-01T01:00:00.000Z",
+        "away": {
+          "id": "14",
+          "name": "Miami Heat"
+        },
+        "home": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T01:00Z",
+          "homeLatest": "2026-12-30T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 110.875,
+          "homeScored": 114.5,
+          "awayAllowed": 120.75,
+          "homeAllowed": 108.875
+        },
+        "projection": {
+          "awayScore": 110,
+          "homeScore": 118,
+          "defensive": {
+            "away": 109,
+            "home": 118
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+              "signalLabel": "Three-point percentage",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "three-point %",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
+          "metrics": [
+            {
+              "metric": "efg",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 0.515,
+              "awayAllowed": 0.572,
+              "homeAttack": 0.582,
+              "homeAllowed": 0.549,
+              "awayMatchup": 0.532,
+              "homeMatchup": 0.577
+            },
+            {
+              "metric": "ortg",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 105.978,
+              "awayAllowed": 121.751,
+              "homeAttack": 121.183,
+              "homeAllowed": 114.809,
+              "awayMatchup": 110.393,
+              "homeMatchup": 121.467
+            },
+            {
+              "metric": "pace",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 104.06,
+              "awayAllowed": 103.38,
+              "homeAttack": 94.77,
+              "homeAllowed": 96.51,
+              "awayMatchup": 100.285,
+              "homeMatchup": 99.075
+            },
+            {
+              "metric": "three",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 34.8,
+              "awayAllowed": 44,
+              "homeAttack": 44.4,
+              "homeAllowed": 34.4,
+              "awayMatchup": 34.6,
+              "homeMatchup": 44.2
+            },
+            {
+              "metric": "orb",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 10,
+              "awayAllowed": 11.8,
+              "homeAttack": 11.6,
+              "homeAllowed": 13.4,
+              "awayMatchup": 11.7,
+              "homeMatchup": 11.7
+            },
+            {
+              "metric": "to",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                5
+              ],
+              "awayAttack": 14.75,
+              "awayAllowed": 11.75,
+              "homeAttack": 14,
+              "homeAllowed": 13.4,
+              "awayMatchup": 14.075,
+              "homeMatchup": 12.875
+            },
+            {
+              "metric": "ft",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 30.25,
+              "awayAllowed": 20.75,
+              "homeAttack": 20.5,
+              "homeAllowed": 16.5,
+              "awayMatchup": 23.375,
+              "homeMatchup": 20.625
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": -7.3,
+              "leadProtection": {
+                "games": 7,
+                "wins": 5
+              },
+              "deficitRecovery": {
+                "games": 3,
+                "wins": 0
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": 4.8,
+              "leadProtection": {
+                "games": 6,
+                "wins": 6
+              },
+              "deficitRecovery": {
+                "games": 4,
+                "wins": 2
+              }
+            }
+          },
+          "scheme": {},
+          "matchupZones": {
+            "away": [
+              {
+                "zone": "rim",
+                "ownFg": 0.664,
+                "opponentAllowedFg": 0.624,
+                "ownShare": 0.278,
+                "opponentAllowedShare": 0.323,
+                "attempts": [
+                  119,
+                  141
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.462,
+                "opponentAllowedFg": 0.559,
+                "ownShare": 0.061,
+                "opponentAllowedShare": 0.078,
+                "attempts": [
+                  26,
+                  34
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.491,
+                "opponentAllowedFg": 0.417,
+                "ownShare": 0.124,
+                "opponentAllowedShare": 0.138,
+                "attempts": [
+                  53,
+                  60
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.353,
+                "opponentAllowedFg": 0.356,
+                "ownShare": 0.484,
+                "opponentAllowedShare": 0.413,
+                "attempts": [
+                  207,
+                  180
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ],
+            "home": [
+              {
+                "zone": "rim",
+                "ownFg": 0.585,
+                "opponentAllowedFg": 0.68,
+                "ownShare": 0.319,
+                "opponentAllowedShare": 0.281,
+                "attempts": [
+                  135,
+                  128
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.579,
+                "opponentAllowedFg": 0.324,
+                "ownShare": 0.09,
+                "opponentAllowedShare": 0.081,
+                "attempts": [
+                  38,
+                  37
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.56,
+                "opponentAllowedFg": 0.516,
+                "ownShare": 0.199,
+                "opponentAllowedShare": 0.14,
+                "attempts": [
+                  84,
+                  64
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.434,
+                "opponentAllowedFg": 0.441,
+                "ownShare": 0.343,
+                "opponentAllowedShare": 0.443,
+                "attempts": [
+                  145,
+                  202
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ]
+          },
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
       }
     },
     {
