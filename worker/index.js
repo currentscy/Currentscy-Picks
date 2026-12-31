@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/api-sports')return apiSportsConnection(request,env);
   if(path==='/internal/providers/sportstats')return sportStatsConnection(request,env);
   if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
   if(path==='/internal/providers/balldontlie')return ballDontLieConnection(request,env);
@@ -76,5 +77,32 @@ async function sportStatsConnection(request,env){
  if(!response.ok)return reply({ok:false,provider:'sportstats',upstreamStatus:response.status},502);
  const body=await response.json();
  return reply({ok:body.success!==false,provider:'sportstats',data:body.data});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function apiSportsConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.API_FOOTBALL_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams;
+ const sport=q.get('sport')||'football',resource=q.get('resource')||'status';
+ const hosts={football:'v3.football',afl:'v1.afl',baseball:'v1.baseball',basketball:'v1.basketball',f1:'v1.formula-1',handball:'v1.handball',hockey:'v1.hockey',mma:'v1.mma',nba:'v2.nba',nfl:'v1.american-football',rugby:'v1.rugby',volleyball:'v1.volleyball'};
+ const common=['status','leagues','teams','games','standings','players','seasons','countries','injuries','games/statistics','games/statistics/teams','games/statistics/players','games/events','games/h2h','teams/statistics','players/statistics'];
+ const allowed=sport==='football'?['status','fixtures','fixtures/statistics','fixtures/events','fixtures/lineups','fixtures/players','fixtures/headtohead','leagues','teams','teams/statistics','players','players/squads','standings','injuries','countries']:sport==='f1'?['status','races','drivers','teams','competitions','circuits','rankings/drivers','rankings/teams','rankings/races']:sport==='mma'?['status','fights','fighters','categories']:common;
+ if(!Object.hasOwn(hosts,sport)||!allowed.includes(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://'+hosts[sport]+'.api-sports.io/'+resource);
+ for(const [k,v] of q)if(!['sport','resource'].includes(k)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
+ try{
+ const response=await fetch(upstream,{headers:{'x-apisports-key':env.API_FOOTBALL_KEY},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const quota={dailyRemaining:response.headers.get('x-ratelimit-requests-remaining'),minuteRemaining:response.headers.get('x-ratelimit-remaining')};
+ if(!response.ok)return reply({ok:false,provider:'api-sports',sport,upstreamStatus:response.status,quota},502);
+ const body=await response.json();
+ if(body.errors&&Object.keys(body.errors).length)return reply({ok:false,provider:'api-sports',sport,error:'provider-rejected-request',quota},502);
+ if(!Object.hasOwn(body,'response'))return reply({ok:false,error:'invalid-provider-response'},502);
+ const data=resource==='status'?{subscription:body.response?.subscription,requests:body.response?.requests}:body.response;
+ return reply({ok:true,provider:'api-sports',sport,quota,data});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
