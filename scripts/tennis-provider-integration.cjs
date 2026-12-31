@@ -58,7 +58,15 @@ async function apiTennis(key,prior,now,fetcher=fetch,workerToken=null){
  if([401,403].includes(r.status))return failure('authorization-blocked',r.status);
  if([402,429].includes(r.status))return failure('quota-or-plan-limited',r.status);
  if(!r.ok)return failure('upstream-unavailable',r.status);
- let parsed,fresh;try{const payload=await r.text();if(payload.length>16e6)return failure('oversized-payload');parsed=JSON.parse(payload);if(!key)parsed=parsed.data;fresh=apiTennisRows(parsed,now)}catch{return failure('invalid-payload',r.status)}
+ let parsed,fresh;try{const payload=await r.text();if(payload.length>16e6)return failure('oversized-payload');parsed=JSON.parse(payload);if(!key)parsed=parsed.data;
+ if(Number(parsed?.success)!==1){
+  // Classify explicit vendor failures without persisting error bodies or credentials.
+  const msg=[parsed?.error,parsed?.message,parsed?.result?.error,parsed?.result?.message].filter(x=>typeof x==='string').join(' ').slice(0,1000);
+  if(/quota|rate.limit|request.limit|too many requests|subscription|plan|credit|payment/i.test(msg))return failure('quota-or-plan-limited',r.status);
+  if(/invalid.*(key|token)|expired.*(key|token)|unauthori[sz]ed|access denied|authentication/i.test(msg))return failure('authorization-blocked',r.status);
+  return failure('provider-rejected-payload',r.status);
+ }
+ fresh=apiTennisRows(parsed,now)}catch{return failure('invalid-payload',r.status)}
  const by=new Map(old.map(x=>[x.id,x])),bad=new Set(prior?.conflicts||[]);
  for(const x of fresh){const p=by.get(x.id);if(p&&(JSON.stringify([p.ids,p.names,p.stamp,p.winner,p.sets])!==JSON.stringify([x.ids,x.names,x.stamp,x.winner,x.sets])||p.stats.some((s,i)=>Object.keys(s).some(k=>validRate(x.stats[i][k])&&Math.abs(s[k]-x.stats[i][k])>.03)))){bad.add(x.id);by.delete(x.id)}else if(!bad.has(x.id))by.set(x.id,p?{...x,stats:x.stats.map((s,i)=>({...s,...p.stats[i]}))}:x)}
  return {schemaVersion:1,attemptedAt,status:'retrieved',source,requests:1,retrievedFixtures:parsed.result.length,rows:[...by.values()].filter(x=>!bad.has(x.id)).sort((a,b)=>b.stamp-a.stamp).slice(0,MAX_ROWS),conflicts:[...bad].slice(-MAX_ROWS)};

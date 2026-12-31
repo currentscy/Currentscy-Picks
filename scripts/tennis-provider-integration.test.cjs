@@ -33,3 +33,10 @@ test('optional API-Tennis failure does not abort tennis coverage, and Worker use
  const proxy=await P.apiTennis(null,null,now,async(url,opts)=>{called++;assert.match(url,/\/internal\/providers\/api-tennis\?/);assert.equal(opts.headers.Authorization,'Bearer test-token');assert.doesNotMatch(url,/APIkey/);return Response.json({ok:true,data:{success:1,result:[]}})},'test-token');
  assert.equal(proxy.status,'retrieved');assert.equal(proxy.source,'worker');assert.equal(called,1);
 });
+
+test('HTTP 200 API-Tennis application error is categorized without retaining vendor text',async()=>{
+ const now=Date.parse('2026-12-31T12:00:00Z');
+ const r=await P.apiTennis('test-only',null,now,async()=>Response.json({success:0,error:'Subscription plan limited; secret-test-text'}));
+ assert.equal(r.status,'quota-or-plan-limited');
+ assert.doesNotMatch(JSON.stringify(r),/secret-test-text/);
+});

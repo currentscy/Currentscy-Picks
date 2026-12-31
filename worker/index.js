@@ -88,7 +88,7 @@ async function sportsGameOddsConnection(request,env){
  const league=new URL(request.url).searchParams.get('league')||'NBA';
  if(!['NBA','NFL','NHL','MLB','NCAAF','NCAAB','WNBA'].includes(league))return reply({ok:false,error:'unsupported-league'},400);
  const target=new URL('https://api.sportsgameodds.com/v2/events');
- target.search=new URLSearchParams({leagueID:league,type:'match',startsAfter:new Date(Date.now()-86400000).toISOString(),startsBefore:new Date(Date.now()+86400000).toISOString(),limit:'10',oddID:'points-home-game-ml-home',includeOpposingOdds:'false',includeAltLines:'false'});
+ target.search=new URLSearchParams({leagueID:league,type:'match',finalized:'true',startsAfter:new Date(Date.now()-86400000).toISOString(),startsBefore:new Date().toISOString(),limit:'15',oddID:'points-home-game-ml-home',includeOpposingOdds:'false',includeAltLines:'false'});
  try{
   const r=await outboundFetch(target.toString(),{headers:{'x-api-key':env.SPORTSGAMEODDS_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
   if(!r.ok)return reply({ok:false,provider:'sportsgameodds',upstreamStatus:r.status},502);
@@ -108,7 +108,7 @@ async function highlightlyConnection(request,env){
  const sports=['football','american-football','nba','baseball','nhl','cricket','basketball','hockey','rugby','volleyball','handball'];
  if(!sports.includes(sport)||!['teams','matches','standings'].includes(resource))return reply({ok:false,error:'unsupported-request'},400);
  const upstream=new URL('https://sports.highlightly.net/'+sport+'/'+resource);
- for(const [k,v] of q)if(['date','season','league','leagueId','leagueType','name','displayName','offset','limit'].includes(k))upstream.searchParams.set(k,v);
+ for(const [k,v] of q)if(['date','season','league','leagueId','leagueType','name','displayName','offset','limit','countryName','leagueName'].includes(k))upstream.searchParams.set(k,v);
  try{
  const response=await outboundFetch(upstream,{headers:{'x-rapidapi-key':env.HIGHLIGHTLY_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'highlightly',sport,upstreamStatus:response.status},502);
@@ -156,7 +156,7 @@ async function apiSportsConnection(request,env){
  const quota={dailyRemaining:response.headers.get('x-ratelimit-requests-remaining'),minuteRemaining:response.headers.get('x-ratelimit-remaining')};
  if(!response.ok)return reply({ok:false,provider:'api-sports',sport,upstreamStatus:response.status,quota},502);
  const body=await response.json();
- if(body.errors&&Object.keys(body.errors).length)return reply({ok:false,provider:'api-sports',sport,error:'provider-rejected-request',quota},502);
+ if(body.errors&&Object.keys(body.errors).length){const names=Object.keys(body.errors).join(' ').toLowerCase();const category=/plan|subscription|season_access/.test(names)?'plan':/request|limit|quota/.test(names)?'quota':/key|token|auth|access/.test(names)?'authentication':/league|season|date|timezone|parameter/.test(names)?'invalid-parameters':'other';return reply({ok:false,provider:'api-sports',sport,error:'provider-rejected-request',category,quota},502);}
  if(!Object.hasOwn(body,'response'))return reply({ok:false,error:'invalid-provider-response'},502);
  const data=resource==='status'?{subscription:body.response?.subscription,requests:body.response?.requests}:body.response;
  return reply({ok:true,provider:'api-sports',sport,quota,data});

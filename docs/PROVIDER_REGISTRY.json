@@ -85,7 +85,7 @@
       ],
       "last_verified_at": "2026-12-31T20:27:54.599Z",
       "evidence": "Team lookup verified; initial fixture history test returned upstream-unavailable. Existing Worker transport corrected, retest pending. research-ledger/provider-verification/report.json",
-      "blocker": "Initial fixture route upstream-unavailable; testing shared Worker transport correction."
+      "blocker": "The teams endpoint returned data; actual fixtures endpoint returned provider-rejected-request. Categorical diagnostic now distinguishes entitlement, quota, authentication and invalid parameter errors."
     },
     {
       "id": 3,
@@ -95,8 +95,10 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "HIGHLIGHTLY_API_KEY",
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
-      "connection_status": "credential_confirmed",
-      "verified_capabilities": [],
+      "connection_status": "production_integrated",
+      "verified_capabilities": [
+        "Worker returned authenticated football team payload, 1 team on 2026-12-31T20:39:28Z"
+      ],
       "endpoint": null,
       "authentication_scheme": null,
       "entitlements": null,
@@ -105,10 +107,13 @@
         "window": null,
         "usage": null
       },
-      "production_consumers": [],
-      "last_verified_at": null,
-      "evidence": null,
-      "blocker": "Existing credentials confirmed; live request returned upstream unavailable. Safely scoped transport diagnostics are deployed for the next verification."
+      "production_consumers": [
+        "scripts/provider-verification.cjs highlightlyHistory / highlightlyFinalEvidence",
+        "ai-core/production-forecast.js independentHistoryCheck (exact soccer regulation final outcomes)"
+      ],
+      "last_verified_at": "2026-12-31T20:39:28.404Z",
+      "evidence": "research-ledger/provider-verification/report.json",
+      "blocker": "Verify actual matched regulation final rows; no estimated or market data used."
     },
     {
       "id": 4,
@@ -173,8 +178,10 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "SPORTSTATS_API_KEY",
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
-      "connection_status": "credential_confirmed",
-      "verified_capabilities": [],
+      "connection_status": "capability_verified",
+      "verified_capabilities": [
+        "Worker returned authenticated 26-sport catalog at 2026-12-31T20:39:28Z"
+      ],
       "endpoint": null,
       "authentication_scheme": null,
       "entitlements": null,
@@ -184,9 +191,9 @@
         "usage": null
       },
       "production_consumers": [],
-      "last_verified_at": null,
-      "evidence": null,
-      "blocker": "Existing credentials confirmed; live request returned upstream unavailable. Safely scoped transport diagnostics are deployed for the next verification."
+      "last_verified_at": "2026-12-31T20:39:28.404Z",
+      "evidence": "research-ledger/provider-verification/report.json",
+      "blocker": "Fixture-specific schema, plan rights and attributed production consumer still pending."
     },
     {
       "id": 7,
@@ -332,8 +339,10 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": null,
       "credential_location": null,
-      "connection_status": "unverified",
-      "verified_capabilities": [],
+      "connection_status": "capability_verified",
+      "verified_capabilities": [
+        "Public SportScore widget returned a reachable authenticated internal route payload"
+      ],
       "endpoint": null,
       "authentication_scheme": null,
       "entitlements": null,
@@ -343,9 +352,9 @@
         "usage": null
       },
       "production_consumers": [],
-      "last_verified_at": null,
-      "evidence": null,
-      "blocker": null
+      "last_verified_at": "2026-12-31T20:39:28.404Z",
+      "evidence": "research-ledger/provider-verification/report.json",
+      "blocker": "Validate exact competition and fixture identity; show required Powered by SportScore attribution before using results."
     },
     {
       "id": 13,
@@ -821,9 +830,9 @@
         "scripts/tennis-provider-integration.cjs applyApiTennis",
         "scripts/tennis-research.cjs workingHistory and lower-tour evidence"
       ],
-      "last_verified_at": null,
-      "evidence": null,
-      "blocker": "Tennis regression passed; fresh retrieval and matched statistical contributions not yet verified."
+      "last_verified_at": "2026-12-31T20:37:24.573Z",
+      "evidence": "research-ledger/tennis/provider-integration.json",
+      "blocker": "Tennis collection and regression passed. API-Tennis direct HTTP 200 invalid application payload; no qualifying records or model contribution yet."
     },
     {
       "id": 32,
@@ -904,9 +913,9 @@
         "scripts/provider-verification.cjs matchFinalRows",
         "ai-core/production-forecast.js independentHistoryCheck (NBA final results only)"
       ],
-      "last_verified_at": null,
-      "evidence": null,
-      "blocker": "Live subscription entitlement and actual matched final results pending; no market price or odds input."
+      "last_verified_at": "2026-12-31T20:39:28.404Z",
+      "evidence": "research-ledger/provider-verification/report.json",
+      "blocker": "Live existing credential returned 10 NBA event records; none passed finalized exact fixture identity checks. Next bounded finalized-only batch."
     },
     {
       "id": 35,

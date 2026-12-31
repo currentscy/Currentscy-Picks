@@ -40,7 +40,7 @@ async function request(url,fetcher=fetch,options={},clock=Date.now){
  try{
   const res=await fetcher(url,{...init,redirect:'error',cache:'no-store',signal:AbortSignal.timeout(timeoutMs),headers:{Accept:'application/json',Origin:ORIGIN,...init.headers}});
   const observedAt=new Date(clock()).toISOString(),meta={httpStatus:res.status,observedAt,latencyMs:Math.max(0,clock()-start),responseAgeSeconds:quotaNumber(res.headers,['age']),cors:res.headers?.get?.('access-control-allow-origin')||null,quota:quotaInfo(res.headers,clock())};
-  if(!res.ok){let diagnostic=null;if(safeProviderError)try{const j=await res.json();diagnostic={upstreamStatus:Number.isInteger(j.upstreamStatus)?j.upstreamStatus:null,error:['unauthorized','missing-secret','provider-unavailable','provider-rejected-request','invalid-provider-response','unsupported-request'].includes(j.error)?j.error:null,transport:typeof j.transport==='string'&&/^[a-z-]{1,60}$/.test(j.transport)?j.transport:null};}catch{}return {meta:{...meta,state:classifyHttp(res.status),...(diagnostic?{diagnostic}:{})},data:null};}
+  if(!res.ok){let diagnostic=null;if(safeProviderError)try{const j=await res.json();diagnostic={upstreamStatus:Number.isInteger(j.upstreamStatus)?j.upstreamStatus:null,error:['unauthorized','missing-secret','provider-unavailable','provider-rejected-request','invalid-provider-response','unsupported-request'].includes(j.error)?j.error:null,category:['plan','quota','authentication','invalid-parameters','other'].includes(j.category)?j.category:null,transport:typeof j.transport==='string'&&/^[a-z-]{1,60}$/.test(j.transport)?j.transport:null};}catch{}return {meta:{...meta,state:classifyHttp(res.status),...(diagnostic?{diagnostic}:{})},data:null};}
   let data;try{data=await res.json()}catch{return {meta:{...meta,state:'invalid-json'},data:null}}
   return {meta:{...meta,state:'reachable'},data}
  }catch(e){return {meta:{httpStatus:null,observedAt:new Date(clock()).toISOString(),latencyMs:Math.max(0,clock()-start),state:e.name==='TimeoutError'||e.name==='AbortError'?'timeout':'network-error'},data:null}}
@@ -233,7 +233,7 @@ function matchFinalRows(rows,fixtures,sport,observedAt){
  for(const f of fixtures||[]){
   const a=f.participants?.find(x=>x.side==='away'),h=f.participants?.find(x=>x.side==='home');
   if(!f.completed||!validId(f.eventId)||!a||!h||!validId(a.id)||!validId(h.id)||a.id===h.id||!norm(a.name)||!norm(h.name)||norm(a.name)===norm(h.name)||!finite(f.start)||f.start>=ts(observedAt))continue;
-  const m=rows.filter(r=>validId(r.id)&&validId(r.away.id)&&validId(r.home.id)&&r.away.id!==r.home.id&&norm(r.away.name)===norm(a.name)&&norm(r.home.name)===norm(h.name)&&finite(ts(r.start))&&Math.abs(ts(r.start)-f.start)<=15*60000&&[r.away.score,r.home.score].every(x=>Number.isSafeInteger(x)&&x>=0)&&r.away.score!==r.home.score);
+  const m=rows.filter(r=>validId(r.id)&&validId(r.away.id)&&validId(r.home.id)&&r.away.id!==r.home.id&&norm(r.away.name)===norm(a.name)&&norm(r.home.name)===norm(h.name)&&finite(ts(r.start))&&Math.abs(ts(r.start)-f.start)<=15*60000&&[r.away.score,r.home.score].every(x=>Number.isSafeInteger(x)&&x>=0)&&(sport.startsWith('soccer:')||r.away.score!==r.home.score));
   if(m.length!==1||rows.filter(r=>id(r.id)===id(m[0].id)).length!==1)continue;
   const r=m[0],v={scope:sport,eventId:String(f.eventId),kickoff:new Date(f.start).toISOString(),awayId:String(a.id),homeId:String(h.id),awayScore:r.away.score,homeScore:r.home.score,providerGameId:String(r.id),observedAt},old=out.get(v.eventId);
   if(old&&JSON.stringify(old)!==JSON.stringify(v))conflict.add(v.eventId);else out.set(v.eventId,v);
@@ -255,17 +255,41 @@ async function nativeHistory(fixtures,sport,get,now){
  const unique=new Map(),conflict=new Set();for(const r of evidence){const old=unique.get(r.eventId);if(old&&(old.providerGameId!==r.providerGameId||old.awayScore!==r.awayScore||old.homeScore!==r.homeScore))conflict.add(r.eventId);else unique.set(r.eventId,r);}
  return {state:verified?'verified-payload':states[0]||'no-recent-fixtures',credentialResponseVerified:verified,finalEvidence:[...unique].filter(([id])=>!conflict.has(id)).map(([,v])=>v).slice(0,60),requests,states,coverage:'Official league final results only'};
 }
-async function universalConnections(get,token,nbaFixtures=[]){
+// Independent soccer history from Highlightly: only named domestic competitions,
+ // regulation finals, exact fixture identities. Use the existing shared gate.
+const HIGHLIGHTLY_LEAGUES={'soccer-england':['England','Premier League'],'soccer-spain':['Spain','La Liga'],'soccer-italy':['Italy','Serie A'],'soccer-germany':['Germany','Bundesliga'],'soccer-france':['France','Ligue 1'],'soccer-mexico':['Mexico','Liga MX'],'soccer-mls':['USA','Major League Soccer']};
+function highlightlyFinalEvidence(data,group,observedAt){
+ const expected=HIGHLIGHTLY_LEAGUES[group?.sport];if(!expected||!R.FEEDS[group.sport])return [];
+ const rows=arr(data?.data).flatMap(r=>{
+  if(r?.country?.name!==expected[0]||r?.league?.name!==expected[1]||!validId(r.league.id)||r.state?.description!=='Finished')return [];
+  const score=String(r.state?.score?.current||'').match(/^(\d{1,2})\s*-\s*(\d{1,2})$/);
+  if(!score||r.state?.score?.penalties&&r.state.score.penalties!=='-')return [];
+  return [{id:r.id,start:r.date,away:{...r.awayTeam,score:Number(score[2])},home:{...r.homeTeam,score:Number(score[1])}}];
+ });
+ return matchFinalRows(rows,group.fixtures,'soccer:'+R.FEEDS[group.sport][0].slice(7),observedAt);
+}
+async function highlightlyHistory(fixtures,get,now,token){
+ const group=footballPlan(fixtures,now).find(g=>HIGHLIGHTLY_LEAGUES[g.sport]);
+ if(!token||!group)return null;
+ const url=new URL(WORKER+'/internal/providers/highlightly');
+ url.search=new URLSearchParams({sport:'football',resource:'matches',date:group.date,countryName:HIGHLIGHTLY_LEAGUES[group.sport][0],leagueName:HIGHLIGHTLY_LEAGUES[group.sport][1],limit:'100'});
+ const r=await get(url,{headers:{Authorization:'Bearer '+token},safeProviderError:true}),data=r.data?.data;
+ const valid=r.meta.state==='reachable'&&r.data?.ok===true&&r.data.provider==='highlightly'&&Array.isArray(data?.data);
+ return {state:valid?'verified-payload':r.meta.state==='reachable'?'invalid-schema':r.meta.state,credentialResponseVerified:valid,finalEvidence:valid?highlightlyFinalEvidence(data,group,r.meta.observedAt):[],records:valid?data.data.length:null,observedAt:r.meta.observedAt,httpStatus:r.meta.httpStatus,requests:1,scope:group.sport,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
+}
+async function universalConnections(get,token,nbaFixtures=[],soccerFixtures=[],now=Date.now()){
  if(!token)return {};
  const specs=[{id:'highlightly',params:{sport:'football',resource:'teams',limit:'1'}},{id:'sportstats',params:{}},{id:'sportscore',params:{sport:'tennis',resource:'matches',limit:'1'}},{id:'sportsgameodds',params:{league:'NBA'}}];
  const out={};
+ const football=await highlightlyHistory(soccerFixtures,get,now,token);
  for(const x of specs){
+  if(x.id==='highlightly'&&football){out[x.id]=football;continue;}
   const u=new URL(WORKER+'/internal/providers/'+x.id);for(const [k,v] of Object.entries(x.params))u.searchParams.set(k,v);
   const r=await get(u,{headers:{Authorization:'Bearer '+token},safeProviderError:true});
   const row=r.data,valid=r.meta.state==='reachable'&&row?.ok===true&&row.provider===x.id&&row.data!==undefined&&row.data!==null;
-  const data=row?.data,count=Array.isArray(data)?data.length:Array.isArray(data?.data)?data.data.length:null;
+  const data=row?.data,count=Array.isArray(data)?data.length:Array.isArray(data?.data)?data.data.length:Array.isArray(data?.matches)?data.matches.length:null;
   const finals=x.id==='sportsgameodds'&&valid?matchFinalRows(arr(data).filter(r=>r.league==='NBA'&&r.finalized===true).map(r=>({id:r.id,start:r.start,away:{...r.away,score:r.awayScore},home:{...r.home,score:r.homeScore}})),nbaFixtures,'nba',r.meta.observedAt):[];
-  out[x.id]={...(x.id==='sportsgameodds'?{credentialResponseVerified:valid,finalEvidence:finals}:{}),state:valid?'authenticated-payload':r.meta.state==='reachable'?'invalid-schema':r.meta.state,httpStatus:r.meta.httpStatus,observedAt:r.meta.observedAt,records:valid?count:null,productionEligible:false,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
+  out[x.id]={...(x.id==='sportsgameodds'?{credentialResponseVerified:valid,finalEvidence:finals}:{}),state:valid?'authenticated-payload':r.meta.state==='reachable'?'invalid-schema':r.meta.state,httpStatus:r.meta.httpStatus,observedAt:r.meta.observedAt,records:valid?count:null,productionEligible:finals.length>0,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
  }
  return out;
 }
@@ -349,7 +373,7 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
   }else providers.balldontlie={state:'not-configured',productionEligible:false};
  }
  for(const sport of ['nhl','mlb'])providers[sport+'-native']=await nativeHistory(nativeFixtures[sport],sport,get,now);
- Object.assign(providers,await universalConnections(get,footballToken,nbaFixtures));
+ Object.assign(providers,await universalConnections(get,footballToken,nbaFixtures,soccerFixtures,now));
  const soccerCheck=await footballHistory(soccerFixtures,get,now,footballKey,footballToken);
  providers['api-football']={...providers['api-football'],historyVerification:soccerCheck.state,credentialResponseVerified:soccerCheck.credentialResponseVerified,finalEvidence:soccerCheck.finalEvidence,historyRequests:soccerCheck.requests,historyDiagnostics:soccerCheck.diagnostics||[]};
  const nfl=scopes.nfl?.fixture;if(nfl){const team=nfl.participants.find(x=>x.side==='away');if(team)await check('nfl-personnel',WORKER+'/nfl-week-personnel?event='+encodeURIComponent(nfl.eventId)+'&team='+encodeURIComponent(team.id),j=>j?.ok===true&&id(j.gameId)===nfl.eventId&&id(j.teamId)===team.id?{state:j.depthVerified&&j.injuryReportAvailable?'verified-payload':'partial-payload',depthRecords:arr(j.depth).length,injuryRecords:arr(j.players).length,sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval',completeLineupVerified:false}:{state:'identity-unconfirmed'},30*60000)}
@@ -363,4 +387,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,footballPlan,footballFinalEvidence,footballHistory,universalConnections,matchFinalRows,nativeFinalEvidence,nativeHistory,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
+module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};

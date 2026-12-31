@@ -145,3 +145,18 @@ test('SportsGameOdds only uses finalized actual NBA scores with exact identity, 
  report.providers.balldontlie={credentialResponseVerified:true,finalEvidence:[{...providers.sportsgameodds.finalEvidence[0],homeScore:106}]};
  assert.equal(P.nbaHistoryCheck(report,event,now),'conflict');
 });
+
+test('Highlightly soccer regulation result is used only with exact competition and two verified teams',()=>{
+ const P=require('../ai-core/production-forecast.js'),kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+ const f={sport:'soccer-england',eventId:'765',start:kick,completed:true,participants:[{side:'away',id:'1',name:'Arsenal'},{side:'home',id:'2',name:'Chelsea'}]};
+ const group=M.footballPlan([f],now)[0],r={id:10,country:{name:'England'},league:{id:99,name:'Premier League'},date:stamp,homeTeam:{id:20,name:'Chelsea'},awayTeam:{id:30,name:'Arsenal'},state:{description:'Finished',score:{current:'2 - 2'}}};
+ const rows=M.highlightlyFinalEvidence({data:[r]},group,observedAt);assert.equal(rows.length,1);
+ assert.equal(M.highlightlyFinalEvidence({data:[{...r,league:{id:99,name:'Championship'}}]},group,observedAt).length,0);
+ assert.equal(M.highlightlyFinalEvidence({data:[{...r,state:{description:'Finished after penalties',score:{current:'2 - 2'}}}]},group,observedAt).length,0);
+ const report={version:'provider-verification-v452',generatedAt:observedAt,providers:{highlightly:{credentialResponseVerified:true,finalEvidence:rows}}};
+ const game={id:'765',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:'2'},{homeAway:'home',team:{id:'2'},score:'2'}]}]};
+ assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'verified');
+ assert.equal(P.independentHistoryCheck(report,game,'soccer:esp.1',now),'unknown');
+ game.competitions[0].competitors[1].score='3';
+ assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'conflict');
+});
