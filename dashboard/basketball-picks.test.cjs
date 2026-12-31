@@ -155,3 +155,21 @@ test('NBA and NCAA basketball use identical tactical math with separate source i
   assert.equal(H.basketballTactical(fixture,side,player,'pts',history,now,[],true,sport==='nba'?'ncaab':'nba'),null);
  }
 });
+
+test('NBA conditional defensive efficiency against observed similar perimeter shot profiles enters active player projection',()=>{
+ const H=require('./matchup-history.js'),T=require('../ai-core/tactical-intelligence.js'),P=require('./matchup-parlays.js'),fixture={...game,awayScore:115,homeScore:110},teams=new Map();
+ for(const id of ['A','B']){
+  const games=Array.from({length:10},(_,i)=>{
+   const other=id+i,D=new Date(now-(i+1)*86400000).toISOString(),gameId=id+'-style-'+i;
+   const create=(team,att,points)=>Array.from({length:8},(_,j)=>({id:team+'-'+j,name:team+' '+j,position:'G',stats:{minutes:30,fga:15,fta:4,pts:points,threes:2,threeAtt:att,reb:6,ast:3}}));
+   const own=create(id,6,26),opp=create(other,id==='B'&&i<5?6:3,id==='B'&&i<5?16:30),competitors=[{homeAway:'away',team:{id},score:'110'},{homeAway:'home',team:{id:other},score:'108'}];
+   const event={id:gameId,date:D,competitions:[{competitors}]},sum={header:{competitions:[{...event.competitions[0],id:gameId,date:D,status:{type:{completed:true,name:'STATUS_FINAL'}}}]}};return H.historyRecord('nba',event,sum,id,(_,x)=>x===id?own:opp,now-1000,Date.parse(fixture.date));
+  });teams.set(id,{id,name:id,games});
+ }
+ const r=select({sport:'nba',fixtures:[fixture],teams,now,matchupOnly:true,injuryChecked:{game1:true}});
+ const p=r.pool.find(x=>x.playerId==='A-0'&&x.metric==='pts'&&x.direction==='over'&&x.line===20);assert.ok(p?.basketballTactical?.shotStyle);
+ const e=p.basketballTactical,withEffect=P.evaluate(p,'nba',false,now),without=P.evaluate({...p,basketballTactical:{...e,shotStyle:null}},'nba',false,now);assert.ok(withEffect);assert.ok(without);
+ assert.ok(withEffect.basketballTactical.used.includes('opponent defense versus similar perimeter shot share'));assert.ok(withEffect.projectedMean<without.projectedMean);
+ const bad={...e.shotStyle,matched:{...e.shotStyle.matched,events:['game1',...e.shotStyle.matched.events.slice(1)]}};assert.equal(P.evaluate({...p,basketballTactical:{...e,shotStyle:bad}},'nba',false,now).projectedMean,without.projectedMean);
+ assert.equal(select({sport:'ncaab',fixtures:[fixture],teams,now,matchupOnly:true,injuryChecked:{game1:true}}).picks.length,0);
+});

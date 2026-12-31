@@ -135,3 +135,31 @@ test('Gateway routing is limited to verified Groq requests and separates provide
  assert.equal(gatewayRoute(url,opts,{},env),null);assert.equal(gatewayRoute('https://example.test',opts,{gatewayEnabled:true},env),null);
  const result=gatewayRoute(url,opts,{gatewayEnabled:true},env);assert.match(result.url,/currentscy-picks\/groq\/chat\/completions$/);assert.equal(result.options.headers.Authorization,'Bearer provider-test');assert.equal(result.options.headers['cf-aig-authorization'],'Bearer gateway-test');assert.equal(opts.headers['cf-aig-authorization'],undefined);
 });
+
+test('AI reviewer consumes fixture-bound sport tactical evidence, never market fields or future receipts',async()=>{
+ const {tacticalReviewEvidence}=await import('./research-ai-review.mjs');
+ const e=gameEvidence(game,history,[],quality,now).evidence;
+ const p={id:'p1',kind:'matchup',scope:'nfl',gameId:e.gameId,kickoff:e.kickoff,capturedAt:new Date(now-2000).toISOString(),modelVersion:'v1',winnerId:'1',sides:[{id:'1',side:'away'},{id:'2',side:'home'}]};
+ const metric={key:'epaPlay',away:.1,home:.2,awayAgainst:.03,homeAgainst:.2,awayMatchup:.15,homeMatchup:.115,sample:[5,5],sources:['Archived NFL play-by-play tactical feed'],status:'fixture-matched sport evidence'};
+ const packet={version:'tactical-v4.3.0',schemaVersion:1,scope:'nfl',gameId:e.gameId,kickoff:e.kickoff,capturedAt:new Date(now-1000).toISOString(),sides:p.sides,baseline:{id:p.id},productionChanged:false,metrics:[metric,{...metric,key:'marketProbability'}],market:{price:99},coaching:{coach:[{side:'away',games:5,tendencies:{neutralEarlyPass:{value:.61,n:100}}}]},scoreResponse:{policy:'observed-team-score-response-v1',scope:'nfl',gameId:e.gameId,kickoff:e.kickoff,sides:{away:{teamId:'1',windows:{5:{sample:5,events:['1','2','3','4','5'],averageLateSwing:-4,leadProtection:{n:3,wins:2}}}}}}};
+ const readFn=(path,fallback)=>path.includes('/predictions/')?[p]:path.includes('/fixtures/')?[packet]:fallback;
+ const out=tacticalReviewEvidence(e,now,readFn);assert.equal(out.metrics.length,1);assert.equal(out.metrics[0].metric,'epaPlay');assert.equal(out.scheme.away.tendencies.neutralEarlyPass.rate,.61);assert.equal(out.scoreResponse.away.averageLateSwing,-4);
+ assert.doesNotMatch(JSON.stringify(out),/marketProbability|price/);
+ packet.market.price=1;assert.deepEqual(tacticalReviewEvidence(e,now,readFn),out);
+ assert.equal(tacticalReviewEvidence({...e,home:{id:'wrong'}},now,readFn),null);
+ packet.capturedAt=new Date(now+1000).toISOString();assert.equal(tacticalReviewEvidence(e,now,readFn),null);
+});
+
+test('NBA and NCAA basketball AI receive exact shot-zone attack-versus-defense samples, not market or wrong opponents',async()=>{
+ const {tacticalReviewEvidence}=await import('./research-ai-review.mjs');
+ for(const [sport,scope] of [['nba','nba'],['ncaa-basketball','ncaab']]){
+  const e={sport,gameId:'g1',kickoff:game.start,away:{id:'1'},home:{id:'2'}},at=new Date(now-1000).toISOString();
+  const p={id:'score1',kind:'matchup',scope,gameId:e.gameId,kickoff:e.kickoff,capturedAt:at,sides:[{id:'1',side:'away'},{id:'2',side:'home'}]};
+  const zone={zone:'three',ownFgPct:.4,opponentAllowedFgPct:.35,ownAttemptShare:.5,opponentAllowedAttemptShare:.4,ownAttempts:200,opponentAttempts:180,ownGames:5,opponentGames:5};
+  const packet={version:'tactical-v4.3.0',schemaVersion:1,scope,gameId:e.gameId,kickoff:e.kickoff,capturedAt:at,sides:p.sides,baseline:{id:p.id},productionChanged:false,metrics:[],basketballLineupContext:{scope,gameId:e.gameId,kickoff:e.kickoff,observedAt:at,productionChanged:false,sides:{away:{teamId:'1',opponentId:'2',shotMatchups:[zone]},home:{teamId:'2',opponentId:'other',shotMatchups:[zone]}}}};
+  const readFn=path=>path.includes('/predictions/')?[p]:[packet];
+  assert.deepEqual(tacticalReviewEvidence(e,now,readFn).matchupZones.away[0].attempts,[200,180]);
+  assert.equal(tacticalReviewEvidence(e,now,readFn).matchupZones.home,undefined);
+  zone.ownAttempts=1;assert.equal(tacticalReviewEvidence(e,now,readFn),null);
+ }
+});

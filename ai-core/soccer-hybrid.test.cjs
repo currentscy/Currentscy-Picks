@@ -34,3 +34,21 @@ test('a shared player identity across opponents cannot influence the production 
  assert.deepEqual(H.players(ev.lineups,profiles),[]);
  assert.equal(H.blend(base,C,x,null,ev,null,now,'eng.1').hybrid.parts.length,0);
 });
+
+test('measured soccer counter-response changes pregame forecast via known formation/style cohorts, not missing xG',()=>{
+ const kick='2026-12-11T20:00Z',at=new Date(now).toISOString(),side=(matched,other)=>({n:6,scope:'team-history-coach-unknown',formation:'4-3-3',dominantStyle:'balanced',styleN:6,baseline:{sot:{n:6,for:(matched.for+other.for)/2,against:(matched.against+other.against)/2}},shotCounter:{'formation:4-3-3':{matched:{n:3,...matched},other:{n:3,...other}}}});
+ const make=(a,h)=>({gameId:'g',kickoff:kick,awayId:'a',homeId:'h',tactical:{version:'soccer-tactical-interactions-v2',gameId:'g',kickoff:kick,awayId:'a',homeId:'h',observedAt:at,leagueConditional:{league:'eng.1'},away:a,home:h}});
+ const strong=side({for:7,against:2},{for:3,against:6}),weak=side({for:3,against:6},{for:7,against:2}),a=make(strong,weak),b=make(weak,strong);
+ const q=H.blend(base,C,x,null,a,null,now,'eng.1'),z=H.blend(base,C,x,null,b,null,now,'eng.1');
+ assert.ok(q.away>base.away&&z.away<base.away);const part=q.hybrid.parts.find(p=>p.name==='counterResponse');assert.equal(part.evidence.away.scope,'observed-team-context');assert.ok(part.w<=.06&&q.hybrid.baselineWeight>=.75);
+ assert.deepEqual(H.blend(base,C,x,null,{...a,market:{home:.99}},null,now,'eng.1'),q);
+ assert.equal(H.blend(base,C,x,null,a,null,now,'eng.2').hybrid.parts.length,0);
+ assert.equal(H.blend(base,C,x,null,{...a,tactical:{...a.tactical,observedAt:kick}},null,now,'eng.1').hybrid.parts.length,0);
+ assert.equal(H.blend(base,C,x,null,a,null,now,'eng.1',{counterResponse:0}).hybrid.parts.length,0);
+ const xg={n:3,for:1.4,against:1.4};assert.equal(H.blend(base,C,x,null,{...a,history:{away:{xg},home:{xg}}},null,now,'eng.1').hybrid.parts.some(p=>p.name==='counterResponse'),false);
+});
+
+test('older tactical SOT packets only reconstruct a verified full partition',()=>{
+ const b={n:6,for:5,against:4},a={n:6,baseline:{sot:b},splits:{'style:balanced':{sot:{n:3,for:7,against:2}},'style:low-possession':{sot:{n:3,for:3,against:6}}}},h={n:6,dominantStyle:'balanced',styleN:6,baseline:{sot:b}},t={version:'soccer-tactical-interactions-v2',leagueConditional:{league:'eng.1'},away:a,home:h};
+ assert.ok(H.counterShotResponse(t,'eng.1')?.away.attack>0);delete a.splits['style:low-possession'];assert.equal(H.counterShotResponse(t,'eng.1'),null);
+});

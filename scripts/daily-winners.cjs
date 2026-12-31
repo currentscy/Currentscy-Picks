@@ -30,6 +30,7 @@ if(sport==='soccer')adapters.soccer='soccer/'+soccerLeague;
 const predictionCache={},isCompletedGame=g=>g.completed===true||/final|post|complete/i.test(String(g.status||''));
 const read=(p,d)=>require('../dashboard/market-access.js').sportsOnly(audit.read(path.join(root,p),d));
 window.CurrentscyProductionLearning=require('../ai-core/production-learning.js');window.CURRENTSCY_PRODUCTION_POLICY=read('research-ledger/stabilization/production-policy.json',null);
+window.CURRENTSCY_PROVIDER_VERIFICATION=read('research-ledger/provider-verification/report.json',null);
 window.CURRENTSCY_SOCCER_LEARNING_POLICY=read('research-ledger/stabilization/soccer-policy.json',null);
 window.CURRENTSCY_SOCCER_HISTORICAL_PRIOR=read('research-ledger/stabilization/soccer-historical-prior.json',null);
 window.CURRENTSCY_SOCCER_HYBRID_POLICY=read('research-ledger/stabilization/soccer-hybrid-policy.json',null);

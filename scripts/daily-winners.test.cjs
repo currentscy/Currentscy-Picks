@@ -88,3 +88,30 @@ test('professional and NCAA leagues run one forecast runtime with isolated evide
  assert.deepEqual(f.forecasts.nba.today.comparison,college.forecasts.ncaab.today.comparison);
  assert.equal(f.forecasts.ncaab,undefined);
 });
+
+test('NBA and NCAA basketball use verified half-time counter-response in the exact browser/headless score input',async()=>{
+ const M=require('../ai-core/production-learning.js'),T=require('../ai-core/tactical-intelligence.js');
+ for(const scope of ['nba','ncaab']){
+  const rows=[];
+  for(const [side,id] of ['1','2'].entries())for(let i=0;i<10;i++){
+   const other=String(100+side*20+i),date=new Date(now-(i+1)*86400000+3600000).toISOString();
+   const leading=side===0?i<7:i<4,margin=leading?15:-15,swing=leading?12:-18;
+   const early=scope==='nba'?[25,25]:[40],tail=scope==='nba'?[25,25]:[40],otherEarly=early.map((v,j)=>j===0?v-margin:v),otherTail=tail.map((v,j)=>j===0?v-swing:v);
+   const scores=[early.concat(tail),otherEarly.concat(otherTail)];
+   const competitors=[{homeAway:'away',team:{id,displayName:id==='1'?'Away':'Home'}},{homeAway:'home',team:{id:other,displayName:'Opponent '+other}}].map((x,j)=>({...x,score:String(scores[j].reduce((a,b)=>a+b,0)),linescores:scores[j].map(value=>({value}))}));
+   rows.push({id:scope+'-'+id+'-'+i,date,status:{type:{completed:true,description:'Final'}},competitions:[{competitors,status:{type:{completed:true,description:'Final'}}}]});
+  }
+  const all=[...rows,upcoming],fake=async url=>({ok:true,json:async()=>({events:all.filter(e=>e.date.slice(0,10).replace(/-/g,'')===new URL(url).searchParams.get('dates'))})});
+  const f=make(fake,Clock,{scope}),schedule=await f.fetchSchedule(scope);await f.buildForecasts(scope,schedule.games);
+  const p=f.forecasts[scope].today,c=p?.basketballCounter;assert.ok(c,`missing active score-response context ${scope}`);assert.equal(c.scope,scope);assert.equal(c.checkpoint,scope==='nba'?2:1);assert.ok(Math.abs(c.marginAdjustment)>0);
+  assert.ok(Math.abs(c.marginAdjustment)<=(scope==='nba'?1.5:1));assert.equal(c.awayAdjustment,-c.homeAdjustment);
+  const x=p.productionLearning?.input;assert.ok(x);assert.equal(x.counterA,c.awayAdjustment);assert.equal(x.counterH,c.homeAdjustment);
+  assert.equal(M.predict(x,1,null,scope).rankScore,p.rankScore);assert.notEqual(M.predict({...x,counterA:0,counterH:0},1,null,scope).rankScore,p.rankScore);
+  const g=schedule.games[0],flow=rows.map(e=>T.scoreboardFlow(scope,e,T.BASE+T.route(scope)+'/scoreboard',now)).filter(Boolean);
+  assert.equal(M.basketballCounter(scope,g,flow.slice(0,7),now),null);
+  assert.equal(M.basketballCounter(scope,g,flow.map(r=>({...r,source:'https://invalid.example'})),now),null);
+  assert.equal(M.basketballCounter(scope,g,flow.map(r=>({...r,observedAt:new Date(now+1000).toISOString()})),now),null);
+  assert.equal(M.basketballCounter(scope,g,flow,Date.parse(g.date)),null);
+  const audited=require('./pick-audit.cjs').makeRecord(scope,g,p,now);assert.ok(audited?.basketballCounter);assert.equal(audited.basketballCounter.gameId,'today');
+ }
+});

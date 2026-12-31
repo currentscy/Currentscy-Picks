@@ -45,15 +45,24 @@ function profile(rows,id,fixture,now){
  const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null),roleEvidence=I?.roleProfile({sport:'boxing',gameId:fixture.rapidId,kickoff:iso(fixture.start),now,playerId:id,metric:'endRound',rows:comparable.map(r=>({gameId:r.id,date:r.day+'T00:00Z',endRound:r.endRound}))});
  return {id,form,...(roleEvidence?.sample?{roleEvidence}:{}),comparable:comparable.map(r=>({method:r.method,endRound:r.endRound,won:r.ids[r.winner]===id,id:r.id}))};
 }
+// Match demonstrated professional stoppage/decision success with the
+// opposing fighter's observed susceptibility in the same scheduled format.
+function methodMatchup(profiles){
+ const shared=new Set(profiles[0].comparable.map(x=>x.id).filter(id=>profiles[1].comparable.some(y=>y.id===id))),sides=profiles.map(p=>p.comparable.filter(x=>!shared.has(x.id)));
+ if(sides.some(x=>x.length<5))return null;
+ const rates=sides.map(xs=>{const n=xs.length,rate=(method,won)=>(xs.filter(x=>x.method===method&&x.won===won).length+1)/(n+4);return {n,stoppageWin:rate('stoppage',true),stoppageLoss:rate('stoppage',false),decisionWin:rate('decision',true),decisionLoss:rate('decision',false)}});
+ const scores=rates.map((x,i)=>Math.sqrt(x.stoppageWin*rates[1-i].stoppageLoss)+Math.sqrt(x.decisionWin*rates[1-i].decisionLoss));
+ return {policy:'boxing-comparable-method-matchup-v1',rates,edge:scores[0]-scores[1],weight:.2*Math.min(...rates.map(x=>x.n/(x.n+5))),scope:'Observed same-format professional bout endings; not inferred tactics or future stoppage probability'};
+}
 function projection(f,history,now){
  if(!f?.verified||!ids(f.rapidIds)||!finite(f.start)||f.start<=now||!f.rounds)return null;
  const p=f.rapidIds.map(id=>profile(history,id,f,now)),windows=p.map(x=>x.form?.windows?.[10]);
  const enough=windows.every(x=>x&&x.n>=5);
- const rates=enough?windows.map(x=>(x.w+1)/(x.n+2)):null,edge=rates?rates[0]-rates[1]:null,winner=edge!==null&&Math.abs(edge)>=.15?Number(edge<0):null;
+ const rates=enough?windows.map(x=>(x.w+1)/(x.n+2)):null,counter=methodMatchup(p),baseEdge=rates?rates[0]-rates[1]:null,edge=baseEdge===null?null:counter?baseEdge*(1-counter.weight)+counter.edge*counter.weight:baseEdge,winner=edge!==null&&Math.abs(edge)>=.15?Number(edge<0):null;
  // Descriptive comparable bout endings, not a calibrated fight probability.
  const seen=new Map();for(const r of p.flatMap(x=>x.comparable))seen.set(r.id,r);
  const pool=[...seen.values()],methods=pool.length>=10&&p.every(x=>x.comparable.length>=4)?{n:pool.length,stoppages:pool.filter(x=>x.method==='stoppage').length,decisions:pool.filter(x=>x.method==='decision').length,endingRounds:Array.from({length:f.rounds},(_,i)=>pool.filter(x=>x.endRound===i+1).length)}:null;
- const result={version:VERSION,fixtureId:f.id,rapidId:f.rapidId,ids:f.ids,rapidIds:f.rapidIds,start:f.start,asOf:iso(now),winner,profiles:p.map(x=>({id:x.id,form:x.form,...(x.roleEvidence?{roleEvidence:x.roleEvidence}:{})})),methods,calibrated:false,reason:'Recent professional results; opponent-adjusted and round-level calibration not established'};
+ const result={version:VERSION,fixtureId:f.id,rapidId:f.rapidId,ids:f.ids,rapidIds:f.rapidIds,start:f.start,asOf:iso(now),winner,profiles:p.map(x=>({id:x.id,form:x.form,...(x.roleEvidence?{roleEvidence:x.roleEvidence}:{})})),methods,...(counter?{methodMatchup:counter}:{}),calibrated:false,reason:'Recent professional result form and comparable opponent method matchup when observed; round-level calibration not established'};
  const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null);return P.boxingEntry(result,f,now);
 }
 // Verified results only from the already connected primary provider. No odds,
@@ -100,5 +109,5 @@ function settle(forecasts,primaryRows,rapidRows,now){
  out.push({fixtureId:p.fixtureId,actual:i,predicted:p.winner,status:i===p.winner?'hit':'miss',observedAt:iso(now),sources:[pp.id,rr.id]})}
  return out;
 }
-const api={VERSION,primary,rapid,unique,fixtures,profile,projection,primaryHistory,primaryHistoryUnique,weightedProfile,primaryProjection,settle};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyBoxingV69=api;
+const api={VERSION,primary,rapid,unique,fixtures,profile,methodMatchup,projection,primaryHistory,primaryHistoryUnique,weightedProfile,primaryProjection,settle};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyBoxingV69=api;
 })(typeof window!=='undefined'?window:globalThis);

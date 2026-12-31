@@ -51,3 +51,15 @@ test('coaching continuity uses only the recent reported spell and verified compl
  assert.equal(T.coachingProbability(trace,base,'eng.1'),null);
  assert.deepEqual(require('./soccer-accuracy-recovery.js').candidates({league:'eng.2',prob:base,tacticalTrace:{coachingContext:trace}},null).coachLineupContinuity,q);
 });
+
+test('shot counter-cohorts exclude unknown opponent formation/possession instead of silently counting as nonmatching',()=>{
+ const rows=[...Array.from({length:3},(_,i)=>row(i+1,'c','4-3-3','4-4-2',60)),...Array.from({length:3},(_,i)=>({...row(i+4,'c','4-3-3','3-5-2',40),stats:{xg:1,sot:6,possession:40},against:{xg:1,sot:2,possession:60}})),{...row(7,'c','4-3-3',null),against:{sot:7},stats:{sot:30}}];
+ const p=T.profile(rows,{coach:{id:'c'},formation:'4-3-3'},kick);assert.equal(p.baseline.sot.n,7);assert.equal(p.shotCounter['formation:4-4-2'].matched.n,3);assert.equal(p.shotCounter['formation:4-4-2'].other.n,3);assert.equal(p.shotCounter['formation:4-4-2'].other.for,6);
+});
+
+test('unverified coach identity can support only explicit team-state context and requires reconciled halves',()=>{
+ const r=(n,f,a,sf,sa)=>({n,firstFor:f,firstAgainst:a,secondFor:sf,secondAgainst:sa}),p=(trailing)=>({scope:'team-history-coach-unknown',gameStates:{all:r(9,6,6,trailing+3,6),leading:r(3,4,0,1,2),level:r(3,1,1,2,2),trailing:r(3,1,5,trailing,2)}}),base={awayXg:1.2,homeXg:1.5};
+ const q=T.simulate({away:p(1),home:p(1)},base,{allowTeamContext:true}),z=T.simulate({away:p(8),home:p(1)},base,{allowTeamContext:true});
+ assert.ok(q&&z);assert.equal(q.coachVerified,false);assert.ok(z.scenarios.trailing.secondHalfAway>q.scenarios.trailing.secondHalfAway);assert.equal(T.simulate({away:p(1),home:p(1)},base),null);
+ const bad=p(1);bad.gameStates.all.secondFor+=1;assert.equal(T.simulate({away:bad,home:p(1)},base,{allowTeamContext:true}),null);
+});

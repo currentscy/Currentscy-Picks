@@ -140,3 +140,15 @@ test('verified FBS defensive context is fixture-bound, sample-gated and score-ne
  assert.equal(O.defensiveContext(g,snapshot,Date.parse(g.date)),null);
  assert.equal(O.defensiveContext(g,{...snapshot,generatedAt:'2026-12-07T00:00:00Z'},now),null);
 });
+
+test('NCAA neutral offense play mix weights opposing pass and rush defense in the existing fixed budget',()=>{
+ const build=swap=>({version:'ncaa-sdv-v1',season:2026,generatedAt:new Date(now-500).toISOString(),games:Object.fromEntries(history.map(x=>[x.id,{kickoff:x.kickoff,awayId:x.ids[0],homeId:x.ids[1],scores:[x.scores[x.ids[0]],x.scores[x.ids[1]]],teams:Object.fromEntries(x.ids.map(id=>{
+  const neutral=id==='a'?(swap?6:24):id==='h'?(swap?24:6):15;
+  return [id,{n:100,epa:0,success:50,passN:50,rushN:50,passEpa:id==='a'?20:id==='h'?0:-5,rushEpa:id==='a'?-20:id==='h'?0:5,players:{},scoreStates:{earlyClose:{n:30,passN:neutral,rushN:30-neutral}}}];
+ }))}]))});
+ const a=O.profile(g,history,now,null,build(false)).sportsdataverse,b=O.profile(g,history,now,null,build(true)).sportsdataverse;
+ assert.ok(a.passRushStyle.away.share>a.passRushStyle.home.share);
+ assert.ok(a.adjustment>b.adjustment);assert.equal(a.components.filter(x=>['passEPA','rushEPA'].includes(x.key)).reduce((n,x)=>n+x.share,0),.16);
+ const invalid=build(false);invalid.games.a0.teams.a.scoreStates.earlyClose.passN=100;
+ assert.equal(O.profile(g,history,now,null,invalid).sportsdataverse.passRushStyle,null);
+});

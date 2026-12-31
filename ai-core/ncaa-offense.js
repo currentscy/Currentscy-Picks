@@ -196,6 +196,17 @@ function scoreStateProfile(rows,state){
  const opposite=state==='earlyLead'?'earlyTrail':state==='earlyTrail'?'earlyLead':state,own=pair('a',state),allowed=pair('b',opposite);
  return own?{own,allowed,definition:state==='thirdClose'?'First half versus third quarter, matched close-state cells within each game':'Observed first-half score-state mix, matched cells within each game'}:null;
 }
+// Actual early close-score play mix avoids treating late desperation passing
+// as an offensive identity. Shrink towards a balanced prior and only use
+// fully partitioned, current-game matched play counts.
+function neutralPassMix(rows){
+ const xs=rows.flatMap(r=>{const a=r.a,v=a.scoreStates?.earlyClose;if(!v||!Number.isInteger(v.n)||v.n<8||v.n>a.n||!Number.isInteger(v.passN)||!Number.isInteger(v.rushN)||v.passN<0||v.rushN<0||v.passN+v.rushN!==v.n||!Number.isInteger(a.passN)||!Number.isInteger(a.rushN)||v.passN>a.passN||v.rushN>a.rushN)return [];return [{id:r.id,n:v.n,passes:v.passN}];});
+ if(xs.length<3||xs[0].id!==rows[0]?.id||xs[1].id!==rows[1]?.id)return null;
+ const count=a=>a.reduce((n,r)=>n+r.n,0),passes=a=>a.reduce((n,r)=>n+r.passes,0),n=count(xs),p=passes(xs),recent=xs.slice(0,2),prior=xs.slice(2);
+ if(n<60||Math.min(p,n-p)<15||count(recent)<25||count(prior)<20)return null;
+ const observed=.6*passes(recent)/count(recent)+.4*passes(prior)/count(prior),reliability=n/(n+60),share=clamp(.5+(observed-.5)*reliability,.25,.75);
+ return {share,observed,reliability,games:xs.length,plays:n,gameIds:xs.map(x=>x.id),source:'Matched first-half close-score pass/rush counts; no future play-call claim'};
+}
 function sdvProfile(g,history,snapshot,now,feedback,margin=null){
  const s=sides(g),at=ts(snapshot?.generatedAt),valid=snapshot?.version==='ncaa-sdv-v1'&&snapshot.season===season(ts(g.date))&&finite(at)&&at<=now&&now-at<=7*86400000;
  const result={policy:SDV_VERSION,eligible:false,active:false,adjustment:0,credit:'Data: SportsDataverse (sportsdataverse.org), CC BY 4.0; ESPN-derived',observedAt:valid?snapshot.generatedAt:null};
@@ -208,13 +219,23 @@ function sdvProfile(g,history,snapshot,now,feedback,margin=null){
  const avg=(k,z)=>matched.reduce((n,r)=>n+r[z][k],0)/matched.reduce((n,r)=>n+r[z].n,0);
  const plays=matched.reduce((n,r)=>n+r.a.n,0),allowedPlays=matched.reduce((n,r)=>n+r.b.n,0);
  if(Math.min(plays,allowedPlays)<100)return {games:matched.length,eligible:false};
- return {games:matched.length,eligible:true,ids:matched.map(x=>x.id),plays,allowedPlays,epa:avg('epa','a'),epaAllowed:avg('epa','b'),success:avg('success','a'),successAllowed:avg('success','b'),playerAttributions:matched.reduce((n,r)=>n+Object.keys(r.a.players||{}).length,0),splits:{passEPA:pairedRate(matched,'passEpa','passN',50,15),rushEPA:pairedRate(matched,'rushEpa','rushN',50,15),sacks:pairedRate(matched,'sacks','passN',50),explosiveRush:pairedRate(matched,'explosiveRush','rushYardsN',40),stuffedRush:pairedRate(matched,'stuffedRush','rushYardsN',40),shortRush:pairedRate(matched,'shortRushSuccess','shortRushN',8),thirdPositiveEPA:pairedRate(matched,'thirdSuccess','thirdN',25)},targetResidual:targetResidual(matched),wideReceiver:targetResidual(matched,'WR'),tightEnd:targetResidual(matched,'TE'),passingContexts:{downDistance:passingContext(matched,'passingDown','standardDown'),fieldPosition:passingContext(matched,'redZone','openField')},scoreStates:Object.fromEntries(['earlyLead','earlyTrail','thirdClose'].map(k=>[k,scoreStateProfile(matched,k)]))};};
+ return {games:matched.length,eligible:true,ids:matched.map(x=>x.id),plays,allowedPlays,epa:avg('epa','a'),epaAllowed:avg('epa','b'),success:avg('success','a'),successAllowed:avg('success','b'),playerAttributions:matched.reduce((n,r)=>n+Object.keys(r.a.players||{}).length,0),neutralPassMix:neutralPassMix(matched),splits:{passEPA:pairedRate(matched,'passEpa','passN',50,15),rushEPA:pairedRate(matched,'rushEpa','rushN',50,15),sacks:pairedRate(matched,'sacks','passN',50),explosiveRush:pairedRate(matched,'explosiveRush','rushYardsN',40),stuffedRush:pairedRate(matched,'stuffedRush','rushYardsN',40),shortRush:pairedRate(matched,'shortRushSuccess','shortRushN',8),thirdPositiveEPA:pairedRate(matched,'thirdSuccess','thirdN',25)},targetResidual:targetResidual(matched),wideReceiver:targetResidual(matched,'WR'),tightEnd:targetResidual(matched,'TE'),passingContexts:{downDistance:passingContext(matched,'passingDown','standardDown'),fieldPosition:passingContext(matched,'redZone','openField')},scoreStates:Object.fromEntries(['earlyLead','earlyTrail','thirdClose'].map(k=>[k,scoreStateProfile(matched,k)]))};};
  const away=side(s[0].id),home=side(s[1].id);Object.assign(result,{away,home});if(!away.eligible||!home.eligible)return result;
  // The same offensive and opponent defensive quantities feed one shared budget;
  // EPA and success are correlated, not independent additive scoring terms.
  const epa=clamp(((away.epa+home.epaAllowed)-(home.epa+away.epaAllowed))/.8,-1,1),success=clamp(((away.success+home.successAllowed)-(home.success+away.successAllowed))/.25,-1,1),baseEdge=.75*epa+.25*success,n=Math.min(away.games,home.games),x=feedback?.sportsdataverse;
  const components=[],add=(key,share,scale,sign=1)=>{const a=away.splits[key],h=home.splits[key];if(a&&h)components.push({key,share,edge:clamp(sign*((a.for+h.against)-(h.for+a.against))/scale,-1,1)});};
- add('passEPA',.08,.8);add('rushEPA',.08,.8);add('explosiveRush',.04,.20);add('thirdPositiveEPA',.03,.25);
+ // Preserve exactly the previous .16 pass/rush budget, but weight each
+ // team's own and opposing unit's conditional efficiency by their measured
+ // neutral play mix. This is an association, not prediction of play calls.
+ const mix=away.neutralPassMix&&home.neutralPassMix&&['passEPA','rushEPA'].every(k=>away.splits[k]&&home.splits[k])?{away:away.neutralPassMix,home:home.neutralPassMix}:null;
+ if(mix){
+  for(const [key,as,hs] of [['passEPA',mix.away.share,mix.home.share],['rushEPA',1-mix.away.share,1-mix.home.share]]){
+   const a=away.splits[key],h=home.splits[key],edge=clamp(2*(as*(a.for+h.against)-hs*(h.for+a.against))/.8,-1,1);
+   components.push({key,share:.08,edge,styleWeights:[as,hs],definition:'Observed neutral score-state play mix × opposing unit efficiency'});
+  }
+ }else{add('passEPA',.08,.8);add('rushEPA',.08,.8);}
+ add('explosiveRush',.04,.20);add('thirdPositiveEPA',.03,.25);
  // Phase 6: one shared line/protection budget, with opponent front matchup.
  // Replace the old sack vote; no individual blocker or pressure attribution.
  const lineTerms=[];for(const [key,share,scale,sign] of [['sacks',.04,.15,-1],['stuffedRush',.035,.25,-1],['shortRush',.015,.35,1]]){const a=away.splits[key],h=home.splits[key];if(a&&h)lineTerms.push({key,share,edge:clamp(sign*((a.for+h.against)-(h.for+a.against))/scale,-1,1),samples:[a.sample,h.sample]});}
@@ -253,7 +274,7 @@ function sdvProfile(g,history,snapshot,now,feedback,margin=null){
  if(situationComponent)components.push(situationComponent);
  const edge=baseEdge*(1-components.reduce((n,v)=>n+v.share,0))+components.reduce((n,v)=>n+v.share*v.edge,0);
  const w=feedback?.version==='ncaa-qb-feedback-v1'&&finite(ts(feedback.generatedAt))&&ts(feedback.generatedAt)<=now&&now-ts(feedback.generatedAt)<=7*86400000&&x?.games>0&&finite(x.weight)&&x.weight>=.75&&x.weight<=1.25&&ts(x.latestResultAt)<=ts(feedback.generatedAt)?x.weight:1;
- return {...result,eligible:true,edge,baseEdge,components,epaEdge:epa,successEdge:success,weight:w,adjustment:clamp(edge*n/(n+4)*.75*w,-.75,.75),receivingMarginal:Object.fromEntries(receiving.map(v=>[v.key,clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-v.share*(v.edge-baseEdge))*n/(n+4)*.75*w,-.75,.75)])),offensiveSituation:situation,situationWeight,situationFeedbackGames:sv?sx.games:0,situationMarginal:situationComponent?clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-situationComponent.share*(situationComponent.edge-baseEdge))*n/(n+4)*.75*w,-.75,.75):0,passingContext:chosen||null,contextWeight,contextFeedbackGames:fv?fx.games:0,contextMarginal:contextComponent?clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-contextComponent.share*(contextComponent.edge-baseEdge))*n/(n+4)*.75*w,-.75,.75):0,lineTerms,lineWeight,lineFeedbackGames:lv?lx.games:0,lineMarginal:clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-components.filter(v=>v.domain==='offensiveLine').reduce((a,v)=>a+v.share*(v.edge-baseEdge),0))*n/(n+4)*.75*w,-.75,.75)};
+ return {...result,eligible:true,edge,baseEdge,components,passRushStyle:mix,epaEdge:epa,successEdge:success,weight:w,adjustment:clamp(edge*n/(n+4)*.75*w,-.75,.75),receivingMarginal:Object.fromEntries(receiving.map(v=>[v.key,clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-v.share*(v.edge-baseEdge))*n/(n+4)*.75*w,-.75,.75)])),offensiveSituation:situation,situationWeight,situationFeedbackGames:sv?sx.games:0,situationMarginal:situationComponent?clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-situationComponent.share*(situationComponent.edge-baseEdge))*n/(n+4)*.75*w,-.75,.75):0,passingContext:chosen||null,contextWeight,contextFeedbackGames:fv?fx.games:0,contextMarginal:contextComponent?clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-contextComponent.share*(contextComponent.edge-baseEdge))*n/(n+4)*.75*w,-.75,.75):0,lineTerms,lineWeight,lineFeedbackGames:lv?lx.games:0,lineMarginal:clamp(edge*n/(n+4)*.75*w,-.75,.75)-clamp((edge-components.filter(v=>v.domain==='offensiveLine').reduce((a,v)=>a+v.share*(v.edge-baseEdge),0))*n/(n+4)*.75*w,-.75,.75)};
 }
 function cfbdProfile(g,history,snapshot,now,feedback){
  const s=sides(g),at=ts(snapshot?.generatedAt),v=snapshot?.fixtures?.[String(g.id)],q={policy:CFBD_VERSION,eligible:false,active:false,adjustment:0,source:'Data provided by CollegeFootballData.com; derived matchup evidence only'};

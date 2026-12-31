@@ -96,3 +96,13 @@ test('shared sport navigation retains active major sports first, then NCAA and a
  assert.deepEqual([...nav.matchAll(/data-sport="([^"]+)"/g)].map(x=>x[1]),['nfl','nba','soccer','ncaa','ncaab','tennis','nhl','mlb','ufc','boxing']);
  assert.match(nav,/data-sport="boxing" class="active" aria-current="page"/);
 });
+
+test('boxing method matchup compares format-matched attack and susceptibility without counting a shared fight twice',()=>{
+ const rows=(n,prefix,method,won)=>Array.from({length:n},(_,i)=>({id:prefix+i,method,won,endRound:4}));
+ const a={comparable:[...rows(5,'a','stoppage',true),...rows(2,'d','decision',false)]};
+ const b={comparable:[...rows(5,'b','stoppage',false),...rows(2,'e','decision',true)]};
+ const q=B.methodMatchup([a,b]);assert.ok(q.edge>0&&q.weight<.2);
+ assert.equal(B.methodMatchup([a,{comparable:a.comparable}]),null);
+ const swapped=B.methodMatchup([b,a]);assert.ok(Math.abs(q.edge+swapped.edge)<1e-10);
+ const model=B.projection(fixture(),rawHistory.map(x=>B.rapid(x,now,true)),now);assert.ok(model.methodMatchup.edge>0);assert.equal(model.calibrated,false);
+});

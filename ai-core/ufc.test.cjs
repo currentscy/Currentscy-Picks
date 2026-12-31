@@ -21,3 +21,17 @@ test('missing or contradictory UFC counts cannot dilute measured rate or create 
  assert.equal(M.summarize([a,{...a,won:false},b],now).recent.n,1);
  assert.equal(M.project({...profile('a',10),observedAt:'2027-01-01'},profile('b',10),now),null);
 });
+
+test('sport-specific late response modifies only the existing factor, conditional on opponent early pace',()=>{
+ const at=Date.parse('2027-01-01'),hist=(fighterId,prefix,against,late)=>({fighterId,name:fighterId,history:Array.from({length:8},(_,i)=>({boutKey:prefix+i,date:'2026-11-'+String(i+1).padStart(2,'0'),won:i%2===0,stats:{seconds:900,sl:60,al:30,sa:90,aa:60,tl:2,ta:4,ol:1,oa:4,sub:1,earlySeconds:300,earlySl:20,earlyAl:against,lateSeconds:300,lateSl:late,lateAl:10}}))});
+ const a=hist('ufcstats:a','a',18,28),b=hist('ufcstats:b','b',19,12);
+ const old=M.project(a,b,Date.parse('2026-12-30')),next=M.project(a,b,at);
+ assert.ok(next.counterResponse.sides.every(s=>s.matched===8));assert.ok(next.counterResponse.weight<.3);
+ assert.equal(next.coverage,old.coverage);
+ assert.equal(next.factors.find(x=>x.label==='Late-round performance').weight,old.factors.find(x=>x.label==='Late-round performance').weight);
+ const mismatch=hist('ufcstats:b','c',45,12);
+ assert.equal(M.counterResponse(a,mismatch,at),null);
+ assert.equal(M.counterResponse(a,b,Date.parse('2026-12-30')),null);
+ const duplicates={...b,history:b.history.map((r,i)=>({...r,boutKey:'a'+i}))};
+ assert.equal(M.counterResponse(a,duplicates,at),null);
+});

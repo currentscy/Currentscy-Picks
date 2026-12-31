@@ -142,6 +142,23 @@ function basketballTactical(fixture,side,p,metric,history,now,injuries=[],injury
  const versus=matchedRate(ownRates(participation.filter(({r})=>r.opponentId===String(side.opponentId))),3,metric==='threes'?6:metric==='pts'?12:30);
  const others=matchedRate(ownRates(participation.filter(({r})=>r.opponentId!==String(side.opponentId))),5,metric==='threes'?10:metric==='pts'?20:50);
  const comparable=current&&reference&&reference.rate>0?{current,reference}:null,individual=versus&&others&&others.rate>0?{versus,others}:null;
+ // Same-size shot-profile comparison: how the opponent defended the player's
+ // position against recent offenses with a similar perimeter-attempt share.
+ // No promise of zone/man coverage or an individual defender. The underlying
+ // games are the same existing full box scores; any missing attempt counts
+ // exclude the row instead of being imputed.
+ const shotShare=x=>{const a=x?.fga?.total,b=x?.threeAtt?.total;return finite(a)&&finite(b)&&a>0&&b>=0&&b<=a?b/a:null};
+ let shotStyle=null;
+ if(comparable){
+  const ownStyles=own.slice(0,10).flatMap(r=>{const share=shotShare(opportunityShares(r.players,sport));return share===null?[]:[{id:String(r.gameId),share}]});
+  const ownIds=new Set(ownStyles.map(x=>x.id)),faced=opp.slice(0,10).flatMap(r=>{const share=shotShare(r.defenseShares);return share===null||ownIds.has(String(r.gameId))?[]:[{id:String(r.gameId),share,r}]});
+  if(ownStyles.length>=5&&faced.length>=5){
+   const share=mean(ownStyles.map(x=>x.share)),close=faced.filter(x=>Math.abs(x.share-share)<=.08),other=faced.filter(x=>Math.abs(x.share-share)>.08);
+   const matched=matchedRate(rows(close.map(x=>x.r)),3,minimum/2);
+   if(matched&&other.length>=2&&matched.events.every(id=>comparable.current.events.includes(id)))shotStyle={policy:'perimeter-shot-share-v1',share,band:.08,own:ownStyles,faced:faced.map(({id,share})=>({id,share})),matched};
+  }
+ }
+
  // A single exactly identified, reported-out regular opponent only. Compare
  // observed allowed rates in complete rotations; never infer a defender assignment.
  const exact=injuries.filter(x=>x.id&&String(x.teamId)===String(side.opponentId)),ids=[...new Set(exact.map(x=>String(x.id)))],rotation=opp.filter(r=>r.completeRotation===true);
@@ -157,7 +174,7 @@ function basketballTactical(fixture,side,p,metric,history,now,injuries=[],injury
  const wide=scored.filter(({r})=>Math.abs(r.scoreFor-r.scoreAgainst)>=10),close=scored.filter(({r})=>Math.abs(r.scoreFor-r.scoreAgainst)<10);
  const scenario=wide.length>=3&&close.length>=3?{wideMinutes:mean(wide.map(x=>x.m)),baselineMinutes:mean(scored.map(x=>x.m)),wideEvents:wide.map(x=>String(x.r.gameId)),closeEvents:close.map(x=>String(x.r.gameId))}:null;
  if(!comparable&&!individual&&!scenario)return null;
- return {policy:sport+'-observed-matchup-v1',sport,gameId:String(fixture.id),kickoff:fixture.date,playerId:String(p.id),teamId:String(side.id),opponentId:String(side.opponentId),metric,group,observedAt:new Date(now).toISOString(),comparable,individual,absence,scenario};
+ return {policy:sport+'-observed-matchup-v1',sport,gameId:String(fixture.id),kickoff:fixture.date,playerId:String(p.id),teamId:String(side.id),opponentId:String(side.opponentId),metric,group,observedAt:new Date(now).toISOString(),comparable,individual,absence,scenario,...(shotStyle?{shotStyle}:{})};
 }
 function basketballAdjustments(e,p,now,margin){
  const sport=p.sport||'nba';
@@ -167,6 +184,13 @@ function basketballAdjustments(e,p,now,margin){
  let opponent=null,script=0,used=[];
  if(check(e.comparable?.current,5)&&check(e.comparable?.reference,5)&&e.comparable.reference.rate>0){opponent=effect(e.comparable.current,e.comparable.reference);used.push('position opportunity rate')}
  if(check(e.individual?.versus,3)&&check(e.individual?.others,5)&&e.individual.others.rate>0&&!e.individual.versus.events.some(id=>e.individual.others.events.includes(id))){const x=effect(e.individual.versus,e.individual.others);opponent=opponent===null?x:.65*opponent+.35*x;used.push('player versus opponent per opportunity')}
+ // The matching defensive rows overlap the generic positional sample.
+ // Blend a small residual into the existing budget instead of adding a
+ // separate factor on top of it.
+ const style=e.shotStyle,styleRows=a=>Array.isArray(a)&&a.length>=5&&a.length<=10&&a.every(x=>typeof x?.id==='string'&&x.id&&x.id!==String(p.gameId)&&finite(x.share)&&x.share>=0&&x.share<=1)&&new Set(a.map(x=>x.id)).size===a.length;
+ if(opponent!==null&&style?.policy==='perimeter-shot-share-v1'&&style.band===.08&&finite(style.share)&&styleRows(style.own)&&styleRows(style.faced)&&Math.abs(mean(style.own.map(x=>x.share))-style.share)<1e-9&&!style.own.some(x=>style.faced.some(y=>y.id===x.id))&&style.faced.filter(x=>Math.abs(x.share-style.share)>.08).length>=2&&check(style.matched,3)&&check(e.comparable?.current,5)&&check(e.comparable?.reference,5)&&e.comparable.reference.rate>0&&style.matched.exposure<=e.comparable.current.exposure&&style.matched.events.every(id=>e.comparable.current.events.includes(id)&&style.faced.some(x=>x.id===id&&Math.abs(x.share-style.share)<=.08))){
+  const x=effect(style.matched,e.comparable.reference);opponent=clamp(.75*opponent+.25*x,-.10,.10);used.push('opponent defense versus similar perimeter shot share');
+ }
  if(opponent!==null&&e.absence?.id&&check(e.absence.withPlayer,3)&&check(e.absence.withoutPlayer,3)&&e.absence.withPlayer.rate>0&&!e.absence.withPlayer.events.some(id=>e.absence.withoutPlayer.events.includes(id))&&check(e.comparable?.current,5)&&e.comparable.current.rate>0){
   const x=clamp(effect(e.absence.withoutPlayer,e.comparable.current),-.025,.025);opponent=clamp(opponent*.75+x*.25,-.10,.10);used.push('observed opponent rotation contrast');
  }

@@ -25,14 +25,80 @@ function read(path,defaultValue){
 }
 // Reuse only same-fixture frozen predictions and identity-checked advisory
 // packets. Adding a question changes the evidence hash once, not every poll.
-function contextualEvidence(e,memory,now,readFn=read){
+function fixtureContext(e,now,readFn=read){
  const codes={'ncaa-football':'ncaa','ncaa-basketball':'ncaab','soccer-england':'soccer:eng.1','soccer-spain':'soccer:esp.1','soccer-italy':'soccer:ita.1','soccer-germany':'soccer:ger.1','soccer-france':'soccer:fra.1','soccer-ucl':'soccer:uefa.champions','soccer-uel':'soccer:uefa.europa','soccer-mls':'soccer:usa.1','soccer-mexico':'soccer:mex.1'},scope=codes[e.sport]||e.sport;
  if(!/^[a-z0-9]+(?::[a-z0-9]+(?:_[a-z0-9]+)*(?:\.[a-z0-9]+(?:_[a-z0-9]+)*)*)?$/.test(scope)||!Number.isFinite(Date.parse(e.kickoff))||Date.parse(e.kickoff)<=now)return null;
  const rows=readFn(PREFIX+'pick-audit/predictions/'+A.scopePath(scope)+'/'+A.dateKey(e.kickoff)+'.json',[]),p=rows.filter(x=>x.kind==='matchup'&&x.scope===scope&&String(x.gameId)===e.gameId&&Date.parse(x.kickoff)===Date.parse(e.kickoff)&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(s=>s.side==='away'&&s.id===e.away.id)&&x.sides.some(s=>s.side==='home'&&s.id===e.home.id)).sort((a,b)=>Date.parse(a.capturedAt)-Date.parse(b.capturedAt))[0];
  if(!p)return null;
  const packets=readFn(PREFIX+'tactical-intelligence/fixtures/'+A.scopePath(scope)+'/'+T.safeId(p.gameId)+'.json',[]),packet=packets.filter(x=>T.valid(x,p,now)&&x.baseline?.id===p.id).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]||null;
+ return {p,packet};
+}
+function contextualEvidence(e,memory,now,readFn=read){
+ const binding=fixtureContext(e,now,readFn);if(!binding)return null;
+ const {p,packet}=binding;
  const a=L.application(memory,p,now,packet);if(!a.reviewQuestions.length)return null;
  return {version:L.APPLICATION_VERSION,sourcePredictionId:p.id,sourceModelVersion:p.modelVersion,questions:a.reviewQuestions,shadow:a.shadow,productionChanged:false};
+}
+// Hand only compact explicitly allowlisted SPORTS evidence to the existing AI
+// reviewer. Never forward the tactical packet (it contains market fields).
+// Identity, cutoff and baseline are verified before any feature is read.
+const reviewMetrics={
+ nfl:['pass','rush','yp','third','red','sacks','turnovers','epaPlay','successRate','cpoe','epaDropback','qbHitRate','pressureRate','rpoRate','blitzRate','motionRate','playActionRate','neutralPassRate','secondHalfEpa'],
+ ncaa:['pass','rush','yp','third','red','sacks','turnovers'],
+ nba:['efg','ortg','pace','three','orb','to','ft'],
+ ncaab:['efg','ortg','pace','three','orb','to','ft'],
+ nhl:['shots','pp','fo','give','blocks'],
+ mlb:['hits','walks','hr','errors','runs'],
+ soccer:['xg','sot','shots','corners','poss','ppda','counter','setxg','counterShots','setPieceXg','pressures']
+};
+function tacticalReviewEvidence(e,now,readFn=read){
+ const binding=fixtureContext(e,now,readFn);if(!binding?.packet)return null;
+ const {p,packet}=binding,scope=packet.scope.split(':')[0],allowed=reviewMetrics[scope];
+ if(!allowed||now-Date.parse(packet.capturedAt)>72*3600000)return null;
+ const finite=Number.isFinite,round=v=>Math.round(v*1000)/1000,metrics=[];
+ for(const k of allowed){
+  const rows=(packet.metrics||[]).filter(m=>m.key===k&&Array.isArray(m.sample)&&m.sample.length===2&&m.sample.every(n=>Number.isInteger(n)&&n>=3&&n<=200)&&[m.away,m.home,m.awayAgainst,m.homeAgainst].every(finite)&&['identity-checked historical ESPN summaries','fixture-matched sport evidence'].includes(m.status)&&Array.isArray(m.sources)&&m.sources.length);
+  // Different observation sources can legitimately disagree; don't multiply
+  // the same feature or silently choose one on the strength of its edge.
+  const source=m=>m.status==='identity-checked historical ESPN summaries'?'historical-scorecard':'fixture-sport-feed';
+  for(const kind of ['historical-scorecard','fixture-sport-feed']){
+   const candidates=rows.filter(m=>source(m)===kind);
+   if(candidates.length!==1)continue;
+   const m=candidates[0];metrics.push({metric:k,source:kind,sample:m.sample,awayAttack:round(m.away),awayAllowed:round(m.awayAgainst),homeAttack:round(m.home),homeAllowed:round(m.homeAgainst),...(finite(m.awayMatchup)&&finite(m.homeMatchup)?{awayMatchup:round(m.awayMatchup),homeMatchup:round(m.homeMatchup)}:{})});
+  }
+ }
+ const scoreResponse={},coach=packet.scoreResponse;
+ if(coach?.policy==='observed-team-score-response-v1'&&coach.scope===packet.scope&&String(coach.gameId)===String(p.gameId)&&Date.parse(coach.kickoff)===Date.parse(p.kickoff)){
+  for(const side of ['away','home']){
+   const a=coach.sides?.[side];if(a?.teamId!==e[side].id)continue;
+   const w=a.windows?.[10]||a.windows?.[5];if(!w||![5,10].includes(w.sample)||!Array.isArray(w.events)||w.events.length!==w.sample||new Set(w.events).size!==w.sample||w.events.includes(String(p.gameId))||!finite(w.averageLateSwing))continue;
+   const record=x=>x&&Number.isInteger(x.n)&&Number.isInteger(x.wins)&&x.n>0&&x.n<=w.sample&&x.wins>=0&&x.wins<=x.n?{games:x.n,wins:x.wins}:null;
+   scoreResponse[side]={sample:w.sample,averageLateSwing:round(w.averageLateSwing),leadProtection:record(w.leadProtection),deficitRecovery:record(w.deficitRecovery)};
+  }
+ }
+ const scheme={};
+ if(scope==='nfl')for(const side of ['away','home']){
+  const rows=(packet.coaching?.coach||[]).filter(x=>x.side===side&&Number.isInteger(x.games)&&x.games>=3);
+  if(rows.length!==1)continue;
+  const x=rows[0],values={};for(const k of ['dropbackRate','neutralEarlyPass','leadingEarlyPass','trailingEarlyPass','motionRate','rpoRate','playActionRate','screenRate','blitzFacedRate']){
+   const v=x.tendencies?.[k];if(v&&finite(v.value)&&v.value>=0&&v.value<=1&&Number.isInteger(v.n)&&v.n>=20)values[k]={rate:round(v.value),plays:v.n};
+  }
+  if(Object.keys(values).length)scheme[side]={games:x.games,tendencies:values};
+ }
+ const matchupZones={};
+ const lineup=packet.basketballLineupContext,at=Date.parse(lineup?.observedAt);
+ if(['nba','ncaab'].includes(scope)&&lineup?.scope===packet.scope&&String(lineup.gameId)===String(p.gameId)&&Date.parse(lineup.kickoff)===Date.parse(p.kickoff)&&Number.isFinite(at)&&at<=now&&at<Date.parse(p.kickoff)&&now-at<=72*3600000&&lineup.productionChanged===false){
+  for(const side of ['away','home']){
+   const x=lineup.sides?.[side],other=side==='away'?'home':'away';
+   if(x?.teamId!==e[side].id||x.opponentId!==e[other].id)continue;
+   const values=(x.shotMatchups||[]).filter(z=>['rim','short','mid','three'].includes(z.zone)&&[z.ownFgPct,z.opponentAllowedFgPct,z.ownAttemptShare,z.opponentAllowedAttemptShare].every(v=>finite(v)&&v>=0&&v<=1)&&[z.ownAttempts,z.opponentAttempts].every(n=>Number.isInteger(n)&&n>=20)&&[z.ownGames,z.opponentGames].every(n=>Number.isInteger(n)&&n>=3&&n<=10));
+   if(values.length&&new Set(values.map(z=>z.zone)).size===values.length)matchupZones[side]=values.map(z=>({zone:z.zone,ownFg:round(z.ownFgPct),opponentAllowedFg:round(z.opponentAllowedFgPct),ownShare:round(z.ownAttemptShare),opponentAllowedShare:round(z.opponentAllowedAttemptShare),attempts:[z.ownAttempts,z.opponentAttempts],games:[z.ownGames,z.opponentGames]}));
+  }
+ }
+ if(!metrics.length&&!Object.keys(scoreResponse).length&&!Object.keys(scheme).length&&!Object.keys(matchupZones).length)return null;
+ // Capture timestamps are intentionally absent from the prompt/hash; identical
+ // tactical content reuses the prior AI review rather than spending another call.
+ return {version:'sport-specific-review-v1',sourcePredictionId:p.id,metrics,scoreResponse,scheme,...(Object.keys(matchupZones).length?{matchupZones}:{}),usage:'observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities'};
 }
 function mean(values){return values.reduce((a,b)=>a+b,0)/values.length}
 function recentGames(events,sport,teamId,before,asOf=Date.now()){
@@ -144,7 +210,8 @@ const system=[
  'scenario must be baseline, defensive or uncertain.',
  'Who: name only a conditional advantage according to numerical model; never imply certain winner.',
  'What: explain the numerical baseline and defensive sensitivity.',
- 'Where: compare BOTH attacks against the opposing defenses using the supplied points/goals per game, not invented advanced statistics.',
+ 'Where: compare BOTH attacks against the opposing defenses using supplied scoring and sport-specific tactical metrics. Discuss measured counters/response, not invented statistics or assignments.',
+ 'When tacticalReview is supplied, distinguish attack and opponent allowed rates, consider how the opponent might neutralize the strengths using only observed sport-specific evidence, and identify where the evidence is insufficient. Use sample counts; compare overlapping observations rather than adding their effects. Do not treat team responses as coach causality or the advisory packet as a verified score adjustment.',
  'When: discuss date / rest only if provided; otherwise say quarter/half and possession timing unavailable.',
  'Why: tie to observed scoring history and opponent defenses.',
  'Missing: mention unverified injuries, lineups, individual matchups and independent source.',
@@ -155,11 +222,11 @@ const system=[
  'Do not propose wagers or guaranteed edges.'
 ].join('\n');
 function sportGuidance(sport){
- if(String(sport).startsWith('soccer-'))return 'SOCCER: figures are goals scored/conceded, not xG, shots, possession or calibrated likelihoods. Do not invent formations, starters, press triggers, defenders or goal scorers.';
- if(sport==='nhl')return 'HOCKEY: figures are goals scored/allowed, not xG, shot shares or validated goalie forecasts. Goaltending, special teams, lines and injuries must be described as unknown unless provided.';
+ if(String(sport).startsWith('soccer-'))return 'SOCCER: baseline figures are goals scored/conceded. If tacticalReview supplies explicit xG, shots, possession or pressing evidence, use the labeled values and counts; never infer unavailable values, formations, starters, press triggers, defenders or goal scorers.';
+ if(sport==='nhl')return 'HOCKEY: baseline figures are goals scored/allowed. Use supplied shot and special-teams metrics and late score response; do not infer goaltending, lines, injuries, xG or unprovided metrics.';
  if(sport==='nfl'||sport==='ncaa-football')return 'FOOTBALL: do not invent quarterback health, offensive line, blitz pressure, coverage, turnovers, or player touchdowns. Those factors are unknown unless supplied.';
  if(sport==='nba'||sport==='ncaa-basketball')return 'BASKETBALL: do not invent minutes restrictions, starters, pace, shot profile, defensive matchups, or player props. These require independently sourced game-specific feeds.';
- if(sport==='mlb')return 'BASEBALL: do not invent starting pitchers, bullpens, lineups, park factors, handedness or inning scoring. Current matchup uses only observed runs scored/allowed.';
+ if(sport==='mlb')return 'BASEBALL: baseline uses observed runs scored/allowed. Use supplied contact, power, walks, fielding and verified late-inning response; do not invent starting pitchers, bullpens, lineups, park factors or handedness.';
  return 'Do not invent sport-specific tactical evidence.';
 }
 function sanitizeAI(value,evidence=null){
@@ -268,7 +335,7 @@ async function run(now=Date.now()){
  const nflTendencies=read(PREFIX+'live/nfl-tendencies.json',{teams:{}});
  const soccerHistory=read(PREFIX+'live/soccer-games.json',[]);
  const memory=read(PREFIX+'postgame-diagnosis/learning-memory.json',null);
- const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory)).map(x=>{if(!x)return x;const c=contextualEvidence(x.evidence,memory,now);if(!c)return x;const evidence={...x.evidence,contextualLessons:c};return {evidence,hash:createHash('sha256').update(JSON.stringify(evidence)).digest('hex').slice(0,20)};})
+ const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory)).map(x=>{if(!x)return x;const c=contextualEvidence(x.evidence,memory,now),t=tacticalReviewEvidence(x.evidence,now);if(!c&&!t)return x;const evidence={...x.evidence,...(c?{contextualLessons:c}:{}),...(t?{tacticalReview:t}:{})};return {evidence,hash:createHash('sha256').update(JSON.stringify(evidence)).digest('hex').slice(0,20)};})
   .filter(Boolean).sort((a,b)=>Date.parse(a.evidence.kickoff)-Date.parse(b.evidence.kickoff));
  // Fairly cover sports/leagues rather than exhausting the hourly AI budget on NBA.
  const sportCounts=new Map(),pool=all.filter(g=>{
@@ -343,4 +410,4 @@ if(process.argv[1]?.endsWith('research-ai-review.mjs'))run().catch(e=>{
  console.error('Research AI batch could not be completed: '+String(e.message||e).slice(0,160));
  process.exitCode=1;
 });
-export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON,gatewayRoute,contextualEvidence};
+export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON,gatewayRoute,contextualEvidence,tacticalReviewEvidence};

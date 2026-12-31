@@ -520,7 +520,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <div id="view"></div><footer style="text-align:center;padding:10px 8px;color:#b4b9c4;font-size:12px"><a href="https://sportstatsapi.com/" rel="nofollow noopener" target="_blank" style="color:inherit">Data: SportStatsAPI</a> · <a href="https://sportscore.com/" rel="nofollow noopener" target="_blank" style="color:inherit">Powered by SportScore</a></footer></div></main>
 <script src="./dashboard/market-access.js?v=691-shared-script-1"></script>
 <script src="./ai-core/evidence.js"></script>
-<script src="./dashboard/matchup-history.js?v=69-p3-shared"></script>
+<script src="./dashboard/matchup-history.js?v=69-counter-response"></script>
 <script src="./ai-core/player-intelligence-v647.js?v=69-p4"></script>
 <script src="./dashboard/nfl-player-picks.js?v=69-p4"></script>
 <script src="./dashboard/tactical-comparison.js?v=4218"></script>
@@ -537,17 +537,17 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/period-score.js"></script>
 
 <script src="./ai-core/factor-policy.js?v=1"></script>
-<script src="./ai-core/production-learning.js?v=69-p3-shared"></script>
+<script src="./ai-core/production-learning.js?v=69-sport-counter-v1"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=cross-engine-defense-v1"></script>
-<script src="./ai-core/ncaa-offense.js?v=69-p2"></script>
-<script src="./dashboard/soccer-schedules.js?v=52"></script><script src="./dashboard/soccer-competition-registry.js?v=46122"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=69-universal-1"></script><script src="./ai-core/form-integrity-v69.js?v=69-universal-1"></script><script src="./ai-core/soccer-score-floor.js?v=contextual-v2"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=69-stage2-soccer"></script><script src="./ai-core/soccer-hybrid.js?v=69-stage2-soccer"></script><script src="./ai-core/soccer-draw-risk.js?v=4614"></script>
+<script src="./ai-core/ncaa-offense.js?v=69-neutral-style-v1"></script>
+<script src="./dashboard/soccer-schedules.js?v=52"></script><script src="./dashboard/soccer-competition-registry.js?v=46122"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=69-universal-1"></script><script src="./ai-core/form-integrity-v69.js?v=69-universal-1"></script><script src="./ai-core/soccer-score-floor.js?v=contextual-v2"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=69-counter-response"></script><script src="./ai-core/soccer-hybrid.js?v=69-counter-response"></script><script src="./ai-core/soccer-draw-risk.js?v=4614"></script>
 
 <script src="./ai-core/ufc-factor-learning.js?v=69-recovered-69-p1-final"></script>
-<script src="./ai-core/tennis.js?v=69-p2"></script>
+<script src="./ai-core/tennis.js?v=69-counter-response"></script>
 <script src="./ai-core/tennis-daily.js?v=69-p1-final"></script>
 <script src="./ai-core/tennis-evaluation.js?v=540"></script>
 
-<script src="./ai-core/ufc.js?v=69-recovered"></script><script src="./ai-core/boxing.js?v=691-weighted-history"></script>
+<script src="./ai-core/ufc.js?v=69-counter-response"></script><script src="./ai-core/boxing.js?v=69-counter-response"></script>
 <script src="./ai-core/ufc-career.js?v=467"></script>
 <link rel="stylesheet" href="./ai-core/tennis.css?v=418"><style>
 .tennis-read>.tennis-player-factor{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:8px 0;border-top:1px solid rgba(255,255,255,.13)}
@@ -793,7 +793,7 @@ async function buildForecasts(id,games,loadToken=0){
  for(let i=1;i<=(id==='soccer'?120:42);i+=1){if(id!=='nfl'){dates.push(new Date(ncaaBuildDay-i*86400000).toISOString().slice(0,10).replace(/-/g,''));continue;}const x=new Date(d);x.setDate(d.getDate()-i);dates.push(String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'))}
  // Older NFL game-day requests supply opponent history; skip low-coverage Wednesdays in the extension.
  if(id==='nfl'){const code=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};for(let i=43;i<=112;i++){const x=new Date(d);x.setDate(d.getDate()-i);if([0,1,2,4,5,6].includes(x.getDay()))dates.push(code(i));}}
- let historyProviderReport=null;const historyProviderChecks={verified:0,conflict:0},checkedHistoryEvents=new Set();
+ let historyProviderReport=window.CURRENTSCY_PROVIDER_VERIFICATION||null;const historyProviderChecks={verified:0,conflict:0},checkedHistoryEvents=new Set();
  if(['nba','soccer','nhl','mlb'].includes(id)&&typeof window.document!=='undefined')try{historyProviderReport=await evidenceJSON('./research-ledger/provider-verification/report.json?minute='+Math.floor(Date.now()/60000));}catch(_){}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[];
  const soccerHistory=new Map(),soccerConflicts=new Set(),recentEngine=window.CurrentscyMatchupRecent;
@@ -937,7 +937,9 @@ async function buildForecasts(id,games,loadToken=0){
   const aRest=restDays(a),hRest=restDays(h);
   const restA=aRest!==null&&hRest!==null?Math.max(id==='soccer'?-0.25:-2,Math.min(id==='soccer'?0.25:2,(aRest-hRest)*(id==='soccer'?0.04:0.25))):0;
   const strengthA=opponentAdjustment(a),strengthH=opponentAdjustment(h);
-  const adjAway=baselineAway+venueA+restA+strengthA,adjHome=baselineHome+venueH-restA+strengthH;
+  const basketballCounter=['nba','ncaab'].includes(id)?learning?.basketballCounter(id,g,[...scoreFlows.values()].filter(r=>!flowConflicts.has(r.id)),Date.now()):null;
+  const counterInput=basketballCounter?{counterA:basketballCounter.awayAdjustment,counterH:basketballCounter.homeAdjustment}:{};
+  const adjAway=baselineAway+venueA+restA+strengthA+(counterInput.counterA||0),adjHome=baselineHome+venueH-restA+strengthH+(counterInput.counterH||0);
   let awayScore=Math.max(0,Math.round(adjAway)),homeScore=Math.max(0,Math.round(adjHome));
   if(['nba','ncaab'].includes(id)&&awayScore===homeScore){
    // A rounded regulation tie is not a valid final basketball score.
@@ -987,7 +989,7 @@ async function buildForecasts(id,games,loadToken=0){
   const meanDiff=historicalDiff.reduce((n,x)=>n+x,0)/historicalDiff.length;
   const variance=historicalDiff.reduce((n,x)=>n+(x-meanDiff)**2,0)/Math.max(1,historicalDiff.length-1);
   const scale=Math.sqrt(Math.max(id==='nfl'||id==='ncaa'?110:id==='nba'||id==='ncaab'?140:2,variance*1.3));
-  const canonical=learning?.supported(id)?learning.predict({as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},1,null,id):null;
+  const canonical=learning?.supported(id)?learning.predict({as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale,...counterInput},1,null,id):null;
   const finalAway=scoreIntegrity?.away??eventSimulation?.away??(representative?representative.away:canonical?.awayScore??awayScore);
   const finalHome=scoreIntegrity?.home??eventSimulation?.home??(representative?representative.home:canonical?.homeScore??homeScore);
   const margin=Math.abs(finalHome-finalAway);
@@ -1001,7 +1003,9 @@ async function buildForecasts(id,games,loadToken=0){
   },a,h):null;
   if(id!=='nfl'&&Date.parse(g.date)<=Date.now())continue;
   forecasts[g.id]={eventSimulation,periodModel:scoreIntegrity?null:periodModel,nflScenario,...(scoreIntegrity?{scoreIntegrity,modelVersion:'nfl-v4.2.15'}:{}),awayScore:finalAway,homeScore:finalHome,margin,rankScore:rankingChance,winProbability:rankingChance,probabilityUncalibrated:true,historySample:uncertaintyGames,soccerIntelligence:soccerModel?{awayXg:soccerModel.awayXg,homeXg:soccerModel.homeXg,awayWin:soccerModel.outcome.away,homeWin:soccerModel.outcome.home,draw:soccerModel.outcome.draw,awayAttack:soccerModel.a.attack,homeAttack:soccerModel.h.attack,awayDefense:soccerModel.a.defense,homeDefense:soccerModel.h.defense,awayGames:soccerModel.awayGames,homeGames:soccerModel.homeGames,leagueAvg:soccerModel.league,layer2Status:layer2.status,layer2Factors:layer2.factors,layer2Away:layer2.away,layer2Home:layer2.home}:null,comparison:{awayScored:as,homeScored:hs,awayAllowed:aa,homeAllowed:ha,awaySample:a.length,homeSample:h.length,awayVenueGames:aAway.length,homeVenueGames:hHome.length,awayRest:aRest,homeRest:hRest},winner:eventSimulation?(finalAway===finalHome?'Too close to call':finalAway>finalHome?away.team.displayName:home.team.displayName):soccerModel?(soccerModel.outcome.home>=Math.max(soccerModel.outcome.away,soccerModel.outcome.draw)?home.team.displayName:soccerModel.outcome.away>=Math.max(soccerModel.outcome.home,soccerModel.outcome.draw)?away.team.displayName:'Draw most likely'):finalHome===finalAway?(id==='soccer'?'Draw projected':'Too close to call'):finalHome>finalAway?home.team.displayName:away.team.displayName,reason:away.team.displayName+' recent offense '+as.toFixed(1)+' PPG versus '+home.team.displayName+' defense allowing '+ha.toFixed(1)+'; '+home.team.displayName+' offense '+hs.toFixed(1)+' versus '+away.team.displayName+' defense allowing '+aa.toFixed(1)+'. Venue samples: '+aAway.length+' away / '+hHome.length+' home. Rest: '+aRest+' / '+hRest+' days. Opponent strength: '+strengthA.toFixed(1)+' / '+strengthH.toFixed(1)+' points.',sample:a.length+' and '+h.length+' completed games; '+failedDays.length+' unavailable history days',method:scoreIntegrity?'NFL scoring integrity guard: opposing defense weighted 55%; unsupported drive simulation deviations rejected. Rank not calibrated.':eventSimulation?eventSimulation.method:soccerModel?'Soccer intelligence v3.6.36: season-long opponent-normalized attack/defense (3 iterations), venue, recent-form adjustment and exact Poisson goal distribution. AI tactical/lineup layer is evidence-gated and neutral until a verified feed is connected. Goal probabilities are model estimates, NOT historically calibrated.':'Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.'};
-   if(id!=='nfl'&&learning?.supported(id)&&!eventSimulation&&!soccerModel)forecasts[g.id]=learning.apply(id,g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},learningPolicy,Date.now());
+   if(id!=='nfl'&&learning?.supported(id)&&!eventSimulation&&!soccerModel)forecasts[g.id]=learning.apply(id,g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale,...counterInput},learningPolicy,Date.now());
+   if(basketballCounter){const p=forecasts[g.id];p.basketballCounter=basketballCounter;p.reason+=' Observed half-time state and late-scoring response: away margin '+(basketballCounter.marginAdjustment>=0?'+':'')+basketballCounter.marginAdjustment.toFixed(2)+' points (bounded; no forecast of a specific half-time score).';}
+   if(['nhl','mlb'].includes(id)&&learning?.applyResponse)forecasts[g.id]=learning.applyResponse(id,g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},{away:records.get(String(away.team.id)),home:records.get(String(home.team.id))},Date.now());
    if(id==='ncaa'&&ncaaLearning){
     forecasts[g.id]=ncaaLearning.apply(g,forecasts[g.id],{as,aa,hs,ha,venueA,venueH,restA,strengthA,strengthH,scale},footballLearningInput,ncaaPolicy,Date.now());
     const legacy=ncaaLearning.legacyCapture?.(g,forecasts[g.id],a,h,Date.now());if(legacy)forecasts[g.id]={...forecasts[g.id],legacyNcaa:legacy};
@@ -3675,6 +3679,10 @@ function matchupScriptPanel(sp,g,p){
  if(schemes.length)parts.push('Likely matchup context (pregame): '+schemes.join('. ')+'.');
  else if([c.awayScored,c.homeAllowed,c.homeScored,c.awayAllowed].every(ok))parts.push('Scoring matchup: '+an+' averages '+c.awayScored.toFixed(1)+' and '+hn+' allows '+c.homeAllowed.toFixed(1)+'; '+hn+' averages '+c.homeScored.toFixed(1)+' and '+an+' allows '+c.awayAllowed.toFixed(1)+' '+s.unit+'/game.');
  else if(s.drivers.length)parts.push(s.drivers.join(' '));
+ const pr=p?.periodResponse,bc=p?.basketballCounter;
+ if(['nhl','mlb'].includes(sp.id)&&pr?.policy==='period-score-state-response-v1'&&pr.gameId===String(g.id)&&pr.scope===sp.id&&pr.awayId===s.awayId&&pr.homeId===s.homeId&&Date.parse(pr.capturedAt)<=cutoff&&pr.active&&[pr.away?.adjustment,pr.home?.adjustment].every(Number.isFinite))parts.push('Observed '+pr.definition+': '+an+' '+pr.away.adjustment.toFixed(2)+' / '+hn+' '+pr.home.adjustment.toFixed(2)+' '+s.unit+' score adjustment against opposing defense.');
+ if(['nba','ncaab'].includes(sp.id)&&bc?.policy==='basketball-half-time-counter-v1'&&bc.gameId===String(g.id)&&bc.scope===sp.id&&bc.awayId===s.awayId&&bc.homeId===s.homeId&&Date.parse(bc.observedAt)<=cutoff&&Number.isFinite(bc.marginAdjustment))parts.push('Observed halftime-state matchups suggest '+(bc.marginAdjustment>=0?an:hn)+' may respond better late; bounded '+Math.abs(bc.marginAdjustment).toFixed(2)+'-point margin adjustment.');
+ if(sp.id==='soccer'&&p?.soccerHybrid?.parts?.some(x=>x.name==='counterResponse'&&x.w>0))parts.push('Matched historical shots-on-target responses to the opposing formation or possession style contribute to the provisional forecast.');
  if(major){
   const S=window.CurrentscySharpMoneyV2,b=typeof matchupParlayBoards!=='undefined'?matchupParlayBoards.get(parlayKey(sp.id,g)):null;
   if(!b&&typeof loadMatchupParlays==='function')queueMicrotask(()=>loadMatchupParlays(sp.id,g));
