@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/boxing-rapidapi')return boxingRapidConnection(request,env);
   if(path==='/internal/providers/boxingapi')return boxingApiConnection(request,env);
   if(path==='/internal/providers/fighterapi')return fighterApiConnection(request,env);
   if(path==='/internal/providers/ufcalendar')return ufcalendarConnection(request,env);
@@ -312,5 +313,27 @@ async function boxingApiConnection(request,env){
  const body=await response.json();
  if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response'},502);
  return reply({ok:true,provider:'boxingapi',data:body.data,meta:body.meta});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function boxingRapidConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.BOXING_RAPIDAPI_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,resource=q.get('resource')||'fights';
+ if(!/^(?:fights|events|fighters|divisions|titles|organizations)(?:\/[a-zA-Z0-9_-]{1,80})?$/.test(resource)&&resource!=='rankings')return reply({ok:false,error:'unsupported-request'},400);
+ const host='boxing-data-api.p.rapidapi.com';
+ const upstream=new URL('https://'+host+'/'+(resource==='rankings'?'v1':'v2')+'/'+resource+(resource.includes('/')?'':'/'));
+ for(const k of ['date','date_from','date_to','data_from','data_to','date_sort','days','page_size','page_num','status','fighter_id','event_id','division_id','organization_id','name','search']){const v=q.get(k);if(v&&v.length<=200)upstream.searchParams.set(k,v);}
+ try{
+ const response=await fetch(upstream,{headers:{'X-RapidAPI-Key':env.BOXING_RAPIDAPI_KEY,'X-RapidAPI-Host':host,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ const quota={remaining:response.headers.get('x-ratelimit-requests-remaining'),limit:response.headers.get('x-ratelimit-requests-limit')};
+ if(!response.ok)return reply({ok:false,provider:'boxing-rapidapi',upstreamStatus:response.status,quota},response.status===429?429:502);
+ const body=await response.json();
+ if(!Object.hasOwn(body,'data')||(body.error&&Object.keys(body.error).length))return reply({ok:false,error:'invalid-provider-response',quota},502);
+ return reply({ok:true,provider:'boxing-rapidapi',quota,data:body.data,pagination:body.pagination});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
