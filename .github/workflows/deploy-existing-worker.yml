@@ -1,0 +1,44 @@
+name: Deploy existing production Worker
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/deploy-existing-worker.yml'
+permissions:
+  contents: read
+concurrency:
+  group: currentscy-production-deploy
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check existing Worker configuration
+        run: |
+          node --check worker/index.js
+          grep -Eq '^name *= *"currentscy-picks-api"' wrangler.toml
+          grep -Eq '^keep_vars *= *true' wrangler.toml
+      - name: Deploy existing Worker
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy --config wrangler.toml --keep-vars
+      - name: Test UFC historical retrieval
+        env:
+          BASE_URL: ${{ steps.deploy.outputs.deployment-url }}
+          TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
+        run: |
+          test -n "$BASE_URL"
+          test -n "$TOKEN"
+          curl --fail --silent --show-error --max-time 60 -H "Authorization: Bearer $TOKEN" -D "$RUNNER_TEMP/ufc-headers" "${BASE_URL%/}/internal/providers/ufc-history?resource=fights" -o "$RUNNER_TEMP/ufc.csv"
+          grep -qi '^content-type: text/csv' "$RUNNER_TEMP/ufc-headers"
+          test "$(wc -l < "$RUNNER_TEMP/ufc.csv")" -gt 1
+          rm -f "$RUNNER_TEMP/ufc.csv" "$RUNNER_TEMP/ufc-headers"
