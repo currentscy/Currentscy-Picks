@@ -83,9 +83,9 @@
         "scripts/provider-verification.cjs footballHistory / footballFinalEvidence",
         "ai-core/production-forecast.js independentHistoryCheck; index.html buildForecasts stageSoccerHistory"
       ],
-      "last_verified_at": "2026-12-31T20:27:54.599Z",
-      "evidence": "Team lookup verified; initial fixture history test returned upstream-unavailable. Existing Worker transport corrected, retest pending. research-ledger/provider-verification/report.json",
-      "blocker": "The teams endpoint returned data; actual fixtures endpoint returned provider-rejected-request. Categorical diagnostic now distinguishes entitlement, quota, authentication and invalid parameter errors."
+      "last_verified_at": "2026-12-31T20:49:30.252Z",
+      "evidence": "research-ledger/provider-verification/report.json (20:49 UTC; safe diagnostic category quota).",
+      "blocker": "Team lookup succeeded; provider rejected fixture history request due to quota. No qualifying football history records from this provider; honor quota."
     },
     {
       "id": 3,
@@ -178,9 +178,10 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "SPORTSTATS_API_KEY",
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
-      "connection_status": "production_integrated",
+      "connection_status": "production_verified",
       "verified_capabilities": [
-        "Worker returned authenticated 26-sport catalog at 2026-12-31T20:39:28Z"
+        "Worker returned authenticated 26-sport catalog at 2026-12-31T20:39:28Z",
+        "Two exact live Premier League finals independently matched ESPN IDs, teams, kickoff and scores; both passed independentHistoryCheck with SportStatsAPI as the sole independent source."
       ],
       "endpoint": null,
       "authentication_scheme": null,
@@ -194,9 +195,9 @@
         "scripts/provider-verification.cjs sportStatsHistory / sportStatsFinalEvidence",
         "ai-core/production-forecast.js independentHistoryCheck (soccer actual finals only)"
       ],
-      "last_verified_at": "2026-12-31T20:39:28.404Z",
-      "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Live competition-specific retrieval and exact matched results pending; no inferred scores or identities."
+      "last_verified_at": "2026-12-31T20:49:30.252Z",
+      "evidence": "research-ledger/provider-verification/report.json; actual event IDs 401879191 and 401879194.",
+      "blocker": "Broader sports and pregame feature consumption remain unverified."
     },
     {
       "id": 7,
@@ -363,7 +364,7 @@
       ],
       "last_verified_at": "2026-12-31T20:39:28.404Z",
       "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Live competition-specific retrieval and exact matched results pending; no inferred scores or identities."
+      "blocker": "Initial post-change provider run received unsupported-request HTTP 400 before new Worker deployment completed; verify the deployed fixtures route before claiming provider consumption."
     },
     {
       "id": 13,
