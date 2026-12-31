@@ -215,3 +215,16 @@ test('completed dashboard separates preliminary scoreboard grades from settled s
  assert.equal(fields['.grade-misses'].textContent,'1 settled miss');
  assert.match(fields['.grade-other'].textContent,/2 settled · 3 pending settlement · 1 preliminary hit \/ 2 preliminary miss/);
 });
+
+test('personalized narrative uses exact-team pregame season, form and named context without changing score',()=>{
+ const fixture={...game,date:'2099-12-06T18:00:00Z',completed:false,status:'Scheduled'},key='nfl:'+fixture.id,e0=context.gameEvidenceCache[key],f0=context.multiWindowForm;
+ try{
+  context.multiWindowForm=(_sport,_g,c)=>({direction:c.homeAway==='away'?'improving':'declining',windows:{10:{n:10,w:c.homeAway==='away'?7:2,l:c.homeAway==='away'?3:8,d:0},5:{n:5,w:c.homeAway==='away'?4:1,l:c.homeAway==='away'?1:4,d:0}}});
+  context.gameEvidenceCache[key]={status:'ready',updated:Date.now(),injuries:[],teamData:fixture.competitors.map((c,i)=>({team:c.team.displayName,season:{n:10,w:5,l:5,d:0,scored:23,allowed:20},rosterAvailable:true,leadersAvailable:true,roster:[{id:String(i+1),name:'Exact Player '+i}],leaders:[{category:'Passing yards',athletes:[{id:String(i+1),name:'Exact Player '+i,value:'2,000'}]}]}))};
+  const script=vm.runInContext('matchupScriptPanel',context)({id:'nfl'},fixture,p);
+  assert.match(script,/28–18/);assert.match(script,/7W 3L, improving/);assert.match(script,/2W 8L, declining/);assert.match(script,/27\.8/);assert.match(script,/26\.6/);assert.match(script,/Season schedule/);assert.match(script,/Exact Player 0/);assert.match(script,/Exact Player 1/);
+  assert.equal(p.awayScore,28);assert.equal(p.homeScore,18);
+  const closed=vm.runInContext('matchupScriptPanel',context)({id:'nfl'},{...fixture,date:'2026-01-01T18:00:00Z',completed:true,status:'Final'},p);
+  assert.doesNotMatch(closed,/Exact Player|Season schedule/);
+ }finally{context.gameEvidenceCache[key]=e0;context.multiWindowForm=f0}
+});

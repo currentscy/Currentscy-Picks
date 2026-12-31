@@ -33,7 +33,7 @@ test('collector stays within two primary and three Rapid calls per day, does not
  const d=await C.collect({},now,{primary:'test',rapid:'test'},fake);assert.equal(d.fixtures.length,1);assert.equal(d.forecasts.length,1);assert.equal(calls.length,5);
  assert.equal(d.usage.rapid,3);assert.doesNotMatch(JSON.stringify(d),/best_price|win_chance|Authorization|RapidAPI-Key/);
  assert.equal(await C.collect(d,now,{primary:'test',rapid:'test'},fake),d);assert.equal(calls.length,5);
- const cap=await C.collect({usage:{month:'2026-12',rapid:75}},now,{primary:'test',rapid:'test'},fake);assert.equal(cap.status.rapidSchedule.status,'monthly-budget');assert.equal(calls.length,7);
+ const cap=await C.collect({usage:{month:'2026-12',rapid:75}},now,{primary:'test',rapid:'test'},fake);assert.equal(cap.status.rapidSchedule.status,'monthly-budget');assert.equal(calls.length,9);assert.equal(calls.filter(u=>u.includes('/bouts?fighter=')).length,2);
 });
 test('boxing is connected to actual page, shared collector and asset verification',()=>{
  const html=fs.readFileSync('index.html','utf8');assert.match(html,/ai-core\/boxing\.js/);assert.match(html,/if\(id==='boxing'\)/);assert.match(html,/research-ledger\/boxing\/latest\.json/);assert.match(fs.readFileSync('.github/workflows/ufc-fighter-refresh.yml','utf8'),/node scripts\/boxing-research\.cjs/);assert.match(fs.readFileSync('scripts/phase5-live-site-check.cjs','utf8'),/ai-core\/boxing\.js/);
@@ -64,4 +64,27 @@ test('a pre-fight history lookup does not delay a pending result by a week',asyn
  });
  assert.equal(calls.filter(u=>u.includes('fighter_id')).length,1);
  assert.deepEqual(q.forecasts,[forecast]);assert.equal(q.settlements.length,0);
+});
+
+test('verified amateur and Olympic results are level weighted without inventing opponent records or scores',()=>{
+ const row=(i,kind,event,winner,fighter='fi_aa')=>({id:'bt_h'+i,date:day(now-(i+2)*DAY),kind,event,stage:'Final',a:{id:fighter,name:fighter==='fi_aa'?'Alpha Boxer':'Beta Boxer'},b:{id:'fi_op'+i,name:'Other Boxer'},status:'completed',outcome:'win',winner:{id:winner?fighter:'fi_op'+i},method:'PTS',result_check:{level:'confirmed'},best_price:99});
+ const local=B.primaryHistory(row(1,'amateur','National Championships',true),now),world=B.primaryHistory(row(2,'amateur','World Amateur Championships',true),now),olympic=B.primaryHistory(row(3,'olympic','Olympic Games',true),now);
+ assert.equal(local.level,'national-amateur');assert.equal(world.level,'world-amateur');assert.equal(olympic.level,'olympic');assert.doesNotMatch(JSON.stringify(world),/best_price/);
+ assert.equal(B.primaryHistory({...row(4,'amateur','World Amateur Championships',true),result_check:{level:'single'}},now),null);
+ assert.equal(B.primaryHistory({...row(4,'amateur','World Amateur Championships',true),method:'WO'},now),null);
+ const h=[...Array.from({length:6},(_,i)=>row(i+10,'olympic','Olympic Games',true)),...Array.from({length:6},(_,i)=>row(i+30,'amateur','World Amateur Championships',false,'fi_bb'))].map(x=>B.primaryHistory(x,now)),f=B.primary(p,now),q=B.primaryProjection(f,h,now);
+ assert.equal(q.winner,0);assert.equal(q.researchOnly,true);assert.equal(q.calibrated,false);assert.equal(q.profiles[0].professional,0);assert.equal(q.profiles[0].olympic,6);assert.equal(q.profiles[0].opposition.known,0);assert.equal(q.profiles[0].opposition.unknown,6);
+ assert.equal(B.primaryProjection(f,h.slice(0,6),now).winner,null);
+ const pro=Array.from({length:5},(_,i)=>B.primaryHistory(row(i+50,'professional','',true),now));assert.equal(B.weightedProfile([...h,...pro],'fi_aa',Date.parse(f.day+'T00:00Z'),now).amateur,0);assert.equal(B.weightedProfile([...h,...pro],'fi_aa',Date.parse(f.day+'T00:00Z'),now).olympic,0);
+ const sample=[local,world,olympic],cut=Date.parse(f.day+'T00:00Z');assert.ok(B.weightedProfile([world],'fi_aa',cut,now).weight>B.weightedProfile([local],'fi_aa',cut,now).weight);
+});
+test('same-day primary-only fallback queries exact fighter history once and stops at provider refusal',async()=>{
+ const calls=[],prior={usage:{day:day(now)},primarySchedule:[B.primary(p,now)],status:{}};
+ const fake=async(url)=>{calls.push(url);return {status:403,ok:false}};
+ const q=await C.collect(prior,now,{primary:'test'},fake);assert.equal(q.status.primaryHistory.status,403);assert.equal(calls.length,1);assert.match(calls[0],/\/bouts\?fighter=fi_aa/);
+ assert.equal(await C.collect(q,now,{primary:'test'},fake),q);assert.equal(calls.length,1);
+ assert.equal(q.primarySchedule.length,1);assert.equal(q.primaryAnalysis[0].winner,null);
+});
+test('boxing provider-listed bouts are visible in the primary list and main navigation',()=>{
+ const html=fs.readFileSync('index.html','utf8');assert.match(html,/sport-boxing/);assert.match(html,/Provider-listed schedule/);assert.match(html,/listed\.map\(x=>x\.verified\?card\(x\.f\):scheduledCard\(x\.f\)\)/);assert.match(html,/homeLink\.insertAdjacentHTML\('afterend','<button data-sport="boxing"/);
 });

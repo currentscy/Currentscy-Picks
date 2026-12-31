@@ -56,6 +56,41 @@ function projection(f,history,now){
  const result={version:VERSION,fixtureId:f.id,rapidId:f.rapidId,ids:f.ids,rapidIds:f.rapidIds,start:f.start,asOf:iso(now),winner,profiles:p.map(x=>({id:x.id,form:x.form,...(x.roleEvidence?{roleEvidence:x.roleEvidence}:{})})),methods,calibrated:false,reason:'Recent professional results; opponent-adjusted and round-level calibration not established'};
  const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null);return P.boxingEntry(result,f,now);
 }
+// Verified results only from the already connected primary provider. No odds,
+// title-price metadata, inferred scorecards or unverifiable amateur wins.
+function primaryHistory(x,now){
+ const d=day(x?.date),p=[x?.a,x?.b],pid=p.map(v=>v?.id),pn=p.map(v=>v?.name),id=x?.id,k=x?.kind,quality=x?.result_check?.level;
+ if(!d||Date.parse(d+'T00:00Z')>=now||!/^bt_[a-z0-9]+$/i.test(id||'')||!ids(pid)||!pid.every(v=>/^fi_[a-z0-9]+$/i.test(v))||!names(pn)||!['professional','amateur','olympic'].includes(k)||x.status!=='completed'||x.disputed===true||!['win','draw'].includes(x.outcome)||x.outcome==='win'&&!pid.includes(x.winner?.id)||x.outcome==='draw'&&x.winner?.id||!/^(confirmed|official)$/.test(quality||'')&&x.official_sheet!==true||/^(WO|DQ|NC)$/i.test(x.method||''))return null;
+ const event=typeof x.event==='string'?x.event.slice(0,160):'',stage=typeof x.stage==='string'?x.stage.slice(0,60):'',title=typeof x.titles==='string'?x.titles.slice(0,160):'';
+ const name=(event+' '+title).toLowerCase(),level=k==='professional'?(/\b(?:world|wba|wbc|ibf|wbo)\b/.test(title.toLowerCase())?'professional-title':'professional'):k==='olympic'?'olympic':/\bworld\b.*\b(?:championships?|cup)\b/.test(name)?'world-amateur':/\b(?:european|pan american|asian|african|oceania|continental|commonwealth|international)\b.*\b(?:championships?|games|cup|tournament)\b/.test(name)?'international-amateur':/\b(?:national|state)\b.*\b(?:championships?|games|cup|tournament)\b/.test(name)?'national-amateur':'amateur-unclassified';
+ return {id,ids:pid,names:pn,day:d,kind:k,level,stage,winner:x.outcome==='draw'?null:pid.indexOf(x.winner.id),rounds:rounds(x.rounds_scheduled),source:'boxingapi-result-check',observedAt:iso(now)};
+}
+const levelWeights={'professional-title':1.15,professional:1,olympic:.9,'world-amateur':.8,'international-amateur':.65,'national-amateur':.50,'amateur-unclassified':.35};
+function primaryHistoryUnique(rows){
+ const map=new Map(),bad=new Set();
+ for(const r of rows||[]){if(!r||r.source!=='boxingapi-result-check'||!ids(r.ids)||!names(r.names)||!day(r.day)||!Object.hasOwn(levelWeights,r.level)||!['professional','amateur','olympic'].includes(r.kind)||r.winner!==null&&![0,1].includes(r.winner)||!r.id||!finite(Date.parse(r.observedAt)))continue;
+  const signature=JSON.stringify([r.ids,r.names,r.day,r.kind,r.level,r.stage,r.winner,r.rounds]),old=map.get(r.id);if(old&&old.signature!==signature)bad.add(r.id);else if(!old)map.set(r.id,{signature,r});
+ }
+ return [...map].filter(([k])=>!bad.has(k)).map(([,x])=>x.r)
+}
+function weightedProfile(rows,id,cut,now){
+ const before=primaryHistoryUnique(rows).filter(r=>Date.parse(r.day+'T00:00Z')<cut&&Date.parse(r.day+'T00:00Z')<now&&Date.parse(r.observedAt)<=now),own=before.filter(r=>r.ids.includes(id)).sort((a,b)=>b.day.localeCompare(a.day)||a.id.localeCompare(b.id)),pro=own.filter(r=>r.kind==='professional'),amateur=own.filter(r=>r.kind!=='professional');
+ const chosen=(pro.length>=5?pro:[...pro,...amateur]).sort((a,b)=>b.day.localeCompare(a.day)||a.id.localeCompare(b.id)).slice(0,20),counts={},opposition={known:0,unknown:0},byResult={wins:0,losses:0,draws:0};let weight=0,evidence=0;
+ for(const r of chosen){const opponent=r.ids.find(x=>x!==id),cutoff=Date.parse(r.day+'T00:00Z'),history=before.filter(x=>x.id!==r.id&&x.ids.includes(opponent)&&Date.parse(x.day+'T00:00Z')<cutoff&&x.kind===r.kind).sort((a,b)=>b.day.localeCompare(a.day)).slice(0,12);
+  const rate=history.length>=3?(history.reduce((s,x)=>s+(x.winner===null?.5:Number(x.ids[x.winner]===opponent)),0)+2)/(history.length+4):.5;
+  opposition[history.length>=3?'known':'unknown']++;
+  const outcome=r.winner===null?.5:Number(r.ids[r.winner]===id),recency=Math.max(.50,1-(cut-Date.parse(r.day+'T00:00Z'))/(10*365*DAY)),level=levelWeights[r.level],stage=r.kind!=='professional'&&level>=.65&&/^(?:semi[- ]?final|final)$/i.test(r.stage?.trim()||'')?1.05:1;
+  const w=level*recency*stage*(outcome===.5?1:outcome===1?.75+.5*rate:1.25-.5*rate);
+  weight+=w;evidence+=w*outcome;counts[r.level]=(counts[r.level]||0)+1;byResult[outcome===1?'wins':outcome===0?'losses':'draws']++;
+ }
+ return {id,sample:chosen.length,professional:chosen.filter(r=>r.kind==='professional').length,amateur:chosen.filter(r=>r.kind==='amateur').length,olympic:chosen.filter(r=>r.kind==='olympic').length,weight,formScore:(evidence+2)/(weight+4),levels:counts,opposition,...byResult,available:chosen.length>=5&&weight>=2.5};
+}
+function primaryProjection(f,rows,now){
+ const cut=Date.parse(f?.day+'T00:00Z'),deadline=finite(f?.start)?f.start:cut;
+ if(!f?.id||!ids(f.ids)||!names(f.names)||f.dateConfirmed!==true||!finite(cut)||deadline<=now)return null;
+ const profiles=f.ids.map(id=>weightedProfile(rows,id,cut,now)),edge=profiles.every(p=>p.available)?profiles[0].formScore-profiles[1].formScore:null;
+ return {policy:'boxing-primary-weighted-history-v1',fixtureId:f.id,ids:f.ids,day:f.day,start:f.start??null,asOf:iso(now),profiles,winner:edge!==null&&Math.abs(edge)>=.15?Number(edge<0):null,calibrated:false,researchOnly:true,reason:'Opposition-adjusted observed result form; Olympic and higher-level amateur evidence weighted below comparable professional evidence. Unknown opposition remains neutral.'};
+}
 function settle(forecasts,primaryRows,rapidRows,now){
  const a=unique(primaryRows),b=unique(rapidRows),out=[];
  for(const p of forecasts||[]){const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('./production-forecast.js'):null);if(!P.eligible('boxing',p)||![0,1].includes(p.winner)||!finite(Date.parse(p.asOf))||Date.parse(p.asOf)>=p.start||p.start>=now)continue;
@@ -65,5 +100,5 @@ function settle(forecasts,primaryRows,rapidRows,now){
  out.push({fixtureId:p.fixtureId,actual:i,predicted:p.winner,status:i===p.winner?'hit':'miss',observedAt:iso(now),sources:[pp.id,rr.id]})}
  return out;
 }
-const api={VERSION,primary,rapid,unique,fixtures,profile,projection,settle};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyBoxingV69=api;
+const api={VERSION,primary,rapid,unique,fixtures,profile,projection,primaryHistory,primaryHistoryUnique,weightedProfile,primaryProjection,settle};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyBoxingV69=api;
 })(typeof window!=='undefined'?window:globalThis);

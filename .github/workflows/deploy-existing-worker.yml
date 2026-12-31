@@ -7,6 +7,7 @@ on:
       - '.github/workflows/deploy-existing-worker.yml'
       - 'worker/index.js'
       - 'worker/game-card-market.mjs'
+      - 'worker/player-market-catalog.mjs'
 permissions:
   contents: read
 concurrency:
@@ -25,6 +26,7 @@ jobs:
         run: |
           node --check worker/index.js
           node --check worker/game-card-market.mjs
+          node --check worker/player-market-catalog.mjs
           node --test scripts/market-access.test.cjs worker/provider-transport.test.mjs
           grep -Eq '^name *= *"currentscy-picks-api"' wrangler.toml
           grep -Eq '^keep_vars *= *true' wrangler.toml
@@ -37,6 +39,15 @@ jobs:
           command: deploy --config wrangler.toml --keep-vars
       - name: Verify read-only game-card market catalog
         run: node -e "require('./scripts/phase5-live-site-check.cjs').verifyGameCardFeed().then(x=>console.log(JSON.stringify(x))).catch(e=>{console.error(e.message);process.exitCode=1})"
+      - name: Verify isolated player catalog document
+        env:
+          BASE_URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          curl --fail-with-body --silent --show-error --max-time 20 -D "$RUNNER_TEMP/catalog-headers" "${BASE_URL%/}/player-market-catalog?sport=nfl&away=BAL&home=CIN&kickoff=2026-01-01T00%3A00%3A00Z" -o "$RUNNER_TEMP/catalog.html"
+          grep -qi '^content-type: text/html' "$RUNNER_TEMP/catalog-headers"
+          grep -qi '^content-security-policy: .*sandbox' "$RUNNER_TEMP/catalog-headers"
+          ! grep -qi '^access-control-allow-origin:' "$RUNNER_TEMP/catalog-headers"
+          grep -qi 'Pregame player catalog closed' "$RUNNER_TEMP/catalog.html"
       - name: Test UFC historical retrieval
         env:
           BASE_URL: ${{ steps.deploy.outputs.deployment-url }}

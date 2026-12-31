@@ -522,3 +522,8 @@ Remaining external gates: Boxing RapidAPI subscription refusal, ITF exact identi
 - These changes reuse existing data and do not constitute proof of complete provider coverage; each source still needs the earlier connection-to-production evidence checks.
 
 - Final two-hour pregame catalog display independently checks exact available contract identity and shows already validated, compatible reserve targets if the primary contract is confirmed absent. Prices never select a reserve; no change to the frozen model forecast, rank, score, player estimates, or ledger grade. Shown only in the isolated catalog, when opened; no extra background polling.
+
+### 2026-12-31 — personalized fixture narrative and boxing access
+- Existing score projection stays authoritative. Read-only game script now combines exact-fixture season schedule results, cutoff-filtered recent form/direction, offense versus defense scoring, and matching saved player projections or explicitly labeled same-team historical leaders. Never market inputs or invented names; completed games do not reuse postgame leader feeds. No new provider requests.
+- Boxing: main sports navigation and provider-listed upcoming bouts remain visible even without cross-source confirmation. Primary verified amateur/Olympic history may supplement sparse professional samples, weighted by verified competition level, recency and known opposition; provisional only. Two daily history requests maximum, cooldown on refusal, existing official forecast and settlement preserved.
+- Existing Worker deployment includes player-catalog module changes and isolated, closed-document smoke test.
