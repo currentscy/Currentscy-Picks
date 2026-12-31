@@ -1,6 +1,6 @@
 # Currentscy Picks — Development Status
 
-Last updated: **2026-12-30**.
+Last updated: **2026-12-31**.
 
 This is the canonical handoff for the existing production system on `main`. Read [MASTER_ROADMAP.md](MASTER_ROADMAP.md) for the 133 original requirement IDs and [PROVIDER_REGISTRY.json](PROVIDER_REGISTRY.json) for the 39 requested integrations. Keep this file current as development proceeds. Do not mistake an unverified status for proof that a feature is missing or permission to restart earlier work.
 
@@ -21,14 +21,14 @@ This is the canonical handoff for the existing production system on `main`. Read
 
 **First mandatory foundation:** A1 provider inventory API-01–API-39 and Intelligent Core IC.01–IC.08, explicitly enumerated in MASTER_ROADMAP.md (commit `8b87f4df8f76b976f02b1da51fb633cd6c65965e`). Integrate missing providers into the existing shared core while repairing dependent sports. No provider status or production functionality changed by this documentation update.
 
-Follow the four-stage execution roadmap in MASTER_ROADMAP.md, starting at the first outstanding verified checkpoint in Stage A (provider integration alongside tennis, UFC, boxing and soccer recovery). The owner reports 20 of 39 providers connected; reconcile existing evidence before connecting only missing providers. Stage B covers permanent completed-event research and daily sport navigation. All original requirements and P02.08 remain mandatory. This supersedes the older execution ordering below where inconsistent; no completed work is reset.
+Follow the seven-stage dependency-ordered master roadmap on main (consolidation `a026d7c9d7da4a8141d7848988235d8c4971c1ab`), resuming the latest verified Stage 1 checkpoint. The owner reports 20 of 39 providers connected; preserve them and connect only remaining providers. Carry forward previously verified work; complete actual production consumption verification before advancing to tuning or qualification. The order is API integration and consumption optimization, unified core, individual sports, tuning and learning, Kalshi and parlay qualification, dashboard polishing, and final production qualification. All original requirements and P02.08 remain mandatory.
 
 ## Immediate next development action
 
 1. Read these three references and identify the active production provider dispatcher/adapters and current Cloudflare Worker path using minimal necessary inspection, not old-branch searches.
 2. Resolve real provider identity and existing secure credential names; check actual provider access and authorized capabilities in the registry. Reuse working integrations rather than recreating them. Treat the provider list as an inventory, not proof of subscription rights.
 3. Complete missing provider connections and integrate useful data in the active prediction engine(s), with shared identities, data normalization, deduplication, caching and minimal quota/storage use. Verify live production consumers, not just connectivity.
-4. Reconcile Phase 4 and Phase 5 requirements with existing implementation/verification evidence, continuing from the last verified working state (not restarting Phases 1–3); complete and verify the first remaining active-phase requirement before advancing.
+4. Resume the latest verified Stage 1 checkpoint; record each provider's live downstream consumption evidence before advancing. Preserve earlier phase work, and defer performance tuning to the corresponding stage.
 5. For each change, run targeted regressions, deploy the existing implementation on main when needed, identify the deployment version for owner verification, and record relevant evidence here and in the provider registry. Continue on owner-confirmed success without repeated requests for confirmation.
 
 **Fail-fast:** If any development operation or integration fails, immediately stop. Record the exact error, what worked, what remains and what permission/decision is needed. Do not automatically troubleshoot or retry until the owner authorizes it.
@@ -64,6 +64,8 @@ This initialization has no new verified phase completions; it does not reset pre
 ## Provider integration tracker
 
 The complete 39-entry machine-readable inventory is maintained in PROVIDER_REGISTRY.json. Record each provider's secure credential reference (name only), permission and endpoint evidence, production consumers, quota and last verification date there. Distinguish authenticated, capability verified and production verified. Never expose actual credentials; this repository is public.
+
+**Production-use acceptance gate (Stage 1, IC.05, IC.08):** For each authorized provider, record the existing adapter, exact downstream function/feature, and evidence that validated data reaches that function in production. For prediction-capable data, a targeted test must demonstrate an appropriate input, feature, forecast, or eligibility-independent learning effect when the data changes; unchanged predictions can be valid where the input is immaterial. For other providers, demonstrate a useful fixture, roster/injury validation, fallback, settlement, display, or infrastructure consumer. Do not force redundant calls or double-count overlapping data; reuse normalized shared inputs and freshness-aware caches. An available key, internal route, successful response, or adapter without a verified consumer is not a completed integration. Mark blocked/unverified capabilities honestly; keep existing working implementations.
 
 Keep Kalshi strictly catalog eligibility/display only — exact player, matchup, stat and threshold for every actionable prop/parlay leg. Never use Kalshi to drive predictions, probabilities, confidence, rankings or learning. Unsupported props may be analytical inputs only. Do not count blocked or unverified integrations as production verified.
 
@@ -104,3 +106,10 @@ Never delete old verification history when advancing the checkpoint. Keep only e
 ## Roadmap documentation checkpoint — 2026-12-30
 
 - Master roadmap updated on main at `3f4733d68bdd047f628bb6a3593e4fd170b30d38`; four delivery stages and supplemental acceptance criteria added. P02.08 remains pending. Documentation only; no new API, sport recovery, UI or deployment verification claimed.
+
+
+## Provider consumption checkpoint clarification — 2026-12-31
+
+- Aligned this handoff with the consolidated seven-stage master roadmap. The registry still records 39 unverified entries and no production-consumer evidence; this does not imply those providers are disconnected. Existing authentication, deployment and consumer evidence must be carried forward rather than repeated.
+- P02.08 regression case: Lamar Jackson is on injured reserve and confirmed unavailable for the remaining 2026 games, despite omission from the official Week 17 weekly injury report. Combine verified roster/IR status with weekly injury and depth evidence. A missing weekly row alone means unknown; official IR evidence establishes unavailability. Preserve the existing replacement-QB selection and verify production presentation and prediction inputs end-to-end. [Official Ravens IR notice](https://www.baltimoreravens.com/news/lamar-jackson-tyler-huntley-injured-reserve-austin-reed-adisa-isaac-jake-moody); [Week 17 injury report](https://www.nfl.com/news/nfl-week-17-injury-report-2026-season). Root cause in the deployed application remains unverified.
+- Documentation only: no API, production code, prediction, credential, or deployment changed; no new integration completion claimed.
