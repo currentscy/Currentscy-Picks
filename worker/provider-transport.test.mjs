@@ -15,3 +15,10 @@ test('HTTP 200 vendor error or empty payload is not cached, 429 is explicit',asy
  assert.equal(cache.records.size,0);
  await assert.rejects(cachedProviderJSON(url,{...opts,fetcher:async()=>new Response('{}',{status:429})}),e=>e.status===429);
 });
+
+test('private production provider adapters reuse the verified, redirect-safe transport',async()=>{
+ const fs=await import('node:fs/promises'),src=await fs.readFile(new URL('./index.js',import.meta.url),'utf8');
+ assert.match(src,/import \{outboundFetch,transportFailure,transportSignal\} from '\.\/provider-transport\.mjs'/);
+ assert.equal(src.split('\n').filter(line=>line.includes('await fetch(')&&line.includes("redirect:'error'")).length,0);
+ assert.ok(src.split('\n').filter(line=>line.includes('await outboundFetch(')).length>=12);
+});

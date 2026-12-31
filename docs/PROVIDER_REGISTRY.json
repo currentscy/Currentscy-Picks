@@ -79,8 +79,8 @@
         "ai-core/production-forecast.js independentHistoryCheck; index.html buildForecasts stageSoccerHistory"
       ],
       "last_verified_at": "2026-12-31T20:27:54.599Z",
-      "evidence": "Team lookup HTTP 200; final-history live validation pending this release. research-ledger/provider-verification/report.json",
-      "blocker": "Fixture endpoint response and consumer deployment not yet confirmed."
+      "evidence": "Team lookup verified; initial fixture history test returned upstream-unavailable. Existing Worker transport corrected, retest pending. research-ledger/provider-verification/report.json",
+      "blocker": "Initial fixture route upstream-unavailable; testing shared Worker transport correction."
     },
     {
       "id": 3,
@@ -113,7 +113,7 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "BALLDONTLIE_API_KEY",
       "credential_location": "GitHub Actions existing secret",
-      "connection_status": "production_integrated",
+      "connection_status": "production_verified",
       "verified_capabilities": [
         "NBA game identities and completed score cross-check; 21 fixtures, 6 identity-matched finals"
       ],
@@ -132,8 +132,8 @@
         "index.html buildForecasts ingestHistory"
       ],
       "last_verified_at": "2026-12-31T20:27:56.841Z",
-      "evidence": "research-ledger/provider-verification/report.json; live 21 rows, 6 final evidence rows, regression passed at 5e527f9087a4b629fbb117356b8145b8c09a4a2",
-      "blocker": "Other sport and player-stat entitlements unverified; website publish pending."
+      "evidence": "research-ledger/provider-verification/report.json; live 21 rows, 6 final evidence rows, regression passed at 5e527f9087a4b629fbb117356b8145b8c09a4a2; website deployment passed, six real ESPN final scores independently matched.",
+      "blocker": "Other sport and player-stat entitlements unverified."
     },
     {
       "id": 5,
@@ -379,20 +379,26 @@
       "access_mode": "permitted_public",
       "credential_reference_candidate": null,
       "credential_location": null,
-      "connection_status": "unverified",
-      "verified_capabilities": [],
-      "endpoint": null,
-      "authentication_scheme": null,
+      "connection_status": "production_integrated",
+      "verified_capabilities": [
+        "Native NHL final-result validation implemented; live provider response pending"
+      ],
+      "endpoint": "https://api-web.nhle.com/v1/score/{date}",
+      "authentication_scheme": "Public endpoint",
       "entitlements": null,
       "quota": {
         "limit": null,
         "window": null,
         "usage": null
       },
-      "production_consumers": [],
+      "production_consumers": [
+        "scripts/provider-verification.cjs nativeHistory / nativeFinalEvidence",
+        "ai-core/production-forecast.js independentHistoryCheck",
+        "index.html buildForecasts ingestHistory"
+      ],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify."
     },
     {
       "id": 15,
@@ -402,20 +408,26 @@
       "access_mode": "permitted_public",
       "credential_reference_candidate": null,
       "credential_location": null,
-      "connection_status": "unverified",
-      "verified_capabilities": [],
-      "endpoint": null,
-      "authentication_scheme": null,
+      "connection_status": "production_integrated",
+      "verified_capabilities": [
+        "Native MLB final-result validation implemented; live provider response pending"
+      ],
+      "endpoint": "https://statsapi.mlb.com/api/v1/schedule",
+      "authentication_scheme": "Public endpoint",
       "entitlements": null,
       "quota": {
         "limit": null,
         "window": null,
         "usage": null
       },
-      "production_consumers": [],
+      "production_consumers": [
+        "scripts/provider-verification.cjs nativeHistory / nativeFinalEvidence",
+        "ai-core/production-forecast.js independentHistoryCheck",
+        "index.html buildForecasts ingestHistory"
+      ],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify."
     },
     {
       "id": 16,

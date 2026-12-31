@@ -115,3 +115,19 @@ test('API-Sports soccer final checks use exact competition, participants and reg
  assert.equal(M.footballFinalEvidence([{...row,league:{id:140}}],group,observedAt).length,0);
  assert.equal(M.footballFinalEvidence([{...row,fixture:{...row.fixture,status:{short:'PEN'}}}],group,observedAt).length,0);
 });
+
+test('native NHL and MLB final sources use the same exact model-history boundary',()=>{
+ const P=require('../ai-core/production-forecast.js'),kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+ for(const sport of ['nhl','mlb']){
+  const names=sport==='nhl'?['Boston Bruins','Toronto Maple Leafs']:['New York Yankees','Boston Red Sox'];
+  const f={eventId:'1234',start:kick,completed:true,participants:[{side:'away',id:'1',name:names[0]},{side:'home',id:'2',name:names[1]}]};
+  const data=sport==='nhl'?{games:[{id:100,gameState:'OFF',startTimeUTC:stamp,awayTeam:{id:20,placeName:{default:'Boston'},commonName:{default:'Bruins'},score:2},homeTeam:{id:40,placeName:{default:'Toronto'},commonName:{default:'Maple Leafs'},score:3}}]}:
+  {dates:[{games:[{gamePk:100,gameDate:stamp,status:{abstractGameState:'Final',detailedState:'Final'},teams:{away:{team:{id:20,name:names[0]},score:2},home:{team:{id:40,name:names[1]},score:3}}}]}]};
+  const finalEvidence=M.nativeFinalEvidence(data,[f],sport,observedAt);assert.equal(finalEvidence.length,1);
+  const report={version:'provider-verification-v452',generatedAt:observedAt,providers:{[sport+'-native']:{credentialResponseVerified:true,finalEvidence}}};
+  const game={id:'1234',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:'2'},{homeAway:'home',team:{id:'2'},score:'3'}]}]};
+  assert.equal(P.independentHistoryCheck(report,game,sport,now),'verified');
+  assert.equal(P.independentHistoryCheck(report,{...game,competitions:[{competitors:[game.competitions[0].competitors[0],{...game.competitions[0].competitors[1],score:'4'}]}]},sport,now),'conflict');
+  assert.equal(M.nativeFinalEvidence(data,[{...f,completed:false}],sport,observedAt).length,0);
+ }
+});

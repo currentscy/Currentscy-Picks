@@ -9,6 +9,7 @@ import {withNFLApiSportsDiagnostic} from './nfl-api-sports-diagnostic.mjs';
 import {withStrikerShotMap} from './striker-shotmap.js';
 import {withNFLMultiProvider} from './nfl-multi-provider.mjs';
 import {gameCardQuotes} from './game-card-market.mjs';
+import {outboundFetch,transportFailure,transportSignal} from './provider-transport.mjs';
 const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withNFLWeekPersonnel(withStrikerShotMap(integrateMonitoring(baseline))))));
 export default {
  fetch(request,env,ctx){
@@ -48,7 +49,7 @@ async function ballDontLieConnection(request,env){
  const paths={nba:'/v1/teams',nfl:'/nfl/v1/teams',mlb:'/mlb/v1/teams',nhl:'/nhl/v1/teams',wnba:'/wnba/v1/teams',epl:'/epl/v1/teams',ncaaf:'/ncaaf/v1/teams',ncaab:'/ncaab/v1/teams'};
  if(!Object.hasOwn(paths,sport))return Response.json({ok:false,error:'unsupported-sport'},{status:400});
  try{
- const upstream=await fetch('https://api.balldontlie.io'+paths[sport],{headers:{Authorization:env.BALLDONTLIE_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const upstream=await outboundFetch('https://api.balldontlie.io'+paths[sport],{headers:{Authorization:env.BALLDONTLIE_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  if(!upstream.ok)return Response.json({ok:false,provider:'balldontlie',sport,upstreamStatus:upstream.status},{status:502,headers:{'Cache-Control':'no-store'}});
  const data=await upstream.json();
  return Response.json({ok:true,provider:'balldontlie',sport,data},{headers:{'Cache-Control':'no-store'}});
@@ -68,7 +69,7 @@ async function highlightlyConnection(request,env){
  const upstream=new URL('https://sports.highlightly.net/'+sport+'/'+resource);
  for(const [k,v] of q)if(['date','season','league','leagueId','leagueType','name','displayName','offset','limit'].includes(k))upstream.searchParams.set(k,v);
  try{
- const response=await fetch(upstream,{headers:{'x-rapidapi-key':env.HIGHLIGHTLY_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const response=await outboundFetch(upstream,{headers:{'x-rapidapi-key':env.HIGHLIGHTLY_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'highlightly',sport,upstreamStatus:response.status},502);
  return reply({ok:true,provider:'highlightly',sport,data:await response.json()});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
@@ -87,7 +88,7 @@ async function sportStatsConnection(request,env){
  const upstream=new URL('https://api.sportstatsapi.com/api/v1/'+(sport?sport+'/'+resource:'sports'));
  for(const [k,v] of q)if(['date','league_id','limit','offset'].includes(k))upstream.searchParams.set(k,v);
  try{
- const response=await fetch(upstream,{headers:{Authorization:'Bearer '+env.SPORTSTATS_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const response=await outboundFetch(upstream,{headers:{Authorization:'Bearer '+env.SPORTSTATS_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'sportstats',upstreamStatus:response.status},502);
  const body=await response.json();
  return reply({ok:body.success!==false,provider:'sportstats',data:body.data});
@@ -110,7 +111,7 @@ async function apiSportsConnection(request,env){
  const upstream=new URL('https://'+hosts[sport]+'.api-sports.io/'+resource);
  for(const [k,v] of q)if(!['sport','resource'].includes(k)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
  try{
- const response=await fetch(upstream,{headers:{'x-apisports-key':env.API_FOOTBALL_KEY},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const response=await outboundFetch(upstream,{headers:{'x-apisports-key':env.API_FOOTBALL_KEY},signal:transportSignal(10000)});
  const quota={dailyRemaining:response.headers.get('x-ratelimit-requests-remaining'),minuteRemaining:response.headers.get('x-ratelimit-remaining')};
  if(!response.ok)return reply({ok:false,provider:'api-sports',sport,upstreamStatus:response.status,quota},502);
  const body=await response.json();
@@ -118,7 +119,7 @@ async function apiSportsConnection(request,env){
  if(!Object.hasOwn(body,'response'))return reply({ok:false,error:'invalid-provider-response'},502);
  const data=resource==='status'?{subscription:body.response?.subscription,requests:body.response?.requests}:body.response;
  return reply({ok:true,provider:'api-sports',sport,quota,data});
- }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+ }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}
 }
 
 
@@ -133,7 +134,7 @@ async function statyxConnection(request,env){
  const upstream=new URL('https://api.statyx.io/v1/'+sport+'/'+resource);
  for(const [k,v] of q)if(!['sport','resource'].includes(k)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
  try{
- const response=await fetch(upstream,{headers:{'x-api-key':env.STATYX_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const response=await outboundFetch(upstream,{headers:{'x-api-key':env.STATYX_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  const quota={remaining:response.headers.get('Quota-Remaining'),dataRemaining:response.headers.get('Quota-Data-Remaining'),rateRemaining:response.headers.get('RateLimit-Remaining')};
  if(!response.ok)return reply({ok:false,provider:'statyx',sport,upstreamStatus:response.status,quota},502);
  const body=await response.json();
@@ -155,7 +156,7 @@ async function citoConnection(request,env){
  const upstream=new URL('https://api.citoapi.com/api/v1/'+resource);
  for(const [k,v] of q)if(k!=='resource'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
  try{
- const response=await fetch(upstream,{headers:{'x-api-key':env.CITO_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const response=await outboundFetch(upstream,{headers:{'x-api-key':env.CITO_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  const quota={remaining:response.headers.get('x-ratelimit-remaining'),limit:response.headers.get('x-ratelimit-limit'),reset:response.headers.get('x-ratelimit-reset')};
  if(!response.ok)return reply({ok:false,provider:'cito',upstreamStatus:response.status,quota},502);
  const body=await response.json();
@@ -177,7 +178,7 @@ async function bigBallsConnection(request,env){
  const upstream=new URL('https://api.bigballsdata.com/v1/'+resource);
  for(const [k,v] of q)if(k!=='resource'&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
  try{
- const response=await fetch(upstream,{headers:{Authorization:'Bearer '+env.BIGBALLS_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const response=await outboundFetch(upstream,{headers:{Authorization:'Bearer '+env.BIGBALLS_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'bigballs',upstreamStatus:response.status},502);
  const body=await response.json();
  if(resource==='user/me')return reply({ok:true,provider:'bigballs',authenticated:true});
@@ -199,7 +200,7 @@ async function sportScoreConnection(request,env){
  for(const k of ['slug','id','stat']){const v=q.get(k);if(v&&v.length<=200)upstream.searchParams.set(k,v);}
  if(q.has('limit')){const n=Number(q.get('limit'));if(!Number.isInteger(n)||n<1||n>50)return reply({ok:false,error:'invalid-limit'},400);upstream.searchParams.set('limit',String(n));}
  try{
- const response=await fetch(upstream,{headers:{Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const response=await outboundFetch(upstream,{headers:{Accept:'application/json'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'sportscore',upstreamStatus:response.status},502);
  return reply({ok:true,provider:'sportscore',sport,attribution:{text:'Powered by SportScore',url:'https://sportscore.com/'},data:await response.json()});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
@@ -269,7 +270,7 @@ async function ufcalendarConnection(request,env){
  const upstream=new URL('https://api.ufcalendar.com/v1/'+resource);
  for(const k of ['org','status','date','division','cursor','limit','search','from','to']){const v=q.get(k);if(v&&v.length<=200)upstream.searchParams.set(k,v);}
  try{
- const response=await fetch(upstream,{headers:{Authorization:'Bearer '+env.UFCALENDAR_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ const response=await outboundFetch(upstream,{headers:{Authorization:'Bearer '+env.UFCALENDAR_API_KEY,Accept:'application/json'},signal:transportSignal(15000)});
  const quota={remaining:response.headers.get('X-RateLimit-Remaining'),limit:response.headers.get('X-RateLimit-Limit'),reset:response.headers.get('X-RateLimit-Reset')};
  if(!response.ok)return reply({ok:false,provider:'ufcalendar',upstreamStatus:response.status,quota},response.status===429?429:502);
  const body=await response.json();
@@ -290,7 +291,7 @@ async function fighterApiConnection(request,env){
  if(!tools.has(input?.tool)||!input.params||typeof input.params!=='object'||Array.isArray(input.params))return reply({ok:false,error:'unsupported-request'},400);
  if(input.params.league&&!['mma','pfl','bellator'].includes(input.params.league))return reply({ok:false,error:'unsupported-league'},400);
  try{
- const upstream=await fetch('https://mcp.fighterapi.com/v1/'+input.tool,{method:'POST',headers:{'x-api-key':env.FIGHTERAPI_KEY,'content-type':'application/json',accept:'application/json'},body:JSON.stringify(input.params),redirect:'error',signal:AbortSignal.timeout(20000)});
+ const upstream=await outboundFetch('https://mcp.fighterapi.com/v1/'+input.tool,{method:'POST',headers:{'x-api-key':env.FIGHTERAPI_KEY,'content-type':'application/json',accept:'application/json'},body:JSON.stringify(input.params),signal:transportSignal(20000)});
  const credits={used:upstream.headers.get('x-credits-used'),remaining:upstream.headers.get('x-credits-remaining')};
  if(!upstream.ok)return reply({ok:false,provider:'fighterapi',upstreamStatus:upstream.status,credits},upstream.status===429?429:502);
  const body=await upstream.json();
@@ -311,7 +312,7 @@ async function boxingApiConnection(request,env){
  const upstream=new URL('https://api.boxingapi.net/v1/'+resource);
  for(const [k,v] of q)if(k!=='resource'&&!/key|token|authorization/i.test(k)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=1000)upstream.searchParams.append(k,v);
  try{
- const response=await fetch(upstream,{headers:{'X-API-Key':env.BOXING_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ const response=await outboundFetch(upstream,{headers:{'X-API-Key':env.BOXING_API_KEY,Accept:'application/json'},signal:transportSignal(15000)});
  if(!response.ok)return reply({ok:false,provider:'boxingapi',upstreamStatus:response.status},response.status===429?429:502);
  const body=await response.json();
  if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response'},502);
@@ -332,7 +333,7 @@ async function boxingRapidConnection(request,env){
  const upstream=new URL('https://'+host+'/'+(resource==='rankings'?'v1':'v2')+'/'+resource+(resource.includes('/')?'':'/'));
  for(const k of ['date','date_from','date_to','data_from','data_to','date_sort','days','page_size','page_num','status','fighter_id','event_id','division_id','organization_id','name','search']){const v=q.get(k);if(v&&v.length<=200)upstream.searchParams.set(k,v);}
  try{
- const response=await fetch(upstream,{headers:{'X-RapidAPI-Key':env.BOXING_RAPIDAPI_KEY,'X-RapidAPI-Host':host,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(15000)});
+ const response=await outboundFetch(upstream,{headers:{'X-RapidAPI-Key':env.BOXING_RAPIDAPI_KEY,'X-RapidAPI-Host':host,Accept:'application/json'},signal:transportSignal(15000)});
  const quota={remaining:response.headers.get('x-ratelimit-requests-remaining'),limit:response.headers.get('x-ratelimit-requests-limit')};
  if(!response.ok)return reply({ok:false,provider:'boxing-rapidapi',upstreamStatus:response.status,quota},response.status===429?429:502);
  const body=await response.json();
