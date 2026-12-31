@@ -226,6 +226,8 @@ function cardForecast(sp,league,g,e,now){
 }
 function marketCardPanel(node,g,d,spread,live){
  if(!node.isConnected)return;
+ // Catalog display never turns a sportsbook line or an absent model into a star.
+ if(d?.source!=='Kalshi')d=null;
  const labels={away:g.competitors?.find(c=>c.homeAway==='away')?.team,home:g.competitors?.find(c=>c.homeAway==='home')?.team};
  const name=k=>k==='draw'?'Draw':labels[k]?.abbreviation||labels[k]?.displayName||k;
  const price=v=>Number((v*100).toFixed(2))+'¢';
@@ -257,7 +259,9 @@ function paintMarkets(view=document.getElementById('view')){
     const q=sp==='soccer'?window.CurrentscySoccerEvidence?.marketFor(g,league,c.events,c.observedAt,live):sp==='nfl'?window.NFLWinnerEvidence?.marketFor(g,c.events,c.observedAt,live):window.CurrentscyUpsets?.marketFor(g,sp,c.events,c.observedAt,live);
     return q?[q]:[];
    });
-   const p=cardForecast(sp,league,g,e,time),d=quotes.length===1?F.fromQuotes(g,p,sp,quotes[0],time,false,live):null;
+   // Quotes remain available even when the independent model is missing or errors.
+   let p=null;try{p=cardForecast(sp,league,g,e,time)}catch(_){}
+   const d=quotes.length===1?F.fromQuotes(g,p,sp,quotes[0],time,false,live):null;
    marketCardPanel(node,g,d,cardSpread(g,time),live);
   }).catch(()=>{if(node.isConnected)marketCardPanel(node,g,null,spread,live)});
  }
