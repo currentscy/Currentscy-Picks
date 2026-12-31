@@ -2,14 +2,6 @@
   "schemaVersion": 1,
   "version": "v5.1",
   "cohorts": {
-    "nhl|research-prior20-v1|Groq": {
-      "pairs": 7,
-      "eligibleHoldout": 0,
-      "reviewSampleReady": false,
-      "baseline": null,
-      "candidate": null,
-      "productionEligible": false
-    },
     "nhl|research-prior20-v1|Gemini": {
       "pairs": 10,
       "eligibleHoldout": 0,
@@ -33,13 +25,21 @@
       "baseline": null,
       "candidate": null,
       "productionEligible": false
+    },
+    "nhl|research-prior20-v1|Groq": {
+      "pairs": 5,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-31T20:39:29.209Z",
+  "generatedAt": "2026-12-31T20:46:46.158Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 568,
-    "pairedWithPregameAI": 32,
+    "pairedWithPregameAI": 30,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5722
     },
     "pairedBaseline": {
-      "n": 32,
-      "brier": 0.204067,
-      "logLoss": 0.597948,
-      "accuracy": 0.7188
+      "n": 30,
+      "brier": 0.19845,
+      "logLoss": 0.586334,
+      "accuracy": 0.7333
     },
     "pairedCandidate": {
-      "n": 32,
-      "brier": 0.201646,
-      "logLoss": 0.592325,
-      "accuracy": 0.7188
+      "n": 30,
+      "brier": 0.196048,
+      "logLoss": 0.580702,
+      "accuracy": 0.7333
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.68831,
         "accuracy": 0.5336
       },
-      "pairedN": 17,
+      "pairedN": 15,
       "pairedBaseline": {
-        "n": 17,
-        "brier": 0.2241,
-        "logLoss": 0.640491,
-        "accuracy": 0.7059
+        "n": 15,
+        "brier": 0.215539,
+        "logLoss": 0.622935,
+        "accuracy": 0.7333
       },
       "pairedCandidate": {
-        "n": 17,
-        "brier": 0.224172,
-        "logLoss": 0.640554,
-        "accuracy": 0.7059
+        "n": 15,
+        "brier": 0.215981,
+        "logLoss": 0.623738,
+        "accuracy": 0.7333
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 35,
-    "noReview": 536
+    "noReview": 538
   },
   "liveModelActivated": false,
   "productionEligible": false,
