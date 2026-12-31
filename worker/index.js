@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/statyx')return statyxConnection(request,env);
   if(path==='/internal/providers/api-sports')return apiSportsConnection(request,env);
   if(path==='/internal/providers/sportstats')return sportStatsConnection(request,env);
   if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
@@ -104,5 +105,26 @@ async function apiSportsConnection(request,env){
  if(!Object.hasOwn(body,'response'))return reply({ok:false,error:'invalid-provider-response'},502);
  const data=resource==='status'?{subscription:body.response?.subscription,requests:body.response?.requests}:body.response;
  return reply({ok:true,provider:'api-sports',sport,quota,data});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function statyxConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.STATYX_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,sport=q.get('sport')||'nfl',resource=q.get('resource')||(sport==='football'?'fixtures':'schedule');
+ if(!['nfl','cfb','nba','mlb','football','wnba','nhl'].includes(sport)||! /^[a-z0-9_-]+(?:\/[a-z0-9_-]+){0,4}$/i.test(resource)||resource.length>160)return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://api.statyx.io/v1/'+sport+'/'+resource);
+ for(const [k,v] of q)if(!['sport','resource'].includes(k)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
+ try{
+ const response=await fetch(upstream,{headers:{'x-api-key':env.STATYX_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ const quota={remaining:response.headers.get('Quota-Remaining'),dataRemaining:response.headers.get('Quota-Data-Remaining'),rateRemaining:response.headers.get('RateLimit-Remaining')};
+ if(!response.ok)return reply({ok:false,provider:'statyx',sport,upstreamStatus:response.status,quota},502);
+ const body=await response.json();
+ if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',quota},502);
+ return reply({ok:true,provider:'statyx',sport,quota,data:body.data,meta:body.meta});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
