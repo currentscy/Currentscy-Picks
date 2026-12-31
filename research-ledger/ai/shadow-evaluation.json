@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 13,
+      "pairs": 12,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -11,15 +11,7 @@
       "productionEligible": false
     },
     "nba|nba-record-home-v1|Groq": {
-      "pairs": 8,
-      "eligibleHoldout": 0,
-      "reviewSampleReady": false,
-      "baseline": null,
-      "candidate": null,
-      "productionEligible": false
-    },
-    "nba|nba-record-home-v1|Gemini": {
-      "pairs": 17,
+      "pairs": 7,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -33,13 +25,21 @@
       "baseline": null,
       "candidate": null,
       "productionEligible": false
+    },
+    "nba|nba-record-home-v1|Gemini": {
+      "pairs": 16,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-31T20:03:31.395Z",
+  "generatedAt": "2026-12-31T20:15:38.045Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 568,
-    "pairedWithPregameAI": 49,
+    "pairedWithPregameAI": 46,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5722
     },
     "pairedBaseline": {
-      "n": 49,
-      "brier": 0.209585,
-      "logLoss": 0.609507,
-      "accuracy": 0.6939
+      "n": 46,
+      "brier": 0.212173,
+      "logLoss": 0.615067,
+      "accuracy": 0.6739
     },
     "pairedCandidate": {
-      "n": 49,
-      "brier": 0.207338,
-      "logLoss": 0.604128,
-      "accuracy": 0.6939
+      "n": 46,
+      "brier": 0.210193,
+      "logLoss": 0.610362,
+      "accuracy": 0.6739
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -73,18 +73,18 @@
         "logLoss": 0.646406,
         "accuracy": 0.6052
       },
-      "pairedN": 25,
+      "pairedN": 23,
       "pairedBaseline": {
-        "n": 25,
-        "brier": 0.187261,
-        "logLoss": 0.562985,
-        "accuracy": 0.76
+        "n": 23,
+        "brier": 0.190301,
+        "logLoss": 0.569784,
+        "accuracy": 0.7391
       },
       "pairedCandidate": {
-        "n": 25,
-        "brier": 0.182864,
-        "logLoss": 0.552569,
-        "accuracy": 0.76
+        "n": 23,
+        "brier": 0.186107,
+        "logLoss": 0.56002,
+        "accuracy": 0.7391
       }
     },
     "nfl": {
@@ -105,18 +105,18 @@
         "logLoss": 0.68831,
         "accuracy": 0.5336
       },
-      "pairedN": 24,
+      "pairedN": 23,
       "pairedBaseline": {
-        "n": 24,
-        "brier": 0.23284,
-        "logLoss": 0.657967,
-        "accuracy": 0.625
+        "n": 23,
+        "brier": 0.234045,
+        "logLoss": 0.660351,
+        "accuracy": 0.6087
       },
       "pairedCandidate": {
-        "n": 24,
-        "brier": 0.232832,
-        "logLoss": 0.657836,
-        "accuracy": 0.625
+        "n": 23,
+        "brier": 0.234279,
+        "logLoss": 0.660704,
+        "accuracy": 0.6087
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 35,
-    "noReview": 519
+    "noReview": 522
   },
   "liveModelActivated": false,
   "productionEligible": false,
