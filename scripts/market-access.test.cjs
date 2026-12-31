@@ -94,3 +94,30 @@ test('legacy synthetic prices are removed only from published copies',()=>{
  assert.deepEqual(sportsOnly(archived),{intelligence:{enhancedProbability:.75}});
  assert.equal(archived.intelligence.modeledCents.enhanced,75);
 });
+
+test('expressly approved public card feed is read-only, bounded and never enters sports learning',async()=>{
+ const {gameCardQuotes}=await import('../worker/game-card-market.mjs');
+ const now=Date.parse('2026-12-31T20:00:00Z'),iso=t=>new Date(t).toISOString(),series='KXNFLGAME',ticker=series+'-26DEC31BALCIN',calls=[];
+ const event={event_ticker:ticker,series_ticker:series,title:'Baltimore vs Cincinnati',markets:['BAL','CIN'].map((name,i)=>({ticker:ticker+'-'+name,event_ticker:ticker,yes_sub_title:i?'Cincinnati':'Baltimore',status:'active',market_type:'binary',open_time:iso(now-3600000),close_time:iso(now+3600000),updated_time:iso(now-1000),yes_bid_dollars:i?'.82':'.16',yes_ask_dollars:i?'0.84':'0.18'}))};
+ // API amounts use ordinary decimal strings, including the leading zero.
+ event.markets[0].yes_bid_dollars='0.16';event.markets[1].yes_bid_dollars='0.82';
+ const opts={cache:null,clock:()=>now,fetcher:async (url,o)=>{calls.push({url:String(url),method:o.method});return Response.json({events:[event],cursor:''})}};
+ const base='https://currentscy-picks-api.johnnybawmie.workers.dev/game-card-quotes';
+ assert.equal((await gameCardQuotes(new Request(base+'?series=UNSUPPORTED'),null,opts)).status,400);
+ assert.equal((await gameCardQuotes(new Request(base+'?series='+series,{method:'POST'}),null,opts)).status,405);
+ assert.equal(calls.length,0);
+ const r=await gameCardQuotes(new Request(base+'?series='+series),null,opts),data=await r.json();
+ assert.equal(r.status,200);assert.equal(data.events.length,1);assert.equal(data.events[0].markets[0].yes_ask_dollars,.18);
+ assert.equal(new URL(calls[0].url).hostname,'external-api-read.kalshi.com');assert.equal(calls[0].method,'GET');
+ const g={id:'1',date:'2027-01-01T01:15:00Z',competitors:[{homeAway:'away',team:{id:'33',displayName:'Baltimore Ravens',location:'Baltimore'}},{homeAway:'home',team:{id:'4',displayName:'Cincinnati Bengals',location:'Cincinnati'}}]};
+ const N=require('../dashboard/nfl-winner-evidence.js'),F=require('../dashboard/market-favorite.js'),q=N.marketFor(g,data.events,data.observedAt);
+ const disagrees=F.fromQuotes(g,{winner:'Baltimore Ravens'},'nfl',q,now);
+ assert.equal(disagrees.disagreement,true);assert.equal(disagrees.favorite,'home');
+ assert.equal(F.fromQuotes(g,{winner:'Cincinnati Bengals'},'nfl',q,now).disagreement,false);
+ assert.equal(F.fromQuotes(g,{winner:'Baltimore Ravens'},'nfl',q,now+91000),null);
+ assert.equal(F.fromQuotes(g,null,'nfl',q,now).disagreement,false);
+ assert.deepEqual(sportsOnly({points:7,marketComparison:disagrees}),{points:7});
+ const live=Date.parse(g.date)+60000,liveQuote=N.marketFor(g,data.events,iso(live),true);
+ assert.equal(F.fromQuotes(g,null,'nfl',liveQuote,live,false,true).live,true);
+ assert.equal(F.fromQuotes(g,null,'nfl',liveQuote,live),null);
+});

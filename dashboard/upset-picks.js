@@ -26,13 +26,13 @@ function titleSide(label,s,sport){
  }));
  return hits.length===1?hits[0]:null;
 }
-function marketFor(g,sport,events,observedAt){const s=sides(g),kick=stamp(g?.date),at=stamp(observedAt);if(!s||!finite(kick)||!finite(at)||at>=kick)return null;const local=day(kick),tokens=[dateToken(kick),dateToken(Date.UTC(+local.slice(0,4),+local.slice(4,6)-1,+local.slice(6)))],matches=[];
+function marketFor(g,sport,events,observedAt,live=false){const s=sides(g),kick=stamp(g?.date),at=stamp(observedAt);if(!s||!finite(kick)||!finite(at)||(live?at<kick:at>=kick))return null;const local=day(kick),tokens=[dateToken(kick),dateToken(Date.UTC(+local.slice(0,4),+local.slice(4,6)-1,+local.slice(6)))],matches=[];
  for(const e of events||[]){if(!SERIES[sport]?.includes(e.series_ticker)||!tokens.some(x=>String(e.event_ticker).startsWith(e.series_ticker+'-'+x))||e.markets?.length!==2)continue;
   const title=sport==='ufc'?String(e.title||'').replace(/^(?:UFC\s+)?(?:\d{1,4}|Fight Night)\s*:\s*/i,''):String(e.title||'');
   const names=title.replace(/\s*[-–:]\s*(winner|game winner|match winner|fight winner)$/i,'').replace(/\s+(?:game|match|fight)?\s*winner$/i,'').split(/\s+(?:vs\.?|v\.?|@)\s+/i.test(e.title)?/\s+(?:vs\.?|v\.?|@)\s+/i:/\s+at\s+/i),pair=names.map(x=>titleSide(x,s,sport));
   if(pair.length!==2||pair.some(x=>!x)||pair[0]===pair[1])continue;
   const q={};let valid=true;
-  for(const m of e.markets){const k=exactSide(m.yes_sub_title||m.subtitle,s,sport),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=stamp(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<=0||ask>=1||m.yes_ask_size_fp!=null&&!(Number(m.yes_ask_size_fp)>0)||ask<bid||ask-bid>.120000001||(finite(u)&&(u>at||u>=kick))){valid=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
+  for(const m of e.markets){const k=exactSide(m.yes_sub_title||m.subtitle,s,sport),bid=price(m.yes_bid_dollars),ask=price(m.yes_ask_dollars),u=stamp(m.updated_time);if(!k||q[k]||m.event_ticker!==e.event_ticker||!['active','open'].includes(m.status)||bid===null||ask===null||ask<=0||ask>=1||m.yes_ask_size_fp!=null&&!(Number(m.yes_ask_size_fp)>0)||ask<bid||ask-bid>.120000001||(finite(u)&&(u>at||(!live&&u>=kick)))){valid=false;break}q[k]={ticker:m.ticker,bid,ask,mid:(bid+ask)/2}}
   if(!valid||!q.away||!q.home)continue;const sum=q.away.mid+q.home.mid;if(sum<.85||sum>1.15)continue;matches.push({source:'Kalshi public markets',eventTicker:e.event_ticker,observedAt,quotes:q,normalized:{away:q.away.mid/sum,home:q.home.mid/sum}});
  }return matches.length===1?matches[0]:null}
 function uniqueDailyFixture(g,games){const s=sides(g);if(!s)return false;const ids=[String(s.away.id),String(s.home.id)].sort().join('|'),date=day(g.date);return (games||[]).filter(x=>{const a=sides(x);return a&&day(x.date)===date&&[String(a.away.id),String(a.home.id)].sort().join('|')===ids}).length===1}

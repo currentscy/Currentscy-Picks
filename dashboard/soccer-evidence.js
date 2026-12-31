@@ -65,11 +65,11 @@ function regulationRules(q){
  const rules=String(q.rules_primary||'')+' '+String(q.rules_secondary||'');
  return !/including (?:extra time|penalt)|advance(?:s|ment)? to|qualif(?:y|ies) for|to advance|including overtime/i.test(rules);
 }
-function marketFor(g,league,events,observedAt){
- const s=sides(g),at=stamp(observedAt),kick=stamp(g?.date);if(!s||!finite(at)||!finite(kick)||at>=kick)return null;
+function marketFor(g,league,events,observedAt,live=false){
+ const s=sides(g),at=stamp(observedAt),kick=stamp(g?.date);if(!s||!finite(at)||!finite(kick)||(live?at<kick:at>=kick))return null;
  const local=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(kick));const part=k=>local.find(x=>x.type===k)?.value;const localDate=Date.UTC(+part('year'),+part('month')-1,+part('day'));const dates=[token(g.date),token(localDate)],series=SERIES[league]||[],matches=[];
  for(const e of events||[]){
-  const quoteAt=e.quoteObservedAt||observedAt,qt=stamp(quoteAt);if(!finite(qt)||qt>at||qt>=kick||at-qt>30*60000)continue;
+  const quoteAt=e.quoteObservedAt||observedAt,qt=stamp(quoteAt);if(!finite(qt)||qt>at||(live?qt<kick:qt>=kick)||at-qt>30*60000)continue;
   if(!series.includes(e.series_ticker)||!dates.some(d=>String(e.event_ticker).startsWith(e.series_ticker+'-'+d)))continue;
   const title=String(e.title||'').replace(/\s*[-–:]\s*(winner|match winner|game winner|regulation time moneyline)$/i,'');
   const pair=title.split(/\s+(?:vs\.?|v\.?|at|@)\s+/i);
@@ -86,7 +86,7 @@ function marketFor(g,league,events,observedAt){
     if(suffix&&!String(q.ticker).endsWith('-'+suffix)){valid=false;break}
    }
    const bid=price(q.yes_bid_dollars),ask=price(q.yes_ask_dollars),updated=stamp(q.updated_time);
-   if(!side||out[side]||typeof q.ticker!=='string'||!q.ticker.startsWith(e.event_ticker+'-')||tickers.has(q.ticker)||q.event_ticker!==e.event_ticker||!['active','open'].includes(q.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&(updated>qt||updated>=kick))){valid=false;break}
+   if(!side||out[side]||typeof q.ticker!=='string'||!q.ticker.startsWith(e.event_ticker+'-')||tickers.has(q.ticker)||q.event_ticker!==e.event_ticker||!['active','open'].includes(q.status)||bid===null||ask===null||ask<bid||ask-bid>.12||(finite(updated)&&(updated>qt||(!live&&updated>=kick)))){valid=false;break}
    // 90-minute market must not describe advancing or winning including extra time.
    if(!regulationRules(q)){valid=false;break}
    tickers.add(q.ticker);out[side]={ticker:q.ticker,bid,ask,mid:(bid+ask)/2};

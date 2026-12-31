@@ -33,13 +33,13 @@ function disagreement(g,p,sp,quote){
  return {...quote,chosen:side,disagreement:quote.source==='Kalshi'&&!!side&&!!quote.favorite&&side!==quote.favorite}
 }
 const keysFor=sp=>sp==='soccer'?['away','home','draw']:['away','home'];
-function fromQuotes(g,p,sp,market,now=Date.now(),archived=false){
+function fromQuotes(g,p,sp,market,now=Date.now(),archived=false,live=false){
  const kick=ts(g?.date),at=ts(market?.observedAt),keys=keysFor(sp),ticker=market?.eventTicker;
- if(!finite(kick)||!finite(at)||at>=kick||at>now||(!archived&&(now>=kick||now-at>90000||g.completed))||(archived&&sp!=='tennis'&&(now>=kick?kick:now)-at>86400000)||!/^KX[A-Z0-9]+(?:-[A-Z0-9]+)+$/i.test(ticker||'')||!/^Kalshi(?: |$)/i.test(market?.source||''))return null;
+ if(!finite(kick)||!finite(at)||(live?(archived||at<kick||now<kick):at>=kick)||at>now||(!archived&&((!live&&now>=kick)||now-at>90000||g.completed))||(archived&&sp!=='tennis'&&(now>=kick?kick:now)-at>86400000)||!/^KX[A-Z0-9]+(?:-[A-Z0-9]+)+$/i.test(ticker||'')||!/^Kalshi(?: |$)/i.test(market?.source||''))return null;
  const values={},quotes={};for(const k of keys){const q=market.quotes?.[k];if(!q||typeof q.ticker!=='string'||!q.ticker.startsWith(ticker+'-')||![q.bid,q.ask].every(finite)||q.bid<0||q.ask>1||q.ask<q.bid||q.ask-q.bid>.120000001)return null;quotes[k]={ticker:q.ticker,bid:q.bid,ask:q.ask};values[k]=(q.bid+q.ask)/2}
  const total=Object.values(values).reduce((a,b)=>a+b,0);
  if(total<.85||total>1.15||new Set(Object.values(quotes).map(q=>q.ticker)).size!==keys.length)return null;
- return disagreement(g,p,sp,{values,quotes,favorite:favorite(values),source:'Kalshi',eventTicker:ticker,observedAt:at,archived,priceType:'midpoint'});
+ return disagreement(g,p,sp,{values,quotes,favorite:favorite(values),source:'Kalshi',eventTicker:ticker,observedAt:at,archived,live,priceType:'midpoint'});
 }
 function archivedKalshi(g,p,sp,now=Date.now()){
  const m=p?.marketComparison,at=ts(m?.observedAt),kick=ts(g?.date),keys=keysFor(sp);

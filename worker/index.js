@@ -8,6 +8,7 @@ import {withAIMatchup} from './ai-matchup.js';
 import {withNFLApiSportsDiagnostic} from './nfl-api-sports-diagnostic.mjs';
 import {withStrikerShotMap} from './striker-shotmap.js';
 import {withNFLMultiProvider} from './nfl-multi-provider.mjs';
+import {gameCardQuotes} from './game-card-market.mjs';
 const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withNFLWeekPersonnel(withStrikerShotMap(integrateMonitoring(baseline))))));
 export default {
  fetch(request,env,ctx){
@@ -29,6 +30,7 @@ export default {
   if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
   if(path==='/internal/providers/balldontlie')return ballDontLieConnection(request,env);
   if(path==='/api/v1/performance/summary')return performance(request,env);
+  if(path==='/game-card-quotes')return gameCardQuotes(request,ctx);
   if(['/basketball-markets','/nfl-player-markets','/api/kalshi/markets'].includes(path))
    return Response.json({ok:false,status:'disabled'},{status:410,headers:{'Cache-Control':'no-store'}});
   return sports.fetch(request,env,ctx);
