@@ -174,5 +174,15 @@ test('SportStats and SportScore use validated actual scores and exact soccer sco
  const report={version:'provider-verification-v452',generatedAt:observedAt,providers:{sportstats:{credentialResponseVerified:true,finalEvidence:x},sportscore:{credentialResponseVerified:true,finalEvidence:y}}};
  const game={id:'765',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:'2'},{homeAway:'home',team:{id:'2'},score:'1'}]}]};
  assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'verified');
+ // Each provider must independently reach the same production function; overlapping evidence cannot compensate for a broken route.
+ for(const source of ['sportstats','sportscore']){
+  const isolated={...report,providers:{[source]:report.providers[source]}};
+  assert.equal(P.independentHistoryCheck(isolated,game,'soccer:eng.1',now),'verified');
+  assert.equal(P.independentHistoryCheck(isolated,game,'soccer:esp.1',now),'unknown');
+  assert.equal(P.independentHistoryCheck(isolated,game,'soccer:eng.1',now+7*3600000),'unknown');
+  const rows=isolated.providers[source].finalEvidence;
+  const duplicate={...isolated,providers:{[source]:{credentialResponseVerified:true,finalEvidence:[...rows,...rows]}}};
+  assert.equal(P.independentHistoryCheck(duplicate,game,'soccer:eng.1',now),'unknown');
+ }
  y[0].homeScore=3;assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'conflict');
 });
