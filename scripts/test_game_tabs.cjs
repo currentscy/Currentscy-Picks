@@ -241,3 +241,16 @@ test('actual game script reads cached scheme packet and named matched player pro
  assert.match(rendered,/Verified Runner.*82.0 rushing yards/);assert.match(rendered,/Verified Receiver.*61.0 receiving yards/);assert.match(rendered,/28–18/);assert.equal(board.scriptTiers.tiers.every(t=>t.legs.length===0),true);
  }finally{context.window.CurrentscyTacticalIntelligence=old.T;context.window.CurrentscyTacticalUI=old.U;context.window.CurrentscySharpMoneyV2=old.S;context.matchupParlayBoards=old.boards;context.parlayKey=old.key;vm.runInContext('scriptTacticalCache.clear()',context)}
 });
+
+ test('newer valid pregame analysis replaces rather than duplicates the entire prediction panel',()=>{
+  const P=context.window.CurrentscyProductionForecast,now=Date.now(),oldSp={...sp},oldState={...state},old=context.predictionCache.nfl[game.id],cache=vm.runInContext('archivedGameForecasts',context),key=P.fixtureKey('nfl',game),oldArchive=cache.get(key),oldEvidence=context.window.NFLWinnerEvidence,oldPacket=context.window.CURRENTSCY_NFL_EVIDENCE;
+  try{context.window.NFLWinnerEvidence={valid:()=>true,render:()=>'<p>Verified tactical data</p>'};context.window.CURRENTSCY_NFL_EVIDENCE={[game.id]:{}};sp.id='nfl';sp.name='NFL';state.game=game.id;
+   const original=P.checkpoint('nfl',game,{...p,archived:true,winnerId:'8'},now-3000),revised=P.checkpoint('nfl',game,{...p,awayScore:30,homeScore:19,winnerId:'8',archived:true,analysisRevision:P.ANALYSIS_REVISION},now-2000),current=P.checkpoint('nfl',game,{...p,awayScore:31,homeScore:20,winnerId:'8',analysisRevision:P.ANALYSIS_REVISION},now-1000);
+   cache.set(key,{status:'ready',forecast:original,independentForecast:original,updatedAnalysis:revised,at:now});context.predictionCache.nfl[game.id]=current;
+   const out=page('Prediction');assert.match(out,/Updated pregame analysis/);assert.match(out,/>31<\/strong>/);assert.match(out,/>51<\/b>/);assert.match(out,/31–20/);assert.doesNotMatch(out,/Separate analytical checkpoint|Archived matchup checkpoint|independent-checkpoint/);
+   for(const marker of ['Tactical stats','Live forecast &amp; late-game tendencies','AI research &amp; simulation details','Key matchup factors','Projected matchup script'])assert.equal(out.split(marker).length-1,1,marker);
+   assert.equal(cache.get(key).forecast.awayScore,28);
+   const load=vm.runInContext('archivedForecastFromRows',context),row=(score,at)=>({scope:'nfl',kind:'analysis',gameId:game.id,kickoff:game.date,capturedAt:new Date(at).toISOString(),winner:p.winner,winnerId:'8',sides:[{side:'away',id:'8'},{side:'home',id:'1'}],projected:{8:score,1:18},analysisRevision:P.ANALYSIS_REVISION});
+   assert.equal(load('nfl',game,'nfl',[row(28,now-3000),row(32,now-1000),row(50,now+1)],now,false,true).awayScore,32);
+  }finally{Object.assign(sp,oldSp);Object.assign(state,oldState);context.predictionCache.nfl[game.id]=old;context.window.NFLWinnerEvidence=oldEvidence;context.window.CURRENTSCY_NFL_EVIDENCE=oldPacket;if(oldArchive)cache.set(key,oldArchive);else cache.delete(key)}
+ });

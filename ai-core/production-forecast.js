@@ -66,6 +66,20 @@ function currentAnalysis(scope,g,p,now=Date.now()){
  if(!key||!eligible(scope,p)||p.analysisRevision!==ANALYSIS_REVISION||p.productionFixture!==key||!Number.isFinite(at)||at>now||at>=kick||now>=kick||g.completed||/cancel|postpon|abandon|suspend|final|complete/i.test(g.status||''))return null;
  return checkpoint(scope,g,p,at);
 }
+// Presentation uses ONE latest verified pregame snapshot. The original resolve()
+// remains untouched for published boards and official settlement. Never select
+// a shadow forecast or evidence recorded after kickoff.
+function presentation(scope,g,{boards=[],archive=null,current=null,revised=null,started=false,now=Date.now()}={}){
+ const original=resolve(scope,g,{boards,archive,current,started,now});
+ if(!TEAM_SPORTS.has(String(scope||'').split(':')[0]))return original;
+ const kick=Date.parse(g?.date),closed=started||now>=kick||g?.completed||/cancel|postpon|abandon|suspend|final|complete/i.test(g?.status||'');
+ if(/cancel|postpon|abandon|suspend/i.test(g?.status||''))return original;
+ const savedRevision=revised?.archived===true&&revised.analysisRevision===ANALYSIS_REVISION&&revised.productionFixture===fixtureKey(scope,g)&&Date.parse(revised.capturedAt)<=now?checkpoint(scope,g,revised,revised.capturedAt):null;
+ const activeRevision=!closed?currentAnalysis(scope,g,current,now):null;
+ const latest=[activeRevision,savedRevision].filter(q=>q&&scoreScript(scope,g,q)).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0];
+ if(!latest||(original&&Number.isFinite(Date.parse(original.capturedAt))&&Date.parse(original.capturedAt)>Date.parse(latest.capturedAt)))return original;
+ return {...latest,presentationRevision:true};
+}
 function boxingEntry(p,f,now=Date.now()){
  const at=Date.parse(p?.asOf),ids=pair(f?.ids),rapid=pair(f?.rapidIds);
  return production(p)&&f?.verified===true&&ids&&rapid&&pair(p.rapidIds)?.every((id,i)=>id===rapid[i])&&p.fixtureId===f.id&&p.rapidId===f.rapidId&&p.start===f.start&&Number.isFinite(at)&&at<f.start&&at<=now&&pair(p.ids)?.every((id,i)=>id===ids[i])?p:null;
@@ -205,5 +219,5 @@ function independentHistoryCheck(report,e,scope,now=Date.now()){
  return verified?'verified':'unknown';
 }
 function nbaHistoryCheck(report,e,now=Date.now()){return independentHistoryCheck(report,e,'nba',now)}
-const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,presentation,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);

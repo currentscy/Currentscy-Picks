@@ -143,3 +143,16 @@ test('ranked script groups preserve 10/5/3 from contextual estimates without pre
  const bad=structuredClone(result);bad.tiers[0].legs[0].basis.method='recency-only';assert.equal(S.validScriptTiers(bad,script,now),false);
  const noHistory=run(pool.map(p=>({...p,matchupInputs:{...p.matchupInputs,datedValues:[]}})));assert.ok(noHistory.tiers.every(t=>t.legs.length===0));
 });
+
+ test('single game presentation selects the newest exact pregame revision, without changing settlement authority',()=>{
+  const now=Date.parse('2026-12-31T23:00Z'),g={id:'revision',date:'2027-01-01T01:15Z',competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'b',displayName:'B'}}]};
+  for(const scope of ['nfl','nba','ncaa','ncaab','nhl','mlb','soccer:eng.1']){
+   const original=P.checkpoint(scope,g,{winner:'A',winnerId:'a',awayScore:3,homeScore:1},now-6000),board={scope,entries:[{game:g,forecast:original,capturedAt:original.capturedAt}]},revised=P.checkpoint(scope,g,{winner:'B',winnerId:'b',awayScore:1,homeScore:3,analysisRevision:P.ANALYSIS_REVISION,archived:true},now-4000),current=P.checkpoint(scope,g,{...revised,archived:false,capturedAt:undefined,awayScore:2},now-2000),options={boards:[board],revised,current,now};
+   assert.equal(P.presentation(scope,g,options).awayScore,2,scope);assert.equal(P.presentation(scope,g,options).presentationRevision,true);
+   assert.equal(P.resolve(scope,g,options).awayScore,3,scope);
+   for(const bad of [{...current,shadowOnly:true},{...current,marketComparison:{}},{...current,productionFixture:'different'},{...current,capturedAt:new Date(now+1).toISOString()},{...current,winnerId:'a'}])assert.equal(P.presentation(scope,g,{...options,current:bad}).awayScore,1,scope);
+   assert.equal(P.presentation(scope,g,{...options,now:Date.parse(g.date),started:true}).awayScore,1,scope);
+   assert.equal(P.presentation(scope,g,{...options,revised:null,now:Date.parse(g.date),started:true}).awayScore,3,scope);
+   assert.equal(P.resolve(scope,g,{...options,now:Date.parse(g.date),started:true}).awayScore,3,scope);
+  }
+ });
