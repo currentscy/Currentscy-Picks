@@ -17,6 +17,8 @@ const sections=[
  src.slice(src.indexOf('const archivedGameForecasts=new Map();'),src.indexOf('function gamePage()')),
  extract('liveBanner','setInterval('),
  extract('gameTeamColor','function premiumParlayLeg('),
+ extract('matchupScriptPanel','function playerCatalogPanel('),
+ extract('soccerScriptTierPanel','function matchupParlaysPanel('),
  extract('gamePage','function nflTouchdownPanel('),
  extract('playerPicksSection','function predictionInsights('),
  extract('predictionFold','function technicalDetails('),
@@ -38,7 +40,7 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
  teamData:[],related:[]};
 const context={
  liveTeamSports:['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'],liveDetail:()=>null,
- soccerLeague:'eng.1',queueMicrotask:()=>{},predictionRecentForm:()=>'<section aria-label="Recent form">Last 5 games</section>',
+ soccerLeague:'eng.1',playerLogsCache:{},queueMicrotask:()=>{},predictionRecentForm:()=>'<section aria-label="Recent form">Last 5 games</section>',
  window:{CurrentscyProductionForecast:require('../ai-core/production-forecast.js'),NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
  isCompletedGame:g=>g.completed===true||/final|post|complete/i.test(String(g.status||'')),
  state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),publishedDailyBoards:new Map(),dailyWinnerSnapshots:new Map(),ncaaDailyState:{board:null},
@@ -65,7 +67,7 @@ test('Prediction keeps AI and winner/score but NO player picks, TD watchlist or 
  assert.match(out,/AI Matchup Foundation/);
  assert.match(out,/<details class="prediction-fold" data-pred-fold="research">/);
  assert.ok(out.indexOf('Projected score')<out.indexOf('AI Matchup Foundation'));
- assert.match(out,/Projected score/);assert.match(out,/Last 5 games/);assert.ok(out.indexOf('Projected score')<out.indexOf('Last 5 games'));
+ assert.match(out,/Projected score/);assert.match(out,/Projected matchup script/);assert.match(out,/Last 5 games/);assert.ok(out.indexOf('Projected score')<out.indexOf('Last 5 games'));
  assert.doesNotMatch(out,/Projected cumulative score/); // unsupported NFL checkpoint panel is hidden
  assert.match(out,/Detroit Lions/);
  assert.doesNotMatch(out,/Player projection watchlist/);
@@ -117,7 +119,8 @@ test('Soccer owns goal/assist research in Players and collapse profiles in Match
  const prediction=page('Prediction');
  const players=page('Players');
  const matchup=page('Matchup');
- const injuries=page('Injuries');
+ const injuries=page('Injuries'),parlays=page('Parlays');
+ assert.match(parlays,/Moderate · up to 5 players/);assert.doesNotMatch(parlays,/Conservative · 10|Aggressive · 3/);
  assert.match(prediction,/Live event forecast/);
  assert.doesNotMatch(prediction,/Goal \+ assist research/);
  assert.doesNotMatch(prediction,/Late-game team tendencies/);
