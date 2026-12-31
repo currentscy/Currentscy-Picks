@@ -76,3 +76,8 @@ test('Phase 4 college milestones reuse measured workload and scoring columns, ne
   const html=R.render(data,scope,fixture,now);assert.match(html,/Unvalidated statistical estimates/);assert.match(html,/conservative estimate/);assert.match(html,/Observed middle 50%/);assert.match(html,/production per/);
  }
 });
+
+test('soccer moderate eligibility is goals or assists only, bounded by team score expectation and verified lineup',()=>{
+ const scope='soccer:eng.1',g={id:'g',date:'2026-12-09T22:00:00Z',competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'h'}}]},script={scope,gameId:'g',kickoff:g.date,awayId:'a',homeId:'h'},ids=Array.from({length:11},(_,i)=>({id:'x'+i,name:'Player '+i})),e={lineupAt:new Date(now-1000).toISOString(),lineupFixture:{id:'g',date:g.date,participants:'away:a|home:h'},lineups:{away:{players:ids},home:{players:ids.map(x=>({...x,id:'h'+x.id}))}}},research=Array.from({length:10},(_,i)=>({scope,eventId:'g'+i,teamId:'a',kickoff:new Date(now-(i+1)*86400000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=g'+i,regulationVerified:true,players:[{id:'x0',name:'Player 0',started:true,opportunities:{minutes:90},values:{goals:2,assists:0,shots:5}},{id:'x1',name:'Player 1',started:true,opportunities:{minutes:90},values:{goals:1,assists:0,shots:7}}]}));
+ const args=[scope,g,script,{away:2.5,home:1},[{teamId:'a',research}],e,now];const rows=R.soccerModerate(...args);assert.equal(rows.length,1);assert.equal(rows[0].metric,'goals');assert.equal(rows[0].expected,2);assert.deepEqual(R.soccerModerate(...args.slice(0,5),null,now),[]);assert.deepEqual(R.soccerModerate(scope,g,script,{away:1.5,home:1},args[4],e,now),[]);
+});

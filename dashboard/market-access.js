@@ -44,7 +44,7 @@
  function prohibited(input,base){
   const u=new URL(input?.url||input,base),host=u.hostname.toLowerCase().replace(/\.$/,'');
   const path=decodeURIComponent(u.pathname);
-  return /(^|\.)prop-line\.com$/.test(host)||/(^|\.)kalshi\.(com|co)$/.test(host)||/\/(nfl-player-markets|basketball-markets|api\/kalshi)(\/|$)/i.test(path)||
+  return /(^|\.)prop-line\.com$/.test(host)||/(^|\.)kalshi\.(com|co)$/.test(host)||/\/(nfl-player-markets|basketball-markets|player-market-catalog|api\/kalshi)(\/|$)/i.test(path)||
    /\/research-ledger\/(winner-markets\.json|upsets\/|tennis\/(fixture-discovery|market-comparison)\.json|unified-competition\/market-captures\/|(?:weekly|daily)-player-picks\/[^/]+\/quotes\/|matchup-decisions\/market-)/.test(path);
  }
  function guarded(request,base){

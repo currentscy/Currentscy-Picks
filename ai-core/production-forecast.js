@@ -79,6 +79,39 @@ function tennisEntry(e,g,now=Date.now()){
  if(!production(p)||!t||String(e.matchId)!==String(g?.id)||String(p.matchId)!==String(g?.id)||String(t.id)!==String(g?.id)||!Number.isFinite(k)||e.stamp!==k||t.stamp!==k||!Number.isFinite(at)||at>=k||at>now||ids.length!==2||!ids.every(Boolean)||ids[0]===ids[1]||![e.ids,t.ids].every(v=>Array.isArray(v)&&v.length===2&&v.every((id,i)=>String(id)===ids[i]))||![0,1].includes(p.winner)||e.winner!==t.names?.[p.winner])return null;
  return p;
 }
+// A script is a read-only explanation of the exact authoritative score, never
+// a second forecast. A contradictory frozen record remains intact for audit.
+const SCRIPT_VERSION='shared-game-script-v1';
+const TEAM_SPORTS=new Set(['nfl','nba','ncaa','ncaab','nhl','mlb','soccer']);
+function scoreScript(scope,g,p){
+ const sport=String(scope||'').split(':')[0],key=fixtureKey(scope,g),ids=identity(g);
+ if(!TEAM_SPORTS.has(sport)||!key||!ids||!production(p)||p.contextOnly===true||p.gameId!=null&&String(p.gameId)!==String(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==Date.parse(g.date)||p.productionFixture&&p.productionFixture!==key||![p.awayScore,p.homeScore].every(x=>Number.isSafeInteger(x)&&x>=0))return null;
+ const a=p.awayScore,h=p.homeScore,side=a===h?'draw':a>h?'away':'home';
+ if(side==='draw'&&!['soccer','nfl'].includes(sport))return null;
+ const expected=side==='draw'?null:ids[side+'Id'],teams=g.competitors.map(c=>({side:c.homeAway,id:String(c.team.id),name:c.team.displayName||c.team.name||c.team.shortDisplayName||c.team.abbreviation||''}));
+ const declared=cleanId(p.winnerId),name=cleanId(p.winner),winning=teams.find(t=>t.side===side);
+ const aliases=side==='draw'?['draw','tie','tied']:g.competitors.filter(c=>c.homeAway===side).flatMap(c=>[c.team.displayName,c.team.name,c.team.shortDisplayName,c.team.abbreviation].filter(Boolean).map(x=>String(x).trim().toLowerCase()));
+ if(declared&&(side==='draw'?!['draw','tie'].includes(declared.toLowerCase()):declared!==expected))return null;
+ if(name&&!aliases.includes(name.toLowerCase()))return null;
+ const unit=['soccer','nhl'].includes(sport)?'goals':sport==='mlb'?'runs':'points',margin=a-h;
+ const score={away:a,home:h,total:a+h,margin};
+ const comparison=p.comparison||{},drivers=[];
+ if([comparison.awayScored,comparison.homeAllowed].every(Number.isFinite))drivers.push(teams.find(t=>t.side==='away').name+' scored '+comparison.awayScored.toFixed(1)+' per game; opponent allowed '+comparison.homeAllowed.toFixed(1)+'.');
+ if([comparison.homeScored,comparison.awayAllowed].every(Number.isFinite))drivers.push(teams.find(t=>t.side==='home').name+' scored '+comparison.homeScored.toFixed(1)+' per game; opponent allowed '+comparison.awayAllowed.toFixed(1)+'.');
+ const close={nfl:7,ncaa:7,nba:8,ncaab:8,soccer:1,nhl:1,mlb:1}[sport];
+ const scenario=side==='draw'?'Even final score scenario.':winning.name+' is projected to finish ahead by '+Math.abs(margin)+' '+unit.replace(/s$/,Math.abs(margin)===1?'':'s')+'. '+(Math.abs(margin)<=close?'Competitive score-margin scenario.':'Wider score-margin scenario; timing of a lead is not established.');
+ return {policy:SCRIPT_VERSION,scope:actualScope(scope,g),fixtureKey:key,gameId:String(g.id),kickoff:g.date,...ids,score,winnerSide:side,winnerId:expected,winner:winning?.name||'Draw',unit,scenario,drivers,source:p.modelVersion||p.version||p.method||'existing production forecast'};
+}
+function scriptMatches(a,b){
+ return !!(a&&b&&a.policy===SCRIPT_VERSION&&b.policy===SCRIPT_VERSION&&a.fixtureKey===b.fixtureKey&&a.scope===b.scope&&a.winnerSide===b.winnerSide&&a.score?.away===b.score?.away&&a.score?.home===b.score?.home);
+}
+function tennisScript(g,p){
+ const ids=pair((g?.competitors||[]).map(x=>String(x.team?.id??''))),t=p?.target,key=fixtureKey('tennis',g);
+ if(!production(p)||!key||!ids||!t||String(t.id)!==String(g.id)||t.stamp!==Date.parse(g.date)||!Array.isArray(t.ids)||t.ids.length!==2||t.ids.some((v,i)=>String(v)!==ids[i])||![0,1].includes(p.winner))return null;
+ const n=t.bestOf,seq=Array.isArray(p.sets)?p.sets.slice():[],need=Math.ceil(n/2);
+ if(![3,5].includes(n)||!seq.length||seq.some(x=>![0,1].includes(x))||seq.filter(x=>x===p.winner).length!==need||seq.filter(x=>x!==p.winner).length>=need||seq.at(-1)!==p.winner)return {winner:t.names?.[p.winner]||'Verified player',scenario:'Winner model available; supported exact set score unavailable.'};
+ return {winner:t.names?.[p.winner]||'Verified player',scenario:'Projected set sequence: '+seq.map((x,i)=>'Set '+(i+1)+': '+(t.names?.[x]||'Player '+(x+1))).join(' · ')+'. Exact game scores remain separate and require evidence.'};
+}
 // Keep different checkpoints and richer evidence accessible without changing the official pick.
 function comparisons(primary,entries){
  if(!primary)return [];
@@ -107,5 +140,5 @@ function independentHistoryCheck(report,e,scope,now=Date.now()){
  return verified?'verified':'unknown';
 }
 function nbaHistoryCheck(report,e,now=Date.now()){return independentHistoryCheck(report,e,'nba',now)}
-const api={nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+const api={SCRIPT_VERSION,scoreScript,scriptMatches,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);

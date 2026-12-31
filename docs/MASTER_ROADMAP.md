@@ -513,3 +513,10 @@ Code implementation covers the seven requirements on supported evidence paths. N
 7. Verify coverage, accuracy and resource consumption — fixtures, final score conflicts, individual-sport match coverage, independent source gates and existing frozen performance reports retained; regression tests exercise caching and fallback cost. Report live check results separately. No claim of a calibrated accuracy gain without prospective outcomes.
 
 Remaining external gates: Boxing RapidAPI subscription refusal, ITF exact identity and history coverage, broader Striker and other API entitlements; AI gateway inference and Worker-only AI keys require real tests and secure bindings. No new model version, provider plan or prediction engine.
+
+### Shared score and player forecast checkpoint (2026-12-31)
+- One score-derived script uses the same production forecast and exact fixture identity. Fight/tennis scripts expose only established winner or set/round evidence; unavailable exact details are not manufactured.
+- NFL/NBA: separate independent 10/5/3-player forecast tiers; supports both over and under with distinct players, verified role, score context, compatibility, and prospective model evidence. No forced fill or assumed joint probability. The original pregame selection ledger remains intact; new tiers are stored and settled separately.
+- Soccer: one moderate card only (up to five verified starters, goals/assists only, recent-weighted expected actual output >1 and within the independent team goal expectation). It remains provisional until prospectively validated; no post-kickoff reconstruction. Other sports have no player parlay.
+- Public Kalshi catalog: read-only isolated HTML for NFL/NBA, lazily opened on request. Separate short-lived cache, no script, CORS data bridge, account access, order routes, prediction inputs, training, odds ranking or implied-value claim. Unmatched/stale/unsupported contracts remain unavailable.
+- These changes reuse existing data and do not constitute proof of complete provider coverage; each source still needs the earlier connection-to-production evidence checks.

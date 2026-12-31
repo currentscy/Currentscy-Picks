@@ -70,7 +70,8 @@ function readGame(scope,event,summary,teamId,cutoff){const sport=String(scope).s
  const rows=[...players.values()].filter(p=>!p.invalid&&p.participated).map(p=>({id:p.id,name:p.name,position:p.conflicts.has('position')?'':p.position,started:p.conflicts.has('started')?null:p.started,values:Object.fromEntries(Object.entries(p.values).filter(([k])=>!p.conflicts.has(k))),opportunities:Object.fromEntries(Object.entries(p.opportunities).filter(([k])=>!p.conflicts.has(k)))})).filter(p=>Object.keys(p.values).length||Object.keys(p.opportunities).length||p.started===true).sort((a,b)=>a.id.localeCompare(b.id));
  const rosters=(summary.rosters||[]).filter(x=>String(x.team?.id)===String(teamId)),xi=rosters.length===1?(rosters[0].roster||[]).filter(x=>x.starter===true):[],formation=sport==='soccer'&&xi.length===11&&new Set(xi.map(x=>String(x.athlete?.id||''))).size===11&&xi.every(x=>x.athlete?.id)&&/^\d(?:-\d){1,4}$/.test(rosters[0].formation||'')?rosters[0].formation:null;
  const sameScore=matched.competitors.every(x=>{const y=c.competitors.find(q=>q.homeAway===x.homeAway&&String(q.team?.id)===String(x.team?.id));return y&&/^\d+$/.test(String(x.score??''))&&String(x.score)===String(y.score)}),flow=T.scoreFlow(scope,matched)||(sameScore?T.scoreFlow(scope,c):null);
- return rows.length?{scope,eventId:id,teamId:String(teamId),opponentId:sides.find(s=>s.id!==String(teamId))?.id,kickoff:new Date(ts(kickoff)).toISOString(),source:T.BASE+T.route(scope)+'/summary?event='+encodeURIComponent(id),players:rows,observedAt:new Date(cutoff).toISOString(),...(flow?{flow}:{}),...(formation?{formation}:{})}:null
+ const regulationVerified=sport==='soccer'&&![c.status?.type,event.status?.type,matched.status?.type].some(s=>/extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test([s?.name,s?.description,s?.detail,s?.shortDetail].join(' ')))&&!matched.competitors?.some(q=>Number(q.shootoutScore)>0);
+ return rows.length?{...(sport==='soccer'?{regulationVerified}:{}),scope,eventId:id,teamId:String(teamId),opponentId:sides.find(s=>s.id!==String(teamId))?.id,kickoff:new Date(ts(kickoff)).toISOString(),source:T.BASE+T.route(scope)+'/summary?event='+encodeURIComponent(id),players:rows,observedAt:new Date(cutoff).toISOString(),...(flow?{flow}:{}),...(formation?{formation}:{})}:null
 }
 function verifiedGames(scope,teamId,games,cutoff){const config=configs[String(scope).split(':')[0]],seen=new Map(),conflicts=new Set();if(!config||!T||!T.route(scope)||!finite(cutoff))return [];
  for(const g of games||[]){if(!g||g.scope!==scope||g.teamId!==String(teamId)||!g.eventId||!finite(ts(g.kickoff))||ts(g.kickoff)>=cutoff||g.observedAt!=null&&!(ts(g.observedAt)<=cutoff&&ts(g.observedAt)>ts(g.kickoff))||g.source!==T.BASE+T.route(scope)+'/summary?event='+encodeURIComponent(g.eventId)||!Array.isArray(g.players))continue;const old=seen.get(g.eventId);if(old&&JSON.stringify(old)!==JSON.stringify(g))conflicts.add(g.eventId);else if(!old)seen.set(g.eventId,g)}
@@ -110,5 +111,27 @@ function render(data,scope,fixture,now=Date.now(),current=null){const sport=Stri
 function renderRoles(rows,games,current){const formations=games.filter(g=>g.formation).slice(0,5).map(g=>g.formation),formation=formations.length?'<p class="note">Most recent recorded starting formation: '+escape(formations[0])+(formations.some(f=>f!==formations[0])?' · prior formation changed':'')+' (historical, not a confirmed upcoming lineup).</p>':'';
  const currentShape=current?.players?.length===11&&/^\d(?:-\d){1,4}$/.test(current.formation||'')?'<p class="note">Reported starting formation: '+escape(current.formation)+(formations.length&&formations[0]!==current.formation?' · change from last recorded formation':'')+'</p>':'';
  return formation+currentShape+(rows.length?'<h4>Observed role and workload</h4>'+rows.slice(0,12).map(({name,role:r})=>'<div class="player-projection"><div><strong>'+escape(name)+'</strong><small>'+escape(r.functionalRole)+' · '+escape(r.trend)+(r.lineup?.changed?' · starter participation changed':'')+'</small></div><div class="projection-value">'+(r.sample?escape(r.recent.toFixed(1))+' vs '+escape(r.prior.toFixed(1)):'—')+'</div></div>').join(''):'<p class="muted">Insufficient verified role history.</p>')}
-const api={count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
+// Soccer: only starters with a measured, stable goal/assist expectation above one.
+// No price input, no implied comparison, and no claims of prospective calibration.
+function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now()){
+ const kick=ts(g?.date),f=e?.lineupFixture,ids=(g?.competitors||[]).map(c=>c.homeAway+':'+String(c.team?.id)).sort().join('|');
+ if(!scope?.startsWith('soccer:')||!script||script.scope!==scope||script.gameId!==String(g.id)||ts(script.kickoff)!==kick||!(kick>now)||f?.id!==String(g.id)||ts(f?.date)!==kick||f?.participants!==ids||!(ts(e.lineupAt)<=now&&ts(e.lineupAt)<kick)||!['away','home'].every(s=>Array.isArray(e.lineups?.[s]?.players)&&e.lineups[s].players.length===11&&new Set(e.lineups[s].players.map(p=>p.id)).size===11&&finite(teamGoals?.[s])&&teamGoals[s]>0))return [];
+ const rows=[];
+ for(const side of ['away','home']){
+  const teamId=script[side+'Id'],team=teams?.find(t=>String(t.teamId)===teamId),history=verifiedGames(scope,teamId,team?.research,now).filter(r=>r.regulationVerified===true);
+  for(const p of e.lineups[side].players){
+   const data=history.map(game=>game.players.filter(x=>x.id===String(p.id))).map(x=>x.length===1?x[0]:null);
+   if(data.length<8||!data.slice(0,5).every(x=>x?.started===true&&x.opportunities?.minutes>=60))continue;
+   for(const metric of ['goals','assists']){
+    const values=data.filter(x=>x?.started===true&&finite(x.opportunities?.minutes)&&x.opportunities.minutes>=60).map(x=>x.values?.[metric]);
+    if(values.length<8||values.some(v=>!Number.isSafeInteger(v)||v<0)||!data.slice(0,5).every(x=>Number.isSafeInteger(x?.values?.[metric])))continue;
+    const mean=values.reduce((s,v,i)=>s+v*(i<5?2:1),0)/(values.length+5),recent=values.slice(0,5).filter(v=>v>=1).length,hit=values.filter(v=>v>=1).length;
+    if(!(mean>1&&mean<=teamGoals[side])||recent<4||hit/values.length<.85)continue;
+    rows.push({playerId:String(p.id),name:p.name,teamId,side,metric,expected:mean,sample:values.length,hits:hit,probabilityStatus:'unvalidated research'});
+   }
+  }
+ }
+ const used=new Set(),total={};return rows.sort((a,b)=>b.hits/b.sample-a.hits/a.sample||b.expected-a.expected||a.playerId.localeCompare(b.playerId)).filter(r=>{const k=r.side+'|'+r.metric;if(used.has(r.playerId)||(total[k]||0)+r.expected>teamGoals[r.side])return false;total[k]=(total[k]||0)+r.expected;used.add(r.playerId);return true}).slice(0,5)
+}
+const api={soccerModerate,count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
 })(typeof window!=='undefined'?window:globalThis);

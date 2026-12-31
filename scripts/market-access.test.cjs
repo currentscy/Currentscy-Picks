@@ -4,7 +4,7 @@ const D=require('../dashboard/dynamic-parlay.js');
 test('v5.1 keeps all exchange transports offline, including proxies and saved data',async()=>{
  const base='https://example.org/Currentscy-Picks/',seen=[];
  const get=guarded(async u=>{seen.push(u);return Response.json({score:2,forecast:{market:{ask:.6},quote:{ticker:'example'},marketComparison:{x:1}}})},base);
- for(const url of ['https://EXTERNAL-api.kalshi.com/trade-api/v2/markets','https://example.org/nfl-player-markets?date=20261216','/basketball-markets','/api/kalshi/markets','research-ledger/winner-markets.json','research-ledger/tennis/market-comparison.json','research-ledger/upsets/nfl/a.json','research-ledger/daily-player-picks/nba/quotes/demo.json']){
+ for(const url of ['https://EXTERNAL-api.kalshi.com/trade-api/v2/markets','https://example.org/nfl-player-markets?date=20261216','/basketball-markets','/player-market-catalog','/api/kalshi/markets','research-ledger/winner-markets.json','research-ledger/tennis/market-comparison.json','research-ledger/upsets/nfl/a.json','research-ledger/daily-player-picks/nba/quotes/demo.json']){
   assert.equal(prohibited(url,base),true);assert.equal((await get(url)).status,403);
  }
  assert.equal(seen.length,0);
@@ -61,9 +61,11 @@ test('Pages redaction removes old quotes, preserves scores and leaves the source
   assert.throws(()=>publish(site),/Dedicated market/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
-test('exchange frames, links and ingestion stay disabled pending authorization',()=>{
+test('only expressly approved isolated player catalog frame is allowed; exchange ingestion stays disabled',()=>{
  const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
- assert.doesNotMatch(html,/kalshi|trade-api|<iframe|sports-prices|ticker-host/i);
+ assert.doesNotMatch(html,/trade-api|sports-prices|ticker-host/i);
+ assert.equal((html.match(/<iframe\b/g)||[]).length,1);assert.match(html,/\/player-market-catalog\?/);assert.match(html,/<iframe[^>]+sandbox=""[^>]+referrerpolicy="no-referrer"/);assert.doesNotMatch(html,/sandbox="[^"]*allow-same-origin|sandbox="[^"]*allow-scripts/);
+ assert.equal(prohibited('/player-market-catalog','https://example.org/'),true);
  for(const url of ['https://widgets.kalshi.com/banner','https://kalshi.com/category/sports']){
   assert.equal(prohibited(url,'https://example.org/'),true);
  }
@@ -120,4 +122,11 @@ test('expressly approved public card feed is read-only, bounded and never enters
  const live=Date.parse(g.date)+60000,liveQuote=N.marketFor(g,data.events,iso(live),true);
  assert.equal(F.fromQuotes(g,null,'nfl',liveQuote,live,false,true).live,true);
  assert.equal(F.fromQuotes(g,null,'nfl',liveQuote,live),null);
+});
+
+test('approved catalog uses HTML-only cross-origin sandbox with exact event identity and no model input',async()=>{
+ const {playerMarketCatalog,catalogRows}=await import('../worker/player-market-catalog.mjs'),now=Date.parse('2026-12-31T20:00:00Z'),kick='2027-01-01T01:15:00Z',series='KXNFLREC',event=series+'-26DEC31BALCIN',m={event_ticker:event,ticker:event+'-P1',status:'active',yes_sub_title:'J. Example: 4+ receptions',yes_ask_dollars:'0.44',no_ask_dollars:'0.56',open_time:new Date(now-10000).toISOString(),close_time:kick},e={event_ticker:event,series_ticker:series,markets:[m]};
+ assert.deepEqual(catalogRows([e],series,'26DEC31','BAL','CIN',now),[{label:m.yes_sub_title,yes:44,no:56}]);assert.deepEqual(catalogRows([e],series,'26DEC31','BAL','BUF',now),[]);assert.deepEqual(catalogRows([e,e],series,'26DEC31','BAL','CIN',now),[]);
+ const seen=[],opts={clock:()=>now,cache:null,fetcher:async(url,o)=>{seen.push([url,o.method]);return Response.json({events:new URL(url).searchParams.get('series_ticker')===series?[e]:[],cursor:''})}},url='https://currentscy-picks-api.johnnybawmie.workers.dev/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:kick});
+ const response=await playerMarketCatalog(new Request(url),null,opts),html=await response.text();assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/text\/html/);assert.equal(response.headers.get('access-control-allow-origin'),null);assert.match(response.headers.get('content-security-policy'),/sandbox/);assert.match(html,/44¢/);assert.match(html,/56¢/);assert.doesNotMatch(html,/<script|<form|<a /i);assert.equal(seen.length,6);assert.ok(seen.every(x=>x[1]==='GET'));assert.equal((await playerMarketCatalog(new Request(url,{method:'POST'}),null,opts)).status,405);
 });

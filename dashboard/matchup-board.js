@@ -29,6 +29,7 @@ function liveTargetStatus({closed,grade,actual,final,fresh,line,direction='over'
 }
 function strictSelections(b){
  if(!validHigherThresholds(b))return false;
+ if(b.scriptTiers!==undefined||b.scriptContext!==undefined){const S=root.CurrentscySharpMoneyV2||(typeof require==='function'?require('../ai-core/sharp-money-v2.js'):null),g={id:b.gameId,date:b.kickoff,competitors:[{homeAway:'away',team:{id:b.awayId}},{homeAway:'home',team:{id:b.homeId}}]};if(!S||b.scriptContext?.fixtureKey!==P().fixtureKey(b.sport,g)||b.scriptContext?.awayId!==b.awayId||b.scriptContext?.homeId!==b.homeId||!S.validScriptTiers(b.scriptTiers,b.scriptContext,ts(b.capturedAt)))return false;}
  if(b.selectionValidation!=='independent-selection-v1')return true; // legacy immutable boards
  const D=root.CurrentscyDynamicParlay||(typeof require==='function'?require('./dynamic-parlay.js'):null);
  if(b.dynamicParlay&&(!D||!D.valid(b.dynamicParlay,b.dynamicParlay.legCount===0&&b.legs.length<=1?[]:b.legs.map(p=>({...p,gameId:b.gameId,date:b.kickoff})))))return false;
