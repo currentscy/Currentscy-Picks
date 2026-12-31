@@ -45,3 +45,18 @@
 .money-flow .mf-warning{color:#ffbd91}
 .money-flow .mf-key{color:#f1d293;font-weight:650}
 .money-flow .mf-books{border-top:1px solid #ffffff21;margin-top:9px;padding-top:8px}
+
+/* Model projection and market observations are deliberately separate. */
+.mf-model-choice{background:#10251f;border:1px solid #36775e;border-radius:10px;margin:9px 0 12px;padding:12px;display:grid;gap:5px;overflow-wrap:anywhere}
+.mf-model-choice>small:first-child{font-size:.78rem;font-weight:750;color:#a4e2c4;letter-spacing:.02em}
+.mf-model-choice>strong{font-size:1.13rem;line-height:1.3;color:#dcffe9}
+.mf-model-choice>p{font-size:.88rem;line-height:1.45;margin:0;color:#e3e9e5}
+.money-flow .mf-model-choice .mf-note{color:#b9cfc4;font-size:.72rem}
+.mf-tickets{display:flex;flex-direction:column;gap:3px;color:#a8d5ff;font-weight:700}
+.mf-tickets .mf-fill{background:#80b5e5}
+.mf-market-detail{padding:10px 0 3px;color:#d4e0ef;font-size:.85rem}
+.mf-market-detail summary{cursor:pointer;line-height:1.4;font-weight:650}
+.money-flow .mf-row{padding:9px 0}
+.money-flow .mf-th{color:#d3d9e3;padding:5px 0}
+.money-flow .mf-context{font-size:.8rem}
+@media(max-width:400px){.mf-model-choice{padding:10px}.mf-model-choice>strong{font-size:1.05rem}.mf-model-choice>p{font-size:.82rem}}

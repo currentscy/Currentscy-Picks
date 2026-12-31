@@ -377,6 +377,40 @@ function explanation(){
  ])box.append(el('p','mf-note',msg));
  return box;
 }
+// Read-only copies of qualified sports forecasts; no market inputs enter the model.
+function snapshot(g,{winnerId,winner,awayScore,homeScore,archived=false,provisional=false}={}){
+ const pair=teams(g),ids=pair&&['away','home'].map(k=>text(pair[k].id));
+ if(!ids||ids.some(x=>!x)||ids[0]===ids[1]||!g.id||!finite(kick(g)))return null;
+ const id=text(winnerId),name=text(winner).trim(),side=id==='draw'||!id&&/^draw$/i.test(name)?'draw':
+ id?['away','home'][ids.indexOf(id)]:['away','home'].filter(k=>name&&[pair[k].displayName,pair[k].fullName,pair[k].shortDisplayName].includes(name)).length===1?['away','home'].find(k=>[pair[k].displayName,pair[k].fullName,pair[k].shortDisplayName].includes(name)):null;
+ if(!side&&!([awayScore,homeScore].every(x=>finite(x)&&x>=0)))return null;
+ return Object.freeze({fixtureId:text(g.id),start:kick(g),awayId:ids[0],homeId:ids[1],winnerSide:side||null,awayScore,homeScore,archived,provisional});
+}
+function modelChoice(g,scope,kind,p,offer){
+ const pair=teams(g),sport=scope.split(':')[0],label=k=>k==='draw'?'Draw':pair?.[k]?.abbreviation||pair?.[k]?.displayName||k;
+ if(!p||!pair||p.fixtureId!==text(g.id)||p.start!==kick(g)||p.awayId!==text(pair.away.id)||p.homeId!==text(pair.home.id))return {choice:'No qualified model projection',detail:'No verified sports-model pick for this matchup.'};
+ const a=p.awayScore,h=p.homeScore,scores=[a,h].every(x=>finite(x)&&x>=0),score=scores?label('away')+' '+a+' – '+label('home')+' '+h:'';
+ if(kind==='moneyline'){
+  const winner=['away','home'].includes(p.winnerSide)||sport==='soccer'&&p.winnerSide==='draw'?p.winnerSide:null;
+  return winner?{choice:label(winner),detail:score||'Winner from the existing sports forecast.'}:{choice:'No qualified winner',detail:'The model has not resolved a winner.'};
+ }
+ if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!scores)return {choice:'No supported projection',detail:'The sports model does not project a comparable score for this market.'};
+ const sides=offer?.sides||[],side=k=>sides.find(x=>x.side===k)?.line;
+ let projected,threshold,delta,choice;
+ if(kind==='spread'&&line(side('away'))&&line(side('home'))&&side('away')===-side('home')){
+  projected=a-h;threshold=side('away');delta=projected+threshold;
+  choice=delta>0?label('away')+' '+signed(threshold):delta<0?label('home')+' '+signed(side('home')):'Projected push';
+ }else if(kind==='total'&&line(side('over'))&&side('over')>0&&side('over')===side('under')){
+  projected=a+h;threshold=side('over');delta=projected-threshold;choice=delta>0?'Over '+threshold:delta<0?'Under '+threshold:'Projected push';
+ }else return {choice:'No verified market line',detail:score+' · Cannot compare without a matching line.'};
+ const gap=Math.round(Math.abs(delta)*100)/100;
+ return {choice,detail:score+' · '+(kind==='total'?'Projected total '+projected+' vs '+threshold:gap+' from the spread threshold')+(kind==='total'?' ('+gap+' difference)':'')+(delta===0?' · no directional lean':'')};
+}
+function modelPanel(g,scope,kind,p,offer){
+ const m=modelChoice(g,scope,kind,p,offer),box=el('div','mf-model-choice');
+ box.append(el('small','',p?.archived?'Saved pregame model choice':p?.provisional?'Provisional model choice':'Sports-engine choice'),el('strong','',m.choice),el('p','',m.detail),el('small','mf-note','Sports forecast only. Market line is a comparison threshold; betting splits do not influence the forecast.'));
+ return box;
+}
 function card(g,quote,kind){
  const c=el('article','mf-card'), pair=teams(g), label=side=>side==='draw'?'Draw':side==='over'?'Over':side==='under'?'Under':pair?.[side]?.abbreviation||pair?.[side]?.shortDisplayName||pair?.[side]?.displayName||side;
  c.append(el('div','mf-match',label('away')+' vs '+label('home')));
@@ -391,44 +425,53 @@ function card(g,quote,kind){
  const offer=quote.offers[kind];
  if(!offer){c.append(el('p','mf-note', LABEL[kind]+' not available for this match.'));}
  else {
-  if(quote.signals?.[kind])c.append(signalPanel(g,kind,quote.signals[kind],offer));
+  // Put the numeric comparison first; keep the full evidence accessible below.
   const table=el('div','mf-table'), h=el('div','mf-row mf-th');
   for(const x of ['Side','Handle','Tickets','Gap'])h.append(el('span','',x));table.append(h);
   for(const s of offer.sides){const row=el('div','mf-row');const n=el('span','mf-team',label(s.side)+(s.line==null?'':' '+(kind==='spread'?signed(s.line):s.line)));row.append(n);
-   const m=el('span','mf-metric',s.money==null?'—':s.money+'%');if(s.money!=null){const bar=el('span','mf-bar');const fill=el('span','mf-fill');fill.style.width=s.money+'%';bar.append(fill);m.append(bar);}row.append(m,el('span','',s.tickets==null?'—':s.tickets+'%'),el('span','',s.money==null||s.tickets==null?'—':signed(Math.round((s.money-s.tickets)*10)/10)));table.append(row);}
+   const m=el('span','mf-metric',s.money==null?'—':s.money+'%');if(s.money!=null){const bar=el('span','mf-bar');const fill=el('span','mf-fill');fill.style.width=s.money+'%';bar.append(fill);m.append(bar);}const t=el('span','mf-tickets',s.tickets==null?'—':s.tickets+'%');if(s.tickets!=null){const bar=el('span','mf-bar'),fill=el('span','mf-fill');fill.style.width=s.tickets+'%';bar.append(fill);t.append(bar);}row.append(m,t,el('span','',s.money==null||s.tickets==null?'—':signed(Math.round((s.money-s.tickets)*10)/10)));table.append(row);}
   c.append(table);
+  if(quote.signals?.[kind]){const details=el('details','mf-market-detail'),s=quote.signals[kind];details.append(el('summary','','Market movement & evidence · '+(tierLabel[s.evidence?.tier]||'Details')),signalPanel(g,kind,s,offer));c.append(details);}
  }
  }
  const stamp=new Date(quote.asOf*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
  c.append(el('small','mf-note',quote.source+' · '+stamp+' PT'+(quote.type==='odds-only'?' · splits unavailable':'')));
  return c;
 }
-function mount(view,sport,game,scope){
- const sc=game&&scopeFor(sport,scope,game);
+function mount(view,sport,game,scope,projection){
+ const sc=game&&(scopeFor(sport,scope,game)||(projection!==undefined&&sport==='soccer'?'soccer:unavailable':null));
  if(!game||!sc||!game.id||!teams(game))return;
  const target=view.querySelector('.game-layout .score-card')||view.querySelector('.game-layout .versus')||view.querySelector('.game-layout .game-back');
  if(!target||view.querySelector('.money-flow'))return;
  const key=sc+'|'+game.id+'|'+game.date,panel=el('section','money-flow'),top=el('div','mf-title'),body=el('div','mf-body'),badge=el('small','','Pregame');
  top.append(el('h3','','Market money flow'),badge);panel.append(top,body);target.after(panel);
- const choose=available=>available.includes(selected.get(key))?selected.get(key):available[0];
+ const showModel=projection!==undefined,choose=available=>available.includes(selected.get(key))?selected.get(key):available.includes('moneyline')&&showModel?'moneyline':available[0];
+ const tabs=available=>showModel?TYPES:available;
+ const noReading=message=>{
+  body.replaceChildren();
+  if(showModel){const kind=choose(TYPES);body.append(controlsFor(TYPES,kind,k=>{selected.set(key,k);noReading(message)}),modelPanel(game,sc,kind,projection));}
+  body.append(el('p','mf-note',message));
+ };
+ const offerModel=(kind,offer)=>{if(showModel)body.append(modelPanel(game,sc,kind,projection,offer));};
  let closed=false;
  async function afterStart(){
   if(closed||!panel.isConnected)return;
   closed=true;badge.textContent='Pregame review';
   body.replaceChildren(el('p','mf-note','Checking saved pregame readings…'));
   const now=Date.now()/1000;
-  if(!past(game,now)){body.replaceChildren(el('p','mf-note','No verified pregame market reading.'));return;}
+  if(!past(game,now)){noReading('No verified pregame market reading.');return;}
   const [saved,doc]=await Promise.all([storage(game,sc).catch(()=>null),get()]);
   if(!panel.isConnected)return;
   const publicReview=review(doc,game,sc,now);
   const available=TYPES.filter(k=>publicReview?.[k]||saved?.some(x=>x.offers[k]));
   if(!available.length){
-   body.replaceChildren(el('p','mf-note','No verified pregame snapshot for this match.'));return;
+   noReading('No verified pregame snapshot for this match.');return;
   }
   function show(at){
-   const kind=choose(available),rows=(saved||[]).filter(x=>x.offers[kind]),latest=rows.at(-1),summary=publicReview?.[kind];
+   const kind=choose(tabs(available)),rows=(saved||[]).filter(x=>x.offers[kind]),latest=rows.at(-1),summary=publicReview?.[kind];
    const local=at===undefined?latest:rows.find(x=>x.asOf===at);
-   body.replaceChildren(controlsFor(available,kind,k=>{selected.set(key,k);show()}));
+   body.replaceChildren(controlsFor(tabs(available),kind,k=>{selected.set(key,k);show()}));
+   offerModel(kind,local?.offers?.[kind]);
    if(summary&&(!latest||summary.asOf>latest.asOf)){
     body.append(el('small','mf-note','Last pregame signal · DraftKings via PropLine · '+formatTime(summary.asOf)),signalPanel(game,kind,summary));
    }
@@ -452,12 +495,15 @@ function mount(view,sport,game,scope){
   const now=Date.now()/1000;
   if(kick(game)<=now||game.completed||game.statusState&&game.statusState!=='pre'){afterStart();return;}
   body.replaceChildren();
-  if(!eligible(game,now)){body.append(el('p','mf-note',kick(game)>now+259200?'Market readings appear within 72 hours of the scheduled start.':'No verified pregame market reading.'));return;}
-  const quote=match(doc,game,sc,now)||fallback(game,sc,now);
-  if(!quote){body.append(el('p','mf-note',missing(doc,sc,now)));return;}
-  const available=TYPES.filter(k=>quote.offers[k]),kind=choose(available);
-  if(quote.type==='odds-only'){body.append(card(game,quote,kind));return;}
-  body.append(controlsFor(available,kind,k=>{selected.set(key,k);render(doc)}),card(game,quote,kind),explanation());
+  if(!eligible(game,now)){noReading(kick(game)>now+259200?'Market readings appear within 72 hours of the scheduled start.':'No verified pregame market reading.');return;}
+  const primary=match(doc,game,sc,now),schedule=fallback(game,sc,now),quote=primary||schedule;
+  if(!quote){noReading(missing(doc,sc,now));return;}
+  const available=TYPES.filter(k=>quote.offers[k]),kind=choose(tabs(available));
+  if(showModel||quote.type!=='odds-only')body.append(controlsFor(tabs(available),kind,k=>{selected.set(key,k);render(doc)}));
+  const reading=showModel&&!quote.offers[kind]&&schedule?.offers[kind]?schedule:quote;
+  offerModel(kind,reading.offers[kind]);
+  if(reading.type==='odds-only'){body.append(card(game,reading,kind));return;}
+  body.append(card(game,quote,kind),explanation());
   if(doc?.displayPolicy===intel?.POLICY&&intel){
    const info=el('small','mf-note','');body.append(info);
    storage(game,sc,quote,now).then(rows=>{
@@ -467,7 +513,7 @@ function mount(view,sport,game,scope){
  }
  if(!eligible(game,Date.now()/1000)){render(null);return;}
  if(fallback(game,sc))render(null);
- else body.append(el('p','mf-note','Loading automatic market readings…'));
+ else noReading('Loading automatic market readings…');
  let previous=null;
  const refresh=async()=>{
   if(!panel.isConnected||closed)return;
@@ -488,7 +534,7 @@ function mount(view,sport,game,scope){
  };
  refresh();
 }
-const api=Object.freeze({mount,noteHeadlines,match,fallback,scopeFor,verifyOffer,missing,...(typeof module!=='undefined'?{hydrate,review,cleanSample,localKey,storage}:{})});
+const api=Object.freeze({mount,snapshot,modelChoice,noteHeadlines,match,fallback,scopeFor,verifyOffer,missing,...(typeof module!=='undefined'?{hydrate,review,cleanSample,localKey,storage}:{})});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.CurrentscyMoneyFlowUI=api;
 })(globalThis);

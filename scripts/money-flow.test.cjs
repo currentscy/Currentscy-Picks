@@ -394,3 +394,29 @@ test('a simultaneous gain on both sides of a three-way market cannot confirm a r
  assert.equal(I.analyze(a,read(now,.31,.42)).reverse,false);
  assert.equal(I.analyze(a,read(now,.28,.42)).reverse,true);
 });
+
+test('sports model choices use only the frozen score or winner and a verified line threshold',()=>{
+ const p=F.snapshot(game,{winnerId:'2',awayScore:24,homeScore:25});
+ const sp={sides:[{side:'away',line:10.5,money:62,tickets:49},{side:'home',line:-10.5,money:38,tickets:51}]};
+ const total={sides:[{side:'over',line:51.5},{side:'under',line:51.5}]};
+ assert.equal(F.modelChoice(game,'nfl','moneyline',p).choice,'Home Team');
+ assert.equal(F.modelChoice(game,'nfl','spread',p,sp).choice,'Away Team +10.5');
+ assert.equal(F.modelChoice(game,'nfl','total',p,total).choice,'Under 51.5');
+ const flipped=structuredClone(sp);flipped.sides[0].money=1;flipped.sides[1].money=99;
+ assert.deepEqual(F.modelChoice(game,'nfl','spread',p,sp),F.modelChoice(game,'nfl','spread',p,flipped));
+ assert.equal(F.modelChoice(game,'nfl','spread',p).choice,'No verified market line');
+ assert.equal(F.modelChoice({...game,id:'other'},'nfl','moneyline',p).choice,'No qualified model projection');
+ assert.equal(F.modelChoice(game,'ufc','spread',p,sp).choice,'No supported projection');
+ assert.equal(F.modelChoice(game,'tennis','moneyline',p).choice,'Home Team');
+ assert.equal(F.modelChoice(game,'soccer:eng.1','moneyline',F.snapshot(game,{winnerId:'draw'})).choice,'Draw');
+ assert.equal(F.modelChoice(game,'nfl','total',p,{sides:[{side:'over',line:49},{side:'under',line:49}]}).choice,'Projected push');
+});
+test('model choice remains readable even without market coverage and never fabricates a line',async()=>{
+ const h=displayHarness({version:1,generatedAt:now,leagues:{}}),v=h.view();
+ const p=h.api.snapshot(game,{winnerId:'2',awayScore:24,homeScore:25});
+ h.api.mount(v,'nfl',game,'nfl',p);await new Promise(setImmediate);
+ let out=h.walk(v.nodes[0]);assert.ok(out.some(x=>x.textContent==='Home Team'));
+ out.find(x=>x.tag==='button'&&x.textContent==='Total').onclick();
+ out=h.walk(v.nodes[0]);assert.ok(out.some(x=>x.textContent==='No verified market line'));
+ assert.ok(!out.some(x=>x.className==='mf-table'));
+});
