@@ -525,7 +525,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./ai-core/nfl-replacement-impact.js?v=471-phase2"></script><script src="./ai-core/football-pair-weights.js?v=1"></script><script src="./dashboard/nfl-winner-evidence.js?v=52-independent"></script><script src="./dashboard/live-intelligence-v450.js?v=450"></script><script src="./dashboard/score-research-v453.js?v=stage2-phase13"></script><script src="./dashboard/live-intelligence-v450-ui.js?v=51"></script>
 <script src="./dashboard/nfl-matchup-intelligence.js"></script>
 <script src="./dashboard/nfl-market-compare.js?v=5101"></script>
-<script src="./dashboard/ai-matchup-ui.js?v=4412"></script><script src="./dashboard/fixture-data-recovery.js?v=4412"></script>
+<script src="./dashboard/ai-matchup-ui.js?v=4412"></script><script src="./dashboard/fixture-data-recovery.js?v=4412ir1"></script>
 <link rel="stylesheet" href="./ai-core/ai-theme.css">
 <link rel="stylesheet" href="./dashboard/game-details.css">
 
@@ -2448,7 +2448,7 @@ async function nflGameTeamPersonnel(gameId,team,summary){
   if(r.ok){const d=await r.json();if(d.ok&&String(d.gameId)===String(gameId)&&String(d.teamId)===String(team.id))incoming=d}
  }catch{/* Worker may not yet be deployed; try ESPN directly. */}
  if(incoming){
-  const rows=(incoming.players||[]).map(x=>({id:String(x.id||''),name:String(x.name||''),status:nflStatusText(x.status)}));
+  const rows=(incoming.players||[]).map(x=>({id:String(x.id||''),name:String(x.name||''),status:nflStatusText(x.status),position:String(x.position||''),source:x.source||null,date:x.date||null}));
   const gameGroup=summary?.injuries?.find(x=>String(x.team?.id||'')===String(team.id));
   const gameRows=gameGroup?nflReadInjuries({injuries:gameGroup.injuries||[]},team.id):[];
   const merged=nflMergeInjuryRows(rows,gameRows);

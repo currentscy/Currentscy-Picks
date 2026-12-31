@@ -19,8 +19,20 @@ function injuryGroups(data,teams,source){
 async function injuries(sport,g,summary,fetcher=fetch,now=Date.now()){
  const teams=g.competitors||[],c=summary?.header?.competitions?.[0],match=c&&String(c.id)===String(g.sourceEventId||g.id)&&c.competitors?.length===2&&teams.length===2&&teams.every(t=>c.competitors.some(x=>id(x.team)===id(t.team)&&x.homeAway===t.homeAway)),rows=match?injuryGroups(summary,teams,'ESPN matchup report'):[],route=routes[sport];
  if(!route||ts(g.date)<=now||teams.length!==2||teams.some(x=>!id(x.team)))return rows;
- const missing=teams.filter(x=>!rows.some(y=>y.teamId===id(x.team)));if(!missing.length)return rows;
- try{const r=await fetcher(BASE+route+'/injuries',{signal:AbortSignal.timeout(9000)});if(r.ok)rows.push(...injuryGroups(await r.json(),missing,'ESPN league injury report · team-specific, not game-day confirmation'))}catch{}return rows;
+ const missing=teams.filter(x=>!rows.some(y=>y.teamId===id(x.team)));
+ if(missing.length)try{const r=await fetcher(BASE+route+'/injuries',{signal:AbortSignal.timeout(9000)});if(r.ok)rows.push(...injuryGroups(await r.json(),missing,'ESPN league injury report · team-specific, not game-day confirmation'))}catch{}
+ // NFL reserve-list coverage is required even when the weekly report already has rows.
+ // Reuse the same personnel gateway consumed by player and winner prediction paths.
+ if(sport==='nfl'&&/^\d{5,12}$/.test(String(g.id)))await Promise.all(teams.map(async t=>{
+  const k=id(t.team);if(!/^\d{1,3}$/.test(k))return;
+  try{const url='https://currentscy-picks-api.johnnybawmie.workers.dev/nfl-week-personnel?event='+encodeURIComponent(g.id)+'&team='+encodeURIComponent(k),r=await fetcher(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(11000)});if(!r.ok)return;
+   const d=await r.json(),at=ts(d.fetchedAt);if(!d.ok||String(d.gameId)!==String(g.id)||String(d.teamId)!==k||d.rosterReportAvailable!==true||!finite(at)||at>now+120000||at>=ts(g.date)||now-at>15*60000)return;
+   const reserved=(d.players||[]).filter(p=>p.id&&p.name&&p.status==='Injured Reserve'&&p.source==='ESPN team roster');if(!reserved.length)return;
+   let group=rows.find(x=>x.teamId===k);if(!group){group={teamId:k,team:t.team.displayName,source:'ESPN team roster / injured reserve',players:[]};rows.push(group)}else group.source+=' + ESPN team roster / injured reserve';
+   for(const p of reserved){const i=group.players.findIndex(x=>String(x.id)===String(p.id));const item={id:String(p.id),name:p.name,status:p.status,detail:'Roster / IR'+(p.position?' · '+p.position:''),date:p.date||null};if(i<0)group.players.push(item);else group.players[i]={...group.players[i],...item}}
+  }catch{/* Weekly report remains available; reserve coverage is not established. */}
+ }));
+ return rows;
 }
 const api={completedRows,recoverCollege,injuryGroups,injuries,score};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyFixtureRecovery=api;
 })(typeof window!=='undefined'?window:globalThis);

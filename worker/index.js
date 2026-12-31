@@ -1,5 +1,5 @@
 // Production entrypoint: retains all V3.2 routes, authenticated D1 monitoring,
-// and adds read-only, game-scoped NFL personnel verification.
+// and adds read-only, game-scoped NFL personnel verification, including reserve-list evidence.
 import {performance} from './performance.mjs';
 import baseline from './v3.2-baseline.js';
 import {integrateMonitoring} from '../monitor/integrate.js';

@@ -57,6 +57,22 @@ function injuredPlayers(input,team){
    position:pos(a.position?.abbreviation||a.position?.name)};
  }).filter(p=>p.name&&p.status).slice(0,150);
 }
+// Current roster statuses fill reserve-list omissions from weekly reports.
+// An active roster status overrides a historical injury entry (players return from IR).
+function reservePlayers(payload,team,now=Date.now()){
+ const at=Date.parse(payload?.timestamp);
+ if(String(payload?.team?.id||'')!==team||!Array.isArray(payload?.athletes)||!Number.isFinite(at)||at>now+120000||now-at>86400000)return null;
+ const rows=[];
+ for(const a of payload.athletes.flatMap(g=>Array.isArray(g.items)?g.items:g.id?[g]:[])){
+  const id=String(a.id||''),name=String(a.displayName||a.fullName||''),current=normal(a.status?.type||status(a.status));
+  if(!id||!name||!current||current==='active'||current==='practicesquad')continue;
+  const recent=(Array.isArray(a.injuries)?a.injuries:[]).filter(x=>Number.isFinite(Date.parse(x.date))&&Date.parse(x.date)<=now).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))[0];
+  const ir=/^(injuredreserve|ir|reserveinjured)$/;
+  if(!ir.test(current)&&!(current==='daytoday'&&ir.test(normal(status(recent?.status)))))continue;
+  rows.push({id,name,status:'Injured Reserve',position:String(a.position?.abbreviation||''),source:'ESPN team roster',date:recent?.date||null});
+ }
+ return rows;
+}
 async function upstream(path){
  const ctl=new AbortController(),clock=setTimeout(()=>ctl.abort(),9000);
  try{
@@ -81,10 +97,11 @@ export function withNFLWeekPersonnel(worker){
    const team=u.searchParams.get('team')||'',event=u.searchParams.get('event')||'';
    if(!/^[0-9]{1,3}$/.test(team)||!/^[0-9]{5,12}$/.test(event))return json({ok:false,error:'Invalid team/game ID'},400,allow);
    const fetchedAt=new Date().toISOString();
-   const [chart,injs,summary]=await Promise.allSettled([
+   const [chart,injs,summary,roster]=await Promise.allSettled([
     upstream('teams/'+team+'/depthcharts'),
     upstream('teams/'+team+'/injuries'),
-    upstream('summary?event='+event)
+    upstream('summary?event='+event),
+    upstream('teams/'+team+'/roster')
    ]);
    const depth=chart.status==='fulfilled'?depthList(chart.value):[];
    const players=new Map();
@@ -96,9 +113,12 @@ export function withNFLWeekPersonnel(worker){
    }
    // Prefer the latest team injury feed over earlier game-summary labels.
    if(injs.status==='fulfilled')push(injuredPlayers(injs.value,team));
+   const reserves=roster.status==='fulfilled'?reservePlayers(roster.value,team):null;
+   if(reserves)push(reserves);
    return json({ok:true,source:'ESPN',gameId:event,teamId:team,fetchedAt,
     depthVerified:depth.length>0,depth,injuryReportAvailable:(injs.status==='fulfilled'&&(['injuries','teams','items'].some(k=>Array.isArray(injs.value?.[k]))))||summaryReport,
     injuryReportSource:injs.status==='fulfilled'?'team injury feed':summaryReport?'game summary':'unavailable',
+    rosterReportAvailable:reserves!==null,rosterReportSource:reserves!==null?'ESPN team roster':'unavailable',
     players:[...players.values()]},200,allow);
   }
  };
