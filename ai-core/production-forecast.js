@@ -94,7 +94,7 @@ function independentHistoryCheck(report,e,scope,now=Date.now()){
  if(report?.version!=='provider-verification-v452'||!Number.isFinite(at)||at>now||now-at>6*3600000)return 'unknown';
  const cs=e?.competitions?.[0]?.competitors||[],a=cs.find(x=>x.homeAway==='away'),h=cs.find(x=>x.homeAway==='home'),kick=Date.parse(e?.date);
  if(cs.length!==2||!a?.team?.id||!h?.team?.id||String(a.team.id)===String(h.team.id)||!e.id||!Number.isFinite(kick)||kick>=now)return 'unknown';
- const providers=[primary,...(scope==='nba'?[report?.providers?.sportsgameodds]:scope.startsWith('soccer:')?[report?.providers?.highlightly]:[])];
+ const providers=[primary,...(scope==='nba'?[report?.providers?.sportsgameodds]:scope.startsWith('soccer:')?[report?.providers?.highlightly,report?.providers?.sportstats,report?.providers?.sportscore]:[])];
  let verified=false;
  for(const provider of providers){
  if(provider?.credentialResponseVerified!==true||!Array.isArray(provider.finalEvidence))continue;

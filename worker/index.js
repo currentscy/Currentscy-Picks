@@ -235,13 +235,14 @@ async function sportScoreConnection(request,env){
  if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
  if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
  const q=new URL(request.url).searchParams,sport=q.get('sport')||'football',resource=q.get('resource')||'matches';
- if(!['football','basketball','cricket','tennis'].includes(sport)||!['matches','match','team','standings','topscorers','player','leaders','team-leaders','bracket','tracker'].includes(resource))return reply({ok:false,error:'unsupported-request'},400);
- const upstream=new URL('https://sportscore.com/api/widget/'+resource+'/');
+ if(!['football','basketball','cricket','tennis'].includes(sport)||!['matches','match','team','standings','topscorers','player','leaders','team-leaders','bracket','tracker','fixtures'].includes(resource))return reply({ok:false,error:'unsupported-request'},400);
+ const upstream=new URL('https://sportscore.com/api/'+(resource==='fixtures'?'v1/':'widget/')+resource+'/');
+ if(resource==='fixtures'){const date=q.get('date'),competition=q.get('competition');if(!/^\d{4}-\d{2}-\d{2}$/.test(date||'')||!Number.isFinite(Date.parse(date))||Math.abs(Date.now()-Date.parse(date))>4*86400000||!/^[a-z0-9-]{1,100}$/.test(competition||''))return reply({ok:false,error:'invalid-fixture-filter'},400);upstream.searchParams.set('date',date);upstream.searchParams.set('competition',competition);}
  upstream.searchParams.set('sport',sport);upstream.searchParams.set('src','currentscy-picks');
  for(const k of ['slug','id','stat']){const v=q.get(k);if(v&&v.length<=200)upstream.searchParams.set(k,v);}
  if(q.has('limit')){const n=Number(q.get('limit'));if(!Number.isInteger(n)||n<1||n>50)return reply({ok:false,error:'invalid-limit'},400);upstream.searchParams.set('limit',String(n));}
  try{
- const response=await outboundFetch(upstream,{headers:{Accept:'application/json'},signal:transportSignal(10000)});
+ const response=await outboundFetch(upstream,{headers:{Accept:'application/json','User-Agent':'CurrentscyPicks/6.9'},signal:transportSignal(10000)});
  if(!response.ok)return reply({ok:false,provider:'sportscore',upstreamStatus:response.status},502);
  return reply({ok:true,provider:'sportscore',sport,attribution:{text:'Powered by SportScore',url:'https://sportscore.com/'},data:await response.json()});
  }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}

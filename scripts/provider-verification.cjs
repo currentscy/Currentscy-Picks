@@ -277,13 +277,51 @@ async function highlightlyHistory(fixtures,get,now,token){
  const valid=r.meta.state==='reachable'&&r.data?.ok===true&&r.data.provider==='highlightly'&&Array.isArray(data?.data);
  return {state:valid?'verified-payload':r.meta.state==='reachable'?'invalid-schema':r.meta.state,credentialResponseVerified:valid,finalEvidence:valid?highlightlyFinalEvidence(data,group,r.meta.observedAt):[],records:valid?data.data.length:null,observedAt:r.meta.observedAt,httpStatus:r.meta.httpStatus,requests:1,scope:group.sport,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
 }
+// SportStatsAPI league codes are documented, country-scoped values.
+// A final must carry that exact code AND the name, correct participants and time.
+const SPORTSTATS_LEAGUES={'soccer-england':['l30','England: Premier League'],'soccer-spain':['l6t','Spain: LaLiga'],'soccer-germany':['l3k','Germany: Bundesliga'],'soccer-italy':['l4b','Italy: Serie A']};
+function sportStatsFinalEvidence(data,group,observedAt){
+ const expected=SPORTSTATS_LEAGUES[group?.sport];if(!expected||!R.FEEDS[group.sport])return [];
+ const rows=arr(data).filter(r=>r?.league_code===expected[0]&&r.league_name===expected[1]&&r.status==='FT'&&r.status_code==='final')
+ .map(r=>({id:r.code,start:r.start_at,away:{id:r.away_team?.code,name:r.away_team?.display_name||r.away_team?.name,score:r.away_team?.score},home:{id:r.home_team?.code,name:r.home_team?.display_name||r.home_team?.name,score:r.home_team?.score}}));
+ return matchFinalRows(rows,group.fixtures,'soccer:'+R.FEEDS[group.sport][0].slice(7),observedAt);
+}
+async function sportStatsHistory(fixtures,get,now,token){
+ const group=footballPlan(fixtures,now).find(g=>SPORTSTATS_LEAGUES[g.sport]);
+ if(!token||!group)return null;
+ const url=new URL(WORKER+'/internal/providers/sportstats');
+ url.search=new URLSearchParams({sport:'soccer',resource:'matches',date:group.date,league_id:SPORTSTATS_LEAGUES[group.sport][0],limit:'50'});
+ const r=await get(url,{headers:{Authorization:'Bearer '+token},safeProviderError:true}),data=r.data?.data,valid=r.meta.state==='reachable'&&r.data?.ok===true&&r.data.provider==='sportstats'&&Array.isArray(data);
+ return {state:valid?'verified-payload':r.meta.state==='reachable'?'invalid-schema':r.meta.state,credentialResponseVerified:valid,finalEvidence:valid?sportStatsFinalEvidence(data,group,r.meta.observedAt):[],records:valid?data.length:null,observedAt:r.meta.observedAt,httpStatus:r.meta.httpStatus,requests:1,scope:group.sport,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
+}
+// SportScore public data is attributed on the production site. Its fixture
+// result is only eligible with real provider identities; no synthetic team IDs.
+const SPORTSCORE_LEAGUES={'soccer-england':['english-premier-league','English Premier League'],'soccer-spain':['spanish-la-liga','Spanish La Liga'],'soccer-italy':['italian-serie-a','Italian Serie A'],'soccer-germany':['bundesliga','Bundesliga'],'soccer-france':['french-ligue-1','French Ligue 1']};
+function sportScoreRows(data){return Array.isArray(data)?data:Array.isArray(data?.fixtures)?data.fixtures:Array.isArray(data?.matches)?data.matches:null}
+function sportScoreFinalEvidence(data,group,observedAt){
+ const expected=SPORTSCORE_LEAGUES[group?.sport];if(!expected||!R.FEEDS[group.sport])return [];
+ const integer=v=>typeof v==='number'&&Number.isSafeInteger(v)&&v>=0?v:typeof v==='string'&&/^\d{1,2}$/.test(v)?Number(v):null;
+ const rows=arr(sportScoreRows(data)).filter(r=>r?.competition===expected[1]&&r.status==='finished')
+ .map(r=>({id:r.id||r.match_id,start:r.time,away:{id:r.away_id||r.away_slug,name:r.away,score:integer(r.away_score)},home:{id:r.home_id||r.home_slug,name:r.home,score:integer(r.home_score)}}));
+ return matchFinalRows(rows,group.fixtures,'soccer:'+R.FEEDS[group.sport][0].slice(7),observedAt);
+}
+async function sportScoreHistory(fixtures,get,now,token){
+ const group=footballPlan(fixtures,now).find(g=>SPORTSCORE_LEAGUES[g.sport]);
+ if(!token||!group)return null;
+ const url=new URL(WORKER+'/internal/providers/sportscore');
+ url.search=new URLSearchParams({sport:'football',resource:'fixtures',date:group.date,competition:SPORTSCORE_LEAGUES[group.sport][0]});
+ const r=await get(url,{headers:{Authorization:'Bearer '+token},safeProviderError:true}),data=r.data?.data,rows=sportScoreRows(data),valid=r.meta.state==='reachable'&&r.data?.ok===true&&r.data.provider==='sportscore'&&Array.isArray(rows);
+ return {state:valid?'verified-payload':r.meta.state==='reachable'?'invalid-schema':r.meta.state,credentialResponseVerified:valid,finalEvidence:valid?sportScoreFinalEvidence(data,group,r.meta.observedAt):[],records:valid?rows.length:null,observedAt:r.meta.observedAt,httpStatus:r.meta.httpStatus,requests:1,scope:group.sport,attribution:'Powered by SportScore',...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
+}
 async function universalConnections(get,token,nbaFixtures=[],soccerFixtures=[],now=Date.now()){
  if(!token)return {};
  const specs=[{id:'highlightly',params:{sport:'football',resource:'teams',limit:'1'}},{id:'sportstats',params:{}},{id:'sportscore',params:{sport:'tennis',resource:'matches',limit:'1'}},{id:'sportsgameodds',params:{league:'NBA'}}];
  const out={};
- const football=await highlightlyHistory(soccerFixtures,get,now,token);
+ const football=await highlightlyHistory(soccerFixtures,get,now,token),stats=await sportStatsHistory(soccerFixtures,get,now,token),scores=await sportScoreHistory(soccerFixtures,get,now,token);
  for(const x of specs){
   if(x.id==='highlightly'&&football){out[x.id]=football;continue;}
+  if(x.id==='sportstats'&&stats){out[x.id]=stats;continue;}
+  if(x.id==='sportscore'&&scores){out[x.id]=scores;continue;}
   const u=new URL(WORKER+'/internal/providers/'+x.id);for(const [k,v] of Object.entries(x.params))u.searchParams.set(k,v);
   const r=await get(u,{headers:{Authorization:'Bearer '+token},safeProviderError:true});
   const row=r.data,valid=r.meta.state==='reachable'&&row?.ok===true&&row.provider===x.id&&row.data!==undefined&&row.data!==null;
@@ -387,4 +425,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
+module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,sportStatsFinalEvidence,sportScoreFinalEvidence,sportStatsHistory,sportScoreHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};

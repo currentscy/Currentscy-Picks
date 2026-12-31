@@ -160,3 +160,19 @@ test('Highlightly soccer regulation result is used only with exact competition a
  game.competitions[0].competitors[1].score='3';
  assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'conflict');
 });
+
+test('SportStats and SportScore use validated actual scores and exact soccer scope in the same production gate',()=>{
+ const P=require('../ai-core/production-forecast.js'),kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+ const f={sport:'soccer-england',eventId:'765',start:kick,completed:true,participants:[{side:'away',id:'1',name:'Arsenal'},{side:'home',id:'2',name:'Chelsea'}]};
+ const group=M.footballPlan([f],now)[0];
+ const ss={code:'m9087',league_code:'l30',league_name:'England: Premier League',start_at:stamp,status:'FT',status_code:'final',home_team:{code:'t1',name:'Chelsea',score:1},away_team:{code:'t2',name:'Arsenal',score:2}};
+ const sc={id:'real-event',competition:'English Premier League',status:'finished',time:stamp,home:'Chelsea',away:'Arsenal',home_id:'home-1',away_id:'away-2',home_score:'1',away_score:'2'};
+ const x=M.sportStatsFinalEvidence([ss],group,observedAt),y=M.sportScoreFinalEvidence({matches:[sc]},group,observedAt);
+ assert.equal(x.length,1);assert.equal(y.length,1);
+ assert.equal(M.sportStatsFinalEvidence([{...ss,league_code:'l999'}],group,observedAt).length,0);
+ assert.equal(M.sportScoreFinalEvidence({matches:[{...sc,away_id:null}]},group,observedAt).length,0);
+ const report={version:'provider-verification-v452',generatedAt:observedAt,providers:{sportstats:{credentialResponseVerified:true,finalEvidence:x},sportscore:{credentialResponseVerified:true,finalEvidence:y}}};
+ const game={id:'765',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:'2'},{homeAway:'home',team:{id:'2'},score:'1'}]}]};
+ assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'verified');
+ y[0].homeScore=3;assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'conflict');
+});
