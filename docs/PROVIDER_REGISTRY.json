@@ -26,7 +26,12 @@
     "quota_policy": "Deduplicate requests across sports/sections, use shared normalized data, event-driven or freshness-based refresh, provider-side filtering, batching where supported, short-lived caches where needed and only essential persistent learning evidence. Never invent rate limits or subscription entitlements.",
     "tennis_policy": "Cross-check actual authorized tennis coverage from Highlightly, Sportscore, TheSportsDB, ESPN, API-Sports and other universal providers, including ITF where authorized.",
     "kalshi_policy": "Catalog eligibility and display only. Exact player, matchup, stat and threshold required for props and parlay legs. Do not feed Kalshi prices, availability or catalog into predictions, confidence, rankings, model weights or adaptive learning. Unsupported props may remain independent analytical inputs.",
-    "compliance": "Use only authorized or permitted source access; do not bypass paywalls, access restrictions or terms. Preserve previously working providers and avoid double-counting duplicate upstream data."
+    "compliance": "Use only authorized or permitted source access; do not bypass paywalls, access restrictions or terms. Preserve previously working providers and avoid double-counting duplicate upstream data.",
+    "credential_inventory": {
+      "confirmed_provider_bindings": 20,
+      "verified_at": "2026-12-31",
+      "note": "Distinct production Worker credential names; API-Sports and API-Football share one key. Public sites and Workers AI are not independent secret bindings."
+    }
   },
   "providers": [
     {
@@ -36,7 +41,7 @@
       "requested_scope": "Every authorized sport and statistical capability; tennis where supported.",
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "API_FOOTBALL_KEY",
-      "credential_location": "Existing Worker binding; Actions binding to be verified",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "capability_verified",
       "verified_capabilities": [
         "Shared API-Sports/API-Football soccer team lookup verified; other sport entitlements not established"
@@ -61,7 +66,7 @@
       "requested_scope": "Soccer, lower divisions, player statistics, fixtures, tactical intelligence.",
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "API_FOOTBALL_KEY",
-      "credential_location": null,
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
         "Soccer team lookup verified; bounded FT final-result cross-check implemented for matching leagues"
@@ -88,9 +93,9 @@
       "group": "universal",
       "requested_scope": "All authorized multisport capabilities, including tennis where supported.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
-      "connection_status": "unverified",
+      "credential_reference_candidate": "HIGHLIGHTLY_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
+      "connection_status": "credential_confirmed",
       "verified_capabilities": [],
       "endpoint": null,
       "authentication_scheme": null,
@@ -103,7 +108,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "Existing credentials confirmed; live request returned upstream unavailable. Safely scoped transport diagnostics are deployed for the next verification."
     },
     {
       "id": 4,
@@ -112,7 +117,7 @@
       "requested_scope": "All authorized sports, historical statistics, player profiles and available advanced metrics.",
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "BALLDONTLIE_API_KEY",
-      "credential_location": "GitHub Actions existing secret",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_verified",
       "verified_capabilities": [
         "NBA game identities and completed score cross-check; 21 fixtures, 6 identity-matched finals"
@@ -166,9 +171,9 @@
       "group": "universal",
       "requested_scope": "All authorized sports and statistical capabilities.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
-      "connection_status": "unverified",
+      "credential_reference_candidate": "SPORTSTATS_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
+      "connection_status": "credential_confirmed",
       "verified_capabilities": [],
       "endpoint": null,
       "authentication_scheme": null,
@@ -181,7 +186,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "Existing credentials confirmed; live request returned upstream unavailable. Safely scoped transport diagnostics are deployed for the next verification."
     },
     {
       "id": 7,
@@ -189,8 +194,8 @@
       "group": "universal",
       "requested_scope": "Soccer and applicable statistical intelligence.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "STRIKERAPI",
-      "credential_location": null,
+      "credential_reference_candidate": "STRIKERAPI_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "capability_verified",
       "verified_capabilities": [
         "Arsenal aggregate shot-map 47 entries"
@@ -214,8 +219,8 @@
       "group": "universal",
       "requested_scope": "All authorized statistical capabilities.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "STATYX",
-      "credential_location": null,
+      "credential_reference_candidate": "STATYX_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
         "NFL matched depth and personnel evidence for 16 fixtures (archive)"
@@ -243,8 +248,8 @@
       "group": "universal",
       "requested_scope": "All authorized useful data capabilities.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "CITO",
-      "credential_location": null,
+      "credential_reference_candidate": "CITO_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "capability_verified",
       "verified_capabilities": [
         "Tennis bounded history retrieval, 18 records, zero matched at last audit"
@@ -268,8 +273,8 @@
       "group": "universal",
       "requested_scope": "All authorized useful data capabilities.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "BIGBALLS",
-      "credential_location": null,
+      "credential_reference_candidate": "BIGBALLS_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
         "NFL matched final history, 16 archived fixtures"
@@ -297,8 +302,8 @@
       "group": "universal",
       "requested_scope": "College football intelligence.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "CFBD",
-      "credential_location": null,
+      "credential_reference_candidate": "CFBD_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
         "CFBD recent completed FBS game evidence, 329 matched archive records"
@@ -435,8 +440,8 @@
       "group": "combat",
       "requested_scope": "UFC events, schedules and available fighter information.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
+      "credential_reference_candidate": "UFCALENDAR_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
         "3 verified fixture-matched fallback profiles in UFC latest feed"
@@ -464,8 +469,8 @@
       "group": "combat",
       "requested_scope": "Authorized fighter profiles, records and historical information.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
+      "credential_reference_candidate": "FIGHTERAPI_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
         "1 verified fixture-matched fallback profiles in UFC latest feed"
@@ -493,8 +498,8 @@
       "group": "combat",
       "requested_scope": "Authorized boxing records, schedules and matchup information.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "BOXING",
-      "credential_location": null,
+      "credential_reference_candidate": "BOXING_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "capability_verified",
       "verified_capabilities": [
         "Boxing schedule response 38 records; zero matched independent identities"
@@ -518,8 +523,8 @@
       "group": "combat",
       "requested_scope": "Additional authorized boxing coverage; determine if distinct from BoxingAPI.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "BOXING_RAPIDAPI",
-      "credential_location": null,
+      "credential_reference_candidate": "BOXING_RAPIDAPI_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "blocked",
       "verified_capabilities": [],
       "endpoint": null,
@@ -585,7 +590,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 22,
@@ -608,7 +613,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 23,
@@ -631,7 +636,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 24,
@@ -654,7 +659,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 25,
@@ -677,7 +682,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 26,
@@ -700,7 +705,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 27,
@@ -723,7 +728,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 28,
@@ -746,7 +751,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 29,
@@ -769,7 +774,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 30,
@@ -792,7 +797,7 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
     },
     {
       "id": 31,
@@ -800,11 +805,11 @@
       "group": "tennis",
       "requested_scope": "Authorized professional, developmental and lower-level tennis information.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
-      "connection_status": "unverified",
+      "credential_reference_candidate": "API_TENNIS_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
+      "connection_status": "production_integrated",
       "verified_capabilities": [],
-      "endpoint": null,
+      "endpoint": "https://api.api-tennis.com/tennis/",
       "authentication_scheme": null,
       "entitlements": null,
       "quota": {
@@ -812,10 +817,13 @@
         "window": null,
         "usage": null
       },
-      "production_consumers": [],
+      "production_consumers": [
+        "scripts/tennis-provider-integration.cjs applyApiTennis",
+        "scripts/tennis-research.cjs workingHistory and lower-tour evidence"
+      ],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "Tennis regression passed; fresh retrieval and matched statistical contributions not yet verified."
     },
     {
       "id": 32,
@@ -823,8 +831,8 @@
       "group": "tennis",
       "requested_scope": "Authorized schedules, results, player information and available statistics.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "LIVE_TENNIS",
-      "credential_location": null,
+      "credential_reference_candidate": "LIVE_TENNIS_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
         "Live Tennis upcoming discovery and fixture identity gating; last verification stale (98 schedule records, zero matched)"
@@ -852,8 +860,8 @@
       "group": "props",
       "requested_scope": "Authorized historical player props, statistical trends, hit rates and applicable parlay research.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": "PROPLINE",
-      "credential_location": null,
+      "credential_reference_candidate": "PROPLINE_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_verified",
       "verified_capabilities": [
         "Market money/ticket split and line display"
@@ -879,11 +887,11 @@
       "group": "props",
       "requested_scope": "Authorized player statistics, player props, alternate thresholds, results and settlement information.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
-      "connection_status": "unverified",
+      "credential_reference_candidate": "SPORTSGAMEODDS_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
+      "connection_status": "production_integrated",
       "verified_capabilities": [],
-      "endpoint": null,
+      "endpoint": "https://api.sportsgameodds.com/v2/events",
       "authentication_scheme": null,
       "entitlements": null,
       "quota": {
@@ -891,10 +899,14 @@
         "window": null,
         "usage": null
       },
-      "production_consumers": [],
+      "production_consumers": [
+        "worker/index.js protected actual event/results adapter",
+        "scripts/provider-verification.cjs matchFinalRows",
+        "ai-core/production-forecast.js independentHistoryCheck (NBA final results only)"
+      ],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": null
+      "blocker": "Live subscription entitlement and actual matched final results pending; no market price or odds input."
     },
     {
       "id": 35,
@@ -930,8 +942,8 @@
       "group": "ai",
       "requested_scope": "Authorized AI support for evidence-backed analysis and intelligence.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
+      "credential_reference_candidate": "GEMINI_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "capability_verified",
       "verified_capabilities": [
         "Direct inference verified",
@@ -959,8 +971,8 @@
       "group": "ai",
       "requested_scope": "Authorized AI support for evidence-backed analysis and intelligence.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
+      "credential_reference_candidate": "GROQ_API_KEY",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "capability_verified",
       "verified_capabilities": [
         "Direct inference verified",
@@ -988,8 +1000,8 @@
       "group": "ai",
       "requested_scope": "Authorized AI request routing, observability and efficiency.",
       "access_mode": "authorization_to_verify",
-      "credential_reference_candidate": null,
-      "credential_location": null,
+      "credential_reference_candidate": "CLOUDFLARE_AI_GATEWAY_TOKEN",
+      "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "blocked",
       "verified_capabilities": [],
       "endpoint": null,

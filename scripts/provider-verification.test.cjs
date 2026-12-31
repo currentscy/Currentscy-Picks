@@ -131,3 +131,17 @@ test('native NHL and MLB final sources use the same exact model-history boundary
   assert.equal(M.nativeFinalEvidence(data,[{...f,completed:false}],sport,observedAt).length,0);
  }
 });
+
+test('SportsGameOdds only uses finalized actual NBA scores with exact identity, never market values',async()=>{
+ const P=require('../ai-core/production-forecast.js'),kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+ const f={completed:true,eventId:'123',start:kick,participants:[{side:'away',id:'1',name:'Boston Celtics'},{side:'home',id:'2',name:'Toronto Raptors'}]};
+ const row={id:'sgo123',league:'NBA',start:stamp,finalized:true,away:{id:'BOS',name:'Boston Celtics'},home:{id:'TOR',name:'Toronto Raptors'},awayScore:111,homeScore:105,odds:{arbitrary:999}};
+ const get=async url=>({meta:{state:'reachable',httpStatus:200,observedAt},data:{ok:true,provider:new URL(url).pathname.split('/').at(-1),data:new URL(url).pathname.endsWith('sportsgameodds')?[row,{...row,id:'sgo124',finalized:false}]:[]}});
+ const providers=await M.universalConnections(get,'test-only',[f]);assert.equal(providers.sportsgameodds.finalEvidence.length,1);
+ assert.equal(Object.hasOwn(providers.sportsgameodds.finalEvidence[0],'odds'),false);
+ const report={version:'provider-verification-v452',generatedAt:observedAt,providers};
+ const event={id:'123',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:111},{homeAway:'home',team:{id:'2'},score:105}]}]};
+ assert.equal(P.nbaHistoryCheck(report,event,now),'verified');
+ report.providers.balldontlie={credentialResponseVerified:true,finalEvidence:[{...providers.sportsgameodds.finalEvidence[0],homeScore:106}]};
+ assert.equal(P.nbaHistoryCheck(report,event,now),'conflict');
+});

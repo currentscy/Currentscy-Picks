@@ -90,15 +90,21 @@ function comparisons(primary,entries){
 // A fresh, exactly matched second-source final can quarantine a conflicting
 // input. No duplicate history rows are created, and unavailable data is neutral.
 function independentHistoryCheck(report,e,scope,now=Date.now()){
- const provider=scope==='nba'?report?.providers?.balldontlie:scope.startsWith('soccer:')?report?.providers?.['api-football']:['nhl','mlb'].includes(scope)?report?.providers?.[scope+'-native']:null,at=Date.parse(report?.generatedAt);
- if(report?.version!=='provider-verification-v452'||!Number.isFinite(at)||at>now||now-at>6*3600000||provider?.credentialResponseVerified!==true||!Array.isArray(provider.finalEvidence))return 'unknown';
+ const primary=scope==='nba'?report?.providers?.balldontlie:scope.startsWith('soccer:')?report?.providers?.['api-football']:['nhl','mlb'].includes(scope)?report?.providers?.[scope+'-native']:null,at=Date.parse(report?.generatedAt);
+ if(report?.version!=='provider-verification-v452'||!Number.isFinite(at)||at>now||now-at>6*3600000)return 'unknown';
  const cs=e?.competitions?.[0]?.competitors||[],a=cs.find(x=>x.homeAway==='away'),h=cs.find(x=>x.homeAway==='home'),kick=Date.parse(e?.date);
  if(cs.length!==2||!a?.team?.id||!h?.team?.id||String(a.team.id)===String(h.team.id)||!e.id||!Number.isFinite(kick)||kick>=now)return 'unknown';
+ const providers=[primary,...(scope==='nba'?[report?.providers?.sportsgameodds]:[])];
+ let verified=false;
+ for(const provider of providers){
+ if(provider?.credentialResponseVerified!==true||!Array.isArray(provider.finalEvidence))continue;
  const rows=provider.finalEvidence.filter(r=>(scope==='nba'||r.scope===scope)&&String(r.eventId)===String(e.id)&&Date.parse(r.kickoff)===kick&&r.awayId===String(a.team.id)&&r.homeId===String(h.team.id));
- if(rows.length!==1)return 'unknown';
+ if(rows.length!==1)continue;
  const r=rows[0],seen=Date.parse(r.observedAt),scores=[r.awayScore,r.homeScore];
- if(!r.providerGameId||!Number.isFinite(seen)||seen<kick||seen>now||now-seen>6*3600000||!scores.every(x=>Number.isSafeInteger(x)&&x>=0)||!scope.startsWith('soccer:')&&scores[0]===scores[1])return 'unknown';
- return Number(a.score)===scores[0]&&Number(h.score)===scores[1]?'verified':'conflict';
+ if(!r.providerGameId||!Number.isFinite(seen)||seen<kick||seen>now||now-seen>6*3600000||!scores.every(x=>Number.isSafeInteger(x)&&x>=0)||!scope.startsWith('soccer:')&&scores[0]===scores[1])continue;
+ if(Number(a.score)!==scores[0]||Number(h.score)!==scores[1])return 'conflict';verified=true;
+ }
+ return verified?'verified':'unknown';
 }
 function nbaHistoryCheck(report,e,now=Date.now()){return independentHistoryCheck(report,e,'nba',now)}
 const api={nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;

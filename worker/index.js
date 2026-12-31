@@ -93,7 +93,7 @@ async function sportsGameOddsConnection(request,env){
   const r=await outboundFetch(target.toString(),{headers:{'x-api-key':env.SPORTSGAMEODDS_API_KEY,Accept:'application/json'},signal:transportSignal(10000)});
   if(!r.ok)return reply({ok:false,provider:'sportsgameodds',upstreamStatus:r.status},502);
   const body=await r.json();if(body?.success!==true||!Array.isArray(body.data))return reply({ok:false,error:'invalid-schema'},502);
-  const data=body.data.filter(x=>x?.leagueID===league&&x.type==='match'&&x.eventID&&x.teams?.home?.teamID&&x.teams?.away?.teamID&&x.status?.startsAt).map(x=>({id:x.eventID,league,start:x.status.startsAt,home:{id:x.teams.home.teamID,name:x.teams.home.names?.long||null},away:{id:x.teams.away.teamID,name:x.teams.away.names?.long||null},finalized:x.status.finalized===true}));
+  const data=body.data.filter(x=>x?.leagueID===league&&x.type==='match'&&x.eventID&&x.teams?.home?.teamID&&x.teams?.away?.teamID&&x.status?.startsAt).map(x=>({id:x.eventID,league,start:x.status.startsAt,home:{id:x.teams.home.teamID,name:x.teams.home.names?.long||null},away:{id:x.teams.away.teamID,name:x.teams.away.names?.long||null},finalized:x.status.finalized===true&&x.status.ended===true&&x.status.cancelled===false,homeScore:x.results?.game?.home?.points,awayScore:x.results?.game?.away?.points}));
   return reply({ok:true,provider:'sportsgameodds',data});
  }catch(error){return reply({ok:false,error:'provider-unavailable',transport:transportFailure(error)},502);}
 }
