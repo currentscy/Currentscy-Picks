@@ -3,6 +3,14 @@
   "version": "v5.1",
   "cohorts": {
     "nba|nba-record-home-v1|Gemini": {
+      "pairs": 20,
+      "eligibleHoldout": 0,
+      "reviewSampleReady": false,
+      "baseline": null,
+      "candidate": null,
+      "productionEligible": false
+    },
+    "nhl|research-prior20-v1|Gemini": {
       "pairs": 16,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
@@ -11,15 +19,7 @@
       "productionEligible": false
     },
     "nhl|research-prior20-v1|Groq": {
-      "pairs": 10,
-      "eligibleHoldout": 0,
-      "reviewSampleReady": false,
-      "baseline": null,
-      "candidate": null,
-      "productionEligible": false
-    },
-    "nhl|research-prior20-v1|Gemini": {
-      "pairs": 15,
+      "pairs": 12,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -27,7 +27,7 @@
       "productionEligible": false
     },
     "nba|nba-record-home-v1|Groq": {
-      "pairs": 7,
+      "pairs": 8,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,32 +35,32 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2026-12-31T02:47:01.888Z",
+  "generatedAt": "2026-12-31T11:04:14.196Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
-    "totalScoredBaseline": 557,
-    "pairedWithPregameAI": 48,
+    "totalScoredBaseline": 568,
+    "pairedWithPregameAI": 56,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
   "overall": {
     "baseline": {
-      "n": 557,
-      "brier": 0.238092,
-      "logLoss": 0.668406,
-      "accuracy": 0.5691
+      "n": 568,
+      "brier": 0.23724,
+      "logLoss": 0.666642,
+      "accuracy": 0.5722
     },
     "pairedBaseline": {
-      "n": 48,
-      "brier": 0.216482,
-      "logLoss": 0.624195,
-      "accuracy": 0.6875
+      "n": 56,
+      "brier": 0.212802,
+      "logLoss": 0.616419,
+      "accuracy": 0.6964
     },
     "pairedCandidate": {
-      "n": 48,
-      "brier": 0.214247,
-      "logLoss": 0.618901,
-      "accuracy": 0.6875
+      "n": 56,
+      "brier": 0.210599,
+      "logLoss": 0.611238,
+      "accuracy": 0.6964
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -68,23 +68,23 @@
   "bySport": {
     "nba": {
       "baseline": {
-        "n": 265,
-        "brier": 0.228268,
-        "logLoss": 0.647759,
-        "accuracy": 0.6038
+        "n": 271,
+        "brier": 0.227619,
+        "logLoss": 0.646406,
+        "accuracy": 0.6052
       },
-      "pairedN": 23,
+      "pairedN": 28,
       "pairedBaseline": {
-        "n": 23,
-        "brier": 0.192373,
-        "logLoss": 0.574215,
-        "accuracy": 0.7826
+        "n": 28,
+        "brier": 0.195281,
+        "logLoss": 0.579844,
+        "accuracy": 0.75
       },
       "pairedCandidate": {
-        "n": 23,
-        "brier": 0.186996,
-        "logLoss": 0.561807,
-        "accuracy": 0.7826
+        "n": 28,
+        "brier": 0.190396,
+        "logLoss": 0.568626,
+        "accuracy": 0.75
       }
     },
     "nfl": {
@@ -100,31 +100,31 @@
     },
     "nhl": {
       "baseline": {
-        "n": 278,
-        "brier": 0.248631,
-        "logLoss": 0.690507,
-        "accuracy": 0.5288
+        "n": 283,
+        "brier": 0.247563,
+        "logLoss": 0.68831,
+        "accuracy": 0.5336
       },
-      "pairedN": 25,
+      "pairedN": 28,
       "pairedBaseline": {
-        "n": 25,
-        "brier": 0.238663,
-        "logLoss": 0.670178,
-        "accuracy": 0.6
+        "n": 28,
+        "brier": 0.230323,
+        "logLoss": 0.652994,
+        "accuracy": 0.6429
       },
       "pairedCandidate": {
-        "n": 25,
-        "brier": 0.239318,
-        "logLoss": 0.671427,
-        "accuracy": 0.6
+        "n": 28,
+        "brier": 0.230801,
+        "logLoss": 0.65385,
+        "accuracy": 0.6429
       }
     }
   },
   "rejected": {
     "postkickoff": 0,
     "badIdentity": 0,
-    "noOutcome": 40,
-    "noReview": 509
+    "noOutcome": 35,
+    "noReview": 512
   },
   "liveModelActivated": false,
   "productionEligible": false,
