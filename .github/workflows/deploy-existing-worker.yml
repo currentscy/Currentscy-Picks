@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/deploy-existing-worker.yml'
       - 'worker/index.js'
+      - 'worker/game-card-market.mjs'
 permissions:
   contents: read
 concurrency:
@@ -23,6 +24,8 @@ jobs:
       - name: Check existing Worker configuration
         run: |
           node --check worker/index.js
+          node --check worker/game-card-market.mjs
+          node --test scripts/market-access.test.cjs
           grep -Eq '^name *= *"currentscy-picks-api"' wrangler.toml
           grep -Eq '^keep_vars *= *true' wrangler.toml
       - name: Deploy existing Worker
@@ -32,6 +35,8 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy --config wrangler.toml --keep-vars
+      - name: Verify read-only game-card market catalog
+        run: node -e "require('./scripts/phase5-live-site-check.cjs').verifyGameCardFeed().then(x=>console.log(JSON.stringify(x))).catch(e=>{console.error(e.message);process.exitCode=1})"
       - name: Test UFC historical retrieval
         env:
           BASE_URL: ${{ steps.deploy.outputs.deployment-url }}
