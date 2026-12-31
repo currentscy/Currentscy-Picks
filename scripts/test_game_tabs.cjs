@@ -17,7 +17,7 @@ const sections=[
  src.slice(src.indexOf('const archivedGameForecasts=new Map();'),src.indexOf('function gamePage()')),
  extract('liveBanner','setInterval('),
  extract('gameTeamColor','function premiumParlayLeg('),
- extract('matchupScriptPanel','function playerCatalogPanel('),
+ src.slice(src.indexOf('const scriptTacticalCache=new Map();'),src.indexOf('function playerCatalogPanel(')),
  extract('soccerScriptTierPanel','function matchupParlaysPanel('),
  extract('gamePage','function nflTouchdownPanel('),
  extract('playerPicksSection','function predictionInsights('),
@@ -227,4 +227,17 @@ test('personalized narrative uses exact-team pregame season, form and named cont
   const closed=vm.runInContext('matchupScriptPanel',context)({id:'nfl'},{...fixture,date:'2026-01-01T18:00:00Z',completed:true,status:'Final'},p);
   assert.doesNotMatch(closed,/Exact Player|Season schedule/);
  }finally{context.gameEvidenceCache[key]=e0;context.multiWindowForm=f0}
+});
+
+test('actual game script reads cached scheme packet and named matched player profile even with zero tier-qualified players',()=>{
+ const P=context.window.CurrentscyProductionForecast,S=require('../ai-core/sharp-money-v2.js'),T=require('../ai-core/tactical-intelligence.js'),U=require('../dashboard/tactical-intelligence-ui.js'),now=Date.now(),s=P.scoreScript('nfl',game,p),capturedAt=new Date(now-100).toISOString(),key=U.fixture('nfl',game),metric=(k,away,home,awayAgainst,homeAgainst)=>({key:k,away,home,awayAgainst,homeAgainst,sample:[5,5]});
+ const packet={...key,version:T.VERSION,schemaVersion:1,capturedAt,productionChanged:false,metrics:[metric('epaDropback',.10,-.05,.03,.12),metric('rush',4.6,3.9,3.3,4.5)],reportedQb:{away:{id:'qb',name:'Verified QB',depthStatus:'reported QB1',observedAt:capturedAt}}};
+ const profile={policy:'pregame-player-profile-v1',script:s,capturedAt,rows:[{playerId:'runner',teamId:s.awayId,name:'Verified Runner',metric:'rushYds',mean:74,recent:80,sample:10,recentSample:5,projected:82,scriptMargin:10},{playerId:'receiver',teamId:s.homeId,name:'Verified Receiver',metric:'recYds',mean:55,recent:58,sample:10,recentSample:5,projected:61,scriptMargin:-10}]};
+ const board={sport:'nfl',gameId:game.id,kickoff:game.date,awayId:s.awayId,homeId:s.homeId,capturedAt,personnelVerified:true,scriptContext:s,scriptTiers:S.scriptTiers([],{script:s,now:now-100}),scriptPlayerProfiles:profile,legs:[]};
+ const old={T:context.window.CurrentscyTacticalIntelligence,U:context.window.CurrentscyTacticalUI,S:context.window.CurrentscySharpMoneyV2,boards:context.matchupParlayBoards,key:context.parlayKey};
+ try{context.window.CurrentscyTacticalIntelligence=T;context.window.CurrentscyTacticalUI=U;context.window.CurrentscySharpMoneyV2=S;context.matchupParlayBoards=new Map([[game.id,{status:'ready',board}]]);context.parlayKey=(_sport,g)=>g.id;context.__packet=packet;context.__at=now;vm.runInContext("scriptTacticalCache.set('nfl|"+game.id+"|"+game.date+"',{packet:__packet,at:__at,pending:false})",context);
+ const rendered=vm.runInContext('matchupScriptPanel',context)(sp,game,p);
+ assert.match(rendered,/Verified QB/);assert.match(rendered,/0.10 EPA\/dropback faces 0.12 allowed/);
+ assert.match(rendered,/Verified Runner.*82.0 rushing yards/);assert.match(rendered,/Verified Receiver.*61.0 receiving yards/);assert.match(rendered,/28–18/);assert.equal(board.scriptTiers.tiers.every(t=>t.legs.length===0),true);
+ }finally{context.window.CurrentscyTacticalIntelligence=old.T;context.window.CurrentscyTacticalUI=old.U;context.window.CurrentscySharpMoneyV2=old.S;context.matchupParlayBoards=old.boards;context.parlayKey=old.key;vm.runInContext('scriptTacticalCache.clear()',context)}
 });

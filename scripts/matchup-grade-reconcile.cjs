@@ -10,7 +10,7 @@ function merge(old,next){
  if(!next||['id','sport','gameId','source'].some(k=>old[k]!==next[k])||!finite(ts(next.observedAt)))return old;
  const legs=mergeLegs(old.legs,next.legs),s=old.selectionShadow,n=next.selectionShadow;
  const shadow=n?.policy==='stress-quality-1.05-v1'&&(!s||s.policy===n.policy)?{policy:n.policy,legs:mergeLegs(s?.legs,n.legs),baselineLegs:mergeLegs(s?.baselineLegs,n.baselineLegs)}:s;
- const merged={...old,legs,...(Array.isArray(next.playerIntelligenceResearch)?{playerIntelligenceResearch:mergeLegs(old.playerIntelligenceResearch,next.playerIntelligenceResearch)}:{}),...(Array.isArray(next.higherThresholds)?{higherThresholds:mergeLegs(old.higherThresholds,next.higherThresholds)}:{}),...(shadow?{selectionShadow:shadow}:{})};
+ const merged={...old,legs,...(Array.isArray(next.playerIntelligenceResearch)?{playerIntelligenceResearch:mergeLegs(old.playerIntelligenceResearch,next.playerIntelligenceResearch)}:{}),...(Array.isArray(next.scriptTierResults)?{scriptTierResults:mergeLegs(old.scriptTierResults,next.scriptTierResults)}:{}),...(Array.isArray(next.higherThresholds)?{higherThresholds:mergeLegs(old.higherThresholds,next.higherThresholds)}:{}),...(shadow?{selectionShadow:shadow}:{})};
  return {...merged,observedAt:ts(next.observedAt)>ts(old.observedAt)?next.observedAt:old.observedAt};
 }
 function complete(b,r){
@@ -20,7 +20,15 @@ function complete(b,r){
 }
 function due(boards,results,now,limit=120){
  const map=new Map(results.map(x=>[x.id,x])),unique=new Map();
- for(const b of boards)if((b.legs?.length||b.higherThresholds?.length||b.playerIntelligenceResearch?.length)&&finite(ts(b.kickoff))&&ts(b.kickoff)<now&&(!complete(b,map.get(b.id))||b.playerIntelligenceResearch?.length&&!map.has(b.id)))unique.set(b.id,b);
+ const tierRows=b=>(b.scriptTiers?.tiers||[]).flatMap(t=>t.legs||[]),missing=(picks,grades)=>(picks||[]).some(p=>!(grades||[]).some(g=>g.key===p.key));
+ for(const b of boards){
+  const k=ts(b.kickoff),r=map.get(b.id),tiers=tierRows(b);
+  if(!finite(k)||k>=now||!(b.legs?.length||b.higherThresholds?.length||b.playerIntelligenceResearch?.length||tiers.length))continue;
+  // One bounded recovery window for missing supplementary grades. Explicit
+  // unverified participation is not a reason to continuously poll the provider.
+  const supplementalMissing=now-k<=24*3600000&&(missing(b.playerIntelligenceResearch,r?.playerIntelligenceResearch)||missing(tiers,r?.scriptTierResults));
+  if(!complete(b,r)||supplementalMissing)unique.set(b.id,b);
+ }
  const rows=[...unique.values()],recent=rows.filter(b=>now-ts(b.kickoff)<=24*3600000).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)),older=rows.filter(b=>now-ts(b.kickoff)>24*3600000).sort((a,b)=>Number(map.has(a.id))-Number(map.has(b.id))||(ts(map.get(a.id)?.observedAt)||ts(a.kickoff))-(ts(map.get(b.id)?.observedAt)||ts(b.kickoff)));const first=recent.slice(0,Math.ceil(limit*0.7)),backlog=older.slice(0,limit-first.length);return [...first,...backlog,...recent.slice(first.length)].slice(0,limit);
 }
 function coverage(boards,results,now){

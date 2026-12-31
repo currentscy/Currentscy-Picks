@@ -4,3 +4,10 @@ test('recover missing and unverified legs without replacing existing verified gr
 test('retry incomplete records, deduplicate boards, exclude future and complete boards',()=>{assert.deepEqual(G.due([b,b,{...b,id:'future',kickoff:'2027-01-01T00:00:00Z'}],[old],now).map(x=>x.id),['b']);assert.equal(G.due([b],[G.merge(old,next)],now).length,0);const {overdueFixtures,...counts}=G.coverage([b],[old],now).nfl;assert.deepEqual(counts,{boards:1,completeBoards:0,missingBoards:0,legs:3,resolved:1,unverified:1,missing:1});assert.deepEqual(overdueFixtures[0].pending.map(x=>[x.key,x.state]),[['b','unverified'],['c','missing']]);assert.equal(G.coverage([b],[],now).nfl.missingBoards,1)});
 
  test('V4.8.9 checks recent games before the old backlog without declaring them final',()=>{const early={...b,id:'early',kickoff:new Date(now-3600000).toISOString()},stale={...b,id:'stale',kickoff:new Date(now-7*86400000).toISOString()};assert.deepEqual(G.due([stale,early],[],now,2).map(x=>x.id),['early','stale']);});
+test('supplemental script grades are merged and missing recent evidence queues once without continuously retrying unverified research',()=>{
+ const fixture={...b,kickoff:new Date(now-3600000).toISOString(),playerIntelligenceResearch:[{key:'research'}],scriptTiers:{tiers:[{legs:[{key:'tier'}]}]}};
+ const completed=G.merge(old,next);
+ assert.deepEqual(G.due([fixture],[completed],now).map(x=>x.id),[fixture.id]);
+ const graded=G.merge(completed,{...next,playerIntelligenceResearch:[{...hit('research'),status:'unverified'}],scriptTierResults:[hit('tier')]});
+ assert.equal(graded.scriptTierResults[0].key,'tier');assert.equal(G.due([fixture],[graded],now).length,0);
+});

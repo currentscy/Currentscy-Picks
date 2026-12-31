@@ -86,5 +86,13 @@ test('same-day primary-only fallback queries exact fighter history once and stop
  assert.equal(q.primarySchedule.length,1);assert.equal(q.primaryAnalysis[0].winner,null);
 });
 test('boxing provider-listed bouts are visible in the primary list and main navigation',()=>{
- const html=fs.readFileSync('index.html','utf8');assert.match(html,/sport-boxing/);assert.match(html,/Provider-listed schedule/);assert.match(html,/listed\.map\(x=>x\.verified\?card\(x\.f\):scheduledCard\(x\.f\)\)/);assert.match(html,/homeLink\.insertAdjacentHTML\('afterend','<button data-sport="boxing"/);
+ const html=fs.readFileSync('index.html','utf8');assert.match(html,/sport-boxing/);assert.match(html,/Provider-listed schedule/);assert.match(html,/listed\.map\(x=>x\.verified\?card\(x\.f\):scheduledCard\(x\.f\)\)/);assert.match(html,/nav\.outerHTML=sportNavigation\(state.sport\)/);assert.match(html,/return sportNavigation\('boxing'\)/);assert.equal((html.match(/data-boxing-fight="'/g)||[]).length,2);assert.match(html,/details\[data-boxing-fight\]\[open\]/);
+});
+test('shared sport navigation retains active major sports first, then NCAA and all remaining sports',()=>{
+ const html=fs.readFileSync('index.html','utf8'),vm=require('node:vm'),src=html.slice(html.indexOf('function sportNavigation('),html.indexOf('function localDay('));
+ const sports=['nfl','nba','soccer','tennis','nhl','mlb','ufc','ncaa','ncaab'].map(id=>({id,name:id}));
+ const ctx={pacificDay:()=> '20261231',sports,navAvailability:{day:'20261231',ids:['nfl','nba','soccer']},scheduleCache:{},boxingState:{data:null},leagueMark:()=>'',esc:String};vm.createContext(ctx);vm.runInContext(src,ctx);
+ const nav=ctx.sportNavigation('boxing',now);
+ assert.deepEqual([...nav.matchAll(/data-sport="([^"]+)"/g)].map(x=>x[1]),['nfl','nba','soccer','ncaa','ncaab','tennis','nhl','mlb','ufc','boxing']);
+ assert.match(nav,/data-sport="boxing" class="active" aria-current="page"/);
 });
