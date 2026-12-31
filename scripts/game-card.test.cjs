@@ -73,3 +73,20 @@ test('actual team and individual sport list adapters render their fixture throug
  state.sport='ufc';state.sportTab='All Games';ctx.selectedUfcCard=null;
  assert.match(vm.runInContext('sportPage()',ctx),/data-ufc-card="fight-card"/);
 });
+
+test('completed cards open the correct league and local sport, even with no saved forecast',()=>{
+ const route=html.slice(html.indexOf('function openCompletedResult('),html.indexOf('async function refreshCompletedGames('));
+ const activate=upset.slice(upset.indexOf('function activate('),upset.indexOf('const warningCache='));
+ const state={page:'sport',sport:'soccer',sportTab:'All Games'},game={id:'final-1',completed:true},upcoming={id:'next-1',completed:false};
+ const scheduleCache={soccer:[{id:'other',completed:true}]},predictionCache={soccer:{}},adapters={},calls=[],handlers=[];
+ const ctx={state,scheduleCache,predictionCache,adapters,soccerLeague:'old',soccerLoadToken:0,completedTapUntil:450,shown:[{id:game.id,league:'por.taca.portugal',game,date:'2026-12-31T11:00:00Z'},{id:upcoming.id,league:'por.taca.portugal',game:upcoming,date:'2027-01-01T11:00:00Z'}],isCompletedGame:g=>g.completed===true,globalGamesActive:()=>state.page==='sport'&&state.sport==='soccer'&&state.sportTab==='All Games',document:{addEventListener:(name,fn,capture)=>handlers.push({name,fn,capture})},render:()=>calls.push('render'),safeUI:(_,fn)=>fn(),loadGameEvidence:(s,id)=>calls.push('evidence:'+s+':'+id),loadPlayerLogs:(s,id)=>calls.push('logs:'+s+':'+id),queueMicrotask:()=>assert.fail('completed navigation must not generate a forecast')};
+ vm.createContext(ctx);vm.runInContext(activate+';window={CurrentscyUpsetUI:{activate}};'+route,ctx);
+ function click(data){let prevented=false,stopped=false;handlers[0].fn({target:{closest:()=>({dataset:data})},preventDefault:()=>{prevented=true},stopPropagation:()=>{stopped=true}});assert.ok(prevented&&stopped);}
+ click({game:'wrong',upsetEntry:'0'});assert.equal(state.page,'sport');
+ click({game:'next-1',upsetEntry:'1'});assert.equal(state.page,'sport');
+ click({game:'final-1',upsetEntry:'0'});assert.equal(state.page,'game');assert.equal(state.game,'final-1');assert.equal(state.tab,'Prediction');assert.equal(ctx.soccerLeague,'por.taca.portugal');assert.equal(adapters.soccer,'soccer/por.taca.portugal');assert.equal(scheduleCache.soccer[0],game);assert.equal(ctx.completedTapUntil,0);assert.deepEqual(calls,['render','evidence:soccer:final-1','logs:soccer:final-1']);
+ for(const sport of ['nfl','nba','ncaa','ncaab','nhl','mlb','soccer','ufc','tennis']){
+  state.page='sport';state.sport=sport;scheduleCache[sport]=[game];calls.length=0;
+  click({game:'final-1'});assert.equal(state.page,'game',sport);assert.equal(state.game,'final-1',sport);assert.equal(calls[1],'evidence:'+sport+':final-1');assert.equal(calls.length,sport==='mlb'?2:3);
+ }
+});

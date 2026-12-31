@@ -578,7 +578,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/dynamic-parlay.js?v=647p4-7"></script>
 <script src="./dashboard/matchup-parlays.js?v=69-p3-addon"></script>
 <script src="./dashboard/game-card.js?v=phase2-1"></script><script src="./dashboard/upset-picks.js?v=teams3"></script><script src="./dashboard/upset-explanation.js?v=phase2-1"></script>
-<script src="./dashboard/market-favorite.js?v=shared-3"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=69-universal-1"></script><script src="./dashboard/upset-ui.js?v=533-capture"></script>
+<script src="./dashboard/market-favorite.js?v=shared-3"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=69-universal-1"></script><script src="./dashboard/upset-ui.js?v=691-completed-route"></script>
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-universal-1"></script>
@@ -1391,7 +1391,11 @@ for(const type of ['pointerdown','pointerup','touchstart','touchend'])document.a
 },{capture:true,passive:true});
 function openCompletedResult(button){
  const id=String(button?.dataset?.game||''),sport=state.sport;
- if(state.page!=='sport'||!id||!(scheduleCache[sport]||[]).some(g=>String(g.id)===id&&isCompletedGame(g)))return;
+ if(state.page!=='sport'||!id)return;
+ // Global soccer cards live in the league-scoped fixture pool, not the
+ // selected league's schedule cache. Resolve the original entry first.
+ if(button.dataset.upsetEntry!=null&&window.CurrentscyUpsetUI?.activate(button,{completed:true})!==true)return;
+ if(!(scheduleCache[sport]||[]).some(g=>String(g.id)===id&&isCompletedGame(g)))return;
  completedTapUntil=0;state.game=id;state.page='game';state.tab='Prediction';render();
  safeUI('completed evidence',()=>loadGameEvidence(sport,id));if(sport!=='mlb')safeUI('completed player logs',()=>loadPlayerLogs(sport,id));
 }
