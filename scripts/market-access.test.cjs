@@ -138,3 +138,14 @@ test('final catalog availability checks only exact contract identity, never pric
  assert.equal(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{...listed,partial:true}]]))[0].rows[0].alternative,null);
  assert.equal(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{...listed,rows:[{label:'Jane Example: 10+ points',yes:null,no:null},...listed.rows]}]]))[0].rows[0].status,'listed');assert.deepEqual(tiers,base);
 });
+test('catalog substitutions can only use pre-ranked reserves for their compatible slot and keep prices out',async()=>{
+ const {catalogAvailability}=await import('../worker/player-market-catalog.mjs');
+ const first=['Jane Example','pts',10,'over'],second=['Alex Example','pts',14,'over'],alt=['Jane Example','pts',12,'over',[0]];
+ const tiers=[{id:'moderate',primary:[first,second],alternatives:[alt]}],before=structuredClone(tiers);
+ const market={rows:[{label:'Jane Example: 12+ points',yes:1,no:99}],partial:false};
+ const x=catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',market]]))[0].rows;
+ assert.deepEqual(x[0].alternative,alt.slice(0,4));assert.equal(x[1].alternative,null);
+ assert.deepEqual(tiers,before);
+ assert.deepEqual(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{...market,rows:[{...market.rows[0],yes:99,no:1}]}]]))[0].rows,x);
+ assert.equal(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{...market,partial:true}]]))[0].rows[0].alternative,null);
+});

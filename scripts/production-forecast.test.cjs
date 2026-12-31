@@ -131,3 +131,15 @@ test('compact player profile is bound to named player, team, score and chronolog
  assert.deepEqual(profile.rows.map(x=>x.playerId),['a1','h1']);assert.deepEqual(P.scriptPlayerRows(script,board,now).map(x=>[x.name,x.projected,x.mean,x.recent]),[['Player a1',20,18,21],['Player h1',20,18,21]]);
  assert.deepEqual(P.scriptPlayerRows({...script,score:{...script.score,home:123}},board,now),[]);assert.deepEqual(P.scriptPlayerRows(script,{...board,personnelVerified:false},now),[]);assert.deepEqual(P.captureScriptPlayers(pool.map(x=>({...x,quote:{ask:.99}})),script,now,f),profile);
 });
+
+test('ranked script groups preserve 10/5/3 from contextual estimates without pretending validation, and remain independent of catalog pricing',()=>{
+ const Q=require('../dashboard/matchup-parlays.js'),S=require('../ai-core/sharp-money-v2.js'),now=Date.parse('2026-12-31T20:00Z'),date='2027-01-01T01:15:00Z',g={id:'ranked-game',date,competitors:[{homeAway:'away',team:{id:'a',displayName:'Away'}},{homeAway:'home',team:{id:'h',displayName:'Home'}}]},script=P.scoreScript('nfl',g,{awayScore:24,homeScore:25});
+ const values=[58,54,48,60,52,57,49,45,50,60],datedValues=values.map((value,i)=>({value,workload:8,gameId:'old'+i,date:new Date(now-(i+1)*86400000).toISOString()}));
+ const pool=Array.from({length:12},(_,i)=>({gameId:g.id,date,teamId:'a',playerId:'p'+i,name:'Player '+i,position:'WR',role:'WR1',metric:'recYds',threshold:45,direction:'over',hit:10,sample:10,recentHit:5,recentSample:5,injuryVerified:true,matchupInputs:{available:true,values,datedValues,workloads:Array(10).fill(8),opponentAllowed:i<6?170:110,opponentBaseline:140,opponentGames:10,margin:-1}}));
+ const run=candidates=>Q.rank({sport:'nfl',gameId:g.id,candidates,scriptContext:script,now,sharpV2:true,qualityGate:true,conservativePolicy:true,sharpPolicy:true,dynamicPolicy:true}).scriptTiers;
+ const result=run(pool);assert.equal(result.policy,S.RANKED_SCRIPT_POLICY);assert.deepEqual(result.tiers.map(x=>x.legs.length),[10,5,3]);assert.ok(result.tiers.every(x=>x.qualified===0&&x.jointProbability===null&&x.legs.every((p,i)=>p.validationStatus==='unvalidated estimate'&&p.basis.method!=='recency-only'&&(!i||x.legs[i-1].modelProbability>=p.modelProbability))));assert.ok(S.validScriptTiers(result,script,now));
+ const legs=result.tiers[0].legs,high=legs.find(x=>x.playerId==='p0'),low=legs.find(x=>x.playerId==='p6');assert.ok(high&&low&&high.projectedMean>low.projectedMean&&high.modelProbability>low.modelProbability,'same historical average, different opponent context');
+ assert.deepEqual(run(pool.map(p=>({...p,quote:{ask:.99},market:{price:.01}}))),result);
+ const bad=structuredClone(result);bad.tiers[0].legs[0].basis.method='recency-only';assert.equal(S.validScriptTiers(bad,script,now),false);
+ const noHistory=run(pool.map(p=>({...p,matchupInputs:{...p.matchupInputs,datedValues:[]}})));assert.ok(noHistory.tiers.every(t=>t.legs.length===0));
+});

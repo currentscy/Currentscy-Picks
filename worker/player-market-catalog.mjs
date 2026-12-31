@@ -35,19 +35,30 @@ const targetsPolicy={conservative:10,moderate:5,aggressive:3};
 function parseTargets(raw,sport){
  if(!raw||raw.length>7000)return null;let tiers;try{tiers=JSON.parse(raw)}catch{return null}
  if(!Array.isArray(tiers)||tiers.length!==3||tiers.some((t,i)=>Object.keys(targetsPolicy)[i]!==t?.id||!Array.isArray(t.primary)||!Array.isArray(t.alternatives)||t.primary.length>targetsPolicy[t.id]||t.alternatives.length>Math.min(targetsPolicy[t.id],5)))return null;
- const valid=x=>Array.isArray(x)&&x.length===4&&typeof x[0]==='string'&&x[0].length>=3&&x[0].length<=100&&typeof x[1]==='string'&&/^[a-zA-Z]{1,30}$/.test(x[1])&&Number.isSafeInteger(x[2])&&x[2]>0&&x[2]<=10000&&['over','under'].includes(x[3]);
+ const valid=x=>Array.isArray(x)&&[4,5].includes(x.length)&&typeof x[0]==='string'&&x[0].length>=3&&x[0].length<=100&&typeof x[1]==='string'&&/^[a-zA-Z]{1,30}$/.test(x[1])&&Number.isSafeInteger(x[2])&&x[2]>0&&x[2]<=10000&&['over','under'].includes(x[3]);
  // Unsupported categories do not prevent displaying unrelated supported contracts.
- return tiers.map(t=>({id:t.id,primary:t.primary.filter(valid),alternatives:t.alternatives.filter(valid)}))
+ if(tiers.some(t=>t.primary.some(x=>!valid(x)||x.length!==4)))return null;
+ return tiers.map(t=>({id:t.id,primary:t.primary,alternatives:t.alternatives.filter(x=>valid(x)&&(x.length===4||Array.isArray(x[4])&&x[4].length>0&&x[4].every(i=>Number.isSafeInteger(i)&&i>=0&&i<t.primary.length)))}))
 }
 const words=x=>String(x).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function threshold(label){const p=[...label.matchAll(/(?:^|[^0-9.])(\d{1,4})\s*\+/g)],o=[...label.matchAll(/\bover\s+(\d{1,4})(?:\.(\d+))?(?![\d.])/gi)];return p.length+o.length===1?p.length?Number(p[0][1]):Math.floor(Number(o[0][1]+(o[0][2]?'.'+o[0][2]:'')))+1:null}
 export function catalogAvailability(tiers,sport,bySeries){
  if(!tiers)return [];
  const lookup=x=>{const s=bySeries.get(METRIC_SERIES[sport][x[1]]),full=words(x[0]);if(!s||!full.includes(' '))return 'unverified';const matches=s.rows.filter(r=>(' '+words(r.label)+' ').includes(' '+full+' ')&&threshold(r.label)===x[2]);return matches.length===1?'listed':matches.length>1||s.partial?'unverified':'not-listed'};
- return tiers.map(t=>{const used=new Set(),key=x=>words(x[0]),rows=t.primary.map(x=>{used.add(key(x));return {target:x,status:lookup(x),alternative:null}});for(const r of rows){if(r.status!=='not-listed')continue;const alt=t.alternatives.find(x=>!used.has(key(x))&&lookup(x)==='listed');if(alt){r.alternative=alt;used.add(key(alt))}}return {id:t.id,rows}})
+ return tiers.map(t=>{
+  const used=new Set(),key=x=>JSON.stringify(x.slice(0,4)),person=x=>words(x[0]),rows=t.primary.map(x=>({target:x,status:lookup(x),alternative:null}));
+  const compatible=(x,others)=>others.filter(y=>person(x)===person(y)).length<2&&others.every(y=>person(x)!==person(y)||x[1]!==y[1]&&!(x[1]==='pra'&&['pts','reb','ast'].includes(y[1])||y[1]==='pra'&&['pts','reb','ast'].includes(x[1])));
+  for(const [i,r] of rows.entries()){
+   if(r.status!=='not-listed')continue;
+   const others=rows.filter((_,j)=>j!==i).map(y=>y.alternative||y.target);
+   const alt=t.alternatives.find(x=>!used.has(key(x))&&lookup(x)==='listed'&&(Array.isArray(x[4])?x[4].includes(i)&&compatible(x,others):!others.some(y=>person(x)===person(y))&&person(x)!==person(r.target)));
+   if(alt){r.alternative=alt.slice(0,4);used.add(key(alt))}
+  }
+  return {id:t.id,rows}
+ })
 }
 function targetLabel(x){return x[0]+' · '+(x[3]==='under'?'Under '+x[2]:x[2]+'+')+' '+x[1]}
-function availabilityHTML(tiers,sport,bySeries){const a=catalogAvailability(tiers,sport,bySeries);if(!a.length)return '';return '<h2>Final pregame catalog availability</h2><p>Model forecasts remain unchanged. Listed reserves were independently ranked before this catalog check. Availability only; prices never determine the result.</p>'+a.map(t=>'<details open><summary>'+esc(t.id.charAt(0).toUpperCase()+t.id.slice(1))+'</summary>'+(t.rows.length?t.rows.map(r=>'<p><b>'+esc(targetLabel(r.target))+'</b> · '+esc(r.status==='listed'?'exact contract listed':r.status==='not-listed'?'no exact contract found':'coverage unverified')+(r.alternative?'<br>Catalog-listed independent alternative: <b>'+esc(targetLabel(r.alternative))+'</b>':'')+'</p>').join(''):'<p>No independently qualified targets to check.</p>')+'</details>').join('')}
+function availabilityHTML(tiers,sport,bySeries){const a=catalogAvailability(tiers,sport,bySeries);if(!a.length)return '';return '<h2>Final pregame catalog availability</h2><p>Model forecasts remain unchanged. Listed reserves were independently ranked before this catalog check. Availability only; prices never determine the result.</p>'+a.map(t=>'<details open><summary>'+esc(t.id.charAt(0).toUpperCase()+t.id.slice(1))+'</summary>'+(t.rows.length?t.rows.map(r=>'<p><b>'+esc(targetLabel(r.target))+'</b> · '+esc(r.status==='listed'?'exact contract listed':r.status==='not-listed'?'no exact contract found':'coverage unverified')+(r.alternative?'<br>Catalog-listed independent alternative: <b>'+esc(targetLabel(r.alternative))+'</b>':'')+'</p>').join(''):'<p>No independent forecast targets to check.</p>')+'</details>').join('')}
 export async function playerMarketCatalog(request,ctx,{fetcher=fetch,cache=globalThis.caches?.default,clock=Date.now}={}){
  const u=new URL(request.url),sport=u.searchParams.get('sport'),away=u.searchParams.get('away'),home=u.searchParams.get('home'),kick=Date.parse(u.searchParams.get('kickoff')),series=SERIES[sport],now=clock();
  if(request.method!=='GET')return page('<p>Read-only catalog.</p>',405);

@@ -533,7 +533,7 @@ function higherThresholds(pool,legs,sport,forecastFor=null){
 function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualityGate=false,selectionPolicy=null,fixture=null,factorResearch=false,dynamicPolicy=false,previewQuotes=false,conservativePolicy=false,leaguePoolOnly=false,sharpPolicy=false,sharpV2=false,intelligenceReport=null,jointValidation=null,adaptiveReport=null,scriptContext=null,now=Date.now()}){
  if(leaguePoolOnly&&(!qualityGate||!conservativePolicy||!dynamicPolicy||pricedOnly||selectionPolicy))throw Error('Expected unpriced verified league candidates');
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
- const pool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
+ const pool=[],scriptPool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
  const identities=new Map(),ambiguous=new Set();
  for(const p of candidates||[]){const k=selectionIdentity(p,sport,gameId,fixture);if(!k)continue;const id=String(p.teamId)+'|'+String(p.name||'').trim().toLowerCase();if(identities.has(k)&&identities.get(k)!==id)ambiguous.add(k);else identities.set(k,id);}
  for(const p of candidates||[]){
@@ -544,7 +544,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
   const k=identity;if(seen.has(k))continue;
   const context=evaluate(p,sport,leaguePoolOnly,now);if(!context)continue;
   if(conservativePolicy){const values=p.matchupInputs.values.slice(0,10),hit=v=>direction==='under'?v<line:v>=line;if(p.sample!==values.length||p.hit!==values.filter(hit).length||p.recentHit!==values.slice(0,5).filter(hit).length||p.recentSample!==5||p.injuryVerified===false)continue;}
-  seen.add(k);const selectionQuality=quality(p,context,leaguePoolOnly);if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
+  seen.add(k);const selectionQuality=quality(p,context,leaguePoolOnly);if(scriptContext&&sharpV2&&conservativePolicy&&!pricedOnly&&qualityGate)scriptPool.push({...p,market:null,quote:null,line,direction,context,selectionQuality,observed:p.hit/p.sample,confidence:context.score});if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=conservativePolicy?null:quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
   pool.push({...p,...(conservativePolicy?{market:null}:{}),line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,...context.tacticalTrials,tactical:tacticalContext(p,p.tacticalEvidence)});
@@ -560,14 +560,14 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const I=sharpV2?(root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('../ai-core/player-intelligence-v647.js'):null)):null;
  const memory=new Map(),forecastFor=p=>{const k=key(p);if(!memory.has(k))memory.set(k,I.fromCandidate(sport,p,now,intelligenceReport,true,adaptiveReport));return memory.get(k)};
  const S=sharpV2&&I?(root.CurrentscySharpMoneyV2||(typeof require==='function'?require('../ai-core/sharp-money-v2.js'):null)):null;
- const scriptTiers=S&&I&&qualityGate&&conservativePolicy&&!pricedOnly&&scriptContext?S.scriptTiers(activePool,{script:scriptContext,now,forecastFor,compatible:(a,b)=>!conflict(a,b),validation:intelligenceReport}):null;
+ const scriptTiers=S&&I&&qualityGate&&conservativePolicy&&!pricedOnly&&scriptContext?S.scriptRankedTiers(scriptPool,{script:scriptContext,now,forecastFor,compatible:(a,b)=>!conflict(a,b),validation:intelligenceReport}):null;
  const PF=root.CurrentscyProductionForecast||(typeof require==='function'?require('../ai-core/production-forecast.js'):null);
- const scriptPlayerProfiles=scriptTiers?PF?.captureScriptPlayers(activePool,scriptContext,now,forecastFor):null;
+ const scriptPlayerProfiles=scriptTiers?PF?.captureScriptPlayers(scriptPool,scriptContext,now,forecastFor):null;
  // Preserve one already-computed prospective forecast per independent metric
  // cohort, even if no full tier qualifies. Settlement reuses the existing
  // official box-score request; no market fields or additional API calls.
  const scriptResearchRows=[],cohorts=new Set();
- if(scriptTiers)for(const p of activePool.slice().sort((a,b)=>b.sample-a.sample||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||a.line-b.line)){
+ if(scriptTiers)for(const p of scriptPool.slice().sort((a,b)=>Number(scriptTiers.tiers.some(t=>t.legs.some(x=>x.key===key(b))))-Number(scriptTiers.tiers.some(t=>t.legs.some(x=>x.key===key(a))))||b.sample-a.sample||String(a.playerId).localeCompare(String(b.playerId))||a.metric.localeCompare(b.metric)||a.line-b.line)){
   const x=forecastFor(p),margin=String(p.teamId)===scriptContext.awayId?scriptContext.score.margin:-scriptContext.score.margin;
   if(![scriptContext.awayId,scriptContext.homeId].includes(String(p.teamId))||p.matchupInputs?.margin!==margin||!x?.availabilityVerified||!x.roleStable||!x.contextVerified||!S.forecast(p,x,now))continue;
   const group=I.groupKey(x);if(cohorts.has(group))continue;cohorts.add(group);

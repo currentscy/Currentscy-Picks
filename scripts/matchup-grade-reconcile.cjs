@@ -20,7 +20,7 @@ function complete(b,r){
 }
 function due(boards,results,now,limit=120){
  const map=new Map(results.map(x=>[x.id,x])),unique=new Map();
- const tierRows=b=>(b.scriptTiers?.tiers||[]).flatMap(t=>t.legs||[]),missing=(picks,grades)=>(picks||[]).some(p=>!(grades||[]).some(g=>g.key===p.key));
+ const tierRows=b=>(b.scriptTiers?.tiers||[]).flatMap(t=>[...(t.legs||[]),...(b.scriptTiers?.policy==='shared-script-ranked-player-tiers-v2'?t.reserves||[]:[])]),missing=(picks,grades)=>(picks||[]).some(p=>!(grades||[]).some(g=>g.key===p.key));
  for(const b of boards){
   const k=ts(b.kickoff),r=map.get(b.id),tiers=tierRows(b);
   if(!finite(k)||k>=now||!(b.legs?.length||b.higherThresholds?.length||b.playerIntelligenceResearch?.length||tiers.length))continue;

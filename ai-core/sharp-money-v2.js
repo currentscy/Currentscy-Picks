@@ -163,13 +163,66 @@ function scriptTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,c
  });
  return {policy:'shared-script-player-tiers-v1',fixtureKey:script.fixtureKey,scope:script.scope,gameId:script.gameId,kickoff:script.kickoff,capturedAt:new Date(now).toISOString(),score:{...script.score},winnerSide:script.winnerSide,tiers};
 }
+// Rank individual sports-only threshold forecasts, even before prospective calibration.
+// Qualification remains a separate fact. The forecast engine and frozen game script
+// are never changed by grouping or by the isolated exchange catalog.
+const RANKED_SCRIPT_POLICY='shared-script-ranked-player-tiers-v2';
+const distinctMetric=(a,b)=>a.playerId!==b.playerId||a.metric!==b.metric&&!(a.metric==='pra'&&['pts','reb','ast'].includes(b.metric)||b.metric==='pra'&&['pts','reb','ast'].includes(a.metric));
+const rankScriptRow=(a,b)=>b.modelProbability-a.modelProbability||b.stressProbability-a.stressProbability||b.sample-a.sample||a.key.localeCompare(b.key);
+function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,compatible=()=>true,validation=null}={}){
+ if(!script||script.policy!=='shared-game-script-v1'||!['nfl','nba'].includes(script.scope)||!(ts(script.kickoff)>now)||!finite(script.score?.margin))return null;
+ const candidates=new Map(),bad=new Set();
+ for(const p of pool||[]){
+  if(!verifiedIdentity(p)||typeof p.name!=='string'||!p.name.trim()||String(p.gameId)!==script.gameId||ts(p.date)!==ts(script.kickoff)||![script.awayId,script.homeId].includes(String(p.teamId)))continue;
+  const margin=String(p.teamId)===script.awayId?script.score.margin:-script.score.margin,c=p.context;
+  if(!close(p.matchupInputs?.margin,margin)||!finite(c?.projectedMean)||c.projectedMean<0)continue;
+  const x=forecastFor(p);if(!forecast(p,x,now)||String(x.playerId)!==String(p.playerId)||String(x.teamId)!==String(p.teamId)||x.sport!==script.scope||!x.availabilityVerified||!x.roleStable||!x.contextVerified||x.method==='recency-only'||x.enhancedProbability<.5)continue;
+  const line=p.line??p.threshold,direction=p.direction||'over';if(!(direction==='under'?c.projectedMean<line:c.projectedMean>=line))continue;
+  const calibrated=x.validationStatus==='prospectively evaluated model'&&!!I.validationFor(x,validation,now),k=key(p);
+  const basis={method:x.method,script:typeof c.scriptText==='string'?c.scriptText.slice(0,200):'Context-adjusted matchup scenario',opponent:finite(c.opponent)?c.opponent:null,workload:finite(c.workload)?c.workload:null,gameState:finite(c.script)?c.script:null,...(Array.isArray(x.scenarioReplay)&&I.validScenarioReplay(x.scenarioReplay)?{scenarioReplay:x.scenarioReplay}:{} )};
+  const row={key:k,gameId:String(p.gameId),date:p.date,playerId:String(p.playerId),teamId:String(p.teamId),metric:p.metric,line,direction,name:p.name||'Player',label:p.label||p.metric,modelProbability:x.enhancedProbability,stressProbability:x.stressProbability,projectedMean:c.projectedMean,scriptMargin:margin,sample:x.sample,validationStatus:calibrated?'prospectively evaluated model':'unvalidated estimate',stars:calibrated?x.elite?.stars||0:0,basis};
+  if(candidates.has(k)&&JSON.stringify(candidates.get(k).row)!==JSON.stringify(row))bad.add(k);
+  else if(!candidates.has(k))candidates.set(k,{row,p});
+ }
+ const rows=[...candidates].filter(([k])=>!bad.has(k)).map(([,x])=>x).sort((a,b)=>rankScriptRow(a.row,b.row));
+ const tiers=SCRIPT_TIERS.map((t,i)=>{
+  const ceiling=i===0?1:SCRIPT_TIERS[i-1].minimum;
+  const priority=r=>r.modelProbability>=t.minimum&&r.modelProbability<(i===0?1.000001:ceiling)?0:r.modelProbability>=t.minimum?1:2;
+  const ordered=rows.slice().sort((a,b)=>priority(a.row)-priority(b.row)||rankScriptRow(a.row,b.row)),chosen=[],reserves=[];
+  const compatibleWith=(p,others)=>others.filter(q=>q.row.playerId===p.row.playerId).length<2&&others.every(q=>distinctMetric(q.row,p.row)&&compatible(q.p,p.p));
+  // A player may contribute distinct, non-overlapping statistics. Never duplicate
+  // a threshold family, its opposite, or PRA alongside its components.
+  for(const p of ordered){if(!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
+  // A reserve is not another leg. It must fit the same script when replacing
+  // at least one specific primary threshold. Multiple reserves must coexist.
+  for(const p of ordered){
+   if(chosen.some(q=>q.row.key===p.row.key)||!compatibleWith(p,reserves))continue;
+   const replaceKeys=chosen.filter(q=>compatibleWith(p,chosen.filter(z=>z!==q))).map(q=>q.row.key);
+   if(!replaceKeys.length)continue;
+   reserves.push({...p,row:{...p.row,replaceKeys}});if(reserves.length===Math.min(t.target,5))break
+  }
+  const legs=chosen.map(x=>x.row).sort(rankScriptRow),alternatives=reserves.map(x=>x.row).sort(rankScriptRow);
+  const qualified=legs.filter(r=>r.validationStatus==='prospectively evaluated model'&&r.modelProbability>=t.minimum&&r.stressProbability>=t.stress&&r.stars>=t.stars).length;
+  return {...t,status:legs.length===t.target?'ranked-research':'partial-research',qualified,legs,reserves:alternatives,jointProbability:null,impliedComparison:'unavailable-independent-model-only'};
+ });
+ return {policy:RANKED_SCRIPT_POLICY,fixtureKey:script.fixtureKey,scope:script.scope,gameId:script.gameId,kickoff:script.kickoff,capturedAt:new Date(now).toISOString(),score:{...script.score},winnerSide:script.winnerSide,tiers};
+}
+function validRankedScriptTiers(b,script,at){
+ if(!b||!script||b.policy!==RANKED_SCRIPT_POLICY||b.fixtureKey!==script.fixtureKey||b.scope!==script.scope||b.gameId!==script.gameId||ts(b.kickoff)!==ts(script.kickoff)||b.winnerSide!==script.winnerSide||b.score?.away!==script.score.away||b.score?.home!==script.score.home||!finite(ts(b.capturedAt))||ts(b.capturedAt)>at||ts(b.capturedAt)>=ts(b.kickoff)||!Array.isArray(b.tiers)||b.tiers.length!==3)return false;
+ return SCRIPT_TIERS.every((t,i)=>{const v=b.tiers[i];if(!v||v.id!==t.id||v.label!==t.label||v.target!==t.target||v.minimum!==t.minimum||v.stress!==t.stress||v.stars!==t.stars||!Array.isArray(v.legs)||v.legs.length>t.target||v.status!==(v.legs.length===t.target?'ranked-research':'partial-research')||v.jointProbability!==null||v.impliedComparison!=='unavailable-independent-model-only')return false;
+ const reserve=v.reserves??[];if(!Array.isArray(reserve)||[...v.legs,...reserve].some(p=>!p||typeof p.key!=='string'))return false;const all=[...v.legs,...reserve];if(reserve.length>Math.min(t.target,5)||new Set(all.map(p=>p?.key)).size!==all.length||v.legs.some((p,i)=>v.legs.slice(i+1).some(q=>!distinctMetric(p,q)))||v.legs.some(p=>v.legs.filter(q=>p.playerId===q.playerId).length>2)||reserve.some((p,i)=>reserve.slice(i+1).some(q=>!distinctMetric(p,q)))||reserve.some(p=>!Array.isArray(p.replaceKeys)||!p.replaceKeys.length||new Set(p.replaceKeys).size!==p.replaceKeys.length||p.replaceKeys.some(k=>!v.legs.some(q=>q.key===k)||v.legs.filter(q=>q.key!==k).some(q=>!distinctMetric(p,q))||v.legs.filter(q=>q.key!==k&&q.playerId===p.playerId).length>=2))||v.legs.some((p,i)=>i&&rankScriptRow(v.legs[i-1],p)>0)||reserve.some((p,i)=>i&&rankScriptRow(reserve[i-1],p)>0))return false;
+ if(v.qualified!==v.legs.filter(r=>r.validationStatus==='prospectively evaluated model'&&r.modelProbability>=t.minimum&&r.stressProbability>=t.stress&&r.stars>=t.stars).length)return false;
+ return all.every(p=>p&&p.key===key(p)&&p.gameId===script.gameId&&ts(p.date)===ts(script.kickoff)&&p.playerId&&[script.awayId,script.homeId].includes(p.teamId)&&p.scriptMargin===(p.teamId===script.awayId?script.score.margin:-script.score.margin)&&I.METRICS[script.scope]?.[p.metric]&&Number.isSafeInteger(p.line)&&p.line>=1&&['over','under'].includes(p.direction)&&pval(p.modelProbability)&&p.modelProbability>=.5&&pval(p.stressProbability)&&p.stressProbability<=p.modelProbability&&Number.isInteger(p.stars)&&p.stars>=0&&p.stars<=3&&Number.isSafeInteger(p.sample)&&p.sample>=8&&p.sample<=40&&finite(p.projectedMean)&&p.projectedMean>=0&&(p.direction==='under'?p.projectedMean<p.line:p.projectedMean>=p.line)&&['prospectively evaluated model','unvalidated estimate'].includes(p.validationStatus)&& (p.validationStatus!=='unvalidated estimate'||p.stars===0)&&p.basis&&['bounded-context-replay','bounded-context-replay-adaptive-v1','bounded-context-tactical-v1','bounded-context-tactical-adaptive-v1'].includes(p.basis.method)&&typeof p.basis.script==='string'&&p.basis.script.length<=200&&['opponent','workload','gameState'].every(k=>p.basis[k]==null||finite(p.basis[k]))&&(p.basis.scenarioReplay==null||I.validScenarioReplay(p.basis.scenarioReplay))&&p.marketComparison==null&&!p.quote&&!p.market);
+ });
+}
 function validScriptTiers(b,script,at){
+ if(b?.policy===RANKED_SCRIPT_POLICY)return validRankedScriptTiers(b,script,at);
  if(!b||!script||b.policy!=='shared-script-player-tiers-v1'||b.fixtureKey!==script.fixtureKey||b.scope!==script.scope||b.gameId!==script.gameId||ts(b.kickoff)!==ts(script.kickoff)||b.winnerSide!==script.winnerSide||b.score?.away!==script.score.away||b.score?.home!==script.score.home||!finite(ts(b.capturedAt))||ts(b.capturedAt)>at||ts(b.capturedAt)>=ts(b.kickoff)||!Array.isArray(b.tiers)||b.tiers.length!==3)return false;
  return SCRIPT_TIERS.every((t,i)=>{const v=b.tiers[i];if(!v||v.id!==t.id||v.label!==t.label||v.target!==t.target||v.minimum!==t.minimum||v.stress!==t.stress||v.stars!==t.stars||!Array.isArray(v.legs)||v.legs.length>t.target||v.qualified!==v.legs.length||v.status!==(v.legs.length===t.target?'qualified':'insufficient-evidence')||v.jointProbability!==null||v.impliedComparison!=='unavailable-independent-model-only'||new Set(v.legs.map(p=>p.playerId)).size!==v.legs.length)return false;
   const reserve=v.reserves??[];if(!Array.isArray(reserve)||reserve.length>Math.min(t.target,5)||new Set([...v.legs,...reserve].map(p=>p?.playerId)).size!==v.legs.length+reserve.length)return false;
   return [...v.legs,...reserve].every(p=>p&&p.key===key(p)&&p.gameId===script.gameId&&ts(p.date)===ts(script.kickoff)&&p.playerId&&[script.awayId,script.homeId].includes(p.teamId)&&p.scriptMargin===(p.teamId===script.awayId?script.score.margin:-script.score.margin)&&I.METRICS[script.scope]?.[p.metric]&&Number.isSafeInteger(p.line)&&p.line>=1&&['over','under'].includes(p.direction)&&pval(p.modelProbability)&&p.modelProbability>=t.minimum&&pval(p.stressProbability)&&p.stressProbability<=p.modelProbability&&p.stressProbability>=t.stress&&Number.isInteger(p.stars)&&p.stars>=t.stars&&p.stars<=3&&Number.isSafeInteger(p.sample)&&p.sample>=8&&p.sample<=40&&finite(p.projectedMean)&&p.projectedMean>=0&&(p.direction==='under'?p.projectedMean<p.line:p.projectedMean>=p.line)&&p.validationStatus==='prospectively evaluated model'&&p.marketComparison==null&&!p.quote&&!p.market);
  });
 }
-const api={SCRIPT_TIERS,scriptTiers,validScriptTiers,VERSION,RULE,forecast,qualified,bounds,jointModel,countsFor,passes,groupKey,elite,select,valid};
+const api={SCRIPT_TIERS,RANKED_SCRIPT_POLICY,scriptRankedTiers,scriptTiers,validScriptTiers,VERSION,RULE,forecast,qualified,bounds,jointModel,countsFor,passes,groupKey,elite,select,valid};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscySharpMoneyV2=api;
 })(typeof window!=='undefined'?window:globalThis);
