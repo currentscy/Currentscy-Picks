@@ -192,7 +192,8 @@ function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intellig
   const compatibleWith=(p,others)=>others.filter(q=>q.row.playerId===p.row.playerId).length<2&&others.every(q=>distinctMetric(q.row,p.row)&&compatible(q.p,p.p));
   // A player may contribute distinct, non-overlapping statistics. Never duplicate
   // a threshold family, its opposite, or PRA alongside its components.
-  for(const p of ordered){if(!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
+  for(const p of ordered){if(chosen.some(q=>q.row.playerId===p.row.playerId)||!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
+  if(chosen.length<t.target)for(const p of ordered){if(chosen.some(q=>q.row.key===p.row.key)||!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
   // A reserve is not another leg. It must fit the same script when replacing
   // at least one specific primary threshold. Multiple reserves must coexist.
   for(const p of ordered){

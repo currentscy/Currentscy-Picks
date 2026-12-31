@@ -100,6 +100,30 @@ function tacticalReviewEvidence(e,now,readFn=read){
  // tactical content reuses the prior AI review rather than spending another call.
  return {version:'sport-specific-review-v1',sourcePredictionId:p.id,metrics,scoreResponse,scheme,...(Object.keys(matchupZones).length?{matchupZones}:{}),usage:'observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities'};
 }
+// Extend the existing bounded AI call, not a second prediction pipeline.
+const PF=require('../ai-core/production-forecast.js'),ST=require('../ai-core/sharp-money-v2.js');
+function scriptReviewEvidence(e,now,readFn=read){
+ if(!['nfl','nba'].includes(e.sport)||!/^[0-9]+$/.test(e.gameId)||Date.parse(e.kickoff)<=now)return null;
+ const binding=fixtureContext(e,now,readFn);if(!binding?.packet)return null;
+ const candidates=['predictions','research-predictions'].flatMap(k=>readFn(PREFIX+'matchup-decisions/'+k+'/'+e.sport+'/'+e.gameId+'.json',[]));
+ const board=candidates.filter(b=>b?.sport===e.sport&&b.gameId===e.gameId&&b.awayId===e.away.id&&b.homeId===e.home.id&&Date.parse(b.kickoff)===Date.parse(e.kickoff)&&Date.parse(b.capturedAt)<=now&&Date.parse(b.capturedAt)<Date.parse(e.kickoff)&&b.personnelVerified===true&&ST.validScriptTiers(b.scriptTiers,b.scriptContext,now)).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0];
+ const raw=board?.scriptContext;if(!raw)return null;
+ const script=Object.fromEntries(['policy','scope','fixtureKey','gameId','kickoff','awayId','homeId','winnerSide','winnerId','winner','unit','source'].map(k=>[k,raw[k]]));script.score={away:raw.score.away,home:raw.score.home,total:raw.score.total,margin:raw.score.margin};
+ const players=PF.scriptPlayerRows(script,board,now),stories=PF.scenarioStory(script,binding.packet,players,now);
+ if(stories.length!==2||!players.length)return null;
+ const facts=stories.flatMap((story,i)=>story.split(/(?<=\.)\s+/).filter(Boolean).map((text,j)=>({id:(i?'home':'away')+'-'+j,side:i?'home':'away',text})));
+ if(script.winnerSide!=='draw'&&e.sport==='nfl'){
+  const winning=e[script.winnerSide].name,losing=e[script.winnerSide==='home'?'away':'home'].name;
+  facts.push({id:'state-0',side:'state',text:'If '+winning+' takes the lead, '+losing+' may shift toward passing while '+winning+' can use the run to manage the clock.'});
+ }
+ return {policy:'grounded-scenario-order-v1',script,players,facts};
+}
+function validatedScriptOrder(order,packet){
+ if(!packet||packet.policy!=='grounded-scenario-order-v1'||!Array.isArray(packet.facts)||!Array.isArray(order)||order.length<2||order.length>7||new Set(order).size!==order.length)return null;
+ const byId=new Map(packet.facts.map(x=>[x.id,x]));
+ if(order.some(id=>typeof id!=='string'||!byId.has(id))||!['away','home'].every(side=>order.some(id=>byId.get(id).side===side)))return null;
+ return order;
+}
 function mean(values){return values.reduce((a,b)=>a+b,0)/values.length}
 function recentGames(events,sport,teamId,before,asOf=Date.now()){
  return events.filter(e=>e.sport===sport&&e.completed===true&&
@@ -219,6 +243,7 @@ const system=[
  'NFL: WHEN a supplied lateGameTendencies record has adequate samples, evaluate whether repeated halftime leads or Q3 leads were lost, whether the opponent has observed comeback success, and how second-half/Q4 margins differ. Cite denominators explicitly and challenge a strong pregame favorite if the game script has repeated late weakness. Fourth-quarter margins exclude overtime; total lead losses can include overtime, which should be called out separately. These are correlations, not proven coaching, conditioning, fatigue, player or tactical causes.',
  'SOCCER: When real soccerHalftimePatterns are present, account for observed second-half scoring, blown halftime leads and comeback frequency WITH proper denominators; never invent fatigue, scheme or substitution causes. If absent, do not imply halftime trends were verified.',
  'If contextualLessons is supplied, inspect each question against current supplied evidence; it is a hypothesis, not established causation. Advisory metrics are not production inputs, and mismatched feature definitions cannot justify a score adjustment. Return contextualChecks, exactly one per lesson ID, with status recheck, insufficient_current_evidence, or not_applicable. Do not claim it has improved predictions or change scores because of a lesson.',
+ 'If scriptReview is provided, treat its exact score as authoritative, not the recent-score comparison. Examine the sports metrics, player roles, projected workload, recent and longer form, opponent strengths, and likely counters. Return scriptOrder: 2–7 distinct provided fact IDs, covering both teams, in the most natural causal game-story order. Prefer named player and tactical statements, then conditional score-state consequences. Do not introduce facts, prices, betting recommendations, or change any score or player forecast.',
  'Do not propose wagers or guaranteed edges.'
 ].join('\n');
 function sportGuidance(sport){
@@ -236,7 +261,8 @@ function sanitizeAI(value,evidence=null){
  if(keys.some(k=>typeof value[k]!=='string'||!value[k].trim()||value[k].length>500))return null;
  const expected=evidence?.contextualLessons?.questions||[],checks=value.contextualChecks;
  if(expected.length&&(!Array.isArray(checks)||checks.length!==expected.length||new Set(checks.map(x=>x?.lessonId)).size!==expected.length||checks.some(x=>!expected.some(q=>q.lessonId===x?.lessonId)||!['recheck','insufficient_current_evidence','not_applicable'].includes(x.status))))return null;
- return {scenario:value.scenario,...Object.fromEntries(keys.map(k=>[k,value[k].replace(/[\u0000-\u001f<>]/g,' ').slice(0,260)])),...(expected.length?{contextualChecks:checks.map(x=>({lessonId:x.lessonId,status:x.status}))}:{})};
+ const scriptOrder=validatedScriptOrder(value.scriptOrder,evidence?.scriptReview);
+ return {scenario:value.scenario,...(scriptOrder?{scriptOrder}:{}),...Object.fromEntries(keys.map(k=>[k,value[k].replace(/[\u0000-\u001f<>]/g,' ').slice(0,260)])),...(expected.length?{contextualChecks:checks.map(x=>({lessonId:x.lessonId,status:x.status}))}:{})};
 }
 // Existing postgame provider circuit is the authoritative cooldown policy.
 // Calls, not just successful answers, consume the pregame budget.
@@ -335,7 +361,7 @@ async function run(now=Date.now()){
  const nflTendencies=read(PREFIX+'live/nfl-tendencies.json',{teams:{}});
  const soccerHistory=read(PREFIX+'live/soccer-games.json',[]);
  const memory=read(PREFIX+'postgame-diagnosis/learning-memory.json',null);
- const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory)).map(x=>{if(!x)return x;const c=contextualEvidence(x.evidence,memory,now),t=tacticalReviewEvidence(x.evidence,now);if(!c&&!t)return x;const evidence={...x.evidence,...(c?{contextualLessons:c}:{}),...(t?{tacticalReview:t}:{})};return {evidence,hash:createHash('sha256').update(JSON.stringify(evidence)).digest('hex').slice(0,20)};})
+ const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory)).map(x=>{if(!x)return x;const c=contextualEvidence(x.evidence,memory,now),t=tacticalReviewEvidence(x.evidence,now),r=scriptReviewEvidence(x.evidence,now);if(!c&&!t&&!r)return x;const evidence={...x.evidence,...(r?{scriptReview:r}:{}),...(c?{contextualLessons:c}:{}),...(t?{tacticalReview:t}:{})};return {evidence,hash:createHash('sha256').update(JSON.stringify(evidence)).digest('hex').slice(0,20)};})
   .filter(Boolean).sort((a,b)=>Date.parse(a.evidence.kickoff)-Date.parse(b.evidence.kickoff));
  // Fairly cover sports/leagues rather than exhausting the hourly AI budget on NBA.
  const sportCounts=new Map(),pool=all.filter(g=>{
@@ -410,4 +436,4 @@ if(process.argv[1]?.endsWith('research-ai-review.mjs'))run().catch(e=>{
  console.error('Research AI batch could not be completed: '+String(e.message||e).slice(0,160));
  process.exitCode=1;
 });
-export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON,gatewayRoute,contextualEvidence,tacticalReviewEvidence};
+export {recentGames,gameEvidence,sanitizeAI,run,pregameBudget,fetchJSON,gatewayRoute,contextualEvidence,tacticalReviewEvidence,scriptReviewEvidence,validatedScriptOrder};

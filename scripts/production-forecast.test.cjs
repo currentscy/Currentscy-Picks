@@ -118,6 +118,7 @@ test('validated sports-only tier actually accepts compatible overs and unders, i
 
 test('NFL and NBA scheme narrative crosses own offense against the actual opposing defense; market and wrong fixture are ignored',()=>{
  const now=Date.parse('2026-12-31T22:00Z'),date='2027-01-01T01:15Z',capturedAt=new Date(now-1000).toISOString(),g={id:'tactical',date,competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'h',displayName:'H'}}]},sides=[{side:'away',id:'a',name:'A'},{side:'home',id:'h',name:'H'}],metric=(key,away,home,awayAgainst,homeAgainst)=>({key,away,home,awayAgainst,homeAgainst,sample:[5,5]}),p={gameId:g.id,kickoff:date,capturedAt,sides,scope:'nfl',reportedQb:{away:{id:'q',name:'Named QB',depthStatus:'reported QB1',observedAt:capturedAt}},metrics:[metric('epaDropback',-.1,.2,.01,.13),metric('rush',4.1,3.9,3.3,4.6),metric('qbHitRate',.15,.16,.21,.13),metric('playActionRate',.29,.20,.17,.29)]},s=P.scoreScript('nfl',g,{awayScore:24,homeScore:25});
+ const story=P.scenarioStory(s,p,[],now);assert.match(story[0],/more permissive run defense.*Named QB/);assert.match(story[1],/strong run front.*quick-developing throws/);assert.deepEqual(P.scenarioStory(s,{...p,gameId:'wrong'},[],now),[]);
  const notes=P.schemeScript(s,p,now);assert.match(notes[0],/Named QB.*-0.10 EPA\/dropback faces 0.13 allowed.*4.1 yards\/carry vs 4.6 allowed/);assert.match(notes[1],/under pressure.*21.0% generated/);
  assert.deepEqual(notes,P.schemeScript(s,{...p,market:{favorite:'H',price:.98}},now));assert.deepEqual(P.schemeScript(s,{...p,gameId:'other'},now),[]);assert.deepEqual(P.schemeScript(s,{...p,capturedAt:date},Date.parse(date)+1),[]);
  const nba=P.scoreScript('nba',g,{awayScore:106,homeScore:122}),nap={...p,scope:'nba',metrics:[metric('ortg',106,122,120,112),metric('efg',.51,.59,.57,.55),metric('three',34,44,45,35),metric('pace',103,94,102,96)]},n=P.schemeScript(nba,nap,now);
@@ -156,3 +157,12 @@ test('ranked script groups preserve 10/5/3 from contextual estimates without pre
    assert.equal(P.resolve(scope,g,{...options,now:Date.parse(g.date),started:true}).awayScore,3,scope);
   }
  });
+
+test('only an exact pregame AI ordering of supplied evidence can appear in the shared narrative',()=>{
+ const now=Date.parse('2026-12-31T22:00Z'),date='2027-01-01T01:15Z',g={id:'story',date,competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'h',displayName:'H'}}]},script=P.scoreScript('nfl',g,{awayScore:24,homeScore:25});
+ const review={status:'reviewed',provider:'Gemini',reviewedAt:new Date(now).toISOString(),evidence:{scriptReview:{policy:'grounded-scenario-order-v1',script,facts:[{id:'a',side:'away',text:'A may run.'},{id:'h',side:'home',text:'H can counter.'}]}},analysis:{scriptOrder:['h','a']}};
+ assert.deepEqual(P.reviewedStory(script,review,now),['H can counter.','A may run.']);
+ assert.deepEqual(P.reviewedStory(P.scoreScript('nfl',g,{awayScore:24,homeScore:26}),review,now),[]);
+ assert.deepEqual(P.reviewedStory(script,{...review,analysis:{scriptOrder:['h','fabricated']}},now),[]);
+ assert.deepEqual(P.reviewedStory(script,{...review,reviewedAt:date},Date.parse(date)+1),[]);
+});

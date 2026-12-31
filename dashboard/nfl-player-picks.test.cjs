@@ -162,3 +162,15 @@ test('Phase 2 sustained actual target opportunity can qualify a higher depth slo
  assert.ok(r.pool.every(p=>!p.promoted));
  const low={...a,games:a.games.map(g=>({...g,players:[athlete('w','WR',{recYds:95,receptions:7,targets:3})]}))};assert.ok(!board(low,quiet,side).pool.some(p=>p.functionalReceiving));
 });
+
+test('sports-only script ladder provides conservative independent milestones without altering legacy or league thresholds',()=>{
+ const L=require('../scripts/league-matchups.cjs'),a=team('A',[athlete('q','QB',{passYds:240,passCmp:22,passAtt:34}),athlete('w','WR',{recYds:78,receptions:6,targets:9}),athlete('r','RB',{rushYds:80,rushAtt:20,receptions:4,targets:5})]),chart=[...depth('QB',['q']),...depth('WR',['w']),...depth('RB',['r'])];
+ const input={now:NOW,fixtures:[event],teams:new Map([['A',a],['B',quiet]]),personnel:{[event.id]:{teams:[entry('A',chart),entry('B',[])]}},matchupOnly:true};
+ const plain=L.nflCandidates(input,false),script=L.nflCandidates(input,false,true),expanded=L.nflCandidates(input,true,true);
+ const has=(pool,id,metric,threshold)=>pool.some(x=>x.playerId===id&&x.metric===metric&&x.threshold===threshold&&x.direction==='over');
+ assert.ok(!has(plain,'q','passYds',125));assert.ok(has(script,'q','passYds',125));assert.ok(has(script,'w','receptions',1));assert.ok(has(script,'w','recYds',25));assert.ok(has(script,'r','rushYds',25));
+ assert.deepEqual(script.filter(x=>!x.scriptOnly),plain);
+ assert.ok(expanded.some(x=>x.leagueOnly&&x.scriptEligible));assert.equal(new Set(expanded.map(x=>[x.playerId,x.metric,x.threshold,x.direction].join(':'))).size,expanded.length);
+ const out={...input,personnel:{[event.id]:{teams:[entry('A',chart,[{id:'q',name:'Player q',status:'Out'}]),entry('B',[])]}}};
+ assert.ok(!L.nflCandidates(out,false,true).some(x=>x.playerId==='q'));
+});

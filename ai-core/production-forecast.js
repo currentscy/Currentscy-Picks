@@ -151,6 +151,52 @@ function schemeScript(script,packet,now=Date.now()){
  return out.length?name(side)+': '+out.join('; '):null;
  }).filter(Boolean);
 }
+// Turn the exact same verified tactical packet and model-matched player
+// projections into a short conditional game plan, not another forecast.
+function scenarioStory(script,packet,players,now=Date.now()){
+ if(!schemeScript(script,packet,now).length)return [];
+ const rows=Array.isArray(packet.metrics)?packet.metrics:[],metric=(key,side,lo,hi)=>{
+  const found=rows.filter(r=>r.key===key),opp=side==='away'?'home':'away';if(found.length!==1)return null;
+  const r=found[0],v=[r[side],r[opp+'Against']];return v.every(n=>Number.isFinite(n)&&n>=lo&&n<=hi)&&r.sample?.length===2&&r.sample.every(n=>Number.isInteger(n)&&n>=3)?v:null;
+ };
+ const name=side=>packet.sides.find(x=>x.side===side)?.name||side,nameFor=(side,keys)=>(players||[]).find(x=>x.teamId===script[side+'Id']&&keys.includes(x.metric)&&Number.isFinite(x.projected)&&x.projected>0);
+ const subject=(x,otherwise)=>x?.name||otherwise,poss=x=>x+(x.endsWith('s')?'’':'’s');
+ const fmt=x=>x.projected.toFixed(1)+' '+x.label;
+ return ['away','home'].map(side=>{
+  const foe=side==='away'?'home':'away',team=name(side),opp=name(foe),out=[];
+  if(script.scope==='nfl'){
+   const q=packet.reportedQb?.[side],qb=q?.id&&q.name&&q.depthStatus?.includes('reported QB1')&&scriptAt(q.observedAt,script,now)&&!q.availabilityConcern?q.name:subject(nameFor(side,['passYds','passCmp','passAtt']),'the quarterback');
+   const runner=nameFor(side,['rushYds','rushAtt']),receiver=nameFor(side,['recYds','receptions','targets']),rush=metric('rush',side,0,15),pass=metric('epaDropback',side,-2,2),hit=metric('qbHitRate',side,0,1);
+   if(rush&&rush[0]>=3.8&&rush[1]>=4.2)out.push(team+' can lean on '+subject(runner,'the ground game')+' against '+poss(opp)+' more permissive run defense, easing the burden on '+qb+'.');
+   else if(rush&&rush[1]<=3.7)out.push(poss(opp)+' strong run front may limit '+poss(team)+' '+subject(runner,'rushing attack')+', making effective passing more important.');
+   else if(rush)out.push(poss(team)+' run game faces a closely matched front; sustained drives may depend on balancing the run and pass.');
+   if(hit&&hit[1]-hit[0]>=.03)out.push(poss(opp)+' pass rush could disrupt '+qb+', so quick-developing throws'+(receiver?' involving '+receiver.name:'')+' are a plausible counter.');
+   else if(pass&&pass[1]>=.06)out.push(qb+' has an opening against '+poss(opp)+' less efficient pass defense'+(receiver?', with '+receiver.name+' a relevant receiving option':'')+'.');
+   else if(pass&&pass[1]<=0)out.push(poss(opp)+' measured pass defense may make sustained passing gains harder'+(receiver?' for '+receiver.name:'')+'.');
+   else if(pass&&receiver)out.push(receiver.name+' is a relevant target if '+team+' needs to move the ball through the air.');
+   if(!out.length&&pass)out.push(poss(team)+' passing efficiency and the opposing pass defense point to a competitive passing matchup.');
+   const play=metric('playActionRate',side,0,1);if(out.length<2&&play&&play[0]>=.25)out.push(team+' frequently uses play action, a plausible way to keep the opposing defense uncertain.');
+   const passer=nameFor(side,['passYds','passCmp']),measured=[passer,runner,receiver].filter(Boolean);if(measured.length)out.push('The matching player model projects '+measured.map(x=>x.name+' for '+fmt(x)).join(' and ')+'.');
+   return out.join(' ');
+  }
+  const scorer=nameFor(side,['pts','fga','pra']),creator=nameFor(side,['ast']),rebounder=nameFor(side,['reb']),d=packet.basketballLineupContext,v=d?.sides?.[side],zones={rim:'at the rim',short:'from short range',mid:'from midrange',three:'from beyond the arc'};
+  const z=d?.version==='basketball-lineup-context-v1'&&d.scope==='nba'&&String(d.gameId)===script.gameId&&Date.parse(d.kickoff)===Date.parse(script.kickoff)&&d.productionChanged===false&&scriptAt(d.observedAt,script,now)&&Date.parse(d.observedAt)<=Date.parse(packet.capturedAt)&&v?.teamId===script[side+'Id']&&v.opponentId===script[foe+'Id']?(v.shotMatchups||[]).filter(x=>zones[x.zone]&&[x.ownFgPct,x.opponentAllowedFgPct,x.ownAttemptShare].every(n=>Number.isFinite(n)&&n>=0&&n<=1)&&x.ownGames>=3&&x.opponentGames>=3&&x.ownAttempts>=15&&x.opponentAttempts>=15).sort((a,b)=>b.ownAttemptShare-a.ownAttemptShare)[0]:null;
+  if(z)out.push(team+' tends to attack '+zones[z.zone]+', where '+poss(opp)+' defense '+(z.opponentAllowedFgPct>=z.ownFgPct-.025?'offers a plausible scoring opening':'has allowed fewer conversions than '+team+' typically makes')+(scorer?'; '+scorer.name+' is a key contributor in the matched scoring projection':'')+'.');
+  else {const e=metric('efg',side,0,1);if(e)out.push(poss(team)+' scoring prospects '+(e[1]>=e[0]-.015?'benefit from a comparatively permissive opposing shot defense':'face resistance from '+poss(opp)+' shot defense')+(scorer?', with '+scorer.name+' carrying a meaningful scoring expectation':'')+'.');}
+  const pace=metric('pace',side,50,150);if(pace&&Math.abs(pace[0]-pace[1])>=5)out.push(opp+' may try to '+(pace[0]>pace[1]?'slow possessions and reduce transition opportunities':'push the tempo and create more possessions')+'; the contrast in pace matters for scoring volume.');
+  const measured=[scorer,creator,rebounder].filter(Boolean).slice(0,2);if(measured.length)out.push('The matching player model projects '+measured.map(x=>x.name+' for '+fmt(x)).join(' and ')+'.');
+  return out.join(' ');
+ }).filter(Boolean);
+}
+// A generated plan can only order existing, identity-bound sports statements.
+// Exact score and fixture gating prevents a stale AI review from replacing a newer model.
+function reviewedStory(script,review,now=Date.now()){
+ const e=review?.evidence?.scriptReview,order=review?.analysis?.scriptOrder;
+ if(!scriptMatches(script,e?.script)||e.script.awayId!==script.awayId||e.script.homeId!==script.homeId||e.script.gameId!==script.gameId||Date.parse(e.script.kickoff)!==Date.parse(script.kickoff)||e.policy!=='grounded-scenario-order-v1'||!['Gemini','Groq'].includes(review?.provider)||review.status!=='reviewed'||!scriptAt(review.reviewedAt,script,now)||!Array.isArray(e.facts)||!Array.isArray(order)||order.length<2||order.length>7||new Set(order).size!==order.length)return [];
+ const by=new Map(e.facts.map(x=>[x.id,x]));
+ if(by.size!==e.facts.length||order.some(id=>!by.has(id)||typeof by.get(id).text!=='string'||!by.get(id).text.trim()||by.get(id).text.length>650)||!['away','home'].every(side=>order.some(id=>by.get(id).side===side)))return [];
+ return order.map(id=>by.get(id).text);
+}
 function scriptPlayerRows(script,board,now=Date.now()){
  if(!script||!board||!scriptMatches(board.scriptContext,script)||board.sport!==script.scope||String(board.gameId)!==script.gameId||board.awayId!==script.awayId||board.homeId!==script.homeId||Date.parse(board.kickoff)!==Date.parse(script.kickoff)||board.personnelVerified!==true||!scriptAt(board.capturedAt,script,now))return [];
  const finite=Number.isFinite,ids=[script.awayId,script.homeId],I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null),rows=[];
@@ -219,5 +265,5 @@ function independentHistoryCheck(report,e,scope,now=Date.now()){
  return verified?'verified':'unknown';
 }
 function nbaHistoryCheck(report,e,now=Date.now()){return independentHistoryCheck(report,e,'nba',now)}
-const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,presentation,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scenarioStory,reviewedStory,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,presentation,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -6,15 +6,16 @@ const POLICY='league-matchups-v3',ts=Date.parse,finite=Number.isFinite;
 const clamp=x=>Math.max(-1,Math.min(1,x));
 // These are statistical milestones, never fetched lines. The NFL selector
 // applies its position/role bounds, history and availability checks to each.
-function nflCandidates(input,expand){
+function nflCandidates(input,expand,script=false){
  const N=require('../dashboard/nfl-player-picks.js'),base=N.candidates(input).pool;
- if(!expand)return base;
- const yardage=Array.from({length:24},(_,i)=>(i+1)*5);
- const lines={recYds:yardage,rushYds:yardage,passYds:[175,200,225,250,275,300,325,350],
-  passCmp:[14,16,18,20,22,24,26,28,30],receptions:[2,3,4,5,6,7,8,9,10]};
- const keys=new Set(base.map(D.key));
- const extra=N.candidates({...input,linesFor:({metric})=>lines[metric]||[]}).pool.filter(p=>!keys.has(D.key(p)));
- return base.concat(extra.map(p=>({...p,leagueOnly:true})));
+ const keys=new Map(base.map(p=>[D.key(p),p])),add=(rows,flag)=>{for(const p of rows){const k=D.key(p),prior=keys.get(k);if(prior){if(flag==='scriptOnly'&&prior.leagueOnly)prior.scriptEligible=true;continue;}const row={...p,[flag]:true};keys.set(k,row);base.push(row)}};
+ if(expand){
+  const yardage=Array.from({length:24},(_,i)=>(i+1)*5);
+  const lines={recYds:yardage,rushYds:yardage,passYds:[175,200,225,250,275,300,325,350],passCmp:[14,16,18,20,22,24,26,28,30],receptions:[2,3,4,5,6,7,8,9,10]};
+  add(N.candidates({...input,linesFor:({metric})=>lines[metric]||[]}).pool,'leagueOnly');
+ }
+ if(script)add(N.candidates({...input,scriptLadder:true}).pool,'scriptOnly');
+ return base;
 }
 function project(p){
  if(!D.conservativeEligible(p)||p.hit/p.sample<.70||!p.matchupInputs?.available)return null;

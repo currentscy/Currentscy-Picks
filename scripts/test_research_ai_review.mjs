@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {gameEvidence,recentGames,sanitizeAI,pregameBudget,fetchJSON,contextualEvidence} from './research-ai-review.mjs';
+import {gameEvidence,recentGames,sanitizeAI,pregameBudget,fetchJSON,contextualEvidence,validatedScriptOrder} from './research-ai-review.mjs';
 const now=Date.parse('2026-12-04T18:00:00Z');
 const game={sport:'nfl',source:{eventId:'401222333',url:'https://site.api.espn.com/game'},
  gameKey:'nfl:401222333',start:'2026-12-06T18:00:00Z',
@@ -162,4 +162,14 @@ test('NBA and NCAA basketball AI receive exact shot-zone attack-versus-defense s
   assert.equal(tacticalReviewEvidence(e,now,readFn).matchupZones.home,undefined);
   zone.ownAttempts=1;assert.equal(tacticalReviewEvidence(e,now,readFn),null);
  }
+});
+
+test('AI organizes the independent tactical story without adding claims or changing its forecast',()=>{
+ const e={scriptReview:{policy:'grounded-scenario-order-v1',facts:[{id:'a',side:'away',text:'Away runs.'},{id:'h',side:'home',text:'Home counters.'},{id:'s',side:'state',text:'If ahead, run.'}]}};
+ assert.deepEqual(validatedScriptOrder(['h','a','s'],e.scriptReview),['h','a','s']);
+ for(const bad of [['a','a'],['a','s'],['a','h','invented'],['a'],['h','h','a']])assert.equal(validatedScriptOrder(bad,e.scriptReview),null);
+ const fields=Object.fromEntries(['who','what','where','when','why','risks','missing'].map(k=>[k,'Observed evidence.']));
+ const result=sanitizeAI({...fields,scenario:'baseline',scriptOrder:['a','h'],score:{away:99},market:{price:.9}},e);
+ assert.deepEqual(result.scriptOrder,['a','h']);assert.equal(result.score,undefined);assert.equal(result.market,undefined);
+ assert.equal(sanitizeAI({...fields,scenario:'baseline',scriptOrder:['invented','h']},e).scriptOrder,undefined);
 });
