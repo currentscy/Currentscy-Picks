@@ -578,14 +578,14 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/dynamic-parlay.js?v=647p4-7"></script>
 <script src="./dashboard/matchup-parlays.js?v=69-p3-addon"></script>
 <script src="./dashboard/game-card.js?v=phase2-1"></script><script src="./dashboard/upset-picks.js?v=teams4"></script><script src="./dashboard/upset-explanation.js?v=phase2-1"></script>
-<script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=69-universal-1"></script><script src="./dashboard/upset-ui.js?v=691-catalog-isolation"></script>
+<script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=69-provider-validation"></script><script src="./dashboard/upset-ui.js?v=691-catalog-isolation"></script>
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-universal-1"></script>
 <script src="./dashboard/historical-player-research.js?v=69-p4"></script>
 <script src="./dashboard/tactical-intelligence-ui.js?v=69-p3-addon-r2"></script>
 <script src="./ai-core/probability-calibration.js?v=440"></script>
-<script src="./dashboard/calibration-ui.js?v=641"></script><script src="./dashboard/provider-verification-ui.js?v=69-p4"></script><script src="./dashboard/workload-standard-ui.js?v=449"></script><script src="./dashboard/matchup-recent-evidence.js?v=46112"></script>
+<script src="./dashboard/calibration-ui.js?v=641"></script><script src="./dashboard/provider-verification-ui.js?v=69-catalog-readonly"></script><script src="./dashboard/workload-standard-ui.js?v=449"></script><script src="./dashboard/matchup-recent-evidence.js?v=46112"></script>
 <script>
 const sports=[{id:'nfl',name:'NFL',emoji:'🏈',color:'#0078ef',cadence:'Weekly Picks'},{id:'nba',name:'NBA',emoji:'🏀',color:'#a42bda',cadence:'Daily Picks'},{id:'ncaa',name:'NCAA Football',emoji:'🏈',color:'#ed304c',cadence:'Daily Picks'},{id:'nhl',name:'NHL',emoji:'🏒',color:'#a4b0c0',cadence:'Daily Picks'},{id:'mlb',name:'MLB',emoji:'⚾',color:'#237bdc',cadence:'Daily Picks'},{id:'soccer',name:'Soccer',emoji:'⚽',color:'#1cba51',cadence:'Daily Picks'},{id:'tennis',name:'Tennis',emoji:'🎾',color:'#b0e12a',cadence:'Daily Picks'},{id:'ufc',name:'UFC',emoji:'🥊',color:'#e63838',cadence:'Daily Picks'}];
 const examples={nfl:[['Buffalo Bills','Miami Dolphins','BUF','MIA'],['Kansas City Chiefs','Arizona Cardinals','KC','ARI'],['Chicago Bears','New Orleans Saints','CHI','NO'],['Detroit Lions','Tampa Bay Buccaneers','DET','TB'],['Denver Broncos','Las Vegas Raiders','DEN','LV']],nba:[['Boston Celtics','New York Knicks','BOS','NYK'],['Los Angeles Lakers','Golden State Warriors','LAL','GSW']],ncaa:[['Ohio State','Michigan','OSU','MICH']],nhl:[['New York Rangers','Boston Bruins','NYR','BOS']],mlb:[['Los Angeles Dodgers','San Diego Padres','LAD','SD']],soccer:[['Arsenal','Chelsea','ARS','CHE']],tennis:[['Player A','Player B','A','B']],ufc:[['Fighter A','Fighter B','A','B']]};
@@ -791,6 +791,8 @@ async function buildForecasts(id,games,loadToken=0){
  for(let i=1;i<=(id==='soccer'?120:42);i+=1){if(id!=='nfl'){dates.push(new Date(ncaaBuildDay-i*86400000).toISOString().slice(0,10).replace(/-/g,''));continue;}const x=new Date(d);x.setDate(d.getDate()-i);dates.push(String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'))}
  // Older NFL game-day requests supply opponent history; skip low-coverage Wednesdays in the extension.
  if(id==='nfl'){const code=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};for(let i=43;i<=112;i++){const x=new Date(d);x.setDate(d.getDate()-i);if([0,1,2,4,5,6].includes(x.getDay()))dates.push(code(i));}}
+ let nbaProviderReport=null;const nbaProviderChecks={verified:0,conflict:0};
+ if(id==='nba'&&typeof window.document!=='undefined')try{nbaProviderReport=await evidenceJSON('./research-ledger/provider-verification/report.json?minute='+Math.floor(Date.now()/60000));}catch(_){}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[];
  const soccerHistory=new Map(),soccerConflicts=new Set(),recentEngine=window.CurrentscyMatchupRecent;
  function stageSoccerHistory(e){
@@ -806,6 +808,7 @@ async function buildForecasts(id,games,loadToken=0){
      if(cs.length!==2||String(cs[0]?.team?.id)===String(cs[1]?.team?.id)||!['away','home'].every(side=>cs.filter(c=>c.homeAway===side).length===1)||!Number.isFinite(Date.parse(e.date))||Date.parse(e.date)>=Date.now()||/cancel|abandon|postpon|suspend|forfeit/i.test([e.status?.type?.name,e.status?.type?.description].join(' '))||cs.some(c=>(c.score===null||c.score===undefined||c.score===''||!/^\d+$/.test(String(c.score))||!Number.isSafeInteger(Number(c.score)))||!c.team?.id))return;
      if(id==='ncaa'&&(String(cs[0].team.id)===String(cs[1].team.id)||cs.some(c=>!Number.isInteger(Number(c.score))||Number(c.score)<0)||!cs.some(c=>c.homeAway==='away')||!cs.some(c=>c.homeAway==='home')||Number(cs[0].score)===Number(cs[1].score)))return;
      if(id==='nhl'&&(String(cs[0].team.id)===String(cs[1].team.id)||cs.some(c=>!Number.isInteger(Number(c.score))||Number(c.score)<0)||Number(cs[0].score)===Number(cs[1].score)))return;
+     if(id==='nba'){const verified=window.CurrentscyProductionForecast?.nbaHistoryCheck(nbaProviderReport,e,Date.now());if(verified==='conflict'){nbaProviderChecks.conflict++;return;}if(verified==='verified')nbaProviderChecks.verified++;}
      const hockeyReg=id==='nhl'?window.CurrentscyPeriodScore?.hockeyRegulation(cs):null;
      seen.add(String(e.id));
      if(source==='espn')completedForHistory.push({id:String(e.id),date:e.date,status:'Final',competitors:cs});
@@ -1032,7 +1035,7 @@ async function buildForecasts(id,games,loadToken=0){
  if(authority)for(const g of games){const p=forecasts[g.id];if(p&&authority.eligible(id,p)){
  const sides=['away','home'].map(side=>({side,id:String(g.competitors?.find(c=>c.homeAway===side)?.team?.id||'')}));
  const flow=tactical?.flowProfile({scope:trendKey,gameId:String(g.id),kickoff:g.date,sides},[...scoreFlows.values()].filter(r=>!flowConflicts.has(r.id)&&r.ids.some(x=>sides.some(s=>s.id===x))),completedAt);
- const q=authority.checkpoint(trendKey,g,{...p,analysisRevision:authority.ANALYSIS_REVISION,...(flow?{scoreResponse:flow}:{})},completedAt);if(q)forecasts[g.id]=q;else if(Date.parse(g.date)>completedAt)delete forecasts[g.id];}}
+ const q=authority.checkpoint(trendKey,g,{...p,...(id==='nba'&&nbaProviderChecks.verified+nbaProviderChecks.conflict>0?{historyProviderChecks:{balldontlie:{...nbaProviderChecks}}}:{}),analysisRevision:authority.ANALYSIS_REVISION,...(flow?{scoreResponse:flow}:{})},completedAt);if(q)forecasts[g.id]=q;else if(Date.parse(g.date)>completedAt)delete forecasts[g.id];}}
  predictionCache[id]=forecasts;
  if(id==='ncaa'&&typeof ncaaDailyApply==='function')ncaaDailyApply();
  savePregameForecasts(id,games,forecasts);

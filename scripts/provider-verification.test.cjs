@@ -85,3 +85,19 @@ test('existing collector health is reused without pretending schedules are forec
  assert.equal(r['live-tennis'].state,'partial-payload');assert.equal(r['live-tennis'].matched,0);assert.equal(r.boxing.state,'partial-payload');assert.equal(r['boxing-rapidapi'].state,'authorization-blocked');assert.equal(r['boxing-rapidapi'].httpStatus,403);
  assert.equal(r.propline.state,'display-only');assert.equal(M.collectorEvidence((k,d)=>records[k]||d,now+3*86400000).boxing.state,'unverified-or-stale');
 });
+
+test('BALLDONTLIE final evidence reaches the production NBA history gate without duplicate records',()=>{
+ const P=require('../ai-core/production-forecast.js'),kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+ const fixture={eventId:'99',start:kick,completed:true,participants:[{side:'away',id:'1',name:'LA Clippers'},{side:'home',id:'2',name:'Boston Celtics'}]};
+ const row={id:123,datetime:stamp,status:'Final',visitor_team:{id:10,full_name:'Los Angeles Clippers'},home_team:{id:2,full_name:'Boston Celtics'},visitor_team_score:110,home_team_score:112};
+ const finalEvidence=M.bdlFinalEvidence({data:[row]},[fixture,fixture],observedAt);
+ assert.equal(finalEvidence.length,1);
+ const report={version:'provider-verification-v452',generatedAt:observedAt,providers:{balldontlie:{credentialResponseVerified:true,finalEvidence}}};
+ const event={id:'99',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:'110'},{homeAway:'home',team:{id:'2'},score:'112'}]}]};
+ assert.equal(P.nbaHistoryCheck(report,event,now),'verified');
+ const mismatch=structuredClone(report);mismatch.providers.balldontlie.finalEvidence[0].homeScore=113;
+ assert.equal(P.nbaHistoryCheck(mismatch,event,now),'conflict');
+ assert.equal(P.nbaHistoryCheck(report,{...event,id:'88'},now),'unknown');
+ assert.equal(P.nbaHistoryCheck(report,event,now+7*3600000),'unknown');
+ assert.equal(M.bdlFinalEvidence({data:[{...row,status:'In Progress'}]},[fixture],observedAt).length,0);
+});

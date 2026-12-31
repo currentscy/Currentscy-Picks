@@ -1,4 +1,4 @@
-/* V4.5.2: read-only, scope-specific live connection audit. No prediction changes. */
+/* V4.5.2: read-only live verification and compact final-result cross-check evidence. */
 'use strict';
 const path=require('node:path'),A=require('./pick-audit.cjs'),R=require('./stabilize-learning.cjs');
 const VERSION='provider-verification-v452',BASE='https://site.api.espn.com/apis/site/v2/sports/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',ORIGIN='https://currentscy.github.io',ROOT=path.join(__dirname,'../research-ledger'),DAY=86400000,ts=Date.parse,finite=Number.isFinite;
@@ -160,6 +160,19 @@ function bdlFinalCheck(data,event,teamId,record){
  const [forScore,against]=own.homeAway==='away'?[match.visitor_team_score,match.home_team_score]:[match.home_team_score,match.visitor_team_score];
  return forScore===record.scoreFor&&against===record.scoreAgainst?'verified':'conflict';
 }
+// Reuse the existing slate response. Persist only compact, identity-linked final evidence.
+function bdlFinalEvidence(data,fixtures,observedAt){
+ const at=ts(observedAt);if(!finite(at))return [];
+ const out=new Map(),duplicated=new Set();
+ for(const f of fixtures||[]){
+  if(!f.completed||!validId(f.eventId)||!finite(f.start)||f.start>=at)continue;
+  const a=f.participants?.find(x=>x.side==='away'),h=f.participants?.find(x=>x.side==='home'),m=bdlGameMatch(data,f);
+  if(!a||!h||!validId(a.id)||!validId(h.id)||a.id===h.id||!m||String(m.status_state||m.status).toLowerCase()!=='final'||![m.visitor_team_score,m.home_team_score].every(x=>Number.isSafeInteger(x)&&x>=0)||m.visitor_team_score===m.home_team_score)continue;
+  const value={eventId:String(f.eventId),kickoff:new Date(f.start).toISOString(),awayId:String(a.id),homeId:String(h.id),awayScore:m.visitor_team_score,homeScore:m.home_team_score,providerGameId:String(m.id),observedAt};
+  const previous=out.get(value.eventId);if(previous&&JSON.stringify(previous)!==JSON.stringify(value))duplicated.add(value.eventId);else out.set(value.eventId,value);
+ }
+ return [...out.values()].filter(r=>!duplicated.has(r.eventId)).sort((a,b)=>ts(b.kickoff)-ts(a.kickoff)).slice(0,40);
+}
 async function nbaTeamSearch(nba,get,now){
  const names=arr(nba?.participants).map(t=>id(t.name));
  const unavailable={state:'identity-unconfirmed',productionEligible:false,coverage:'NBA team names only'};
@@ -199,11 +212,12 @@ function collectorEvidence(load,now){
  return out;
 }
 async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BALLDONTLIE_API_KEY?.trim()}={}){
- const currentDate=day(now),dates=[day(now-DAY),currentDate,day(now+DAY)],scopes={},providers={};
+ const currentDate=day(now),dates=[day(now-DAY),currentDate,day(now+DAY)],scopes={},providers={};let nbaFixtures=[];
  const manager=createRequestManager({fetcher,maxRequests:200});const get=manager.get;
  const timed=(r,v,ttl)=>probeResult(r,v,Date.now(),ttl);
  async function eachScope([sport,[route]]){
   const current=[];let games=[];for(const date of dates){const r=await get(boardUrl(route,date,sport)),mid=ts(date.slice(0,4)+'-'+date.slice(4,6)+'-'+date.slice(6,8)+'T00:00:00Z'),v=schedule(r.data,sport,mid-12*3600000,mid+36*3600000);games.push(...v.fixtures);const {fixtures,...summary}=v;current.push({...timed(r,summary),date,requestType:'daily-scoreboard'})}
+  if(sport==='nba')nbaFixtures=games.slice();
   const primary=games.sort((a,b)=>Math.abs(a.start-now)-Math.abs(b.start-now))[0],archive=load('stabilization/results/'+sport+'.json',[]),old=verifiedHistorical(sport,archive,now);let history=null,detail=null,fallback=null;
   if(old){const attempted=[];let matched=null;for(const date of historicalDates(old)){const r=await get(boardUrl(route,date,sport)),v=schedule(r.data,sport,old.start-DAY,old.start+DAY);matched=matchHistorical(old,v.fixtures);attempted.push(date);history=timed(r,{state:matched?'verified-payload':'historical-fixture-unconfirmed',fixtureId:old.id.split(':').at(-1),date,attemptedDates:attempted.slice(),archiveResultCount:archive.length});if(matched)break}if(!primary&&matched)games.push(matched)}
   const g=primary||games[0];if(g&&!individual(sport)){const r=await get(BASE+route+'/summary?event='+encodeURIComponent(g.eventId));detail=timed(r,{state:sameFixture(g,r.data,sport)?'verified-payload':'identity-unconfirmed',fixtureId:g.eventId,historical:!primary});const team=g.participants.find(x=>x.side==='away');if(team&&detail.state==='verified-payload')fallback={state:'not-needed-detail-verified',provider:'ESPN',independentProvider:false};if(team&&detail.state!=='verified-payload'){const p=await get(BASE+route+'/teams/'+encodeURIComponent(team.id)+'/schedule');const rows=arr(p.data?.events),match=rows.some(e=>{const x=fixture(e.competitions?.[0],e,sport);return x?.gameId===g.gameId&&x.start===g.start&&x.ids.join('|')===g.ids.join('|')&&g.participants.every(p=>x.participants.some(y=>y.id===p.id&&y.side===p.side))});fallback=timed(p,{state:match?'verified-payload':rows.length?'unverified-payload':'empty-payload',fixtureId:g.eventId,provider:'ESPN',independentProvider:false})}}
@@ -233,7 +247,7 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
    providers.balldontlie=timed(response,{state:matched?'verified-payload':Array.isArray(response.data?.data)?'identity-unconfirmed':'invalid-schema',
     credentialResponseVerified:response.meta.state==='reachable'&&Array.isArray(response.data?.data),records:arr(response.data?.data).length,
     fixtureIdentityVerified:!!matched,coverage:'NBA game identity, schedule and final scores; not player-stat entitlement',
-    productionEligible:!!matched,providerGameId:matched?id(matched.id):null},DAY);
+    productionEligible:!!matched,providerGameId:matched?id(matched.id):null,finalEvidence:response.meta.state==='reachable'?bdlFinalEvidence(response.data,nbaFixtures,response.meta.observedAt):[]},DAY);
   }else providers.balldontlie={state:'not-configured',productionEligible:false};
  }
  const nfl=scopes.nfl?.fixture;if(nfl){const team=nfl.participants.find(x=>x.side==='away');if(team)await check('nfl-personnel',WORKER+'/nfl-week-personnel?event='+encodeURIComponent(nfl.eventId)+'&team='+encodeURIComponent(team.id),j=>j?.ok===true&&id(j.gameId)===nfl.eventId&&id(j.teamId)===team.id?{state:j.depthVerified&&j.injuryReportAvailable?'verified-payload':'partial-payload',depthRecords:arr(j.depth).length,injuryRecords:arr(j.players).length,sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval',completeLineupVerified:false}:{state:'identity-unconfirmed'},30*60000)}
@@ -247,4 +261,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
+module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,freeSourcePlan,validateFreeSource,run};
