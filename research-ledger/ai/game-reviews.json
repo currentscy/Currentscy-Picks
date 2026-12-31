@@ -1,21 +1,18 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2026-12-31T21:58:39.981Z",
+  "generatedAt": "2026-12-31T21:59:55.213Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
   "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2,
-    "Groq": 1
+    "Gemini": 2
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
-  "providerCooldowns": {
-    "Gemini": "2026-12-31T22:03:38.898Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 40,
   "successfulAIReviews": 102,
   "providersUsed": [
@@ -203,18 +200,18 @@
       "kickoff": "2027-01-01T01:00:00.000Z",
       "sport": "nba",
       "hash": "b026061052846efd7e6b",
-      "reviewedAt": "2026-12-31T21:58:35.554Z",
+      "reviewedAt": "2026-12-31T21:59:54.147Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Los Angeles Lakers (conditional model advantage)",
-        "what": "The numerical baseline projects a 114 to 108 victory for the away team, supported by a defensive sensitivity projection of 112 for the away side and 108 for the home side.",
-        "where": "Los Angeles scores 116.25 points per game and allows 114.625, while New Orleans scores 101.375 points per game and allows 111.5.",
-        "when": "Kickoff is scheduled for 2027-01-01T01:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
-        "why": "The Lakers exhibit a higher scoring average (116.25) compared to the Pelicans' defensive allowance (111.5) and offensive production (101.375).",
-        "risks": "Single-source scoreboard data may not capture full team context or variance.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification.",
+        "who": "Los Angeles Lakers (conditional model edge, not a certain winner)",
+        "what": "The numerical baseline projects Los Angeles to score 114 points and New Orleans 108 points, supported by respective defensive projections of 112 for the Lakers and 108 for the Pelicans.",
+        "where": "Los Angeles averages 116.25 points scored and 114.625 points allowed per game, compared to New Orleans averaging 101.375 points scored and 111.5 points allowed per game.",
+        "when": "Game kickoff is scheduled for 2027-01-01T01:00:00.000Z; quarter and half timing availability details are absent.",
+        "why": "The scoring profile reflects the Lakers' higher average output (116.25) against a Pelicans defense allowing 111.5 points per game.",
+        "risks": "Scoreboard data is derived from a single source and is not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source.",
         "contextualChecks": [
           {
             "lessonId": "lesson-4842ded99bcf487313942962",
@@ -1072,18 +1069,18 @@
       "kickoff": "2027-01-01T22:00:00.000Z",
       "sport": "nba",
       "hash": "245159decf9376ed3403",
-      "reviewedAt": "2026-12-31T21:58:39.981Z",
-      "provider": "Groq",
+      "reviewedAt": "2026-12-31T21:59:55.213Z",
+      "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "San Antonio Spurs",
-        "what": "Baseline projection favors Spurs: projected 112 vs 104, with Spurs’ defense allowing 98 points versus Wizards’ 113.125, giving Spurs a +12.25 defensive margin over Wizards’ –4.125. Defensive sensitivity shows Spurs likely to hold Wizards below their average 11",
-        "where": "Spurs’ attack vs Wizards’ defense: projected 112 points; Wizards’ attack vs Spurs’ defense: projected 104 points.",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Spurs average 110.25 points per game and allow 98, while Wizards average 109 and allow 113.125; the matchup favors Spurs’ stronger defense and slightly higher scoring output.",
-        "risks": "Data sourced from a single ESPN scoreboard; no independent verification of injuries, lineups, or defensive matchups; limited sample size (8 games each).",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation.",
+        "who": "San Antonio Spurs conditional model advantage",
+        "what": "The numerical baseline projects San Antonio to score 112 points and allow 112, while Washington is projected to score 104 and allow 100 defensively.",
+        "where": "San Antonio scores 110.25 points per game and allows 98, facing a Washington defense that allows 113.125 points per game. Washington scores 109 points per game and allows 113.125, facing a San Antonio defense that allows 98 points per game.",
+        "when": "Scheduled for 2027-01-01T22:00:00.000Z; quarter and half possession timing unavailable.",
+        "why": "San Antonio demonstrates a lower points-allowed average (98) compared to Washington's higher defensive concession rate (113.125), supporting the baseline scoring projection.",
+        "risks": "Single-source scoreboard data lacks independent verification, calibrated win probabilities, and advanced efficiency metrics.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source.",
         "contextualChecks": [
           {
             "lessonId": "lesson-45d32f1b55fc764c93256cd3",
