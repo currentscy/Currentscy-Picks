@@ -31,7 +31,9 @@
       "confirmed_provider_bindings": 20,
       "verified_at": "2026-12-31",
       "note": "Distinct production Worker credential names; API-Sports and API-Football share one key. Public sites and Workers AI are not independent secret bindings."
-    }
+    },
+    "forecast_boundary": "Kalshi is strictly read-only catalog; never use Kalshi prices, implied probabilities, volume, spreads, market favorites, availability, tickers or comparisons as predictions, model inputs, weights, targets, ranking, picks, training, calibration or evaluation. A post-forecast comparison star is presentation-only and never changes selection or eligibility. PropLine market flow is likewise display-only. SportsGameOdds actual sporting scores only. Redundant providers can validate identity or existing history but must not multiply model weights.",
+    "request_efficiency": "Reuse existing provider transport and normalize/deduplicate identical requests. Stable team identity data may use longer short-lived cache; preserve live and player freshness. Respect quota and scoped plan cooldowns, never cache raw errors or represent suppressed requests as fresh evidence. No purchased quota or authorization bypass."
   },
   "providers": [
     {
@@ -57,7 +59,9 @@
       "production_consumers": [],
       "last_verified_at": "2026-12-31T20:27:54.599Z",
       "evidence": "research-ledger/provider-verification/report.json; same credential/provider family as entry 2, not independent evidence",
-      "blocker": "Other sport endpoints and plan access still require sport-specific validation."
+      "blocker": "Other sport endpoints and plan access still require sport-specific validation.",
+      "production_role": "shared-provider-family",
+      "forecast_impact": "API-Football shares the credential/provider family; no independent model weight until separate sport entitlements and evidence are proven."
     },
     {
       "id": 2,
@@ -85,7 +89,9 @@
       ],
       "last_verified_at": "2026-12-31T20:53:42.743Z",
       "evidence": "research-ledger/provider-verification/report.json; diagnostic category plan on latest report.",
-      "blocker": "Team lookup succeeded; fixture history requests were provider-rejected (quota on the 20:49 run, plan on the 20:53 run). No qualifying history; respect entitlement and quota."
+      "blocker": "Team lookup succeeded; fixture history requests were provider-rejected (quota on the 20:49 run, plan on the 20:53 run). No qualifying history; respect entitlement and quota.",
+      "production_role": "history-validation",
+      "forecast_impact": "Eligible exact soccer finals may validate history; current fixture access restricted, no live contribution."
     },
     {
       "id": 3,
@@ -113,7 +119,9 @@
       ],
       "last_verified_at": "2026-12-31T20:46:40.712Z",
       "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Broader league/statistical coverage and direct pregame feature impact beyond validated history remain unverified."
+      "blocker": "Broader league/statistical coverage and direct pregame feature impact beyond validated history remain unverified.",
+      "production_role": "verified-history-validation",
+      "forecast_impact": "Verified real soccer finals enter independentHistoryCheck; no demonstrated direct pregame probability change."
     },
     {
       "id": 4,
@@ -143,7 +151,9 @@
       ],
       "last_verified_at": "2026-12-31T20:27:56.841Z",
       "evidence": "research-ledger/provider-verification/report.json; live 21 rows, 6 final evidence rows, regression passed at 5e527f9087a4b629fbb117356b8145b8c09a4a2; website deployment passed, six real ESPN final scores independently matched.",
-      "blocker": "Other sport and player-stat entitlements unverified."
+      "blocker": "Other sport and player-stat entitlements unverified.",
+      "production_role": "verified-history-validation",
+      "forecast_impact": "Verified NBA finals pass nbaHistoryCheck and history ingestion; player and additional pregame statistical capabilities remain unverified."
     },
     {
       "id": 5,
@@ -168,7 +178,9 @@
       "production_consumers": [],
       "last_verified_at": "2026-12-31T20:27:56.654Z",
       "evidence": "research-ledger/provider-verification/report.json; two matching NBA team records; soccer route rate-limited HTTP 429",
-      "blocker": "No confirmed model consumer; team metadata not a score feature."
+      "blocker": "No confirmed model consumer; team metadata not a score feature.",
+      "production_role": "identity-only",
+      "forecast_impact": "Team directory metadata can aid identity resolution; no demonstrated model feature or probability effect."
     },
     {
       "id": 6,
@@ -197,7 +209,9 @@
       ],
       "last_verified_at": "2026-12-31T20:49:30.252Z",
       "evidence": "research-ledger/provider-verification/report.json; actual event IDs 401879191 and 401879194.",
-      "blocker": "Broader sports and pregame feature consumption remain unverified."
+      "blocker": "Broader sports and pregame feature consumption remain unverified.",
+      "production_role": "verified-history-validation",
+      "forecast_impact": "Exact independently confirmed soccer finals influence history acceptance; no demonstrated direct pregame feature effect."
     },
     {
       "id": 7,
@@ -222,7 +236,9 @@
       "production_consumers": [],
       "last_verified_at": "2026-12-31T20:27:56.391Z",
       "evidence": "research-ledger/provider-verification/report.json; live Worker response",
-      "blocker": "Team shot-map is not proven to affect fixture model; fixture-specific identity and measured effect pending."
+      "blocker": "Team shot-map is not proven to affect fixture model; fixture-specific identity and measured effect pending.",
+      "production_role": "research-only",
+      "forecast_impact": "Aggregated shot map is visible research; no verified fixture-specific forecast input."
     },
     {
       "id": 8,
@@ -251,7 +267,9 @@
       ],
       "last_verified_at": "2026-12-31T20:19:26.297Z",
       "evidence": "research-ledger/provider-verification/report.json; fresh identity-checked depth archive",
-      "blocker": "Other sports/metrics and per-fixture production effect not independently verified."
+      "blocker": "Other sports/metrics and per-fixture production effect not independently verified.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Mapped to personnel/depth replacementImpact; actual isolated prediction sensitivity unverified."
     },
     {
       "id": 9,
@@ -279,7 +297,9 @@
       ],
       "last_verified_at": "2026-12-31T14:22:02.784Z",
       "evidence": "research-ledger/tennis/cito-health.json",
-      "blocker": "No unique pair/date/winner match in latest report; reject ambiguous or mismatch rows rather than blending."
+      "blocker": "No unique pair/date/winner match in latest report; reject ambiguous or mismatch rows rather than blending.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Measured tennis history can enter existing tennis evidence only after exact identity/outcome matching; recent matches not independently verified."
     },
     {
       "id": 10,
@@ -308,7 +328,9 @@
       ],
       "last_verified_at": "2026-12-31T20:19:26.297Z",
       "evidence": "research-ledger/provider-verification/report.json; fresh validated history archive",
-      "blocker": "Other sport entitlements and effect not verified."
+      "blocker": "Other sport entitlements and effect not verified.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Mapped NFL history/personnel evidence; isolated probability impact not proven."
     },
     {
       "id": 11,
@@ -336,7 +358,9 @@
       ],
       "last_verified_at": "2026-12-31T14:59:31.477947+00:00",
       "evidence": "research-ledger/provider-verification/report.json; fresh CFBD evidence; browser adapter receives validated NCAA data",
-      "blocker": "Additional player and detailed capability consumption still pending."
+      "blocker": "Additional player and detailed capability consumption still pending.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "FBS history and offense adapter wired; direct provider-specific pregame sensitivity remains unverified."
     },
     {
       "id": 12,
@@ -365,7 +389,9 @@
       ],
       "last_verified_at": "2026-12-31T20:53:42.743Z",
       "evidence": "research-ledger/provider-verification/report.json (20:53 UTC); deployed route verified; model gate independently regression-tested.",
-      "blocker": "No qualifying exact identities and final results in the seven returned records. Independent source cannot affect history until all match identity, kickoff and score requirements pass."
+      "blocker": "No qualifying exact identities and final results in the seven returned records. Independent source cannot affect history until all match identity, kickoff and score requirements pass.",
+      "production_role": "history-validation",
+      "forecast_impact": "Deployed fixture route; no qualifying exact finals, so no current demonstrated effect."
     },
     {
       "id": 13,
@@ -394,7 +420,9 @@
       ],
       "last_verified_at": "2026-12-31T20:27:57.969Z",
       "evidence": "research-ledger/provider-verification/report.json; historical fixture validation 18 scopes, current schedule validation partial; production release passed",
-      "blocker": "No uniform live coverage across every league; not all injuries/lineups verified."
+      "blocker": "No uniform live coverage across every league; not all injuries/lineups verified.",
+      "production_role": "verified-forecast-evidence",
+      "forecast_impact": "ESPN scores, schedules, history and verified sports data form the existing production forecast path."
     },
     {
       "id": 14,
@@ -423,7 +451,9 @@
       ],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify."
+      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify.",
+      "production_role": "history-validation",
+      "forecast_impact": "Native NHL final results can validate history; current qualifying live records not demonstrated."
     },
     {
       "id": 15,
@@ -452,7 +482,9 @@
       ],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify."
+      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify.",
+      "production_role": "history-validation",
+      "forecast_impact": "Native MLB final results can validate history; no current qualifying fixtures."
     },
     {
       "id": 16,
@@ -481,7 +513,9 @@
       ],
       "last_verified_at": "2026-12-31T19:50:33.622932Z",
       "evidence": "research-ledger/ufc/latest.json; providerFallbacks utilized",
-      "blocker": "Provider summaries are limited coverage and do not qualify alone for all-sport ranking."
+      "blocker": "Provider summaries are limited coverage and do not qualify alone for all-sport ranking.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Identity-qualified UFC fallback profiles only; explicit transfer-weight and eligibility gates remain."
     },
     {
       "id": 17,
@@ -510,7 +544,9 @@
       ],
       "last_verified_at": "2026-12-31T19:50:33.622932Z",
       "evidence": "research-ledger/ufc/latest.json; providerFallbacks utilized",
-      "blocker": "Provider summaries are limited coverage and do not qualify alone for all-sport ranking."
+      "blocker": "Provider summaries are limited coverage and do not qualify alone for all-sport ranking.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Identity-qualified UFC fallback profiles only; explicit transfer-weight and eligibility gates remain."
     },
     {
       "id": 18,
@@ -535,7 +571,9 @@
       "production_consumers": [],
       "last_verified_at": "2026-12-31T19:48:54.878Z",
       "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Independent matched fighter history unavailable."
+      "blocker": "Independent matched fighter history unavailable.",
+      "production_role": "research-only",
+      "forecast_impact": "Boxing schedule is discovery-only without independent exact fighter history."
     },
     {
       "id": 19,
@@ -558,7 +596,9 @@
       "production_consumers": [],
       "last_verified_at": "2026-12-31T19:48:54.878Z",
       "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "HTTP 403 authorization; respect provider cooldown/entitlement."
+      "blocker": "HTTP 403 authorization; respect provider cooldown/entitlement.",
+      "production_role": "blocked",
+      "forecast_impact": "HTTP 403 authorization; do not retry during documented cooldown or bypass access."
     },
     {
       "id": 20,
@@ -587,7 +627,9 @@
       ],
       "last_verified_at": "2026-12-31T19:48:56.124676Z",
       "evidence": "research-ledger/ufc/latest.json",
-      "blocker": "Live original source independent cross-provider verification remains incomplete."
+      "blocker": "Live original source independent cross-provider verification remains incomplete.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Existing UFCStats historical mirror profile path; direct live-source verification not established."
     },
     {
       "id": 21,
@@ -610,7 +652,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 22,
@@ -633,7 +677,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 23,
@@ -656,7 +702,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 24,
@@ -679,7 +727,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 25,
@@ -702,7 +752,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 26,
@@ -725,7 +777,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 27,
@@ -748,7 +802,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 28,
@@ -771,7 +827,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 29,
@@ -794,7 +852,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 30,
@@ -817,7 +877,9 @@
       "production_consumers": [],
       "last_verified_at": null,
       "evidence": null,
-      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate."
+      "blocker": "No authorized automated access or verified provider binding identified; public information is not proof of permission to integrate.",
+      "production_role": "not-authorized-or-unverified",
+      "forecast_impact": "No authorized automated source or production function verified; no model contribution."
     },
     {
       "id": 31,
@@ -843,7 +905,9 @@
       ],
       "last_verified_at": "2026-12-31T20:37:24.573Z",
       "evidence": "research-ledger/tennis/provider-integration.json",
-      "blocker": "Tennis collection and regression passed. API-Tennis direct HTTP 200 invalid application payload; no qualifying records or model contribution yet."
+      "blocker": "Tennis collection and regression passed. API-Tennis direct HTTP 200 invalid application payload; no qualifying records or model contribution yet.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Tennis history integration exists; latest application error means no qualifying records."
     },
     {
       "id": 32,
@@ -872,7 +936,9 @@
       ],
       "last_verified_at": "2026-12-31T20:37:21.885Z",
       "evidence": "research-ledger/tennis/live-tennis-health.json",
-      "blocker": "68 additional discovery listings, none cross-verified to the main engine in latest cycle; forecasts still require identity-qualified history."
+      "blocker": "68 additional discovery listings, none cross-verified to the main engine in latest cycle; forecasts still require identity-qualified history.",
+      "production_role": "identity-only",
+      "forecast_impact": "Current fixture and archival discovery; exact match qualification required before any model effect."
     },
     {
       "id": 33,
@@ -899,7 +965,9 @@
       ],
       "last_verified_at": "2026-12-31T20:27:57.969Z",
       "evidence": "Live market-flow dashboard and release 76968636f194a0958fe4d9a79e8a5c758f8a8093; PropLine report display-only",
-      "blocker": "Not authorized as model input; player-stat and props capabilities separately require validation."
+      "blocker": "Not authorized as model input; player-stat and props capabilities separately require validation.",
+      "production_role": "display-only",
+      "forecast_impact": "Read-only market flow and line catalog, not a prediction/model input."
     },
     {
       "id": 34,
@@ -928,7 +996,9 @@
       ],
       "last_verified_at": "2026-12-31T20:46:40.712Z",
       "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Broader league/statistical coverage and direct pregame feature impact beyond validated history remain unverified."
+      "blocker": "Broader league/statistical coverage and direct pregame feature impact beyond validated history remain unverified.",
+      "production_role": "verified-history-validation",
+      "forecast_impact": "Actual NBA finals only enter shared history gate; provider odds, market prices, implied probabilities and props do not."
     },
     {
       "id": 35,
@@ -956,7 +1026,9 @@
       ],
       "last_verified_at": "2026-12-31T20:17:57Z",
       "evidence": "Production Pages verification job 164209015962, catalog reachable; upstream schedule unavailable during identity check",
-      "blocker": "Exact per-card matchup identity verification pending; no price or availability influences forecasts."
+      "blocker": "Exact per-card matchup identity verification pending; no price or availability influences forecasts.",
+      "production_role": "display-only",
+      "forecast_impact": "Strictly read-only Kalshi catalog; comparison/star is computed after independent forecast solely for display and never changes model or picks."
     },
     {
       "id": 36,
@@ -985,7 +1057,9 @@
       ],
       "last_verified_at": "2026-12-31T20:27:47.937Z",
       "evidence": "research-ledger/provider-verification/report.json; gemini-3.5-flash-lite inference passed, 103 combined archived successful reviews",
-      "blocker": "Verify actual production Worker inference and model effect, separate from direct inference."
+      "blocker": "Verify actual production Worker inference and model effect, separate from direct inference.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Direct inference verified; production model impact and review eligibility remain unverified."
     },
     {
       "id": 37,
@@ -1014,7 +1088,9 @@
       ],
       "last_verified_at": "2026-12-31T20:27:47.937Z",
       "evidence": "research-ledger/provider-verification/report.json; openai/gpt-oss-20b inference passed, 103 combined archived successful reviews",
-      "blocker": "Verify actual production Worker inference and model effect, separate from direct inference."
+      "blocker": "Verify actual production Worker inference and model effect, separate from direct inference.",
+      "production_role": "conditional-forecast-evidence",
+      "forecast_impact": "Direct inference verified; production model impact and review eligibility remain unverified."
     },
     {
       "id": 38,
@@ -1037,7 +1113,9 @@
       "production_consumers": [],
       "last_verified_at": "2026-12-31T20:27:47.937Z",
       "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Gateway HTTP 401; direct Gemini/Groq remain available."
+      "blocker": "Gateway HTTP 401; direct Gemini/Groq remain available.",
+      "production_role": "blocked",
+      "forecast_impact": "Gateway authorization failure; no forecast contribution through gateway."
     },
     {
       "id": 39,
@@ -1060,7 +1138,9 @@
       "production_consumers": [],
       "last_verified_at": "2026-12-31T20:27:54.199Z",
       "evidence": "research-ledger/provider-verification/report.json",
-      "blocker": "Worker health reported workersAI false; no current inference binding."
+      "blocker": "Worker health reported workersAI false; no current inference binding.",
+      "production_role": "unverified",
+      "forecast_impact": "No deployed Workers AI inference binding; no model contribution."
     }
   ]
 }
