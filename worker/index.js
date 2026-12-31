@@ -12,6 +12,7 @@ const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withN
 export default {
  fetch(request,env,ctx){
   const path=new URL(request.url).pathname;
+  if(path==='/internal/providers/sportstats')return sportStatsConnection(request,env);
   if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
   if(path==='/internal/providers/balldontlie')return ballDontLieConnection(request,env);
   if(path==='/api/v1/performance/summary')return performance(request,env);
@@ -55,5 +56,25 @@ async function highlightlyConnection(request,env){
  const response=await fetch(upstream,{headers:{'x-rapidapi-key':env.HIGHLIGHTLY_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
  if(!response.ok)return reply({ok:false,provider:'highlightly',sport,upstreamStatus:response.status},502);
  return reply({ok:true,provider:'highlightly',sport,data:await response.json()});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
+}
+
+
+async function sportStatsConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='GET')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.SPORTSTATS_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ const q=new URL(request.url).searchParams,sport=q.get('sport'),resource=q.get('resource')||'matches';
+ if(sport&&!/^[a-z][a-z-]{0,30}$/.test(sport))return reply({ok:false,error:'invalid-sport'},400);
+ if(sport&&!['matches','matches/live','leagues'].includes(resource))return reply({ok:false,error:'unsupported-resource'},400);
+ const upstream=new URL('https://api.sportstatsapi.com/api/v1/'+(sport?sport+'/'+resource:'sports'));
+ for(const [k,v] of q)if(['date','league_id','limit','offset'].includes(k))upstream.searchParams.set(k,v);
+ try{
+ const response=await fetch(upstream,{headers:{Authorization:'Bearer '+env.SPORTSTATS_API_KEY,Accept:'application/json'},redirect:'error',signal:AbortSignal.timeout(10000)});
+ if(!response.ok)return reply({ok:false,provider:'sportstats',upstreamStatus:response.status},502);
+ const body=await response.json();
+ return reply({ok:body.success!==false,provider:'sportstats',data:body.data});
  }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
