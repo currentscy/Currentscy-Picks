@@ -533,18 +533,18 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/weekly-picks.js?v=69-p1-final"></script>
 <script src="./ai-core/ncaa-daily.js?v=69-p1-final"></script>
 <script src="./dashboard/period-score.js"></script>
-<script src="./ai-core/adaptive.js"></script>
+
 <script src="./ai-core/factor-policy.js?v=1"></script>
 <script src="./ai-core/production-learning.js?v=69-p3-shared"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=cross-engine-defense-v1"></script>
 <script src="./ai-core/ncaa-offense.js?v=69-p2"></script>
 <script src="./dashboard/soccer-schedules.js?v=52"></script><script src="./dashboard/soccer-competition-registry.js?v=46122"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=69-universal-1"></script><script src="./ai-core/form-integrity-v69.js?v=69-universal-1"></script><script src="./ai-core/soccer-score-floor.js?v=contextual-v2"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=69-stage2-soccer"></script><script src="./ai-core/soccer-hybrid.js?v=69-stage2-soccer"></script><script src="./ai-core/soccer-draw-risk.js?v=4614"></script>
-<script src="./ai-core/individual-production-learning.js?v=factor-policy-v1"></script>
+
 <script src="./ai-core/ufc-factor-learning.js?v=69-recovered-69-p1-final"></script>
 <script src="./ai-core/tennis.js?v=69-p2"></script>
 <script src="./ai-core/tennis-daily.js?v=69-p1-final"></script>
 <script src="./ai-core/tennis-evaluation.js?v=540"></script>
-<script src="./ai-core/tennis-market.js?v=t7-first-quote"></script>
+
 <script src="./ai-core/ufc.js?v=69-recovered"></script><script src="./ai-core/boxing.js?v=69-universal-1"></script>
 <script src="./ai-core/ufc-career.js?v=467"></script>
 <link rel="stylesheet" href="./ai-core/tennis.css?v=418"><style>
@@ -563,9 +563,9 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/nfl-kickoff.js?v=610"></script>
 <script src="./dashboard/nfl-kickoff-money.js?v=611"></script>
 <script src="./dashboard/nfl-kickoff-ui.js?v=620"></script>
-<link rel="stylesheet" href="./dashboard/money-flow.css?v=645">
+<link rel="stylesheet" href="./dashboard/money-flow.css?v=691-model-flow">
 <script src="./dashboard/market-intelligence.js?v=542"></script>
-<script src="./dashboard/money-flow.js?v=645"></script>
+<script src="./dashboard/money-flow.js?v=691-model-flow"></script>
 <script src="./dashboard/soccer-evidence.js?v=691-card-quotes"></script>
 <link rel="stylesheet" href="./dashboard/soccer-standings.css?v=64"><script src="./dashboard/soccer-standings.js?v=63-live2"></script><script src="./dashboard/competition-context.js?v=64-rank2"></script>
 <script src="./dashboard/soccer-research.js?v=4432"></script>
@@ -763,6 +763,7 @@ function soccerLayer2Read(game){
 // Evidence-based baseline: recent completed ESPN games, not calibrated probabilities.
 async function buildForecasts(id,games,loadToken=0){
  if(!adapters[id]||!games.length||['ufc','tennis'].includes(id))return;
+ const revisions=buildForecasts.revisions||(buildForecasts.revisions=Object.create(null)),buildRevision=(revisions[id]||0)+1;revisions[id]=buildRevision;
  const ncaaBuildDay=window.CurrentscyWeeklyPicks.pacificDate(Date.now());
  const requestDay=id==='nfl'?null:pacificDay(Date.now());
  const historyAdapter=adapters[id],activeLeague=id==='soccer'?historyAdapter.slice(7):null,trendKey=id==='soccer'?'soccer:'+activeLeague:id;
@@ -1019,6 +1020,7 @@ async function buildForecasts(id,games,loadToken=0){
     // Old league-specific learned policies remain archived; never apply a policy validated against a different baseline.
    }
  }
+ if(revisions[id]!==buildRevision)return;
  if(id==='soccer'&&loadToken!==soccerLoadToken)return;
  if(requestDay!==null&&requestDay!==pacificDay(Date.now()))return;
  if(contextual)for(const g of games){const p=forecasts[g.id],now=Date.now();if(!p||Date.parse(g.date)<=now)continue;const t=contextual.target(trendKey,g,p,now);if(t){p.contextualLessons=contextual.retrieve(lessonMemory,t,now);p.contextualApplication=contextual.application(lessonMemory,t,now);forecasts[g.id]=contextual.activate(p,t,p.contextualApplication,contextualPolicy,now);}}
@@ -3230,6 +3232,10 @@ function tennisLoad(g){
 function confirmedTennisGame(g){const c=g?.competitors||[];return window.CurrentscyTennis.confirmedPair(c.map(x=>x.team?.id),c.map(x=>x.team?.displayName))}
 // Supplement the ESPN schedule with separately labeled, non-model event discovery.
 const tennisDiscoveryState={data:null,pending:false,next:0,lower:null,cycle:null,ai:null};
+let moneyFlowProjection=null,moneyFlowDiscoveryFixture=null;
+function independentMarketUnavailable(winner,provisional=false){
+ return '<section class="money-flow"><div class="mf-title"><h3>Market money flow</h3><small>Unavailable</small></div><div class="mf-model-choice"><small>'+(provisional?'Provisional sports-engine choice':'Sports-engine choice')+'</small><strong>'+esc(winner||'No qualified model projection')+'</strong><p>Moneyline · sports forecast only.</p></div><p class="mf-note">No verified market splits or comparable spread/total lines for this matchup.</p></section>';
+}
 function tennisChecks(){
  const s=tennisDiscoveryState,now=Date.now();
  if(s.checking||s.checkedAt&&now-s.checkedAt<120000)return;
@@ -3816,10 +3822,6 @@ async function loadSoccerEvidenceForGame(g,league){
 }
 let predictionFoldContext='';
 function safeUI(label,fn){try{const result=fn();if(result&&typeof result.catch==='function')result.catch(e=>console.warn(label,e));return result}catch(e){console.warn(label,e);return undefined}}
-let moneyFlowProjection=null,moneyFlowDiscoveryFixture=null;
-function independentMarketUnavailable(winner,provisional=false){
- return '<section class="money-flow"><div class="mf-title"><h3>Market money flow</h3><small>Unavailable</small></div><div class="mf-model-choice"><small>'+(provisional?'Provisional sports-engine choice':'Sports-engine choice')+'</small><strong>'+esc(winner||'No qualified model projection')+'</strong><p>Moneyline · sports forecast only.</p></div><p class="mf-note">No verified market splits or comparable spread/total lines for this matchup.</p></section>';
-}
 function renderUnsafe(){moneyFlowProjection=null;moneyFlowDiscoveryFixture=null;if(state.page==='boxing'){document.body.classList.remove('is-tennis-match','is-home');document.getElementById('view').innerHTML=boxingPage();return;}document.body.classList.toggle('is-tennis-match',['game','tennis-discovery'].includes(state.page)&&state.sport==='tennis');document.body.classList.toggle('is-home',state.page==='home');const view=document.getElementById('view'),context=state.page==='game'?state.sport+':'+state.game+':'+state.tab:'';const opened=context&&context===predictionFoldContext?[...view.querySelectorAll('details[data-pred-fold][open]')].map(x=>x.dataset.predFold):[];const previousCompleted=view.querySelector('[data-completed-key]'),completedOpen=previousCompleted?.dataset.expanded==='true'?previousCompleted.dataset.completedKey:null;view.innerHTML=state.page==='home'?home():state.page==='more'?morePage():state.page==='sport'?sportPage():state.page==='tennis-discovery'?tennisDiscoveryGamePage():gamePage();if(state.page==='sport'&&state.sportTab==='All Games'&&!(state.sport==='soccer'&&soccerGlobal)){const completedHTML=completedGamesPanel(scheduleCache[state.sport]||[]),heading=view.querySelector('#status');if(completedHTML){if(heading)heading.insertAdjacentHTML('afterend',completedHTML);else view.insertAdjacentHTML('afterbegin',completedHTML);}const fold=view.querySelector('[data-completed-key]');if(fold&&fold.dataset.completedKey===completedOpen)setCompletedExpanded(fold,true);if(fold)safeUI('completed grades',()=>paintCompletedGrades(fold,state.sport,scheduleCache[state.sport]||[],soccerLeague));}else if(state.page==='sport'&&state.sport==='soccer'&&soccerGlobal&&state.sportTab==='All Games'){const fold=view.querySelector('[data-completed-key]');if(fold&&fold.dataset.completedKey===completedOpen)setCompletedExpanded(fold,true);}if(state.sport==='nfl')safeUI('NFL history',()=>{
   if(state.page==='sport'&&['All Games','Top Winners'].includes(state.sportTab))window.CurrentscyKickoffUI?.mount(view);
   if(state.page==='game'&&state.tab==='Prediction'){

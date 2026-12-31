@@ -411,7 +411,7 @@ function modelPanel(g,scope,kind,p,offer){
  box.append(el('small','',p?.archived?'Saved pregame model choice':p?.provisional?'Provisional model choice':'Sports-engine choice'),el('strong','',m.choice),el('p','',m.detail),el('small','mf-note','Sports forecast only. Market line is a comparison threshold; betting splits do not influence the forecast.'));
  return box;
 }
-function card(g,quote,kind){
+function card(g,quote,kind,collapse=false){
  const c=el('article','mf-card'), pair=teams(g), label=side=>side==='draw'?'Draw':side==='over'?'Over':side==='under'?'Under':pair?.[side]?.abbreviation||pair?.[side]?.shortDisplayName||pair?.[side]?.displayName||side;
  c.append(el('div','mf-match',label('away')+' vs '+label('home')));
  if(!quote){c.append(el('p','mf-note','No verified pregame market reading.'));return c;}
@@ -431,7 +431,7 @@ function card(g,quote,kind){
   for(const s of offer.sides){const row=el('div','mf-row');const n=el('span','mf-team',label(s.side)+(s.line==null?'':' '+(kind==='spread'?signed(s.line):s.line)));row.append(n);
    const m=el('span','mf-metric',s.money==null?'—':s.money+'%');if(s.money!=null){const bar=el('span','mf-bar');const fill=el('span','mf-fill');fill.style.width=s.money+'%';bar.append(fill);m.append(bar);}const t=el('span','mf-tickets',s.tickets==null?'—':s.tickets+'%');if(s.tickets!=null){const bar=el('span','mf-bar'),fill=el('span','mf-fill');fill.style.width=s.tickets+'%';bar.append(fill);t.append(bar);}row.append(m,t,el('span','',s.money==null||s.tickets==null?'—':signed(Math.round((s.money-s.tickets)*10)/10)));table.append(row);}
   c.append(table);
-  if(quote.signals?.[kind]){const details=el('details','mf-market-detail'),s=quote.signals[kind];details.append(el('summary','','Market movement & evidence · '+(tierLabel[s.evidence?.tier]||'Details')),signalPanel(g,kind,s,offer));c.append(details);}
+  if(quote.signals?.[kind]){const details=el('details','mf-market-detail'),s=quote.signals[kind];details.open=!collapse;details.append(el('summary','','Market movement & evidence · '+(tierLabel[s.evidence?.tier]||'Details')),signalPanel(g,kind,s,offer));c.append(details);}
  }
  }
  const stamp=new Date(quote.asOf*1000).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/Los_Angeles'});
@@ -484,7 +484,7 @@ function mount(view,sport,game,scope,projection){
      }
      list.onchange=()=>show(Number(list.value));body.append(list);
     }
-    body.append(card(game,{...local,source:'DraftKings via PropLine',type:'splits'},kind));
+    body.append(card(game,{...local,source:'DraftKings via PropLine',type:'splits'},kind,showModel));
    }else body.append(el('small','mf-note','Exact percentages are saved on the device that viewed the match before it started.'));
    body.append(explanation());
   }
@@ -503,7 +503,7 @@ function mount(view,sport,game,scope,projection){
   const reading=showModel&&!quote.offers[kind]&&schedule?.offers[kind]?schedule:quote;
   offerModel(kind,reading.offers[kind]);
   if(reading.type==='odds-only'){body.append(card(game,reading,kind));return;}
-  body.append(card(game,quote,kind),explanation());
+  body.append(card(game,quote,kind,showModel),explanation());
   if(doc?.displayPolicy===intel?.POLICY&&intel){
    const info=el('small','mf-note','');body.append(info);
    storage(game,sc,quote,now).then(rows=>{
