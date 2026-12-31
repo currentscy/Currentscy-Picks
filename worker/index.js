@@ -10,6 +10,7 @@ import {withStrikerShotMap} from './striker-shotmap.js';
 import {withNFLMultiProvider} from './nfl-multi-provider.mjs';
 import {gameCardQuotes} from './game-card-market.mjs';
 import {outboundFetch,transportFailure,transportSignal} from './provider-transport.mjs';
+import {providerCooldown,markProviderCooldown,quotaScope,retryDelay} from './provider-transport.mjs';
 const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withNFLWeekPersonnel(withStrikerShotMap(integrateMonitoring(baseline))))));
 export default {
  fetch(request,env,ctx){
@@ -151,12 +152,17 @@ async function apiSportsConnection(request,env){
  if(!Object.hasOwn(hosts,sport)||!allowed.includes(resource))return reply({ok:false,error:'unsupported-request'},400);
  const upstream=new URL('https://'+hosts[sport]+'.api-sports.io/'+resource);
  for(const [k,v] of q)if(!['sport','resource'].includes(k)&&/^[a-zA-Z][a-zA-Z0-9_-]{0,40}$/.test(k)&&v.length<=200)upstream.searchParams.append(k,v);
+ const origin=new URL(request.url).origin,headers={'x-apisports-key':env.API_FOOTBALL_KEY},budget=quotaScope(upstream,headers);
+ const entitlement=JSON.stringify([budget,resource,upstream.searchParams.get('league'),upstream.searchParams.get('season')]);
  try{
- const response=await outboundFetch(upstream,{headers:{'x-apisports-key':env.API_FOOTBALL_KEY},signal:transportSignal(10000)});
+ const limited=await providerCooldown(origin,budget),restricted=await providerCooldown(origin,entitlement);
+ if(limited||restricted){const x=limited||restricted;return reply({ok:false,provider:'api-sports',sport,error:'provider-rejected-request',category:x.category,cooldownUntil:new Date(x.until).toISOString()},x.category==='quota'?429:502);}
+ const response=await outboundFetch(upstream,{headers,signal:transportSignal(10000)});
  const quota={dailyRemaining:response.headers.get('x-ratelimit-requests-remaining'),minuteRemaining:response.headers.get('x-ratelimit-remaining')};
- if(!response.ok)return reply({ok:false,provider:'api-sports',sport,upstreamStatus:response.status,quota},502);
+ if(response.status===429||quota.dailyRemaining==='0'||quota.minuteRemaining==='0')await markProviderCooldown(origin,budget,'quota',retryDelay(response.headers,Date.now(),quota.dailyRemaining==='0'?3600:60));
+ if(!response.ok)return reply({ok:false,provider:'api-sports',sport,upstreamStatus:response.status,quota},response.status===429?429:502);
  const body=await response.json();
- if(body.errors&&Object.keys(body.errors).length){const names=Object.keys(body.errors).join(' ').toLowerCase();const category=/plan|subscription|season_access/.test(names)?'plan':/request|limit|quota/.test(names)?'quota':/key|token|auth|access/.test(names)?'authentication':/league|season|date|timezone|parameter/.test(names)?'invalid-parameters':'other';return reply({ok:false,provider:'api-sports',sport,error:'provider-rejected-request',category,quota},502);}
+ if(body.errors&&Object.keys(body.errors).length){const names=Object.keys(body.errors).join(' ').toLowerCase();const category=/plan|subscription|season_access/.test(names)?'plan':/request|limit|quota/.test(names)?'quota':/key|token|auth|access/.test(names)?'authentication':/league|season|date|timezone|parameter/.test(names)?'invalid-parameters':'other';if(category==='plan')await markProviderCooldown(origin,entitlement,'plan',43200);if(category==='quota')await markProviderCooldown(origin,budget,'quota',retryDelay(response.headers,Date.now(),3600));return reply({ok:false,provider:'api-sports',sport,error:'provider-rejected-request',category,quota},category==='quota'?429:502);}
  if(!Object.hasOwn(body,'response'))return reply({ok:false,error:'invalid-provider-response'},502);
  const data=resource==='status'?{subscription:body.response?.subscription,requests:body.response?.requests}:body.response;
  return reply({ok:true,provider:'api-sports',sport,quota,data});

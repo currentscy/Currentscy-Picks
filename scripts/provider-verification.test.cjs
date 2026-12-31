@@ -186,3 +186,17 @@ test('SportStats and SportScore use validated actual scores and exact soccer sco
  }
  y[0].homeScore=3;assert.equal(P.independentHistoryCheck(report,game,'soccer:eng.1',now),'conflict');
 });
+
+test('API-Football quota and plan cooldowns survive verification runs without fabricating outcomes',async()=>{
+ const stamp=new Date(now).toISOString(),f={sport:'soccer-england',eventId:'765',start:now-3600000,completed:true,participants:[]},other={...f,sport:'soccer-spain',eventId:'766'};
+ let calls=0;const get=async()=>{calls++;return {meta:{state:'reachable',observedAt:stamp,httpStatus:200},data:{errors:{plan:'not included'},response:[]}}};
+ const initial=await M.footballHistory([f,{...f,start:now-25*3600000,eventId:'767'},other],get,now,'fake',null);
+ assert.equal(calls,2);assert.equal(initial.requests,2);assert.equal(initial.finalEvidence.length,0);assert.ok(initial.diagnostics.some(x=>x.requestSuppressed));
+ const prev={version:M.VERSION,generatedAt:stamp,providers:{'api-football':{historyDiagnostics:initial.diagnostics}}};
+ calls=0;const next=await M.footballHistory([f,other],get,now+60000,'fake',null,prev);
+ assert.equal(calls,0);assert.equal(next.requests,0);assert.equal(next.credentialResponseVerified,false);assert.equal(next.finalEvidence.length,0);
+ assert.equal(next.diagnostics[0].cooldownUntil,initial.diagnostics[0].cooldownUntil);
+ const quota=await M.footballHistory([f,other],async()=>({meta:{state:'reachable',observedAt:stamp,httpStatus:200},data:{errors:{requests:'limit hit'},response:[]}}),now,'fake',null);
+ assert.equal(quota.requests,1);assert.equal(quota.diagnostics[0].diagnostic.category,'quota');
+ calls=0;await M.footballHistory([f,other],get,now+13*3600000,'fake',null,prev);assert.ok(calls>0);
+});

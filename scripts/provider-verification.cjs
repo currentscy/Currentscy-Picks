@@ -200,25 +200,55 @@ function footballFinalEvidence(rows,group,observedAt){
  }
  return [...out].filter(([k])=>!conflicts.has(k)).map(([,v])=>v);
 }
-async function footballHistory(fixtures,get,now,key,token){
+// Persist only safe, scoped failure metadata. Never retain a rejected payload
+// as model evidence, and never extend a retry window merely by skipping it.
+function footballFailure(r){
+ const j=r.data,keys=Object.keys(j?.errors||{}).join(' ').toLowerCase();
+ const category=r.meta.diagnostic?.category||(/plan|subscription|season_access/.test(keys)?'plan':/request|limit|quota/.test(keys)?'quota':/key|token|auth|access/.test(keys)?'authentication':null);
+ if(category==='plan')return {category,delay:12*3600000};
+ if(category==='quota'||r.meta.state==='rate-limited'||r.meta.quota?.remaining===0||String(j?.quota?.dailyRemaining)==='0'){
+  return {category:'quota',delay:Math.min(86400000,Math.max(3600000,(r.meta.quota?.retryAfterSeconds||0)*1000))};
+ }
+ return null;
+}
+function footballCooldown(previous,scope,route,season,now){
+ if(previous?.version!==VERSION)return null;
+ const at=ts(previous.generatedAt),rows=arr(previous.providers?.['api-football']?.historyDiagnostics);
+ if(!finite(at)||at>now||now-at>86400000)return null;
+ for(const p of rows){
+  const category=p.diagnostic?.category;
+  if(!['quota','plan'].includes(category)||p.route!==route||category==='plan'&&(p.scope!==scope||p.season!=null&&p.season!==season))continue;
+  const until=p.cooldownUntil?ts(p.cooldownUntil):at+(category==='plan'?12:1)*3600000;
+  if(finite(until)&&until>now&&until<=now+86400000)return {category,until};
+ }
+ return null;
+}
+async function footballHistory(fixtures,get,now,key,token,previous=null){
  if(!key&&!token)return {state:'not-configured',credentialResponseVerified:false,finalEvidence:[],requests:0};
- const plan=footballPlan(fixtures,now),finalEvidence=[],states=[],diagnostics=[];let authenticated=false;
+ const plan=footballPlan(fixtures,now),finalEvidence=[],states=[],diagnostics=[];let authenticated=false,requests=0;const localPlans=new Map();
  for(const group of plan){
-  const url=new URL(key?'https://v3.football.api-sports.io/fixtures':WORKER+'/internal/providers/api-sports');
+  const url=new URL(key?'https://v3.football.api-sports.io/fixtures':WORKER+'/internal/providers/api-sports'),route=key?'direct':'existing-worker';
   if(!key){url.searchParams.set('sport','football');url.searchParams.set('resource','fixtures');}
   url.searchParams.set('league',String(group.league));url.searchParams.set('date',group.date);url.searchParams.set('timezone','UTC');
   // API-Football requires season with a league; European seasons span July-June.
   const d=new Date(group.date+'T00:00:00Z'),season=d.getUTCFullYear()-(!['soccer-mls'].includes(group.sport)&&d.getUTCMonth()<6?1:0);
   url.searchParams.set('season',String(season));
-  const r=await get(url,{headers:key?{'x-apisports-key':key}:{Authorization:'Bearer '+token},safeProviderError:!key});
-  diagnostics.push({scope:group.sport,state:r.meta.state,httpStatus:r.meta.httpStatus,route:key?'direct':'existing-worker',...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})});
+  const planKey=group.sport+'|'+season,blocked=localPlans.get(planKey)||footballCooldown(previous,group.sport,route,season,now);
+  if(blocked){
+   const state=blocked.category+'-cooldown';states.push(state);diagnostics.push({scope:group.sport,season,route,state,httpStatus:null,requestSuppressed:true,diagnostic:{category:blocked.category},cooldownUntil:new Date(blocked.until).toISOString()});
+   if(blocked.category==='quota')break;continue;
+  }
+  const r=await get(url,{headers:key?{'x-apisports-key':key}:{Authorization:'Bearer '+token},safeProviderError:!key});if(!r.meta.requestSuppressed)requests++;
+  const failure=footballFailure(r),diag={scope:group.sport,season,state:r.meta.state,httpStatus:r.meta.httpStatus,route,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
+  if(failure){diag.diagnostic={...diag.diagnostic,category:failure.category};diag.cooldownUntil=new Date(now+failure.delay).toISOString();if(failure.category==='plan')localPlans.set(planKey,{category:'plan',until:now+failure.delay});}
+  diagnostics.push(diag);
   const j=r.data,rows=key?j?.response:j?.ok===true&&j.provider==='api-sports'&&j.sport==='football'?j.data:null;
   const complete=Array.isArray(rows)&&(!key||(!j.errors||Object.keys(j.errors).length===0)&&(!j.paging||j.paging.total===1));
   if(r.meta.state==='reachable'&&complete){authenticated=true;finalEvidence.push(...footballFinalEvidence(rows,group,r.meta.observedAt));states.push('received');}
-  else states.push(r.meta.state==='reachable'?'invalid-schema':r.meta.state);
-  if(r.meta.state==='rate-limited'||r.meta.quota?.remaining===0||String(j?.quota?.dailyRemaining)==='0')break;
+  else states.push(failure?failure.category+'-blocked':r.meta.state==='reachable'?'invalid-schema':r.meta.state);
+  if(failure?.category==='quota')break;
  }
- return {state:authenticated?'verified-payload':states[0]||'no-recent-fixtures',credentialResponseVerified:authenticated,finalEvidence:finalEvidence.slice(0,60),requests:states.length,states,diagnostics};
+ return {state:authenticated?'verified-payload':states[0]||'no-recent-fixtures',credentialResponseVerified:authenticated,finalEvidence:finalEvidence.slice(0,60),requests,states,diagnostics};
 }
 // Native league feeds use the same compact final-score evidence boundary.
 function nativeFinalEvidence(data,fixtures,sport,observedAt){
@@ -412,7 +442,7 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  }
  for(const sport of ['nhl','mlb'])providers[sport+'-native']=await nativeHistory(nativeFixtures[sport],sport,get,now);
  Object.assign(providers,await universalConnections(get,footballToken,nbaFixtures,soccerFixtures,now));
- const soccerCheck=await footballHistory(soccerFixtures,get,now,footballKey,footballToken);
+ const soccerCheck=await footballHistory(soccerFixtures,get,now,footballKey,footballToken,load('provider-verification/report.json',null));
  providers['api-football']={...providers['api-football'],historyVerification:soccerCheck.state,credentialResponseVerified:soccerCheck.credentialResponseVerified,finalEvidence:soccerCheck.finalEvidence,historyRequests:soccerCheck.requests,historyDiagnostics:soccerCheck.diagnostics||[]};
  const nfl=scopes.nfl?.fixture;if(nfl){const team=nfl.participants.find(x=>x.side==='away');if(team)await check('nfl-personnel',WORKER+'/nfl-week-personnel?event='+encodeURIComponent(nfl.eventId)+'&team='+encodeURIComponent(team.id),j=>j?.ok===true&&id(j.gameId)===nfl.eventId&&id(j.teamId)===team.id?{state:j.depthVerified&&j.injuryReportAvailable?'verified-payload':'partial-payload',depthRecords:arr(j.depth).length,injuryRecords:arr(j.players).length,sourceTimestamp:j.fetchedAt,timestampKind:'gateway-retrieval',completeLineupVerified:false}:{state:'identity-unconfirmed'},30*60000)}
  Object.assign(providers,collectorEvidence(load,now));
