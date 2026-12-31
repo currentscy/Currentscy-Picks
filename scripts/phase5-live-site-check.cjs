@@ -29,8 +29,22 @@ async function compare(root,base,read=async url=>(await run('curl',['--fail','--
  }
  return Promise.all(files.map(async file=>{try{const expected=digest(fs.readFileSync(path.join(root,file))),actual=digest(await read(new URL(file,base).href));return {file,ok:actual===expected,expected,actual}}catch(e){return {file,ok:false,error:String(e.message).slice(0,250)}}}));
 }
-async function main(){const root=process.argv[2]||path.join(__dirname,'..'),base=process.argv[3]||'https://currentscy.github.io/Currentscy-Picks/';for(let i=0;i<6;i++){const rows=await compare(root,base);console.log(JSON.stringify({attempt:i+1,assets:rows}));if(rows.every(r=>r.ok))return;if(i<5)await new Promise(r=>setTimeout(r,10000))}throw Error('Published website did not match the release assets')}
+async function verifyGameCardFeed(fetcher=fetch,clock=Date.now){
+ const base='https://currentscy-picks-api.johnnybawmie.workers.dev/game-card-quotes';
+ return Promise.all(['KXNFLGAME','KXNBAGAME'].map(async series=>{
+  const response=await fetcher(base+'?series='+series,{method:'GET',headers:{Accept:'application/json',Origin:'https://currentscy.github.io'},redirect:'error',signal:AbortSignal.timeout(15000)});
+  const data=await response.json();
+  if(!response.ok||!data.ok)throw Error('Game-card '+series+' HTTP '+response.status+': '+String(data.error||'unavailable')+(data.upstreamStatus?' (upstream '+data.upstreamStatus+')':''));
+  const at=Date.parse(data.observedAt),now=clock();
+  if(data.series!==series||!Array.isArray(data.events)||!Number.isFinite(at)||at>now||now-at>90000||response.headers.get('access-control-allow-origin')!=='*')throw Error('Invalid public game-card catalog '+series);
+  for(const e of data.events){
+   if(e.series_ticker!==series||!String(e.event_ticker).startsWith(series+'-')||!Array.isArray(e.markets)||![2,3].includes(e.markets.length)||e.markets.some(m=>m.event_ticker!==e.event_ticker||!Number.isFinite(m.yes_ask_dollars)||m.yes_ask_dollars<=0||m.yes_ask_dollars>=1||!Number.isFinite(m.yes_bid_dollars)||m.yes_bid_dollars<0||m.yes_bid_dollars>m.yes_ask_dollars))throw Error('Invalid verified public quote '+series);
+  }
+  return {series,events:data.events.length,contracts:data.events.reduce((n,e)=>n+e.markets.length,0),observedAt:data.observedAt};
+ }));
+}
+async function main(){const root=process.argv[2]||path.join(__dirname,'..'),base=process.argv[3]||'https://currentscy.github.io/Currentscy-Picks/';for(let i=0;i<6;i++){const rows=await compare(root,base);console.log(JSON.stringify({attempt:i+1,assets:rows}));if(rows.every(r=>r.ok)){console.log(JSON.stringify({gameCardFeed:await verifyGameCardFeed()}));return}if(i<5)await new Promise(r=>setTimeout(r,10000))}throw Error('Published website did not match the release assets')}
 if(require.main===module)main().catch(e=>{console.error(e.message);process.exitCode=1});
-module.exports={ASSETS,digest,compare};
+module.exports={ASSETS,digest,compare,verifyGameCardFeed};
 
 
