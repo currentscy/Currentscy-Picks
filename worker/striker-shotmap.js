@@ -80,6 +80,8 @@ export function withStrikerShotMap(existingWorker) {
     ...existingWorker,
     async fetch(request, env, ctx) {
       const url = new URL(request.url);
+      const internal=url.pathname==='/internal/providers/striker';
+      if(internal)return strikerConnection(request,env);
       const health=url.pathname==='/striker-health'||url.searchParams.get('endpoint')==='/striker-health';
       if (url.pathname !== MATCH_PATH && !health) return existingWorker.fetch(request, env, ctx);
 
@@ -184,4 +186,25 @@ export function withStrikerShotMap(existingWorker) {
       }
     }
   };
+}
+
+async function strikerConnection(request,env){
+ const reply=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
+ const token=env.NFL_DIAGNOSTIC_TOKEN;
+ if(!token||request.headers.get('Authorization')!=='Bearer '+token)return reply({ok:false,error:'unauthorized'},401);
+ if(request.method!=='POST')return reply({ok:false,error:'method-not-allowed'},405);
+ if(!env.STRIKERAPI_API_KEY)return reply({ok:false,error:'missing-secret'},503);
+ let input;try{const raw=await request.text();if(raw.length>8192)return reply({ok:false,error:'request-too-large'},413);input=JSON.parse(raw);}catch{return reply({ok:false,error:'invalid-json'},400);}
+ const tools=new Set(['list_teams','search_players','get_standings','get_team_stats','get_player','get_events','get_shot_map','get_scoring_projections']);
+ if(!tools.has(input?.tool)||!input.params||typeof input.params!=='object'||Array.isArray(input.params))return reply({ok:false,error:'unsupported-request'},400);
+ const params={...input.params};
+ if(input.tool==='get_shot_map')params.include_shots=false;
+ try{
+ const upstream=await outboundFetch('https://mcp.strikerapi.com/v1/'+input.tool,{method:'POST',headers:{'x-api-key':env.STRIKERAPI_API_KEY,'content-type':'application/json',accept:'application/json'},body:JSON.stringify(params),redirect:'error',signal:AbortSignal.timeout(16000)});
+ const credits={used:upstream.headers.get('x-credits-used'),remaining:upstream.headers.get('x-credits-remaining')};
+ if(!upstream.ok)return reply({ok:false,provider:'striker',upstreamStatus:upstream.status,credits},502);
+ const body=await upstream.json();
+ if(!Object.hasOwn(body,'data'))return reply({ok:false,error:'invalid-provider-response',credits},502);
+ return reply({ok:true,provider:'striker',credits,data:body.data});
+ }catch{return reply({ok:false,error:'provider-unavailable'},502);}
 }
