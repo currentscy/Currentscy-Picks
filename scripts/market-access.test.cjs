@@ -130,3 +130,11 @@ test('approved catalog uses HTML-only cross-origin sandbox with exact event iden
  const seen=[],opts={clock:()=>now,cache:null,fetcher:async(url,o)=>{seen.push([url,o.method]);return Response.json({events:new URL(url).searchParams.get('series_ticker')===series?[e]:[],cursor:''})}},url='https://currentscy-picks-api.johnnybawmie.workers.dev/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:kick});
  const response=await playerMarketCatalog(new Request(url),null,opts),html=await response.text();assert.equal(response.status,200);assert.match(response.headers.get('content-type'),/text\/html/);assert.equal(response.headers.get('access-control-allow-origin'),null);assert.match(response.headers.get('content-security-policy'),/sandbox/);assert.match(html,/44¢/);assert.match(html,/56¢/);assert.doesNotMatch(html,/<script|<form|<a /i);assert.equal(seen.length,6);assert.ok(seen.every(x=>x[1]==='GET'));assert.equal((await playerMarketCatalog(new Request(url,{method:'POST'}),null,opts)).status,405);
 });
+
+test('final catalog availability checks only exact contract identity, never price; original model targets remain untouched',async()=>{
+ const {catalogAvailability}=await import('../worker/player-market-catalog.mjs'),primary=['Jane Example','pts',10,'over'],alt=['Alex Example','pts',12,'under'],tiers=[{id:'moderate',primary:[primary],alternatives:[alt]}],listed={rows:[{label:'Alex Example: 12+ points',yes:1,no:99}],partial:false};
+ const base=structuredClone(tiers),a=catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',listed]]));assert.equal(a[0].rows[0].status,'not-listed');assert.deepEqual(a[0].rows[0].alternative,alt);
+ assert.deepEqual(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{...listed,rows:[{...listed.rows[0],yes:99,no:1}]}]])),a);
+ assert.equal(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{...listed,partial:true}]]))[0].rows[0].alternative,null);
+ assert.equal(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{...listed,rows:[{label:'Jane Example: 10+ points',yes:null,no:null},...listed.rows]}]]))[0].rows[0].status,'listed');assert.deepEqual(tiers,base);
+});

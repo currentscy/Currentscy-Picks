@@ -12,7 +12,7 @@ export function catalogRows(events,series,token,away,home,now){
  const e=matched[0],seen=new Set(),out=[];
  for(const m of e.markets){
   const open=Date.parse(m?.open_time),close=Date.parse(m?.close_time),updated=Date.parse(m?.updated_time),label=String(m?.yes_sub_title||m?.subtitle||m?.title||'').trim(),yes=cents(m?.yes_ask_dollars),no=cents(m?.no_ask_dollars);
-  if(m?.event_ticker!==e.event_ticker||!m.ticker?.startsWith(e.event_ticker+'-')||seen.has(m.ticker)||!['open','active'].includes(m.status)||m.is_provisional||m.mve_collection_ticker||m.market_type&&m.market_type!=='binary'||!(open<=now&&close>now)||Number.isFinite(updated)&&updated>now||!label||yes===null&&no===null)continue;
+  if(m?.event_ticker!==e.event_ticker||!m.ticker?.startsWith(e.event_ticker+'-')||seen.has(m.ticker)||!['open','active'].includes(m.status)||m.is_provisional||m.mve_collection_ticker||m.market_type&&m.market_type!=='binary'||!(open<=now&&close>now)||Number.isFinite(updated)&&updated>now||!label)continue;
   seen.add(m.ticker);out.push({label,yes,no});
  }
  return out.sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true}));
@@ -30,12 +30,31 @@ async function seriesEvents(series,ctx,{fetcher,cache,clock,origin}){
  }
  return {at:clock(),events,partial:true};
 }
+const METRIC_SERIES={nfl:{passYds:'KXNFLPASSYDS',passCmp:'KXNFLPASSCOMP',rushYds:'KXNFLRSHYDS',recYds:'KXNFLRECYDS',receptions:'KXNFLREC'},nba:{pts:'KXNBAPTS',reb:'KXNBAREB',ast:'KXNBAAST',threes:'KXNBA3PT',pra:'KXNBAPRA'}};
+const targetsPolicy={conservative:10,moderate:5,aggressive:3};
+function parseTargets(raw,sport){
+ if(!raw||raw.length>7000)return null;let tiers;try{tiers=JSON.parse(raw)}catch{return null}
+ if(!Array.isArray(tiers)||tiers.length!==3||tiers.some((t,i)=>Object.keys(targetsPolicy)[i]!==t?.id||!Array.isArray(t.primary)||!Array.isArray(t.alternatives)||t.primary.length>targetsPolicy[t.id]||t.alternatives.length>Math.min(targetsPolicy[t.id],5)))return null;
+ const valid=x=>Array.isArray(x)&&x.length===4&&typeof x[0]==='string'&&x[0].length>=3&&x[0].length<=100&&typeof x[1]==='string'&&/^[a-zA-Z]{1,30}$/.test(x[1])&&Number.isSafeInteger(x[2])&&x[2]>0&&x[2]<=10000&&['over','under'].includes(x[3]);
+ // Unsupported categories do not prevent displaying unrelated supported contracts.
+ return tiers.map(t=>({id:t.id,primary:t.primary.filter(valid),alternatives:t.alternatives.filter(valid)}))
+}
+const words=x=>String(x).normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function threshold(label){const p=[...label.matchAll(/(?:^|[^0-9.])(\d{1,4})\s*\+/g)],o=[...label.matchAll(/\bover\s+(\d{1,4})(?:\.(\d+))?(?![\d.])/gi)];return p.length+o.length===1?p.length?Number(p[0][1]):Math.floor(Number(o[0][1]+(o[0][2]?'.'+o[0][2]:'')))+1:null}
+export function catalogAvailability(tiers,sport,bySeries){
+ if(!tiers)return [];
+ const lookup=x=>{const s=bySeries.get(METRIC_SERIES[sport][x[1]]),full=words(x[0]);if(!s||!full.includes(' '))return 'unverified';const matches=s.rows.filter(r=>(' '+words(r.label)+' ').includes(' '+full+' ')&&threshold(r.label)===x[2]);return matches.length===1?'listed':matches.length>1||s.partial?'unverified':'not-listed'};
+ return tiers.map(t=>{const used=new Set(),key=x=>words(x[0]),rows=t.primary.map(x=>{used.add(key(x));return {target:x,status:lookup(x),alternative:null}});for(const r of rows){if(r.status!=='not-listed')continue;const alt=t.alternatives.find(x=>!used.has(key(x))&&lookup(x)==='listed');if(alt){r.alternative=alt;used.add(key(alt))}}return {id:t.id,rows}})
+}
+function targetLabel(x){return x[0]+' · '+(x[3]==='under'?'Under '+x[2]:x[2]+'+')+' '+x[1]}
+function availabilityHTML(tiers,sport,bySeries){const a=catalogAvailability(tiers,sport,bySeries);if(!a.length)return '';return '<h2>Final pregame catalog availability</h2><p>Model forecasts remain unchanged. Listed reserves were independently ranked before this catalog check. Availability only; prices never determine the result.</p>'+a.map(t=>'<details open><summary>'+esc(t.id.charAt(0).toUpperCase()+t.id.slice(1))+'</summary>'+(t.rows.length?t.rows.map(r=>'<p><b>'+esc(targetLabel(r.target))+'</b> · '+esc(r.status==='listed'?'exact contract listed':r.status==='not-listed'?'no exact contract found':'coverage unverified')+(r.alternative?'<br>Catalog-listed independent alternative: <b>'+esc(targetLabel(r.alternative))+'</b>':'')+'</p>').join(''):'<p>No independently qualified targets to check.</p>')+'</details>').join('')}
 export async function playerMarketCatalog(request,ctx,{fetcher=fetch,cache=globalThis.caches?.default,clock=Date.now}={}){
  const u=new URL(request.url),sport=u.searchParams.get('sport'),away=u.searchParams.get('away'),home=u.searchParams.get('home'),kick=Date.parse(u.searchParams.get('kickoff')),series=SERIES[sport],now=clock();
  if(request.method!=='GET')return page('<p>Read-only catalog.</p>',405);
- if(!Object.hasOwn(SERIES,sport)||!series||!away||!home||!/^[A-Z]{2,4}$/.test(away)||!/^[A-Z]{2,4}$/.test(home)||away===home||!Number.isFinite(kick)||kick>now+8*86400000||[...u.searchParams.keys()].length!==4)return page('<p>Matchup identity unavailable for this catalog.</p>',400);
+ if(!Object.hasOwn(SERIES,sport)||!series||!away||!home||!/^[A-Z]{2,4}$/.test(away)||!/^[A-Z]{2,4}$/.test(home)||away===home||!Number.isFinite(kick)||kick>now+8*86400000||[...u.searchParams.keys()].some(k=>!['sport','away','home','kickoff','targets'].includes(k))||[...u.searchParams.keys()].length!==new Set(u.searchParams.keys()).size)return page('<p>Matchup identity unavailable for this catalog.</p>',400);
  if(kick<=now)return page('<p>Pregame player catalog closed. Historical market data is not retained.</p>');
  const token=dateToken(kick),entries=Object.entries(series),results=await Promise.allSettled(entries.map(([s])=>seriesEvents(s,ctx,{fetcher,cache,clock,origin:u.origin})));
- let sections='',count=0,missing=0;for(let i=0;i<entries.length;i++){const [s,label]=entries[i],r=results[i];if(r.status!=='fulfilled'){missing++;continue}if(r.value.partial)missing++;const rows=catalogRows(r.value.events,s,token,away,home,clock());if(!rows.length)continue;count+=rows.length;sections+='<details open><summary>'+esc(label)+' · '+rows.length+'</summary><table><thead><tr><th>Published contract</th><th>YES ask</th><th>NO ask</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.yes===null?'—':esc(x.yes)+'¢')+'</td><td>'+(x.no===null?'—':esc(x.no)+'¢')+'</td></tr>').join('')+'</tbody></table></details>'}
- return page('<h2>Kalshi · read-only catalog</h2><p>'+esc(away)+' vs '+esc(home)+' · public asks, not model probabilities. No ranking or recommendation.</p>'+(count?sections:'<p>No exact open player contracts found in the supported series.</p>')+(missing?'<p>Some series unavailable or incomplete; coverage is not guaranteed.</p>':'')+'<p>Checked '+esc(new Date(clock()).toISOString())+' · quotes may change.</p>');
+ let sections='',count=0,missing=0;const bySeries=new Map();for(let i=0;i<entries.length;i++){const [s,label]=entries[i],r=results[i];if(r.status!=='fulfilled'){missing++;continue}if(r.value.partial)missing++;const rows=catalogRows(r.value.events,s,token,away,home,clock());bySeries.set(s,{rows,partial:r.value.partial});if(!rows.length)continue;count+=rows.length;sections+='<details open><summary>'+esc(label)+' · '+rows.length+'</summary><table><thead><tr><th>Published contract</th><th>YES ask</th><th>NO ask</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.yes===null?'—':esc(x.yes)+'¢')+'</td><td>'+(x.no===null?'—':esc(x.no)+'¢')+'</td></tr>').join('')+'</tbody></table></details>'}
+ const targets=kick-now<=2*3600000?parseTargets(u.searchParams.get('targets'),sport):null;
+ return page(availabilityHTML(targets,sport,bySeries)+'<h2>Kalshi · read-only catalog</h2><p>'+esc(away)+' vs '+esc(home)+' · public asks, not model probabilities. No ranking or recommendation.</p>'+(count?sections:'<p>No exact open player contracts found in the supported series.</p>')+(missing?'<p>Some series unavailable or incomplete; coverage is not guaranteed.</p>':'')+'<p>Checked '+esc(new Date(clock()).toISOString())+' · quotes may change.</p>');
 }
