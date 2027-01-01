@@ -2335,8 +2335,8 @@ function nflWeeklySlate(){
  const upcoming=(scheduleCache.nfl||[]).filter(g=>!isCompletedGame(g)&&Date.parse(g.date)>Date.now()).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date));
  const first=upcoming[0];if(!first)return [];
  if(first.week)return upcoming.filter(g=>g.week===first.week).slice(0,16);
- const day=pacificDay(first.date),d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+3)%7));const end=new Date(d.getTime()+7*86400000).toISOString().slice(0,10);
- return upcoming.filter(g=>pacificDay(g.date)<end).slice(0,16);
+ const ptDay=value=>new Date(value).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'}),day=ptDay(first.date),d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+3)%7));const end=new Date(d.getTime()+7*86400000).toISOString().slice(0,10);
+ return upcoming.filter(g=>ptDay(g.date)<end).slice(0,16);
 }
 // Display the verified NFL schedule week; for 2026 only, use the official
 // Sep 10 kickoff date if ESPN omits its week metadata.

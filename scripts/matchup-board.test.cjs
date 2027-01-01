@@ -603,3 +603,8 @@ test('changed-role production research freezes aligned exposure and conversion, 
  assert.equal(W.qualifiedRole(t,pr,now).expected,75);assert.equal(W.qualifiedRole(t,{...pr,policies:{'nfl|recYds|expanding':{...policy,state:'rolled_back'}}},now),null);
  const next=A.archive('nfl',g,ranked,now,{...meta,roleProductionReport:pr});assert.equal(next.playerIntelligenceResearch.find(x=>x.evidenceType==='role-production-validation').roleProductionForecast.expected,75);assert.equal(next.legs.length,0);
 });
+
+test('NFL publisher keeps every remaining fixture in the same Thursday–Monday gameweek',()=>{
+ const {nflUpcomingWeek}=require('./matchup-board.cjs'),fixtures=[...Array.from({length:2},(_,i)=>({date:'2027-01-02T21:30Z',id:'sat'+i})),...Array.from({length:12},(_,i)=>({date:'2027-01-03T21:30Z',id:'sun'+i})),{date:'2027-01-05T01:15Z',id:'mon'},{date:'2027-01-10T21:30Z',id:'next'}];
+ const actual=nflUpcomingWeek(fixtures);assert.equal(actual.length,15);assert.equal(actual.at(-1).id,'mon');
+});

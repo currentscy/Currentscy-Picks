@@ -2,7 +2,7 @@
  * Each capture is immutable. No full box scores or raw histories in this ledger.
  */
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),A=require('./pick-audit.cjs'),H=require('../dashboard/matchup-history.js'),N=require('../dashboard/nfl-player-picks.js'),B=require('../dashboard/basketball-picks.js'),D=require('../dashboard/basketball-data.js'),P=require('../dashboard/matchup-parlays.js'),V=require('../dashboard/matchup-board.js'),E=require('../dashboard/nfl-winner-evidence.js'),L=require('./postgame-learning.cjs');
-const League=require('./league-matchups.cjs'),PF=require('../ai-core/production-forecast.js'),ST=require('../ai-core/sharp-money-v2.js');
+const weekly=require('../dashboard/weekly-picks.js'),League=require('./league-matchups.cjs'),PF=require('../ai-core/production-forecast.js'),ST=require('../ai-core/sharp-money-v2.js');
 const I=require('../ai-core/player-intelligence-v647.js'),IV=require('./player-intelligence-validation.cjs');
 const W=require('./player-workload.cjs'),F=require('./defender-matchups.cjs'),RC=require('./roster-coverage.cjs');
 const ROOT=path.join(__dirname,'../research-ledger'),DIR=path.join(ROOT,'matchup-decisions'),BASE='https://site.api.espn.com/apis/site/v2/sports/',WORKER='https://currentscy-picks-api.johnnybawmie.workers.dev',routes={nfl:'football/nfl',nba:'basketball/nba'},finite=Number.isFinite,ts=Date.parse;
@@ -431,6 +431,13 @@ async function gradeOnly(now=Date.now()){
  const boards=scan('research-predictions'),results=scan('research-results');write(path.join(DIR,'research-checkpoint-audit.json'),require('./parlay-audit-v448.cjs').researchReport(boards,results,Date.now()));
  write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(boards,results,Date.now())});console.log(JSON.stringify({gradeOnly:true,graded}));
 }
+// Keep the whole next active NFL gameweek, including Sunday and Monday.
+// No early board is promoted unless the existing sports-only generation gates pass.
+function nflUpcomingWeek(games){
+ const ordered=games.slice().sort((a,b)=>ts(a.date)-ts(b.date));if(!ordered.length)return [];
+ const key=weekly.footballWeekKey(ordered[0].date);
+ return ordered.filter(g=>weekly.footballWeekKey(g.date)===key).slice(0,16);
+}
 async function main(){
  if(process.argv.includes('--grade-only'))return gradeOnly();
  if(process.argv.includes('--final-only')){const charting=await F.loadExact(Date.now(),id=>get(BASE+routes.nfl+'/summary?event='+encodeURIComponent(id)));return researchCheckpoints(Date.now(),charting,'final');}
@@ -442,7 +449,7 @@ async function main(){
  for(const sport of Object.keys(routes)){
   const games=new Map(),scheduled=new Map(),verified=new Map(),dayKey=B.ptDay(now);
   let complete=true;
-  for(const day of new Set([dayKey,code(now),code(now+86400000)])){
+  for(const day of sport==='nfl'?new Set([dayKey,...Array.from({length:9},(_,i)=>code(now+i*86400000))]):new Set([dayKey,code(now),code(now+86400000)])){
    const q=await get(BASE+routes[sport]+'/scoreboard?dates='+day+'&limit=100');
    if(!Array.isArray(q?.events)){complete=false;continue}
    for(const e of q.events){
@@ -451,12 +458,12 @@ async function main(){
     const g={id:String(e.id),date:e.date,competitors:e.competitions?.[0]?.competitors};
     const pre=e.status?.type?.state==='pre'&&ts(g.date)>now;
     if(B.ptDay(g.date)===dayKey)scheduled.set(g.id,{...g,started:!pre});
-    if(pre&&ts(g.date)<now+36*3600000)games.set(g.id,g);
+    if(pre&&ts(g.date)<now+(sport==='nfl'?8*86400000:36*3600000))games.set(g.id,g);
    }
   }
   const dest=file('league-predictions',sport,dayKey),prior=read(dest,[]);
   const collect=complete&&League.nextEdition(sport,[...scheduled.values()],Date.now(),prior);
-  const list=[...games.values()];
+  const list=sport==='nfl'?nflUpcomingWeek([...games.values()]):[...games.values()];
   for(let i=0;i<list.length;i+=3)await Promise.all(list.slice(i,i+3).map(async g=>{
    try{
     let pool=[];
@@ -494,5 +501,5 @@ async function main(){
  write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(scan('research-predictions'),scan('research-results'),Date.now())});
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={generate,settledPlayerSlates,advancedResearch,redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,canonicalBasketballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+module.exports={nflUpcomingWeek,generate,settledPlayerSlates,advancedResearch,redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,canonicalBasketballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
 
