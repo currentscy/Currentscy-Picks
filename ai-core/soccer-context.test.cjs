@@ -22,3 +22,28 @@ test('shared goal distributions preserve probability mass and distinguish score 
  const base=M.distribution(1.2,1.2),b=M.scoreDistribution(1.2,1.2,base),c=M.scoreDistribution(1.2,1.2,base,true);
  assert.ok(c.draw>b.draw);assert.ok(Math.abs(c.home-c.away)<1e-10);assert.equal(M.scoreDistribution(0,1.2,base,true),null);
 });
+
+test('competition profiles independently measure scoring, draws and local venue evidence without cross-league leakage',()=>{
+ const records=new Map(),cut=Date.parse('2027-01-01'),add=(path,i,a,h,neutral=false,date=new Date(cut-(120-i)*86400000).toISOString(),id=path+':'+i)=>{
+ const row=(team,opp,venue,scored,allowed)=>{const rs=records.get(team)||[];rs.push({sourcePath:path,gameId:id,date,opponentId:opp,venue,scored,allowed,neutralSite:neutral,regulationVerified:true});records.set(team,rs)};
+ row('a','h','away',a,h);row('h','a','home',h,a);
+ };
+ for(let i=0;i<100;i++){add('soccer/eng.1',i,1,3);add('soccer/ita.1',i,1,1);}
+ add('soccer/eng.1',100,12,12,true);add('soccer/eng.1',101,99,99,false,new Date(cut+86400000).toISOString());
+ add('soccer/eng.1',102,1,4);add('soccer/eng.1',102,4,1);
+ add('soccer/eng.1',0,1,3);
+ const e=M.competitionProfile(records,'soccer/eng.1',cut),i=M.competitionProfile(records,'soccer/ita.1',cut);
+ assert.equal(e.games,101);assert.equal(e.venueGames,100);assert.equal(i.games,100);assert.equal(i.drawRate,1);assert.ok(e.meanGoals>i.meanGoals);assert.ok(e.homeVenueFactor>1.08);assert.equal(e.venuePolicy,'local-historical-venue-gate');assert.ok(i.homeVenueFactor<1.08);assert.equal(e.venueEvidence.holdout,20);
+ assert.equal(M.competitionProfile(records,'soccer/fra.1',cut).venuePolicy,'default-venue-prior');
+ assert.equal(M.competitionProfile(records,'soccer/all',cut),null);
+});
+test('sparse, unverified and same-time venue samples cannot activate a competition adjustment',()=>{
+ const records=new Map(),cut=Date.parse('2027-01-01');for(const [id,opp,venue,scored,allowed] of [['a','h','away',0,6],['h','a','home',6,0]])records.set(id,Array.from({length:90},(_,i)=>({sourcePath:'soccer/eng.2',gameId:String(i),date:'2026-12-01',venue,opponentId:opp,scored,allowed,neutralSite:false,regulationVerified:i!==0})));
+ const p=M.competitionProfile(records,'soccer/eng.2',cut);assert.equal(p.games,89);assert.equal(p.homeVenueFactor,1.08);assert.equal(p.venuePolicy,'default-venue-prior');
+});
+test('league-local profile reaches the production context goal terms, rather than only reporting statistics',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ assert.match(html,/contextEngine\?\.competitionProfile\(records,historyAdapter,Math\.min\(Date\.now\(\),Date\.parse\(g\.date\)\)\)/);
+ assert.match(html,/awayDefenseFactor,neutralSite\?1:\(competitionProfile\?\.awayVenueFactor\?\?\.92\)/);
+ assert.match(html,/homeDefenseFactor,neutralSite\?1:\(competitionProfile\?\.homeVenueFactor\?\?1\.08\)/);
+});

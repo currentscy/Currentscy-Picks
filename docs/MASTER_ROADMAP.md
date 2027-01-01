@@ -12,6 +12,8 @@ The original requirement IDs and targets remain intact. The owner explicitly sup
 
 The owner also authorized continuing the entire roadmap through all 134 requirements, skipping verified completed work and parking blocked requirements with concrete evidence and next action. Continue independently achievable work, revisit parked blockers after the other work, and never claim completion or activate V7.0 before the actual acceptance gates. This supersedes the older stop-on-any-blocker execution rule; all safeguards and original requirement IDs remain.
 
+The owner requires one shared soccer engine with measured, separately scoped competition parameters for every supported league/division/cup (including women and international competitions). Keep exact competition identity, competition scoring environment and venue/draw evidence distinct; tactical and form adjustments require competition-local evidence and chronological validation. Sparse leagues retain transparent conservative defaults rather than borrowing another league’s weights or inventing results. No separate per-league engines.
+
 ## Permanent development rules
 
 1. Resume from the last verified working state. Do not restart completed development; use the existing production implementation on main.

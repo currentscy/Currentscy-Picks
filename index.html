@@ -540,7 +540,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./ai-core/production-learning.js?v=69-sport-counter-v1"></script>
 <script src="./ai-core/ncaa-production-learning.js?v=cross-engine-defense-v1"></script>
 <script src="./ai-core/ncaa-offense.js?v=69-neutral-style-v1"></script>
-<script src="./dashboard/soccer-schedules.js?v=52"></script><script src="./dashboard/soccer-competition-registry.js?v=46122"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=69-universal-1"></script><script src="./ai-core/form-integrity-v69.js?v=69-universal-1"></script><script src="./ai-core/soccer-score-floor.js?v=contextual-v2"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=69-counter-response"></script><script src="./ai-core/soccer-hybrid.js?v=69-counter-response"></script><script src="./ai-core/soccer-draw-risk.js?v=4614"></script>
+<script src="./dashboard/soccer-schedules.js?v=52"></script><script src="./dashboard/soccer-competition-registry.js?v=46122"></script><script src="./ai-core/soccer-production-learning.js?v=global-registry-v1"></script><script src="./ai-core/soccer-context.js?v=69-competition-profile-1"></script><script src="./ai-core/form-integrity-v69.js?v=69-universal-1"></script><script src="./ai-core/soccer-score-floor.js?v=contextual-v2"></script><script src="./ai-core/soccer-recovery-core.js?v=4613"></script><script src="./ai-core/soccer-tactical-interactions.js?v=69-counter-response"></script><script src="./ai-core/soccer-hybrid.js?v=69-counter-response"></script><script src="./ai-core/soccer-draw-risk.js?v=4614"></script>
 
 <script src="./ai-core/ufc-factor-learning.js?v=69-recovered-69-p1-final"></script>
 <script src="./ai-core/tennis.js?v=69-counter-response"></script>
@@ -666,7 +666,7 @@ async function fetchSchedule(id,todayOnly=false,researchDays=0){if(todayOnly&&['
    const pacific=window.CurrentscyWeeklyPicks?.pacificDate(t);
    if(!Number.isFinite(pacific)||!Number.isFinite(nflStart)||
     pacific<nflStart||pacific>=nflStart+dates.length*86400000)continue;
-  }else{const pd=window.CurrentscyWeeklyPicks.pacificDate(t);if(pd===null||pd<today||pd>=today+scheduleDays*86400000)continue;}unique.set(String(e.id),{id:String(e.id),name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',statusName:e.status?.type?.name||'',statusDetail:e.status?.type?.detail||e.status?.type?.shortDetail||'',statusState:e.status?.type?.state||'',completed:!!e.status?.type?.completed,week:Number(e.week?.number||e.week)||null,seasonType:e.season?.type||null,sportsbookOdds:Array.isArray(e.competitions?.[0]?.odds)?e.competitions[0].odds:[],sportsbookObservedAt:new Date().toISOString(),competitors:e.competitions?.[0]?.competitors||[]})}const result={games:[...unique.values()].sort((a,b)=>new Date(a.date)-new Date(b.date)),failedDays:failed.map(g=>g.date),requestedDays:dates.length};
+  }else{const pd=window.CurrentscyWeeklyPicks.pacificDate(t);if(pd===null||pd<today||pd>=today+scheduleDays*86400000)continue;}unique.set(String(e.id),{id:String(e.id),name:e.name,date:e.date,status:e.status?.type?.description||'Scheduled',statusName:e.status?.type?.name||'',statusDetail:e.status?.type?.detail||e.status?.type?.shortDetail||'',statusState:e.status?.type?.state||'',completed:!!e.status?.type?.completed,week:Number(e.week?.number||e.week)||null,seasonType:e.season?.type||null,neutralSite:e.competitions?.[0]?.neutralSite===true,sportsbookOdds:Array.isArray(e.competitions?.[0]?.odds)?e.competitions[0].odds:[],sportsbookObservedAt:new Date().toISOString(),competitors:e.competitions?.[0]?.competitors||[]})}const result={games:[...unique.values()].sort((a,b)=>new Date(a.date)-new Date(b.date)),failedDays:failed.map(g=>g.date),requestedDays:dates.length};
  if(id==='nfl'&&!todayOnly&&failed.length&&typeof window.document!=='undefined'){try{const saved=await evidenceJSON('./research-ledger/nfl/schedule.json?minute='+Math.floor(Date.now()/60000)),recovered=window.CurrentscyWeeklyPicks.recoverSchedule(saved,result.games,result.failedDays,dates,Date.now());if(recovered)return recovered;}catch(e){console.warn('NFL saved schedule unavailable:',e.message)}}
  if(failed.length===groups.length)throw Error('All '+dates.length+' schedule requests failed');return result;}
 // Soccer intelligence: transparent statistical layers. External LLM and lineup providers are not connected.
@@ -710,7 +710,7 @@ function soccerQuality(g,p){
  const own=m.outcomeSide==='away'?m.awayWin:m.homeWin,other=m.outcomeSide==='away'?m.homeWin:m.awayWin;
  return [own,other,m.draw,m.awayGames,m.homeGames,m.awayVenueGames,m.homeVenueGames,m.sensitivityFloor,p.rankScore].every(Number.isFinite)&&Math.abs(own+other+m.draw-1)<.001&&m.awayGames>=8&&m.homeGames>=8&&m.awayVenueGames>=3&&m.homeVenueGames>=3&&own>=.65&&m.draw<=.25&&own-Math.max(other,m.draw)>=.20&&m.sensitivityFloor>=.55&&Math.abs(p.rankScore-own)<.001&&String(p.winnerId)===String(s[m.outcomeSide].team.id);
 }
-function soccerMatchupProjection(records,awayId,homeId,kickoff,restEvidence=null){
+function soccerMatchupProjection(records,awayId,homeId,kickoff,restEvidence=null,competitionProfile=null,neutralSite=false){
  const {teams,league}=soccerTeamStrength(records,new Date(kickoff)),a=teams.get(String(awayId)),h=teams.get(String(homeId));
  if(!a||!h||a.n<3||h.n<3)return null;
  const allAway=(records.get(String(awayId))||[]).filter(r=>new Date(r.date)<new Date(kickoff)).sort((x,y)=>new Date(y.date)-new Date(x.date));
@@ -719,7 +719,7 @@ function soccerMatchupProjection(records,awayId,homeId,kickoff,restEvidence=null
  const aSeason=allAway.reduce((n,r)=>n+r.scored,0)/allAway.length,hSeason=allHome.reduce((n,r)=>n+r.scored,0)/allHome.length;
  const aTrend=Math.max(.85,Math.min(1.15,1+.12*(recent(allAway,'scored')-aSeason)/Math.max(1,league)));
  const hTrend=Math.max(.85,Math.min(1.15,1+.12*(recent(allHome,'scored')-hSeason)/Math.max(1,league)));
- const awayVenue=allAway.filter(r=>r.venue==='away'),homeVenue=allHome.filter(r=>r.venue==='home');
+ const awayVenue=allAway.filter(r=>r.venue==='away'&&r.neutralSite!==true),homeVenue=allHome.filter(r=>r.venue==='home'&&r.neutralSite!==true);
  const venueFactor=(venue,all)=>venue.length>=3?Math.max(.88,Math.min(1.12,1+.12*((venue.reduce((n,r)=>n+r.scored,0)/venue.length)-(all.reduce((n,r)=>n+r.scored,0)/all.length))/Math.max(1,league))):1;
  const mean=(arr,key)=>arr.reduce((n,r)=>n+r[key],0)/arr.length;
  const bounded=x=>Math.max(.85,Math.min(1.15,x));
@@ -733,9 +733,9 @@ function soccerMatchupProjection(records,awayId,homeId,kickoff,restEvidence=null
  const restVerified=restEvidence?.shadow===true&&[restEvidence.awayRest,restEvidence.homeRest].every(v=>Number.isFinite(v)&&v>=0);
  // Days since a known match, capped at two percent; neutral when coverage is insufficient.
  const restEdge=restVerified?cap((restEvidence.awayRest-restEvidence.homeRest)*.005,-.02,.02):0;
- const awayTerms=[league,a.attack,awayDefenseFactor,.92,aTrend,venueFactor(awayVenue,allAway),1,1,1+restEdge];
+ const awayTerms=[league,a.attack,awayDefenseFactor,neutralSite?1:(competitionProfile?.awayVenueFactor??.92),aTrend,neutralSite?1:venueFactor(awayVenue,allAway),1,1,1+restEdge];
  const awayXg=Math.max(.15,Math.min(4.8,awayTerms.reduce((n,v)=>n*v)));
- const homeTerms=[league,h.attack,homeDefenseFactor,1.08,hTrend,venueFactor(homeVenue,allHome),1,1,1-restEdge];
+ const homeTerms=[league,h.attack,homeDefenseFactor,neutralSite?1:(competitionProfile?.homeVenueFactor??1.08),hTrend,neutralSite?1:venueFactor(homeVenue,allHome),1,1,1-restEdge];
  const homeXg=Math.max(.15,Math.min(4.8,homeTerms.reduce((n,v)=>n*v)));
  return {awayXg,homeXg,awayTerms,homeTerms,boundedFactors:{policy:'bounded-rest-defense-v1',provisional:true,defenseWeight:.25,defenseCap:.10,restCap:.02,restPerDay:.005,rawAwayDefense,rawHomeDefense,awayDefenseFactor,homeDefenseFactor,restEdge,restVerified,awayRest:restVerified?restEvidence.awayRest:null,homeRest:restVerified?restEvidence.homeRest:null},outcome:soccerOutcome(awayXg,homeXg),a,h,league,awayGames:allAway.length,homeGames:allHome.length,awayVenueGames:awayVenue.length,homeVenueGames:homeVenue.length,awayAllowed:recent(allAway,'allowed'),homeAllowed:recent(allHome,'allowed'),awayRecent:recent(allAway,'scored'),homeRecent:recent(allHome,'scored')};
 }
@@ -821,7 +821,7 @@ async function buildForecasts(id,games,loadToken=0){
       const readQuarter=x=>Array.isArray(x.linescores)&&periodSegments>0&&x.linescores.length===periodSegments?x.linescores.map(v=>Number(v.value??v.score)):null;
       const q=readQuarter(c),oq=readQuarter(opp);
       const validQuarter=(arr,total)=>Array.isArray(arr)&&arr.every(x=>Number.isFinite(x)&&x>=0)&&arr.reduce((n,x)=>n+x,0)===Number(total);
-      arr.push({date:e.date,gameId:String(e.id),scored:Number(c.score),allowed:Number(opp.score),opponent:opp.team?.displayName||'opponent',opponentId:String(opp.team?.id||''),teamName:c.team.displayName,venue:c.homeAway,...(id==='soccer'?{sourcePath:historyAdapter,regulationVerified:true}:{}),...(source==='espn'?{}:{source}),
+      arr.push({date:e.date,gameId:String(e.id),scored:Number(c.score),allowed:Number(opp.score),opponent:opp.team?.displayName||'opponent',opponentId:String(opp.team?.id||''),teamName:c.team.displayName,venue:c.homeAway,...(id==='soccer'?{sourcePath:historyAdapter,regulationVerified:true,neutralSite:typeof e.competitions[0].neutralSite==='boolean'?e.competitions[0].neutralSite:null}:{}),...(source==='espn'?{}:{source}),
        quarters:id==='nhl'?(hockeyReg?.[cs.indexOf(c)]||null):validQuarter(q,c.score)?q:null,opponentQuarters:id==='nhl'?(hockeyReg?.[cs.indexOf(opp)]||null):validQuarter(oq,opp.score)?oq:null,
        ...(hockeyReg?{hockeyRegulationVerified:true,regulationScored:hockeyReg[cs.indexOf(c)].reduce((n,v)=>n+v,0),regulationAllowed:hockeyReg[cs.indexOf(opp)].reduce((n,v)=>n+v,0)}:{})});
       records.set(key,arr);
@@ -960,7 +960,8 @@ async function buildForecasts(id,games,loadToken=0){
    const ev=window.CURRENTSCY_SOCCER_EVIDENCE?.[String(g.id)];
    if(restEvidence&&window.CurrentscySoccerEvidence?.validEvidence(g,ev,Date.now()))restEvidence=restSource.playerDuty(g,activeLeague,restEvidence,ev,internationalDuty,Date.now());
   }
-  const baseline=id==='soccer'?soccerMatchupProjection(records,away.team.id,home.team.id,g.date,restEvidence):null;
+  const competitionProfile=id==='soccer'?contextEngine?.competitionProfile(records,historyAdapter,Math.min(Date.now(),Date.parse(g.date))):null;
+  const baseline=id==='soccer'?soccerMatchupProjection(records,away.team.id,home.team.id,g.date,restEvidence,competitionProfile,g.neutralSite===true):null;
   const soccerModel=baseline&&contextEngine?(()=>{
  const now=Date.now(),ctx=contextEngine.context(records,crossForm,crossPool,soccerTeamStrength(records,new Date(Math.min(now,Date.parse(g.date)))).teams,g,now,historyAdapter);
  const bf=baseline.boundedFactors,raw=(t,def)=>[t[0],t[1],def,t[3],t[4],t[5],1,1,t[8]],input={away:raw(baseline.awayTerms,bf.rawAwayDefense),home:raw(baseline.homeTerms,bf.rawHomeDefense),layerAway:layer2.away,layerHome:layer2.home,restVerified:bf.restVerified,domesticAway:ctx.domesticAway,domesticHome:ctx.domesticHome,leagueEdge:ctx.leagueEdge,tournamentAway:ctx.tournamentAway,tournamentHome:ctx.tournamentHome,loadAway:restEvidence?Math.min(ctx.loadAway,-Math.min(.015,.005*Math.max(0,restEvidence.awayMatches8d-1))):ctx.loadAway,loadHome:restEvidence?Math.min(ctx.loadHome,-Math.min(.015,.005*Math.max(0,restEvidence.homeMatches8d-1))):ctx.loadHome};
@@ -968,7 +969,7 @@ async function buildForecasts(id,games,loadToken=0){
  const rawEv=window.CURRENTSCY_SOCCER_EVIDENCE?.[String(g.id)],source=window.CurrentscySoccerEvidence,ev=source?.validEvidence(g,rawEv,now)?{...rawEv,market:null}:null,aux=window.CurrentscySoccerRecoveryCore?.inputs(records,away.team.id,home.team.id,g.date),H=window.CurrentscySoccerHybrid;
  const incumbent=H?H.blend(base,contextEngine,input,aux,ev,hybridPrior,now,activeLeague,hybridPolicy?.leagues?.[activeLeague]):base;
  const q=window.CurrentscySoccerDrawRisk?.apply(incumbent,hybridPrior,activeLeague,now,drawPolicy)||incumbent;
- return {...baseline,awayXg:q.awayXg,homeXg:q.homeXg,outcome:q,contextTrace:{recoveryAux:window.CurrentscySoccerRecoveryCore?{version:window.CurrentscySoccerRecoveryCore.VERSION,input:window.CurrentscySoccerRecoveryCore.inputs(records,away.team.id,home.team.id,g.date)}:null,adapter:contextEngine.ADAPTER,league:activeLeague,gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),awayId:String(away.team.id),homeId:String(home.team.id),input,coverage:{...ctx.coverage,...(restEvidence?{workload:restEvidence}:{})},activationId:policy?.activationId||null,factor:policy?.factor||null,multiplier:policy?.multiplier||null},contextScore:{away:q.awayScore,home:q.homeScore,result:q.side}};
+ return {...baseline,awayXg:q.awayXg,homeXg:q.homeXg,outcome:q,contextTrace:{recoveryAux:window.CurrentscySoccerRecoveryCore?{version:window.CurrentscySoccerRecoveryCore.VERSION,input:window.CurrentscySoccerRecoveryCore.inputs(records,away.team.id,home.team.id,g.date)}:null,adapter:contextEngine.ADAPTER,league:activeLeague,gameId:String(g.id),kickoff:g.date,capturedAt:new Date(now).toISOString(),awayId:String(away.team.id),homeId:String(home.team.id),input,coverage:{...ctx.coverage,competitionProfile,...(restEvidence?{workload:restEvidence}:{})},activationId:policy?.activationId||null,factor:policy?.factor||null,multiplier:policy?.multiplier||null},contextScore:{away:q.awayScore,home:q.homeScore,result:q.side}};
  })():null;
   if(id==='soccer'&&!soccerModel)continue;
    const representative=soccerModel?soccerModel.contextScore:null;
