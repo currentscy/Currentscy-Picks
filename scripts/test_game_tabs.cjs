@@ -16,6 +16,7 @@ const sections=[
  extract('nflOfficialInjuryReference','/* All eligible game predictions'),
  src.slice(src.indexOf('const archivedGameForecasts=new Map();'),src.indexOf('function gamePage()')),
  extract('liveBanner','setInterval('),
+ extract('playerPortrait','function gameTeamColor('),
  extract('gameTeamColor','function premiumParlayLeg('),
  src.slice(src.indexOf('const scriptTacticalCache=new Map();'),src.indexOf('function playerCatalogPanel(')),
  extract('soccerScriptTierPanel','function matchupParlaysPanel('),
@@ -266,5 +267,7 @@ test('soccer scoreless player tier explains the engine result and skips needless
   context.window.CurrentscyHistoricalPlayerResearch=R;
   const one=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:0,winner:'Away Club'},null,{goals:{away:2.5,home:.8}});
   assert.match(one,/Home Club projected to score zero goals/);assert.match(one,/No qualifying verified goal or assist expectations/);assert.equal(loads,1);
+  const oldData=context.playerLogsCache['soccer:'+g.id];try{context.playerLogsCache['soccer:'+g.id]={status:'ready',researchScope:context.window.CurrentscyProductionForecast.actualScope('soccer:'+context.soccerLeague,g),teams:[]};context.window.CurrentscyHistoricalPlayerResearch={...R,soccerModerate:()=>[{playerId:'123',name:'Exact Soccer Player',metric:'goals',expected:1.4,hits:9,sample:10}]};const populated=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:0,winner:'Away Club'},null,{goals:{away:2.5,home:.8}});assert.match(populated,/headshots\/soccer\/players\/full\/123.png/);assert.match(populated,/Exact Soccer Player/);assert.match(populated,/9\/10/);assert.doesNotMatch(populated,/KALSHI/);}finally{if(oldData)context.playerLogsCache['soccer:'+g.id]=oldData;else delete context.playerLogsCache['soccer:'+g.id]}
+
  }finally{context.window.CurrentscyHistoricalPlayerResearch=old;context.queueMicrotask=oldQueue}
 });
