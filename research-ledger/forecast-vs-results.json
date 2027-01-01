@@ -1,9 +1,114 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T06:15:58.064153+00:00",
-  "totalForecastsWithFixtures": 603,
-  "scored": 439,
+  "generatedAt": "2027-01-01T06:17:36.995744+00:00",
+  "totalForecastsWithFixtures": 610,
+  "scored": 436,
   "games": [
+    {
+      "gameKey": "nhl:401893072",
+      "sport": "nhl",
+      "home": "San Jose Sharks",
+      "away": "New Jersey Devils",
+      "scheduledStart": "2027-01-05T03:00Z",
+      "predictedAt": "2027-01-01T06:17:35.122175+00:00",
+      "predictedWinner": "San Jose Sharks",
+      "predictedWinnerProbability": 0.517,
+      "homeWinProbability": 0.516993868014631,
+      "modelVersion": "research-prior20-v1",
+      "captureMethod": "server-side historical results baseline; NOT website simulation",
+      "result": null,
+      "status": "awaiting-verified-final"
+    },
+    {
+      "gameKey": "nhl:401893071",
+      "sport": "nhl",
+      "home": "Los Angeles Kings",
+      "away": "Philadelphia Flyers",
+      "scheduledStart": "2027-01-05T03:00Z",
+      "predictedAt": "2027-01-01T06:17:35.122175+00:00",
+      "predictedWinner": "Los Angeles Kings",
+      "predictedWinnerProbability": 0.5979,
+      "homeWinProbability": 0.5978869098121278,
+      "modelVersion": "research-prior20-v1",
+      "captureMethod": "server-side historical results baseline; NOT website simulation",
+      "result": null,
+      "status": "awaiting-verified-final"
+    },
+    {
+      "gameKey": "nhl:401893070",
+      "sport": "nhl",
+      "home": "Colorado Avalanche",
+      "away": "Vegas Golden Knights",
+      "scheduledStart": "2027-01-05T02:00Z",
+      "predictedAt": "2027-01-01T06:17:35.122175+00:00",
+      "predictedWinner": "Colorado Avalanche",
+      "predictedWinnerProbability": 0.617,
+      "homeWinProbability": 0.6169703950062003,
+      "modelVersion": "research-prior20-v1",
+      "captureMethod": "server-side historical results baseline; NOT website simulation",
+      "result": null,
+      "status": "awaiting-verified-final"
+    },
+    {
+      "gameKey": "nhl:401893069",
+      "sport": "nhl",
+      "home": "Dallas Stars",
+      "away": "Detroit Red Wings",
+      "scheduledStart": "2027-01-05T01:00Z",
+      "predictedAt": "2027-01-01T06:17:35.122175+00:00",
+      "predictedWinner": "Dallas Stars",
+      "predictedWinnerProbability": 0.6173,
+      "homeWinProbability": 0.6172812328773272,
+      "modelVersion": "research-prior20-v1",
+      "captureMethod": "server-side historical results baseline; NOT website simulation",
+      "result": null,
+      "status": "awaiting-verified-final"
+    },
+    {
+      "gameKey": "nhl:401893068",
+      "sport": "nhl",
+      "home": "Washington Capitals",
+      "away": "Toronto Maple Leafs",
+      "scheduledStart": "2027-01-05T00:30Z",
+      "predictedAt": "2027-01-01T06:17:35.122175+00:00",
+      "predictedWinner": "Washington Capitals",
+      "predictedWinnerProbability": 0.6936,
+      "homeWinProbability": 0.6935940332212798,
+      "modelVersion": "research-prior20-v1",
+      "captureMethod": "server-side historical results baseline; NOT website simulation",
+      "result": null,
+      "status": "awaiting-verified-final"
+    },
+    {
+      "gameKey": "nhl:401893067",
+      "sport": "nhl",
+      "home": "Montreal Canadiens",
+      "away": "Chicago Blackhawks",
+      "scheduledStart": "2027-01-05T00:30Z",
+      "predictedAt": "2027-01-01T06:17:35.122175+00:00",
+      "predictedWinner": "Montreal Canadiens",
+      "predictedWinnerProbability": 0.517,
+      "homeWinProbability": 0.5169938680146311,
+      "modelVersion": "research-prior20-v1",
+      "captureMethod": "server-side historical results baseline; NOT website simulation",
+      "result": null,
+      "status": "awaiting-verified-final"
+    },
+    {
+      "gameKey": "nhl:401893066",
+      "sport": "nhl",
+      "home": "Buffalo Sabres",
+      "away": "Winnipeg Jets",
+      "scheduledStart": "2027-01-05T00:30Z",
+      "predictedAt": "2027-01-01T06:17:35.122175+00:00",
+      "predictedWinner": "Buffalo Sabres",
+      "predictedWinnerProbability": 0.5777,
+      "homeWinProbability": 0.577703814970846,
+      "modelVersion": "research-prior20-v1",
+      "captureMethod": "server-side historical results baseline; NOT website simulation",
+      "result": null,
+      "status": "awaiting-verified-final"
+    },
     {
       "gameKey": "nhl:401893065",
       "sport": "nhl",
@@ -421,15 +526,8 @@
       "homeWinProbability": 0.577703814970846,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": {
-        "homeScore": "4",
-        "awayScore": "5",
-        "homeWon": false,
-        "verifiedAt": "2027-01-01T06:15:54.225720+00:00",
-        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
-        "brier": 0.333742
-      },
-      "status": "scored"
+      "result": null,
+      "status": "awaiting-verified-final"
     },
     {
       "gameKey": "nhl:401893040",
@@ -443,15 +541,8 @@
       "homeWinProbability": 0.45561109736310573,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": {
-        "homeScore": "5",
-        "awayScore": "2",
-        "homeWon": true,
-        "verifiedAt": "2027-01-01T06:15:54.225720+00:00",
-        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
-        "brier": 0.296359
-      },
-      "status": "scored"
+      "result": null,
+      "status": "awaiting-verified-final"
     },
     {
       "gameKey": "nhl:401891812",
@@ -465,15 +556,8 @@
       "homeWinProbability": 0.4758517385030836,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": {
-        "homeScore": "2",
-        "awayScore": "1",
-        "homeWon": true,
-        "verifiedAt": "2027-01-01T06:15:54.225720+00:00",
-        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
-        "brier": 0.274731
-      },
-      "status": "scored"
+      "result": null,
+      "status": "awaiting-verified-final"
     },
     {
       "gameKey": "nhl:401893039",
