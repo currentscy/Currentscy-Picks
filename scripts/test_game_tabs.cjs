@@ -120,7 +120,7 @@ test('Soccer owns goal/assist research in Players and collapse profiles in Match
  const players=page('Players');
  const matchup=page('Matchup');
  const injuries=page('Injuries'),parlays=page('Parlays');
- assert.match(parlays,/Moderate · up to 5 players/);assert.doesNotMatch(parlays,/Conservative · 10|Aggressive · 3/);
+ assert.match(parlays,/Moderate · 0 supported players/);assert.doesNotMatch(parlays,/Conservative · 10|Aggressive · 3/);
  assert.match(prediction,/Live event forecast/);
  assert.doesNotMatch(prediction,/Goal \+ assist research/);
  assert.doesNotMatch(prediction,/Late-game team tendencies/);

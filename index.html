@@ -580,7 +580,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/dynamic-parlay.js?v=647p4-7"></script>
 <script src="./dashboard/matchup-parlays.js?v=story-691-ranked-scenario-2"></script>
 <script src="./dashboard/game-card.js?v=phase2-1"></script><script src="./dashboard/upset-picks.js?v=teams4"></script><script src="./dashboard/upset-explanation.js?v=phase2-1"></script>
-<script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=691-story-2"></script><script src="./dashboard/upset-ui.js?v=691-catalog-isolation"></script>
+<script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=691-story-compact-1"></script><script src="./dashboard/upset-ui.js?v=691-catalog-isolation"></script>
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-universal-1"></script>
@@ -3525,7 +3525,7 @@ async function loadMatchupParlays(sp,g,force=false){
   const board=closed?rows.sort((a,b)=>Number(!!b.legs.length)-Number(!!a.legs.length)||Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]:V.latest(rows,sp,g,Date.now());
   if(!board)throw Error('Current pregame record unavailable or stale');
   if(closed)b.settlement=grades.find(x=>x.id===board.id);
-  Object.assign(b,{status:'ready',board,precomputed:true});
+  Object.assign(b,{status:'ready',board,precomputed:true,defenseEvidence:sp==='nfl'?rows.slice(-12):[]});
  }
  catch(e){b.status='error';b.error=String(e.message||e).slice(0,150)}finally{await research;b.at=Date.now();if(parlayIsVisible(sp,g)||(typeof state!=='undefined'&&state.page==='game'&&state.sport===sp&&String(state.game)===String(g.id)&&state.tab==='Prediction'))render()}
 }
@@ -3649,17 +3649,17 @@ function scriptTacticalPacket(sp,g,now){
 function matchupScriptPanel(sp,g,p){
  const scope=sp.id==='soccer'?'soccer:'+soccerLeague:sp.id,P=window.CurrentscyProductionForecast,s=P?.scoreScript(scope,g,p);
  if(!s)return '<p class="note"><b>Projected matchup script:</b> No consistent verified scoreline available.</p>';
- const now=Date.now(),kick=Date.parse(g.date),closed=now>=kick||isCompletedGame(g),cs=g.competitors||[],a=cs.find(c=>c.homeAway==='away'),h=cs.find(c=>c.homeAway==='home'),name=c=>c?.team?.shortDisplayName||c?.team?.displayName||'Team',an=name(a),hn=name(h),parts=[],major=['nfl','nba'].includes(sp.id);
- parts.push(s.winnerSide==='draw'?an+' and '+hn+' are projected to finish '+s.score.away+'–'+s.score.home+' ('+s.score.total+' total '+s.unit+').':'The model projects '+s.winner+' to '+(Math.abs(s.score.margin)<=({nfl:7,ncaa:7,nba:8,ncaab:8,soccer:1,nhl:1,mlb:1}[sp.id]||1)?'edge ':'defeat ')+name(s.winnerSide==='home'?a:h)+' '+Math.max(s.score.away,s.score.home)+'–'+Math.min(s.score.away,s.score.home)+' ('+s.score.total+' total '+s.unit+').');
+ const now=Date.now(),kick=Date.parse(g.date),closed=now>=kick||isCompletedGame(g),cs=g.competitors||[],a=cs.find(c=>c.homeAway==='away'),h=cs.find(c=>c.homeAway==='home'),name=c=>c?.team?.shortDisplayName||c?.team?.displayName||'Team',an=name(a),hn=name(h),parts=[],major=['nfl','nba'].includes(sp.id);let hasStory=false;
+ parts.push(s.winnerSide==='draw'?an+' and '+hn+' are projected to finish '+s.score.away+'–'+s.score.home+' ('+s.score.total+' total '+s.unit+').':s.winner+' should '+(Math.abs(s.score.margin)<=({nfl:7,ncaa:7,nba:8,ncaab:8,soccer:1,nhl:1,mlb:1}[sp.id]||1)?'edge ':'defeat ')+name(s.winnerSide==='home'?a:h)+' '+Math.max(s.score.away,s.score.home)+'–'+Math.min(s.score.away,s.score.home)+' ('+s.score.total+' total '+s.unit+').');
  const cutoff=closed?Math.min(kick,Date.parse(p.capturedAt)||kick):now;
  const form=c=>typeof multiWindowForm==='function'?multiWindowForm(sp.id,g,c,cutoff):null,af=form(a),hf=form(h);
  const record=(x,n)=>{const w=x?.windows?.[n];return w?.n===n?w.w+'W '+w.l+'L'+(w.d?' '+w.d+'D':''):null},trend=x=>['improving','declining'].includes(x?.direction)?', '+x.direction:'';
- if(record(af,10)&&record(hf,10))parts.push('Recent form favors '+(af.windows[10].w===hf.windows[10].w?'neither team':af.windows[10].w>hf.windows[10].w?an:hn)+': '+an+' '+record(af,10)+trend(af)+' vs '+hn+' '+record(hf,10)+trend(hf)+'.');
+ if(record(af,10)&&record(hf,10)){const season=c=>!closed&&(c.records?.find(r=>r.type==='total'||r.name==='overall')?.summary||c.records?.[0]?.summary),ar=season(a),hr=season(h);parts.push((major&&ar&&hr?an+' ('+ar+') and '+hn+' ('+hr+'): last 10 ': 'Last 10: '+an+' vs '+hn+' ')+record(af,10)+trend(af)+' vs '+record(hf,10)+trend(hf)+'.');}
  else if(record(af,5)&&record(hf,5))parts.push('Last five: '+an+' '+record(af,5)+trend(af)+' vs '+hn+' '+record(hf,5)+trend(hf)+'.');
  const e=typeof gameEvidenceCache!=='undefined'?gameEvidenceCache[sp.id+':'+g.id]:null,validEvidence=!closed&&e?.status==='ready'&&e.updated<kick&&e.updated<=now&&now-e.updated<=30*60000;
  const team=t=>validEvidence?e.teamData?.find(x=>x.team===t?.team?.displayName):null,at=team(a),ht=team(h);
- if(at?.season?.n>=5&&ht?.season?.n>=5)parts.push('Season schedule: '+an+' '+at.season.w+'W '+at.season.l+'L ('+at.season.scored.toFixed(1)+' scored/'+at.season.allowed.toFixed(1)+' allowed) vs '+hn+' '+ht.season.w+'W '+ht.season.l+'L ('+ht.season.scored.toFixed(1)+'/'+ht.season.allowed.toFixed(1)+').');
- else if(major&&!closed&&a?.team&&h?.team){const record=c=>c.records?.find(r=>r.type==='total'||r.name==='overall')?.summary||c.records?.[0]?.summary;if(record(a)&&record(h))parts.push('Season records: '+an+' '+record(a)+' vs '+hn+' '+record(h)+'.')}
+ if(!major&&at?.season?.n>=5&&ht?.season?.n>=5)parts.push('Season schedule: '+an+' '+at.season.w+'W '+at.season.l+'L ('+at.season.scored.toFixed(1)+' scored/'+at.season.allowed.toFixed(1)+' allowed) vs '+hn+' '+ht.season.w+'W '+ht.season.l+'L ('+ht.season.scored.toFixed(1)+'/'+ht.season.allowed.toFixed(1)+').');
+
  const c=p?.comparison||(!closed&&typeof recentMatchupComparison==='function'?recentMatchupComparison(sp.id,g,sp.id==='soccer'):{}),ok=x=>Number.isFinite(x)&&x>=0;
  let packet=major?scriptTacticalPacket(sp.id,g,now):null;
  // NFL's already-loaded weekly feed contains the very same advanced evidence
@@ -3678,7 +3678,7 @@ function matchupScriptPanel(sp,g,p){
  const schemes=major?P.schemeScript(s,packet,now):[];
  if(!schemes.length&&[c.awayScored,c.homeAllowed,c.homeScored,c.awayAllowed].every(ok))parts.push('Scoring matchup: '+an+' averages '+c.awayScored.toFixed(1)+' and '+hn+' allows '+c.homeAllowed.toFixed(1)+'; '+hn+' averages '+c.homeScored.toFixed(1)+' and '+an+' allows '+c.awayAllowed.toFixed(1)+' '+s.unit+'/game.');
  else if(!schemes.length&&s.drivers.length)parts.push(s.drivers.join(' '));
- if(major&&[c.awayRest,c.homeRest].every(ok)&&Math.abs(c.awayRest-c.homeRest)>=1)parts.push('The '+(c.awayRest<c.homeRest?an:hn)+' have the shorter recovery period (by '+Math.abs(c.awayRest-c.homeRest).toFixed(1)+' days), which could matter late.');
+ if(major&&[c.awayRest,c.homeRest].every(ok)&&Math.abs(c.awayRest-c.homeRest)>=1)parts.push((c.awayRest<c.homeRest?an:hn)+' have less recovery time, which could matter late.');
  const pr=p?.periodResponse,bc=p?.basketballCounter;
  if(['nhl','mlb'].includes(sp.id)&&pr?.policy==='period-score-state-response-v1'&&pr.gameId===String(g.id)&&pr.scope===sp.id&&pr.awayId===s.awayId&&pr.homeId===s.homeId&&Date.parse(pr.capturedAt)<=cutoff&&pr.active&&[pr.away?.adjustment,pr.home?.adjustment].every(Number.isFinite))parts.push('Observed '+pr.definition+': '+an+' '+pr.away.adjustment.toFixed(2)+' / '+hn+' '+pr.home.adjustment.toFixed(2)+' '+s.unit+' score adjustment against opposing defense.');
  if(['nba','ncaab'].includes(sp.id)&&bc?.policy==='basketball-half-time-counter-v1'&&bc.gameId===String(g.id)&&bc.scope===sp.id&&bc.awayId===s.awayId&&bc.homeId===s.homeId&&Date.parse(bc.observedAt)<=cutoff&&Number.isFinite(bc.marginAdjustment))parts.push('Observed halftime-state matchups suggest '+(bc.marginAdjustment>=0?an:hn)+' may respond better late; bounded '+Math.abs(bc.marginAdjustment).toFixed(2)+'-point margin adjustment.');
@@ -3688,19 +3688,20 @@ function matchupScriptPanel(sp,g,p){
   if(!b&&typeof loadMatchupParlays==='function')queueMicrotask(()=>loadMatchupParlays(sp.id,g));
   const board=[b?.board,...(b?.research||[])].filter(x=>x&&P.scriptMatches(x.scriptContext,s)&&S?.validScriptTiers(x.scriptTiers,x.scriptContext,now)).sort((x,y)=>Date.parse(y.capturedAt)-Date.parse(x.capturedAt))[0];
   const players=P.scriptPlayerRows(s,board,now),labels=id=>id===s.awayId?an:hn;
-  const review=window.CurrentscyResearch?.current(g,sp.id)?.review,aiStory=P.reviewedStory(s,review,now),story=aiStory.length?aiStory:P.scenarioStory(s,packet,players,now);if(story.length)parts.push(...story);
+  const defenders=P.scriptDefenders(s,[b?.board,...(b?.defenseEvidence||[]),...(b?.research||[])],packet,now),review=window.CurrentscyResearch?.current(g,sp.id)?.review,reviewed=review?.evidence?.scriptReview?.format==='concise-v1'?P.reviewedStory(s,review,now):[],aiStory=reviewed.join(' ').length<=800&&Object.values(defenders).every(d=>reviewed.join(' ').includes(d.name))?reviewed:[],story=aiStory.length?aiStory:P.scenarioStory(s,packet,players,now,defenders);if(story.length){hasStory=true;parts.push(...story);}
   if(players.length&&!story.length)parts.push('Player context: '+[s.awayId,s.homeId].map(id=>{const rows=players.filter(x=>x.teamId===id);return rows.length?labels(id)+' '+rows.slice(0,3).map(x=>x.name+' ('+(x.projected==null?'last '+x.recentSample+' avg '+x.recent.toFixed(1):'projected '+x.projected.toFixed(1))+ ' '+x.label+', '+x.sample+'-game avg '+x.mean.toFixed(1)+')').join(', '):null}).filter(Boolean).join('; ')+'.');
   else if(!players.length)parts.push(b?.status==='loading'||!b?'Loading matched player evidence.':'No verified named player projections matching this score yet.');
   if(story.length&&!aiStory.length&&s.winnerSide!=='draw'&&sp.id==='nfl'){const losing=s.winnerSide==='away'?hn:an,winning=s.winnerSide==='away'?an:hn;parts.push('If the '+winning+' establish a lead, the '+losing+' may need to increase passing volume while '+winning+' can use the run to manage the clock.');}
   if(!story.length&&schemes.length)parts.push(schemes.join(' '));
   if(!schemes.length&&!aiStory.length)parts.push('Scheme-level evidence is not yet available in this pregame snapshot.');
-  if(schemes.length||players.length||aiStory.length)parts.push((aiStory.length?'AI-organized from verified matchup evidence. ':'')+'Pregame tactical context supports this scenario; not every displayed metric has a validated score weight. Starters and exact outcomes are not guaranteed.');
+  
  }
- if(validEvidence&&(!major||!parts.some(x=>x.startsWith('Player context:')))){
+ if(validEvidence&&(!major||!hasStory)){
+  if(major&&at?.season?.n>=5&&ht?.season?.n>=5)parts.push('Season schedule: '+an+' '+at.season.w+'W '+at.season.l+'L vs '+hn+' '+ht.season.w+'W '+ht.season.l+'L.');
   const leaders=[at,ht].map(t=>{if(!t?.rosterAvailable||!t.leadersAvailable)return null;for(const cat of t.leaders||[]){const l=cat.athletes?.find(x=>x.id&&x.name&&x.value&&t.roster.some(r=>String(r.id)===String(x.id)&&r.name===x.name));if(l&&!e.injuries?.some(g=>g.team===t.team&&g.players?.some(p=>(p.id&&String(p.id)===String(l.id)||p.name===l.name)&&/out|inactive|suspend|injured reserve|doubtful/i.test(p.status||''))))return l.name+' ('+cat.category+': '+l.value+')'}return null}).filter(Boolean);
   if(leaders.length)parts.push('Relevant recorded team leaders: '+leaders.join('; ')+'. Starting availability is not established by these leader totals.');
  }
- return '<p class="game-story" style="font-size:15px;color:var(--text,#f4f4f5);line-height:1.6;text-align:left"><b>Projected matchup script:</b> '+esc(parts.join(' '))+'</p>';
+ return '<p class="game-story" style="font-size:15px;color:var(--text,#f4f4f5);line-height:1.6;text-align:left"><b>Projected matchup script:</b> '+esc(parts.join(' '))+'</p>'+(major?'<small class="muted">Scenario, not a guaranteed outcome. Personnel is source-reported.</small>':'');
 }
 function playerCatalogPanel(sp,g,p){
  const a=g.competitors?.find(c=>c.homeAway==='away')?.team?.abbreviation,h=g.competitors?.find(c=>c.homeAway==='home')?.team?.abbreviation;

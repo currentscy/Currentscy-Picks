@@ -109,14 +109,14 @@ function scriptReviewEvidence(e,now,readFn=read){
  const board=candidates.filter(b=>b?.sport===e.sport&&b.gameId===e.gameId&&b.awayId===e.away.id&&b.homeId===e.home.id&&Date.parse(b.kickoff)===Date.parse(e.kickoff)&&Date.parse(b.capturedAt)<=now&&Date.parse(b.capturedAt)<Date.parse(e.kickoff)&&b.personnelVerified===true&&ST.validScriptTiers(b.scriptTiers,b.scriptContext,now)).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0];
  const raw=board?.scriptContext;if(!raw)return null;
  const script=Object.fromEntries(['policy','scope','fixtureKey','gameId','kickoff','awayId','homeId','winnerSide','winnerId','winner','unit','source'].map(k=>[k,raw[k]]));script.score={away:raw.score.away,home:raw.score.home,total:raw.score.total,margin:raw.score.margin};
- const players=PF.scriptPlayerRows(script,board,now),stories=PF.scenarioStory(script,binding.packet,players,now);
+ const players=PF.scriptPlayerRows(script,board,now),stories=PF.scenarioStory(script,binding.packet,players,now,PF.scriptDefenders(script,candidates,binding.packet,now));
  if(stories.length!==2||!players.length)return null;
- const facts=stories.flatMap((story,i)=>story.split(/(?<=\.)\s+/).filter(Boolean).map((text,j)=>({id:(i?'home':'away')+'-'+j,side:i?'home':'away',text})));
+ const facts=stories.map((text,i)=>({id:(i?'home':'away')+'-0',side:i?'home':'away',text}));
  if(script.winnerSide!=='draw'&&e.sport==='nfl'){
   const winning=e[script.winnerSide].name,losing=e[script.winnerSide==='home'?'away':'home'].name;
   facts.push({id:'state-0',side:'state',text:'If '+winning+' takes the lead, '+losing+' may shift toward passing while '+winning+' can use the run to manage the clock.'});
  }
- return {policy:'grounded-scenario-order-v1',script,players,facts};
+ return {policy:'grounded-scenario-order-v1',format:'concise-v1',script,players,facts};
 }
 function validatedScriptOrder(order,packet){
  if(!packet||packet.policy!=='grounded-scenario-order-v1'||!Array.isArray(packet.facts)||!Array.isArray(order)||order.length<2||order.length>7||new Set(order).size!==order.length)return null;
