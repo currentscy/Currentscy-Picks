@@ -134,7 +134,15 @@ function report(predictions,results,now=Date.now()){
  return {schemaVersion:1,generatedAt:new Date(now).toISOString(),marginLearning:require('../ai-core/margin-learning.js').fixtureLearning(predictions,results,now),scopes:out,daily:[A.dateKey(now),A.dateKey(now-86400000)].map(day=>dailyAudit(predictions,results,day,now)),targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; forecasts never rewritten. Score-residual comparisons use chronological validation, including league-checked same-version soccer pooling; winner model remains separate.'}
 }
 async function json(url){const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
+function reportOnly(now=Date.now(),root=A.root){
+ const predictions=readAll(path.join(root,'predictions')),results=readAll(path.join(root,'results'));
+ // The same validated residual implementation as settlement, on existing frozen evidence only.
+ const result=report(predictions,results,now);
+ A.write(path.join(root,'report.json'),result);
+ return {predictions:predictions.length,settled:results.length,providerCalls:0};
+}
 async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
+ if(process.argv.includes('--report-only')){if(ncaaOnly)throw Error('Report-only and NCAA-only are mutually exclusive');console.log(JSON.stringify(reportOnly()));return;}
  // Recover only original, time-verified published board entries; never recreate a forecast after kickoff.
  const existing=readAll(path.join(A.root,'predictions')),known=new Set(existing.map(p=>p.id)),restored=[...new Map(capture.recoverFrozenBoards().filter(p=>(!ncaaOnly||p.scope==='ncaa')&&!known.has(p.id)).map(p=>[p.id,p])).values()];
  for(const scope of new Set(restored.map(p=>p.scope)))A.append(scope,restored.filter(p=>p.scope===scope));
@@ -163,4 +171,4 @@ async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
  A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count,restoredPregameRecords:restored.length}));
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={finalFrom,makeReview,report,dailyAudit,target,soccerRegulationProof};
+module.exports={finalFrom,makeReview,report,reportOnly,dailyAudit,target,soccerRegulationProof};

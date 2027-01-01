@@ -42,3 +42,18 @@ test('NFL tactical revisions retain distinct verified adaptive weights without r
  assert.notEqual(capture(q),capture(old));assert.equal(capture(q),capture(q));
  const future={...q,scoreIntegrity:{hybrid:{...q.scoreIntegrity.hybrid,factors:[{...f,feedbackResultAt:date}]}}};assert.equal(capture(future),capture(old));
 });
+
+test('archive-only refresh reuses settled outcomes and never rewrites records or calls providers',()=>{
+ const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'pick-audit-report-'));
+ try{
+  const pred=path.join(root,'predictions','nba','20261205.json'),result=path.join(root,'results','nba','20261205.json');
+  const actual={id:r.id,status:'hit',actualWinnerId:'1',observedAt:new Date(now).toISOString()};
+  A.write(pred,[r]);A.write(result,[actual]);const p0=fs.readFileSync(pred),r0=fs.readFileSync(result);
+  const metrics=S.reportOnly(now,root);
+  assert.deepEqual(metrics,{predictions:1,settled:1,providerCalls:0});
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(root,'report.json'))),JSON.parse(JSON.stringify(S.report([r],[actual],now))));
+  assert.deepEqual(fs.readFileSync(pred),p0);assert.deepEqual(fs.readFileSync(result),r0);
+  assert.deepEqual(fs.readdirSync(root).sort(),['predictions','report.json','results']);
+ }finally{fs.rmSync(root,{recursive:true,force:true})}
+});

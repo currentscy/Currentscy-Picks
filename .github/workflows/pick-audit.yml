@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
     paths:
+      - 'ai-core/margin-learning.js'
+      - 'scripts/margin-learning.test.cjs'
       - 'scripts/pick-audit.cjs'
       - 'scripts/nfl-kickoff-picks.cjs'
       - 'scripts/nfl_kickoff_history.py'
@@ -43,18 +45,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: node --test ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/unified-pick-settlement.test.cjs scripts/pick-audit.test.cjs scripts/postgame-learning.test.cjs
-      - run: node scripts/settle-pick-audit.cjs
+      - run: node --test scripts/margin-learning.test.cjs ai-core/soccer-score-floor.test.cjs scripts/game-capture.test.cjs scripts/unified-pick-settlement.test.cjs scripts/pick-audit.test.cjs scripts/postgame-learning.test.cjs
+      - name: Choose archive-only refresh for calibration code changes
+        id: mode
+        run: |
+          python - <<'PY'
+          import json,os
+          with open(os.environ['GITHUB_EVENT_PATH']) as f: event=json.load(f)
+          commits=event.get('commits',[])
+          changed={p for c in commits for k in ('added','removed','modified') for p in c.get(k,[])}
+          allowed={'ai-core/margin-learning.js','scripts/margin-learning.test.cjs','scripts/settle-pick-audit.cjs','scripts/pick-audit.test.cjs','.github/workflows/pick-audit.yml','docs/DEVELOPMENT_STATUS.md','index.html'}
+          only=os.environ['GITHUB_EVENT_NAME']=='push' and bool(changed) and not event.get('created') and not event.get('forced') and len(commits)<2048 and changed<=allowed
+          # Settlement changes are archive-only only when the push also changes
+          # the calibration refresh workflow or residual implementation.
+          only=only and bool(changed & {'ai-core/margin-learning.js','scripts/margin-learning.test.cjs','.github/workflows/pick-audit.yml'})
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('archive_only='+str(only).lower()+'\n')
+          PY
+      - name: Refresh calibration from stored data or settle current outcomes
+        run: |
+          if [ "${{ steps.mode.outputs.archive_only }}" = "true" ]; then
+            node scripts/settle-pick-audit.cjs --report-only
+          else
+            node scripts/settle-pick-audit.cjs
+          fi
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
       - name: Update compact cross-sport evidence report (no additional provider requests)
         run: node scripts/phase5-production-audit.cjs --write
       - name: Update independent NFL history after settlement
+        if: steps.mode.outputs.archive_only != 'true'
         continue-on-error: true
         run: python scripts/nfl_kickoff_history.py --update
       - name: Update NFL split outcomes independently of predictions
-        if: github.ref == 'refs/heads/main' && github.repository == 'currentscy/Currentscy-Picks'
+        if: steps.mode.outputs.archive_only != 'true' && github.ref == 'refs/heads/main' && github.repository == 'currentscy/Currentscy-Picks'
         continue-on-error: true
         timeout-minutes: 4
         env:
