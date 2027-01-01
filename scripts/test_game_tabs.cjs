@@ -239,7 +239,7 @@ test('actual game script reads cached scheme packet and named matched player pro
  try{context.window.CurrentscyTacticalIntelligence=T;context.window.CurrentscyTacticalUI=U;context.window.CurrentscySharpMoneyV2=S;context.matchupParlayBoards=new Map([[game.id,{status:'ready',board}]]);context.parlayKey=(_sport,g)=>g.id;context.__packet=packet;context.__at=now;vm.runInContext("scriptTacticalCache.set('nfl|"+game.id+"|"+game.date+"',{packet:__packet,at:__at,pending:false})",context);
  const rendered=vm.runInContext('matchupScriptPanel',context)(sp,game,p);
  assert.match(rendered,/Verified QB/);assert.match(rendered,/more permissive run defense/);assert.match(rendered,/strong run front/);assert.match(rendered,/plausible|opening/);assert.doesNotMatch(rendered,/EPA\/dropback/);
- assert.match(rendered,/Verified Runner.*82.0 rushing yards/);assert.match(rendered,/Verified Receiver.*61.0 receiving yards/);assert.match(rendered,/28–18/);assert.equal(board.scriptTiers.tiers.every(t=>t.legs.length===0),true);
+ assert.match(rendered,/Verified Runner.*82.0 rushing yards/);assert.match(rendered,/Verified Receiver.*61.0 receiving yards/);assert.match(rendered,/28–18/);assert.match(rendered,/Projected final:/);assert.doesNotMatch(rendered,/Last 10:|Season records:|Scenario, not a guaranteed outcome/);assert.equal(rendered.split('28–18').length-1,1);assert.equal(board.scriptTiers.tiers.every(t=>t.legs.length===0),true);
  }finally{context.window.CurrentscyTacticalIntelligence=old.T;context.window.CurrentscyTacticalUI=old.U;context.window.CurrentscySharpMoneyV2=old.S;context.matchupParlayBoards=old.boards;context.parlayKey=old.key;vm.runInContext('scriptTacticalCache.clear()',context)}
 });
 

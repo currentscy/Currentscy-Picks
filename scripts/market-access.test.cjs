@@ -186,3 +186,14 @@ test('compact independent ladder supplies exact catalog alternatives beyond the 
  const r=await playerMarketCatalog(new Request(url),null,{clock:()=>now,cache:null,fetcher:async(u)=>Response.json({events:new URL(u).searchParams.get('series_ticker')===series?[e]:[],cursor:''})});
  const card=(await r.text()).split('Full read-only catalog and availability')[0];assert.match(card,/2\/10 exact catalog contracts confirmed/);assert.match(card,/Under 12 receptions/);assert.match(card,/Under 8 receptions/);assert.match(card,/97%/);assert.doesNotMatch(card,/Under 20 receptions/);assert.match(card,/59¢/);
 });
+
+test('positive estimate comparison is isolated from sports ranking and substitutes only exact compatible priced alternatives',async()=>{
+ const {playerMarketCatalog,catalogAvailability}=await import('../worker/player-market-catalog.mjs'),now=Date.parse('2026-12-31T23:50Z'),kick='2027-01-01T01:15Z',series='KXNFLREC',event=series+'-26DEC31BALCIN',market=(name,line,ticker,yes,no)=>({event_ticker:event,ticker:event+'-'+ticker,status:'active',yes_sub_title:name+': '+line+'+',yes_ask_dollars:yes,no_ask_dollars:no,open_time:new Date(now-10000).toISOString(),close_time:kick});
+ const e={event_ticker:event,series_ticker:series,markets:[market('Mark Andrews',8,'M','0.02','0.98'),market('Other Player',6,'O','0.30','0.70')]};
+ const tiers=[{id:'conservative',primary:[],alternatives:[]},{id:'moderate',primary:[['Mark Andrews','receptions',8,'under']],alternatives:[['Other Player','receptions',6,'under',[0]]]},{id:'aggressive',primary:[],alternatives:[]}],presentation=[[],[['123',.898,0],['456',.875,0]],[]],url='https://currentscy-picks-api.johnnybawmie.workers.dev/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:kick,targets:JSON.stringify(tiers),presentation:JSON.stringify(presentation)});
+ const original=JSON.stringify({tiers,presentation}),r=await playerMarketCatalog(new Request(url),null,{clock:()=>now,cache:null,fetcher:async(u)=>Response.json({events:new URL(u).searchParams.get('series_ticker')===series?[e]:[],cursor:''})});
+ const html=(await r.text()).split('Full read-only catalog and availability')[0],moderate=html.split('Moderate · 5')[1].split('Aggressive · 3')[0],parts=moderate.split('Other catalog-confirmed estimates');
+ assert.match(parts[0],/1\/5 positive estimate comparisons/);assert.match(parts[0],/Other Player/);assert.match(parts[0],/87\.5%/);assert.match(parts[0],/70¢/);assert.match(parts[0],/\+17\.5 pp/);assert.doesNotMatch(parts[0],/Mark Andrews/);
+ assert.match(parts[1],/Mark Andrews/);assert.match(parts[1],/89\.8%/);assert.match(parts[1],/98¢/);assert.match(parts[1],/−8\.2 pp/);
+ assert.equal(JSON.stringify({tiers,presentation}),original);
+});
