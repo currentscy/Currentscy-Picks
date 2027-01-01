@@ -18,7 +18,9 @@ function competitionProfile(records,targetPath,cutoff){
  const games=[];for(const [key,g] of groups){
   if(g.size!==2||g.has('conflict'))continue;const a=[...g.values()].find(r=>r.venue==='away'),h=[...g.values()].find(r=>r.venue==='home');
   if(!a||!h||a.id!==h.opp||h.id!==a.opp||a.at!==h.at||a.scored!==h.allowed||h.scored!==a.allowed||a.neutral!==h.neutral)continue;
-  games.push({key,at:a.at,a:a.scored,h:h.scored,venue:a.neutral===false});
+  // Domestic league home/away labels measure the ordinary designated-side effect even if the provider omits the neutral-site flag. Cups and international fixtures need explicit non-neutral proof.
+  const venueKind=a.neutral===false?'confirmed':a.neutral!==true&&domesticPath(targetPath)?'designated-domestic':null;
+  games.push({key,at:a.at,a:a.scored,h:h.scored,venue:!!venueKind,venueKind});
  }
  games.sort((a,b)=>a.at-b.at||a.key.localeCompare(b.key));
  const n=games.length,mean=(rs,f)=>rs.length?rs.reduce((v,r)=>v+f(r),0)/rs.length:null,total=mean(games,r=>r.a+r.h),variance=total===null?null:mean(games,r=>(r.a+r.h-total)**2);
@@ -27,7 +29,7 @@ function competitionProfile(records,targetPath,cutoff){
  const baseMean=mean(train,r=>(r.a+r.h)/2),candidate=fit(train),loss=(rs,e)=>mean(rs,r=>(r.a-baseMean*(1-e))**2+(r.h-baseMean*(1+e))**2),baseLoss=baseMean>0?loss(hold,.08):null,nextLoss=baseMean>0?loss(hold,candidate):null;
  const eligible=train.length>=60&&hold.length===20&&train.at(-1).at<hold[0].at&&baseLoss>0&&nextLoss<=baseLoss*.98;
  const edge=eligible?fit(venue):.08;
- return {competition:targetPath.slice(7),games:n,venueGames:venue.length,meanGoals:total,goalVariance:variance,drawRate:mean(games,r=>+(r.a===r.h)),homeGoals:mean(venue,r=>r.h),awayGoals:mean(venue,r=>r.a),lastObserved:n?new Date(games.at(-1).at).toISOString():null,venuePolicy:eligible?'local-historical-venue-gate':'default-venue-prior',awayVenueFactor:1-edge,homeVenueFactor:1+edge,venueEvidence:{train:train.length,holdout:hold.length,baselineLoss:baseLoss,candidateLoss:nextLoss}};
+ return {competition:targetPath.slice(7),games:n,venueGames:venue.length,confirmedVenueGames:venue.filter(r=>r.venueKind==='confirmed').length,designatedDomesticGames:venue.filter(r=>r.venueKind==='designated-domestic').length,meanGoals:total,goalVariance:variance,drawRate:mean(games,r=>+(r.a===r.h)),homeGoals:mean(venue,r=>r.h),awayGoals:mean(venue,r=>r.a),lastObserved:n?new Date(games.at(-1).at).toISOString():null,venuePolicy:eligible?'local-historical-venue-gate':'default-venue-prior',awayVenueFactor:1-edge,homeVenueFactor:1+edge,venueEvidence:{train:train.length,holdout:hold.length,baselineLoss:baseLoss,candidateLoss:nextLoss}};
 }
 function distribution(a,h,draw=1,omitDraw=false){
  const poisson=x=>{const p=[Math.exp(-x)];for(let i=1;i<=16;i++)p.push(p[i-1]*x/i);return p},ap=poisson(a),hp=poisson(h),rho=omitDraw?0:-.04*cap(draw,.95,1.05);
