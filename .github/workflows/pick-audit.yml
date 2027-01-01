@@ -39,6 +39,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -50,15 +51,30 @@ jobs:
         id: mode
         run: |
           python - <<'PY'
-          import json,os
+          import json,os,re,subprocess
           with open(os.environ['GITHUB_EVENT_PATH']) as f: event=json.load(f)
           commits=event.get('commits',[])
-          changed={p for c in commits for k in ('added','removed','modified') for p in c.get(k,[])}
+          # Use the actual pushed commit range rather than optional webhook file lists.
+          changed=set()
+          if os.environ['GITHUB_EVENT_NAME']=='push':
+              before,after=event.get('before',''),os.environ.get('GITHUB_SHA','')
+              if re.fullmatch('[0-9a-f]{40}',before or '') and re.fullmatch('[0-9a-f]{40}',after or '') and before != '0'*40:
+                  for sha in (before,after):
+                      if subprocess.run(['git','cat-file','-e',sha+'^{commit}'],capture_output=True).returncode:
+                          subprocess.run(['git','fetch','--no-tags','--depth=1','origin',sha],check=False,capture_output=True)
+                  diff=subprocess.run(['git','diff','--name-only','-z',before,after],capture_output=True)
+                  if diff.returncode==0: changed={p.decode('utf-8') for p in diff.stdout.split(b'\0') if p}
+              elif len(commits)==1 and commits[0].get('id')==after:
+                  # Older event payloads may omit before; one explicit commit
+                  # can be compared with its actual parent in the checkout.
+                  diff=subprocess.run(['git','diff','--name-only','-z',after+'^',after],capture_output=True)
+                  if diff.returncode==0: changed={p.decode('utf-8') for p in diff.stdout.split(b'\0') if p}
           allowed={'ai-core/margin-learning.js','scripts/margin-learning.test.cjs','scripts/settle-pick-audit.cjs','scripts/pick-audit.test.cjs','.github/workflows/pick-audit.yml','docs/DEVELOPMENT_STATUS.md','index.html'}
-          only=os.environ['GITHUB_EVENT_NAME']=='push' and bool(changed) and not event.get('created') and not event.get('forced') and len(commits)<2048 and changed<=allowed
+          only=os.environ['GITHUB_EVENT_NAME']=='push' and bool(changed) and not event.get('created') and not event.get('forced') and changed<=allowed
           # Settlement changes are archive-only only when the push also changes
           # the calibration refresh workflow or residual implementation.
           only=only and bool(changed & {'ai-core/margin-learning.js','scripts/margin-learning.test.cjs','.github/workflows/pick-audit.yml'})
+          print('Calibration archive-only mode:',only,'; changed file count:',len(changed))
           with open(os.environ['GITHUB_OUTPUT'],'a') as f: f.write('archive_only='+str(only).lower()+'\n')
           PY
       - name: Refresh calibration from stored data or settle current outcomes
