@@ -1675,11 +1675,32 @@ function leagueRow(p,i,grade,b,otherRank){
   '<p>Captured at '+esc(leagueTime(b.capturedAt))+' before '+(b.sport==='nba'?'tipoff':'kickoff')+'. History shows past outcomes. The projection estimates a stat total, not a win probability.</p>'+
   '<button type="button" class="game-back" data-game="'+esc(p.gameId)+'">View matchup ›</button></details></article>';
 }
+const leagueTierPayloadCache=new Map();
+function compressedLeaguePayload(key,payload,sport){
+ if(!window.CompressionStream)return null;
+ const old=leagueTierPayloadCache.get(key);if(old)return old;
+ const entry={pending:true,value:null};leagueTierPayloadCache.set(key,entry);
+ if(leagueTierPayloadCache.size>12)leagueTierPayloadCache.delete(leagueTierPayloadCache.keys().next().value);
+ (async()=>{const stream=new Blob([JSON.stringify(payload)]).stream().pipeThrough(new CompressionStream('gzip')),bytes=new Uint8Array(await new Response(stream).arrayBuffer());if(bytes.length>11200)return;let binary='';for(const n of bytes)binary+=String.fromCharCode(n);entry.value='z.'+btoa(binary).split('+').join('-').split('/').join('_').replace(/=+$/,'')})().catch(()=>{}).finally(()=>{entry.pending=false;if(state.page==='sport'&&state.sport===sport&&state.sportTab==='Player Picks')render()});
+ return entry;
+}
+function leagueBand(p){return p>=9500&&p<=9900?0:p>=8500&&p<=9000?1:p>=8000&&p<8500?2:-1}
+function leagueCompactGroups(board,excluded,sport){
+ const map=new Map(),metrics=sport==='nba'?['pts','reb','ast','threes','pra']:['passYds','passCmp','rushYds','recYds','receptions'];
+ const put=(name,id,metric,line,dir,p,valid,tier)=>{
+  if(excluded.has(name)||!metrics.includes(metric)||!Number.isSafeInteger(line)||line<1||line>10000||![0,1].includes(dir)||leagueBand(p)!==tier)return;
+  const key=JSON.stringify([name,String(id),metric]),g=map.get(key)||{head:[name,String(id),metric],entries:new Map()},k=line+':'+dir,prior=g.entries.get(k);
+  if(!prior||prior[2]===p){const v=[line,dir,p,valid,0,0,0];v[4+tier]=1;g.entries.set(k,v);map.set(key,g)}
+ };
+ for(const g of board.scriptTiers.displayLadder||[]){if(!Array.isArray(g)||g.length!==4||typeof g[3]!=='string')continue;for(const item of g[3].split('~')){const n=item.split('.').map(q=>parseInt(q,36));if(n.length!==7||!n.every(Number.isSafeInteger)||![0,1].includes(n[3]))continue;const j=leagueBand(n[2]);if(j>=0&&n[4+j])put(g[0],g[1],g[2],n[0],n[1],n[2],n[3],j)}}
+ for(const [j,t] of board.scriptTiers.tiers.entries())for(const x of [...t.legs,...(t.reserves||[])])put(x.name,x.playerId,x.metric,x.line,x.direction==='under'?1:0,Math.round(x.modelProbability*10000),x.validationStatus==='prospectively evaluated model'?1:0,j);
+ return [...map.values()].map(g=>[...g.head,[...g.entries.values()].map(v=>v.map(n=>n.toString(36)).join('.')).join('~')]);
+}
 function universalLeaguePlayerPicks(sport,games){
  const now=Date.now(),today=pacificDay(now),future=games.filter(g=>!isCompletedGame(g)&&Number.isFinite(Date.parse(g.date))&&Date.parse(g.date)>now&&Date.parse(g.date)<=now+8*86400000).sort((a,b)=>Date.parse(a.date)-Date.parse(b.date)),day=future.some(g=>pacificDay(g.date)===today)?today:future.map(g=>pacificDay(g.date)).sort()[0];
  const slate=sport==='nfl'?nflWeeklySlate():future.filter(g=>day&&pacificDay(g.date)===day).slice(0,16),S=window.CurrentscySharpMoneyV2;
  if(!slate.length)return '<section class="panel"><h2>League-wide player picks</h2><p class="muted">No upcoming scheduled fixtures found.</p></section>';
- const fixtures=[],refs=[];let pending=0;
+ const fixtures=[],refs=[],groups=[];let pending=0;
  for(const g of slate){
   const b=matchupParlayBoards.get(parlayKey(sport,g)),a=g.competitors?.find(c=>c.homeAway==='away')?.team?.abbreviation,h=g.competitors?.find(c=>c.homeAway==='home')?.team?.abbreviation;
   if(!b||b.status!=='loading'&&now-b.at>=120000)queueMicrotask(()=>loadMatchupParlays(sport,g));
@@ -1688,13 +1709,16 @@ function universalLeaguePlayerPicks(sport,games){
   const board=[b?.board,...(b?.research||[])].filter(x=>x&&String(x.gameId)===String(g.id)&&x.sport===sport&&Date.parse(x.kickoff)===Date.parse(g.date)&&S.validScriptTiers(x.scriptTiers,x.scriptContext,now)).sort((x,y)=>Date.parse(y.capturedAt)-Date.parse(x.capturedAt))[0];
   if(!board)continue;
   const fresh=gameEvidenceCache[sport+':'+g.id],excluded=new Set();if(fresh?.status==='ready'&&fresh.updated<=now&&now-fresh.updated<300000)for(const t of fresh.injuries||[])for(const person of t.players||[])if(/\b(out|inactive|injured reserve|ir|suspended|ruled out|doubtful|pup)\b/i.test(String(person.status)))excluded.add(person.name);
-  fixtures.push([a,h,g.date]);refs.push([String(g.id),String(board.id),board.capturedAt,board===b?.board?'predictions':'research-predictions',String(board.awayId),String(board.homeId),[...excluded].filter(Boolean).slice(0,100)]);
+  groups.push(leagueCompactGroups(board,excluded,sport));fixtures.push([a,h,g.date]);refs.push([String(g.id),String(board.id),board.capturedAt,board===b?.board?'predictions':'research-predictions',String(board.awayId),String(board.homeId),[...excluded].filter(Boolean).slice(0,100)]);
  }
  const intro='<p class="note">'+esc(sport==='nfl'?nflPlayerWeekLabel()+' · remaining fixtures':day+' PT')+' · '+fixtures.length+'/'+slate.length+' matchup forecasts available · league-wide, ranked individually.</p>';
  if(!fixtures.length||pending)return '<section class="panel"><h2>League-wide player picks</h2>'+intro+['Conservative · 10','Moderate · 5','Aggressive · 3'].map(t=>'<section class="panel script-tier-card"><h2>'+t+'</h2><p class="muted">'+(pending?'Loading saved matchup forecasts…':'No verified pregame player forecasts available yet.')+'</p></section>').join('')+'</section>';
- // Exact references to the existing immutable forecasts avoid a URL-size
- // shortlist. The isolated worker reads the sports-only ladder, not vice versa.
- return '<section data-ranked-catalog class="panel" style="padding:4px">'+intro+readOnlyPlayerCatalogFrame({sport,slate:JSON.stringify({fixtures,tiers:[[],[],[]],refs})},1350,true)+'</section>';
+ // Send the entire in-band ladder, rather than the old tiny shortlist.
+ // Exact archive references remain a fallback for unusually large payloads.
+ const payload={fixtures,tiers:[[],[],[]],groups},raw=JSON.stringify(payload),key=sport+'|'+JSON.stringify(refs),packed=compressedLeaguePayload(key,payload,sport);
+ if(packed?.pending)return '<section class="panel">'+intro+'<p class="muted">Preparing full exact catalog comparisons…</p></section>';
+ const slatePayload=packed?.value||(raw.length<=12000&&encodeURIComponent(raw).length<=15000?raw:JSON.stringify({fixtures,tiers:[[],[],[]],refs}));
+ return '<section data-ranked-catalog class="panel" style="padding:4px">'+intro+readOnlyPlayerCatalogFrame({sport,slate:slatePayload},1350,true)+'</section>';
 }
 function leaguePicksHTML(sport,original){
  const cache=leagueState(sport),[current,earlier]=cache.editions;

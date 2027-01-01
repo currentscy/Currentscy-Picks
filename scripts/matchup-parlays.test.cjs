@@ -162,3 +162,11 @@ test('NFL league slate keeps remaining games through Monday, excludes completed 
  const ctx={Date:FixedDate,scheduleCache:{nfl:fixtures},isCompletedGame:g=>g.completed===true,pacificDay:d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})};
  vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);assert.equal(ctx.nflWeeklySlate().length,15);assert.equal(ctx.nflWeeklySlate().at(-1).id,'mon');ctx.scheduleCache.nfl=fixtures.map(({week,...g})=>g);assert.equal(ctx.nflWeeklySlate().length,15);
 });
+
+test('league transport retains every independently scored in-band side instead of a shortlist',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),start=html.indexOf('function leagueBand('),end=html.indexOf('function universalLeaguePlayerPicks',start);
+ const ctx={};vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);
+ const item=(line,p,mask)=>[line,0,p,0,...mask].map(n=>n.toString(36)).join('.');
+ const board={scriptTiers:{tiers:[{legs:[]},{legs:[]},{legs:[]}],displayLadder:[['First Player','1','receptions',Array.from({length:50},(_,i)=>item(i+1,9510,[1,1,1])).join('~')],['Second Player','2','receptions',item(4,8750,[0,1,0])+'~'+item(5,7990,[0,0,1])]]}};
+ const result=ctx.leagueCompactGroups(board,new Set(),'nfl');assert.equal(result[0][3].split('~').length,50);assert.equal(result[1][3].split('~').length,1);assert.equal(ctx.leagueCompactGroups(board,new Set(['First Player']),'nfl').length,1);
+});
