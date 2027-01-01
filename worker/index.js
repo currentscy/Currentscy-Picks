@@ -35,7 +35,7 @@ export default {
   if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
   if(path==='/internal/providers/balldontlie')return ballDontLieConnection(request,env);
   if(path==='/api/v1/performance/summary')return performance(request,env);
-  if(path==='/player-market-catalog')return playerMarketCatalog(request,ctx);
+  if(path==='/player-market-catalog')return playerMarketCatalog(request,ctx,{db:env.PREDICTIONS_DB});
   if(path==='/game-card-quotes')return gameCardQuotes(request,ctx);
   if(['/basketball-markets','/nfl-player-markets','/api/kalshi/markets'].includes(path))
    return Response.json({ok:false,status:'disabled'},{status:410,headers:{'Cache-Control':'no-store'}});

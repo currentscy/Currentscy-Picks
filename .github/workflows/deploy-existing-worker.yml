@@ -27,7 +27,7 @@ jobs:
           node --check worker/index.js
           node --check worker/game-card-market.mjs
           node --check worker/player-market-catalog.mjs
-          node --test scripts/market-access.test.cjs worker/provider-transport.test.mjs
+          node --test scripts/market-access.test.cjs worker/provider-transport.test.mjs worker/player-market-catalog.test.mjs
           grep -Eq '^name *= *"currentscy-picks-api"' wrangler.toml
           grep -Eq '^keep_vars *= *true' wrangler.toml
       - name: Deploy existing Worker

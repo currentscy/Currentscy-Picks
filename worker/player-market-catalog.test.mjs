@@ -1,0 +1,23 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {closingRows,playerMarketCatalog} from './player-market-catalog.mjs';
+const kick=Date.parse('2027-01-01T01:15Z'),series='KXNFLREC',id=series+'-26DEC31BALCIN',market={ticker:id+'-P1',event_ticker:id,market_type:'binary',yes_sub_title:'Jane Example: 4+',open_time:'2026-12-30T00:00Z',close_time:'2027-01-01T04:00Z',yes_ask_dollars:'0.99',status:'finalized'},event={event_ticker:id,series_ticker:series};
+const bar=(ts,ask,bid)=>({end_period_ts:ts,yes_ask:{close_dollars:ask},yes_bid:{close_dollars:bid}}),before=kick/1000-60;
+const data={market_tickers:[market.ticker],market_candlesticks:[[bar(before-60,'0.40','0.39'),bar(before,'0.44','0.42'),bar(kick/1000,'0.98','0.97'),bar(kick/1000+60,'0.99','0.98')]],adjusted_end_ts:kick/1000-1};
+test('closing snapshot excludes kickoff, live, settlement and mismatched contract data',()=>{
+ const rows=closingRows(event,[market],data,series,kick);
+ assert.deepEqual(rows,[{ticker:market.ticker,label:market.yes_sub_title,yes:44,no:58,asOf:new Date(before*1000).toISOString()}]);
+ assert.deepEqual(closingRows(event,[{...market,event_ticker:'WRONG'}],data,series,kick),[]);
+ assert.deepEqual(closingRows(event,[{...market,open_time:new Date(kick).toISOString()}],data,series,kick),[]);
+ assert.deepEqual(closingRows(event,[market],{...data,adjusted_end_ts:before},series,kick),[]);
+});
+test('closed matchup uses exact historical quotes, persists compact rows and does not present unlisted players',async()=>{
+ const rows=new Map(),saved=[],db={prepare(sql){return {bind(...args){return {first:async()=>rows.has(args[0])?{rows_json:rows.get(args[0])}:null,run:async()=>{rows.set(args[0],args[3]);saved.push(args)}}},run:async()=>{}}}},seen=[];
+ const fetcher=async url=>{seen.push(url);const p=new URL(url).pathname;if(p.endsWith('/'+id))return Response.json({event,markets:[market]});if(p.endsWith('/'+id+'/candlesticks'))return Response.json(data);return new Response('',{status:404})};
+ const targets=[{id:'conservative',primary:[['Jane Example','receptions',4,'under'],['Absent Player','receptions',4,'over']],alternatives:[]},{id:'moderate',primary:[],alternatives:[]},{id:'aggressive',primary:[],alternatives:[]}],presentation=[[['123',.95,0],['456',.99,0]],[],[]];
+ const url='https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:new Date(kick).toISOString(),targets:JSON.stringify(targets),presentation:JSON.stringify(presentation)});
+ const options={db,cache:null,clock:()=>kick+3600000,fetcher};const r=await playerMarketCatalog(new Request(url),null,options),html=await r.text();
+ assert.match(html,/closing snapshot/);assert.match(html,/58¢/);assert.match(html,/4:14 PM PT|5:14 PM PT/);assert.doesNotMatch(html,/Absent Player|99¢/);assert.equal(saved.length,1);assert.ok(!saved[0][3].includes('market_candlesticks'));assert.equal(r.headers.get('access-control-allow-origin'),null);
+ const count=seen.filter(x=>x.includes(id+'/candlesticks')).length;await playerMarketCatalog(new Request(url),null,options);assert.equal(seen.filter(x=>x.includes(id+'/candlesticks')).length,count);
+ const blocked=await playerMarketCatalog(new Request(url+'&excluded='+encodeURIComponent(JSON.stringify(['Jane Example']))),null,options);assert.doesNotMatch((await blocked.text()).split('Full historical read-only catalog')[0],/Jane Example/);
+});
