@@ -19,7 +19,7 @@ const RULES={
 };
 // Sports-only alternative thresholds for the independent scenario board.
  // Do not change the established role floors or weekly picks.
-const SCRIPT_LINES=Object.freeze({passYds:[75,100,125,150,175,200,225,250,275,300,325,350,375,400,425,450],passCmp:[5,8,10,12,15,18,20,22,25,30,35,40],rushYds:[5,10,15,20,25,30,40,50,60,75,100,125,150,175,200],recYds:[5,10,15,20,25,30,35,40,50,60,75,100,125,150,175,200],receptions:[1,2,3,4,5,6,7,8,9,10,12,15]});
+const SCRIPT_LINES=Object.freeze({passYds:Array.from({length:16},(_,i)=>75+25*i),passCmp:Array.from({length:36},(_,i)=>i+5),rushYds:Array.from({length:40},(_,i)=>(i+1)*5),recYds:Array.from({length:40},(_,i)=>(i+1)*5),receptions:Array.from({length:15},(_,i)=>i+1)});
 const abbr=p=>String(p||'').toUpperCase().replace(/[^A-Z]/g,'');
 const position=p=>({QUARTERBACK:'QB',RUNNINGBACK:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',HB:'RB',FB:'FB',FULLBACK:'FB'})[abbr(p)]||abbr(p);
 function asNumber(v){if(typeof v!=='string'&&typeof v!=='number')return null;const s=String(v).replace(/,/g,'').trim();if(!/^-?\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}

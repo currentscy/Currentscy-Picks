@@ -172,3 +172,10 @@ test('soccer exact match-day catalog shows only independently supported goals or
  const resp=await playerMarketCatalog(new Request(url),null,{clock:()=>now,cache:null,fetcher:async(u)=>{seen.push(u);return Response.json({events:new URL(u).searchParams.get('series_ticker')===series?[e]:[],cursor:''})}});
  const html=await resp.text(),card=html.split('Full read-only catalog and availability')[0];assert.equal(resp.status,200);assert.match(card,/Moderate · 1 confirmed players/);assert.match(card,/Exact Soccer Player/);assert.match(card,/headshots\/soccer\/players\/full\/123.png/);assert.match(card,/55¢/);assert.match(card,/9\/10/);assert.doesNotMatch(card,/Unlisted Player/);assert.equal(seen.length,2);assert.ok(seen.every(u=>!u.includes('soccerPresentation')&&!u.includes('Player')));
 });
+
+test('multiple independent threshold variants may be reserves but only one compatible listed variant fills a slot',async()=>{
+ const {catalogAvailability}=await import('../worker/player-market-catalog.mjs');
+ const tiers=[{id:'conservative',primary:[['Jane Example','pts',2,'over'],['Alex Example','pts',3,'over']],alternatives:[['Jane Example','pts',40,'under',[0]],['Jane Example','pts',35,'under',[0]],['Alex Example','pts',30,'under',[1]]]}];
+ const rows=[{label:'Jane Example: 40+',yes:1,no:99},{label:'Jane Example: 35+',yes:7,no:93},{label:'Alex Example: 30+',yes:10,no:90}];
+ const result=catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{rows,partial:false}]]));assert.deepEqual(result[0].rows.map(r=>r.alternative),[['Jane Example','pts',40,'under'],['Alex Example','pts',30,'under']]);assert.deepEqual(catalogAvailability(tiers,'nba',new Map([['KXNBAPTS',{rows:rows.map(r=>({...r,yes:r.no,no:r.yes})),partial:false}]])),result);
+});

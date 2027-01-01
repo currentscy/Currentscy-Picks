@@ -36,8 +36,8 @@ async function seriesEvents(series,ctx,{fetcher,cache,clock,origin}){
 const METRIC_SERIES={...Object.fromEntries(Object.entries(SOCCER_SERIES).map(([scope,series])=>[scope,{goals:Object.keys(series)[0],assists:Object.keys(series)[1]}])),nfl:{passYds:'KXNFLPASSYDS',passCmp:'KXNFLPASSCOMP',rushYds:'KXNFLRSHYDS',recYds:'KXNFLRECYDS',receptions:'KXNFLREC'},nba:{pts:'KXNBAPTS',reb:'KXNBAREB',ast:'KXNBAAST',threes:'KXNBA3PT',pra:'KXNBAPRA'}};
 const targetsPolicy={conservative:10,moderate:5,aggressive:3};
 function parseTargets(raw,sport){
- if(!raw||raw.length>7000)return null;let tiers;try{tiers=JSON.parse(raw)}catch{return null}
- if(!Array.isArray(tiers)||tiers.length!==3||tiers.some((t,i)=>Object.keys(targetsPolicy)[i]!==t?.id||!Array.isArray(t.primary)||!Array.isArray(t.alternatives)||t.primary.length>targetsPolicy[t.id]||t.alternatives.length>Math.min(targetsPolicy[t.id],5)))return null;
+ if(!raw||raw.length>10000)return null;let tiers;try{tiers=JSON.parse(raw)}catch{return null}
+ if(!Array.isArray(tiers)||tiers.length!==3||tiers.some((t,i)=>Object.keys(targetsPolicy)[i]!==t?.id||!Array.isArray(t.primary)||!Array.isArray(t.alternatives)||t.primary.length>targetsPolicy[t.id]||t.alternatives.length>3*targetsPolicy[t.id]))return null;
  const valid=x=>Array.isArray(x)&&[4,5].includes(x.length)&&typeof x[0]==='string'&&x[0].length>=3&&x[0].length<=100&&typeof x[1]==='string'&&/^[a-zA-Z]{1,30}$/.test(x[1])&&Number.isSafeInteger(x[2])&&x[2]>0&&x[2]<=10000&&['over','under'].includes(x[3]);
  // Unsupported categories do not prevent displaying unrelated supported contracts.
  if(tiers.some(t=>t.primary.some(x=>!valid(x)||x.length!==4)))return null;
@@ -53,7 +53,7 @@ export function catalogAvailability(tiers,sport,bySeries){
   const compatible=(x,others)=>others.filter(y=>person(x)===person(y)).length<2&&others.every(y=>person(x)!==person(y)||x[1]!==y[1]&&!(x[1]==='pra'&&['pts','reb','ast'].includes(y[1])||y[1]==='pra'&&['pts','reb','ast'].includes(x[1])));
   for(const [i,r] of rows.entries()){
    if(r.status!=='not-listed')continue;
-   const others=rows.filter((_,j)=>j!==i).map(y=>y.alternative||y.target);
+   const others=rows.filter((y,j)=>j!==i&&(y.status==='listed'||y.alternative)).map(y=>y.alternative||y.target);
    const alt=t.alternatives.find(x=>!used.has(key(x))&&lookup(x)==='listed'&&(Array.isArray(x[4])?x[4].includes(i)&&compatible(x,others):!others.some(y=>person(x)===person(y))&&person(x)!==person(r.target)));
    if(alt){r.alternative=alt.slice(0,4);used.add(key(alt))}
   }

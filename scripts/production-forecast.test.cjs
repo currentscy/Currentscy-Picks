@@ -144,6 +144,8 @@ test('ranked script groups preserve 10/5/3 from contextual estimates without pre
  const legs=result.tiers[0].legs,high=legs.find(x=>x.playerId==='p0'),low=legs.find(x=>x.playerId==='p6');assert.ok(high&&low&&high.projectedMean>low.projectedMean&&high.modelProbability>low.modelProbability,'same historical average, different opponent context');
  assert.deepEqual(run(pool.map(p=>({...p,quote:{ask:.99},market:{price:.01}}))),result);
  const bad=structuredClone(result);bad.tiers[0].legs[0].basis.method='recency-only';assert.equal(S.validScriptTiers(bad,script,now),false);
+ const expanded=pool.flatMap(p=>[p,{...p,threshold:40},{...p,threshold:35},{...p,threshold:80,direction:'under'}]);
+ const extended=run(expanded);assert.ok(S.validScriptTiers(extended,script,now));assert.ok(extended.tiers[0].reserves.length>5);assert.ok(extended.tiers[0].reserves.some(p=>p.direction==='under'));assert.ok(extended.tiers[0].reserves.every(p=>p.replaceKeys.length>0));assert.deepEqual(run(expanded.map(p=>({...p,quote:{ask:.02},market:{price:.98}}))),extended);
  const noHistory=run(pool.map(p=>({...p,matchupInputs:{...p.matchupInputs,datedValues:[]}})));assert.ok(noHistory.tiers.every(t=>t.legs.length===0));
 });
 

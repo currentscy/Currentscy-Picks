@@ -168,6 +168,7 @@ function scriptTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,c
 // are never changed by grouping or by the isolated exchange catalog.
 const RANKED_SCRIPT_POLICY='shared-script-ranked-player-tiers-v2';
 const distinctMetric=(a,b)=>a.playerId!==b.playerId||a.metric!==b.metric&&!(a.metric==='pra'&&['pts','reb','ast'].includes(b.metric)||b.metric==='pra'&&['pts','reb','ast'].includes(a.metric));
+const catalogReserveLimit=t=>3*t.target;
 const rankScriptRow=(a,b)=>b.modelProbability-a.modelProbability||b.stressProbability-a.stressProbability||b.sample-a.sample||a.key.localeCompare(b.key);
 // Target bands are model-only and do not consult an exchange. A moderate
 // estimate above 90% is an out-of-band fallback, not a moderate match.
@@ -176,7 +177,7 @@ function rankedTierOrder(a,b,tier,previous=new Set()){
  const band=tier==='conservative'?[.95,1]:tier==='moderate'?[.85,.90]:[.80,.85];
  const status=r=>r.modelProbability<band[0]?2:r.modelProbability>band[1]||tier==='aggressive'&&r.modelProbability===band[1]?1:0;
  const distance=r=>tier==='aggressive'?Math.abs(r.modelProbability-.80):r.modelProbability>band[1]?r.modelProbability-band[1]:r.modelProbability<band[0]?band[0]-r.modelProbability:0;
- return status(a)-status(b)||Number(previous.has(a.key))-Number(previous.has(b.key))||distance(a)-distance(b)||rankScriptRow(a,b);
+ return status(a)-status(b)||Number(previous.has(a.key))-Number(previous.has(b.key))||distance(a)-distance(b)||b.modelProbability-a.modelProbability||b.stressProbability-a.stressProbability||b.sample-a.sample||Math.abs(a.line-a.projectedMean)-Math.abs(b.line-b.projectedMean)||rankScriptRow(a,b);
 }
 function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,compatible=()=>true,validation=null}={}){
  if(!script||script.policy!=='shared-game-script-v1'||!['nfl','nba'].includes(script.scope)||!(ts(script.kickoff)>now)||!finite(script.score?.margin))return null;
@@ -202,14 +203,24 @@ function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intellig
   // a threshold family, its opposite, or PRA alongside its components.
   for(const p of ordered){if(chosen.some(q=>q.row.playerId===p.row.playerId)||!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
   if(chosen.length<t.target)for(const p of ordered){if(chosen.some(q=>q.row.key===p.row.key)||!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
-  // A reserve is not another leg. It must fit the same script when replacing
-  // at least one specific primary threshold. Multiple reserves must coexist.
-  for(const p of ordered){
-   if(chosen.some(q=>q.row.key===p.row.key)||!compatibleWith(p,reserves))continue;
+  // Reserves are mutually exclusive options, not additional legs. Build them
+  // entirely from the sports ladder before any catalog exists. Each must fit
+  // at least one specific primary slot; only one variant can replace that slot.
+  const availableReserve=p=>!chosen.some(q=>q.row.key===p.row.key)&&!reserves.some(q=>q.row.key===p.row.key);
+  const addReserve=p=>{if(!p||!availableReserve(p)||reserves.length>=catalogReserveLimit(t))return false;
    const replaceKeys=chosen.filter(q=>compatibleWith(p,chosen.filter(z=>z!==q))).map(q=>q.row.key);
-   if(!replaceKeys.length)continue;
-   reserves.push({...p,row:{...p.row,replaceKeys}});if(reserves.length===Math.min(t.target,5))break
+   if(!replaceKeys.length)return false;reserves.push({...p,row:{...p.row,replaceKeys}});return true};
+  // Give every selected player/stat an independent alternate on each side,
+  // so an unavailable extreme does not hide another well-supported outcome.
+  for(const direction of ['opposite','same'])for(const q of chosen){
+   const variants=ordered.filter(p=>availableReserve(p)&&p.row.playerId===q.row.playerId&&p.row.metric===q.row.metric&&(direction==='opposite'?p.row.direction!==q.row.direction:p.row.direction===q.row.direction));
+   variants.sort((a,b)=>rankedTierOrder(a.row,b.row,t.id,previous)||Math.abs(a.row.line-a.row.projectedMean)-Math.abs(b.row.line-b.row.projectedMean));
+   for(const p of variants){if(addReserve(p))break}
   }
+  // Fill remaining capacity with diverse independent alternatives. The same
+  // player/stat can supply alternatives, but never two legs in one displayed tier.
+  for(const p of ordered){if(reserves.length>=catalogReserveLimit(t))break;if(reserves.some(q=>q.row.playerId===p.row.playerId&&q.row.metric===p.row.metric))continue;addReserve(p)}
+  for(const p of ordered){if(reserves.length>=catalogReserveLimit(t))break;addReserve(p)}
   for(const x of chosen)previous.add(x.row.key);
   const legs=chosen.map(x=>x.row).sort(rankScriptRow),alternatives=reserves.map(x=>x.row).sort(rankScriptRow);
   const qualified=legs.filter(r=>r.validationStatus==='prospectively evaluated model'&&r.modelProbability>=t.minimum&&r.stressProbability>=t.stress&&r.stars>=t.stars).length;
@@ -220,7 +231,7 @@ function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intellig
 function validRankedScriptTiers(b,script,at){
  if(!b||!script||b.policy!==RANKED_SCRIPT_POLICY||b.fixtureKey!==script.fixtureKey||b.scope!==script.scope||b.gameId!==script.gameId||ts(b.kickoff)!==ts(script.kickoff)||b.winnerSide!==script.winnerSide||b.score?.away!==script.score.away||b.score?.home!==script.score.home||!finite(ts(b.capturedAt))||ts(b.capturedAt)>at||ts(b.capturedAt)>=ts(b.kickoff)||!Array.isArray(b.tiers)||b.tiers.length!==3)return false;
  return SCRIPT_TIERS.every((t,i)=>{const v=b.tiers[i];if(!v||v.id!==t.id||v.label!==t.label||v.target!==t.target||v.minimum!==t.minimum||v.stress!==t.stress||v.stars!==t.stars||!Array.isArray(v.legs)||v.legs.length>t.target||v.status!==(v.legs.length===t.target?'ranked-research':'partial-research')||v.jointProbability!==null||v.impliedComparison!=='unavailable-independent-model-only')return false;
- const reserve=v.reserves??[];if(!Array.isArray(reserve)||[...v.legs,...reserve].some(p=>!p||typeof p.key!=='string'))return false;const all=[...v.legs,...reserve];if(reserve.length>Math.min(t.target,5)||new Set(all.map(p=>p?.key)).size!==all.length||v.legs.some((p,i)=>v.legs.slice(i+1).some(q=>!distinctMetric(p,q)))||v.legs.some(p=>v.legs.filter(q=>p.playerId===q.playerId).length>2)||reserve.some((p,i)=>reserve.slice(i+1).some(q=>!distinctMetric(p,q)))||reserve.some(p=>!Array.isArray(p.replaceKeys)||!p.replaceKeys.length||new Set(p.replaceKeys).size!==p.replaceKeys.length||p.replaceKeys.some(k=>!v.legs.some(q=>q.key===k)||v.legs.filter(q=>q.key!==k).some(q=>!distinctMetric(p,q))||v.legs.filter(q=>q.key!==k&&q.playerId===p.playerId).length>=2))||v.legs.some((p,i)=>i&&rankScriptRow(v.legs[i-1],p)>0)||reserve.some((p,i)=>i&&rankScriptRow(reserve[i-1],p)>0))return false;
+ const reserve=v.reserves??[];if(!Array.isArray(reserve)||[...v.legs,...reserve].some(p=>!p||typeof p.key!=='string'))return false;const all=[...v.legs,...reserve];if(reserve.length>catalogReserveLimit(t)||new Set(all.map(p=>p?.key)).size!==all.length||v.legs.some((p,i)=>v.legs.slice(i+1).some(q=>!distinctMetric(p,q)))||v.legs.some(p=>v.legs.filter(q=>p.playerId===q.playerId).length>2)||reserve.some(p=>!Array.isArray(p.replaceKeys)||!p.replaceKeys.length||new Set(p.replaceKeys).size!==p.replaceKeys.length||p.replaceKeys.some(k=>!v.legs.some(q=>q.key===k)||v.legs.filter(q=>q.key!==k).some(q=>!distinctMetric(p,q))||v.legs.filter(q=>q.key!==k&&q.playerId===p.playerId).length>=2))||v.legs.some((p,i)=>i&&rankScriptRow(v.legs[i-1],p)>0)||reserve.some((p,i)=>i&&rankScriptRow(reserve[i-1],p)>0))return false;
  if(v.qualified!==v.legs.filter(r=>r.validationStatus==='prospectively evaluated model'&&r.modelProbability>=t.minimum&&r.stressProbability>=t.stress&&r.stars>=t.stars).length)return false;
  return all.every(p=>p&&p.key===key(p)&&p.gameId===script.gameId&&ts(p.date)===ts(script.kickoff)&&p.playerId&&[script.awayId,script.homeId].includes(p.teamId)&&p.scriptMargin===(p.teamId===script.awayId?script.score.margin:-script.score.margin)&&I.METRICS[script.scope]?.[p.metric]&&Number.isSafeInteger(p.line)&&p.line>=1&&['over','under'].includes(p.direction)&&pval(p.modelProbability)&&p.modelProbability>=.5&&pval(p.stressProbability)&&p.stressProbability<=p.modelProbability&&Number.isInteger(p.stars)&&p.stars>=0&&p.stars<=3&&Number.isSafeInteger(p.sample)&&p.sample>=8&&p.sample<=40&&finite(p.projectedMean)&&p.projectedMean>=0&&(p.direction==='under'?p.projectedMean<p.line:p.projectedMean>=p.line)&&['prospectively evaluated model','unvalidated estimate'].includes(p.validationStatus)&& (p.validationStatus!=='unvalidated estimate'||p.stars===0)&&p.basis&&['bounded-context-replay','bounded-context-replay-adaptive-v1','bounded-context-tactical-v1','bounded-context-tactical-adaptive-v1'].includes(p.basis.method)&&typeof p.basis.script==='string'&&p.basis.script.length<=200&&['opponent','workload','gameState','counterResponse'].every(k=>p.basis[k]==null||finite(p.basis[k]))&&(p.basis.scenarioReplay==null||I.validScenarioReplay(p.basis.scenarioReplay))&&p.marketComparison==null&&!p.quote&&!p.market);
  });
