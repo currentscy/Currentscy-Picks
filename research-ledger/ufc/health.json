@@ -1,7 +1,7 @@
 {
-  "collectedAt": "2027-01-01T01:33:37.850519+00:00",
+  "collectedAt": "2027-01-01T19:51:05.101840+00:00",
   "quality": {
-    "fighterCount": 168,
+    "fighterCount": 169,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
@@ -9,7 +9,6 @@
     "Dagiisuren Chagnaadorj",
     "Jiniushiyue",
     "Meng Bo",
-    "Preston LaGrange",
     "Rabindra Dhant",
     "Ramiro Jimenez",
     "Roman Puga",
@@ -24,16 +23,20 @@
   ],
   "failures": [
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=c&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=b&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=i&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=g&page=all",
+      "error": "<urlopen error timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=j&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
-      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
+      "error": "<urlopen error timed out>"
     },
     {
       "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=s&page=all",
@@ -41,7 +44,7 @@
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2027-01-01T01:35:56.177137+00:00",
+    "observedAt": "2027-01-01T19:53:38.852187+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
@@ -50,8 +53,8 @@
       },
       "fighterapi": {
         "requests": 2,
-        "profiles": 1,
-        "state": "utilized"
+        "profiles": 0,
+        "state": "limited-or-no-matched-coverage"
       }
     },
     "attempts": {
@@ -66,7 +69,9 @@
       "5212852": "2026-12-31",
       "4236540": "2026-12-31",
       "4339145": "2027-01-01",
-      "5369736": "2027-01-01"
+      "5369736": "2027-01-01",
+      "5350158": "2027-01-01",
+      "5353560": "2027-01-01"
     }
   },
   "status": "ready"
