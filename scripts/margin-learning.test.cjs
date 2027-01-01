@@ -205,3 +205,31 @@ test('measured tactical scoring environment learns balanced high and low chance 
  const own=M.fixtureLearning(ownB,ownR,future,ownPackets);
  assert.equal(M.fixtureEstimate(own,scope,p,'total',3,future).kind,'validated sport-specific tactical scoring-environment residual');
 });
+
+test('winner-oriented tactical fallback learns against the actual residual incumbent without forcing a draw or overriding rank reliability',()=>{
+ const T=require('../ai-core/tactical-intelligence.js'),b=[],r=[],packets=[],future=start+400*day,scope='nhl';
+ for(let i=0;i<300;i++){
+  const k=start+i*day,id='winner-residual'+i,away=i%2===0,aligned=Math.floor(i/2)%2===0,tacticalAway=away===aligned,at=iso(k-7200000),sides=[{side:'away',id:'a'},{side:'home',id:'h'}];
+  const winner=away?'a':'h',projected={a:away?3:2,h:away?2:3},actual=aligned?projected:{a:projected.h,h:projected.a};
+  const p={id,scope,kind:'matchup',gameId:id,modelVersion:'winner-residual-v1',kickoff:iso(k),capturedAt:at,winnerId:winner,sides,projected};b.push(p);
+  r.push({id,status:aligned?'hit':'miss',actualWinnerId:aligned?winner:away?'h':'a',actual,observedAt:iso(k+3600000),source:'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260101'});
+  packets.push({version:T.VERSION,schemaVersion:1,productionChanged:false,scope,gameId:id,kickoff:p.kickoff,capturedAt:iso(k-3600000),sides,baseline:{id,capturedAt:at,modelVersion:p.modelVersion,winnerId:winner,projected},metrics:[{key:'shots',status:'identity-checked historical ESPN summaries',sample:[5,5],away:tacticalAway?37:23,home:tacticalAway?23:37,awayAgainst:tacticalAway?23:37,homeAgainst:tacticalAway?37:23}]});
+ }
+ const report=M.fixtureLearning(b,r,future,packets),group=report.groups['nhl|winner-residual-v1'],q=group.score.spread.winnerResidual;
+ assert.equal(group.winner,undefined);assert.equal(group.score.winnerResidualCoverage.train,210);
+ assert.equal(q.feature,'winner-oriented-tactical-residual-v1');assert.ok(q.holdoutBrier<q.baselineBrier*.95);
+ const fixture={id:'next',gameId:'next',kickoff:iso(future+day),capturedAt:iso(future-3600000),modelVersion:'winner-residual-v1',winnerId:'a',awayId:'a',homeId:'h',awayScore:3,homeScore:2};
+ const packet={...packets[0],gameId:'next',kickoff:fixture.kickoff,capturedAt:iso(future),baseline:{...packets[0].baseline,id:'next',capturedAt:fixture.capturedAt}};
+ const f=M.tacticalFeature(scope,packet,fixture,future),p={fixtureId:'next',start:(future+day)/1000,awayId:'a',homeId:'h',modelVersion:fixture.modelVersion,awayScore:3,homeScore:2,winnerSide:'away',tacticalFeature:f};
+ const result=M.fixtureEstimate(report,scope,p,'moneyline',null,future);assert.equal(result.kind,'validated tactical winner residual');assert.ok(result.probability>.9);
+ const opposed=M.tacticalFeature(scope,{...packet,metrics:packets[2].metrics},fixture,future);
+ assert.ok(M.fixtureEstimate(report,scope,{...p,tacticalFeature:opposed},'moneyline',null,future).probability<.1);
+ for(const x of [{...p,tacticalFeature:null},{...p,tacticalFeature:{...f,winnerId:'h'}},{...p,tacticalFeature:{...f,gameId:'wrong'}},{...p,winnerSide:'draw'}])assert.notEqual(M.fixtureEstimate(report,scope,x,'moneyline',null,future).kind,result.kind);
+ const noGate=structuredClone(report);noGate.groups['nhl|winner-residual-v1'].score.spread.winnerResidual.buckets.aligned.holdout=7;
+ assert.notEqual(M.fixtureEstimate(noGate,scope,p,'moneyline',null,future).kind,result.kind);
+ const reverse=r.map((x,i)=>i<210?x:{...x,actual:{a:x.actual.h,h:x.actual.a},status:x.status==='hit'?'miss':'hit',actualWinnerId:x.actualWinnerId==='a'?'h':'a'});
+ assert.equal(M.fixtureLearning(b,reverse,future,packets).groups['nhl|winner-residual-v1'].score.spread.winnerResidual,undefined);
+ const inconsistent=r.map((x,i)=>({...x,actual:{a:x.actual.h,h:x.actual.a}}));
+ assert.equal(M.fixtureLearning(b,inconsistent,future,packets).groups['nhl|winner-residual-v1'].score.winnerResidualCoverage.train,0);
+ const ranked=b.map(x=>({...x,rankScore:.85}));assert.equal(M.fixtureLearning(ranked,r,future,packets).groups['nhl|winner-residual-v1'].score.spread.winnerResidual,undefined);
+});
