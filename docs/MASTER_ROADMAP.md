@@ -6,6 +6,12 @@ Central requirements reference • 2026-12-29
 
 The 19 phase lists below are transcribed from the owner's screenshots IMG_1604 through IMG_1622. Stable IDs (e.g. P05.01 and P12A.07) are added for progress tracking, not new requirements. For current implementation/deployment evidence, read [DEVELOPMENT_STATUS.md](DEVELOPMENT_STATUS.md); for all 39 named integrations, read [PROVIDER_REGISTRY.json](PROVIDER_REGISTRY.json). This is a requirements document, not proof of completion.
 
+## Owner-authorized execution amendments — 2027-01-01
+
+The original requirement IDs and targets remain intact. The owner explicitly superseded Kalshi-specific eligibility/display: use exact available lines from authorized SportsGameOdds and The Odds API, with accurate source/side/timestamp labels and no unlicensed Kalshi catalog or price usage. Keep markets separate from independent statistical forecast generation and learning. No new paid plans without approval.
+
+The owner also authorized continuing the entire roadmap through all 134 requirements, skipping verified completed work and parking blocked requirements with concrete evidence and next action. Continue independently achievable work, revisit parked blockers after the other work, and never claim completion or activate V7.0 before the actual acceptance gates. This supersedes the older stop-on-any-blocker execution rule; all safeguards and original requirement IDs remain.
+
 ## Permanent development rules
 
 1. Resume from the last verified working state. Do not restart completed development; use the existing production implementation on main.

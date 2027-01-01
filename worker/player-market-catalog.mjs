@@ -286,7 +286,7 @@ async function leagueCatalog(u,sport,ctx,{fetcher,cache,clock,db,authorizedLoade
    for(const sets of batch){if(!sets){missingRefs++;continue}for(let j=0;j<3;j++)slate.tiers[j].push(...sets[j])}
   }
  }
- if(authorizedLoader&&slate.tiers.some(xs=>xs.length)){const maps=await authorizedLoader(fixtures,sport,{ctx,origin:u.origin,cache,clock,seriesByMetric:METRIC_SERIES[sport]});for(let i=0;i<fixtures.length;i++)fixtures[i].map=maps[i];}
+ if(authorizedLoader&&slate.tiers.some(xs=>xs.length)){for(const [i,f] of fixtures.entries())f.marketTargets=slate.tiers.map(xs=>xs.filter(x=>x[0]===i).map(x=>x.slice(1,5)));const maps=await authorizedLoader(fixtures,sport,{ctx,origin:u.origin,cache,clock,seriesByMetric:METRIC_SERIES[sport]});for(let i=0;i<fixtures.length;i++)fixtures[i].map=maps[i];}
  else if(!authorizedLoader){
  const series=[...new Set(slate.tiers.flat().map(x=>METRIC_SERIES[sport][x[2]]))];
  const open=fixtures.some(f=>f.kick>now),results=new Map();
@@ -322,7 +322,7 @@ export async function playerMarketCatalog(request,ctx,{fetcher=fetch,cache=globa
  const closing=kick<=now;
  if(authorizedLoader){
   const baseTargets=parseTargets(u.searchParams.get('targets'),sport),basePresentation=parsePresentation(u.searchParams.get('presentation'),baseTargets),{tiers:targets,presentation}=expandLadder(u.searchParams.get('ladder'),baseTargets,basePresentation,sport);
-  const soccerRaw=u.searchParams.get('soccerPresentation');const bySeries=(soccerRaw||presentation&&targets.some(t=>t.primary.length||t.alternatives.length))&&kick>=now-2*86400000?(await authorizedLoader([{away,home,kick}],sport,{ctx,origin:u.origin,cache,clock,seriesByMetric:METRIC_SERIES[sport]}))[0]:new Map();bySeries.source='Authorized market';
+  const soccerRaw=u.searchParams.get('soccerPresentation');const bySeries=(soccerRaw||presentation&&targets.some(t=>t.primary.length||t.alternatives.length))&&kick>=now-2*86400000?(await authorizedLoader([{away,home,kick,marketTargets:targets?.map(t=>[...t.primary,...t.alternatives])}],sport,{ctx,origin:u.origin,cache,clock,seriesByMetric:METRIC_SERIES[sport]}))[0]:new Map();bySeries.source='Authorized market';
   let excluded=new Set();try{const names=JSON.parse(u.searchParams.get('excluded')||'[]');if(Array.isArray(names)&&names.length<=100&&names.every(n=>typeof n==='string'&&n.length<=100))excluded=new Set(names.map(words))}catch{}
   const ranked=soccerRaw?soccerPresentation(soccerRaw,sport,bySeries,closing):presentation?presentedTiers(targets,presentation,sport,bySeries,closing,excluded):'';
   return page((closing?'<h2>Pregame player catalog closed · licensed closing observations</h2>':'')+ranked+'<p>SportsGameOdds / The Odds API · market-implied percentages for exact offered thresholds. Bookmaker and observed timestamp shown when available. Estimates originate independently; no wager placement or combined probability. '+(closing?'Provider-reported closing line, not a current price.':'Prices may change.')+'</p>'+(!ranked?'<p>Independent forecast targets or exact authorized market observations not available.</p>':''));

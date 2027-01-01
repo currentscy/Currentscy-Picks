@@ -16,3 +16,24 @@ test('authorized market board preserves the existing player portrait and three t
  const response=await playerMarketCatalog(req,null,{clock:()=>now,cache:null,fetcher:async()=>{throw Error('legacy transport forbidden')},authorizedLoader:(fixtures,sport,opts)=>authorizedFixtureMaps(fixtures,sport,{...opts,apiKey:'mock',fetcher:async u=>{assert.equal(new URL(u).hostname,'api.sportsgameodds.com');return Response.json({success:true,data:[event]})}})});
  const html=await response.text();assert.equal(response.status,200);for(const tier of ['Conservative · 10','Moderate · 5','Aggressive · 3'])assert.equal(html.split(tier).length,2);assert.match(html,/<th>MARKET<\/th>/);assert.match(html,/60%/);assert.match(html,/\+37\.0 pp/);assert.match(html,/draftkings/);assert.match(html,/headshots\/nba\/players\/full\/123.png/);assert.doesNotMatch(html,/<th>KALSHI|¢|<script/);
 });
+
+test('partial first-provider exact coverage uses one bounded secondary request, preserves original observation and rejects unrequested, stale and unavailable rows',async()=>{
+ const {authorizedFixtureMaps}=await import('./authorized-odds.mjs');
+ const primary={...event,players:{...event.players,OUT:{playerID:'OUT',teamID:'BOS_NBA',name:'Out Player',status:'out'}}};
+ const f={away:'UTA',home:'BOS',kick,marketTargets:[[['Test Player','pts',10,'over'],['Test Player','reb',4,'over'],['Out Player','reb',4,'over']],[],[]]};
+ const second={id:'odds1',sport_key:'basketball_nba',commence_time:new Date(kick).toISOString(),away_team:'Utah Jazz',home_team:'Boston Celtics'};
+ let reserved=0,calls=[];const db={prepare(sql){return {bind(){return this},async run(){return {meta:{changes:sql.startsWith('INSERT')?++reserved===1?1:0:0}}}}}};
+ const fetcher=async u=>{const url=new URL(u);calls.push(url.pathname);if(url.hostname==='api.sportsgameodds.com')return Response.json({success:true,data:[primary]});
+  if(url.pathname.endsWith('/events'))return Response.json([second],{headers:{'x-requests-remaining':'20'}});
+  return Response.json({...second,bookmakers:[{key:'fanduel',last_update:at,markets:[
+   {key:'player_points',outcomes:[{name:'Over',description:'Test Player',point:9.5,price:150}]},
+   {key:'player_rebounds',outcomes:[{name:'Over',description:'TEST PLAYER',point:3.5,price:-110},{name:'Over',description:'Out Player',point:3.5,price:-110},{name:'Over',description:'Other Player',point:3.5,price:-110}]}
+  ]},{key:'stale',last_update:new Date(now-46*60000).toISOString(),markets:[{key:'player_rebounds',outcomes:[{name:'Over',description:'Test Player',point:3.5,price:300}]}]}]});
+ };
+ const opts={apiKey:'a',oddsKey:'b',db,origin:'https://worker.example',cache:null,clock:()=>now,fetcher,seriesByMetric:{pts:'points',reb:'rebounds'}};
+ const [map]=await authorizedFixtureMaps([f],'nba',opts);
+ assert.equal(reserved,1);assert.equal(calls.length,3);assert.equal(map.get('points').rows[0].yes,60);assert.equal(map.get('points').rows[0].yesSource,'SportsGameOdds');
+ assert.deepEqual(map.get('rebounds').rows.map(x=>[x.label,x.yesSource,x.yes]),[['Test Player: 4+','The Odds API',52.4]]);
+ calls=[];const [complete]=await authorizedFixtureMaps([{...f,marketTargets:[[['Test Player','pts',10,'over']],[],[]]}],'nba',opts);
+ assert.equal(calls.length,1);assert.equal(reserved,1);assert.ok(complete.get('points'));
+});
