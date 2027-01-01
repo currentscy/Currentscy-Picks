@@ -169,7 +169,7 @@ function tacticalFeature(scope,packet,fixture,now=Date.now()){
   if(!(av+hv>0))return null;values.push((av-hv)/(av+hv));environments.push((av+hv)/(4*limit));
  }
  const edge=mean(values),environment=mean(environments);if(!finite(edge)||!finite(environment))return null;
- return {policy:'sport-opponent-tactics-v1',scope,gameId:String(fixture.gameId),kickoff:fixture.kickoff,capturedAt:packet.capturedAt,modelVersion:fixture.modelVersion,awayId:a,homeId:h,awayScore:fixture.awayScore,homeScore:fixture.homeScore,value:Math.abs(edge)<.05?null:edge>0?'away-tactical':'home-tactical',environment};
+ return {policy:'sport-opponent-tactics-v1',scope,gameId:String(fixture.gameId),kickoff:fixture.kickoff,capturedAt:packet.capturedAt,modelVersion:fixture.modelVersion,awayId:a,homeId:h,awayScore:fixture.awayScore,homeScore:fixture.homeScore,winnerId:fixture.winnerId,value:Math.abs(edge)<.05?null:edge>0?'away-tactical':'home-tactical',environment};
 }
 function fitTactical(train,hold,scale,baseline){
  if(train.filter(x=>x.tactical).length<60||hold.filter(x=>x.tactical).length<30)return null;
@@ -224,7 +224,40 @@ function rankFit(train,hold){
  const base=mean(h.map(x=>(x.rank-x.hit)**2)),trial=mean(h.map(x=>(rates[bucket(x.rank)]-x.hit)**2));
  return trial+.002<base?{rates,n:h.length,baselineBrier:base,holdoutBrier:trial}:null;
 }
-function fixtureLearning(predictions,results,now=Date.now(),packets=[]){
+// Conditional calibration of the published winner, not a new winner pick.
+ // Compare only against an already eligible exact-model rank reliability rate.
+ // Fixed confidence buckets and alignment prevent a tactical signal from being
+ // counted twice or learning merely from different mixtures of model confidence.
+ function winnerAlignment(tactical,side){return ['away-tactical','home-tactical'].includes(tactical)&&['away','home'].includes(side)?(tactical===side+'-tactical'?'aligned':'opposed'):null}
+ function fitTacticalWinner(train,hold,baseline){
+  const bin=x=>clamp(Math.floor(x.rank*10),5,9),labels=['aligned','opposed'];
+  function compare(a,b,inc){
+   const groups={};
+   for(const [k,rate] of Object.entries(inc?.rates||{})){
+    const t=a.filter(x=>bin(x)===Number(k)&&labels.includes(x.alignment)),v=b.filter(x=>bin(x)===Number(k)&&labels.includes(x.alignment));
+    if(t.length<60||v.length<30)continue;
+    const buckets={};let ok=true;
+    for(const label of labels){
+     const earlier=t.filter(x=>x.alignment===label),later=v.filter(x=>x.alignment===label);
+     if(earlier.length<20||later.length<8){ok=false;break}
+     // Same shrinkage as existing rank reliability, fixed before outcomes.
+     const probability=(earlier.reduce((z,x)=>z+x.hit,0)+4)/(earlier.length+8);
+     const base=mean(later.map(x=>(rate-x.hit)**2)),trial=mean(later.map(x=>(probability-x.hit)**2));
+     if(!finite(base)||!finite(trial)||trial>base+.002){ok=false;break}
+     buckets[label]={probability,train:earlier.length,holdout:later.length,baselineBrier:base,holdoutBrier:trial};
+    }
+    if(!ok)continue;
+    const base=mean(v.map(x=>buckets[x.alignment].baselineBrier)),trial=mean(v.map(x=>buckets[x.alignment].holdoutBrier));
+    if(trial+.004<base&&trial<=base*.95)groups[k]={buckets,train:t.length,holdout:v.length,baselineBrier:base,holdoutBrier:trial};
+   }
+   return groups;
+  }
+  const inner=partition(train,60,30);if(!inner)return null;
+  const earlier=compare(inner.train,inner.hold,rankFit(inner.train,inner.hold)),later=compare(train,hold,baseline);
+  const bins=Object.fromEntries(Object.entries(later).filter(([k])=>earlier[k]));
+  return Object.keys(bins).length?{feature:'winner-tactical-alignment-v1',bins}:null;
+ }
+ function fixtureLearning(predictions,results,now=Date.now(),packets=[]){
  const tacticalPackets=new Map();for(const p of packets||[])if(p?.baseline?.id){const rows=tacticalPackets.get(p.baseline.id)||[];rows.push(p);tacticalPackets.set(p.baseline.id,rows)}
  const by=new Map(),conflicts=new Set(),chosen=new Map();
  for(const r of results||[]){if(!r?.id)continue;const old=by.get(r.id);if(old&&JSON.stringify([old.status,old.actualOutcome,old.actual])!==JSON.stringify([r.status,r.actualOutcome,r.actual]))conflicts.add(r.id);else by.set(r.id,r)}
@@ -232,7 +265,7 @@ function fixtureLearning(predictions,results,now=Date.now(),packets=[]){
  const rows={},soccerRows={};for(const [id,{p,r}] of chosen){const a=p.sides.find(x=>x.side==='away')?.id,h=p.sides.find(x=>x.side==='home')?.id,score=[p.projected?.[a],p.projected?.[h],r.actual?.[a],r.actual?.[h]],x={id,kick:ts(p.kickoff),captured:ts(p.capturedAt),observed:ts(r.observedAt),rank:p.rankScore,hit:Number(r.status==='hit')};
   if(teamSport(p.scope)&&score.every(v=>finite(v)&&v>=0)){x.projectedSpread=score[0]-score[1];x.projectedTotal=score[0]+score[1];x.spread=(score[2]-score[3])-x.projectedSpread;x.total=(score[2]+score[3])-x.projectedTotal;x.response=lateResponse(p.scope,p.scoreResponse,p.gameId,x.kick,a,h);
    const fixture={id:p.id,gameId:p.gameId,kickoff:p.kickoff,capturedAt:p.capturedAt,modelVersion:p.modelVersion,winnerId:p.winnerId,awayId:a,homeId:h,awayScore:score[0],homeScore:score[1]},eligible=(tacticalPackets.get(p.id)||[]).map(q=>tacticalFeature(p.scope,q,fixture,now)).filter(Boolean).sort((a,b)=>ts(a.capturedAt)-ts(b.capturedAt));
-   if(eligible.length&&eligible.filter(q=>ts(q.capturedAt)===ts(eligible[0].capturedAt)).every(q=>q.value===eligible[0].value&&q.environment===eligible[0].environment)){x.tactical=eligible[0].value;x.environment=eligible[0].environment;}}
+   if(eligible.length&&eligible.filter(q=>ts(q.capturedAt)===ts(eligible[0].capturedAt)).every(q=>q.value===eligible[0].value&&q.environment===eligible[0].environment)){x.tactical=eligible[0].value;x.environment=eligible[0].environment;x.alignment=winnerAlignment(x.tactical,p.winnerId===a?'away':p.winnerId===h?'home':null);}}
   (rows[p.scope+'|'+p.modelVersion]||=[]).push(x);
   if(p.scope.startsWith('soccer:')&&p.scope!=='soccer:all'&&finite(x.spread)&&finite(x.total))(soccerRows[p.modelVersion]||=[]).push({...x,scope:p.scope,physicalId:String(p.gameId)+'|'+x.kick});
  }
@@ -241,7 +274,7 @@ function fixtureLearning(predictions,results,now=Date.now(),packets=[]){
   if(score){const coverage={train:score.train.filter(x=>x.response).length,holdout:score.hold.filter(x=>x.response).length};group.score.responseCoverage=coverage;
    const q=fitResponse(score.train,score.hold,group.score.spread.scale,group.score.spread);if(q)group.score.spread.response=q;
    group.score.tacticalCoverage={train:score.train.filter(x=>x.tactical).length,holdout:score.hold.filter(x=>x.tactical).length};const t=fitTactical(score.train,score.hold,group.score.spread.scale,group.score.spread);if(t)group.score.spread.tactical=t;group.score.environmentCoverage={train:score.train.filter(x=>finite(x.environment)).length,holdout:score.hold.filter(x=>finite(x.environment)).length};const e=fitTacticalTotal(score.train,score.hold,group.score.total.scale,group.score.total);if(e)group.score.total.environment=e;}
-  if(rank){const f=rankFit(rank.train,rank.hold);if(f)group.winner={...f,train:rank.train.length,through:new Date(Math.max(...rank.hold.map(x=>x.observed))).toISOString()}}
+  if(rank){group.winnerTacticalCoverage={train:rank.train.filter(x=>x.alignment).length,holdout:rank.hold.filter(x=>x.alignment).length};const f=rankFit(rank.train,rank.hold);if(f){group.winner={...f,train:rank.train.length,through:new Date(Math.max(...rank.hold.map(x=>x.observed))).toISOString()};const t=fitTacticalWinner(rank.train,rank.hold,f);if(t)group.winner.tactical=t;}}
   groups[k]=group
  }
  // Comparable league soccer matches using the exact same model version. Hold
@@ -305,18 +338,28 @@ function situationalHistogram(fit,p,key){
  if(!q||q.feature!==(key==='spread'?'projected-favorite-side':'projected-scoring-environment')||q.train<60||q.holdout<30||!finite(q.threshold)||!(q.holdoutBrier+.004<q.baselineBrier)||!['low','high'].every(k=>q.buckets?.[k]?.train>=20&&q.buckets[k].holdout>=8&&q.buckets[k].holdoutBrier<=q.buckets[k].baselineBrier+.002))return null;
  const bucket=q.buckets[situationBucket(x,key,q.threshold)];return bucket?.histogram?{histogram:bucket.histogram,sample:bucket.holdout,kind:'validated '+(key==='spread'?'favorite-side':'scoring-environment')+' residual'}:null;
 }
+function validFixtureTactical(f,scope,p,now){
+ return f?.policy==='sport-opponent-tactics-v1'&&f.scope===scope&&f.modelVersion===p.modelVersion&&f.gameId===p.fixtureId&&ts(f.kickoff)===p.start*1000&&ts(f.capturedAt)<=now&&now-ts(f.capturedAt)<=72*3600000&&f.awayId===p.awayId&&f.homeId===p.homeId&&f.awayScore===p.awayScore&&f.homeScore===p.homeScore;
+}
 function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  if(report?.version!==VERSION||!(ts(report.generatedAt)<=now&&now-ts(report.generatedAt)<48*3600000)||!p?.modelVersion||p.archived||!(p.start*1000>now))return null;
  const group=report.groups?.[scope+'|'+p.modelVersion];
  if(kind==='moneyline'&&group?.winner?.train>=60&&group.winner.n>=30&&ts(group.winner.through)<=ts(report.generatedAt)&&finite(p.rankScore)){
-  const probability=group.winner.rates?.[clamp(Math.floor(p.rankScore*10),5,9)];if(finite(probability))return {probability,sample:group.winner.n,kind:'winner reliability'};
+  const key=clamp(Math.floor(p.rankScore*10),5,9),probability=group.winner.rates?.[key],f=p.tacticalFeature,align=winnerAlignment(f?.value,p.winnerSide),t=group.winner.tactical,q=t?.bins?.[key];
+  if(finite(probability)){
+   const winnerId=p.winnerSide==='away'?p.awayId:p.winnerSide==='home'?p.homeId:null;
+   if(align&&winnerId&&f?.winnerId===winnerId&&validFixtureTactical(f,scope,p,now)&&t?.feature==='winner-tactical-alignment-v1'&&q?.train>=60&&q.holdout>=30&&q.holdoutBrier+.004<q.baselineBrier&&q.holdoutBrier<=q.baselineBrier*.95&&['aligned','opposed'].every(k=>q.buckets?.[k]?.train>=20&&q.buckets[k].holdout>=8&&q.buckets[k].holdoutBrier<=q.buckets[k].baselineBrier+.002&&finite(q.buckets[k].probability)&&q.buckets[k].probability>0&&q.buckets[k].probability<1)){
+    return {probability:q.buckets[align].probability,sample:q.buckets[align].holdout,kind:'validated opponent-tactical winner reliability'};
+   }
+   return {probability,sample:group.winner.n,kind:'winner reliability'};
+  }
  }
  const pool=scope.startsWith('soccer:')?report.soccerPools?.[p.modelVersion]:null,local=pool?.leagues?.[scope],metric=kind==='moneyline'?'spread':kind;
  const own=group?.score?.train>=60&&group.score.holdout>=30&&ts(group.score.through)<=ts(report.generatedAt)&&group.score[metric]?.holdoutBrier<2/3,pooled=!own&&pool?.train>=90&&pool.holdout>=40&&local?.train>=5&&local.holdout>=5&&local[metric]?.allowed===true&&ts(pool.through)<=ts(report.generatedAt),score=own?group.score:pooled?pool:null;
  if(!score||![p.awayScore,p.homeScore].every(finite))return null;const candidate=situationalHistogram(score[metric],p,metric),localContext=pooled&&candidate?local[metric]?.situations?.[situationBucket({projectedSpread:p.awayScore-p.homeScore,projectedTotal:p.awayScore+p.homeScore},metric,score[metric].situation.threshold)]:null;
  const response=own&&metric==='spread'?score.spread.response:null,feature=p.responseFeature?.scope===scope?p.responseFeature.value:null;
  const matched=['away-response','home-response'].includes(feature)&&response?.feature==='verified-late-score-response'&&response.train>=60&&response.holdout>=30&&response.holdoutBrier+.004<response.baselineBrier&&['away-response','home-response'].every(k=>response.buckets?.[k]?.train>=20&&response.buckets[k].holdout>=8&&response.buckets[k].holdoutBrier<=response.buckets[k].baselineBrier+.002)?response.buckets[feature]:null;
- const tactic=metric==='spread'?score.spread.tactical:null,f=p.tacticalFeature,validTactical=f?.policy==='sport-opponent-tactics-v1'&&f.scope===scope&&f.modelVersion===p.modelVersion&&f.gameId===p.fixtureId&&ts(f.kickoff)===p.start*1000&&ts(f.capturedAt)<=now&&now-ts(f.capturedAt)<=72*3600000&&f.awayId===p.awayId&&f.homeId===p.homeId&&f.awayScore===p.awayScore&&f.homeScore===p.homeScore;
+ const tactic=metric==='spread'?score.spread.tactical:null,f=p.tacticalFeature,validTactical=validFixtureTactical(f,scope,p,now);
  const e=metric==='total'?score.total.environment:null,environmentKey=validTactical&&finite(f.environment)&&f.environment>0&&f.environment<=1&&finite(e?.threshold)&&e.threshold>0&&e.threshold<=1?(f.environment<e.threshold?'low':'high'):null;
  const environment=environmentKey&&e.feature==='sport-tactical-environment-v1'&&e.train>=60&&e.holdout>=30&&e.holdoutBrier+.004<e.baselineBrier&&e.holdoutBrier<=e.baselineBrier*.95&&['low','high'].every(k=>e.buckets?.[k]?.train>=20&&e.buckets[k].holdout>=8&&e.buckets[k].holdoutBrier<=e.buckets[k].baselineBrier+.002)?e.buckets[environmentKey]:null;
  const localEnvironment=pooled&&environment?local.total?.environments?.[environmentKey]:null,eligibleEnvironment=environment&&(own||localEnvironment?.train>=3&&localEnvironment.holdout>=3&&localEnvironment.holdoutBrier+.004<localEnvironment.baselineBrier&&localEnvironment.holdoutBrier<=localEnvironment.baselineBrier*.95);

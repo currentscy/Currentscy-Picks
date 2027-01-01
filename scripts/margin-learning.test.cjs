@@ -119,12 +119,26 @@ test('matched sport opponent tactical evidence changes only independently valida
  const f=M.tacticalFeature('nhl',packet,futureFixture,future),p={fixtureId:'next',start:(future+day)/1000,awayId:'a',homeId:'h',modelVersion:'tactical-v1',awayScore:2,homeScore:3,tacticalFeature:f};
  const a=M.fixtureEstimate(report,'nhl',p,'spread',1,future);assert.equal(a.kind,'validated sport-specific opponent-tactical residual');assert.ok(a.higher>.9);
  assert.notEqual(M.fixtureEstimate(report,'nhl',{...p,tacticalFeature:{...f,awayId:'wrong'}},'spread',1,future).kind,a.kind);
+ // Winner reliability gets an independently qualified adjustment in the exact
+ // confidence bucket only, and neither replaces the published winner nor
+ // changes any missing/invalid-packet fallback.
+ assert.equal(group.winnerTacticalCoverage.train,168);
+ assert.equal(group.winner.tactical.feature,'winner-tactical-alignment-v1');
+ const win={...p,winnerSide:'home',rankScore:.65},w=M.fixtureEstimate(report,'nhl',win,'moneyline',null,future);
+ assert.equal(w.kind,'validated opponent-tactical winner reliability');assert.ok(w.probability<.1);
+ const aligned=M.tacticalFeature('nhl',{...packet,metrics:packets[1].metrics},futureFixture,future);
+ assert.ok(M.fixtureEstimate(report,'nhl',{...win,tacticalFeature:aligned},'moneyline',null,future).probability>.9);
+ for(const x of [{...win,tacticalFeature:null},{...win,tacticalFeature:{...f,winnerId:'a'}},{...win,tacticalFeature:{...f,gameId:'wrong'}},{...win,winnerSide:'draw'}])assert.equal(M.fixtureEstimate(report,'nhl',x,'moneyline',null,future).kind,'winner reliability');
+ const insufficient=structuredClone(report);insufficient.groups['nhl|tactical-v1'].winner.tactical.bins[6].buckets.opposed.holdout=7;
+ assert.equal(M.fixtureEstimate(insufficient,'nhl',win,'moneyline',null,future).kind,'winner reliability');
+ assert.notEqual(M.fixtureEstimate(report,'nhl',{...win,rankScore:.75},'moneyline',null,future).kind,w.kind);
  assert.equal(M.tacticalFeature('nhl',{...packet,capturedAt:futureFixture.kickoff},futureFixture,future+day),null);
  assert.equal(M.tacticalFeature('nhl',{...packet,baseline:{...packet.baseline,projected:{a:3,h:3}}},futureFixture,future),null);
  assert.deepEqual(M.tacticalFeature('nhl',{...packet,market:{odds:.99}},futureFixture,future),f);
  assert.equal(M.tacticalFeature('nhl',{...packet,metrics:packet.metrics.map(x=>({...x,sample:[2,5]}))},futureFixture,future),null);
  const reversed=r.map((x,i)=>i<168?x:{...x,status:x.status==='hit'?'miss':'hit',actualWinnerId:x.actualWinnerId==='a'?'h':'a',actual:{a:x.actual.h,h:x.actual.a}});
  assert.equal(M.fixtureLearning(b,reversed,future,packets).groups['nhl|tactical-v1'].score.spread.tactical,undefined);
+ assert.equal(M.fixtureLearning(b,reversed,future,packets).groups['nhl|tactical-v1'].winner?.tactical,undefined);
  assert.equal(M.fixtureLearning(b,r,future,[]).groups['nhl|tactical-v1'].score.spread.tactical,undefined);
 });
 
