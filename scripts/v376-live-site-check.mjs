@@ -39,16 +39,18 @@ async function run(){
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
  let page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS;
  const expectedAccuracy=readFileSync('dashboard/calibration-ui.js','utf8'),expectedWorkload=readFileSync('dashboard/workload-standard-ui.js','utf8'),expectedPlayerResearch=readFileSync('dashboard/historical-player-research.js','utf8');
- for(let attempt=1;attempt<=9;attempt++){
+ let ready=false;
+ for(let attempt=1;attempt<=18;attempt++){
   [page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS]=await Promise.all([
    get(website+'index.html?verify='+Date.now()),get(website+'dashboard/research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json'),get(website+'dashboard/calibration-ui.js?v=451&verify='+Date.now()),get(website+'dashboard/workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now()),get(website+'dashboard/historical-player-research.js?verify='+Date.now()),get(website+parlayAsset+'&verify='+Date.now())
   ]);
   if(page.status===200&&readBuild(page.text)===expectedVersion&&page.text.includes('src="./'+parlayAsset+'"')&&parlayJS.status===200&&parlayJS.text===expectedParlay&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
-     reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&workloadUI.status===200&&workloadUI.text===expectedWorkload&&workloadReport.status===200&&workloadReport.text.includes('"revision":"participation-v2"')&&page.text.includes('CurrentscyWorkloadUI.mount')&&page.text.includes('src="./'+recentAsset+'"')&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&playerResearch.status===200&&playerResearch.text===expectedPlayerResearch&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league'))break;
-  if(attempt<9)await pause(12000);
+     reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&workloadUI.status===200&&workloadUI.text===expectedWorkload&&workloadReport.status===200&&workloadReport.text.includes('"revision":"participation-v2"')&&page.text.includes('CurrentscyWorkloadUI.mount')&&page.text.includes('src="./'+recentAsset+'"')&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&playerResearch.status===200&&playerResearch.text===expectedPlayerResearch&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league')){ready=true;break;}
+  if(attempt<18)await pause(12000);
  }
+ if(!ready)throw Error('Published website did not yet match the tested source; stop before external sports-provider verification.');
  let review=null;
  try{review=JSON.parse(reviews.text)}catch{}
  const result={

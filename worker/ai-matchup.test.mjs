@@ -69,3 +69,22 @@ test('wrong teams, scope, fixture, stale or future evidence and duplicate metric
  assert.equal(C.validContext({...c,personnel:{...c.personnel,away:{...c.personnel.away,teamId:'999'}}},e).personnel,undefined);
  assert.equal(C.signature(c),C.signature({...c,capturedAt:new Date(Date.now()).toISOString()}));
 });
+
+test('score-response, historical rotation and independent player projections reach inference, without market inputs',async()=>{
+ const {e,p}=contextFixture(),C=globalThis.CurrentscyAIContext,stamp=p.capturedAt,side=(teamId,tag)=>({teamId,windows:{5:{sample:5,events:Array.from({length:5},(_,i)=>String(tag+i)),checkpointCounts:{trailing:2,leading:2,competitive:1},earlyCounts:{trailing:1,leading:1,competitive:3},averageLateSwing:2.5,leadProtection:{n:2,wins:2},deficitRecovery:{n:2,wins:1}}}});
+ p.scoreResponse={policy:'observed-team-score-response-v1',scope:e.scope,gameId:e.gameId,kickoff:e.kickoff,sides:{away:side('24',100),home:side('27',200)}};
+ const z=p.basketballLineupContext.sides.away,players=Array.from({length:5},(_,i)=>({id:String(i+101),name:'Player '+i}));
+ z.lineups=[{players,games:3,seconds:1200,offense:110,defense:105,basis:'per48'}];z.workload=[{name:'Player 0',games:5,meanMinutes:32,meanStints:4},{name:'Unknown',games:5,meanMinutes:32,meanStints:4}];
+ e.tacticalContext=C.fromPacket(p,e);
+ const script={policy:'shared-game-script-v1',scope:e.scope,gameId:e.gameId,kickoff:e.kickoff,awayId:'24',homeId:'27',fixtureKey:JSON.stringify([e.scope,e.gameId,Date.parse(e.kickoff),'24','27']),score:{away:112,home:104}};
+ const b={sportsOnly:true,personnelVerified:true,sport:'nba',gameId:e.gameId,kickoff:e.kickoff,capturedAt:stamp,awayId:'24',homeId:'27',scriptContext:script,scriptPlayerProfiles:{policy:'pregame-player-profile-v1',script,capturedAt:stamp,rows:[{playerId:'101',teamId:'24',name:'Player 0',metric:'pts',sample:10,recentSample:5,mean:17,recent:20,projected:19,scriptMargin:8,price:95}]},legs:[{price:90,playerId:'999'}]};
+ e.playerProfiles=C.fromBoard(b,e);
+ assert.equal(e.tacticalContext.scoreResponse.sides.away.windows[5].leadProtection.wins,2);assert.equal(e.tacticalContext.shotZones.away.workload.length,1);assert.equal(e.playerProfiles.rows.length,1);
+ assert.deepEqual(C.validContext(e.tacticalContext,e),e.tacticalContext);assert.deepEqual(C.validProfiles(e.playerProfiles,e),e.playerProfiles);
+ assert.equal(e.playerProfiles.rows[0].price,undefined);assert.equal(C.fromBoard({...b,sportsOnly:false},e),null);assert.equal(C.fromBoard({...b,personnelVerified:false},e),null);assert.equal(C.fromBoard(b,{...e,forecast:{awayScore:111,homeScore:104}}),null);
+ const bad=structuredClone(e.tacticalContext);bad.scoreResponse.sides.away.windows[5].events[0]=e.gameId;assert.equal(C.validContext(bad,e).scoreResponse.sides.away,undefined);
+ const original=globalThis.fetch;try{let sent;globalThis.fetch=async(_,init)=>{sent=JSON.parse(JSON.parse(init.body).messages[1].content);return groq()};
+ const r=await worker.fetch(new Request('https://example.test/ai-matchup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(e)}),{GROQ_API_KEY:'test-only'}),j=await r.json();
+ assert.equal(r.status,200);assert.equal(j.evidence.hasScoreResponse,true);assert.equal(j.evidence.workloadPlayers,1);assert.equal(j.evidence.playerProfileRows,1);assert.deepEqual(sent.playerProfiles,e.playerProfiles);assert.deepEqual(sent.tacticalContext,e.tacticalContext);assert.equal(j.computedProbability,false);
+ }finally{globalThis.fetch=original}
+});

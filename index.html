@@ -527,7 +527,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./ai-core/nfl-replacement-impact.js?v=471-phase2"></script><script src="./ai-core/football-pair-weights.js?v=1"></script><script src="./dashboard/nfl-winner-evidence.js?v=52-independent"></script><script src="./dashboard/live-intelligence-v450.js?v=450"></script><script src="./dashboard/score-research-v453.js?v=stage2-phase13"></script><script src="./dashboard/live-intelligence-v450-ui.js?v=51"></script>
 <script src="./dashboard/nfl-matchup-intelligence.js"></script>
 <script src="./dashboard/nfl-market-compare.js?v=5101"></script>
-<script src="./ai-core/ai-context.js?v=416"></script><script src="./dashboard/ai-matchup-ui.js?v=416"></script><script src="./dashboard/fixture-data-recovery.js?v=4412ir1"></script>
+<script src="./ai-core/ai-context.js?v=417"></script><script src="./dashboard/ai-matchup-ui.js?v=417"></script><script src="./dashboard/fixture-data-recovery.js?v=4412ir1"></script>
 <link rel="stylesheet" href="./ai-core/ai-theme.css">
 <link rel="stylesheet" href="./dashboard/game-details.css">
 
@@ -3010,7 +3010,8 @@ function currentAIEvidence(sp,g,p,e){
  const td=sp.id==='nfl'&&logs?.status==='ready'&&window.NFLMatchupIntelligence
   ?window.NFLMatchupIntelligence.touchdownWatchlist(logs.teams,e?.injuries||[]):[];
  const packet=scriptTacticalPacket(sp.id,g,Date.now());
- return window.CurrentscyAI.buildEvidence(sp.id,g,p,e,td,packet,sp.id==='soccer'?soccerLeague:null);
+ const saved=['nfl','nba'].includes(sp.id)&&typeof matchupParlayBoards!=='undefined'&&typeof parlayKey==='function'?matchupParlayBoards.get(parlayKey(sp.id,g)):null;
+ return window.CurrentscyAI.buildEvidence(sp.id,g,p,e,td,packet,sp.id==='soccer'?soccerLeague:null,[saved?.board,...(saved?.research||[])].filter(Boolean));
 }
 
 function startResearchBridge(){
