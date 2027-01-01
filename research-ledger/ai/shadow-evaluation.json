@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Groq": {
-      "pairs": 4,
+      "pairs": 3,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2027-01-01T05:27:10.467Z",
+  "generatedAt": "2027-01-01T05:48:58.958Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 573,
-    "pairedWithPregameAI": 16,
+    "pairedWithPregameAI": 15,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5724
     },
     "pairedBaseline": {
-      "n": 16,
-      "brier": 0.201593,
-      "logLoss": 0.593041,
-      "accuracy": 0.6875
+      "n": 15,
+      "brier": 0.197202,
+      "logLoss": 0.58404,
+      "accuracy": 0.7333
     },
     "pairedCandidate": {
-      "n": 16,
-      "brier": 0.197956,
-      "logLoss": 0.585303,
-      "accuracy": 0.6875
+      "n": 15,
+      "brier": 0.193323,
+      "logLoss": 0.575786,
+      "accuracy": 0.7333
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.687257,
         "accuracy": 0.5347
       },
-      "pairedN": 10,
+      "pairedN": 9,
       "pairedBaseline": {
-        "n": 10,
-        "brier": 0.203162,
-        "logLoss": 0.596886,
-        "accuracy": 0.7
+        "n": 9,
+        "brier": 0.196019,
+        "logLoss": 0.582312,
+        "accuracy": 0.7778
       },
       "pairedCandidate": {
-        "n": 10,
-        "brier": 0.200176,
-        "logLoss": 0.590617,
-        "accuracy": 0.7
+        "n": 9,
+        "brier": 0.192701,
+        "logLoss": 0.575346,
+        "accuracy": 0.7778
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 30,
-    "noReview": 557
+    "noReview": 558
   },
   "liveModelActivated": false,
   "productionEligible": false,
