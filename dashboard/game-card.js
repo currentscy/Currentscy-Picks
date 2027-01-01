@@ -3,7 +3,7 @@
 (function(root){
 'use strict';
 const escape=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const routes={game:'data-game',ufcCard:'data-ufc-card',tennisDiscovery:'data-tennis-discovery',boxingFight:'data-boxing-fight'};
+const routes={game:'data-game',ufcCard:'data-ufc-card',tennisDiscovery:'data-tennis-discovery',boxingFight:'data-boxing-fight',boxingDay:'data-boxing-day'};
 const variants={standard:'',winner:' v374-winner-card',upset:' v374-winner-card upset-full-card',globalWinner:' upset-card',tennisDaily:' tennis-daily-card',completed:' completed-game'};
 const color=x=>/^#[0-9a-f]{6}$/i.test(x||'')?x:'#a6adbb';
 function shell({id,route='game',variant='standard',colors,entry,grade,savedPick,body=''}={}){

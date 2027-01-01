@@ -579,7 +579,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/v647-dashboard.js?v=69-p4"></script>
 <script src="./dashboard/dynamic-parlay.js?v=647p4-7"></script>
 <script src="./dashboard/matchup-parlays.js?v=story-691-ranked-scenario-2"></script>
-<script src="./dashboard/game-card.js?v=boxing-layout-1"></script><script src="./dashboard/upset-picks.js?v=teams4"></script><script src="./dashboard/upset-explanation.js?v=phase2-1"></script>
+<script src="./dashboard/game-card.js?v=boxing-layout-2"></script><script src="./dashboard/upset-picks.js?v=teams4"></script><script src="./dashboard/upset-explanation.js?v=phase2-1"></script>
 <script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=691-story-compact-1"></script><script src="./dashboard/upset-ui.js?v=691-catalog-isolation"></script>
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
@@ -1222,7 +1222,7 @@ async function loadTodayPicks(){
 }
 const dailyLoadedDay={},dailyLoadGeneration={};
 function openSport(id,tab='All Games'){
- if(id==='boxing'){state.sport='boxing';state.page='boxing';state.sportTab='All Games';state.game=null;boxingLoad();render();return;}
+ if(id==='boxing'){state.sport='boxing';state.page='boxing';state.sportTab='All Games';state.game=null;boxingState.day=null;boxingLoad();render();return;}
  const requestDay=id==='nfl'?null:pacificDay(Date.now());const generation=(dailyLoadGeneration[id]||0)+1;dailyLoadGeneration[id]=generation;
  if(requestDay!==null){if(dailyLoadedDay[id]!==requestDay){delete scheduleCache[id];delete predictionCache[id];if(id==='ufc'&&typeof ufcProfiles!=='undefined'){ufcProfiles.status='idle';ufcProfiles.retryAt=0;}}dailyLoadedDay[id]=requestDay;scheduleHealth[id]={status:'loading'};}
 if(id==='ncaa'){ncaaDailyStart();scheduleHealth.ncaa={status:'loading'};}if(id==='tennis'){if(!['All Games','Top Winners','Top Upsets','Postgame'].includes(tab))tab='All Games';scheduleHealth.tennis={status:'loading'};}if(id==='ufc'){selectedUfcCard=null;if(!['All Games','Top Winners','Top Upsets','Postgame'].includes(tab))tab='All Games';scheduleHealth.ufc={status:'loading'};}state.sport=id;state.page='sport';state.sportTab=tab;if(id==='nfl'){nflPlayerLoadGeneration++;scheduleHealth.nfl={status:'loading'};delete scheduleCache.nfl;nflPlayerBoardCache={key:'',status:'idle',picks:[],loaded:0,total:0,updated:0};for(const [key,value] of nflPlayerDataCache)if((value.data?.games?.length||0)<8)nflPlayerDataCache.delete(key);}const ncaaRequestDay=id==='ncaa'?window.CurrentscyNCAADaily.day(Date.now()):null;const token=id==='soccer'?++soccerLoadToken:0;if(id==='soccer')adapters.soccer='soccer/'+soccerLeague;if(id==='soccer'&&!soccerGlobal&&tab==='All Games'&&!scheduleCache.soccer?.length){
@@ -1882,7 +1882,7 @@ function topWinnersForDay(games,forecasts,now=Date.now(),sport=null,limit=5){
   .sort((a,b)=>forecasts[b.id].rankScore-forecasts[a.id].rankScore||Date.parse(a.date)-Date.parse(b.date)||String(a.id).localeCompare(String(b.id))).slice(0,limit);
 }
 let selectedUfcCard=null;
-const boxingState={status:'idle',at:0,data:null};
+const boxingState={status:'idle',at:0,data:null,day:null};
 function boxingLoad(){
  if(boxingState.status==='loading'||Date.now()-boxingState.at<300000)return;
  boxingState.status='loading';boxingState.at=Date.now();
@@ -1908,16 +1908,27 @@ function boxingDate(f){
  return f.dateConfirmed===false?'Date not confirmed':f.start!=null?new Date(f.start).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT':f.day+' · time TBA (provider UTC date)';
 }
 function boxingStatus(entry){return entry.verified?'Independently confirmed':'Provider-listed schedule · confirmation pending'}
+function boxingDayKey(f){
+ if(f.start!=null&&Number.isFinite(f.start)){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(f.start);return ['year','month','day'].map(k=>parts.find(x=>x.type===k)?.value).join('-');}
+ return /^\d{4}-\d{2}-\d{2}$/.test(f.day||'')?f.day:null;
+}
+function boxingDayLabel(day){const stamp=Date.parse(day+'T12:00:00Z');return Number.isFinite(stamp)?new Date(stamp).toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'short',day:'numeric',year:'numeric'}):day}
 function boxingPage(){
  const d=boxingState.data,now=Date.now(),fresh=d&&now-Date.parse(d.observedAt)<72*3600000,listed=boxingEntries(now),forecastTab=state.sportTab==='Fight Forecasts',confirmed=listed.filter(x=>x.verified).length;
- const shown=forecastTab?listed.filter(x=>[0,1].includes(boxingEvidence(x,now).pick?.winner)):listed;
+ const days=new Map();for(const entry of listed){const key=boxingDayKey(entry.f);if(!key)continue;if(!days.has(key))days.set(key,[]);days.get(key).push(entry)}
+ const selected=forecastTab?null:boxingState.day,shown=forecastTab?listed.filter(x=>[0,1].includes(boxingEvidence(x,now).pick?.winner)):selected?(days.get(selected)||[]):[];
  const cards=shown.map((entry,i)=>{const f=entry.f,teams={competitors:f.names.map((n,j)=>({homeAway:j===0?'away':'home',team:{id:f.ids[j],displayName:n,color:j===0?'ce3e39':'236eb5'}}))};
  return window.CurrentscyGameCard.row({route:'boxingFight',id:f.id,rank:i+1,team:matchupTeams(teams)+'<div class="date">'+esc(boxingDate(f))+(f.rounds?' · '+esc(f.rounds)+' rounds':'')+(f.division?' · '+esc(f.division):'')+'</div><div class="date">'+esc(boxingStatus(entry))+'</div>'});}).join('');
+ const dayCards=[...days].sort(([a],[b])=>a.localeCompare(b)).map(([day,rows])=>window.CurrentscyGameCard.row({route:'boxingDay',id:day,team:'<strong>'+esc(boxingDayLabel(day))+'</strong><div class="date">'+rows.length+' listed fight'+(rows.length===1?'':'s')+' · '+rows.filter(x=>x.verified).length+' independently confirmed</div>'+ (rows.some(x=>x.f.start==null)?'<div class="date">Some times TBA · provider dates</div>':'')})).join('');
  const settled=(d?.settlements||[]).filter(x=>['hit','miss'].includes(x.status)),s=settled.length;
- return sportNavigation('boxing')+'<section class="hero" style="--accent:#e63838"><strong>🥊 Professional Boxing</strong></section><div class="tabs">'+[['All Games','All Fights'],['Fight Forecasts','Fight Forecasts']].map(([k,label])=>'<button type="button" data-stab="'+k+'" class="'+((forecastTab?k==='Fight Forecasts':k==='All Games')?'active':'')+'">'+label+'</button>').join('')+'</div><h2 class="section-title">'+(forecastTab?'Fight forecasts':'Upcoming fights')+'</h2><p class="subtitle" id="status">'+(fresh?listed.length+' listed fights · '+confirmed+' independently confirmed':'Published boxing schedule · Pacific time')+'</p>'+(boxingState.status==='loading'&&!fresh?'<section class="panel">Loading published sports evidence…</section>':!fresh?'<section class="panel">Current boxing schedule unavailable.</section>':cards||'<section class="panel">'+(forecastTab?'No supported fight forecasts at this checkpoint.':'No upcoming fights returned by the schedule provider.')+'</section>')+(d?.status?.primaryHistory?.retryAt?'<p class="note">Historical bout retrieval is temporarily limited by the provider. Verified evidence will remain visible.</p>':'')+(s?'<section class="panel"><h3>Verified historical outcomes</h3><p>'+esc(settled.filter(x=>x.status==='hit').length)+' / '+s+' correct · descriptive, not calibration.</p></section>':'')+'<p class="muted">Sports-only data. No odds, market prices or exchange inputs.</p>';
+ return sportNavigation('boxing')+'<section class="hero" style="--accent:#e63838"><strong>🥊 Professional Boxing</strong></section><div class="tabs">'+[['All Games',selected?'Fights':'All Fight Days'],['Fight Forecasts','Fight Forecasts']].map(([k,label])=>'<button type="button" data-stab="'+k+'" class="'+((forecastTab?k==='Fight Forecasts':k==='All Games')?'active':'')+'">'+label+'</button>').join('')+'</div><h2 class="section-title">'+(forecastTab?'Fight forecasts':selected?esc(boxingDayLabel(selected)):'Upcoming fight days')+'</h2><p class="subtitle" id="status">'+(fresh?(selected?shown.length+' listed fights · '+shown.filter(x=>x.verified).length+' independently confirmed':listed.length+' listed fights · '+confirmed+' independently confirmed'):'Published boxing schedule · Pacific time')+'</p>'+(selected?'<button type="button" class="game-back" data-boxing-day="">‹ All fight days</button>':'')+(boxingState.status==='loading'&&!fresh?'<section class="panel">Loading published sports evidence…</section>':!fresh?'<section class="panel">Current boxing schedule unavailable.</section>':(forecastTab||selected?cards:dayCards)||'<section class="panel">'+(forecastTab?'No supported fight forecasts at this checkpoint.':'No upcoming fights returned by the schedule provider.')+'</section>')+(d?.status?.primaryHistory?.retryAt?'<p class="note">Historical bout retrieval is temporarily limited by the provider. Verified evidence will remain visible.</p>':'')+(s?'<section class="panel"><h3>Verified historical outcomes</h3><p>'+esc(settled.filter(x=>x.status==='hit').length)+' / '+s+' correct · descriptive, not calibration.</p></section>':'')+'<p class="muted">Sports-only data. No odds, market prices or exchange inputs.</p>';
+}
+function openBoxingDay(day){
+ if(!['boxing','boxing-fight'].includes(state.page)||day&&!boxingEntries().some(x=>boxingDayKey(x.f)===day))return false;
+ boxingState.day=day||null;state.page='boxing';state.sportTab='All Games';state.game=null;render();return true;
 }
 function boxingFightPage(){
- const back='<button type="button" class="game-back" data-sport="boxing">‹ <span>All Boxing Fights</span></button>',now=Date.now(),entry=boxingEntries(now,true).find(x=>String(x.f.id)===String(state.game));
+ const back=boxingState.day?'<button type="button" class="game-back" data-boxing-day="'+esc(boxingState.day)+'">‹ <span>'+esc(boxingDayLabel(boxingState.day))+' fights</span></button>':'<button type="button" class="game-back" data-sport="boxing">‹ <span>All Boxing Fights</span></button>',now=Date.now(),entry=boxingEntries(now,true).find(x=>String(x.f.id)===String(state.game));
  if(!entry)return back+'<section class="panel">Fight unavailable from the current schedule.</section>';
  const {f,verified}=entry,{pick:p,research:r}=boxingEvidence(entry,now),m=r?.methods,hasWinner=[0,1].includes(p?.winner),tabs=['Prediction','Matchup','Players'];
  if(!tabs.includes(state.tab))state.tab='Prediction';
@@ -1934,7 +1945,7 @@ function boxingFightPage(){
  return '<div class="game-layout boxing-game'+(state.tab==='Prediction'?' compact-prediction':'')+'" style="--away-color:#992b32;--home-color:#204678">'+back+heading+'<p class="subtitle">'+esc(boxingStatus(entry))+'</p><div class="game-tabs">'+tabs.map(t=>'<button type="button" data-tab="'+t+'" class="'+(state.tab===t?'active':'')+'">'+(t==='Players'?'Fighters':t)+'</button>').join('')+'</div>'+(state.tab==='Matchup'?comparison:state.tab==='Players'?fighters:prediction)+'</div>';
 }
 function openBoxingFight(id){
- if(state.page!=='boxing'||!boxingEntries().some(x=>String(x.f.id)===String(id)))return false;
+ if(state.page!=='boxing'||!boxingEntries().some(x=>String(x.f.id)===String(id)&&(!boxingState.day||boxingDayKey(x.f)===boxingState.day)))return false;
  state.game=String(id);state.page='boxing-fight';state.tab='Prediction';render();return true;
 }
 function ufcSportPage(){
@@ -4053,15 +4064,16 @@ document.addEventListener('click',event=>{
  document.querySelector('[data-league-mode="'+mode+'"]')?.focus({preventScroll:true});
 });
 document.addEventListener('click',event=>{
- const target=event.target?.closest?.('[data-home],[data-more],[data-sport],[data-stab],[data-schedule-retry],[data-boxing-fight]');if(!target||!document.getElementById('view')?.contains(target))return;
+ const target=event.target?.closest?.('[data-home],[data-more],[data-sport],[data-stab],[data-schedule-retry],[data-boxing-fight],[data-boxing-day]');if(!target||!document.getElementById('view')?.contains(target))return;
  if(typeof target.onclick==='function'&&!target.hasAttribute('data-schedule-retry'))return;
  event.preventDefault();event.stopPropagation();
+ if(target.hasAttribute('data-boxing-day')){openBoxingDay(target.dataset.boxingDay);return}
  if(target.hasAttribute('data-boxing-fight')){openBoxingFight(target.dataset.boxingFight);return}
  if(target.hasAttribute('data-home')){state.page='home';render();return}
  if(target.hasAttribute('data-more')){state.page='more';render();return}
  if(target.hasAttribute('data-schedule-retry')){if(state.page==='sport')openSport(state.sport,state.sportTab);else render();return}
  if(target.dataset.sport){const daily=!!target.closest('#today-picks-grid');if(daily&&target.dataset.sport==='soccer')soccerGlobal=true;openSport(target.dataset.sport,daily?(target.dataset.dailyTab||'Top Winners'):'All Games');return}
- if(target.dataset.stab){state.sportTab=target.dataset.stab;render()}
+ if(target.dataset.stab){if(state.page==='boxing')boxingState.day=null;state.sportTab=target.dataset.stab;render()}
 },true);
 document.addEventListener('click',event=>{const tab=event.target.closest('[data-tab]');if(!tab)return;event.preventDefault();const selected=tab.dataset.tab;if(!['Prediction','Matchup','Players','Injuries','Parlays','Postgame'].includes(selected)||selected==='Parlays'&&!['nfl','nba'].includes(state.sport))return;state.tab=selected;document.addEventListener('toggle',e=>{if(e.target?.tagName==='DETAILS'&&e.target.open){const f=e.target.querySelector('iframe[data-catalog-src]');if(f&&!f.hasAttribute('src'))f.setAttribute('src',f.dataset.catalogSrc)}},true);
 try{render()}catch(error){console.error('Tab rendering error',error);const view=document.getElementById('view');if(view){const panel=view.querySelector('.evidence-panel');if(panel)panel.innerHTML='<h2>'+esc(selected)+'</h2><p class="muted">Player statistics could not be displayed. Please refresh and try again.</p>';}}if(state.page==='game'){loadGameEvidence(state.sport,state.game);if(selected==='Players'||selected==='Parlays'&&state.sport==='soccer')loadPlayerLogs(state.sport,state.game)}});
