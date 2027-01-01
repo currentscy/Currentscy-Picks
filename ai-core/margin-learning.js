@@ -93,16 +93,37 @@ function fixtureLearning(predictions,results,now=Date.now()){
  const by=new Map(),conflicts=new Set(),chosen=new Map();
  for(const r of results||[]){if(!r?.id)continue;const old=by.get(r.id);if(old&&JSON.stringify([old.status,old.actualOutcome,old.actual])!==JSON.stringify([r.status,r.actualOutcome,r.actual]))conflicts.add(r.id);else by.set(r.id,r)}
  for(const p of predictions||[]){const r=by.get(p.id);if(conflicts.has(p.id)||!official(p,r,now))continue;const id=[p.scope,p.gameId,ts(p.kickoff),p.modelVersion].join('|'),old=chosen.get(id);if(!old||ts(p.capturedAt)<ts(old.p.capturedAt))chosen.set(id,{p,r})}
- const rows={};for(const [id,{p,r}] of chosen){const a=p.sides.find(x=>x.side==='away')?.id,h=p.sides.find(x=>x.side==='home')?.id,score=[p.projected?.[a],p.projected?.[h],r.actual?.[a],r.actual?.[h]],x={id,kick:ts(p.kickoff),captured:ts(p.capturedAt),observed:ts(r.observedAt),rank:p.rankScore,hit:Number(r.status==='hit')};
+ const rows={},soccerRows={};for(const [id,{p,r}] of chosen){const a=p.sides.find(x=>x.side==='away')?.id,h=p.sides.find(x=>x.side==='home')?.id,score=[p.projected?.[a],p.projected?.[h],r.actual?.[a],r.actual?.[h]],x={id,kick:ts(p.kickoff),captured:ts(p.capturedAt),observed:ts(r.observedAt),rank:p.rankScore,hit:Number(r.status==='hit')};
   if(teamSport(p.scope)&&score.every(v=>finite(v)&&v>=0)){x.spread=(score[2]-score[3])-(score[0]-score[1]);x.total=(score[2]+score[3])-(score[0]+score[1]);}
-  (rows[p.scope+'|'+p.modelVersion]||=[]).push(x)
+  (rows[p.scope+'|'+p.modelVersion]||=[]).push(x);
+  if(p.scope.startsWith('soccer:')&&p.scope!=='soccer:all'&&finite(x.spread)&&finite(x.total))(soccerRows[p.modelVersion]||=[]).push({...x,scope:p.scope,physicalId:String(p.gameId)+'|'+x.kick});
  }
  const groups={};for(const [k,data] of Object.entries(rows)){const score=partition(data.filter(x=>finite(x.spread)&&finite(x.total)),60,30),rank=partition(data.filter(x=>finite(x.rank)&&x.rank>=.5&&x.rank<=1),60,30),group={observations:data.length};
   if(score)group.score={train:score.train.length,holdout:score.hold.length,through:new Date(Math.max(...score.hold.map(x=>x.observed))).toISOString(),spread:fitResidual(score.train,score.hold,'spread'),total:fitResidual(score.train,score.hold,'total')};
   if(rank){const f=rankFit(rank.train,rank.hold);if(f)group.winner={...f,train:rank.train.length,through:new Date(Math.max(...rank.hold.map(x=>x.observed))).toISOString()}}
   groups[k]=group
  }
- return {version:VERSION,generatedAt:new Date(now).toISOString(),groups};
+ // Comparable league soccer matches using the exact same model version. Hold
+ // out later physical matches globally, and require local later evidence before
+ // exposing the pooled estimate. Do not mix other sports or model versions.
+ const soccerPools={};for(const [version,raw] of Object.entries(soccerRows)){
+  const unique=new Map(),duplicate=new Set();for(const x of raw){if(unique.has(x.physicalId))duplicate.add(x.physicalId);else unique.set(x.physicalId,x)}
+  const part=partition([...unique.values()].filter(x=>!duplicate.has(x.physicalId)),90,40);if(!part)continue;
+  const {train,hold}=part,spread=fitResidual(train,hold,'spread'),total=fitResidual(train,hold,'total'),through=new Date(Math.max(...hold.map(x=>x.observed))).toISOString();
+  const pool={train:train.length,holdout:hold.length,through,spread,total,leagues:{}};
+  for(const scope of new Set(hold.map(x=>x.scope))){
+   const local=hold.filter(x=>x.scope===scope),prior=train.filter(x=>x.scope===scope);
+   if(local.length<5||prior.length<5)continue;
+   const localFit={train:prior.length,holdout:local.length};
+   for(const [kind,fit] of Object.entries({spread,total})){
+    const baseline=brier(histogram(train.map(x=>x[kind]),true),local,kind,fit.scale),trial=brier(fit.histogram,local,kind,fit.scale);
+    localFit[kind]={allowed:trial<2/3&&trial<=baseline+.002,holdoutBrier:trial,baselineBrier:baseline};
+   }
+   if(localFit.spread.allowed||localFit.total.allowed)pool.leagues[scope]=localFit;
+  }
+  if(Object.keys(pool.leagues).length)soccerPools[version]=pool;
+ }
+ return {version:VERSION,generatedAt:new Date(now).toISOString(),groups,soccerPools};
 }
 function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  if(report?.version!==VERSION||!(ts(report.generatedAt)<=now&&now-ts(report.generatedAt)<48*3600000)||!p?.modelVersion||p.archived||!(p.start*1000>now))return null;
@@ -110,11 +131,13 @@ function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  if(kind==='moneyline'&&group?.winner?.train>=60&&group.winner.n>=30&&ts(group.winner.through)<=ts(report.generatedAt)&&finite(p.rankScore)){
   const probability=group.winner.rates?.[clamp(Math.floor(p.rankScore*10),5,9)];if(finite(probability))return {probability,sample:group.winner.n,kind:'winner reliability'};
  }
- if(!group?.score||group.score.train<60||group.score.holdout<30||!(ts(group.score.through)<=ts(report.generatedAt))||![p.awayScore,p.homeScore].every(finite))return null;
- if(kind==='moneyline'&&['away','home','draw'].includes(p.winnerSide)&&group.score.spread?.holdoutBrier<2/3){const t=tails(group.score.spread?.histogram,p.homeScore-p.awayScore);return t?{probability:t[p.winnerSide==='away'?'higher':p.winnerSide==='home'?'lower':'equal'],sample:group.score.holdout,kind:'score-residual winner estimate'}:null}
- if(!finite(line)||!['spread','total'].includes(kind)||!(group.score[kind]?.holdoutBrier<2/3))return null;
- const projected=kind==='spread'?p.awayScore-p.homeScore:p.awayScore+p.homeScore,cut=kind==='spread'?-line-projected:line-projected,t=tails(group.score[kind]?.histogram,cut);
- return t?{...t,kind:'score-residual estimate',sample:group.score.holdout}:null;
+ const pool=scope.startsWith('soccer:')?report.soccerPools?.[p.modelVersion]:null,local=pool?.leagues?.[scope],metric=kind==='moneyline'?'spread':kind;
+ const own=group?.score?.train>=60&&group.score.holdout>=30&&ts(group.score.through)<=ts(report.generatedAt)&&group.score[metric]?.holdoutBrier<2/3,pooled=!own&&pool?.train>=90&&pool.holdout>=40&&local?.train>=5&&local.holdout>=5&&local[metric]?.allowed===true&&ts(pool.through)<=ts(report.generatedAt),score=own?group.score:pooled?pool:null;
+ if(!score||![p.awayScore,p.homeScore].every(finite))return null;const sample=pooled?local.holdout:score.holdout,scopeLabel=pooled?'pooled soccer residual, league-checked':'score-residual estimate';
+ if(kind==='moneyline'&&['away','home','draw'].includes(p.winnerSide)&&score.spread?.holdoutBrier<2/3){const t=tails(score.spread?.histogram,p.homeScore-p.awayScore);return t?{probability:t[p.winnerSide==='away'?'higher':p.winnerSide==='home'?'lower':'equal'],sample,kind:scopeLabel}:null}
+ if(!finite(line)||!['spread','total'].includes(kind)||!(score[kind]?.holdoutBrier<2/3))return null;
+ const projected=kind==='spread'?p.awayScore-p.homeScore:p.awayScore+p.homeScore,cut=kind==='spread'?-line-projected:line-projected,t=tails(score[kind]?.histogram,cut);
+ return t?{...t,kind:scopeLabel,sample}:null;
 }
 const api={VERSION,playerBuffer,tierBufferOrder,tierMode,tierPair,playerLearning,fixtureLearning,fixtureEstimate,tails};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarginLearning=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

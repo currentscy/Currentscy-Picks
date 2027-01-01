@@ -395,7 +395,7 @@ function modelChoice(g,scope,kind,p,offer){
  if(kind==='moneyline'){
   const winner=['away','home'].includes(p.winnerSide)||sport==='soccer'&&p.winnerSide==='draw'?p.winnerSide:null;
   const learned=ML?.fixtureEstimate(marginReport,scope,p,kind,null);
-  return winner?{choice:label(winner),detail:(score||'Winner from the existing sports forecast.')+(learned?' · Historical model reliability estimate '+Math.round(100*learned.probability)+'% ('+learned.sample+' later tests).':'')}:{choice:'No qualified winner',detail:'The model has not resolved a winner.'};
+  return winner?{choice:label(winner),detail:(score||'Winner from the existing sports forecast.')+(learned?' · Historical model reliability estimate '+Math.round(100*learned.probability)+'% ('+learned.sample+' later tests; '+learned.kind+').':'')}:{choice:'No qualified winner',detail:'The model has not resolved a winner.'};
  }
  if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!scores)return {choice:'No supported projection',detail:'The sports model does not project a comparable score for this market.'};
  const sides=offer?.sides||[],side=k=>sides.find(x=>x.side===k)?.line;
@@ -408,7 +408,7 @@ function modelChoice(g,scope,kind,p,offer){
  }else return {choice:'No verified market line',detail:score+' · Cannot compare without a matching line.'};
  const learned=ML?.fixtureEstimate(marginReport,scope,p,kind,threshold),gap=Math.round(Math.abs(delta)*100)/100;
  if(learned&&learned.higher!==learned.lower){if(kind==='spread')choice=learned.higher>learned.lower?label('away')+' '+signed(threshold):label('home')+' '+signed(side('home'));else choice=(learned.higher>learned.lower?'Over ':'Under ')+threshold;}
- const evidence=learned?' · Learned outcome estimate '+Math.round(100*Math.max(learned.higher,learned.lower))+'% (push '+Math.round(100*learned.equal)+'%, '+learned.sample+' later tests).':'';
+ const evidence=learned?' · Learned outcome estimate '+Math.round(100*Math.max(learned.higher,learned.lower))+'% (push '+Math.round(100*learned.equal)+'%, '+learned.sample+' later tests; '+learned.kind+').':'';
  return {choice,detail:score+' · '+(kind==='total'?'Projected total '+projected+' vs '+threshold:gap+' from the spread threshold')+(kind==='total'?' ('+gap+' difference)':'')+(delta===0&&!learned?' · no directional lean':'')+evidence};
 }
 function modelPanel(g,scope,kind,p,offer){

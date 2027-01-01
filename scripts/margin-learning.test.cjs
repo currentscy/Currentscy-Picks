@@ -33,3 +33,20 @@ test('fixture score residue learning is scope/version specific and rejects hinds
  assert.equal(M.fixtureEstimate(report,'nba',p,'total',215,now+3*day),null);
  assert.equal(M.fixtureLearning(b.slice(0,1),r,now).groups['nba|v'].score,undefined);
 });
+
+test('soccer learns pooled same-version goal residuals only when the league has later evidence',()=>{
+ const b=[],r=[],leagues=['eng.1','esp.1','ita.1'];
+ for(let i=0;i<180;i++){const k=start+Math.floor(i/3)*day,id='s'+i,league=leagues[i%3];
+  b.push({id,scope:'soccer:'+league,kind:'matchup',gameId:id,modelVersion:'soc-v',kickoff:iso(k),capturedAt:iso(k-60000),winnerId:'h',rankScore:.8,sides:[{side:'away',id:'a'},{side:'home',id:'h'}],projected:{a:0,h:1}});
+  r.push({id,status:'hit',regulationVerified:true,actualWinnerId:'h',actual:{a:0,h:3},observedAt:iso(k+3600000),source:'https://site.api.espn.com/apis/site/v2/sports/soccer/'+league+'/scoreboard?dates=20260101'});
+ }
+ const report=M.fixtureLearning(b,r,now),pool=report.soccerPools['soc-v'];
+ assert.ok(pool.train>=90&&pool.holdout>=40);assert.ok(pool.leagues['soccer:eng.1'].total.allowed);
+ assert.equal(report.groups['soccer:eng.1|soc-v'].score,undefined);
+ const p={start:(now+day)/1000,modelVersion:'soc-v',awayScore:0,homeScore:1,winnerSide:'home'};
+ const est=M.fixtureEstimate(report,'soccer:eng.1',p,'total',2.5,now);
+ assert.ok(est.higher>est.lower);assert.equal(est.kind,'pooled soccer residual, league-checked');
+ assert.equal(M.fixtureEstimate(report,'soccer:fra.1',p,'total',2.5,now),null);
+ assert.equal(M.fixtureEstimate(report,'soccer:eng.1',{...p,modelVersion:'different'},'total',2.5,now),null);
+ assert.equal(M.fixtureLearning(b,r.map(x=>({...x,regulationVerified:false})),now).soccerPools['soc-v'],undefined);
+});
