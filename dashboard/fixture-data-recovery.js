@@ -7,6 +7,30 @@ function completedRows(data,teamId,cutoff){
  const a=score(own.score),b=score(opp.score);if(!finite(a)||!finite(b))continue;const row={date:new Date(t).toISOString(),gameId:String(e.id),scored:a,allowed:b,opponent:opp.team.displayName||'Opponent',opponentId:id(opp.team),teamName:own.team.displayName||'',venue:c.neutralSite===true?'neutral':own.homeAway,quarters:null,opponentQuarters:null},old=out.get(row.gameId);if(old&&(old.scored!==a||old.allowed!==b||old.opponentId!==row.opponentId))bad.add(row.gameId);else out.set(row.gameId,row)}
  return [...out].filter(([k])=>!bad.has(k)).map(([,v])=>v).sort((a,b)=>ts(b.date)-ts(a.date));
 }
+// Shared per-build index for final score history. Source response ordering must
+// not decide which contradictory record trains the production forecast.
+function finalHistoryIndex(){
+ const accepted=new Map(),physical=new Map(),blockedIds=new Set(),blockedPhysical=new Set();
+ function add(event){
+  const key=String(event?.id||''),at=Date.parse(event?.date),cs=event?.competitions?.[0]?.competitors||[];
+  const sides=['away','home'].map(side=>cs.filter(c=>c.homeAway===side));
+  if(!key||!finite(at)||cs.length!==2||sides.some(a=>a.length!==1))return {accepted:false,removed:[]};
+  const [a,h]=sides.map(x=>x[0]),away=id(a.team),home=id(h.team),as=score(a.score),hs=score(h.score);
+  if(!away||!home||away===home||!Number.isSafeInteger(as)||!Number.isSafeInteger(hs)||as<0||hs<0)return {accepted:false,removed:[]};
+  const pair=JSON.stringify([at,...[away,home].sort()]),signature=JSON.stringify([pair,away,home,as,hs]),old=accepted.get(key),other=physical.get(pair);
+  if(old?.signature===signature&&!blockedIds.has(key)&&!blockedPhysical.has(pair))return {accepted:false,removed:[]};
+  // Different IDs for exactly the same physical fixture are ambiguous; do
+  // not guess an ID, double count a game, or let a later replay restore it.
+  if(blockedIds.has(key)||blockedPhysical.has(pair)||old||other&&other!==key){
+   const removed=new Set(),ids=new Set([key,other].filter(Boolean)),pairs=new Set([pair,old?.pair].filter(Boolean));
+   for(const p of pairs){blockedPhysical.add(p);const linked=physical.get(p);if(linked)ids.add(linked);physical.delete(p);}
+   for(const k of ids){blockedIds.add(k);const r=accepted.get(k);if(r){removed.add(k);accepted.delete(k);physical.delete(r.pair);blockedPhysical.add(r.pair);}}
+   return {accepted:false,removed:[...removed],conflicts:[...ids]};
+  }
+  accepted.set(key,{signature,pair});physical.set(pair,key);return {accepted:true,removed:[]};
+ }
+ return {add,isBlocked:key=>blockedIds.has(String(key))};
+}
 async function recoverCollege(records,games,route,now,fetcher=fetch){
  if(route!==routes.ncaab)return {requested:0,recovered:0};const ids=new Set();for(const g of games){if(ts(g.date)<=now||g.completed===true)continue;for(const c of g.competitors||[]){const k=id(c.team);if(k&&(records.get(k)||[]).filter(x=>ts(x.date)<now).length<5)ids.add(k)}}
  const targets=[...ids].slice(0,64);let recovered=0;
@@ -34,5 +58,5 @@ async function injuries(sport,g,summary,fetcher=fetch,now=Date.now()){
  }));
  return rows;
 }
-const api={completedRows,recoverCollege,injuryGroups,injuries,score};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyFixtureRecovery=api;
+const api={completedRows,recoverCollege,injuryGroups,injuries,score,finalHistoryIndex};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyFixtureRecovery=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -115,3 +115,11 @@ test('NBA and NCAA basketball use verified half-time counter-response in the exa
   const audited=require('./pick-audit.cjs').makeRecord(scope,g,p,now);assert.ok(audited?.basketballCounter);assert.equal(audited.basketballCounter.gameId,'today');
  }
 });
+
+test('shared browser/headless team engine excludes contradictory final-score records before forecasting',async()=>{
+ const old=historic[0],conflict={...old,competitions:[{competitors:old.competitions[0].competitors.map((c,i)=>({...c,score:i?'80':'999'}))}]};
+ const clean=historic.slice(1),extra=match('replacement',new Date(now-6*86400000+3600000).toISOString(),true);
+ const build=async(rows)=>{const fetcher=async url=>({ok:true,json:async()=>({events:[...rows,upcoming].filter(e=>e.date.slice(0,10).replace(/-/g,'')===new URL(url).searchParams.get('dates'))})});const f=make(fetcher,Clock,{scope:'nba'});const r=await f.fetchSchedule('nba');await f.buildForecasts('nba',r.games);return f.forecasts.nba.today;};
+ const baseline=await build([...clean,extra]),reconciled=await build([...clean,extra,old,conflict]),reversed=await build([...clean,extra,conflict,old]);
+ assert.ok(baseline);for(const p of [reconciled,reversed]){assert.ok(p);assert.equal(p.awayScore,baseline.awayScore);assert.equal(p.homeScore,baseline.homeScore);assert.equal(p.rankScore,baseline.rankScore);}
+});

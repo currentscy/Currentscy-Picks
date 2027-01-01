@@ -24,3 +24,16 @@ test('NFL reserve roster fills a populated weekly report and reaches the existin
   assert.deepEqual(await M.injuries('nfl',{...game,date:new Date(now-1000).toISOString()},{},async()=>{throw Error('no historical roster requests')},now),[]);
  }finally{global.fetch=old}
 });
+
+test('shared final-history index quarantines contradictory fixture IDs and ambiguous physical duplicates independent of order',()=>{
+ const event=(id='g',date='2026-12-01T20:00:00Z',own=80,opp=83)=>({id,date,competitions:[{competitors:[{homeAway:'away',team:{id:'a'},score:own},{homeAway:'home',team:{id:'b'},score:opp}]}]});
+ const one=event(),changed=event('g',one.date,90),alias=event('alias');
+ for(const pair of [[one,changed],[changed,one],[one,alias],[alias,one]]){
+  const x=M.finalHistoryIndex();assert.equal(x.add(pair[0]).accepted,true);
+  assert.equal(x.add({...pair[0],competitions:[{competitors:[...pair[0].competitions[0].competitors].reverse()}]}).accepted,false);
+  const bad=x.add(pair[1]);assert.deepEqual(bad.removed,[pair[0].id]);assert.equal(bad.accepted,false);
+  assert.equal(x.add(one).accepted,false);assert.equal(x.add(alias).accepted,false);
+  assert.equal(x.add(event('next','2026-12-02T20:00:00Z')).accepted,true);
+ }
+ const x=M.finalHistoryIndex();assert.equal(x.add(event('missing',one.date,null)).accepted,false);assert.equal(x.add(one).accepted,true);
+});
