@@ -117,6 +117,43 @@ function fitResidual(train,hold,key){
  const chosen=trial+.002<base?candidate:sym,situation=fitSituation(train,hold,key,scale,chosen);
  return {histogram:chosen,adjusted:trial+.002<base,holdoutBrier:Math.min(base,trial+.002<base?trial:base),baselineBrier:base,scale,...(situation?{situation}:{} )};
 }
+// Historical game-state response is a pregame sports feature, not a bookmaker input.
+// Use the same recent window on both teams; unknown, contradictory or tied context is neutral.
+function lateResponse(scope,flow,gameId,kickoff,awayId,homeId){
+ const sport=String(scope).split(':')[0],limit={nfl:80,ncaa:100,nba:100,ncaab:100,nhl:15,mlb:30,soccer:12}[sport];
+ if(!limit||flow?.policy!=='observed-team-score-response-v1'||flow.scope!==scope||String(flow.gameId)!==String(gameId)||ts(flow.kickoff)!==kickoff||!awayId||!homeId||String(awayId)===String(homeId)||String(flow.sides?.away?.teamId)!==String(awayId)||String(flow.sides?.home?.teamId)!==String(homeId))return null;
+ for(const n of [10,5]){
+  const a=flow.sides.away.windows?.[n],h=flow.sides.home.windows?.[n];
+  const valid=w=>w?.sample===n&&Array.isArray(w.events)&&w.events.length===n&&new Set(w.events.map(String)).size===n&&w.events.every(x=>String(x??'').trim()&&String(x)!==String(gameId))&&finite(w.averageLateSwing)&&Math.abs(w.averageLateSwing)<=limit&&['leading','trailing','competitive'].every(k=>Number.isInteger(w.checkpointCounts?.[k])&&w.checkpointCounts[k]>=0)&&['leading','trailing','competitive'].reduce((sum,k)=>sum+w.checkpointCounts[k],0)===n;
+  if(!valid(a)||!valid(h))continue;
+  // A shared head-to-head fixture must not dominate both samples.
+  if(a.events.filter(x=>h.events.map(String).includes(String(x))).length>n/2)continue;
+  const delta=a.averageLateSwing-h.averageLateSwing;
+  return delta===0?null:delta>0?'away-response':'home-response';
+ }
+ return null;
+}
+function fitResponse(train,hold,scale,baseline){
+ const bins=['away-response','home-response'];
+ const compare=(a,b,incumbent)=>{
+  const buckets={};
+  for(const bin of bins){
+   const t=a.filter(x=>x.response===bin),v=b.filter(x=>x.response===bin);
+   if(t.length<20||v.length<8)return null;
+   const histogramFit=histogram(t.map(x=>x.spread));
+   const base=mean(v.map(x=>situationLoss(incumbent.situation?.buckets?.[situationBucket(x,'spread',incumbent.situation.threshold)]?.histogram||incumbent.histogram,[x],'spread',scale)));
+   const trial=situationLoss(histogramFit,v,'spread',scale);
+   if(!finite(base)||!finite(trial)||trial>base+.002)return null;
+   buckets[bin]={histogram:histogramFit,train:t.length,holdout:v.length,baselineBrier:base,holdoutBrier:trial};
+  }
+  const matched=b.filter(x=>bins.includes(x.response)),base=mean(matched.map(x=>buckets[x.response].baselineBrier)),trial=mean(matched.map(x=>buckets[x.response].holdoutBrier));
+  return matched.length>=30&&a.filter(x=>bins.includes(x.response)).length>=60&&trial+.004<base?{feature:'verified-late-score-response',buckets,train:a.filter(x=>bins.includes(x.response)).length,holdout:matched.length,baselineBrier:base,holdoutBrier:trial}:null;
+ };
+ const inner=partition(train,60,30);if(!inner)return null;
+ const innerInc=fitResidual(inner.train,inner.hold,'spread');
+ if(!compare(inner.train,inner.hold,innerInc))return null;
+ return compare(train,hold,baseline);
+}
 function rankFit(train,hold){
  const bucket=p=>clamp(Math.floor(p*10),5,9),counts={};for(const x of train){const k=bucket(x.rank),b=counts[k]||[0,0];b[0]++;b[1]+=x.hit;counts[k]=b}
  const rates={};for(const [k,[n,h]] of Object.entries(counts))if(n>=20)rates[k]=(h+4)/(n+8);
@@ -129,12 +166,14 @@ function fixtureLearning(predictions,results,now=Date.now()){
  for(const r of results||[]){if(!r?.id)continue;const old=by.get(r.id);if(old&&JSON.stringify([old.status,old.actualOutcome,old.actual])!==JSON.stringify([r.status,r.actualOutcome,r.actual]))conflicts.add(r.id);else by.set(r.id,r)}
  for(const p of predictions||[]){const r=by.get(p.id);if(conflicts.has(p.id)||!official(p,r,now))continue;const id=[p.scope,p.gameId,ts(p.kickoff),p.modelVersion].join('|'),old=chosen.get(id);if(!old||ts(p.capturedAt)<ts(old.p.capturedAt))chosen.set(id,{p,r})}
  const rows={},soccerRows={};for(const [id,{p,r}] of chosen){const a=p.sides.find(x=>x.side==='away')?.id,h=p.sides.find(x=>x.side==='home')?.id,score=[p.projected?.[a],p.projected?.[h],r.actual?.[a],r.actual?.[h]],x={id,kick:ts(p.kickoff),captured:ts(p.capturedAt),observed:ts(r.observedAt),rank:p.rankScore,hit:Number(r.status==='hit')};
-  if(teamSport(p.scope)&&score.every(v=>finite(v)&&v>=0)){x.projectedSpread=score[0]-score[1];x.projectedTotal=score[0]+score[1];x.spread=(score[2]-score[3])-x.projectedSpread;x.total=(score[2]+score[3])-x.projectedTotal;}
+  if(teamSport(p.scope)&&score.every(v=>finite(v)&&v>=0)){x.projectedSpread=score[0]-score[1];x.projectedTotal=score[0]+score[1];x.spread=(score[2]-score[3])-x.projectedSpread;x.total=(score[2]+score[3])-x.projectedTotal;x.response=lateResponse(p.scope,p.scoreResponse,p.gameId,x.kick,a,h);}
   (rows[p.scope+'|'+p.modelVersion]||=[]).push(x);
   if(p.scope.startsWith('soccer:')&&p.scope!=='soccer:all'&&finite(x.spread)&&finite(x.total))(soccerRows[p.modelVersion]||=[]).push({...x,scope:p.scope,physicalId:String(p.gameId)+'|'+x.kick});
  }
- const groups={};for(const [k,data] of Object.entries(rows)){const score=partition(data.filter(x=>finite(x.spread)&&finite(x.total)),60,30),rank=partition(data.filter(x=>finite(x.rank)&&x.rank>=.5&&x.rank<=1),60,30),group={observations:data.length};
+ const groups={};for(const [k,data] of Object.entries(rows)){const score=partition(data.filter(x=>finite(x.spread)&&finite(x.total)),60,30),rank=partition(data.filter(x=>finite(x.rank)&&x.rank>=.5&&x.rank<=1),60,30),group={observations:data.length,responseObservations:data.filter(x=>x.response).length};
   if(score)group.score={train:score.train.length,holdout:score.hold.length,through:new Date(Math.max(...score.hold.map(x=>x.observed))).toISOString(),spread:fitResidual(score.train,score.hold,'spread'),total:fitResidual(score.train,score.hold,'total')};
+  if(score){const coverage={train:score.train.filter(x=>x.response).length,holdout:score.hold.filter(x=>x.response).length};group.score.responseCoverage=coverage;
+   const q=fitResponse(score.train,score.hold,group.score.spread.scale,group.score.spread);if(q)group.score.spread.response=q;}
   if(rank){const f=rankFit(rank.train,rank.hold);if(f)group.winner={...f,train:rank.train.length,through:new Date(Math.max(...rank.hold.map(x=>x.observed))).toISOString()}}
   groups[k]=group
  }
@@ -182,7 +221,9 @@ function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  const pool=scope.startsWith('soccer:')?report.soccerPools?.[p.modelVersion]:null,local=pool?.leagues?.[scope],metric=kind==='moneyline'?'spread':kind;
  const own=group?.score?.train>=60&&group.score.holdout>=30&&ts(group.score.through)<=ts(report.generatedAt)&&group.score[metric]?.holdoutBrier<2/3,pooled=!own&&pool?.train>=90&&pool.holdout>=40&&local?.train>=5&&local.holdout>=5&&local[metric]?.allowed===true&&ts(pool.through)<=ts(report.generatedAt),score=own?group.score:pooled?pool:null;
  if(!score||![p.awayScore,p.homeScore].every(finite))return null;const candidate=situationalHistogram(score[metric],p,metric),localContext=pooled&&candidate?local[metric]?.situations?.[situationBucket({projectedSpread:p.awayScore-p.homeScore,projectedTotal:p.awayScore+p.homeScore},metric,score[metric].situation.threshold)]:null;
- const conditioned=pooled?(localContext?.train>=3&&localContext.holdout>=3&&localContext.holdoutBrier+.004<localContext.baselineBrier?{...candidate,sample:localContext.holdout,kind:'pooled '+candidate.kind+', league-checked'}:null):candidate;
+ const response=own&&metric==='spread'?score.spread.response:null,feature=p.responseFeature?.scope===scope?p.responseFeature.value:null;
+ const matched=['away-response','home-response'].includes(feature)&&response?.feature==='verified-late-score-response'&&response.train>=60&&response.holdout>=30&&response.holdoutBrier+.004<response.baselineBrier&&['away-response','home-response'].every(k=>response.buckets?.[k]?.train>=20&&response.buckets[k].holdout>=8&&response.buckets[k].holdoutBrier<=response.buckets[k].baselineBrier+.002)?response.buckets[feature]:null;
+ const conditioned=matched?{histogram:matched.histogram,sample:matched.holdout,kind:'validated late-game score-response residual'}:pooled?(localContext?.train>=3&&localContext.holdout>=3&&localContext.holdoutBrier+.004<localContext.baselineBrier?{...candidate,sample:localContext.holdout,kind:'pooled '+candidate.kind+', league-checked'}:null):candidate;
  const sample=conditioned?.sample??(pooled?local.holdout:score.holdout),scopeLabel=conditioned?.kind??(pooled?'pooled soccer residual, league-checked':'score-residual estimate'),distribution=conditioned?.histogram??score[metric]?.histogram;
  if(kind==='moneyline'&&['away','home','draw'].includes(p.winnerSide)&&score.spread?.holdoutBrier<2/3){const t=tails(distribution,p.homeScore-p.awayScore);return t?{probability:t[p.winnerSide==='away'?'higher':p.winnerSide==='home'?'lower':'equal'],sample,kind:scopeLabel}:null}
  if(!finite(line)||!['spread','total'].includes(kind)||!(score[kind]?.holdoutBrier<2/3))return null;
@@ -212,5 +253,5 @@ function soccerPlayerMode(report,scope,version,metric,now){
  const a=report?.groups?.[scope+'|'+version+'|'+metric],generated=ts(report?.generatedAt);
  return report?.version===VERSION&&generated<=now&&now-generated<48*3600000&&a?.active===true&&a.train?.n>=40&&a.holdout?.n>=20&&a.train.brierDelta>.002&&a.holdout.brierDelta>.002&&a.train.maeDelta>0&&a.holdout.maeDelta>0&&ts(a.through)<=generated;
 }
-const api={VERSION,soccerPlayerLearning,soccerPlayerMode,playerBuffer,tierBufferOrder,tierMode,tierPair,playerLearning,fixtureLearning,fixtureEstimate,tails};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarginLearning=api;
+const api={VERSION,lateResponse,soccerPlayerLearning,soccerPlayerMode,playerBuffer,tierBufferOrder,tierMode,tierPair,playerLearning,fixtureLearning,fixtureEstimate,tails};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarginLearning=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

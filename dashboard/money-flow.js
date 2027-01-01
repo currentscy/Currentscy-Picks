@@ -380,13 +380,14 @@ function explanation(){
  return box;
 }
 // Read-only copies of qualified sports forecasts; no market inputs enter the model.
-function snapshot(g,{winnerId,winner,awayScore,homeScore,archived=false,provisional=false,modelVersion,rankScore}={}){
+function snapshot(g,{winnerId,winner,awayScore,homeScore,archived=false,provisional=false,modelVersion,rankScore,scoreResponse,capturedAt}={}){
  const pair=teams(g),ids=pair&&['away','home'].map(k=>text(pair[k].id));
  if(!ids||ids.some(x=>!x)||ids[0]===ids[1]||!g.id||!finite(kick(g)))return null;
  const id=text(winnerId),name=text(winner).trim(),side=id==='draw'||!id&&/^draw$/i.test(name)?'draw':
  id?['away','home'][ids.indexOf(id)]:['away','home'].filter(k=>name&&[pair[k].displayName,pair[k].fullName,pair[k].shortDisplayName].includes(name)).length===1?['away','home'].find(k=>[pair[k].displayName,pair[k].fullName,pair[k].shortDisplayName].includes(name)):null;
  if(!side&&!([awayScore,homeScore].every(x=>finite(x)&&x>=0)))return null;
- return Object.freeze({fixtureId:text(g.id),start:kick(g),awayId:ids[0],homeId:ids[1],winnerSide:side||null,awayScore,homeScore,archived,provisional,...(typeof modelVersion==='string'?{modelVersion}:{}),...(finite(rankScore)?{rankScore}:{})});
+ const scope=scoreResponse?.scope,at=Date.parse(capturedAt),state=!archived&&finite(at)&&at<=Date.now()&&Date.now()<kick(g)*1000&&Date.now()-at<72*3600000&&at<kick(g)*1000&&(!scope?.startsWith('soccer:')||g.sourcePath==='soccer/'+scope.slice(7))?ML?.lateResponse(scope,scoreResponse,g.id,kick(g)*1000,ids[0],ids[1]):null;
+ return Object.freeze({fixtureId:text(g.id),start:kick(g),awayId:ids[0],homeId:ids[1],winnerSide:side||null,awayScore,homeScore,archived,provisional,...(typeof modelVersion==='string'?{modelVersion}:{}),...(finite(rankScore)?{rankScore}:{}),...(state?{responseFeature:Object.freeze({scope,value:state})}:{})});
 }
 function modelChoice(g,scope,kind,p,offer){
  const pair=teams(g),sport=scope.split(':')[0],label=k=>k==='draw'?'Draw':pair?.[k]?.abbreviation||pair?.[k]?.displayName||k;

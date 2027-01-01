@@ -420,3 +420,15 @@ test('model choice remains readable even without market coverage and never fabri
  out=h.walk(v.nodes[0]);assert.ok(out.some(x=>x.textContent==='No verified market line'));
  assert.ok(!out.some(x=>x.className==='mf-table'));
 });
+
+test('current sports snapshot carries only exact fixture response feature, never market fields',()=>{
+ const clock=Date.now(),g={...game,date:new Date(clock+3600000).toISOString()},capturedAt=new Date(clock-60000).toISOString();
+ const side=(teamId,tag,swing)=>({teamId,windows:{5:{sample:5,events:Array.from({length:5},(_,i)=>tag+i),averageLateSwing:swing,checkpointCounts:{leading:2,trailing:2,competitive:1}}}});
+ const scoreResponse={policy:'observed-team-score-response-v1',scope:'nfl',gameId:g.id,kickoff:g.date,sides:{away:side('1','a',4),home:side('2','h',-1)},marketProbability:.99};
+ const p={winnerId:'2',awayScore:24,homeScore:25,modelVersion:'v',capturedAt,scoreResponse};
+ assert.deepEqual(F.snapshot(g,p).responseFeature,{scope:'nfl',value:'away-response'});
+ assert.equal(F.snapshot(g,{...p,archived:true}).responseFeature,undefined);
+ assert.equal(F.snapshot(g,{...p,capturedAt:g.date}).responseFeature,undefined);
+ assert.equal(F.snapshot(g,{...p,scoreResponse:{...scoreResponse,gameId:'wrong'}}).responseFeature,undefined);
+ assert.equal(F.snapshot(g,p).marketProbability,undefined);
+});

@@ -73,3 +73,33 @@ test('situation residuals are learned from earlier verified fixtures, and actual
  assert.equal(testReport.groups['nba|state-v1'].score.spread.situation,undefined);
  assert.equal(testReport.groups['nba|state-v1'].score.total.situation,undefined);
 });
+
+test('late-game response changes pregame spread distribution only after chronological validation',()=>{
+ const b=[],r=[],future=start+300*day;
+ for(let i=0;i<240;i++){const k=start+i*day,id='response'+i,positive=i%2===0;
+  const win=(teamId,swing,tag)=>({teamId,windows:{10:{sample:10,events:Array.from({length:10},(_,j)=>tag+j),averageLateSwing:swing,checkpointCounts:{leading:4,trailing:4,competitive:2}}}});
+  const flow={policy:'observed-team-score-response-v1',scope:'nba',gameId:id,kickoff:iso(k),sides:{away:win('a',positive?8:-8,'away'),home:win('h',positive?-8:8,'home')}};
+  b.push({id,scope:'nba',kind:'matchup',gameId:id,modelVersion:'response-v1',kickoff:iso(k),capturedAt:iso(k-60000),winnerId:'h',rankScore:.65,sides:[{side:'away',id:'a'},{side:'home',id:'h'}],projected:{a:100,h:105},scoreResponse:flow});
+  r.push({id,status:positive?'miss':'hit',actualWinnerId:positive?'a':'h',actual:{a:positive?110:90,h:positive?95:115},observedAt:iso(k+3600000),source:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20260101'});
+ }
+ const report=M.fixtureLearning(b,r,future),g=report.groups['nba|response-v1'].score;
+ assert.equal(g.responseCoverage.train,168);assert.equal(g.responseCoverage.holdout,72);
+ assert.equal(g.spread.response.feature,'verified-late-score-response');
+ const p={start:(future+day)/1000,modelVersion:'response-v1',awayScore:100,homeScore:105};
+ const a=M.fixtureEstimate(report,'nba',{...p,responseFeature:{scope:'nba',value:'away-response'}},'spread',5,future);
+ const h=M.fixtureEstimate(report,'nba',{...p,responseFeature:{scope:'nba',value:'home-response'}},'spread',5,future);
+ assert.equal(a.kind,'validated late-game score-response residual');assert.ok(a.higher>.9&&h.lower>.9);
+ assert.notEqual(M.fixtureEstimate(report,'nba',p,'spread',5,future).kind,a.kind);
+ assert.notEqual(M.fixtureEstimate(report,'nba',{...p,responseFeature:{scope:'nhl',value:'away-response'}},'spread',5,future).kind,a.kind);
+ const flow=b[0].scoreResponse,stamp=Date.parse(flow.kickoff);
+ assert.equal(M.lateResponse('nba',flow,flow.gameId,stamp,'a','h'),'away-response');
+ assert.equal(M.lateResponse('nba',flow,flow.gameId,stamp,'h','a'),null);
+ assert.equal(M.lateResponse('ncaab',flow,flow.gameId,stamp,'a','h'),null);
+ assert.equal(M.lateResponse('nba',flow,flow.gameId,stamp+day,'a','h'),null);
+ const invalid=structuredClone(flow);invalid.sides.away.windows[10].events[0]=flow.gameId;
+ assert.equal(M.lateResponse('nba',invalid,flow.gameId,stamp,'a','h'),null);
+ const reversed=r.map((x,i)=>i<168?x:{...x,status:x.status==='hit'?'miss':'hit',actualWinnerId:x.actualWinnerId==='a'?'h':'a',actual:{a:200-x.actual.a,h:210-x.actual.h}});
+ assert.equal(M.fixtureLearning(b,reversed,future).groups['nba|response-v1'].score.spread.response,undefined);
+ const noContext=b.map(x=>({...x,scoreResponse:null}));
+ assert.equal(M.fixtureLearning(noContext,r,future).groups['nba|response-v1'].score.spread.response,undefined);
+});
