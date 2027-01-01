@@ -145,7 +145,7 @@ test('ranked script groups preserve 10/5/3 from contextual estimates without pre
  assert.deepEqual(run(pool.map(p=>({...p,quote:{ask:.99},market:{price:.01}}))),result);
  const bad=structuredClone(result);bad.tiers[0].legs[0].basis.method='recency-only';assert.equal(S.validScriptTiers(bad,script,now),false);
  const expanded=pool.flatMap(p=>[p,{...p,threshold:40},{...p,threshold:35},{...p,threshold:80,direction:'under'}]);
- const extended=run(expanded);assert.ok(S.validScriptTiers(extended,script,now));assert.ok(extended.tiers[0].reserves.length>5);assert.ok(extended.tiers[0].reserves.some(p=>p.direction==='under'));assert.ok(extended.tiers[0].reserves.every(p=>p.replaceKeys.length>0));assert.deepEqual(run(expanded.map(p=>({...p,quote:{ask:.02},market:{price:.98}}))),extended);
+ const extended=run(expanded);assert.ok(S.validScriptTiers(extended,script,now));assert.ok(extended.tiers[0].reserves.length>5);assert.ok(extended.displayLadder.length>0);assert.ok(extended.displayLadder.some(g=>g[3].includes('~')));const malformed=structuredClone(extended);malformed.displayLadder[0][3]='invalid';assert.equal(S.validScriptTiers(malformed,script,now),false);assert.ok(extended.tiers[0].reserves.some(p=>p.direction==='under'));assert.ok(extended.tiers[0].reserves.every(p=>p.replaceKeys.length>0));assert.deepEqual(run(expanded.map(p=>({...p,quote:{ask:.02},market:{price:.98}}))),extended);
  const noHistory=run(pool.map(p=>({...p,matchupInputs:{...p.matchupInputs,datedValues:[]}})));assert.ok(noHistory.tiers.every(t=>t.legs.length===0));
 });
 

@@ -68,6 +68,23 @@ function parsePresentation(raw,tiers){
  if(!Array.isArray(v)||v.length!==tiers.length||v.some((rows,i)=>!Array.isArray(rows)||![tiers[i].primary.length,tiers[i].primary.length+tiers[i].alternatives.length].includes(rows.length)||rows.some(x=>!Array.isArray(x)||x.length!==3||typeof x[0]!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(x[0])||!Number.isFinite(x[1])||x[1]<0||x[1]>1||![0,1].includes(x[2]))))return null;
  return v;
 }
+// One-way compact threshold estimates from the sports engine. No prices
+// are used in target ordering; listed identity only controls display.
+function expandLadder(raw,tiers,presentation,sport){
+ if(!raw||raw.length>12000||!tiers||!presentation||Object.hasOwn(SOCCER_SERIES,sport))return {tiers,presentation};
+ let groups;try{groups=JSON.parse(raw)}catch{return {tiers,presentation}}
+ if(!Array.isArray(groups)||groups.length>100)return {tiers,presentation};
+ const options=[],seen=new Set();
+ for(const g of groups){if(!Array.isArray(g)||g.length!==4||typeof g[0]!=='string'||g[0].length<3||g[0].length>100||typeof g[1]!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(g[1])||!METRIC_SERIES[sport]?.[g[2]]||typeof g[3]!=='string')return {tiers,presentation};
+  for(const raw of g[3].split('~')){const a=raw.split('.');if(a.length!==7||a.some(x=>!/^([0-9a-z]+)$/.test(x)))return {tiers,presentation};const n=a.map(x=>parseInt(x,36)),[line,dir,p,valid,...masks]=n;if(line<1||line>10000||![0,1].includes(dir)||p<5000||p>10000||![0,1].includes(valid)||masks.some((m,i)=>m<0||m>=(1<<tiers[i].primary.length)))return {tiers,presentation};const target=[g[0],g[2],line,dir?'under':'over'],key=JSON.stringify(target);if(seen.has(key))return {tiers,presentation};seen.add(key);options.push({target,meta:[g[1],p/10000,valid],masks});if(options.length>700)return {tiers,presentation}}
+ }
+ const key=x=>JSON.stringify(x.slice(0,4)),expanded=tiers.map((t,i)=>{
+  const floor=[.95,.85,.8][i],ceil=[1,.90,.85][i],status=x=>x.meta[1]<floor?2:x.meta[1]>ceil||i===2&&x.meta[1]===ceil?1:0,dist=x=>i===2?Math.abs(x.meta[1]-.8):x.meta[1]>ceil?x.meta[1]-ceil:x.meta[1]<floor?floor-x.meta[1]:0;
+  const sorted=options.filter(x=>x.masks[i]&&!t.primary.some(y=>key(y)===key(x.target))).sort((a,b)=>status(a)-status(b)||dist(a)-dist(b)||b.meta[1]-a.meta[1]);
+  return {tier:{...t,alternatives:sorted.map(x=>[...x.target,t.primary.map((_,j)=>j).filter(j=>x.masks[i]&(1<<j))])},meta:[...presentation[i].slice(0,t.primary.length),...sorted.map(x=>x.meta)]};
+ });
+ return {tiers:expanded.map(x=>x.tier),presentation:expanded.map(x=>x.meta)};
+}
 function catalogMatch(x,sport,bySeries){
  const s=bySeries.get(METRIC_SERIES[sport]?.[x[1]]),full=words(x[0]);if(!s||!full.includes(' '))return {status:'unverified'};
  const matches=s.rows.filter(r=>{const prefix=String(r.label).match(/^(.+?)(?:\s*:\s*|\s+(?:over\s+\d+(?:\.\d+)?|\d+\s*\+))/i)?.[1];return prefix&&words(prefix)===full&&threshold(r.label)===x[2]});
@@ -98,10 +115,10 @@ function availabilityHTML(tiers,sport,bySeries){const a=catalogAvailability(tier
 export async function playerMarketCatalog(request,ctx,{fetcher=fetch,cache=globalThis.caches?.default,clock=Date.now}={}){
  const u=new URL(request.url),sport=u.searchParams.get('sport'),away=u.searchParams.get('away'),home=u.searchParams.get('home'),kick=Date.parse(u.searchParams.get('kickoff')),series=SERIES[sport],now=clock();
  if(request.method!=='GET')return page('<p>Read-only catalog.</p>',405);
- if(!Object.hasOwn(SERIES,sport)||!series||!away||!home||!/^[A-Z]{2,4}$/.test(away)||!/^[A-Z]{2,4}$/.test(home)||away===home||!Number.isFinite(kick)||kick>now+8*86400000||[...u.searchParams.keys()].some(k=>!['sport','away','home','kickoff','targets','presentation','soccerPresentation'].includes(k))||[...u.searchParams.keys()].length!==new Set(u.searchParams.keys()).size)return page('<p>Matchup identity unavailable for this catalog.</p>',400);
+ if(!Object.hasOwn(SERIES,sport)||!series||!away||!home||!/^[A-Z]{2,4}$/.test(away)||!/^[A-Z]{2,4}$/.test(home)||away===home||!Number.isFinite(kick)||kick>now+8*86400000||[...u.searchParams.keys()].some(k=>!['sport','away','home','kickoff','targets','presentation','soccerPresentation','ladder'].includes(k))||[...u.searchParams.keys()].length!==new Set(u.searchParams.keys()).size)return page('<p>Matchup identity unavailable for this catalog.</p>',400);
  if(kick<=now)return page('<p>Pregame player catalog closed. Historical market data is not retained.</p>');
  const token=dateToken(kick,Object.hasOwn(SOCCER_SERIES,sport)?'UTC':'America/Los_Angeles'),entries=Object.entries(series),results=await Promise.allSettled(entries.map(([s])=>seriesEvents(s,ctx,{fetcher,cache,clock,origin:u.origin})));
  let sections='',count=0,missing=0;const bySeries=new Map();for(let i=0;i<entries.length;i++){const [s,label]=entries[i],r=results[i];if(r.status!=='fulfilled'){missing++;continue}if(r.value.partial)missing++;const rows=catalogRows(r.value.events,s,token,away,home,clock());bySeries.set(s,{rows,partial:r.value.partial});if(!rows.length)continue;count+=rows.length;sections+='<details open><summary>'+esc(label)+' · '+rows.length+'</summary><table><thead><tr><th>Published contract</th><th>YES ask</th><th>NO ask</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+esc(x.label)+'</td><td>'+(x.yes===null?'—':esc(x.yes)+'¢')+'</td><td>'+(x.no===null?'—':esc(x.no)+'¢')+'</td></tr>').join('')+'</tbody></table></details>'}
- const targets=parseTargets(u.searchParams.get('targets'),sport),presentation=parsePresentation(u.searchParams.get('presentation'),targets),ranked=Object.hasOwn(SOCCER_SERIES,sport)?soccerPresentation(u.searchParams.get('soccerPresentation'),sport,bySeries):presentation?presentedTiers(targets,presentation,sport,bySeries):'',availability=kick-now<=2*3600000?availabilityHTML(targets,sport,bySeries):'';
+ const baseTargets=parseTargets(u.searchParams.get('targets'),sport),basePresentation=parsePresentation(u.searchParams.get('presentation'),baseTargets),{tiers:targets,presentation}=expandLadder(u.searchParams.get('ladder'),baseTargets,basePresentation,sport),ranked=Object.hasOwn(SOCCER_SERIES,sport)?soccerPresentation(u.searchParams.get('soccerPresentation'),sport,bySeries):presentation?presentedTiers(targets,presentation,sport,bySeries):'',availability=kick-now<=2*3600000?availabilityHTML(targets,sport,bySeries):'';
  return page(ranked+(ranked?'<p>Kalshi column: exact public ask for a confirmed listed threshold; — means ask unavailable. No market input to the engine.</p><details><summary>Full read-only catalog and availability</summary>':'')+availability+'<h2>Kalshi · read-only catalog</h2><p>'+esc(away)+' vs '+esc(home)+' · public asks, not model probabilities. No ranking or recommendation.</p>'+(count?sections:'<p>No exact open player contracts found in the supported series.</p>')+(missing?'<p>Some series unavailable or incomplete; coverage is not guaranteed.</p>':'')+'<p>Checked '+esc(new Date(clock()).toISOString())+' · quotes may change.</p>'+(ranked?'</details>':''));
 }

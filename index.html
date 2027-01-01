@@ -575,7 +575,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/research-ledger-bridge.js"></script>
 <script src="./dashboard/basketball-picks.js?v=69-p4"></script>
 <script src="./dashboard/basketball-data.js?v=69-p3-live"></script><script src="./dashboard/matchup-board.js?v=691-shared-script-1"></script>
-<script src="./ai-core/sharp-money-v2.js?v=691-tier-bands-reserves-2"></script>
+<script src="./ai-core/sharp-money-v2.js?v=691-tier-display-ladder-3"></script>
 <script src="./dashboard/v647-dashboard.js?v=69-p4"></script>
 <script src="./dashboard/dynamic-parlay.js?v=647p4-7"></script>
 <script src="./dashboard/matchup-parlays.js?v=story-691-ranked-scenario-2"></script>
@@ -3716,8 +3716,9 @@ function playerCatalogPanel(sp,g,p){
  // catalog frame. The parent never obtains prices, and no ranking changes.
  const combined=!!board&&Date.parse(g.date)>now&&Date.parse(g.date)-now<=8*86400000;
  if(combined){
-  args.targets=JSON.stringify(board.scriptTiers.tiers.map(t=>({id:t.id,primary:t.legs.map(x=>[x.name,x.metric,x.line,x.direction]),alternatives:(t.reserves||[]).map(x=>[x.name,x.metric,x.line,x.direction,...(Array.isArray(x.replaceKeys)?[t.legs.map((p,i)=>x.replaceKeys.includes(p.key)?i:-1).filter(i=>i>=0)]:[])] )})));
-  args.presentation=JSON.stringify(board.scriptTiers.tiers.map(t=>[...t.legs,...(t.reserves||[])].map(x=>[String(x.playerId),x.modelProbability,x.validationStatus==='prospectively evaluated model'?1:0])));
+  const packed=Array.isArray(board.scriptTiers.displayLadder)&&board.scriptTiers.displayLadder.length>0;if(packed)args.ladder=JSON.stringify(board.scriptTiers.displayLadder);
+  args.targets=JSON.stringify(board.scriptTiers.tiers.map(t=>({id:t.id,primary:t.legs.map(x=>[x.name,x.metric,x.line,x.direction]),alternatives:(packed?[]:t.reserves||[]).map(x=>[x.name,x.metric,x.line,x.direction,...(Array.isArray(x.replaceKeys)?[t.legs.map((p,i)=>x.replaceKeys.includes(p.key)?i:-1).filter(i=>i>=0)]:[])] )})));
+  args.presentation=JSON.stringify(board.scriptTiers.tiers.map(t=>[...t.legs,...(packed?[]:t.reserves||[])].map(x=>[String(x.playerId),x.modelProbability,x.validationStatus==='prospectively evaluated model'?1:0])));
  }
  const height=combined?Math.max(480,Math.min(1350,board.scriptTiers.tiers.reduce((n,t)=>n+t.legs.length,0)*77+330)):600,frame=readOnlyPlayerCatalogFrame(args,height,combined);
  return combined?'<section data-ranked-catalog class="panel" style="padding:4px"><p class="note" style="padding:5px 10px">Individual engine estimates · '+esc(board.scriptContext.score.away)+'–'+esc(board.scriptContext.score.home)+' · read-only catalog prices.</p>'+frame+'</section>':'<details class="panel"><summary>Kalshi player catalog · read only</summary><p class="muted">Separate public contract thresholds and YES / NO prices. Never used to generate or rank our forecasts.</p>'+frame+'</details>';
