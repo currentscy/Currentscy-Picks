@@ -154,3 +154,11 @@ test('matchup and universal player picks share one priced presentation and no mo
  vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);const output=ctx.matchupParlaysPanel({id:'nba'},{},{});assert.equal((output.match(/data-ranked-catalog/g)||[]).length,1);assert.doesNotMatch(output,/Model-only research|Archived research/);
  assert.match(html,/universalLeaguePlayerPicks\('nfl',games\)/);assert.match(html,/universalLeaguePlayerPicks\('nba',games\)/);assert.doesNotMatch(html,/leaguePicksHTML\('nfl',nflPlayerBoardHTML\(\)\)|leaguePicksHTML\('nba',basketballBoardHTML\(sp\)\)/);
 });
+
+test('NFL league slate keeps remaining games through Monday, excludes completed and next-week games',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),start=html.indexOf('function nflWeeklySlate()'),end=html.indexOf('// Display the verified NFL schedule week',start),now=Date.parse('2027-01-01T19:00Z');
+ class FixedDate extends Date{static now(){return now}}
+ const fixtures=[{date:'2027-01-01T01:15Z',week:17,completed:true},...Array.from({length:2},(_,i)=>({date:'2027-01-02T21:30Z',week:17,id:'sat'+i})),...Array.from({length:12},(_,i)=>({date:'2027-01-03T21:30Z',week:17,id:'sun'+i})),{date:'2027-01-05T01:15Z',week:17,id:'mon'},{date:'2027-01-10T21:30Z',week:18,id:'next'}];
+ const ctx={Date:FixedDate,scheduleCache:{nfl:fixtures},isCompletedGame:g=>g.completed===true,pacificDay:d=>new Date(d).toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})};
+ vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);assert.equal(ctx.nflWeeklySlate().length,15);assert.equal(ctx.nflWeeklySlate().at(-1).id,'mon');ctx.scheduleCache.nfl=fixtures.map(({week,...g})=>g);assert.equal(ctx.nflWeeklySlate().length,15);
+});

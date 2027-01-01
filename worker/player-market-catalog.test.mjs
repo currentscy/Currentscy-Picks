@@ -117,3 +117,14 @@ test('verified Premier League club-code aliases are scoped to EPL player catalog
   assert.equal(r.status,200);assert.match(await r.text(),/Example Player: 1[+].*74¢/);
  }
 });
+
+test('league scans referenced full weekly fixtures and rejects negative, zero, off-tier and duplicate player metrics',async()=>{
+ const now=Date.parse('2027-01-01T18:30Z'),kickoff='2027-01-03T21:00Z',s='KXNFLREC',names=['First Player','Second Player','Third Player','Fourth Player','Fifth Player'],prices=[.97,.95,.72,.65,.70],prob=[.96,.95,.97,.84,.79];
+ const refs=[['101','board101','2027-01-01T17:00Z','predictions','1','2',[]],['102','board102','2027-01-01T17:00Z','predictions','3','4',[]]],fixtures=[['BAL','CIN',kickoff],['NYJ','BUF',kickoff]];
+ const records=refs.map((r,i)=>[{id:r[1],sport:'nfl',gameId:r[0],kickoff,capturedAt:r[2],awayId:r[4],homeId:r[5],scriptTiers:{gameId:r[0],kickoff,tiers:[{legs:[]},{legs:[]},{legs:[]}],displayLadder:names.map((name,j)=>[name,String(j+10),'receptions',[4,0,Math.round(prob[j]*10000),0,1,1,1].map(n=>n.toString(36)).join('.')])}}]);
+ const ev=fixtures.map((f,i)=>{const e=s+'-27JAN03'+f[0]+f[1];return {event_ticker:e,series_ticker:s,markets:names.map((name,j)=>({ticker:e+'-'+j,event_ticker:e,market_type:'binary',yes_sub_title:name+': 4+',open_time:'2026-12-30T00:00Z',close_time:kickoff,yes_ask_dollars:String(prices[j]),no_ask_dollars:'0.40',status:'active'}))}});
+ const seen=[];const fetcher=async u=>{seen.push(u);if(u.includes('raw.githubusercontent.com'))return Response.json(records[u.includes('/101.json')?0:1]);return Response.json({events:ev})};
+ const u='https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nfl',slate:JSON.stringify({fixtures,tiers:[[],[],[]],refs})});
+ const html=await (await playerMarketCatalog(new Request(u),null,{cache:null,clock:()=>now,fetcher})).text();
+ assert.equal(seen.filter(x=>x.includes('raw.githubusercontent.com')).length,2);assert.match(html,/Third Player/);assert.match(html,/Fourth Player/);assert.doesNotMatch(html,/First Player|Second Player|Fifth Player/);assert.equal((html.match(/class="name">Third Player/g)||[]).length,1);assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);
+});

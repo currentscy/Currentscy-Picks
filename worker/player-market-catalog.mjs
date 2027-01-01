@@ -190,32 +190,27 @@ function outcomeView(x,sport,bySeries,closing){
 // Compare the full independently evaluated ladder against the exact open catalog,
 // not just the first available replacement for each fixed primary slot.
 // The sport-model estimates and compatibility masks remain immutable.
+const tierBand=(p,i)=>Number.isFinite(p)&&p>=[.95,.85,.80][i]&&(i===2?p<.85:p<=[.99,.90][i]);
+const gapValue=(p,q)=>Math.round((100*p-q)*10);
+const metricOverlap=(a,b)=>a===b||a==='pra'&&['pts','reb','ast'].includes(b)||b==='pra'&&['pts','reb','ast'].includes(a);
+const comparisonOrder=(a,b)=>b.gap-a.gap||b.meta[2]-a.meta[2]||b.meta[1]-a.meta[1]||JSON.stringify(a.x).localeCompare(JSON.stringify(b.x));
 export function compareOpenTier(t,meta,sport,bySeries,permitted=()=>true){
- const i=['conservative','moderate','aggressive'].indexOf(t.id),floor=[.95,.85,.80][i],ceiling=[1,.90,.85][i];
- const candidates=[...t.primary,...t.alternatives],key=x=>JSON.stringify(x.slice(0,4));
- const status=r=>r.meta[1]<floor?2:r.meta[1]>ceiling||i===2&&r.meta[1]===ceiling?1:0;
- const distance=r=>i===2?Math.abs(r.meta[1]-.80):r.meta[1]>ceiling?r.meta[1]-ceiling:r.meta[1]<floor?floor-r.meta[1]:0;
- const rows=[],seen=new Set();
+ const i=['conservative','moderate','aggressive'].indexOf(t.id),candidates=[...t.primary,...t.alternatives],key=x=>JSON.stringify(x.slice(0,4));
+ const rows=[],seen=new Set();let compared=0;
  for(let j=0;j<candidates.length;j++){
   const x=candidates[j],m=meta[j],p=j<t.primary.length,slots=p?[j]:Array.isArray(x[4])?x[4]:t.primary.map((_,k)=>k);
-  if(!m||!permitted(x)||seen.has(key(x))||catalogMatch(x,sport,bySeries).status!=='listed')continue;
-  seen.add(key(x));
-  const quote=catalogQuote(x,sport,bySeries);if(quote===null)continue;const positive=Math.round((100*m[1]-quote)*10)>0;
-  rows.push({x:x.slice(0,4),meta:m,slots,positive,primary:p});
+  if(!m||!permitted(x)||seen.has(key(x)))continue;
+  seen.add(key(x));const quote=catalogQuote(x,sport,bySeries);if(quote===null)continue;
+  compared++;const gap=gapValue(m[1],quote);if(!tierBand(m[1],i)||gap<=0)continue;
+  rows.push({x:x.slice(0,4),meta:m,slots,gap,positive:true});
  }
  const selected=[],samePerson=(a,b)=>a.meta[0]===b.meta[0]||words(a.x[0])===words(b.x[0]);
- const compatible=r=>selected.filter(q=>samePerson(q,r)).length<2&&selected.every(q=>!samePerson(q,r)||q.x[1]!==r.x[1]&&!(q.x[1]==='pra'&&['pts','reb','ast'].includes(r.x[1])||r.x[1]==='pra'&&['pts','reb','ast'].includes(q.x[1])));
- // A candidate must have a place in the sport-only replacement masks. Reassign
- // compatible slots when needed; never select a line solely because of price.
+ const compatible=r=>selected.filter(q=>samePerson(q,r)).length<2&&selected.every(q=>!samePerson(q,r)||!metricOverlap(q.x[1],r.x[1]));
  const fits=xs=>{const assigned=new Map();function place(r,visited){for(const k of r.slots){if(visited.has(k))continue;visited.add(k);const q=assigned.get(k);if(!q||place(q,visited)){assigned.set(k,r);return true}}return false}return xs.every(r=>place(r,new Set()))};
- const order=(a,b)=>Number(b.positive)-Number(a.positive)||status(a)-status(b)||distance(a)-distance(b)||b.meta[1]-a.meta[1]||Number(b.primary)-Number(a.primary)||Number(selected.some(q=>samePerson(q,a)))-Number(selected.some(q=>samePerson(q,b)))||key(a.x).localeCompare(key(b.x));
- const remaining=rows.slice();
- while(remaining.length&&selected.length<targetsPolicy[t.id]){
-  remaining.sort(order);const r=remaining.shift();
-  if(compatible(r)&&fits([...selected,r]))selected.push(r);
- }
- selected.sort((a,b)=>b.meta[1]-a.meta[1]||key(a.x).localeCompare(key(b.x)));
- return {selected,positives:selected.filter(r=>r.positive),other:selected.filter(r=>!r.positive),compared:rows.length};
+ rows.sort(comparisonOrder);
+ for(const allowRepeat of [false,true])for(const r of rows){if(selected.length>=targetsPolicy[t.id])break;if(selected.includes(r)||!allowRepeat&&selected.some(q=>samePerson(q,r)))continue;if(compatible(r)&&fits([...selected,r]))selected.push(r)}
+ selected.sort(comparisonOrder);
+ return {selected,positives:selected,other:[],compared};
 }
 function tierTable(rows,sport,bySeries,i,closing=false){const floor=[.95,.85,.8][i];return (rows=>'<table><colgroup><col style="width:7%"><col style="width:53%"><col style="width:23%"><col style="width:17%"></colgroup><thead><tr><th>#</th><th>PLAYER</th><th>ENGINE EST.</th><th>KALSHI</th></tr></thead><tbody>'+rows.map(({x,meta,fixture,seriesMap,closed},j)=>{const [id,prob,validated]=meta,price=catalogQuote(x,sport,seriesMap||bySeries),above=i===1?prob>.90:i===2?prob>=.85:false,met=prob>=floor&&!above,initials=x[0].split(/\s+/).slice(0,2).map(n=>n.charAt(0)).join(''),image=/^\d+$/.test(id)?'<img loading="lazy" decoding="async" src="https://a.espncdn.com/i/headshots/'+sport+'/players/full/'+id+'.png" alt="">':'',number=(100*prob).toFixed(1).replace(/\.0$/,'')+'%',gap=price===null?null:Math.round((prob*100-price)*10)/10,stamp=(closed??closing)?catalogMatch(x,sport,seriesMap||bySeries).row?.asOf:null,thresholdLabel=(x[3]==='under'?'Under '+x[2]:x[2]+'+')+' '+(LABELS[x[1]]||x[1]);
  const outcome=outcomeView(x,sport,seriesMap||bySeries,closed??closing);return '<tr'+outcome.rowClass+'><td>'+esc(j+1)+'</td><td><div class="person"><span class="face" aria-hidden="true">'+esc(initials)+image+'</span><span><span class="name">'+esc(x[0])+'</span><div class="threshold">'+esc(thresholdLabel)+'</div>'+(fixture?'<div class="validation">'+esc(fixture)+'</div>':'')+outcome.badge+'</span></div></td><td><span class="estimate">'+esc(number)+'</span><span class="status '+(met?'met':'')+'">'+(met?'Estimate target met':above?'Above target':'Below target')+'</span><span class="validation">'+(validated?'Evaluated':'Unvalidated')+'</span></td><td><span class="quote'+(price===null?' missing':'')+'" title="'+(price===null?'Exact listed contract; current ask unavailable':'Read-only public '+(x[3]==='under'?'NO':'YES')+' ask')+'">'+(price===null?'—':esc(price)+'¢')+'</span><span class="validation" style="color:'+(gap===null?'#aab3c3':gap>0?'#77d9a1':gap<0?'#ef9a95':'#aab3c3')+'">'+(gap===null?'No ask':(gap>0?'+':gap<0?'−':'')+Math.abs(gap).toFixed(1)+' pp')+'</span>'+(stamp?'<span class="validation" title="'+esc(stamp)+'">'+esc(new Date(stamp).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'}))+' PT</span>':'')+'</td></tr>';
@@ -230,7 +225,7 @@ function presentedTiers(tiers,presentation,sport,bySeries,closing=false,excluded
  if(closing){const priced=selected.filter(r=>catalogQuote(r.x,sport,bySeries)!==null);return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>Archived model estimates · '+priced.length+'/'+target+' exact pregame contracts with historical quote evidence. Recovered comparison, not a record of previously displayed selections.</p>'+(priced.length?table(priced):'<p>No exact pregame catalog quote recovered for this tier.</p>')+'</section>';}
  const open=compareOpenTier(t,presentation[i],sport,bySeries,permitted);
  const rows=open.selected;
- return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>'+rows.length+'/'+target+' exact catalog contracts priced · Target '+band+' individually.</p>'+(rows.length?table(rows):'<p>No exact priced player props verified yet. Forecasts remain independent.</p>')+'</section>';
+ return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>'+rows.length+'/'+target+' exact catalog contracts priced · Target '+band+' individually.</p>'+(rows.length?table(rows):'<p>No exact positive estimate comparison within this tier. Forecasts remain independent.</p>')+'</section>';
  }).join('');
 }
 // Soccer estimates are precomputed from sports history. No quote enters that calculation.
@@ -243,6 +238,29 @@ function soccerPresentation(raw,sport,bySeries,closing=false){
 }
 function targetLabel(x){return x[0]+' · '+(x[3]==='under'?'Under '+x[2]:x[2]+'+')+' '+x[1]}
 function availabilityHTML(tiers,sport,bySeries){const a=catalogAvailability(tiers,sport,bySeries);if(!a.length)return '';return '<h2>Final pregame catalog availability</h2><p>Model forecasts remain unchanged. Listed reserves were independently ranked before this catalog check. Availability only; prices never determine the result.</p>'+a.map(t=>'<details open><summary>'+esc(t.id.charAt(0).toUpperCase()+t.id.slice(1))+'</summary>'+(t.rows.length?t.rows.map(r=>'<p><b>'+esc(targetLabel(r.target))+'</b> · '+esc(r.status==='listed'?'exact contract listed':r.status==='not-listed'?'no exact contract found':'coverage unverified')+(r.alternative?'<br>Catalog-listed independent alternative: <b>'+esc(targetLabel(r.alternative))+'</b>':'')+'</p>').join(''):'<p>No independent forecast targets to check.</p>')+'</details>').join('')}
+// Read the existing sports-only archive by exact immutable checkpoint.
+// No new forecast storage, no input from the catalog, and no user-supplied host.
+async function leagueForecastRows(ref,f,index,sport,fetcher,now){
+ if(!Array.isArray(ref)||ref.length!==7)return null;
+ const [game,id,at,kind,awayId,homeId,excluded]=ref;
+ if(typeof game!=='string'||!/^\d{1,16}$/.test(game)||typeof id!=='string'||!/^[A-Za-z0-9_-]{1,80}$/.test(id)||typeof at!=='string'||!Number.isFinite(Date.parse(at))||Date.parse(at)>now||Date.parse(at)>=f.kick||!['predictions','research-predictions'].includes(kind)||typeof awayId!=='string'||typeof homeId!=='string'||!/^\d+$/.test(awayId)||!/^\d+$/.test(homeId)||awayId===homeId||!Array.isArray(excluded)||excluded.length>100||excluded.some(x=>typeof x!=='string'||x.length>100))return null;
+ try{
+  const url='https://raw.githubusercontent.com/currentscy/Currentscy-Picks/main/research-ledger/matchup-decisions/'+kind+'/'+sport+'/'+game+'.json';
+  const res=await fetcher(url,{method:'GET',redirect:'error',signal:AbortSignal.timeout(8000),headers:{Accept:'application/json'}});
+  if(!res.ok||Number(res.headers.get('content-length')||0)>12000000)return null;
+  const records=await res.json();if(!Array.isArray(records))return null;
+  const board=records.find(x=>x?.id===id&&x.sport===sport&&String(x.gameId)===game&&Date.parse(x.kickoff)===f.kick&&Date.parse(x.capturedAt)===Date.parse(at)&&String(x.awayId)===awayId&&String(x.homeId)===homeId);
+  const B=board?.scriptTiers;if(!B||String(B.gameId)!==game||Date.parse(B.kickoff)!==f.kick||!Array.isArray(B.tiers)||B.tiers.length!==3)return null;
+  const result=[[],[],[]],blocked=new Set(excluded.map(words));
+  const put=(j,name,player,metric,line,dir,p,valid)=>{
+   if(typeof name!=='string'||name.length<3||name.length>100||blocked.has(words(name))||!/^\d+$/.test(String(player))||!Object.hasOwn(METRIC_SERIES[sport],metric)||!Number.isSafeInteger(line)||line<1||line>10000||!['over','under'].includes(dir)||!tierBand(p,j))return;
+   result[j].push([index,name,metric,line,dir,String(player),p,valid]);
+  };
+  for(let j=0;j<3;j++)for(const x of [...(B.tiers[j].legs||[]),...(B.tiers[j].reserves||[])])if([awayId,homeId].includes(String(x.teamId)))put(j,x.name,x.playerId,x.metric,x.line,x.direction,x.modelProbability,x.validationStatus==='prospectively evaluated model'?1:0);
+  for(const g of B.displayLadder||[]){if(!Array.isArray(g)||g.length!==4||typeof g[3]!=='string')continue;for(const item of g[3].split('~')){const n=item.split('.').map(q=>parseInt(q,36));if(n.length!==7||!n.every(Number.isSafeInteger)||![0,1].includes(n[1])||![0,1].includes(n[3]))continue;for(let j=0;j<3;j++)if(n[4+j]>0)put(j,g[0],g[1],g[2],n[0],n[1]?'under':'over',n[2]/10000,n[3])}}
+  return result;
+ }catch{return null}
+}
 async function leagueCatalog(u,sport,ctx,{fetcher,cache,clock,db}){
  const now=clock(),raw=u.searchParams.get('slate');let slate;try{if(!raw||raw.length>16000)throw Error('size');if(raw.startsWith('z.')){if(!/^z\.[A-Za-z0-9_-]+$/.test(raw))throw Error('encoding');const bytes=Uint8Array.from(atob(raw.slice(2).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();let parts=[],size=0;for(;;){const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>200000){await reader.cancel();throw Error('size')}parts.push(value)}slate=JSON.parse(await new Blob(parts).text())}else slate=JSON.parse(raw)}catch{return page('<p>Invalid league forecast.</p>',400)}
  if(!['nfl','nba'].includes(sport)||raw.length>16000||[...u.searchParams.keys()].sort().join(',')!=='slate,sport'||!Array.isArray(slate?.fixtures)||slate.fixtures.length<1||slate.fixtures.length>16||!Array.isArray(slate.tiers)||slate.tiers.length!==3)return page('<p>Invalid league forecast.</p>',400);
@@ -260,6 +278,14 @@ async function leagueCatalog(u,sport,ctx,{fetcher,cache,clock,db}){
    }
   }
  }
+ let missingRefs=0;
+ if(slate.refs!==undefined){
+  if(!Array.isArray(slate.refs)||slate.refs.length!==fixtures.length||slate.tiers.some(x=>x.length)||slate.groups!==undefined)return page('<p>Invalid league forecast references.</p>',400);
+  for(let k=0;k<fixtures.length;k+=3){
+   const batch=await Promise.all(fixtures.slice(k,k+3).map((f,n)=>leagueForecastRows(slate.refs[k+n],f,k+n,sport,fetcher,now)));
+   for(const sets of batch){if(!sets){missingRefs++;continue}for(let j=0;j<3;j++)slate.tiers[j].push(...sets[j])}
+  }
+ }
  const series=[...new Set(slate.tiers.flat().map(x=>METRIC_SERIES[sport][x[2]]))];
  const open=fixtures.some(f=>f.kick>now),results=new Map();
  if(open)await Promise.all(series.map(async s=>{try{results.set(s,await seriesEvents(s,ctx,{fetcher,cache,clock,origin:u.origin}))}catch{}}));
@@ -271,13 +297,18 @@ async function leagueCatalog(u,sport,ctx,{fetcher,cache,clock,db}){
   else closedJobs.push(async()=>{try{const r=await closingSeries(s,token,f.away,f.home,f.kick,{fetcher,clock,db});f.map.set(s,{rows:r.rows,partial:r.partial})}catch{}})}
  }
  for(let i=0;i<closedJobs.length;i+=6)await Promise.all(closedJobs.slice(i,i+6).map(job=>job()));
- const cards=slate.tiers.map((xs,i)=>{const target=[10,5,3][i],title=['Conservative','Moderate','Aggressive'][i],band=['95–99%','85–90%','around 80%'][i],seen=new Set(),rows=[];
- const ranked=xs.slice().sort((a,b)=>{const band=[.95,.875,.8][i];return i===0?b[6]-a[6]:Math.abs(a[6]-band)-Math.abs(b[6]-band)||b[6]-a[6]});
- for(const r of ranked){const f=fixtures[r[0]],x=r.slice(1,5),meta=r.slice(5),q=catalogQuote(x,sport,f.map),key=r[0]+':'+meta[0]+':'+x[1];if(q===null||seen.has(key)||rows.filter(z=>z.fixtureIndex===r[0]&&z.meta[0]===meta[0]).length>=2||rows.some(z=>z.fixtureIndex===r[0]&&z.meta[0]===meta[0]&&(z.x[1]==='pra'&&['pts','reb','ast'].includes(x[1])||x[1]==='pra'&&['pts','reb','ast'].includes(z.x[1]))))continue;
- seen.add(key);rows.push({x,meta,fixture:f.away+' @ '+f.home,fixtureIndex:r[0],seriesMap:f.map,closed:f.kick<=now});if(rows.length===target)break;}
- return '<section class="ranked-card"><h2>'+title+' · '+target+'</h2><p>'+rows.length+'/'+target+' exact catalog contracts priced · Target '+band+' individually.</p>'+(rows.length?tierTable(rows,sport,null,i):'<p>No exact priced player props verified yet.</p>')+'</section>';
+ const usedContracts=new Set();
+ const cards=slate.tiers.map((xs,i)=>{const target=[10,5,3][i],title=['Conservative','Moderate','Aggressive'][i],band=['95–99%','85–90%','around 80%'][i],seen=new Set(),rows=[],available=[];
+ for(const r of xs){const f=fixtures[r[0]],x=r.slice(1,5),meta=r.slice(5),q=catalogQuote(x,sport,f.map),contract=[r[0],meta[0],x[1],x[2],x[3]].join(':');if(q===null||!tierBand(meta[1],i)||gapValue(meta[1],q)<=0||seen.has(contract)||usedContracts.has(contract))continue;
+ seen.add(contract);available.push({x,meta,contract,gap:gapValue(meta[1],q),fixture:f.away+' @ '+f.home,fixtureIndex:r[0],seriesMap:f.map,closed:f.kick<=now});
+ }
+ available.sort(comparisonOrder);
+ const samePerson=(a,b)=>a.meta[0]===b.meta[0]||words(a.x[0])===words(b.x[0]);
+ for(const allowRepeat of [false,true])for(const r of available){if(rows.length>=target)break;if(usedContracts.has(r.contract)||!allowRepeat&&rows.some(z=>samePerson(z,r))||rows.filter(z=>samePerson(z,r)).length>=2||rows.some(z=>samePerson(z,r)&&metricOverlap(z.x[1],r.x[1])))continue;usedContracts.add(r.contract);rows.push(r)}
+ rows.sort(comparisonOrder);
+ return '<section class="ranked-card"><h2>'+title+' · '+target+'</h2><p>'+rows.length+'/'+target+' exact catalog contracts priced · positive estimate comparisons only · Target '+band+' individually.</p>'+(rows.length?tierTable(rows,sport,null,i):'<p>No exact positive estimate comparison within this tier.</p>')+'</section>';
  }).join('');
- return page(cards+'<p>Engine estimates are independent and unvalidated unless marked evaluated. Kalshi prices are exact public asks; closed games use only pregame snapshots. No prices are invented.</p>');
+ return page((missingRefs?'<p>'+missingRefs+' matchup forecast archive(s) unavailable; this is a partial league comparison.</p>':'')+cards+'<p>Engine estimates are independent and unvalidated unless marked evaluated. Differences are estimate minus exact public ask, before fees; they are not established true probabilities. No prices are invented.</p>');
 }
 
 export async function playerMarketCatalog(request,ctx,{fetcher=fetch,cache=globalThis.caches?.default,clock=Date.now,db=null}={}){
