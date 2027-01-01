@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-31T20:11:16.715905+00:00",
+  "asOf": "2027-01-01T00:17:54.271803+00:00",
   "pipeline": {
-    "stage1Events": 175,
+    "stage1Events": 183,
     "stage2Games": 175,
     "legacyMultisportGames": 1321,
     "legacyFootballGames": 370,
@@ -10,13 +10,74 @@
     "unifiedEventHistory": 2617,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 603,
-    "ESPNFinalOutcomes": 568,
-    "stage3Scored": 568,
-    "stage4Scored": 568
+    "ESPNFinalOutcomes": 573,
+    "stage3Scored": 573,
+    "stage4Scored": 573
   },
   "verification": {
-    "sameProviderGamesCompared": 150,
-    "sameProviderDisagreements": [],
+    "sameProviderGamesCompared": 144,
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "ncaa-football:401874429",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910226",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "ncaa-football:401874396",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893035",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893036",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893037",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893038",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910227",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910228",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910229",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893039",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910230",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
