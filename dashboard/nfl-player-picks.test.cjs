@@ -223,3 +223,14 @@ test('temporarily elevated RB1 still accounts for historically dominant returnin
  assert.ok(!run('Questionable').pool.some(x=>x.playerId==='replacement'));
  assert.ok(run('Out').pool.some(x=>x.playerId==='replacement'&&x.metric==='rushYds'&&x.mean>20));
 });
+test('shared team history reconciles exact duplicate athlete rows but excludes conflicting records from NFL workload',()=>{
+ const a=team('A',[athlete('w','WR',{recYds:72,receptions:6,targets:10})],8);
+ a.games.forEach((g,i)=>g.gameId='integrity-'+i);
+ const side=entry('A',depth('WR',['w'])),p=a.games[0].players[0];
+ const identical={...a.games[0],players:[p,{...p,stats:{...p.stats}}]};
+ assert.deepEqual(board({...a,games:[identical,...a.games.slice(1)]},quiet,side),board(a,quiet,side));
+ const conflict={...identical,players:[p,{...p,stats:{...p.stats,targets:99}}]};
+ assert.equal(board({...a,games:[conflict,...a.games.slice(1)]},quiet,side).pool.length,0);
+ const wrongTeam={...identical,players:[{...p,teamId:'B'}]};
+ assert.equal(board({...a,games:[wrongTeam,...a.games.slice(1)]},quiet,side).pool.length,0);
+});

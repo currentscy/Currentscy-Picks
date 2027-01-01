@@ -182,3 +182,14 @@ test('matchup-only NBA script ladder evaluates wide unders and low overs without
  assert.deepEqual(expanded.picks,base.picks);
  assert.equal(select({...input,scriptLadder:true,injuryChecked:{}}).pool.length,0);
 });
+test('shared team history rejects conflicting athlete IDs and simultaneous fixture aliases before ranking',()=>{
+ const {historicalGames}=require('./basketball-picks.js'),a=team('A',[mk('Player',25,6,10)],8);
+ a.games.forEach((g,i)=>g.gameId='integrity-'+i);
+ const same={...a.games[0],players:[...a.games[0].players,{...a.games[0].players[0],stats:{...a.games[0].players[0].stats}}]};
+ const clean={...a,games:[same,...a.games.slice(1)]};
+ assert.equal(historicalGames(clean,game,now)[0].players.length,1);
+ assert.deepEqual(evaluate(clean).picks,evaluate(a).picks);
+ const wrong={...same,players:[...same.players,mk('Player',80,6,10)]};
+ assert.equal(evaluate({...a,games:[wrong,...a.games.slice(1)]}).picks.length,0);
+ assert.equal(evaluate({...a,games:[...a.games,{...a.games[0],gameId:'alias'}]}).picks.length,0);
+});

@@ -175,15 +175,7 @@ function sharedTacticalRank(p,boards,now){
  return p;
 }
 function historicalGames(team,fixture,now){
- const cutoff=Math.min(now,Date.parse(fixture.date)),rows=new Map(),bad=new Set(),times=new Map(),badTimes=new Set();
- if(!Number.isFinite(cutoff))return [];
- for(const g of team?.games||[]){
-  const at=Date.parse(g.date);if(!Number.isFinite(at)||at>=cutoff||g.gameId&&String(g.gameId)===String(fixture.id))continue;
-  const key=g.gameId?'id:'+String(g.gameId):'legacy:'+at+'|'+String(g.opponentId||'');
-  const old=rows.get(key);if(old&&JSON.stringify(old)!==JSON.stringify(g)){bad.add(key);badTimes.add(Date.parse(old.date));badTimes.add(at)}else if(!old)rows.set(key,g);
- }
- for(const [key,g] of rows){if(bad.has(key))continue;const at=Date.parse(g.date),old=times.get(at);if(old&&old!==key)badTimes.add(at);else times.set(at,key)}
- return [...rows].filter(([k,g])=>!bad.has(k)&&!badTimes.has(Date.parse(g.date))).map(([,g])=>g).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+ return I?.cleanTeamGames(team,fixture,now)||[];
 }
 // Condition replacement-back histories on the current backfield hierarchy.
  // Missing participation is not evidence of absence; a returning lead back

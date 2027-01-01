@@ -49,6 +49,38 @@ function playerRows(rows,sport,playerId,teamId,now){
   return true;
  });
 }
+// Shared team history gate: reconcile exact duplicate athlete rows, but
+// quarantine conflicting player identities or competing fixture observations.
+// This runs before role, opponent and opportunity calculations, not just
+// at the final probability layer. No raw history is modified or persisted.
+function canonicalRecord(x){
+ if(Array.isArray(x))return x.map(canonicalRecord);
+ if(x&&typeof x==='object')return Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalRecord(x[k])]));
+ return x;
+}
+const sameRecord=(a,b)=>JSON.stringify(canonicalRecord(a))===JSON.stringify(canonicalRecord(b));
+function cleanTeamGames(team,fixture,now,{requireLegacyOpponent=false}={}){
+ const cutoff=Math.min(now,ts(fixture?.date)),rows=new Map(),bad=new Set(),times=new Map(),badTimes=new Set();
+ if(!finite(cutoff))return [];
+ for(const g of team?.games||[]){
+  const at=ts(g?.date);if(!finite(at)||at>=cutoff||g.gameId&&String(g.gameId)===String(fixture.id))continue;
+  const key=g.gameId?'id:'+String(g.gameId):requireLegacyOpponent&&!g.opponentId?null:'legacy:'+at+'|'+String(g.opponentId||'');
+  if(!key)continue;
+  const players=new Map();let invalid=(g.players!=null&&!Array.isArray(g.players))||g.teamId!=null&&team.id!=null&&String(g.teamId)!==String(team.id);
+  for(const a of Array.isArray(g.players)?g.players:[]){
+   if(!a?.id)continue;
+   const id=String(a.id),row={...a,id};
+   if(a.teamId!=null&&team.id!=null&&String(a.teamId)!==String(team.id)){invalid=true;continue}
+   if(players.has(id)&&!sameRecord(players.get(id),row))invalid=true;
+   else if(!players.has(id))players.set(id,row);
+  }
+  if(invalid){bad.add(key);badTimes.add(at);continue}
+  const row={...g,players:[...players.values()]},old=rows.get(key);
+  if(old&&!sameRecord({...old,date:ts(old.date),players:old.players.slice().sort((a,b)=>a.id.localeCompare(b.id))},{...row,date:at,players:row.players.slice().sort((a,b)=>a.id.localeCompare(b.id))})){bad.add(key);badTimes.add(ts(old.date));badTimes.add(at)}else if(!old)rows.set(key,row);
+ }
+ for(const [key,g] of rows){const at=ts(g.date);if(bad.has(key)){badTimes.add(at);continue}if(times.has(at)&&times.get(at)!==key)badTimes.add(at);else times.set(at,key)}
+ return [...rows].filter(([k,g])=>!bad.has(k)&&!badTimes.has(ts(g.date))).map(([,g])=>g).sort((a,b)=>ts(b.date)-ts(a.date));
+}
 function cleanRows(rows,metric,gameId,kickoff,now){
  const cut=Math.min(ts(kickoff),now),map=new Map(),bad=new Set(),badTimes=new Set();
  if(!finite(cut)||!finite(now)||now>=ts(kickoff))return [];
@@ -303,10 +335,10 @@ function fromTeam(sport,p,metric,line,team,now,report,verified=false){
  if(!p?.playerId||!p.teamId||team?.id!=null&&String(team.id)!==String(p.teamId))return null;
  const conditioned=p.matchupInputs?.personnelWorkload?.policy==='observed-current-backfield-v1',ids=p.matchupInputs?.personnelGameIds;
  if(conditioned&&(!Array.isArray(ids)||ids.length<8||new Set(ids).size!==ids.length||ids.length!==p.matchupInputs.personnelWorkload.comparableGames))return null;
- const rows=(team?.games||[]).filter(g=>!conditioned||ids.includes(String(g.gameId))).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1&&(!['nba','ncaab'].includes(scope(sport))||players[0].stats?.minutes>0)?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats),workload:players[0].stats?.[workloadKey(sport,metric)]}]:[]});
+ const rows=cleanTeamGames(team,{id:p.gameId,date:p.date},now).filter(g=>!conditioned||ids.includes(String(g.gameId))).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1&&(!['nba','ncaab'].includes(scope(sport))||players[0].stats?.minutes>0)?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats),workload:players[0].stats?.[workloadKey(sport,metric)]}]:[]});
  return analyze({sport,metric,line,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,availabilityVerified:verified,roleStable:!p.promoted&&!p.matchupInputs?.roleChanged&&(!p.roleEvidence||p.roleEvidence.stable===true),validation:report});
 }
-const api={VERSION,workloadKey,validScenarioReplay,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,probabilitySummaryValid,interval,groupKey,classify,validationFor,validValue};
+const api={VERSION,workloadKey,validScenarioReplay,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanTeamGames,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,probabilitySummaryValid,interval,groupKey,classify,validationFor,validValue};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.CurrentscyPlayerIntelligence=api;
 })(typeof window!=='undefined'?window:globalThis);

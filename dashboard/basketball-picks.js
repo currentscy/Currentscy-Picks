@@ -127,14 +127,7 @@ function bestMarket(candidate,markets){
 // records are quarantined. The date/opponent fallback supports legacy logs
 // without event IDs, but never fabricates additional appearances.
 function historicalGames(team,fixture,now){
- const cutoff=Math.min(now,Date.parse(fixture.date)),rows=new Map(),bad=new Set();
- if(!Number.isFinite(cutoff))return [];
- for(const g of team?.games||[]){
-  const at=Date.parse(g.date);if(!Number.isFinite(at)||at>=cutoff||String(g.gameId||'')===String(fixture.id))continue;
-  const key=g.gameId?'id:'+String(g.gameId):g.opponentId?'legacy:'+at+'|'+String(g.opponentId):null;if(!key)continue;
-  const old=rows.get(key);if(old&&JSON.stringify(old)!==JSON.stringify(g))bad.add(key);else if(!old)rows.set(key,g);
- }
- return [...rows].filter(([k])=>!bad.has(k)).map(([,g])=>g).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
+ return I?.cleanTeamGames(team,fixture,now,{requireLegacyOpponent:true})||[];
 }
 function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupOnly=false,scriptLadder=false,injuryChecked={}}){
  // NCAA player analysis is box-score-only: no Kalshi over/under recommendations.
