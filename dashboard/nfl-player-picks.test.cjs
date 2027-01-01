@@ -234,3 +234,12 @@ test('shared team history reconciles exact duplicate athlete rows but excludes c
  const wrongTeam={...identical,players:[{...p,teamId:'B'}]};
  assert.equal(board({...a,games:[wrongTeam,...a.games.slice(1)]},quiet,side).pool.length,0);
 });
+test('NFL source box merges distinct sections and exact duplicates, quarantines contradictory metrics and cross-team athlete IDs',()=>{
+ const athlete={id:'r',displayName:'Runner',position:{abbreviation:'RB'}},row={athlete,stats:['12','64']},rush={name:'rushing',labels:['CAR','YDS'],athletes:[row,row]},receive={name:'receiving',labels:['REC','YDS','TGTS'],athletes:[{athlete,stats:['3','22','4']}]};
+ const a={team:{id:'A'},statistics:[rush,receive]};
+ assert.deepEqual(parseBox({boxscore:{players:[a]}})[0].players[0].stats,{rushAtt:12,rushYds:64,receptions:3,recYds:22,targets:4});
+ const conflict={...rush,athletes:[row,{athlete,stats:['20','110']},row]};
+ assert.equal(parseBox({boxscore:{players:[{...a,statistics:[conflict,receive]}]}})[0].players.length,0);
+ const other={...a,team:{id:'B'}};
+ assert.ok(parseBox({boxscore:{players:[a,other]}}).every(t=>t.players.length===0));
+});

@@ -24,53 +24,58 @@ const abbr=p=>String(p||'').toUpperCase().replace(/[^A-Z]/g,'');
 const position=p=>({QUARTERBACK:'QB',RUNNINGBACK:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',HB:'RB',FB:'FB',FULLBACK:'FB'})[abbr(p)]||abbr(p);
 function asNumber(v){if(typeof v!=='string'&&typeof v!=='number')return null;const s=String(v).replace(/,/g,'').trim();if(!/^-?\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}
 function parseBox(score){
- const result=[];
+ const result=[],sides=score?.boxscore?.players||[],teamCounts=new Map(),ownership=new Map();
+ for(const side of sides){const id=String(side.team?.id||'');if(id)teamCounts.set(id,(teamCounts.get(id)||0)+1);for(const section of side.statistics||[])for(const row of section.athletes||[]){const p=String(row.athlete?.id||'');if(!id||!p||row.didNotPlay===true||row.dnp===true||row.inactive===true)continue;const teams=ownership.get(p)||new Set();teams.add(id);ownership.set(p,teams)}}
  for(const side of score?.boxscore?.players||[]){
   const teamId=String(side.team?.id||'');
-  if(!teamId)continue;
+  if(!teamId||teamCounts.get(teamId)!==1)continue;
   const people=new Map();
   for(const section of side.statistics||[]){
    const kind=String(section.name||section.displayName||'').toLowerCase();
    const labels=section.keys?.length?section.keys:section.labels||[];
    for(const row of section.athletes||[]){
     const a=row.athlete||{},id=String(a.id||'');
-    if(!id||!Array.isArray(row.stats)||row.didNotPlay===true||row.dnp===true||row.inactive===true)continue;
-    const p=people.get(id)||{id,name:a.displayName||a.fullName||'',pos:position(a.position?.abbreviation||a.position?.name),stats:{}};
-    if(!p.pos)p.pos=position(a.position?.abbreviation||a.position?.name);
+    if(!id||ownership.get(id)?.size!==1||!Array.isArray(row.stats)||row.didNotPlay===true||row.dnp===true||row.inactive===true)continue;
+    const p=people.get(id)||{id,name:a.displayName||a.fullName||'',pos:position(a.position?.abbreviation||a.position?.name),stats:{},conflicts:new Set()};
+    const incomingName=a.displayName||a.fullName||'',incomingPos=position(a.position?.abbreviation||a.position?.name);
+    if(p.name&&incomingName&&identity(p.name)!==identity(incomingName)||p.pos&&incomingPos&&p.pos!==incomingPos)p.identityConflict=true;
+    if(!p.name)p.name=incomingName;
+    if(!p.pos)p.pos=incomingPos;
+    const set=(key,value)=>{if(p.conflicts.has(key))return;if(Object.hasOwn(p.stats,key)&&p.stats[key]!==value){p.conflicts.add(key);delete p.stats[key]}else p.stats[key]=value};
     row.stats.forEach((value,i)=>{
      const k=String(labels[i]||section.labels?.[i]||'').toLowerCase().replace(/[^a-z0-9]/g,''),display=String(section.labels?.[i]||'').toLowerCase().replace(/[^a-z0-9]/g,''),has=(...keys)=>keys.includes(k)||keys.includes(display);
      if(kind.includes('pass')){
-      if(has('td','tds','touchdowns','passingtd','passingtds','passingtds','passingtouchdowns','passtd')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)p.stats.passTD=n}
+      if(has('td','tds','touchdowns','passingtd','passingtds','passingtds','passingtouchdowns','passtd')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)set('passTD',n)}
 
       if(has('catt','cmpatt','compatt','completionsattempts','completionspassingattempts','passingcompletionspassingattempts','passingcompletionsattempts','passcmpatt','completionattempts','completionattempt','completionsandattempts')){
-       const m=/^\s*(\d+)\s*[-/]\s*(\d+)\s*$/.exec(String(value));if(m){const cmp=Number(m[1]),att=Number(m[2]);if(Number.isSafeInteger(cmp)&&Number.isSafeInteger(att)&&cmp<=att){p.stats.passCmp=cmp;p.stats.passAtt=att;}}
-      }else if(has('cmp','comp','completions','passingcompletions','passcmp')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)p.stats.passCmp=n}
-      else if(has('att','attempts','passingattempts','passatt')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)p.stats.passAtt=n}
-      else if(['yds','yards','passingyards','passyds','passyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.passYds=n}
+       const m=/^\s*(\d+)\s*[-/]\s*(\d+)\s*$/.exec(String(value));if(m){const cmp=Number(m[1]),att=Number(m[2]);if(Number.isSafeInteger(cmp)&&Number.isSafeInteger(att)&&cmp<=att){set('passCmp',cmp);set('passAtt',att);}}
+      }else if(has('cmp','comp','completions','passingcompletions','passcmp')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)set('passCmp',n)}
+      else if(has('att','attempts','passingattempts','passatt')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)set('passAtt',n)}
+      else if(['yds','yards','passingyards','passyds','passyards'].includes(k)){const n=asNumber(value);if(n!==null)set('passYds',n)}
      }else if(kind.includes('rush')){
-     if(has('td','tds','touchdowns','rushingtd','rushingtds','rushingtouchdowns','rushtd')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)p.stats.rushTD=n}
+     if(has('td','tds','touchdowns','rushingtd','rushingtds','rushingtouchdowns','rushtd')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)set('rushTD',n)}
 
-     if(['yds','yards','rushingyards','rushyds','rushyards'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.rushYds=n}
-     if(['car','carries','att','rushatt','attempts','rushingattempts'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.rushAtt=n}
+     if(['yds','yards','rushingyards','rushyds','rushyards'].includes(k)){const n=asNumber(value);if(n!==null)set('rushYds',n)}
+     if(['car','carries','att','rushatt','attempts','rushingattempts'].includes(k)){const n=asNumber(value);if(n!==null)set('rushAtt',n)}
     }
      else if(kind.includes('receiv')){
-      if(has('td','tds','touchdowns','receivingtd','receivingtds','receivingtouchdowns','rectd')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)p.stats.recTD=n}
+      if(has('td','tds','touchdowns','receivingtd','receivingtds','receivingtouchdowns','rectd')){const n=asNumber(value);if(Number.isSafeInteger(n)&&n>=0)set('recTD',n)}
 
-      if(['yds','yards','receivingyards','recyards','recyds'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.recYds=n}
-      if(['rec','receptions','catches'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.receptions=n}
-      if(['tgt','tgts','targets','target','receivingtargets','rectargets','tar'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.targets=n}
+      if(['yds','yards','receivingyards','recyards','recyds'].includes(k)){const n=asNumber(value);if(n!==null)set('recYds',n)}
+      if(['rec','receptions','catches'].includes(k)){const n=asNumber(value);if(n!==null)set('receptions',n)}
+      if(['tgt','tgts','targets','target','receivingtargets','rectargets','tar'].includes(k)){const n=asNumber(value);if(n!==null)set('targets',n)}
      }else {
       // Defensive and special-teams box-score fields are descriptive roster
       // research only; they do not create new player-threshold markets.
       const maps={defensive:{totaltackles:'tackles',solotackles:'soloTackles',sacks:'sacks',tacklesforloss:'tacklesForLoss',passesdefended:'passesDefended',qbhits:'qbHits',defensivetouchdowns:'defTD'},interceptions:{interceptions:'interceptions',interceptionyards:'interceptionYards',interceptiontouchdowns:'intTD'},kickreturns:{kickreturns:'kickReturns',kickreturnyards:'kickReturnYards'},puntreturns:{puntreturns:'puntReturns',puntreturnyards:'puntReturnYards'},punting:{punts:'punts',puntyards:'puntYards'},kicking:{totalkickingpoints:'kickingPoints'}};
-      const metric=maps[kind]?.[k],n=asNumber(value);if(metric&&n!==null&&n>=0)p.stats[metric]=n;
-      if(kind==='kicking'&&['fieldgoalsmadefieldgoalattempts','extrapointsmadeextrapointattempts'].includes(k)){const m=/^\s*(\d+)\s*[-/]\s*(\d+)\s*$/.exec(String(value));if(m&&Number(m[1])<=Number(m[2])){const field=k.startsWith('fieldgoals')?'fieldGoals':'extraPoints';p.stats[field+'Made']=Number(m[1]);p.stats[field+'Attempted']=Number(m[2]);}}
+      const metric=maps[kind]?.[k],n=asNumber(value);if(metric&&n!==null&&n>=0)set(metric,n);
+      if(kind==='kicking'&&['fieldgoalsmadefieldgoalattempts','extrapointsmadeextrapointattempts'].includes(k)){const m=/^\s*(\d+)\s*[-/]\s*(\d+)\s*$/.exec(String(value));if(m&&Number(m[1])<=Number(m[2])){const field=k.startsWith('fieldgoals')?'fieldGoals':'extraPoints';set(field+'Made',Number(m[1]));set(field+'Attempted',Number(m[2]));}}
      }
     });
     if(p.name)people.set(id,p);
    }
   }
-  result.push({teamId,players:[...people.values()]});
+  result.push({teamId,players:[...people.values()].filter(p=>!p.identityConflict&&!p.conflicts.size).map(({conflicts,identityConflict,...p})=>p)});
  }
  return result;
 }

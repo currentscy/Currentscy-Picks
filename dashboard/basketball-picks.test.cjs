@@ -193,3 +193,31 @@ test('shared team history rejects conflicting athlete IDs and simultaneous fixtu
  assert.equal(evaluate({...a,games:[wrong,...a.games.slice(1)]}).picks.length,0);
  assert.equal(evaluate({...a,games:[...a.games,{...a.games[0],gameId:'alias'}]}).picks.length,0);
 });
+test('NBA box refuses same athlete ID with contradictory name or opposite-team ownership',()=>{
+ const row={athlete:{id:'p',displayName:'Player'},stats:['25','32']},section={labels:['PTS','MIN'],athletes:[row,row]},a={team:{id:'A'},statistics:[section]};
+ assert.equal(parseBox({boxscore:{players:[a]}},'A').length,1);
+ const bad={...section,athletes:[row,{...row,athlete:{...row.athlete,displayName:'Different'}}]};
+ assert.equal(parseBox({boxscore:{players:[{...a,statistics:[bad]}]}},'A').length,0);
+ const b={...a,team:{id:'B'}};
+ assert.equal(parseBox({boxscore:{players:[a,b]}},'A').length,0);assert.equal(parseBox({boxscore:{players:[a,b]}},'B').length,0);
+});
+
+test('returning NBA regular conditions replacement workload on complete comparable rotations',()=>{
+ const a=team('A',[],12);
+ a.games=a.games.map((g,i)=>{
+  const absent=i>=1&&i<=4;
+  const players=[player('P',{minutes:absent?36:20,pts:absent?30:12,ast:4,reb:5,threes:1,fga:absent?20:8})];
+  if(!absent)players.push(player('RETURN',{minutes:32,pts:24,ast:4,reb:5,threes:2,fga:16}));
+  const count=8,remaining=240-players.reduce((n,x)=>n+x.stats.minutes,0);
+  for(let j=0;j<count;j++)players.push(player('F'+j,{minutes:remaining/count,pts:10,ast:2,reb:4,threes:1}));
+  return {...g,gameId:'rotation'+i,players};
+ });
+ const input={sport:'nba',fixtures:[game],teams:new Map([['A',a]]),now,matchupOnly:true,injuryChecked:{game1:true}};
+ const result=select(input),rows=result.pool.filter(p=>p.playerId==='P');
+ assert.ok(rows.length);
+ assert.ok(rows.every(p=>p.sample===8&&p.minutes===20&&p.roleEvidence.personnel.returningRotation.returnedIds.includes('RETURN')));
+ assert.ok(rows.filter(p=>p.metric==='pts').every(p=>p.mean===12&&p.matchupInputs.values.every(v=>v===12)));
+ assert.equal(select({...input,injuries:{game1:[{id:'RETURN',teamId:'A',status:'Questionable'}]}}).pool.filter(p=>p.playerId==='P').length,0);
+ const short={...a,games:a.games.slice(0,11)};
+ assert.equal(select({...input,teams:new Map([['A',short]])}).pool.filter(p=>p.playerId==='P').length,0);
+});
