@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2027-01-01",
+  "last_updated": "2027-01-01T07:48:37Z",
   "scope": "Currentscy Picks V7.0 master provider inventory; reference only, not runtime configuration.",
   "count": 39,
   "verification_notice": "Evidence is incremental: connection and endpoint checks alone are not proof of production consumption. Preserve all 39 entries, existing adapters, and encrypted credentials. Shared credentials and overlapping providers must not be double-counted as independent evidence. Unverified entries require targeted capability/consumer checks; never infer a paid entitlement or expose credentials.",
@@ -627,7 +627,7 @@
       ],
       "last_verified_at": "2026-12-31T19:48:56.124676Z",
       "evidence": "research-ledger/ufc/latest.json",
-      "blocker": "Live original source independent cross-provider verification remains incomplete.",
+      "blocker": "Live original source independent cross-provider verification remains incomplete. Separate authorized Zenodo UFC historical-mirror route returned upstream HTTP 403 at 07:46 UTC; no repeated request on unchanged AI-only release.",
       "production_role": "conditional-forecast-evidence",
       "forecast_impact": "Existing UFCStats historical mirror profile path; direct live-source verification not established."
     },
@@ -1042,7 +1042,8 @@
       "verified_capabilities": [
         "Direct inference verified",
         "Existing archived Gemini/Groq evidence reviews",
-        "Live Cloudflare Worker Gemini structured review rendered in the production NBA matchup (Spurs–Wizards; ESPN fixture 401910235)."
+        "Live Cloudflare Worker Gemini structured review rendered in the production NBA matchup (Spurs–Wizards; ESPN fixture 401910235).",
+        "Actual Groq request rejection triggered successful Gemini fallback on fixture 401910235, Worker release 2582a13823250571c465cf28f8e9a1a7a0cd6a0a."
       ],
       "endpoint": null,
       "authentication_scheme": null,
@@ -1054,12 +1055,12 @@
       },
       "production_consumers": [
         "scripts/tennis-ai-review.cjs",
-        "worker/ai-matchup.js (binding reported present; live inference path separately unverified)",
+        "worker/ai-matchup.js (live structured inference and actual fallback verified)",
         "dashboard/ai-matchup-ui.js request/state; index.html startCurrentGameAI / aiMatchupPanel (live structured research review)"
       ],
-      "last_verified_at": "2027-01-01T02:51:00Z",
-      "evidence": "2026-12-31 provider-verification report direct inference; 2027-01-01 02:51 UTC browser production test, fixture 401910235: AI reviewed via Cloudflare Worker / Gemini; Who/What/Where/When/Why, risks, missing and scenario displayed; archived and current statistical baseline both 112–104. No numeric forecast, calibration or ranking effect claimed.",
-      "blocker": "Evidence-backed narrative consumer verified on NBA; quantitative model impact, all other sports, gateway routing and independent fallback inference not established.",
+      "last_verified_at": "2027-01-01T07:46:17.548Z",
+      "evidence": "2026-12-31 provider-verification report direct inference; 2027-01-01 02:51 UTC browser production test, fixture 401910235: AI reviewed via Cloudflare Worker / Gemini; Who/What/Where/When/Why, risks, missing and scenario displayed; archived and current statistical baseline both 112–104. No numeric forecast, calibration or ranking effect claimed.; 07:46 UTC live deployment smoke 53108671006 confirmed Groq request_rejected → Gemini success HTTP 200; subsequent Groq schema fix restores primary.",
+      "blocker": "Narrative consumer and independent live fallback verified on NBA; quantitative model impact, other sports and gateway routing not established.",
       "production_role": "conditional-forecast-evidence",
       "forecast_impact": "Production structured AI critique of existing statistical forecast and limitations; does not replace numeric score, probabilities, or rankings."
     },
@@ -1071,10 +1072,11 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "GROQ_API_KEY",
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
-      "connection_status": "capability_verified",
+      "connection_status": "production_verified",
       "verified_capabilities": [
         "Direct inference verified",
-        "Existing archived Gemini/Groq evidence reviews"
+        "Existing archived Gemini/Groq evidence reviews",
+        "Live production Worker returned validated structured AI review for actual NBA fixture 401910235 via Groq, HTTP 200, after constrained JSON Schema correction."
       ],
       "endpoint": null,
       "authentication_scheme": null,
@@ -1086,13 +1088,14 @@
       },
       "production_consumers": [
         "scripts/tennis-ai-review.cjs",
-        "worker/ai-matchup.js (binding reported present; live inference path separately unverified)"
+        "worker/ai-matchup.js (verified production inference on actual fixture through /ai-matchup)",
+        "dashboard/ai-matchup-ui.js request/state; index.html startCurrentGameAI / aiMatchupPanel (existing live structured review consumer)"
       ],
-      "last_verified_at": "2026-12-31T20:27:47.937Z",
-      "evidence": "research-ledger/provider-verification/report.json; openai/gpt-oss-20b inference passed, 103 combined archived successful reviews",
-      "blocker": "Verify actual production Worker inference and model effect, separate from direct inference.",
+      "last_verified_at": "2027-01-01T07:48:37.121Z",
+      "evidence": "Worker release 85154fb9932582237a855432c089a33930583774; deploy 53108911799, real fixture 401910235, HTTP 200, provider Groq, attempts Groq success, inferenceVerified true; all 33 release tests passed. Direct provider evidence retained. No numeric forecast or ranking effect.",
+      "blocker": "Live Worker inference verified for NBA narrative; Groq rendering in browser and all other sports/quantitative model effect not separately established.",
       "production_role": "conditional-forecast-evidence",
-      "forecast_impact": "Direct inference verified; production model impact and review eligibility remain unverified."
+      "forecast_impact": "Evidence-constrained structured review returned through existing production AI endpoint; no numerical recalibration or ranking changes."
     },
     {
       "id": 38,
