@@ -175,3 +175,14 @@ test('sports-only script ladder provides conservative independent milestones wit
  const out={...input,personnel:{[event.id]:{teams:[entry('A',chart,[{id:'q',name:'Player q',status:'Out'}]),entry('B',[])]}}};
  assert.ok(!L.nflCandidates(out,false,true).some(x=>x.playerId==='q'));
 });
+
+test('wide independent NFL ladder evaluates both directions for secondary players without adding weak raw lines to ordinary picks',()=>{
+ const w=athlete('w','WR',{recYds:46,receptions:4,targets:7}),secondary=athlete('s','WR',{recYds:32,receptions:3,targets:5}),a=team('A',[w,secondary]);
+ a.games=a.games.map((g,i)=>({...g,gameId:'prior-'+i,players:[w,{...secondary,stats:{...secondary.stats,receptions:i%2===0?4:2}}]}));
+ const input={now:NOW,fixtures:[event],teams:new Map([['A',a],['B',quiet]]),personnel:{[event.id]:{teams:[entry('A',depth('WR',['w','s'])),entry('B',[])]}},matchupOnly:true};
+ const normal=candidates(input),wide=candidates({...input,scriptLadder:true});
+ assert.ok(!normal.pool.some(p=>p.playerId==='s'&&p.metric==='receptions'&&p.threshold===4));
+ const options=wide.pool.filter(p=>p.playerId==='s'&&p.metric==='receptions'&&p.threshold===4);
+ assert.deepEqual(options.map(p=>p.direction).sort(),['over','under']);assert.ok(options.every(p=>p.scriptOnly&&p.sample===10));
+ assert.ok(wide.picks.every(p=>!p.scriptOnly));
+});

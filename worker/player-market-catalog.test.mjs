@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {closingRows,playerMarketCatalog} from './player-market-catalog.mjs';
+import {closingRows,playerMarketCatalog,compareOpenTier} from './player-market-catalog.mjs';
 const kick=Date.parse('2027-01-01T01:15Z'),series='KXNFLREC',id=series+'-26DEC31BALCIN',market={ticker:id+'-P1',event_ticker:id,market_type:'binary',yes_sub_title:'Jane Example: 4+',open_time:'2026-12-30T00:00Z',close_time:'2027-01-01T04:00Z',yes_ask_dollars:'0.99',status:'finalized'},event={event_ticker:id,series_ticker:series};
 const bar=(ts,ask,bid)=>({end_period_ts:ts,yes_ask:{close_dollars:ask},yes_bid:{close_dollars:bid}}),before=kick/1000-60;
 const data={market_tickers:[market.ticker],market_candlesticks:[[bar(before-60,'0.40','0.39'),bar(before,'0.44','0.42'),bar(kick/1000,'0.98','0.97'),bar(kick/1000+60,'0.99','0.98')]],adjusted_end_ts:kick/1000-1};
@@ -36,4 +36,22 @@ test('finalized exact market results tint both sides without changing the histor
  assert.match(pending,/Result pending/);assert.doesNotMatch(pending,/<tr class="outcome-(hit|miss)">/);
  const wrongTime=await (await playerMarketCatalog(new Request(url),null,{...options,fetcher:fetcherFor({...settled,settlement_ts:new Date(kick-1).toISOString()})})).text();
  assert.doesNotMatch(wrongTime,/<tr class="outcome-(hit|miss)">/);
+});
+
+test('open catalog compares stronger alternate players and both directions even when primary markets exist',()=>{
+ const t={id:'conservative',primary:[['Star Receiver','recYds',150,'under'],['Star Passer','passCmp',35,'under']],alternatives:[
+ ['Star Receiver','recYds',20,'over',[0]],['Secondary Receiver','receptions',4,'under',[0,1]],['Unknown Person','receptions',1,'over',[0,1]]]};
+ const meta=[['1',.88,0],['2',.81,0],['1',.96,0],['3',.97,0],['4',.99,0]];
+ const bySeries=new Map([
+ ['KXNFLRECYDS',{partial:false,rows:[{label:'Star Receiver: 150+',yes:5,no:95},{label:'Star Receiver: 20+',yes:91,no:10}]}],
+ ['KXNFLPASSCOMP',{partial:false,rows:[{label:'Star Passer: 35+',yes:14,no:86}]}],
+ ['KXNFLREC',{partial:false,rows:[{label:'Secondary Receiver: 4+',yes:10,no:91}]}]
+ ]);
+ const r=compareOpenTier(t,meta,'nfl',bySeries);
+ assert.equal(r.compared,4);
+ assert.deepEqual(r.selected.map(p=>p.x),[['Secondary Receiver','receptions',4,'under'],['Star Receiver','recYds',20,'over']]);
+ assert.deepEqual(r.selected.map(p=>p.meta[1]),[.97,.96]);assert.equal(r.positives.length,2);
+ const excluded=compareOpenTier(t,meta,'nfl',bySeries,x=>x[0]!=='Secondary Receiver');
+ assert.ok(!excluded.selected.some(p=>p.x[0]==='Secondary Receiver'||p.x[0]==='Unknown Person'));
+ assert.deepEqual(meta,[['1',.88,0],['2',.81,0],['1',.96,0],['3',.97,0],['4',.99,0]]);
 });

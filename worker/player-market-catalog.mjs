@@ -184,6 +184,36 @@ function outcomeView(x,sport,bySeries,closing){
  const hit=(x[3]==='under'?'no':'yes')===e.result;
  return {rowClass:hit?' class="outcome-hit"':' class="outcome-miss"',badge:'<span class="outcome" title="Kalshi finalized '+esc(e.at)+'">'+(hit?'✓ HIT':'✕ MISS')+'</span>'};
 }
+// Compare the full independently evaluated ladder against the exact open catalog,
+// not just the first available replacement for each fixed primary slot.
+// The sport-model estimates and compatibility masks remain immutable.
+export function compareOpenTier(t,meta,sport,bySeries,permitted=()=>true){
+ const i=['conservative','moderate','aggressive'].indexOf(t.id),floor=[.95,.85,.80][i],ceiling=[1,.90,.85][i];
+ const candidates=[...t.primary,...t.alternatives],key=x=>JSON.stringify(x.slice(0,4));
+ const status=r=>r.meta[1]<floor?2:r.meta[1]>ceiling||i===2&&r.meta[1]===ceiling?1:0;
+ const distance=r=>i===2?Math.abs(r.meta[1]-.80):r.meta[1]>ceiling?r.meta[1]-ceiling:r.meta[1]<floor?floor-r.meta[1]:0;
+ const rows=[],seen=new Set();
+ for(let j=0;j<candidates.length;j++){
+  const x=candidates[j],m=meta[j],p=j<t.primary.length,slots=p?[j]:Array.isArray(x[4])?x[4]:t.primary.map((_,k)=>k);
+  if(!m||!permitted(x)||seen.has(key(x))||catalogMatch(x,sport,bySeries).status!=='listed')continue;
+  seen.add(key(x));
+  const quote=catalogQuote(x,sport,bySeries),positive=quote!==null&&Math.round((100*m[1]-quote)*10)>0;
+  rows.push({x:x.slice(0,4),meta:m,slots,positive});
+ }
+ const selected=[],samePerson=(a,b)=>a.meta[0]===b.meta[0]||words(a.x[0])===words(b.x[0]);
+ const compatible=r=>selected.filter(q=>samePerson(q,r)).length<2&&selected.every(q=>!samePerson(q,r)||q.x[1]!==r.x[1]&&!(q.x[1]==='pra'&&['pts','reb','ast'].includes(r.x[1])||r.x[1]==='pra'&&['pts','reb','ast'].includes(q.x[1])));
+ // A candidate must have a place in the sport-only replacement masks. Reassign
+ // compatible slots when needed; never select a line solely because of price.
+ const fits=xs=>{const assigned=new Map();function place(r,visited){for(const k of r.slots){if(visited.has(k))continue;visited.add(k);const q=assigned.get(k);if(!q||place(q,visited)){assigned.set(k,r);return true}}return false}return xs.every(r=>place(r,new Set()))};
+ const order=(a,b)=>Number(b.positive)-Number(a.positive)||status(a)-status(b)||distance(a)-distance(b)||b.meta[1]-a.meta[1]||Number(selected.some(q=>samePerson(q,a)))-Number(selected.some(q=>samePerson(q,b)))||key(a.x).localeCompare(key(b.x));
+ const remaining=rows.slice();
+ while(remaining.length&&selected.length<targetsPolicy[t.id]){
+  remaining.sort(order);const r=remaining.shift();
+  if(compatible(r)&&fits([...selected,r]))selected.push(r);
+ }
+ selected.sort((a,b)=>b.meta[1]-a.meta[1]||key(a.x).localeCompare(key(b.x)));
+ return {selected,positives:selected.filter(r=>r.positive),other:selected.filter(r=>!r.positive),compared:rows.length};
+}
 function presentedTiers(tiers,presentation,sport,bySeries,closing=false,excluded=new Set()){
  const permitted=x=>!excluded.has(words(x[0]));
  const eligible=x=>permitted(x)&&(!closing||catalogQuote(x,sport,bySeries)!==null);
@@ -194,7 +224,8 @@ function presentedTiers(tiers,presentation,sport,bySeries,closing=false,excluded
  const outcome=outcomeView(x,sport,bySeries,closing);return '<tr'+outcome.rowClass+'><td>'+esc(j+1)+'</td><td><div class="person"><span class="face" aria-hidden="true">'+esc(initials)+image+'</span><span><span class="name">'+esc(x[0])+'</span><div class="threshold">'+esc(thresholdLabel)+'</div>'+outcome.badge+'</span></div></td><td><span class="estimate">'+esc(number)+'</span><span class="status '+(met?'met':'')+'">'+(met?'Estimate target met':above?'Above target':'Below target')+'</span><span class="validation">'+(validated?'Evaluated':'Unvalidated')+'</span></td><td><span class="quote'+(price===null?' missing':'')+'" title="'+(price===null?'Exact listed contract; current ask unavailable':'Read-only public '+(x[3]==='under'?'NO':'YES')+' ask')+'">'+(price===null?'—':esc(price)+'¢')+'</span><span class="validation" style="color:'+(gap===null?'#aab3c3':gap>0?'#77d9a1':gap<0?'#ef9a95':'#aab3c3')+'">'+(gap===null?'No ask':(gap>0?'+':gap<0?'−':'')+Math.abs(gap).toFixed(1)+' pp')+'</span>'+(stamp?'<span class="validation" title="'+esc(stamp)+'">'+esc(new Date(stamp).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'}))+' PT</span>':'')+'</td></tr>';
  }).join('')+'</tbody></table>';
  if(closing){const priced=selected.filter(r=>catalogQuote(r.x,sport,bySeries)!==null);return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>Archived model estimates · '+priced.length+'/'+target+' exact pregame contracts with historical quote evidence. Recovered comparison, not a record of previously displayed selections.</p>'+(priced.length?table(priced):'<p>No exact pregame catalog quote recovered for this tier.</p>')+'</section>';}
- return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>Independent sports estimates · '+selected.length+'/'+target+' exact catalog contracts confirmed. Target '+band+' individually.</p><p><b>'+positives.length+'/'+target+' positive estimate comparisons</b> · estimate minus exact ask, before fees.</p>'+(positives.length?table(positives):'<p>No positive estimate comparison verified for this tier.</p>')+(other.length?'<details><summary>Other catalog-confirmed estimates ('+other.length+')</summary>'+table(other)+'</details>':'')+'<p>Estimates are not established true probabilities. Unlisted thresholds excluded; the underlying forecast is unchanged.</p></section>';
+ const open=compareOpenTier(t,presentation[i],sport,bySeries,permitted);
+ return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>Independent sports estimates · '+open.selected.length+'/'+target+' exact catalog contracts confirmed from '+open.compared+' individually evaluated listed sides. Target '+band+' individually.</p><p><b>'+open.positives.length+'/'+target+' positive estimate comparisons</b> · estimate minus exact ask, before fees.</p>'+(open.positives.length?table(open.positives):'<p>No positive estimate comparison verified for this tier.</p>')+(open.other.length?'<details><summary>Other catalog-confirmed estimates ('+open.other.length+')</summary>'+table(open.other)+'</details>':'')+'<p>Estimates are not established true probabilities. Unlisted thresholds excluded; the underlying forecast is unchanged.</p></section>';
  }).join('');
 }
 // Soccer estimates are precomputed from sports history. No quote enters that calculation.

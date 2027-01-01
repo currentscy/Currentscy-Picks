@@ -551,7 +551,8 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  for(const p of candidates||[]){const k=selectionIdentity(p,sport,gameId,fixture);if(!k)continue;const id=String(p.teamId)+'|'+String(p.name||'').trim().toLowerCase();if(identities.has(k)&&identities.get(k)!==id)ambiguous.add(k);else identities.set(k,id);}
  for(const p of candidates||[]){
   const identity=selectionIdentity(p,sport,gameId,fixture);if(!identity||ambiguous.has(identity)){identityRejected.push({key:identity,reason:identity?'conflicting player identity':'invalid selection identity'});continue;}
-  if(String(p.gameId)!==String(gameId)||!p.playerId||!p.teamId||p.questionable||p.questionableThisWeek||!finite(p.hit)||!finite(p.sample)||p.sample<7||p.hit/p.sample<.7||!finite(p.recentHit)||p.recentHit<3||p.hit>p.sample||p.recentHit>5)continue;
+  const contextualOnly=sport==='nfl'&&p.scriptOnly===true&&scriptContext&&sharpV2&&conservativePolicy&&!pricedOnly&&qualityGate&&!leaguePoolOnly&&p.sample>=8&&p.hit/p.sample>=.45&&p.recentHit>=2;
+  if(String(p.gameId)!==String(gameId)||!p.playerId||!p.teamId||p.questionable||p.questionableThisWeek||!finite(p.hit)||!finite(p.sample)||p.sample<7||!finite(p.recentHit)||p.hit<0||p.hit>p.sample||p.recentHit<0||p.recentHit>5||!contextualOnly&&(p.hit/p.sample<.7||p.recentHit<3))continue;
   const line=sport==='nfl'?p.threshold:p.line,direction=p.direction||'over';
   if(!finite(line)||!p.metric||!['over','under'].includes(direction))continue;
   const k=identity;if(seen.has(k))continue;
