@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 13,
+      "pairs": 11,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2027-01-01T00:29:41.184Z",
+  "generatedAt": "2027-01-01T00:35:45.662Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 573,
-    "pairedWithPregameAI": 30,
+    "pairedWithPregameAI": 28,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5724
     },
     "pairedBaseline": {
-      "n": 30,
-      "brier": 0.200573,
-      "logLoss": 0.590838,
-      "accuracy": 0.7333
+      "n": 28,
+      "brier": 0.201854,
+      "logLoss": 0.59322,
+      "accuracy": 0.7143
     },
     "pairedCandidate": {
-      "n": 30,
-      "brier": 0.197154,
-      "logLoss": 0.58325,
-      "accuracy": 0.7333
+      "n": 28,
+      "brier": 0.198379,
+      "logLoss": 0.585474,
+      "accuracy": 0.7143
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.687257,
         "accuracy": 0.5347
       },
-      "pairedN": 18,
+      "pairedN": 16,
       "pairedBaseline": {
-        "n": 18,
-        "brier": 0.213757,
-        "logLoss": 0.619121,
-        "accuracy": 0.7222
+        "n": 16,
+        "brier": 0.217647,
+        "logLoss": 0.626826,
+        "accuracy": 0.6875
       },
       "pairedCandidate": {
-        "n": 18,
-        "brier": 0.212899,
-        "logLoss": 0.617266,
-        "accuracy": 0.7222
+        "n": 16,
+        "brier": 0.217011,
+        "logLoss": 0.625411,
+        "accuracy": 0.6875
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 30,
-    "noReview": 543
+    "noReview": 545
   },
   "liveModelActivated": false,
   "productionEligible": false,
