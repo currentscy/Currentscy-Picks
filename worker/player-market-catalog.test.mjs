@@ -71,3 +71,12 @@ test('unpriced or empty catalog never produces duplicate or unpriced player rows
  const html=await (await playerMarketCatalog(new Request(u),null,{cache:null,clock:()=>kick-3600000,fetcher:async()=>Response.json({events:[]})})).text();
  assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);assert.doesNotMatch(html,/class="name">Jane Example|Other catalog-confirmed estimates/);
 });
+
+test('NBA ESPN abbreviations reconcile to exact catalog fixture aliases for matchup and league',async()=>{
+ const now=Date.parse('2027-01-01T18:30Z'),kickoff='2027-01-02T02:30Z',s='KXNBAPTS',e=s+'-27JAN01BOSUTA',m={ticker:e+'-PLAYER',event_ticker:e,market_type:'binary',yes_sub_title:'Example Player: 10+',open_time:'2026-12-30T00:00Z',close_time:kickoff,yes_ask_dollars:'0.74',no_ask_dollars:'0.27',status:'active'};
+ const opts={cache:null,clock:()=>now,fetcher:async url=>Response.json({events:new URL(url).searchParams.get('series_ticker')===s?[{event_ticker:e,series_ticker:s,markets:[m]}]:[]})};
+ const targets=[{id:'conservative',primary:[['Example Player','pts',10,'over']],alternatives:[]},{id:'moderate',primary:[],alternatives:[]},{id:'aggressive',primary:[],alternatives:[]}],presentation=[[['123',.95,0]],[],[]];
+ for(const args of [{sport:'nba',away:'BOS',home:'UTAH',kickoff,targets:JSON.stringify(targets),presentation:JSON.stringify(presentation)},{sport:'nba',slate:JSON.stringify({fixtures:[['BOS','UTAH',kickoff]],tiers:[[[0,'Example Player','pts',10,'over','123',.95,0]],[],[]]})}]){
+  const r=await playerMarketCatalog(new Request('https://example.org/player-market-catalog?'+new URLSearchParams(args)),null,opts),html=await r.text();assert.equal(r.status,200);assert.match(html,/class="name">Example Player/);assert.match(html,/74¢/);assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);
+ }
+});
