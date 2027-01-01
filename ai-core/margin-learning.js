@@ -224,7 +224,10 @@ function fixtureLearning(predictions,results,now=Date.now(),packets=[]){
   const unique=new Map(),duplicate=new Set();for(const x of raw){if(unique.has(x.physicalId))duplicate.add(x.physicalId);else unique.set(x.physicalId,x)}
   const part=partition([...unique.values()].filter(x=>!duplicate.has(x.physicalId)),90,40);if(!part)continue;
   const {train,hold}=part,spread=fitResidual(train,hold,'spread'),total=fitResidual(train,hold,'total'),through=new Date(Math.max(...hold.map(x=>x.observed))).toISOString();
-  const pool={train:train.length,holdout:hold.length,through,spread,total,leagues:{}};
+  const pool={train:train.length,holdout:hold.length,through,spread,total,leagues:{},tacticalCoverage:{train:train.filter(x=>x.tactical).length,holdout:hold.filter(x=>x.tactical).length}};
+  // The global split already excludes duplicate physical fixtures and mixes no
+  // model versions. A second, nested training-only split qualifies tactics.
+  const tactical=fitTactical(train,hold,spread.scale,spread);if(tactical)spread.tactical=tactical;
   for(const scope of new Set(hold.map(x=>x.scope))){
    const local=hold.filter(x=>x.scope===scope),prior=train.filter(x=>x.scope===scope);
    if(local.length<5||prior.length<5)continue;
@@ -240,6 +243,21 @@ function fixtureLearning(predictions,results,now=Date.now(),packets=[]){
       if(trial+.004<base){buckets[k]={train:t.length,holdout:v.length,baselineBrier:base,holdoutBrier:trial}}
      }if(Object.keys(buckets).length)localFit[kind].situations=buckets;
     }
+   }
+   if(localFit.spread.allowed&&tactical){
+    const buckets={};
+    for(const k of ['away-tactical','home-tactical']){
+     const v=local.filter(x=>x.tactical===k),t=prior.filter(x=>x.tactical===k);
+     if(v.length<3||t.length<3)continue;
+     // Compare to the precise preceding league-eligible distribution, not to
+     // a deliberately weaker baseline. No local evidence means no activation.
+     const base=mean(v.map(x=>{
+      const sk=spread.situation&&situationBucket(x,'spread',spread.situation.threshold),h=localFit.spread.situations?.[sk]?spread.situation.buckets[sk].histogram:spread.histogram;
+      return situationLoss(h,[x],'spread',spread.scale);
+     })),trial=situationLoss(tactical.buckets[k].histogram,v,'spread',spread.scale);
+     if(finite(base)&&finite(trial)&&trial+.004<base&&trial<=base*.95)buckets[k]={train:t.length,holdout:v.length,baselineBrier:base,holdoutBrier:trial};
+    }
+    if(Object.keys(buckets).length)localFit.spread.tactics=buckets;
    }
    if(localFit.spread.allowed||localFit.total.allowed)pool.leagues[scope]=localFit;
   }
@@ -263,9 +281,11 @@ function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  if(!score||![p.awayScore,p.homeScore].every(finite))return null;const candidate=situationalHistogram(score[metric],p,metric),localContext=pooled&&candidate?local[metric]?.situations?.[situationBucket({projectedSpread:p.awayScore-p.homeScore,projectedTotal:p.awayScore+p.homeScore},metric,score[metric].situation.threshold)]:null;
  const response=own&&metric==='spread'?score.spread.response:null,feature=p.responseFeature?.scope===scope?p.responseFeature.value:null;
  const matched=['away-response','home-response'].includes(feature)&&response?.feature==='verified-late-score-response'&&response.train>=60&&response.holdout>=30&&response.holdoutBrier+.004<response.baselineBrier&&['away-response','home-response'].every(k=>response.buckets?.[k]?.train>=20&&response.buckets[k].holdout>=8&&response.buckets[k].holdoutBrier<=response.buckets[k].baselineBrier+.002)?response.buckets[feature]:null;
- const tactic=own&&metric==='spread'?score.spread.tactical:null,f=p.tacticalFeature,validTactical=f?.policy==='sport-opponent-tactics-v1'&&f.scope===scope&&f.modelVersion===p.modelVersion&&f.gameId===p.fixtureId&&ts(f.kickoff)===p.start*1000&&ts(f.capturedAt)<=now&&now-ts(f.capturedAt)<=72*3600000&&f.awayId===p.awayId&&f.homeId===p.homeId&&f.awayScore===p.awayScore&&f.homeScore===p.homeScore&&['away-tactical','home-tactical'].includes(f.value);
+ const tactic=metric==='spread'?score.spread.tactical:null,f=p.tacticalFeature,validTactical=f?.policy==='sport-opponent-tactics-v1'&&f.scope===scope&&f.modelVersion===p.modelVersion&&f.gameId===p.fixtureId&&ts(f.kickoff)===p.start*1000&&ts(f.capturedAt)<=now&&now-ts(f.capturedAt)<=72*3600000&&f.awayId===p.awayId&&f.homeId===p.homeId&&f.awayScore===p.awayScore&&f.homeScore===p.homeScore&&['away-tactical','home-tactical'].includes(f.value);
  const tactical=validTactical&&tactic?.feature==='sport-opponent-tactics-v1'&&tactic.train>=60&&tactic.holdout>=30&&tactic.holdoutBrier+.004<tactic.baselineBrier&&tactic.holdoutBrier<=tactic.baselineBrier*.95&&['away-tactical','home-tactical'].every(k=>tactic.buckets?.[k]?.train>=20&&tactic.buckets[k].holdout>=8&&tactic.buckets[k].holdoutBrier<=tactic.buckets[k].baselineBrier+.002)?tactic.buckets[f.value]:null;
- const conditioned=tactical?{histogram:tactical.histogram,sample:tactical.holdout,kind:'validated sport-specific opponent-tactical residual'}:matched?{histogram:matched.histogram,sample:matched.holdout,kind:'validated late-game score-response residual'}:pooled?(localContext?.train>=3&&localContext.holdout>=3&&localContext.holdoutBrier+.004<localContext.baselineBrier?{...candidate,sample:localContext.holdout,kind:'pooled '+candidate.kind+', league-checked'}:null):candidate;
+ const localTactical=pooled&&tactical?local.spread?.tactics?.[f.value]:null;
+ const eligibleTactical=tactical&&(own||localTactical?.train>=3&&localTactical.holdout>=3&&localTactical.holdoutBrier+.004<localTactical.baselineBrier&&localTactical.holdoutBrier<=localTactical.baselineBrier*.95);
+ const conditioned=eligibleTactical?{histogram:tactical.histogram,sample:pooled?localTactical.holdout:tactical.holdout,kind:pooled?'pooled opponent-tactical residual, league-checked':'validated sport-specific opponent-tactical residual'}:matched?{histogram:matched.histogram,sample:matched.holdout,kind:'validated late-game score-response residual'}:pooled?(localContext?.train>=3&&localContext.holdout>=3&&localContext.holdoutBrier+.004<localContext.baselineBrier?{...candidate,sample:localContext.holdout,kind:'pooled '+candidate.kind+', league-checked'}:null):candidate;
  const sample=conditioned?.sample??(pooled?local.holdout:score.holdout),scopeLabel=conditioned?.kind??(pooled?'pooled soccer residual, league-checked':'score-residual estimate'),distribution=conditioned?.histogram??score[metric]?.histogram;
  if(kind==='moneyline'&&['away','home','draw'].includes(p.winnerSide)&&score.spread?.holdoutBrier<2/3){const t=tails(distribution,p.homeScore-p.awayScore);return t?{probability:t[p.winnerSide==='away'?'higher':p.winnerSide==='home'?'lower':'equal'],sample,kind:scopeLabel}:null}
  if(!finite(line)||!['spread','total'].includes(kind)||!(score[kind]?.holdoutBrier<2/3))return null;

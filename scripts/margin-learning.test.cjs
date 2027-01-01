@@ -127,3 +127,35 @@ test('matched sport opponent tactical evidence changes only independently valida
  assert.equal(M.fixtureLearning(b,reversed,future,packets).groups['nhl|tactical-v1'].score.spread.tactical,undefined);
  assert.equal(M.fixtureLearning(b,r,future,[]).groups['nhl|tactical-v1'].score.spread.tactical,undefined);
 });
+
+test('same-version pooled soccer tactical residuals reject duplicates, local reversals and mismatched current evidence',()=>{
+ const T=require('../ai-core/tactical-intelligence.js'),b=[],r=[],packets=[],future=start+400*day,leagues=['eng.1','esp.1','ita.1','ger.1','fra.1','por.1'];
+ for(let i=0;i<360;i++){
+  const k=start+i*day,id='soc-tactics'+i,scope='soccer:'+leagues[i%leagues.length],positive=Math.floor(i/leagues.length)%2===0,at=iso(k-7200000),sides=[{side:'away',id:'a'},{side:'home',id:'h'}],winner=positive?'a':'h';
+  const p={id,scope,kind:'matchup',gameId:id,modelVersion:'soc-tactical-v1',kickoff:iso(k),capturedAt:at,winnerId:'h',rankScore:.65,sides,projected:{a:1,h:2}};b.push(p);
+  r.push({id,status:positive?'miss':'hit',regulationVerified:true,actualWinnerId:winner,actual:{a:positive?4:0,h:positive?0:4},observedAt:iso(k+3600000),source:'https://site.api.espn.com/apis/site/v2/sports/soccer/'+scope.slice(7)+'/scoreboard?dates=20260101'});
+  packets.push({version:T.VERSION,schemaVersion:1,productionChanged:false,scope,gameId:id,kickoff:p.kickoff,capturedAt:iso(k-3600000),sides,baseline:{id,capturedAt:at,modelVersion:p.modelVersion,winnerId:p.winnerId,projected:p.projected},metrics:[{key:'sot',status:'identity-checked historical ESPN summaries',sample:[5,5],away:positive?8:2,home:positive?2:8,awayAgainst:positive?2:8,homeAgainst:positive?8:2}]});
+ }
+ const report=M.fixtureLearning(b,r,future,packets),pool=report.soccerPools['soc-tactical-v1'],scope='soccer:eng.1';
+ assert.equal(pool.tacticalCoverage.train,pool.train);assert.equal(pool.tacticalCoverage.holdout,pool.holdout);assert.equal(pool.train+pool.holdout,360);
+ assert.equal(pool.spread.tactical.feature,'sport-opponent-tactics-v1');
+ assert.ok(pool.leagues[scope].spread.tactics['away-tactical'].holdout>=3);
+ assert.equal(report.groups[scope+'|soc-tactical-v1'].score,undefined);
+ const fixture={id:'next',gameId:'next',kickoff:iso(future+day),capturedAt:iso(future-3600000),modelVersion:'soc-tactical-v1',winnerId:'h',awayId:'a',homeId:'h',awayScore:1,homeScore:2};
+ const packet={...packets[0],gameId:'next',kickoff:fixture.kickoff,capturedAt:iso(future),baseline:{...packets[0].baseline,id:'next',capturedAt:fixture.capturedAt}};
+ const f=M.tacticalFeature(scope,packet,fixture,future),p={fixtureId:'next',start:(future+day)/1000,awayId:'a',homeId:'h',modelVersion:fixture.modelVersion,awayScore:1,homeScore:2,tacticalFeature:f};
+ const a=M.fixtureEstimate(report,scope,p,'spread',1,future);assert.equal(a.kind,'pooled opponent-tactical residual, league-checked');assert.ok(a.higher>.9);
+ assert.notEqual(M.fixtureEstimate(report,scope,{...p,tacticalFeature:{...f,gameId:'wrong'}},'spread',1,future).kind,a.kind);
+ assert.equal(M.fixtureEstimate(report,'soccer:aus.1',p,'spread',1,future),null);
+ assert.notEqual(M.fixtureEstimate(report,scope,{...p,tacticalFeature:null},'spread',1,future).kind,a.kind);
+ const noGate=structuredClone(report);delete noGate.soccerPools[fixture.modelVersion].leagues[scope].spread.tactics;
+ assert.notEqual(M.fixtureEstimate(noGate,scope,p,'spread',1,future).kind,a.kind);
+ const reversed=r.map((x,i)=>i<252||i%leagues.length!==0?x:{...x,status:x.status==='hit'?'miss':'hit',actualWinnerId:x.actualWinnerId==='a'?'h':'a',actual:{a:x.actual.h,h:x.actual.a}});
+ const local=M.fixtureLearning(b,reversed,future,packets).soccerPools[fixture.modelVersion];
+ assert.ok(local.spread.tactical);assert.equal(local.leagues[scope]?.spread?.tactics,undefined);
+ const duplicate={...b[0],id:'duplicate',scope:'soccer:esp.1'},dupResult={...r[0],id:'duplicate',source:'https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20260101'};
+ const dedup=M.fixtureLearning([...b,duplicate],[...r,dupResult],future,packets).soccerPools[fixture.modelVersion];
+ assert.equal(dedup.train+dedup.holdout,359);
+ const reversedAll=r.map((x,i)=>i<252?x:{...x,status:x.status==='hit'?'miss':'hit',actualWinnerId:x.actualWinnerId==='a'?'h':'a',actual:{a:x.actual.h,h:x.actual.a}});
+ assert.equal(M.fixtureLearning(b,reversedAll,future,packets).soccerPools[fixture.modelVersion]?.spread.tactical,undefined);
+});
