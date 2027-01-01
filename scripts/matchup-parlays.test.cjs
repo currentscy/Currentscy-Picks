@@ -146,3 +146,11 @@ test('Phase 9 prepares settled NFL feedback before forecast generation without t
 });
 
 test('cross-side overlap retains a bounded residual and preserves contradictory evidence',()=>{assert.ok(Math.abs(P.sharedResidual(.05,.05)-.01)<1e-9);assert.ok(Math.abs(P.sharedResidual(-.05,-.05)+.01)<1e-9);assert.equal(P.sharedResidual(.05,-.05),-.05);assert.equal(P.sharedResidual(0,.05),.05);});
+
+test('matchup and universal player picks share one priced presentation and no model-only tier duplicate',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const start=html.indexOf('function matchupParlaysPanel('),end=html.indexOf('function researchParlayPanel(',start);
+ const ctx={matchupParlayBoards:new Map(),parlayKey:()=> 'fixture',queueMicrotask:()=>{},loadMatchupParlays:()=>{},playerCatalogPanel:()=>'<section data-ranked-catalog>priced tiers</section>',fullRosterCoveragePanel:()=>'<details>roster</details>'};
+ vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);const output=ctx.matchupParlaysPanel({id:'nba'},{},{});assert.equal((output.match(/data-ranked-catalog/g)||[]).length,1);assert.doesNotMatch(output,/Model-only research|Archived research/);
+ assert.match(html,/universalLeaguePlayerPicks\('nfl',games\)/);assert.match(html,/universalLeaguePlayerPicks\('nba',games\)/);assert.doesNotMatch(html,/leaguePicksHTML\('nfl',nflPlayerBoardHTML\(\)\)|leaguePicksHTML\('nba',basketballBoardHTML\(sp\)\)/);
+});

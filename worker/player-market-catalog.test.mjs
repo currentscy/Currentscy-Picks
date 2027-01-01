@@ -55,3 +55,19 @@ test('open catalog compares stronger alternate players and both directions even 
  assert.ok(!excluded.selected.some(p=>p.x[0]==='Secondary Receiver'||p.x[0]==='Unknown Person'));
  assert.deepEqual(meta,[['1',.88,0],['2',.81,0],['1',.96,0],['3',.97,0],['4',.99,0]]);
 });
+
+test('league-wide board renders exactly one three-tier set with exact same-side prices and no unrelated fixtures',async()=>{
+ const f1=['BAL','CIN','2027-01-01T01:15:00Z'],f2=['NYJ','BUF','2027-01-01T02:15:00Z'],s='KXNFLREC',e1=s+'-26DEC31BALCIN',e2=s+'-26DEC31NYJBUF';
+ const mk=(event,name,yes,no)=>({ticker:event+'-'+name.replaceAll(' ',''),event_ticker:event,market_type:'binary',yes_sub_title:name+': 4+',open_time:'2026-12-30T00:00Z',close_time:'2027-01-01T04:00Z',yes_ask_dollars:yes,no_ask_dollars:no,status:'open'});
+ const fetched=[],fetcher=async url=>{fetched.push(url);return Response.json({events:[{event_ticker:e1,series_ticker:s,markets:[mk(e1,'Jane Example','0.44','0.58')]},{event_ticker:e2,series_ticker:s,markets:[mk(e2,'Second Example','0.65','0.38')]}]})};
+ const tiers=[[[0,'Jane Example','receptions',4,'under','123',.96,0],[1,'Second Example','receptions',4,'over','456',.95,0],[0,'Second Example','receptions',4,'over','456',.98,0]],[],[]];
+ const u='https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nfl',slate:JSON.stringify({fixtures:[f1,f2],tiers})});
+ const html=await (await playerMarketCatalog(new Request(u),null,{cache:null,clock:()=>kick-3600000,fetcher})).text();
+ assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);assert.equal((html.match(/<h2>Conservative/g)||[]).length,1);assert.match(html,/Jane Example.*58¢/);assert.match(html,/Second Example.*65¢/);assert.equal((html.match(/class="name">Second Example/g)||[]).length,1);assert.equal(fetched.length,1);
+});
+test('unpriced or empty catalog never produces duplicate or unpriced player rows',async()=>{
+ const targets=[{id:'conservative',primary:[['Jane Example','receptions',4,'under']],alternatives:[]},{id:'moderate',primary:[],alternatives:[]},{id:'aggressive',primary:[],alternatives:[]}],presentation=[[['123',.95,0]],[],[]];
+ const u='https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:new Date(kick).toISOString(),targets:JSON.stringify(targets),presentation:JSON.stringify(presentation)});
+ const html=await (await playerMarketCatalog(new Request(u),null,{cache:null,clock:()=>kick-3600000,fetcher:async()=>Response.json({events:[]})})).text();
+ assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);assert.doesNotMatch(html,/class="name">Jane Example|Other catalog-confirmed estimates/);
+});
