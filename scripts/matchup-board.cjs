@@ -489,7 +489,7 @@ async function main(){
  // Grade every saved board, but learn only from independently selected player legs.
  const independent=require('../dashboard/market-access.js').learningRows(boards);
  write(probabilityPath,PC.build(independent,results,probabilityManifest,Date.now()));
- const evaluatedAt=Date.now(),researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults,settledPlayerSlates());
+ const evaluatedAt=Date.now(),researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults,settledPlayerSlates(),read(intelligencePath,null));
  write(intelligencePath,validation);
  write(adaptivePath,AV.build(boards,results,scan('league-predictions'),scan('league-results'),evaluatedAt,validation,researchBoards,researchResults,read(adaptivePath,null)?.roleProduction));
  const audit=require('./parlay-audit-v448.cjs').statisticalReport(boards,results,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));

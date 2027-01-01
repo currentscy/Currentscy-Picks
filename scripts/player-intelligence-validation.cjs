@@ -88,7 +88,7 @@ function scoreSlate({sport,board:b,result:r},now,scores){
   scores.add(x,q.actual,'slate');
  }
 }
-function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[],slates=[]){
+function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[],slates=[],prior=null){
  const scores=milestoneScores();
  for(const slate of slates)scoreSlate(slate,now,scores);
  const first=new Map(),bad=new Set(),rs=unique(results),groups={};
@@ -156,6 +156,6 @@ function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[
   const enhanced=C.metrics(xs),baseline=C.metrics(xs.map(x=>({...x,p:x.base})));
   cohorts[key]={n:xs.length,games:new Set(xs.map(x=>x.game)).size,baselineBrier:baseline.brier,enhancedBrier:enhanced.brier,baselineLogLoss:baseline.logLoss,enhancedLogLoss:enhanced.logLoss};
  }
- return {version:I.VERSION,paired,milestoneScores:scores.report(),generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
+ return {version:I.VERSION,paired,milestoneScores:scores.report(),scriptLadderCalibration:require('./script-ladder-calibration.cjs').build(boards,results,now,prior?.scriptLadderCalibration),generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
 }
 module.exports={build,verifiedForecast,tacticalCaptures};
