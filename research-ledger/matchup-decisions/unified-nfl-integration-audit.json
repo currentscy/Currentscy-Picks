@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T01:02:36.284Z",
+  "generatedAt": "2027-01-01T01:22:55.314Z",
   "summary": {
     "configuredFactors": 24,
     "reportApplied": 23,
@@ -443,7 +443,7 @@
   "productionAcceptance": {
     "status": "not-accepted",
     "checks": {
-      "currentTeamEvidence": "verified",
+      "currentTeamEvidence": "incomplete",
       "gameForecastArchive": "verified",
       "playerParlayLineage": "verified-sample",
       "weeklyWinnerLineage": "verified-sample",
@@ -455,14 +455,18 @@
       "deploymentAcceptance": "not-tested"
     },
     "teamEvidence": {
-      "verifiedTeams": 32,
+      "verifiedTeams": 30,
       "expectedTeams": 32,
-      "missingTeamIds": [],
-      "validFixtures": 16,
+      "missingTeamIds": [
+        "4",
+        "33"
+      ],
+      "validFixtures": 15,
       "invalidFixtures": 0,
-      "expiredFixtures": 0
+      "expiredFixtures": 1
     },
     "blockers": [
+      "currentTeamEvidence",
       "activeTacticalFactors",
       "adaptiveApplication",
       "browserAcceptance",
