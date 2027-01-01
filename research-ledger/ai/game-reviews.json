@@ -1,103 +1,26 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T01:37:38.313Z",
+  "generatedAt": "2027-01-01T05:05:36.158Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 0,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
-  "providerCalls": {},
+  "providerCalls": {
+    "Gemini": 2,
+    "Groq": 2
+  },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
-  "providerCooldowns": {
-    "Groq": "2027-01-01T01:52:13.517Z",
-    "Gemini": "2027-01-01T01:38:58.325Z"
-  },
+  "providerCooldowns": {},
   "eligibleGames": 40,
-  "successfulAIReviews": 95,
+  "successfulAIReviews": 96,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nhl:401893041",
-      "gameId": "401893041",
-      "kickoff": "2027-01-01T02:00:00.000Z",
-      "sport": "nhl",
-      "hash": "8a563e0c2bd3e03d311a",
-      "reviewedAt": "2026-12-31T19:48:44.426Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "New York Rangers conditional advantage",
-        "what": "The numerical baseline projects an even match with 3 goals each, while defensive sensitivity reflects New York allowing 3 goals per game and Dallas allowing 3.625 goals per game.",
-        "where": "New York scores 2.875 goals per game against Dallas allowing 3.625 goals per game, while Dallas scores 3.25 goals per game against New York allowing 3 goals per game.",
-        "when": "Game date is 2027-01-01T02:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "New York averages 2.875 goals scored and 3 allowed over an 8-game sample, while Dallas averages 3.25 goals scored and 3.625 allowed over an 8-game sample.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893041",
-        "gameKey": "nhl:401893041",
-        "kickoff": "2027-01-01T02:00:00.000Z",
-        "away": {
-          "id": "13",
-          "name": "New York Rangers"
-        },
-        "home": {
-          "id": "9",
-          "name": "Dallas Stars"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T00:00Z",
-          "homeLatest": "2026-12-30T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.875,
-          "homeScored": 3.25,
-          "awayAllowed": 3,
-          "homeAllowed": 3.625
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-28T07:21:04.681496+00:00",
-          "homeWinBaseline": 0.577703814970846,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nhl:401893042",
       "gameId": "401893042",
@@ -604,6 +527,600 @@
           ],
           "scoreResponse": {},
           "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "nhl:401893045",
+      "gameId": "401893045",
+      "kickoff": "2027-01-01T21:00:00.000Z",
+      "sport": "nhl",
+      "hash": "f02d4839c723d78bcef8",
+      "reviewedAt": "2027-01-01T05:05:29.955Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Philadelphia Flyers conditional advantage based on model projection",
+        "what": "The numerical baseline projects an even matchup with both teams scoring 3.0 goals. Defensive sensitivity shows identical metrics with both teams allowing 3.0 goals in the projection.",
+        "where": "Philadelphia averages 3.25 goals scored and allows 2.25, while San Jose averages 3.875 goals scored and allows 2.25. In tactical metrics over a sample of 5/5 games, Philadelphia averages 24.4 shots for and 27.6 allowed, compared to San Jose's 21.2 shots for an",
+        "when": "Game kickoff is scheduled for 2027-01-01T21:00:00.000Z. Quarter/half and possession timing are unavailable.",
+        "why": "The projections and scoring history indicate tightly contested scoring averages offset by identical defensive allowed rates of 2.25 goals per game in the historical sample.",
+        "risks": "Single-source scoreboard data, unverified injuries, lineups, and individual matchups.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893045",
+        "gameKey": "nhl:401893045",
+        "kickoff": "2027-01-01T21:00:00.000Z",
+        "away": {
+          "id": "15",
+          "name": "Philadelphia Flyers"
+        },
+        "home": {
+          "id": "18",
+          "name": "San Jose Sharks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T02:40Z",
+          "homeLatest": "2026-12-30T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.25,
+          "homeScored": 3.875,
+          "awayAllowed": 2.25,
+          "homeAllowed": 2.25
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-29T07:39:26.240822+00:00",
+          "homeWinBaseline": 0.577703814970846,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "ba5ada0dca59022906ebc0ade5e50bcb",
+          "metrics": [
+            {
+              "metric": "shots",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 24.4,
+              "awayAllowed": 27.6,
+              "homeAttack": 21.2,
+              "homeAllowed": 27.4,
+              "awayMatchup": 25.9,
+              "homeMatchup": 24.4
+            },
+            {
+              "metric": "give",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 15.2,
+              "awayAllowed": 15.8,
+              "homeAttack": 14.4,
+              "homeAllowed": 13.2,
+              "awayMatchup": 14.2,
+              "homeMatchup": 15.1
+            },
+            {
+              "metric": "blocks",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 15.4,
+              "awayAllowed": 10.2,
+              "homeAttack": 11.6,
+              "homeAllowed": 12,
+              "awayMatchup": 13.7,
+              "homeMatchup": 10.9
+            }
+          ],
+          "scoreResponse": {},
+          "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "nba:401910235",
+      "gameId": "401910235",
+      "kickoff": "2027-01-01T22:00:00.000Z",
+      "sport": "nba",
+      "hash": "5eda0ac44c9f14521018",
+      "reviewedAt": "2027-01-01T05:05:36.158Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910235",
+        "gameKey": "nba:401910235",
+        "kickoff": "2027-01-01T22:00:00.000Z",
+        "away": {
+          "id": "24",
+          "name": "San Antonio Spurs"
+        },
+        "home": {
+          "id": "27",
+          "name": "Washington Wizards"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T01:00Z",
+          "homeLatest": "2026-12-31T00:30Z"
+        },
+        "matchup": {
+          "awayScored": 110.25,
+          "homeScored": 109,
+          "awayAllowed": 98,
+          "homeAllowed": 113.125
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 104,
+          "defensive": {
+            "away": 112,
+            "home": 100
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "scriptReview": {
+          "policy": "grounded-scenario-order-v1",
+          "format": "concise-v1",
+          "script": {
+            "policy": "shared-game-script-v1",
+            "scope": "nba",
+            "fixtureKey": "[\"nba\",\"401910235\",1798840800000,\"24\",\"27\"]",
+            "gameId": "401910235",
+            "kickoff": "2027-01-01T22:00Z",
+            "awayId": "24",
+            "homeId": "27",
+            "winnerSide": "away",
+            "winnerId": "24",
+            "winner": "San Antonio Spurs",
+            "unit": "points",
+            "source": "website-v4.2.9",
+            "score": {
+              "away": 112,
+              "home": 104,
+              "total": 216,
+              "margin": 8
+            }
+          },
+          "players": [
+            {
+              "playerId": "5104157",
+              "teamId": "24",
+              "name": "Victor Wembanyama",
+              "metric": "pts",
+              "label": "points",
+              "mean": 31.8,
+              "recent": 29.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 31.56166201428864,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4845367",
+              "teamId": "24",
+              "name": "Stephon Castle",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 8.7,
+              "recent": 8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 9.016883674052874,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4592479",
+              "teamId": "24",
+              "name": "Julian Champagnie",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 5.9,
+              "recent": 5.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 5.65411699678725,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "5142718",
+              "teamId": "27",
+              "name": "AJ Dybantsa",
+              "metric": "pts",
+              "label": "points",
+              "mean": 17.1,
+              "recent": 19.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 16.890176486879163,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4277905",
+              "teamId": "27",
+              "name": "Trae Young",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 9,
+              "recent": 9.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 8.695386834320438,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "5160992",
+              "teamId": "27",
+              "name": "Alex Sarr",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 5.7,
+              "recent": 5.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 5.547154990336198,
+              "source": "matchup model"
+            }
+          ],
+          "facts": [
+            {
+              "id": "away-0",
+              "side": "away",
+              "text": "San Antonio Spurs tends to attack from beyond the arc, where Washington Wizards’ defense offers a plausible scoring opening; Victor Wembanyama is a key contributor in the matched scoring projection. Stephon Castle can help create looks while Julian Champagnie contests the glass."
+            },
+            {
+              "id": "home-0",
+              "side": "home",
+              "text": "Washington Wizards tends to attack from beyond the arc, where San Antonio Spurs’ defense has allowed fewer conversions than Washington Wizards typically makes; AJ Dybantsa is a key contributor in the matched scoring projection. Trae Young can help create looks while Alex Sarr contests the glass."
+            }
+          ]
+        },
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "a932eb7da75e6e10849df5843a785805",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+              "signalLabel": "Three-point percentage",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "three-point %",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            },
+            {
+              "lessonId": "lesson-4842ded99bcf487313942962",
+              "signalLabel": "Offensive rebounds",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "offensive rebounds",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "a932eb7da75e6e10849df5843a785805",
+          "metrics": [
+            {
+              "metric": "efg",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 0.483,
+              "awayAllowed": 0.463,
+              "homeAttack": 0.571,
+              "homeAllowed": 0.542,
+              "awayMatchup": 0.513,
+              "homeMatchup": 0.517
+            },
+            {
+              "metric": "ortg",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 105.489,
+              "awayAllowed": 98.651,
+              "homeAttack": 108,
+              "homeAllowed": 113.863,
+              "awayMatchup": 109.676,
+              "homeMatchup": 103.326
+            },
+            {
+              "metric": "pace",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 96.347,
+              "awayAllowed": 95.88,
+              "homeAttack": 99.707,
+              "homeAllowed": 97.267,
+              "awayMatchup": 96.807,
+              "homeMatchup": 97.793
+            },
+            {
+              "metric": "three",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 36.4,
+              "awayAllowed": 24.8,
+              "homeAttack": 41,
+              "homeAllowed": 36.8,
+              "awayMatchup": 36.6,
+              "homeMatchup": 32.9
+            },
+            {
+              "metric": "orb",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 12,
+              "awayAllowed": 15.6,
+              "homeAttack": 7.4,
+              "homeAllowed": 13,
+              "awayMatchup": 12.5,
+              "homeMatchup": 11.5
+            },
+            {
+              "metric": "to",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                3
+              ],
+              "awayAttack": 12.5,
+              "awayAllowed": 13,
+              "homeAttack": 16.333,
+              "homeAllowed": 12,
+              "awayMatchup": 12.25,
+              "homeMatchup": 14.667
+            },
+            {
+              "metric": "ft",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 30.333,
+              "awayAllowed": 18.667,
+              "homeAttack": 24.333,
+              "homeAllowed": 23.333,
+              "awayMatchup": 26.833,
+              "homeMatchup": 21.5
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": 2.8,
+              "leadProtection": {
+                "games": 9,
+                "wins": 8
+              },
+              "deficitRecovery": {
+                "games": 1,
+                "wins": 1
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": -4.8,
+              "leadProtection": {
+                "games": 3,
+                "wins": 2
+              },
+              "deficitRecovery": {
+                "games": 7,
+                "wins": 1
+              }
+            }
+          },
+          "scheme": {},
+          "matchupZones": {
+            "away": [
+              {
+                "zone": "rim",
+                "ownFg": 0.652,
+                "opponentAllowedFg": 0.555,
+                "ownShare": 0.26,
+                "opponentAllowedShare": 0.303,
+                "attempts": [
+                  115,
+                  137
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.484,
+                "opponentAllowedFg": 0.605,
+                "ownShare": 0.07,
+                "opponentAllowedShare": 0.095,
+                "attempts": [
+                  31,
+                  43
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.475,
+                "opponentAllowedFg": 0.576,
+                "ownShare": 0.138,
+                "opponentAllowedShare": 0.131,
+                "attempts": [
+                  61,
+                  59
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.358,
+                "opponentAllowedFg": 0.348,
+                "ownShare": 0.479,
+                "opponentAllowedShare": 0.4,
+                "attempts": [
+                  212,
+                  181
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ],
+            "home": [
+              {
+                "zone": "rim",
+                "ownFg": 0.658,
+                "opponentAllowedFg": 0.6,
+                "ownShare": 0.274,
+                "opponentAllowedShare": 0.31,
+                "attempts": [
+                  114,
+                  140
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.458,
+                "opponentAllowedFg": 0.4,
+                "ownShare": 0.058,
+                "opponentAllowedShare": 0.067,
+                "attempts": [
+                  24,
+                  30
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.455,
+                "opponentAllowedFg": 0.463,
+                "ownShare": 0.159,
+                "opponentAllowedShare": 0.149,
+                "attempts": [
+                  66,
+                  67
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.414,
+                "opponentAllowedFg": 0.262,
+                "ownShare": 0.435,
+                "opponentAllowedShare": 0.381,
+                "attempts": [
+                  181,
+                  172
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ]
+          },
           "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
         }
       }
@@ -3084,6 +3601,83 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401893041",
+      "gameId": "401893041",
+      "kickoff": "2027-01-01T02:00:00.000Z",
+      "sport": "nhl",
+      "hash": "8a563e0c2bd3e03d311a",
+      "reviewedAt": "2026-12-31T19:48:44.426Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "New York Rangers conditional advantage",
+        "what": "The numerical baseline projects an even match with 3 goals each, while defensive sensitivity reflects New York allowing 3 goals per game and Dallas allowing 3.625 goals per game.",
+        "where": "New York scores 2.875 goals per game against Dallas allowing 3.625 goals per game, while Dallas scores 3.25 goals per game against New York allowing 3 goals per game.",
+        "when": "Game date is 2027-01-01T02:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "New York averages 2.875 goals scored and 3 allowed over an 8-game sample, while Dallas averages 3.25 goals scored and 3.625 allowed over an 8-game sample.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893041",
+        "gameKey": "nhl:401893041",
+        "kickoff": "2027-01-01T02:00:00.000Z",
+        "away": {
+          "id": "13",
+          "name": "New York Rangers"
+        },
+        "home": {
+          "id": "9",
+          "name": "Dallas Stars"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T00:00Z",
+          "homeLatest": "2026-12-30T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.875,
+          "homeScored": 3.25,
+          "awayAllowed": 3,
+          "homeAllowed": 3.625
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-28T07:21:04.681496+00:00",
+          "homeWinBaseline": 0.577703814970846,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -14363,160 +14957,6 @@
           "modelVersion": "research-prior20-v1",
           "predictedAt": "2026-12-26T06:35:31.329634+00:00",
           "homeWinBaseline": 0.5169938680146311,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401893025",
-      "gameId": "401893025",
-      "kickoff": "2026-12-30T01:00:00.000Z",
-      "sport": "nhl",
-      "hash": "fd81d2725b4223f106d6",
-      "reviewedAt": "2026-12-30T00:44:09.407Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "San Jose Sharks",
-        "what": "The numerical baseline projects San Jose to score 4 goals and Calgary 2, supported by defensive projections of 4 for San Jose and 2 for Calgary.",
-        "where": "San Jose averages 4.125 goals scored and 2.375 allowed per game across an 8-game sample, facing a Calgary defense that allows 3.625 goals per game. Calgary averages 2.5 goals scored and 3.625 allowed per game, facing a San Jose defense that surrenders 2.375 go",
-        "when": "Kickoff is scheduled for 2026-12-30T01:00:00.000Z; period and possession timing details are unavailable from scoreboard data.",
-        "why": "San Jose's higher scoring average of 4.125 goals per game combined with their stronger defensive allowance of 2.375 goals aligns with the projected advantage over Calgary, which scores 2.5 and allows 3.625 goals per game.",
-        "risks": "Scoreboard data comes from a single unverified source, and recent scoring averages do not guarantee future performance or win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending details, special teams, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893025",
-        "gameKey": "nhl:401893025",
-        "kickoff": "2026-12-30T01:00:00.000Z",
-        "away": {
-          "id": "18",
-          "name": "San Jose Sharks"
-        },
-        "home": {
-          "id": "3",
-          "name": "Calgary Flames"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-29T01:00Z",
-          "homeLatest": "2026-12-27T03:00Z"
-        },
-        "matchup": {
-          "awayScored": 4.125,
-          "homeScored": 2.5,
-          "awayAllowed": 2.375,
-          "homeAllowed": 3.625
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 2,
-          "defensive": {
-            "away": 4,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-26T06:35:31.329634+00:00",
-          "homeWinBaseline": 0.4345298914392639,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401893026",
-      "gameId": "401893026",
-      "kickoff": "2026-12-30T02:00:00.000Z",
-      "sport": "nhl",
-      "hash": "bcbf798a654050a8c2d0",
-      "reviewedAt": "2026-12-30T00:44:10.327Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "St. Louis Blues or Colorado Avalanche conditional advantage based on model projection",
-        "what": "The numerical baseline projects an even score of 3-3, with defensive metrics indicating 3 goals allowed for both teams.",
-        "where": "St. Louis scores 3.5 goals per game and allows 4 goals per game, while Colorado scores 2.75 goals per game and allows 3.25 goals per game based on the supplied sample.",
-        "when": "Date is 2026-12-30T02:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "The projection reflects the balance between St. Louis scoring 3.5 and allowing 4 against Colorado scoring 2.75 and allowing 3.25.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893026",
-        "gameKey": "nhl:401893026",
-        "kickoff": "2026-12-30T02:00:00.000Z",
-        "away": {
-          "id": "19",
-          "name": "St. Louis Blues"
-        },
-        "home": {
-          "id": "17",
-          "name": "Colorado Avalanche"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T22:00Z",
-          "homeLatest": "2026-12-28T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.5,
-          "homeScored": 2.75,
-          "awayAllowed": 4,
-          "homeAllowed": 3.25
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-26T06:35:31.329634+00:00",
-          "homeWinBaseline": 0.5580653070803203,
           "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261229&limit=300"
         },
         "quality": {
