@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {withAIMatchup,AI_REVISION} from './ai-matchup.js';
+import {withAIMatchup,AI_REVISION,_aiMatchupTesting} from './ai-matchup.js';
 const origin='https://currentscy.github.io';
 const text=JSON.stringify({scenario:'baseline',who:'Away',what:'Close game',where:'Offense meets defense',when:'Late',why:'Verified evidence',risks:'Counter pressure',missing:'Assignments unknown'});
 function req(){return new Request('https://example.test/ai-matchup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({sport:'nba',gameId:'401910235',kickoff:new Date(Date.now()+3600000).toISOString(),teams:{away:{id:'24',name:'Away'},home:{id:'27',name:'Home'}},forecast:{awayScore:112,homeScore:104}})})}
@@ -30,3 +30,11 @@ test('invalid structured reply, absent provider and timeout are distinguishable'
  assert.equal(r.status,503);assert.equal(j.code,'inference_failed');assert.deepEqual(j.providerAttempts.map(x=>x.state),['invalid_response','network_or_timeout','not_configured']);assert.ok(!body.includes('PRIVATE-CREDENTIAL'));
  }finally{globalThis.fetch=original}
 });
+
+test('GPT-OSS uses documented constrained output schema within existing token budget',()=>{
+ const data={sport:'nba'},p=_aiMatchupTesting.groqPayload({},data),s=p.response_format.json_schema;
+ assert.equal(p.model,'openai/gpt-oss-20b');assert.equal(p.max_completion_tokens,1000);assert.equal(p.include_reasoning,false);assert.equal(p.reasoning_effort,'low');assert.equal(p.response_format.type,'json_schema');assert.equal(s.strict,true);assert.equal(s.schema.additionalProperties,false);
+ assert.deepEqual([...s.schema.required].sort(),Object.keys(s.schema.properties).sort());assert.deepEqual(s.schema.properties.scenario.enum,['baseline','defensive','uncertain']);
+ const fallback=_aiMatchupTesting.groqPayload({GROQ_MODEL:'other-supported-model'},data);assert.deepEqual(fallback.response_format,{type:'json_object'});assert.equal(fallback.include_reasoning,undefined);
+});
+test('AI wrapper preserves unrelated provider routes',async()=>{const r=await worker.fetch(new Request('https://example.test/internal/providers/ufc-history?resource=fights'),{});assert.equal(await r.text(),'untouched')});

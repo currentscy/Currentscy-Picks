@@ -4,7 +4,7 @@
  * are labeled, cacheable, non-calibrated, and never written back as numeric odds.
  */
 const ORIGIN='https://currentscy.github.io';
-export const AI_REVISION='v414-provider-failover-evidence';
+export const AI_REVISION='v415-groq-structured-review';
 function response(data,status=200,allow=ORIGIN,age=0){
  return new Response(JSON.stringify(data),{status,headers:{
   'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':allow,
@@ -97,15 +97,30 @@ function failureCode(e){
 async function responseJSON(r){
  try{return await r.json()}catch{throw new ProviderFailure('invalid_response')}
 }
+function groqPayload(env,data){
+ const model=env.GROQ_MODEL||'openai/gpt-oss-20b';
+ const fields=['who','what','where','when','why','risks','missing'];
+ const supported=/^openai\/gpt-oss-(20b|120b)$/.test(model);
+ // Groq's documented strict schema for GPT-OSS avoids JSON-mode validation failures.
+ // Hide reasoning; keep the existing completion budget and one request per provider.
+ const response_format=supported?{type:'json_schema',json_schema:{name:'matchup_review',strict:true,schema:{
+  type:'object',properties:{scenario:{type:'string',enum:['baseline','defensive','uncertain']},...Object.fromEntries(fields.map(k=>[k,{type:'string'}]))},
+  required:['scenario',...fields],additionalProperties:false
+ }}}:{type:'json_object'};
+ return {model,temperature:0.15,max_completion_tokens:1000,response_format,
+  ...(supported?{reasoning_effort:'low',include_reasoning:false}:{}),
+  messages:[{role:'system',content:POLICY},{role:'user',content:JSON.stringify(data)}]};
+}
 async function fromGroq(env,data){
  if(!env.GROQ_API_KEY)return null;
  const r=await fetchLimited('https://api.groq.com/openai/v1/chat/completions',{
   method:'POST',headers:{Authorization:'Bearer '+env.GROQ_API_KEY,'Content-Type':'application/json'},
-  body:JSON.stringify({model:env.GROQ_MODEL||'openai/gpt-oss-20b',
-   temperature:0.15,max_completion_tokens:1000,response_format:{type:'json_object'},
-   messages:[{role:'system',content:POLICY},{role:'user',content:JSON.stringify(data)}]})
+  body:JSON.stringify(groqPayload(env,data))
  });
- if(!r.ok)throw httpFailure(r.status);
+ if(!r.ok){
+  if(r.status===400){const fail=await responseJSON(r).catch(()=>null);if(fail?.error?.code==='json_validate_failed')throw new ProviderFailure('invalid_response')}
+  throw httpFailure(r.status);
+ }
  return parseAnswer((await responseJSON(r)).choices?.[0]?.message?.content);
 }
 async function fromGemini(env,data){
@@ -189,4 +204,4 @@ export function withAIMatchup(worker){
   return output;
  }};
 }
-export const _aiMatchupTesting={safeEvidence,parseAnswer,configured};
+export const _aiMatchupTesting={safeEvidence,parseAnswer,configured,groqPayload};

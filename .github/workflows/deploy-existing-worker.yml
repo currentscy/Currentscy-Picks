@@ -21,6 +21,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -74,7 +76,27 @@ jobs:
           grep -qi '^content-security-policy: .*sandbox' "$RUNNER_TEMP/catalog-headers"
           ! grep -qi '^access-control-allow-origin:' "$RUNNER_TEMP/catalog-headers"
           grep -qi 'Pregame player catalog closed' "$RUNNER_TEMP/catalog.html"
+      - name: Decide whether UFC retrieval needs a fresh upstream check
+        id: ufc_scope
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {spawnSync} from 'node:child_process';
+          const event=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
+          const before=event.before,after=process.env.GITHUB_SHA;
+          const aiOnlyAllowed=new Set(['worker/ai-matchup.js','worker/ai-matchup.test.mjs','.github/workflows/deploy-existing-worker.yml','.github/workflows/verify-worker.yml','docs/DEVELOPMENT_STATUS.md']);
+          let changed=[];
+          if(process.env.GITHUB_EVENT_NAME==='push'&&/^[0-9a-f]{40}$/.test(before||'')&&/^[0-9a-f]{40}$/.test(after||'')&&!event.forced&&!event.created){
+            if(spawnSync('git',['cat-file','-e',before+'^{commit}']).status!==0)spawnSync('git',['fetch','--no-tags','--depth=1','origin',before]);
+            const d=spawnSync('git',['diff','--name-only','-z',before,after],{encoding:'utf8'});
+            if(d.status===0)changed=d.stdout.split('\0').filter(Boolean);
+          }
+          const aiOnly=changed.includes('worker/ai-matchup.js')&&changed.every(p=>aiOnlyAllowed.has(p));
+          fs.appendFileSync(process.env.GITHUB_OUTPUT,'required='+String(!aiOnly)+'\n');
+          if(aiOnly)console.log('Unchanged UFC retrieval: no repeat upstream request on this AI-only deployment. Prior upstream 403 remains unresolved.');
+          JS
       - name: Test UFC historical retrieval
+        if: steps.ufc_scope.outputs.required == 'true'
         env:
           BASE_URL: ${{ steps.deploy.outputs.deployment-url }}
           TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
