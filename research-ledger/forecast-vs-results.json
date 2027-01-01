@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T06:17:36.995744+00:00",
+  "generatedAt": "2027-01-01T07:14:15.385320+00:00",
   "totalForecastsWithFixtures": 610,
-  "scored": 436,
+  "scored": 439,
   "games": [
     {
       "gameKey": "nhl:401893072",
@@ -526,8 +526,15 @@
       "homeWinProbability": 0.577703814970846,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "4",
+        "awayScore": "5",
+        "homeWon": false,
+        "verifiedAt": "2027-01-01T06:15:54.225720+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
+        "brier": 0.333742
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401893040",
@@ -541,8 +548,15 @@
       "homeWinProbability": 0.45561109736310573,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "5",
+        "awayScore": "2",
+        "homeWon": true,
+        "verifiedAt": "2027-01-01T06:15:54.225720+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
+        "brier": 0.296359
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401891812",
@@ -556,8 +570,15 @@
       "homeWinProbability": 0.4758517385030836,
       "modelVersion": "research-prior20-v1",
       "captureMethod": "server-side historical results baseline; NOT website simulation",
-      "result": null,
-      "status": "awaiting-verified-final"
+      "result": {
+        "homeScore": "2",
+        "awayScore": "1",
+        "homeWon": true,
+        "verifiedAt": "2027-01-01T06:15:54.225720+00:00",
+        "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
+        "brier": 0.274731
+      },
+      "status": "scored"
     },
     {
       "gameKey": "nhl:401893039",
