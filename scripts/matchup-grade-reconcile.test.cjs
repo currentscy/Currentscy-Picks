@@ -11,3 +11,13 @@ test('supplemental script grades are merged and missing recent evidence queues o
  const graded=G.merge(completed,{...next,playerIntelligenceResearch:[{...hit('research'),status:'unverified'}],scriptTierResults:[hit('tier')]});
  assert.equal(graded.scriptTierResults[0].key,'tier');assert.equal(G.due([fixture],[graded],now).length,0);
 });
+
+test('frozen ladder gets one representative actual only for uncovered exact team/player/metric groups',()=>{
+ const fixture={...b,awayId:'A',homeId:'H',scriptTiers:{policy:'shared-script-ranked-player-tiers-v2',
+ tiers:[{legs:[{key:'g:p:rec:2:over',playerId:'p',metric:'rec',teamId:'A'}],reserves:[]}],
+ evaluatedGroups:[['A','p','rec'],['H','q','rec'],['H','q','recYds'],['A','z','rec'],['H','z','rec']],
+ displayLadder:[['P','p','rec','3.0.1xg.0.1.0.0'],['Q','q','rec','4.1.1xg.0.1.0.0~5.1.1xg.0.1.0.0'],['Q','q','recYds','14.0.1xg.0.1.0.0'],['Z','z','rec','3.0.1xg.0.1.0.0']]}};
+ const picks=G.scriptGradeRows(fixture);assert.deepEqual(picks.map(x=>x.key),['g:p:rec:2:over','g:q:rec:4:under','g:q:recYds:40:over']);assert.equal(picks[1].teamId,'H');
+ const done=G.merge(old,next);assert.equal(G.due([fixture],[done],now).length,1);
+ assert.equal(G.due([fixture],[{...done,scriptTierResults:picks.map(p=>hit(p.key))}],now).length,0);
+});

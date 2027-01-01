@@ -18,11 +18,29 @@ function complete(b,r){
  const all=(picks,rows)=>Array.isArray(picks)&&picks.every(p=>{const q=(rows||[]).filter(x=>x.key===p.key);return q.length===1&&resolved(q[0])});
  const s=b.selectionShadow;return all(b.legs,r.legs)&&(!b.higherThresholds||all(b.higherThresholds,r.higherThresholds))&&(!s||all(s.candidateLegs,r.selectionShadow?.legs)&&all(s.baselineLegs||b.legs,r.selectionShadow?.baselineLegs));
 }
+// Retain one official actual per uncovered archived player/stat group. A single
+// verified integer suffices to evaluate every threshold in that frozen ladder.
+function scriptGradeRows(b){
+ const t=b.scriptTiers,ranked=t?.policy==='shared-script-ranked-player-tiers-v2';
+ const rows=new Map((t?.tiers||[]).flatMap(x=>[...(x.legs||[]),...(ranked?x.reserves||[]:[])]).map(x=>[x.key,x]));
+ if(!ranked||!Array.isArray(t.displayLadder)||!Array.isArray(t.evaluatedGroups))return [...rows.values()];
+ const group=(id,metric)=>JSON.stringify([id,metric]),teams=new Map(),covered=new Set([...rows.values()].map(x=>group(x.playerId,x.metric)));
+ for(const x of t.evaluatedGroups){if(!Array.isArray(x)||x.length!==3||![b.awayId,b.homeId].includes(x[0]))continue;
+  const k=group(x[1],x[2]);if(!teams.has(k))teams.set(k,new Set());teams.get(k).add(x[0]);}
+ for(const x of t.displayLadder){if(!Array.isArray(x)||x.length!==4||typeof x[3]!=='string')continue;
+  const [,playerId,metric,encoded]=x,k=group(playerId,metric),team=teams.get(k);
+  if(covered.has(k)||team?.size!==1)continue;
+  const entry=encoded.split('~').map(v=>v.split('.')).find(a=>a.length===7&&a.every(v=>/^[0-9a-z]+$/.test(v))&&parseInt(a[0],36)>0&&parseInt(a[0],36)<=10000&&['0','1'].includes(a[1]));
+  if(!entry)continue;const line=parseInt(entry[0],36),direction=entry[1]==='1'?'under':'over',key=[b.gameId,playerId,metric,line,direction].join(':');
+  if(rows.has(key))continue;rows.set(key,{key,gameId:String(b.gameId),playerId,teamId:[...team][0],metric,line,direction});covered.add(k);
+ }
+ return [...rows.values()];
+}
 function due(boards,results,now,limit=120){
  const map=new Map(results.map(x=>[x.id,x])),unique=new Map();
- const tierRows=b=>(b.scriptTiers?.tiers||[]).flatMap(t=>[...(t.legs||[]),...(b.scriptTiers?.policy==='shared-script-ranked-player-tiers-v2'?t.reserves||[]:[])]),missing=(picks,grades)=>(picks||[]).some(p=>!(grades||[]).some(g=>g.key===p.key));
+ const missing=(picks,grades)=>(picks||[]).some(p=>!(grades||[]).some(g=>g.key===p.key));
  for(const b of boards){
-  const k=ts(b.kickoff),r=map.get(b.id),tiers=tierRows(b);
+  const k=ts(b.kickoff),r=map.get(b.id),tiers=scriptGradeRows(b);
   if(!finite(k)||k>=now||!(b.legs?.length||b.higherThresholds?.length||b.playerIntelligenceResearch?.length||tiers.length))continue;
   // One bounded recovery window for missing supplementary grades. Explicit
   // unverified participation is not a reason to continuously poll the provider.
@@ -39,5 +57,5 @@ function coverage(boards,results,now){
   if(pending.length)x.overdueFixtures.push({boardId:b.id,gameId:b.gameId,kickoff:b.kickoff,observedAt:r?.observedAt||null,pending});
  }return sports;
 }
-module.exports={merge,complete,due,coverage,resolved};
+module.exports={merge,complete,due,coverage,resolved,scriptGradeRows};
 
