@@ -131,3 +131,12 @@ test('new verified capture uses qualified role forecast and grades it without re
  const end=Date.parse(kick)+4*3600000,v=W.historical(g,summary(g,true,35),end),r=W.grade(updated,v,end);assert.ok(r.metrics.some(x=>x.metric==='minutes'&&Number.isFinite(x.roleForecastError)));assert.ok(S.cohort([updated],[r],end)[0].metrics.some(x=>Number.isFinite(x.roleForecastError)));
  const ui=require('../dashboard/workload-standard-ui.js');assert.match(ui.render(updated,g),/36\.0 \(role forecast\)/);assert.doesNotMatch(ui.render(original,g),/36\.0 \(role forecast\)/);
 });
+
+test('independent NBA workload corroboration is consumed by new exact official grades only',()=>{
+ const c=S.capture(g,summary(g,false),hist,[],now),end=Date.parse(kick)+4*3600000,v=W.historical(g,summary(g,true,31),end),r=W.grade(c,v,end),observedAt=new Date(end-1000).toISOString(),providerObservedAt=new Date(end-2000).toISOString();
+ const x=r.metrics.find(x=>x.metric==='minutes'),y=r.metrics.find(x=>x.metric==='fga'),q={state:'verified-paired-workload',eventId:'g',providerGameId:'123',kickoff:kick,awayId:'a',homeId:'b',observedAt,providerObservedAt,evidence:[{teamId:x.teamId,playerId:x.playerId,providerPlayerId:'1',metric:x.metric,official:x.actual,provider:x.actual,status:'verified'},{teamId:y.teamId,playerId:y.playerId,providerPlayerId:'1',metric:y.metric,official:y.actual,provider:y.actual+1,status:'conflict'}]},report={version:'provider-verification-v452',generatedAt:observedAt,providers:{balldontlie:{workload:q}}};
+ const checked=S.crossCheckGrade(c,r,report,end);assert.equal(checked.independentWorkload.checked.length,2);assert.ok(checked.metrics.some(m=>m.independentWorkloadVerified));assert.equal(checked.metrics.length,r.metrics.length-1);assert.equal(r.independentWorkload,undefined);
+ assert.equal(S.crossCheckGrade(c,r,{...report,generatedAt:new Date(end+1).toISOString()},end),r);
+ assert.equal(S.crossCheckGrade({...c,eventId:'other'},r,report,end),r);
+ const duplicate=structuredClone(report);duplicate.providers.balldontlie.workload.evidence.push(q.evidence[1]);assert.equal(S.crossCheckGrade(c,r,duplicate,end).metrics.length,r.metrics.length);
+});

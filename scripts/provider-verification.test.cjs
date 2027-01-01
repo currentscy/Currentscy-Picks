@@ -222,3 +222,21 @@ test('non-production candidate checks reuse only verified identical sources, not
  assert.equal(M.reusableCandidate(p,spec,now+86400000),null);
  assert.equal(M.reusableCandidate({...p,freeAlternatives:{catalog:{...row,state:'authorization-blocked'}}},spec,now),null);
 });
+
+test('BALLDONTLIE bounded player workload checks require the exact completed NBA fixture and both provider identities',async()=>{
+ const kickoff='2026-12-05T18:00:00Z',at='2026-12-06T00:00:00Z',stamp=Date.parse(at),f={eventId:'g',gameId:'g',start:Date.parse(kickoff),completed:true,ids:['a','b'],participants:[{id:'a',side:'away',name:'Boston Celtics'},{id:'b',side:'home',name:'New York Knicks'}]},m={id:111,datetime:kickoff,status:'Final',visitor_team:{id:2,full_name:'Boston Celtics'},home_team:{id:20,full_name:'New York Knicks'},visitor_team_score:101,home_team_score:104};
+ const names=['Test Player','Other Player'],officialIds=['100','200'],teamIds=['a','b'],providerIds=[12,13];
+ const summary={header:{competitions:[{id:'g',date:kickoff,status:{type:{completed:true,state:'post'}},competitors:[{homeAway:'away',team:{id:'a'},score:'101'},{homeAway:'home',team:{id:'b'},score:'104'}]}]},boxscore:{players:teamIds.map((id,i)=>({team:{id},statistics:[{keys:['min','fg','ft'],athletes:[{athlete:{id:officialIds[i],displayName:names[i]},stats:['30','5-10','2-4']}]}]}))}};
+ const data={data:providerIds.map((id,i)=>({game:{id:111},team:{id:i?20:2},player:{id,first_name:names[i].split(' ')[0],last_name:'Player'},min:'30',fga:i?12:10,fta:4})),meta:{per_page:100}};
+ const rows=M.bdlWorkloadEvidence(data,f,m,summary,at);assert.equal(rows.length,6);assert.equal(rows.filter(x=>x.status==='verified').length,5);assert.equal(rows.find(x=>x.status==='conflict').playerId,'200');
+ assert.equal(M.bdlWorkloadEvidence({...data,meta:{next_cursor:1}},f,m,summary,at).length,0);
+ assert.equal(M.bdlWorkloadEvidence(data,{...f,gameId:'wrong'},m,summary,at).length,0);
+ assert.equal(M.bdlWorkloadEvidence(data,f,{...m,visitor_team_score:102},summary,at).length,0);
+ assert.equal(M.bdlWorkloadEvidence({...data,data:[...data.data,data.data[0]]},f,m,summary,at).filter(x=>x.playerId==='100').length,0);
+ const slate={data:{data:[m]},meta:{state:'reachable',quota:{remaining:4}}};let calls=[];
+ const get=async url=>{calls.push(url);return url.includes('balldontlie')?{data,meta:{state:'reachable',httpStatus:200,observedAt:at}}:{data:summary,meta:{state:'reachable',httpStatus:200,observedAt:at}}};
+ const r=await M.bdlWorkloadProbe(slate,[f],get,stamp,'existing-test-key',null);assert.equal(r.state,'verified-paired-workload');assert.equal(r.verified,5);assert.equal(calls.length,2);assert.ok(calls[0].includes('game_ids%5B%5D=111'));assert.equal(r.evidence.length,6);
+ calls=[];const prior={providers:{balldontlie:{workload:r}}};assert.equal((await M.bdlWorkloadProbe(slate,[f],get,stamp+1000,'key',prior)).requests,0);
+ assert.equal((await M.bdlWorkloadProbe(slate,[f],get,stamp,'key',{providers:{balldontlie:{workload:{state:'authorization-blocked',observedAt:at}}}})).requests,0);
+ assert.equal((await M.bdlWorkloadProbe({...slate,meta:{...slate.meta,quota:{remaining:1}}},[f],get,stamp,'key',null)).requests,0);assert.equal(calls.length,0);
+});
