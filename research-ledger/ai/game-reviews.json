@@ -1,103 +1,26 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T18:53:41.172Z",
+  "generatedAt": "2027-01-01T19:15:22.689Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 3,
-    "Groq": 1
+    "Gemini": 2,
+    "Groq": 2
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {},
   "eligibleGames": 40,
-  "successfulAIReviews": 90,
+  "successfulAIReviews": 89,
   "providersUsed": [
     "Gemini",
     "Groq"
   ],
   "reviews": [
-    {
-      "gameKey": "nhl:401893042",
-      "gameId": "401893042",
-      "kickoff": "2027-01-01T19:00:00.000Z",
-      "sport": "nhl",
-      "hash": "32b306a21be5b1e8ee08",
-      "reviewedAt": "2026-12-31T19:48:45.295Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Florida Panthers or Nashville Predators",
-        "what": "The numerical model projects an equal baseline score of 3 goals for both the away and home teams, with defensive projections sitting at 3 goals allowed for each side.",
-        "where": "Florida averages 3.875 goals scored per game against Nashville's 3 goals allowed per game, while Nashville averages 3.125 goals scored per game against Florida's 3.25 goals allowed per game.",
-        "when": "The game takes place on 2027-01-01T19:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Florida's higher scoring average of 3.875 goals per game contrasts with Nashville's defensive allowance of 3 goals per game, whereas Nashville scores 3.125 goals per game against Florida's allowed average of 3.25 goals per game, supporting a tied model project",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893042",
-        "gameKey": "nhl:401893042",
-        "kickoff": "2027-01-01T19:00:00.000Z",
-        "away": {
-          "id": "26",
-          "name": "Florida Panthers"
-        },
-        "home": {
-          "id": "27",
-          "name": "Nashville Predators"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-31T00:00Z",
-          "homeLatest": "2026-12-30T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.875,
-          "homeScored": 3.125,
-          "awayAllowed": 3.25,
-          "homeAllowed": 3
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-29T07:39:26.240822+00:00",
-          "homeWinBaseline": 0.4758517385030836,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
     {
       "gameKey": "nhl:401893043",
       "gameId": "401893043",
@@ -5062,6 +4985,83 @@
       }
     },
     {
+      "gameKey": "nhl:401893048",
+      "gameId": "401893048",
+      "kickoff": "2027-01-02T18:00:00.000Z",
+      "sport": "nhl",
+      "hash": "e5314c2fb9909ace7a89",
+      "reviewedAt": "2027-01-01T19:15:18.147Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Montreal Canadiens or Florida Panthers",
+        "what": "The numerical model projects an even baseline score of 3 goals for both the Montreal Canadiens and the Florida Panthers, with defensive projections also tied at 3 goals allowed.",
+        "where": "Montreal enters with an average of 3.375 goals scored and 2.625 allowed across 8 games, while Florida averages 3.875 goals scored and 3.25 allowed across 8 games.",
+        "when": "Quarter/half and possession timing unavailable; kickoff is scheduled for 2027-01-02T18:00:00.000Z based on 8 observed games per team up to late December 2026.",
+        "why": "The projected tie reflects Montreal's balanced 3.375 scoring and 2.625 concession rates matching up against Florida's higher-scoring 3.875 output offset by a 3.25 defensive concession rate.",
+        "risks": "Single source data, unverified injuries, unverified lineups, and unverified individual matchups.",
+        "missing": "Individual injury reports, verified lineups, independent source verification, and specific defensive matchup data."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893048",
+        "gameKey": "nhl:401893048",
+        "kickoff": "2027-01-02T18:00:00.000Z",
+        "away": {
+          "id": "10",
+          "name": "Montreal Canadiens"
+        },
+        "home": {
+          "id": "26",
+          "name": "Florida Panthers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-31T19:00Z",
+          "homeLatest": "2026-12-31T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.375,
+          "homeScored": 3.875,
+          "awayAllowed": 2.625,
+          "homeAllowed": 3.25
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-30T07:11:36.741111+00:00",
+          "homeWinBaseline": 0.6364577769870485,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "ncaa-basketball:401922776",
       "gameId": "401922776",
       "kickoff": "2027-01-02T18:30:00.000Z",
@@ -7487,7 +7487,7 @@
       "kickoff": "2027-01-03T18:00:00.000Z",
       "sport": "nfl",
       "hash": "e755d13ffc75a2a68a4e",
-      "reviewedAt": "2027-01-01T18:53:41.172Z",
+      "reviewedAt": "2027-01-01T19:15:22.688Z",
       "provider": null,
       "status": "ai-unavailable",
       "analysis": null,
@@ -7931,6 +7931,83 @@
           },
           "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
         }
+      }
+    },
+    {
+      "gameKey": "nhl:401893042",
+      "gameId": "401893042",
+      "kickoff": "2027-01-01T19:00:00.000Z",
+      "sport": "nhl",
+      "hash": "32b306a21be5b1e8ee08",
+      "reviewedAt": "2026-12-31T19:48:45.295Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Florida Panthers or Nashville Predators",
+        "what": "The numerical model projects an equal baseline score of 3 goals for both the away and home teams, with defensive projections sitting at 3 goals allowed for each side.",
+        "where": "Florida averages 3.875 goals scored per game against Nashville's 3 goals allowed per game, while Nashville averages 3.125 goals scored per game against Florida's 3.25 goals allowed per game.",
+        "when": "The game takes place on 2027-01-01T19:00:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Florida's higher scoring average of 3.875 goals per game contrasts with Nashville's defensive allowance of 3 goals per game, whereas Nashville scores 3.125 goals per game against Florida's allowed average of 3.25 goals per game, supporting a tied model project",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893042",
+        "gameKey": "nhl:401893042",
+        "kickoff": "2027-01-01T19:00:00.000Z",
+        "away": {
+          "id": "26",
+          "name": "Florida Panthers"
+        },
+        "home": {
+          "id": "27",
+          "name": "Nashville Predators"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-31T00:00Z",
+          "homeLatest": "2026-12-30T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.875,
+          "homeScored": 3.125,
+          "awayAllowed": 3.25,
+          "homeAllowed": 3
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-29T07:39:26.240822+00:00",
+          "homeWinBaseline": 0.4758517385030836,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
       }
     },
     {
@@ -25845,113 +25922,6 @@
           "shadow": null,
           "productionChanged": false
         }
-      }
-    },
-    {
-      "gameKey": "nfl:401873160",
-      "gameId": "401873160",
-      "kickoff": "2027-01-02T21:30:00.000Z",
-      "sport": "nfl",
-      "hash": "27874094d411a119e276",
-      "reviewedAt": "2026-12-31T20:39:27.052Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Jacksonville Jaguars hold a conditional projection edge",
-        "what": "The numerical baseline projects Jacksonville to score 23 points and Washington 20 points, with defensive baselines of 21 for home and 19 for away",
-        "where": "Washington averages 20.75 points scored and allows 19.5 points per game across 8 samples, while Jacksonville averages 26.25 points scored and allows 18.25 points per game across 8 samples",
-        "when": "Kickoff is scheduled for 2027-01-02T21:30:00.000Z; specific quarter and possession timing are unavailable from scoreboard data",
-        "why": "Jacksonville comes in with a higher scoring average of 26.25 compared to Washington's 20.75, supported by a home defense allowing 18.25 points per game",
-        "risks": "Washington has blown 2 halftime leads out of 3 halftime lead games (including regulation and overtime contexts), showing vulnerability in managing leads across 8 recent games",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification"
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873160",
-        "gameKey": "nfl:401873160",
-        "kickoff": "2027-01-02T21:30:00.000Z",
-        "away": {
-          "id": "28",
-          "name": "Washington Commanders"
-        },
-        "home": {
-          "id": "30",
-          "name": "Jacksonville Jaguars"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T01:00Z",
-          "homeLatest": "2026-12-28T01:20Z"
-        },
-        "matchup": {
-          "awayScored": 20.75,
-          "homeScored": 26.25,
-          "awayAllowed": 19.5,
-          "homeAllowed": 18.25
-        },
-        "projection": {
-          "awayScore": 20,
-          "homeScore": 23,
-          "defensive": {
-            "away": 19,
-            "home": 21
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 2.5,
-            "recentFourthQuarterMargin": 2.25,
-            "halftimeLeadsLost": 2,
-            "halftimeLeadGames": 3,
-            "halftimeComebacks": 3,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 1,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 2,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 2,
-            "q3Comebacks": 2,
-            "q3DeficitGames": 3
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": 2.12,
-            "recentFourthQuarterMargin": 4.75,
-            "halftimeLeadsLost": 0,
-            "halftimeLeadGames": 6,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 2,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 0,
-            "q3LeadsLost": 0,
-            "q3LeadGames": 5,
-            "q3Comebacks": 1,
-            "q3DeficitGames": 3
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
       }
     }
   ]
