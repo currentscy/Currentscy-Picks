@@ -41,8 +41,8 @@ test('No games today returns an empty list, never tomorrow',()=>{
 test('NBA props are connected while NCAA is stats-only',()=>{
  assert.match(html,/basketball-picks\.js/);
  assert.match(html,/basketball-data\.js/);
- assert.match(inline,/basketballBoardHTML\(sp\)/);
- assert.match(inline,/loadBasketballBoard\('nba'\)/);
+ assert.match(inline,/universalLeaguePlayerPicks\('nba',games\)/);
+ assert.match(inline,/universalLeaguePlayerPicks\('nfl',games\)/);assert.match(inline,/queueMicrotask\(\(\)=>loadMatchupParlays\(sport,g\)\)/);
  assert.ok(inline.includes(".filter(t=>t!=='Player Picks'||!['ncaa','ncaab'].includes(sp.id))"));
  assert.match(inline,/basketballGamePlayersPanel\(sp,g,x\)/);
 });

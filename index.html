@@ -1693,10 +1693,16 @@ function universalLeaguePlayerPicks(sport,games){
    if(!(sport==='nba'?['pts','reb','ast','threes','pra']:['passYds','passCmp','rushYds','recYds','receptions']).includes(x.metric)||excluded.has(x.name)||!Number.isFinite(x.modelProbability)||!Number.isSafeInteger(x.line)||!['over','under'].includes(x.direction))continue;
    tiers[j].push([i,x.name,x.metric,x.line,x.direction,String(x.playerId),x.modelProbability,x.validationStatus==='prospectively evaluated model'?1:0]);
   }
+  for(const v of board.scriptTiers.displayLadder||[]){
+   if(!Array.isArray(v)||v.length!==4||excluded.has(v[0])||typeof v[3]!=='string'||!(sport==='nba'?['pts','reb','ast','threes','pra']:['passYds','passCmp','rushYds','recYds','receptions']).includes(v[2]))continue;
+   for(const item of v[3].split('~')){const n=item.split('.').map(q=>parseInt(q,36));if(n.length!==7||!n.every(Number.isSafeInteger)||n[0]<1||n[0]>10000||![0,1].includes(n[1])||n[2]<5000||n[2]>10000||![0,1].includes(n[3]))continue;
+    for(let j=0;j<3;j++)if(n[4+j]>0)tiers[j].push([i,v[0],v[2],n[0],n[1]?'under':'over',String(v[1]),n[2]/10000,n[3]]);
+   }
+  }
  }
- const rows=tiers.map((list,i)=>{const seen=new Set();return list.sort((a,b)=>{const band=[.95,.875,.8][i];return i===0?b[6]-a[6]:Math.abs(a[6]-band)-Math.abs(b[6]-band)||b[6]-a[6]}).filter(x=>{const k=JSON.stringify(x.slice(0,6));if(seen.has(k))return false;seen.add(k);return true}).slice(0,[32,24,16][i]);});
+ const rows=tiers.map((list,i)=>{const seen=new Set(),byMetric=new Map();return list.sort((a,b)=>{const band=[.95,.875,.8][i];return i===0?b[6]-a[6]:Math.abs(a[6]-band)-Math.abs(b[6]-band)||b[6]-a[6]}).filter(x=>{const k=JSON.stringify(x.slice(0,6));const m=[x[0],x[5],x[2]].join(':');if(seen.has(k)||(byMetric.get(m)||0)>=2)return false;seen.add(k);byMetric.set(m,(byMetric.get(m)||0)+1);return true}).slice(0,[32,24,16][i]);});
  const intro='<p class="note">'+esc(day)+' PT · '+matched+'/'+slate.length+' matchup forecasts available · league-wide, ranked individually.</p>';
- if(!matched||pending)return '<section class="panel"><h2>League-wide player picks</h2>'+intro+'<p class="muted">'+(pending?'Loading saved matchup forecasts…':'No verified pregame player forecasts available yet.')+'</p></section>';
+ if(!matched||pending)return '<section class="panel"><h2>League-wide player picks</h2>'+intro+['Conservative · 10','Moderate · 5','Aggressive · 3'].map(t=>'<section class="panel script-tier-card"><h2>'+t+'</h2><p class="muted">'+(pending?'Loading saved matchup forecasts…':'No verified pregame player forecasts available yet.')+'</p></section>').join('')+'</section>';
  return '<section data-ranked-catalog class="panel" style="padding:4px">'+intro+readOnlyPlayerCatalogFrame({sport,slate:JSON.stringify({fixtures,tiers:rows})},1350,true)+'</section>';
 }
 function leaguePicksHTML(sport,original){
