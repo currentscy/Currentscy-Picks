@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2027-01-01T20:26:55.130378+00:00",
+  "asOf": "2027-01-01T22:08:00.376530+00:00",
   "pipeline": {
     "stage1Events": 183,
     "stage2Games": 183,
@@ -10,13 +10,29 @@
     "unifiedEventHistory": 2652,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 610,
-    "ESPNFinalOutcomes": 576,
-    "stage3Scored": 576,
-    "stage4Scored": 576
+    "ESPNFinalOutcomes": 577,
+    "stage3Scored": 577,
+    "stage4Scored": 577
   },
   "verification": {
     "sameProviderGamesCompared": 144,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "ncaa-football:401874320",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893042",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "soccer-england:401879182",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,
