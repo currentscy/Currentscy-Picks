@@ -86,7 +86,7 @@ test('same-day primary-only fallback queries exact fighter history once and stop
  assert.equal(q.primarySchedule.length,1);assert.equal(q.primaryAnalysis[0].winner,null);
 });
 test('boxing provider-listed bouts are visible in the primary list and main navigation',()=>{
- const html=fs.readFileSync('index.html','utf8');assert.match(html,/sport-boxing/);assert.match(html,/Provider-listed schedule/);assert.match(html,/listed\.map\(x=>x\.verified\?card\(x\.f\):scheduledCard\(x\.f\)\)/);assert.match(html,/nav\.outerHTML=sportNavigation\(state.sport\)/);assert.match(html,/return sportNavigation\('boxing'\)/);assert.equal((html.match(/data-boxing-fight="'/g)||[]).length,2);assert.match(html,/details\[data-boxing-fight\]\[open\]/);
+ const html=fs.readFileSync('index.html','utf8');assert.match(html,/sport-boxing/);assert.match(html,/Provider-listed schedule/);assert.match(html,/route:'boxingFight'/);assert.match(html,/nav\.outerHTML=sportNavigation\(state.sport\)/);assert.match(html,/return sportNavigation\('boxing'\)/);assert.match(html,/openBoxingFight\(target.dataset.boxingFight\)/);assert.match(html,/state.page==='boxing'\?boxingPage\(\):boxingFightPage\(\)/);
 });
 test('shared sport navigation retains active major sports first, then NCAA and all remaining sports',()=>{
  const html=fs.readFileSync('index.html','utf8'),vm=require('node:vm'),src=html.slice(html.indexOf('function sportNavigation('),html.indexOf('function localDay('));

@@ -11,7 +11,7 @@ test('row preserves ranked and unranked fixtures, escaped route IDs and supplied
  assert.match(G.row({id:1}),/View →/);
 });
 test('special navigation and settlement variants retain the original event contracts',()=>{
- for(const [route,attr] of [['game','data-game'],['ufcCard','data-ufc-card'],['tennisDiscovery','data-tennis-discovery']]){
+ for(const [route,attr] of [['game','data-game'],['ufcCard','data-ufc-card'],['tennisDiscovery','data-tennis-discovery'],['boxingFight','data-boxing-fight']]){
   const markup=G.row({id:'event-1',route});
   assert.match(markup,new RegExp(attr+'="event-1"'));
   assert.match(markup,/^<button type="button"/);
@@ -89,4 +89,24 @@ test('completed cards open the correct league and local sport, even with no save
   state.page='sport';state.sport=sport;scheduleCache[sport]=[game];calls.length=0;
   click({game:'final-1'});assert.equal(state.page,'game',sport);assert.equal(state.game,'final-1',sport);assert.equal(calls[1],'evidence:'+sport+':final-1');assert.equal(calls.length,sport==='mlb'?2:3);
  }
+});
+
+test('boxing uses the shared compact cards and distinct fighter matchup navigation',()=>{
+ const source=html.slice(html.indexOf('const boxingState='),html.indexOf('function ufcSportPage('));
+ const now=Date.parse('2026-12-31T20:00Z'),day='2027-01-03',f={id:'fight-1',names:['Armando Martínez Rabí','Eridson García'],ids:['a','b'],day,start:null,rounds:12};
+ const f2={...f,id:'fight-2',ids:['c','d'],names:['Другой','Opponent']};
+ const state={page:'boxing',sport:'boxing',sportTab:'All Games'},ctx={state,Date:class extends Date{static now(){return now}},window:{CurrentscyGameCard:G,CurrentscyProductionForecast:require('../ai-core/production-forecast.js')},sportNavigation:()=>'<nav>Sports</nav>',esc:s=>String(s??'').replaceAll('<','&lt;'),matchupTeams:g=>g.competitors.map(c=>'<div class="matchup-team">'+c.team.displayName+'</div>').join(''),independentMarketUnavailable:()=>'<p>Market unavailable</p>',render:()=>{}};
+ vm.createContext(ctx);vm.runInContext(source,ctx);
+ ctx.fixtureData={observedAt:new Date(now-1000).toISOString(),fixtures:[],forecasts:[],primarySchedule:[f,f2],primaryAnalysis:[{policy:'boxing-primary-weighted-history-v1',fixtureId:f.id,ids:f.ids,day,start:null,asOf:new Date(now-2000).toISOString(),winner:null,profiles:[{sample:0,professional:0,amateur:0,olympic:0,opposition:{known:0}},{sample:0,professional:0,amateur:0,olympic:0,opposition:{known:0}}]}]};
+ vm.runInContext('boxingState.data=fixtureData;boxingState.status="ready"',ctx);
+ const list=ctx.boxingPage();
+ assert.match(list,/game-row.*data-boxing-fight="fight-1"/);assert.match(list,/Armando Martínez Rabí/);assert.match(list,/Eridson García/);assert.match(list,/time TBA/);assert.match(list,/Provider-listed schedule/);assert.match(list,/data-boxing-fight="fight-2"/);assert.doesNotMatch(list,/qualifying verified bouts|Projected fight script|<details/);
+ assert.equal(ctx.openBoxingFight('missing'),false);assert.equal(ctx.openBoxingFight(f.id),true);assert.equal(state.page,'boxing-fight');assert.equal(state.tab,'Prediction');
+ const detail=ctx.boxingFightPage();assert.match(detail,/game-banner/);assert.match(detail,/All Boxing Fights/);assert.match(detail,/Armando Martínez Rabí/);assert.match(detail,/Eridson García/);assert.doesNotMatch(detail,/Другой/);assert.match(detail,/data-tab="Matchup"/);assert.match(detail,/data-tab="Players"/);assert.match(detail,/No supported winner yet/);
+ state.tab='Players';assert.match(ctx.boxingFightPage(),/No qualifying verified bouts available/);assert.doesNotMatch(ctx.boxingFightPage(),/0–0–0/);
+ state.tab='Matchup';assert.match(ctx.boxingFightPage(),/Matchup breakdown/);
+ state.page='boxing';state.sportTab='Fight Forecasts';assert.match(ctx.boxingPage(),/No supported fight forecasts/);
+ // A mismatched athlete ID never creates an apparent winner.
+ ctx.fixtureData.primaryAnalysis[0].winner=0;ctx.fixtureData.primaryAnalysis[0].ids=['wrong','b'];
+ assert.match(ctx.boxingPage(),/No supported fight forecasts/);
 });
