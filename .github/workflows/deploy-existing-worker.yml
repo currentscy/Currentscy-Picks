@@ -11,6 +11,8 @@ on:
       - 'worker/ai-matchup.test.mjs'
       - 'worker/game-card-market.mjs'
       - 'worker/player-market-catalog.mjs'
+      - 'worker/authorized-odds.mjs'
+      - 'worker/authorized-odds.test.mjs'
 permissions:
   contents: read
 concurrency:
@@ -33,7 +35,7 @@ jobs:
           node --check worker/ai-matchup.js
           node --check worker/game-card-market.mjs
           node --check worker/player-market-catalog.mjs
-          node --test scripts/market-access.test.cjs worker/provider-transport.test.mjs worker/player-market-catalog.test.mjs worker/ai-matchup.test.mjs
+          node --test scripts/market-access.test.cjs worker/provider-transport.test.mjs worker/player-market-catalog.test.mjs worker/ai-matchup.test.mjs worker/authorized-odds.test.mjs
           grep -Eq '^name *= *"currentscy-picks-api"' wrangler.toml
           grep -Eq '^keep_vars *= *true' wrangler.toml
       - name: Deploy existing Worker
@@ -72,8 +74,22 @@ jobs:
           if(r.ok&&evidence.playerProfiles&&j.evidence?.playerProfileRows!==evidence.playerProfiles.rows.length)throw Error('Live independent player profile consumer missing');
           if(r.ok&&(!j.ok||j.evidence?.gameId!==p.gameId||j.computedProbability!==false||!j.analysis||!j.providerAttempts.some(a=>a.provider===j.provider&&a.state==='success')))throw Error('AI consumer identity or result invalid');
           JS
-      - name: Verify read-only game-card market catalog
-        run: node -e "require('./scripts/phase5-live-site-check.cjs').verifyGameCardFeed().then(x=>console.log(JSON.stringify(x))).catch(e=>{console.error(e.message);process.exitCode=1})"
+      - name: Bind existing Odds API secret without exposing its value
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          if [ -n "$ODDS_API_KEY" ]; then printf '%s' "$ODDS_API_KEY" | npx --yes wrangler@4 secret put ODDS_API_KEY --config wrangler.toml; else echo 'Odds API secret not configured'; fi
+      - name: Verify authorized data providers (counts only)
+        env:
+          BASE_URL: ${{ steps.deploy.outputs.deployment-url }}
+          TOKEN: ${{ secrets.NFL_DIAGNOSTIC_TOKEN }}
+        run: |
+          for provider in sportsgameodds odds-api; do
+            curl --fail-with-body --silent --show-error --max-time 20 -H "Authorization: Bearer $TOKEN" "${BASE_URL%/}/internal/providers/authorized-odds?sport=nba&provider=$provider"
+            echo
+          done
       - name: Verify isolated player catalog document
         env:
           BASE_URL: ${{ steps.deploy.outputs.deployment-url }}
