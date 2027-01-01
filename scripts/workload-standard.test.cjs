@@ -120,3 +120,14 @@ test('conflicting athlete IDs and supplemental dates cannot create minutes or a 
   assert.equal(W.expectations(g,[],null,now,{away}).length,0);
  }
 });
+
+test('new verified capture uses qualified role forecast and grades it without rewriting historical rows',()=>{
+ const history=Array.from({length:5},(_,i)=>{const f={...g,gameId:'role'+i,eventId:'role'+i,kickoff:new Date(now-(i+2)*86400000).toISOString()};return W.historical(f,summary(f,true,i<3?36:20),Date.parse(f.kickoff)+3600000)});
+ const record={games:35,observations:70,baselineError:.4,incumbentError:.3,candidateError:.2,gainOverBaseline:.5,gainOverIncumbent:(.3-.2)/.3};
+ const policy={version:W.ROLE_VERSION,state:'advisory-qualified',frozenAt:new Date(now-2*86400000).toISOString(),qualifiedAt:new Date(now-10000).toISOString(),train:record,holdout:record,forward:record};
+ const report={version:W.VERSION,revision:W.REVISION,generatedAt:new Date(now-1000).toISOString(),roleCohorts:{version:W.ROLE_VERSION,policies:{'nba|minutes|expanding':policy}}};
+ const original=S.capture(g,summary(g,false),history,[],now),updated=S.capture(g,summary(g,false),history,[],now,{},report);
+ const a=original.expectations.find(x=>x.metric==='minutes'),b=updated.expectations.find(x=>x.metric==='minutes');assert.ok(a);assert.equal(a.roleForecast,undefined);assert.equal(b.roleForecast.expected,36);assert.equal(b.baseline,a.baseline);assert.equal(b.candidate,a.candidate);
+ const end=Date.parse(kick)+4*3600000,v=W.historical(g,summary(g,true,35),end),r=W.grade(updated,v,end);assert.ok(r.metrics.some(x=>x.metric==='minutes'&&Number.isFinite(x.roleForecastError)));assert.ok(S.cohort([updated],[r],end)[0].metrics.some(x=>Number.isFinite(x.roleForecastError)));
+ const ui=require('../dashboard/workload-standard-ui.js');assert.match(ui.render(updated,g),/36\.0 \(role forecast\)/);assert.doesNotMatch(ui.render(original,g),/36\.0 \(role forecast\)/);
+});

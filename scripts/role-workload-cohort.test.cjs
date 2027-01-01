@@ -39,3 +39,13 @@ test('frozen prospective role must beat both benchmarks on untouched fixtures',(
 test('adverse historical cohort cannot qualify even with sufficient games',()=>{
  const [c,r]=inputs(55,0,true);assert.equal(R.report(c,r,null,Date.parse(now)).policies[k].state,'hold');
 });
+
+const W=require('../ai-core/workload-standard.js');
+test('qualified opportunity policy reaches new frozen workload predictions only',()=>{
+ const [c,r]=inputs(55),prior=R.report(c,r,null,Date.parse(now));const [d,e]=inputs(30,101),when=start+140*day,roleCohorts=R.report([...c,...d],[...r,...e],prior,when);
+ const report={version:W.VERSION,revision:W.REVISION,generatedAt:iso(when),roleCohorts},p={n:5,baseline:10,last3:12,candidate:10.5,metric:'minutes',teamId:'a',playerId:'p'},kick=iso(when+day);
+ const f=W.roleForecast('nba',p,report,when,kick);assert.equal(f.expected,12);assert.ok(W.boundRoleForecast('nba',{...p,roleForecast:f},iso(when)));assert.equal(W.boundRoleForecast('nba',{...p,roleForecast:f},iso(when-1)),false);
+ assert.equal(W.roleForecast('ncaab',p,report,when,kick),null);assert.equal(W.roleForecast('nba',p,report,when-1,kick),null);assert.equal(W.roleForecast('nba',p,report,when+4*day,iso(when+5*day)),null);assert.equal(W.roleForecast('nba',p,report,when,kick.replace('2026','2025')),null);
+ for(const state of ['hold','prospective','rejected','rolled_back'])assert.equal(W.roleForecast('nba',p,{...report,roleCohorts:{...roleCohorts,policies:{[k]:{...roleCohorts.policies[k],state}}}},when,kick),null);
+ const invalid={...roleCohorts.policies[k],forward:{...roleCohorts.policies[k].forward,observations:49}};assert.equal(W.roleForecast('nba',p,{...report,roleCohorts:{...roleCohorts,policies:{[k]:invalid}}},when,kick),null);
+});

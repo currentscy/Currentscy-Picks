@@ -1,16 +1,9 @@
 /* Independent role-conditioned workload challenger on frozen, paired official observations.
  * No market input, no new provider requests, no change to predictions. */
 'use strict';
-const VERSION='role-workload-cohort-v1',finite=Number.isFinite,ts=Date.parse,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const W=require('../ai-core/workload-standard.js'),VERSION=W.ROLE_VERSION,finite=Number.isFinite,ts=Date.parse;
 const TRAIN=30,HOLD=20,FORWARD=30,MIN_PER_GAME=1,MIN_ROWS=50,GAIN=.05;
-function candidate(p){
- if(p?.n!==5||!finite(p.baseline)||p.baseline<=0||!finite(p.last3)||p.last3<0)return null;
- const earlier=(p.baseline*5-p.last3*3)/2;
- if(!(earlier>0))return null;
- const ratio=p.last3/earlier,trend=ratio>=1.25?'expanding':ratio<=.8?'declining':null;
- if(!trend)return null;
- return {trend,mean:clamp(p.last3,p.baseline*.75,p.baseline*1.25)};
-}
+const candidate=W.roleCandidate;
 const key=x=>[x.teamId,x.playerId,x.metric].join('|');
 function unique(rows,fn){const map=new Map(),bad=new Set();for(const x of rows||[]){const k=fn(x);if(map.has(k))bad.add(k);else map.set(k,x)}for(const k of bad)map.delete(k);return map}
 function groups(captures,paired){
