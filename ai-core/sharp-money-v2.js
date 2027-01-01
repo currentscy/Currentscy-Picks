@@ -180,7 +180,7 @@ function rankedTierOrder(a,b,tier,previous=new Set(),mode='exact'){
  const buffered=mode==='bucket'&&status(a)===0&&status(b)===0,buffer=ML?.tierBufferOrder(a,b,tier)||0,bandOrder=buffered?(tier==='aggressive'?Math.floor(a.modelProbability*100)-Math.floor(b.modelProbability*100):Math.floor(b.modelProbability*100)-Math.floor(a.modelProbability*100))||Math.floor(b.stressProbability*100)-Math.floor(a.stressProbability*100)||buffer:0;
  return status(a)-status(b)||Number(previous.has(a.key))-Number(previous.has(b.key))||bandOrder||distance(a)-distance(b)||b.modelProbability-a.modelProbability||b.stressProbability-a.stressProbability||buffer||b.sample-a.sample||rankScriptRow(a,b);
 }
-function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,compatible=()=>true,validation=null}={}){
+function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,compatible=()=>true,validation=null,adaptiveReport=null}={}){
  if(!script||script.policy!=='shared-game-script-v1'||!['nfl','nba'].includes(script.scope)||!(ts(script.kickoff)>now)||!finite(script.score?.margin))return null;
  const candidates=new Map(),bad=new Set();
  for(const p of pool||[]){
