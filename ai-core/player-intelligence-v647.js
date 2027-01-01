@@ -301,7 +301,9 @@ function fromCandidate(sport,p,now,report,verified=true,adaptive=null,higher=fal
 const valueFor=(metric,stats)=>metric==='pra'&&['pts','reb','ast'].every(k=>validValue(k,stats?.[k]))?stats.pts+stats.reb+stats.ast:stats?.[metric];
 function fromTeam(sport,p,metric,line,team,now,report,verified=false){
  if(!p?.playerId||!p.teamId||team?.id!=null&&String(team.id)!==String(p.teamId))return null;
- const rows=(team?.games||[]).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1&&(!['nba','ncaab'].includes(scope(sport))||players[0].stats?.minutes>0)?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats),workload:players[0].stats?.[workloadKey(sport,metric)]}]:[]});
+ const conditioned=p.matchupInputs?.personnelWorkload?.policy==='observed-current-backfield-v1',ids=p.matchupInputs?.personnelGameIds;
+ if(conditioned&&(!Array.isArray(ids)||ids.length<8||new Set(ids).size!==ids.length||ids.length!==p.matchupInputs.personnelWorkload.comparableGames))return null;
+ const rows=(team?.games||[]).filter(g=>!conditioned||ids.includes(String(g.gameId))).flatMap(g=>{const players=(g.players||[]).filter(a=>String(a.id)===String(p.playerId));return players.length===1&&(!['nba','ncaab'].includes(scope(sport))||players[0].stats?.minutes>0)?[{gameId:g.gameId,date:g.date,value:valueFor(metric,players[0].stats),workload:players[0].stats?.[workloadKey(sport,metric)]}]:[]});
  return analyze({sport,metric,line,direction:p.direction||'over',gameId:p.gameId,playerId:p.playerId,teamId:p.teamId,kickoff:p.date,now,rows,availabilityVerified:verified,roleStable:!p.promoted&&!p.matchupInputs?.roleChanged&&(!p.roleEvidence||p.roleEvidence.stable===true),validation:report});
 }
 const api={VERSION,workloadKey,validScenarioReplay,METRICS,TIERS,analyze,fromCandidate,fromTeam,cleanRows,workloadRole,roleProfile,roleImpact,roleReplay,ladderValid,probabilitySummaryValid,interval,groupKey,classify,validationFor,validValue};

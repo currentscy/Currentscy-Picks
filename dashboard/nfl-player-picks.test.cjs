@@ -64,7 +64,8 @@ test('a confirmed QB1 absence can elevate QB2; questionable or doubtful cannot',
  assert.equal(board(a,quiet,entry('A',chart,[{id:'q1',name:'Player q1',status:'Doubtful'}])).picks.length,0);
 });
 test('RB2 qualifies from repeat usage even if RB1 active; confirmed absence updates role',()=>{
- const a=team('A',[athlete('r2','RB',{rushYds:63,rushAtt:14,receptions:2,recYds:18,targets:3})]);
+ const a=team('A',[athlete('r2','RB',{rushYds:63,rushAtt:14,receptions:2,recYds:18,targets:3}),athlete('r1','RB',{rushAtt:12})]);
+ a.games.forEach((g,i)=>g.gameId='rb-'+i);
  const chart=depth('RB',['r1','r2']);
  const normal=board(a,quiet,entry('A',chart));
  assert.equal(findPick(normal,'r2').role,'RB2');
@@ -185,4 +186,27 @@ test('wide independent NFL ladder evaluates both directions for secondary player
  const options=wide.pool.filter(p=>p.playerId==='s'&&p.metric==='receptions'&&p.threshold===4);
  assert.deepEqual(options.map(p=>p.direction).sort(),['over','under']);assert.ok(options.every(p=>p.scriptOnly&&p.sample===10));
  assert.ok(wide.picks.every(p=>!p.scriptOnly));
+});
+
+test('returning lead back excludes replacement-volume games from matchup and daily estimates',()=>{
+ const a=team('A',[] ,12),chart=depth('RB',['r1','r2']);
+ a.games=a.games.map((g,i)=>({...g,gameId:'return-'+i,players:[
+  athlete('r2','RB',{rushYds:i<4?95:20,rushAtt:i<4?20:5,targets:2,receptions:1,recYds:8}),
+  ...(i<4?[]:[athlete('r1','RB',{rushAtt:16,targets:3})])]}));
+ const person=entry('A',chart);
+ const input={now:NOW,fixtures:[event],teams:new Map([['A',a],['B',quiet]]),personnel:{[event.id]:{teams:[person,entry('B',[])]}}};
+ const daily=candidates(input);
+ assert.ok(!daily.pool.some(x=>x.playerId==='r2'&&x.metric==='rushYds'));
+ const matchup=candidates({...input,matchupOnly:true,scriptLadder:true});
+ const rb=matchup.pool.filter(x=>x.playerId==='r2'&&x.metric==='rushYds');
+ assert.ok(rb.length>0);
+ assert.ok(rb.every(x=>x.mean===20&&x.sample===8&&x.matchupInputs.personnelWorkload.expectedCarries===5));
+ assert.ok(!rb.some(x=>x.direction==='over'&&x.threshold>=50));
+ const I=require('../ai-core/player-intelligence-v647.js'),extra=I.fromTeam('nfl',{...rb[0],direction:'over'},'rushAtt',10,a,NOW,null,true);
+ assert.equal(extra.sample,8);assert.equal(extra.distribution.mean,5);
+ assert.equal(I.fromTeam('nfl',{...rb[0],matchupInputs:{...rb[0].matchupInputs,personnelGameIds:[]}},'rushAtt',10,a,NOW,null,true),null);
+ const uncertain=entry('A',chart,[{id:'r1',status:'Questionable'}]);
+ assert.ok(!candidates({...input,personnel:{[event.id]:{teams:[uncertain,entry('B',[])]}},matchupOnly:true,scriptLadder:true}).pool.some(x=>x.playerId==='r2'));
+ const insufficient={...a,games:a.games.slice(0,10)};
+ assert.ok(!candidates({...input,teams:new Map([['A',insufficient],['B',quiet]]),matchupOnly:true,scriptLadder:true}).pool.some(x=>x.playerId==='r2'));
 });

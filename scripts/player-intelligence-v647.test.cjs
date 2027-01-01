@@ -261,3 +261,11 @@ test('workload shift evaluation requires exact frozen athlete/team/game identity
  assert.equal(IV.roleShift(b,{...p,roleEvidence:{...r,shiftEvidence:null}}),null);
  assert.deepEqual(IV.build([],[],now).roleShiftScores,{});
 });
+test('repeated high probabilities arise from finite-sample smoothing, never requested tier or quote',()=>{
+ const a=forecast(Array(10).fill(100)),b=forecast(Array(10).fill(150),{line:60,tier:'moderate',targetProbability:.88,marketPrice:.30});
+ assert.ok(Math.abs(a.enhancedProbability-b.enhancedProbability)<1e-12);
+ assert.equal(Math.round(a.enhancedProbability*1000)/10,95.1);
+ assert.notEqual(forecast(Array(10).fill(100),{rows:rows([100,100,100,100,100,100,100,100,100,20])}).enhancedProbability,a.enhancedProbability);
+ assert.equal(a.validationStatus,'unvalidated estimate');
+ assert.equal(a.elite.stars,0);
+});
