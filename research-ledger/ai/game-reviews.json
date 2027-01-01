@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T00:49:32.945Z",
+  "generatedAt": "2027-01-01T00:52:23.565Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -484,481 +484,6 @@
                 "attempts": [
                   130,
                   182
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ]
-          },
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
-      }
-    },
-    {
-      "gameKey": "nba:401910233",
-      "gameId": "401910233",
-      "kickoff": "2027-01-01T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "263297e90995a195e37c",
-      "reviewedAt": "2027-01-01T00:29:37.854Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "scriptOrder": [
-          "away-0",
-          "home-0"
-        ],
-        "who": "Oklahoma City Thunder",
-        "what": "The numerical baseline projects Oklahoma City Thunder to score 118 points against Miami Heat's defense, supported by an offensive rating of 121.183 and an eFG of 0.582, while the defensive sensitivity expects Oklahoma City Thunder to allow 108 points.",
-        "where": "Miami Heat attacks from beyond the arc with a 34.8 attack rate against Oklahoma City Thunder's 44.0 allowed rate, while Oklahoma City Thunder attacks from beyond the arc with a 44.4 rate against Miami Heat's 44.0 allowed rate, with measured tactical counters i",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Oklahoma City Thunder holds a superior offensive rating of 121.183 and eFG of 0.582 compared to Miami Heat's defensive metrics and allowed scoring history.",
-        "risks": "Pace contrast between Oklahoma City Thunder (94.77) and Miami Heat (104.06) could create high variance in scoring volume.",
-        "missing": "Unverified injuries, individual lineups, specific defensive matchups and independent source verification.",
-        "contextualChecks": [
-          {
-            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-            "status": "recheck"
-          }
-        ]
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910233",
-        "gameKey": "nba:401910233",
-        "kickoff": "2027-01-01T01:00:00.000Z",
-        "away": {
-          "id": "14",
-          "name": "Miami Heat"
-        },
-        "home": {
-          "id": "25",
-          "name": "Oklahoma City Thunder"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T01:00Z",
-          "homeLatest": "2026-12-30T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 110.875,
-          "homeScored": 114.5,
-          "awayAllowed": 120.75,
-          "homeAllowed": 108.875
-        },
-        "projection": {
-          "awayScore": 110,
-          "homeScore": 118,
-          "defensive": {
-            "away": 109,
-            "home": 118
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "scriptReview": {
-          "policy": "grounded-scenario-order-v1",
-          "format": "concise-v1",
-          "script": {
-            "policy": "shared-game-script-v1",
-            "scope": "nba",
-            "fixtureKey": "[\"nba\",\"401910233\",1798765200000,\"14\",\"25\"]",
-            "gameId": "401910233",
-            "kickoff": "2027-01-01T01:00Z",
-            "awayId": "14",
-            "homeId": "25",
-            "winnerSide": "home",
-            "winnerId": "25",
-            "winner": "Oklahoma City Thunder",
-            "unit": "points",
-            "source": "Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.",
-            "score": {
-              "away": 106,
-              "home": 122,
-              "total": 228,
-              "margin": -16
-            }
-          },
-          "players": [
-            {
-              "playerId": "3032977",
-              "teamId": "14",
-              "name": "Giannis Antetokounmpo",
-              "metric": "pts",
-              "label": "points",
-              "mean": 23.8,
-              "recent": 22.4,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 23.50101783262783,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4278053",
-              "teamId": "14",
-              "name": "Davion Mitchell",
-              "metric": "ast",
-              "label": "assists",
-              "mean": 8,
-              "recent": 7,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 7.797595552820601,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "6475",
-              "teamId": "14",
-              "name": "Klay Thompson",
-              "metric": "reb",
-              "label": "rebounds",
-              "mean": 2,
-              "recent": 1.6,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 1.9150383026873499,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4278073",
-              "teamId": "25",
-              "name": "Shai Gilgeous-Alexander",
-              "metric": "pts",
-              "label": "points",
-              "mean": 29,
-              "recent": 32.6,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 29.292794679256826,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4222252",
-              "teamId": "25",
-              "name": "Isaiah Hartenstein",
-              "metric": "ast",
-              "label": "assists",
-              "mean": 2.888888888888889,
-              "recent": 3.4,
-              "sample": 9,
-              "recentSample": 5,
-              "projected": 2.7255438870667823,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "5174983",
-              "teamId": "25",
-              "name": "Aday Mara",
-              "metric": "reb",
-              "label": "rebounds",
-              "mean": 8.4,
-              "recent": 8.2,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 8.62763555432347,
-              "source": "matchup model"
-            }
-          ],
-          "facts": [
-            {
-              "id": "away-0",
-              "side": "away",
-              "text": "Miami Heat tends to attack from beyond the arc, where Oklahoma City Thunder’s defense offers a plausible scoring opening; Giannis Antetokounmpo is a key contributor in the matched scoring projection. Oklahoma City Thunder may try to slow possessions and reduce transition opportunities; the contrast in pace matters for scoring volume. Davion Mitchell can help create looks while Klay Thompson contests the glass."
-            },
-            {
-              "id": "home-0",
-              "side": "home",
-              "text": "Oklahoma City Thunder tends to attack from beyond the arc, where Miami Heat’s defense offers a plausible scoring opening; Shai Gilgeous-Alexander is a key contributor in the matched scoring projection. Miami Heat may try to push the tempo and create more possessions; the contrast in pace matters for scoring volume. Isaiah Hartenstein can help create looks while Aday Mara contests the glass."
-            }
-          ]
-        },
-        "contextualLessons": {
-          "version": "stage2-phase5-v1",
-          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
-          "sourceModelVersion": "website-v4.2.9",
-          "questions": [
-            {
-              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
-              "signalLabel": "Three-point percentage",
-              "signalOrigin": "advisory_snapshot",
-              "observedMetric": "three-point %",
-              "independentFixtures": 2,
-              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
-              "requiresFeatureMapping": true,
-              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
-            }
-          ],
-          "shadow": null,
-          "productionChanged": false
-        },
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
-          "metrics": [
-            {
-              "metric": "efg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 0.515,
-              "awayAllowed": 0.572,
-              "homeAttack": 0.582,
-              "homeAllowed": 0.549,
-              "awayMatchup": 0.532,
-              "homeMatchup": 0.577
-            },
-            {
-              "metric": "ortg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 105.978,
-              "awayAllowed": 121.751,
-              "homeAttack": 121.183,
-              "homeAllowed": 114.809,
-              "awayMatchup": 110.393,
-              "homeMatchup": 121.467
-            },
-            {
-              "metric": "pace",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 104.06,
-              "awayAllowed": 103.38,
-              "homeAttack": 94.77,
-              "homeAllowed": 96.51,
-              "awayMatchup": 100.285,
-              "homeMatchup": 99.075
-            },
-            {
-              "metric": "three",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 34.8,
-              "awayAllowed": 44,
-              "homeAttack": 44.4,
-              "homeAllowed": 34.4,
-              "awayMatchup": 34.6,
-              "homeMatchup": 44.2
-            },
-            {
-              "metric": "orb",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 10,
-              "awayAllowed": 11.8,
-              "homeAttack": 11.6,
-              "homeAllowed": 13.4,
-              "awayMatchup": 11.7,
-              "homeMatchup": 11.7
-            },
-            {
-              "metric": "to",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                5
-              ],
-              "awayAttack": 14.75,
-              "awayAllowed": 11.75,
-              "homeAttack": 14,
-              "homeAllowed": 13.4,
-              "awayMatchup": 14.075,
-              "homeMatchup": 12.875
-            },
-            {
-              "metric": "ft",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 30.25,
-              "awayAllowed": 20.75,
-              "homeAttack": 20.5,
-              "homeAllowed": 16.5,
-              "awayMatchup": 23.375,
-              "homeMatchup": 20.625
-            }
-          ],
-          "scoreResponse": {
-            "away": {
-              "sample": 10,
-              "averageLateSwing": -7.3,
-              "leadProtection": {
-                "games": 7,
-                "wins": 5
-              },
-              "deficitRecovery": {
-                "games": 3,
-                "wins": 0
-              }
-            },
-            "home": {
-              "sample": 10,
-              "averageLateSwing": 4.8,
-              "leadProtection": {
-                "games": 6,
-                "wins": 6
-              },
-              "deficitRecovery": {
-                "games": 4,
-                "wins": 2
-              }
-            }
-          },
-          "scheme": {},
-          "matchupZones": {
-            "away": [
-              {
-                "zone": "rim",
-                "ownFg": 0.664,
-                "opponentAllowedFg": 0.624,
-                "ownShare": 0.278,
-                "opponentAllowedShare": 0.323,
-                "attempts": [
-                  119,
-                  141
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.462,
-                "opponentAllowedFg": 0.559,
-                "ownShare": 0.061,
-                "opponentAllowedShare": 0.078,
-                "attempts": [
-                  26,
-                  34
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.491,
-                "opponentAllowedFg": 0.417,
-                "ownShare": 0.124,
-                "opponentAllowedShare": 0.138,
-                "attempts": [
-                  53,
-                  60
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.353,
-                "opponentAllowedFg": 0.356,
-                "ownShare": 0.484,
-                "opponentAllowedShare": 0.413,
-                "attempts": [
-                  207,
-                  180
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ],
-            "home": [
-              {
-                "zone": "rim",
-                "ownFg": 0.585,
-                "opponentAllowedFg": 0.68,
-                "ownShare": 0.319,
-                "opponentAllowedShare": 0.281,
-                "attempts": [
-                  135,
-                  128
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.579,
-                "opponentAllowedFg": 0.324,
-                "ownShare": 0.09,
-                "opponentAllowedShare": 0.081,
-                "attempts": [
-                  38,
-                  37
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.56,
-                "opponentAllowedFg": 0.516,
-                "ownShare": 0.199,
-                "opponentAllowedShare": 0.14,
-                "attempts": [
-                  84,
-                  64
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.434,
-                "opponentAllowedFg": 0.441,
-                "ownShare": 0.343,
-                "opponentAllowedShare": 0.443,
-                "attempts": [
-                  145,
-                  202
                 ],
                 "games": [
                   5,
@@ -4843,6 +4368,481 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
+      }
+    },
+    {
+      "gameKey": "nba:401910233",
+      "gameId": "401910233",
+      "kickoff": "2027-01-01T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "263297e90995a195e37c",
+      "reviewedAt": "2027-01-01T00:29:37.854Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "scriptOrder": [
+          "away-0",
+          "home-0"
+        ],
+        "who": "Oklahoma City Thunder",
+        "what": "The numerical baseline projects Oklahoma City Thunder to score 118 points against Miami Heat's defense, supported by an offensive rating of 121.183 and an eFG of 0.582, while the defensive sensitivity expects Oklahoma City Thunder to allow 108 points.",
+        "where": "Miami Heat attacks from beyond the arc with a 34.8 attack rate against Oklahoma City Thunder's 44.0 allowed rate, while Oklahoma City Thunder attacks from beyond the arc with a 44.4 rate against Miami Heat's 44.0 allowed rate, with measured tactical counters i",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Oklahoma City Thunder holds a superior offensive rating of 121.183 and eFG of 0.582 compared to Miami Heat's defensive metrics and allowed scoring history.",
+        "risks": "Pace contrast between Oklahoma City Thunder (94.77) and Miami Heat (104.06) could create high variance in scoring volume.",
+        "missing": "Unverified injuries, individual lineups, specific defensive matchups and independent source verification.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+            "status": "recheck"
+          }
+        ]
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910233",
+        "gameKey": "nba:401910233",
+        "kickoff": "2027-01-01T01:00:00.000Z",
+        "away": {
+          "id": "14",
+          "name": "Miami Heat"
+        },
+        "home": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T01:00Z",
+          "homeLatest": "2026-12-30T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 110.875,
+          "homeScored": 114.5,
+          "awayAllowed": 120.75,
+          "homeAllowed": 108.875
+        },
+        "projection": {
+          "awayScore": 110,
+          "homeScore": 118,
+          "defensive": {
+            "away": 109,
+            "home": 118
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "scriptReview": {
+          "policy": "grounded-scenario-order-v1",
+          "format": "concise-v1",
+          "script": {
+            "policy": "shared-game-script-v1",
+            "scope": "nba",
+            "fixtureKey": "[\"nba\",\"401910233\",1798765200000,\"14\",\"25\"]",
+            "gameId": "401910233",
+            "kickoff": "2027-01-01T01:00Z",
+            "awayId": "14",
+            "homeId": "25",
+            "winnerSide": "home",
+            "winnerId": "25",
+            "winner": "Oklahoma City Thunder",
+            "unit": "points",
+            "source": "Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.",
+            "score": {
+              "away": 106,
+              "home": 122,
+              "total": 228,
+              "margin": -16
+            }
+          },
+          "players": [
+            {
+              "playerId": "3032977",
+              "teamId": "14",
+              "name": "Giannis Antetokounmpo",
+              "metric": "pts",
+              "label": "points",
+              "mean": 23.8,
+              "recent": 22.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 23.50101783262783,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4278053",
+              "teamId": "14",
+              "name": "Davion Mitchell",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 8,
+              "recent": 7,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 7.797595552820601,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "6475",
+              "teamId": "14",
+              "name": "Klay Thompson",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 2,
+              "recent": 1.6,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 1.9150383026873499,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4278073",
+              "teamId": "25",
+              "name": "Shai Gilgeous-Alexander",
+              "metric": "pts",
+              "label": "points",
+              "mean": 29,
+              "recent": 32.6,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 29.292794679256826,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4222252",
+              "teamId": "25",
+              "name": "Isaiah Hartenstein",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 2.888888888888889,
+              "recent": 3.4,
+              "sample": 9,
+              "recentSample": 5,
+              "projected": 2.7255438870667823,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "5174983",
+              "teamId": "25",
+              "name": "Aday Mara",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 8.4,
+              "recent": 8.2,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 8.62763555432347,
+              "source": "matchup model"
+            }
+          ],
+          "facts": [
+            {
+              "id": "away-0",
+              "side": "away",
+              "text": "Miami Heat tends to attack from beyond the arc, where Oklahoma City Thunder’s defense offers a plausible scoring opening; Giannis Antetokounmpo is a key contributor in the matched scoring projection. Oklahoma City Thunder may try to slow possessions and reduce transition opportunities; the contrast in pace matters for scoring volume. Davion Mitchell can help create looks while Klay Thompson contests the glass."
+            },
+            {
+              "id": "home-0",
+              "side": "home",
+              "text": "Oklahoma City Thunder tends to attack from beyond the arc, where Miami Heat’s defense offers a plausible scoring opening; Shai Gilgeous-Alexander is a key contributor in the matched scoring projection. Miami Heat may try to push the tempo and create more possessions; the contrast in pace matters for scoring volume. Isaiah Hartenstein can help create looks while Aday Mara contests the glass."
+            }
+          ]
+        },
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+              "signalLabel": "Three-point percentage",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "three-point %",
+              "independentFixtures": 2,
+              "sourceDiagnosisId": "45106290c53faa238a681716509f2065|2026-12-18T17:54:35.993Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "b58ed5da4d2c3657c489be1fd800e3bf",
+          "metrics": [
+            {
+              "metric": "efg",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 0.515,
+              "awayAllowed": 0.572,
+              "homeAttack": 0.582,
+              "homeAllowed": 0.549,
+              "awayMatchup": 0.532,
+              "homeMatchup": 0.577
+            },
+            {
+              "metric": "ortg",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 105.978,
+              "awayAllowed": 121.751,
+              "homeAttack": 121.183,
+              "homeAllowed": 114.809,
+              "awayMatchup": 110.393,
+              "homeMatchup": 121.467
+            },
+            {
+              "metric": "pace",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 104.06,
+              "awayAllowed": 103.38,
+              "homeAttack": 94.77,
+              "homeAllowed": 96.51,
+              "awayMatchup": 100.285,
+              "homeMatchup": 99.075
+            },
+            {
+              "metric": "three",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 34.8,
+              "awayAllowed": 44,
+              "homeAttack": 44.4,
+              "homeAllowed": 34.4,
+              "awayMatchup": 34.6,
+              "homeMatchup": 44.2
+            },
+            {
+              "metric": "orb",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 10,
+              "awayAllowed": 11.8,
+              "homeAttack": 11.6,
+              "homeAllowed": 13.4,
+              "awayMatchup": 11.7,
+              "homeMatchup": 11.7
+            },
+            {
+              "metric": "to",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                5
+              ],
+              "awayAttack": 14.75,
+              "awayAllowed": 11.75,
+              "homeAttack": 14,
+              "homeAllowed": 13.4,
+              "awayMatchup": 14.075,
+              "homeMatchup": 12.875
+            },
+            {
+              "metric": "ft",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 30.25,
+              "awayAllowed": 20.75,
+              "homeAttack": 20.5,
+              "homeAllowed": 16.5,
+              "awayMatchup": 23.375,
+              "homeMatchup": 20.625
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": -7.3,
+              "leadProtection": {
+                "games": 7,
+                "wins": 5
+              },
+              "deficitRecovery": {
+                "games": 3,
+                "wins": 0
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": 4.8,
+              "leadProtection": {
+                "games": 6,
+                "wins": 6
+              },
+              "deficitRecovery": {
+                "games": 4,
+                "wins": 2
+              }
+            }
+          },
+          "scheme": {},
+          "matchupZones": {
+            "away": [
+              {
+                "zone": "rim",
+                "ownFg": 0.664,
+                "opponentAllowedFg": 0.624,
+                "ownShare": 0.278,
+                "opponentAllowedShare": 0.323,
+                "attempts": [
+                  119,
+                  141
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.462,
+                "opponentAllowedFg": 0.559,
+                "ownShare": 0.061,
+                "opponentAllowedShare": 0.078,
+                "attempts": [
+                  26,
+                  34
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.491,
+                "opponentAllowedFg": 0.417,
+                "ownShare": 0.124,
+                "opponentAllowedShare": 0.138,
+                "attempts": [
+                  53,
+                  60
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.353,
+                "opponentAllowedFg": 0.356,
+                "ownShare": 0.484,
+                "opponentAllowedShare": 0.413,
+                "attempts": [
+                  207,
+                  180
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ],
+            "home": [
+              {
+                "zone": "rim",
+                "ownFg": 0.585,
+                "opponentAllowedFg": 0.68,
+                "ownShare": 0.319,
+                "opponentAllowedShare": 0.281,
+                "attempts": [
+                  135,
+                  128
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.579,
+                "opponentAllowedFg": 0.324,
+                "ownShare": 0.09,
+                "opponentAllowedShare": 0.081,
+                "attempts": [
+                  38,
+                  37
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.56,
+                "opponentAllowedFg": 0.516,
+                "ownShare": 0.199,
+                "opponentAllowedShare": 0.14,
+                "attempts": [
+                  84,
+                  64
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.434,
+                "opponentAllowedFg": 0.441,
+                "ownShare": 0.343,
+                "opponentAllowedShare": 0.443,
+                "attempts": [
+                  145,
+                  202
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ]
+          },
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
       }
     },
     {
