@@ -21,3 +21,19 @@ test('closed matchup uses exact historical quotes, persists compact rows and doe
  const count=seen.filter(x=>x.includes(id+'/candlesticks')).length;await playerMarketCatalog(new Request(url),null,options);assert.equal(seen.filter(x=>x.includes(id+'/candlesticks')).length,count);
  const blocked=await playerMarketCatalog(new Request(url+'&excluded='+encodeURIComponent(JSON.stringify(['Jane Example']))),null,options);assert.doesNotMatch((await blocked.text()).split('Full historical read-only catalog')[0],/Jane Example/);
 });
+
+test('finalized exact market results tint both sides without changing the historical quote',async()=>{
+ const options={cache:null,clock:()=>kick+4*3600000};
+ const targets=[{id:'conservative',primary:[['Jane Example','receptions',4,'under']],alternatives:[]},{id:'moderate',primary:[['Jane Example','receptions',4,'over']],alternatives:[]},{id:'aggressive',primary:[],alternatives:[]}],presentation=[[['123',.95,0]],[['123',.88,0]],[]];
+ const url='https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:new Date(kick).toISOString(),targets:JSON.stringify(targets),presentation:JSON.stringify(presentation)});
+ const settled={...market,result:'no',settlement_ts:new Date(kick+3*3600000).toISOString()};
+ const fetcherFor=m=>async url=>{const p=new URL(url).pathname;if(p.endsWith('/'+id))return Response.json({event,markets:[m]});if(p.endsWith('/'+id+'/candlesticks'))return Response.json(data);return new Response('',{status:404})};
+ const html=await (await playerMarketCatalog(new Request(url),null,{...options,fetcher:fetcherFor(settled)})).text();
+ assert.match(html,/<tr class="outcome-hit">.*Under 4 receptions.*✓ HIT.*58¢/);
+ assert.match(html,/<tr class="outcome-miss">.*4\+ receptions.*✕ MISS.*44¢/);
+ assert.match(html,/95%/);
+ const pending=await (await playerMarketCatalog(new Request(url),null,{...options,fetcher:fetcherFor({...settled,status:'determined'})})).text();
+ assert.match(pending,/Result pending/);assert.doesNotMatch(pending,/<tr class="outcome-(hit|miss)">/);
+ const wrongTime=await (await playerMarketCatalog(new Request(url),null,{...options,fetcher:fetcherFor({...settled,settlement_ts:new Date(kick-1).toISOString()})})).text();
+ assert.doesNotMatch(wrongTime,/<tr class="outcome-(hit|miss)">/);
+});
