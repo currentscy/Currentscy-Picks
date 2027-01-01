@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Gemini": {
-      "pairs": 2,
+      "pairs": 1,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -11,11 +11,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2027-01-01T22:56:55.070Z",
+  "generatedAt": "2027-01-01T23:20:33.494Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 577,
-    "pairedWithPregameAI": 2,
+    "pairedWithPregameAI": 1,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -27,15 +27,15 @@
       "accuracy": 0.5685
     },
     "pairedBaseline": {
-      "n": 2,
-      "brier": 0.304237,
-      "logLoss": 0.802349,
+      "n": 1,
+      "brier": 0.274731,
+      "logLoss": 0.742649,
       "accuracy": 0
     },
     "pairedCandidate": {
-      "n": 2,
-      "brier": 0.304237,
-      "logLoss": 0.802349,
+      "n": 1,
+      "brier": 0.274731,
+      "logLoss": 0.742649,
       "accuracy": 0
     },
     "holdoutBaseline": null,
@@ -71,17 +71,17 @@
         "logLoss": 0.688573,
         "accuracy": 0.5274
       },
-      "pairedN": 2,
+      "pairedN": 1,
       "pairedBaseline": {
-        "n": 2,
-        "brier": 0.304237,
-        "logLoss": 0.802349,
+        "n": 1,
+        "brier": 0.274731,
+        "logLoss": 0.742649,
         "accuracy": 0
       },
       "pairedCandidate": {
-        "n": 2,
-        "brier": 0.304237,
-        "logLoss": 0.802349,
+        "n": 1,
+        "brier": 0.274731,
+        "logLoss": 0.742649,
         "accuracy": 0
       }
     }
@@ -90,7 +90,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 33,
-    "noReview": 575
+    "noReview": 576
   },
   "liveModelActivated": false,
   "productionEligible": false,
