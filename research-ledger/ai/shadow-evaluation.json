@@ -27,7 +27,7 @@
       "productionEligible": false
     },
     "nba|nba-record-home-v1|Gemini": {
-      "pairs": 4,
+      "pairs": 3,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2027-01-01T08:27:14.857Z",
+  "generatedAt": "2027-01-01T08:35:55.116Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 576,
-    "pairedWithPregameAI": 16,
+    "pairedWithPregameAI": 15,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5694
     },
     "pairedBaseline": {
-      "n": 16,
-      "brier": 0.214977,
-      "logLoss": 0.619959,
-      "accuracy": 0.5625
+      "n": 15,
+      "brier": 0.210295,
+      "logLoss": 0.610378,
+      "accuracy": 0.6
     },
     "pairedCandidate": {
-      "n": 16,
-      "brier": 0.211903,
-      "logLoss": 0.613369,
-      "accuracy": 0.5625
+      "n": 15,
+      "brier": 0.207769,
+      "logLoss": 0.60486,
+      "accuracy": 0.6
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -73,18 +73,18 @@
         "logLoss": 0.646406,
         "accuracy": 0.6052
       },
-      "pairedN": 5,
+      "pairedN": 4,
       "pairedBaseline": {
-        "n": 5,
-        "brier": 0.201087,
-        "logLoss": 0.590096,
-        "accuracy": 0.6
+        "n": 4,
+        "brier": 0.180057,
+        "logLoss": 0.546703,
+        "accuracy": 0.75
       },
       "pairedCandidate": {
-        "n": 5,
-        "brier": 0.197222,
-        "logLoss": 0.581548,
-        "accuracy": 0.6
+        "n": 4,
+        "brier": 0.178049,
+        "logLoss": 0.541682,
+        "accuracy": 0.75
       }
     },
     "nfl": {
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 34,
-    "noReview": 560
+    "noReview": 561
   },
   "liveModelActivated": false,
   "productionEligible": false,
