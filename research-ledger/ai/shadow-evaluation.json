@@ -2,14 +2,6 @@
   "schemaVersion": 1,
   "version": "v5.1",
   "cohorts": {
-    "nba|nba-record-home-v1|Groq": {
-      "pairs": 1,
-      "eligibleHoldout": 0,
-      "reviewSampleReady": false,
-      "baseline": null,
-      "candidate": null,
-      "productionEligible": false
-    },
     "nhl|research-prior20-v1|Groq": {
       "pairs": 1,
       "eligibleHoldout": 0,
@@ -35,11 +27,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2027-01-01T10:35:01.650Z",
+  "generatedAt": "2027-01-01T11:35:41.167Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 576,
-    "pairedWithPregameAI": 11,
+    "pairedWithPregameAI": 10,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +43,16 @@
       "accuracy": 0.5694
     },
     "pairedBaseline": {
-      "n": 11,
-      "brier": 0.225635,
-      "logLoss": 0.640651,
-      "accuracy": 0.4545
+      "n": 10,
+      "brier": 0.240627,
+      "logLoss": 0.672535,
+      "accuracy": 0.4
     },
     "pairedCandidate": {
-      "n": 11,
-      "brier": 0.223971,
-      "logLoss": 0.636918,
-      "accuracy": 0.4545
+      "n": 10,
+      "brier": 0.239255,
+      "logLoss": 0.669589,
+      "accuracy": 0.4
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -73,18 +65,18 @@
         "logLoss": 0.646406,
         "accuracy": 0.6052
       },
-      "pairedN": 2,
+      "pairedN": 1,
       "pairedBaseline": {
-        "n": 2,
-        "brier": 0.191325,
-        "logLoss": 0.564643,
-        "accuracy": 0.5
+        "n": 1,
+        "brier": 0.306933,
+        "logLoss": 0.807471,
+        "accuracy": 0
       },
       "pairedCandidate": {
-        "n": 2,
-        "brier": 0.19494,
-        "logLoss": 0.570823,
-        "accuracy": 0.5
+        "n": 1,
+        "brier": 0.318749,
+        "logLoss": 0.831441,
+        "accuracy": 0
       }
     },
     "nfl": {
@@ -124,7 +116,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 34,
-    "noReview": 565
+    "noReview": 566
   },
   "liveModelActivated": false,
   "productionEligible": false,
