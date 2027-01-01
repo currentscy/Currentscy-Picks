@@ -21,12 +21,13 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check worker/index.js
+          node --check worker/ai-matchup.js
           node --check worker/v3.2-baseline.js
           node --check monitor/integrate.js
           node --check monitor/adapter.js
           node --check monitor/engine.js
       - name: Run monitoring regression tests
-        run: node --test monitor/*.test.mjs worker/striker-shotmap.test.mjs
+        run: node --test monitor/*.test.mjs worker/striker-shotmap.test.mjs worker/ai-matchup.test.mjs
       - name: Check production entrypoint and binding
         run: |
           grep -q 'main = "worker/index.js"' wrangler.toml

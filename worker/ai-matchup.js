@@ -4,7 +4,7 @@
  * are labeled, cacheable, non-calibrated, and never written back as numeric odds.
  */
 const ORIGIN='https://currentscy.github.io';
-export const AI_REVISION='v413-shared-scoring-sports';
+export const AI_REVISION='v414-provider-failover-evidence';
 function response(data,status=200,allow=ORIGIN,age=0){
  return new Response(JSON.stringify(data),{status,headers:{
   'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':allow,
@@ -84,6 +84,19 @@ async function fetchLimited(url,init){
  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),8500);
  try{return await fetch(url,{...init,signal:ctl.signal})}finally{clearTimeout(timer)}
 }
+class ProviderFailure extends Error{
+ constructor(code){super(code);this.code=code;}
+}
+function httpFailure(status){
+ return new ProviderFailure(status===401?'authentication_failed':status===403?'permission_denied':status===429?'rate_limited':status===404?'model_unavailable':status===400||status===422?'request_rejected':'upstream_error');
+}
+function failureCode(e){
+ // Never serialize the provider response body, headers, URL, key or raw exception.
+ return e instanceof ProviderFailure?e.code:'network_or_timeout';
+}
+async function responseJSON(r){
+ try{return await r.json()}catch{throw new ProviderFailure('invalid_response')}
+}
 async function fromGroq(env,data){
  if(!env.GROQ_API_KEY)return null;
  const r=await fetchLimited('https://api.groq.com/openai/v1/chat/completions',{
@@ -92,8 +105,8 @@ async function fromGroq(env,data){
    temperature:0.15,max_completion_tokens:1000,response_format:{type:'json_object'},
    messages:[{role:'system',content:POLICY},{role:'user',content:JSON.stringify(data)}]})
  });
- if(!r.ok)throw Error('Groq unavailable');
- return parseAnswer((await r.json()).choices?.[0]?.message?.content);
+ if(!r.ok)throw httpFailure(r.status);
+ return parseAnswer((await responseJSON(r)).choices?.[0]?.message?.content);
 }
 async function fromGemini(env,data){
  if(!env.GEMINI_API_KEY)return null;
@@ -101,19 +114,24 @@ async function fromGemini(env,data){
  // The exact same account key generated successfully with 3.5 Flash-Lite.
  const selected=env.GEMINI_MODEL||'gemini-3.5-flash-lite';
  const candidates=[selected,'gemini-3.5-flash-lite'].filter((x,i,a)=>a.indexOf(x)===i);
+ let absentModel=false,attempted=false;
  for(const model of candidates){
   if(!/^[a-z0-9._-]{3,80}$/i.test(model))continue;
+  attempted=true;
   const r=await fetchLimited('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',{
    method:'POST',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},
    body:JSON.stringify({systemInstruction:{parts:[{text:POLICY}]},
     contents:[{role:'user',parts:[{text:JSON.stringify(data)}]}],
     generationConfig:{temperature:0.15,maxOutputTokens:1200,responseMimeType:'application/json'}})
   });
-  if(r.status===404)continue;
-  if(!r.ok)throw Error('Gemini inference unavailable');
-  const parsed=parseAnswer(((await r.json()).candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));
+  if(r.status===404){absentModel=true;continue}
+  if(!r.ok)throw httpFailure(r.status);
+  const parsed=parseAnswer(((await responseJSON(r)).candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join(''));
   if(parsed)return parsed;
+  absentModel=false;
  }
+ if(absentModel)throw new ProviderFailure('model_unavailable');
+ if(!attempted)throw new ProviderFailure('request_rejected');
  return null;
 }
 async function fromWorkersAI(env,data){
@@ -151,14 +169,19 @@ export function withAIMatchup(worker){
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
    .map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
   const cache=typeof caches!=='undefined'?caches.default:null;
-  const key=new Request(url.origin+'/ai-cache/'+evidence.sport+'/'+evidence.gameId+'/'+hash);
+  const key=new Request(url.origin+'/ai-cache/'+AI_REVISION+'/'+evidence.sport+'/'+evidence.gameId+'/'+hash);
   if(cache)try{const hit=await cache.match(key);if(hit)return hit}catch{}
-  let result=null,provider=null;
-  for(const [name,fn] of [['Groq',fromGroq],['Gemini',fromGemini],['Workers AI',fromWorkersAI]]){
-   try{result=await fn(env,evidence);if(result){provider=name;break}}catch{/* try other configured provider */}
+  let result=null,provider=null;const providerAttempts=[];
+  for(const [name,enabled,fn] of [['Groq',!!env.GROQ_API_KEY,fromGroq],['Gemini',!!env.GEMINI_API_KEY,fromGemini],['Workers AI',typeof env.AI?.run==='function',fromWorkersAI]]){
+   if(!enabled){providerAttempts.push({provider:name,state:'not_configured'});continue}
+   try{
+    result=await fn(env,evidence);
+    providerAttempts.push({provider:name,state:result?'success':'invalid_response'});
+    if(result){provider=name;break}
+   }catch(e){providerAttempts.push({provider:name,state:failureCode(e)})}
   }
-  if(!result)return response({ok:false,code:'inference_failed',error:'AI response not available or not valid structured evidence'},503,allow);
-  const output=response({ok:true,provider,analysis:result,calibrated:false,computedProbability:false,
+  if(!result)return response({ok:false,revision:AI_REVISION,providerAttempts,code:'inference_failed',error:'AI response not available or not valid structured evidence'},503,allow);
+  const output=response({ok:true,revision:AI_REVISION,provider,providerAttempts,analysis:result,calibrated:false,computedProbability:false,
    evidence:{sport:evidence.sport,gameId:evidence.gameId,kickoff:evidence.kickoff,
     hasPeriodData:!!evidence.periods,hasTouchdownHistory:evidence.tdCandidates.length>0},
    analyzedAt:new Date().toISOString()},200,allow,1800);
