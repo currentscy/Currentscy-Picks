@@ -1,21 +1,22 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T05:22:29.926Z",
+  "generatedAt": "2027-01-01T05:27:10.400Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 4,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 2,
-    "Groq": 2
+    "Gemini": 4
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
-  "providerCooldowns": {},
+  "providerCooldowns": {
+    "Groq": "2027-01-01T05:52:59.916Z"
+  },
   "eligibleGames": 40,
-  "successfulAIReviews": 95,
+  "successfulAIReviews": 97,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -665,10 +666,33 @@
       "kickoff": "2027-01-01T22:00:00.000Z",
       "sport": "nba",
       "hash": "5eda0ac44c9f14521018",
-      "reviewedAt": "2027-01-01T05:22:28.864Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2027-01-01T05:27:04.025Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "scriptOrder": [
+          "away-0",
+          "home-0"
+        ],
+        "who": "San Antonio Spurs",
+        "what": "The San Antonio Spurs are projected with a numerical baseline score of 112 against the Washington Wizards' 104, reflecting a defensive rating advantage where the away defense is set at 112 and home at 100 based on recent scoreboard data.",
+        "where": "San Antonio attacks from beyond the arc at a 36.4% rate against Washington's allowed rate of 36.8% (sample size 5), while Washington attacks from beyond the arc at 41% against San Antonio's tighter allowed rate of 24.8% (sample size 5). On the glass, San Anton",
+        "when": "Quarter, half, and possession timing are unavailable as timestamps are restricted to kickoff.",
+        "why": "San Antonio's scoring history and opponent defense matchups support the 112-104 projection, led by Victor Wembanyama's projected 31.56 points, alongside Stephon Castle and Julian Champagnie contributing within the matched scoring projection.",
+        "risks": "Washington maintains a higher home three-point attack of 41% (sample 5) which could pressure San Antonio if perimeter defense lapses.",
+        "missing": "Unverified injuries, starting lineups, individual defensive matchups, and independent source verification.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-45d32f1b55fc764c93256cd3",
+            "status": "recheck"
+          },
+          {
+            "lessonId": "lesson-4842ded99bcf487313942962",
+            "status": "recheck"
+          }
+        ]
+      },
       "evidence": {
         "sport": "nba",
         "gameId": "401910235",
@@ -1200,6 +1224,1177 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
+      }
+    },
+    {
+      "gameKey": "nba:401910236",
+      "gameId": "401910236",
+      "kickoff": "2027-01-02T00:30:00.000Z",
+      "sport": "nba",
+      "hash": "14d8a5dcda8511d93429",
+      "reviewedAt": "2027-01-01T05:27:05.956Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "scriptOrder": [
+          "away-0",
+          "home-0"
+        ],
+        "who": "Orlando Magic",
+        "what": "The numerical baseline projects Orlando Magic at 108 points and Detroit Pistons at 109 points, reflecting a close matchup. Defensive sensitivity favors Detroit slightly with a projected 106 allowed compared to Orlando's 108 allowed, though recent scoring and h",
+        "where": "Orlando attacks from beyond the arc with a three-point rate of 31.8 against Detroit's allowed rate of 32 (sample size 5 games), offering a plausible scoring opening where Desmond Bane contributes. Detroit attacks from beyond the arc at 37 against Orlando's all",
+        "when": "Quarter/half and possession timing unavailable; kickoff is scheduled for 2027-01-02T00:30:00.000Z.",
+        "why": "Observed scoring history shows Orlando averaging 105 points scored and 104.5 allowed across 8 games, while Detroit averages 113 points scored and 111.625 allowed across 8 games, aligning with close three-point volume and zone shooting metrics.",
+        "risks": "Scoreboard data has one source only; not independently authenticated. Individual injury, lineup, and defensive matchups are not verified. Player event props, period markets, and tactical assignments are unavailable. Recent scoring comparisons do not establish ",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910236",
+        "gameKey": "nba:401910236",
+        "kickoff": "2027-01-02T00:30:00.000Z",
+        "away": {
+          "id": "19",
+          "name": "Orlando Magic"
+        },
+        "home": {
+          "id": "8",
+          "name": "Detroit Pistons"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T00:00Z",
+          "homeLatest": "2026-12-31T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 105,
+          "homeScored": 113,
+          "awayAllowed": 104.5,
+          "homeAllowed": 111.625
+        },
+        "projection": {
+          "awayScore": 108,
+          "homeScore": 109,
+          "defensive": {
+            "away": 108,
+            "home": 106
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "scriptReview": {
+          "policy": "grounded-scenario-order-v1",
+          "format": "concise-v1",
+          "script": {
+            "policy": "shared-game-script-v1",
+            "scope": "nba",
+            "fixtureKey": "[\"nba\",\"401910236\",1798849800000,\"19\",\"8\"]",
+            "gameId": "401910236",
+            "kickoff": "2027-01-02T00:30Z",
+            "awayId": "19",
+            "homeId": "8",
+            "winnerSide": "away",
+            "winnerId": "19",
+            "winner": "Orlando Magic",
+            "unit": "points",
+            "source": "website-v4.2.9",
+            "score": {
+              "away": 109,
+              "home": 106,
+              "total": 215,
+              "margin": 3
+            }
+          },
+          "players": [
+            {
+              "playerId": "4066320",
+              "teamId": "19",
+              "name": "Desmond Bane",
+              "metric": "pts",
+              "label": "points",
+              "mean": 20.5,
+              "recent": 20.2,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 20.815084454874228,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4432165",
+              "teamId": "19",
+              "name": "Jalen Suggs",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 5.4,
+              "recent": 4.6,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 5.7205908249422395,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4702382",
+              "teamId": "19",
+              "name": "Tristan da Silva",
+              "metric": "threes",
+              "label": "three-pointers",
+              "mean": 2.5,
+              "recent": 2.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 2.546028830056126,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "5107199",
+              "teamId": "8",
+              "name": "Daniss Jenkins",
+              "metric": "pts",
+              "label": "points",
+              "mean": 16,
+              "recent": 12.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 15.528173603657587,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4684742",
+              "teamId": "8",
+              "name": "Ausar Thompson",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 5.8,
+              "recent": 6.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 5.714394293531769,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4397882",
+              "teamId": "8",
+              "name": "Tolu Smith",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 5.777777777777778,
+              "recent": 4.8,
+              "sample": 9,
+              "recentSample": 5,
+              "projected": 5.443069007272486,
+              "source": "matchup model"
+            }
+          ],
+          "facts": [
+            {
+              "id": "away-0",
+              "side": "away",
+              "text": "Orlando Magic tends to attack from beyond the arc, where Detroit Pistons’ defense offers a plausible scoring opening; Desmond Bane is a key contributor in the matched scoring projection."
+            },
+            {
+              "id": "home-0",
+              "side": "home",
+              "text": "Detroit Pistons tends to attack from beyond the arc, where Orlando Magic’s defense has allowed fewer conversions than Detroit Pistons typically makes; Daniss Jenkins is a key contributor in the matched scoring projection. Ausar Thompson can help create looks while Tolu Smith contests the glass."
+            }
+          ]
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "c0735502514a79b1550c483ae2346162",
+          "metrics": [
+            {
+              "metric": "three",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 31.8,
+              "awayAllowed": 32,
+              "homeAttack": 37,
+              "homeAllowed": 37.8,
+              "awayMatchup": 34.8,
+              "homeMatchup": 34.5
+            },
+            {
+              "metric": "orb",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 11.8,
+              "awayAllowed": 11,
+              "homeAttack": 10.8,
+              "homeAllowed": 10.8,
+              "awayMatchup": 11.3,
+              "homeMatchup": 10.9
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": 4.9,
+              "leadProtection": {
+                "games": 4,
+                "wins": 4
+              },
+              "deficitRecovery": {
+                "games": 6,
+                "wins": 2
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": -0.4,
+              "leadProtection": {
+                "games": 4,
+                "wins": 4
+              },
+              "deficitRecovery": {
+                "games": 5,
+                "wins": 1
+              }
+            }
+          },
+          "scheme": {},
+          "matchupZones": {
+            "away": [
+              {
+                "zone": "rim",
+                "ownFg": 0.676,
+                "opponentAllowedFg": 0.719,
+                "ownShare": 0.251,
+                "opponentAllowedShare": 0.32,
+                "attempts": [
+                  102,
+                  128
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.644,
+                "opponentAllowedFg": 0.667,
+                "ownShare": 0.111,
+                "opponentAllowedShare": 0.068,
+                "attempts": [
+                  45,
+                  27
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.415,
+                "opponentAllowedFg": 0.491,
+                "ownShare": 0.101,
+                "opponentAllowedShare": 0.143,
+                "attempts": [
+                  41,
+                  57
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.325,
+                "opponentAllowedFg": 0.372,
+                "ownShare": 0.484,
+                "opponentAllowedShare": 0.41,
+                "attempts": [
+                  197,
+                  164
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ],
+            "home": [
+              {
+                "zone": "rim",
+                "ownFg": 0.627,
+                "opponentAllowedFg": 0.603,
+                "ownShare": 0.319,
+                "opponentAllowedShare": 0.3,
+                "attempts": [
+                  142,
+                  126
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.563,
+                "opponentAllowedFg": 0.548,
+                "ownShare": 0.072,
+                "opponentAllowedShare": 0.1,
+                "attempts": [
+                  32,
+                  42
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.419,
+                "opponentAllowedFg": 0.552,
+                "ownShare": 0.097,
+                "opponentAllowedShare": 0.138,
+                "attempts": [
+                  43,
+                  58
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.368,
+                "opponentAllowedFg": 0.325,
+                "ownShare": 0.452,
+                "opponentAllowedShare": 0.388,
+                "attempts": [
+                  201,
+                  163
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ]
+          },
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "nba:401910237",
+      "gameId": "401910237",
+      "kickoff": "2027-01-02T00:30:00.000Z",
+      "sport": "nba",
+      "hash": "edbee1820b6b0d7e8b33",
+      "reviewedAt": "2027-01-01T05:27:07.599Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "scriptOrder": [
+          "away-0",
+          "home-0"
+        ],
+        "who": "Toronto Raptors",
+        "what": "Toronto Raptors projects for 111 points on a home baseline against LA Clippers (projected 107), supported by defensive metrics allowing 107.875 points compared to LA Clippers' 119.25 allowed.",
+        "where": "LA Clippers attacks from beyond the arc (34.2 attack rate vs 39.8 Toronto allowed) with Brandon Ingram and Max Strus contributing, while Toronto Raptors attacks from beyond the arc (27.8 attack rate vs 37 LA Clippers allowed) with Immanuel Quickley, RJ Barrett",
+        "when": "Quarter/half and possession timing unavailable from scoreboard data; kickoff is 2027-01-02T00:30:00.000Z.",
+        "why": "Toronto's home scoring average of 103.375 and defensive allowance of 107.875 align with a projected 111-107 home advantage against LA Clippers' 106.625 scoring and 119.25 defensive allowance over 8 sample games.",
+        "risks": "LA Clippers features a deficit recovery record of 6 games with 0 wins and lead protection of 3 games with 1 win based on historical scorecards.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910237",
+        "gameKey": "nba:401910237",
+        "kickoff": "2027-01-02T00:30:00.000Z",
+        "away": {
+          "id": "12",
+          "name": "LA Clippers"
+        },
+        "home": {
+          "id": "28",
+          "name": "Toronto Raptors"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T00:00Z",
+          "homeLatest": "2026-12-31T00:30Z"
+        },
+        "matchup": {
+          "awayScored": 106.625,
+          "homeScored": 103.375,
+          "awayAllowed": 119.25,
+          "homeAllowed": 107.875
+        },
+        "projection": {
+          "awayScore": 107,
+          "homeScore": 111,
+          "defensive": {
+            "away": 107,
+            "home": 111
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "scriptReview": {
+          "policy": "grounded-scenario-order-v1",
+          "format": "concise-v1",
+          "script": {
+            "policy": "shared-game-script-v1",
+            "scope": "nba",
+            "fixtureKey": "[\"nba\",\"401910237\",1798849800000,\"12\",\"28\"]",
+            "gameId": "401910237",
+            "kickoff": "2027-01-02T00:30Z",
+            "awayId": "12",
+            "homeId": "28",
+            "winnerSide": "home",
+            "winnerId": "28",
+            "winner": "Toronto Raptors",
+            "unit": "points",
+            "source": "website-v4.2.9",
+            "score": {
+              "away": 108,
+              "home": 113,
+              "total": 221,
+              "margin": -5
+            }
+          },
+          "players": [
+            {
+              "playerId": "3913176",
+              "teamId": "12",
+              "name": "Brandon Ingram",
+              "metric": "pts",
+              "label": "points",
+              "mean": 14.3,
+              "recent": 12.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 14.141725121933003,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4065778",
+              "teamId": "12",
+              "name": "Max Strus",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 2.1,
+              "recent": 3,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 2.136065609919159,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4395724",
+              "teamId": "28",
+              "name": "Immanuel Quickley",
+              "metric": "pts",
+              "label": "points",
+              "mean": 19.4,
+              "recent": 22,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 19.201256879576412,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4395625",
+              "teamId": "28",
+              "name": "RJ Barrett",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 4.2,
+              "recent": 4.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 4.49725326462042,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "5149115",
+              "teamId": "28",
+              "name": "Allen Graves",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 5.3,
+              "recent": 5.2,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 5.643928316345699,
+              "source": "matchup model"
+            }
+          ],
+          "facts": [
+            {
+              "id": "away-0",
+              "side": "away",
+              "text": "LA Clippers tends to attack from beyond the arc, where Toronto Raptors’ defense offers a plausible scoring opening; Brandon Ingram is a key contributor in the matched scoring projection. Max Strus can help create looks."
+            },
+            {
+              "id": "home-0",
+              "side": "home",
+              "text": "Toronto Raptors tends to attack from beyond the arc, where LA Clippers’ defense offers a plausible scoring opening; Immanuel Quickley is a key contributor in the matched scoring projection. RJ Barrett can help create looks while Allen Graves contests the glass."
+            }
+          ]
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "8081438f484269331849b17ae400f13f",
+          "metrics": [
+            {
+              "metric": "three",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 34.2,
+              "awayAllowed": 37,
+              "homeAttack": 27.8,
+              "homeAllowed": 39.8,
+              "awayMatchup": 37,
+              "homeMatchup": 32.4
+            },
+            {
+              "metric": "orb",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 12,
+              "awayAllowed": 8.8,
+              "homeAttack": 13.8,
+              "homeAllowed": 10.8,
+              "awayMatchup": 11.4,
+              "homeMatchup": 11.3
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": -12,
+              "leadProtection": {
+                "games": 3,
+                "wins": 1
+              },
+              "deficitRecovery": {
+                "games": 6,
+                "wins": 0
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": -3.3,
+              "leadProtection": {
+                "games": 5,
+                "wins": 3
+              },
+              "deficitRecovery": {
+                "games": 5,
+                "wins": 1
+              }
+            }
+          },
+          "scheme": {},
+          "matchupZones": {
+            "away": [
+              {
+                "zone": "rim",
+                "ownFg": 0.575,
+                "opponentAllowedFg": 0.603,
+                "ownShare": 0.275,
+                "opponentAllowedShare": 0.317,
+                "attempts": [
+                  120,
+                  126
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.462,
+                "opponentAllowedFg": 0.739,
+                "ownShare": 0.059,
+                "opponentAllowedShare": 0.058,
+                "attempts": [
+                  26,
+                  23
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.367,
+                "opponentAllowedFg": 0.511,
+                "ownShare": 0.137,
+                "opponentAllowedShare": 0.113,
+                "attempts": [
+                  60,
+                  45
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.354,
+                "opponentAllowedFg": 0.4,
+                "ownShare": 0.453,
+                "opponentAllowedShare": 0.427,
+                "attempts": [
+                  198,
+                  170
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ],
+            "home": [
+              {
+                "zone": "rim",
+                "ownFg": 0.578,
+                "opponentAllowedFg": 0.672,
+                "ownShare": 0.333,
+                "opponentAllowedShare": 0.299,
+                "attempts": [
+                  147,
+                  134
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.556,
+                "opponentAllowedFg": 0.581,
+                "ownShare": 0.081,
+                "opponentAllowedShare": 0.096,
+                "attempts": [
+                  36,
+                  43
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.535,
+                "opponentAllowedFg": 0.431,
+                "ownShare": 0.097,
+                "opponentAllowedShare": 0.129,
+                "attempts": [
+                  43,
+                  58
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.284,
+                "opponentAllowedFg": 0.361,
+                "ownShare": 0.414,
+                "opponentAllowedShare": 0.433,
+                "attempts": [
+                  183,
+                  194
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ]
+          },
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "nba:401910238",
+      "gameId": "401910238",
+      "kickoff": "2027-01-02T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "8f0d9d7a67c299f05b24",
+      "reviewedAt": "2027-01-01T05:27:10.400Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910238",
+        "gameKey": "nba:401910238",
+        "kickoff": "2027-01-02T01:00:00.000Z",
+        "away": {
+          "id": "20",
+          "name": "Philadelphia 76ers"
+        },
+        "home": {
+          "id": "15",
+          "name": "Milwaukee Bucks"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-31T02:00Z",
+          "homeLatest": "2026-12-30T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 111.875,
+          "homeScored": 103,
+          "awayAllowed": 112.625,
+          "homeAllowed": 115.875
+        },
+        "projection": {
+          "awayScore": 114,
+          "homeScore": 108,
+          "defensive": {
+            "away": 114,
+            "home": 108
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "scriptReview": {
+          "policy": "grounded-scenario-order-v1",
+          "format": "concise-v1",
+          "script": {
+            "policy": "shared-game-script-v1",
+            "scope": "nba",
+            "fixtureKey": "[\"nba\",\"401910238\",1798851600000,\"20\",\"15\"]",
+            "gameId": "401910238",
+            "kickoff": "2027-01-02T01:00Z",
+            "awayId": "20",
+            "homeId": "15",
+            "winnerSide": "away",
+            "winnerId": "20",
+            "winner": "Philadelphia 76ers",
+            "unit": "points",
+            "source": "website-v4.2.9",
+            "score": {
+              "away": 116,
+              "home": 106,
+              "total": 222,
+              "margin": 10
+            }
+          },
+          "players": [
+            {
+              "playerId": "1966",
+              "teamId": "20",
+              "name": "LeBron James",
+              "metric": "pts",
+              "label": "points",
+              "mean": 19,
+              "recent": 19.2,
+              "sample": 8,
+              "recentSample": 5,
+              "projected": 18.976071027121616,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4431678",
+              "teamId": "20",
+              "name": "Tyrese Maxey",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 4.6,
+              "recent": 6.2,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 4.871338473712882,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "5124612",
+              "teamId": "20",
+              "name": "VJ Edgecombe",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 4.3,
+              "recent": 4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 4.082801751442895,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "5105623",
+              "teamId": "15",
+              "name": "Kel'el Ware",
+              "metric": "pts",
+              "label": "points",
+              "mean": 17.2,
+              "recent": 18.6,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 16.648577485528996,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4395725",
+              "teamId": "15",
+              "name": "Tyler Herro",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 4.25,
+              "recent": 4,
+              "sample": 8,
+              "recentSample": 5,
+              "projected": 4.028380156999716,
+              "source": "matchup model"
+            }
+          ],
+          "facts": [
+            {
+              "id": "away-0",
+              "side": "away",
+              "text": "Philadelphia 76ers tends to attack from beyond the arc, where Milwaukee Bucks’ defense has allowed fewer conversions than Philadelphia 76ers typically makes; LeBron James is a key contributor in the matched scoring projection. Milwaukee Bucks may try to push the tempo and create more possessions; the contrast in pace matters for scoring volume. Tyrese Maxey can help create looks while VJ Edgecombe contests the glass."
+            },
+            {
+              "id": "home-0",
+              "side": "home",
+              "text": "Milwaukee Bucks tends to attack from beyond the arc, where Philadelphia 76ers’ defense offers a plausible scoring opening; Kel'el Ware is a key contributor in the matched scoring projection. Tyler Herro can help create looks."
+            }
+          ]
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "f71f4599491026e6860916350e2a41cb",
+          "metrics": [
+            {
+              "metric": "efg",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 0.532,
+              "awayAllowed": 0.557,
+              "homeAttack": 0.484,
+              "homeAllowed": 0.556,
+              "awayMatchup": 0.544,
+              "homeMatchup": 0.52
+            },
+            {
+              "metric": "ortg",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 112.731,
+              "awayAllowed": 114.252,
+              "homeAttack": 103.071,
+              "homeAllowed": 113.609,
+              "awayMatchup": 113.17,
+              "homeMatchup": 108.662
+            },
+            {
+              "metric": "pace",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 95.28,
+              "awayAllowed": 96.87,
+              "homeAttack": 100.09,
+              "homeAllowed": 100.53,
+              "awayMatchup": 97.905,
+              "homeMatchup": 98.48
+            },
+            {
+              "metric": "three",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 37.8,
+              "awayAllowed": 40.8,
+              "homeAttack": 28.6,
+              "homeAllowed": 34,
+              "awayMatchup": 35.9,
+              "homeMatchup": 34.7
+            },
+            {
+              "metric": "orb",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 8.4,
+              "awayAllowed": 15.2,
+              "homeAttack": 12.8,
+              "homeAllowed": 13.2,
+              "awayMatchup": 10.8,
+              "homeMatchup": 14
+            },
+            {
+              "metric": "to",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 10.25,
+              "awayAllowed": 18.25,
+              "homeAttack": 13,
+              "homeAllowed": 15.75,
+              "awayMatchup": 13,
+              "homeMatchup": 15.625
+            },
+            {
+              "metric": "ft",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 24.5,
+              "awayAllowed": 23,
+              "homeAttack": 17.25,
+              "homeAllowed": 24.5,
+              "awayMatchup": 24.5,
+              "homeMatchup": 20.125
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": -0.5,
+              "leadProtection": {
+                "games": 5,
+                "wins": 4
+              },
+              "deficitRecovery": {
+                "games": 5,
+                "wins": 0
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": -5.7,
+              "leadProtection": {
+                "games": 2,
+                "wins": 0
+              },
+              "deficitRecovery": {
+                "games": 8,
+                "wins": 0
+              }
+            }
+          },
+          "scheme": {},
+          "matchupZones": {
+            "away": [
+              {
+                "zone": "rim",
+                "ownFg": 0.682,
+                "opponentAllowedFg": 0.738,
+                "ownShare": 0.316,
+                "opponentAllowedShare": 0.302,
+                "attempts": [
+                  132,
+                  130
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.625,
+                "opponentAllowedFg": 0.738,
+                "ownShare": 0.057,
+                "opponentAllowedShare": 0.097,
+                "attempts": [
+                  24,
+                  42
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.368,
+                "opponentAllowedFg": 0.27,
+                "ownShare": 0.163,
+                "opponentAllowedShare": 0.086,
+                "attempts": [
+                  68,
+                  37
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.385,
+                "opponentAllowedFg": 0.335,
+                "ownShare": 0.404,
+                "opponentAllowedShare": 0.45,
+                "attempts": [
+                  169,
+                  194
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ],
+            "home": [
+              {
+                "zone": "rim",
+                "ownFg": 0.662,
+                "opponentAllowedFg": 0.587,
+                "ownShare": 0.308,
+                "opponentAllowedShare": 0.332,
+                "attempts": [
+                  139,
+                  143
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.429,
+                "opponentAllowedFg": 0.5,
+                "ownShare": 0.078,
+                "opponentAllowedShare": 0.065,
+                "attempts": [
+                  35,
+                  28
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.465,
+                "opponentAllowedFg": 0.426,
+                "ownShare": 0.095,
+                "opponentAllowedShare": 0.109,
+                "attempts": [
+                  43,
+                  47
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.286,
+                "opponentAllowedFg": 0.41,
+                "ownShare": 0.441,
+                "opponentAllowedShare": 0.425,
+                "attempts": [
+                  199,
+                  183
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ]
+          },
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
       }
     },
     {
@@ -14735,237 +15930,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261230&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910214",
-      "gameId": "401910214",
-      "kickoff": "2026-12-30T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "913d3bcfe951acba439f",
-      "reviewedAt": "2026-12-29T04:44:50.303Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Dallas Mavericks conditional advantage",
-        "what": "The numerical baseline projects Dallas Mavericks to score 121 points against a defensive projection of 121, while Miami Heat is projected to score 112 points against a defensive projection of 110.",
-        "where": "Dallas Mavericks average 121.25 points scored and allow 109.125 points per game over 8 games, while Miami Heat averages 114.125 points scored and allows 121.375 points per game over 8 games.",
-        "when": "Kickoff is 2026-12-30T01:00:00.000Z; quarter and half possession timing are unavailable from scoreboard data.",
-        "why": "Dallas Mavericks hold an advantage based on higher scoring output (121.25) and lower points allowed (109.125) compared to Miami Heat's lower scoring (114.125) and higher points allowed (121.375).",
-        "risks": "Single source data limitations and lack of calibrated win probabilities from recent scoring comparisons.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910214",
-        "gameKey": "nba:401910214",
-        "kickoff": "2026-12-30T01:00:00.000Z",
-        "away": {
-          "id": "14",
-          "name": "Miami Heat"
-        },
-        "home": {
-          "id": "6",
-          "name": "Dallas Mavericks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T23:00Z",
-          "homeLatest": "2026-12-27T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 114.125,
-          "homeScored": 121.25,
-          "awayAllowed": 121.375,
-          "homeAllowed": 109.125
-        },
-        "projection": {
-          "awayScore": 112,
-          "homeScore": 121,
-          "defensive": {
-            "away": 110,
-            "home": 121
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-27T08:39:51.360Z",
-          "homeWinBaseline": 0.5479882080772546,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910215",
-      "gameId": "401910215",
-      "kickoff": "2026-12-30T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "a15b4b6cb5c5fedafa82",
-      "reviewedAt": "2026-12-29T04:44:51.446Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "San Antonio Spurs or Memphis Grizzlies conditional advantage",
-        "what": "The numerical baseline projects San Antonio to score 109 points against Memphis's defensive allowance of 109.375 points per game across 8 games, while Memphis is projected for 107 points against San Antonio's defensive allowance of 99.125 points per game.",
-        "where": "San Antonio averages 109.5 points scored against opponents allowing 109.375, whereas Memphis averages 113.875 points scored against opponents allowing 99.125.",
-        "when": "Scheduled for kickoff on 2026-12-30T01:00:00.000Z; quarter and half timing and possession timing unavailable.",
-        "why": "Ties to observed scoring history where San Antonio allows 99.125 points per game and Memphis allows 109.375 points per game over an 8-game sample.",
-        "risks": "Single source data limitations and variance between projected scores and actual scoring output.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910215",
-        "gameKey": "nba:401910215",
-        "kickoff": "2026-12-30T01:00:00.000Z",
-        "away": {
-          "id": "24",
-          "name": "San Antonio Spurs"
-        },
-        "home": {
-          "id": "29",
-          "name": "Memphis Grizzlies"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-28T00:00Z",
-          "homeLatest": "2026-12-28T02:00Z"
-        },
-        "matchup": {
-          "awayScored": 109.5,
-          "homeScored": 113.875,
-          "awayAllowed": 99.125,
-          "homeAllowed": 109.375
-        },
-        "projection": {
-          "awayScore": 109,
-          "homeScore": 107,
-          "defensive": {
-            "away": 109,
-            "home": 102
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-27T08:39:51.360Z",
-          "homeWinBaseline": 0.46534892883905016,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910216",
-      "gameId": "401910216",
-      "kickoff": "2026-12-30T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "fd763f0ae609cf1a563b",
-      "reviewedAt": "2026-12-30T00:44:07.154Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Oklahoma City Thunder conditional advantage",
-        "what": "Numerical model projects a baseline home score of 116 against an away score of 106, with defensive expectations aligned at 116 for the home side and 106 for the away side.",
-        "where": "Milwaukee Bucks average 102.875 points scored and 118.375 allowed, facing an Oklahoma City Thunder side averaging 114.5 points scored and 109.625 allowed based on available samples.",
-        "when": "Game kickoff is scheduled for 2026-12-30T01:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Oklahoma City Thunder holds a higher scoring average (114.5) and lower defensive allowance (109.625) compared to Milwaukee Bucks scoring (102.875) and defensive allowance (118.375).",
-        "risks": "Single-source scoreboard data lacks independent authentication and advanced metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910216",
-        "gameKey": "nba:401910216",
-        "kickoff": "2026-12-30T01:00:00.000Z",
-        "away": {
-          "id": "15",
-          "name": "Milwaukee Bucks"
-        },
-        "home": {
-          "id": "25",
-          "name": "Oklahoma City Thunder"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T23:00Z",
-          "homeLatest": "2026-12-27T20:30Z"
-        },
-        "matchup": {
-          "awayScored": 102.875,
-          "homeScored": 114.5,
-          "awayAllowed": 118.375,
-          "homeAllowed": 109.625
-        },
-        "projection": {
-          "awayScore": 106,
-          "homeScore": 116,
-          "defensive": {
-            "away": 106,
-            "home": 116
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "nba-record-home-v1",
-          "predictedAt": "2026-12-27T08:39:51.360Z",
-          "homeWinBaseline": 0.7477903480899297,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=100"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261229&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
