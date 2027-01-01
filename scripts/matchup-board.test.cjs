@@ -584,3 +584,22 @@ test('NBA non-ranked fixture uses the same archived score as the public matchup'
  assert.equal(A.canonicalBasketballForecast(g,now,[base,revised]).awayScore,110);
  assert.equal(A.canonicalBasketballForecast(g,Date.parse(g.date),[base,revised]),null);
 });
+
+test('changed-role production research freezes aligned exposure and conversion, without entering selections',()=>{
+ const W=require('./player-workload.cjs'),a=Array.from({length:10},(_,i)=>({gameId:'prior'+i,date:new Date(now-(i+1)*86400000).toISOString(),value:i<5?80:40,workload:i<5?8:4}));
+ const p={sport:'nfl',gameId:g.id,date:g.date,playerId:'92',teamId:'1',name:'Receiver',metric:'recYds',position:'WR',threshold:25,direction:'over',sample:10,hit:10,recentHit:5,recentSample:5,
+ roleEvidence:{policy:'matched-workload-role-v1',sport:'nfl',gameId:g.id,kickoff:g.date,playerId:'92',teamId:'1',metric:'targets',trend:'expanding'},matchupInputs:{roleChanged:true,available:true,values:a.map(x=>x.value),datedValues:a,workloads:a.map(x=>x.workload),margin:4}};
+ const t=W.roleTrial('nfl',p,now);assert.ok(t);assert.equal(t.baselineMean,60);assert.equal(t.incumbentMean,1000/15);assert.equal(t.trialMean,75);assert.equal(t.expectedWorkload,7.5);assert.equal(t.efficiency,10);
+ assert.equal(W.roleTrial('nfl',{...p,roleEvidence:{...p.roleEvidence,teamId:'2'}},now),null);assert.equal(W.roleTrial('nfl',{...p,matchupInputs:{...p.matchupInputs,datedValues:a.slice(0,7)}},now),null);
+ const ranked=P.rank({sport:'nfl',gameId:g.id,fixture:{awayId:'1',homeId:'2',date:g.date},candidates:[p],qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true,sharpV2:true,now});
+ assert.equal(ranked.legs.length,0);
+ const meta={modelVersion:'matchup-sharp-money-v2',sportsOnly:true,personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1',intelligenceCandidates:[p],intelligenceTeams:new Map()};
+ const b=A.archive('nfl',g,ranked,now,meta);assert.ok(V.valid(b,'nfl',g,now));const row=b.playerIntelligenceResearch.find(x=>x.evidenceType==='role-production-validation');assert.ok(row);assert.equal(row.roleProductionForecast,undefined);assert.equal(row.quote,undefined);assert.equal(row.intelligence,undefined);assert.ok(W.validRoleTrial(b,row));
+ const final={header:{competitions:[{id:g.id,date:g.date,competitors:g.competitors,status:{type:{completed:true}}}]},boxscore:{players:[{team:{id:'1'},statistics:[{name:'receiving',keys:['receptions','receivingYards','receivingTargets'],athletes:[{athlete:{id:'92',displayName:'Receiver',position:{abbreviation:'WR'}},stats:['5','75','8']}]}]}]}},end=Date.parse(g.date)+4*3600000,result=A.grade(b,final,end);
+ const official=result.playerIntelligenceResearch.find(x=>x.key===row.key);assert.equal(official.actual,75);assert.equal(official.marketSettlement,false);
+ const report=W.roleReport([b],[result],null,end);assert.equal(report.coverage.graded,1);assert.equal(report.policies['nfl|recYds|expanding'].state,'hold');
+ assert.equal(W.roleReport([b],[{...result,source:'incorrect'}],null,end).coverage.graded,0);
+ const m={games:35,observations:70,baselineError:.4,incumbentError:.3,candidateError:.2,gainOverBaseline:.5,gainOverIncumbent:(.3-.2)/.3},policy={version:'role-workload-cohort-v1',state:'advisory-qualified',train:m,holdout:m,forward:m,frozenAt:new Date(now-86400000).toISOString(),qualifiedAt:new Date(now-2000).toISOString()},pr={version:W.ROLE_VERSION,generatedAt:new Date(now-1000).toISOString(),policies:{'nfl|recYds|expanding':policy}};
+ assert.equal(W.qualifiedRole(t,pr,now).expected,75);assert.equal(W.qualifiedRole(t,{...pr,policies:{'nfl|recYds|expanding':{...policy,state:'rolled_back'}}},now),null);
+ const next=A.archive('nfl',g,ranked,now,{...meta,roleProductionReport:pr});assert.equal(next.playerIntelligenceResearch.find(x=>x.evidenceType==='role-production-validation').roleProductionForecast.expected,75);assert.equal(next.legs.length,0);
+});
