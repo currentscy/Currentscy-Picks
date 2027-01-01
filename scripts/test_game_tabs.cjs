@@ -19,7 +19,7 @@ const sections=[
  extract('playerPortrait','function gameTeamColor('),
  extract('gameTeamColor','function premiumParlayLeg('),
  src.slice(src.indexOf('const scriptTacticalCache=new Map();'),src.indexOf('function playerCatalogPanel(')),
- extract('soccerScriptTierPanel','function matchupParlaysPanel('),
+ src.slice(src.indexOf('const soccerPlayerArchives=new Map();'),src.indexOf('function matchupParlaysPanel(')),
  extract('gamePage','function nflTouchdownPanel('),
  extract('playerPicksSection','function predictionInsights('),
  extract('predictionFold','function technicalDetails('),
@@ -289,4 +289,14 @@ test('soccer match-day player tab is enabled only for the three requested compet
 test('full roster research renders every current listed athlete without implying each has a forecast',()=>{
  const cap=new Date(Date.now()-100).toISOString(),r={policy:'full-team-roster-coverage-v1',sport:sp.id,gameId:game.id,kickoff:game.date,capturedAt:cap,teams:[{teamId:'8',name:'Lions',rosterVerified:true,rosterCount:2,activeCount:2,players:[{id:'a',name:'Supported Player',position:'WR',rosterStatus:'active',status:'contextual forecast',games:10,metrics:{receptions:{n:10,mean:4,recent:5}},forecastMetrics:['receptions','recYds']},{id:'b',name:'Reserve Player',position:'WR',rosterStatus:'active',status:'no matched history',games:0,metrics:{},forecastMetrics:[]}]},{teamId:'1',name:'Falcons',rosterVerified:true,rosterCount:1,activeCount:1,players:[{id:'c',name:'Defensive Player',position:'LB',rosterStatus:'active',status:'recorded history only',games:4,metrics:{sacks:{n:4,mean:1,recent:1}},forecastMetrics:[]}]}]},board={sport:sp.id,gameId:game.id,kickoff:game.date,capturedAt:cap,rosterCoverage:r},old=context.matchupParlayBoards,key=context.parlayKey;
  try{context.parlayKey=(_s,g)=>g.id;context.matchupParlayBoards=new Map([[game.id,{board}]]);const panel=vm.runInContext('fullRosterCoveragePanel',context)(sp,game);assert.match(panel,/3 listed athletes/);assert.match(panel,/Supported Player/);assert.match(panel,/Receptions, Rec yards/);assert.match(panel,/Reserve Player/);assert.match(panel,/no matched history/);assert.match(panel,/Defensive Player/);assert.match(panel,/Sacks: 1 average/);assert.doesNotMatch(panel,/100%/)}finally{context.matchupParlayBoards=old;context.parlayKey=key}
+});
+
+test('soccer final player tier restores only an exact immutable pregame board',async()=>{
+ const g={id:'401999999',date:'2026-12-06T18:00:00Z',completed:true,status:'Final',sourcePath:'soccer/eng.1',competitors:[{homeAway:'away',team:{id:'a',abbreviation:'ARS',displayName:'Away Club'}},{homeAway:'home',team:{id:'h',abbreviation:'FUL',displayName:'Home Club'}}]};
+ const keyFn=vm.runInContext('soccerPlayerArchiveKey',context),cache=vm.runInContext('soccerPlayerArchives',context),load=vm.runInContext('loadSoccerPlayerArchive',context),scope='soccer:eng.1',key=keyFn(scope,g),oldFetch=context.evidenceJSON,oldLeague=context.soccerLeague;
+ const board={policy:'soccer-player-archive-v1',id:key,scope,gameId:g.id,kickoff:g.date,capturedAt:'2026-12-06T17:30:00Z',sides:[{side:'away',id:'a'},{side:'home',id:'h'}],score:{away:2,home:0},selectedRows:[{playerId:'123',teamId:'a',side:'away',name:'Exact Soccer Player',metric:'goals',expected:1.2,hits:6,sample:10}]};
+ try{context.soccerLeague='eng.1';context.evidenceJSON=async()=>board;await load(scope,g);assert.equal(cache.get(key).status,'ready');
+ const html=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:0,homeScore:0,winner:'Draw'},null,{goals:{away:0,home:0}});assert.match(html,/Saved pregame player forecast/);assert.match(html,/Exact\+Soccer\+Player/);assert.doesNotMatch(html,/Projected 0–0/);
+ cache.delete(key);context.evidenceJSON=async()=>({...board,capturedAt:'2026-12-06T18:01:00Z'});await load(scope,g);assert.equal(cache.get(key).status,'missing');assert.match(context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:1,winner:'Away Club'},null,{goals:{away:2,home:1}}),/No archived soccer player tier available/);
+ }finally{cache.delete(key);context.evidenceJSON=oldFetch;context.soccerLeague=oldLeague}
 });

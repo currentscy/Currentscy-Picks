@@ -3813,7 +3813,7 @@ function soccerScriptTierPanel(sp,g,p,e,view){
  const R=window.CurrentscyHistoricalPlayerResearch,P=window.CurrentscyProductionForecast,data=playerLogsCache[sp.id+':'+g.id],scope=P.actualScope('soccer:'+soccerLeague,g),s=P.scoreScript(scope,g,p),closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
  if(!R?.soccerPlayerScope(scope))return '';
  const k=soccerPlayerArchiveKey(scope,g),entry=soccerPlayerArchives.get(k),archive=entry?.board;
- if(!entry||entry.status!=='loading'&&entry.status!=='ready'&&Date.now()-entry.at>=120000)queueMicrotask(()=>loadSoccerPlayerArchive(scope,g));
+ if(k&&(!entry||entry.status!=='loading'&&entry.status!=='ready'&&Date.now()-entry.at>=120000))queueMicrotask(()=>loadSoccerPlayerArchive(scope,g));
  const score=archive?.score||s?.score,scoreless=score&&score.away===0&&score.home===0,zeroSides=score?['away','home'].filter(side=>score[side]===0):[];
  if(!archive&&!closed&&!scoreless&&!data)queueMicrotask(()=>loadPlayerLogs(sp.id,g.id));
  const legs=archive?archive.selectedRows:!closed&&!scoreless&&data?.status==='ready'&&data.researchScope===scope?R?.soccerModerate(scope,g,s,view?.goals,data.teams,e)||[]:[];
