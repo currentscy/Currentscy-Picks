@@ -103,3 +103,27 @@ test('late-game response changes pregame spread distribution only after chronolo
  const noContext=b.map(x=>({...x,scoreResponse:null}));
  assert.equal(M.fixtureLearning(noContext,r,future).groups['nba|response-v1'].score.spread.response,undefined);
 });
+
+test('matched sport opponent tactical evidence changes only independently validated spread estimates',()=>{
+ const T=require('../ai-core/tactical-intelligence.js'),b=[],r=[],packets=[],future=start+300*day;
+ for(let i=0;i<240;i++){
+  const k=start+i*day,id='nhl-tactical'+i,positive=i%2===0,at=iso(k-7200000),sides=[{side:'away',id:'a'},{side:'home',id:'h'}];
+  const p={id,scope:'nhl',kind:'matchup',gameId:id,modelVersion:'tactical-v1',kickoff:iso(k),capturedAt:at,winnerId:'h',rankScore:.65,sides,projected:{a:2,h:3}};b.push(p);
+  r.push({id,status:positive?'miss':'hit',actualWinnerId:positive?'a':'h',actual:{a:positive?5:1,h:positive?1:5},observedAt:iso(k+3600000),source:'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260101'});
+  packets.push({version:T.VERSION,schemaVersion:1,productionChanged:false,scope:p.scope,gameId:id,kickoff:p.kickoff,capturedAt:iso(k-3600000),sides,baseline:{id,capturedAt:at,modelVersion:p.modelVersion,winnerId:p.winnerId,projected:p.projected},metrics:[{key:'shots',status:'identity-checked historical ESPN summaries',sample:[5,5],away:positive?37:23,home:positive?23:37,awayAgainst:positive?23:37,homeAgainst:positive?37:23}]});
+ }
+ const report=M.fixtureLearning(b,r,future,packets),group=report.groups['nhl|tactical-v1'];
+ assert.equal(group.tacticalObservations,240);assert.equal(group.score.tacticalCoverage.train,168);assert.equal(group.score.spread.tactical.feature,'sport-opponent-tactics-v1');
+ const raw=b[0],fixture={id:raw.id,gameId:raw.gameId,kickoff:raw.kickoff,capturedAt:raw.capturedAt,modelVersion:raw.modelVersion,winnerId:'h',awayId:'a',homeId:'h',awayScore:2,homeScore:3};
+ const futureFixture={...fixture,gameId:'next',id:'next',kickoff:iso(future+day),capturedAt:iso(future-3600000)},packet={...packets[0],gameId:'next',kickoff:futureFixture.kickoff,capturedAt:iso(future),baseline:{...packets[0].baseline,id:'next',capturedAt:futureFixture.capturedAt}};
+ const f=M.tacticalFeature('nhl',packet,futureFixture,future),p={fixtureId:'next',start:(future+day)/1000,awayId:'a',homeId:'h',modelVersion:'tactical-v1',awayScore:2,homeScore:3,tacticalFeature:f};
+ const a=M.fixtureEstimate(report,'nhl',p,'spread',1,future);assert.equal(a.kind,'validated sport-specific opponent-tactical residual');assert.ok(a.higher>.9);
+ assert.notEqual(M.fixtureEstimate(report,'nhl',{...p,tacticalFeature:{...f,awayId:'wrong'}},'spread',1,future).kind,a.kind);
+ assert.equal(M.tacticalFeature('nhl',{...packet,capturedAt:futureFixture.kickoff},futureFixture,future+day),null);
+ assert.equal(M.tacticalFeature('nhl',{...packet,baseline:{...packet.baseline,projected:{a:3,h:3}}},futureFixture,future),null);
+ assert.deepEqual(M.tacticalFeature('nhl',{...packet,market:{odds:.99}},futureFixture,future),f);
+ assert.equal(M.tacticalFeature('nhl',{...packet,metrics:packet.metrics.map(x=>({...x,sample:[2,5]}))},futureFixture,future),null);
+ const reversed=r.map((x,i)=>i<168?x:{...x,status:x.status==='hit'?'miss':'hit',actualWinnerId:x.actualWinnerId==='a'?'h':'a',actual:{a:x.actual.h,h:x.actual.a}});
+ assert.equal(M.fixtureLearning(b,reversed,future,packets).groups['nhl|tactical-v1'].score.spread.tactical,undefined);
+ assert.equal(M.fixtureLearning(b,r,future,[]).groups['nhl|tactical-v1'].score.spread.tactical,undefined);
+});

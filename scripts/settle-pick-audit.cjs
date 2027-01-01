@@ -119,7 +119,7 @@ function dailyAudit(predictions,results,day,now=Date.now()){
  for(const x of Object.values(scopes)){delete x._seen;for(const b of [...Object.values(x.kinds),x.firstMatchups]){b.graded=b.hit+b.miss;b.accuracy=b.graded?b.hit/b.graded:null;}x.fixtures.sort((a,b)=>stamp(a.kickoff)-stamp(b.kickoff));}
  return {day,generatedAt:new Date(now).toISOString(),scope:'archived pregame predictions; not a complete external schedule audit',scopes};
 }
-function report(predictions,results,now=Date.now()){
+function report(predictions,results,now=Date.now(),tacticalPackets=[]){
  const by=new Map(),conflicts=new Set(),scopes={};for(const r of results){const old=by.get(r.id),sig=x=>JSON.stringify([x.status,x.actualOutcome??x.actualWinnerId??null,Object.entries(x.actual||{}).sort()]);if(old&&sig(old)!==sig(r))conflicts.add(r.id);else if(!old)by.set(r.id,r);}
  for(const p of predictions){const candidate=by.get(p.id),r=conflicts.has(p.id)||p.scope.startsWith('soccer:')&&candidate?.regulationVerified===false?null:candidate,x={...p,status:r?.status||'pending',actual:r?.actual||null,review:r?.review||null,actualWinnerId:r?.actualWinnerId||null,actualOutcome:r?.actualOutcome||null,observedAt:r?.observedAt||null,resultSource:r?.source||null,regulationVerified:r?.regulationVerified??null};(scopes[p.scope]||=[]).push(x)}
  const out={};for(const [scope,rows] of Object.entries(scopes)){
@@ -131,13 +131,13 @@ function report(predictions,results,now=Date.now()){
   const upsetRows=rows.filter(r=>r.kind==='upset');const cardRecord=({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion})=>({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion});
   out[scope]={top:counts(top),matchup:counts(matchup),upsets:counts(upsetRows),recentUpsets:upsetRows.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)).slice(0,60).map(cardRecord),...(scope==='nfl'?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows)}:{}),...(scope.startsWith('soccer:')?{currentModel:counts(modelRows),currentModelThreshold:target(modelRows),exactScore:{graded:exact.length,hits:exact.filter(r=>r.sides.every(x=>r.projected[x.id]===r.actual[x.id])).length},drawMisses:top.filter(r=>r.status==='miss'&&r.actualOutcome==='draw').length}:{}),factors:[...signals.values()].map(s=>({...s,accuracy:s.correct/s.n})).sort((a,b)=>b.n-a.n||b.accuracy-a.accuracy),target:target(top),recentTop:top.sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)).slice(0,60).map(cardRecord),recent:rows.filter(r=>r.kind==='top'||r.kind==='matchup').sort((a,b)=>stamp(b.kickoff)-stamp(a.kickoff)||Number(b.kind==='top')-Number(a.kind==='top')).slice(0,100).map(({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,projected,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion})=>({id,gameId,eventId,sourcePath,kind,rank,kickoff,capturedAt,boardPublishedAt,sides,winnerId,winner,rankScore,projected,reason,status,actual,actualWinnerId,actualOutcome,observedAt,resultSource,regulationVerified,review,modelVersion}))};
  }
- return {schemaVersion:1,generatedAt:new Date(now).toISOString(),marginLearning:require('../ai-core/margin-learning.js').fixtureLearning(predictions,results,now),scopes:out,daily:[A.dateKey(now),A.dateKey(now-86400000)].map(day=>dailyAudit(predictions,results,day,now)),targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; forecasts never rewritten. Score-residual comparisons use chronological validation, including league-checked same-version soccer pooling; winner model remains separate.'}
+ return {schemaVersion:1,generatedAt:new Date(now).toISOString(),marginLearning:require('../ai-core/margin-learning.js').fixtureLearning(predictions,results,now,tacticalPackets),scopes:out,daily:[A.dateKey(now),A.dateKey(now-86400000)].map(day=>dailyAudit(predictions,results,day,now)),targetAccuracy:.9,activeModelChanged:false,notes:'Measured hit rate of archived website winner picks. Source-final only; forecasts never rewritten. Score-residual comparisons use chronological validation, including league-checked same-version soccer pooling; winner model remains separate.'}
 }
 async function json(url){const res=await fetch(url,{signal:AbortSignal.timeout(12000)});if(!res.ok)throw Error('HTTP '+res.status);return res.json()}
 function reportOnly(now=Date.now(),root=A.root){
  const predictions=readAll(path.join(root,'predictions')),results=readAll(path.join(root,'results'));
  // The same validated residual implementation as settlement, on existing frozen evidence only.
- const result=report(predictions,results,now);
+ const result=report(predictions,results,now,readAll(path.join(root,'..','tactical-intelligence','fixtures')));
  A.write(path.join(root,'report.json'),result);
  return {predictions:predictions.length,settled:results.length,providerCalls:0};
 }
@@ -166,7 +166,7 @@ async function main(ncaaOnly=process.argv.includes('--ncaa-only')){
  }
  if(ncaaOnly){console.log(JSON.stringify({scope:'ncaa',newSettlements:count}));return;}
  capture.writeCoverage(predictions,results,now);
- A.write(attemptsFile,{generatedAt:new Date(now).toISOString(),groups:attempts});A.write(path.join(A.root,'report.json'),report(predictions,results,now));
+ A.write(attemptsFile,{generatedAt:new Date(now).toISOString(),groups:attempts});A.write(path.join(A.root,'report.json'),report(predictions,results,now,readAll(path.join(A.root,'..','tactical-intelligence','fixtures'))));
  // V4.2.28: dedicated postgame diagnosis workflow consumes immutable results.
  A.write(path.join(A.root,'learning-candidates.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:L.fit(predictions,results),active:false});console.log(JSON.stringify({predictions:predictions.length,settled:results.length,newSettlements:count,restoredPregameRecords:restored.length}));
 }

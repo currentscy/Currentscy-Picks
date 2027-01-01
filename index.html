@@ -567,8 +567,8 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/nfl-kickoff-ui.js?v=620"></script>
 <link rel="stylesheet" href="./dashboard/money-flow.css?v=691-model-flow">
 <script src="./dashboard/market-intelligence.js?v=542"></script>
-<script src="./ai-core/margin-learning.js?v=5-score-response"></script>
-<script src="./dashboard/money-flow.js?v=692-score-response"></script>
+<script src="./ai-core/margin-learning.js?v=6-tactical-residual"></script>
+<script src="./dashboard/money-flow.js?v=693-tactical-residual"></script>
 <script src="./dashboard/soccer-evidence.js?v=691-card-quotes"></script>
 <link rel="stylesheet" href="./dashboard/soccer-standings.css?v=64"><script src="./dashboard/soccer-standings.js?v=63-live2"></script><script src="./dashboard/competition-context.js?v=64-rank2"></script>
 <script src="./dashboard/soccer-research.js?v=4432"></script>
@@ -3902,7 +3902,7 @@ function gamePage(){
  const soccerView=sp.id==='soccer'?window.CurrentscyFormIntegrityV69?.soccerView(p,soccerFloor):null;
  const displayedAway=soccerView?.score.away??p?.awayScore,displayedHome=soccerView?.score.home??p?.homeScore;
  if(state.tab==='Prediction'&&p&&['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sp.id)&&!(['nba','ncaab'].includes(sp.id)&&p.awayScore===p.homeScore)){
-  moneyFlowProjection=window.CurrentscyMoneyFlowUI?.snapshot(g,{winnerId:p.winnerId,winner:p.winner,awayScore:displayedAway,homeScore:displayedHome,archived:started||p.archived,modelVersion:p.version||p.modelVersion||'website-v4.2.9',rankScore:p.rankScore,scoreResponse:p.scoreResponse,capturedAt:p.capturedAt})||null;
+  moneyFlowProjection=window.CurrentscyMoneyFlowUI?.snapshot(g,{winnerId:p.winnerId,winner:p.winner,awayScore:displayedAway,homeScore:displayedHome,archived:started||p.archived,modelVersion:p.version||p.modelVersion||'website-v4.2.9',rankScore:p.rankScore,scoreResponse:p.scoreResponse,capturedAt:p.capturedAt,tacticalPacket:!started&&!p.archived?scriptTacticalPacket(sp.id,g,Date.now()):null,tacticalScope:scope})||null;
  }
  const floorRow=(label,a,h)=>'<div class="prediction-mini-row"><b>'+esc(a)+'</b><span>'+esc(label)+'</span><b>'+esc(h)+'</b></div>';
  const floorPct=x=>Math.round(x*100)+'%';

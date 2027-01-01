@@ -37,16 +37,16 @@ async function run(){
  const revisionBlocks=[['async function trendFetchHistory(','function trendLoadTeams('],['async function buildForecasts(id','/* V3.6.27:'],['const trendFixtureRequests=','function sportPage('],['const archivedGameForecasts=new Map();','function nflTouchdownPanel('],['.prediction-form.panel{','</style>']];
  const revisionSlice=(html,a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i+1);return i>=0&&j>i?html.slice(i,j):null};
  const matchesRevision=html=>revisionBlocks.every(([a,b])=>!!revisionSlice(html,a,b)&&revisionSlice(html,a,b)===revisionSlice(expectedHTML,a,b));
- const mounted=['dashboard/ai-matchup-ui.js','ai-core/ai-context.js','ai-core/margin-learning.js','dashboard/money-flow.js'].map(path=>{const re=new RegExp('src="\\./('+path.replaceAll('.','\\.')+'\\?v=[^"\\s]+)"');const asset=expectedHTML.match(re)?.[1];if(!asset)throw Error('Expected versioned asset absent: '+path);return {path,asset,body:readFileSync(path,'utf8')}});
- let page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS,aiPage,contextPage,marginPage,moneyFlowPage;
+ const mounted=['dashboard/ai-matchup-ui.js','ai-core/ai-context.js','ai-core/margin-learning.js','dashboard/money-flow.js','ai-core/production-forecast.js'].map(path=>{const re=new RegExp('src="\\./('+path.replaceAll('.','\\.')+'\\?v=[^"\\s]+)"');const asset=expectedHTML.match(re)?.[1];if(!asset)throw Error('Expected versioned asset absent: '+path);return {path,asset,body:readFileSync(path,'utf8')}});
+ let page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS,aiPage,contextPage,marginPage,moneyFlowPage,forecastPage;
  const expectedAccuracy=readFileSync('dashboard/calibration-ui.js','utf8'),expectedWorkload=readFileSync('dashboard/workload-standard-ui.js','utf8'),expectedPlayerResearch=readFileSync('dashboard/historical-player-research.js','utf8');
  let ready=false;
  for(let attempt=1;attempt<=18;attempt++){
-  [page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS,aiPage,contextPage,marginPage,moneyFlowPage]=await Promise.all([
+  [page,client,reviews,accuracyUI,workloadUI,workloadReport,playerResearch,parlayJS,aiPage,contextPage,marginPage,moneyFlowPage,forecastPage]=await Promise.all([
    get(website+'index.html?verify='+Date.now()),get(website+'dashboard/research-ledger-bridge.js'),
    get(website+'research-ledger/ai/game-reviews.json'),get(website+'dashboard/calibration-ui.js?v=451&verify='+Date.now()),get(website+'dashboard/workload-standard-ui.js?v=449&verify='+Date.now()),get(website+'research-ledger/workload-standard/report.json?verify='+Date.now()),get(website+'dashboard/historical-player-research.js?verify='+Date.now()),get(website+parlayAsset+'&verify='+Date.now()),...mounted.map(x=>get(website+x.asset+'&verify='+Date.now()))
   ]);
-  if(page.status===200&&[aiPage,contextPage,marginPage,moneyFlowPage].every((x,i)=>x?.status===200&&x.text===mounted[i].body&&page.text.includes('src="./'+mounted[i].asset+'"'))&&readBuild(page.text)===expectedVersion&&page.text.includes('src="./'+parlayAsset+'"')&&parlayJS.status===200&&parlayJS.text===expectedParlay&&
+  if(page.status===200&&[aiPage,contextPage,marginPage,moneyFlowPage,forecastPage].every((x,i)=>x?.status===200&&x.text===mounted[i].body&&page.text.includes('src="./'+mounted[i].asset+'"'))&&readBuild(page.text)===expectedVersion&&page.text.includes('src="./'+parlayAsset+'"')&&parlayJS.status===200&&parlayJS.text===expectedParlay&&
      client.status===200&&client.text.includes('CurrentscyResearch')&&
      reviews.status===200&&accuracyUI.status===200&&accuracyUI.text===expectedAccuracy&&workloadUI.status===200&&workloadUI.text===expectedWorkload&&workloadReport.status===200&&workloadReport.text.includes('"revision":"participation-v2"')&&page.text.includes('CurrentscyWorkloadUI.mount')&&page.text.includes('src="./'+recentAsset+'"')&&page.text.includes('BUILD '+expectedVersion)&&page.text.includes('function predictionRecentForm(')&&page.text.includes('function archivedForecastFromRows(')&&matchesRevision(page.text)&&playerResearch.status===200&&playerResearch.text===expectedPlayerResearch&&page.text.includes('const base=+today,step=1;')&&page.text.includes('window.SoccerLiveLearning.loadFixture(fixture,league')){ready=true;break;}
   if(attempt<18)await pause(12000);
@@ -277,7 +277,7 @@ async function run(){
   const [audit,board]=await Promise.all([readJSON('research-ledger/pick-audit/predictions/nba/20261205.json'),readJSON('research-ledger/daily/nba/20261205.json')]);
   const entry=board.entries.find(x=>x.id==='401909453');
   // Execute the deployed reader with the same exact deployed dependency as the browser.
-  const asset=await get(website+'ai-core/production-forecast.js?verify='+Date.now()),root={};
+  const asset=forecastPage,root={};
   if(asset.status!==200||asset.text!==readFileSync('ai-core/production-forecast.js','utf8'))throw Error('Production forecast module does not match main');
   new Function('window',asset.text)(root);
   const fn=new Function('window',extract(page.text,'function archivedForecastFromRows(','async function loadArchivedGameForecast(')+';return archivedForecastFromRows')(root);
