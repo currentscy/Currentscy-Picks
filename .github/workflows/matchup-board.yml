@@ -7,6 +7,8 @@ on:
       - 'ai-core/sharp-money-v2.js'
       - 'dashboard/v647-dashboard.js'
       - 'scripts/v647-*.cjs'
+      - 'scripts/soccer-player-archive.cjs'
+      - 'scripts/soccer-player-archive.test.cjs'
       - 'ai-core/margin-learning.js'
       - 'scripts/margin-learning.test.cjs'
       - 'scripts/player-intelligence-*.cjs'
@@ -88,7 +90,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/margin-learning.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/conservative-matchup.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
+      - run: node --test scripts/soccer-player-archive.test.cjs scripts/margin-learning.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/conservative-matchup.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
       - name: Recover missing final pregame checkpoints before kickoff
         run: node scripts/matchup-board.cjs --final-only
         timeout-minutes: 5
@@ -101,6 +103,10 @@ jobs:
       - name: Capture and grade shared NFL weekly player rankings
         run: node scripts/nfl-weekly-player-archive.cjs
         timeout-minutes: 5
+        continue-on-error: true
+      - name: Capture and grade soccer match player forecasts
+        run: node scripts/soccer-player-archive.cjs
+        timeout-minutes: 4
         continue-on-error: true
       - name: Capture and grade shared NHL daily player rankings
         run: node scripts/nhl-daily-player-archive.cjs
@@ -124,7 +130,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/margin-learning.test.cjs scripts/production-forecast.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/conservative-matchup.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/nfl-tactical-refresh.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/player-probability-calibration.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs dashboard/nfl-player-picks.test.cjs dashboard/basketball-picks.test.cjs
+      - run: node --test scripts/soccer-player-archive.test.cjs scripts/margin-learning.test.cjs scripts/production-forecast.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/conservative-matchup.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/nfl-tactical-refresh.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/player-probability-calibration.test.cjs scripts/parlay-audit-v448.test.cjs scripts/matchup-quality.test.cjs scripts/defender-matchups.test.cjs scripts/postgame-learning.test.cjs scripts/matchup-board.test.cjs scripts/unified-nfl-integration-audit.test.cjs scripts/matchup-parlays.test.cjs dashboard/nfl-player-picks.test.cjs dashboard/basketball-picks.test.cjs
       - name: NFL score, replacement, situational and learning regression gate
         run: node --test scripts/nfl-hybrid-feedback.test.cjs scripts/nfl-production-learning.test.cjs scripts/nfl-replacement-impact.test.cjs dashboard/nfl-situational.test.cjs dashboard/nfl-game-learning.test.cjs scripts/nfl-winner-evidence.test.cjs
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
@@ -133,6 +139,10 @@ jobs:
       - name: Capture and grade shared NFL weekly player rankings
         run: node scripts/nfl-weekly-player-archive.cjs
         timeout-minutes: 5
+        continue-on-error: true
+      - name: Capture and grade soccer match player forecasts
+        run: node scripts/soccer-player-archive.cjs
+        timeout-minutes: 4
         continue-on-error: true
       - name: Capture and grade shared NHL daily player rankings
         run: node scripts/nhl-daily-player-archive.cjs

@@ -139,5 +139,28 @@ function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  const projected=kind==='spread'?p.awayScore-p.homeScore:p.awayScore+p.homeScore,cut=kind==='spread'?-line-projected:line-projected,t=tails(score[kind]?.histogram,cut);
  return t?{...t,kind:scopeLabel,sample}:null;
 }
-const api={VERSION,playerBuffer,tierBufferOrder,tierMode,tierPair,playerLearning,fixtureLearning,fixtureEstimate,tails};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarginLearning=api;
+// Each fixture contributes one mean Brier/absolute-error comparison per metric.
+// Repeated players and correlated goals never count as separate independent games.
+function soccerPlayerLearning(boards,results,now=Date.now()){
+ const by=new Map(),bad=new Set();for(const r of results||[]){if(!r?.id)continue;if(by.has(r.id)&&JSON.stringify(by.get(r.id))!==JSON.stringify(r))bad.add(r.id);else by.set(r.id,r)}
+ const rows={},seen=new Set();
+ for(const b of boards||[]){const kick=ts(b.kickoff),captured=ts(b.capturedAt),r=by.get(b.id);
+  if(b.policy!=='soccer-player-archive-v1'||!['soccer:eng.1','soccer:uefa.champions','soccer:fifa.world'].includes(b.scope)||!b.modelVersion||!b.gameId||!(captured<kick&&kick<now)||!r||bad.has(b.id)||r.capturedAt!==b.capturedAt||b.source!=='https://site.api.espn.com/apis/site/v2/sports/soccer/'+b.scope.slice(7)+'/summary?event='+b.gameId)continue;
+  const id=b.scope+'|'+b.gameId+'|'+kick;if(seen.has(id))continue;seen.add(id);
+  for(const metric of ['goals','assists']){
+   const comparisons=[];for(const p of b.candidates||[]){if(p.metric!==metric||!p.contextTrial||p.contextTrial.sample<8||!finite(p.expected)||!finite(p.contextTrial.expected)||![p.researchProbability,p.contextTrial.probability].every(v=>finite(v)&&v>=0&&v<=1))continue;
+    const grades=(r.legs||[]).filter(x=>x.key===p.key);if(grades.length!==1)continue;const x=grades[0],v=x.actual,observed=ts(x.observedAt);if(x.source!==b.source||x.marketSettlement!==false||!Number.isSafeInteger(v)||v<0||x.status!==(v>=1?'hit':'miss')||!(kick<observed&&observed<=now))continue;
+    comparisons.push({observed,brier:(p.researchProbability-Number(v>=1))**2-(p.contextTrial.probability-Number(v>=1))**2,mae:Math.abs(v-p.expected)-Math.abs(v-p.contextTrial.expected)});
+   }
+   if(comparisons.length)(rows[b.scope+'|'+b.modelVersion+'|'+metric]||=[]).push({id,kick,captured,observed:Math.max(...comparisons.map(x=>x.observed)),brier:mean(comparisons.map(x=>x.brier)),mae:mean(comparisons.map(x=>x.mae))});
+  }
+ }
+ const groups={};for(const [k,x] of Object.entries(rows)){const part=partition(x,40,20),metrics=a=>({n:a.length,brierDelta:mean(a.map(z=>z.brier)),maeDelta:mean(a.map(z=>z.mae))}),train=metrics(part?.train||[]),holdout=metrics(part?.hold||[]);groups[k]={observations:x.length,train,holdout,through:new Date(Math.max(...x.map(z=>z.observed))).toISOString(),active:!!part&&train.brierDelta>.002&&holdout.brierDelta>.002&&train.maeDelta>0&&holdout.maeDelta>0}}
+ return {version:VERSION,generatedAt:new Date(now).toISOString(),groups};
+}
+function soccerPlayerMode(report,scope,version,metric,now){
+ const a=report?.groups?.[scope+'|'+version+'|'+metric],generated=ts(report?.generatedAt);
+ return report?.version===VERSION&&generated<=now&&now-generated<48*3600000&&a?.active===true&&a.train?.n>=40&&a.holdout?.n>=20&&a.train.brierDelta>.002&&a.holdout.brierDelta>.002&&a.train.maeDelta>0&&a.holdout.maeDelta>0&&ts(a.through)<=generated;
+}
+const api={VERSION,soccerPlayerLearning,soccerPlayerMode,playerBuffer,tierBufferOrder,tierMode,tierPair,playerLearning,fixtureLearning,fixtureEstimate,tails};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyMarginLearning=api;
 })(typeof globalThis!=='undefined'?globalThis:this);

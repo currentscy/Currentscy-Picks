@@ -71,7 +71,7 @@ function readGame(scope,event,summary,teamId,cutoff){const sport=String(scope).s
  const rosters=(summary.rosters||[]).filter(x=>String(x.team?.id)===String(teamId)),xi=rosters.length===1?(rosters[0].roster||[]).filter(x=>x.starter===true):[],formation=sport==='soccer'&&xi.length===11&&new Set(xi.map(x=>String(x.athlete?.id||''))).size===11&&xi.every(x=>x.athlete?.id)&&/^\d(?:-\d){1,4}$/.test(rosters[0].formation||'')?rosters[0].formation:null;
  const sameScore=matched.competitors.every(x=>{const y=c.competitors.find(q=>q.homeAway===x.homeAway&&String(q.team?.id)===String(x.team?.id));return y&&/^\d+$/.test(String(x.score??''))&&String(x.score)===String(y.score)}),flow=T.scoreFlow(scope,matched)||(sameScore?T.scoreFlow(scope,c):null);
  const regulationVerified=sport==='soccer'&&![c.status?.type,event.status?.type,matched.status?.type].some(s=>/extra.time|after.extra|penalt|shootout|aet|status_final_(et|pk)|\b(?:ET|PK|PSO)\b/i.test([s?.name,s?.description,s?.detail,s?.shortDetail].join(' ')))&&!matched.competitors?.some(q=>Number(q.shootoutScore)>0);
- return rows.length?{...(sport==='soccer'?{regulationVerified}:{}),scope,eventId:id,teamId:String(teamId),opponentId:sides.find(s=>s.id!==String(teamId))?.id,kickoff:new Date(ts(kickoff)).toISOString(),source:T.BASE+T.route(scope)+'/summary?event='+encodeURIComponent(id),players:rows,observedAt:new Date(cutoff).toISOString(),...(flow?{flow}:{}),...(formation?{formation}:{})}:null
+ return rows.length?{...(sport==='soccer'?{regulationVerified,...(regulationVerified&&sameScore&&/^\d+$/.test(String(matched.competitors.find(x=>String(x.team?.id)===String(teamId))?.score??''))?{teamGoals:Number(matched.competitors.find(x=>String(x.team?.id)===String(teamId)).score)}:{})}:{}),scope,eventId:id,teamId:String(teamId),opponentId:sides.find(s=>s.id!==String(teamId))?.id,kickoff:new Date(ts(kickoff)).toISOString(),source:T.BASE+T.route(scope)+'/summary?event='+encodeURIComponent(id),players:rows,observedAt:new Date(cutoff).toISOString(),...(flow?{flow}:{}),...(formation?{formation}:{})}:null
 }
 function verifiedGames(scope,teamId,games,cutoff){const config=configs[String(scope).split(':')[0]],seen=new Map(),conflicts=new Set();if(!config||!T||!T.route(scope)||!finite(cutoff))return [];
  for(const g of games||[]){if(!g||g.scope!==scope||g.teamId!==String(teamId)||!g.eventId||!finite(ts(g.kickoff))||ts(g.kickoff)>=cutoff||g.observedAt!=null&&!(ts(g.observedAt)<=cutoff&&ts(g.observedAt)>ts(g.kickoff))||g.source!==T.BASE+T.route(scope)+'/summary?event='+encodeURIComponent(g.eventId)||!Array.isArray(g.players))continue;const old=seen.get(g.eventId);if(old&&JSON.stringify(old)!==JSON.stringify(g))conflicts.add(g.eventId);else if(!old)seen.set(g.eventId,g)}
@@ -115,7 +115,7 @@ function renderRoles(rows,games,current){const formations=games.filter(g=>g.form
 function soccerPlayerScope(scope){return ['soccer:eng.1','soccer:uefa.champions','soccer:fifa.world'].includes(scope)}
 // Soccer: only starters with a measured, stable goal/assist expectation above one.
 // No price input, no implied comparison, and no claims of prospective calibration.
-function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now()){
+function soccerCandidates(scope,g,script,teamGoals,teams,e,now=Date.now()){
  const kick=ts(g?.date),f=e?.lineupFixture,ids=(g?.competitors||[]).map(c=>c.homeAway+':'+String(c.team?.id)).sort().join('|');
  if(!soccerPlayerScope(scope)||(g?.sourcePath&&g.sourcePath!=='soccer/'+scope.slice(7))||!script||script.scope!==scope||script.gameId!==String(g.id)||ts(script.kickoff)!==kick||!(kick>now)||!['away','home'].every(s=>Number.isSafeInteger(script.score?.[s])&&script.score[s]>=0&&(g.competitors||[]).filter(c=>c.homeAway===s&&String(c.team?.id)===script[s+'Id']).length===1)||script.awayId===script.homeId||f?.id!==String(g.id)||ts(f?.date)!==kick||f?.participants!==ids||!(ts(e.lineupAt)<=now&&ts(e.lineupAt)<kick))return [];
  const rows=[];
@@ -131,15 +131,21 @@ function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now()){
     const values=data.filter(x=>x?.started===true&&finite(x.opportunities?.minutes)&&x.opportunities.minutes>=60).map(x=>x.values?.[metric]);
     if(values.length<8||values.some(v=>!Number.isSafeInteger(v)||v<0)||!data.slice(0,5).every(x=>Number.isSafeInteger(x?.values?.[metric])))continue;
     const mean=values.reduce((s,v,i)=>s+v*(i<5?2:1),0)/(values.length+5),recent=values.slice(0,5).filter(v=>v>=1).length,hit=values.filter(v=>v>=1).length;
-    if(!(mean>1&&mean<=teamGoals[side])||recent<4||hit/values.length<.85)continue;
-    rows.push({playerId:String(p.id),name:p.name,teamId,side,metric,expected:mean,sample:values.length,hits:hit,probabilityStatus:'unvalidated research'});
+    const paired=history.filter((game,i)=>data[i]?.started===true&&finite(data[i].opportunities?.minutes)&&data[i].opportunities.minutes>=60&&Number.isSafeInteger(data[i].values?.[metric])&&Number.isSafeInteger(game.teamGoals)&&game.teamGoals>=0);
+    const averageGoals=paired.length>=8?paired.reduce((s,x)=>s+x.teamGoals,0)/paired.length:null,ratio=finite(averageGoals)&&averageGoals>0?Math.max(.65,Math.min(1.35,teamGoals[side]/averageGoals)):null,baseProbability=(hit+1)/(values.length+2);
+    rows.push({playerId:String(p.id),name:p.name,teamId,side,metric,expected:mean,sample:values.length,hits:hit,recentHits:recent,researchProbability:baseProbability,...(finite(ratio)?{contextTrial:{ratio,expected:mean*ratio,probability:1-Math.pow(1-baseProbability,ratio),sample:paired.length}}:{}),probabilityStatus:'unvalidated research'});
    }
   }
  }
+ return rows;
+}
+function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now(),learning=null){
+ const M=root.CurrentscyMarginLearning||(typeof require==='function'?require('../ai-core/margin-learning.js'):null);
+ const rows=soccerCandidates(scope,g,script,teamGoals,teams,e,now).map(r=>M?.soccerPlayerMode(learning,scope,script.source,r.metric,now)&&r.contextTrial?{...r,expected:r.contextTrial.expected,contextApplied:true}:r).filter(r=>r.expected>1&&r.expected<=teamGoals[r.side]&&r.recentHits>=4&&r.hits/r.sample>=.85);
  // Every projected goal can accommodate at most one scorer and one assister.
  // Bound each category by the projected score AND its aggregate expectation;
  // never impose a fixed match-wide player limit or duplicate a player.
  const used=new Set(),total={},counts={};return rows.sort((a,b)=>b.hits/b.sample-a.hits/a.sample||b.expected-a.expected||a.playerId.localeCompare(b.playerId)).filter(r=>{const k=r.side+'|'+r.metric;if(used.has(r.playerId)||(counts[k]||0)>=script.score[r.side]||(total[k]||0)+r.expected>teamGoals[r.side])return false;total[k]=(total[k]||0)+r.expected;counts[k]=(counts[k]||0)+1;used.add(r.playerId);return true})
 }
-const api={soccerPlayerScope,soccerModerate,count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
+const api={soccerPlayerScope,soccerCandidates,soccerModerate,count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
 })(typeof window!=='undefined'?window:globalThis);

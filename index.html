@@ -567,7 +567,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/nfl-kickoff-ui.js?v=620"></script>
 <link rel="stylesheet" href="./dashboard/money-flow.css?v=691-model-flow">
 <script src="./dashboard/market-intelligence.js?v=542"></script>
-<script src="./ai-core/margin-learning.js?v=2"></script>
+<script src="./ai-core/margin-learning.js?v=3"></script>
 <script src="./dashboard/money-flow.js?v=691-margin-learning2"></script>
 <script src="./dashboard/soccer-evidence.js?v=691-card-quotes"></script>
 <link rel="stylesheet" href="./dashboard/soccer-standings.css?v=64"><script src="./dashboard/soccer-standings.js?v=63-live2"></script><script src="./dashboard/competition-context.js?v=64-rank2"></script>
@@ -585,7 +585,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-universal-1"></script>
-<script src="./dashboard/historical-player-research.js?v=691-soccer-scope-1"></script>
+<script src="./dashboard/historical-player-research.js?v=soccer-archive-v1"></script>
 <script src="./dashboard/tactical-intelligence-ui.js?v=69-p3-addon-r2"></script>
 <script src="./ai-core/probability-calibration.js?v=440"></script>
 <script src="./dashboard/calibration-ui.js?v=641"></script><script src="./dashboard/provider-verification-ui.js?v=69-catalog-readonly"></script><script src="./dashboard/workload-standard-ui.js?v=449"></script><script src="./dashboard/matchup-recent-evidence.js?v=46112"></script>
@@ -3798,16 +3798,30 @@ function scriptTierPanel(sp,g,p){
 
  return '<section class="panel"><h2>Player thresholds · ranked individually</h2>'+intro+'<p class="muted">The independent score and game script come first. These sports-only estimates use opponent, workload and situational context. No combined probability or market-value claim.</p>'+S.SCRIPT_TIERS.map(t=>{const q=saved?.tiers.find(x=>x.id===t.id),legs=q?.legs||[];return '<section class="panel script-tier-card"><h2>'+esc(t.label)+' · '+t.target+'</h2><p class="note">'+legs.length+'/'+t.target+' individually ranked · target '+(t.id==='conservative'?'95–99%':t.id==='moderate'?'85–90%':'approximately 80%')+' per player · '+(q?.qualified||0)+' prospectively qualified</p>'+(legs.length?'<p class="muted">'+(ranked?'Ranked from contextual forecasts. Outside-target estimates are labeled.':'Previously saved qualified forecast.')+'</p>':'<p class="muted">No verified contextual player estimates at this checkpoint.</p>')+(legs.length?'<table class="script-tier-table" style="width:100%;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:13px"><colgroup><col style="width:6%"><col style="width:57%"><col style="width:22%"><col style="width:15%"></colgroup><thead><tr><th>#</th><th>PLAYER</th><th>ENGINE EST.</th><th>KALSHI</th></tr></thead><tbody>'+legs.map((x,i)=>card(x,i,t)).join('')+'</tbody></table>':'')+(legs.length<t.target&&legs.length?'<p class="note">'+(t.target-legs.length)+' slots have no additional non-conflicting supported threshold; no scores invented.</p>':'')+'</section>'}).join('')+profilePanel+'</section>';
 }
+const soccerPlayerArchives=new Map();
+function soccerPlayerArchiveKey(scope,g){return window.CurrentscyHistoricalPlayerResearch?.soccerPlayerScope(scope)&&/^\d+$/.test(String(g.id))&&Number.isFinite(Date.parse(g.date))?scope.slice(7)+'-'+g.id+'-'+Date.parse(g.date):null}
+async function loadSoccerPlayerArchive(scope,g){
+ const key=soccerPlayerArchiveKey(scope,g),old=soccerPlayerArchives.get(key);if(!key||old?.status==='loading'||old&&Date.now()-old.at<120000)return;
+ soccerPlayerArchives.set(key,{status:'loading',at:Date.now()});
+ try{const b=await evidenceJSON('./research-ledger/matchup-decisions/soccer-players/predictions/'+encodeURIComponent(key)+'.json?minute='+Math.floor(Date.now()/60000)),finite=Number.isFinite,kick=Date.parse(g.date);
+  const valid=b?.policy==='soccer-player-archive-v1'&&b.id===key&&b.scope===scope&&String(b.gameId)===String(g.id)&&Date.parse(b.kickoff)===kick&&Date.parse(b.capturedAt)<kick&&Date.parse(b.capturedAt)<=Date.now()&&b.sides?.length===2&&g.competitors?.every(c=>b.sides.filter(x=>x.side===c.homeAway&&String(x.id)===String(c.team?.id)).length===1)&&['away','home'].every(side=>Number.isSafeInteger(b.score?.[side])&&b.score[side]>=0)&&Array.isArray(b.selectedRows)&&b.selectedRows.length<=22&&new Set(b.selectedRows.map(x=>x.playerId)).size===b.selectedRows.length&&b.selectedRows.every(x=>typeof x.name==='string'&&/^\d+$/.test(x.playerId)&&['goals','assists'].includes(x.metric)&&['away','home'].includes(x.side)&&b.sides.some(t=>t.side===x.side&&t.id===x.teamId)&&b.score[x.side]>0&&finite(x.expected)&&x.expected>1&&Number.isSafeInteger(x.hits)&&Number.isSafeInteger(x.sample)&&x.sample>=8&&x.hits>=0&&x.hits<=x.sample);
+  soccerPlayerArchives.set(key,{status:valid?'ready':'missing',at:Date.now(),board:valid?b:null});
+ }catch{soccerPlayerArchives.set(key,{status:'missing',at:Date.now()})}
+ if(state.page==='game'&&state.sport==='soccer'&&String(state.game)===String(g.id))render();
+}
 function soccerScriptTierPanel(sp,g,p,e,view){
  const R=window.CurrentscyHistoricalPlayerResearch,P=window.CurrentscyProductionForecast,data=playerLogsCache[sp.id+':'+g.id],scope=P.actualScope('soccer:'+soccerLeague,g),s=P.scoreScript(scope,g,p),closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
  if(!R?.soccerPlayerScope(scope))return '';
- const scoreless=s&&s.score.away===0&&s.score.home===0,zeroSides=s?['away','home'].filter(side=>s.score[side]===0):[];
- if(!closed&&!scoreless&&!data)queueMicrotask(()=>loadPlayerLogs(sp.id,g.id));
- const legs=!closed&&!scoreless&&data?.status==='ready'&&data.researchScope===scope?R?.soccerModerate(scope,g,s,view?.goals,data.teams,e)||[]:[];
+ const k=soccerPlayerArchiveKey(scope,g),entry=soccerPlayerArchives.get(k),archive=entry?.board;
+ if(!entry||entry.status!=='loading'&&entry.status!=='ready'&&Date.now()-entry.at>=120000)queueMicrotask(()=>loadSoccerPlayerArchive(scope,g));
+ const score=archive?.score||s?.score,scoreless=score&&score.away===0&&score.home===0,zeroSides=score?['away','home'].filter(side=>score[side]===0):[];
+ if(!archive&&!closed&&!scoreless&&!data)queueMicrotask(()=>loadPlayerLogs(sp.id,g.id));
+ const legs=archive?archive.selectedRows:!closed&&!scoreless&&data?.status==='ready'&&data.researchScope===scope?R?.soccerModerate(scope,g,s,view?.goals,data.teams,e)||[]:[];
  const zeroNote=!scoreless&&zeroSides.length?'<p class="note">'+esc(zeroSides.map(side=>g.competitors?.find(c=>c.homeAway===side)?.team?.displayName||side).join(' and '))+' projected to score zero goals; no goal or assist selections for that side.</p>':'';
  const a=g.competitors?.find(c=>c.homeAway==='away')?.team?.abbreviation,h=g.competitors?.find(c=>c.homeAway==='home')?.team?.abbreviation;
  const identity=typeof a==='string'&&typeof h==='string'&&/^[A-Z]{2,4}$/.test(a)&&/^[A-Z]{2,4}$/.test(h)&&a!==h,frame=legs.length&&identity?readOnlyPlayerCatalogFrame({sport:scope,away:a,home:h,kickoff:g.date,soccerPresentation:JSON.stringify(legs.map(x=>[x.name,x.metric,x.playerId,x.expected,x.hits,x.sample]))},Math.max(350,Math.min(950,legs.length*78+220))):'';
- return '<section class="panel script-tier-card"><h2>Moderate · '+(frame?'catalog verification':legs.length?'catalog identity unavailable':'0 supported players')+'</h2><p class="note">Goals or assists only; projected individual expectation must exceed 1. Player count follows projected scoring capacity and verified starters.</p>'+(scoreless?'<p class="muted">Projected 0–0: no goals or assists forecast, so no players selected.</p>':closed?'<p class="muted">No archived soccer player tier available. No forecasts recreated after kickoff.</p>':zeroNote+(frame?frame:legs.length?'<p class="muted">Independent forecasts exist, but exact catalog fixture identity is unavailable. No contracts shown.</p>':'<p class="muted">No qualifying verified goal or assist expectations'+(data?.status==='loading'?' yet; loading player evidence.':'.')+'</p>'))+'</section>';
+ const saved=archive?'<p class="note">Saved pregame player forecast · '+esc(new Date(archive.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · '+esc(archive.score.away)+'–'+esc(archive.score.home)+'</p>':'';
+ return '<section class="panel script-tier-card"><h2>Moderate · '+(frame?'catalog verification':legs.length?'catalog identity unavailable':'0 supported players')+'</h2>'+saved+'<p class="note">Goals or assists only; projected individual expectation must exceed 1. Player count follows projected scoring capacity and verified starters.</p>'+(scoreless?'<p class="muted">Projected 0–0: no goals or assists forecast, so no players selected.</p>':closed&&!archive?'<p class="muted">'+(entry?.status==='loading'||!entry?'Loading saved pregame player forecasts…':'No archived soccer player tier available. No forecasts recreated after kickoff.')+'</p>':zeroNote+(frame?frame:legs.length?'<p class="muted">Independent forecasts exist, but exact catalog fixture identity is unavailable. No contracts shown.</p>':'<p class="muted">No qualifying verified goal or assist expectations'+(data?.status==='loading'?' yet; loading player evidence.':'.')+'</p>'))+'</section>';
 
 }
 function fullRosterCoveragePanel(sp,g){
