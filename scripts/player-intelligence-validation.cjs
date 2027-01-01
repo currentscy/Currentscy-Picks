@@ -88,10 +88,18 @@ function scoreSlate({sport,board:b,result:r},now,scores){
   scores.add(x,q.actual,'slate');
  }
 }
+// Match the frozen, identity-bound workload trend evidence to the already
+// verified outcome row. Descriptive cohort evidence, not a promoted weight.
+function roleShift(b,p){
+ const r=p.roleEvidence,q=r?.shiftEvidence;
+ if(r?.policy!=='matched-workload-role-v1'||q?.policy!=='opportunity-shift-v1'||r.gameId!==String(b.gameId)||ts(r.kickoff)!==ts(b.kickoff)||r.sport!==b.sport.split(':')[0]||r.playerId!==String(p.playerId)||r.teamId!==String(p.teamId)||!Number.isInteger(r.sample)||r.sample<8||r.sample>10||![r.recent,r.prior,q.priorMedian,q.recentMedian].every(v=>finite(v)&&v>=0)||!['stable','repeated-change','single-game-sensitive','mixed-change','insufficient evidence'].includes(q.status))return null;
+ if(q.status==='stable'&&r.trend!=='stable'||['repeated-change','single-game-sensitive','mixed-change'].includes(q.status)&&(!['expanding','declining'].includes(r.trend)||q.total!==5||!Number.isInteger(q.support)||q.support<0||q.support>5||q.status==='repeated-change'&&q.support<4))return null;
+ return [b.sport,b.modelVersion,p.metric,p.direction,r.metric,r.trend,q.status].join('|');
+}
 function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[],slates=[],prior=null){
  const scores=milestoneScores();
  for(const slate of slates)scoreSlate(slate,now,scores);
- const first=new Map(),bad=new Set(),rs=unique(results),groups={};
+ const first=new Map(),bad=new Set(),rs=unique(results),groups={},shifts={};
  const captures=new Map(),ambiguous=new Set();
  for(const b of unique(boards).values()){
   const at=ts(b.capturedAt),g={id:b.gameId,date:b.kickoff,competitors:['away','home'].map(homeAway=>({homeAway,team:{id:b[homeAway+'Id']}}))};
@@ -131,7 +139,9 @@ function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[
    const k=I.groupKey(x);if(seen.has(k))continue;seen.add(k);
    const a=(grades||[]).filter(q=>q.key===p.key),q=a[0],obs=ts(q?.observedAt);
    if(a.length!==1||!A.eligibleForLearning(q)||!['hit','miss'].includes(q.status)||q.marketSettlement!==false||!I.validValue(p.metric,q.actual)||!finite(obs)||obs<=kick||obs>at||(q.status==='hit')!==(p.direction==='under'?q.actual<p.line:q.actual>=p.line))continue;
-   (groups[k]||=[]).push({game,kick,p:x.enhancedProbability,base:x.baselineProbability,y:Number(q.status==='hit'),observed:obs,edge:x.estimatedEdge,stress:x.stressProbability,lower:x.historicalInterval?.[0]});
+   const row={game,kick,p:x.enhancedProbability,base:x.baselineProbability,y:Number(q.status==='hit'),observed:obs,edge:x.estimatedEdge,stress:x.stressProbability,lower:x.historicalInterval?.[0]};
+   (groups[k]||=[]).push(row);
+   const shift=roleShift(b,p);if(shift){const cohort=shifts[shift]||=[];if(!cohort.some(x=>x.game===game))cohort.push(row);}
   }
  }
  const tacticalResults=unique([...results,...researchResults]);
@@ -156,6 +166,7 @@ function build(boards,results,now=Date.now(),researchBoards=[],researchResults=[
   const enhanced=C.metrics(xs),baseline=C.metrics(xs.map(x=>({...x,p:x.base})));
   cohorts[key]={n:xs.length,games:new Set(xs.map(x=>x.game)).size,baselineBrier:baseline.brier,enhancedBrier:enhanced.brier,baselineLogLoss:baseline.logLoss,enhancedLogLoss:enhanced.logLoss};
  }
- return {version:I.VERSION,paired,milestoneScores:scores.report(),scriptLadderCalibration:require('./script-ladder-calibration.cjs').build(boards,results,now,prior?.scriptLadderCalibration),generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
+ const roleShiftScores=Object.fromEntries(Object.entries(shifts).map(([k,rows])=>{const m=C.metrics(rows),base=C.metrics(rows.map(x=>({...x,p:x.base})));return [k,{n:m.n,hits:m.hits,games:new Set(rows.map(x=>x.game)).size,baselineBrier:base.brier,enhancedBrier:m.brier,observedRate:m.accuracy,observedInterval:m.interval,ece:m.ece,state:'descriptive-only'}]}));
+ return {version:I.VERSION,paired,roleShiftScores,milestoneScores:scores.report(),scriptLadderCalibration:require('./script-ladder-calibration.cjs').build(boards,results,now,prior?.scriptLadderCalibration),generatedAt:new Date(now).toISOString(),scope:'First prospective sports-only forecast per game and metric/direction/method; no historical backfill or market data',groups:report};
 }
-module.exports={build,verifiedForecast,tacticalCaptures};
+module.exports={build,verifiedForecast,tacticalCaptures,roleShift};

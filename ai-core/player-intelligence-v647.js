@@ -62,6 +62,18 @@ function cleanRows(rows,metric,gameId,kickoff,now){
  for(const [k,r] of map){if(bad.has(k)){badTimes.add(r.date);continue}const old=times.get(r.date);if(old&&old.gameId!==k)badTimes.add(r.date);else times.set(r.date,r)}
  return [...times.values()].filter(r=>!badTimes.has(r.date)).sort((a,b)=>b.date-a.date||a.gameId.localeCompare(b.gameId)).slice(0,40);
 }
+// A mean shift can be created by a single unusual appearance. Keep the
+// incumbent risk adjustment, but distinguish repeated workload evidence
+// from concentrated or mixed changes before describing a new role.
+function opportunityShift(recent,prior,trend){
+ const median=a=>{const q=a.slice().sort((a,b)=>a-b),i=Math.floor(q.length/2);return q.length%2?q[i]:(q[i-1]+q[i])/2};
+ const baseline=median(prior),current=median(recent),target=trend==='expanding'?1.25:trend==='declining'?.8:null;
+ const direction=x=>target!==null&&(trend==='expanding'?x>=target:x<=target);
+ if(target===null||baseline<=0||mean(prior)<=0)return {policy:'opportunity-shift-v1',status:trend==='stable'?'stable':'insufficient evidence',priorMedian:baseline,recentMedian:current};
+ const support=recent.filter(x=>direction(x/baseline)).length,robust=recent.every((_,i)=>direction(mean(recent.filter((_,j)=>i!==j))/mean(prior)));
+ const status=direction(current/baseline)&&support>=4&&robust?'repeated-change':!robust?'single-game-sensitive':'mixed-change';
+ return {policy:'opportunity-shift-v1',status,priorMedian:baseline,recentMedian:current,support,total:recent.length};
+}
 // A role is evidenced by measured opportunities at the same completed-game
 // checkpoints, not a roster position or a projected starter assignment.
 function workloadRole(rows,gameId,kickoff,now,metric){
@@ -76,7 +88,7 @@ function workloadRole(rows,gameId,kickoff,now,metric){
  if(a.length<8)return null;
  const recent=mean(a.slice(0,5).map(x=>x.value)),prior=mean(a.slice(5).map(x=>x.value));
  const ratio=prior>0?recent/prior:null,trend=ratio===null?'insufficient baseline':ratio>=1.25?'expanding':ratio<=.8?'declining':'stable';
- return {policy:'matched-workload-role-v1',metric,sample:a.length,recentSample:5,priorSample:a.length-5,recent,prior,trend,stable:trend==='stable'};
+ return {policy:'matched-workload-role-v1',metric,sample:a.length,recentSample:5,priorSample:a.length-5,recent,prior,trend,stable:trend==='stable',shiftEvidence:opportunityShift(a.slice(0,5).map(x=>x.value),a.slice(5).map(x=>x.value),trend)};
 }
 // Existing workload trend is the authority. The profile only binds actual
 // opportunities/lineup observations to the athlete and target fixture.
@@ -118,9 +130,11 @@ function roleReplay(rows,metric,gameId,kickoff,now){
  const k=ts(kickoff);if(!finite(k)||now>=k)return null;
  const idMap=new Map(),bad=new Set(),times=new Map();for(const r of rows||[]){const id=String(r.gameId||''),date=ts(r.date),value=r[metric];if(!id||id===String(gameId)||!finite(date)||date>=now||!finite(value)||value<0)continue;const old=idMap.get(id);if(old&&(old.date!==date||old.value!==value)){bad.add(id);bad.add(old.date);bad.add(date)}else if(!old)idMap.set(id,{gameId:id,date,value})}
  for(const r of idMap.values()){if(times.has(r.date))bad.add(r.date);else times.set(r.date,r)}
- const valid=[...times.values()].filter(r=>!bad.has(r.gameId)&&!bad.has(r.date)).sort((a,b)=>a.date-b.date).slice(-40);let n=0,changed=0,baselineMAE=0,recentMAE=0;
- for(let i=8;i<valid.length;i++){const next=valid[i],prior=valid.slice(Math.max(0,i-10),i),role=workloadRole(prior.map(x=>({...x,date:new Date(x.date).toISOString()})),next.gameId,new Date(next.date).toISOString(),next.date-1,metric);if(!role)continue;const all=mean(prior.map(x=>x.value));baselineMAE+=Math.abs(next.value-all);recentMAE+=Math.abs(next.value-role.recent);changed+=Number(!role.stable);n++}
- return n?{metric,n,changed,baselineMAE:baselineMAE/n,recentMAE:recentMAE/n,prospective:false}:null;
+ const valid=[...times.values()].filter(r=>!bad.has(r.gameId)&&!bad.has(r.date)).sort((a,b)=>a.date-b.date).slice(-40);let n=0,changed=0,baselineMAE=0,recentMAE=0;const shiftReplay={};
+ for(let i=8;i<valid.length;i++){const next=valid[i],prior=valid.slice(Math.max(0,i-10),i),role=workloadRole(prior.map(x=>({...x,date:new Date(x.date).toISOString()})),next.gameId,new Date(next.date).toISOString(),next.date-1,metric);if(!role)continue;const all=mean(prior.map(x=>x.value));baselineMAE+=Math.abs(next.value-all);recentMAE+=Math.abs(next.value-role.recent);changed+=Number(!role.stable);n++;
+  const status=role.shiftEvidence.status,q=shiftReplay[status]||{n:0,baselineError:0,recentError:0};
+  q.n++;q.baselineError+=Math.abs(next.value-all);q.recentError+=Math.abs(next.value-role.recent);shiftReplay[status]=q}
+ return n?{metric,n,changed,baselineMAE:baselineMAE/n,recentMAE:recentMAE/n,shiftReplay:Object.fromEntries(Object.entries(shiftReplay).map(([status,q])=>[status,{n:q.n,baselineMAE:q.baselineError/q.n,recentMAE:q.recentError/q.n}])),prospective:false}:null;
 }
 function interval(p,n){if(!finite(p)||!finite(n)||n<=0)return null;const z=1.96,d=1+z*z/n,m=(p+z*z/(2*n))/d,w=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;return [clamp(m-w,0,1),clamp(m+w,0,1)]}
 function distribute(values,weights,multiplier=1){

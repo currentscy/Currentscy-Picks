@@ -71,6 +71,7 @@ test('bounded workload: 1,000 forecasts finish within a generous 3 second budget
 test('main archive captures intelligence beside unchanged Sharp Money legs; first verified final drives validation',()=>{
  const P=require('../dashboard/matchup-parlays.js'),V=require('../dashboard/matchup-board.js'),game={id:gameId,date:kickoff,competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'b'}}]},fixture={awayId:'a',homeId:'b',date:kickoff};
  const values=[35,31,28,24,27,29,26,29,28,23],candidate={gameId,date:kickoff,playerId:'p',teamId:'a',name:'Player',position:'G',metric:'pts',line:15,direction:'over',hit:10,sample:10,recentHit:5,recentSample:5,matchupInputs:{values,datedValues:rows(values),workloads:Array(10).fill(30),opponentAllowed:100,opponentBaseline:100,opponentGames:10,available:true}};
+ candidate.roleEvidence=I.roleProfile({sport:'nba',gameId,kickoff,now,playerId:'p',teamId:'a',position:'G',metric:'minutes',rows:rows(Array(10).fill(30)).map(x=>({...x,minutes:x.value}))});
  const rank=P.rank({sport:'nba',gameId,fixture,candidates:[candidate],qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true,now});
  const meta={modelVersion:'matchup-sharp-money-v1',sportsOnly:true,personnelVerified:true,quotesAvailable:false,selectionValidation:'independent-selection-v1'};
  const old=M.archive('nba',game,rank,now,meta),b=M.archive('nba',game,rank,now,{...meta,intelligenceCandidates:[candidate],intelligenceTeams:new Map()});
@@ -78,7 +79,7 @@ test('main archive captures intelligence beside unchanged Sharp Money legs; firs
  const final={header:{competitions:[{id:gameId,date:kickoff,competitors:game.competitors,status:{type:{completed:true}}}]},boxscore:{players:[{team:{id:'a'},statistics:[{labels:['MIN','PTS'],athletes:[{athlete:{id:'p',displayName:'Player'},stats:['30','25']}]}]}]}};
  const end=Date.parse(kickoff)+4*3600000,result=M.grade(b,final,end);
  assert.equal(result.legs[0].status,'hit');const y=IV.build([b,b],[result,result],end);
- assert.equal(y.groups[I.groupKey(b.legs[0].intelligence)].n,1);
+ assert.equal(y.groups[I.groupKey(b.legs[0].intelligence)].n,1);assert.equal(Object.values(y.roleShiftScores)[0].n,1);
  assert.deepEqual(IV.build([old],[result],end).groups,{});
  assert.deepEqual(IV.build([b],[{...result,source:'unverified'}],end).groups,{});
  for(const polluted of [{...result,modelIncludesMarket:true},{...result,legs:result.legs.map(q=>({...q,quote:{ticker:'KXNBA-EXAMPLE'}}))}]){
@@ -234,4 +235,29 @@ test('role and stat samples exclude contradictory identity, non-participation an
   }
   assert.equal(I.roleProfile({...args,sport,rows:history}).sample,8,sport);
  }
+});
+
+test('P06.05 measured opportunity shifts distinguish a repeated new workload from single-game extremes without altering incumbent risk',()=>{
+ const P=require('../dashboard/matchup-parlays.js');
+ const broad=I.workloadRole(rows([13,13,13,13,13,8,8,8,8,8]),gameId,kickoff,now,'targets');
+ const spike=I.workloadRole(rows([30,8,8,8,8,8,8,8,8,8]),gameId,kickoff,now,'targets');
+ const drop=I.workloadRole(rows([2,2,2,2,2,8,8,8,8,8]),gameId,kickoff,now,'targets');
+ assert.equal(broad.shiftEvidence.status,'repeated-change');assert.equal(broad.shiftEvidence.support,5);assert.equal(drop.shiftEvidence.status,'repeated-change');
+ assert.equal(spike.trend,'expanding');assert.equal(spike.shiftEvidence.status,'single-game-sensitive');
+ assert.deepEqual(I.roleImpact(broad,'under'),I.roleImpact(spike,'under'));
+ assert.match(P.roleLabel({position:'WR',roleEvidence:spike}),/spike-sensitive/);
+ assert.match(P.roleLabel({position:'WR',roleEvidence:broad}),/repeated workload/);
+ assert.match(P.summary({roleEvidence:spike}).join(' '),/mean shift sensitive to one game/);
+ assert.equal(I.workloadRole(rows([12,12,8,8,12,8,8,8,8,8]),gameId,kickoff,now,'targets').shiftEvidence.status,'mixed-change');
+ const raw=rows([8,8,30,8,8,8,8,8,8,8,8,8,8,8]).map(x=>({...x,targets:x.value})),replay=I.roleReplay(raw,'targets',gameId,kickoff,now);
+ assert.ok(replay.n>0);assert.equal(Object.values(replay.shiftReplay).reduce((n,g)=>n+g.n,0),replay.n);assert.equal(replay.prospective,false);
+});
+
+test('workload shift evaluation requires exact frozen athlete/team/game identity and does not infer a cohort from legacy records',()=>{
+ const r=I.roleProfile({sport:'nfl',gameId,kickoff,now,playerId:'p',teamId:'a',position:'WR',metric:'targets',rows:rows([30,8,8,8,8,8,8,8,8,8]).map(x=>({...x,targets:x.value}))});
+ const b={sport:'nfl',gameId,kickoff,modelVersion:'matchup-sharp-money-v2'},p={playerId:'p',teamId:'a',metric:'receptions',direction:'over',roleEvidence:r};
+ assert.equal(IV.roleShift(b,p),'nfl|matchup-sharp-money-v2|receptions|over|targets|expanding|single-game-sensitive');
+ assert.equal(IV.roleShift(b,{...p,teamId:'b'}),null);assert.equal(IV.roleShift({...b,kickoff:new Date(Date.parse(kickoff)+1000).toISOString()},p),null);
+ assert.equal(IV.roleShift(b,{...p,roleEvidence:{...r,shiftEvidence:null}}),null);
+ assert.deepEqual(IV.build([],[],now).roleShiftScores,{});
 });
