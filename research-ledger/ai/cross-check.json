@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T07:35:28.372822+00:00",
+  "generatedAt": "2027-01-01T20:26:57.160433+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -14,7 +14,7 @@
     },
     "groq": {
       "status": "ok",
-      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored outcomes** | 610 forecasts saved, 576 scored baseline predictions, 34 unscored. | 34 predictions lack outcome data; scoring pipeline incomplete. |\n| **Candidate predictions** | 0 scored candidate predictions, 0 paired\u2011sample comparisons. | No basis for evaluating model improvement or calibration against a baseline. |\n| **Sport distribution** | NBA\u202f=\u202f271, NFL\u202f=\u202f14, NHL\u202f=\u202f291. | NHL has the largest sample; NFL is under\u2011represented. |\n| **Recent forecasts** | 5 NHL games, all with identical `predictedAt` timestamp, only baseline probabilities provided. | No lineup, injury, or contextual data attached; no outcome data to assess accuracy. |\n| **Baseline probabilities** | All values between 0.516 and 0.694. | No evidence of calibration (e.g., Brier score, reliability diagram) because outcomes are missing. |\n| **Missing"
+      "analysis": "**Audit of the provided sports forecast evidence**\n\n| Item | Observation | Inconsistency / Gap |\n|------|-------------|---------------------|\n| **Saved forecasts vs. scored predictions** | `savedForecasts: 610`, `scoredBaselinePredictions: 576`, `unscoredPredictions: 34` | Numbers add up correctly (576\u202f+\u202f34\u202f=\u202f610). No inconsistency. |\n| **Evaluation summary** | `validPregamePredictions: 610`, `scoredBaselinePredictions: 576`, `scoredCandidatePredictions: 0`, `pairedSample: 0` | Indicates that all 610 pre\u2011game predictions were scored as baseline, none as candidate, and no paired\u2011sample evaluation was performed. |\n| **Games available** | `gamesAvailable: 2652` | The total number of games considered. |\n| **Learning by sport counts** | NBA\u202f=\u202f271, NFL\u202f=\u202f14, NHL\u202f=\u202f291 | Sum =\u202f576, far below the 2652 games available. This suggests that the learning statistics are incomplete or that other sports/categories are omitted. |\n| **Recent forecasts** | 5 NHL games with `baselineProbability` values (0.69, 0.62, 0.62, 0.60, 0."
     }
   },
   "availableProviders": [
