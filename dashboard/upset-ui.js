@@ -180,7 +180,7 @@ function filterSoccerPicker(picker){
 function chooser(){return '<div class="soccer-league-picker"><label for="soccer-league-select">Competition</label><select id="soccer-league-select"><option value="all"'+(soccerGlobal?' selected':'')+'>All Leagues</option>'+visibleSoccerLeagues().map(([id,label])=>'<option value="'+esc(id)+'"'+(!soccerGlobal&&soccerLeague===id?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></div>'}
 function page(){if(globalGamesActive())return globalGamesPage();const sp=getSport(),c=context(),b=cache.get(c.id);shown=b?.entries||[];const upset=c.kind==='upsets',label=upset?'Top 5 Potential Upsets':'Top 5 Game Winners',weekly=c.sport==='nfl',tabs=['All Games','Top Winners','Top Upsets',...(['ufc','tennis','ncaa','ncaab','soccer'].includes(sp.id)?[]:['Player Picks'])];
  const top='<nav class="nav"><button data-home>⌂ Home</button>'+sports.map(x=>'<button data-sport="'+x.id+'" class="'+(x.id===sp.id?'active':'')+'">'+leagueMark(x)+' '+esc(x.name)+'</button>').join('')+'</nav><section class="hero" style="--accent:'+sp.color+'"><strong>'+leagueMark(sp)+' '+esc(sp.name)+'</strong></section>'+(sp.id==='soccer'?chooser():'')+'<div class="tabs">'+tabs.map(t=>'<button data-stab="'+t+'" class="'+(state.sportTab===t?'active':'')+'">'+esc(t==='Top Upsets'?'Top 5 Upsets':t==='Top Winners'?(sp.id==='tennis'?'Top 10 Winners':'Top 5 Winners'):t)+'</button>').join('')+'</div><h2 class="section-title">'+label+'</h2><p class="subtitle" id="status">'+(weekly?'Weekly · official NFL week':'Daily · midnight Pacific')+(b?.coverage!=null?' · '+b.coverage+'/'+b.total+' league boards available':'')+'</p>';
- if(upset)return top+'<section class="panel">Market-based upsets are paused while Kalshi access is off. Top Winners uses sports evidence.</section>';
+ if(upset)return top+'<section class="panel">Market-based upsets are paused while market-data coverage is being verified. Top Winners uses sports evidence.</section>';
  const cards=shown.map((e,i)=>{if(upset){const card=window.CurrentscyUpsetExplanation.card(e,i,c.sport,e.league?(soccerLeagues.find(x=>x[0]===e.league)?.[1]||e.league):'');const result=window.CurrentscyV4814.grade(pickAuditReport,c.scope,e.game,e.underdog,'upset',e.capturedAt)||window.CurrentscyV4814.pending?.(e.game,e.capturedAt);return card.replace('</button>',window.CurrentscyV4814.panel(result,e.game,['tennis','ufc'].includes(c.sport)?null:e.forecast)+'</button>')}const p=e.forecast||{},g=e.game,chosen=upset?e.underdog:p.winner,opponent=upset?e.favorite:g.competitors?.find(x=>x.team?.displayName!==chosen)?.team?.displayName||'',t=g.competitors?.find(x=>x.team?.displayName===chosen)?.team,rank=upset?e.rankScore:p.rankScore,date=new Date(e.date).toLocaleString('en-US',{timeZone:'America/Los_Angeles',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+' PT',source=e.league?(soccerLeagues.find(x=>x[0]===e.league)?.[1]||e.league):'';
  return window.CurrentscyGameCard.shell({id:e.id,entry:i,variant:'globalWinner',body:'<div class="upset-rank"><span class="rank">'+(i+1)+'</span><small>'+esc(source||sp.name)+'</small></div><div class="upset-team">'+(t?.logo?'<img loading="lazy" src="'+esc(t.logo)+'" alt="">':'')+'<strong>'+esc(chosen)+'</strong></div><div class="date">vs '+esc(opponent)+'</div><div class="date">'+esc(date)+'</div><div class="upset-metric"><span>Model rank</span><b>'+Math.round(rank*100)+'/100</b></div>'+(upset?'<div class="upset-metric"><span>Kalshi midpoint</span><b>'+Math.round(e.marketProbability*100)+'%</b></div>'+(Number.isFinite(e.gap)?'<div class="upset-metric"><span>Estimate gap*</span><b>'+ (e.gap>=0?'+':'')+(e.gap*100).toFixed(1)+' pp</b></div>':''):'')+'<p class="upset-reason">'+esc(upset?e.reason:p.reason||'Model-qualified winner')+'</p>'+(upset&&e.revision?'<p class="upset-reason" style="color:#e7bd63">Pregame update: '+esc(e.revision.status==='supported'?'Still supported':'No longer qualifies')+' · original pick retained</p>':'')+(c.kind==='daily'?window.CurrentscyV4814.panel(window.CurrentscyV4814.grade(pickAuditReport,c.scope,g,p.winner,'top',e.capturedAt)||window.CurrentscyV4814.pending?.(g,e.capturedAt),g,p):'')})}).join('');
  const tennisScheduled=c.sport==='tennis'?(scheduleCache.tennis||[]).filter(g=>!g.completed&&Date.parse(g.date)>Date.now()&&pacificDay(g.date)===c.key&&!/cancel|postpon|retir|walkover|withdraw|suspend|abandon/i.test(g.status||'')).length:0;
@@ -191,15 +191,18 @@ function page(){if(globalGamesActive())return globalGamesPage();const sp=getSpor
 function activate(button,{completed=false}={}){if(button.dataset.upsetEntry==null)return false;const e=shown[Number(button.dataset.upsetEntry)];if(!e||String(e.id)!==button.dataset.game||String(e.game?.id)!==button.dataset.game)return false;const sport=state.sport;if(completed&&(!globalGamesActive()||!isCompletedGame(e.game)))return false;if(globalGamesActive()){const changed=e.league!==soccerLeague;if(changed)delete predictionCache.soccer;soccerLeague=e.league;adapters.soccer='soccer/'+e.league;const token=++soccerLoadToken;scheduleCache.soccer=shown.filter(x=>x.league===e.league).map(x=>x.game);if(!isCompletedGame(e.game)&&Date.parse(e.date)>Date.now()&&!predictionCache.soccer?.[e.id])queueMicrotask(()=>{if(state.page==='game'&&state.sport==='soccer'&&state.game===String(e.id)&&token===soccerLoadToken)buildForecasts('soccer',[e.game],token).then(()=>{if(state.page==='game'&&state.sport==='soccer'&&state.game===String(e.id)&&token===soccerLoadToken)render()}).catch(()=>{})});return true}if(sport==='soccer'&&e.league&&e.league!==soccerLeague){soccerLeague=e.league;adapters.soccer='soccer/'+e.league;soccerLoadToken++;delete scheduleCache.soccer;delete predictionCache.soccer;}const list=scheduleCache[sport]||=[];if(!list.some(g=>String(g.id)===String(e.id)))list.push(e.game);(predictionCache[sport]||={})[e.id]??=e.forecast}
 const warningCache=new Map();async function warnings(view){if(state.page!=='sport'||state.sportTab!=='Top Winners')return;const c=context();if(!c.key)return;const scope=c.scope,key=c.key,token=scope+'|'+key;let b=warningCache.get(token);if(!b||Date.now()-b.at>120000){const pending={at:Date.now(),board:null};warningCache.set(token,pending);try{pending.board=await read('upsets',scope,key)}catch(_){}b=pending}if(state.page!=='sport'||state.sportTab!=='Top Winners'||context().scope!==scope||context().key!==key)return;for(const e of b.board?.entries||[]){if(!Number.isFinite(e.modelEstimate)||e.modelEstimate<(c.sport==='soccer'?.30:.40))continue;for(const btn of view.querySelectorAll('[data-game]')){if(btn.dataset.game!==String(e.id)||btn.querySelector('.upset-risk-note'))continue;const forecast=btn.dataset.upsetEntry!=null?shown[Number(btn.dataset.upsetEntry)]?.forecast:predictionCache[c.sport]?.[e.id];if(forecast?.winner!==e.favorite)continue;const note=document.createElement('small');note.className='upset-risk-note';note.style.cssText='display:block;color:#e7bd63;font-size:11px;margin-top:5px';note.textContent='Upset watch: '+e.underdog;btn.append(note)}}}
 
-// Approved public game-card quotes are isolated from forecasts and the archived
-// research ledger. The worker shares one short-lived read-only catalog per series.
+// Independent, authorized sportsbook observation for a single exact fixture.
 const quoteCache=new Map(),quoteEndpoint='https://currentscy-picks-api.johnnybawmie.workers.dev/game-card-quotes';
-function cardSeries(sp,league){return sp==='nfl'?['KXNFLGAME']:sp==='soccer'?(window.CurrentscySoccerEvidence?.SERIES[league]||[]):window.CurrentscyUpsets?.SERIES[sp]||[]}
-function catalog(series,now){
- const old=quoteCache.get(series);if(old&&now-old.at<45000)return old.promise;
- const url=quoteEndpoint+'?series='+encodeURIComponent(series);
- const promise=fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)}).then(async r=>{if(!r.ok)return null;const d=await r.json(),at=Date.parse(d.observedAt);return d.ok&&d.series===series&&Array.isArray(d.events)&&at<=Date.now()&&Date.now()-at<=90000?d:null}).catch(()=>null);
- quoteCache.set(series,{at:now,promise});return promise;
+function catalog(sp,league,g,now){
+ const sport=sp==='soccer'?'soccer:'+league:sp==='ncaa'?'ncaaf':sp;
+ if(!['nfl','nba','nhl','mlb','ncaaf','ncaab','soccer:eng.1','soccer:uefa.champions','soccer:usa.1'].includes(sport))return Promise.resolve(null);
+ const away=g.competitors?.find(c=>c.homeAway==='away')?.team?.abbreviation,home=g.competitors?.find(c=>c.homeAway==='home')?.team?.abbreviation,kick=Date.parse(g.date);
+ if(!/^[A-Z]{2,4}$/.test(away||'')||! /^[A-Z]{2,4}$/.test(home||'')||!Number.isFinite(kick)||kick<=now||kick>now+8*86400000)return Promise.resolve(null);
+ const kickoff=new Date(kick).toISOString(),key=[sport,away,home,kickoff].join('|'),old=quoteCache.get(key);
+ if(old&&now-old.at<600000)return old.promise;
+ const url=quoteEndpoint+'?'+new URLSearchParams({sport,away,home,kickoff});
+ const promise=fetch(url,{credentials:'omit',signal:AbortSignal.timeout(12000)}).then(async r=>{if(!r.ok)return null;const d=await r.json(),q=d.observation,at=Date.parse(q?.observedAt);return d.ok&&d.sport===sport&&d.away===away&&d.home===home&&d.kickoff===kickoff&&q?.source==='SportsGameOdds'&&at<=Date.now()&&at<kick&&Date.now()-at<=45*60000?q:null}).catch(()=>null);
+ quoteCache.set(key,{at:now,promise});return promise;
 }
 function cardSpread(g,now){
  const at=Date.parse(g.sportsbookObservedAt),kick=Date.parse(g.date);if(!Number.isFinite(at)||at>now||!Number.isFinite(kick))return null;
@@ -226,15 +229,14 @@ function cardForecast(sp,league,g,e,now){
 }
 function marketCardPanel(node,g,d,spread,live){
  if(!node.isConnected)return;
- // Catalog display never turns a sportsbook line or an absent model into a star.
- if(d?.source!=='Kalshi')d=null;
+ if(d?.source!=='SportsGameOdds')d=null;
  const labels={away:g.competitors?.find(c=>c.homeAway==='away')?.team,home:g.competitors?.find(c=>c.homeAway==='home')?.team};
  const name=k=>k==='draw'?'Draw':labels[k]?.abbreviation||labels[k]?.displayName||k;
- const price=v=>Number((v*100).toFixed(2))+'¢';
- const lines=d?Object.keys(d.quotes).map(k=>name(k)+' '+price(d.quotes[k].ask)).join('  ·  '):'Kalshi price unavailable';
- const badge=d?.disagreement?'★ Model vs '+(live?'live ':'')+'market favorite: '+name(d.favorite):'';
- const label=d?'Kalshi '+(live?'live':'pregame')+' YES ask · '+new Date(d.observedAt).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' PT':'Kalshi';
- const extra=spread?'Spread: '+spread.text+' · '+spread.source:'';
+ const pct=v=>Number((v*100).toFixed(1))+'%';
+ const lines=d?Object.keys(d.values).map(k=>name(k)+' '+pct(d.values[k])).join('  ·  '):'Verified market odds unavailable';
+ const badge=d?.disagreement?'★ Model vs market favorite: '+name(d.favorite):'';
+ const label=d?d.source+' · '+d.book+' · normalized market probability · '+new Date(d.observedAt).toLocaleTimeString('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',minute:'2-digit'})+' PT':'Market';
+ const extra=d?.spread?'Spread: '+name('home')+' '+d.spread.home+' · '+d.book+(Number.isFinite(d.total)?' · Total '+d.total:''):Number.isFinite(d?.total)?'Total: '+d.total:'';
  const display=JSON.stringify([lines,badge,label,extra]);let panel=node.querySelector('.cp-market-observation');
  if(panel?.dataset.marketDisplay===display)return;
  if(!panel){panel=document.createElement('span');panel.className='cp-market-observation';panel.style.cssText='display:block;grid-column:1/-1;text-align:left;margin:7px 0 0;padding:7px 9px;border:1px solid #554a32;border-radius:9px;font-size:12px;color:#d6dbe4;line-height:1.4;white-space:normal';node.append(panel);}
@@ -251,19 +253,15 @@ function paintMarkets(view=document.getElementById('view')){
   if(!g||isCompletedGame(g)||!g.id)continue;
   const league=sp==='soccer'?(e?.league||soccerLeague):'',live=Date.parse(g.date)<=now;
   if(live&&g.statusState!=='in'&&!/in progress|halftime|end of period|live/i.test(g.status||''))continue;
-  const series=cardSeries(sp,league),spread=cardSpread(g,now);
-  if(!series.length){marketCardPanel(node,g,null,spread,live);continue;}
-  Promise.all(series.map(id=>catalog(id,now))).then(catalogs=>{
+  if(live){marketCardPanel(node,g,null,null,live);continue;}
+  catalog(sp,league,g,now).then(q=>{
    if(!node.isConnected||state.page!=='sport'||state.sport!==sp)return;
-   const time=Date.now(),quotes=catalogs.filter(Boolean).flatMap(c=>{
-    const q=sp==='soccer'?window.CurrentscySoccerEvidence?.marketFor(g,league,c.events,c.observedAt,live):sp==='nfl'?window.NFLWinnerEvidence?.marketFor(g,c.events,c.observedAt,live):window.CurrentscyUpsets?.marketFor(g,sp,c.events,c.observedAt,live);
-    return q?[q]:[];
-   });
-   // Quotes remain available even when the independent model is missing or errors.
+   const time=Date.now(),keys=sp==='soccer'?['away','home','draw']:['away','home'];
+   if(!q||!keys.every(k=>Number.isFinite(q.values?.[k])&&q.values[k]>0&&q.values[k]<1)||Math.abs(keys.reduce((n,k)=>n+q.values[k],0)-1)>.001){marketCardPanel(node,g,null,null,false);return;}
    let p=null;try{p=cardForecast(sp,league,g,e,time)}catch(_){}
-   const d=quotes.length===1?F.fromQuotes(g,p,sp,quotes[0],time,false,live):null;
-   marketCardPanel(node,g,d,cardSpread(g,time),live);
-  }).catch(()=>{if(node.isConnected)marketCardPanel(node,g,null,spread,live)});
+   const picked=F.chosen(g,p,sp),favorite=F.favorite(q.values);
+   marketCardPanel(node,g,{...q,favorite,disagreement:!!picked&&!!favorite&&picked!==favorite},null,false);
+  }).catch(()=>{if(node.isConnected)marketCardPanel(node,g,null,null,false)});
  }
 }
 let lastCardRefresh=0;

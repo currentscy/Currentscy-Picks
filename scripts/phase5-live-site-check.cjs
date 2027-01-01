@@ -30,34 +30,17 @@ async function compare(root,base,read=async url=>(await run('curl',['--fail','--
  return Promise.all(files.map(async file=>{try{const expected=digest(fs.readFileSync(path.join(root,file))),actual=digest(await read(new URL(file,base).href));return {file,ok:actual===expected,expected,actual}}catch(e){return {file,ok:false,error:String(e.message).slice(0,250)}}}));
 }
 async function verifyGameCardFeed(fetcher=fetch,clock=Date.now){
- const base='https://currentscy-picks-api.johnnybawmie.workers.dev/game-card-quotes';
- return Promise.all(['KXNFLGAME','KXNBAGAME'].map(async series=>{
-  const response=await fetcher(base+'?series='+series,{method:'GET',headers:{Accept:'application/json',Origin:'https://currentscy.github.io'},redirect:'error',signal:AbortSignal.timeout(15000)});
-  const data=await response.json();
-  if(!response.ok||!data.ok){let direct='not checked';try{const anchor=new URL('https://external-api-read.kalshi.com/trade-api/v2/events');anchor.search=new URLSearchParams({series_ticker:series,status:'open',with_nested_markets:'true',limit:'1'});const probe=await fetcher(anchor.href,{method:'GET',redirect:'manual',signal:AbortSignal.timeout(8000)});direct='HTTP '+probe.status;if(probe.ok){const x=await probe.json();direct+='; '+(Array.isArray(x.events)?x.events.length:'invalid')+' event(s)';}}catch(e){direct=String(e.name)+': '+String(e.message).slice(0,100)}throw Error('Game-card '+series+' HTTP '+response.status+': '+String(data.error||'unavailable')+(data.upstreamStatus?' (upstream '+data.upstreamStatus+')':'')+' '+[data.stage,data.reason,data.detail].filter(Boolean).join(' ')+'; official API probe: '+direct);}
-  const at=Date.parse(data.observedAt),now=clock();
-  if(data.series!==series||!Array.isArray(data.events)||!Number.isFinite(at)||at>now||now-at>90000||response.headers.get('access-control-allow-origin')!=='*')throw Error('Invalid public game-card catalog '+series);
-  for(const e of data.events){
-   if(e.series_ticker!==series||!String(e.event_ticker).startsWith(series+'-')||!Array.isArray(e.markets)||![2,3].includes(e.markets.length)||e.markets.some(m=>m.event_ticker!==e.event_ticker||!Number.isFinite(m.yes_ask_dollars)||m.yes_ask_dollars<=0||m.yes_ask_dollars>=1||!Number.isFinite(m.yes_bid_dollars)||m.yes_bid_dollars<0||m.yes_bid_dollars>m.yes_ask_dollars))throw Error('Invalid verified public quote '+series);
-  }
-  // Match a real public scoreboard to the already-validated catalog, without
-  // forecasting, storing quotes, or exposing private account information.
-  const U=require('../dashboard/upset-picks.js'),N=require('../dashboard/nfl-winner-evidence.js'),F=require('../dashboard/market-favorite.js');
-  const sport=series==='KXNFLGAME'?'nfl':'nba',route=sport==='nfl'?'football/nfl':'basketball/nba';
-  let identityCheck='schedule unavailable',matched=[];
-  try{
-   const dateRange=U.day(now)+'-'+U.day(now+14*86400000),schedule=await fetcher('https://site.api.espn.com/apis/site/v2/sports/'+route+'/scoreboard?dates='+dateRange+'&limit=500',{method:'GET',headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)});
-   if(schedule.ok){const body=await schedule.json();if(Array.isArray(body.events)){identityCheck='checked';
-    for(const e of body.events){
-     const g={id:String(e.id),date:e.date,completed:e.status?.type?.completed===true,statusState:e.status?.type?.state,competitors:e.competitions?.[0]?.competitors||[]};
-     if(g.completed||!Number.isFinite(Date.parse(g.date))||!U.uniqueDailyFixture(g,body.events.map(x=>({date:x.date,competitors:x.competitions?.[0]?.competitors||[]}))))continue;
-     const live=Date.parse(g.date)<=at;if(live&&g.statusState!=='in')continue;
-     const quote=sport==='nfl'?N.marketFor(g,data.events,data.observedAt,live):U.marketFor(g,sport,data.events,data.observedAt,live);
-     if(F.fromQuotes(g,null,sport,quote,clock(),false,live))matched.push(g.competitors.map(c=>c.team?.displayName).join(' vs '));
-    }
-   }}
-  }catch(e){identityCheck='schedule check unavailable: '+String(e.name||'Error')}
-  return {series,events:data.events.length,contracts:data.events.reduce((n,e)=>n+e.markets.length,0),observedAt:data.observedAt,identityCheck,matchedFixtures:matched.length,examples:matched.slice(0,3)};
+ const base='https://currentscy-picks-api.johnnybawmie.workers.dev/game-card-quotes',now=clock();
+ return Promise.all(['nfl','nba'].map(async sport=>{
+  const day=t=>new Date(t).toISOString().slice(0,10).replaceAll('-',''),route=sport==='nfl'?'football/nfl':'basketball/nba';
+  const r=await fetcher('https://site.api.espn.com/apis/site/v2/sports/'+route+'/scoreboard?dates='+day(now)+'-'+day(now+3*86400000)+'&limit=100',{signal:AbortSignal.timeout(12000)});
+  if(!r.ok)return {sport,status:'schedule unavailable'};const j=await r.json(),e=(j.events||[]).find(e=>Date.parse(e.date)>now&&e.competitions?.[0]?.competitors?.length===2);
+  if(!e)return {sport,status:'no eligible fixture'};
+  const c=e.competitions[0].competitors,away=c.find(x=>x.homeAway==='away')?.team?.abbreviation,home=c.find(x=>x.homeAway==='home')?.team?.abbreviation,kickoff=new Date(e.date).toISOString();
+  const response=await fetcher(base+'?'+new URLSearchParams({sport,away,home,kickoff}),{method:'GET',headers:{Accept:'application/json',Origin:'https://currentscy.github.io'},redirect:'error',signal:AbortSignal.timeout(20000)});
+  const data=await response.json();if(!response.ok||!data.ok||data.sport!==sport||data.away!==away||data.home!==home||data.kickoff!==kickoff||response.headers.get('access-control-allow-origin')!=='https://currentscy.github.io')throw Error('Invalid authorized game-card response: '+sport+' HTTP '+response.status);
+  const q=data.observation;if(q&&(!['SportsGameOdds'].includes(q.source)||!q.book||!Number.isFinite(Date.parse(q.observedAt))||Date.parse(q.observedAt)>=Date.parse(kickoff)||!['away','home'].every(k=>Number.isFinite(q.values?.[k])&&q.values[k]>0&&q.values[k]<1)||Math.abs(q.values.away+q.values.home-1)>.001))throw Error('Invalid exact authorized observation '+sport);
+  return {sport,fixture:e.id,authorizedEndpoint:true,verifiedObservation:!!q,source:q?.source||null};
  }));
 }
 async function main(){const root=process.argv[2]||path.join(__dirname,'..'),base=process.argv[3]||'https://currentscy.github.io/Currentscy-Picks/';for(let i=0;i<6;i++){const rows=await compare(root,base);console.log(JSON.stringify({attempt:i+1,assets:rows}));if(rows.every(r=>r.ok)){console.log(JSON.stringify({gameCardFeed:await verifyGameCardFeed()}));return}if(i<5)await new Promise(r=>setTimeout(r,10000))}throw Error('Published website did not match the release assets')}

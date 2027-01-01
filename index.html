@@ -581,7 +581,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/dynamic-parlay.js?v=647p4-7"></script>
 <script src="./dashboard/matchup-parlays.js?v=story-691-margin-learning"></script>
 <script src="./dashboard/game-card.js?v=boxing-layout-2"></script><script src="./dashboard/upset-picks.js?v=teams4"></script><script src="./dashboard/upset-explanation.js?v=phase2-1"></script>
-<script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=all-team-scripts-1"></script><script src="./dashboard/upset-ui.js?v=691-catalog-isolation"></script>
+<script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=all-team-scripts-1"></script><script src="./dashboard/upset-ui.js?v=authorized-market-v2"></script>
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-universal-1"></script>
@@ -3830,7 +3830,7 @@ function playerCatalogPanel(sp,g,p){
   args.presentation=JSON.stringify(board.scriptTiers.tiers.map(t=>[...t.legs,...(packed?[]:t.reserves||[])].map(x=>[String(x.playerId),x.modelProbability,x.validationStatus==='prospectively evaluated model'?1:0])));
  }
  const height=combined?Math.max(480,Math.min(1350,board.scriptTiers.tiers.reduce((n,t)=>n+t.legs.length,0)*77+330)):600,frame=readOnlyPlayerCatalogFrame(args,height,combined);
- return combined?'<section data-ranked-catalog class="panel" style="padding:4px"><p class="note" style="padding:5px 10px">Individual engine estimates · '+esc(board.scriptContext.score.away)+'–'+esc(board.scriptContext.score.home)+' · '+(Date.parse(g.date)<=now?'closing pregame catalog snapshot':'read-only catalog prices')+'.</p>'+frame+'</section>':'<details class="panel"><summary>Kalshi player catalog · read only</summary><p class="muted">Separate public contract thresholds and YES / NO prices. Never used to generate or rank our forecasts.</p>'+frame+'</details>';
+ return combined?'<section data-ranked-catalog class="panel" style="padding:4px"><p class="note" style="padding:5px 10px">Individual engine estimates · '+esc(board.scriptContext.score.away)+'–'+esc(board.scriptContext.score.home)+' · '+(Date.parse(g.date)<=now?'closing pregame market observations':'read-only authorized market observations')+'.</p>'+frame+'</section>':'<details class="panel"><summary>Authorized player market observations · read only</summary><p class="muted">Separate public contract thresholds and YES / NO prices. Never used to generate or rank our forecasts.</p>'+frame+'</details>';
 
 }
 function scriptTierPanel(sp,g,p){

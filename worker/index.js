@@ -9,7 +9,7 @@ import {withNFLApiSportsDiagnostic} from './nfl-api-sports-diagnostic.mjs';
 import {withStrikerShotMap} from './striker-shotmap.js';
 import {withNFLMultiProvider} from './nfl-multi-provider.mjs';
 import {playerMarketCatalog} from './player-market-catalog.mjs';
-import {gameCardQuotes} from './game-card-market.mjs';
+import {checkOddsProviders,authorizedFixtureMaps,authorizedGameCard} from './authorized-odds.mjs';
 import {outboundFetch,transportFailure,transportSignal} from './provider-transport.mjs';
 import {providerCooldown,markProviderCooldown,quotaScope,retryDelay} from './provider-transport.mjs';
 const sports=withNFLMultiProvider(withNFLApiSportsDiagnostic(withAIMatchup(withNFLWeekPersonnel(withStrikerShotMap(integrateMonitoring(baseline))))));
@@ -32,11 +32,12 @@ export default {
   if(path==='/internal/providers/sportstats')return sportStatsConnection(request,env);
   if(path==='/internal/providers/api-tennis')return apiTennisConnection(request,env);
   if(path==='/internal/providers/sportsgameodds')return sportsGameOddsConnection(request,env);
+  if(path==='/internal/providers/authorized-odds')return checkOddsProviders(request,env);
   if(path==='/internal/providers/highlightly')return highlightlyConnection(request,env);
   if(path==='/internal/providers/balldontlie')return ballDontLieConnection(request,env);
   if(path==='/api/v1/performance/summary')return performance(request,env);
-  if(path==='/player-market-catalog')return playerMarketCatalog(request,ctx,{db:env.PREDICTIONS_DB});
-  if(path==='/game-card-quotes')return gameCardQuotes(request,ctx);
+  if(path==='/player-market-catalog')return playerMarketCatalog(request,ctx,{authorizedLoader:(fixtures,sport,opts)=>authorizedFixtureMaps(fixtures,sport,{...opts,apiKey:env.SPORTSGAMEODDS_API_KEY,oddsKey:env.ODDS_API_KEY,db:env.PREDICTIONS_DB})});
+  if(path==='/game-card-quotes')return authorizedGameCard(request,ctx,{apiKey:env.SPORTSGAMEODDS_API_KEY});
   if(['/basketball-markets','/nfl-player-markets','/api/kalshi/markets'].includes(path))
    return Response.json({ok:false,status:'disabled'},{status:410,headers:{'Cache-Control':'no-store'}});
   return sports.fetch(request,env,ctx);

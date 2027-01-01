@@ -57,24 +57,21 @@ test('saved tennis uses exact original model, event, participants, quote and tim
  assert.equal(F.savedTennis(p,m,now+1000).disagreement,true);
  assert.equal(F.savedTennis(p,{...m,savedAt:new Date(m.stamp+1).toISOString()},m.stamp+10),null);
 });
-test('actual game-card display uses explicit unavailable status and never assigns sportsbook a star',()=>{
+test('actual game-card displays authorized sportsbook percentages without presenting exchange prices',()=>{
  const src=fs.readFileSync('dashboard/upset-ui.js','utf8'),a=src.indexOf('function marketCardPanel('),b=src.indexOf('function paintMarkets(',a);
  const el=()=>({dataset:{},style:{},children:[],isConnected:true,append(x){this.children.push(x)},replaceChildren(){this.children=[]}});
  const node=el();node.querySelector=()=>node.children[0]||null;
  const ctx={document:{createElement:el}};vm.createContext(ctx);vm.runInContext(src.slice(a,b),ctx);
- const spread={text:'Beta -3.5',source:'Example sportsbook'};
- ctx.marketCardPanel(node,game,null,spread,false);
- assert.equal(node.children[0].dataset.disagreement,'false');assert.match(node.children[0].children[0].textContent,/Kalshi price unavailable/);
- assert.match(node.children[0].children[1].textContent,/Spread: Beta -3.5 · Example sportsbook/);
- const d=F.fromQuotes(game,pick,'nba',make('nba',[.35,.65]),now);
- ctx.marketCardPanel(node,game,d,spread,false);
- assert.equal(node.children[0].dataset.disagreement,'true');assert.match(node.children[0].children[0].textContent,/★ Model vs market favorite: Beta/);assert.match(node.children[0].children[1].textContent,/Alpha 36¢.*Beta 66¢/);assert.equal(node.children.length,1);
- const withoutModel=F.fromQuotes(game,null,'nba',make('nba',[.35,.65]),now);
- ctx.marketCardPanel(node,game,withoutModel,spread,false);
- assert.equal(node.children[0].dataset.disagreement,'false');assert.match(node.children[0].children[0].textContent,/Alpha 36¢/);
- ctx.marketCardPanel(node,game,{source:'Example sportsbook',disagreement:true},spread,false);
- assert.equal(node.children[0].dataset.disagreement,'false');assert.match(node.children[0].children[0].textContent,/Kalshi price unavailable/);
- assert.match(node.children[0].children[1].textContent,/Example sportsbook/);
+ ctx.marketCardPanel(node,game,null,null,false);
+ assert.equal(node.children[0].dataset.disagreement,'false');assert.match(node.children[0].children[0].textContent,/Verified market odds unavailable/);
+ const d={source:'SportsGameOdds',book:'draftkings',observedAt:now,values:{away:.35,home:.65},favorite:'home',disagreement:true,spread:{home:-3.5,away:3.5},total:220};
+ ctx.marketCardPanel(node,game,d,null,false);
+ assert.equal(node.children[0].dataset.disagreement,'true');assert.match(node.children[0].children[0].textContent,/★ Model vs market favorite: Beta/);assert.match(node.children[0].children[1].textContent,/Alpha 35%.*Beta 65%/);assert.equal(node.children.length,1);
+ assert.match(node.children[0].children.at(-1).textContent,/Spread: Beta -3.5.*Total 220/);
+ ctx.marketCardPanel(node,game,{...d,disagreement:false},null,false);
+ assert.equal(node.children[0].dataset.disagreement,'false');assert.match(node.children[0].children[0].textContent,/Alpha 35%/);
+ ctx.marketCardPanel(node,game,{source:'Kalshi',disagreement:true},null,false);
+ assert.equal(node.children[0].dataset.disagreement,'false');assert.match(node.children[0].children[0].textContent,/Verified market odds unavailable/);
 });
 test('the public board cannot fetch the exchange directly; the approved catalog is display-only',()=>{
  const source=fs.readFileSync('dashboard/upset-ui.js','utf8');
