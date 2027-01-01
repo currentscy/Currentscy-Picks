@@ -227,7 +227,7 @@ function presentedTiers(tiers,presentation,sport,bySeries,closing=false,excluded
  if(closing){const priced=selected.filter(r=>catalogQuote(r.x,sport,bySeries)!==null);return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>Archived model estimates · '+priced.length+'/'+target+' exact pregame contracts with historical quote evidence. Recovered comparison, not a record of previously displayed selections.</p>'+(priced.length?table(priced):'<p>No exact pregame catalog quote recovered for this tier.</p>')+'</section>';}
  const open=compareOpenTier(t,presentation[i],sport,bySeries,permitted);
  const rows=open.selected;
- return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>'+rows.length+'/'+target+' exact catalog contracts priced · Target '+band+' individually.</p>'+(rows.length?table(rows):'<p>No exact priced player props verified yet.</p>')+'</section>';
+ return '<section class="ranked-card"><h2>'+esc(title)+' · '+target+'</h2><p>'+rows.length+'/'+target+' exact catalog contracts priced · Target '+band+' individually.</p>'+(rows.length?table(rows):'<p>No exact priced player props verified yet. Forecasts remain independent.</p>')+'</section>';
  }).join('');
 }
 // Soccer estimates are precomputed from sports history. No quote enters that calculation.
