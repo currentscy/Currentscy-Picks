@@ -97,3 +97,23 @@ test('NFL Washington and Jacksonville aliases reconcile exact catalog fixture in
   const r=await playerMarketCatalog(new Request('https://example.org/player-market-catalog?'+new URLSearchParams(args)),null,opts),html=await r.text();assert.equal(r.status,200);assert.match(html,/class="name">Example Player/);assert.match(html,/74¢/);assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);
  }
 });
+
+
+test('remaining verified NBA NY, NO and GS scoreboard aliases resolve exact future fixtures',async()=>{
+ const now=Date.parse('2027-01-01T18:30Z'),kickoff='2027-01-02T22:00Z',s='KXNBAPTS';
+ for(const [a,h,t] of [['NY','DEN','NYKDEN'],['MIA','NO','MIANOP'],['BKN','GS','BKNGSW']]){
+  const e=s+'-27JAN02'+t,m={ticker:e+'-PLAYER',event_ticker:e,market_type:'binary',yes_sub_title:'Example Player: 10+',open_time:'2026-12-30T00:00Z',close_time:kickoff,yes_ask_dollars:'0.74',no_ask_dollars:'0.27',status:'active'};
+  const r=await playerMarketCatalog(new Request('https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nba',away:a,home:h,kickoff})),null,{cache:null,clock:()=>now,fetcher:async url=>Response.json({events:new URL(url).searchParams.get('series_ticker')===s?[{event_ticker:e,series_ticker:s,markets:[m]}]:[]})});
+  assert.equal(r.status,200);assert.match(await r.text(),/Example Player: 10\+.*74¢/);
+ }
+});
+
+
+test('verified Premier League club-code aliases are scoped to EPL player catalog',async()=>{
+ const now=Date.parse('2027-01-01T18:30Z'),kickoff='2027-01-02T20:00Z',series='KXEPLGOAL';
+ for(const [a,h,pair] of [['MAN','BHA','BRIMUN'],['COV','LIV','LFCCOV'],['NEW','CHE','CFCNEW'],['TOT','MNC','MCITOT']]){
+  const e=series+'-27JAN02'+pair,m={ticker:e+'-PLAYER',event_ticker:e,market_type:'binary',yes_sub_title:'Example Player: 1+',open_time:'2026-12-30T00:00Z',close_time:kickoff,yes_ask_dollars:'0.74',no_ask_dollars:'0.27',status:'active'};
+  const r=await playerMarketCatalog(new Request('https://example.org/player-market-catalog?'+new URLSearchParams({sport:'soccer:eng.1',away:a,home:h,kickoff})),null,{cache:null,clock:()=>now,fetcher:async url=>Response.json({events:new URL(url).searchParams.get('series_ticker')===series?[{event_ticker:e,series_ticker:series,markets:[m]}]:[]})});
+  assert.equal(r.status,200);assert.match(await r.text(),/Example Player: 1[+].*74¢/);
+ }
+});

@@ -3,7 +3,7 @@ const API='https://external-api-read.kalshi.com/trade-api/v2/events',ALTERNATE='
 const SOCCER_SERIES={'soccer:eng.1':{KXEPLGOAL:'Goals',KXEPLAST:'Assists'},'soccer:uefa.champions':{KXUCLGOAL:'Goals',KXUCLAST:'Assists'},'soccer:fifa.world':{KXWCGOAL:'Goals',KXWCAST:'Assists'}};
 const SERIES={...SOCCER_SERIES,nfl:{KXNFLPASSYDS:'Passing yards',KXNFLPASSCOMP:'Completions',KXNFLRSHYDS:'Rushing yards',KXNFLRECYDS:'Receiving yards',KXNFLREC:'Receptions',KXNFLTD:'Touchdowns'},nba:{KXNBAPTS:'Points',KXNBAREB:'Rebounds',KXNBAAST:'Assists',KXNBA3PT:'Three-pointers',KXNBAPRA:'Points + rebounds + assists'}};
 // Explicit sport-specific scoreboard-to-catalog aliases verified against exact event tickers.
-const TEAM_ALIASES={nba:{SA:'SAS',WSH:'WAS',UTAH:'UTA'},nfl:{WSH:'WAS',JAX:'JAC'}};
+const TEAM_ALIASES={nba:{SA:'SAS',WSH:'WAS',UTAH:'UTA',NY:'NYK',NO:'NOP',GS:'GSW'},nfl:{WSH:'WAS',JAX:'JAC'},'soccer:eng.1':{BHA:'BRI',MAN:'MUN',LIV:'LFC',CHE:'CFC',MNC:'MCI'}};
 const catalogTeam=(sport,abbr)=>Object.hasOwn(TEAM_ALIASES[sport]||{},abbr)?TEAM_ALIASES[sport][abbr]:abbr;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const headers={'Content-Type':'text/html; charset=utf-8','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; img-src https://a.espncdn.com; frame-ancestors https://currentscy.github.io; sandbox",'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Cache-Control':'no-store'};

@@ -81,3 +81,19 @@ test('historical xG requires distinct teams, matching competition, provider valu
  input.header.league.slug='eng.1';assert.equal(read(),null);
  input.header.league.slug='esp.1';input.boxscore.teams.push(a);assert.equal(read(),null);
 });
+
+
+test('verified Spanish, Italian and French fixture aliases bind league, team ID and market suffix',()=>{
+ const cases=[
+ ['esp.1','KXLALIGAGAME','RVCATM',['101','Rayo Vallecano','Vallecano','RVC'],['1068','Atlético Madrid','Atletico','ATM']],
+ ['esp.1','KXLALIGAGAME','LEVVCF',['1538','Levante','Levante UD','LEV'],['94','Valencia','Valencia','VCF']],
+ ['esp.1','KXLALIGAGAME','SANATH',['87','Racing Santander','Santander','SAN'],['93','Athletic Club','Bilbao','ATH']],
+ ['esp.1','KXLALIGAGAME','RCCDEP',['85','Celta Vigo','Celta Vigo','RCC'],['90','Deportivo','Deportivo De La Coruna','DEP']],
+ ['ita.1','KXSERIEAGAME','PARNAP',['115','Parma','Parma Calcio','PAR'],['114','Napoli','Napoli','NAP']],
+ ['fra.1','KXLIGUE1GAME','STBOLM',['6997','Brest','Stade Brest 29','STB'],['176','Marseille','Marseille','OLM']],
+ ['fra.1','KXLIGUE1GAME','LILRCS',['166','Lille','Lille','LIL'],['180','Strasbourg','Strasbourg Alsace','RCS']],
+ ['fra.1','KXLIGUE1GAME','PARHAC',['6851','Paris FC','Paris FC','PAR'],['3236','Le Havre AC','Le Havre','HAC']]];
+ for(const [league,series,code,a,h] of cases){const teams=[a,h],game={...g,competitors:teams.map(([id,displayName],i)=>({homeAway:i?'home':'away',team:{id,displayName}}))},event_ticker=series+'-26DEC05'+code,ev={series_ticker:series,event_ticker,title:a[2]+' vs '+h[2],markets:[...teams.map(x=>[x[2],x[3]]),['Tie','TIE']].map(([name,suffix],i)=>({...event().markets[i],event_ticker,ticker:event_ticker+'-'+suffix,yes_sub_title:name}))};
+ assert.ok(E.marketFor(game,league,[ev],at),league+code);assert.equal(E.marketFor(game,'eng.1',[ev],at),null);const i=teams.findIndex(x=>x[1]!==x[2]);ev.markets[i].ticker=event_ticker+'-WRONG';assert.equal(E.marketFor(game,league,[ev],at),null);
+ }
+});

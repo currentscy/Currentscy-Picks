@@ -41,7 +41,10 @@ const contractNames={
   '134148':['Std. Bordelais','SBO'],'14439':['CA Pontarlier','CAP']},
  'ger.2':{'269':['Nuremberg','FCN'],'7013':['Osnabruck','OSN'],'123':['Cottbus','COT'],'7884':['Kiel','HOK']},
  'ind.1':{'18002':['Mumbai','MUM'],'20774':['Mohun Bagan','MOH']},
- 'ita.1':{'110':['Inter','INT']},
+ // Verified January 2–3, 2027 event titles, ESPN IDs and market suffixes.
+ 'esp.1':{'101':['Vallecano','RVC'],'1068':['Atletico','ATM'],'1538':['Levante UD','LEV'],'87':['Santander','SAN'],'93':['Bilbao','ATH'],'90':['Deportivo De La Coruna','DEP']},
+ 'ita.1':{'110':['Inter','INT'],'115':['Parma Calcio','PAR']},
+ 'fra.1':{'6997':['Stade Brest 29','STB'],'180':['Strasbourg Alsace','RCS'],'3236':['Le Havre','HAC']},
  'ksa.1':{'131746':['Diriyah Club','DIR']},
  'ned.2':{
   '3775':['Helmond','HEL'],'18748':['Jong AZ Alkmaar','AZ'],'9983':['Jong Eindhoven','PSV'],
