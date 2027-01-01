@@ -1,7 +1,7 @@
 {
-  "collectedAt": "2026-12-31T23:27:38.884469+00:00",
+  "collectedAt": "2027-01-01T01:33:37.850519+00:00",
   "quality": {
-    "fighterCount": 166,
+    "fighterCount": 168,
     "verifiedCrossProvider": 0
   },
   "unmatchedNames": [
@@ -9,8 +9,6 @@
     "Dagiisuren Chagnaadorj",
     "Jiniushiyue",
     "Meng Bo",
-    "Mike Davis",
-    "Piero Guaylupo",
     "Preston LaGrange",
     "Rabindra Dhant",
     "Ramiro Jimenez",
@@ -34,16 +32,16 @@
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=t&page=all",
-      "error": "<urlopen error timed out>"
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=s&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2026-12-31T23:30:31.441924+00:00",
+    "observedAt": "2027-01-01T01:35:56.177137+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
@@ -52,8 +50,8 @@
       },
       "fighterapi": {
         "requests": 2,
-        "profiles": 0,
-        "state": "limited-or-no-matched-coverage"
+        "profiles": 1,
+        "state": "utilized"
       }
     },
     "attempts": {
@@ -66,7 +64,9 @@
       "5279283": "2026-12-31",
       "5135132": "2026-12-31",
       "5212852": "2026-12-31",
-      "4236540": "2026-12-31"
+      "4236540": "2026-12-31",
+      "4339145": "2027-01-01",
+      "5369736": "2027-01-01"
     }
   },
   "status": "ready"
