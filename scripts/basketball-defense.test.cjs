@@ -3,13 +3,14 @@ const now=Date.parse('2026-12-10T18:00Z'),g={scope:'ncaab',gameId:'99',kickoff:'
 function sample(scope,id,day){
  const x={...g,scope,gameId:String(id),kickoff:'2026-12-0'+day+'T20:00Z'},min=scope==='nba'?48:40;
  const competitors=x.sides.map(t=>({team:{id:t.id},homeAway:t.side,score:'50'}));
- const summary={header:{competitions:[{id:x.gameId,date:x.kickoff,status:{type:{completed:true}},competitors}]},boxscore:{teams:x.sides.map(t=>({team:{id:t.id},statistics:[]})),players:x.sides.map(t=>({team:{id:t.id},statistics:[{keys:['min','pts'],athletes:['G','G','F','F','C'].map((position,i)=>({athlete:{id:String(i+1),displayName:'Player '+i,position:{abbreviation:position}},stats:[String(min),'10']}))}]}))}};
+ const summary={header:{competitions:[{id:x.gameId,date:x.kickoff,status:{type:{completed:true}},competitors}]},boxscore:{teams:x.sides.map(t=>({team:{id:t.id},statistics:[]})),players:x.sides.map(t=>({team:{id:t.id},statistics:[{keys:['min','pts'],athletes:['G','G','F','F','C'].map((position,i)=>({athlete:{id:String(Number(t.id)*100+i+1),displayName:'Player '+t.id+' '+i,position:{abbreviation:position}},stats:[String(min),'10']}))}]}))}};
  return {x,summary,observed:Date.parse(x.kickoff)+4*3600000}
 }
 test('both sports use reconciled historical opponent positions, reject score and identity conflicts',()=>{
  for(const scope of ['nba','ncaab']){
   const {x,summary,observed}=sample(scope,11,4),r=D.historical(x,summary,observed);assert.ok(r);assert.equal(r.allowed['1'].positions.G.points,20);assert.equal(r.allowed['1'].positions.C.minutes,scope==='nba'?48:40);
   assert.equal(D.historical({...x,gameId:'wrong'},summary,observed),null);
+  const cross=structuredClone(summary);cross.boxscore.players[1].statistics[0].athletes[0].athlete.id=cross.boxscore.players[0].statistics[0].athletes[0].athlete.id;assert.equal(D.historical(x,cross,observed),null);
   summary.boxscore.players[1].statistics[0].athletes[0].athlete.position={abbreviation:'unknown'};assert.equal(D.historical(x,summary,observed).allowed['1'],undefined);
   summary.boxscore.players[0].statistics[0].athletes[0].stats[1]='9';assert.equal(D.historical(x,summary,observed),null)
  }

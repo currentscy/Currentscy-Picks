@@ -107,3 +107,25 @@ test('soccer scope gate rejects other competitions regardless of available playe
  for(const league of ['eng.2','esp.1','ita.1','ger.1','fra.1','fifa.friendly','fifa.cwc','all','eng.10','unknown'])assert.equal(R.soccerPlayerScope('soccer:'+league),false);
  assert.equal(R.soccerPlayerScope(null),false);
 });
+
+test('shared cross-sport history rejects contradictory final scores, cross-team IDs and conflicting athlete names',()=>{
+ const x=hockey(0),team=x.summary.boxscore.players[0],row=team.statistics[0].athletes[0];
+ team.statistics[0].athletes.push(structuredClone(row));
+ assert.deepEqual(R.readGame(x.scope,x.event,x.summary,'a',now).players.map(p=>p.id),['p','q']);
+ const changed=structuredClone(row);changed.athlete.displayName='Different Athlete';team.statistics[0].athletes.push(changed);
+ assert.deepEqual(R.readGame(x.scope,x.event,x.summary,'a',now).players.map(p=>p.id),['q']);
+ team.statistics[0].athletes.pop();
+ x.summary.boxscore.players.push({team:{id:'b'},statistics:[{name:'forwards',keys:['G','A','PTS','SOG','TOI'],athletes:[structuredClone(row)]}]});
+ assert.deepEqual(R.readGame(x.scope,x.event,x.summary,'a',now).players.map(p=>p.id),['q']);
+ assert.equal(R.readGame(x.scope,x.event,x.summary,'b',now),null);
+ const c=x.event.competitions[0];x.event.competitions=[{...c,competitors:c.competitors.map((p,i)=>({...p,score:String(i+1)}))}];
+ x.summary.header.competitions=[{...c,competitors:c.competitors.map((p,i)=>({...p,score:String(i+2)}))}];
+ assert.equal(R.readGame(x.scope,x.event,x.summary,'a',now),null);
+});
+test('soccer cross-team ID is rejected across box and roster representations, not treated as a zero',()=>{
+ const x=game(0,'soccer:eng.1'),row={athlete:{id:'p',displayName:'Player'},starter:true,stats:[{name:'goals',value:1},{name:'minutes',value:90}]};
+ x.summary.rosters=[{team:{id:'a'},roster:[row]},{team:{id:'b'},roster:[{...row,athlete:{id:'safe',displayName:'Safe'}}]}];
+ x.summary.boxscore.players=[{team:{id:'b'},statistics:[{name:'field',keys:['G','MIN'],athletes:[{athlete:row.athlete,stats:['2','90']}]}]}];
+ assert.equal(R.readGame(x.scope,x.event,x.summary,'a',now),null);
+ assert.deepEqual(R.readGame(x.scope,x.event,x.summary,'b',now).players.map(p=>p.id),['safe']);
+});

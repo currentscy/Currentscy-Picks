@@ -243,3 +243,19 @@ test('NFL source box merges distinct sections and exact duplicates, quarantines 
  const other={...a,team:{id:'B'}};
  assert.ok(parseBox({boxscore:{players:[a,other]}}).every(t=>t.players.length===0));
 });
+
+test('material primary-passer change conditions receiver histories on observed current quarterback workload',()=>{
+ const a=team('A',[],12),chart=[...depth('QB',['q1','q2']),...depth('WR',['w'])];
+ a.games=a.games.map((g,i)=>({...g,gameId:'passer-'+i,players:[
+  athlete('w','WR',{recYds:i<4?90:30,receptions:i<4?7:3,targets:i<4?10:4}),
+  athlete(i<4?'q2':'q1','QB',{passAtt:32,passCmp:20,passYds:220})]}));
+ const run=(statuses=[],source=a)=>candidates({now:NOW,fixtures:[event],teams:new Map([['A',source],['B',quiet]]),personnel:{[event.id]:{teams:[entry('A',chart,statuses),entry('B',[])]}},matchupOnly:true,scriptLadder:true}).pool.filter(x=>x.playerId==='w');
+ const active=run([{id:'q1',status:'Active'}]);
+ assert.ok(active.length>0&&active.every(x=>x.sample===8&&x.matchupInputs.personnelWorkload.primaryPasserId==='q1'&&x.matchupInputs.personnelWorkload.expectedTargets===4&&x.matchupInputs.roleChanged));
+ assert.ok(active.filter(x=>x.metric==='recYds').every(x=>x.mean===30));
+ assert.equal(run([{id:'q1',status:'Questionable'}]).length,0);
+ assert.equal(run([{id:'q1',status:'Out'}]).length,0); // four comparable games, not eight
+ assert.equal(run([], {...a,games:a.games.slice(0,10)}).length,0);
+ const stable={...a,games:a.games.map(g=>({...g,players:[{...g.players[0],stats:{...g.players[0].stats,targets:6}},g.players[1]]}))};
+ assert.ok(run([],stable).some(x=>x.sample===10&&!x.matchupInputs.personnelWorkload));
+});
