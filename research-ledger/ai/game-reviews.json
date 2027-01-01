@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T14:34:28.700Z",
+  "generatedAt": "2027-01-01T15:33:56.938Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -4195,10 +4195,19 @@
       "kickoff": "2027-01-02T15:00:00.000Z",
       "sport": "soccer-england",
       "hash": "f9c889c3c4f202352bbd",
-      "reviewedAt": "2027-01-01T14:34:28.700Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2027-01-01T15:33:52.483Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Liverpool",
+        "what": "Baseline attack advantage: Liverpool’s attack metrics (shots 18.2, corners 6.4, possession 54.66%) exceed Coventry’s (shots 11.2, corners 3.8, possession 36.68%). Defensive sensitivity: Liverpool’s allowed shots 16.4 and corners 5.2 are lower than Coventry’s a",
+        "where": "Against Coventry’s defense, Liverpool’s 18.2 shots vs Coventry’s 11.2 shots shows a 65% higher shooting volume; Liverpool’s 6.4 corners vs Coventry’s 3.8 corners shows a 68% higher corner count. In possession, Liverpool controls 54.66% vs Coventry’s 36.68%, a ",
+        "when": "Kickoff: 2027-01-02T15:00:00.000Z. Rest and possession timing data are unavailable.",
+        "why": "Matchup stats show Liverpool averages 1.875 goals per game vs Coventry’s 1.125, while Coventry concedes 2.625 goals per game vs Liverpool’s 1.125. Coventry’s second‑half goal differential is -1.2 (2 scored, 8 conceded) versus Liverpool’s 0 (3 scored, 3 concede",
+        "risks": "Unverified injuries, lineups, individual matchups, and independent source confirmation.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
+      },
       "evidence": {
         "sport": "soccer-england",
         "gameId": "401879181",
@@ -4400,6 +4409,328 @@
               "homeAllowed": 45.34,
               "awayMatchup": 41.01,
               "homeMatchup": 58.99
+            }
+          ],
+          "scoreResponse": {},
+          "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882753",
+      "gameId": "401882753",
+      "kickoff": "2027-01-02T15:15:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "c0abb78e18966191c565",
+      "reviewedAt": "2027-01-01T15:33:53.555Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Valencia has a conditional statistical projection advantage over Levante based on scoring averages and defensive metrics.",
+        "what": "The numerical baseline projects 1 goal for each side, with Valencia averaging 1.125 goals scored and 1.25 allowed, while Levante averages 1.167 goals scored and 1.833 allowed across their respective samples.",
+        "where": "Valencia averages 9.4 shots and 3.0 shots on target per match against opposing defenses allowing 15.6 shots and 4.4 shots on target, while Levante averages 15.0 shots and 3.2 shots on target against defenses allowing 13.6 shots and 4.6 shots on target.",
+        "when": "Kickoff is scheduled for 2027-01-02T15:15:00.000Z; quarter, half, and possession timing details are otherwise unavailable.",
+        "why": "Valencia's scoring history of 1.125 goals per match and defensive concession rate of 1.25 align closely with Levante's higher defensive concession rate of 1.833 goals per match.",
+        "risks": "Single-source scoreboard data, unverified defensive matchups, and lack of tactical formation specifics.",
+        "missing": "Unverified injuries, confirmed starting lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882753",
+        "gameKey": "soccer-spain:401882753",
+        "kickoff": "2027-01-02T15:15:00.000Z",
+        "away": {
+          "id": "94",
+          "name": "Valencia"
+        },
+        "home": {
+          "id": "1538",
+          "name": "Levante"
+        },
+        "sample": {
+          "away": 8,
+          "home": 6,
+          "awayLatest": "2026-12-19T15:15Z",
+          "homeLatest": "2026-12-20T17:30Z"
+        },
+        "matchup": {
+          "awayScored": 1.125,
+          "homeScored": 1.1666666666666667,
+          "awayAllowed": 1.25,
+          "homeAllowed": 1.8333333333333333
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "94",
+            "games": 5,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 2,
+            "secondHalfGoalsAgainst": 2,
+            "secondHalfGoalDiff": 0,
+            "examples": [
+              {
+                "gameKey": "soccer-spain:401882776",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Atlético Madrid"
+              },
+              {
+                "gameKey": "soccer-spain:401882787",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Osasuna"
+              },
+              {
+                "gameKey": "soccer-spain:401882799",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Rayo Vallecano"
+              },
+              {
+                "gameKey": "soccer-spain:401882808",
+                "halfMargin": -2,
+                "finalMargin": -3,
+                "opponent": "Real Madrid"
+              },
+              {
+                "gameKey": "soccer-spain:401882823",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Elche"
+              }
+            ],
+            "qualified": true
+          },
+          "home": null,
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "e62f9b45612273f828527f59ce8ba1fe",
+          "metrics": [
+            {
+              "metric": "sot",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 3,
+              "awayAllowed": 4.4,
+              "homeAttack": 3.2,
+              "homeAllowed": 4.6,
+              "awayMatchup": 3.8,
+              "homeMatchup": 3.8
+            },
+            {
+              "metric": "shots",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 9.4,
+              "awayAllowed": 15.6,
+              "homeAttack": 15,
+              "homeAllowed": 13.6,
+              "awayMatchup": 11.5,
+              "homeMatchup": 15.3
+            },
+            {
+              "metric": "corners",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 4.2,
+              "awayAllowed": 5.8,
+              "homeAttack": 4.8,
+              "homeAllowed": 4.4,
+              "awayMatchup": 4.3,
+              "homeMatchup": 5.3
+            },
+            {
+              "metric": "poss",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 43.74,
+              "awayAllowed": 56.26,
+              "homeAttack": 51.48,
+              "homeAllowed": 48.52,
+              "awayMatchup": 46.13,
+              "homeMatchup": 53.87
+            }
+          ],
+          "scoreResponse": {},
+          "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "soccer-france:401876367",
+      "gameId": "401876367",
+      "kickoff": "2027-01-02T16:00:00.000Z",
+      "sport": "soccer-france",
+      "hash": "264ea3f1c17c291bc2d4",
+      "reviewedAt": "2027-01-01T15:33:56.937Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Marseille conditional advantage",
+        "what": "Numerical projection sets baseline at Marseille 2, Brest 1, with defensive allowances at 2 and 1 respectively.",
+        "where": "Marseille records 13 shots and 4.6 shots on target against allowed 17.4 shots and 6 allowed on target, alongside 55.7% possession. Brest records 14 shots and 4.2 shots on target against allowed 14.4 shots and 5 allowed on target, alongside 35.98% possession.",
+        "when": "Kickoff is scheduled for 2027-01-02T16:00:00.000Z; specific quarter, half, and possession timing are unavailable.",
+        "why": "Marseille averages 2.333 goals scored and 1 allowed across 6 samples, while Brest averages 1.25 goals scored and 1.25 allowed across 4 samples.",
+        "risks": "Single source data limitations and variance in historical shot volumes.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "soccer-france",
+        "gameId": "401876367",
+        "gameKey": "soccer-france:401876367",
+        "kickoff": "2027-01-02T16:00:00.000Z",
+        "away": {
+          "id": "176",
+          "name": "Marseille"
+        },
+        "home": {
+          "id": "6997",
+          "name": "Brest"
+        },
+        "sample": {
+          "away": 6,
+          "home": 4,
+          "awayLatest": "2026-12-13T19:45Z",
+          "homeLatest": "2026-12-12T19:45Z"
+        },
+        "matchup": {
+          "awayScored": 2.3333333333333335,
+          "homeScored": 1.25,
+          "awayAllowed": 1,
+          "homeAllowed": 1.25
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "c370ee61f733a9169f6c655771dcb31a",
+          "metrics": [
+            {
+              "metric": "sot",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 4.6,
+              "awayAllowed": 6,
+              "homeAttack": 4.2,
+              "homeAllowed": 5,
+              "awayMatchup": 4.8,
+              "homeMatchup": 5.1
+            },
+            {
+              "metric": "shots",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 13,
+              "awayAllowed": 17.4,
+              "homeAttack": 14,
+              "homeAllowed": 14.4,
+              "awayMatchup": 13.7,
+              "homeMatchup": 15.7
+            },
+            {
+              "metric": "corners",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 4.2,
+              "awayAllowed": 6.8,
+              "homeAttack": 2,
+              "homeAllowed": 6,
+              "awayMatchup": 5.1,
+              "homeMatchup": 4.4
+            },
+            {
+              "metric": "poss",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 55.7,
+              "awayAllowed": 44.3,
+              "homeAttack": 35.98,
+              "homeAllowed": 64.02,
+              "awayMatchup": 59.86,
+              "homeMatchup": 40.14
             }
           ],
           "scoreResponse": {},
@@ -20905,160 +21236,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401893039",
-      "gameId": "401893039",
-      "kickoff": "2026-12-31T20:00:00.000Z",
-      "sport": "nhl",
-      "hash": "46a4ea8169dc987cb683",
-      "reviewedAt": "2026-12-31T18:50:08.607Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "St. Louis Blues or Vegas Golden Knights conditionally depending on baseline projection",
-        "what": "The numerical baseline projects 3 goals for each team, with defensive metrics at 3 goals allowed for both squads.",
-        "where": "St. Louis averages 3.375 goals scored per game against Vegas allowing 3.125 goals per game, while Vegas averages 3 goals scored per game against St. Louis allowing 3.625 goals per game.",
-        "when": "Kickoff is scheduled for 2026-12-31T20:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "St. Louis has scored 3.375 goals per game over 8 sampled games while allowing 3.625, and Vegas has scored 3 per game while allowing 3.125 over 8 sampled games.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, goaltending details, special teams, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893039",
-        "gameKey": "nhl:401893039",
-        "kickoff": "2026-12-31T20:00:00.000Z",
-        "away": {
-          "id": "19",
-          "name": "St. Louis Blues"
-        },
-        "home": {
-          "id": "37",
-          "name": "Vegas Golden Knights"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T02:00Z",
-          "homeLatest": "2026-12-30T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.375,
-          "homeScored": 3,
-          "awayAllowed": 3.625,
-          "homeAllowed": 3.125
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 3,
-          "defensive": {
-            "away": 3,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-28T07:21:04.681496+00:00",
-          "homeWinBaseline": 0.47634007794855693,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401893035",
-      "gameId": "401893035",
-      "kickoff": "2026-12-31T19:00:00.000Z",
-      "sport": "nhl",
-      "hash": "ff9bedda0e9c0d11690f",
-      "reviewedAt": "2026-12-30T22:09:57.000Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Ottawa Senators conditional advantage according to numerical model",
-        "what": "The numerical baseline projects 4 goals for the home team and 3 goals for the away team, with defensive metrics noting 3 for the away side and 4 for the home side.",
-        "where": "Pittsburgh Penguins averages 3 goals scored and 3.875 goals allowed per game, facing an Ottawa Senators defense that allows 2.375 goals per game. Ottawa Senators averages 3.25 goals scored and 2.375 goals allowed per game, facing a Pittsburgh Penguins defense ",
-        "when": "Date is 2026-12-31T19:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Ottawa Senators scores 3.25 goals per game and allows 2.375, matching against a Pittsburgh Penguins team allowing 3.875 goals per game. Pittsburgh Penguins scores 3 goals per game against an Ottawa Senators defense allowing 2.375 goals per game.",
-        "risks": "Scoreboard data has one source only; not independently authenticated. Recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893035",
-        "gameKey": "nhl:401893035",
-        "kickoff": "2026-12-31T19:00:00.000Z",
-        "away": {
-          "id": "16",
-          "name": "Pittsburgh Penguins"
-        },
-        "home": {
-          "id": "14",
-          "name": "Ottawa Senators"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T00:00Z",
-          "homeLatest": "2026-12-30T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 3,
-          "homeScored": 3.25,
-          "awayAllowed": 3.875,
-          "homeAllowed": 2.375
-        },
-        "projection": {
-          "awayScore": 3,
-          "homeScore": 4,
-          "defensive": {
-            "away": 3,
-            "home": 4
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-28T07:21:04.681496+00:00",
-          "homeWinBaseline": 0.5974161211908987,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
