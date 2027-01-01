@@ -54,6 +54,21 @@ test('archived V2 matchup validates, settles and contributes only first official
  const end=Date.parse(date)+4*3600000,final={header:{competitions:[{id:'g',date,competitors:g.competitors,status:{type:{completed:true}}}]},boxscore:{players:[{team:{id:'a'},statistics:[{labels:['MIN','PTS'],athletes:[{athlete:{id:'p1',displayName:'Player 1'},stats:['30','25']}]}]}]}};
  const r=M.grade(b,final,end),original=JSON.stringify(b),report=AV.build([b,b],[r,r],[],[],end);
  assert.equal(report.sports.nba.n,1);assert.equal(report.sports.nba.hits,1);assert.equal(JSON.stringify(b),original);
+ const Q=require('./dynamic-parlay-audit.cjs'),fs=require('node:fs'),path=require('node:path'),root=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'dynamic-v2-'));
+ try{
+  const save=(parts,value)=>{const f=path.join(root,...parts);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,JSON.stringify(value));};
+  assert.ok(Q.validMatchup(b,'nba',end));assert.equal(Q.validMatchup({...b,sportsOnly:false},'nba',end),false);
+  save(['matchup-decisions','predictions','nba','first.json'],[b]);save(['matchup-decisions','results','nba','first.json'],[r]);
+  // Duplicate archive across files must not count twice.
+  save(['matchup-decisions','predictions','nba','duplicate.json'],[b]);save(['matchup-decisions','results','nba','duplicate.json'],[r]);
+  const league=D.sharpV2([{...p,intelligence:forecast(p)}],{kind:'league',now}),games=[{gameId:'g',kickoff:date,awayId:'a',homeId:'b'}],card={policy:'league-matchups-v3',id:'day-opening',sport:'nba',capturedAt:iso(now),firstStart:date,games,legs:league.legs,sharpSelection:D.summary(league)};
+  save(['matchup-decisions','league-predictions','nba','day.json'],[card]);save(['matchup-decisions','league-results','nba','day.json'],[{id:[card.id,card.capturedAt,'g'].join('|'),sport:'nba',gameId:'g',legs:r.legs}]);
+  const audit=Q.build(root,end),actual=Object.values(audit.groups).find(x=>x.scope==='matchup:nba:sharp-money-v2'),context=Object.values(audit.groups).find(x=>x.scope==='context-league:nba:sharp-money-v2');
+  assert.equal(actual.boards,1);assert.equal(actual.gradedLegs,1);assert.equal(actual.hitLegs,1);assert.equal(actual.allCorrectBoards,1);assert.equal(context.boards,1);assert.equal(context.hitLegs,1);
+  assert.ok(Object.values(audit.groups).every(x=>!x.scope.endsWith('sharp-money-v1')));
+  save(['matchup-decisions','results','nba','duplicate.json'],[{...r,legs:r.legs.map(q=>({...q,actual:1,status:'miss'}))}]);const conflicted=Object.values(Q.build(root,end).groups).find(x=>x.scope==='matchup:nba:sharp-money-v2');assert.equal(conflicted.boards,1);assert.equal(conflicted.gradedLegs,0);
+ }finally{fs.rmSync(root,{recursive:true,force:true});}
+
  const tagged={...b,legs:b.legs.map(p=>({...p,roleEvidence:{policy:'matched-workload-role-v1',sport:'nba',gameId:b.gameId,kickoff:b.kickoff,playerId:String(p.playerId),teamId:String(p.teamId),sample:10,trend:'stable',stable:true,changed:false}}))};
  const cohort=AV.build([tagged],[r],[],[],end).roleOutcomes;assert.ok(Object.values(cohort).some(x=>x.n===1&&x.hits===1));
  const mismatched={...tagged,legs:tagged.legs.map(p=>({...p,roleEvidence:{...p.roleEvidence,playerId:'different'}}))};
