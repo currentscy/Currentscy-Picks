@@ -210,3 +210,16 @@ test('returning lead back excludes replacement-volume games from matchup and dai
  const insufficient={...a,games:a.games.slice(0,10)};
  assert.ok(!candidates({...input,teams:new Map([['A',insufficient],['B',quiet]]),matchupOnly:true,scriptLadder:true}).pool.some(x=>x.playerId==='r2'));
 });
+
+test('temporarily elevated RB1 still accounts for historically dominant returning RB2',()=>{
+ const a=team('A',[],12),chart=depth('RB',['replacement','returning']);
+ a.games=a.games.map((g,i)=>({...g,gameId:'role-'+i,players:[
+  athlete('replacement','RB',{rushYds:i<4?95:20,rushAtt:i<4?20:5,targets:2,receptions:1,recYds:8}),
+  ...(i<4?[]:[athlete('returning','RB',{rushAtt:16,targets:3})])]}));
+ const input={now:NOW,fixtures:[event],teams:new Map([['A',a],['B',quiet]]),matchupOnly:true,scriptLadder:true};
+ const run=(status)=>candidates({...input,personnel:{[event.id]:{teams:[entry('A',chart,status?[{id:'returning',status}]:[]),entry('B',[])]}}});
+ const active=run('Active').pool.filter(x=>x.playerId==='replacement'&&x.metric==='rushYds');
+ assert.ok(active.length>0&&active.every(x=>x.sample===8&&x.mean===20));
+ assert.ok(!run('Questionable').pool.some(x=>x.playerId==='replacement'));
+ assert.ok(run('Out').pool.some(x=>x.playerId==='replacement'&&x.metric==='rushYds'&&x.mean>20));
+});

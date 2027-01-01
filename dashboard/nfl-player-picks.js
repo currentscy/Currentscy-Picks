@@ -189,17 +189,26 @@ function historicalGames(team,fixture,now){
  // Missing participation is not evidence of absence; a returning lead back
  // must have observed opportunity in the comparable games.
 function backfieldHistory(games,player,slot,depth,personnel){
- const higher=[];
+ const higher=[],competitors=[];
+ const unique=(g,id)=>{const rows=(g.players||[]).filter(x=>String(x.id)===String(id));return rows.length===1?rows[0]:null};
  for(let rank=1;rank<slot.rank;rank++){
   const matches=depth.filter(x=>x.pos===slot.pos&&Number(x.rank)===rank);
   if(matches.length!==1||!matches[0].id)return {applied:true,games:[],reason:'unresolved depth'};
-  const x=matches[0],records=identityMatches(personnel.players||[],x),record=availabilityByPlayer(personnel,x);
-  if(records.length&&!record||records.some(r=>isQuestionable(r.status)||r.questionableThisWeek||/doubtful|limited|did not practice|not practicing/i.test(r.status||'')))return {applied:true,games:[],reason:'uncertain higher-ranked availability'};
+  competitors.push(matches[0]);
+ }
+ // A temporarily elevated RB1 can still lose work when a historically
+ // dominant teammate returns, even if the current chart lists him below.
+ for(const x of depth.filter(x=>x.pos===slot.pos&&Number(x.rank)>Number(slot.rank)&&x.id)){
+  const shared=games.map(g=>[unique(g,player.id),unique(g,x.id)]).filter(([a,b])=>Number.isFinite(a?.stats?.rushAtt)&&Number.isFinite(b?.stats?.rushAtt));
+  if(shared.filter(([a,b])=>b.stats.rushAtt>=10&&b.stats.rushAtt>a.stats.rushAtt).length>=2)competitors.push(x);
+ }
+ for(const x of competitors){
+  const records=identityMatches(personnel.players||[],x),record=availabilityByPlayer(personnel,x);
+  if(records.length&&!record||records.some(r=>isQuestionable(r.status)||r.questionableThisWeek||/doubtful|limited|did not practice|not practicing/i.test(r.status||'')))return {applied:true,games:[],reason:'uncertain material backfield availability'};
   if(record?.id&&String(record.id)===String(x.id)&&definitelyOut(record.status))continue;
   higher.push(String(x.id));
  }
  if(!higher.length)return {applied:false,games};
- const unique=(g,id)=>{const rows=(g.players||[]).filter(x=>String(x.id)===String(id));return rows.length===1?rows[0]:null};
  const observed=x=>x&&((Number.isFinite(x.stats?.rushAtt)&&x.stats.rushAtt>0)||(Number.isFinite(x.stats?.targets)&&x.stats.targets>0));
  const comparable=games.filter(g=>g.gameId&&unique(g,player.id)&&higher.every(id=>observed(unique(g,id))));
  const expected=metric=>{const vals=comparable.map(g=>unique(g,player.id).stats?.[metric]).filter(Number.isFinite);return vals.length>=8?vals.reduce((a,b)=>a+b,0)/vals.length:null};
@@ -261,7 +270,7 @@ function candidates(input){
     if(!wide&&pos==='FB'&&role.effective>2)continue;
     if(role.unverifiedAbove&&role.effective<rank)continue;
     const promoted=role.elevated;
-    const cohort=['RB','FB'].includes(pos)&&rank>1?backfieldHistory(games,p,d,depth,injuryEntry):{applied:false,games};
+    const cohort=['RB','FB'].includes(pos)?backfieldHistory(games,p,d,depth,injuryEntry):{applied:false,games};
     if(cohort.applied){
      if(cohort.games.length<8)continue;
      const ids=new Set(cohort.games.map(g=>String(g.gameId)));
