@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2027-01-01T06:17:40.702979+00:00",
+  "generatedAt": "2027-01-01T07:35:28.372822+00:00",
   "providers": {
     "cloudflare": {
       "status": "error",
@@ -13,11 +13,13 @@
       "diagnostic": "Provider request failed"
     },
     "groq": {
-      "status": "error",
-      "errorType": "ValueError"
+      "status": "ok",
+      "analysis": "**Audit of the Provided Sports Forecast Evidence**\n\n| Item | Observation | Implication |\n|------|-------------|-------------|\n| **Saved forecasts vs. scored outcomes** | 610 forecasts saved, 576 scored baseline predictions, 34 unscored. | 34 predictions lack outcome data; scoring pipeline incomplete. |\n| **Candidate predictions** | 0 scored candidate predictions, 0 paired\u2011sample comparisons. | No basis for evaluating model improvement or calibration against a baseline. |\n| **Sport distribution** | NBA\u202f=\u202f271, NFL\u202f=\u202f14, NHL\u202f=\u202f291. | NHL has the largest sample; NFL is under\u2011represented. |\n| **Recent forecasts** | 5 NHL games, all with identical `predictedAt` timestamp, only baseline probabilities provided. | No lineup, injury, or contextual data attached; no outcome data to assess accuracy. |\n| **Baseline probabilities** | All values between 0.516 and 0.694. | No evidence of calibration (e.g., Brier score, reliability diagram) because outcomes are missing. |\n| **Missing"
     }
   },
-  "availableProviders": [],
+  "availableProviders": [
+    "groq"
+  ],
   "crossCheckComplete": false,
   "evidence": {
     "savedForecasts": 610,
