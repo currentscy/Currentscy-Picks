@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T00:39:29.602Z",
+  "generatedAt": "2027-01-01T00:43:07.480Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
@@ -1046,591 +1046,6 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
-      }
-    },
-    {
-      "gameKey": "nfl:401873156",
-      "gameId": "401873156",
-      "kickoff": "2027-01-01T01:15:00.000Z",
-      "sport": "nfl",
-      "hash": "1ba9dd6bb26cae1188c5",
-      "reviewedAt": "2027-01-01T00:29:39.440Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "scriptOrder": [
-          "away-0",
-          "home-0",
-          "state-0"
-        ],
-        "who": "Cincinnati Bengals",
-        "what": "The numerical projection sets the baseline at 27-22 in favor of Cincinnati Bengals, with a defensive projection of 27 for the home side and 22 for the away side. Defensive sensitivity is indicated by Baltimore Ravens' historical rush attack of 4.54 against Cin",
-        "where": "Baltimore Ravens' rush attack (4.54 yards per carry, sample size 5) attacks Cincinnati Bengals' rush allowed (4.58). Cincinnati Bengals' pass attack (5.8 yards per play, sample size 5) matches against Baltimore Ravens' pass allowed (5.36). In team-specific fee",
-        "when": "Quarter and half possession timing is unavailable; kickoff is scheduled for 2027-01-01T01:15:00.000Z based on 8 recent sample games for both teams.",
-        "why": "Observed scoring history shows Baltimore Ravens averaging 20.5 points scored and 27.375 allowed, compared to Cincinnati Bengals averaging 26.5 scored and 22.625 allowed across 8 sample games.",
-        "risks": "Baltimore Ravens exhibits late-game volatility in recent samples, including 3 halftime leads lost out of 4 halftime lead games and a recent second-half margin of -5.25 (sample size 8).",
-        "missing": "Unverified injuries, specific starting lineups, individual player defensive matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nfl",
-        "gameId": "401873156",
-        "gameKey": "nfl:401873156",
-        "kickoff": "2027-01-01T01:15:00.000Z",
-        "away": {
-          "id": "33",
-          "name": "Baltimore Ravens"
-        },
-        "home": {
-          "id": "4",
-          "name": "Cincinnati Bengals"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-27T18:00Z",
-          "homeLatest": "2026-12-26T21:30Z"
-        },
-        "matchup": {
-          "awayScored": 20.5,
-          "homeScored": 26.5,
-          "awayAllowed": 27.375,
-          "homeAllowed": 22.625
-        },
-        "projection": {
-          "awayScore": 22,
-          "homeScore": 27,
-          "defensive": {
-            "away": 22,
-            "home": 27
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": {
-          "away": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -5.25,
-            "recentFourthQuarterMargin": -3.12,
-            "halftimeLeadsLost": 3,
-            "halftimeLeadGames": 4,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 4,
-            "overtimeGames": 3,
-            "overtimeLosses": 1,
-            "regulationHalftimeLeadsLost": 2,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 2,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 6
-          },
-          "home": {
-            "recentN": 8,
-            "recentSecondHalfMargin": -0.62,
-            "recentFourthQuarterMargin": -0.38,
-            "halftimeLeadsLost": 1,
-            "halftimeLeadGames": 6,
-            "halftimeComebacks": 0,
-            "halftimeDeficitGames": 2,
-            "overtimeGames": 0,
-            "overtimeLosses": 0,
-            "regulationHalftimeLeadsLost": 1,
-            "q3LeadsLost": 1,
-            "q3LeadGames": 5,
-            "q3Comebacks": 0,
-            "q3DeficitGames": 2
-          },
-          "source": "Completed pregame ESPN quarter scoring only; single provider",
-          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
-        },
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "scriptReview": {
-          "policy": "grounded-scenario-order-v1",
-          "format": "concise-v1",
-          "script": {
-            "policy": "shared-game-script-v1",
-            "scope": "nfl",
-            "fixtureKey": "[\"nfl\",\"401873156\",1798766100000,\"33\",\"4\"]",
-            "gameId": "401873156",
-            "kickoff": "2027-01-01T01:15Z",
-            "awayId": "33",
-            "homeId": "4",
-            "winnerSide": "home",
-            "winnerId": "4",
-            "winner": "Cincinnati Bengals",
-            "unit": "points",
-            "source": "nfl-v4.7",
-            "score": {
-              "away": 24,
-              "home": 25,
-              "total": 49,
-              "margin": -1
-            }
-          },
-          "players": [
-            {
-              "playerId": "3043078",
-              "teamId": "33",
-              "name": "Derrick Henry",
-              "metric": "rushYds",
-              "label": "rushing yards",
-              "mean": 49,
-              "recent": 53.4,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 50.71114315657818,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4429615",
-              "teamId": "33",
-              "name": "Zay Flowers",
-              "metric": "recYds",
-              "label": "receiving yards",
-              "mean": 69.7,
-              "recent": 82.8,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 73.68154849212723,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "3915511",
-              "teamId": "4",
-              "name": "Joe Burrow",
-              "metric": "passYds",
-              "label": "passing yards",
-              "mean": 277.2,
-              "recent": 207.6,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 252.8587887894799,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4362238",
-              "teamId": "4",
-              "name": "Chase Brown",
-              "metric": "rushYds",
-              "label": "rushing yards",
-              "mean": 46.888888888888886,
-              "recent": 45.4,
-              "sample": 9,
-              "recentSample": 5,
-              "projected": 45.207199601073086,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4362628",
-              "teamId": "4",
-              "name": "Ja'Marr Chase",
-              "metric": "recYds",
-              "label": "receiving yards",
-              "mean": 103.8,
-              "recent": 83.6,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 98.59318137245015,
-              "source": "matchup model"
-            }
-          ],
-          "facts": [
-            {
-              "id": "away-0",
-              "side": "away",
-              "text": "Baltimore Ravens can lean on Derrick Henry (50.7 rushing yards projected) against Cincinnati Bengals’ more permissive run defense, easing the burden on Jacoby Brissett. Jacoby Brissett has an opening against Cincinnati Bengals’ less efficient pass defense, with Zay Flowers (73.7 receiving yards projected) a relevant receiving option. Barrett Carter (6 recorded pressures, 1.5 sacks) is another protection concern."
-            },
-            {
-              "id": "home-0",
-              "side": "home",
-              "text": "Baltimore Ravens’ strong run front may limit Cincinnati Bengals’ Chase Brown (45.2 rushing yards projected), making effective passing more important. Baltimore Ravens’ pass rush could disrupt Joe Burrow, so quick-developing throws involving Ja'Marr Chase (98.6 receiving yards projected) are a plausible counter. Malaki Starks (2 recorded pressures, 1 sacks) is another protection concern."
-            },
-            {
-              "id": "state-0",
-              "side": "state",
-              "text": "If Cincinnati Bengals takes the lead, Baltimore Ravens may shift toward passing while Cincinnati Bengals can use the run to manage the clock."
-            }
-          ]
-        },
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "cf6d7949e843148935020ba9c1740f9a",
-          "metrics": [
-            {
-              "metric": "pass",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 6.9,
-              "awayAllowed": 5.36,
-              "homeAttack": 5.8,
-              "homeAllowed": 7.38,
-              "awayMatchup": 7.14,
-              "homeMatchup": 5.58
-            },
-            {
-              "metric": "rush",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 4.54,
-              "awayAllowed": 3.3,
-              "homeAttack": 4.44,
-              "homeAllowed": 4.58,
-              "awayMatchup": 4.56,
-              "homeMatchup": 3.87
-            },
-            {
-              "metric": "yp",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 5.74,
-              "awayAllowed": 4.56,
-              "homeAttack": 5.26,
-              "homeAllowed": 6.06,
-              "awayMatchup": 5.9,
-              "homeMatchup": 4.91
-            },
-            {
-              "metric": "third",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.268,
-              "awayAllowed": 0.307,
-              "homeAttack": 0.432,
-              "homeAllowed": 0.473,
-              "awayMatchup": 0.371,
-              "homeMatchup": 0.369
-            },
-            {
-              "metric": "red",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.633,
-              "awayAllowed": 0.533,
-              "homeAttack": 0.5,
-              "homeAllowed": 0.45,
-              "awayMatchup": 0.542,
-              "homeMatchup": 0.517
-            },
-            {
-              "metric": "sacks",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 2.6,
-              "awayAllowed": 5,
-              "homeAttack": 2.2,
-              "homeAllowed": 1.6,
-              "awayMatchup": 2.1,
-              "homeMatchup": 3.6
-            },
-            {
-              "metric": "turnovers",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 2,
-              "awayAllowed": 0.8,
-              "homeAttack": 0.8,
-              "homeAllowed": 2,
-              "awayMatchup": 2,
-              "homeMatchup": 0.8
-            },
-            {
-              "metric": "epaPlay",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": -0.057,
-              "awayAllowed": -0.012,
-              "homeAttack": 0.01,
-              "homeAllowed": 0.048,
-              "awayMatchup": -0.004,
-              "homeMatchup": -0.001
-            },
-            {
-              "metric": "successRate",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.408,
-              "awayAllowed": 0.428,
-              "homeAttack": 0.455,
-              "homeAllowed": 0.452,
-              "awayMatchup": 0.43,
-              "homeMatchup": 0.442
-            },
-            {
-              "metric": "cpoe",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": -3.376,
-              "awayAllowed": 4.169,
-              "homeAttack": 2.311,
-              "homeAllowed": 0.034,
-              "awayMatchup": -1.671,
-              "homeMatchup": 3.24
-            },
-            {
-              "metric": "epaDropback",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": -0.044,
-              "awayAllowed": 0.024,
-              "homeAttack": 0.043,
-              "homeAllowed": 0.128,
-              "awayMatchup": 0.042,
-              "homeMatchup": 0.033
-            },
-            {
-              "metric": "qbHitRate",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.164,
-              "awayAllowed": 0.217,
-              "homeAttack": 0.161,
-              "homeAllowed": 0.134,
-              "awayMatchup": 0.149,
-              "homeMatchup": 0.189
-            },
-            {
-              "metric": "rpoRate",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.049,
-              "awayAllowed": 0.116,
-              "homeAttack": 0.098,
-              "homeAllowed": 0.071,
-              "awayMatchup": 0.06,
-              "homeMatchup": 0.107
-            },
-            {
-              "metric": "blitzRate",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.264,
-              "awayAllowed": 0.246,
-              "homeAttack": 0.234,
-              "homeAllowed": 0.261,
-              "awayMatchup": 0.262,
-              "homeMatchup": 0.24
-            },
-            {
-              "metric": "motionRate",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.556,
-              "awayAllowed": 0.555,
-              "homeAttack": 0.573,
-              "homeAllowed": 0.598,
-              "awayMatchup": 0.577,
-              "homeMatchup": 0.564
-            },
-            {
-              "metric": "playActionRate",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.292,
-              "awayAllowed": 0.167,
-              "homeAttack": 0.2,
-              "homeAllowed": 0.292,
-              "awayMatchup": 0.292,
-              "homeMatchup": 0.183
-            },
-            {
-              "metric": "neutralPassRate",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 0.55,
-              "awayAllowed": 0.561,
-              "homeAttack": 0.568,
-              "homeAllowed": 0.523,
-              "awayMatchup": 0.537,
-              "homeMatchup": 0.565
-            },
-            {
-              "metric": "secondHalfEpa",
-              "source": "fixture-sport-feed",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": -0.198,
-              "awayAllowed": -0.021,
-              "homeAttack": -0.015,
-              "homeAllowed": -0.025,
-              "awayMatchup": -0.111,
-              "homeMatchup": -0.018
-            }
-          ],
-          "scoreResponse": {
-            "away": {
-              "sample": 10,
-              "averageLateSwing": -9,
-              "leadProtection": {
-                "games": 6,
-                "wins": 1
-              },
-              "deficitRecovery": {
-                "games": 4,
-                "wins": 0
-              }
-            },
-            "home": {
-              "sample": 10,
-              "averageLateSwing": 3.6,
-              "leadProtection": {
-                "games": 7,
-                "wins": 6
-              },
-              "deficitRecovery": {
-                "games": 3,
-                "wins": 1
-              }
-            }
-          },
-          "scheme": {
-            "away": {
-              "games": 5,
-              "tendencies": {
-                "dropbackRate": {
-                  "rate": 0.584,
-                  "plays": 310
-                },
-                "neutralEarlyPass": {
-                  "rate": 0.558,
-                  "plays": 197
-                },
-                "leadingEarlyPass": {
-                  "rate": 0.52,
-                  "plays": 25
-                },
-                "motionRate": {
-                  "rate": 0.561,
-                  "plays": 310
-                },
-                "rpoRate": {
-                  "rate": 0.052,
-                  "plays": 310
-                },
-                "playActionRate": {
-                  "rate": 0.282,
-                  "plays": 181
-                },
-                "screenRate": {
-                  "rate": 0.127,
-                  "plays": 181
-                },
-                "blitzFacedRate": {
-                  "rate": 0.26,
-                  "plays": 181
-                }
-              }
-            },
-            "home": {
-              "games": 5,
-              "tendencies": {
-                "dropbackRate": {
-                  "rate": 0.601,
-                  "plays": 303
-                },
-                "neutralEarlyPass": {
-                  "rate": 0.565,
-                  "plays": 147
-                },
-                "leadingEarlyPass": {
-                  "rate": 0.357,
-                  "plays": 28
-                },
-                "trailingEarlyPass": {
-                  "rate": 0.673,
-                  "plays": 52
-                },
-                "motionRate": {
-                  "rate": 0.581,
-                  "plays": 303
-                },
-                "rpoRate": {
-                  "rate": 0.096,
-                  "plays": 303
-                },
-                "playActionRate": {
-                  "rate": 0.187,
-                  "plays": 182
-                },
-                "screenRate": {
-                  "rate": 0.06,
-                  "plays": 182
-                },
-                "blitzFacedRate": {
-                  "rate": 0.247,
-                  "plays": 182
-                }
-              }
-            }
-          },
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
       }
     },
     {
@@ -5428,6 +4843,591 @@
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
+      }
+    },
+    {
+      "gameKey": "nfl:401873156",
+      "gameId": "401873156",
+      "kickoff": "2027-01-01T01:15:00.000Z",
+      "sport": "nfl",
+      "hash": "1ba9dd6bb26cae1188c5",
+      "reviewedAt": "2027-01-01T00:29:39.440Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "scriptOrder": [
+          "away-0",
+          "home-0",
+          "state-0"
+        ],
+        "who": "Cincinnati Bengals",
+        "what": "The numerical projection sets the baseline at 27-22 in favor of Cincinnati Bengals, with a defensive projection of 27 for the home side and 22 for the away side. Defensive sensitivity is indicated by Baltimore Ravens' historical rush attack of 4.54 against Cin",
+        "where": "Baltimore Ravens' rush attack (4.54 yards per carry, sample size 5) attacks Cincinnati Bengals' rush allowed (4.58). Cincinnati Bengals' pass attack (5.8 yards per play, sample size 5) matches against Baltimore Ravens' pass allowed (5.36). In team-specific fee",
+        "when": "Quarter and half possession timing is unavailable; kickoff is scheduled for 2027-01-01T01:15:00.000Z based on 8 recent sample games for both teams.",
+        "why": "Observed scoring history shows Baltimore Ravens averaging 20.5 points scored and 27.375 allowed, compared to Cincinnati Bengals averaging 26.5 scored and 22.625 allowed across 8 sample games.",
+        "risks": "Baltimore Ravens exhibits late-game volatility in recent samples, including 3 halftime leads lost out of 4 halftime lead games and a recent second-half margin of -5.25 (sample size 8).",
+        "missing": "Unverified injuries, specific starting lineups, individual player defensive matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "nfl",
+        "gameId": "401873156",
+        "gameKey": "nfl:401873156",
+        "kickoff": "2027-01-01T01:15:00.000Z",
+        "away": {
+          "id": "33",
+          "name": "Baltimore Ravens"
+        },
+        "home": {
+          "id": "4",
+          "name": "Cincinnati Bengals"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-27T18:00Z",
+          "homeLatest": "2026-12-26T21:30Z"
+        },
+        "matchup": {
+          "awayScored": 20.5,
+          "homeScored": 26.5,
+          "awayAllowed": 27.375,
+          "homeAllowed": 22.625
+        },
+        "projection": {
+          "awayScore": 22,
+          "homeScore": 27,
+          "defensive": {
+            "away": 22,
+            "home": 27
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": {
+          "away": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -5.25,
+            "recentFourthQuarterMargin": -3.12,
+            "halftimeLeadsLost": 3,
+            "halftimeLeadGames": 4,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 4,
+            "overtimeGames": 3,
+            "overtimeLosses": 1,
+            "regulationHalftimeLeadsLost": 2,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 2,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 6
+          },
+          "home": {
+            "recentN": 8,
+            "recentSecondHalfMargin": -0.62,
+            "recentFourthQuarterMargin": -0.38,
+            "halftimeLeadsLost": 1,
+            "halftimeLeadGames": 6,
+            "halftimeComebacks": 0,
+            "halftimeDeficitGames": 2,
+            "overtimeGames": 0,
+            "overtimeLosses": 0,
+            "regulationHalftimeLeadsLost": 1,
+            "q3LeadsLost": 1,
+            "q3LeadGames": 5,
+            "q3Comebacks": 0,
+            "q3DeficitGames": 2
+          },
+          "source": "Completed pregame ESPN quarter scoring only; single provider",
+          "caution": "Late collapses and comebacks are observed correlation; no verified fitness, coaching, play-calling or injury causal mechanism"
+        },
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard?dates=20261231&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "scriptReview": {
+          "policy": "grounded-scenario-order-v1",
+          "format": "concise-v1",
+          "script": {
+            "policy": "shared-game-script-v1",
+            "scope": "nfl",
+            "fixtureKey": "[\"nfl\",\"401873156\",1798766100000,\"33\",\"4\"]",
+            "gameId": "401873156",
+            "kickoff": "2027-01-01T01:15Z",
+            "awayId": "33",
+            "homeId": "4",
+            "winnerSide": "home",
+            "winnerId": "4",
+            "winner": "Cincinnati Bengals",
+            "unit": "points",
+            "source": "nfl-v4.7",
+            "score": {
+              "away": 24,
+              "home": 25,
+              "total": 49,
+              "margin": -1
+            }
+          },
+          "players": [
+            {
+              "playerId": "3043078",
+              "teamId": "33",
+              "name": "Derrick Henry",
+              "metric": "rushYds",
+              "label": "rushing yards",
+              "mean": 49,
+              "recent": 53.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 50.71114315657818,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4429615",
+              "teamId": "33",
+              "name": "Zay Flowers",
+              "metric": "recYds",
+              "label": "receiving yards",
+              "mean": 69.7,
+              "recent": 82.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 73.68154849212723,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "3915511",
+              "teamId": "4",
+              "name": "Joe Burrow",
+              "metric": "passYds",
+              "label": "passing yards",
+              "mean": 277.2,
+              "recent": 207.6,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 252.8587887894799,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4362238",
+              "teamId": "4",
+              "name": "Chase Brown",
+              "metric": "rushYds",
+              "label": "rushing yards",
+              "mean": 46.888888888888886,
+              "recent": 45.4,
+              "sample": 9,
+              "recentSample": 5,
+              "projected": 45.207199601073086,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4362628",
+              "teamId": "4",
+              "name": "Ja'Marr Chase",
+              "metric": "recYds",
+              "label": "receiving yards",
+              "mean": 103.8,
+              "recent": 83.6,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 98.59318137245015,
+              "source": "matchup model"
+            }
+          ],
+          "facts": [
+            {
+              "id": "away-0",
+              "side": "away",
+              "text": "Baltimore Ravens can lean on Derrick Henry (50.7 rushing yards projected) against Cincinnati Bengals’ more permissive run defense, easing the burden on Jacoby Brissett. Jacoby Brissett has an opening against Cincinnati Bengals’ less efficient pass defense, with Zay Flowers (73.7 receiving yards projected) a relevant receiving option. Barrett Carter (6 recorded pressures, 1.5 sacks) is another protection concern."
+            },
+            {
+              "id": "home-0",
+              "side": "home",
+              "text": "Baltimore Ravens’ strong run front may limit Cincinnati Bengals’ Chase Brown (45.2 rushing yards projected), making effective passing more important. Baltimore Ravens’ pass rush could disrupt Joe Burrow, so quick-developing throws involving Ja'Marr Chase (98.6 receiving yards projected) are a plausible counter. Malaki Starks (2 recorded pressures, 1 sacks) is another protection concern."
+            },
+            {
+              "id": "state-0",
+              "side": "state",
+              "text": "If Cincinnati Bengals takes the lead, Baltimore Ravens may shift toward passing while Cincinnati Bengals can use the run to manage the clock."
+            }
+          ]
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "cf6d7949e843148935020ba9c1740f9a",
+          "metrics": [
+            {
+              "metric": "pass",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 6.9,
+              "awayAllowed": 5.36,
+              "homeAttack": 5.8,
+              "homeAllowed": 7.38,
+              "awayMatchup": 7.14,
+              "homeMatchup": 5.58
+            },
+            {
+              "metric": "rush",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 4.54,
+              "awayAllowed": 3.3,
+              "homeAttack": 4.44,
+              "homeAllowed": 4.58,
+              "awayMatchup": 4.56,
+              "homeMatchup": 3.87
+            },
+            {
+              "metric": "yp",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 5.74,
+              "awayAllowed": 4.56,
+              "homeAttack": 5.26,
+              "homeAllowed": 6.06,
+              "awayMatchup": 5.9,
+              "homeMatchup": 4.91
+            },
+            {
+              "metric": "third",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.268,
+              "awayAllowed": 0.307,
+              "homeAttack": 0.432,
+              "homeAllowed": 0.473,
+              "awayMatchup": 0.371,
+              "homeMatchup": 0.369
+            },
+            {
+              "metric": "red",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.633,
+              "awayAllowed": 0.533,
+              "homeAttack": 0.5,
+              "homeAllowed": 0.45,
+              "awayMatchup": 0.542,
+              "homeMatchup": 0.517
+            },
+            {
+              "metric": "sacks",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 2.6,
+              "awayAllowed": 5,
+              "homeAttack": 2.2,
+              "homeAllowed": 1.6,
+              "awayMatchup": 2.1,
+              "homeMatchup": 3.6
+            },
+            {
+              "metric": "turnovers",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 2,
+              "awayAllowed": 0.8,
+              "homeAttack": 0.8,
+              "homeAllowed": 2,
+              "awayMatchup": 2,
+              "homeMatchup": 0.8
+            },
+            {
+              "metric": "epaPlay",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": -0.057,
+              "awayAllowed": -0.012,
+              "homeAttack": 0.01,
+              "homeAllowed": 0.048,
+              "awayMatchup": -0.004,
+              "homeMatchup": -0.001
+            },
+            {
+              "metric": "successRate",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.408,
+              "awayAllowed": 0.428,
+              "homeAttack": 0.455,
+              "homeAllowed": 0.452,
+              "awayMatchup": 0.43,
+              "homeMatchup": 0.442
+            },
+            {
+              "metric": "cpoe",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": -3.376,
+              "awayAllowed": 4.169,
+              "homeAttack": 2.311,
+              "homeAllowed": 0.034,
+              "awayMatchup": -1.671,
+              "homeMatchup": 3.24
+            },
+            {
+              "metric": "epaDropback",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": -0.044,
+              "awayAllowed": 0.024,
+              "homeAttack": 0.043,
+              "homeAllowed": 0.128,
+              "awayMatchup": 0.042,
+              "homeMatchup": 0.033
+            },
+            {
+              "metric": "qbHitRate",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.164,
+              "awayAllowed": 0.217,
+              "homeAttack": 0.161,
+              "homeAllowed": 0.134,
+              "awayMatchup": 0.149,
+              "homeMatchup": 0.189
+            },
+            {
+              "metric": "rpoRate",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.049,
+              "awayAllowed": 0.116,
+              "homeAttack": 0.098,
+              "homeAllowed": 0.071,
+              "awayMatchup": 0.06,
+              "homeMatchup": 0.107
+            },
+            {
+              "metric": "blitzRate",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.264,
+              "awayAllowed": 0.246,
+              "homeAttack": 0.234,
+              "homeAllowed": 0.261,
+              "awayMatchup": 0.262,
+              "homeMatchup": 0.24
+            },
+            {
+              "metric": "motionRate",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.556,
+              "awayAllowed": 0.555,
+              "homeAttack": 0.573,
+              "homeAllowed": 0.598,
+              "awayMatchup": 0.577,
+              "homeMatchup": 0.564
+            },
+            {
+              "metric": "playActionRate",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.292,
+              "awayAllowed": 0.167,
+              "homeAttack": 0.2,
+              "homeAllowed": 0.292,
+              "awayMatchup": 0.292,
+              "homeMatchup": 0.183
+            },
+            {
+              "metric": "neutralPassRate",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 0.55,
+              "awayAllowed": 0.561,
+              "homeAttack": 0.568,
+              "homeAllowed": 0.523,
+              "awayMatchup": 0.537,
+              "homeMatchup": 0.565
+            },
+            {
+              "metric": "secondHalfEpa",
+              "source": "fixture-sport-feed",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": -0.198,
+              "awayAllowed": -0.021,
+              "homeAttack": -0.015,
+              "homeAllowed": -0.025,
+              "awayMatchup": -0.111,
+              "homeMatchup": -0.018
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": -9,
+              "leadProtection": {
+                "games": 6,
+                "wins": 1
+              },
+              "deficitRecovery": {
+                "games": 4,
+                "wins": 0
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": 3.6,
+              "leadProtection": {
+                "games": 7,
+                "wins": 6
+              },
+              "deficitRecovery": {
+                "games": 3,
+                "wins": 1
+              }
+            }
+          },
+          "scheme": {
+            "away": {
+              "games": 5,
+              "tendencies": {
+                "dropbackRate": {
+                  "rate": 0.584,
+                  "plays": 310
+                },
+                "neutralEarlyPass": {
+                  "rate": 0.558,
+                  "plays": 197
+                },
+                "leadingEarlyPass": {
+                  "rate": 0.52,
+                  "plays": 25
+                },
+                "motionRate": {
+                  "rate": 0.561,
+                  "plays": 310
+                },
+                "rpoRate": {
+                  "rate": 0.052,
+                  "plays": 310
+                },
+                "playActionRate": {
+                  "rate": 0.282,
+                  "plays": 181
+                },
+                "screenRate": {
+                  "rate": 0.127,
+                  "plays": 181
+                },
+                "blitzFacedRate": {
+                  "rate": 0.26,
+                  "plays": 181
+                }
+              }
+            },
+            "home": {
+              "games": 5,
+              "tendencies": {
+                "dropbackRate": {
+                  "rate": 0.601,
+                  "plays": 303
+                },
+                "neutralEarlyPass": {
+                  "rate": 0.565,
+                  "plays": 147
+                },
+                "leadingEarlyPass": {
+                  "rate": 0.357,
+                  "plays": 28
+                },
+                "trailingEarlyPass": {
+                  "rate": 0.673,
+                  "plays": 52
+                },
+                "motionRate": {
+                  "rate": 0.581,
+                  "plays": 303
+                },
+                "rpoRate": {
+                  "rate": 0.096,
+                  "plays": 303
+                },
+                "playActionRate": {
+                  "rate": 0.187,
+                  "plays": 182
+                },
+                "screenRate": {
+                  "rate": 0.06,
+                  "plays": 182
+                },
+                "blitzFacedRate": {
+                  "rate": 0.247,
+                  "plays": 182
+                }
+              }
+            }
+          },
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
       }
     },
     {
