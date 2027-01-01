@@ -1,23 +1,23 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T12:34:44.215Z",
+  "generatedAt": "2027-01-01T13:34:49.219Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 3,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 1,
-    "Groq": 3
+    "Gemini": 3,
+    "Groq": 1
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {
-    "Gemini": "2027-01-01T12:39:39.468Z"
+    "Gemini": "2027-01-01T13:39:47.978Z"
   },
   "eligibleGames": 40,
-  "successfulAIReviews": 92,
+  "successfulAIReviews": 93,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -2956,10 +2956,19 @@
       "kickoff": "2027-01-02T11:30:00.000Z",
       "sport": "soccer-italy",
       "hash": "b0c2adf2dd43cea48236",
-      "reviewedAt": "2027-01-01T12:34:42.852Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2027-01-01T13:34:46.789Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Genoa conditional advantage",
+        "what": "Numerical baseline projects a 1-1 score with away scoring 1.14 goals per match and home scoring 0.37, while defensive sensitivity indicates both allow 1 goal in projection.",
+        "where": "Genoa average 11 shots and 3.2 shots on target against opponents allowing 17.6 shots and 6.2 SOT, facing Cagliari who average 10.4 shots and 3.2 SOT against opponents allowing 15 shots and 5.4 SOT.",
+        "when": "Kickoff is scheduled for 2027-01-02T11:30:00.000Z; second-half scoring patterns show Genoa with 1 goal for and 3 against over 5 games (halftime leads 3, leads lost 0) and Cagliari with 0 goals for and 2 against over 5 games (halftime deficits 2, comebacks 0).",
+        "why": "Genoa average 1.1428 goals scored per match across 7 samples compared to Cagliari scoring 0.375 across 8 samples, while Cagliari concede 1.375 goals per match against Genoa conceding 1.714.",
+        "risks": "Single source scoreboard data, unverified defensive matchups, and lack of independent provider verification.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
       "evidence": {
         "sport": "soccer-italy",
         "gameId": "401875057",
@@ -3175,10 +3184,19 @@
       "kickoff": "2027-01-02T12:30:00.000Z",
       "sport": "soccer-england",
       "hash": "a34f033e5af65e0f5b19",
-      "reviewedAt": "2027-01-01T12:34:44.214Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
+      "reviewedAt": "2027-01-01T13:34:47.770Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Brighton & Hove Albion conditional advantage",
+        "what": "Projection expects Brighton & Hove Albion to score 2 and allow 1 against Manchester United, backed by a home allowed rate of 0.625 and away allowed rate of 2.",
+        "where": "Manchester United averages 18 shots and 6.2 shots on target against allowed rates of 9.8 and 4, while Brighton & Hove Albion averages 19.2 shots and 5.8 shots on target against allowed rates of 9.6 and 3.",
+        "when": "Kickoff is 2027-01-02T12:30:00.000Z; quarter/half and possession timing unavailable.",
+        "why": "Brighton & Hove Albion's home defense concedes only 0.625 goals per match over 8 samples, matching up favorably against Manchester United's 2 goals allowed per match over 8 samples.",
+        "risks": "Single-source scoreboard data lacks independent verification, injury status, and lineup confirmations.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
       "evidence": {
         "sport": "soccer-england",
         "gameId": "401878728",
@@ -3380,6 +3398,143 @@
               "homeAllowed": 45.56,
               "awayMatchup": 51.32,
               "homeMatchup": 48.68
+            }
+          ],
+          "scoreResponse": {},
+          "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882750",
+      "gameId": "401882750",
+      "kickoff": "2027-01-02T13:00:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "150aaa6a26bc39060dc4",
+      "reviewedAt": "2027-01-01T13:34:49.219Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Atlético Madrid",
+        "what": "Away team averages 2.43 goals per game vs 0.86 for home; projected 2‑1 win; defensive sensitivity shows away allowed 1.71 goals, home allowed 2.0.",
+        "where": "Away attack: shots 13.6, corners 5.4, possession 54.68% vs home allowed 15.4, 7.6, 55.48%; home attack: shots 16.4, corners 6.4, possession 44.52% vs away allowed 10.6, 4.2, 45.32%.",
+        "when": "Kickoff 2027‑01‑02; possession timing unavailable.",
+        "why": "Higher scoring average and better defensive stats for Atlético against Rayo’s weaker offense and defense.",
+        "risks": "Unverified injuries, lineups, defensive matchups; single source data.",
+        "missing": "Unverified injuries, lineups, defensive matchups, independent source verification."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882750",
+        "gameKey": "soccer-spain:401882750",
+        "kickoff": "2027-01-02T13:00:00.000Z",
+        "away": {
+          "id": "1068",
+          "name": "Atlético Madrid"
+        },
+        "home": {
+          "id": "101",
+          "name": "Rayo Vallecano"
+        },
+        "sample": {
+          "away": 7,
+          "home": 7,
+          "awayLatest": "2026-12-20T15:15Z",
+          "homeLatest": "2026-12-20T13:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.4285714285714284,
+          "homeScored": 0.8571428571428571,
+          "awayAllowed": 1.7142857142857142,
+          "homeAllowed": 2
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "caf00e31e09f723869494f6bc7eb3732",
+          "metrics": [
+            {
+              "metric": "sot",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 4.8,
+              "awayAllowed": 5.4,
+              "homeAttack": 5.4,
+              "homeAllowed": 5.2,
+              "awayMatchup": 5,
+              "homeMatchup": 5.4
+            },
+            {
+              "metric": "shots",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 13.6,
+              "awayAllowed": 10.6,
+              "homeAttack": 16.4,
+              "homeAllowed": 15.4,
+              "awayMatchup": 14.5,
+              "homeMatchup": 13.5
+            },
+            {
+              "metric": "corners",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 5.4,
+              "awayAllowed": 4.2,
+              "homeAttack": 6.4,
+              "homeAllowed": 7.6,
+              "awayMatchup": 6.5,
+              "homeMatchup": 5.3
+            },
+            {
+              "metric": "poss",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 54.68,
+              "awayAllowed": 45.32,
+              "homeAttack": 44.52,
+              "homeAllowed": 55.48,
+              "awayMatchup": 55.08,
+              "homeMatchup": 44.92
             }
           ],
           "scoreResponse": {},
@@ -20553,78 +20708,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20261231&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910226",
-      "gameId": "401910226",
-      "kickoff": "2026-12-31T18:00:00.000Z",
-      "sport": "nba",
-      "hash": "364de3fe82883aec5733",
-      "reviewedAt": "2026-12-31T02:46:55.435Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "San Antonio Spurs",
-        "what": "The numerical baseline projects San Antonio to score 107 points against Charlotte's 101 defensive allowance, while Charlotte is projected to score 106 points against San Antonio's 105 defensive allowance.",
-        "where": "San Antonio averages 110.25 points scored per game against Charlotte's allowed 104.125 points per game, while Charlotte averages 114.5 points scored per game against San Antonio's allowed 98 points per game.",
-        "when": "Quarter and half timing, as well as possession timing, are unavailable.",
-        "why": "San Antonio relies on an observed scoring average of 110.25 points per game and an allowed average of 98 points per game, whereas Charlotte allows 104.125 points per game based on the provided sample of games.",
-        "risks": "Scoreboard data comes from a single source and has not been independently authenticated. Projections do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910226",
-        "gameKey": "nba:401910226",
-        "kickoff": "2026-12-31T18:00:00.000Z",
-        "away": {
-          "id": "24",
-          "name": "San Antonio Spurs"
-        },
-        "home": {
-          "id": "30",
-          "name": "Charlotte Hornets"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T01:00Z",
-          "homeLatest": "2026-12-30T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 110.25,
-          "homeScored": 114.5,
-          "awayAllowed": 98,
-          "homeAllowed": 104.125
-        },
-        "projection": {
-          "awayScore": 107,
-          "homeScore": 106,
-          "defensive": {
-            "away": 105,
-            "home": 101
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20261231&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
