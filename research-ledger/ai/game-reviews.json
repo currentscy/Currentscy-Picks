@@ -1,20 +1,21 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T00:35:45.586Z",
+  "generatedAt": "2027-01-01T00:39:29.602Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 4
-  },
+  "providerCalls": {},
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
-  "providerCooldowns": {},
+  "providerCooldowns": {
+    "Groq": "2027-01-01T01:06:00.724Z",
+    "Gemini": "2027-01-01T01:06:07.198Z"
+  },
   "eligibleGames": 40,
-  "successfulAIReviews": 100,
+  "successfulAIReviews": 97,
   "providersUsed": [
     "Gemini",
     "Groq"
