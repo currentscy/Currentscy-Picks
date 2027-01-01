@@ -584,7 +584,7 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-universal-1"></script>
-<script src="./dashboard/historical-player-research.js?v=691-soccer-dynamic-1"></script>
+<script src="./dashboard/historical-player-research.js?v=691-soccer-scope-1"></script>
 <script src="./dashboard/tactical-intelligence-ui.js?v=69-p3-addon-r2"></script>
 <script src="./ai-core/probability-calibration.js?v=440"></script>
 <script src="./dashboard/calibration-ui.js?v=641"></script><script src="./dashboard/provider-verification-ui.js?v=69-catalog-readonly"></script><script src="./dashboard/workload-standard-ui.js?v=449"></script><script src="./dashboard/matchup-recent-evidence.js?v=46112"></script>
@@ -3736,6 +3736,7 @@ function scriptTierPanel(sp,g,p){
 }
 function soccerScriptTierPanel(sp,g,p,e,view){
  const R=window.CurrentscyHistoricalPlayerResearch,P=window.CurrentscyProductionForecast,data=playerLogsCache[sp.id+':'+g.id],scope=P.actualScope('soccer:'+soccerLeague,g),s=P.scoreScript(scope,g,p),closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
+ if(!R?.soccerPlayerScope(scope))return '';
  const scoreless=s&&s.score.away===0&&s.score.home===0,zeroSides=s?['away','home'].filter(side=>s.score[side]===0):[];
  if(!closed&&!scoreless&&!data)queueMicrotask(()=>loadPlayerLogs(sp.id,g.id));
  const legs=!closed&&!scoreless&&data?.status==='ready'&&data.researchScope===scope?R?.soccerModerate(scope,g,s,view?.goals,data.teams,e)||[]:[];
@@ -3820,7 +3821,8 @@ function gamePage(){
  const floorNote=soccerMetrics(soccerView)+(soccerFloor?'<details class="prediction-fold" data-pred-fold="legacy-score-research"><summary>Separate scoreline research checkpoint</summary><p class="prediction-mini-note">Previous low-goal policy: '+esc(soccerFloor.applied.away)+'–'+esc(soccerFloor.applied.home)+' · does not replace or settle the published forecast.</p></details>':'');
  if(['Prediction','Matchup','Parlays'].includes(state.tab)&&(!archive||archive.status!=='loading'&&!(archive.status==='ready'&&archive.at>=Date.parse(g.date))&&Date.now()-archive.at>(archive.status==='ready'?300000:120000)))queueMicrotask(()=>loadArchivedGameForecast(sp.id,g));
  const date=new Date(g.date),when=Number.isNaN(date.getTime())?'Time unavailable':new Intl.DateTimeFormat(undefined,{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'}).format(date);
- const tabs=[...(sp.id==='tennis'?['Prediction']:sp.id==='ufc'?['Prediction','Matchup']:['nfl','nba','soccer'].includes(sp.id)?['Prediction','Matchup','Players','Injuries','Parlays']:['Prediction','Matchup','Players','Injuries']),...(isCompletedGame(g)||Date.parse(g.date)<Date.now()?['Postgame']:[])];
+ const soccerPlayerEligible=sp.id==='soccer'&&window.CurrentscyHistoricalPlayerResearch?.soccerPlayerScope(window.CurrentscyProductionForecast.actualScope('soccer:'+soccerLeague,g));
+ const tabs=[...(sp.id==='tennis'?['Prediction']:sp.id==='ufc'?['Prediction','Matchup']:['nfl','nba'].includes(sp.id)||soccerPlayerEligible?['Prediction','Matchup','Players','Injuries','Parlays']:['Prediction','Matchup','Players','Injuries']),...(isCompletedGame(g)||Date.parse(g.date)<Date.now()?['Postgame']:[])];
  const final=e?.finalScore,finalAway=final?.find(c=>c.homeAway==='away'),finalHome=final?.find(c=>c.homeAway==='home');
  const finalPanel=finalAway&&finalHome?'<section class="score-card v329-score"><h2>Final score · verified game result</h2><div class="v329-scoreline"><div class="v329-scoreteam">'+logo(away,'score-logo')+'<strong>'+esc(finalAway.score)+'</strong></div><div class="v329-total"><small>Final</small><b>'+esc(finalAway.score+finalHome.score)+'</b></div><div class="v329-scoreteam"><strong>'+esc(finalHome.score)+'</strong>'+logo(home,'score-logo')+'</div></div><div class="winner-line">'+esc(finalAway.score===finalHome.score?'Draw':'Winner: '+(finalAway.score>finalHome.score?name(away):name(home)))+'</div></section>':'';
  if(!tabs.includes(state.tab))state.tab='Prediction';

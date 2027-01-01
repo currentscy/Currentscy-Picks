@@ -79,7 +79,7 @@ test('Phase 4 college milestones reuse measured workload and scoring columns, ne
 
 test('soccer moderate eligibility is goals or assists only, bounded by team score expectation and verified lineup',()=>{
  const scope='soccer:eng.1',g={id:'g',date:'2026-12-09T22:00:00Z',competitors:[{homeAway:'away',team:{id:'a'}},{homeAway:'home',team:{id:'h'}}]},script={scope,gameId:'g',kickoff:g.date,awayId:'a',homeId:'h',score:{away:2,home:1}},ids=Array.from({length:11},(_,i)=>({id:'x'+i,name:'Player '+i})),e={lineupAt:new Date(now-1000).toISOString(),lineupFixture:{id:'g',date:g.date,participants:'away:a|home:h'},lineups:{away:{players:ids},home:{players:ids.map(x=>({...x,id:'h'+x.id}))}}},research=Array.from({length:10},(_,i)=>({scope,eventId:'g'+i,teamId:'a',kickoff:new Date(now-(i+1)*86400000).toISOString(),source:'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event=g'+i,regulationVerified:true,players:[{id:'x0',name:'Player 0',started:true,opportunities:{minutes:90},values:{goals:2,assists:0,shots:5}},{id:'x1',name:'Player 1',started:true,opportunities:{minutes:90},values:{goals:1,assists:0,shots:7}}]}));
- const args=[scope,g,script,{away:2.5,home:1},[{teamId:'a',research}],e,now];const rows=R.soccerModerate(...args);assert.equal(rows.length,1);assert.equal(rows[0].metric,'goals');assert.equal(rows[0].expected,2);assert.deepEqual(R.soccerModerate(...args.slice(0,5),null,now),[]);assert.deepEqual(R.soccerModerate(scope,g,script,{away:1.5,home:1},args[4],e,now),[]);
+ const args=[scope,g,script,{away:2.5,home:1},[{teamId:'a',research}],e,now];const rows=R.soccerModerate(...args);assert.equal(rows.length,1);assert.equal(rows[0].metric,'goals');assert.equal(rows[0].expected,2);assert.deepEqual(R.soccerModerate('soccer:eng.2',g,{...script,scope:'soccer:eng.2'},args[3],args[4],e,now),[]);assert.deepEqual(R.soccerModerate(scope,{...g,sourcePath:'soccer/eng.2'},script,args[3],args[4],e,now),[]);assert.deepEqual(R.soccerModerate(...args.slice(0,5),null,now),[]);assert.deepEqual(R.soccerModerate(scope,g,script,{away:1.5,home:1},args[4],e,now),[]);
  // Even highly productive starters and positive model xG cannot override a
  // projected zero scoreline. The scoring side can still qualify independently.
  const homeResearch=research.map(r=>({...r,teamId:'h',players:r.players.map(p=>({...p,id:'h'+p.id}))})),both=[args[4][0],{teamId:'h',research:homeResearch}],goals={away:2.5,home:2.5};
@@ -100,4 +100,10 @@ test('soccer moderate eligibility is goals or assists only, bounded by team scor
  assert.equal(high(0,6,{away:8,home:6}).length,3);
 
 
+});
+
+test('soccer scope gate rejects other competitions regardless of available player evidence',()=>{
+ for(const league of ['eng.1','uefa.champions','fifa.world'])assert.equal(R.soccerPlayerScope('soccer:'+league),true);
+ for(const league of ['eng.2','esp.1','ita.1','ger.1','fra.1','fifa.friendly','fifa.cwc','all','eng.10','unknown'])assert.equal(R.soccerPlayerScope('soccer:'+league),false);
+ assert.equal(R.soccerPlayerScope(null),false);
 });

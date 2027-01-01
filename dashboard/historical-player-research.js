@@ -111,11 +111,13 @@ function render(data,scope,fixture,now=Date.now(),current=null){const sport=Stri
 function renderRoles(rows,games,current){const formations=games.filter(g=>g.formation).slice(0,5).map(g=>g.formation),formation=formations.length?'<p class="note">Most recent recorded starting formation: '+escape(formations[0])+(formations.some(f=>f!==formations[0])?' · prior formation changed':'')+' (historical, not a confirmed upcoming lineup).</p>':'';
  const currentShape=current?.players?.length===11&&/^\d(?:-\d){1,4}$/.test(current.formation||'')?'<p class="note">Reported starting formation: '+escape(current.formation)+(formations.length&&formations[0]!==current.formation?' · change from last recorded formation':'')+'</p>':'';
  return formation+currentShape+(rows.length?'<h4>Observed role and workload</h4>'+rows.slice(0,12).map(({name,role:r})=>'<div class="player-projection"><div><strong>'+escape(name)+'</strong><small>'+escape(r.functionalRole)+' · '+escape(r.trend)+(r.lineup?.changed?' · starter participation changed':'')+'</small></div><div class="projection-value">'+(r.sample?escape(r.recent.toFixed(1))+' vs '+escape(r.prior.toFixed(1)):'—')+'</div></div>').join(''):'<p class="muted">Insufficient verified role history.</p>')}
+// Match-day player research is deliberately limited to these three competitions.
+function soccerPlayerScope(scope){return ['soccer:eng.1','soccer:uefa.champions','soccer:fifa.world'].includes(scope)}
 // Soccer: only starters with a measured, stable goal/assist expectation above one.
 // No price input, no implied comparison, and no claims of prospective calibration.
 function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now()){
  const kick=ts(g?.date),f=e?.lineupFixture,ids=(g?.competitors||[]).map(c=>c.homeAway+':'+String(c.team?.id)).sort().join('|');
- if(!scope?.startsWith('soccer:')||!script||script.scope!==scope||script.gameId!==String(g.id)||ts(script.kickoff)!==kick||!(kick>now)||!['away','home'].every(s=>Number.isSafeInteger(script.score?.[s])&&script.score[s]>=0&&(g.competitors||[]).filter(c=>c.homeAway===s&&String(c.team?.id)===script[s+'Id']).length===1)||script.awayId===script.homeId||f?.id!==String(g.id)||ts(f?.date)!==kick||f?.participants!==ids||!(ts(e.lineupAt)<=now&&ts(e.lineupAt)<kick))return [];
+ if(!soccerPlayerScope(scope)||(g?.sourcePath&&g.sourcePath!=='soccer/'+scope.slice(7))||!script||script.scope!==scope||script.gameId!==String(g.id)||ts(script.kickoff)!==kick||!(kick>now)||!['away','home'].every(s=>Number.isSafeInteger(script.score?.[s])&&script.score[s]>=0&&(g.competitors||[]).filter(c=>c.homeAway===s&&String(c.team?.id)===script[s+'Id']).length===1)||script.awayId===script.homeId||f?.id!==String(g.id)||ts(f?.date)!==kick||f?.participants!==ids||!(ts(e.lineupAt)<=now&&ts(e.lineupAt)<kick))return [];
  const rows=[];
  for(const side of ['away','home']){
   // A positive fractional xG can coexist with a zero-goal scoreline.
@@ -139,5 +141,5 @@ function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now()){
  // never impose a fixed match-wide player limit or duplicate a player.
  const used=new Set(),total={},counts={};return rows.sort((a,b)=>b.hits/b.sample-a.hits/a.sample||b.expected-a.expected||a.playerId.localeCompare(b.playerId)).filter(r=>{const k=r.side+'|'+r.metric;if(used.has(r.playerId)||(counts[k]||0)>=script.score[r.side]||(total[k]||0)+r.expected>teamGoals[r.side])return false;total[k]=(total[k]||0)+r.expected;counts[k]=(counts[k]||0)+1;used.add(r.playerId);return true})
 }
-const api={soccerModerate,count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
+const api={soccerPlayerScope,soccerModerate,count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
 })(typeof window!=='undefined'?window:globalThis);

@@ -42,7 +42,7 @@ const evidence={status:'ready',injuries:[{team:'Atlanta Falcons',players:[{
 const context={
  liveTeamSports:['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'],liveDetail:()=>null,
  soccerLeague:'eng.1',playerLogsCache:{},queueMicrotask:()=>{},predictionRecentForm:()=>'<section aria-label="Recent form">Last 5 games</section>',
- window:{CurrentscyProductionForecast:require('../ai-core/production-forecast.js'),NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
+ window:{CurrentscyHistoricalPlayerResearch:require('../dashboard/historical-player-research.js'),CurrentscyProductionForecast:require('../ai-core/production-forecast.js'),NFLGameLearning:{render:()=>'<section>Late-game tendency research</section>'},CurrentscyPostgame:{game:()=>'<section>Verified archived postgame diagnosis</section>'}},
  isCompletedGame:g=>g.completed===true||/final|post|complete/i.test(String(g.status||'')),
  state,getSport:()=>sp,scheduleCache:{nfl:[game]},sharedNFLBoards:new Map(),publishedDailyBoards:new Map(),dailyWinnerSnapshots:new Map(),ncaaDailyState:{board:null},
  predictionCache:{nfl:{[game.id]:p}},
@@ -270,4 +270,18 @@ test('soccer scoreless player tier explains the engine result and skips needless
   const oldData=context.playerLogsCache['soccer:'+g.id];try{context.playerLogsCache['soccer:'+g.id]={status:'ready',researchScope:context.window.CurrentscyProductionForecast.actualScope('soccer:'+context.soccerLeague,g),teams:[]};context.window.CurrentscyHistoricalPlayerResearch={...R,soccerModerate:()=>[{playerId:'123',name:'Exact Soccer Player',metric:'goals',expected:1.4,hits:9,sample:10}]};const populated=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:0,winner:'Away Club'},null,{goals:{away:2.5,home:.8}});assert.match(populated,/headshots\/soccer\/players\/full\/123.png/);assert.match(populated,/Exact Soccer Player/);assert.match(populated,/9\/10/);assert.doesNotMatch(populated,/KALSHI/);}finally{if(oldData)context.playerLogsCache['soccer:'+g.id]=oldData;else delete context.playerLogsCache['soccer:'+g.id]}
 
  }finally{context.window.CurrentscyHistoricalPlayerResearch=old;context.queueMicrotask=oldQueue}
+});
+
+test('soccer match-day player tab is enabled only for the three requested competitions, including global schedule fixtures',()=>{
+ const oldId=sp.id,oldName=sp.name,oldLeague=context.soccerLeague,oldPath=game.sourcePath,oldTab=state.tab;
+ try{sp.id='soccer';sp.name='Soccer';context.scheduleCache.soccer=[game];context.predictionCache.soccer={[game.id]:p};context.gameEvidenceCache['soccer:'+game.id]=evidence;
+ for(const league of ['eng.1','uefa.champions','fifa.world','eng.2','esp.1','ita.1','ger.1','fra.1','fifa.friendly','fifa.cwc','ksa.1']){
+  const allowed=['eng.1','uefa.champions','fifa.world'].includes(league);
+  for(const selected of [league,'all']){
+   context.soccerLeague=selected;game.sourcePath='soccer/'+league;
+   const out=page('Parlays');assert.equal(out.includes('data-tab="Parlays"'),allowed,league+' '+selected);assert.equal(out.includes('Moderate ·'),allowed);
+   assert.match(out,/data-tab="Players"/);assert.match(out,/data-tab="Prediction"/);
+  }
+ }
+ }finally{sp.id=oldId;sp.name=oldName;context.soccerLeague=oldLeague;state.tab=oldTab;if(oldPath===undefined)delete game.sourcePath;else game.sourcePath=oldPath;}
 });
