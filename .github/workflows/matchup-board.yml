@@ -47,7 +47,9 @@ on:
       - 'scripts/kalshi-contract-audit.cjs'
       - 'dashboard/matchup-parlays.js'
       - 'dashboard/dynamic-parlay.js'
-      - 'scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs'
+      - 'scripts/dynamic-parlay.test.cjs'
+      - 'scripts/sharp-money.test.cjs'
+      - 'scripts/script-ladder-calibration.cjs'
       - 'scripts/conservative-matchup.test.cjs'
       - 'scripts/dynamic-parlay-audit.cjs'
       - 'scripts/matchup-parlays.test.cjs'
@@ -73,6 +75,11 @@ on:
     - cron: '27 * * * *'
     - cron: '7,47 * * * *'
   workflow_dispatch:
+    inputs:
+      reports_only:
+        description: Rebuild feedback from existing frozen archives without provider requests
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -127,6 +134,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+          fetch-depth: 2
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -136,23 +144,50 @@ jobs:
       - run: python3 -m unittest discover -s scripts -p 'test_publish_research.py'
       - run: python3 -m unittest discover -s scripts -p 'test_player_tactics.py'
       - run: node --test scripts/nhl-daily-player-archive.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
+      - name: Determine whether report-only publication is sufficient
+        id: mode
+        env:
+          REQUESTED: ${{ inputs.reports_only }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          EVENT: ${{ github.event_name }}
+        shell: bash
+        run: |
+          reports_only=false
+          if [[ "$EVENT" == workflow_dispatch && "$REQUESTED" == true ]]; then
+            reports_only=true
+          elif [[ "$EVENT" == push && "$(git rev-parse HEAD)" == "$AFTER" ]] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git cat-file -e "$AFTER^{commit}" 2>/dev/null; then
+            changed=$(git diff --name-only "$BEFORE" "$AFTER")
+            if [[ -n "$changed" ]] && ! grep -Ev '^(scripts/(dynamic-parlay-audit|script-ladder-calibration|production-forecast\.test|v647-integration\.test)\.cjs|docs/DEVELOPMENT_STATUS\.md)$' <<< "$changed"; then
+              reports_only=true
+            fi
+          fi
+          echo "reports_only=$reports_only" >> "$GITHUB_OUTPUT"
+      - name: Rebuild immutable archive feedback only
+        if: steps.mode.outputs.reports_only == 'true'
+        run: node scripts/matchup-board.cjs --reports-only
       - name: Capture and grade shared NFL weekly player rankings
+        if: steps.mode.outputs.reports_only != 'true'
         run: node scripts/nfl-weekly-player-archive.cjs
         timeout-minutes: 5
         continue-on-error: true
       - name: Capture and grade soccer match player forecasts
+        if: steps.mode.outputs.reports_only != 'true'
         run: node scripts/soccer-player-archive.cjs
         timeout-minutes: 4
         continue-on-error: true
       - name: Capture and grade shared NHL daily player rankings
+        if: steps.mode.outputs.reports_only != 'true'
         run: node scripts/nhl-daily-player-archive.cjs
         timeout-minutes: 4
         continue-on-error: true
       - name: Capture and grade shared NBA daily player rankings
+        if: steps.mode.outputs.reports_only != 'true'
         run: node scripts/nba-daily-player-archive.cjs
         timeout-minutes: 4
         continue-on-error: true
       - name: Refresh verified NFL research evidence
+        if: steps.mode.outputs.reports_only != 'true'
         id: nfl_tactical_refresh
         continue-on-error: true
         run: node scripts/nfl-tactical-refresh.cjs
@@ -161,6 +196,7 @@ jobs:
           NFL_FULL_ROUTE_URL: ${{ secrets.NFL_FULL_ROUTE_URL }}
           NFL_FULL_ROUTE_TOKEN: ${{ secrets.NFL_FULL_ROUTE_TOKEN }}
       - run: node scripts/matchup-board.cjs
+        if: steps.mode.outputs.reports_only != 'true'
         env:
           NFL_FULL_ROUTE_ENABLED: ${{ secrets.NFL_FULL_ROUTE_URL != '' && secrets.NFL_FULL_ROUTE_TOKEN != '' }}
           COVERAGE_ASSIGNMENTS_URL: ${{ secrets.COVERAGE_ASSIGNMENTS_URL }}
@@ -168,6 +204,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           GROQ_MODEL: ${{ vars.GROQ_MODEL }}
       - name: Audit unified NFL integration without changing scoring
+        if: steps.mode.outputs.reports_only != 'true'
         run: node scripts/unified-nfl-integration-audit.cjs
       - name: Audit dynamic card sizes and official statistical outcomes
         run: node scripts/dynamic-parlay-audit.cjs

@@ -438,7 +438,17 @@ function nflUpcomingWeek(games){
  const key=weekly.footballWeekKey(ordered[0].date);
  return ordered.filter(g=>weekly.footballWeekKey(g.date)===key).slice(0,16);
 }
+// Recompute derived feedback from the immutable local archive without provider
+// reads, new forecasts, grading requests or changes to frozen selections.
+function refreshIntelligenceReports(boards=scan('predictions'),results=scan('results'),evaluatedAt=Date.now()){
+ const researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults,settledPlayerSlates(),read(intelligencePath,null));
+ write(intelligencePath,validation);
+ write(adaptivePath,AV.build(boards,results,scan('league-predictions'),scan('league-results'),evaluatedAt,validation,researchBoards,researchResults,read(adaptivePath,null)?.roleProduction));
+ return {reportsOnly:true,boards:boards.length,results:results.length,researchBoards:researchBoards.length,researchResults:researchResults.length};
+}
 async function main(){
+ if(process.argv.includes('--reports-only')){console.log(JSON.stringify(refreshIntelligenceReports()));return;}
+
  if(process.argv.includes('--grade-only'))return gradeOnly();
  if(process.argv.includes('--final-only')){const charting=await F.loadExact(Date.now(),id=>get(BASE+routes.nfl+'/summary?event='+encodeURIComponent(id)));return researchCheckpoints(Date.now(),charting,'final');}
  const PC=require('./player-probability-calibration.cjs'),probabilityPath=path.join(DIR,'player-probability-calibration.json'),probabilityManifest=read(probabilityPath,null);
@@ -489,9 +499,7 @@ async function main(){
  // Grade every saved board, but learn only from independently selected player legs.
  const independent=require('../dashboard/market-access.js').learningRows(boards);
  write(probabilityPath,PC.build(independent,results,probabilityManifest,Date.now()));
- const evaluatedAt=Date.now(),researchBoards=scan('research-predictions'),researchResults=scan('research-results'),validation=IV.build(boards,results,evaluatedAt,researchBoards,researchResults,settledPlayerSlates(),read(intelligencePath,null));
- write(intelligencePath,validation);
- write(adaptivePath,AV.build(boards,results,scan('league-predictions'),scan('league-results'),evaluatedAt,validation,researchBoards,researchResults,read(adaptivePath,null)?.roleProduction));
+ refreshIntelligenceReports(boards,results);
  const audit=require('./parlay-audit-v448.cjs').statisticalReport(boards,results,Date.now());write(path.join(DIR,'parlay-audit.json'),audit);console.log(JSON.stringify({parlayAudit:audit.sports}));
  write(path.join(DIR,'learning.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),models:learning(independent,results),active:false});console.log(JSON.stringify({published,graded,reviewAttempts:reviews,boards:boards.length,results:results.length,coverageConnector:charting.status}));
  await researchCheckpoints(Date.now(),charting,'final');
