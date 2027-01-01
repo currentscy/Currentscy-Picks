@@ -191,7 +191,8 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
      return [{absentId:id,withMinutes:avg(withTeammate),withoutMinutes:avg(withoutTeammate),withGames:withTeammate.map(x=>x.gameId),withoutGames:withoutTeammate.map(x=>x.gameId),scope:'Complete rotation boxes; participation difference, not inferred cause or guaranteed replacement volume'}]
     });
     const roleBase=I?.roleProfile({sport,playerId:p.id,teamId:side.id,gameId:fixture.id,kickoff:fixture.date,now,position:p.position,metric:'minutes',rows:logs,secondary:['fga','threeAtt','fta'],personnel:missingRegulars.length?{changed:true,absentIds:missingRegulars,replacements:observedReplacements,scope:'verified regular teammate absence; only observed historical participation contrasts, no guaranteed redistribution'}:null})||{policy:'matched-workload-role-v1',metric:'minutes',trend:'insufficient evidence',stable:false};
-    if(minutes.length>=5&&minutes.reduce((a,b)=>a+b,0)/minutes.length<(sport==='nba'?14:12))continue;
+    const benchOnly=minutes.length>=5&&minutes.reduce((a,b)=>a+b,0)/minutes.length<(sport==='nba'?14:12);
+    if(benchOnly&&!(matchupOnly&&sport==='nba'&&scriptLadder&&roleBase.stable))continue;
     for(const metric of Object.keys(LINES[sport])){
      // Shot-attempt changes are relevant to scoring, not necessarily rebounds.
      const opportunity=metric==='threes'?'threeAtt':metric==='pts'||metric==='pra'?'fga':null,trend=opportunity?roleBase.trends?.[opportunity]:null;
@@ -237,7 +238,7 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
         +adjusted+usage-(flagged?.18:0)+(!applied?.used.includes('player versus opponent per opportunity')&&matches.length>=2&&h2h===matches.length?.025:0)+(I?.roleImpact(roleEvidence,direction,opportunity)?.adjustment||0);
        const group=matchupOnly?positional?.position(p.position):null,opRows=group?(history.get(String(side.opponentId))||[]).filter(g=>Number.isFinite(g.allowed?.[group+':'+metric])).slice(0,10):[],opAllowed=opRows.length>=5?opRows.reduce((sum,g)=>sum+g.allowed[group+':'+metric],0)/opRows.length:null;
        const groupKey=group?group+':'+metric:null,baselineRows=groupKey?(baselineByMetric.has(groupKey)?baselineByMetric.get(groupKey):baselineByMetric.set(groupKey,[...history.values()].flatMap(t=>t.filter(g=>Number.isFinite(g.allowed?.[groupKey])).slice(0,10))).get(groupKey)):[],opBaseline=baselineRows.length>=5?baselineRows.reduce((sum,g)=>sum+g.allowed[groupKey],0)/baselineRows.length:null;
-       const candidate={...(wide&&!oldRange?{scriptOnly:true}:{}),sport,gameId:String(fixture.id),date:fixture.date,
+       const candidate={...(wide&&(!oldRange||benchOnly)?{scriptOnly:true}:{}),sport,gameId:String(fixture.id),date:fixture.date,
         teamId:String(side.id),opponentId:String(side.opponentId),
         team:team.name,opponent:teams.get(String(side.opponentId))?.name||'Opponent',
         awayAbbr:fixture.awayAbbr,homeAbbr:fixture.homeAbbr,

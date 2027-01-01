@@ -201,8 +201,7 @@ function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intellig
   const compatibleWith=(p,others)=>others.filter(q=>q.row.playerId===p.row.playerId).length<2&&others.every(q=>distinctMetric(q.row,p.row)&&compatible(q.p,p.p));
   // A player may contribute distinct, non-overlapping statistics. Never duplicate
   // a threshold family, its opposite, or PRA alongside its components.
-  for(const p of ordered){if(chosen.some(q=>q.row.playerId===p.row.playerId)||!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
-  if(chosen.length<t.target)for(const p of ordered){if(chosen.some(q=>q.row.key===p.row.key)||!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
+  for(const p of ordered){if(chosen.some(q=>q.row.key===p.row.key)||!compatibleWith(p,chosen))continue;chosen.push(p);if(chosen.length===t.target)break}
   // Reserves are mutually exclusive options, not additional legs. Build them
   // entirely from the sports ladder before any catalog exists. Each must fit
   // at least one specific primary slot; only one variant can replace that slot.
@@ -235,12 +234,18 @@ function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intellig
   const k=JSON.stringify([r.name,r.playerId,r.metric]),g=groups.get(k)||{head:[r.name,r.playerId,r.metric],entries:[]};
   g.entries.push([r.line,r.direction==='under'?1:0,Math.round(r.modelProbability*10000),r.validationStatus==='prospectively evaluated model'?1:0,...masks].map(n=>n.toString(36)).join('.'));groups.set(k,g);
  }
- const displayLadder=[];let encodedLength=0;
- for(const g of groups.values()){const packed=[...g.head,g.entries.join('~')],length=encodeURIComponent(JSON.stringify(packed)).length;if(encodedLength+length>9500)continue;displayLadder.push(packed);encodedLength+=length;}
- return {policy:RANKED_SCRIPT_POLICY,fixtureKey:script.fixtureKey,scope:script.scope,gameId:script.gameId,kickoff:script.kickoff,capturedAt:new Date(now).toISOString(),score:{...script.score},winnerSide:script.winnerSide,tiers,displayLadder};
+ // When the frame URL is bounded, distribute the available threshold
+ // slots across all players/stat families before filling additional lines.
+ // The underlying complete engine evaluation stays independent of this budget.
+ const packedGroups=[...groups.values()].slice(0,100).map(g=>({head:g.head,entries:g.entries,kept:[]}));let encodedLength=0;
+ for(let i=0;i<Math.max(0,...packedGroups.map(g=>g.entries.length));i++)for(const g of packedGroups){const entry=g.entries[i];if(!entry)continue;const cost=g.kept.length?encodeURIComponent('~'+entry).length:encodeURIComponent(JSON.stringify([...g.head,entry])).length+3;if(encodedLength+cost>9400)continue;g.kept.push(entry);encodedLength+=cost;}
+ const displayLadder=packedGroups.filter(g=>g.kept.length).map(g=>[...g.head,g.kept.join('~')]);
+ const evaluatedGroups=[...new Map(rows.map(({row:r})=>[r.teamId+'|'+r.playerId+'|'+r.metric,[r.teamId,r.playerId,r.metric]])).values()];
+ return {policy:RANKED_SCRIPT_POLICY,fixtureKey:script.fixtureKey,scope:script.scope,gameId:script.gameId,kickoff:script.kickoff,capturedAt:new Date(now).toISOString(),score:{...script.score},winnerSide:script.winnerSide,tiers,displayLadder,evaluatedGroups};
 }
 function validRankedScriptTiers(b,script,at){
  if(!b||!script||b.policy!==RANKED_SCRIPT_POLICY||b.fixtureKey!==script.fixtureKey||b.scope!==script.scope||b.gameId!==script.gameId||ts(b.kickoff)!==ts(script.kickoff)||b.winnerSide!==script.winnerSide||b.score?.away!==script.score.away||b.score?.home!==script.score.home||!finite(ts(b.capturedAt))||ts(b.capturedAt)>at||ts(b.capturedAt)>=ts(b.kickoff)||!Array.isArray(b.tiers)||b.tiers.length!==3)return false;
+ if(b.evaluatedGroups!==undefined&&(!Array.isArray(b.evaluatedGroups)||b.evaluatedGroups.length>400||new Set(b.evaluatedGroups.map(x=>JSON.stringify(x))).size!==b.evaluatedGroups.length||b.evaluatedGroups.some(x=>!Array.isArray(x)||x.length!==3||![script.awayId,script.homeId].includes(x[0])||typeof x[1]!=='string'||!x[1]||!I.METRICS[script.scope]?.[x[2]])))return false;
  if(b.displayLadder!==undefined&&(b.tiers.some(t=>!Array.isArray(t?.legs))||!Array.isArray(b.displayLadder)||b.displayLadder.length>100||encodeURIComponent(JSON.stringify(b.displayLadder)).length>10000||b.displayLadder.some(g=>!Array.isArray(g)||g.length!==4||typeof g[0]!=='string'||!g[0].trim()||g[0].length>100||typeof g[1]!=='string'||!g[1]||!I.METRICS[script.scope]?.[g[2]]||typeof g[3]!=='string'||!g[3]||g[3].split('~').some(v=>{const a=v.split('.');if(a.length!==7||a.some(v=>!/^([0-9a-z]+)$/.test(v)))return true;const n=a.map(v=>parseInt(v,36));return n[0]<1||n[0]>10000||![0,1].includes(n[1])||n[2]<5000||n[2]>10000||![0,1].includes(n[3])||n.slice(4).some((m,i)=>m<0||m>=(1<<b.tiers[i].legs.length))||!n.slice(4).some(Boolean)}))))return false;
  return SCRIPT_TIERS.every((t,i)=>{const v=b.tiers[i];if(!v||v.id!==t.id||v.label!==t.label||v.target!==t.target||v.minimum!==t.minimum||v.stress!==t.stress||v.stars!==t.stars||!Array.isArray(v.legs)||v.legs.length>t.target||v.status!==(v.legs.length===t.target?'ranked-research':'partial-research')||v.jointProbability!==null||v.impliedComparison!=='unavailable-independent-model-only')return false;
  const reserve=v.reserves??[];if(!Array.isArray(reserve)||[...v.legs,...reserve].some(p=>!p||typeof p.key!=='string'))return false;const all=[...v.legs,...reserve];if(reserve.length>catalogReserveLimit(t)||new Set(all.map(p=>p?.key)).size!==all.length||v.legs.some((p,i)=>v.legs.slice(i+1).some(q=>!distinctMetric(p,q)))||v.legs.some(p=>v.legs.filter(q=>p.playerId===q.playerId).length>2)||reserve.some(p=>!Array.isArray(p.replaceKeys)||!p.replaceKeys.length||new Set(p.replaceKeys).size!==p.replaceKeys.length||p.replaceKeys.some(k=>!v.legs.some(q=>q.key===k)||v.legs.filter(q=>q.key!==k).some(q=>!distinctMetric(p,q))||v.legs.filter(q=>q.key!==k&&q.playerId===p.playerId).length>=2))||v.legs.some((p,i)=>i&&rankScriptRow(v.legs[i-1],p)>0)||reserve.some((p,i)=>i&&rankScriptRow(reserve[i-1],p)>0))return false;

@@ -558,3 +558,19 @@ test('Opponent counter-response and offensive style alter individual forecast wi
  const stale=contrast(4,4);stale.styleEvidence.games=1;stale.defense.earlyFailureResponse.recYds.gameDates[0]='2027-01-01';
  assert.equal(P.coachingTrial({...base,coachingSignal:stale},'nfl',ctx).appliedMean,plain.appliedMean);
 });
+
+test('full roster research covers both teams including reserves and players without a supported threshold',()=>{
+ const C=require('./roster-coverage.cjs'),now=Date.parse('2026-12-31T22:00Z'),date='2027-01-01T01:15Z',fixture={id:'coverage',date,awayId:'a',homeId:'h'},athlete=(id,name,position,status='active')=>({id,displayName:name,position:{abbreviation:position},status:{type:status}});
+ const ra=C.parseRoster({team:{id:'a'},athletes:[{position:'offense',items:[athlete('1','First Receiver','WR'),athlete('2','Emerging Receiver','WR')]},{position:'defense',items:[athlete('3','Defender','LB')]},{position:'injuredReserveOrOut',items:[athlete('4','Unavailable','QB')]}]},'a');
+ const rh=C.parseRoster({team:{id:'h'},athletes:[athlete('5','Home Player','G'),athlete('6','Reserve Player','F')]},'h');assert.equal(ra.length,4);assert.equal(rh.length,2);assert.equal(C.parseRoster({team:{id:'wrong'},athletes:[]},'h'),null);
+ const teams=new Map([['a',{name:'Away',games:[{gameId:'older',date:'2026-12-20T20:00Z',players:[{id:'1',name:'First Receiver',pos:'WR',stats:{receptions:3,recYds:41}},{id:'2',name:'Emerging Receiver',pos:'WR',stats:{receptions:2,recYds:28}},{id:'3',name:'Defender',pos:'LB',stats:{sacks:1,qbHits:2}},{id:'9',name:'Former Player',pos:'WR',stats:{receptions:1}}]}]}],['h',{name:'Home',games:[]}]]);
+ const ranked={scriptTiers:{evaluatedGroups:[['a','1','receptions'],['a','1','recYds']],tiers:[]}},report=C.rosterCoverage({sport:'nfl',fixture,teams,rosters:new Map([['a',ra],['h',rh]]),candidates:[{teamId:'a',playerId:'2'}],ranked,now});
+ assert.equal(report.teams[0].rosterCount,4);assert.equal(report.teams[1].rosterCount,2);const find=id=>report.teams.flatMap(t=>t.players).find(p=>p.id===id);
+ assert.deepEqual(find('1').forecastMetrics,['recYds','receptions']);assert.equal(find('2').status,'context/role not yet verified');assert.equal(find('3').metrics.sacks.mean,1);assert.equal(find('4').status,'availability concern');assert.equal(find('5').status,'no matched history');assert.equal(find('9').rosterStatus,'historical only');
+ assert.equal(C.rosterCoverage({sport:'nfl',fixture,teams,rosters:new Map(),ranked,now:Date.parse(date)}),null);
+});
+
+test('NFL roster box research parses defense and special team stats without creating threshold markets',()=>{
+ const N=require('../dashboard/nfl-player-picks.js'),mk=(name,keys,athlete,stats)=>({name,keys,athletes:[{athlete,stats}]}),a={id:'10',displayName:'Defender',position:{abbreviation:'LB'}},k={id:'11',displayName:'Kicker',position:{abbreviation:'PK'}},game={boxscore:{players:[{team:{id:'a'},statistics:[mk('defensive',['totalTackles','sacks','QBHits'],a,['7','1.5','2']),mk('kicking',['fieldGoalsMade/fieldGoalAttempts','totalKickingPoints'],k,['2/3','6'])]}]}};
+ const p=N.parseBox(game)[0].players;assert.deepEqual(p[0].stats,{tackles:7,sacks:1.5,qbHits:2});assert.deepEqual(p[1].stats,{fieldGoalsMade:2,fieldGoalsAttempted:3,kickingPoints:6});
+});

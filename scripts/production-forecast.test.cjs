@@ -146,6 +146,8 @@ test('ranked script groups preserve 10/5/3 from contextual estimates without pre
  const bad=structuredClone(result);bad.tiers[0].legs[0].basis.method='recency-only';assert.equal(S.validScriptTiers(bad,script,now),false);
  const expanded=pool.flatMap(p=>[p,{...p,threshold:40},{...p,threshold:35},{...p,threshold:80,direction:'under'}]);
  const extended=run(expanded);assert.ok(S.validScriptTiers(extended,script,now));assert.ok(extended.tiers[0].reserves.length>5);assert.ok(extended.displayLadder.length>0);assert.ok(extended.displayLadder.some(g=>g[3].includes('~')));const malformed=structuredClone(extended);malformed.displayLadder[0][3]='invalid';assert.equal(S.validScriptTiers(malformed,script,now),false);assert.ok(extended.tiers[0].reserves.some(p=>p.direction==='under'));assert.ok(extended.tiers[0].reserves.every(p=>p.replaceKeys.length>0));assert.deepEqual(run(expanded.map(p=>({...p,quote:{ask:.02},market:{price:.98}}))),extended);
+ const extra={...pool[0],metric:'receptions',threshold:3,matchupInputs:{...pool[0].matchupInputs,values:Array(10).fill(6),datedValues:datedValues.map(x=>({...x,value:6})),opponentAllowed:180,opponentBaseline:140}};
+ const multi=run([...pool.slice(0,2),extra]);assert.equal(multi.tiers[0].legs.filter(x=>x.playerId==='p0').length,2);assert.equal(new Set(multi.tiers[0].legs.filter(x=>x.playerId==='p0').map(x=>x.metric)).size,2);assert.ok(S.validScriptTiers(multi,script,now));assert.ok(multi.evaluatedGroups.some(x=>x[1]==='p0'&&x[2]==='receptions'));
  const noHistory=run(pool.map(p=>({...p,matchupInputs:{...p.matchupInputs,datedValues:[]}})));assert.ok(noHistory.tiers.every(t=>t.legs.length===0));
 });
 

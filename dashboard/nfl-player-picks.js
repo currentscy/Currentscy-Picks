@@ -59,6 +59,12 @@ function parseBox(score){
       if(['yds','yards','receivingyards','recyards','recyds'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.recYds=n}
       if(['rec','receptions','catches'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.receptions=n}
       if(['tgt','tgts','targets','target','receivingtargets','rectargets','tar'].includes(k)){const n=asNumber(value);if(n!==null)p.stats.targets=n}
+     }else {
+      // Defensive and special-teams box-score fields are descriptive roster
+      // research only; they do not create new player-threshold markets.
+      const maps={defensive:{totaltackles:'tackles',solotackles:'soloTackles',sacks:'sacks',tacklesforloss:'tacklesForLoss',passesdefended:'passesDefended',qbhits:'qbHits',defensivetouchdowns:'defTD'},interceptions:{interceptions:'interceptions',interceptionyards:'interceptionYards',interceptiontouchdowns:'intTD'},kickreturns:{kickreturns:'kickReturns',kickreturnyards:'kickReturnYards'},puntreturns:{puntreturns:'puntReturns',puntreturnyards:'puntReturnYards'},punting:{punts:'punts',puntyards:'puntYards'},kicking:{totalkickingpoints:'kickingPoints'}};
+      const metric=maps[kind]?.[k],n=asNumber(value);if(metric&&n!==null&&n>=0)p.stats[metric]=n;
+      if(kind==='kicking'&&['fieldgoalsmadefieldgoalattempts','extrapointsmadeextrapointattempts'].includes(k)){const m=/^\s*(\d+)\s*[-/]\s*(\d+)\s*$/.exec(String(value));if(m&&Number(m[1])<=Number(m[2])){const field=k.startsWith('fieldgoals')?'fieldGoals':'extraPoints';p.stats[field+'Made']=Number(m[1]);p.stats[field+'Attempted']=Number(m[2]);}}
      }
     });
     if(p.name)people.set(id,p);
@@ -78,7 +84,7 @@ function depthRoles(data){
   const thisPos=position(raw)||ctx;
   const athlete=node.athlete||node.player;
   const rank=Number(node.rank??node.depth??node.depthOrder??node.order);
-  if(athlete&&['QB','RB','FB','WR','TE'].includes(thisPos)&&Number.isInteger(rank)&&rank>=1&&rank<=4){
+  if(athlete&&['QB','RB','FB','WR','TE'].includes(thisPos)&&Number.isInteger(rank)&&rank>=1&&rank<=8){
    const id=String(athlete.id||''),name=String(athlete.displayName||athlete.fullName||'');
    if(id||name){const key=id||name.toLowerCase(),prev=out.get(key);if(!prev||rank<prev.rank)out.set(key,{rank,pos:thisPos,name,id,source:'ESPN depth chart'})}
   }
@@ -86,7 +92,7 @@ function depthRoles(data){
    node.athletes.forEach((v,i)=>{
     const a=v.athlete||v.player||v,id=String(a.id||''),name=String(a.displayName||a.fullName||'');
     const rawRank=Number(v.rank??v.depth??v.order),slot=Number.isInteger(rawRank)&&rawRank>0?rawRank:i+1;
-    if((id||name)&&slot<=4){const key=id||name.toLowerCase(),prev=out.get(key);if(!prev||slot<prev.rank)out.set(key,{rank:slot,pos:thisPos,name,id,source:'ESPN depth chart'})}
+    if((id||name)&&slot<=8){const key=id||name.toLowerCase(),prev=out.get(key);if(!prev||slot<prev.rank)out.set(key,{rank:slot,pos:thisPos,name,id,source:'ESPN depth chart'})}
    });
   }
   for(const [k,v] of Object.entries(node))if(k!=='athlete'&&k!=='player'&&k!=='athletes'&&v&&typeof v==='object')walk(v,thisPos,depth+1);
@@ -188,7 +194,7 @@ function candidates(input){
   // One bounded, identity-cleaned slate cache per fixture, used for
   // athlete logs, team matchup and positional baseline alike.
   const clean=new Map([...teams].map(([id,t])=>[String(id),historicalGames(t,f,now)])),baseline={};
-  for(const rows of clean.values())for(const g of rows)for(const [k,v] of Object.entries(g.allowed||{}))if(Number.isFinite(v)){const x=baseline[k]||(baseline[k]=[0,0]);x[0]+=v;x[1]++}
+  for(const rows of clean.values())for(const g of rows.slice(0,10))for(const [k,v] of Object.entries(g.allowed||{}))if(Number.isFinite(v)){const x=baseline[k]||(baseline[k]=[0,0]);x[0]+=v;x[1]++}
   for(const k of Object.keys(baseline))baseline[k]=baseline[k][0]/baseline[k][1];
   const pairs=[{id:String(f.awayId),opponentId:String(f.homeId),home:false},{id:String(f.homeId),opponentId:String(f.awayId),home:true}];
   const gamePerson=personnel[f.id]||{};
@@ -203,7 +209,7 @@ function candidates(input){
    // A missing injury feed is not proof of health or an elevated backup.
    if(!injuryFeedAvailable||!depth.length)continue;
    const playerIds=new Map();
-   const games=(clean.get(pair.id)||[]).slice(0,10);
+   const wide=matchup&&input.scriptLadder===true,games=(clean.get(pair.id)||[]).slice(0,wide?12:10);
    for(const g of games)for(const p of g.players||[]){
     let rec=playerIds.get(p.id);if(!rec){rec={id:p.id,name:p.name,pos:p.pos,games:[]};playerIds.set(p.id,rec)}
     rec.games.push({date:g.date,gameId:g.gameId,stats:p.stats});
@@ -223,15 +229,15 @@ function candidates(input){
     const slots=identityMatches(depth,p).filter(x=>x.pos===pos),d=slots.length===1?slots[0]:null;
     if(!d||d.pos!==pos)continue; // No unverified player-role entries.
     const rank=Number(d.rank);
-    if(!Number.isInteger(rank)||rank<1||rank>4)continue;
+    if(!Number.isInteger(rank)||rank<1||rank>(wide?8:4))continue;
     const role=gameRole(depth,injuryEntry,d);
     // QB backups require a documented QB1 absence; RB/WR/TE/FB
     // backups may qualify on demonstrated usage without an absence.
     if(pos==='QB'&&role.effective!==1)continue;
-    if(pos==='RB'&&role.effective>3)continue;
-    if(pos==='WR'&&role.effective>4)continue;
-    if(pos==='TE'&&role.effective>3)continue;
-    if(pos==='FB'&&role.effective>2)continue;
+    if(!wide&&pos==='RB'&&role.effective>3)continue;
+    if(!wide&&pos==='WR'&&role.effective>4)continue;
+    if(!wide&&pos==='TE'&&role.effective>3)continue;
+    if(!wide&&pos==='FB'&&role.effective>2)continue;
     if(role.unverifiedAbove&&role.effective<rank)continue;
     const promoted=role.elevated;
     const flaggedThisWeek=isQuestionable(status)||statusEntry?.questionableThisWeek===true;
@@ -247,7 +253,7 @@ function candidates(input){
     for(const [metric,threshold,label] of rules){
     for(const direction of matchup?['over','under']:['over']){
      const values=p.games.filter(g=>Number.isFinite(g.stats[metric])).slice(0,10).map(g=>g.stats[metric]);
-     if(values.length<minSample||values.length/Math.max(1,games.length)<(matchup?.7:.8))continue;
+     if(values.length<minSample||values.length/Math.max(1,Math.min(games.length,10))<(matchup?.7:.8))continue;
      const hits=v=>direction==='under'?v<threshold:v>=threshold;
      const wins=values.filter(hits).length,rate=wins/values.length,latest=values.slice(0,Math.min(5,values.length));
      const recentWins=latest.filter(hits).length;
