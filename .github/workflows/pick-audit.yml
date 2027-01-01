@@ -69,7 +69,7 @@ jobs:
                   # can be compared with its actual parent in the checkout.
                   diff=subprocess.run(['git','diff','--name-only','-z',after+'^',after],capture_output=True)
                   if diff.returncode==0: changed={p.decode('utf-8') for p in diff.stdout.split(b'\0') if p}
-          allowed={'dashboard/money-flow.js','scripts/money-flow.test.cjs','ai-core/margin-learning.js','scripts/margin-learning.test.cjs','scripts/settle-pick-audit.cjs','scripts/pick-audit.test.cjs','scripts/v376-live-site-check.mjs','.github/workflows/pick-audit.yml','docs/DEVELOPMENT_STATUS.md','index.html'}
+          allowed={'dashboard/money-flow.js','scripts/money-flow.test.cjs','ai-core/margin-learning.js','scripts/margin-learning.test.cjs','scripts/settle-pick-audit.cjs','scripts/pick-audit.test.cjs','scripts/v376-live-site-check.mjs','scripts/phase5-live-site-check.cjs','.github/workflows/pick-audit.yml','docs/DEVELOPMENT_STATUS.md','index.html'}
           only=os.environ['GITHUB_EVENT_NAME']=='push' and bool(changed) and not event.get('created') and not event.get('forced') and changed<=allowed
           # Settlement changes are archive-only only when the push also changes
           # the calibration refresh workflow or residual implementation.

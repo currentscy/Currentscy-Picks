@@ -159,3 +159,35 @@ test('same-version pooled soccer tactical residuals reject duplicates, local rev
  const reversedAll=r.map((x,i)=>i<252?x:{...x,status:x.status==='hit'?'miss':'hit',actualWinnerId:x.actualWinnerId==='a'?'h':'a',actual:{a:x.actual.h,h:x.actual.a}});
  assert.equal(M.fixtureLearning(b,reversedAll,future,packets).soccerPools[fixture.modelVersion]?.spread.tactical,undefined);
 });
+
+
+test('measured tactical scoring environment learns balanced high and low chance games without hindsight',()=>{
+ const T=require('../ai-core/tactical-intelligence.js'),b=[],r=[],packets=[],future=start+400*day;
+ for(let i=0;i<360;i++){
+  const k=start+i*day,id='total-tactics'+i,high=Math.floor(i/6)%2===0,at=iso(k-7200000),sides=[{side:'away',id:'a'},{side:'home',id:'h'}],scope='soccer:'+['eng.1','esp.1','ita.1','ger.1','fra.1','por.1'][i%6];
+  const p={id,scope,kind:'matchup',gameId:id,modelVersion:'total-tactical-v1',kickoff:iso(k),capturedAt:at,winnerId:'h',rankScore:.65,sides,projected:{a:1,h:2}};b.push(p);
+  r.push({id,status:'hit',regulationVerified:true,actualWinnerId:'h',actual:{a:high?2:0,h:high?4:1},observedAt:iso(k+3600000),source:'https://site.api.espn.com/apis/site/v2/sports/soccer/'+scope.slice(7)+'/scoreboard?dates=20260101'});
+  const v=high?9:2;packets.push({version:T.VERSION,schemaVersion:1,productionChanged:false,scope,gameId:id,kickoff:p.kickoff,capturedAt:iso(k-3600000),sides,baseline:{id,capturedAt:at,modelVersion:p.modelVersion,winnerId:p.winnerId,projected:p.projected},metrics:[{key:'sot',status:'identity-checked historical ESPN summaries',sample:[5,5],away:v,home:v,awayAgainst:v,homeAgainst:v}]});
+ }
+ const report=M.fixtureLearning(b,r,future,packets),pool=report.soccerPools['total-tactical-v1'],scope='soccer:eng.1';
+ assert.equal(pool.tacticalCoverage.train,0);assert.equal(pool.environmentCoverage.train,pool.train);assert.equal(pool.environmentCoverage.holdout,pool.holdout);assert.equal(pool.total.environment.feature,'sport-tactical-environment-v1');
+ const fixture={id:'next',gameId:'next',kickoff:iso(future+day),capturedAt:iso(future-3600000),modelVersion:'total-tactical-v1',winnerId:'h',awayId:'a',homeId:'h',awayScore:1,homeScore:2};
+ const packet={...packets[0],gameId:'next',kickoff:fixture.kickoff,capturedAt:iso(future),baseline:{...packets[0].baseline,id:'next',capturedAt:fixture.capturedAt}};
+ const f=M.tacticalFeature(scope,packet,fixture,future),p={fixtureId:'next',start:(future+day)/1000,awayId:'a',homeId:'h',modelVersion:fixture.modelVersion,awayScore:1,homeScore:2,tacticalFeature:f};
+ assert.equal(f.value,null);const a=M.fixtureEstimate(report,scope,p,'total',3,future);assert.equal(a.kind,'pooled tactical scoring-environment residual, league-checked');assert.ok(a.higher>.9);
+ const low=M.tacticalFeature(scope,{...packet,metrics:packet.metrics.map(x=>({...x,away:2,home:2,awayAgainst:2,homeAgainst:2}))},fixture,future);
+ assert.ok(M.fixtureEstimate(report,scope,{...p,tacticalFeature:low},'total',3,future).lower>.9);
+ assert.notEqual(M.fixtureEstimate(report,scope,{...p,tacticalFeature:{...f,gameId:'wrong'}},'total',3,future).kind,a.kind);
+ assert.notEqual(M.fixtureEstimate(report,scope,{...p,tacticalFeature:{...f,environment:2}},'total',3,future).kind,a.kind);
+ const noGate=structuredClone(report);delete noGate.soccerPools[fixture.modelVersion].leagues[scope].total.environments;assert.notEqual(M.fixtureEstimate(noGate,scope,p,'total',3,future).kind,a.kind);
+ const reverse=x=>({...x,actual:x.actual.a===2?{a:0,h:1}:{a:2,h:4}});
+ const local=M.fixtureLearning(b,r.map((x,i)=>i>=252&&i%6===0?reverse(x):x),future,packets).soccerPools[fixture.modelVersion];
+ assert.ok(local.total.environment);assert.equal(local.leagues[scope]?.total?.environments,undefined);
+ assert.equal(M.fixtureLearning(b,r.map((x,i)=>i>=252?reverse(x):x),future,packets).soccerPools[fixture.modelVersion]?.total.environment,undefined);
+ const duplicate={...packets[0],metrics:packets[0].metrics.map(x=>({...x,away:2,home:2,awayAgainst:2,homeAgainst:2}))};
+ assert.equal(M.fixtureLearning(b,r,future,[...packets,duplicate]).soccerPools[fixture.modelVersion].environmentCoverage.train,pool.train-1);
+ // League-specific learning also consumes this exact feature without pooling.
+ const ownB=b.map(x=>({...x,scope})),ownR=r.map(x=>({...x,source:'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20260101'})),ownPackets=packets.map(x=>({...x,scope}));
+ const own=M.fixtureLearning(ownB,ownR,future,ownPackets);
+ assert.equal(M.fixtureEstimate(own,scope,p,'total',3,future).kind,'validated sport-specific tactical scoring-environment residual');
+});
