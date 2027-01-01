@@ -115,9 +115,12 @@ function renderRoles(rows,games,current){const formations=games.filter(g=>g.form
 // No price input, no implied comparison, and no claims of prospective calibration.
 function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now()){
  const kick=ts(g?.date),f=e?.lineupFixture,ids=(g?.competitors||[]).map(c=>c.homeAway+':'+String(c.team?.id)).sort().join('|');
- if(!scope?.startsWith('soccer:')||!script||script.scope!==scope||script.gameId!==String(g.id)||ts(script.kickoff)!==kick||!(kick>now)||f?.id!==String(g.id)||ts(f?.date)!==kick||f?.participants!==ids||!(ts(e.lineupAt)<=now&&ts(e.lineupAt)<kick)||!['away','home'].every(s=>Array.isArray(e.lineups?.[s]?.players)&&e.lineups[s].players.length===11&&new Set(e.lineups[s].players.map(p=>p.id)).size===11&&finite(teamGoals?.[s])&&teamGoals[s]>0))return [];
+ if(!scope?.startsWith('soccer:')||!script||script.scope!==scope||script.gameId!==String(g.id)||ts(script.kickoff)!==kick||!(kick>now)||!['away','home'].every(s=>Number.isSafeInteger(script.score?.[s])&&script.score[s]>=0&&(g.competitors||[]).filter(c=>c.homeAway===s&&String(c.team?.id)===script[s+'Id']).length===1)||script.awayId===script.homeId||f?.id!==String(g.id)||ts(f?.date)!==kick||f?.participants!==ids||!(ts(e.lineupAt)<=now&&ts(e.lineupAt)<kick))return [];
  const rows=[];
  for(const side of ['away','home']){
+  // A positive fractional xG can coexist with a zero-goal scoreline.
+  // The authoritative scoreline decides whether this side can contribute a goal/assist selection.
+  if(script.score[side]===0||!finite(teamGoals?.[side])||teamGoals[side]<=0||!Array.isArray(e.lineups?.[side]?.players)||e.lineups[side].players.length!==11||new Set(e.lineups[side].players.map(p=>p.id)).size!==11)continue;
   const teamId=script[side+'Id'],team=teams?.find(t=>String(t.teamId)===teamId),history=verifiedGames(scope,teamId,team?.research,now).filter(r=>r.regulationVerified===true);
   for(const p of e.lineups[side].players){
    const data=history.map(game=>game.players.filter(x=>x.id===String(p.id))).map(x=>x.length===1?x[0]:null);

@@ -254,3 +254,17 @@ test('actual game script reads cached scheme packet and named matched player pro
    assert.equal(load('nfl',game,'nfl',[row(28,now-3000),row(32,now-1000),row(50,now+1)],now,false,true).awayScore,32);
   }finally{Object.assign(sp,oldSp);Object.assign(state,oldState);context.predictionCache.nfl[game.id]=old;context.window.NFLWinnerEvidence=oldEvidence;context.window.CURRENTSCY_NFL_EVIDENCE=oldPacket;if(oldArchive)cache.set(key,oldArchive);else cache.delete(key)}
  });
+
+test('soccer scoreless player tier explains the engine result and skips needless history reads',()=>{
+ const g={id:'zero-test',date:'2099-12-06T18:00:00Z',competitors:[{homeAway:'away',team:{id:'a',displayName:'Away Club'}},{homeAway:'home',team:{id:'h',displayName:'Home Club'}}]};
+ const R=require('../dashboard/historical-player-research.js'),old=context.window.CurrentscyHistoricalPlayerResearch,oldQueue=context.queueMicrotask;
+ let loads=0;context.window.CurrentscyHistoricalPlayerResearch={...R,soccerModerate:()=>{throw Error('Unnecessary zero-score player selection')}};
+ context.queueMicrotask=()=>{loads++};
+ try{
+  const html=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:0,homeScore:0,winner:'Draw'},null,{goals:{away:1.1,home:.8}});
+  assert.match(html,/Projected 0–0: no goals or assists forecast/);assert.equal(loads,0);
+  context.window.CurrentscyHistoricalPlayerResearch=R;
+  const one=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:0,winner:'Away Club'},null,{goals:{away:2.5,home:.8}});
+  assert.match(one,/Home Club projected to score zero goals/);assert.match(one,/No qualifying verified goal or assist expectations/);assert.equal(loads,1);
+ }finally{context.window.CurrentscyHistoricalPlayerResearch=old;context.queueMicrotask=oldQueue}
+});
