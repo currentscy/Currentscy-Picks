@@ -8,6 +8,7 @@
 const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('../ai-core/player-intelligence-v647.js'):null);
 const SERIES={pts:'KXNBAPTS',reb:'KXNBAREB',ast:'KXNBAAST',threes:'KXNBA3PT',pra:'KXNBAPRA'};
 const LABELS={pts:'points',reb:'rebounds',ast:'assists',threes:'threes',pra:'pts + reb + ast'};
+const NBA_SCRIPT_LINES={pts:[1,2,3,4,40,45,50,55,60],reb:[1,14,16,18,20,22],ast:[1,14,16,18,20],threes:[6,7,8,9,10,12],pra:[5,45,50,55,60,65,70,75]};
 const LINES={
  nba:{pts:[5,10,15,20,25,30,35],reb:[2,4,6,8,10,12],ast:[2,4,6,8,10,12],threes:[1,2,3,4,5],pra:[10,15,20,25,30,35,40]},
  ncaab:{pts:[5,10,15,20,25,30],reb:[2,4,6,8,10],ast:[2,4,6,8,10],threes:[1,2,3,4],pra:[10,15,20,25,30]}
@@ -135,7 +136,7 @@ function historicalGames(team,fixture,now){
  }
  return [...rows].filter(([k])=>!bad.has(k)).map(([,g])=>g).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
 }
-function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupOnly=false,injuryChecked={}}){
+function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupOnly=false,scriptLadder=false,injuryChecked={}}){
  // NCAA player analysis is box-score-only: no Kalshi over/under recommendations.
  if(sport==='ncaab')return {picks:[],qualified:0,mode:'college-player-statistics-only'};
  if(!LINES[sport])return {picks:[],qualified:0};
@@ -206,15 +207,16 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
      const applied=positional?.basketballAdjustments(tactical,{sport,gameId:fixture.id,date:fixture.date,playerId:p.id,teamId:side.id,opponentId:side.opponentId,metric,position:p.position,roleEvidence},now,margin);
      const binding={sport,gameId:fixture.id,date:fixture.date,playerId:p.id,teamId:side.id,opponentId:side.opponentId,metric,position:p.position,roleEvidence};
      const scenario=roleEvidence.stable&&!flagged?positional?.scenarioProfile(sport,fixture,side,p,metric,history,now,{verified:injuryChecked[fixture.id]===true,reports:(injuries[String(fixture.id)]||[]).filter(x=>!x.teamId||String(x.teamId)===String(side.id))}):null,scenarioEffect=positional?.scenarioAdjustments(scenario,binding,now);
-     const bounds=LINES[sport][metric],lines=matchupOnly?Array.from({length:bounds[bounds.length-1]-bounds[0]+1},(_,i)=>bounds[0]+i):bounds;
+     const bounds=LINES[sport][metric],baseLines=matchupOnly?Array.from({length:bounds[bounds.length-1]-bounds[0]+1},(_,i)=>bounds[0]+i):bounds,wide=matchupOnly&&sport==='nba'&&scriptLadder===true,lines=wide?[...new Set([...baseLines,...(NBA_SCRIPT_LINES[metric]||[])])]:baseLines;
      for(const line of lines){
       for(const direction of ['over','under']){
        const successes=values.filter(v=>direction==='over'?v>=line:v<line).length;
        const recentHit=last5.filter(v=>direction==='over'?v>=line:v<line).length;
        if(successes/values.length<(matchupOnly?.7:.8)||recentHit<(matchupOnly?3:4))continue;
        // Avoid trivial lines far from the observed production distribution.
-       if(direction==='over'&&(line<Math.max(1,avg*(matchupOnly?.65:.76))||line>avg*1.12))continue;
-       if(direction==='under'&&(line>avg*(matchupOnly?1.4:1.27)+2||line<avg*.72))continue;
+       const oldRange=baseLines.includes(line)&&(direction==='over'?line>=Math.max(1,avg*(matchupOnly?.65:.76))&&line<=avg*1.12:line<=avg*(matchupOnly?1.4:1.27)+2&&line>=avg*.72);
+       if(!oldRange&&!wide)continue;
+       if(wide&&(!Number.isFinite(avg)||avg<=0||(direction==='over'?line>avg*1.12:line<avg*.72)))continue;
        const matches=logs.filter(l=>String(l.opponentId)===String(side.opponentId));
        const h2h=matches.length?matches.filter(l=>{
         const v=metric==='pra'?l.pts+l.reb+l.ast:l[metric];
@@ -235,7 +237,7 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
         +adjusted+usage-(flagged?.18:0)+(!applied?.used.includes('player versus opponent per opportunity')&&matches.length>=2&&h2h===matches.length?.025:0)+(I?.roleImpact(roleEvidence,direction,opportunity)?.adjustment||0);
        const group=matchupOnly?positional?.position(p.position):null,opRows=group?(history.get(String(side.opponentId))||[]).filter(g=>Number.isFinite(g.allowed?.[group+':'+metric])).slice(0,10):[],opAllowed=opRows.length>=5?opRows.reduce((sum,g)=>sum+g.allowed[group+':'+metric],0)/opRows.length:null;
        const groupKey=group?group+':'+metric:null,baselineRows=groupKey?(baselineByMetric.has(groupKey)?baselineByMetric.get(groupKey):baselineByMetric.set(groupKey,[...history.values()].flatMap(t=>t.filter(g=>Number.isFinite(g.allowed?.[groupKey])).slice(0,10))).get(groupKey)):[],opBaseline=baselineRows.length>=5?baselineRows.reduce((sum,g)=>sum+g.allowed[groupKey],0)/baselineRows.length:null;
-       const candidate={sport,gameId:String(fixture.id),date:fixture.date,
+       const candidate={...(wide&&!oldRange?{scriptOnly:true}:{}),sport,gameId:String(fixture.id),date:fixture.date,
         teamId:String(side.id),opponentId:String(side.opponentId),
         team:team.name,opponent:teams.get(String(side.opponentId))?.name||'Opponent',
         awayAbbr:fixture.awayAbbr,homeAbbr:fixture.homeAbbr,
@@ -258,6 +260,7 @@ function select({sport,fixtures,teams,injuries={},max=10,now=Date.now(),matchupO
  pool.sort((a,b)=>b.score-a.score||b.rate-a.rate||b.sample-a.sample);
  const selected=[],seenPlayers=new Set(),perGame=new Map(),perTeam=new Map(),gameCap=matchupOnly?4:Math.max(4,Math.ceil(max/Math.max(1,fixtures.length))),teamCap=matchupOnly?3:Math.max(3,Math.ceil(max/Math.max(1,fixtures.length*2)));
  for(const c of pool){
+  if(c.scriptOnly)continue;
   const key=c.gameId+':'+c.playerId;
   if(seenPlayers.has(key)||(perGame.get(c.gameId)||0)>=gameCap||(perTeam.get(c.teamId)||0)>=teamCap)continue;
   selected.push(c);seenPlayers.add(key);

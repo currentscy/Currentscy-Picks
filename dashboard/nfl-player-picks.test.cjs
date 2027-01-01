@@ -169,6 +169,7 @@ test('sports-only script ladder provides conservative independent milestones wit
  const plain=L.nflCandidates(input,false),script=L.nflCandidates(input,false,true),expanded=L.nflCandidates(input,true,true);
  const has=(pool,id,metric,threshold)=>pool.some(x=>x.playerId===id&&x.metric===metric&&x.threshold===threshold&&x.direction==='over');
  assert.ok(!has(plain,'q','passYds',125));assert.ok(has(script,'q','passYds',125));assert.ok(has(script,'w','receptions',1));assert.ok(has(script,'w','recYds',25));assert.ok(has(script,'r','rushYds',25));
+ assert.ok(script.some(x=>x.playerId==='q'&&x.metric==='passYds'&&x.threshold===425&&x.direction==='under'&&x.scriptOnly));assert.ok(!plain.some(x=>x.threshold===425));
  assert.deepEqual(script.filter(x=>!x.scriptOnly),plain);
  assert.ok(expanded.some(x=>x.leagueOnly&&x.scriptEligible));assert.equal(new Set(expanded.map(x=>[x.playerId,x.metric,x.threshold,x.direction].join(':'))).size,expanded.length);
  const out={...input,personnel:{[event.id]:{teams:[entry('A',chart,[{id:'q',name:'Player q',status:'Out'}]),entry('B',[])]}}};

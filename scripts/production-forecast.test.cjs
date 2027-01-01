@@ -168,3 +168,13 @@ test('only an exact pregame AI ordering of supplied evidence can appear in the s
  assert.deepEqual(P.reviewedStory(script,{...review,analysis:{scriptOrder:['h','fabricated']}},now),[]);
  assert.deepEqual(P.reviewedStory(script,{...review,reviewedAt:date},Date.parse(date)+1),[]);
 });
+
+test('tier-specific ordering prefers moderate band, estimates near 80%, and distinct thresholds before fallback',()=>{
+ const S=require('../ai-core/sharp-money-v2.js'),mk=(key,modelProbability)=>({key,modelProbability,stressProbability:modelProbability-.05,sample:10}),rows=[mk('high',.949),mk('moderateA',.885),mk('moderateB',.879),mk('aggressiveA',.841),mk('aggressiveB',.805),mk('low',.76)];
+ const ordered=(tier,prev=[])=>rows.slice().sort((a,b)=>S.rankedTierOrder(a,b,tier,new Set(prev))).map(x=>x.key);
+ assert.equal(ordered('conservative')[0],'high');
+ assert.deepEqual(ordered('moderate').slice(0,2),['moderateA','moderateB']);
+ assert.equal(ordered('moderate',['moderateA'])[0],'moderateB');
+ assert.equal(ordered('aggressive')[0],'aggressiveB');
+ assert.ok(ordered('moderate').indexOf('high')>ordered('moderate').indexOf('moderateB'));
+});

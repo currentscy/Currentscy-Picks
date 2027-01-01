@@ -173,3 +173,12 @@ test('NBA conditional defensive efficiency against observed similar perimeter sh
  const bad={...e.shotStyle,matched:{...e.shotStyle.matched,events:['game1',...e.shotStyle.matched.events.slice(1)]}};assert.equal(P.evaluate({...p,basketballTactical:{...e,shotStyle:bad}},'nba',false,now).projectedMean,without.projectedMean);
  assert.equal(select({sport:'ncaab',fixtures:[fixture],teams,now,matchupOnly:true,injuryChecked:{game1:true}}).picks.length,0);
 });
+
+test('matchup-only NBA script ladder evaluates wide unders and low overs without touching standard picks',()=>{
+ const a=team('A',[mk('Example Starter',25,6,10)]),input={sport:'nba',fixtures:[game],teams:new Map([['A',a],['B',team('B',[])]]),now,matchupOnly:true,injuryChecked:{game1:true}},base=select(input),expanded=select({...input,scriptLadder:true});
+ assert.ok(expanded.pool.some(x=>x.metric==='pts'&&x.line===50&&x.direction==='under'&&x.scriptOnly));
+ assert.ok(expanded.pool.some(x=>x.metric==='pts'&&x.line===2&&x.direction==='over'&&x.scriptOnly));
+ assert.deepEqual(expanded.pool.filter(x=>!x.scriptOnly),base.pool);
+ assert.deepEqual(expanded.picks,base.picks);
+ assert.equal(select({...input,scriptLadder:true,injuryChecked:{}}).pool.length,0);
+});

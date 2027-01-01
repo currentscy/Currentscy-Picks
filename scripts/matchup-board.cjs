@@ -220,7 +220,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  }else{
   const ps=await Promise.all([sides.away,sides.home].map(async t=>{const id=String(t.id),a=V.injuryRows(sum,id),b=V.injuryRows(await get(BASE+routes.nba+'/teams/'+id+'/injuries'),id,true);return {checked:a.checked||b.checked,rows:[...a.rows,...b.rows,...F.inactive(sum,id)].map(x=>({...x,teamId:id}))}}));
   personnelVerified=ps.every(x=>x.checked);
-  if(personnelVerified)candidates=B.select({sport,fixtures:[fixture],teams,injuries:{[g.id]:ps.flatMap(x=>x.rows)},injuryChecked:{[g.id]:true},markets:[],now:Date.now(),matchupOnly:true}).pool;
+  if(personnelVerified)candidates=B.select({sport,fixtures:[fixture],teams,injuries:{[g.id]:ps.flatMap(x=>x.rows)},injuryChecked:{[g.id]:true},markets:[],now:Date.now(),matchupOnly:true,scriptLadder:!!scriptContext}).pool;
   // Keep the stronger availability designation even if another source returned an innocuous status.
   candidates=candidates.filter(p=>!ps.flatMap(x=>x.rows).some(x=>x.teamId===String(p.teamId)&&(x.id?String(x.id)===String(p.playerId):x.name.toLowerCase()===p.name.toLowerCase())&&(B.unavailable(x.status)||B.questionable(x.status)||/limited|did not practice/i.test(x.status))));
  }

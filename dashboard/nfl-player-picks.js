@@ -19,7 +19,7 @@ const RULES={
 };
 // Sports-only alternative thresholds for the independent scenario board.
  // Do not change the established role floors or weekly picks.
-const SCRIPT_LINES=Object.freeze({passYds:[125,150,175,200,225,250,275,300],passCmp:[10,12,15,18,20,22,25,30],rushYds:[15,20,25,30,40,50,60,75,100],recYds:[10,15,20,25,30,35,40,50,60,75,100],receptions:[1,2,3,4,5,6,8,10]});
+const SCRIPT_LINES=Object.freeze({passYds:[75,100,125,150,175,200,225,250,275,300,325,350,375,400,425,450],passCmp:[5,8,10,12,15,18,20,22,25,30,35,40],rushYds:[5,10,15,20,25,30,40,50,60,75,100,125,150,175,200],recYds:[5,10,15,20,25,30,35,40,50,60,75,100,125,150,175,200],receptions:[1,2,3,4,5,6,7,8,9,10,12,15]});
 const abbr=p=>String(p||'').toUpperCase().replace(/[^A-Z]/g,'');
 const position=p=>({QUARTERBACK:'QB',RUNNINGBACK:'RB',WIDERECEIVER:'WR',TIGHTEND:'TE',HB:'RB',FB:'FB',FULLBACK:'FB'})[abbr(p)]||abbr(p);
 function asNumber(v){if(typeof v!=='string'&&typeof v!=='number')return null;const s=String(v).replace(/,/g,'').trim();if(!/^-?\d+(?:\.\d+)?$/.test(s))return null;const n=Number(s);return Number.isFinite(n)?n:null}
@@ -242,7 +242,7 @@ function candidates(input){
     // Positions establish the original floor, not an artificial ceiling on a measured role.
     const higherReceiving=!!(targetRole&&targetRole.recent>=6&&targetRole.prior>=5&&['WR','TE','RB','FB'].includes(pos));
     const standard=standardBase&&[...new Map([...standardBase,...(higherReceiving?RULES.WR1.filter(x=>['recYds','receptions'].includes(x[0])):[])].map(x=>[x[0]+':'+x[1],x])).values()];
-    const rules=matchup&&standard?standard.flatMap(([metric,threshold,label])=>{const floor=Math.max(1,Math.ceil(threshold*.8)),lines=typeof input.linesFor==='function'?input.linesFor({name:p.name,playerId:p.id,metric,date:f.date,teamId:pair.id,position:pos,role:pos+rank}):[];const unit={recYds:'receiving yards',rushYds:'rushing yards',passYds:'passing yards',receptions:'receptions',passCmp:'completions'}[metric];return [...new Set([threshold,floor,...(Array.isArray(lines)?lines:[]).filter(x=>Number.isInteger(x)&&x>=floor&&x<=threshold*2),...(input.scriptLadder===true?(SCRIPT_LINES[metric]||[]).filter(x=>x<=threshold*2):[])])].map(x=>[metric,x,x===threshold?label:x+'+ '+unit])}):standard;
+    const rules=matchup&&standard?standard.flatMap(([metric,threshold,label])=>{const floor=Math.max(1,Math.ceil(threshold*.8)),lines=typeof input.linesFor==='function'?input.linesFor({name:p.name,playerId:p.id,metric,date:f.date,teamId:pair.id,position:pos,role:pos+rank}):[];const unit={recYds:'receiving yards',rushYds:'rushing yards',passYds:'passing yards',receptions:'receptions',passCmp:'completions'}[metric];return [...new Set([threshold,floor,...(Array.isArray(lines)?lines:[]).filter(x=>Number.isInteger(x)&&x>=floor&&x<=threshold*2),...(input.scriptLadder===true?(SCRIPT_LINES[metric]||[]):[])])].map(x=>[metric,x,x===threshold?label:x+'+ '+unit])}):standard;
     if(!rules)continue;
     for(const [metric,threshold,label] of rules){
     for(const direction of matchup?['over','under']:['over']){
@@ -254,7 +254,7 @@ function candidates(input){
      if(rate<minRate||recentWins<minRecent)continue;
      const mean=values.reduce((n,v)=>n+v,0)/values.length;
      if(direction==='over'&&mean<threshold*(matchup?1:1.06))continue;
-     if(direction==='under'&&(mean<=0||threshold<mean*.75||threshold>mean*1.55+1))continue;
+     if(direction==='under'&&(mean<=0||threshold<mean*.75||input.scriptLadder!==true&&threshold>mean*1.55+1))continue;
      const group=(pos==='WR'||pos==='TE'||pos==='RB'||pos==='FB'?pos:'QB')+':'+metric;
      const opponentGames=(clean.get(pair.opponentId)||[]).filter(g=>Number.isFinite(g.allowed?.[group])).slice(0,10);
      const opMean=opponentGames.length>=5?opponentGames.reduce((n,g)=>n+g.allowed[group],0)/opponentGames.length:null;
