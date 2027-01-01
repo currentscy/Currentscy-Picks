@@ -90,5 +90,14 @@ test('soccer moderate eligibility is goals or assists only, bounded by team scor
  assert.deepEqual(run(2,2).map(x=>x.side).sort(),['away','home']);
  assert.deepEqual(run(2,0,goals,{...e,lineups:{away:e.lineups.away}}).map(x=>x.side),['away']);
  assert.deepEqual(run(-1,2),[]);assert.deepEqual(run(null,2),[]);
+ // Synthetic high-scoring scenario: seven qualifying scorers, with no fixed five-player cap.
+ const highResearch=(side,number)=>research.map(r=>({...r,teamId:side==='away'?'a':'h',players:e.lineups[side].players.slice(0,number).map(p=>({id:p.id,name:p.name,started:true,opportunities:{minutes:90},values:{goals:2,assists:0}}))}));
+ const highTeams=[{teamId:'a',research:highResearch('away',4)},{teamId:'h',research:highResearch('home',3)}];
+ const high=(away,home,xg)=>R.soccerModerate(scope,g,{...script,score:{away,home}},xg,highTeams,e,now);
+ assert.equal(high(8,6,{away:8,home:6}).length,7);
+ assert.equal(high(2,1,{away:8,home:6}).length,3);
+ assert.equal(high(8,6,{away:4,home:2}).length,3);
+ assert.equal(high(0,6,{away:8,home:6}).length,3);
+
 
 });

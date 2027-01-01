@@ -134,7 +134,10 @@ function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now()){
    }
   }
  }
- const used=new Set(),total={};return rows.sort((a,b)=>b.hits/b.sample-a.hits/a.sample||b.expected-a.expected||a.playerId.localeCompare(b.playerId)).filter(r=>{const k=r.side+'|'+r.metric;if(used.has(r.playerId)||(total[k]||0)+r.expected>teamGoals[r.side])return false;total[k]=(total[k]||0)+r.expected;used.add(r.playerId);return true}).slice(0,5)
+ // Every projected goal can accommodate at most one scorer and one assister.
+ // Bound each category by the projected score AND its aggregate expectation;
+ // never impose a fixed match-wide player limit or duplicate a player.
+ const used=new Set(),total={},counts={};return rows.sort((a,b)=>b.hits/b.sample-a.hits/a.sample||b.expected-a.expected||a.playerId.localeCompare(b.playerId)).filter(r=>{const k=r.side+'|'+r.metric;if(used.has(r.playerId)||(counts[k]||0)>=script.score[r.side]||(total[k]||0)+r.expected>teamGoals[r.side])return false;total[k]=(total[k]||0)+r.expected;counts[k]=(counts[k]||0)+1;used.add(r.playerId);return true})
 }
 const api={soccerModerate,count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
 })(typeof window!=='undefined'?window:globalThis);
