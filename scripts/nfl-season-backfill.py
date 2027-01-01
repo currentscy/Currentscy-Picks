@@ -20,6 +20,7 @@ STATUS=ROOT/"research-ledger/nfl-backfill-status.json"
 UTC=dt.timezone.utc
 YEAR=2026
 START=dt.date(YEAR,9,1)
+END=dt.date(YEAR,12,31)
 MAX_REQUESTS=125
 
 def get(url):
@@ -41,7 +42,7 @@ def fetch_day(day,fetch=get,seen_at=None):
  for event in data.get("events") or []:
   if not event.get("id"):continue
   year=event.get("season") or {}
-  if year.get("type") not in (2,"2"):continue
+  if year.get("type") not in (2,"2") or year.get("year") not in (YEAR,str(YEAR)):continue
   row=normalize_event(event,"nfl",stamp,url)
   if valid(row):rows.append(row)
  return rows
@@ -71,14 +72,31 @@ def join(old,new):
    added+=1
  return sorted(previous.values(),key=lambda x:x["eventKey"]),added,changed
 
+def planned_days(now,before):
+ # This historical repair has a fixed calendar scope, not a current-year
+ # dependency. After rollover, recheck the final date at most once, then
+ # reuse the completed receipt. The normal live collectors own new games.
+ today=min(now.date(),END)
+ if today<START:return today,[]
+ first=START
+ if before.get("year")==YEAR and before.get("complete") is True:
+  try:
+   through=dt.date.fromisoformat(before["throughDate"])
+   captured=dt.datetime.fromisoformat(before["collectedAt"])
+   if START<=through<=today:
+    if through==today and (now.date()<=END or captured.date()>END):
+     return today,[]
+    # Revisit the prior last date: it may have still had games in progress.
+    first=through
+  except (TypeError,ValueError,KeyError):pass
+ return today,[first+dt.timedelta(days=i) for i in range((today-first).days+1)]
+
 def main(now=None,fetch=get):
  now=now or dt.datetime.now(UTC)
- if now.year!=YEAR:raise RuntimeError("NFL 2026 backfill is strictly scoped to 2026")
  before=json.loads(STATUS.read_text()) if STATUS.exists() else {}
- today=now.date()
- if before.get("complete") and before.get("throughDate")==today.isoformat():
+ today,days=planned_days(now,before)
+ if not days:
   print(json.dumps({"status":"already-covered","throughDate":today.isoformat()}));return
- days=[START+dt.timedelta(days=i) for i in range((today-START).days+1)]
  if len(days)>MAX_REQUESTS:raise RuntimeError("Backfill exceeded date cap")
  collected,failed=[],[]
  with ThreadPoolExecutor(max_workers=6) as pool:
@@ -88,9 +106,12 @@ def main(now=None,fetch=get):
    try:collected.extend(future.result())
    except (urllib.error.URLError,TimeoutError,OSError,ValueError,KeyError,TypeError) as e:
     failed.append({"date":day.isoformat(),"error":type(e).__name__})
- if not collected:
-  raise RuntimeError("No completed regular-season NFL games collected; keep prior ledger intact")
  current=json.loads(OUT.read_text()) if OUT.exists() else {"events":[]}
+ # A successful incremental refresh can legitimately contain no finals.
+ # Only reuse a previously complete, substantial archive; no fake receipts.
+ prior_finals=sum(valid(e) for e in current.get("events",[]) if isinstance(e,dict))
+ if not collected and not (not failed and before.get("complete") is True and before.get("year")==YEAR and prior_finals>=39):
+  raise RuntimeError("No completed regular-season NFL games collected; keep prior ledger intact")
  events,added,conflicts=join(current.get("events",[]),collected)
  timestamp=now.isoformat()
  result={**current,"schemaVersion":1,"updatedAt":timestamp,"events":events}

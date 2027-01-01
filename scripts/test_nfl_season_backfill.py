@@ -20,7 +20,7 @@ def mock_event(eid="401222333",year=2026,season=2,complete=True):
 
 class NFLBackfillTests(unittest.TestCase):
  def test_only_completed_regular_season_scores_are_captured(self):
-  data={"events":[mock_event(),mock_event("preseason",season=1),mock_event("pending",complete=False)]}
+  data={"events":[mock_event(),mock_event("preseason",season=1),mock_event("pending",complete=False),mock_event("wrong-year",year=2027)]}
   rows=mod.fetch_day(dt.date(2026,11,29),fetch=lambda url:data)
   self.assertEqual(len(rows),1)
   self.assertEqual(rows[0]["eventKey"],"nfl:401222333")
@@ -47,4 +47,18 @@ class NFLBackfillTests(unittest.TestCase):
   events,added,conflicts=mod.join([original],[row])
   self.assertEqual(events[0],original)
   self.assertEqual((added,conflicts),(0,0))
+ def test_year_rollover_rechecks_final_date_once_and_never_requests_2027(self):
+  prior={"year":2026,"complete":True,"throughDate":"2026-12-31","collectedAt":"2026-12-31T23:45:00+00:00"}
+  now=dt.datetime(2027,1,1,0,5,tzinfo=mod.UTC)
+  today,days=mod.planned_days(now,prior)
+  self.assertEqual(today,dt.date(2026,12,31))
+  self.assertEqual(days,[today])
+  final={**prior,"collectedAt":now.isoformat()}
+  self.assertEqual(mod.planned_days(now+dt.timedelta(hours=1),final),(today,[]))
+  self.assertEqual(mod.planned_days(dt.datetime(2028,3,1,tzinfo=mod.UTC),final),(today,[]))
+ def test_normal_daily_refresh_is_incremental_but_incomplete_receipt_is_not_trusted(self):
+  prior={"year":2026,"complete":True,"throughDate":"2026-12-30","collectedAt":"2026-12-30T20:00:00+00:00"}
+  now=dt.datetime(2026,12,31,12,tzinfo=mod.UTC)
+  self.assertEqual(mod.planned_days(now,prior)[1],[dt.date(2026,12,30),dt.date(2026,12,31)])
+  self.assertEqual(mod.planned_days(now,{**prior,"complete":False})[1][0],mod.START)
 if __name__=="__main__":unittest.main()
