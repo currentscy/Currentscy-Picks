@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2027-01-01T07:48:37Z",
+  "last_updated": "2027-01-01T18:56:00Z",
   "scope": "Currentscy Picks V7.0 master provider inventory; reference only, not runtime configuration.",
   "count": 39,
   "verification_notice": "Evidence is incremental: connection and endpoint checks alone are not proof of production consumption. Preserve all 39 entries, existing adapters, and encrypted credentials. Shared credentials and overlapping providers must not be double-counted as independent evidence. Unverified entries require targeted capability/consumer checks; never infer a paid entitlement or expose credentials.",
@@ -133,7 +133,7 @@
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_verified",
       "verified_capabilities": [
-        "NBA game identities and completed score cross-check; 21 fixtures, 6 identity-matched finals"
+        "NBA game identities and completed score cross-check; 25 game rows, 9 identity-matched finals"
       ],
       "endpoint": "https://api.balldontlie.io/v1/games",
       "authentication_scheme": "Authorization header",
@@ -149,11 +149,11 @@
         "ai-core/production-forecast.js nbaHistoryCheck",
         "index.html buildForecasts ingestHistory"
       ],
-      "last_verified_at": "2026-12-31T20:27:56.841Z",
-      "evidence": "research-ledger/provider-verification/report.json; live 21 rows, 6 final evidence rows, regression passed at 5e527f9087a4b629fbb117356b8145b8c09a4a2; website deployment passed, six real ESPN final scores independently matched.",
-      "blocker": "Other sport and player-stat entitlements unverified.",
+      "last_verified_at": "2027-01-01T18:40:39.959Z",
+      "evidence": "research-ledger/provider-verification/report.json (2027-01-01T18:40:41.343Z); 25 game records, nine identity-matched finals; workload endpoint HTTP 401 on one matched-final request, no player evidence consumed; workflow 53182013509 passed.",
+      "blocker": "NBA game-player workload endpoint authorization-blocked (401); no retry without confirmed entitlement change. Other sport and advanced stat entitlements unverified.",
       "production_role": "verified-history-validation",
-      "forecast_impact": "Verified NBA finals pass nbaHistoryCheck and history ingestion; player and additional pregame statistical capabilities remain unverified."
+      "forecast_impact": "Verified NBA finals pass nbaHistoryCheck and history ingestion; player-workload consumer is gated and has no BDL player evidence; additional pregame statistical capabilities remain unverified."
     },
     {
       "id": 5,
