@@ -3,7 +3,7 @@
   "version": "v5.1",
   "cohorts": {
     "nhl|research-prior20-v1|Groq": {
-      "pairs": 3,
+      "pairs": 2,
       "eligibleHoldout": 0,
       "reviewSampleReady": false,
       "baseline": null,
@@ -35,11 +35,11 @@
       "productionEligible": false
     }
   },
-  "generatedAt": "2027-01-01T07:05:34.966Z",
+  "generatedAt": "2027-01-01T07:10:41.552Z",
   "model": "AI scenario vs research home-win baseline. Website picks are scored separately.",
   "sample": {
     "totalScoredBaseline": 576,
-    "pairedWithPregameAI": 18,
+    "pairedWithPregameAI": 17,
     "minimumPairedForReview": 200,
     "chronologicalHoldout": 0
   },
@@ -51,16 +51,16 @@
       "accuracy": 0.5694
     },
     "pairedBaseline": {
-      "n": 18,
-      "brier": 0.214604,
-      "logLoss": 0.619523,
-      "accuracy": 0.6111
+      "n": 17,
+      "brier": 0.213415,
+      "logLoss": 0.61698,
+      "accuracy": 0.5882
     },
     "pairedCandidate": {
-      "n": 18,
-      "brier": 0.211371,
-      "logLoss": 0.612644,
-      "accuracy": 0.6111
+      "n": 17,
+      "brier": 0.209993,
+      "logLoss": 0.609697,
+      "accuracy": 0.5882
     },
     "holdoutBaseline": null,
     "holdoutCandidate": null
@@ -105,18 +105,18 @@
         "logLoss": 0.688387,
         "accuracy": 0.5292
       },
-      "pairedN": 12,
+      "pairedN": 11,
       "pairedBaseline": {
-        "n": 12,
-        "brier": 0.222417,
-        "logLoss": 0.635968,
-        "accuracy": 0.5833
+        "n": 11,
+        "brier": 0.22129,
+        "logLoss": 0.633533,
+        "accuracy": 0.5455
       },
       "pairedCandidate": {
-        "n": 12,
-        "brier": 0.219929,
-        "logLoss": 0.630744,
-        "accuracy": 0.5833
+        "n": 11,
+        "brier": 0.218576,
+        "logLoss": 0.627833,
+        "accuracy": 0.5455
       }
     }
   },
@@ -124,7 +124,7 @@
     "postkickoff": 0,
     "badIdentity": 0,
     "noOutcome": 34,
-    "noReview": 558
+    "noReview": 559
   },
   "liveModelActivated": false,
   "productionEligible": false,
