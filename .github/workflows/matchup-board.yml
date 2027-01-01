@@ -7,6 +7,8 @@ on:
       - 'ai-core/sharp-money-v2.js'
       - 'dashboard/v647-dashboard.js'
       - 'scripts/v647-*.cjs'
+      - 'ai-core/margin-learning.js'
+      - 'scripts/margin-learning.test.cjs'
       - 'scripts/player-intelligence-*.cjs'
       - 'dashboard/nfl-player-picks.js'
       - 'dashboard/basketball-picks.js'
@@ -86,7 +88,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/conservative-matchup.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
+      - run: node --test scripts/margin-learning.test.cjs scripts/v647-integration.test.cjs scripts/player-intelligence-v647.test.cjs scripts/conservative-matchup.test.cjs scripts/dynamic-parlay.test.cjs scripts/sharp-money.test.cjs scripts/matchup-grade-reconcile.test.cjs scripts/matchup-board.test.cjs scripts/nhl-daily-player-archive.test.cjs scripts/nba-daily-player-archive.test.cjs scripts/nfl-weekly-player-archive.test.cjs
       - name: Recover missing final pregame checkpoints before kickoff
         run: node scripts/matchup-board.cjs --final-only
         timeout-minutes: 5

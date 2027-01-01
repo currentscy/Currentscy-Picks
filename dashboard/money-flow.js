@@ -1,6 +1,8 @@
 /* Independent match display with a private, device-local pregame record. */
 (function(root){
 'use strict';
+const ML=root.CurrentscyMarginLearning||(typeof require==='function'?require('../ai-core/margin-learning.js'):null);let marginReport=null;
+function setMarginReport(r){marginReport=r?.version===ML?.VERSION?r:null;}
 const TYPES=['spread','moneyline','total'], LABEL={spread:'Spread',moneyline:'Moneyline',total:'Total'};
 const NS={nfl:['espn.nfl'],nba:['espn.nba'],nhl:['espn.nhl'],mlb:['espn.mlb'],ncaa:['espn.ncaaf','espn.college-football'],ncaab:['espn.ncaab','espn.mens-college-basketball'],soccer:['espn.soccer'],ufc:['espn.ufc','espn.mma'],tennis:['espn.tennis']};
 const finite=Number.isFinite, text=v=>String(v??''), norm=v=>text(v).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,'');
@@ -378,13 +380,13 @@ function explanation(){
  return box;
 }
 // Read-only copies of qualified sports forecasts; no market inputs enter the model.
-function snapshot(g,{winnerId,winner,awayScore,homeScore,archived=false,provisional=false}={}){
+function snapshot(g,{winnerId,winner,awayScore,homeScore,archived=false,provisional=false,modelVersion,rankScore}={}){
  const pair=teams(g),ids=pair&&['away','home'].map(k=>text(pair[k].id));
  if(!ids||ids.some(x=>!x)||ids[0]===ids[1]||!g.id||!finite(kick(g)))return null;
  const id=text(winnerId),name=text(winner).trim(),side=id==='draw'||!id&&/^draw$/i.test(name)?'draw':
  id?['away','home'][ids.indexOf(id)]:['away','home'].filter(k=>name&&[pair[k].displayName,pair[k].fullName,pair[k].shortDisplayName].includes(name)).length===1?['away','home'].find(k=>[pair[k].displayName,pair[k].fullName,pair[k].shortDisplayName].includes(name)):null;
  if(!side&&!([awayScore,homeScore].every(x=>finite(x)&&x>=0)))return null;
- return Object.freeze({fixtureId:text(g.id),start:kick(g),awayId:ids[0],homeId:ids[1],winnerSide:side||null,awayScore,homeScore,archived,provisional});
+ return Object.freeze({fixtureId:text(g.id),start:kick(g),awayId:ids[0],homeId:ids[1],winnerSide:side||null,awayScore,homeScore,archived,provisional,...(typeof modelVersion==='string'?{modelVersion}:{}),...(finite(rankScore)?{rankScore}:{})});
 }
 function modelChoice(g,scope,kind,p,offer){
  const pair=teams(g),sport=scope.split(':')[0],label=k=>k==='draw'?'Draw':pair?.[k]?.abbreviation||pair?.[k]?.displayName||k;
@@ -392,7 +394,8 @@ function modelChoice(g,scope,kind,p,offer){
  const a=p.awayScore,h=p.homeScore,scores=[a,h].every(x=>finite(x)&&x>=0),score=scores?label('away')+' '+a+' – '+label('home')+' '+h:'';
  if(kind==='moneyline'){
   const winner=['away','home'].includes(p.winnerSide)||sport==='soccer'&&p.winnerSide==='draw'?p.winnerSide:null;
-  return winner?{choice:label(winner),detail:score||'Winner from the existing sports forecast.'}:{choice:'No qualified winner',detail:'The model has not resolved a winner.'};
+  const learned=ML?.fixtureEstimate(marginReport,scope,p,kind,null);
+  return winner?{choice:label(winner),detail:(score||'Winner from the existing sports forecast.')+(learned?' · Historical model reliability estimate '+Math.round(100*learned.probability)+'% ('+learned.sample+' later tests).':'')}:{choice:'No qualified winner',detail:'The model has not resolved a winner.'};
  }
  if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!scores)return {choice:'No supported projection',detail:'The sports model does not project a comparable score for this market.'};
  const sides=offer?.sides||[],side=k=>sides.find(x=>x.side===k)?.line;
@@ -403,8 +406,10 @@ function modelChoice(g,scope,kind,p,offer){
  }else if(kind==='total'&&line(side('over'))&&side('over')>0&&side('over')===side('under')){
   projected=a+h;threshold=side('over');delta=projected-threshold;choice=delta>0?'Over '+threshold:delta<0?'Under '+threshold:'Projected push';
  }else return {choice:'No verified market line',detail:score+' · Cannot compare without a matching line.'};
- const gap=Math.round(Math.abs(delta)*100)/100;
- return {choice,detail:score+' · '+(kind==='total'?'Projected total '+projected+' vs '+threshold:gap+' from the spread threshold')+(kind==='total'?' ('+gap+' difference)':'')+(delta===0?' · no directional lean':'')};
+ const learned=ML?.fixtureEstimate(marginReport,scope,p,kind,threshold),gap=Math.round(Math.abs(delta)*100)/100;
+ if(learned&&learned.higher!==learned.lower){if(kind==='spread')choice=learned.higher>learned.lower?label('away')+' '+signed(threshold):label('home')+' '+signed(side('home'));else choice=(learned.higher>learned.lower?'Over ':'Under ')+threshold;}
+ const evidence=learned?' · Learned outcome estimate '+Math.round(100*Math.max(learned.higher,learned.lower))+'% (push '+Math.round(100*learned.equal)+'%, '+learned.sample+' later tests).':'';
+ return {choice,detail:score+' · '+(kind==='total'?'Projected total '+projected+' vs '+threshold:gap+' from the spread threshold')+(kind==='total'?' ('+gap+' difference)':'')+(delta===0&&!learned?' · no directional lean':'')+evidence};
 }
 function modelPanel(g,scope,kind,p,offer){
  const m=modelChoice(g,scope,kind,p,offer),box=el('div','mf-model-choice');
@@ -534,7 +539,7 @@ function mount(view,sport,game,scope,projection){
  };
  refresh();
 }
-const api=Object.freeze({mount,snapshot,modelChoice,noteHeadlines,match,fallback,scopeFor,verifyOffer,missing,...(typeof module!=='undefined'?{hydrate,review,cleanSample,localKey,storage}:{})});
+const api=Object.freeze({mount,snapshot,modelChoice,setMarginReport,noteHeadlines,match,fallback,scopeFor,verifyOffer,missing,...(typeof module!=='undefined'?{hydrate,review,cleanSample,localKey,storage}:{})});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.CurrentscyMoneyFlowUI=api;
 })(globalThis);

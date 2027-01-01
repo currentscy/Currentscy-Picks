@@ -574,7 +574,7 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  const I=sharpV2?(root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('../ai-core/player-intelligence-v647.js'):null)):null;
  const memory=new Map(),forecastFor=p=>{const k=key(p);if(!memory.has(k))memory.set(k,I.fromCandidate(sport,p,now,intelligenceReport,true,adaptiveReport));return memory.get(k)};
  const S=sharpV2&&I?(root.CurrentscySharpMoneyV2||(typeof require==='function'?require('../ai-core/sharp-money-v2.js'):null)):null;
- const scriptTiers=S&&I&&qualityGate&&conservativePolicy&&!pricedOnly&&scriptContext?S.scriptRankedTiers(scriptPool,{script:scriptContext,now,forecastFor,compatible:(a,b)=>!conflict(a,b),validation:intelligenceReport}):null;
+ const scriptTiers=S&&I&&qualityGate&&conservativePolicy&&!pricedOnly&&scriptContext?S.scriptRankedTiers(scriptPool,{script:scriptContext,now,forecastFor,compatible:(a,b)=>!conflict(a,b),validation:intelligenceReport,adaptiveReport}):null;
  const PF=root.CurrentscyProductionForecast||(typeof require==='function'?require('../ai-core/production-forecast.js'):null);
  const scriptPlayerProfiles=scriptTiers?PF?.captureScriptPlayers(scriptPool,scriptContext,now,forecastFor):null;
  // Preserve one already-computed prospective forecast per independent metric

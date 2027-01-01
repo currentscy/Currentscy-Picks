@@ -1,7 +1,7 @@
 /* Phase 4: independent statistical card research.
  * No market inputs, assumed independence, execution, or guaranteed outcomes. */
 (function(root){'use strict';
-const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null);
+const I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null),ML=root.CurrentscyMarginLearning||(typeof require==='function'?require('./margin-learning.js'):null);
 const VERSION='sharp-money-v2',RULE='sharp-v2-statistical-qualification',finite=Number.isFinite,ts=Date.parse;
 const key=p=>[p.gameId,p.playerId,p.metric,p.line??p.threshold,p.direction||'over'].join(':');
 const pval=x=>finite(x)&&x>=0&&x<=1,close=(a,b)=>finite(a)&&finite(b)&&Math.abs(a-b)<1e-8;
@@ -137,7 +137,7 @@ function valid(b,legs){
 // Fixed owner-requested tiers. The existing player intelligence supplies
 // prospective evidence; no odds/quote, implied value or market ranking is read.
 const SCRIPT_TIERS=[{id:'conservative',label:'Conservative',target:10,minimum:.95,stress:.90,stars:3},{id:'moderate',label:'Moderate',target:5,minimum:.85,stress:.80,stars:1},{id:'aggressive',label:'Aggressive',target:3,minimum:.80,stress:.75,stars:0}];
-function scriptTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,compatible=()=>true,validation=null}={}){
+function scriptTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,compatible=()=>true,validation=null,adaptiveReport=null}={}){
  if(!script||script.policy!=='shared-game-script-v1'||!['nfl','nba'].includes(script.scope)||!(ts(script.kickoff)>now)||!finite(script.score?.margin))return null;
  const candidates=new Map(),bad=new Set();
  for(const p of pool||[]){
@@ -173,11 +173,12 @@ const rankScriptRow=(a,b)=>b.modelProbability-a.modelProbability||b.stressProbab
 // Target bands are model-only and do not consult an exchange. A moderate
 // estimate above 90% is an out-of-band fallback, not a moderate match.
 // Aggressive tiers prioritize the closest supported estimate to 80%.
-function rankedTierOrder(a,b,tier,previous=new Set()){
+function rankedTierOrder(a,b,tier,previous=new Set(),mode='exact'){
  const band=tier==='conservative'?[.95,1]:tier==='moderate'?[.85,.90]:[.80,.85];
  const status=r=>r.modelProbability<band[0]?2:r.modelProbability>band[1]||tier==='aggressive'&&r.modelProbability===band[1]?1:0;
  const distance=r=>tier==='aggressive'?Math.abs(r.modelProbability-.80):r.modelProbability>band[1]?r.modelProbability-band[1]:r.modelProbability<band[0]?band[0]-r.modelProbability:0;
- return status(a)-status(b)||Number(previous.has(a.key))-Number(previous.has(b.key))||distance(a)-distance(b)||b.modelProbability-a.modelProbability||b.stressProbability-a.stressProbability||b.sample-a.sample||Math.abs(a.line-a.projectedMean)-Math.abs(b.line-b.projectedMean)||rankScriptRow(a,b);
+ const buffered=mode==='bucket'&&status(a)===0&&status(b)===0,buffer=ML?.tierBufferOrder(a,b,tier)||0,bandOrder=buffered?(tier==='aggressive'?Math.floor(a.modelProbability*100)-Math.floor(b.modelProbability*100):Math.floor(b.modelProbability*100)-Math.floor(a.modelProbability*100))||Math.floor(b.stressProbability*100)-Math.floor(a.stressProbability*100)||buffer:0;
+ return status(a)-status(b)||Number(previous.has(a.key))-Number(previous.has(b.key))||bandOrder||distance(a)-distance(b)||b.modelProbability-a.modelProbability||b.stressProbability-a.stressProbability||buffer||b.sample-a.sample||rankScriptRow(a,b);
 }
 function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intelligence,compatible=()=>true,validation=null}={}){
  if(!script||script.policy!=='shared-game-script-v1'||!['nfl','nba'].includes(script.scope)||!(ts(script.kickoff)>now)||!finite(script.score?.margin))return null;
@@ -197,7 +198,7 @@ function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intellig
  const rows=[...candidates].filter(([k])=>!bad.has(k)).map(([,x])=>x).sort((a,b)=>rankScriptRow(a.row,b.row));
  const previous=new Set(),choices=[];
  const tiers=SCRIPT_TIERS.map(t=>{
-  const ordered=rows.slice().sort((a,b)=>rankedTierOrder(a.row,b.row,t.id,previous)),chosen=[],reserves=[];
+  const mode=ML?.tierMode(adaptiveReport,script.scope,t.id,now)||'exact',ordered=rows.slice().sort((a,b)=>rankedTierOrder(a.row,b.row,t.id,previous,mode)),chosen=[],reserves=[];
   const compatibleWith=(p,others)=>others.filter(q=>q.row.playerId===p.row.playerId).length<2&&others.every(q=>distinctMetric(q.row,p.row)&&compatible(q.p,p.p));
   // A player may contribute distinct, non-overlapping statistics. Never duplicate
   // a threshold family, its opposite, or PRA alongside its components.
@@ -213,7 +214,7 @@ function scriptRankedTiers(pool,{script,now=Date.now(),forecastFor=p=>p.intellig
   // so an unavailable extreme does not hide another well-supported outcome.
   for(const direction of ['opposite','same'])for(const q of chosen){
    const variants=ordered.filter(p=>availableReserve(p)&&p.row.playerId===q.row.playerId&&p.row.metric===q.row.metric&&(direction==='opposite'?p.row.direction!==q.row.direction:p.row.direction===q.row.direction));
-   variants.sort((a,b)=>rankedTierOrder(a.row,b.row,t.id,previous)||Math.abs(a.row.line-a.row.projectedMean)-Math.abs(b.row.line-b.row.projectedMean));
+   variants.sort((a,b)=>rankedTierOrder(a.row,b.row,t.id,previous,mode)||Math.abs(a.row.line-a.row.projectedMean)-Math.abs(b.row.line-b.row.projectedMean));
    for(const p of variants){if(addReserve(p))break}
   }
   // Fill remaining capacity with diverse independent alternatives. The same

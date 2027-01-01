@@ -198,14 +198,14 @@ export function compareOpenTier(t,meta,sport,bySeries,permitted=()=>true){
   if(!m||!permitted(x)||seen.has(key(x))||catalogMatch(x,sport,bySeries).status!=='listed')continue;
   seen.add(key(x));
   const quote=catalogQuote(x,sport,bySeries),positive=quote!==null&&Math.round((100*m[1]-quote)*10)>0;
-  rows.push({x:x.slice(0,4),meta:m,slots,positive});
+  rows.push({x:x.slice(0,4),meta:m,slots,positive,primary:p});
  }
  const selected=[],samePerson=(a,b)=>a.meta[0]===b.meta[0]||words(a.x[0])===words(b.x[0]);
  const compatible=r=>selected.filter(q=>samePerson(q,r)).length<2&&selected.every(q=>!samePerson(q,r)||q.x[1]!==r.x[1]&&!(q.x[1]==='pra'&&['pts','reb','ast'].includes(r.x[1])||r.x[1]==='pra'&&['pts','reb','ast'].includes(q.x[1])));
  // A candidate must have a place in the sport-only replacement masks. Reassign
  // compatible slots when needed; never select a line solely because of price.
  const fits=xs=>{const assigned=new Map();function place(r,visited){for(const k of r.slots){if(visited.has(k))continue;visited.add(k);const q=assigned.get(k);if(!q||place(q,visited)){assigned.set(k,r);return true}}return false}return xs.every(r=>place(r,new Set()))};
- const order=(a,b)=>Number(b.positive)-Number(a.positive)||status(a)-status(b)||distance(a)-distance(b)||b.meta[1]-a.meta[1]||Number(selected.some(q=>samePerson(q,a)))-Number(selected.some(q=>samePerson(q,b)))||key(a.x).localeCompare(key(b.x));
+ const order=(a,b)=>Number(b.positive)-Number(a.positive)||status(a)-status(b)||distance(a)-distance(b)||b.meta[1]-a.meta[1]||Number(b.primary)-Number(a.primary)||Number(selected.some(q=>samePerson(q,a)))-Number(selected.some(q=>samePerson(q,b)))||key(a.x).localeCompare(key(b.x));
  const remaining=rows.slice();
  while(remaining.length&&selected.length<targetsPolicy[t.id]){
   remaining.sort(order);const r=remaining.shift();
