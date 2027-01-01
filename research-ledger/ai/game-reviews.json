@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-01T06:29:40.438Z",
+  "generatedAt": "2027-01-01T07:05:34.784Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
+  "newReviewsAttempted": 1,
   "providerBudget": 4,
   "providerCalls": {
     "Gemini": 1,
-    "Groq": 3
+    "Groq": 2
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {
-    "Gemini": "2027-01-01T06:34:37.138Z",
-    "Groq": "2027-01-01T06:59:40.437Z"
+    "Gemini": "2027-01-01T07:10:33.222Z",
+    "Groq": "2027-01-01T07:35:34.783Z"
   },
   "eligibleGames": 40,
-  "successfulAIReviews": 93,
+  "successfulAIReviews": 91,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -668,7 +668,7 @@
       "kickoff": "2027-01-01T22:00:00.000Z",
       "sport": "nba",
       "hash": "35a4785be0a9b7f633b7",
-      "reviewedAt": "2027-01-01T06:29:40.386Z",
+      "reviewedAt": "2027-01-01T07:05:34.784Z",
       "provider": null,
       "status": "ai-unavailable",
       "analysis": null,
@@ -1126,74 +1126,6 @@
           },
           "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
         }
-      }
-    },
-    {
-      "gameKey": "nhl:401893046",
-      "gameId": "401893046",
-      "kickoff": "2027-01-01T23:00:00.000Z",
-      "sport": "nhl",
-      "hash": "18b91204f668b9cf07e2",
-      "reviewedAt": "2027-01-01T06:29:40.438Z",
-      "provider": null,
-      "status": "ai-unavailable",
-      "analysis": null,
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893046",
-        "gameKey": "nhl:401893046",
-        "kickoff": "2027-01-01T23:00:00.000Z",
-        "away": {
-          "id": "30",
-          "name": "Minnesota Wild"
-        },
-        "home": {
-          "id": "16",
-          "name": "Pittsburgh Penguins"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-28T19:00Z",
-          "homeLatest": "2026-12-31T19:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.125,
-          "homeScored": 3.375,
-          "awayAllowed": 3.875,
-          "homeAllowed": 4.375
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 4,
-          "defensive": {
-            "away": 4,
-            "home": 4
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-29T07:39:26.240822+00:00",
-          "homeWinBaseline": 0.49682202133585107,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
       }
     },
     {
@@ -4629,6 +4561,74 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401893046",
+      "gameId": "401893046",
+      "kickoff": "2027-01-01T23:00:00.000Z",
+      "sport": "nhl",
+      "hash": "18b91204f668b9cf07e2",
+      "reviewedAt": "2027-01-01T06:29:40.438Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893046",
+        "gameKey": "nhl:401893046",
+        "kickoff": "2027-01-01T23:00:00.000Z",
+        "away": {
+          "id": "30",
+          "name": "Minnesota Wild"
+        },
+        "home": {
+          "id": "16",
+          "name": "Pittsburgh Penguins"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-28T19:00Z",
+          "homeLatest": "2026-12-31T19:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.125,
+          "homeScored": 3.375,
+          "awayAllowed": 3.875,
+          "homeAllowed": 4.375
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 4,
+          "defensive": {
+            "away": 4,
+            "home": 4
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-29T07:39:26.240822+00:00",
+          "homeWinBaseline": 0.49682202133585107,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270101&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
