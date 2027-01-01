@@ -123,7 +123,51 @@ function scriptMatches(a,b){
 // sports evidence. They do not modify the frozen score or select a market contract.
 const SCRIPT_METRICS={passYds:'passing yards',passCmp:'completions',passAtt:'pass attempts',rushYds:'rushing yards',rushAtt:'carries',recYds:'receiving yards',receptions:'receptions',targets:'targets',pts:'points',reb:'rebounds',ast:'assists',pra:'points + rebounds + assists',fga:'shot attempts',threeAtt:'three-point attempts',threes:'three-pointers',stl:'steals',blk:'blocks'};
 const scriptAt=(v,script,now)=>Number.isFinite(Date.parse(v))&&Date.parse(v)<=now&&Date.parse(v)<Date.parse(script.kickoff);
+// Use the same identity-bound tactical archive for the other team sports.
+// Comparisons express plausible responses, never an asserted coach decision.
+function otherSchemeStory(script,packet,now){
+ const sport=String(script?.scope||'').split(':')[0],T=root.CurrentscyTacticalIntelligence||(typeof require==='function'?require('./tactical-intelligence.js'):null);
+ if(!['ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!T?.valid(packet,{scope:script.scope,gameId:script.gameId,kickoff:script.kickoff,sides:[{side:'away',id:script.awayId},{side:'home',id:script.homeId}]},now))return [];
+ const rows=packet.metrics||[],fmt=v=>Number(v.toFixed(1)),pct=v=>fmt(v*100)+'%',name=side=>packet.sides.find(x=>x.side===side)?.name||side;
+ return ['away','home'].flatMap(side=>{
+  const foe=side==='away'?'home':'away',team=name(side),opp=name(foe),out=[];
+  const get=(key,lo,hi)=>{const rs=rows.filter(r=>r.key===key),r=rs[0];if(rs.length!==1||r.sample?.length!==2||!r.sample.every(n=>Number.isInteger(n)&&n>=3)||![r[side],r[foe+'Against']].every(n=>Number.isFinite(n)&&n>=lo&&n<=hi))return null;return [r[side],r[foe+'Against']]};
+  if(sport==='ncaa'){
+   const rush=get('rush',0,15),pass=get('pass',0,25),sacks=get('sacks',0,15),third=get('third',0,1);
+   if(rush&&rush[0]>=3.8&&rush[1]>=4.2)out.push(team+' has room to establish the run ('+fmt(rush[0])+' yards per carry against '+fmt(rush[1])+' allowed by '+opp+').');
+   else if(rush&&rush[1]<=3.7)out.push(opp+' has held opponents to '+fmt(rush[1])+' yards per carry, potentially forcing '+team+' to rely more on passing.');
+   if(sacks&&sacks[1]>=2.5&&sacks[0]>=2)out.push(opp+' has generated '+fmt(sacks[1])+' sacks per game, so quicker throws may help '+team+' protect its quarterback.');
+   else if(pass)out.push(team+' averages '+fmt(pass[0])+' yards per pass attempt against '+fmt(pass[1])+' allowed by '+opp+'.');
+   if(!out.length&&third)out.push(team+' converts '+pct(third[0])+' of third downs against '+pct(third[1])+' allowed, making sustained drives a key matchup.');
+  }else if(sport==='ncaab'){
+   const shooting=get('efg',0,1),reb=get('orb',0,40),turn=get('to',0,40),pace=get('pace',40,150);
+   if(shooting)out.push(team+' shoots at '+pct(shooting[0])+' effective accuracy against '+pct(shooting[1])+' allowed by '+opp+'; '+(shooting[1]<shooting[0]-.025?'creating cleaner looks could be important.':'shot quality could support its scoring.')); 
+   if(reb&&reb[0]>=10&&reb[1]>=10)out.push(team+' could generate second chances on the glass, where '+opp+' has allowed '+fmt(reb[1])+' offensive rebounds per game.');
+   else if(turn&&turn[0]>=12&&turn[1]>=12)out.push(opp+' has forced '+fmt(turn[1])+' turnovers per game, so ball security matters for '+team+'.');
+   else if(pace&&Math.abs(pace[0]-pace[1])>=5)out.push(opp+' may try to '+(pace[0]>pace[1]?'slow the tempo':'push the tempo')+' given the contrast in recent possession counts.');
+  }else if(sport==='nhl'){
+   const shots=get('shots',0,80),pp=get('pp',0,1);
+   if(shots)out.push(team+' averages '+fmt(shots[0])+' shots on goal against '+fmt(shots[1])+' allowed by '+opp+'; '+(shots[1]<shots[0]-3?'creating space against the defense may be difficult.':'sustained zone pressure could help generate chances.'));
+   if(pp)out.push(team+' converts '+pct(pp[0])+' of power plays against '+pct(pp[1])+' allowed by '+opp+', making penalties a potential swing factor.');
+  }else if(sport==='mlb'){
+   const hits=get('hits',0,35),walks=get('walks',0,20),hr=get('hr',0,12);
+   if(hits)out.push(team+' averages '+fmt(hits[0])+' hits against '+fmt(hits[1])+' allowed by '+opp+'; '+(hits[1]<hits[0]-1?'the lineup may need to manufacture runs.':'getting runners on base could create scoring chances.'));
+   if(walks&&walks[0]>=3&&walks[1]>=3)out.push('Patient at-bats could matter, with '+opp+' allowing '+fmt(walks[1])+' walks per game.');
+   else if(hr)out.push(team+' has averaged '+fmt(hr[0])+' home runs against '+fmt(hr[1])+' allowed by '+opp+'.');
+  }else{
+   const xg=get('xg',0,10),sot=get('sot',0,30),counter=get('counter',0,30),set=get('setxg',0,10);
+   const xi=packet.sourceLineups?.[side],shape=xi?.formation,shapeParts=typeof shape==='string'&&/^\d(?:-\d){1,4}$/.test(shape)?shape.split('-').map(Number):[];
+   const validXI=xi?.status==='source-reported XI'&&scriptAt(xi.observedAt,script,now)&&Date.parse(xi.observedAt)<=Date.parse(packet.capturedAt)&&xi.players?.length===11&&xi.players.every(p=>p.id&&p.name)&&new Set(xi.players.map(p=>String(p.id))).size===11&&!xi.players.some(p=>packet.sourceLineups?.[foe]?.players?.some(q=>String(q.id)===String(p.id)))&&shapeParts.reduce((s,v)=>s+v,0)===10;
+   if(xg)out.push(team+(validXI?' (reported '+shape+')':'')+' has created '+fmt(xg[0])+' expected goals per match against '+fmt(xg[1])+' allowed by '+opp+'; '+(xg[1]<xg[0]-.25?'breaking down the defense may be difficult.':'its chance creation could find openings.'));
+   else if(sot)out.push(team+(validXI?' (reported '+shape+')':'')+' averages '+fmt(sot[0])+' shots on target against '+fmt(sot[1])+' allowed by '+opp+'; '+(sot[1]<sot[0]-.75?'the opposing defense could restrict clear chances.':'getting shots through the defense could be important.'));
+   if(counter&&counter[0]>=1&&counter[1]>=1)out.push('Transitions could be important: '+opp+' has allowed '+fmt(counter[1])+' counterattack shots per match.');
+   else if(set&&set[0]>=.2&&set[1]>=.2)out.push('Set pieces are another plausible route to chances against '+opp+'.');
+  }
+  return out.length?[out.slice(0,2).join(' ')]:[];
+ });
+}
 function schemeScript(script,packet,now=Date.now()){
+ if(script&&!['nfl','nba'].includes(script.scope))return otherSchemeStory(script,packet,now);
  if(!script||!['nfl','nba'].includes(script.scope)||!packet||packet.scope!==script.scope||String(packet.gameId)!==script.gameId||Date.parse(packet.kickoff)!==Date.parse(script.kickoff)||!scriptAt(packet.capturedAt,script,now)||packet.sides?.length!==2||!['away','home'].every(side=>packet.sides.filter(x=>x.side===side&&String(x.id)===script[side+'Id']).length===1))return [];
  const finite=Number.isFinite,rows=Array.isArray(packet.metrics)?packet.metrics:[],get=(key,side,lo,hi)=>{const matching=rows.filter(r=>r.key===key);if(matching.length!==1)return null;const r=matching[0],opp=side==='away'?'home':'away',a=r[side],d=r[opp+'Against'];return [a,d].every(v=>finite(v)&&v>=lo&&v<=hi)&&Array.isArray(r.sample)&&r.sample.length===2&&r.sample.every(n=>Number.isInteger(n)&&n>=3)?[a,d]:null};
  const dec=(x,n=2)=>x.toFixed(n),pct=x=>(x*100).toFixed(1)+'%',name=side=>packet.sides.find(x=>x.side===side)?.name||side;
@@ -174,6 +218,7 @@ function scriptDefenders(script,boards,packet,now=Date.now()){
 // Turn the exact same verified tactical packet and model-matched player
 // projections into a short conditional game plan, not another forecast.
 function scenarioStory(script,packet,players,now=Date.now(),defenders={}){
+ if(script&&!['nfl','nba'].includes(script.scope))return otherSchemeStory(script,packet,now);
  if(!schemeScript(script,packet,now).length)return [];
  const rows=Array.isArray(packet.metrics)?packet.metrics:[],metric=(key,side,lo,hi)=>{
   const found=rows.filter(r=>r.key===key),opp=side==='away'?'home':'away';if(found.length!==1)return null;

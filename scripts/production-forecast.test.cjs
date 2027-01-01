@@ -182,3 +182,18 @@ test('tier-specific ordering prefers moderate band, estimates near 80%, and dist
  assert.equal(ordered('aggressive')[0],'aggressiveB');
  assert.ok(ordered('moderate').indexOf('high')>ordered('moderate').indexOf('moderateB'));
 });
+
+test('other team sports use exact historical opponent scheme evidence in shared short scripts',()=>{
+ const T=require('../ai-core/tactical-intelligence.js'),now=Date.parse('2026-12-31T22:00Z'),date='2027-01-01T01:15Z',g={id:'story-other',date,competitors:[{homeAway:'away',team:{id:'a',displayName:'Away'}},{homeAway:'home',team:{id:'h',displayName:'Home'}}]};
+ const base=(scope,metrics)=>({version:T.VERSION,schemaVersion:1,productionChanged:false,scope,gameId:g.id,kickoff:date,capturedAt:new Date(now).toISOString(),sides:[{id:'a',side:'away',name:'Away'},{id:'h',side:'home',name:'Home'}],metrics});
+ const metric=(key,a,h,aa,ha)=>({key,away:a,home:h,awayAgainst:aa,homeAgainst:ha,sample:[5,5]});
+ const cases=[['ncaa',[metric('rush',5,4,4.4,4.5),metric('sacks',2,2,3,3)],/establish the run.*quicker throws/],['ncaab',[metric('efg',.55,.49,.55,.48),metric('orb',12,12,11,11)],/effective accuracy.*second chances/],['nhl',[metric('shots',35,30,31,26),metric('pp',.24,.18,.21,.18)],/shots on goal.*power plays/],['mlb',[metric('hits',9,8,8,7),metric('walks',4,3,4,4)],/hits.*Patient at-bats/],['soccer:eng.1',[metric('xg',1.8,1.3,1.3,1.1),metric('sot',6,5,5,4)],/expected goals.*breaking down/]];
+ for(const [scope,metrics,expected] of cases){
+  const script=P.scoreScript(scope,g,{awayScore:2,homeScore:1}),packet=base(scope,metrics),story=P.scenarioStory(script,packet,[],now);
+  assert.equal(story.length,2,scope);assert.match(story[0],expected);assert.deepEqual(P.schemeScript(script,packet,now),story);
+  assert.deepEqual(P.scenarioStory(script,{...packet,gameId:'wrong'},[],now),[]);
+  assert.deepEqual(P.scenarioStory(script,{...packet,capturedAt:date},[],Date.parse(date)+100),[]);
+  assert.deepEqual(P.scenarioStory(script,{...packet,metrics:metrics.map(r=>({...r,sample:[2,5]}))},[],now),[]);
+  assert.deepEqual(P.scenarioStory(script,{...packet,market:{price:.99}},[],now),story);
+ }
+});
