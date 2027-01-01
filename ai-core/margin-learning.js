@@ -76,11 +76,46 @@ function tails(h,cut){
 function brier(h,rows,key,scale){
  return mean(rows.map(r=>mean([-scale,0,scale].map(c=>{const x=tails(h,c),v=r[key];return (x.lower-Number(v<c))**2+(x.equal-Number(v===c))**2+(x.higher-Number(v>c))**2}))));
 }
+// Situation-specific residual distributions: a favored home side is a different
+// game state from a favored visitor; high/low total forecasts imply different
+// scoring environments. The split is fitted only on earlier games.
+function situationValue(x,key){return key==='spread'?x.projectedSpread:x.projectedTotal}
+function situationBucket(x,key,threshold){const v=situationValue(x,key);return finite(v)?(v<threshold?'low':'high'):null}
+function situationLoss(h,rows,key,scale){
+ return mean(rows.map(r=>{const cuts=[-scale,0,scale];if(key==='spread')cuts.push(-r.projectedSpread);
+  return mean(cuts.map(c=>{const x=tails(h,c),v=r[key];return (x.lower-Number(v<c))**2+(x.equal-Number(v===c))**2+(x.higher-Number(v>c))**2}));
+ }));
+}
+function fitSituation(train,hold,key,scale,baseline){
+ // A chronological inner validation selects the conditional distribution;
+ // outer validation is never used to choose a split or fit any parameters.
+ const inner=partition(train,40,20);if(!inner)return null;
+ const thresholdFor=rows=>{if(key==='spread')return 0;const v=rows.map(x=>x.projectedTotal).filter(finite).sort((a,b)=>a-b);let best=null,distance=Infinity;for(let i=1;i<v.length;i++)if(v[i]>v[i-1]&&Math.abs(i-v.length/2)<distance){best=(v[i]+v[i-1])/2;distance=Math.abs(i-v.length/2)}return best};
+ function compare(a,b,hist,threshold){
+  if(!finite(threshold))return null;const buckets={};
+  for(const bucket of ['low','high']){
+   const t=a.filter(x=>situationBucket(x,key,threshold)===bucket),v=b.filter(x=>situationBucket(x,key,threshold)===bucket);
+   if(t.length<20||v.length<8)return null;
+   const h=histogram(t.map(x=>x[key])),base=situationLoss(hist,v,key,scale),trial=situationLoss(h,v,key,scale);
+   if(!(trial<=base+.002))return null;
+   buckets[bucket]={histogram:h,train:t.length,holdout:v.length,baselineBrier:base,holdoutBrier:trial};
+  }
+  const weight=(field)=>mean(b.map(x=>buckets[situationBucket(x,key,threshold)]?.[field]));
+  const base=weight('baselineBrier'),trial=weight('holdoutBrier');
+  return finite(base)&&finite(trial)&&trial+.004<base?{threshold,buckets,baselineBrier:base,holdoutBrier:trial,train:a.length,holdout:b.length}:null;
+ }
+ const ib=histogram(inner.train.map(x=>x[key]),true),ic=histogram(inner.train.map(x=>x[key]));
+ const ih=situationLoss(ic,inner.hold,key,scale)<situationLoss(ib,inner.hold,key,scale)?ic:ib;
+ if(!compare(inner.train,inner.hold,ih,thresholdFor(inner.train)))return null;
+ const result=compare(train,hold,baseline,thresholdFor(train));
+ return result?{...result,feature:key==='spread'?'projected-favorite-side':'projected-scoring-environment'}:null;
+}
 function fitResidual(train,hold,key){
  const vals=train.map(x=>x[key]),scale=Math.max(1,Math.round(mean(vals.map(Math.abs))||1)),sym=histogram(vals,true),candidate=histogram(vals),base=brier(sym,hold,key,scale),trial=brier(candidate,hold,key,scale);
  // Choose asymmetric residuals only when later, untouched results improve.
  // A symmetric empirical distribution is the incumbent, not a coin-flip guess.
- return {histogram:trial+.002<base?candidate:sym,adjusted:trial+.002<base,holdoutBrier:Math.min(base,trial+.002<base?trial:base),baselineBrier:base,scale};
+ const chosen=trial+.002<base?candidate:sym,situation=fitSituation(train,hold,key,scale,chosen);
+ return {histogram:chosen,adjusted:trial+.002<base,holdoutBrier:Math.min(base,trial+.002<base?trial:base),baselineBrier:base,scale,...(situation?{situation}:{} )};
 }
 function rankFit(train,hold){
  const bucket=p=>clamp(Math.floor(p*10),5,9),counts={};for(const x of train){const k=bucket(x.rank),b=counts[k]||[0,0];b[0]++;b[1]+=x.hit;counts[k]=b}
@@ -94,7 +129,7 @@ function fixtureLearning(predictions,results,now=Date.now()){
  for(const r of results||[]){if(!r?.id)continue;const old=by.get(r.id);if(old&&JSON.stringify([old.status,old.actualOutcome,old.actual])!==JSON.stringify([r.status,r.actualOutcome,r.actual]))conflicts.add(r.id);else by.set(r.id,r)}
  for(const p of predictions||[]){const r=by.get(p.id);if(conflicts.has(p.id)||!official(p,r,now))continue;const id=[p.scope,p.gameId,ts(p.kickoff),p.modelVersion].join('|'),old=chosen.get(id);if(!old||ts(p.capturedAt)<ts(old.p.capturedAt))chosen.set(id,{p,r})}
  const rows={},soccerRows={};for(const [id,{p,r}] of chosen){const a=p.sides.find(x=>x.side==='away')?.id,h=p.sides.find(x=>x.side==='home')?.id,score=[p.projected?.[a],p.projected?.[h],r.actual?.[a],r.actual?.[h]],x={id,kick:ts(p.kickoff),captured:ts(p.capturedAt),observed:ts(r.observedAt),rank:p.rankScore,hit:Number(r.status==='hit')};
-  if(teamSport(p.scope)&&score.every(v=>finite(v)&&v>=0)){x.spread=(score[2]-score[3])-(score[0]-score[1]);x.total=(score[2]+score[3])-(score[0]+score[1]);}
+  if(teamSport(p.scope)&&score.every(v=>finite(v)&&v>=0)){x.projectedSpread=score[0]-score[1];x.projectedTotal=score[0]+score[1];x.spread=(score[2]-score[3])-x.projectedSpread;x.total=(score[2]+score[3])-x.projectedTotal;}
   (rows[p.scope+'|'+p.modelVersion]||=[]).push(x);
   if(p.scope.startsWith('soccer:')&&p.scope!=='soccer:all'&&finite(x.spread)&&finite(x.total))(soccerRows[p.modelVersion]||=[]).push({...x,scope:p.scope,physicalId:String(p.gameId)+'|'+x.kick});
  }
@@ -118,12 +153,25 @@ function fixtureLearning(predictions,results,now=Date.now()){
    for(const [kind,fit] of Object.entries({spread,total})){
     const baseline=brier(histogram(train.map(x=>x[kind]),true),local,kind,fit.scale),trial=brier(fit.histogram,local,kind,fit.scale);
     localFit[kind]={allowed:trial<2/3&&trial<=baseline+.002,holdoutBrier:trial,baselineBrier:baseline};
+    // A global context improvement must also help this specific competition.
+    if(fit.situation){const q=fit.situation,buckets={},losses=[];for(const k of ['low','high']){
+      const v=local.filter(x=>situationBucket(x,kind,q.threshold)===k),t=prior.filter(x=>situationBucket(x,kind,q.threshold)===k);
+      if(v.length<3||t.length<3)continue;
+      const base=situationLoss(fit.histogram,v,kind,fit.scale),trial=situationLoss(q.buckets[k].histogram,v,kind,fit.scale);
+      if(trial+.004<base){buckets[k]={train:t.length,holdout:v.length,baselineBrier:base,holdoutBrier:trial}}
+     }if(Object.keys(buckets).length)localFit[kind].situations=buckets;
+    }
    }
    if(localFit.spread.allowed||localFit.total.allowed)pool.leagues[scope]=localFit;
   }
   if(Object.keys(pool.leagues).length)soccerPools[version]=pool;
  }
  return {version:VERSION,generatedAt:new Date(now).toISOString(),groups,soccerPools};
+}
+function situationalHistogram(fit,p,key){
+ const q=fit?.situation,x={projectedSpread:p.awayScore-p.homeScore,projectedTotal:p.awayScore+p.homeScore};
+ if(!q||q.feature!==(key==='spread'?'projected-favorite-side':'projected-scoring-environment')||q.train<60||q.holdout<30||!finite(q.threshold)||!(q.holdoutBrier+.004<q.baselineBrier)||!['low','high'].every(k=>q.buckets?.[k]?.train>=20&&q.buckets[k].holdout>=8&&q.buckets[k].holdoutBrier<=q.buckets[k].baselineBrier+.002))return null;
+ const bucket=q.buckets[situationBucket(x,key,q.threshold)];return bucket?.histogram?{histogram:bucket.histogram,sample:bucket.holdout,kind:'validated '+(key==='spread'?'favorite-side':'scoring-environment')+' residual'}:null;
 }
 function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  if(report?.version!==VERSION||!(ts(report.generatedAt)<=now&&now-ts(report.generatedAt)<48*3600000)||!p?.modelVersion||p.archived||!(p.start*1000>now))return null;
@@ -133,10 +181,12 @@ function fixtureEstimate(report,scope,p,kind,line,now=Date.now()){
  }
  const pool=scope.startsWith('soccer:')?report.soccerPools?.[p.modelVersion]:null,local=pool?.leagues?.[scope],metric=kind==='moneyline'?'spread':kind;
  const own=group?.score?.train>=60&&group.score.holdout>=30&&ts(group.score.through)<=ts(report.generatedAt)&&group.score[metric]?.holdoutBrier<2/3,pooled=!own&&pool?.train>=90&&pool.holdout>=40&&local?.train>=5&&local.holdout>=5&&local[metric]?.allowed===true&&ts(pool.through)<=ts(report.generatedAt),score=own?group.score:pooled?pool:null;
- if(!score||![p.awayScore,p.homeScore].every(finite))return null;const sample=pooled?local.holdout:score.holdout,scopeLabel=pooled?'pooled soccer residual, league-checked':'score-residual estimate';
- if(kind==='moneyline'&&['away','home','draw'].includes(p.winnerSide)&&score.spread?.holdoutBrier<2/3){const t=tails(score.spread?.histogram,p.homeScore-p.awayScore);return t?{probability:t[p.winnerSide==='away'?'higher':p.winnerSide==='home'?'lower':'equal'],sample,kind:scopeLabel}:null}
+ if(!score||![p.awayScore,p.homeScore].every(finite))return null;const candidate=situationalHistogram(score[metric],p,metric),localContext=pooled&&candidate?local[metric]?.situations?.[situationBucket({projectedSpread:p.awayScore-p.homeScore,projectedTotal:p.awayScore+p.homeScore},metric,score[metric].situation.threshold)]:null;
+ const conditioned=pooled?(localContext?.train>=3&&localContext.holdout>=3&&localContext.holdoutBrier+.004<localContext.baselineBrier?{...candidate,sample:localContext.holdout,kind:'pooled '+candidate.kind+', league-checked'}:null):candidate;
+ const sample=conditioned?.sample??(pooled?local.holdout:score.holdout),scopeLabel=conditioned?.kind??(pooled?'pooled soccer residual, league-checked':'score-residual estimate'),distribution=conditioned?.histogram??score[metric]?.histogram;
+ if(kind==='moneyline'&&['away','home','draw'].includes(p.winnerSide)&&score.spread?.holdoutBrier<2/3){const t=tails(distribution,p.homeScore-p.awayScore);return t?{probability:t[p.winnerSide==='away'?'higher':p.winnerSide==='home'?'lower':'equal'],sample,kind:scopeLabel}:null}
  if(!finite(line)||!['spread','total'].includes(kind)||!(score[kind]?.holdoutBrier<2/3))return null;
- const projected=kind==='spread'?p.awayScore-p.homeScore:p.awayScore+p.homeScore,cut=kind==='spread'?-line-projected:line-projected,t=tails(score[kind]?.histogram,cut);
+ const projected=kind==='spread'?p.awayScore-p.homeScore:p.awayScore+p.homeScore,cut=kind==='spread'?-line-projected:line-projected,t=tails(distribution,cut);
  return t?{...t,kind:scopeLabel,sample}:null;
 }
 // Each fixture contributes one mean Brier/absolute-error comparison per metric.

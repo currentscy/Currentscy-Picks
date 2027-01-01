@@ -50,3 +50,26 @@ test('soccer learns pooled same-version goal residuals only when the league has 
  assert.equal(M.fixtureEstimate(report,'soccer:eng.1',{...p,modelVersion:'different'},'total',2.5,now),null);
  assert.equal(M.fixtureLearning(b,r.map(x=>({...x,regulationVerified:false})),now).soccerPools['soc-v'],undefined);
 });
+
+test('situation residuals are learned from earlier verified fixtures, and actually change future estimates',()=>{
+ const b=[],r=[];for(let i=0;i<160;i++){const k=start+i*day,id='state'+i,away=i%2?110:100,home=i%2?100:110,pace=i%4>=2?20:0;
+  const pa=away+pace,ph=home+pace,spreadError=i%2?16:-16,totalError=pace?12:-12,a=pa+(totalError+spreadError)/2,h=ph+(totalError-spreadError)/2,winnerId=i%2?'a':'h';
+  b.push({id,scope:'nba',kind:'matchup',gameId:id,modelVersion:'state-v1',kickoff:iso(k),capturedAt:iso(k-60000),winnerId,rankScore:.65,sides:[{side:'away',id:'a'},{side:'home',id:'h'}],projected:{a:pa,h:ph}});
+  r.push({id,status:'hit',actualWinnerId:winnerId,actual:{a,h},observedAt:iso(k+3600000),source:'https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20260101'});
+ }
+ const future=start+200*day,report=M.fixtureLearning(b,r,future),score=report.groups['nba|state-v1'].score;
+ assert.equal(score.spread.situation.feature,'projected-favorite-side');
+ assert.equal(score.total.situation.feature,'projected-scoring-environment');
+ assert.ok(score.spread.situation.holdoutBrier<score.spread.situation.baselineBrier);
+ const p={start:(future+day)/1000,modelVersion:'state-v1',awayScore:100,homeScore:110};
+ const a=M.fixtureEstimate(report,'nba',p,'spread',10,future),h=M.fixtureEstimate(report,'nba',{...p,awayScore:110,homeScore:100},'spread',-10,future);
+ assert.equal(a.kind,'validated favorite-side residual');assert.ok(a.lower>.9&&h.higher>.9);
+ const low=M.fixtureEstimate(report,'nba',p,'total',210,future),high=M.fixtureEstimate(report,'nba',{...p,awayScore:120,homeScore:130},'total',250,future);
+ assert.equal(low.kind,'validated scoring-environment residual');assert.ok(low.lower>.9&&high.higher>.9);
+ assert.equal(M.fixtureEstimate(report,'ncaab',p,'total',210,future),null);
+ // An apparent historical relation that reverses in later fixtures cannot deploy.
+ const reversed=r.map((x,i)=>i<112?x:{...x,actual:{a:b[i].projected.a-(r[i].actual.a-b[i].projected.a),h:b[i].projected.h-(r[i].actual.h-b[i].projected.h)},status:'miss',actualWinnerId:b[i].winnerId==='a'?'h':'a'});
+ const testReport=M.fixtureLearning(b,reversed,future);
+ assert.equal(testReport.groups['nba|state-v1'].score.spread.situation,undefined);
+ assert.equal(testReport.groups['nba|state-v1'].score.total.situation,undefined);
+});
