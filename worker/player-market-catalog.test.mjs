@@ -87,3 +87,13 @@ test('gzip league ladder widens exact catalog coverage without adding a second t
  const r=await playerMarketCatalog(new Request('https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nba',slate:'z.'+gzipSync(JSON.stringify(payload)).toString('base64url')})),null,{cache:null,clock:()=>now,fetcher:async()=>Response.json({events:[{event_ticker:e,series_ticker:s,markets:[m]}]})});
  const html=await r.text();assert.equal(r.status,200);assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);assert.match(html,/class="name">Example Player/);assert.match(html,/10\+ points/);assert.match(html,/74¢/);assert.doesNotMatch(html,/class="threshold">1\+ points/);
 });
+
+
+test('NFL Washington and Jacksonville aliases reconcile exact catalog fixture in both views',async()=>{
+ const now=Date.parse('2027-01-01T18:30Z'),kickoff='2027-01-02T21:30Z',s='KXNFLREC',e=s+'-27JAN02WASJAC',m={ticker:e+'-PLAYER',event_ticker:e,market_type:'binary',yes_sub_title:'Example Player: 4+',open_time:'2026-12-30T00:00Z',close_time:kickoff,yes_ask_dollars:'0.74',no_ask_dollars:'0.27',status:'active'};
+ const opts={cache:null,clock:()=>now,fetcher:async url=>Response.json({events:new URL(url).searchParams.get('series_ticker')===s?[{event_ticker:e,series_ticker:s,markets:[m]}]:[]})};
+ const targets=[{id:'conservative',primary:[['Example Player','receptions',4,'over']],alternatives:[]},{id:'moderate',primary:[],alternatives:[]},{id:'aggressive',primary:[],alternatives:[]}],presentation=[[['123',.95,0]],[],[]];
+ for(const args of [{sport:'nfl',away:'WSH',home:'JAX',kickoff,targets:JSON.stringify(targets),presentation:JSON.stringify(presentation)},{sport:'nfl',slate:JSON.stringify({fixtures:[['WSH','JAX',kickoff]],tiers:[[[0,'Example Player','receptions',4,'over','123',.95,0]],[],[]]})}]){
+  const r=await playerMarketCatalog(new Request('https://example.org/player-market-catalog?'+new URLSearchParams(args)),null,opts),html=await r.text();assert.equal(r.status,200);assert.match(html,/class="name">Example Player/);assert.match(html,/74¢/);assert.equal((html.match(/class="ranked-card"/g)||[]).length,3);
+ }
+});
