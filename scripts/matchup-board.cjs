@@ -80,6 +80,18 @@ function canonicalFootballForecast(g,now=Date.now(),records=null){
  }return null;
 }
 function forecast(sport,g){const dir=path.join(ROOT,sport==='nfl'?'weekly/nfl':'daily/nba');if(!fs.existsSync(dir))return null;for(const name of fs.readdirSync(dir).filter(x=>x.endsWith('.json')).sort().reverse().slice(0,4)){const board=read(path.join(dir,name),{}),e=board.entries?.find(x=>String(x.id)===String(g.id)&&ts(x.date)===ts(g.date));if(e?.forecast&&ts(e.capturedAt||board.observedAt)<ts(g.date))return e.forecast}return null}
+// A non-Top-5 NBA matchup still has a canonical individual pregame forecast.
+// Use the same exact identity and original/revision precedence as the public page.
+function canonicalBasketballForecast(g,now=Date.now(),records=null,boardForecast=null){
+ const i=PF.identity(g),kick=ts(g.date);if(!i||!finite(kick)||now>=kick)return null;
+ const rows=records||read(path.join(A.root,'predictions','nba',A.dateKey(g.date)+'.json'),[]);
+ const convert=x=>({awayScore:x.projected[i.awayId],homeScore:x.projected[i.homeId],winner:x.winner,winnerId:x.winnerId,rankScore:x.rankScore,modelVersion:x.modelVersion,productionFixture:PF.fixtureKey('nba',g),archived:true,kind:x.kind,capturedAt:x.capturedAt,analysisRevision:x.analysisRevision,comparison:x.comparison});
+ const valid=kinds=>PF.archiveRows('nba',g,rows,now,kinds).filter(x=>Number.isSafeInteger(x.projected?.[i.awayId])&&Number.isSafeInteger(x.projected?.[i.homeId])&&x.projected[i.awayId]>=0&&x.projected[i.homeId]>=0).map(convert).filter(x=>PF.scoreScript('nba',g,x));
+ const originals=valid(['top','matchup']);
+ const original=originals.sort((a,b)=>Number(b.kind==='top')-Number(a.kind==='top')||ts(a.capturedAt)-ts(b.capturedAt))[0]||null;
+ const revised=valid(['analysis']).filter(x=>x.analysisRevision===PF.ANALYSIS_REVISION).sort((a,b)=>ts(b.capturedAt)-ts(a.capturedAt))[0]||null;
+ return PF.presentation('nba',g,{archive:boardForecast||original,revised,now});
+}
 function contextForecast(g,now=Date.now(),cache=null){
  const R=require('./nfl-tactical-refresh.cjs'),row=(cache||R.load()).games?.[String(g.id)],q=row?.scoreContext;
  if(!R.valid(g,row,now)||q?.method!=='verified-recent-team-score-context-v1'||q.contextOnly!==true||![q.awayScore,q.homeScore].every(v=>finite(v)&&v>=0)||!['away','home'].every(k=>Number.isInteger(q.comparison?.[k]?.sample)&&q.comparison[k].sample>=3))return null;
@@ -204,7 +216,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  const now=Date.now(),hist=read(path.join(ROOT,'matchup-history',sport,g.id+'.json'),null);
  if(!H.valid(hist,sport,g,now))return null;
  const sum=await get(BASE+routes[sport]+'/summary?event='+g.id);if(!verifiedSummary(g,sum))return null;
- const sides=H.sides(g),pred=(sport==='nfl'?canonicalFootballForecast(g,now):null)||forecast(sport,g)||(sport==='nfl'?contextForecast(g,now):null),fixture=D.fixtureFromGame(g,pred),scriptContext=PF.scoreScript(sport,g,pred),teams=new Map(hist.teams.map(x=>[String(x.id),x]));
+ const sides=H.sides(g),pred=(sport==='nfl'?canonicalFootballForecast(g,now):canonicalBasketballForecast(g,now,null,forecast(sport,g)))||forecast(sport,g)||(sport==='nfl'?contextForecast(g,now):null),fixture=D.fixtureFromGame(g,pred),scriptContext=PF.scoreScript(sport,g,pred),teams=new Map(hist.teams.map(x=>[String(x.id),x]));
  let candidates=[],personnelVerified=false,rosterReports={};
  const rosters=new Map(await Promise.all([sides.away,sides.home].map(async t=>{const id=String(t.id);return [id,RC.parseRoster(await get(BASE+routes[sport]+'/teams/'+encodeURIComponent(id)+'/roster'),id)]})));
  if(sport==='nfl'){
@@ -237,7 +249,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
   const ranked=P.rank({sport,gameId:g.id,fixture,candidates,scriptContext,sharpV2:true,now:at,intelligenceReport,jointValidation:adaptiveReport?.joint,adaptiveReport,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true,factorResearch:sport==='nfl'});
   if(!ranked.legs.length&&!ranked.scriptTiers?.tiers.some(t=>t.legs.length))return null;
   const rosterCoverage=RC.rosterCoverage({sport,fixture,teams,rosters,reports:rosterReports,candidates,ranked,now:at});
-  const meta={modelVersion:'matchup-sharp-money-research-v2',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})};const b=archive(sport,g,ranked,at,{...meta,rosterCoverage,scriptContext,intelligenceReport,intelligenceCandidates:candidates,intelligenceTeams:teams});if(b&&sport==='nfl'&&ranked.factorCandidates?.length)b.factorResearchBoard=archiveFactorResearch(g,ranked.factorCandidates,at,meta);return b;}
+  const meta={modelVersion:'matchup-sharp-money-research-v2',researchOnly:true,selectionValidation:'independent-selection-v1',researchStage:stage,personnelVerified,quotesAvailable:false,coverageConnector:charting.status,historyObservedAt:hist.generatedAt,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived team matchup forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{})};const b=archive(sport,g,ranked,at,{...meta,rosterCoverage,scriptContext,intelligenceReport,intelligenceCandidates:candidates,intelligenceTeams:teams});if(b&&sport==='nfl'&&ranked.factorCandidates?.length)b.factorResearchBoard=archiveFactorResearch(g,ranked.factorCandidates,at,meta);return b;}
  // v5.1 uses the same quality and dependence checks without requiring prices.
  if(!personnelVerified)return null;
  const options={sport,gameId:g.id,fixture,pricedOnly:false,qualityGate:true,dynamicPolicy:true,conservativePolicy:true,sharpPolicy:true};
@@ -249,7 +261,7 @@ async function generate(sport,g,charting={status:'not_configured',rows:[]},resea
  const ranked=P.rank({...options,candidates,scriptContext,sharpV2:true,now:at,intelligenceReport,jointValidation:adaptiveReport?.joint,adaptiveReport});
  const quoteAudit={status:'disabled',checked:0,rejected:0,combinedPriceVerified:false};
  const rosterCoverage=RC.rosterCoverage({sport,fixture,teams,rosters,reports:rosterReports,candidates,ranked,now:at});
- return archive(sport,g,ranked,at,{rosterCoverage,modelVersion:'matchup-sharp-money-v2',sportsOnly:true,selectionValidation:'independent-selection-v1',personnelVerified,quotesAvailable:false,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived winner-board forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt,scriptContext,intelligenceReport,intelligenceCandidates:candidates,intelligenceTeams:teams});
+ return archive(sport,g,ranked,at,{rosterCoverage,modelVersion:'matchup-sharp-money-v2',sportsOnly:true,selectionValidation:'independent-selection-v1',personnelVerified,quotesAvailable:false,quoteAudit,coverageConnector:charting.status,gameScriptSource:pred?.teamForecastContext?'canonical frozen football team forecast':pred?.contextOnly?'verified recent team-score context (not weekly winner forecast)':pred?'archived team matchup forecast':'not available',...(pred?.contextOnly?{gameScriptContext:pred}:{}),historyObservedAt:hist.generatedAt,scriptContext,intelligenceReport,intelligenceCandidates:candidates,intelligenceTeams:teams});
 }
 // A missing row alone cannot establish zero. For receptions only, require a
 // positive return, complete team passing totals and every catch accounted for.
@@ -477,5 +489,5 @@ async function main(){
  write(path.join(DIR,'grading-completeness.json'),{schemaVersion:1,generatedAt:new Date().toISOString(),priced:GR.coverage(scan('predictions'),scan('results'),Date.now()),research:GR.coverage(scan('research-predictions'),scan('research-results'),Date.now())});
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={generate,settledPlayerSlates,advancedResearch,redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
+module.exports={generate,settledPlayerSlates,advancedResearch,redundantCapture,personnel,archiveFactorResearch,recoveryEvidence,canonicalFootballForecast,canonicalBasketballForecast,contextForecast,tacticalWeightSnapshot,prepareNflFeedback,refreshTacticalAudits,archive,grade,learning,verifiedSummary,coverageTrialReport,coachingWeight,tacticalWeight,qbSignal,pocketSignal,runSignal,schemeSignal,targetAreaSignal,situationSignal};
 

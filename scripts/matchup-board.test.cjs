@@ -574,3 +574,13 @@ test('NFL roster box research parses defense and special team stats without crea
  const N=require('../dashboard/nfl-player-picks.js'),mk=(name,keys,athlete,stats)=>({name,keys,athletes:[{athlete,stats}]}),a={id:'10',displayName:'Defender',position:{abbreviation:'LB'}},k={id:'11',displayName:'Kicker',position:{abbreviation:'PK'}},game={boxscore:{players:[{team:{id:'a'},statistics:[mk('defensive',['totalTackles','sacks','QBHits'],a,['7','1.5','2']),mk('kicking',['fieldGoalsMade/fieldGoalAttempts','totalKickingPoints'],k,['2/3','6'])]}]}};
  const p=N.parseBox(game)[0].players;assert.deepEqual(p[0].stats,{tackles:7,sacks:1.5,qbHits:2});assert.deepEqual(p[1].stats,{fieldGoalsMade:2,fieldGoalsAttempted:3,kickingPoints:6});
 });
+test('NBA non-ranked fixture uses the same archived score as the public matchup',()=>{
+ const g={id:'nba-test',date:new Date(now+3600000).toISOString(),competitors:[{homeAway:'away',team:{id:'1',displayName:'Away'}},{homeAway:'home',team:{id:'2',displayName:'Home'}}]},P=require('../ai-core/production-forecast.js');
+ const base={id:'original',scope:'nba',kind:'matchup',gameId:g.id,kickoff:g.date,capturedAt:new Date(now-3000).toISOString(),sides:[{side:'away',id:'1'},{side:'home',id:'2'}],winnerId:'1',winner:'Away',projected:{1:108,2:104},productionFixture:P.fixtureKey('nba',g)};
+ assert.equal(A.canonicalBasketballForecast(g,now,[base]).awayScore,108);
+ assert.equal(A.canonicalBasketballForecast(g,now,[{...base,gameId:'different'}]),null);
+ assert.equal(A.canonicalBasketballForecast(g,now,[{...base,capturedAt:g.date}]),null);
+ const revised={...base,id:'revision',kind:'analysis',analysisRevision:P.ANALYSIS_REVISION,capturedAt:new Date(now-1000).toISOString(),projected:{1:110,2:105}};
+ assert.equal(A.canonicalBasketballForecast(g,now,[base,revised]).awayScore,110);
+ assert.equal(A.canonicalBasketballForecast(g,Date.parse(g.date),[base,revised]),null);
+});
