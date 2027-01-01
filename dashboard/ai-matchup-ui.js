@@ -7,7 +7,7 @@ const ENDPOINT='https://currentscy-picks-api.johnnybawmie.workers.dev/ai-matchup
 const cache=new Map();
 function finite(x){return typeof x==='number'&&Number.isFinite(x)}
 function teamName(t){return t?.team?.displayName||t?.team?.name||''}
-function buildEvidence(sport,game,prediction,gameEvidence,tdHistory){
+function buildEvidence(sport,game,prediction,gameEvidence,tdHistory,packet=null,league=null){
  if(!['nfl','nba','ncaa','ncaab','nhl','mlb','soccer'].includes(sport)||!game||!prediction||!finite(prediction.awayScore)||!finite(prediction.homeScore))return null;
  const cs=game.competitors||[];
  const away=cs.find(c=>c.homeAway==='away'),home=cs.find(c=>c.homeAway==='home');
@@ -22,7 +22,7 @@ function buildEvidence(sport,game,prediction,gameEvidence,tdHistory){
  const candidates=sport==='nfl'&&Array.isArray(tdHistory)?tdHistory.slice(0,5).map(x=>({
   name:x.name,team:x.team,hits:x.hits,sample:x.starts
  })):[];
- return {sport,gameId:String(game.id),kickoff:game.date,
+ const evidence={sport,scope:sport==='soccer'?'soccer:'+league:sport,gameId:String(game.id),kickoff:game.date,
   teams:{away:{id:String(away.team.id),name:teamName(away)},
          home:{id:String(home.team.id),name:teamName(home)}},
   forecast:{awayScore:prediction.awayScore,homeScore:prediction.homeScore},
@@ -33,6 +33,8 @@ function buildEvidence(sport,game,prediction,gameEvidence,tdHistory){
    Array.isArray(prediction.periodModel.periodHome)&&prediction.periodModel.periodHome.length===4?
     prediction.periodModel.periodAway.map((away,i)=>({quarter:i+1,away,home:prediction.periodModel.periodHome[i]})):[],
   tdCandidates:candidates,availability};
+ const ctx=root.CurrentscyAIContext?.fromPacket(packet,evidence);if(ctx)evidence.tacticalContext=ctx;
+ return evidence;
 }
 function periodLeans(e){
  if(e?.sport!=='nfl'||!Array.isArray(e.periods)||e.periods.length!==4)return [];
@@ -72,7 +74,7 @@ function fiveWs(e){
   why:'Recent offense versus opposing defense, venue and rest are the active numerical inputs.'+defense,
   limitations:'Individual defender assignments and first-touchdown scoring order are not independently verified.'};
 }
-function key(e){return e.sport+':'+e.gameId+':'+JSON.stringify(e.forecast)+':'+JSON.stringify(e.comparison)+':'+JSON.stringify(e.defensive)+':'+JSON.stringify(e.periods)+':'+JSON.stringify(e.availability)+':'+JSON.stringify(e.tdCandidates)}
+function key(e){return e.sport+':'+e.gameId+':'+JSON.stringify(e.forecast)+':'+JSON.stringify(e.comparison)+':'+JSON.stringify(e.defensive)+':'+JSON.stringify(e.periods)+':'+JSON.stringify(e.availability)+':'+JSON.stringify(e.tdCandidates)+':'+(root.CurrentscyAIContext?.signature(e.tacticalContext)||'')}
 function state(e){return e?cache.get(key(e))||{status:'idle'}:{status:'no-evidence'}}
 function request(e,callback){
  if(!e)return;
@@ -87,6 +89,7 @@ function request(e,callback){
    if(!r.ok||!data?.ok)throw Error(data?.code||'unavailable');
    if(!data.analysis||!data.provider||data.evidence?.gameId!==e.gameId||data.evidence?.sport!==e.sport||Date.parse(data.evidence?.kickoff)!==Date.parse(e.kickoff)||(data.evidence?.teams&&(String(data.evidence.teams.away?.id)!==e.teams.away.id||String(data.evidence.teams.home?.id)!==e.teams.home.id)))
     throw Error('invalid_response');
+   if(e.tacticalContext&&(data.evidence?.tacticalMetrics!==e.tacticalContext.metrics.length||!!data.evidence?.hasTacticalPersonnel!==!!e.tacticalContext.personnel||!!data.evidence?.hasShotZones!==!!e.tacticalContext.shotZones||!!data.evidence?.hasSourceLineups!==!!e.tacticalContext.lineups||!!data.evidence?.hasReportedQb!==!!e.tacticalContext.reportedQb))throw Error('tactical_evidence_unverified');
    item.status='ready';item.result=data;item.timestamp=Date.now();
   }).catch(error=>{
    item.status=error.message==='not_configured'?'not_configured':'unavailable';

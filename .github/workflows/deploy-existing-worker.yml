@@ -7,6 +7,7 @@ on:
       - '.github/workflows/deploy-existing-worker.yml'
       - 'worker/index.js'
       - 'worker/ai-matchup.js'
+      - 'ai-core/ai-context.js'
       - 'worker/ai-matchup.test.mjs'
       - 'worker/game-card-market.mjs'
       - 'worker/player-market-catalog.mjs'
@@ -54,15 +55,19 @@ jobs:
           const dir='research-ledger/pick-audit/predictions/nba',days=[-1,0,1,2].map(d=>new Date(now+d*86400000).toISOString().slice(0,10).replaceAll('-',''));
           const rows=days.flatMap(d=>{try{return JSON.parse(fs.readFileSync(dir+'/'+d+'.json','utf8'))}catch{return []}});
           const eligible=rows.filter(p=>p.kind==='matchup'&&p.scope==='nba'&&Date.parse(p.capturedAt)<Date.parse(p.kickoff)&&Date.parse(p.capturedAt)<=now&&Date.parse(p.kickoff)>now&&Date.parse(p.kickoff)<now+16*86400000&&p.sides?.length===2&&p.sides.every(s=>Number.isFinite(p.projected?.[s.id]))).sort((a,b)=>Date.parse(a.kickoff)-Date.parse(b.kickoff));
-          const p=eligible[0];
+          const C=globalThis.CurrentscyAIContext;
+          const match=p=>{try{const away=p.sides.find(s=>s.side==='away'),home=p.sides.find(s=>s.side==='home');const e={sport:'nba',scope:'nba',gameId:p.gameId,kickoff:p.kickoff,teams:{away,home}};return JSON.parse(fs.readFileSync('research-ledger/tactical-intelligence/fixtures/nba/'+p.gameId+'.json','utf8')).sort((a,b)=>Date.parse(b.capturedAt)-Date.parse(a.capturedAt)).map(x=>C.fromPacket(x,e,now)).find(Boolean)}catch{return null}};
+          let selected={p:eligible[0],context:null};for(const p of eligible){const context=match(p);if(context?.metrics.length){selected={p,context};break}}
+          const p=selected.p;
           if(!p){console.log('AI revision verified; live inference waiting for eligible archived NBA fixture.');process.exit(0)}
           const away=p.sides.find(s=>s.side==='away'),home=p.sides.find(s=>s.side==='home');
           if(!away||!home)throw Error('Fixture identity missing');
-          const evidence={sport:'nba',gameId:p.gameId,kickoff:p.kickoff,teams:{away:{id:away.id,name:away.name},home:{id:home.id,name:home.name}},forecast:{awayScore:p.projected[away.id],homeScore:p.projected[home.id]},comparison:p.comparison||{}};
+          const evidence={sport:'nba',gameId:p.gameId,kickoff:p.kickoff,teams:{away:{id:away.id,name:away.name},home:{id:home.id,name:home.name}},forecast:{awayScore:p.projected[away.id],homeScore:p.projected[home.id]},comparison:p.comparison||{},scope:'nba',tacticalContext:selected.context};
           const r=await fetch(base+'/ai-matchup',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(evidence),signal:AbortSignal.timeout(28000)}),j=await r.json();
           const states=new Set(['success','not_configured','authentication_failed','permission_denied','rate_limited','model_unavailable','request_rejected','upstream_error','invalid_response','network_or_timeout']),names=new Set(['Groq','Gemini','Workers AI']);
           if(j.revision!==health.revision||!Array.isArray(j.providerAttempts)||!j.providerAttempts.every(a=>names.has(a.provider)&&states.has(a.state)))throw Error('AI fallback evidence missing or invalid');
-          console.log(JSON.stringify({fixture:p.gameId,revision:j.revision,status:r.status,provider:names.has(j.provider)?j.provider:null,attempts:j.providerAttempts.map(a=>({provider:a.provider,state:a.state})),inferenceVerified:r.ok&&j.ok===true&&j.calibrated===false&&j.computedProbability===false&&j.evidence?.gameId===p.gameId&&j.evidence?.sport==='nba'}));
+          console.log(JSON.stringify({fixture:p.gameId,revision:j.revision,status:r.status,provider:names.has(j.provider)?j.provider:null,attempts:j.providerAttempts.map(a=>({provider:a.provider,state:a.state})),tacticalMetrics:j.evidence?.tacticalMetrics||0,hasTacticalPersonnel:!!j.evidence?.hasTacticalPersonnel,hasShotZones:!!j.evidence?.hasShotZones,inferenceVerified:r.ok&&j.ok===true&&j.calibrated===false&&j.computedProbability===false&&j.evidence?.gameId===p.gameId&&j.evidence?.sport==='nba'}));
+          if(r.ok&&selected.context&&(j.evidence?.tacticalMetrics!==selected.context.metrics.length||!!j.evidence?.hasTacticalPersonnel!==!!selected.context.personnel||!!j.evidence?.hasShotZones!==!!selected.context.shotZones))throw Error('Live tactical context consumer missing');
           if(r.ok&&(!j.ok||j.evidence?.gameId!==p.gameId||j.computedProbability!==false||!j.analysis||!j.providerAttempts.some(a=>a.provider===j.provider&&a.state==='success')))throw Error('AI consumer identity or result invalid');
           JS
       - name: Verify read-only game-card market catalog
@@ -84,7 +89,7 @@ jobs:
           import {spawnSync} from 'node:child_process';
           const event=JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8'));
           const before=event.before,after=process.env.GITHUB_SHA;
-          const aiOnlyAllowed=new Set(['worker/ai-matchup.js','worker/ai-matchup.test.mjs','.github/workflows/deploy-existing-worker.yml','.github/workflows/verify-worker.yml','docs/DEVELOPMENT_STATUS.md']);
+          const aiOnlyAllowed=new Set(['worker/ai-matchup.js','worker/ai-matchup.test.mjs','ai-core/ai-context.js','dashboard/ai-matchup-ui.js','index.html','.github/workflows/deploy-existing-worker.yml','.github/workflows/verify-worker.yml','docs/DEVELOPMENT_STATUS.md']);
           let changed=[];
           if(process.env.GITHUB_EVENT_NAME==='push'&&/^[0-9a-f]{40}$/.test(before||'')&&/^[0-9a-f]{40}$/.test(after||'')&&!event.forced&&!event.created){
             if(spawnSync('git',['cat-file','-e',before+'^{commit}']).status!==0)spawnSync('git',['fetch','--no-tags','--depth=1','origin',before]);

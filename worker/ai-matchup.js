@@ -3,8 +3,10 @@
  * Quantitative scores/periods belong to the statistics model; LLM interpretations
  * are labeled, cacheable, non-calibrated, and never written back as numeric odds.
  */
+import '../ai-core/ai-context.js';
+const CTX=globalThis.CurrentscyAIContext;
 const ORIGIN='https://currentscy.github.io';
-export const AI_REVISION='v415-groq-structured-review';
+export const AI_REVISION='v416-sport-tactical-review';
 function response(data,status=200,allow=ORIGIN,age=0){
  return new Response(JSON.stringify(data),{status,headers:{
   'Content-Type':'application/json; charset=utf-8','Access-Control-Allow-Origin':allow,
@@ -56,6 +58,7 @@ function safeEvidence(input){
   teams:{away:{id:clean(away.id,15),name:clean(away.name,75)},home:{id:clean(home.id,15),name:clean(home.name,75)}},
   forecast:{awayScore,homeScore,method:'uncalibrated statistical scoring model'},
   comparison,defensive: defense,periods,tdCandidates,availability,
+  tacticalContext:CTX.validContext(input.tacticalContext,input),
   limitations:['Individual defender coverage not confirmed','Turnovers and pressure may lower scoring',
    'No verified first-touchdown order or first-TD model','Historical period splits do not establish period-win probabilities']
  };
@@ -68,6 +71,7 @@ const POLICY=[
  'Always address WHO might win; WHAT scoring script; WHERE each offense meets the opposing defense; WHEN period-specific evidence matters; and WHY.',
  'Use only the numeric evidence supplied. Never invent injuries, first-touchdown scorer, defender assignments, scoring figures or probabilities.',
  'Use sport-specific stages and tactics; if checkpoint evidence is absent, say checkpoint predictions are unsupported. Never invent scoring events.',
+ 'When tacticalContext is present, use the sport-specific historical for/against metrics with their sample counts: awayAgainst is what away allowed, homeAgainst what home allowed. Compare each attack to the opposing team, account for pressure, schemes, tempo, shooting zones and actual personnel where supplied. Source-reported injuries, QB1 and XI are not independently confirmed. Shot-zone rates are historical, not projected conversion. Do not infer individual assignments or numerical weight from these observations.',
  'Only discuss touchdown history for American football. Internally investigate how each side could counter the other, and express supported conclusions in risks and why.',
  'Explain how defenses could invalidate a high-scoring baseline and select baseline/defensive/uncertain based on the actual numbers.',
  'No betting recommendations, certainty claims or implied validated edges.'
@@ -180,7 +184,7 @@ export function withAIMatchup(worker){
   let data;try{data=JSON.parse(raw)}catch{return response({ok:false,error:'Invalid JSON'},400,allow)}
   const evidence=safeEvidence(data);
   if(!evidence)return response({ok:false,error:'Valid pregame evidence required'},422,allow);
-  const bytes=new TextEncoder().encode(JSON.stringify(evidence));
+  const bytes=new TextEncoder().encode(CTX.signature(evidence));
   const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
    .map(b=>b.toString(16).padStart(2,'0')).join('').slice(0,32);
   const cache=typeof caches!=='undefined'?caches.default:null;
@@ -198,7 +202,8 @@ export function withAIMatchup(worker){
   if(!result)return response({ok:false,revision:AI_REVISION,providerAttempts,code:'inference_failed',error:'AI response not available or not valid structured evidence'},503,allow);
   const output=response({ok:true,revision:AI_REVISION,provider,providerAttempts,analysis:result,calibrated:false,computedProbability:false,
    evidence:{sport:evidence.sport,gameId:evidence.gameId,kickoff:evidence.kickoff,
-    hasPeriodData:!!evidence.periods,hasTouchdownHistory:evidence.tdCandidates.length>0},
+    hasPeriodData:!!evidence.periods,hasTouchdownHistory:evidence.tdCandidates.length>0,
+    tacticalMetrics:evidence.tacticalContext?.metrics.length||0,hasTacticalPersonnel:!!evidence.tacticalContext?.personnel,hasShotZones:!!evidence.tacticalContext?.shotZones,hasSourceLineups:!!evidence.tacticalContext?.lineups,hasReportedQb:!!evidence.tacticalContext?.reportedQb},
    analyzedAt:new Date().toISOString()},200,allow,1800);
   if(cache&&ctx?.waitUntil)ctx.waitUntil(cache.put(key,output.clone()).catch(()=>{}));
   return output;
