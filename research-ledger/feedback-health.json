@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2027-01-02T00:32:14.292110+00:00",
+  "asOf": "2027-01-02T02:41:17.841550+00:00",
   "pipeline": {
     "stage1Events": 199,
     "stage2Games": 199,
@@ -10,13 +10,19 @@
     "unifiedEventHistory": 2693,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 619,
-    "ESPNFinalOutcomes": 580,
-    "stage3Scored": 580,
-    "stage4Scored": 580
+    "ESPNFinalOutcomes": 581,
+    "stage3Scored": 581,
+    "stage4Scored": 581
   },
   "verification": {
     "sameProviderGamesCompared": 148,
-    "sameProviderDisagreements": [],
+    "sameProviderDisagreements": [
+      {
+        "gameKey": "nhl:401893046",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      }
+    ],
     "unmatchedOutcomeIds": [],
     "independentProviderVerification": false,
     "injuriesVerified": false,

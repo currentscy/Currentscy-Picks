@@ -1,13 +1,13 @@
 {
   "schemaVersion": 4,
-  "generatedAt": "2027-01-02T00:32:14.092394+00:00",
+  "generatedAt": "2027-01-02T02:41:17.466021+00:00",
   "total": {
-    "scored": 580,
+    "scored": 581,
     "paired": 0,
     "baseline": {
-      "n": 580,
-      "brier": 0.237669,
-      "logLoss": 0.667511,
+      "n": 581,
+      "brier": 0.237685,
+      "logLoss": 0.667544,
       "calibrationBins": [
         {
           "range": [
@@ -23,9 +23,9 @@
             0.4,
             0.6
           ],
-          "n": 360,
+          "n": 361,
           "meanPrediction": 0.5099,
-          "observedRate": 0.5056
+          "observedRate": 0.5042
         },
         {
           "range": [
@@ -120,12 +120,12 @@
       "pairedLogLossDelta": null
     },
     "nhl": {
-      "scored": 295,
+      "scored": 296,
       "paired": 0,
       "baseline": {
-        "n": 295,
-        "brier": 0.247987,
-        "logLoss": 0.689137,
+        "n": 296,
+        "brier": 0.247983,
+        "logLoss": 0.689129,
         "calibrationBins": [
           {
             "range": [
@@ -141,9 +141,9 @@
               0.4,
               0.6
             ],
-            "n": 216,
-            "meanPrediction": 0.5143,
-            "observedRate": 0.5324
+            "n": 217,
+            "meanPrediction": 0.5142,
+            "observedRate": 0.53
           },
           {
             "range": [
@@ -248,21 +248,21 @@
       "pairedLogLossDelta": null
     },
     "2027-01": {
-      "scored": 6,
+      "scored": 7,
       "paired": 0,
       "baseline": {
-        "n": 6,
-        "brier": 0.288421,
-        "logLoss": 0.770473,
+        "n": 7,
+        "brier": 0.28248,
+        "logLoss": 0.758521,
         "calibrationBins": [
           {
             "range": [
               0.4,
               0.6
             ],
-            "n": 6,
-            "meanPrediction": 0.5167,
-            "observedRate": 0.6667
+            "n": 7,
+            "meanPrediction": 0.5139,
+            "observedRate": 0.5714
           }
         ]
       },
@@ -272,7 +272,7 @@
       "pairedLogLossDelta": null
     }
   },
-  "pendingOutcomes": 39,
+  "pendingOutcomes": 38,
   "rejected": [],
   "diagnostics": {
     "candidateCoverage": 0,
