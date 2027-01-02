@@ -37,7 +37,7 @@ async function rosterPositions(base,id){
 function sharedHistory(sport,g,t){const d=new Date(g.date),year=d.getUTCFullYear(),season=sport==='nfl'?year-(d.getUTCMonth()<3?1:0):year+(d.getUTCMonth()>=6?1:0),key=[sport,t.id,season].join('|');if(!teamHistory.has(key))teamHistory.set(key,history(sport,g,t));return teamHistory.get(key)}
 async function history(sport,g,t){const base=BASE[sport],kick=Date.parse(g.date),d=new Date(kick),year=d.getUTCFullYear(),season=sport==='nfl'?year-(d.getUTCMonth()<3?1:0):year+(d.getUTCMonth()>=6?1:0),data=await get(base+'teams/'+encodeURIComponent(t.id)+'/schedule?season='+season+(sport==='nfl'?'&seasontype=2':''));
  const past=[...new Map((data?.events||[]).filter(e=>{const c=e.competitions?.[0],s=H.sides(e);return s&&e.id&&(String(s.away.id)===String(t.id)||String(s.home.id)===String(t.id))&&(c?.status?.type?.completed===true||e.status?.type?.completed===true)&&Date.parse(e.date)<now&&Date.parse(e.date)<kick}).map(e=>[String(e.id),e])).values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).slice(0,12);
- const parse=sport==='nba'?B.parseBox:(sum,id)=>N.parseBox(sum).find(x=>x.teamId===String(id))?.players||[];
+ const parse=sport==='nba'?B.parseBox:(sum,id)=>N.parseHistoryBox(sum).find(x=>x.teamId===String(id))?.players||[];
  const games=[];for(let i=0;i<past.length;i+=5){const rows=await Promise.all(past.slice(i,i+5).map(async e=>{
   const sum=await get(base+'summary?event='+encodeURIComponent(e.id));if(sport!=='nfl'){
    const record=H.historyRecord(sport,e,sum,String(t.id),parse,Date.now(),kick);if(!record)return null;

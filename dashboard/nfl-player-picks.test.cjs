@@ -259,3 +259,17 @@ test('material primary-passer change conditions receiver histories on observed c
  const stable={...a,games:a.games.map(g=>({...g,players:[{...g.players[0],stats:{...g.players[0].stats,targets:6}},g.players[1]]}))};
  assert.ok(run([],stable).some(x=>x.sample===10&&!x.matchupInputs.personnelWorkload));
 });
+
+
+test('completed reconciled official NFL history records shadow zero opportunities only for offensive participants',()=>{
+ const {parseHistoryBox}=require('./nfl-player-picks.js'),ath=(id,stats)=>({athlete:{id,displayName:id,position:{abbreviation:'RB'}},stats}),raw={header:{competitions:[{status:{type:{name:'STATUS_FINAL',completed:true}},competitors:[{team:{id:'A'}},{team:{id:'B'}}]}]},boxscore:{players:[{team:{id:'A'},statistics:[{name:'rushing',keys:['rushingAttempts','rushingYards'],totals:['3','12'],athletes:[ath('r',['3','12'])]},{name:'receiving',keys:['receptions','receivingYards','receivingTargets'],totals:['2','15','3'],athletes:[ath('w',['2','15','3'])]},{name:'defensive',keys:['totalTackles'],athletes:[ath('s',['1'])]}]},{team:{id:'B'},statistics:[]}]}};
+ const check=x=>parseHistoryBox(x)[0].players;
+ const baseline=parseBox(raw)[0].players,actual=check(raw);
+ assert.deepEqual(actual.map(p=>p.stats),baseline.map(p=>p.stats));
+ assert.deepEqual(actual.find(p=>p.id==='r').zeroOpportunityEvidence.receiving.fields,['targets','receptions','recYds']);
+ assert.deepEqual(actual.find(p=>p.id==='w').zeroOpportunityEvidence.rushing.fields,['rushAtt','rushYds']);
+ assert.equal(actual.find(p=>p.id==='s').zeroOpportunityEvidence,undefined);
+ for(const modify of [x=>x.header.competitions[0].status.type.completed=false,x=>x.boxscore.players[0].statistics[1].totals[2]='4',x=>x.boxscore.players[0].statistics[1].athletes[0].stats[2]='--',x=>x.boxscore.players[0].statistics[1].athletes.push(ath('w',['0','0','0'])),x=>x.boxscore.players[0].statistics[1].athletes[0].dnp=true]){
+  const bad=structuredClone(raw);modify(bad);assert.equal(check(bad).find(p=>p.id==='r').zeroOpportunityEvidence?.receiving,undefined);
+ }
+});

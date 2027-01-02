@@ -2365,7 +2365,7 @@ async function nflPlayerTeamHistory(team,cutoff,onProgress=()=>{}){
    finally{onProgress('summary')}
   }));
   for(const item of summaries.filter(Boolean)){
-   const parsed=window.NFLPlayerPicks.parseBox(item.summary),H=window.CurrentscyMatchupHistory;
+   const parsed=window.NFLPlayerPicks.parseHistoryBox(item.summary),H=window.CurrentscyMatchupHistory;
    const record=H?.historyRecord?.('nfl',item.ev,item.summary,id,(_,teamId)=>parsed.find(p=>p.teamId===String(teamId))?.players||[],Date.now(),Date.parse(cutoff));
    if(record)data.games.push(record);
   }

@@ -79,6 +79,46 @@ function parseBox(score){
  }
  return result;
 }
+// Shadow evidence only: a complete official opportunity section can establish
+// an observed zero for an athlete known to have participated on offense. Do not
+// rewrite explicit box statistics, settlement, or probability inputs.
+function parseHistoryBox(score){
+ const parsed=parseBox(score),competitions=score?.header?.competitions||[];
+ if(competitions.length!==1)return parsed;
+ const c=competitions[0],sides=c.competitors||[],box=score?.boxscore?.players||[];
+ if(c.status?.type?.completed!==true||!/^STATUS_FINAL(?:_|$)/.test(c.status?.type?.name||'')||sides.length!==2||box.length!==2||new Set(sides.map(x=>String(x.team?.id||''))).size!==2||!sides.every(x=>x.team?.id&&box.filter(t=>String(t.team?.id)===String(x.team.id)).length===1))return parsed;
+ const specs=[
+  ['rushing',{rushingAttempts:'rushAtt',rushingYards:'rushYds'}],
+  ['receiving',{receivingTargets:'targets',receptions:'receptions',receivingYards:'recYds'}]
+ ];
+ const whole=(v,signed=false)=>((typeof v==='string'||typeof v==='number')&&(signed?/^-?\d+$/:/^\d+$/).test(String(v))&&Number.isSafeInteger(Number(v)))?Number(v):null;
+ for(const side of parsed){
+  const raw=box.find(t=>String(t.team?.id)===side.teamId),byId=new Map(side.players.map(p=>[p.id,p]));
+  for(const [kind,metrics] of specs){
+   const sections=(raw?.statistics||[]).filter(t=>String(t.name||'').toLowerCase()===kind);
+   if(sections.length!==1)continue;
+   const section=sections[0],keys=section.keys||[],rows=section.athletes||[],ids=rows.map(r=>String(r.athlete?.id||''));
+   if(!Array.isArray(section.totals)||!rows.length||new Set(ids).size!==ids.length||ids.some(id=>!id||!byId.has(id))||rows.some(r=>r.didNotPlay===true||r.dnp===true||r.inactive===true))continue;
+   const mapped=Object.entries(metrics).map(([key,metric])=>({i:keys.indexOf(key),metric,key}));
+   if(mapped.some(({i,key})=>i<0||keys.lastIndexOf(key)!==i))continue;
+   let complete=true;
+   for(const {i,metric} of mapped){
+    const signed=/Yds$/.test(metric),total=whole(section.totals[i],signed),vals=rows.map((r,j)=>{const v=whole(r.stats?.[i],signed);return v!==null&&byId.get(ids[j])?.stats?.[metric]===v?v:null});
+    if(total===null||vals.some(v=>v===null)||vals.reduce((a,v)=>a+v,0)!==total){complete=false;break}
+   }
+   if(!complete)continue;
+   const idSet=new Set(ids),fields=Object.values(metrics);
+   for(const p of side.players){
+    // A different positive offensive opportunity establishes game participation;
+    // special-teams-only or defense-only observations do not establish this.
+    const active=kind==='rushing'?p.stats.targets>0||p.stats.passAtt>0:p.stats.rushAtt>0||p.stats.passAtt>0;
+    if(!active||idSet.has(p.id)||fields.some(k=>Object.hasOwn(p.stats,k)))continue;
+    (p.zeroOpportunityEvidence??={})[kind]={policy:'official-complete-section-v1',fields};
+   }
+  }
+ }
+ return parsed;
+}
 function depthRoles(data){
  const out=new Map(),seen=new WeakSet();
  function walk(node,ctx='',depth=0){
@@ -375,7 +415,7 @@ function candidates(input){
  }
  return {picks,pool,qualified:pool.length,fixtures:fixtures.length,mode:'observed-frequency-ranking-not-calibrated'};
 }
-const api={passPersonnelHistory,backfieldHistory,historicalGames,sharedTacticalRank,RULES,parseBox,depthRoles,candidates,wilson,gameRole,selectRules,receivingRoles};
+const api={passPersonnelHistory,backfieldHistory,historicalGames,sharedTacticalRank,RULES,parseBox,parseHistoryBox,depthRoles,candidates,wilson,gameRole,selectRules,receivingRoles};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.NFLPlayerPicks=api;
 })(typeof window!=='undefined'?window:globalThis);
