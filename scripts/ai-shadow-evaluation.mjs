@@ -5,6 +5,7 @@
  */
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
+import E from './ai-review-evidence.cjs';
 const root='research-ledger/';
 const read=(path,fallback)=>{try{return JSON.parse(readFileSync(root+path,'utf8'))}catch{return fallback}};
 const time=x=>{const d=Date.parse(x);return typeof x==='string'&&Number.isFinite(d)?d:null};
@@ -113,7 +114,7 @@ function evaluate(predictions,outcomes,reviews,gameIndex,now=Date.now()){
 }
 function main(){
  const report=evaluate(read('stage3/pregame-predictions.json',[]),
-  read('stage3/verified-outcomes.json',[]),read('ai/game-reviews.json',{reviews:[]}).reviews,
+  read('stage3/verified-outcomes.json',[]),E.reviewRows(read('ai/game-reviews.json',{reviews:[]})),
   read('stage3/game-index.json',{games:[]}).games);
  mkdirSync(root+'ai',{recursive:true});
  writeFileSync(root+'ai/shadow-evaluation.json',JSON.stringify(report,null,2)+'\n');

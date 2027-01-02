@@ -13,6 +13,7 @@ import {createRequire} from 'node:module';
 const soccerResearch=createRequire(import.meta.url)('../dashboard/soccer-research.js');
 const D=createRequire(import.meta.url)('./postgame-diagnosis.cjs');
 const require=createRequire(import.meta.url),L=require('../ai-core/contextual-lesson-retrieval.js'),T=require('../ai-core/tactical-intelligence.js'),A=require('./pick-audit.cjs');
+const E=require('./ai-review-evidence.cjs');
 const PREFIX='research-ledger/';
 const INPUTS={
  history:PREFIX+'unified-events.json',slate:PREFIX+'stage2/latest.json',
@@ -364,10 +365,7 @@ async function run(now=Date.now()){
  const all=(slate.games||[]).map(g=>gameEvidence(g,historic.events||[],archive,quality,now,nflTendencies,soccerHistory)).map(x=>{if(!x)return x;const c=contextualEvidence(x.evidence,memory,now),t=tacticalReviewEvidence(x.evidence,now),r=scriptReviewEvidence(x.evidence,now);if(!c&&!t&&!r)return x;const evidence={...x.evidence,...(r?{scriptReview:r}:{}),...(c?{contextualLessons:c}:{}),...(t?{tacticalReview:t}:{})};return {evidence,hash:createHash('sha256').update(JSON.stringify(evidence)).digest('hex').slice(0,20)};})
   .filter(Boolean).sort((a,b)=>Date.parse(a.evidence.kickoff)-Date.parse(b.evidence.kickoff));
  // Fairly cover sports/leagues rather than exhausting the hourly AI budget on NBA.
- const sportCounts=new Map(),pool=all.filter(g=>{
-  const k=g.evidence.sport,n=sportCounts.get(k)||0;
-  if(n>=5)return false;sportCounts.set(k,n+1);return true;
- });
+ const pool=E.reviewPool(all,[...(before.evaluationEvidence||[]),...(before.reviews||[])]);
  const existing=new Map((before.reviews||[]).filter(x=>x?.gameKey&&x?.hash&&x.status==='reviewed')
   .map(x=>[x.gameKey+':'+x.hash,x]));
  const diagnosis=read(PREFIX+'postgame-diagnosis/report.json',{}),session=D.providerSession([],now);
@@ -407,7 +405,8 @@ async function run(now=Date.now()){
   }
  }
  const providerCooldowns=Object.fromEntries(Object.entries(session.cooldowns).filter(([,v])=>v>Date.now()).map(([k,v])=>[k,new Date(v).toISOString()]));
- const unchanged=callCount(session)===0&&newReviews===0&&before.version==='V4.0.0'&&before.providerBudget===session.budget&&JSON.stringify(before.providerCooldowns||{})===JSON.stringify(providerCooldowns)&&
+ const evaluationEvidence=E.merge(before.evaluationEvidence||[],[...(before.reviews||[]),...reviewed]);
+ const unchanged=JSON.stringify(before.evaluationEvidence||[])===JSON.stringify(evaluationEvidence)&&callCount(session)===0&&newReviews===0&&before.version==='V4.0.0'&&before.providerBudget===session.budget&&JSON.stringify(before.providerCooldowns||{})===JSON.stringify(providerCooldowns)&&
   before.eligibleGames===pool.length&&
   !(before.reviews||[]).some(x=>x.status!=='reviewed'&&Date.parse(x.kickoff)>now);
  if(unchanged){
@@ -423,7 +422,7 @@ async function run(now=Date.now()){
   newReviewsAttempted:newReviews,providerBudget:session.budget,providerCalls:session.calls,gatewayCalls:session.gatewayCalls||0,gatewaySuccesses:session.gatewaySuccesses||0,providerCooldowns,eligibleGames:pool.length,
   successfulAIReviews:reviewed.filter(x=>x.status==='reviewed').length,
   providersUsed:[...new Set(reviewed.map(x=>x.provider).filter(Boolean))],
-  reviews:reviewed.slice(0,100)};
+  reviews:reviewed.slice(0,100),evaluationEvidence};
  mkdirSync(PREFIX+'ai',{recursive:true});
  writeFileSync(INPUTS.prior,JSON.stringify(next,null,2)+'\n');
  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'changed=true\n');

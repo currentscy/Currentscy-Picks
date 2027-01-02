@@ -2,6 +2,7 @@
 // v5.1 compares the actual first recorded matchup pick with independently
 // time-stamped alternatives. It never creates a historical challenger.
 const fs=require('node:fs'),path=require('node:path'),C=require('./unified-competition-v4535.cjs');
+const E=require('./ai-review-evidence.cjs');
 const SPORTS=['nfl','nba','ncaa','ncaab','nhl','mlb','ufc','soccer','tennis'];
 const aliases={'ncaa-football':'ncaa','ncaa-basketball':'ncaab','soccer-england':'soccer:eng.1','soccer-spain':'soccer:esp.1','soccer-italy':'soccer:ita.1','soccer-germany':'soccer:ger.1','soccer-france':'soccer:fra.1','soccer-ucl':'soccer:uefa.champions','soccer-uel':'soccer:uefa.europa','soccer-mls':'soccer:usa.1','soccer-mexico':'soccer:mex.1'};
 const ts=s=>typeof s==='string'?Date.parse(s):NaN;
@@ -111,7 +112,7 @@ function build(root,now=Date.now()){
   const file=path.join(folder,x.name);return x.isDirectory()?scan(file):x.name.endsWith('.json')?read(file,[]):[];
  }):[];
  return evaluate(scan(path.join(ledger,'pick-audit/predictions')).filter(p=>p?.kind==='matchup'),
-  scan(path.join(ledger,'pick-audit/results')),read(path.join(ledger,'ai/game-reviews.json'),{}).reviews||[],
+  scan(path.join(ledger,'pick-audit/results')),E.reviewRows(read(path.join(ledger,'ai/game-reviews.json'),{})),
   read(path.join(ledger,'unified-competition/captures.json'),[]),now);
 }
 module.exports={evaluate,build,compare,SPORTS};
