@@ -191,7 +191,7 @@ test('API-Football quota and plan cooldowns survive verification runs without fa
  const stamp=new Date(now).toISOString(),f={sport:'soccer-england',eventId:'765',start:now-3600000,completed:true,participants:[]},other={...f,sport:'soccer-spain',eventId:'766'};
  let calls=0;const get=async()=>{calls++;return {meta:{state:'reachable',observedAt:stamp,httpStatus:200},data:{errors:{plan:'not included'},response:[]}}};
  const initial=await M.footballHistory([f,{...f,start:now-25*3600000,eventId:'767'},other],get,now,'fake',null);
- assert.equal(calls,2);assert.equal(initial.requests,2);assert.equal(initial.finalEvidence.length,0);assert.ok(initial.diagnostics.some(x=>x.requestSuppressed));
+ assert.equal(calls,2);assert.equal(initial.requests,2);assert.equal(initial.finalEvidence.length,0);assert.ok(initial.diagnostics.some(x=>x.dates?.length===2));
  const prev={version:M.VERSION,generatedAt:stamp,providers:{'api-football':{historyDiagnostics:initial.diagnostics}}};
  calls=0;const next=await M.footballHistory([f,other],get,now+60000,'fake',null,prev);
  assert.equal(calls,0);assert.equal(next.requests,0);assert.equal(next.credentialResponseVerified,false);assert.equal(next.finalEvidence.length,0);
@@ -413,4 +413,24 @@ test('source push verification tests locally without consuming external sports o
  assert.match(workflow,/if: github.event_name != 'push'\n\s+run: node scripts\/provider-verification.cjs/);
  const U=require('../dashboard/provider-verification-ui.js');
  assert.match(U.render({version:M.VERSION,generatedAt:new Date(now).toISOString(),providers:{},scopes:{},requestEfficiency:{network:70,reused:0,suppressed:0,finalProviderSlatesReused:6}},'nba',false,null,now),/Limited-provider final slates: 6/);
+});
+
+test('API-Football batches selected dates by league and season without losing matched finals',async()=>{
+ const stamp=new Date(now).toISOString();
+ const f={sport:'soccer-england',eventId:'g1',start:now-3600000,completed:true,participants:[{id:'a',name:'Arsenal',side:'away'},{id:'b',name:'Chelsea',side:'home'}],settlementScores:{away:1,home:1}};
+ const g={...f,eventId:'g2',start:now-25*3600000};
+ const other={...f,sport:'soccer-spain',eventId:'g3'};
+ const row=(x,league,id)=>({league:{id:league},fixture:{id,date:new Date(x.start).toISOString(),status:{short:'FT'}},teams:{away:{id:20,name:'Arsenal'},home:{id:40,name:'Chelsea'}},goals:{away:1,home:1}});
+ const calls=[];
+ const get=async u=>{calls.push(new URL(u));return {meta:{state:'reachable',httpStatus:200,observedAt:stamp},data:{response:u.searchParams.get('league')==='39'?[row(f,39,100),row(g,39,101)]:[row(other,140,102)]}}};
+ const result=await M.footballHistory([f,g,other],get,now,'key',null);
+ assert.equal(result.requests,2);assert.deepEqual(result.finalEvidence.map(x=>x.eventId).sort(),['g1','g2','g3']);
+ const batch=calls.find(u=>u.searchParams.get('league')==='39');
+ assert.equal(batch.searchParams.get('date'),null);assert.equal(batch.searchParams.get('from'),new Date(g.start).toISOString().slice(0,10));assert.equal(batch.searchParams.get('to'),new Date(f.start).toISOString().slice(0,10));assert.equal(batch.searchParams.get('season'),'2026');
+ const prior={version:M.VERSION,providers:{'api-football':{historyVerification:result.state,credentialResponseVerified:true,finalEvidence:result.finalEvidence,historyDiagnostics:result.diagnostics}}};
+ calls.length=0;const reused=await M.footballHistory([f,g,other],get,now,'key',null,prior,true);
+ assert.equal(calls.length,0);assert.equal(reused.finalEvidence.length,3);
+ const boundary=Date.parse('2027-07-02T12:00Z');
+ const split=M.footballBatchPlan([{...f,start:boundary-12*3600000},{...g,start:boundary-48*3600000}],boundary);
+ assert.deepEqual(split.map(x=>x.season).sort(),[2026,2027]);
 });

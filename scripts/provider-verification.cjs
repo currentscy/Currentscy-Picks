@@ -279,6 +279,18 @@ function footballPlan(fixtures,now){
  }
  return [...groups.values()].sort((a,b)=>b.date.localeCompare(a.date)||b.fixtures.length-a.fixtures.length).slice(0,3);
 }
+// Group the existing bounded league/date workload by provider league and season.
+// API-Football fixtures supports date or from/to; never combine distinct seasons.
+function footballBatchPlan(fixtures,now){
+ const batches=new Map();
+ for(const group of footballPlan(fixtures,now)){
+  const d=new Date(group.date+'T00:00:00Z'),season=d.getUTCFullYear()-(!['soccer-mls'].includes(group.sport)&&d.getUTCMonth()<6?1:0);
+  const key=group.sport+'|'+group.league+'|'+season;
+  if(!batches.has(key))batches.set(key,{...group,season,dates:[],fixtures:[]});
+  const batch=batches.get(key);batch.dates.push(group.date);batch.fixtures.push(...group.fixtures);
+ }
+ return [...batches.values()].map(group=>({...group,dates:group.dates.sort()}));
+}
 function footballFinalEvidence(rows,group,observedAt,deferUniqueness=false){
  if(!Array.isArray(rows)||!finite(ts(observedAt)))return [];
  const norm=v=>typeof v==='string'?v.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,''):'';
@@ -318,26 +330,27 @@ function footballCooldown(previous,scope,route,season,now){
 }
 async function footballHistory(fixtures,get,now,key,token,previous=null,reuseFinalObservations=false){
  if(!key&&!token)return {state:'not-configured',credentialResponseVerified:false,finalEvidence:[],requests:0};
- const plan=footballPlan(fixtures,now),finalEvidence=[],states=[],diagnostics=[];let authenticated=false,requests=0;const localPlans=new Map();
+ const plan=footballBatchPlan(fixtures,now),finalEvidence=[],states=[],diagnostics=[];let authenticated=false,requests=0;const localPlans=new Map();
  for(const group of plan){
   const url=new URL(key?'https://v3.football.api-sports.io/fixtures':WORKER+'/internal/providers/api-sports'),route=key?'direct':'existing-worker';
   if(!key){url.searchParams.set('sport','football');url.searchParams.set('resource','fixtures');}
-  url.searchParams.set('league',String(group.league));url.searchParams.set('date',group.date);url.searchParams.set('timezone','UTC');
-  // API-Football requires season with a league; European seasons span July-June.
-  const d=new Date(group.date+'T00:00:00Z'),season=d.getUTCFullYear()-(!['soccer-mls'].includes(group.sport)&&d.getUTCMonth()<6?1:0);
+  url.searchParams.set('league',String(group.league));url.searchParams.set('timezone','UTC');
+  if(group.dates.length===1)url.searchParams.set('date',group.dates[0]);
+  else{url.searchParams.set('from',group.dates[0]);url.searchParams.set('to',group.dates.at(-1));}
+  const season=group.season;
   url.searchParams.set('season',String(season));
   const planKey=group.sport+'|'+season,blocked=localPlans.get(planKey)||footballCooldown(previous,group.sport,route,season,now);
   if(blocked){
    const state=blocked.category+'-cooldown';states.push(state);diagnostics.push({scope:group.sport,season,route,state,httpStatus:null,requestSuppressed:true,diagnostic:{category:blocked.category},cooldownUntil:new Date(blocked.until).toISOString()});
    if(blocked.category==='quota')break;continue;
   }
-  const old=previous?.providers?.['api-football'],scope='soccer:'+R.FEEDS[group.sport][0].slice(7),priorDiag=arr(old?.historyDiagnostics).find(d=>d.scope===group.sport&&d.date===group.date&&d.season===season&&d.route===route&&d.state==='reachable'&&d.httpStatus===200&&!d.diagnostic?.category);
+  const old=previous?.providers?.['api-football'],scope='soccer:'+R.FEEDS[group.sport][0].slice(7),priorDiag=arr(old?.historyDiagnostics).find(d=>d.scope===group.sport&&JSON.stringify(Array.isArray(d.dates)?d.dates:[d.date])===JSON.stringify(group.dates)&&d.season===season&&d.route===route&&d.state==='reachable'&&d.httpStatus===200&&!d.diagnostic?.category);
   if(reuseFinalObservations&&priorDiag&&old.historyVerification==='verified-payload'){
-   const prior=reusableFinalSlate({...previous,providers:{'api-football':{state:old.historyVerification,credentialResponseVerified:old.credentialResponseVerified,finalEvidence:arr(old.finalEvidence).filter(r=>r?.scope===scope&&typeof r.kickoff==='string'&&r.kickoff.slice(0,10)===group.date)}}},'api-football',group.fixtures,scope,now);
+   const prior=reusableFinalSlate({...previous,providers:{'api-football':{state:old.historyVerification,credentialResponseVerified:old.credentialResponseVerified,finalEvidence:arr(old.finalEvidence).filter(r=>r?.scope===scope&&typeof r.kickoff==='string'&&group.dates.includes(r.kickoff.slice(0,10)))}}},'api-football',group.fixtures,scope,now);
    if(prior){authenticated=true;finalEvidence.push(...prior.finalEvidence);states.push('received');diagnostics.push({...priorDiag,reusedFromPriorReport:true});continue;}
   }
   const r=await get(url,{headers:key?{'x-apisports-key':key}:{Authorization:'Bearer '+token},safeProviderError:!key});if(!r.meta.requestSuppressed)requests++;
-  const failure=footballFailure(r),diag={scope:group.sport,date:group.date,season,state:r.meta.state,httpStatus:r.meta.httpStatus,route,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
+  const failure=footballFailure(r),diag={scope:group.sport,date:group.date,dates:group.dates,season,state:r.meta.state,httpStatus:r.meta.httpStatus,route,...(r.meta.diagnostic?{diagnostic:r.meta.diagnostic}:{})};
   if(failure){diag.diagnostic={...diag.diagnostic,category:failure.category};diag.cooldownUntil=new Date(now+failure.delay).toISOString();if(failure.category==='plan')localPlans.set(planKey,{category:'plan',until:now+failure.delay});}
   diagnostics.push(diag);
   const j=r.data,rows=key?j?.response:j?.ok===true&&j.provider==='api-sports'&&j.sport==='football'?j.data:null;
@@ -671,4 +684,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,reusableFinalSlate,reusableBDL,fixtureIdentity,uniquelyMappedFinals,cfbdProbeSpec,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,bdlWorkloadEvidence,bdlWorkloadProbe,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,sportStatsFinalEvidence,sportScoreFinalEvidence,sportStatsHistory,sportScoreHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,mlbHistoricalSample,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,reusableHistorical,reusableHistoricalDetail,freeSourcePlan,reusableCandidate,validateFreeSource,run};
+module.exports={VERSION,reusableFinalSlate,reusableBDL,fixtureIdentity,uniquelyMappedFinals,cfbdProbeSpec,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,bdlWorkloadEvidence,bdlWorkloadProbe,footballPlan,footballBatchPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,sportStatsFinalEvidence,sportScoreFinalEvidence,sportStatsHistory,sportScoreHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,mlbHistoricalSample,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,reusableHistorical,reusableHistoricalDetail,freeSourcePlan,reusableCandidate,validateFreeSource,run};
