@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-02T16:10:30.044Z",
+  "generatedAt": "2027-01-02T17:06:59.408Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 3,
-  "teamReviewGroups": 2,
-  "teamReviewSuccesses": 2,
-  "teamReviewCalls": 2,
+  "newReviewsAttempted": 4,
+  "teamReviewGroups": 3,
+  "teamReviewSuccesses": 4,
+  "teamReviewCalls": 4,
   "providerBudget": 4,
   "providerCalls": {
     "Gemini": 2,
@@ -17,8 +17,8 @@
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {},
-  "eligibleGames": 123,
-  "successfulAIReviews": 91,
+  "eligibleGames": 122,
+  "successfulAIReviews": 92,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -967,58 +967,106 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401875076",
-      "gameId": "401875076",
-      "kickoff": "2027-01-02T17:00:00.000Z",
+      "gameKey": "soccer-italy:401874986",
+      "gameId": "401874986",
+      "kickoff": "2027-01-02T19:45:00.000Z",
       "sport": "soccer-italy",
-      "hash": "6a7dfdba5c3b95a0714d",
-      "reviewedAt": "2027-01-01T16:33:29.359Z",
+      "hash": "f9ea9057cc565d499846",
+      "reviewedAt": "2027-01-01T19:21:08.897Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Frosinone or AS Roma dependent on conditional model advantage",
-        "what": "The numerical baseline projects a 2-2 score with defensive parameters set at 2 for both Frosinone and AS Roma.",
-        "where": "Frosinone arrives with an away attack scoring 2.375 and allowing 2.5 across 8 samples, facing AS Roma whose home attack scores 2.2857 and allows 1.4286 across 7 samples. Tactical metrics over 5 samples indicate Frosinone away shots at 19 against an allowed 18.",
-        "when": "Quarter/half and possession timing unavailable; kickoff is scheduled for 2027-01-02T17:00:00.000Z.",
-        "why": "Derived from observed scoring history where Frosinone scored 2.375 per match and AS Roma allowed 1.4286 at home.",
-        "risks": "Single source scoreboard data without independent verification or calibration.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+        "who": "AC Milan",
+        "what": "The numerical baseline projects AC Milan to score 2 goals and concede 1, while Monza is projected to score 1 and concede 2 based on respective samples of 7 and 6 matches. The defensive projection sets away at 2 and home at 1.",
+        "where": "AC Milan averages 15 shots and 5.4 shots on target per match against an opponent allowed rate of 11.6 shots and 3.4 shots on target, whereas Monza records 12.2 shots and 3.6 shots on target against an allowed rate of 13.8 shots and 5 shots on target. AC Milan ",
+        "when": "Quarter/half and possession timing unavailable, with kickoff set for 2027-01-02T19:45:00.000Z.",
+        "why": "AC Milan enters with an average of 2 goals scored and 1.2857 allowed per match across 7 observations, while Monza records 1.6667 goals scored and 1.6667 allowed across 6 observations.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; tactical metrics rely on historical-scorecards with limited sample sizes.",
+        "missing": "Unverified individual injuries, confirmed starting lineups, specific defensive matchups, and independent source verification."
       },
       "evidence": {
         "sport": "soccer-italy",
-        "gameId": "401875076",
-        "gameKey": "soccer-italy:401875076",
-        "kickoff": "2027-01-02T17:00:00.000Z",
+        "gameId": "401874986",
+        "gameKey": "soccer-italy:401874986",
+        "kickoff": "2027-01-02T19:45:00.000Z",
         "away": {
-          "id": "4057",
-          "name": "Frosinone"
+          "id": "103",
+          "name": "AC Milan"
         },
         "home": {
-          "id": "104",
-          "name": "AS Roma"
+          "id": "4007",
+          "name": "Monza"
         },
         "sample": {
-          "away": 8,
-          "home": 7,
-          "awayLatest": "2026-12-18T17:30Z",
-          "homeLatest": "2026-12-19T19:45Z"
+          "away": 7,
+          "home": 6,
+          "awayLatest": "2026-12-19T17:00Z",
+          "homeLatest": "2026-12-20T14:00Z"
         },
         "matchup": {
-          "awayScored": 2.375,
-          "homeScored": 2.2857142857142856,
-          "awayAllowed": 2.5,
-          "homeAllowed": 1.4285714285714286
+          "awayScored": 2,
+          "homeScored": 1.6666666666666667,
+          "awayAllowed": 1.2857142857142858,
+          "homeAllowed": 1.6666666666666667
         },
         "projection": {
           "awayScore": 2,
-          "homeScore": 2,
+          "homeScore": 1,
           "defensive": {
             "away": 2,
-            "home": 2
+            "home": 1
           }
         },
-        "soccerHalftimePatterns": null,
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "103",
+            "games": 6,
+            "halftimeLeads": 4,
+            "leadsLost": 1,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 5,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": 0,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401875044",
+                "halfMargin": 1,
+                "finalMargin": 0,
+                "opponent": "Como"
+              },
+              {
+                "gameKey": "soccer-italy:401875028",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Napoli"
+              },
+              {
+                "gameKey": "soccer-italy:401874995",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Parma"
+              },
+              {
+                "gameKey": "soccer-italy:401875019",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Cagliari"
+              },
+              {
+                "gameKey": "soccer-italy:401874989",
+                "halfMargin": 1,
+                "finalMargin": 4,
+                "opponent": "Frosinone"
+              }
+            ],
+            "qualified": true
+          },
+          "home": null,
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
         "lateGameTendencies": null,
         "archivedForecast": null,
         "quality": {
@@ -1038,7 +1086,7 @@
         ],
         "tacticalReview": {
           "version": "sport-specific-review-v1",
-          "sourcePredictionId": "dec5543e93a73c6a7d6108d58246a6dd",
+          "sourcePredictionId": "34436e7cc970f9c0c0b1072930da1bff",
           "metrics": [
             {
               "metric": "sot",
@@ -1047,12 +1095,12 @@
                 5,
                 5
               ],
-              "awayAttack": 8.2,
-              "awayAllowed": 7.6,
-              "homeAttack": 5.6,
-              "homeAllowed": 5.6,
-              "awayMatchup": 6.9,
-              "homeMatchup": 6.6
+              "awayAttack": 5.4,
+              "awayAllowed": 3.4,
+              "homeAttack": 3.6,
+              "homeAllowed": 5,
+              "awayMatchup": 5.2,
+              "homeMatchup": 3.5
             },
             {
               "metric": "shots",
@@ -1061,12 +1109,12 @@
                 5,
                 5
               ],
-              "awayAttack": 19,
-              "awayAllowed": 18.4,
-              "homeAttack": 18,
-              "homeAllowed": 13.4,
-              "awayMatchup": 16.2,
-              "homeMatchup": 18.2
+              "awayAttack": 15,
+              "awayAllowed": 11.6,
+              "homeAttack": 12.2,
+              "homeAllowed": 13.8,
+              "awayMatchup": 14.4,
+              "homeMatchup": 11.9
             },
             {
               "metric": "corners",
@@ -1075,12 +1123,12 @@
                 5,
                 5
               ],
-              "awayAttack": 7,
-              "awayAllowed": 4.8,
-              "homeAttack": 8.4,
-              "homeAllowed": 3,
-              "awayMatchup": 5,
-              "homeMatchup": 6.6
+              "awayAttack": 6.4,
+              "awayAllowed": 3.8,
+              "homeAttack": 2.6,
+              "homeAllowed": 4,
+              "awayMatchup": 5.2,
+              "homeMatchup": 3.2
             },
             {
               "metric": "poss",
@@ -1089,12 +1137,12 @@
                 5,
                 5
               ],
-              "awayAttack": 45.4,
-              "awayAllowed": 54.6,
-              "homeAttack": 62.48,
-              "homeAllowed": 37.52,
-              "awayMatchup": 41.46,
-              "homeMatchup": 58.54
+              "awayAttack": 52.9,
+              "awayAllowed": 47.1,
+              "homeAttack": 42.02,
+              "homeAllowed": 57.98,
+              "awayMatchup": 55.44,
+              "homeMatchup": 44.56
             }
           ],
           "scoreResponse": {},
@@ -1498,98 +1546,98 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401874986",
-      "gameId": "401874986",
-      "kickoff": "2027-01-02T19:45:00.000Z",
+      "gameKey": "soccer-italy:401874793",
+      "gameId": "401874793",
+      "kickoff": "2027-01-03T11:30:00.000Z",
       "sport": "soccer-italy",
-      "hash": "f9ea9057cc565d499846",
-      "reviewedAt": "2027-01-01T19:21:08.897Z",
+      "hash": "05f7e4614c4fc095a29a",
+      "reviewedAt": "2027-01-02T03:42:10.747Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "AC Milan",
-        "what": "The numerical baseline projects AC Milan to score 2 goals and concede 1, while Monza is projected to score 1 and concede 2 based on respective samples of 7 and 6 matches. The defensive projection sets away at 2 and home at 1.",
-        "where": "AC Milan averages 15 shots and 5.4 shots on target per match against an opponent allowed rate of 11.6 shots and 3.4 shots on target, whereas Monza records 12.2 shots and 3.6 shots on target against an allowed rate of 13.8 shots and 5 shots on target. AC Milan ",
-        "when": "Quarter/half and possession timing unavailable, with kickoff set for 2027-01-02T19:45:00.000Z.",
-        "why": "AC Milan enters with an average of 2 goals scored and 1.2857 allowed per match across 7 observations, while Monza records 1.6667 goals scored and 1.6667 allowed across 6 observations.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; tactical metrics rely on historical-scorecards with limited sample sizes.",
-        "missing": "Unverified individual injuries, confirmed starting lineups, specific defensive matchups, and independent source verification."
+        "who": "Internazionale",
+        "what": "The numerical baseline projects Internazionale for 3.66 goals scored and 2.0 allowed versus Sassuolo's 1.0 scored and 1.75 allowed, leading to a projected score of Internazionale 3, Sassuolo 2 with both defenses rated at 2.",
+        "where": "Internazionale's attack averages 3.66 goals scored against opponents while facing a Sassuolo defense allowing 1.75 goals per game across 8 away samples. Sassuolo's attack averages 1.0 goals against an Internazionale defense allowing 2.0 goals per game across 6",
+        "when": "Kickoff is scheduled for 2027-01-03T11:30:00.000Z; specific quarter or half possession timing is unavailable from the scoreboard source.",
+        "why": "The projection relies on observed scoring history where Internazionale averages 3.66 goals scored and Sassuolo allows 1.75 goals per game, balanced against Internazionale allowing 2.0 goals and Sassuolo scoring 1.0 per game.",
+        "risks": "Sassuolo has recorded 0 comebacks and 6 second-half goals against across 7 halftime pattern samples, indicating vulnerability after the break, while Internazionale's defensive allowance is 2.0 goals per home game.",
+        "missing": "Individual injuries, lineups, defensive matchups, independent source verification, player event props, and tactical assignments are unverified."
       },
       "evidence": {
         "sport": "soccer-italy",
-        "gameId": "401874986",
-        "gameKey": "soccer-italy:401874986",
-        "kickoff": "2027-01-02T19:45:00.000Z",
+        "gameId": "401874793",
+        "gameKey": "soccer-italy:401874793",
+        "kickoff": "2027-01-03T11:30:00.000Z",
         "away": {
-          "id": "103",
-          "name": "AC Milan"
+          "id": "3997",
+          "name": "Sassuolo"
         },
         "home": {
-          "id": "4007",
-          "name": "Monza"
+          "id": "110",
+          "name": "Internazionale"
         },
         "sample": {
-          "away": 7,
+          "away": 8,
           "home": 6,
-          "awayLatest": "2026-12-19T17:00Z",
-          "homeLatest": "2026-12-20T14:00Z"
+          "awayLatest": "2026-12-19T14:00Z",
+          "homeLatest": "2026-12-18T19:45Z"
         },
         "matchup": {
-          "awayScored": 2,
-          "homeScored": 1.6666666666666667,
-          "awayAllowed": 1.2857142857142858,
-          "homeAllowed": 1.6666666666666667
+          "awayScored": 1,
+          "homeScored": 3.6666666666666665,
+          "awayAllowed": 1.75,
+          "homeAllowed": 2
         },
         "projection": {
           "awayScore": 2,
-          "homeScore": 1,
+          "homeScore": 3,
           "defensive": {
             "away": 2,
-            "home": 1
+            "home": 2
           }
         },
         "soccerHalftimePatterns": {
           "away": {
-            "teamId": "103",
-            "games": 6,
-            "halftimeLeads": 4,
+            "teamId": "3997",
+            "games": 7,
+            "halftimeLeads": 2,
             "leadsLost": 1,
-            "halftimeDeficits": 0,
+            "halftimeDeficits": 3,
             "comebacks": 0,
-            "secondHalfGoalsFor": 5,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": 0,
+            "secondHalfGoalsFor": 0,
+            "secondHalfGoalsAgainst": 6,
+            "secondHalfGoalDiff": -0.86,
             "examples": [
               {
-                "gameKey": "soccer-italy:401875044",
+                "gameKey": "soccer-italy:401874982",
                 "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Como"
+                "finalMargin": 1,
+                "opponent": "Lecce"
               },
               {
-                "gameKey": "soccer-italy:401875028",
+                "gameKey": "soccer-italy:401875011",
+                "halfMargin": 1,
+                "finalMargin": -1,
+                "opponent": "Venezia"
+              },
+              {
+                "gameKey": "soccer-italy:401874992",
                 "halfMargin": 0,
                 "finalMargin": 0,
                 "opponent": "Napoli"
               },
               {
-                "gameKey": "soccer-italy:401874995",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Parma"
+                "gameKey": "soccer-italy:401874960",
+                "halfMargin": -2,
+                "finalMargin": -2,
+                "opponent": "Genoa"
               },
               {
-                "gameKey": "soccer-italy:401875019",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Cagliari"
-              },
-              {
-                "gameKey": "soccer-italy:401874989",
-                "halfMargin": 1,
-                "finalMargin": 4,
-                "opponent": "Frosinone"
+                "gameKey": "soccer-italy:401874803",
+                "halfMargin": -2,
+                "finalMargin": -3,
+                "opponent": "AS Roma"
               }
             ],
             "qualified": true
@@ -1606,7 +1654,7 @@
           "injuryVerified": false,
           "lineupVerified": false,
           "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270102&limit=300",
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270103&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -1614,72 +1662,7 @@
           "Individual injury, lineup and defensive matchups are not verified",
           "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
           "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "34436e7cc970f9c0c0b1072930da1bff",
-          "metrics": [
-            {
-              "metric": "sot",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 5.4,
-              "awayAllowed": 3.4,
-              "homeAttack": 3.6,
-              "homeAllowed": 5,
-              "awayMatchup": 5.2,
-              "homeMatchup": 3.5
-            },
-            {
-              "metric": "shots",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 15,
-              "awayAllowed": 11.6,
-              "homeAttack": 12.2,
-              "homeAllowed": 13.8,
-              "awayMatchup": 14.4,
-              "homeMatchup": 11.9
-            },
-            {
-              "metric": "corners",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 6.4,
-              "awayAllowed": 3.8,
-              "homeAttack": 2.6,
-              "homeAllowed": 4,
-              "awayMatchup": 5.2,
-              "homeMatchup": 3.2
-            },
-            {
-              "metric": "poss",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 52.9,
-              "awayAllowed": 47.1,
-              "homeAttack": 42.02,
-              "homeAllowed": 57.98,
-              "awayMatchup": 55.44,
-              "homeMatchup": 44.56
-            }
-          ],
-          "scoreResponse": {},
-          "scheme": {},
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
+        ]
       }
     },
     {
@@ -2000,103 +1983,103 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401874793",
-      "gameId": "401874793",
-      "kickoff": "2027-01-03T11:30:00.000Z",
+      "gameKey": "soccer-italy:401874770",
+      "gameId": "401874770",
+      "kickoff": "2027-01-03T14:00:00.000Z",
       "sport": "soccer-italy",
-      "hash": "05f7e4614c4fc095a29a",
-      "reviewedAt": "2027-01-02T03:42:10.747Z",
+      "hash": "28ec952c42ab1ad29cb7",
+      "reviewedAt": "2027-01-02T05:11:00.419Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Internazionale",
-        "what": "The numerical baseline projects Internazionale for 3.66 goals scored and 2.0 allowed versus Sassuolo's 1.0 scored and 1.75 allowed, leading to a projected score of Internazionale 3, Sassuolo 2 with both defenses rated at 2.",
-        "where": "Internazionale's attack averages 3.66 goals scored against opponents while facing a Sassuolo defense allowing 1.75 goals per game across 8 away samples. Sassuolo's attack averages 1.0 goals against an Internazionale defense allowing 2.0 goals per game across 6",
-        "when": "Kickoff is scheduled for 2027-01-03T11:30:00.000Z; specific quarter or half possession timing is unavailable from the scoreboard source.",
-        "why": "The projection relies on observed scoring history where Internazionale averages 3.66 goals scored and Sassuolo allows 1.75 goals per game, balanced against Internazionale allowing 2.0 goals and Sassuolo scoring 1.0 per game.",
-        "risks": "Sassuolo has recorded 0 comebacks and 6 second-half goals against across 7 halftime pattern samples, indicating vulnerability after the break, while Internazionale's defensive allowance is 2.0 goals per home game.",
-        "missing": "Individual injuries, lineups, defensive matchups, independent source verification, player event props, and tactical assignments are unverified."
+        "who": "Atalanta holds a conditional advantage according to the numerical model's projected score of 2 to 1.",
+        "what": "The numerical baseline projects 2 away goals and 1 home goal, supported by Atalanta's 2.5 goals scored per match over 6 samples and Udinese's 1.571 goals allowed per match over 7 samples.",
+        "where": "Atalanta's attack averaging 2.5 goals compares against Udinese's 1.571 allowed. Udinese's attack averaging 0.857 goals compares against Atalanta's 2.0 allowed. Udinese recorded 1 halftime lead with 0 lost and 3 halftime deficits with 0 comebacks across 6 games",
+        "when": "Quarter/half and possession timing unavailable beyond provided date of 2027-01-03.",
+        "why": "Atalanta's scoring history of 2.5 goals per match and allowed rate of 2.0 contrast with Udinese scoring 0.857 and conceding 1.571 per match.",
+        "risks": "Udinese second-half goal differential is -0.17 with 3 second-half goals for and 4 against over 6 games; halftime patterns are observational correlations.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
       },
       "evidence": {
         "sport": "soccer-italy",
-        "gameId": "401874793",
-        "gameKey": "soccer-italy:401874793",
-        "kickoff": "2027-01-03T11:30:00.000Z",
+        "gameId": "401874770",
+        "gameKey": "soccer-italy:401874770",
+        "kickoff": "2027-01-03T14:00:00.000Z",
         "away": {
-          "id": "3997",
-          "name": "Sassuolo"
+          "id": "105",
+          "name": "Atalanta"
         },
         "home": {
-          "id": "110",
-          "name": "Internazionale"
+          "id": "118",
+          "name": "Udinese"
         },
         "sample": {
-          "away": 8,
-          "home": 6,
-          "awayLatest": "2026-12-19T14:00Z",
-          "homeLatest": "2026-12-18T19:45Z"
+          "away": 6,
+          "home": 7,
+          "awayLatest": "2026-12-20T19:45Z",
+          "homeLatest": "2026-12-20T17:00Z"
         },
         "matchup": {
-          "awayScored": 1,
-          "homeScored": 3.6666666666666665,
-          "awayAllowed": 1.75,
-          "homeAllowed": 2
+          "awayScored": 2.5,
+          "homeScored": 0.8571428571428571,
+          "awayAllowed": 2,
+          "homeAllowed": 1.5714285714285714
         },
         "projection": {
           "awayScore": 2,
-          "homeScore": 3,
+          "homeScore": 1,
           "defensive": {
             "away": 2,
-            "home": 2
+            "home": 1
           }
         },
         "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "3997",
-            "games": 7,
-            "halftimeLeads": 2,
-            "leadsLost": 1,
+          "away": null,
+          "home": {
+            "teamId": "118",
+            "games": 6,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
             "halftimeDeficits": 3,
             "comebacks": 0,
-            "secondHalfGoalsFor": 0,
-            "secondHalfGoalsAgainst": 6,
-            "secondHalfGoalDiff": -0.86,
+            "secondHalfGoalsFor": 3,
+            "secondHalfGoalsAgainst": 4,
+            "secondHalfGoalDiff": -0.17,
             "examples": [
               {
-                "gameKey": "soccer-italy:401874982",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Lecce"
-              },
-              {
-                "gameKey": "soccer-italy:401875011",
-                "halfMargin": 1,
-                "finalMargin": -1,
-                "opponent": "Venezia"
-              },
-              {
-                "gameKey": "soccer-italy:401874992",
+                "gameKey": "soccer-italy:401875045",
                 "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Napoli"
-              },
-              {
-                "gameKey": "soccer-italy:401874960",
-                "halfMargin": -2,
-                "finalMargin": -2,
+                "finalMargin": 2,
                 "opponent": "Genoa"
               },
               {
-                "gameKey": "soccer-italy:401874803",
-                "halfMargin": -2,
-                "finalMargin": -3,
-                "opponent": "AS Roma"
+                "gameKey": "soccer-italy:401875006",
+                "halfMargin": -1,
+                "finalMargin": -4,
+                "opponent": "Juventus"
+              },
+              {
+                "gameKey": "soccer-italy:401875031",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Fiorentina"
+              },
+              {
+                "gameKey": "soccer-italy:401875047",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Bologna"
+              },
+              {
+                "gameKey": "soccer-italy:401874965",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Parma"
               }
             ],
             "qualified": true
           },
-          "home": null,
           "source": "Archived ESPN goals; fully reconciled with completed match scores",
           "limitations": "Observations, not proof of halftime coaching or conditioning effects"
         },
@@ -2703,99 +2686,142 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401874770",
-      "gameId": "401874770",
+      "gameKey": "soccer-italy:401874830",
+      "gameId": "401874830",
       "kickoff": "2027-01-03T14:00:00.000Z",
       "sport": "soccer-italy",
-      "hash": "28ec952c42ab1ad29cb7",
-      "reviewedAt": "2027-01-02T05:11:00.419Z",
+      "hash": "5c1121d5e1955a9ba124",
+      "reviewedAt": "2027-01-02T07:36:32.548Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Atalanta holds a conditional advantage according to the numerical model's projected score of 2 to 1.",
-        "what": "The numerical baseline projects 2 away goals and 1 home goal, supported by Atalanta's 2.5 goals scored per match over 6 samples and Udinese's 1.571 goals allowed per match over 7 samples.",
-        "where": "Atalanta's attack averaging 2.5 goals compares against Udinese's 1.571 allowed. Udinese's attack averaging 0.857 goals compares against Atalanta's 2.0 allowed. Udinese recorded 1 halftime lead with 0 lost and 3 halftime deficits with 0 comebacks across 6 games",
-        "when": "Quarter/half and possession timing unavailable beyond provided date of 2027-01-03.",
-        "why": "Atalanta's scoring history of 2.5 goals per match and allowed rate of 2.0 contrast with Udinese scoring 0.857 and conceding 1.571 per match.",
-        "risks": "Udinese second-half goal differential is -0.17 with 3 second-half goals for and 4 against over 6 games; halftime patterns are observational correlations.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
+        "who": "Como holds conditional model projection advantage over Lecce.",
+        "what": "Baseline projection gives Como 2 goals and Lecce 1 goal based on recent scoring averages of 1.75 scored and 0.625 allowed for Como versus 1.0 scored and 1.75 allowed for Lecce across 8 sampled games.",
+        "where": "Como's home attack scores 1.75 against Lecce's defense allowing 1.75; Lecce's away attack scores 1.0 against Como's defense allowing 0.625. In second halves, Como recorded 7 goals for and 1 against across 6 games, while Lecce recorded 3 goals for and 5 against",
+        "when": "Quarter/half and possession timing unavailable beyond archived match logs from December 2026.",
+        "why": "Como's superior home scoring output and tighter defensive allowance (0.625) drive the model's baseline projection relative to Lecce's 1.75 defensive goals allowed.",
+        "risks": "Single-source ESPN scoreboard data without independent verification or tactical xG metrics.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "soccer-italy",
-        "gameId": "401874770",
-        "gameKey": "soccer-italy:401874770",
+        "gameId": "401874830",
+        "gameKey": "soccer-italy:401874830",
         "kickoff": "2027-01-03T14:00:00.000Z",
         "away": {
-          "id": "105",
-          "name": "Atalanta"
+          "id": "113",
+          "name": "Lecce"
         },
         "home": {
-          "id": "118",
-          "name": "Udinese"
+          "id": "2572",
+          "name": "Como"
         },
         "sample": {
-          "away": 6,
-          "home": 7,
-          "awayLatest": "2026-12-20T19:45Z",
-          "homeLatest": "2026-12-20T17:00Z"
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-18T19:45Z",
+          "homeLatest": "2026-12-19T17:00Z"
         },
         "matchup": {
-          "awayScored": 2.5,
-          "homeScored": 0.8571428571428571,
-          "awayAllowed": 2,
-          "homeAllowed": 1.5714285714285714
+          "awayScored": 1,
+          "homeScored": 1.75,
+          "awayAllowed": 1.75,
+          "homeAllowed": 0.625
         },
         "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
+          "awayScore": 1,
+          "homeScore": 2,
           "defensive": {
-            "away": 2,
-            "home": 1
+            "away": 1,
+            "home": 2
           }
         },
         "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "118",
-            "games": 6,
-            "halftimeLeads": 1,
+          "away": {
+            "teamId": "113",
+            "games": 8,
+            "halftimeLeads": 2,
             "leadsLost": 0,
-            "halftimeDeficits": 3,
+            "halftimeDeficits": 5,
             "comebacks": 0,
             "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 4,
-            "secondHalfGoalDiff": -0.17,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": -0.25,
             "examples": [
               {
-                "gameKey": "soccer-italy:401875045",
-                "halfMargin": 0,
-                "finalMargin": 2,
-                "opponent": "Genoa"
-              },
-              {
-                "gameKey": "soccer-italy:401875006",
-                "halfMargin": -1,
+                "gameKey": "soccer-italy:401874996",
+                "halfMargin": -3,
                 "finalMargin": -4,
-                "opponent": "Juventus"
+                "opponent": "Internazionale"
               },
               {
-                "gameKey": "soccer-italy:401875031",
+                "gameKey": "soccer-italy:401874982",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Sassuolo"
+              },
+              {
+                "gameKey": "soccer-italy:401874788",
                 "halfMargin": 1,
                 "finalMargin": 1,
-                "opponent": "Fiorentina"
+                "opponent": "Napoli"
               },
               {
-                "gameKey": "soccer-italy:401875047",
+                "gameKey": "soccer-italy:401875095",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Atalanta"
+              },
+              {
+                "gameKey": "soccer-italy:401874981",
+                "halfMargin": -1,
+                "finalMargin": -3,
+                "opponent": "Lazio"
+              }
+            ],
+            "qualified": true
+          },
+          "home": {
+            "teamId": "2572",
+            "games": 6,
+            "halftimeLeads": 2,
+            "leadsLost": 0,
+            "halftimeDeficits": 3,
+            "comebacks": 1,
+            "secondHalfGoalsFor": 7,
+            "secondHalfGoalsAgainst": 1,
+            "secondHalfGoalDiff": 1,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401875044",
                 "halfMargin": -1,
                 "finalMargin": 0,
+                "opponent": "AC Milan"
+              },
+              {
+                "gameKey": "soccer-italy:401874821",
+                "halfMargin": -1,
+                "finalMargin": 1,
                 "opponent": "Bologna"
               },
               {
-                "gameKey": "soccer-italy:401874965",
+                "gameKey": "soccer-italy:401874975",
+                "halfMargin": -1,
+                "finalMargin": -2,
+                "opponent": "Monza"
+              },
+              {
+                "gameKey": "soccer-italy:401875056",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "Cagliari"
+              },
+              {
+                "gameKey": "soccer-italy:401874961",
                 "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Parma"
+                "finalMargin": 2,
+                "opponent": "Sassuolo"
               }
             ],
             "qualified": true
@@ -2812,169 +2838,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270103&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879183",
-      "gameId": "401879183",
-      "kickoff": "2027-01-03T14:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "46f83686cf7ee368cc1e",
-      "reviewedAt": "2027-01-02T08:12:38.005Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Chelsea",
-        "what": "Baseline projection is Chelsea 2, Newcastle United 2, with defensive ratings of Chelsea 1 and Newcastle United 2.",
-        "where": "Chelsea averages 2.25 goals scored against 1.75 allowed; Newcastle averages 1.875 scored against 1.125 allowed across 8 sample games.",
-        "when": "Kickoff date is 2027-01-03 at 14:00:00.000Z; specific possession timing unavailable.",
-        "why": "Chelsea recorded 9 second-half goals and 4 halftime leads in 6 games, while Newcastle recorded 7 second-half goals and 3 halftime leads in 7 games.",
-        "risks": "Single-source scoreboard data without independent verification.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879183",
-        "gameKey": "soccer-england:401879183",
-        "kickoff": "2027-01-03T14:00:00.000Z",
-        "away": {
-          "id": "361",
-          "name": "Newcastle United"
-        },
-        "home": {
-          "id": "363",
-          "name": "Chelsea"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T19:30Z",
-          "homeLatest": "2026-12-30T20:15Z"
-        },
-        "matchup": {
-          "awayScored": 1.875,
-          "homeScored": 2.25,
-          "awayAllowed": 1.125,
-          "homeAllowed": 1.75
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 2,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "361",
-            "games": 7,
-            "halftimeLeads": 3,
-            "leadsLost": 0,
-            "halftimeDeficits": 2,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 7,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": 0.29,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879187",
-                "halfMargin": 2,
-                "finalMargin": 0,
-                "opponent": "Nottingham Forest"
-              },
-              {
-                "gameKey": "soccer-england:401878732",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Manchester City"
-              },
-              {
-                "gameKey": "soccer-england:401879203",
-                "halfMargin": 0,
-                "finalMargin": 3,
-                "opponent": "Brentford"
-              },
-              {
-                "gameKey": "soccer-england:401878744",
-                "halfMargin": 3,
-                "finalMargin": 3,
-                "opponent": "Ipswich Town"
-              },
-              {
-                "gameKey": "soccer-england:401879217",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Manchester United"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "363",
-            "games": 6,
-            "halftimeLeads": 4,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 9,
-            "secondHalfGoalsAgainst": 6,
-            "secondHalfGoalDiff": 0.5,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879189",
-                "halfMargin": 1,
-                "finalMargin": 4,
-                "opponent": "Ipswich Town"
-              },
-              {
-                "gameKey": "soccer-england:401878736",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Coventry City"
-              },
-              {
-                "gameKey": "soccer-england:401879202",
-                "halfMargin": -2,
-                "finalMargin": -2,
-                "opponent": "Aston Villa"
-              },
-              {
-                "gameKey": "soccer-england:401878742",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Manchester City"
-              },
-              {
-                "gameKey": "soccer-england:401879213",
-                "halfMargin": 1,
-                "finalMargin": 3,
-                "opponent": "Liverpool"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270103&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -3178,142 +3041,142 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401874830",
-      "gameId": "401874830",
-      "kickoff": "2027-01-03T14:00:00.000Z",
+      "gameKey": "soccer-italy:401875020",
+      "gameId": "401875020",
+      "kickoff": "2027-01-03T17:00:00.000Z",
       "sport": "soccer-italy",
-      "hash": "5c1121d5e1955a9ba124",
+      "hash": "6dcccecc8063f4b40f6e",
       "reviewedAt": "2027-01-02T07:36:32.548Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Como holds conditional model projection advantage over Lecce.",
-        "what": "Baseline projection gives Como 2 goals and Lecce 1 goal based on recent scoring averages of 1.75 scored and 0.625 allowed for Como versus 1.0 scored and 1.75 allowed for Lecce across 8 sampled games.",
-        "where": "Como's home attack scores 1.75 against Lecce's defense allowing 1.75; Lecce's away attack scores 1.0 against Como's defense allowing 0.625. In second halves, Como recorded 7 goals for and 1 against across 6 games, while Lecce recorded 3 goals for and 5 against",
+        "who": "Napoli holds conditional model projection advantage over Parma.",
+        "what": "Baseline projection gives Napoli 2 goals and Parma 1 goal, underpinned by Napoli scoring 1.375 and allowing 1.25 against Parma's 0.625 scored and 2.125 allowed across 8 sample games.",
+        "where": "Napoli's away attack averages 1.375 goals against Parma's defense conceding 2.125 goals per match. In second-half play, Napoli registered 7 goals for and 6 against across 7 games, whereas Parma managed 1 goal for and 8 against across 5 games.",
         "when": "Quarter/half and possession timing unavailable beyond archived match logs from December 2026.",
-        "why": "Como's superior home scoring output and tighter defensive allowance (0.625) drive the model's baseline projection relative to Lecce's 1.75 defensive goals allowed.",
+        "why": "Parma's high defensive allowance of 2.125 goals per game matches up favorably with Napoli's baseline scoring patterns and superior second-half goal differential.",
         "risks": "Single-source ESPN scoreboard data without independent verification or tactical xG metrics.",
         "missing": "Unverified injuries, lineups, individual matchups and independent source."
       },
       "evidence": {
         "sport": "soccer-italy",
-        "gameId": "401874830",
-        "gameKey": "soccer-italy:401874830",
-        "kickoff": "2027-01-03T14:00:00.000Z",
+        "gameId": "401875020",
+        "gameKey": "soccer-italy:401875020",
+        "kickoff": "2027-01-03T17:00:00.000Z",
         "away": {
-          "id": "113",
-          "name": "Lecce"
+          "id": "114",
+          "name": "Napoli"
         },
         "home": {
-          "id": "2572",
-          "name": "Como"
+          "id": "115",
+          "name": "Parma"
         },
         "sample": {
           "away": 8,
           "home": 8,
-          "awayLatest": "2026-12-18T19:45Z",
-          "homeLatest": "2026-12-19T17:00Z"
+          "awayLatest": "2026-12-20T19:45Z",
+          "homeLatest": "2026-12-19T14:00Z"
         },
         "matchup": {
-          "awayScored": 1,
-          "homeScored": 1.75,
-          "awayAllowed": 1.75,
-          "homeAllowed": 0.625
+          "awayScored": 1.375,
+          "homeScored": 0.625,
+          "awayAllowed": 1.25,
+          "homeAllowed": 2.125
         },
         "projection": {
-          "awayScore": 1,
-          "homeScore": 2,
+          "awayScore": 2,
+          "homeScore": 1,
           "defensive": {
-            "away": 1,
-            "home": 2
+            "away": 2,
+            "home": 1
           }
         },
         "soccerHalftimePatterns": {
           "away": {
-            "teamId": "113",
-            "games": 8,
-            "halftimeLeads": 2,
+            "teamId": "114",
+            "games": 7,
+            "halftimeLeads": 1,
             "leadsLost": 0,
-            "halftimeDeficits": 5,
+            "halftimeDeficits": 1,
             "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": -0.25,
+            "secondHalfGoalsFor": 7,
+            "secondHalfGoalsAgainst": 6,
+            "secondHalfGoalDiff": 0.14,
             "examples": [
               {
-                "gameKey": "soccer-italy:401874996",
-                "halfMargin": -3,
-                "finalMargin": -4,
-                "opponent": "Internazionale"
-              },
-              {
-                "gameKey": "soccer-italy:401874982",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Sassuolo"
+                "gameKey": "soccer-italy:401875028",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "AC Milan"
               },
               {
                 "gameKey": "soccer-italy:401874788",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Napoli"
-              },
-              {
-                "gameKey": "soccer-italy:401875095",
                 "halfMargin": -1,
                 "finalMargin": -1,
-                "opponent": "Atalanta"
+                "opponent": "Lecce"
               },
               {
-                "gameKey": "soccer-italy:401874981",
-                "halfMargin": -1,
-                "finalMargin": -3,
-                "opponent": "Lazio"
+                "gameKey": "soccer-italy:401874992",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Sassuolo"
+              },
+              {
+                "gameKey": "soccer-italy:401875067",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Torino"
+              },
+              {
+                "gameKey": "soccer-italy:401874949",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Juventus"
               }
             ],
             "qualified": true
           },
           "home": {
-            "teamId": "2572",
-            "games": 6,
-            "halftimeLeads": 2,
+            "teamId": "115",
+            "games": 5,
+            "halftimeLeads": 1,
             "leadsLost": 0,
-            "halftimeDeficits": 3,
-            "comebacks": 1,
-            "secondHalfGoalsFor": 7,
-            "secondHalfGoalsAgainst": 1,
-            "secondHalfGoalDiff": 1,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 1,
+            "secondHalfGoalsAgainst": 8,
+            "secondHalfGoalDiff": -1.4,
             "examples": [
               {
-                "gameKey": "soccer-italy:401875044",
-                "halfMargin": -1,
-                "finalMargin": 0,
+                "gameKey": "soccer-italy:401874761",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Fiorentina"
+              },
+              {
+                "gameKey": "soccer-italy:401874995",
+                "halfMargin": 0,
+                "finalMargin": -1,
                 "opponent": "AC Milan"
               },
               {
-                "gameKey": "soccer-italy:401874821",
-                "halfMargin": -1,
-                "finalMargin": 1,
-                "opponent": "Bologna"
-              },
-              {
-                "gameKey": "soccer-italy:401874975",
-                "halfMargin": -1,
-                "finalMargin": -2,
-                "opponent": "Monza"
-              },
-              {
-                "gameKey": "soccer-italy:401875056",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Cagliari"
-              },
-              {
-                "gameKey": "soccer-italy:401874961",
+                "gameKey": "soccer-italy:401875081",
                 "halfMargin": 0,
-                "finalMargin": 2,
-                "opponent": "Sassuolo"
+                "finalMargin": -3,
+                "opponent": "Frosinone"
+              },
+              {
+                "gameKey": "soccer-italy:401874967",
+                "halfMargin": -1,
+                "finalMargin": -4,
+                "opponent": "AS Roma"
+              },
+              {
+                "gameKey": "soccer-italy:401874965",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Udinese"
               }
             ],
             "qualified": true
@@ -3624,289 +3487,6 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401875020",
-      "gameId": "401875020",
-      "kickoff": "2027-01-03T17:00:00.000Z",
-      "sport": "soccer-italy",
-      "hash": "6dcccecc8063f4b40f6e",
-      "reviewedAt": "2027-01-02T07:36:32.548Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Napoli holds conditional model projection advantage over Parma.",
-        "what": "Baseline projection gives Napoli 2 goals and Parma 1 goal, underpinned by Napoli scoring 1.375 and allowing 1.25 against Parma's 0.625 scored and 2.125 allowed across 8 sample games.",
-        "where": "Napoli's away attack averages 1.375 goals against Parma's defense conceding 2.125 goals per match. In second-half play, Napoli registered 7 goals for and 6 against across 7 games, whereas Parma managed 1 goal for and 8 against across 5 games.",
-        "when": "Quarter/half and possession timing unavailable beyond archived match logs from December 2026.",
-        "why": "Parma's high defensive allowance of 2.125 goals per game matches up favorably with Napoli's baseline scoring patterns and superior second-half goal differential.",
-        "risks": "Single-source ESPN scoreboard data without independent verification or tactical xG metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-italy",
-        "gameId": "401875020",
-        "gameKey": "soccer-italy:401875020",
-        "kickoff": "2027-01-03T17:00:00.000Z",
-        "away": {
-          "id": "114",
-          "name": "Napoli"
-        },
-        "home": {
-          "id": "115",
-          "name": "Parma"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T19:45Z",
-          "homeLatest": "2026-12-19T14:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.375,
-          "homeScored": 0.625,
-          "awayAllowed": 1.25,
-          "homeAllowed": 2.125
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "114",
-            "games": 7,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 7,
-            "secondHalfGoalsAgainst": 6,
-            "secondHalfGoalDiff": 0.14,
-            "examples": [
-              {
-                "gameKey": "soccer-italy:401875028",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "AC Milan"
-              },
-              {
-                "gameKey": "soccer-italy:401874788",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Lecce"
-              },
-              {
-                "gameKey": "soccer-italy:401874992",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Sassuolo"
-              },
-              {
-                "gameKey": "soccer-italy:401875067",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Torino"
-              },
-              {
-                "gameKey": "soccer-italy:401874949",
-                "halfMargin": 0,
-                "finalMargin": -2,
-                "opponent": "Juventus"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "115",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 1,
-            "secondHalfGoalsAgainst": 8,
-            "secondHalfGoalDiff": -1.4,
-            "examples": [
-              {
-                "gameKey": "soccer-italy:401874761",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Fiorentina"
-              },
-              {
-                "gameKey": "soccer-italy:401874995",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "AC Milan"
-              },
-              {
-                "gameKey": "soccer-italy:401875081",
-                "halfMargin": 0,
-                "finalMargin": -3,
-                "opponent": "Frosinone"
-              },
-              {
-                "gameKey": "soccer-italy:401874967",
-                "halfMargin": -1,
-                "finalMargin": -4,
-                "opponent": "AS Roma"
-              },
-              {
-                "gameKey": "soccer-italy:401874965",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Udinese"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270103&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879169",
-      "gameId": "401879169",
-      "kickoff": "2027-01-05T19:30:00.000Z",
-      "sport": "soccer-england",
-      "hash": "b86d5c52ff8c6243905c",
-      "reviewedAt": "2027-01-02T14:35:04.891Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Hull City",
-        "what": "Baseline: Hull averages 1.5 goals scored, 1.375 allowed; Forest averages 1.25 scored, 1.5 allowed. Projection favors Hull 2–1.",
-        "where": "Hull's 1.5 scored vs Forest's 1.5 allowed; Forest's 1.25 scored vs Hull's 1.375 allowed. No other tactical metrics available.",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Scoring averages show Hull slightly stronger offense; Forest slightly stronger defense, matching projection.",
-        "risks": "Small sample (8 games each), single source, no independent verification, no injury or lineup data.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879169",
-        "gameKey": "soccer-england:401879169",
-        "kickoff": "2027-01-05T19:30:00.000Z",
-        "away": {
-          "id": "306",
-          "name": "Hull City"
-        },
-        "home": {
-          "id": "393",
-          "name": "Nottingham Forest"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-29T19:30Z",
-          "homeLatest": "2026-12-30T19:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.5,
-          "homeScored": 1.25,
-          "awayAllowed": 1.375,
-          "homeAllowed": 1.5
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "393",
-            "games": 6,
-            "halftimeLeads": 2,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 4,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": -0.17,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879187",
-                "halfMargin": -2,
-                "finalMargin": 0,
-                "opponent": "Newcastle United"
-              },
-              {
-                "gameKey": "soccer-england:401879195",
-                "halfMargin": 0,
-                "finalMargin": -2,
-                "opponent": "Manchester United"
-              },
-              {
-                "gameKey": "soccer-england:401879198",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Everton"
-              },
-              {
-                "gameKey": "soccer-england:401878747",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Brighton & Hove Albion"
-              },
-              {
-                "gameKey": "soccer-england:401878757",
-                "halfMargin": 2,
-                "finalMargin": 2,
-                "opponent": "Manchester City"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270105&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
       "gameKey": "soccer-italy:401875000",
       "gameId": "401875000",
       "kickoff": "2027-01-03T19:45:00.000Z",
@@ -4070,48 +3650,48 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401875099",
-      "gameId": "401875099",
-      "kickoff": "2027-01-05T17:30:00.000Z",
-      "sport": "soccer-italy",
-      "hash": "dcf04a230d9b8193db9e",
-      "reviewedAt": "2027-01-02T14:35:03.394Z",
+      "gameKey": "soccer-england:401879169",
+      "gameId": "401879169",
+      "kickoff": "2027-01-05T19:30:00.000Z",
+      "sport": "soccer-england",
+      "hash": "b86d5c52ff8c6243905c",
+      "reviewedAt": "2027-01-02T14:35:04.891Z",
       "provider": "Groq",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "AS Roma",
-        "what": "Baseline: Roma avg 2.29 goals, Venezia 0.43. Both allow 1.43. Roma's attack stronger.",
-        "where": "Roma attack vs Venezia defense: 2.29/1.43; Venezia attack vs Roma defense: 0.43/1.43. Roma advantage.",
+        "who": "Hull City",
+        "what": "Baseline: Hull averages 1.5 goals scored, 1.375 allowed; Forest averages 1.25 scored, 1.5 allowed. Projection favors Hull 2–1.",
+        "where": "Hull's 1.5 scored vs Forest's 1.5 allowed; Forest's 1.25 scored vs Hull's 1.375 allowed. No other tactical metrics available.",
         "when": "Quarter/half and possession timing unavailable.",
-        "why": "Roma's higher scoring average and projection 2-1 favor them.",
-        "risks": "Small sample (7 games each) and no recent data beyond Dec 2026.",
-        "missing": "Unverified injuries, lineups, individual matchups."
+        "why": "Scoring averages show Hull slightly stronger offense; Forest slightly stronger defense, matching projection.",
+        "risks": "Small sample (8 games each), single source, no independent verification, no injury or lineup data.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source confirmation."
       },
       "evidence": {
-        "sport": "soccer-italy",
-        "gameId": "401875099",
-        "gameKey": "soccer-italy:401875099",
-        "kickoff": "2027-01-05T17:30:00.000Z",
+        "sport": "soccer-england",
+        "gameId": "401879169",
+        "gameKey": "soccer-england:401879169",
+        "kickoff": "2027-01-05T19:30:00.000Z",
         "away": {
-          "id": "104",
-          "name": "AS Roma"
+          "id": "306",
+          "name": "Hull City"
         },
         "home": {
-          "id": "17530",
-          "name": "Venezia"
+          "id": "393",
+          "name": "Nottingham Forest"
         },
         "sample": {
-          "away": 7,
-          "home": 7,
-          "awayLatest": "2026-12-19T19:45Z",
-          "homeLatest": "2026-12-20T14:00Z"
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-29T19:30Z",
+          "homeLatest": "2026-12-30T19:30Z"
         },
         "matchup": {
-          "awayScored": 2.2857142857142856,
-          "homeScored": 0.42857142857142855,
-          "awayAllowed": 1.4285714285714286,
-          "homeAllowed": 1.4285714285714286
+          "awayScored": 1.5,
+          "homeScored": 1.25,
+          "awayAllowed": 1.375,
+          "homeAllowed": 1.5
         },
         "projection": {
           "awayScore": 2,
@@ -4124,45 +3704,45 @@
         "soccerHalftimePatterns": {
           "away": null,
           "home": {
-            "teamId": "17530",
-            "games": 5,
-            "halftimeLeads": 0,
+            "teamId": "393",
+            "games": 6,
+            "halftimeLeads": 2,
             "leadsLost": 0,
             "halftimeDeficits": 1,
-            "comebacks": 1,
-            "secondHalfGoalsFor": 2,
-            "secondHalfGoalsAgainst": 3,
-            "secondHalfGoalDiff": -0.2,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 4,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": -0.17,
             "examples": [
               {
-                "gameKey": "soccer-italy:401875118",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Monza"
-              },
-              {
-                "gameKey": "soccer-italy:401874820",
-                "halfMargin": 0,
+                "gameKey": "soccer-england:401879187",
+                "halfMargin": -2,
                 "finalMargin": 0,
-                "opponent": "Cagliari"
+                "opponent": "Newcastle United"
               },
               {
-                "gameKey": "soccer-italy:401875011",
-                "halfMargin": -1,
-                "finalMargin": 1,
-                "opponent": "Sassuolo"
-              },
-              {
-                "gameKey": "soccer-italy:401875004",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Bologna"
-              },
-              {
-                "gameKey": "soccer-italy:401874773",
+                "gameKey": "soccer-england:401879195",
                 "halfMargin": 0,
                 "finalMargin": -2,
-                "opponent": "Internazionale"
+                "opponent": "Manchester United"
+              },
+              {
+                "gameKey": "soccer-england:401879198",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Everton"
+              },
+              {
+                "gameKey": "soccer-england:401878747",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Brighton & Hove Albion"
+              },
+              {
+                "gameKey": "soccer-england:401878757",
+                "halfMargin": 2,
+                "finalMargin": 2,
+                "opponent": "Manchester City"
               }
             ],
             "qualified": true
@@ -4178,7 +3758,7 @@
           "injuryVerified": false,
           "lineupVerified": false,
           "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270105&limit=300",
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270105&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -4390,78 +3970,6 @@
       }
     },
     {
-      "gameKey": "nba:401910244",
-      "gameId": "401910244",
-      "kickoff": "2027-01-03T00:00:00.000Z",
-      "sport": "nba",
-      "hash": "64576a4a3701fb2fea2e",
-      "reviewedAt": "2027-01-02T07:01:40.365Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Miami Heat conditional advantage",
-        "what": "Numerical projection favors Miami 112 to 111 based on baseline scoring and defensive parameters.",
-        "where": "Miami scores 111.25 and allows 120.875 over 8 samples, facing New Orleans who scores 101.125 and allows 111.75 over 8 samples.",
-        "when": "Quarter/half and possession timing unavailable from scoreboard data.",
-        "why": "Miami's 111.25 offensive output edges New Orleans's 101.125 scoring rate in the baseline projection.",
-        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910244",
-        "gameKey": "nba:401910244",
-        "kickoff": "2027-01-03T00:00:00.000Z",
-        "away": {
-          "id": "14",
-          "name": "Miami Heat"
-        },
-        "home": {
-          "id": "3",
-          "name": "New Orleans Pelicans"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2027-01-01T01:00Z",
-          "homeLatest": "2027-01-01T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 111.25,
-          "homeScored": 101.125,
-          "awayAllowed": 120.875,
-          "homeAllowed": 111.75
-        },
-        "projection": {
-          "awayScore": 112,
-          "homeScore": 111,
-          "defensive": {
-            "away": 112,
-            "home": 111
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
       "gameKey": "nhl:401893052",
       "gameId": "401893052",
       "kickoff": "2027-01-03T00:00:00.000Z",
@@ -4590,6 +4098,78 @@
       }
     },
     {
+      "gameKey": "nba:401910244",
+      "gameId": "401910244",
+      "kickoff": "2027-01-03T00:00:00.000Z",
+      "sport": "nba",
+      "hash": "64576a4a3701fb2fea2e",
+      "reviewedAt": "2027-01-02T07:01:40.365Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Miami Heat conditional advantage",
+        "what": "Numerical projection favors Miami 112 to 111 based on baseline scoring and defensive parameters.",
+        "where": "Miami scores 111.25 and allows 120.875 over 8 samples, facing New Orleans who scores 101.125 and allows 111.75 over 8 samples.",
+        "when": "Quarter/half and possession timing unavailable from scoreboard data.",
+        "why": "Miami's 111.25 offensive output edges New Orleans's 101.125 scoring rate in the baseline projection.",
+        "risks": "Scoreboard data has one source only and recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910244",
+        "gameKey": "nba:401910244",
+        "kickoff": "2027-01-03T00:00:00.000Z",
+        "away": {
+          "id": "14",
+          "name": "Miami Heat"
+        },
+        "home": {
+          "id": "3",
+          "name": "New Orleans Pelicans"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2027-01-01T01:00Z",
+          "homeLatest": "2027-01-01T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 111.25,
+          "homeScored": 101.125,
+          "awayAllowed": 120.875,
+          "homeAllowed": 111.75
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 111,
+          "defensive": {
+            "away": 112,
+            "home": 111
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nba:401910245",
       "gameId": "401910245",
       "kickoff": "2027-01-03T00:30:00.000Z",
@@ -4639,78 +4219,6 @@
           "defensive": {
             "away": 113,
             "home": 110
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nba:401910246",
-      "gameId": "401910246",
-      "kickoff": "2027-01-03T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "772b363dd610d5996c1d",
-      "reviewedAt": "2027-01-02T14:11:48.854Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Chicago Bulls",
-        "what": "Baseline: Lakers 115.625/113.75; Bulls 116.375/113.875. Projection equal 115 each; defensive 114 each.",
-        "where": "Lakers attack vs Bulls defense: 115.625/113.875; Bulls attack vs Lakers defense: 116.375/113.75.",
-        "when": "Kickoff 2027-01-03T01:00:00Z; rest and possession timing unavailable.",
-        "why": "Both teams similar scoring and defensive baselines; Bulls slightly higher baseline offense.",
-        "risks": "Unverified injuries, lineups, defensive matchups; single source data.",
-        "missing": "Injury, lineup, defensive matchup verification lacking."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910246",
-        "gameKey": "nba:401910246",
-        "kickoff": "2027-01-03T01:00:00.000Z",
-        "away": {
-          "id": "13",
-          "name": "Los Angeles Lakers"
-        },
-        "home": {
-          "id": "4",
-          "name": "Chicago Bulls"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2027-01-01T01:00Z",
-          "homeLatest": "2026-12-31T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 115.625,
-          "homeScored": 116.375,
-          "awayAllowed": 113.75,
-          "homeAllowed": 113.875
-        },
-        "projection": {
-          "awayScore": 115,
-          "homeScore": 115,
-          "defensive": {
-            "away": 114,
-            "home": 114
           }
         },
         "soccerHalftimePatterns": null,
@@ -4859,6 +4367,78 @@
           "scheme": {},
           "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
         }
+      }
+    },
+    {
+      "gameKey": "nba:401910246",
+      "gameId": "401910246",
+      "kickoff": "2027-01-03T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "772b363dd610d5996c1d",
+      "reviewedAt": "2027-01-02T14:11:48.854Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Chicago Bulls",
+        "what": "Baseline: Lakers 115.625/113.75; Bulls 116.375/113.875. Projection equal 115 each; defensive 114 each.",
+        "where": "Lakers attack vs Bulls defense: 115.625/113.875; Bulls attack vs Lakers defense: 116.375/113.75.",
+        "when": "Kickoff 2027-01-03T01:00:00Z; rest and possession timing unavailable.",
+        "why": "Both teams similar scoring and defensive baselines; Bulls slightly higher baseline offense.",
+        "risks": "Unverified injuries, lineups, defensive matchups; single source data.",
+        "missing": "Injury, lineup, defensive matchup verification lacking."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910246",
+        "gameKey": "nba:401910246",
+        "kickoff": "2027-01-03T01:00:00.000Z",
+        "away": {
+          "id": "13",
+          "name": "Los Angeles Lakers"
+        },
+        "home": {
+          "id": "4",
+          "name": "Chicago Bulls"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2027-01-01T01:00Z",
+          "homeLatest": "2026-12-31T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 115.625,
+          "homeScored": 116.375,
+          "awayAllowed": 113.75,
+          "homeAllowed": 113.875
+        },
+        "projection": {
+          "awayScore": 115,
+          "homeScore": 115,
+          "defensive": {
+            "away": 114,
+            "home": 114
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
       }
     },
     {
@@ -5243,6 +4823,762 @@
           "scheme": {},
           "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
         }
+      }
+    },
+    {
+      "gameKey": "nba:401910247",
+      "gameId": "401910247",
+      "kickoff": "2027-01-03T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "0afc417b0659c130b5c5",
+      "reviewedAt": "2027-01-02T17:06:49.985Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Oklahoma City Thunder conditional advantage",
+        "what": "The numerical baseline projects Oklahoma City scoring 119 with a 119 defensive rating, against Utah's projected 112 score and 111 defensive rating.",
+        "where": "Utah averages 115.125 scored and 122.375 allowed across 8 samples, facing an Oklahoma City defense allowing 109.75 while scoring 114.625.",
+        "when": "Quarter and half possession timing unavailable from scoreboard feed.",
+        "why": "Oklahoma City's lower allowed points baseline and higher projected defensive rating align with Utah's higher defensive concession rate of 122.375.",
+        "risks": "Single-source scoreboard data lacks independent authentication and live tactical breakdowns.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910247",
+        "gameKey": "nba:401910247",
+        "kickoff": "2027-01-03T01:00:00.000Z",
+        "away": {
+          "id": "26",
+          "name": "Utah Jazz"
+        },
+        "home": {
+          "id": "25",
+          "name": "Oklahoma City Thunder"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2027-01-02T02:30Z",
+          "homeLatest": "2027-01-01T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 115.125,
+          "homeScored": 114.625,
+          "awayAllowed": 122.375,
+          "homeAllowed": 109.75
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 119,
+          "defensive": {
+            "away": 111,
+            "home": 119
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910248",
+      "gameId": "401910248",
+      "kickoff": "2027-01-03T01:30:00.000Z",
+      "sport": "nba",
+      "hash": "b740bdd2d68f9290eaee",
+      "reviewedAt": "2027-01-02T17:06:49.985Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Brooklyn Nets conditional advantage",
+        "what": "The numerical baseline projects Brooklyn scoring 110 with a 110 defensive rating, against Golden State's projected 108 score and 107 defensive rating.",
+        "where": "Brooklyn averages 108.75 scored and 106.75 allowed across 8 samples, facing Golden State allowing 111.625 while scoring 110.125.",
+        "when": "Quarter and half possession timing unavailable from scoreboard feed.",
+        "why": "Brooklyn's lower allowed points average of 106.75 supports a defensive edge against Golden State's higher allowed points mark of 111.625.",
+        "risks": "Single-source scoreboard data lacks independent authentication and live tactical breakdowns.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910248",
+        "gameKey": "nba:401910248",
+        "kickoff": "2027-01-03T01:30:00.000Z",
+        "away": {
+          "id": "17",
+          "name": "Brooklyn Nets"
+        },
+        "home": {
+          "id": "9",
+          "name": "Golden State Warriors"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-31T23:00Z",
+          "homeLatest": "2026-12-31T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 108.75,
+          "homeScored": 110.125,
+          "awayAllowed": 106.75,
+          "homeAllowed": 111.625
+        },
+        "projection": {
+          "awayScore": 110,
+          "homeScore": 108,
+          "defensive": {
+            "away": 110,
+            "home": 107
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882756",
+      "gameId": "401882756",
+      "kickoff": "2027-01-04T20:00:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "44e3607391769e45e2ec",
+      "reviewedAt": "2027-01-02T17:06:58.312Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Alavés or Real Betis dependent on scoring efficiency projection.",
+        "what": "The numerical baseline projects 2 goals each, with defensive ratings at 2 for both sides.",
+        "where": "Alavés averages 2.16 goals scored and 1.5 allowed over 6 matches, facing a Real Betis defense allowing 2. Real Betis averages 1.8 scored and 2 allowed over 5 matches against an Alavés defense allowing 1.5.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Alavés scored 2.16 per match in 6 samples and Betis allowed 2 per match in 5 samples.",
+        "risks": "Single source data feed, unverified defensive matchups, and lack of calibrated win probabilities.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882756",
+        "gameKey": "soccer-spain:401882756",
+        "kickoff": "2027-01-04T20:00:00.000Z",
+        "away": {
+          "id": "96",
+          "name": "Alavés"
+        },
+        "home": {
+          "id": "244",
+          "name": "Real Betis"
+        },
+        "sample": {
+          "away": 6,
+          "home": 5,
+          "awayLatest": "2026-12-20T17:30Z",
+          "homeLatest": "2026-12-21T20:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.1666666666666665,
+          "homeScored": 1.8,
+          "awayAllowed": 1.5,
+          "homeAllowed": 2
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270104&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401875126",
+      "gameId": "401875126",
+      "kickoff": "2027-01-05T17:30:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "ac52aec9b8924b293d42",
+      "reviewedAt": "2027-01-02T17:06:59.405Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Monza",
+        "what": "Monza averages 1.67 goals per game vs Genoa’s 1.14; Genoa’s defense allows 1.71, Monza’s 1.67. Projection favors Monza 2–1 with defensive scores 2–1.",
+        "where": "Monza’s attack (1.67) outperforms Genoa’s defense (1.71). Genoa’s attack (1.14) is weaker than Monza’s defense (1.67).",
+        "when": "No rest or possession data provided; analysis based on full‑match averages.",
+        "why": "Historical scoring shows Monza higher offensive output and comparable defensive allowance. Genoa’s defense slightly weaker against Monza’s attack.",
+        "risks": "Genoa’s second‑half concession trend (4 goals against vs 1 for) could erode a lead; Monza’s lack of halftime data limits insight into their second‑half resilience.",
+        "missing": "Unverified injuries, lineups, individual matchups, and defensive assignments."
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401875126",
+        "gameKey": "soccer-italy:401875126",
+        "kickoff": "2027-01-05T17:30:00.000Z",
+        "away": {
+          "id": "4007",
+          "name": "Monza"
+        },
+        "home": {
+          "id": "3263",
+          "name": "Genoa"
+        },
+        "sample": {
+          "away": 6,
+          "home": 7,
+          "awayLatest": "2026-12-20T14:00Z",
+          "homeLatest": "2026-12-20T17:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.6666666666666667,
+          "homeScored": 1.1428571428571428,
+          "awayAllowed": 1.6666666666666667,
+          "homeAllowed": 1.7142857142857142
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "3263",
+            "games": 6,
+            "halftimeLeads": 3,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 1,
+            "secondHalfGoalsAgainst": 4,
+            "secondHalfGoalDiff": -0.5,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401875057",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Cagliari"
+              },
+              {
+                "gameKey": "soccer-italy:401875045",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Udinese"
+              },
+              {
+                "gameKey": "soccer-italy:401875017",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Torino"
+              },
+              {
+                "gameKey": "soccer-italy:401874960",
+                "halfMargin": 2,
+                "finalMargin": 2,
+                "opponent": "Sassuolo"
+              },
+              {
+                "gameKey": "soccer-italy:401874968",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Lecce"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270105&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401875076",
+      "gameId": "401875076",
+      "kickoff": "2027-01-02T17:00:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "6a7dfdba5c3b95a0714d",
+      "reviewedAt": "2027-01-01T16:33:29.359Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Frosinone or AS Roma dependent on conditional model advantage",
+        "what": "The numerical baseline projects a 2-2 score with defensive parameters set at 2 for both Frosinone and AS Roma.",
+        "where": "Frosinone arrives with an away attack scoring 2.375 and allowing 2.5 across 8 samples, facing AS Roma whose home attack scores 2.2857 and allows 1.4286 across 7 samples. Tactical metrics over 5 samples indicate Frosinone away shots at 19 against an allowed 18.",
+        "when": "Quarter/half and possession timing unavailable; kickoff is scheduled for 2027-01-02T17:00:00.000Z.",
+        "why": "Derived from observed scoring history where Frosinone scored 2.375 per match and AS Roma allowed 1.4286 at home.",
+        "risks": "Single source scoreboard data without independent verification or calibration.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401875076",
+        "gameKey": "soccer-italy:401875076",
+        "kickoff": "2027-01-02T17:00:00.000Z",
+        "away": {
+          "id": "4057",
+          "name": "Frosinone"
+        },
+        "home": {
+          "id": "104",
+          "name": "AS Roma"
+        },
+        "sample": {
+          "away": 8,
+          "home": 7,
+          "awayLatest": "2026-12-18T17:30Z",
+          "homeLatest": "2026-12-19T19:45Z"
+        },
+        "matchup": {
+          "awayScored": 2.375,
+          "homeScored": 2.2857142857142856,
+          "awayAllowed": 2.5,
+          "homeAllowed": 1.4285714285714286
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "dec5543e93a73c6a7d6108d58246a6dd",
+          "metrics": [
+            {
+              "metric": "sot",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 8.2,
+              "awayAllowed": 7.6,
+              "homeAttack": 5.6,
+              "homeAllowed": 5.6,
+              "awayMatchup": 6.9,
+              "homeMatchup": 6.6
+            },
+            {
+              "metric": "shots",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 19,
+              "awayAllowed": 18.4,
+              "homeAttack": 18,
+              "homeAllowed": 13.4,
+              "awayMatchup": 16.2,
+              "homeMatchup": 18.2
+            },
+            {
+              "metric": "corners",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 7,
+              "awayAllowed": 4.8,
+              "homeAttack": 8.4,
+              "homeAllowed": 3,
+              "awayMatchup": 5,
+              "homeMatchup": 6.6
+            },
+            {
+              "metric": "poss",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 45.4,
+              "awayAllowed": 54.6,
+              "homeAttack": 62.48,
+              "homeAllowed": 37.52,
+              "awayMatchup": 41.46,
+              "homeMatchup": 58.54
+            }
+          ],
+          "scoreResponse": {},
+          "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "soccer-england:401879183",
+      "gameId": "401879183",
+      "kickoff": "2027-01-03T14:00:00.000Z",
+      "sport": "soccer-england",
+      "hash": "46f83686cf7ee368cc1e",
+      "reviewedAt": "2027-01-02T08:12:38.005Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Chelsea",
+        "what": "Baseline projection is Chelsea 2, Newcastle United 2, with defensive ratings of Chelsea 1 and Newcastle United 2.",
+        "where": "Chelsea averages 2.25 goals scored against 1.75 allowed; Newcastle averages 1.875 scored against 1.125 allowed across 8 sample games.",
+        "when": "Kickoff date is 2027-01-03 at 14:00:00.000Z; specific possession timing unavailable.",
+        "why": "Chelsea recorded 9 second-half goals and 4 halftime leads in 6 games, while Newcastle recorded 7 second-half goals and 3 halftime leads in 7 games.",
+        "risks": "Single-source scoreboard data without independent verification.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-england",
+        "gameId": "401879183",
+        "gameKey": "soccer-england:401879183",
+        "kickoff": "2027-01-03T14:00:00.000Z",
+        "away": {
+          "id": "361",
+          "name": "Newcastle United"
+        },
+        "home": {
+          "id": "363",
+          "name": "Chelsea"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T19:30Z",
+          "homeLatest": "2026-12-30T20:15Z"
+        },
+        "matchup": {
+          "awayScored": 1.875,
+          "homeScored": 2.25,
+          "awayAllowed": 1.125,
+          "homeAllowed": 1.75
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "361",
+            "games": 7,
+            "halftimeLeads": 3,
+            "leadsLost": 0,
+            "halftimeDeficits": 2,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 7,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": 0.29,
+            "examples": [
+              {
+                "gameKey": "soccer-england:401879187",
+                "halfMargin": 2,
+                "finalMargin": 0,
+                "opponent": "Nottingham Forest"
+              },
+              {
+                "gameKey": "soccer-england:401878732",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Manchester City"
+              },
+              {
+                "gameKey": "soccer-england:401879203",
+                "halfMargin": 0,
+                "finalMargin": 3,
+                "opponent": "Brentford"
+              },
+              {
+                "gameKey": "soccer-england:401878744",
+                "halfMargin": 3,
+                "finalMargin": 3,
+                "opponent": "Ipswich Town"
+              },
+              {
+                "gameKey": "soccer-england:401879217",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Manchester United"
+              }
+            ],
+            "qualified": true
+          },
+          "home": {
+            "teamId": "363",
+            "games": 6,
+            "halftimeLeads": 4,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 9,
+            "secondHalfGoalsAgainst": 6,
+            "secondHalfGoalDiff": 0.5,
+            "examples": [
+              {
+                "gameKey": "soccer-england:401879189",
+                "halfMargin": 1,
+                "finalMargin": 4,
+                "opponent": "Ipswich Town"
+              },
+              {
+                "gameKey": "soccer-england:401878736",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "Coventry City"
+              },
+              {
+                "gameKey": "soccer-england:401879202",
+                "halfMargin": -2,
+                "finalMargin": -2,
+                "opponent": "Aston Villa"
+              },
+              {
+                "gameKey": "soccer-england:401878742",
+                "halfMargin": 1,
+                "finalMargin": 0,
+                "opponent": "Manchester City"
+              },
+              {
+                "gameKey": "soccer-england:401879213",
+                "halfMargin": 1,
+                "finalMargin": 3,
+                "opponent": "Liverpool"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401875099",
+      "gameId": "401875099",
+      "kickoff": "2027-01-05T17:30:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "dcf04a230d9b8193db9e",
+      "reviewedAt": "2027-01-02T14:35:03.394Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "AS Roma",
+        "what": "Baseline: Roma avg 2.29 goals, Venezia 0.43. Both allow 1.43. Roma's attack stronger.",
+        "where": "Roma attack vs Venezia defense: 2.29/1.43; Venezia attack vs Roma defense: 0.43/1.43. Roma advantage.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Roma's higher scoring average and projection 2-1 favor them.",
+        "risks": "Small sample (7 games each) and no recent data beyond Dec 2026.",
+        "missing": "Unverified injuries, lineups, individual matchups."
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401875099",
+        "gameKey": "soccer-italy:401875099",
+        "kickoff": "2027-01-05T17:30:00.000Z",
+        "away": {
+          "id": "104",
+          "name": "AS Roma"
+        },
+        "home": {
+          "id": "17530",
+          "name": "Venezia"
+        },
+        "sample": {
+          "away": 7,
+          "home": 7,
+          "awayLatest": "2026-12-19T19:45Z",
+          "homeLatest": "2026-12-20T14:00Z"
+        },
+        "matchup": {
+          "awayScored": 2.2857142857142856,
+          "homeScored": 0.42857142857142855,
+          "awayAllowed": 1.4285714285714286,
+          "homeAllowed": 1.4285714285714286
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "17530",
+            "games": 5,
+            "halftimeLeads": 0,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 1,
+            "secondHalfGoalsFor": 2,
+            "secondHalfGoalsAgainst": 3,
+            "secondHalfGoalDiff": -0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401875118",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Monza"
+              },
+              {
+                "gameKey": "soccer-italy:401874820",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Cagliari"
+              },
+              {
+                "gameKey": "soccer-italy:401875011",
+                "halfMargin": -1,
+                "finalMargin": 1,
+                "opponent": "Sassuolo"
+              },
+              {
+                "gameKey": "soccer-italy:401875004",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Bologna"
+              },
+              {
+                "gameKey": "soccer-italy:401874773",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Internazionale"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270105&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
       }
     },
     {
@@ -24458,1266 +24794,6 @@
           "Recent scoring comparisons do not establish calibrated win probabilities"
         ]
       }
-    },
-    {
-      "gameKey": "soccer-england:401879182",
-      "gameId": "401879182",
-      "kickoff": "2027-01-01T20:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "1c00ca9723d03e4561a5",
-      "reviewedAt": "2027-01-01T00:35:43.523Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Leeds United",
-        "what": "The numerical model projects a home score of 2 and an away score of 1, supported by a home scoring average of 2.125 goals per game compared to Everton's away scoring average of 0.75 goals per game.",
-        "where": "Leeds United averages 4.2 shots on target and 12.2 total shots against opponents who allow 3.6 shots on target, while Everton averages 3.4 shots on target and 14 total shots against opponents allowing 4.6 shots on target. In possession metrics, Leeds holds an ",
-        "when": "Kickoff is scheduled for 2027-01-01T20:00:00.000Z, with 8 sample matches for each team. Soccer halftime patterns show Everton with 9 games, 1 halftime lead, 1 lead lost, 5 halftime deficits, 0 comebacks, 3 second-half goals for, and 9 second-half goals against",
-        "why": "Leeds United's higher goal-scoring rate of 2.125 per game and lower allowed goals of 0.75 match up favorably against Everton's lower 0.75 goals scored and higher 1.875 goals allowed.",
-        "risks": "Single-source scoreboard data without independent verification, potential variance in shot conversion, and Everton's 9 second-half goals conceded across 9 observed matches.",
-        "missing": "Unverified injuries, confirmed lineups, individual defensive matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879182",
-        "gameKey": "soccer-england:401879182",
-        "kickoff": "2027-01-01T20:00:00.000Z",
-        "away": {
-          "id": "368",
-          "name": "Everton"
-        },
-        "home": {
-          "id": "357",
-          "name": "Leeds United"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-29T20:15Z",
-          "homeLatest": "2026-12-29T19:30Z"
-        },
-        "matchup": {
-          "awayScored": 0.75,
-          "homeScored": 2.125,
-          "awayAllowed": 1.875,
-          "homeAllowed": 0.75
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 2,
-          "defensive": {
-            "away": 1,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "368",
-            "games": 9,
-            "halftimeLeads": 1,
-            "leadsLost": 1,
-            "halftimeDeficits": 5,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 9,
-            "secondHalfGoalDiff": -0.67,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879192",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Manchester City"
-              },
-              {
-                "gameKey": "soccer-england:401879197",
-                "halfMargin": -1,
-                "finalMargin": -2,
-                "opponent": "Sunderland"
-              },
-              {
-                "gameKey": "soccer-england:401879198",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Nottingham Forest"
-              },
-              {
-                "gameKey": "soccer-england:401878745",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Brighton & Hove Albion"
-              },
-              {
-                "gameKey": "soccer-england:401879212",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Fulham"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "357",
-            "games": 6,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 3,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 3,
-            "secondHalfGoalsAgainst": 0,
-            "secondHalfGoalDiff": 0.5,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401878737",
-                "halfMargin": -2,
-                "finalMargin": -2,
-                "opponent": "Aston Villa"
-              },
-              {
-                "gameKey": "soccer-england:401878743",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Liverpool"
-              },
-              {
-                "gameKey": "soccer-england:401879218",
-                "halfMargin": -2,
-                "finalMargin": -2,
-                "opponent": "Manchester City"
-              },
-              {
-                "gameKey": "soccer-england:401879227",
-                "halfMargin": 2,
-                "finalMargin": 3,
-                "opponent": "Coventry City"
-              },
-              {
-                "gameKey": "soccer-england:401878758",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Tottenham Hotspur"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270101&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "042602884edac7140f6f76bd5a2fde21",
-          "metrics": [
-            {
-              "metric": "sot",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 3.4,
-              "awayAllowed": 4.6,
-              "homeAttack": 4.2,
-              "homeAllowed": 3.6,
-              "awayMatchup": 3.5,
-              "homeMatchup": 4.4
-            },
-            {
-              "metric": "shots",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 14,
-              "awayAllowed": 14.2,
-              "homeAttack": 12.2,
-              "homeAllowed": 10,
-              "awayMatchup": 12,
-              "homeMatchup": 13.2
-            },
-            {
-              "metric": "corners",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 7,
-              "awayAllowed": 3.6,
-              "homeAttack": 4.6,
-              "homeAllowed": 3.8,
-              "awayMatchup": 5.4,
-              "homeMatchup": 4.1
-            },
-            {
-              "metric": "poss",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 52.22,
-              "awayAllowed": 47.78,
-              "homeAttack": 54.56,
-              "homeAllowed": 45.44,
-              "awayMatchup": 48.83,
-              "homeMatchup": 51.17
-            }
-          ],
-          "scoreResponse": {},
-          "scheme": {},
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
-      }
-    },
-    {
-      "gameKey": "nba:401910238",
-      "gameId": "401910238",
-      "kickoff": "2027-01-02T01:00:00.000Z",
-      "sport": "nba",
-      "hash": "9221b6ee82924b147af9",
-      "reviewedAt": "2027-01-01T11:35:41.083Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "scriptOrder": [
-          "away-0",
-          "home-0"
-        ],
-        "who": "Philadelphia 76ers",
-        "what": "The matchup model projects a baseline score of 114 for Philadelphia and 108 for Milwaukee, with a script score of 118-106. Away eFG attack is 0.532 against home allowed 0.556, while home eFG attack is 0.484 against away allowed 0.557.",
-        "where": "Philadelphia's three-point attack operates at 37.8 against Milwaukee's 40.8 allowed rate (sample size 5), while Milwaukee's three-point attack is 28.6 against Philadelphia's 34 allowed rate. In the rim zone, Philadelphia logs an ownFg of 0.682 on 132 attempts ",
-        "when": "Quarter and half possession timing unavailable.",
-        "why": "Philadelphia exhibits higher offensive rating (112.731) and eFG metrics compared to Milwaukee's lower offensive rating (103.071) and three-point conversion rate (28.6), supporting the projected away advantage.",
-        "risks": "Milwaukee may try to push the tempo and create more possessions; Philadelphia tends to attack from beyond the arc where Milwaukee's defense has allowed fewer conversions than Philadelphia typically makes.",
-        "missing": "Individual injury, lineup and defensive matchups are not verified; scoreboard data has one source only and is not independently authenticated."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910238",
-        "gameKey": "nba:401910238",
-        "kickoff": "2027-01-02T01:00:00.000Z",
-        "away": {
-          "id": "20",
-          "name": "Philadelphia 76ers"
-        },
-        "home": {
-          "id": "15",
-          "name": "Milwaukee Bucks"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-31T02:00Z",
-          "homeLatest": "2026-12-31T20:00Z"
-        },
-        "matchup": {
-          "awayScored": 111.875,
-          "homeScored": 103.875,
-          "awayAllowed": 112.625,
-          "homeAllowed": 117
-        },
-        "projection": {
-          "awayScore": 114,
-          "homeScore": 108,
-          "defensive": {
-            "away": 114,
-            "home": 108
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "scriptReview": {
-          "policy": "grounded-scenario-order-v1",
-          "format": "concise-v1",
-          "script": {
-            "policy": "shared-game-script-v1",
-            "scope": "nba",
-            "fixtureKey": "[\"nba\",\"401910238\",1798851600000,\"20\",\"15\"]",
-            "gameId": "401910238",
-            "kickoff": "2027-01-02T01:00Z",
-            "awayId": "20",
-            "homeId": "15",
-            "winnerSide": "away",
-            "winnerId": "20",
-            "winner": "Philadelphia 76ers",
-            "unit": "points",
-            "source": "Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.",
-            "score": {
-              "away": 118,
-              "home": 106,
-              "total": 224,
-              "margin": 12
-            }
-          },
-          "players": [
-            {
-              "playerId": "1966",
-              "teamId": "20",
-              "name": "LeBron James",
-              "metric": "pts",
-              "label": "points",
-              "mean": 19,
-              "recent": 19.2,
-              "sample": 8,
-              "recentSample": 5,
-              "projected": 18.976071027121616,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4431678",
-              "teamId": "20",
-              "name": "Tyrese Maxey",
-              "metric": "ast",
-              "label": "assists",
-              "mean": 4.6,
-              "recent": 6.2,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 4.871338473712882,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "5124612",
-              "teamId": "20",
-              "name": "VJ Edgecombe",
-              "metric": "reb",
-              "label": "rebounds",
-              "mean": 4.3,
-              "recent": 4,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 4.082801751442895,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "5105623",
-              "teamId": "15",
-              "name": "Kel'el Ware",
-              "metric": "pts",
-              "label": "points",
-              "mean": 17.2,
-              "recent": 18.6,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 16.648577485528996,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4395725",
-              "teamId": "15",
-              "name": "Tyler Herro",
-              "metric": "ast",
-              "label": "assists",
-              "mean": 4.25,
-              "recent": 4,
-              "sample": 8,
-              "recentSample": 5,
-              "projected": 4.028380156999716,
-              "source": "matchup model"
-            }
-          ],
-          "facts": [
-            {
-              "id": "away-0",
-              "side": "away",
-              "text": "Philadelphia 76ers tends to attack from beyond the arc, where Milwaukee Bucks’ defense has allowed fewer conversions than Philadelphia 76ers typically makes; LeBron James is a key contributor in the matched scoring projection. Milwaukee Bucks may try to push the tempo and create more possessions; the contrast in pace matters for scoring volume. Tyrese Maxey can help create looks while VJ Edgecombe contests the glass."
-            },
-            {
-              "id": "home-0",
-              "side": "home",
-              "text": "Milwaukee Bucks tends to attack from beyond the arc, where Philadelphia 76ers’ defense offers a plausible scoring opening; Kel'el Ware is a key contributor in the matched scoring projection. Tyler Herro can help create looks."
-            }
-          ]
-        },
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "f71f4599491026e6860916350e2a41cb",
-          "metrics": [
-            {
-              "metric": "efg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 0.532,
-              "awayAllowed": 0.557,
-              "homeAttack": 0.484,
-              "homeAllowed": 0.556,
-              "awayMatchup": 0.544,
-              "homeMatchup": 0.52
-            },
-            {
-              "metric": "ortg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 112.731,
-              "awayAllowed": 114.252,
-              "homeAttack": 103.071,
-              "homeAllowed": 113.609,
-              "awayMatchup": 113.17,
-              "homeMatchup": 108.662
-            },
-            {
-              "metric": "pace",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 95.28,
-              "awayAllowed": 96.87,
-              "homeAttack": 100.09,
-              "homeAllowed": 100.53,
-              "awayMatchup": 97.905,
-              "homeMatchup": 98.48
-            },
-            {
-              "metric": "three",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 37.8,
-              "awayAllowed": 40.8,
-              "homeAttack": 28.6,
-              "homeAllowed": 34,
-              "awayMatchup": 35.9,
-              "homeMatchup": 34.7
-            },
-            {
-              "metric": "orb",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 8.4,
-              "awayAllowed": 15.2,
-              "homeAttack": 12.8,
-              "homeAllowed": 13.2,
-              "awayMatchup": 10.8,
-              "homeMatchup": 14
-            },
-            {
-              "metric": "to",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 10.25,
-              "awayAllowed": 18.25,
-              "homeAttack": 13,
-              "homeAllowed": 15.75,
-              "awayMatchup": 13,
-              "homeMatchup": 15.625
-            },
-            {
-              "metric": "ft",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 24.5,
-              "awayAllowed": 23,
-              "homeAttack": 17.25,
-              "homeAllowed": 24.5,
-              "awayMatchup": 24.5,
-              "homeMatchup": 20.125
-            }
-          ],
-          "scoreResponse": {
-            "away": {
-              "sample": 10,
-              "averageLateSwing": -0.5,
-              "leadProtection": {
-                "games": 5,
-                "wins": 4
-              },
-              "deficitRecovery": {
-                "games": 5,
-                "wins": 0
-              }
-            },
-            "home": {
-              "sample": 10,
-              "averageLateSwing": -5.7,
-              "leadProtection": {
-                "games": 2,
-                "wins": 0
-              },
-              "deficitRecovery": {
-                "games": 8,
-                "wins": 0
-              }
-            }
-          },
-          "scheme": {},
-          "matchupZones": {
-            "away": [
-              {
-                "zone": "rim",
-                "ownFg": 0.682,
-                "opponentAllowedFg": 0.738,
-                "ownShare": 0.316,
-                "opponentAllowedShare": 0.302,
-                "attempts": [
-                  132,
-                  130
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.625,
-                "opponentAllowedFg": 0.738,
-                "ownShare": 0.057,
-                "opponentAllowedShare": 0.097,
-                "attempts": [
-                  24,
-                  42
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.368,
-                "opponentAllowedFg": 0.27,
-                "ownShare": 0.163,
-                "opponentAllowedShare": 0.086,
-                "attempts": [
-                  68,
-                  37
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.385,
-                "opponentAllowedFg": 0.335,
-                "ownShare": 0.404,
-                "opponentAllowedShare": 0.45,
-                "attempts": [
-                  169,
-                  194
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ],
-            "home": [
-              {
-                "zone": "rim",
-                "ownFg": 0.662,
-                "opponentAllowedFg": 0.587,
-                "ownShare": 0.308,
-                "opponentAllowedShare": 0.332,
-                "attempts": [
-                  139,
-                  143
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.429,
-                "opponentAllowedFg": 0.5,
-                "ownShare": 0.078,
-                "opponentAllowedShare": 0.065,
-                "attempts": [
-                  35,
-                  28
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.465,
-                "opponentAllowedFg": 0.426,
-                "ownShare": 0.095,
-                "opponentAllowedShare": 0.109,
-                "attempts": [
-                  43,
-                  47
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.286,
-                "opponentAllowedFg": 0.41,
-                "ownShare": 0.441,
-                "opponentAllowedShare": 0.425,
-                "attempts": [
-                  199,
-                  183
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ]
-          },
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
-      }
-    },
-    {
-      "gameKey": "nba:401910239",
-      "gameId": "401910239",
-      "kickoff": "2027-01-02T01:30:00.000Z",
-      "sport": "nba",
-      "hash": "6c43de73e3fbb7a2fa88",
-      "reviewedAt": "2027-01-01T10:35:01.572Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "scriptOrder": [
-          "away-0",
-          "home-0"
-        ],
-        "who": "Dallas Mavericks",
-        "what": "The matchup projects a baseline score of 115 for Dallas and 112 for Houston, supported by offensive ratings of 122.081 for the away attack and 120.831 for the home attack against respective defensive metrics.",
-        "where": "Dallas registers an eFG of 0.583 with a three-point rate of 37 on a sample of 5, while Houston allows an eFG of 0.481 and a three-point rate of 36.2. Houston's home attack records an eFG of 0.581 and a three-point rate of 36.4 against Dallas's allowed eFG of 0",
-        "when": "Quarter and half possession timing are unavailable; kickoff is scheduled for 2027-01-02T01:30:00.000Z with 8 games sampled for each team.",
-        "why": "Observed scoring history shows Dallas scoring 119.5 per game and allowing 109.625, while Houston scores 113.75 and allows 111.125, aligning with the projected margin through comparative shooting and zone metrics.",
-        "risks": "Defensive turnovers show Dallas averaging 17 turnovers against an opponent allowed rate of 11.8 on a sample of 5, while Houston commits 14.4 turnovers against an allowed rate of 15.2.",
-        "missing": "Unverified injuries, starting lineups, individual defensive matchups, and independent source verification.",
-        "contextualChecks": [
-          {
-            "lessonId": "lesson-4842ded99bcf487313942962",
-            "status": "not_applicable"
-          }
-        ]
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910239",
-        "gameKey": "nba:401910239",
-        "kickoff": "2027-01-02T01:30:00.000Z",
-        "away": {
-          "id": "6",
-          "name": "Dallas Mavericks"
-        },
-        "home": {
-          "id": "10",
-          "name": "Houston Rockets"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T01:00Z",
-          "homeLatest": "2026-12-31T03:00Z"
-        },
-        "matchup": {
-          "awayScored": 119.5,
-          "homeScored": 113.75,
-          "awayAllowed": 109.625,
-          "homeAllowed": 111.125
-        },
-        "projection": {
-          "awayScore": 115,
-          "homeScore": 112,
-          "defensive": {
-            "away": 112,
-            "home": 110
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "scriptReview": {
-          "policy": "grounded-scenario-order-v1",
-          "format": "concise-v1",
-          "script": {
-            "policy": "shared-game-script-v1",
-            "scope": "nba",
-            "fixtureKey": "[\"nba\",\"401910239\",1798853400000,\"6\",\"10\"]",
-            "gameId": "401910239",
-            "kickoff": "2027-01-02T01:30Z",
-            "awayId": "6",
-            "homeId": "10",
-            "winnerSide": "away",
-            "winnerId": "6",
-            "winner": "Dallas Mavericks",
-            "unit": "points",
-            "source": "Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.",
-            "score": {
-              "away": 116,
-              "home": 109,
-              "total": 225,
-              "margin": 7
-            }
-          },
-          "players": [
-            {
-              "playerId": "5041939",
-              "teamId": "6",
-              "name": "Cooper Flagg",
-              "metric": "pts",
-              "label": "points",
-              "mean": 34.8,
-              "recent": 39.2,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 33.902604261569984,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "3138160",
-              "teamId": "6",
-              "name": "Caleb Martin",
-              "metric": "ast",
-              "label": "assists",
-              "mean": 2.888888888888889,
-              "recent": 2.8,
-              "sample": 9,
-              "recentSample": 5,
-              "projected": 2.7900074388527387,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4278049",
-              "teamId": "6",
-              "name": "Daniel Gafford",
-              "metric": "reb",
-              "label": "rebounds",
-              "mean": 8.2,
-              "recent": 7.2,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 8.485956661366657,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4871144",
-              "teamId": "10",
-              "name": "Alperen Sengun",
-              "metric": "pts",
-              "label": "points",
-              "mean": 24.8,
-              "recent": 26.8,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 25.61660762497508,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "2991230",
-              "teamId": "10",
-              "name": "Fred VanVleet",
-              "metric": "ast",
-              "label": "assists",
-              "mean": 5.111111111111111,
-              "recent": 4,
-              "sample": 9,
-              "recentSample": 5,
-              "projected": 5.159184980982986,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4684740",
-              "teamId": "10",
-              "name": "Amen Thompson",
-              "metric": "reb",
-              "label": "rebounds",
-              "mean": 7.8,
-              "recent": 7.4,
-              "sample": 10,
-              "recentSample": 5,
-              "projected": 7.851644927310706,
-              "source": "matchup model"
-            }
-          ],
-          "facts": [
-            {
-              "id": "away-0",
-              "side": "away",
-              "text": "Dallas Mavericks tends to attack from beyond the arc, where Houston Rockets’ defense offers a plausible scoring opening; Cooper Flagg is a key contributor in the matched scoring projection. Caleb Martin can help create looks while Daniel Gafford contests the glass."
-            },
-            {
-              "id": "home-0",
-              "side": "home",
-              "text": "Houston Rockets tends to attack from beyond the arc, where Dallas Mavericks’ defense offers a plausible scoring opening; Alperen Sengun is a key contributor in the matched scoring projection. Fred VanVleet can help create looks while Amen Thompson contests the glass."
-            }
-          ]
-        },
-        "contextualLessons": {
-          "version": "stage2-phase5-v1",
-          "sourcePredictionId": "e9b3033af92d3b68931f629b91556789",
-          "sourceModelVersion": "website-v4.2.9",
-          "questions": [
-            {
-              "lessonId": "lesson-4842ded99bcf487313942962",
-              "signalLabel": "Offensive rebounds",
-              "signalOrigin": "advisory_snapshot",
-              "observedMetric": "offensive rebounds",
-              "independentFixtures": 2,
-              "sourceDiagnosisId": "b8f6627838bf5a949d5ddc29dbeccc04|2026-12-11T06:20:44.252Z",
-              "requiresFeatureMapping": true,
-              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
-            }
-          ],
-          "shadow": null,
-          "productionChanged": false
-        },
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "e9b3033af92d3b68931f629b91556789",
-          "metrics": [
-            {
-              "metric": "efg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 0.583,
-              "awayAllowed": 0.543,
-              "homeAttack": 0.581,
-              "homeAllowed": 0.481,
-              "awayMatchup": 0.532,
-              "homeMatchup": 0.562
-            },
-            {
-              "metric": "ortg",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 122.081,
-              "awayAllowed": 114.978,
-              "homeAttack": 120.831,
-              "homeAllowed": 104.004,
-              "awayMatchup": 113.043,
-              "homeMatchup": 117.904
-            },
-            {
-              "metric": "pace",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 98.47,
-              "awayAllowed": 97.27,
-              "homeAttack": 99.99,
-              "homeAllowed": 100.91,
-              "awayMatchup": 99.69,
-              "homeMatchup": 98.63
-            },
-            {
-              "metric": "three",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 37,
-              "awayAllowed": 36.6,
-              "homeAttack": 36.4,
-              "homeAllowed": 36.2,
-              "awayMatchup": 36.6,
-              "homeMatchup": 36.5
-            },
-            {
-              "metric": "orb",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 14.6,
-              "awayAllowed": 11.2,
-              "homeAttack": 13.4,
-              "homeAllowed": 11.4,
-              "awayMatchup": 13,
-              "homeMatchup": 12.3
-            },
-            {
-              "metric": "to",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 17,
-              "awayAllowed": 11.8,
-              "homeAttack": 14.4,
-              "homeAllowed": 15.2,
-              "awayMatchup": 16.1,
-              "homeMatchup": 13.1
-            },
-            {
-              "metric": "ft",
-              "source": "historical-scorecard",
-              "sample": [
-                4,
-                4
-              ],
-              "awayAttack": 25.5,
-              "awayAllowed": 20.5,
-              "homeAttack": 27.25,
-              "homeAllowed": 26.5,
-              "awayMatchup": 26,
-              "homeMatchup": 23.875
-            }
-          ],
-          "scoreResponse": {
-            "away": {
-              "sample": 10,
-              "averageLateSwing": 6.9,
-              "leadProtection": {
-                "games": 5,
-                "wins": 5
-              },
-              "deficitRecovery": {
-                "games": 5,
-                "wins": 3
-              }
-            },
-            "home": {
-              "sample": 10,
-              "averageLateSwing": -5.7,
-              "leadProtection": {
-                "games": 7,
-                "wins": 4
-              },
-              "deficitRecovery": {
-                "games": 3,
-                "wins": 0
-              }
-            }
-          },
-          "scheme": {},
-          "matchupZones": {
-            "away": [
-              {
-                "zone": "rim",
-                "ownFg": 0.736,
-                "opponentAllowedFg": 0.597,
-                "ownShare": 0.337,
-                "opponentAllowedShare": 0.277,
-                "attempts": [
-                  140,
-                  119
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.571,
-                "opponentAllowedFg": 0.6,
-                "ownShare": 0.135,
-                "opponentAllowedShare": 0.081,
-                "attempts": [
-                  56,
-                  35
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.512,
-                "opponentAllowedFg": 0.396,
-                "ownShare": 0.099,
-                "opponentAllowedShare": 0.123,
-                "attempts": [
-                  41,
-                  53
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.376,
-                "opponentAllowedFg": 0.358,
-                "ownShare": 0.358,
-                "opponentAllowedShare": 0.435,
-                "attempts": [
-                  149,
-                  187
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ],
-            "home": [
-              {
-                "zone": "rim",
-                "ownFg": 0.66,
-                "opponentAllowedFg": 0.653,
-                "ownShare": 0.345,
-                "opponentAllowedShare": 0.286,
-                "attempts": [
-                  147,
-                  124
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "short",
-                "ownFg": 0.571,
-                "opponentAllowedFg": 0.435,
-                "ownShare": 0.082,
-                "opponentAllowedShare": 0.106,
-                "attempts": [
-                  35,
-                  46
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "mid",
-                "ownFg": 0.379,
-                "opponentAllowedFg": 0.545,
-                "ownShare": 0.155,
-                "opponentAllowedShare": 0.127,
-                "attempts": [
-                  66,
-                  55
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              },
-              {
-                "zone": "three",
-                "ownFg": 0.373,
-                "opponentAllowedFg": 0.366,
-                "ownShare": 0.371,
-                "opponentAllowedShare": 0.423,
-                "attempts": [
-                  158,
-                  183
-                ],
-                "games": [
-                  5,
-                  5
-                ]
-              }
-            ]
-          },
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
-      }
-    },
-    {
-      "gameKey": "soccer-england:401879178",
-      "gameId": "401879178",
-      "kickoff": "2027-01-02T15:00:00.000Z",
-      "sport": "soccer-england",
-      "hash": "e5af1bde67357b1c80a0",
-      "reviewedAt": "2026-12-31T20:15:29.639Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Hull City conditional advantage",
-        "what": "Numerical projection expects a 1 to 1 draw with baseline and defensive ratings both at 1.",
-        "where": "Hull City scores 1.5 and allows 1.375 goals per game compared to Sunderland scoring 1 and allowing 1.25 goals per game.",
-        "when": "Kickoff is scheduled for 2027-01-02T15:00:00.000Z; quarter and half possession timing unavailable.",
-        "why": "Hull City has a higher scoring rate of 1.5 goals per game against Sunderland's defense allowing 1.25, while Sunderland scores 1 goal per game against Hull City's defense allowing 1.375.",
-        "risks": "Sunderland recorded 3 halftime deficits with 0 comebacks and a -0.4 second-half goal differential over 5 games.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-england",
-        "gameId": "401879178",
-        "gameKey": "soccer-england:401879178",
-        "kickoff": "2027-01-02T15:00:00.000Z",
-        "away": {
-          "id": "306",
-          "name": "Hull City"
-        },
-        "home": {
-          "id": "366",
-          "name": "Sunderland"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-29T19:30Z",
-          "homeLatest": "2026-12-30T19:30Z"
-        },
-        "matchup": {
-          "awayScored": 1.5,
-          "homeScored": 1,
-          "awayAllowed": 1.375,
-          "homeAllowed": 1.25
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "366",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 3,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 1,
-            "secondHalfGoalsAgainst": 3,
-            "secondHalfGoalDiff": -0.4,
-            "examples": [
-              {
-                "gameKey": "soccer-england:401879188",
-                "halfMargin": -1,
-                "finalMargin": -2,
-                "opponent": "Manchester United"
-              },
-              {
-                "gameKey": "soccer-england:401879197",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Everton"
-              },
-              {
-                "gameKey": "soccer-england:401879224",
-                "halfMargin": -1,
-                "finalMargin": -2,
-                "opponent": "Tottenham Hotspur"
-              },
-              {
-                "gameKey": "soccer-england:401878756",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Aston Villa"
-              },
-              {
-                "gameKey": "soccer-england:401879263",
-                "halfMargin": -1,
-                "finalMargin": -2,
-                "opponent": "AFC Bournemouth"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
     }
   ],
   "evaluationEvidence": [
@@ -26101,6 +25177,70 @@
           "defensive": {
             "away": 114,
             "home": 114
+          }
+        }
+      }
+    },
+    {
+      "gameKey": "nba:401910247",
+      "gameId": "401910247",
+      "sport": "nba",
+      "kickoff": "2027-01-03T01:00:00.000Z",
+      "reviewedAt": "2027-01-02T17:06:49.985Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline"
+      },
+      "evidence": {
+        "gameKey": "nba:401910247",
+        "gameId": "401910247",
+        "sport": "nba",
+        "kickoff": "2027-01-03T01:00:00.000Z",
+        "away": {
+          "id": "26"
+        },
+        "home": {
+          "id": "25"
+        },
+        "projection": {
+          "awayScore": 112,
+          "homeScore": 119,
+          "defensive": {
+            "away": 111,
+            "home": 119
+          }
+        }
+      }
+    },
+    {
+      "gameKey": "nba:401910248",
+      "gameId": "401910248",
+      "sport": "nba",
+      "kickoff": "2027-01-03T01:30:00.000Z",
+      "reviewedAt": "2027-01-02T17:06:49.985Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline"
+      },
+      "evidence": {
+        "gameKey": "nba:401910248",
+        "gameId": "401910248",
+        "sport": "nba",
+        "kickoff": "2027-01-03T01:30:00.000Z",
+        "away": {
+          "id": "17"
+        },
+        "home": {
+          "id": "9"
+        },
+        "projection": {
+          "awayScore": 110,
+          "homeScore": 108,
+          "defensive": {
+            "away": 110,
+            "home": 107
           }
         }
       }
@@ -28026,6 +27166,38 @@
       }
     },
     {
+      "gameKey": "soccer-italy:401875126",
+      "gameId": "401875126",
+      "sport": "soccer-italy",
+      "kickoff": "2027-01-05T17:30:00.000Z",
+      "reviewedAt": "2027-01-02T17:06:59.405Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline"
+      },
+      "evidence": {
+        "gameKey": "soccer-italy:401875126",
+        "gameId": "401875126",
+        "sport": "soccer-italy",
+        "kickoff": "2027-01-05T17:30:00.000Z",
+        "away": {
+          "id": "4007"
+        },
+        "home": {
+          "id": "3263"
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        }
+      }
+    },
+    {
       "gameKey": "soccer-spain:401882747",
       "gameId": "401882747",
       "sport": "soccer-spain",
@@ -28341,6 +27513,38 @@
           "defensive": {
             "away": 1,
             "home": 1
+          }
+        }
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882756",
+      "gameId": "401882756",
+      "sport": "soccer-spain",
+      "kickoff": "2027-01-04T20:00:00.000Z",
+      "reviewedAt": "2027-01-02T17:06:58.312Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline"
+      },
+      "evidence": {
+        "gameKey": "soccer-spain:401882756",
+        "gameId": "401882756",
+        "sport": "soccer-spain",
+        "kickoff": "2027-01-04T20:00:00.000Z",
+        "away": {
+          "id": "96"
+        },
+        "home": {
+          "id": "244"
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 2,
+            "home": 2
           }
         }
       }
