@@ -22,3 +22,21 @@ test('soccer trial learns from chronological distinct fixtures before activation
  const r=M.soccerPlayerLearning(boards,results,n);assert.equal(M.soccerPlayerMode(r,scope,'v','goals',n),true);assert.ok(!M.soccerPlayerMode(r,scope,'other','goals',n));assert.ok(!M.soccerPlayerMode(r,scope,'v','goals',n+3*day));
  assert.ok(!M.soccerPlayerMode(M.soccerPlayerLearning(boards.slice(0,10),results,n),scope,'v','goals',n));
 });
+
+test('reported role and formation select comparable historical workload in browser and immutable archive',()=>{
+ const changed=sum();changed.rosters[0].formation='4-4-2';
+ changed.rosters[0].roster[0].position={abbreviation:'M',displayName:'Midfielder'};
+ const prior=Array.from({length:12},(_,i)=>({...history[i%history.length],eventId:String(300+i),kickoff:iso(now-(i+1)*day),source:'https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/summary?event='+String(300+i),formation:i<4?'4-3-3':'4-4-2',players:[{id:'110',name:'Player 1 0',matchRole:i<4?'attack':'midfield',started:true,opportunities:{minutes:i<4?90:70},values:{goals:i<4?2:0,assists:0,shots:i<4?5:1}}]}));
+ const run=(summary=changed,research=prior)=>S.capture(pred,summary,[{teamId:'1',research}],iso(now-500),now);
+ const b=run(),goal=b.candidates.find(p=>p.metric==='goals');
+ assert.equal(goal.sample,8);assert.equal(goal.expected,0);assert.equal(goal.roleContext.formation,'4-4-2');assert.equal(goal.roleContext.role,'midfield');assert.equal(goal.contextTrial,undefined);assert.equal(b.selected.length,0);
+ assert.equal(run(changed,prior.slice(0,10)).candidates.length,0);
+ const missing=structuredClone(changed);delete missing.rosters[0].roster[0].position;assert.equal(run(missing).candidates.length,0);
+ const missingShape=structuredClone(changed);missingShape.rosters[0].formation='4-3-2';assert.equal(run(missingShape).candidates.length,0);
+ const stable=prior.map(g=>({...g,players:g.players.map(p=>({...p,opportunities:{minutes:80},values:{...p.values,shots:2}}))}));
+ const normal=run(changed,stable).candidates.find(p=>p.metric==='goals');assert.equal(normal.sample,12);assert.equal(normal.roleContext,undefined);assert.ok(normal.contextTrial);
+ const H=require('../dashboard/historical-player-research.js'),final=sum(true),c=final.header.competitions[0];
+ final.rosters[0].roster[0].athlete.position={abbreviation:'F'};final.rosters[0].roster[0].position={abbreviation:'M',displayName:'Midfielder'};
+ const actual=H.readGame(scope,{id:game.id,date:game.date,competitions:[c]},final,'1',kick+3600000);
+ assert.equal(actual.formation,'4-4-2');assert.equal(actual.players.find(p=>p.id==='110').matchRole,'midfield');
+});
