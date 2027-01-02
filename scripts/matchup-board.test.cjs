@@ -608,3 +608,13 @@ test('NFL publisher keeps every remaining fixture in the same Thursday–Monday 
  const {nflUpcomingWeek}=require('./matchup-board.cjs'),fixtures=[...Array.from({length:2},(_,i)=>({date:'2027-01-02T21:30Z',id:'sat'+i})),...Array.from({length:12},(_,i)=>({date:'2027-01-03T21:30Z',id:'sun'+i})),{date:'2027-01-05T01:15Z',id:'mon'},{date:'2027-01-10T21:30Z',id:'next'}];
  const actual=nflUpcomingWeek(fixtures);assert.equal(actual.length,15);assert.equal(actual.at(-1).id,'mon');
 });
+
+// Verified NFL opportunity observations are descriptive, not model inputs.
+(()=>{
+const test=require('node:test'),assert=require('node:assert/strict'),R=require('./roster-coverage.cjs');
+const kick=Date.parse('2027-01-02T21:30:00Z'),now=kick-3600000;
+const row=(id,day,stats,zero,extra={})=>({gameId:String(id),teamId:'28',opponentId:'30',scope:'nfl',date:`2026-12-${day}T00:00:00Z`,observedAt:'2027-01-01T00:00:00Z',source:`https://site.api.espn.com/apis/site/v2/sports/football/nfl/summary?event=${id}`,players:[{id:'p',name:'Player',pos:'RB',stats,...(zero?{zeroOpportunityEvidence:{receiving:{policy:'official-complete-section-v1',fields:['targets','receptions','recYds']}}}:{})}],...extra});
+test('verified zero opportunities contribute only to separate descriptive participation history',()=>{const a=row(1,20,{rushAtt:4,targets:4,receptions:3,recYds:30}),b=row(2,27,{rushAtt:5},true),c=row(3,25,{rushAtt:3});const teams=new Map([['28',{games:[a,b,c]}],['30',{games:[]}]]);const before=JSON.stringify([...teams]);const p=R.rosterCoverage({sport:'nfl',fixture:{id:'f',awayId:'28',homeId:'30',date:new Date(kick).toISOString()},teams,rosters:new Map(),now}).teams[0].players[0];assert.deepEqual(p.metrics.recYds,{n:1,mean:30,recent:30});assert.deepEqual(p.verifiedOpportunityHistory.recYds,{n:2,mean:15,recent:15,verifiedZeros:1});assert.equal(p.status,'recorded history only');assert.deepEqual(p.forecastMetrics,[]);assert.equal(JSON.stringify([...teams]),before);});
+test('unverified or contradictory zero observations cannot enter research',()=>{const z=row(2,27,{rushAtt:5},true),a=row(1,20,{targets:3,receptions:2,recYds:30});for(const invalid of [{...z,teamId:'29'},{...z,scope:'nba'},{...z,source:'https://other.example'},{...z,observedAt:new Date(kick).toISOString()},{...z,players:[{...z.players[0],stats:{rushAtt:0}}]},{...z,players:[{...z.players[0],stats:{rushAtt:5,targets:1}}]},{...z,players:[{...z.players[0],stats:{rushAtt:'5'}}]},{...z,players:[z.players[0],z.players[0]]}])assert.equal(R.opportunityHistory([a,invalid],'28',now,kick).size,0);assert.equal(R.opportunityHistory([a,z,z],'28',now,kick).size,0);assert.equal(R.opportunityHistory([a,z,{...z,gameId:'3',source:z.source.replace('event=2','event=3')}],'28',now,kick).size,0);});
+
+})();
