@@ -1,18 +1,16 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-02T18:51:59.647Z",
+  "generatedAt": "2027-01-02T18:55:38.952Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 2,
-  "teamReviewGroups": 1,
+  "newReviewsAttempted": 0,
+  "teamReviewGroups": 0,
   "teamReviewSuccesses": 0,
-  "teamReviewCalls": 1,
+  "teamReviewCalls": 0,
   "providerBudget": 4,
-  "providerCalls": {
-    "Gemini": 1
-  },
+  "providerCalls": {},
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {
@@ -20,7 +18,7 @@
     "Gemini": "2027-01-02T18:56:59.642Z"
   },
   "eligibleGames": 117,
-  "successfulAIReviews": 90,
+  "successfulAIReviews": 89,
   "providersUsed": [
     "Groq",
     "Gemini"
@@ -1219,169 +1217,6 @@
       }
     },
     {
-      "gameKey": "soccer-spain:401882751",
-      "gameId": "401882751",
-      "kickoff": "2027-01-03T17:30:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "4593879746bdc7aba13c",
-      "reviewedAt": "2027-01-02T07:01:42.063Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Athletic Club",
-        "what": "Baseline: Athletic scored 2 vs Racing 1.5; allowed 1.125 vs 1.875. Defensive sensitivity: Athletic’s allowed rate lower.",
-        "where": "Both teams have similar second‑half goals for/against (5/5 vs 4/5).",
-        "when": "Kickoff 2027‑01‑03T17:30:00Z; possession timing unavailable.",
-        "why": "Athletic’s higher scoring and lower allowed, with comparable halftime patterns.",
-        "risks": "No injury or lineup data; single source evidence.",
-        "missing": "Unverified injuries, lineups, individual matchups."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882751",
-        "gameKey": "soccer-spain:401882751",
-        "kickoff": "2027-01-03T17:30:00.000Z",
-        "away": {
-          "id": "93",
-          "name": "Athletic Club"
-        },
-        "home": {
-          "id": "87",
-          "name": "Racing Santander"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-21T20:00Z",
-          "homeLatest": "2026-12-19T13:00Z"
-        },
-        "matchup": {
-          "awayScored": 2,
-          "homeScored": 1.5,
-          "awayAllowed": 1.125,
-          "homeAllowed": 1.875
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "93",
-            "games": 6,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 2,
-            "comebacks": 1,
-            "secondHalfGoalsFor": 5,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": 0,
-            "examples": [
-              {
-                "gameKey": "soccer-spain:401882765",
-                "halfMargin": -1,
-                "finalMargin": 1,
-                "opponent": "Real Betis"
-              },
-              {
-                "gameKey": "soccer-spain:401882774",
-                "halfMargin": -1,
-                "finalMargin": 0,
-                "opponent": "Deportivo"
-              },
-              {
-                "gameKey": "soccer-spain:401882785",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Real Madrid"
-              },
-              {
-                "gameKey": "soccer-spain:401882790",
-                "halfMargin": 3,
-                "finalMargin": 1,
-                "opponent": "Málaga"
-              },
-              {
-                "gameKey": "soccer-spain:401882805",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Espanyol"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "87",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 2,
-            "comebacks": 1,
-            "secondHalfGoalsFor": 4,
-            "secondHalfGoalsAgainst": 5,
-            "secondHalfGoalDiff": -0.2,
-            "examples": [
-              {
-                "gameKey": "soccer-spain:401882758",
-                "halfMargin": -2,
-                "finalMargin": -4,
-                "opponent": "Sevilla"
-              },
-              {
-                "gameKey": "soccer-spain:401882775",
-                "halfMargin": 1,
-                "finalMargin": 0,
-                "opponent": "Real Betis"
-              },
-              {
-                "gameKey": "soccer-spain:401882780",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Deportivo"
-              },
-              {
-                "gameKey": "soccer-spain:401882812",
-                "halfMargin": -1,
-                "finalMargin": 1,
-                "opponent": "Málaga"
-              },
-              {
-                "gameKey": "soccer-spain:401882831",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Espanyol"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
       "gameKey": "ncaa-basketball:401902314",
       "gameId": "401902314",
       "kickoff": "2027-01-06T00:00:00.000Z",
@@ -1443,246 +1278,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20270105&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-france:401876366",
-      "gameId": "401876366",
-      "kickoff": "2027-01-03T14:00:00.000Z",
-      "sport": "soccer-france",
-      "hash": "50e78969dc13f15e53a1",
-      "reviewedAt": "2027-01-02T03:42:14.428Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Lyon holds a conditional scoring advantage according to the numerical model given awayScored of 1.285 against homeAllowed of 1.6.",
-        "what": "The numerical baseline projects 1-1 for both teams, while the defensive sensitivity expects Lyon to allow 1.28 goals and Le Mans to allow 1.6 goals based on available match samples.",
-        "where": "Lyon scores 1.285 goals per game while Le Mans allows 1.6 goals. Le Mans scores 1 goal per game against Lyon's allowed average of 1.285. Second-half patterns show Lyon with 5 observed games, 4 halftime leads, 0 leads lost, 2 second-half goals for, and 3 second",
-        "when": "Kickoff is scheduled for 2027-01-03T14:00:00.000Z; quarter/half and possession timing details are otherwise unavailable beyond the listed second-half match totals.",
-        "why": "Derived from historical scoring averages where Lyon averages 1.285 goals scored and allowed over 7 matches, compared to Le Mans averaging 1 goal scored and 1.6 allowed over 5 matches.",
-        "risks": "Scoreboard data comes from a single source without independent authentication, and historical scoring averages may not reflect upcoming tactical adjustments.",
-        "missing": "Unverified injuries, confirmed starting lineups, individual defender matchups, and independent source verification."
-      },
-      "evidence": {
-        "sport": "soccer-france",
-        "gameId": "401876366",
-        "gameKey": "soccer-france:401876366",
-        "kickoff": "2027-01-03T14:00:00.000Z",
-        "away": {
-          "id": "167",
-          "name": "Lyon"
-        },
-        "home": {
-          "id": "2697",
-          "name": "Le Mans"
-        },
-        "sample": {
-          "away": 7,
-          "home": 5,
-          "awayLatest": "2026-12-13T19:45Z",
-          "homeLatest": "2026-12-12T19:45Z"
-        },
-        "matchup": {
-          "awayScored": 1.2857142857142858,
-          "homeScored": 1,
-          "awayAllowed": 1.2857142857142858,
-          "homeAllowed": 1.6
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "167",
-            "games": 5,
-            "halftimeLeads": 4,
-            "leadsLost": 0,
-            "halftimeDeficits": 0,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 2,
-            "secondHalfGoalsAgainst": 3,
-            "secondHalfGoalDiff": -0.2,
-            "examples": [
-              {
-                "gameKey": "soccer-france:401876377",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Troyes"
-              },
-              {
-                "gameKey": "soccer-france:401876402",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Lille"
-              },
-              {
-                "gameKey": "soccer-france:401876418",
-                "halfMargin": 1,
-                "finalMargin": 2,
-                "opponent": "Angers"
-              },
-              {
-                "gameKey": "soccer-france:401876422",
-                "halfMargin": 0,
-                "finalMargin": -2,
-                "opponent": "Paris Saint-Germain"
-              },
-              {
-                "gameKey": "soccer-france:401876434",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Nice"
-              }
-            ],
-            "qualified": true
-          },
-          "home": null,
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270103&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882752",
-      "gameId": "401882752",
-      "kickoff": "2027-01-03T17:30:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "6de868809f201c3f3b84",
-      "reviewedAt": "2027-01-02T07:01:42.063Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "Málaga",
-        "what": "Baseline: Málaga scored 1.29 vs Elche 0.86; allowed 3.86 vs 1.29. Defensive sensitivity: Málaga’s allowed rate high.",
-        "where": "Málaga’s second‑half goals for 5 vs 11 against; Elche data missing.",
-        "when": "Kickoff 2027‑01‑03T17:30:00Z; possession timing unavailable.",
-        "why": "Málaga’s higher scoring but high second‑half allowed; no data for Elche.",
-        "risks": "Single source; no injury or lineup verification.",
-        "missing": "Unverified injuries, lineups, individual matchups."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882752",
-        "gameKey": "soccer-spain:401882752",
-        "kickoff": "2027-01-03T17:30:00.000Z",
-        "away": {
-          "id": "3751",
-          "name": "Elche"
-        },
-        "home": {
-          "id": "99",
-          "name": "Málaga"
-        },
-        "sample": {
-          "away": 7,
-          "home": 7,
-          "awayLatest": "2026-12-20T17:30Z",
-          "homeLatest": "2026-12-20T13:00Z"
-        },
-        "matchup": {
-          "awayScored": 0.8571428571428571,
-          "homeScored": 1.2857142857142858,
-          "awayAllowed": 1.2857142857142858,
-          "homeAllowed": 3.857142857142857
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": null,
-          "home": {
-            "teamId": "99",
-            "games": 6,
-            "halftimeLeads": 1,
-            "leadsLost": 1,
-            "halftimeDeficits": 4,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 5,
-            "secondHalfGoalsAgainst": 11,
-            "secondHalfGoalDiff": -1,
-            "examples": [
-              {
-                "gameKey": "soccer-spain:401882759",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "Rayo Vallecano"
-              },
-              {
-                "gameKey": "soccer-spain:401882778",
-                "halfMargin": -1,
-                "finalMargin": -5,
-                "opponent": "Sevilla"
-              },
-              {
-                "gameKey": "soccer-spain:401882790",
-                "halfMargin": -3,
-                "finalMargin": -1,
-                "opponent": "Athletic Club"
-              },
-              {
-                "gameKey": "soccer-spain:401882801",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Osasuna"
-              },
-              {
-                "gameKey": "soccer-spain:401882812",
-                "halfMargin": 1,
-                "finalMargin": -1,
-                "opponent": "Racing Santander"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -2257,169 +1852,6 @@
       }
     },
     {
-      "gameKey": "soccer-italy:401875020",
-      "gameId": "401875020",
-      "kickoff": "2027-01-03T17:00:00.000Z",
-      "sport": "soccer-italy",
-      "hash": "6dcccecc8063f4b40f6e",
-      "reviewedAt": "2027-01-02T07:36:32.548Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Napoli holds conditional model projection advantage over Parma.",
-        "what": "Baseline projection gives Napoli 2 goals and Parma 1 goal, underpinned by Napoli scoring 1.375 and allowing 1.25 against Parma's 0.625 scored and 2.125 allowed across 8 sample games.",
-        "where": "Napoli's away attack averages 1.375 goals against Parma's defense conceding 2.125 goals per match. In second-half play, Napoli registered 7 goals for and 6 against across 7 games, whereas Parma managed 1 goal for and 8 against across 5 games.",
-        "when": "Quarter/half and possession timing unavailable beyond archived match logs from December 2026.",
-        "why": "Parma's high defensive allowance of 2.125 goals per game matches up favorably with Napoli's baseline scoring patterns and superior second-half goal differential.",
-        "risks": "Single-source ESPN scoreboard data without independent verification or tactical xG metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-italy",
-        "gameId": "401875020",
-        "gameKey": "soccer-italy:401875020",
-        "kickoff": "2027-01-03T17:00:00.000Z",
-        "away": {
-          "id": "114",
-          "name": "Napoli"
-        },
-        "home": {
-          "id": "115",
-          "name": "Parma"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-20T19:45Z",
-          "homeLatest": "2026-12-19T14:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.375,
-          "homeScored": 0.625,
-          "awayAllowed": 1.25,
-          "homeAllowed": 2.125
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": {
-          "away": {
-            "teamId": "114",
-            "games": 7,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 7,
-            "secondHalfGoalsAgainst": 6,
-            "secondHalfGoalDiff": 0.14,
-            "examples": [
-              {
-                "gameKey": "soccer-italy:401875028",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "AC Milan"
-              },
-              {
-                "gameKey": "soccer-italy:401874788",
-                "halfMargin": -1,
-                "finalMargin": -1,
-                "opponent": "Lecce"
-              },
-              {
-                "gameKey": "soccer-italy:401874992",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Sassuolo"
-              },
-              {
-                "gameKey": "soccer-italy:401875067",
-                "halfMargin": 0,
-                "finalMargin": 1,
-                "opponent": "Torino"
-              },
-              {
-                "gameKey": "soccer-italy:401874949",
-                "halfMargin": 0,
-                "finalMargin": -2,
-                "opponent": "Juventus"
-              }
-            ],
-            "qualified": true
-          },
-          "home": {
-            "teamId": "115",
-            "games": 5,
-            "halftimeLeads": 1,
-            "leadsLost": 0,
-            "halftimeDeficits": 1,
-            "comebacks": 0,
-            "secondHalfGoalsFor": 1,
-            "secondHalfGoalsAgainst": 8,
-            "secondHalfGoalDiff": -1.4,
-            "examples": [
-              {
-                "gameKey": "soccer-italy:401874761",
-                "halfMargin": 1,
-                "finalMargin": 1,
-                "opponent": "Fiorentina"
-              },
-              {
-                "gameKey": "soccer-italy:401874995",
-                "halfMargin": 0,
-                "finalMargin": -1,
-                "opponent": "AC Milan"
-              },
-              {
-                "gameKey": "soccer-italy:401875081",
-                "halfMargin": 0,
-                "finalMargin": -3,
-                "opponent": "Frosinone"
-              },
-              {
-                "gameKey": "soccer-italy:401874967",
-                "halfMargin": -1,
-                "finalMargin": -4,
-                "opponent": "AS Roma"
-              },
-              {
-                "gameKey": "soccer-italy:401874965",
-                "halfMargin": 0,
-                "finalMargin": 0,
-                "opponent": "Udinese"
-              }
-            ],
-            "qualified": true
-          },
-          "source": "Archived ESPN goals; fully reconciled with completed match scores",
-          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
-        },
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270103&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
       "gameKey": "soccer-england:401879174",
       "gameId": "401879174",
       "kickoff": "2027-01-05T19:30:00.000Z",
@@ -2572,78 +2004,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270105&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-france:401876365",
-      "gameId": "401876365",
-      "kickoff": "2027-01-03T16:15:00.000Z",
-      "sport": "soccer-france",
-      "hash": "602f853013d6781dab2f",
-      "reviewedAt": "2027-01-02T07:36:30.629Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "uncertain",
-        "who": "No clear winner projected; equal advantage model.",
-        "what": "The baseline projection is Strasbourg 1, Lille 1, with equal defensive ratings of 1 for both sides.",
-        "where": "Strasbourg averages 1.6 goals scored and 1.2 allowed across 5 samples, while Lille averages 0.6 scored and 1.2 allowed across 5 samples.",
-        "when": "Quarter/half and possession timing unavailable.",
-        "why": "Strasbourg's higher scoring average (1.6) balances against Lille's identical defensive concession rate (1.2 allowed), resulting in a projected 1-1 draw.",
-        "risks": "Low sample sizes (5 games each) and lack of verified tactical or player metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-france",
-        "gameId": "401876365",
-        "gameKey": "soccer-france:401876365",
-        "kickoff": "2027-01-03T16:15:00.000Z",
-        "away": {
-          "id": "180",
-          "name": "Strasbourg"
-        },
-        "home": {
-          "id": "166",
-          "name": "Lille"
-        },
-        "sample": {
-          "away": 5,
-          "home": 5,
-          "awayLatest": "2026-12-12T19:45Z",
-          "homeLatest": "2026-12-13T14:00Z"
-        },
-        "matchup": {
-          "awayScored": 1.6,
-          "homeScored": 0.6,
-          "awayAllowed": 1.2,
-          "homeAllowed": 1.2
-        },
-        "projection": {
-          "awayScore": 1,
-          "homeScore": 1,
-          "defensive": {
-            "away": 1,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270103&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -3692,6 +3052,78 @@
       }
     },
     {
+      "gameKey": "nba:401910246",
+      "gameId": "401910246",
+      "kickoff": "2027-01-03T01:00:00.000Z",
+      "sport": "nba",
+      "hash": "772b363dd610d5996c1d",
+      "reviewedAt": "2027-01-02T14:11:48.854Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Chicago Bulls",
+        "what": "Baseline: Lakers 115.625/113.75; Bulls 116.375/113.875. Projection equal 115 each; defensive 114 each.",
+        "where": "Lakers attack vs Bulls defense: 115.625/113.875; Bulls attack vs Lakers defense: 116.375/113.75.",
+        "when": "Kickoff 2027-01-03T01:00:00Z; rest and possession timing unavailable.",
+        "why": "Both teams similar scoring and defensive baselines; Bulls slightly higher baseline offense.",
+        "risks": "Unverified injuries, lineups, defensive matchups; single source data.",
+        "missing": "Injury, lineup, defensive matchup verification lacking."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910246",
+        "gameKey": "nba:401910246",
+        "kickoff": "2027-01-03T01:00:00.000Z",
+        "away": {
+          "id": "13",
+          "name": "Los Angeles Lakers"
+        },
+        "home": {
+          "id": "4",
+          "name": "Chicago Bulls"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2027-01-01T01:00Z",
+          "homeLatest": "2026-12-31T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 115.625,
+          "homeScored": 116.375,
+          "awayAllowed": 113.75,
+          "homeAllowed": 113.875
+        },
+        "projection": {
+          "awayScore": 115,
+          "homeScore": 115,
+          "defensive": {
+            "away": 114,
+            "home": 114
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
       "gameKey": "nhl:401893054",
       "gameId": "401893054",
       "kickoff": "2027-01-03T00:00:00.000Z",
@@ -3820,55 +3252,55 @@
       }
     },
     {
-      "gameKey": "nba:401910246",
-      "gameId": "401910246",
+      "gameKey": "nba:401910247",
+      "gameId": "401910247",
       "kickoff": "2027-01-03T01:00:00.000Z",
       "sport": "nba",
-      "hash": "772b363dd610d5996c1d",
-      "reviewedAt": "2027-01-02T14:11:48.854Z",
-      "provider": "Groq",
+      "hash": "0afc417b0659c130b5c5",
+      "reviewedAt": "2027-01-02T17:06:49.985Z",
+      "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
-        "scenario": "uncertain",
-        "who": "Chicago Bulls",
-        "what": "Baseline: Lakers 115.625/113.75; Bulls 116.375/113.875. Projection equal 115 each; defensive 114 each.",
-        "where": "Lakers attack vs Bulls defense: 115.625/113.875; Bulls attack vs Lakers defense: 116.375/113.75.",
-        "when": "Kickoff 2027-01-03T01:00:00Z; rest and possession timing unavailable.",
-        "why": "Both teams similar scoring and defensive baselines; Bulls slightly higher baseline offense.",
-        "risks": "Unverified injuries, lineups, defensive matchups; single source data.",
-        "missing": "Injury, lineup, defensive matchup verification lacking."
+        "scenario": "baseline",
+        "who": "Oklahoma City Thunder conditional advantage",
+        "what": "The numerical baseline projects Oklahoma City scoring 119 with a 119 defensive rating, against Utah's projected 112 score and 111 defensive rating.",
+        "where": "Utah averages 115.125 scored and 122.375 allowed across 8 samples, facing an Oklahoma City defense allowing 109.75 while scoring 114.625.",
+        "when": "Quarter and half possession timing unavailable from scoreboard feed.",
+        "why": "Oklahoma City's lower allowed points baseline and higher projected defensive rating align with Utah's higher defensive concession rate of 122.375.",
+        "risks": "Single-source scoreboard data lacks independent authentication and live tactical breakdowns.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
       },
       "evidence": {
         "sport": "nba",
-        "gameId": "401910246",
-        "gameKey": "nba:401910246",
+        "gameId": "401910247",
+        "gameKey": "nba:401910247",
         "kickoff": "2027-01-03T01:00:00.000Z",
         "away": {
-          "id": "13",
-          "name": "Los Angeles Lakers"
+          "id": "26",
+          "name": "Utah Jazz"
         },
         "home": {
-          "id": "4",
-          "name": "Chicago Bulls"
+          "id": "25",
+          "name": "Oklahoma City Thunder"
         },
         "sample": {
           "away": 8,
           "home": 8,
-          "awayLatest": "2027-01-01T01:00Z",
-          "homeLatest": "2026-12-31T01:00Z"
+          "awayLatest": "2027-01-02T02:30Z",
+          "homeLatest": "2027-01-01T01:00Z"
         },
         "matchup": {
-          "awayScored": 115.625,
-          "homeScored": 116.375,
-          "awayAllowed": 113.75,
-          "homeAllowed": 113.875
+          "awayScored": 115.125,
+          "homeScored": 114.625,
+          "awayAllowed": 122.375,
+          "homeAllowed": 109.75
         },
         "projection": {
-          "awayScore": 115,
-          "homeScore": 115,
+          "awayScore": 112,
+          "homeScore": 119,
           "defensive": {
-            "away": 114,
-            "home": 114
+            "away": 111,
+            "home": 119
           }
         },
         "soccerHalftimePatterns": null,
@@ -4020,55 +3452,55 @@
       }
     },
     {
-      "gameKey": "nba:401910247",
-      "gameId": "401910247",
-      "kickoff": "2027-01-03T01:00:00.000Z",
+      "gameKey": "nba:401910248",
+      "gameId": "401910248",
+      "kickoff": "2027-01-03T01:30:00.000Z",
       "sport": "nba",
-      "hash": "0afc417b0659c130b5c5",
+      "hash": "b740bdd2d68f9290eaee",
       "reviewedAt": "2027-01-02T17:06:49.985Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
         "scenario": "baseline",
-        "who": "Oklahoma City Thunder conditional advantage",
-        "what": "The numerical baseline projects Oklahoma City scoring 119 with a 119 defensive rating, against Utah's projected 112 score and 111 defensive rating.",
-        "where": "Utah averages 115.125 scored and 122.375 allowed across 8 samples, facing an Oklahoma City defense allowing 109.75 while scoring 114.625.",
+        "who": "Brooklyn Nets conditional advantage",
+        "what": "The numerical baseline projects Brooklyn scoring 110 with a 110 defensive rating, against Golden State's projected 108 score and 107 defensive rating.",
+        "where": "Brooklyn averages 108.75 scored and 106.75 allowed across 8 samples, facing Golden State allowing 111.625 while scoring 110.125.",
         "when": "Quarter and half possession timing unavailable from scoreboard feed.",
-        "why": "Oklahoma City's lower allowed points baseline and higher projected defensive rating align with Utah's higher defensive concession rate of 122.375.",
+        "why": "Brooklyn's lower allowed points average of 106.75 supports a defensive edge against Golden State's higher allowed points mark of 111.625.",
         "risks": "Single-source scoreboard data lacks independent authentication and live tactical breakdowns.",
         "missing": "Unverified injuries, lineups, individual matchups, and independent source."
       },
       "evidence": {
         "sport": "nba",
-        "gameId": "401910247",
-        "gameKey": "nba:401910247",
-        "kickoff": "2027-01-03T01:00:00.000Z",
+        "gameId": "401910248",
+        "gameKey": "nba:401910248",
+        "kickoff": "2027-01-03T01:30:00.000Z",
         "away": {
-          "id": "26",
-          "name": "Utah Jazz"
+          "id": "17",
+          "name": "Brooklyn Nets"
         },
         "home": {
-          "id": "25",
-          "name": "Oklahoma City Thunder"
+          "id": "9",
+          "name": "Golden State Warriors"
         },
         "sample": {
           "away": 8,
           "home": 8,
-          "awayLatest": "2027-01-02T02:30Z",
-          "homeLatest": "2027-01-01T01:00Z"
+          "awayLatest": "2026-12-31T23:00Z",
+          "homeLatest": "2026-12-31T03:00Z"
         },
         "matchup": {
-          "awayScored": 115.125,
-          "homeScored": 114.625,
-          "awayAllowed": 122.375,
-          "homeAllowed": 109.75
+          "awayScored": 108.75,
+          "homeScored": 110.125,
+          "awayAllowed": 106.75,
+          "homeAllowed": 111.625
         },
         "projection": {
-          "awayScore": 112,
-          "homeScore": 119,
+          "awayScore": 110,
+          "homeScore": 108,
           "defensive": {
-            "away": 111,
-            "home": 119
+            "away": 110,
+            "home": 107
           }
         },
         "soccerHalftimePatterns": null,
@@ -4217,78 +3649,6 @@
           "scheme": {},
           "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
         }
-      }
-    },
-    {
-      "gameKey": "nba:401910248",
-      "gameId": "401910248",
-      "kickoff": "2027-01-03T01:30:00.000Z",
-      "sport": "nba",
-      "hash": "b740bdd2d68f9290eaee",
-      "reviewedAt": "2027-01-02T17:06:49.985Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Brooklyn Nets conditional advantage",
-        "what": "The numerical baseline projects Brooklyn scoring 110 with a 110 defensive rating, against Golden State's projected 108 score and 107 defensive rating.",
-        "where": "Brooklyn averages 108.75 scored and 106.75 allowed across 8 samples, facing Golden State allowing 111.625 while scoring 110.125.",
-        "when": "Quarter and half possession timing unavailable from scoreboard feed.",
-        "why": "Brooklyn's lower allowed points average of 106.75 supports a defensive edge against Golden State's higher allowed points mark of 111.625.",
-        "risks": "Single-source scoreboard data lacks independent authentication and live tactical breakdowns.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
-      },
-      "evidence": {
-        "sport": "nba",
-        "gameId": "401910248",
-        "gameKey": "nba:401910248",
-        "kickoff": "2027-01-03T01:30:00.000Z",
-        "away": {
-          "id": "17",
-          "name": "Brooklyn Nets"
-        },
-        "home": {
-          "id": "9",
-          "name": "Golden State Warriors"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-31T23:00Z",
-          "homeLatest": "2026-12-31T03:00Z"
-        },
-        "matchup": {
-          "awayScored": 108.75,
-          "homeScored": 110.125,
-          "awayAllowed": 106.75,
-          "homeAllowed": 111.625
-        },
-        "projection": {
-          "awayScore": 110,
-          "homeScore": 108,
-          "defensive": {
-            "away": 110,
-            "home": 107
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
       }
     },
     {
@@ -4563,6 +3923,644 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882751",
+      "gameId": "401882751",
+      "kickoff": "2027-01-03T17:30:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "4593879746bdc7aba13c",
+      "reviewedAt": "2027-01-02T07:01:42.063Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Athletic Club",
+        "what": "Baseline: Athletic scored 2 vs Racing 1.5; allowed 1.125 vs 1.875. Defensive sensitivity: Athletic’s allowed rate lower.",
+        "where": "Both teams have similar second‑half goals for/against (5/5 vs 4/5).",
+        "when": "Kickoff 2027‑01‑03T17:30:00Z; possession timing unavailable.",
+        "why": "Athletic’s higher scoring and lower allowed, with comparable halftime patterns.",
+        "risks": "No injury or lineup data; single source evidence.",
+        "missing": "Unverified injuries, lineups, individual matchups."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882751",
+        "gameKey": "soccer-spain:401882751",
+        "kickoff": "2027-01-03T17:30:00.000Z",
+        "away": {
+          "id": "93",
+          "name": "Athletic Club"
+        },
+        "home": {
+          "id": "87",
+          "name": "Racing Santander"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-21T20:00Z",
+          "homeLatest": "2026-12-19T13:00Z"
+        },
+        "matchup": {
+          "awayScored": 2,
+          "homeScored": 1.5,
+          "awayAllowed": 1.125,
+          "homeAllowed": 1.875
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "93",
+            "games": 6,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 2,
+            "comebacks": 1,
+            "secondHalfGoalsFor": 5,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": 0,
+            "examples": [
+              {
+                "gameKey": "soccer-spain:401882765",
+                "halfMargin": -1,
+                "finalMargin": 1,
+                "opponent": "Real Betis"
+              },
+              {
+                "gameKey": "soccer-spain:401882774",
+                "halfMargin": -1,
+                "finalMargin": 0,
+                "opponent": "Deportivo"
+              },
+              {
+                "gameKey": "soccer-spain:401882785",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Real Madrid"
+              },
+              {
+                "gameKey": "soccer-spain:401882790",
+                "halfMargin": 3,
+                "finalMargin": 1,
+                "opponent": "Málaga"
+              },
+              {
+                "gameKey": "soccer-spain:401882805",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Espanyol"
+              }
+            ],
+            "qualified": true
+          },
+          "home": {
+            "teamId": "87",
+            "games": 5,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 2,
+            "comebacks": 1,
+            "secondHalfGoalsFor": 4,
+            "secondHalfGoalsAgainst": 5,
+            "secondHalfGoalDiff": -0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-spain:401882758",
+                "halfMargin": -2,
+                "finalMargin": -4,
+                "opponent": "Sevilla"
+              },
+              {
+                "gameKey": "soccer-spain:401882775",
+                "halfMargin": 1,
+                "finalMargin": 0,
+                "opponent": "Real Betis"
+              },
+              {
+                "gameKey": "soccer-spain:401882780",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Deportivo"
+              },
+              {
+                "gameKey": "soccer-spain:401882812",
+                "halfMargin": -1,
+                "finalMargin": 1,
+                "opponent": "Málaga"
+              },
+              {
+                "gameKey": "soccer-spain:401882831",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Espanyol"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-france:401876366",
+      "gameId": "401876366",
+      "kickoff": "2027-01-03T14:00:00.000Z",
+      "sport": "soccer-france",
+      "hash": "50e78969dc13f15e53a1",
+      "reviewedAt": "2027-01-02T03:42:14.428Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Lyon holds a conditional scoring advantage according to the numerical model given awayScored of 1.285 against homeAllowed of 1.6.",
+        "what": "The numerical baseline projects 1-1 for both teams, while the defensive sensitivity expects Lyon to allow 1.28 goals and Le Mans to allow 1.6 goals based on available match samples.",
+        "where": "Lyon scores 1.285 goals per game while Le Mans allows 1.6 goals. Le Mans scores 1 goal per game against Lyon's allowed average of 1.285. Second-half patterns show Lyon with 5 observed games, 4 halftime leads, 0 leads lost, 2 second-half goals for, and 3 second",
+        "when": "Kickoff is scheduled for 2027-01-03T14:00:00.000Z; quarter/half and possession timing details are otherwise unavailable beyond the listed second-half match totals.",
+        "why": "Derived from historical scoring averages where Lyon averages 1.285 goals scored and allowed over 7 matches, compared to Le Mans averaging 1 goal scored and 1.6 allowed over 5 matches.",
+        "risks": "Scoreboard data comes from a single source without independent authentication, and historical scoring averages may not reflect upcoming tactical adjustments.",
+        "missing": "Unverified injuries, confirmed starting lineups, individual defender matchups, and independent source verification."
+      },
+      "evidence": {
+        "sport": "soccer-france",
+        "gameId": "401876366",
+        "gameKey": "soccer-france:401876366",
+        "kickoff": "2027-01-03T14:00:00.000Z",
+        "away": {
+          "id": "167",
+          "name": "Lyon"
+        },
+        "home": {
+          "id": "2697",
+          "name": "Le Mans"
+        },
+        "sample": {
+          "away": 7,
+          "home": 5,
+          "awayLatest": "2026-12-13T19:45Z",
+          "homeLatest": "2026-12-12T19:45Z"
+        },
+        "matchup": {
+          "awayScored": 1.2857142857142858,
+          "homeScored": 1,
+          "awayAllowed": 1.2857142857142858,
+          "homeAllowed": 1.6
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "167",
+            "games": 5,
+            "halftimeLeads": 4,
+            "leadsLost": 0,
+            "halftimeDeficits": 0,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 2,
+            "secondHalfGoalsAgainst": 3,
+            "secondHalfGoalDiff": -0.2,
+            "examples": [
+              {
+                "gameKey": "soccer-france:401876377",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Troyes"
+              },
+              {
+                "gameKey": "soccer-france:401876402",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Lille"
+              },
+              {
+                "gameKey": "soccer-france:401876418",
+                "halfMargin": 1,
+                "finalMargin": 2,
+                "opponent": "Angers"
+              },
+              {
+                "gameKey": "soccer-france:401876422",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Paris Saint-Germain"
+              },
+              {
+                "gameKey": "soccer-france:401876434",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Nice"
+              }
+            ],
+            "qualified": true
+          },
+          "home": null,
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882752",
+      "gameId": "401882752",
+      "kickoff": "2027-01-03T17:30:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "6de868809f201c3f3b84",
+      "reviewedAt": "2027-01-02T07:01:42.063Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "Málaga",
+        "what": "Baseline: Málaga scored 1.29 vs Elche 0.86; allowed 3.86 vs 1.29. Defensive sensitivity: Málaga’s allowed rate high.",
+        "where": "Málaga’s second‑half goals for 5 vs 11 against; Elche data missing.",
+        "when": "Kickoff 2027‑01‑03T17:30:00Z; possession timing unavailable.",
+        "why": "Málaga’s higher scoring but high second‑half allowed; no data for Elche.",
+        "risks": "Single source; no injury or lineup verification.",
+        "missing": "Unverified injuries, lineups, individual matchups."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882752",
+        "gameKey": "soccer-spain:401882752",
+        "kickoff": "2027-01-03T17:30:00.000Z",
+        "away": {
+          "id": "3751",
+          "name": "Elche"
+        },
+        "home": {
+          "id": "99",
+          "name": "Málaga"
+        },
+        "sample": {
+          "away": 7,
+          "home": 7,
+          "awayLatest": "2026-12-20T17:30Z",
+          "homeLatest": "2026-12-20T13:00Z"
+        },
+        "matchup": {
+          "awayScored": 0.8571428571428571,
+          "homeScored": 1.2857142857142858,
+          "awayAllowed": 1.2857142857142858,
+          "homeAllowed": 3.857142857142857
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": null,
+          "home": {
+            "teamId": "99",
+            "games": 6,
+            "halftimeLeads": 1,
+            "leadsLost": 1,
+            "halftimeDeficits": 4,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 5,
+            "secondHalfGoalsAgainst": 11,
+            "secondHalfGoalDiff": -1,
+            "examples": [
+              {
+                "gameKey": "soccer-spain:401882759",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "Rayo Vallecano"
+              },
+              {
+                "gameKey": "soccer-spain:401882778",
+                "halfMargin": -1,
+                "finalMargin": -5,
+                "opponent": "Sevilla"
+              },
+              {
+                "gameKey": "soccer-spain:401882790",
+                "halfMargin": -3,
+                "finalMargin": -1,
+                "opponent": "Athletic Club"
+              },
+              {
+                "gameKey": "soccer-spain:401882801",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Osasuna"
+              },
+              {
+                "gameKey": "soccer-spain:401882812",
+                "halfMargin": 1,
+                "finalMargin": -1,
+                "opponent": "Racing Santander"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-italy:401875020",
+      "gameId": "401875020",
+      "kickoff": "2027-01-03T17:00:00.000Z",
+      "sport": "soccer-italy",
+      "hash": "6dcccecc8063f4b40f6e",
+      "reviewedAt": "2027-01-02T07:36:32.548Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Napoli holds conditional model projection advantage over Parma.",
+        "what": "Baseline projection gives Napoli 2 goals and Parma 1 goal, underpinned by Napoli scoring 1.375 and allowing 1.25 against Parma's 0.625 scored and 2.125 allowed across 8 sample games.",
+        "where": "Napoli's away attack averages 1.375 goals against Parma's defense conceding 2.125 goals per match. In second-half play, Napoli registered 7 goals for and 6 against across 7 games, whereas Parma managed 1 goal for and 8 against across 5 games.",
+        "when": "Quarter/half and possession timing unavailable beyond archived match logs from December 2026.",
+        "why": "Parma's high defensive allowance of 2.125 goals per game matches up favorably with Napoli's baseline scoring patterns and superior second-half goal differential.",
+        "risks": "Single-source ESPN scoreboard data without independent verification or tactical xG metrics.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-italy",
+        "gameId": "401875020",
+        "gameKey": "soccer-italy:401875020",
+        "kickoff": "2027-01-03T17:00:00.000Z",
+        "away": {
+          "id": "114",
+          "name": "Napoli"
+        },
+        "home": {
+          "id": "115",
+          "name": "Parma"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-20T19:45Z",
+          "homeLatest": "2026-12-19T14:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.375,
+          "homeScored": 0.625,
+          "awayAllowed": 1.25,
+          "homeAllowed": 2.125
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 1,
+          "defensive": {
+            "away": 2,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": {
+          "away": {
+            "teamId": "114",
+            "games": 7,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 7,
+            "secondHalfGoalsAgainst": 6,
+            "secondHalfGoalDiff": 0.14,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401875028",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "AC Milan"
+              },
+              {
+                "gameKey": "soccer-italy:401874788",
+                "halfMargin": -1,
+                "finalMargin": -1,
+                "opponent": "Lecce"
+              },
+              {
+                "gameKey": "soccer-italy:401874992",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Sassuolo"
+              },
+              {
+                "gameKey": "soccer-italy:401875067",
+                "halfMargin": 0,
+                "finalMargin": 1,
+                "opponent": "Torino"
+              },
+              {
+                "gameKey": "soccer-italy:401874949",
+                "halfMargin": 0,
+                "finalMargin": -2,
+                "opponent": "Juventus"
+              }
+            ],
+            "qualified": true
+          },
+          "home": {
+            "teamId": "115",
+            "games": 5,
+            "halftimeLeads": 1,
+            "leadsLost": 0,
+            "halftimeDeficits": 1,
+            "comebacks": 0,
+            "secondHalfGoalsFor": 1,
+            "secondHalfGoalsAgainst": 8,
+            "secondHalfGoalDiff": -1.4,
+            "examples": [
+              {
+                "gameKey": "soccer-italy:401874761",
+                "halfMargin": 1,
+                "finalMargin": 1,
+                "opponent": "Fiorentina"
+              },
+              {
+                "gameKey": "soccer-italy:401874995",
+                "halfMargin": 0,
+                "finalMargin": -1,
+                "opponent": "AC Milan"
+              },
+              {
+                "gameKey": "soccer-italy:401875081",
+                "halfMargin": 0,
+                "finalMargin": -3,
+                "opponent": "Frosinone"
+              },
+              {
+                "gameKey": "soccer-italy:401874967",
+                "halfMargin": -1,
+                "finalMargin": -4,
+                "opponent": "AS Roma"
+              },
+              {
+                "gameKey": "soccer-italy:401874965",
+                "halfMargin": 0,
+                "finalMargin": 0,
+                "opponent": "Udinese"
+              }
+            ],
+            "qualified": true
+          },
+          "source": "Archived ESPN goals; fully reconciled with completed match scores",
+          "limitations": "Observations, not proof of halftime coaching or conditioning effects"
+        },
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/ita.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-france:401876365",
+      "gameId": "401876365",
+      "kickoff": "2027-01-03T16:15:00.000Z",
+      "sport": "soccer-france",
+      "hash": "602f853013d6781dab2f",
+      "reviewedAt": "2027-01-02T07:36:30.629Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "uncertain",
+        "who": "No clear winner projected; equal advantage model.",
+        "what": "The baseline projection is Strasbourg 1, Lille 1, with equal defensive ratings of 1 for both sides.",
+        "where": "Strasbourg averages 1.6 goals scored and 1.2 allowed across 5 samples, while Lille averages 0.6 scored and 1.2 allowed across 5 samples.",
+        "when": "Quarter/half and possession timing unavailable.",
+        "why": "Strasbourg's higher scoring average (1.6) balances against Lille's identical defensive concession rate (1.2 allowed), resulting in a projected 1-1 draw.",
+        "risks": "Low sample sizes (5 games each) and lack of verified tactical or player metrics.",
+        "missing": "Unverified injuries, lineups, individual matchups, and independent source."
+      },
+      "evidence": {
+        "sport": "soccer-france",
+        "gameId": "401876365",
+        "gameKey": "soccer-france:401876365",
+        "kickoff": "2027-01-03T16:15:00.000Z",
+        "away": {
+          "id": "180",
+          "name": "Strasbourg"
+        },
+        "home": {
+          "id": "166",
+          "name": "Lille"
+        },
+        "sample": {
+          "away": 5,
+          "home": 5,
+          "awayLatest": "2026-12-12T19:45Z",
+          "homeLatest": "2026-12-13T14:00Z"
+        },
+        "matchup": {
+          "awayScored": 1.6,
+          "homeScored": 0.6,
+          "awayAllowed": 1.2,
+          "homeAllowed": 1.2
+        },
+        "projection": {
+          "awayScore": 1,
+          "homeScore": 1,
+          "defensive": {
+            "away": 1,
+            "home": 1
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270103&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
