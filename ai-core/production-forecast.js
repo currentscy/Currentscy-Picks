@@ -4,7 +4,7 @@
  */
 (function(root){'use strict';
 function production(p){
- return !!p&&typeof p==='object'&&!Array.isArray(p)&&!p.marketComparison&&!p.recoverySelection?.marketSide&&!p.soccerHybrid?.parts?.some?.(x=>x.name==='market')&&!p.competitionShadow&&!p.researchOnly&&!p.shadowOnly&&p.productionEligible!==false;
+ return !!p&&typeof p==='object'&&!Array.isArray(p)&&!p.marketComparison&&!p.marketIntelligence&&!p.flowSignals&&!p.moneyFlow&&!p.marketReview&&!p.modelIncludesMarket&&!p.upsetMarket&&!p.recoverySelection?.marketSide&&!p.soccerHybrid?.parts?.some?.(x=>x.name==='market')&&!p.competitionShadow&&!p.researchOnly&&!p.shadowOnly&&p.productionEligible!==false;
 }
 function eligible(sport,p){return production(p)&&(sport!=='ufc'||p.eligible===true)}
 function forBoard(sport,forecasts){

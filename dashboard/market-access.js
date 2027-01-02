@@ -17,6 +17,14 @@
    v?.soccerHybrid?.parts?.some?.(p=>p?.name==='market')||v?.quotesAvailable===true||v?.quote?.ticker||v?.market?.ticker||
    v?.legs?.some?.(p=>p?.quote?.ticker||p?.market?.ticker)||v?.upsetMarket);
  }
+ // Removing a market marker must not turn an already influenced winner
+ // forecast into an apparently independent historical prediction.
+ function invalidForecast(v){
+  return !!(v&&typeof v==='object'&&!Array.isArray(v)&&(
+   ['matchup','top','analysis','tactical_trial'].includes(v.kind)||v.productionFixture!=null||
+   v.winnerId!=null||v.winner!=null&&(v.rankScore!=null||v.awayScore!=null||v.homeScore!=null||v.modelVersion!=null)
+  )&&influenced(v));
+ }
  function eligibleForLearning(v){
   return !exchangeRow(v)&&!flowRow(v?.forecast)&&!influenced(v)&&!influenced(v?.forecast)&&!influenced(v?.p)&&!exchangeRow(v?.p);
  }
@@ -26,14 +34,14 @@
  function sportsOnly(data){
   if(typeof data==='string'&&/\bKX[A-Z]{2,}[A-Z0-9]*-|\bkalshi\b/i.test(data))return null;
   if(!data||typeof data!=='object')return data;
-  if(Array.isArray(data))return data.filter(v=>!exchangeRow(v)&&!influenced(v?.forecast)).map(sportsOnly);
-  if(exchangeRow(data))return null;
+  if(Array.isArray(data))return data.filter(v=>!exchangeRow(v)&&!invalidForecast(v)&&!influenced(v?.forecast)).map(sportsOnly);
+  if(exchangeRow(data)||invalidForecast(data))return null;
   const clean={};
   for(const [key,value] of Object.entries(data)){
    if(key==='__proto__'||key==='constructor'||key==='prototype')continue;
    if(key==='market'&&typeof value==='string'&&value==='home-win'){clean[key]=value;continue}
    if(key==='market'||key==='quote'){clean[key]=null;continue}
-   if(fields.has(key)||/kalshi/i.test(key)||exchangeRow(value))continue;
+   if(fields.has(key)||/kalshi/i.test(key)||exchangeRow(value)||invalidForecast(value))continue;
    // Old soccer records shared a source label even if no market existed.
    if(key==='source'&&value==='ESPN summary + Kalshi public events'){clean.source='ESPN summary';continue}
    if(key==='series'&&Array.isArray(value)){clean[key]=value.filter(x=>typeof x!=='string'||!x.startsWith('KX'));continue}

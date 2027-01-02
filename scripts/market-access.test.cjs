@@ -197,3 +197,11 @@ test('positive estimate comparison is isolated from sports ranking and substitut
  assert.equal(parts.length,1);assert.equal((moderate.match(/<table>/g)||[]).length,1);
  assert.equal(JSON.stringify({tiers,presentation}),original);
 });
+
+test('sports-only sanitization must not launder previously market-influenced winner forecasts',()=>{
+ const independent={winner:'Away',winnerId:'a',rankScore:.8,gameId:'one'},contaminated={...independent,gameId:'other',marketComparison:{material:true}},marketFlag={...independent,kind:'matchup',modelIncludesMarket:true};
+ const input={forecasts:{ordinary:independent,invalid:contaminated},entries:[{game:{id:'one'},forecast:independent},{game:{id:'other'},forecast:contaminated}],history:[marketFlag,independent],snapshot:{forecast:contaminated}};
+ const prior=structuredClone(input),out=sportsOnly(input);assert.deepEqual(out.forecasts,{ordinary:independent});assert.equal(out.entries.length,1);assert.deepEqual(out.history,[independent]);assert.equal(out.snapshot.forecast,undefined);assert.deepEqual(input,prior);
+ const P=require('../ai-core/production-forecast.js');for(const delta of [{modelIncludesMarket:true},{moneyFlow:{amount:20}},{marketIntelligence:{label:'market-based'}},{marketReview:{signal:'favorite'}},{flowSignals:[1]}])assert.equal(P.eligible('nfl',{...independent,...delta}),false);
+ assert.equal(P.eligible('nfl',independent),true);
+});

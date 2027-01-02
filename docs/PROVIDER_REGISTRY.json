@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2027-01-02T18:50:00Z",
+  "last_updated": "2027-01-02T18:53:00Z",
   "scope": "Currentscy Picks V7.0 master provider inventory; reference only, not runtime configuration.",
   "count": 39,
   "verification_notice": "Evidence is incremental: connection and endpoint checks alone are not proof of production consumption. Preserve all 39 entries, existing adapters, and encrypted credentials. Shared credentials and overlapping providers must not be double-counted as independent evidence. Unverified entries require targeted capability/consumer checks; never infer a paid entitlement or expose credentials.",
@@ -341,9 +341,10 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "CFBD_API_KEY",
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
-      "connection_status": "production_integrated",
+      "connection_status": "production_verified",
       "verified_capabilities": [
-        "CFBD recent completed FBS game evidence, 329 matched archive records"
+        "CFBD recent completed FBS game evidence, 329 matched archive records",
+        "16 archived authoritative pregame matchup/top/analysis rows across 10 distinct NCAA fixtures December 30–January 1 have exact matched, active CFBD marginal expected-score terms and source observation before capture."
       ],
       "endpoint": null,
       "authentication_scheme": null,
@@ -357,11 +358,11 @@
         "index.html buildForecasts ncaaCfbd",
         "ai-core/ncaa-offense.js apply"
       ],
-      "last_verified_at": "2026-12-31T14:59:31.477947+00:00",
-      "evidence": "research-ledger/provider-verification/report.json; fresh CFBD evidence; browser adapter receives validated NCAA data",
-      "blocker": "Additional player and detailed capability consumption still pending.",
+      "last_verified_at": "2027-01-02T18:53:00Z",
+      "evidence": "research-ledger/pick-audit/predictions/ncaa/20261230.json, 20261231.json, 20270101.json; 10 distinct authoritative fixtures, 16 row observations (not independent outcomes). Example 401874427, captured 2026-12-24T14:31:52.008Z: expected away/home 26.83860/28.16140 without CFBD vs 26.87444/28.12556 with it. Jan 2 provider-verification report retains 326 matched results and two requests from 08:13 UTC collection. No duplicate provider probe.",
+      "blocker": "Broader detailed player capabilities and prospective improvement qualification remain unverified. Season-adjusted defense challenger stays shadow-only.",
       "production_role": "conditional-forecast-evidence",
-      "forecast_impact": "FBS history and offense adapter wired; direct provider-specific pregame sensitivity remains unverified."
+      "forecast_impact": "Production verified narrowly for bounded FBS team efficiency feature; nonzero isolated expectation effect documented in immutable pregame captures; no claimed winner accuracy or calibrated model improvement."
     },
     {
       "id": 12,
