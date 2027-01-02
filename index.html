@@ -576,16 +576,16 @@ body.is-tennis-match .game-layout.tennis-game{--gold:#eac16e;--away-color:#16171
 <script src="./dashboard/research-ledger-bridge.js"></script>
 <script src="./dashboard/basketball-picks.js?v=691-full-roster-4"></script>
 <script src="./dashboard/basketball-data.js?v=69-p3-live"></script><script src="./dashboard/matchup-board.js?v=691-shared-script-1"></script>
-<script src="./ai-core/sharp-money-v2.js?v=691-margin-learning"></script>
+<script src="./ai-core/sharp-money-v2.js?v=691-scenario-coverage"></script>
 <script src="./dashboard/v647-dashboard.js?v=69-p4"></script>
 <script src="./dashboard/dynamic-parlay.js?v=647p4-7"></script>
-<script src="./dashboard/matchup-parlays.js?v=story-691-margin-learning"></script>
+<script src="./dashboard/matchup-parlays.js?v=story-691-scenario-coverage"></script>
 <script src="./dashboard/game-card.js?v=boxing-layout-2"></script><script src="./dashboard/upset-picks.js?v=teams4"></script><script src="./dashboard/upset-explanation.js?v=phase2-1"></script>
 <script src="./dashboard/market-favorite.js?v=shared-4"></script><script src="./dashboard/v4814-settlement.js?v=phase4-1"></script><script src="./ai-core/production-forecast.js?v=all-team-scripts-1"></script><script src="./dashboard/upset-ui.js?v=authorized-market-v2"></script>
 <script src="./dashboard/postgame-diagnosis-ui.js?v=42281i"></script>
 <script src="./ai-core/contextual-lesson-retrieval.js?v=stage2-phase6-v1"></script>
 <script src="./ai-core/tactical-intelligence.js?v=69-universal-1"></script>
-<script src="./dashboard/historical-player-research.js?v=soccer-archive-v3"></script>
+<script src="./dashboard/historical-player-research.js?v=soccer-archive-v4"></script>
 <script src="./dashboard/tactical-intelligence-ui.js?v=69-p3-addon-r2"></script>
 <script src="./ai-core/probability-calibration.js?v=440"></script>
 <script src="./dashboard/calibration-ui.js?v=641"></script><script src="./dashboard/provider-verification-ui.js?v=69-catalog-readonly"></script><script src="./ai-core/workload-standard.js?v=role-forecast-1"></script><script src="./dashboard/workload-standard-ui.js?v=role-forecast-1"></script><script src="./dashboard/matchup-recent-evidence.js?v=46112"></script>
@@ -1701,11 +1701,11 @@ function leagueBand(p){return p>=9500&&p<=9900?0:p>=8500&&p<=9000?1:p>=8000&&p<8
 function leagueCompactGroups(board,excluded,sport){
  const map=new Map(),metrics=sport==='nba'?['pts','reb','ast','threes','pra']:['passYds','passCmp','rushYds','recYds','receptions'];
  const put=(name,id,metric,line,dir,p,valid,tier)=>{
-  if(excluded.has(name)||!metrics.includes(metric)||!Number.isSafeInteger(line)||line<1||line>10000||![0,1].includes(dir)||leagueBand(p)!==tier)return;
+  if(excluded.has(name)||!metrics.includes(metric)||!Number.isSafeInteger(line)||line<1||line>10000||![0,1].includes(dir)||!Number.isSafeInteger(p)||p<8000||p>10000)return;
   const key=JSON.stringify([name,String(id),metric]),g=map.get(key)||{head:[name,String(id),metric],entries:new Map()},k=line+':'+dir,prior=g.entries.get(k);
   if(!prior||prior[2]===p){const v=[line,dir,p,valid,0,0,0];v[4+tier]=1;g.entries.set(k,v);map.set(key,g)}
  };
- for(const g of board.scriptTiers.displayLadder||[]){if(!Array.isArray(g)||g.length!==4||typeof g[3]!=='string')continue;for(const item of g[3].split('~')){const n=item.split('.').map(q=>parseInt(q,36));if(n.length!==7||!n.every(Number.isSafeInteger)||![0,1].includes(n[3]))continue;const j=leagueBand(n[2]);if(j>=0&&n[4+j])put(g[0],g[1],g[2],n[0],n[1],n[2],n[3],j)}}
+ for(const g of board.scriptTiers.displayLadder||[]){if(!Array.isArray(g)||g.length!==4||typeof g[3]!=='string')continue;for(const item of g[3].split('~')){const n=item.split('.').map(q=>parseInt(q,36));if(n.length!==7||!n.every(Number.isSafeInteger)||![0,1].includes(n[3]))continue;const j=n.slice(4).findIndex(m=>m>0);if(j>=0)put(g[0],g[1],g[2],n[0],n[1],n[2],n[3],j)}}
  for(const [j,t] of board.scriptTiers.tiers.entries())for(const x of [...t.legs,...(t.reserves||[])])put(x.name,x.playerId,x.metric,x.line,x.direction==='under'?1:0,Math.round(x.modelProbability*10000),x.validationStatus==='prospectively evaluated model'?1:0,j);
  return [...map.values()].map(g=>[...g.head,[...g.entries.values()].map(v=>v.map(n=>n.toString(36)).join('.')).join('~')]);
 }
@@ -1719,13 +1719,13 @@ function universalLeaguePlayerPicks(sport,games){
   if(!b||b.status!=='loading'&&now-b.at>=120000)queueMicrotask(()=>loadMatchupParlays(sport,g));
   if(!b||b.status==='loading')pending++;
   if(!S||!a||!h||a===h||!/^[A-Z]{2,4}$/.test(a)||!/^[A-Z]{2,4}$/.test(h))continue;
-  const board=[b?.board,...(b?.research||[])].filter(x=>x&&String(x.gameId)===String(g.id)&&x.sport===sport&&Date.parse(x.kickoff)===Date.parse(g.date)&&S.validScriptTiers(x.scriptTiers,x.scriptContext,now)).sort((x,y)=>Date.parse(y.capturedAt)-Date.parse(x.capturedAt))[0];
+  const board=latestIndependentPlayerBoard(sport,g,b,now);
   if(!board)continue;
   const fresh=gameEvidenceCache[sport+':'+g.id],excluded=new Set();if(fresh?.status==='ready'&&fresh.updated<=now&&now-fresh.updated<300000)for(const t of fresh.injuries||[])for(const person of t.players||[])if(/\b(out|inactive|injured reserve|ir|suspended|ruled out|doubtful|pup)\b/i.test(String(person.status)))excluded.add(person.name);
-  groups.push(leagueCompactGroups(board,excluded,sport));fixtures.push([a,h,g.date]);refs.push([String(g.id),String(board.id),board.capturedAt,board===b?.board?'predictions':'research-predictions',String(board.awayId),String(board.homeId),[...excluded].filter(Boolean).slice(0,100)]);
+  groups.push(leagueCompactGroups(board,excluded,sport));fixtures.push([a,h,g.date]);refs.push([String(g.id),String(board.id),board.capturedAt,board.researchOnly===true?'research-predictions':'predictions',String(board.awayId),String(board.homeId),[...excluded].filter(Boolean).slice(0,100)]);
  }
  const intro='<p class="note">'+esc(sport==='nfl'?nflPlayerWeekLabel()+' · remaining fixtures':day+' PT')+' · '+fixtures.length+'/'+slate.length+' matchup forecasts available · league-wide, ranked individually.</p>';
- if(!fixtures.length||pending)return '<section class="panel"><h2>League-wide player picks</h2>'+intro+['Conservative · 10','Moderate · 5','Aggressive · 3'].map(t=>'<section class="panel script-tier-card"><h2>'+t+'</h2><p class="muted">'+(pending?'Loading saved matchup forecasts…':'No verified pregame player forecasts available yet.')+'</p></section>').join('')+'</section>';
+ if(!fixtures.length)return '<section class="panel"><h2>League-wide player picks</h2>'+intro+['Conservative · 10','Moderate · 5','Aggressive · 3'].map(t=>'<section class="panel script-tier-card"><h2>'+t+'</h2><p class="muted">'+(pending?'Loading saved matchup forecasts…':'No verified pregame player forecasts available yet.')+'</p></section>').join('')+'</section>';
  // Send the entire in-band ladder, rather than the old tiny shortlist.
  // Exact archive references remain a fallback for unusually large payloads.
  const payload={fixtures,tiers:[[],[],[]],groups},raw=JSON.stringify(payload),key=sport+'|'+JSON.stringify(refs),packed=compressedLeaguePayload(key,payload,sport);
@@ -3649,13 +3649,14 @@ async function matchupLedgerRows(kind,sp,g){
 async function loadMatchupParlays(sp,g,force=false){
  if(!['nfl','nba'].includes(sp))return;
  const key=parlayKey(sp,g),old=matchupParlayBoards.get(key);if(old?.status==='loading'||!force&&old&&Date.now()-old.at<120000)return;
- const b={status:'loading',at:Date.now(),progress:'Loading the recorded pregame matchup…'};matchupParlayBoards.set(key,b);if(parlayIsVisible(sp,g))render();
+ const b={status:'loading',at:Date.now(),recorded:old?.recorded,progress:'Loading the recorded pregame matchup…'};matchupParlayBoards.set(key,b);if(parlayIsVisible(sp,g))render();
  const V=window.CurrentscyMatchupBoard,closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g);
  const research=Promise.all([matchupLedgerRows('research-predictions',sp,g),closed?matchupLedgerRows('research-results',sp,g):[]]).then(([rows,grades])=>{
   b.research=V.researchCheckpoints(rows,sp,g,Date.now());b.researchGrades=grades;
  }).catch(()=>{});
  try{
   const [rows,grades]=await Promise.all([matchupLedgerRows('predictions',sp,g),closed?matchupLedgerRows('results',sp,g):[]]);
+  b.recorded=rows.filter(x=>x.scriptTiers?.tiers?.some(t=>t.legs?.length)).sort((a,z)=>Date.parse(z.capturedAt)-Date.parse(a.capturedAt))[0]||b.recorded;
   const board=closed?rows.sort((a,b)=>Number(!!b.legs.length)-Number(!!a.legs.length)||Date.parse(b.capturedAt)-Date.parse(a.capturedAt))[0]:V.latest(rows,sp,g,Date.now());
   if(!board)throw Error('Current pregame record unavailable or stale');
   if(closed)b.settlement=grades.find(x=>x.id===board.id);
@@ -3849,10 +3850,15 @@ function readOnlyPlayerCatalogFrame(args,height,eager=true){
  const src='https://currentscy-picks-api.johnnybawmie.workers.dev/player-market-catalog?'+new URLSearchParams(args);
  return '<iframe title="Read-only player market catalog" data-catalog-src="'+esc(src)+'" '+(eager?'src="'+esc(src)+'" ':'')+'sandbox="" referrerpolicy="no-referrer" loading="lazy" style="display:block;width:100%;height:'+height+'px;border:0;border-radius:12px"></iframe>';
 }
+function latestIndependentPlayerBoard(sport,g,b,now=Date.now()){
+ const P=window.CurrentscyProductionForecast,S=window.CurrentscySharpMoneyV2,key=P?.fixtureKey(sport,g),ids=P?.identity(g),kick=Date.parse(g.date);
+ if(!key||!ids||!S)return null;
+ return [b?.board,b?.recorded,...(b?.research||[])].filter(x=>x&&x.sport===sport&&String(x.gameId)===String(g.id)&&String(x.awayId)===ids.awayId&&String(x.homeId)===ids.homeId&&Date.parse(x.kickoff)===kick&&Date.parse(x.capturedAt)<=now&&Date.parse(x.capturedAt)<kick&&x.personnelVerified===true&&x.scriptContext?.fixtureKey===key&&S.validScriptTiers(x.scriptTiers,x.scriptContext,now)&&x.scriptTiers.tiers.some(t=>t.legs.length)).sort((a,z)=>Date.parse(z.capturedAt)-Date.parse(a.capturedAt))[0]||null;
+}
 function playerCatalogPanel(sp,g,p){
  const a=g.competitors?.find(c=>c.homeAway==='away')?.team?.abbreviation,h=g.competitors?.find(c=>c.homeAway==='home')?.team?.abbreviation;
  if(!['nfl','nba'].includes(sp.id)||!a||!h||!/^[A-Z]{2,4}$/.test(a)||!/^[A-Z]{2,4}$/.test(h))return '';
- const P=window.CurrentscyProductionForecast,S=window.CurrentscySharpMoneyV2,b=matchupParlayBoards.get(parlayKey(sp.id,g)),script=P.scoreScript(sp.id,g,p),now=Date.now(),board=[b?.board,...(b?.research||[])].filter(x=>x&&P.scriptMatches(x.scriptContext,script)&&S.validScriptTiers(x.scriptTiers,x.scriptContext,now)).sort((a,z)=>Date.parse(z.capturedAt)-Date.parse(a.capturedAt))[0];
+ const b=matchupParlayBoards.get(parlayKey(sp.id,g)),now=Date.now(),board=latestIndependentPlayerBoard(sp.id,g,b,now);
  const args={sport:sp.id,away:a,home:h,kickoff:g.date};
  // Exclude source-reported unavailable players from catalog presentation only.
  // Never apply newly fetched postgame personnel to a pregame archive.
@@ -3870,7 +3876,8 @@ function playerCatalogPanel(sp,g,p){
   args.presentation=JSON.stringify(board.scriptTiers.tiers.map(t=>[...t.legs,...(packed?[]:t.reserves||[])].map(x=>[String(x.playerId),x.modelProbability,x.validationStatus==='prospectively evaluated model'?1:0])));
  }
  const height=combined?Math.max(480,Math.min(1350,board.scriptTiers.tiers.reduce((n,t)=>n+t.legs.length,0)*77+330)):600,frame=readOnlyPlayerCatalogFrame(args,height,combined);
- return combined?'<section data-ranked-catalog class="panel" style="padding:4px"><p class="note" style="padding:5px 10px">Individual engine estimates · '+esc(board.scriptContext.score.away)+'–'+esc(board.scriptContext.score.home)+' · '+(Date.parse(g.date)<=now?'closing pregame market observations':'read-only authorized market observations')+'.</p>'+frame+'</section>':'<details class="panel"><summary>Authorized player market observations · read only</summary><p class="muted">Separate public contract thresholds and YES / NO prices. Never used to generate or rank our forecasts.</p>'+frame+'</details>';
+ const savedResearch=combined&&now-Date.parse(board.capturedAt)>=95*60000?'<details class="panel"><summary>Saved individual estimates · market not verified here</summary><p class="note">Earlier pregame research only. No current market comparison or combined probability.</p>'+board.scriptTiers.tiers.flatMap(t=>t.legs).filter((x,i,a)=>a.findIndex(y=>y.key===x.key)===i).map(x=>'<div class="prediction-mini-row"><b>'+esc(x.name)+'</b><span>'+esc(x.label||x.metric)+'</span><b>'+esc((x.modelProbability*100).toFixed(1))+'%</b></div>').join('')+'</details>':'';
+ return combined?'<section data-ranked-catalog class="panel" style="padding:4px"><p class="note" style="padding:5px 10px">Individual engine estimates · '+(now-Date.parse(board.capturedAt)>=95*60000?'earlier saved forecast; not current · ':'')+esc(new Date(board.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · '+(Date.parse(g.date)<=now?'closing pregame market observations':'read-only authorized market observations')+'.</p>'+frame+savedResearch+'</section>':'<details class="panel"><summary>Authorized player market observations · read only</summary><p class="muted">Separate public contract thresholds and YES / NO prices. Never used to generate or rank our forecasts.</p>'+frame+'</details>';
 
 }
 function scriptTierPanel(sp,g,p){
@@ -3892,7 +3899,7 @@ async function loadSoccerPlayerArchive(scope,g){
  const key=soccerPlayerArchiveKey(scope,g),old=soccerPlayerArchives.get(key);if(!key||old?.status==='loading'||old&&Date.now()-old.at<120000)return;
  soccerPlayerArchives.set(key,{status:'loading',at:Date.now()});
  try{const b=await evidenceJSON('./research-ledger/matchup-decisions/soccer-players/predictions/'+encodeURIComponent(key)+'.json?minute='+Math.floor(Date.now()/60000)),finite=Number.isFinite,kick=Date.parse(g.date);
-  const valid=b?.policy==='soccer-player-archive-v1'&&b.id===key&&b.scope===scope&&String(b.gameId)===String(g.id)&&Date.parse(b.kickoff)===kick&&Date.parse(b.capturedAt)<kick&&Date.parse(b.capturedAt)<=Date.now()&&b.sides?.length===2&&g.competitors?.every(c=>b.sides.filter(x=>x.side===c.homeAway&&String(x.id)===String(c.team?.id)).length===1)&&['away','home'].every(side=>Number.isSafeInteger(b.score?.[side])&&b.score[side]>=0)&&Array.isArray(b.selectedRows)&&b.selectedRows.length<=22&&new Set(b.selectedRows.map(x=>x.playerId)).size===b.selectedRows.length&&b.selectedRows.every(x=>typeof x.name==='string'&&/^\d+$/.test(x.playerId)&&['goals','assists'].includes(x.metric)&&['away','home'].includes(x.side)&&b.sides.some(t=>t.side===x.side&&t.id===x.teamId)&&b.score[x.side]>0&&finite(x.expected)&&x.expected>1&&Number.isSafeInteger(x.hits)&&Number.isSafeInteger(x.sample)&&x.sample>=8&&x.hits>=0&&x.hits<=x.sample);
+  const valid=b?.policy==='soccer-player-archive-v1'&&b.id===key&&b.scope===scope&&String(b.gameId)===String(g.id)&&Date.parse(b.kickoff)===kick&&Date.parse(b.capturedAt)<kick&&Date.parse(b.capturedAt)<=Date.now()&&b.sides?.length===2&&g.competitors?.every(c=>b.sides.filter(x=>x.side===c.homeAway&&String(x.id)===String(c.team?.id)).length===1)&&['away','home'].every(side=>Number.isSafeInteger(b.score?.[side])&&b.score[side]>=0)&&Array.isArray(b.selectedRows)&&b.selectedRows.length<=22&&new Set(b.selectedRows.map(x=>x.playerId)).size===b.selectedRows.length&&b.selectedRows.every(x=>typeof x.name==='string'&&/^\d+$/.test(x.playerId)&&['goals','assists'].includes(x.metric)&&['away','home'].includes(x.side)&&b.sides.some(t=>t.side===x.side&&t.id===x.teamId)&&finite(b.goals?.[x.side])&&b.goals[x.side]>0&&finite(x.expected)&&x.expected>1&&Number.isSafeInteger(x.hits)&&Number.isSafeInteger(x.sample)&&x.sample>=8&&x.hits>=0&&x.hits<=x.sample);
   soccerPlayerArchives.set(key,{status:valid?'ready':'missing',at:Date.now(),board:valid?b:null});
  }catch{soccerPlayerArchives.set(key,{status:'missing',at:Date.now()})}
  if(state.page==='game'&&state.sport==='soccer'&&String(state.game)===String(g.id))render();
@@ -3902,19 +3909,18 @@ function soccerScriptTierPanel(sp,g,p,e,view){
  if(!R?.soccerPlayerScope(scope))return '';
  const k=soccerPlayerArchiveKey(scope,g),entry=soccerPlayerArchives.get(k),archive=entry?.board;
  if(k&&(!entry||entry.status!=='loading'&&entry.status!=='ready'&&Date.now()-entry.at>=120000))queueMicrotask(()=>loadSoccerPlayerArchive(scope,g));
- const score=archive?.score||s?.score,scoreless=score&&score.away===0&&score.home===0,zeroSides=score?['away','home'].filter(side=>score[side]===0):[];
- if(!archive&&!closed&&!scoreless&&!data)queueMicrotask(()=>loadPlayerLogs(sp.id,g.id));
- const legs=archive?archive.selectedRows:!closed&&!scoreless&&data?.status==='ready'&&data.researchScope===scope?R?.soccerModerate(scope,g,s,view?.goals,data.teams,e)||[]:[];
- const zeroNote=!scoreless&&zeroSides.length?'<p class="note">'+esc(zeroSides.map(side=>g.competitors?.find(c=>c.homeAway===side)?.team?.displayName||side).join(' and '))+' projected to score zero goals; no goal or assist selections for that side.</p>':'';
+ if(!archive?.selectedRows?.length&&!closed&&!data)queueMicrotask(()=>loadPlayerLogs(sp.id,g.id));
+ const liveRows=!closed&&data?.status==='ready'&&data.researchScope===scope?R?.soccerModerate(scope,g,s,view?.goals,data.teams,e)||[]:[],legs=archive?.selectedRows?.length?archive.selectedRows:liveRows;
+
  const a=g.competitors?.find(c=>c.homeAway==='away')?.team?.abbreviation,h=g.competitors?.find(c=>c.homeAway==='home')?.team?.abbreviation;
  const identity=typeof a==='string'&&typeof h==='string'&&/^[A-Z]{2,4}$/.test(a)&&/^[A-Z]{2,4}$/.test(h)&&a!==h,frame=legs.length&&identity?readOnlyPlayerCatalogFrame({sport:scope,away:a,home:h,kickoff:g.date,soccerPresentation:JSON.stringify(legs.map(x=>[x.name,x.metric,x.playerId,x.expected,x.hits,x.sample]))},Math.max(350,Math.min(950,legs.length*78+220))):'';
  const conditioned=legs.filter(x=>x.roleContext?.policy==='soccer-observed-role-formation-v1'&&x.roleContext.comparableGames>=8).length,roleNote=conditioned?'<p class="note">'+esc(conditioned)+' player forecast'+(conditioned===1?' uses':'s use')+' comparable reported role / formation history.</p>':'';
- const saved=archive?'<p class="note">Saved pregame player forecast · '+esc(new Date(archive.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · '+esc(archive.score.away)+'–'+esc(archive.score.home)+'</p>':'';
- return '<section class="panel script-tier-card"><h2>Moderate · '+(frame?'catalog verification':legs.length?'catalog identity unavailable':'0 supported players')+'</h2>'+saved+'<p class="note">Goals or assists only; projected individual expectation must exceed 1. Player count follows projected scoring capacity and verified starters.</p>'+roleNote+(scoreless?'<p class="muted">Projected 0–0: no goals or assists forecast, so no players selected.</p>':closed&&!archive?'<p class="muted">'+(entry?.status==='loading'||!entry?'Loading saved pregame player forecasts…':'No archived soccer player tier available. No forecasts recreated after kickoff.')+'</p>':zeroNote+(frame?frame:legs.length?'<p class="muted">Independent forecasts exist, but exact catalog fixture identity is unavailable. No contracts shown.</p>':'<p class="muted">No qualifying verified goal or assist expectations'+(data?.status==='loading'?' yet; loading player evidence.':'.')+'</p>'))+'</section>';
+ const saved=archive?.selectedRows?.length||closed&&archive?'<p class="note">Saved pregame player forecast · '+esc(new Date(archive.capturedAt).toLocaleString('en-US',{timeZone:'America/Los_Angeles'}))+' PT · '+esc(archive.score.away)+'–'+esc(archive.score.home)+'</p>':'';
+ return '<section class="panel script-tier-card"><h2>Moderate · '+(frame?'catalog verification':legs.length?'catalog identity unavailable':'0 supported players')+'</h2>'+saved+'<p class="note">Goals or assists only; projected individual expectation must exceed 1. Verified starters and individual evidence across plausible scenarios; up to five.</p>'+roleNote+(closed&&!archive?'<p class="muted">'+(entry?.status==='loading'||!entry?'Loading saved pregame player forecasts…':'No archived soccer player tier available. No forecasts recreated after kickoff.')+'</p>':(frame?frame:legs.length?'<p class="muted">Independent forecasts exist, but exact catalog fixture identity is unavailable. No contracts shown.</p>':'<p class="muted">No qualifying verified goal or assist expectations'+(data?.status==='loading'?' yet; loading player evidence.':'.')+'</p>'))+'</section>';
 
 }
 function fullRosterCoveragePanel(sp,g){
- const b=matchupParlayBoards.get(parlayKey(sp.id,g)),records=[b?.board,...(b?.research||[])].filter(x=>x&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===Date.parse(g.date)&&x.sport===sp.id&&x.rosterCoverage?.policy==='full-team-roster-coverage-v1').sort((a,z)=>Date.parse(z.capturedAt)-Date.parse(a.capturedAt)),r=records[0]?.rosterCoverage;
+ const b=matchupParlayBoards.get(parlayKey(sp.id,g)),records=[b?.board,b?.recorded,...(b?.research||[])].filter(x=>x&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===Date.parse(g.date)&&x.sport===sp.id&&x.rosterCoverage?.policy==='full-team-roster-coverage-v1').sort((a,z)=>Date.parse(z.capturedAt)-Date.parse(a.capturedAt)),r=records[0]?.rosterCoverage;
  if(!r||r.sport!==sp.id||String(r.gameId)!==String(g.id)||Date.parse(r.kickoff)!==Date.parse(g.date)||Date.parse(r.capturedAt)>=Date.parse(g.date)||Date.parse(r.capturedAt)>Date.now()||r.capturedAt!==records[0].capturedAt||!Array.isArray(r.teams)||r.teams.length!==2||!g.competitors?.every(c=>r.teams.filter(t=>String(t.teamId)===String(c.team.id)).length===1))return '';
  const labels={passYds:'Pass yards',passCmp:'Completions',rushYds:'Rush yards',recYds:'Rec yards',receptions:'Receptions',passAtt:'Pass attempts',rushAtt:'Carries',targets:'Targets',pts:'Points',reb:'Rebounds',ast:'Assists',threes:'Threes',minutes:'Minutes',sacks:'Sacks',qbHits:'QB hits',tackles:'Tackles',interceptions:'Interceptions',passesDefended:'Passes defended',tacklesForLoss:'Tackles for loss',soloTackles:'Solo tackles',defTD:'Defensive touchdowns',intTD:'Interception touchdowns',kickReturns:'Kick returns',kickReturnYards:'Kick return yards',puntReturns:'Punt returns',puntReturnYards:'Punt return yards',punts:'Punts',puntYards:'Punt yards',kickingPoints:'Kicking points',fieldGoalsMade:'Field goals made',fieldGoalsAttempted:'Field goal attempts',extraPointsMade:'Extra points made',extraPointsAttempted:'Extra point attempts'};
  return '<details class="panel"><summary>Full team roster research · '+r.teams.reduce((n,t)=>n+(t.rosterCount||0),0)+' listed athletes</summary><p class="note">Every listed athlete is checked. Not all have verified game-day availability, history, or supported contextual probabilities. Historical-only players are separate.</p>'+r.teams.map(t=>{const people=Array.isArray(t.players)?t.players:[],visible=people.filter(p=>p.id&&p.name&&p.position!==undefined),rostered=visible.filter(p=>p.rosterStatus!=='historical only'),historical=visible.filter(p=>p.rosterStatus==='historical only'),render=p=>'<details class="cp-fold"><summary>'+esc(p.name)+' · '+esc(p.position||'position unreported')+' · '+esc(p.status)+'</summary><p class="muted">'+esc(p.rosterStatus||'Roster status unverified')+' · '+esc(p.games)+' observed games</p>'+(p.forecastMetrics?.length?'<p>Contextual forecasts: '+esc(p.forecastMetrics.map(k=>labels[k]||k).join(', '))+'</p>':'')+Object.entries(p.metrics||{}).map(([k,v])=>'<p class="note">'+esc(labels[k]||k)+': '+esc(v.mean)+' average · '+esc(v.recent)+' recent · '+esc(v.n)+' records</p>').join('')+'</details>';return '<h3>'+esc(t.name)+'</h3><p class="note">'+(t.rosterVerified?esc(t.rosterCount)+' roster listings · '+esc(t.activeCount)+' active or roster-listed':'Roster retrieval unavailable; historical records only')+' · '+rostered.filter(p=>p.forecastMetrics?.length).length+' with contextual forecasts</p>'+rostered.map(render).join('')+(historical.length?'<details><summary>Historical-only players ('+historical.length+')</summary>'+historical.map(render).join('')+'</details>':'')}).join('')+'</details>';
@@ -3958,7 +3964,7 @@ function nhlMatchupParlaysPanel(sp,g){
 function matchupParlaysPanel(sp,g,p){
  const b=matchupParlayBoards.get(parlayKey(sp.id,g));if(!b)queueMicrotask(()=>loadMatchupParlays(sp.id,g));
  const catalog=playerCatalogPanel(sp,g,p);
- return (catalog.includes('data-ranked-catalog')?catalog:'<section class="panel"><h2>Player picks</h2><p class="muted">'+(b?.status==='loading'||!b?'Loading independent pregame forecasts…':'No matched forecast and exact catalog view available for this fixture yet.')+'</p></section>'+catalog)+fullRosterCoveragePanel(sp,g);
+ return (catalog.includes('data-ranked-catalog')?catalog:'<section class="panel"><h2>Player picks</h2><p class="muted">'+(b?.status==='loading'||!b?'Loading independent pregame forecasts…':'No verified pregame player estimates available for this fixture yet.')+'</p></section>'+catalog)+fullRosterCoveragePanel(sp,g);
 }
 function researchParlayPanel(sp,g){
  const b=matchupParlayBoards.get(parlayKey(sp.id,g)),rows=b?.research||[],closed=Date.parse(g.date)<=Date.now()||isCompletedGame(g),live=closed?liveDetail(sp.id,g):null;if(!rows.length)return '';

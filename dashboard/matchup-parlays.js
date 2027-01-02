@@ -551,14 +551,14 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  for(const p of candidates||[]){const k=selectionIdentity(p,sport,gameId,fixture);if(!k)continue;const id=String(p.teamId)+'|'+String(p.name||'').trim().toLowerCase();if(identities.has(k)&&identities.get(k)!==id)ambiguous.add(k);else identities.set(k,id);}
  for(const p of candidates||[]){
   const identity=selectionIdentity(p,sport,gameId,fixture);if(!identity||ambiguous.has(identity)){identityRejected.push({key:identity,reason:identity?'conflicting player identity':'invalid selection identity'});continue;}
-  const contextualOnly=sport==='nfl'&&p.scriptOnly===true&&scriptContext&&sharpV2&&conservativePolicy&&!pricedOnly&&qualityGate&&!leaguePoolOnly&&p.sample>=8&&p.hit/p.sample>=.45&&p.recentHit>=2;
+  const contextualOnly=scriptContext&&sharpV2&&conservativePolicy&&!pricedOnly&&qualityGate&&!leaguePoolOnly&&p.sample>=8&&p.hit/p.sample>=.45&&p.recentHit>=2;
   if(String(p.gameId)!==String(gameId)||!p.playerId||!p.teamId||p.questionable||p.questionableThisWeek||!finite(p.hit)||!finite(p.sample)||p.sample<7||!finite(p.recentHit)||p.hit<0||p.hit>p.sample||p.recentHit<0||p.recentHit>5||!contextualOnly&&(p.hit/p.sample<.7||p.recentHit<3))continue;
   const line=sport==='nfl'?p.threshold:p.line,direction=p.direction||'over';
   if(!finite(line)||!p.metric||!['over','under'].includes(direction))continue;
   const k=identity;if(seen.has(k))continue;
   const context=evaluate(p,sport,leaguePoolOnly,now);if(!context)continue;
   if(conservativePolicy){const values=p.matchupInputs.values.slice(0,10),hit=v=>direction==='under'?v<line:v>=line;if(p.sample!==values.length||p.hit!==values.filter(hit).length||p.recentHit!==values.slice(0,5).filter(hit).length||p.recentSample!==5||p.injuryVerified===false)continue;}
-  seen.add(k);const selectionQuality=quality(p,context,leaguePoolOnly);if(scriptContext&&sharpV2&&conservativePolicy&&!pricedOnly&&qualityGate)scriptPool.push({...p,market:null,quote:null,line,direction,context,selectionQuality,observed:p.hit/p.sample,confidence:context.score});if(p.scriptOnly)continue;if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
+  seen.add(k);const selectionQuality=quality(p,context,leaguePoolOnly);if(scriptContext&&sharpV2&&conservativePolicy&&!pricedOnly&&qualityGate)scriptPool.push({...p,market:null,quote:null,line,direction,context,selectionQuality,observed:p.hit/p.sample,confidence:context.score});if(p.scriptOnly||p.hit/p.sample<.7||p.recentHit<3)continue;if(qualityGate&&!selectionQuality.passed){qualityRejected.push({key:k,name:p.name,label:p.label,stressHits:selectionQuality.stressHits,sample:selectionQuality.sample});continue;}
   const raw=conservativePolicy?null:quoteFor(p),q=raw&&raw.ticker&&raw.side===(direction==='over'?'YES':'NO')&&finite(raw.ask)&&raw.ask>0&&raw.ask<1?raw:null;
   const observed=p.hit/p.sample,gap=q?observed-q.ask:null;
   pool.push({...p,...(conservativePolicy?{market:null}:{}),line,direction,observed,gap,confidence:context.score,context,selectionQuality,quote:q,...context.tacticalTrials,tactical:tacticalContext(p,p.tacticalEvidence)});

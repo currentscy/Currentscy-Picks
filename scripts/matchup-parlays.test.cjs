@@ -167,6 +167,14 @@ test('league transport retains every independently scored in-band side instead o
  const fs=require('node:fs'),vm=require('node:vm'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8'),start=html.indexOf('function leagueBand('),end=html.indexOf('function universalLeaguePlayerPicks',start);
  const ctx={};vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);
  const item=(line,p,mask)=>[line,0,p,0,...mask].map(n=>n.toString(36)).join('.');
- const board={scriptTiers:{tiers:[{legs:[]},{legs:[]},{legs:[]}],displayLadder:[['First Player','1','receptions',Array.from({length:50},(_,i)=>item(i+1,9510,[1,1,1])).join('~')],['Second Player','2','receptions',item(4,8750,[0,1,0])+'~'+item(5,7990,[0,0,1])]]}};
- const result=ctx.leagueCompactGroups(board,new Set(),'nfl');assert.equal(result[0][3].split('~').length,50);assert.equal(result[1][3].split('~').length,1);assert.equal(ctx.leagueCompactGroups(board,new Set(['First Player']),'nfl').length,1);
+ const board={scriptTiers:{tiers:[{legs:[]},{legs:[]},{legs:[]}],displayLadder:[['First Player','1','receptions',Array.from({length:50},(_,i)=>item(i+1,9510,[1,1,1])).join('~')],['Second Player','2','receptions',item(4,8750,[1,0,0])+'~'+item(5,7990,[0,0,1])+'~'+item(6,9200,[0,0,1])]]}};
+ const result=ctx.leagueCompactGroups(board,new Set(),'nfl');assert.equal(result[0][3].split('~').length,50);assert.equal(result[1][3].split('~').length,2);assert.equal(ctx.leagueCompactGroups(board,new Set(['First Player']),'nfl').length,1);
 });
+
+ test('saved player board survives stale and changed score but never an unrelated or post-kickoff fixture',()=>{
+ const fs=require('node:fs'),vm=require('node:vm'),P=require('../ai-core/production-forecast.js'),html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+ const start=html.indexOf('function latestIndependentPlayerBoard'),end=html.indexOf('function playerCatalogPanel',start),g={id:'123',date:'2027-01-02T21:30Z',competitors:[{homeAway:'away',team:{id:'28'}},{homeAway:'home',team:{id:'30'}}]},now=Date.parse('2027-01-02T07:00Z'),script=P.scoreScript('nfl',g,{awayScore:19,homeScore:25});
+ const record={sport:'nfl',gameId:'123',awayId:'28',homeId:'30',kickoff:g.date,capturedAt:'2027-01-02T03:12Z',personnelVerified:true,scriptContext:script,scriptTiers:{tiers:[{legs:[{}]}]}};
+ const ctx={window:{CurrentscyProductionForecast:P,CurrentscySharpMoneyV2:{validScriptTiers:()=>true}},Date};vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);
+ assert.equal(ctx.latestIndependentPlayerBoard('nfl',g,{recorded:record},now),record);assert.equal(ctx.latestIndependentPlayerBoard('nfl',{...g,id:'124'},{recorded:record},now),null);assert.equal(ctx.latestIndependentPlayerBoard('nfl',g,{recorded:{...record,capturedAt:g.date}},now),null);assert.equal(ctx.latestIndependentPlayerBoard('nfl',g,{recorded:{...record,awayId:'29'}},now),null);
+ });

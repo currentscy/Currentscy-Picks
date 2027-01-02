@@ -19,7 +19,7 @@ function capture(p,summary,teams,lineupAt,now,learning=null){
  if(!E.identity(summary,g)||ts(c.date)!==ts(g.date)||c.status?.type?.state!=='pre'||c.status?.type?.completed===true)return null;
  const lineups=E.lineup(summary,g,lineupAt);if(!lineups?.away||!lineups?.home)return null;
  const e={lineups,lineupAt,lineupFixture:{id:g.id,date:g.date,participants:g.competitors.map(x=>x.homeAway+':'+x.team.id).sort().join('|')}};
- if(['away','home'].some(s=>script.score[s]>0&&H.verifiedGames(p.scope,script[s+'Id'],teams.find(t=>t.teamId===script[s+'Id'])?.research,now).filter(x=>x.regulationVerified===true).length<8))return null;
+ if(!['away','home'].some(s=>goals[s]>0&&H.verifiedGames(p.scope,script[s+'Id'],teams.find(t=>t.teamId===script[s+'Id'])?.research,now).filter(x=>x.regulationVerified===true).length>=8))return null;
  const candidates=H.soccerCandidates(p.scope,g,script,goals,teams,e,now).map(x=>({...x,key:playerKey(x)})),selectedRows=H.soccerModerate(p.scope,g,script,goals,teams,e,now,learning).map(x=>({...x,key:playerKey(x)})),selected=selectedRows.map(playerKey);
  return {schemaVersion:1,policy:'soccer-player-archive-v1',id:key(p.scope,p.gameId,p.kickoff),scope:p.scope,gameId:g.id,kickoff:g.date,sourceForecastId:p.id,modelVersion:p.modelVersion,capturedAt:iso(now),score:script.score,goals,sides:p.sides,source:base(p.scope)+'summary?event='+g.id,lineupAt,candidates,selected,selectedRows};
 }
@@ -50,7 +50,7 @@ async function main(){
   for(const [id,p] of by){const dest=path.join(dir,id+'.json');if(A.read(dest,null)||ts(p.kickoff)<=Date.now())continue;
    try{const f=fixture(p),summary=await D.request(base(scope)+'summary?event='+p.gameId,10),lineupAt=iso(Date.now()),c=summary?.header?.competitions?.[0],lineups=E.lineup(summary,f.g,lineupAt);
     if(!lineups?.away||!lineups?.home||c?.status?.type?.state!=='pre'||ts(c.date)!==ts(p.kickoff))continue;
-    const teams=await Promise.all(p.sides.map(s=>f.script.score[s.side]===0?{teamId:s.id,research:[]}:teamHistory(scope,f.g,s.id,Date.now())));
+    const teams=await Promise.all(p.sides.map(s=>f.goals[s.side]<=0?{teamId:s.id,research:[]}:teamHistory(scope,f.g,s.id,Date.now())));
     const board=capture(p,summary,teams,lineupAt,Date.now(),learning);if(board)A.write(dest,board);
    }catch(e){console.warn('Soccer player pregame evidence unavailable',id,String(e.message).slice(0,100))}
   }

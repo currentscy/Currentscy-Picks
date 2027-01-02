@@ -149,8 +149,8 @@ function soccerCandidates(scope,g,script,teamGoals,teams,e,now=Date.now()){
  const rows=[];
  for(const side of ['away','home']){
   // A positive fractional xG can coexist with a zero-goal scoreline.
-  // The authoritative scoreline decides whether this side can contribute a goal/assist selection.
-  if(script.score[side]===0||!finite(teamGoals?.[side])||teamGoals[side]<=0||!Array.isArray(e.lineups?.[side]?.players)||e.lineups[side].players.length!==11||new Set(e.lineups[side].players.map(p=>p.id)).size!==11)continue;
+  // Use measured expectation and individual evidence, not the integer score scenario.
+  if(!finite(teamGoals?.[side])||teamGoals[side]<=0||!Array.isArray(e.lineups?.[side]?.players)||e.lineups[side].players.length!==11||new Set(e.lineups[side].players.map(p=>p.id)).size!==11)continue;
   const teamId=script[side+'Id'],team=teams?.find(t=>String(t.teamId)===teamId),history=verifiedGames(scope,teamId,team?.research,now).filter(r=>r.regulationVerified===true);
   for(const p of e.lineups[side].players){
    let data=history.map(game=>game.players.filter(x=>x.id===String(p.id))).map(x=>x.length===1?x[0]:null);
@@ -171,10 +171,8 @@ function soccerCandidates(scope,g,script,teamGoals,teams,e,now=Date.now()){
 function soccerModerate(scope,g,script,teamGoals,teams,e,now=Date.now(),learning=null){
  const M=root.CurrentscyMarginLearning||(typeof require==='function'?require('../ai-core/margin-learning.js'):null);
  const rows=soccerCandidates(scope,g,script,teamGoals,teams,e,now).map(r=>M?.soccerPlayerMode(learning,scope,script.source,r.metric,now)&&r.contextTrial?{...r,expected:r.contextTrial.expected,contextApplied:true}:r).filter(r=>r.expected>1&&r.expected<=teamGoals[r.side]&&r.recentHits>=4&&r.hits/r.sample>=.85);
- // Every projected goal can accommodate at most one scorer and one assister.
- // Bound each category by the projected score AND its aggregate expectation;
- // never impose a fixed match-wide player limit or duplicate a player.
- const used=new Set(),total={},counts={};return rows.sort((a,b)=>b.hits/b.sample-a.hits/a.sample||b.expected-a.expected||a.playerId.localeCompare(b.playerId)).filter(r=>{const k=r.side+'|'+r.metric;if(used.has(r.playerId)||(counts[k]||0)>=script.score[r.side]||(total[k]||0)+r.expected>teamGoals[r.side])return false;total[k]=(total[k]||0)+r.expected;counts[k]=(counts[k]||0)+1;used.add(r.playerId);return true})
+ // Keep independent outcomes across plausible scenarios. Do not treat individual observations as a joint score allocation.
+ const used=new Set();return rows.sort((a,b)=>b.hits/b.sample-a.hits/a.sample||b.expected-a.expected||a.playerId.localeCompare(b.playerId)).filter(r=>{if(used.has(r.playerId))return false;used.add(r.playerId);return true}).slice(0,5)
 }
 const api={soccerPlayerScope,soccerCandidates,soccerModerate,count,positiveTime,readGame,verifiedGames,roles,summarize,render};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyHistoricalPlayerResearch=api;
 })(typeof window!=='undefined'?window:globalThis);
