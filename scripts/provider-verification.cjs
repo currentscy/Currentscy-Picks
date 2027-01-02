@@ -311,9 +311,25 @@ async function footballHistory(fixtures,get,now,key,token,previous=null){
  }
  return {state:authenticated?'verified-payload':states[0]||'no-recent-fixtures',credentialResponseVerified:authenticated,finalEvidence:finalEvidence.slice(0,60),requests,states,diagnostics};
 }
+// Official NHL standings team directory (2026–27). The score endpoint also
+// returns a compact team shape with only abbreviation and nickname. Accept
+// that shape only when both exact values agree; no fuzzy name matching.
+const NHL_SCORE_TEAMS=Object.freeze({"ANA":["Anaheim Ducks","Ducks"],"BOS":["Boston Bruins","Bruins"],"BUF":["Buffalo Sabres","Sabres"],"CAR":["Carolina Hurricanes","Hurricanes"],"CBJ":["Columbus Blue Jackets","Blue Jackets"],"CGY":["Calgary Flames","Flames"],"CHI":["Chicago Blackhawks","Blackhawks"],"COL":["Colorado Avalanche","Avalanche"],"DAL":["Dallas Stars","Stars"],"DET":["Detroit Red Wings","Red Wings"],"EDM":["Edmonton Oilers","Oilers"],"FLA":["Florida Panthers","Panthers"],"LAK":["Los Angeles Kings","Kings"],"MIN":["Minnesota Wild","Wild"],"MTL":["Montréal Canadiens","Canadiens"],"NJD":["New Jersey Devils","Devils"],"NSH":["Nashville Predators","Predators"],"NYI":["New York Islanders","Islanders"],"NYR":["New York Rangers","Rangers"],"OTT":["Ottawa Senators","Senators"],"PHI":["Philadelphia Flyers","Flyers"],"PIT":["Pittsburgh Penguins","Penguins"],"SEA":["Seattle Kraken","Kraken"],"SJS":["San Jose Sharks","Sharks"],"STL":["St. Louis Blues","Blues"],"TBL":["Tampa Bay Lightning","Lightning"],"TOR":["Toronto Maple Leafs","Maple Leafs"],"UTA":["Utah Mammoth","Mammoth"],"VAN":["Vancouver Canucks","Canucks"],"VGK":["Vegas Golden Knights","Golden Knights"],"WPG":["Winnipeg Jets","Jets"],"WSH":["Washington Capitals","Capitals"]});
+function nhlScoreTeam(t){
+ const full=[t?.placeName?.default,t?.commonName?.default].filter(Boolean).join(' ');
+ const compact=t?.name?.default,abbr=t?.abbrev;
+ let name=full;
+ if(abbr||compact){
+  const expected=Object.hasOwn(NHL_SCORE_TEAMS,abbr)?NHL_SCORE_TEAMS[abbr]:null;
+  const norm=x=>typeof x==='string'?x.normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^a-z0-9]/g,''):'';
+  if(!expected||compact&&norm(compact)!==norm(expected[1])||full&&norm(full)!==norm(expected[0])||!full&&!compact)name='';
+  else name=expected[0];
+ }
+ return {id:t?.id,name,score:t?.score};
+}
 // Native league feeds use the same compact final-score evidence boundary.
 function nativeFinalEvidence(data,fixtures,sport,observedAt){
- const rows=sport==='nhl'?arr(data?.games).filter(r=>['OFF','FINAL'].includes(r.gameState)).map(r=>({id:r.id,start:r.startTimeUTC,away:{id:r.awayTeam?.id,name:[r.awayTeam?.placeName?.default,r.awayTeam?.commonName?.default].filter(Boolean).join(' '),score:r.awayTeam?.score},home:{id:r.homeTeam?.id,name:[r.homeTeam?.placeName?.default,r.homeTeam?.commonName?.default].filter(Boolean).join(' '),score:r.homeTeam?.score}})):
+ const rows=sport==='nhl'?arr(data?.games).filter(r=>['OFF','FINAL'].includes(r.gameState)).map(r=>({id:r.id,start:r.startTimeUTC,away:nhlScoreTeam(r.awayTeam),home:nhlScoreTeam(r.homeTeam)})):
  sport==='mlb'?arr(data?.dates).flatMap(d=>arr(d.games)).filter(r=>r.status?.abstractGameState==='Final'&&!/suspend|postpon|cancel|forfeit/i.test(r.status?.detailedState||'')).map(r=>({id:r.gamePk,start:r.gameDate,away:{id:r.teams?.away?.team?.id,name:r.teams?.away?.team?.name,score:r.teams?.away?.score},home:{id:r.teams?.home?.team?.id,name:r.teams?.home?.team?.name,score:r.teams?.home?.score}})):[];
  return matchFinalRows(rows,fixtures,sport,observedAt);
 }

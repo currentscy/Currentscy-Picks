@@ -240,3 +240,19 @@ test('BALLDONTLIE bounded player workload checks require the exact completed NBA
  assert.equal((await M.bdlWorkloadProbe(slate,[f],get,stamp,'key',{providers:{balldontlie:{workload:{state:'authorization-blocked',observedAt:at}}}})).requests,0);
  assert.equal((await M.bdlWorkloadProbe({...slate,meta:{...slate.meta,quota:{remaining:1}}},[f],get,stamp,'key',null)).requests,0);assert.equal(calls.length,0);
 });
+
+test('official compact NHL score identity uses exact nickname and abbreviation, rejects contradictions',()=>{
+ const kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+ const f={eventId:'401893044',start:kick,completed:true,participants:[{side:'away',id:'11',name:'New Jersey Devils'},{side:'home',id:'25',name:'Anaheim Ducks'}]};
+ const a={id:1,abbrev:'NJD',name:{default:'Devils'},score:1},h={id:24,abbrev:'ANA',name:{default:'Ducks'},score:3};
+ const row={id:2026020652,gameState:'OFF',startTimeUTC:stamp,awayTeam:a,homeTeam:h};
+ const read=(r=row,fixtures=[f])=>M.nativeFinalEvidence({games:[r]},fixtures,'nhl',observedAt);
+ assert.equal(read().length,1);
+ assert.equal(read()[0].awayId,'11');
+ assert.equal(read()[0].homeScore,3);
+ for(const awayTeam of [{...a,abbrev:'NYR'},{...a,name:{default:'Rangers'}},{...a,abbrev:undefined},{...a,name:undefined},{...a,id:24},{...a,placeName:{default:'New York'},commonName:{default:'Rangers'}}])assert.equal(read({...row,awayTeam}).length,0);
+ assert.equal(read({...row,gameState:'LIVE'}).length,0);
+ assert.equal(read({...row,startTimeUTC:new Date(kick+3600000).toISOString()}).length,0);
+ assert.equal(read(row,[{...f,participants:f.participants.map(p=>({...p,side:p.side==='away'?'home':'away'}))}]).length,0);
+ assert.equal(M.nativeFinalEvidence({games:[row,row]},[f],'nhl',observedAt).length,0);
+});

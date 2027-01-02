@@ -349,3 +349,13 @@ Owner requested Boxing only under Home > More; the existing professional boxing 
 ### 2027-01-02 — Authorized market percentage presentation
 
 The NFL/NBA matchup and league-wide authorized market comparison now classify independent forecasts by observed market bands (>91%, 79–91%, <79% for a matchup; >85% through 99%, 70–85%, <70% for league-wide boards), keeping the independent model minimums 95%, 85%, 80% respectively. The comparison pools original sports-only primary and alternate thresholds from all three groups, verifies exact offered over/under sides and positive estimate differences, prefers distinct players, rejects repeated player/stat families, and leaves unsupported slots empty. Secondary licensed source coverage now checks missing exact sides even when an original forecast-tier quota was reached, under the existing request budget. No Kalshi access, no market input into forecasts, and no combination probability or claim of calibrated edge. Archive views remain recovered comparisons rather than rewriting original selections.
+
+### 2027-01-02 — P02/P04 independent NFL opportunity research
+
+75696e350c70eea94f29c977c953343327e0256e verified all sixteen release workflows. Washington–Jacksonville archived research at 08:13 UTC includes 105 verified-zero-aware metric summaries across 39 athletes. Zero observations require documented complete official stat sections and other verified participation; missing data remains missing. No prior forecast or model probability changed.
+
+9fd724b637c5e749164644b80f8d6151cc32708c adds prospective paired explicit-only and zero-inclusive numeric workload comparisons, independently graded against exact final statistics. All five triggered workflows passed. Published report 09:15 UTC has 84 captured pairs and zero outcomes graded, productionChanged:false. Model change awaits actual independently validated performance; no new provider requests.
+
+### 2027-01-02 — P01.03/P05.01/P05.07 NHL native result identity
+
+The NHL score endpoint supplies compact team abbreviation and nickname instead of the former place/common-name fields. Existing result verification therefore returned zero matched finals despite two successful source responses. Normalize only exact nickname and abbreviation pairs from the authoritative current 32-team NHL standings directory, reject conflicting expanded names, preserve exact fixture kickoff, home/away, unique provider identity, completed status and shared score-conflict gates. No new scheduled requests, raw provider retention or forecast change. Actual Jan 1 NHL/ESPN replay: all five official finals matched and passed independentHistoryCheck (previously zero); 27 provider regressions passed. Source release and published verification report pending.
