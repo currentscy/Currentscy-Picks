@@ -35,14 +35,16 @@ function reviewRows(doc){return merge(doc?.evaluationEvidence||[],doc?.reviews||
 // Prefer unseen fixtures within each sport; round-robin across sports. This
 // eliminates the permanent first-five ceiling while preserving the call budget.
 function reviewPool(all,prior){
- const reviewed=new Map();
+ const reviewed=new Map(),scopeAttempts=new Map();
  for(const r of prior||[])if(r?.gameKey){
   const at=ts(r.reviewedAt),old=reviewed.get(r.gameKey)||0;
-  if(Number.isFinite(at))reviewed.set(r.gameKey,Math.max(old,at));
+  if(Number.isFinite(at)){reviewed.set(r.gameKey,Math.max(old,at));if(typeof r.sport==='string')scopeAttempts.set(r.sport,Math.max(scopeAttempts.get(r.sport)||0,at));}
  }
  const groups=new Map();
  for(const row of all){const k=row.evidence.sport,list=groups.get(k)||[];list.push(row);groups.set(k,list)}
  for(const list of groups.values())list.sort((a,b)=>(reviewed.get(a.evidence.gameKey)||0)-(reviewed.get(b.evidence.gameKey)||0)||ts(a.evidence.kickoff)-ts(b.evidence.kickoff));
+ const ordered=[...groups.entries()].sort(([a],[b])=>(scopeAttempts.get(a)||0)-(scopeAttempts.get(b)||0));
+ groups.clear();for(const [k,v] of ordered)groups.set(k,v);
  const out=[];while(groups.size){for(const [k,list] of groups){out.push(list.shift());if(!list.length)groups.delete(k)}}
  return out;
 }
@@ -50,18 +52,34 @@ function reviewPool(all,prior){
 const MAX_GROUP=4,MAX_GROUP_BYTES=16000;
 const key=r=>r.evidence.gameKey+'|'+r.evidence.kickoff+'|'+r.hash;
 function groupReviews(rows,limit){
- const groups=[],seen=new Set();
+ const byScope=new Map(),seen=new Set(),groups=[];
+ if(!Number.isInteger(limit)||limit<=0)return groups;
+ // The input is already a fair, oldest-first interleaving. Group before
+ // truncating to the fixture ceiling: otherwise four leagues yield four
+ // singletons even when each has many eligible fixtures.
  for(const row of rows){
-  if(seen.size>=limit)break;
   const e=row.evidence;
   if(seen.has(e.gameKey))continue;
   seen.add(e.gameKey);
-  const bytes=Buffer.byteLength(JSON.stringify(row),'utf8');
-  const group=groups.find(g=>g.sport===e.sport&&g.rows.length<MAX_GROUP&&g.bytes+bytes<=MAX_GROUP_BYTES);
-  if(group){group.rows.push(row);group.bytes+=bytes}
-  else groups.push({sport:e.sport,rows:[row],bytes});
+  const list=byScope.get(e.sport)||[];
+  list.push({row,bytes:Buffer.byteLength(JSON.stringify(row),'utf8')});byScope.set(e.sport,list);
  }
- return groups.map(g=>g.rows);
+ let remaining=limit;
+ const firstCap=limit<=4&&byScope.size>1?2:MAX_GROUP;
+ while(remaining&&byScope.size){
+  for(const [scope,list] of byScope){
+   if(!remaining)break;
+   const group=[];let bytes=0;
+   while(list.length&&remaining&&group.length<firstCap){
+    const next=list[0];
+    if(group.length&&bytes+next.bytes>MAX_GROUP_BYTES)break;
+    list.shift();group.push(next.row);bytes+=next.bytes;remaining--;
+   }
+   if(group.length)groups.push(group);
+   if(!list.length)byScope.delete(scope);
+  }
+ }
+ return groups;
 }
 // Bind each independently generated review to its exact immutable input.
 // Unknown rows cannot be reused, duplicated identities are ambiguous, and a
