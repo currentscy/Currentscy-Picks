@@ -15,7 +15,7 @@ test('rejects failed/late/foreign fixture evidence and preserves latest genuine 
 test('later games are not permanently excluded by a five-per-sport limit',()=>{
  const all=Array.from({length:12},(_,i)=>({evidence:{sport:'nba',gameKey:'nba:'+i,kickoff:'2027-01-02T18:00:00Z'}}));
  const staged=E.reviewPool([...all,{evidence:{sport:'nhl',gameKey:'nhl:1',kickoff:'2027-01-02T18:00:00Z'}}],all.slice(0,5).map((_,i)=>base(i)));
- assert.equal(staged.length,13);assert.equal(staged[0].evidence.gameKey,'nba:5');assert.equal(staged[1].evidence.gameKey,'nhl:1');
+ assert.equal(staged.length,13);assert.equal(staged[0].evidence.gameKey,'nhl:1');assert.equal(staged[1].evidence.gameKey,'nba:5');
 });
 
 const work=(i,sport='nba',extra={})=>({hash:'hash'+i,evidence:{sport,gameKey:sport+':'+i,kickoff:'2027-01-02T18:00:00Z',...extra}});
@@ -53,4 +53,17 @@ test('partial review falls back only for missing evidence and never crosses hard
  const delayed={calls:{},cooldowns:{Groq:before()+3600000},budget:2};let t=before();
  const changed=await E.reviewGroup(rows,delayed,async(provider,pending,s)=>{s.calls[provider]=1;t=Date.parse(rows[0].evidence.kickoff);return{reviews:rows.map(p=>resp(p))}},valid,()=>t);
  assert.equal(changed.size,0);
+});
+
+test('a four-review budget looks beyond four interleaved leagues and batches compatible independent rows',()=>{
+ const scopes=['soccer-italy','soccer-england','soccer-france','nba'];
+ const pool=Array.from({length:12},(_,i)=>work(i,scopes[i%4]));
+ const groups=E.groupReviews(pool,4);
+ assert.deepEqual(groups.map(g=>g.map(r=>r.evidence.gameKey)),[['soccer-italy:0','soccer-italy:4'],['soccer-england:1','soccer-england:5']]);
+ assert.equal(groups.flat().length,4);
+});
+test('least recently attempted scope rotates ahead of earlier fixed insertion order',()=>{
+ const scopes=['nba','nhl','soccer-england'],pool=scopes.map((s,i)=>work(i,s));
+ const prior=[{gameKey:'nba:old',sport:'nba',reviewedAt:'2027-01-02T05:00:00Z'},{gameKey:'nhl:old',sport:'nhl',reviewedAt:'2027-01-02T04:00:00Z'}];
+ assert.deepEqual(E.reviewPool(pool,prior).map(r=>r.evidence.sport),['soccer-england','nhl','nba']);
 });
