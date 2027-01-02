@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2027-01-02T11:05:00Z",
+  "last_updated": "2027-01-02T14:07:00Z",
   "scope": "Currentscy Picks V7.0 master provider inventory; reference only, not runtime configuration.",
   "count": 39,
   "verification_notice": "Evidence is incremental: connection and endpoint checks alone are not proof of production consumption. Preserve all 39 entries, existing adapters, and encrypted credentials. Shared credentials and overlapping providers must not be double-counted as independent evidence. Unverified entries require targeted capability/consumer checks; never infer a paid entitlement or expose credentials.",
@@ -463,9 +463,9 @@
       "access_mode": "permitted_public",
       "credential_reference_candidate": null,
       "credential_location": null,
-      "connection_status": "production_integrated",
+      "connection_status": "production_verified",
       "verified_capabilities": [
-        "Native MLB final-result validation implemented; live provider response pending"
+        "One exact archived MLB final independently matched to ESPN October 18, 2026; production report 2027-01-02T13:12:07.524Z"
       ],
       "endpoint": "https://statsapi.mlb.com/api/v1/schedule",
       "authentication_scheme": "Public endpoint",
@@ -480,11 +480,11 @@
         "ai-core/production-forecast.js independentHistoryCheck",
         "index.html buildForecasts ingestHistory"
       ],
-      "last_verified_at": null,
-      "evidence": null,
-      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify.",
+      "last_verified_at": "2027-01-02T13:12:07.524Z",
+      "evidence": "research-ledger/provider-verification/report.json; historicalSample true, one finalEvidence fixture 401930515 and official game 849817; foundation workflow 53301961016 and all-sport regression workflow 53301961093 passed; 31 focused provider regressions passed",
+      "blocker": "Current fixture coverage is not established in the offseason. Broader pregame and player statistical scope remains unverified.",
       "production_role": "history-validation",
-      "forecast_impact": "Native MLB final results can validate history; no current qualifying fixtures."
+      "forecast_impact": "Historical completed-game verification only; no demonstrated new pregame model effect."
     },
     {
       "id": 16,
