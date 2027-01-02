@@ -256,18 +256,18 @@ test('actual game script reads cached scheme packet and named matched player pro
   }finally{Object.assign(sp,oldSp);Object.assign(state,oldState);context.predictionCache.nfl[game.id]=old;context.window.NFLWinnerEvidence=oldEvidence;context.window.CURRENTSCY_NFL_EVIDENCE=oldPacket;if(oldArchive)cache.set(key,oldArchive);else cache.delete(key)}
  });
 
-test('soccer scoreless player tier explains the engine result and skips needless history reads',()=>{
+test('soccer player research evaluates supported individual outcomes independently of the integer score',()=>{
  const g={id:'zero-test',date:'2099-12-06T18:00:00Z',competitors:[{homeAway:'away',team:{id:'a',abbreviation:'ARS',displayName:'Away Club'}},{homeAway:'home',team:{id:'h',abbreviation:'FUL',displayName:'Home Club'}}]};
  const R=require('../dashboard/historical-player-research.js'),old=context.window.CurrentscyHistoricalPlayerResearch,oldQueue=context.queueMicrotask;
- let loads=0;context.window.CurrentscyHistoricalPlayerResearch={...R,soccerModerate:()=>{throw Error('Unnecessary zero-score player selection')}};
+ let loads=0;context.window.CurrentscyHistoricalPlayerResearch={...R,soccerModerate:()=>{throw Error('Selection attempted before player history was loaded')}};
  context.queueMicrotask=()=>{loads++};
  try{
   const html=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:0,homeScore:0,winner:'Draw'},null,{goals:{away:1.1,home:.8}});
-  assert.match(html,/Projected 0–0: no goals or assists forecast/);assert.equal(loads,0);
+  assert.match(html,/No qualifying verified goal or assist expectations/);assert.equal(loads,1);assert.doesNotMatch(html,/Projected 0–0: no goals or assists forecast/);
   context.window.CurrentscyHistoricalPlayerResearch=R;
   const one=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:0,winner:'Away Club'},null,{goals:{away:2.5,home:.8}});
-  assert.match(one,/Home Club projected to score zero goals/);assert.match(one,/No qualifying verified goal or assist expectations/);assert.equal(loads,1);
-  const oldData=context.playerLogsCache['soccer:'+g.id];try{context.playerLogsCache['soccer:'+g.id]={status:'ready',researchScope:context.window.CurrentscyProductionForecast.actualScope('soccer:'+context.soccerLeague,g),teams:[]};context.window.CurrentscyHistoricalPlayerResearch={...R,soccerModerate:()=>[{playerId:'123',name:'Exact Soccer Player',metric:'goals',expected:1.4,hits:9,sample:10,roleContext:{policy:'soccer-observed-role-formation-v1',comparableGames:10}}]};const populated=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:0,winner:'Away Club'},null,{goals:{away:2.5,home:.8}});assert.match(populated,/comparable reported role \/ formation history/);assert.match(populated,/soccerPresentation=/);assert.match(populated,/Exact\+Soccer\+Player/);assert.match(populated,/sandbox=""/);assert.doesNotMatch(populated,/>Exact Soccer Player</);}finally{if(oldData)context.playerLogsCache['soccer:'+g.id]=oldData;else delete context.playerLogsCache['soccer:'+g.id]}
+  assert.doesNotMatch(one,/Home Club projected to score zero goals/);assert.match(one,/No qualifying verified goal or assist expectations/);assert.equal(loads,2);
+  const oldData=context.playerLogsCache['soccer:'+g.id];try{context.playerLogsCache['soccer:'+g.id]={status:'ready',researchScope:context.window.CurrentscyProductionForecast.actualScope('soccer:'+context.soccerLeague,g),teams:[]};context.window.CurrentscyHistoricalPlayerResearch={...R,soccerModerate:()=>[{playerId:'123',name:'Exact Soccer Player',metric:'goals',expected:1.4,hits:9,sample:10,roleContext:{policy:'soccer-observed-role-formation-v1',comparableGames:10}}]};const populated=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:0,homeScore:0,winner:'Draw'},null,{goals:{away:2.5,home:.8}});assert.match(populated,/comparable reported role \/ formation history/);assert.match(populated,/soccerPresentation=/);assert.match(populated,/Exact\+Soccer\+Player/);assert.match(populated,/sandbox=""/);assert.doesNotMatch(populated,/>Exact Soccer Player</);}finally{if(oldData)context.playerLogsCache['soccer:'+g.id]=oldData;else delete context.playerLogsCache['soccer:'+g.id]}
 
  }finally{context.window.CurrentscyHistoricalPlayerResearch=old;context.queueMicrotask=oldQueue}
 });
@@ -294,7 +294,7 @@ test('full roster research renders every current listed athlete without implying
 test('soccer final player tier restores only an exact immutable pregame board',async()=>{
  const g={id:'401999999',date:'2026-12-06T18:00:00Z',completed:true,status:'Final',sourcePath:'soccer/eng.1',competitors:[{homeAway:'away',team:{id:'a',abbreviation:'ARS',displayName:'Away Club'}},{homeAway:'home',team:{id:'h',abbreviation:'FUL',displayName:'Home Club'}}]};
  const keyFn=vm.runInContext('soccerPlayerArchiveKey',context),cache=vm.runInContext('soccerPlayerArchives',context),load=vm.runInContext('loadSoccerPlayerArchive',context),scope='soccer:eng.1',key=keyFn(scope,g),oldFetch=context.evidenceJSON,oldLeague=context.soccerLeague;
- const board={policy:'soccer-player-archive-v1',id:key,scope,gameId:g.id,kickoff:g.date,capturedAt:'2026-12-06T17:30:00Z',sides:[{side:'away',id:'a'},{side:'home',id:'h'}],score:{away:2,home:0},selectedRows:[{playerId:'123',teamId:'a',side:'away',name:'Exact Soccer Player',metric:'goals',expected:1.2,hits:6,sample:10}]};
+ const board={policy:'soccer-player-archive-v1',id:key,scope,gameId:g.id,kickoff:g.date,capturedAt:'2026-12-06T17:30:00Z',sides:[{side:'away',id:'a'},{side:'home',id:'h'}],score:{away:0,home:0},goals:{away:1.6,home:.8},selectedRows:[{playerId:'123',teamId:'a',side:'away',name:'Exact Soccer Player',metric:'goals',expected:1.2,hits:9,sample:10}]};
  try{context.soccerLeague='eng.1';context.evidenceJSON=async()=>board;await load(scope,g);assert.equal(cache.get(key).status,'ready');
  const html=context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:0,homeScore:0,winner:'Draw'},null,{goals:{away:0,home:0}});assert.match(html,/Saved pregame player forecast/);assert.match(html,/Exact\+Soccer\+Player/);assert.doesNotMatch(html,/Projected 0–0/);
  cache.delete(key);context.evidenceJSON=async()=>({...board,capturedAt:'2026-12-06T18:01:00Z'});await load(scope,g);assert.equal(cache.get(key).status,'missing');assert.match(context.soccerScriptTierPanel({id:'soccer'},g,{awayScore:2,homeScore:1,winner:'Away Club'},null,{goals:{away:2,home:1}}),/No archived soccer player tier available/);
