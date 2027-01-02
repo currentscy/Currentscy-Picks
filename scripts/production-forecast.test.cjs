@@ -97,7 +97,11 @@ test('shared NBA and NCAA basketball scoring keeps legacy replay and applies fin
  const M=require('../ai-core/production-learning.js'),x={as:100,aa:100,hs:100,ha:100,venueA:.1,venueH:.2,restA:0,strengthA:0,strengthH:0,scale:12};
  assert.equal(M.predict(x).side,null);
  for(const sport of ['nba','ncaab']){const p=M.predict(x,1,null,sport);assert.equal(p.side,'home');assert.equal(p.homeScore,101);assert.equal(p.awayScore,100);assert.equal(M.predict({...x,venueH:.1},1,null,sport).side,null)}
- assert.equal(M.predict(x,1,null,'nhl').side,null);
+ const hockey={...x,as:3,aa:3,hs:3,ha:3,scale:2};
+ assert.equal(M.predict(hockey).side,null);
+ assert.deepEqual([M.predict(hockey,1,null,'nhl').awayScore,M.predict(hockey,1,null,'nhl').homeScore],[3,4]);
+ assert.deepEqual([M.predict({...hockey,venueA:.2,venueH:.1},1,null,'nhl').awayScore,M.predict({...hockey,venueA:.2,venueH:.1},1,null,'nhl').homeScore],[4,3]);
+ assert.equal(M.predict({...hockey,venueH:.1},1,null,'nhl').side,null);
 });
 
 test('game script is bound to the same exact fixture, winner and score',()=>{

@@ -85,8 +85,20 @@ test('same-day primary-only fallback queries exact fighter history once and stop
  assert.equal(await C.collect(q,now,{primary:'test'},fake),q);assert.equal(calls.length,1);
  assert.equal(q.primarySchedule.length,1);assert.equal(q.primaryAnalysis[0].winner,null);
 });
-test('boxing provider-listed bouts are visible in the primary list and main navigation',()=>{
+test('boxing provider-listed bouts are visible from More and fight navigation',()=>{
  const html=fs.readFileSync('index.html','utf8');assert.match(html,/sport-boxing/);assert.match(html,/Provider-listed schedule/);assert.match(html,/route:'boxingFight'/);assert.match(html,/nav\.outerHTML=sportNavigation\(state.sport\)/);assert.match(html,/return sportNavigation\('boxing'\)/);assert.match(html,/openBoxingFight\(target.dataset.boxingFight\)/);assert.match(html,/state.page==='boxing'\?boxingPage\(\):boxingFightPage\(\)/);
+});
+test('home groups Boxing exclusively in More, preserving the college and boxing links',()=>{
+ const html=fs.readFileSync('index.html','utf8'),vm=require('node:vm');
+ const home=html.slice(html.indexOf('function home(){'),html.indexOf("// Today's Top Picks"));
+ const more=html.slice(html.indexOf('function morePage(){'),html.indexOf('function matchupTeams('));
+ const ctx={sports:['nfl','nba','nhl','mlb','soccer','tennis','ufc','ncaa','ncaab'].map(id=>({id,name:id,color:'#000'})),leagueMark:()=>''};
+ vm.createContext(ctx);vm.runInContext(home+'\n'+more,ctx);
+ const listed=markup=>[...markup.matchAll(/data-sport="([^"]+)"/g)].map(m=>m[1]);
+ assert.deepEqual(listed(ctx.home()),['nfl','nba','nhl','mlb','soccer','tennis','ufc']);
+ assert.match(ctx.home(),/data-more/);assert.match(ctx.home(),/NCAA, CFB, CBB, Boxing/);
+ assert.deepEqual(listed(ctx.morePage()),['ncaa','ncaab','boxing']);
+ assert.match(ctx.morePage(),/Professional Boxing/);
 });
 test('shared sport navigation retains active major sports first, then NCAA and all remaining sports',()=>{
  const html=fs.readFileSync('index.html','utf8'),vm=require('node:vm'),src=html.slice(html.indexOf('function sportNavigation('),html.indexOf('function localDay('));

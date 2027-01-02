@@ -306,7 +306,7 @@ test('NHL fixture shows and opens one three-tier research tab without creating r
  try{sp.id='nhl';sp.name='NHL';context.scheduleCache.nhl=[game];context.predictionCache.nhl={[game.id]:p};context.gameEvidenceCache['nhl:'+game.id]=evidence;
   const pre=page('Parlays');assert.match(pre,/data-tab="Parlays"/);assert.match(pre,/NHL player parlays/);for(const title of ['Conservative · 10','Moderate · 5','Aggressive · 3'])assert.equal(pre.split(title).length,2);
   game.date='2020-01-01T18:00:00Z';game.completed=true;vm.runInContext("nhlMatchupArchives.set('nhl:'+state.game+':2020-01-01T18:00:00Z',{at:Date.now(),loading:false})",context);
-  const post=page('Parlays');assert.match(post,/No original pregame three-tier board was archived/);assert.match(post,/No retroactive picks/);assert.match(post,/data-tab="Postgame"/);
+  const post=page('Parlays');assert.match(post,/No original pregame three-tier board was archived/);assert.match(post,/No retroactive picks/);assert.doesNotMatch(post,/Conservative · 10|Moderate · 5|Aggressive · 3/);assert.match(post,/data-tab="Postgame"/);
   assert.match(src,/selected==='Parlays'&&!\['nfl','nba','nhl','soccer'\]/);
  }finally{sp.id=oldId;sp.name=oldName;state.tab=oldTab;game.date=oldDate;game.completed=oldCompleted;vm.runInContext('nhlMatchupArchives.clear()',context);}
 });
@@ -318,4 +318,14 @@ test('NHL matchup board browser verifies an actual captured model and rejects wr
  row.intelligence=I.analyze({sport:'nhl',metric:'goals',line:1,direction:'under',gameId:g.id,playerId:'p',teamId:'a',kickoff:g.date,now,availabilityVerified:true,rows:Array.from({length:10},(_,i)=>({gameId:'old'+i,date:new Date(now-(i+1)*86400000).toISOString(),value:0,workload:15}))});
  const b=N.captureMatchup(g,[{gameId:g.id,teamId:'a',injuryVerified:true,historyGames:10,picks:[row]},{gameId:g.id,teamId:'b',injuryVerified:true,historyGames:10,picks:[]}],now),old=context.window.CurrentscySharpMoneyV2;
  try{context.window.CurrentscySharpMoneyV2=S;const valid=vm.runInContext('nhlMatchupValid',context);assert.equal(valid(b,g,now),true);assert.equal(valid({...b,awayId:'wrong'},g,now),false);assert.equal(valid({...b,capturedAt:g.date},g,now+7200000),false);assert.equal(valid({...b,tiers:[[b.tiers[0][0],b.tiers[0][0]],[],[]]},g,now),false)}finally{context.window.CurrentscySharpMoneyV2=old;}
+});
+
+test('NHL saved tied score remains immutable and never displays a projected draw',()=>{
+ const oldSp={...sp},prior={...state},oldDate=game.date,oldComplete=game.completed;
+ const cache=vm.runInContext('archivedGameForecasts',context);
+ try{sp.id='nhl';sp.name='NHL';game.date='2020-01-01T18:00:00Z';game.completed=true;context.scheduleCache.nhl=[game];
+  const key=vm.runInContext('archivedForecastKey',context)('nhl',game),saved={awayScore:3,homeScore:3,winner:'Draw / tied projection',archived:true,localOnly:true,capturedAt:'2020-01-01T15:00:00Z'};
+  cache.set(key,{status:'ready',forecast:saved,at:Date.now()});
+  const out=page('Prediction');assert.match(out,/Original unresolved pregame score/);assert.match(out,/No valid final winner recorded/);assert.match(out,/NHL games require a winner/);assert.doesNotMatch(out,/Draw \/ tied projection/);assert.equal(saved.winner,'Draw / tied projection');
+ }finally{cache.clear();Object.assign(sp,oldSp);Object.assign(state,prior);game.date=oldDate;game.completed=oldComplete;}
 });

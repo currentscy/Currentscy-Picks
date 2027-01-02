@@ -163,10 +163,8 @@ function missingTargets(rows,tiers,sport,blocked){
  const present=new Set(rows.map(q=>sideKey(q.name,q.metric,q.line,q.direction))),needed=new Set(),metrics=new Set(Object.values(ODDS_METRICS[sport]||{}));
  for(const [i,tier] of tiers.entries()){
   const xs=tier.filter(x=>metrics.has(x[1])&&!blocked.has(normalized(x[0])));
-  const group=x=>JSON.stringify([normalized(x[0]),x[1]]);
-  const listed=new Set(xs.filter(x=>present.has(sideKey(...x.slice(0,4)))).map(group));
-  const goal=Math.min([10,5,3][i]||0,new Set(xs.map(group)).size);
-  if(listed.size>=goal)continue;
+  // Request missing exact sides even when the old forecast-tier quota is met:
+  // a different observed market band may need another over or under.
   for(const x of xs){const key=sideKey(...x.slice(0,4));if(!present.has(key))needed.add(key);}
  }
  return needed;

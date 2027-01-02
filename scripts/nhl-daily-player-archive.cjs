@@ -27,6 +27,7 @@ function captureMatchup(g,teams,now){
  }
  const rows=[...seen].filter(([k])=>!bad.has(k)).map(([,p])=>p).sort((a,b)=>b.intelligence.enhancedProbability-a.intelligence.enhancedProbability||b.intelligence.stressProbability-a.intelligence.stressProbability||a.key.localeCompare(b.key));
  const used=new Set(),tiers=bands.map(([limit,lo,hi],j)=>{const out=[],players=new Set();for(const p of rows){const prob=p.intelligence.enhancedProbability;if(prob<lo||prob>hi||j===2&&prob===hi||used.has(p.key)||players.has(p.playerId))continue;out.push(p);used.add(p.key);players.add(p.playerId);if(out.length===limit)break}return out});
+ if(!tiers.some(t=>t.length))return null; // retry while pregame; do not freeze an empty board
  return {policy:'nhl-matchup-research-v1',schemaVersion:1,gameId:String(g.id),date:g.date,...sides,capturedAt:new Date(now).toISOString(),tiers};
 }
 function grade(board,g,summary,now){

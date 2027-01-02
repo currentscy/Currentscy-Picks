@@ -14,7 +14,7 @@ test('authorized market board preserves the existing player portrait and three t
  const tiers=[{id:'conservative',primary:[['Test Player','pts',10,'over']],alternatives:[]},{id:'moderate',primary:[['Test Player','pts',15,'over']],alternatives:[]},{id:'aggressive',primary:[],alternatives:[]}],presentation=[[['123',.97,0]],[['123',.88,0]],[]];
  const req=new Request('https://worker.example/player-market-catalog?'+new URLSearchParams({sport:'nba',away:'UTA',home:'BOS',kickoff:new Date(kick).toISOString(),targets:JSON.stringify(tiers),presentation:JSON.stringify(presentation)}));
  const response=await playerMarketCatalog(req,null,{clock:()=>now,cache:null,fetcher:async()=>{throw Error('legacy transport forbidden')},authorizedLoader:(fixtures,sport,opts)=>authorizedFixtureMaps(fixtures,sport,{...opts,apiKey:'mock',fetcher:async u=>{assert.equal(new URL(u).hostname,'api.sportsgameodds.com');return Response.json({success:true,data:[event]})}})});
- const html=await response.text();assert.equal(response.status,200);for(const tier of ['Conservative · 10','Moderate · 5','Aggressive · 3'])assert.equal(html.split(tier).length,2);assert.match(html,/<th>MARKET<\/th>/);assert.match(html,/60%/);assert.match(html,/\+37\.0 pp/);assert.match(html,/draftkings/);assert.match(html,/headshots\/nba\/players\/full\/123.png/);assert.doesNotMatch(html,/<th>KALSHI|¢|<script/);
+ const html=await response.text();assert.equal(response.status,200);for(const tier of ['Conservative · 10','Moderate · 5','Aggressive · 3'])assert.equal(html.split(tier).length,2);assert.match(html,/<th>MARKET<\/th>/);assert.match(html,/45\.5%/);assert.match(html,/\+42\.5 pp/);assert.match(html,/Market below 79%/);assert.match(html,/draftkings/);assert.match(html,/headshots\/nba\/players\/full\/123.png/);assert.doesNotMatch(html,/<th>KALSHI|¢|<script/);
 });
 
 test('partial first-provider exact coverage uses one bounded secondary request, preserves original observation and rejects unrequested, stale and unavailable rows',async()=>{
@@ -36,4 +36,27 @@ test('partial first-provider exact coverage uses one bounded secondary request, 
  assert.deepEqual(map.get('rebounds').rows.map(x=>[x.label,x.yesSource,x.yes]),[['Test Player: 4+','The Odds API',52.4]]);
  calls=[];const [complete]=await authorizedFixtureMaps([{...f,marketTargets:[[['Test Player','pts',10,'over']],[],[]]}],'nba',opts);
  assert.equal(calls.length,1);assert.equal(reserved,1);assert.ok(complete.get('points'));
+});
+
+test('authorized bands use exact observed percentages independently of original model tier; reserves diversify and duplicates do not fill slots',async()=>{
+ const {compareAuthorizedRows,observedMarketTier}=await import('./player-market-catalog.mjs');
+ assert.deepEqual([78,78.9,79,91,91.1,null,100].map(q=>observedMarketTier(q)),[2,2,1,1,0,-1,-1]);
+ assert.deepEqual([69.9,70,85,85.1,99,99.1].map(q=>observedMarketTier(q,true)),[2,1,1,0,0,-1]);
+ const map=new Map();map.source='Authorized market';
+ const rows=[],add=(name,id,metric,line,direction,p,q)=>{const series={pts:'KXNBAPTS',reb:'KXNBAREB',ast:'KXNBAAST'}[metric],v=map.get(series)||{rows:[],partial:false};let z=v.rows.find(z=>z.label===name+': '+line+'+');if(!z){z={label:name+': '+line+'+',yes:null,no:null};v.rows.push(z);}z[direction==='over'?'yes':'no']=q;map.set(series,v);const r={x:[name,metric,line,direction],meta:[id,p,0],seriesMap:map};rows.push(r);return r;};
+ const con=add('First Player','1','pts',2,'over',.97,92);
+ const mod=add('Second Player','2','pts',10,'over',.951,87.9);
+ const under=add('Third Player','3','reb',8,'under',.91,90.2);
+ const agg=add('Fourth Player','4','ast',3,'under',.82,77.8);
+ add('Fifth Player','5','pts',4,'over',.90,91);
+ add('Sixth Player','6','pts',5,'over',.79,70);
+ add('Seventh Player','7','pts',6,'over',.97,null);
+ add('Fourth Player','4','ast',4,'under',.81,78);
+ rows.push({...con});
+ const original=JSON.stringify(rows.map(r=>r.meta));
+ const sets=compareAuthorizedRows(rows,'nba');
+ assert.deepEqual(sets.map(xs=>xs.map(r=>r.x[0])),[['First Player'],['Second Player','Third Player'],['Fourth Player']]);
+ assert.equal(sets[1][0].meta[1],.951);assert.equal(sets[1][1].x[3],'under');assert.equal(sets[2][0].x[2],3);
+ assert.equal(JSON.stringify(rows.map(r=>r.meta)),original);
+ const league=compareAuthorizedRows(rows,'nba',true);assert.deepEqual(league.map(xs=>xs.map(r=>r.x[0])),[['Second Player','First Player'],[],[]]);
 });

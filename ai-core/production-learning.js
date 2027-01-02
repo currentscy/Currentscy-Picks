@@ -16,9 +16,10 @@ function predict(x,multiplier=1,omit=null,scope=null,response=null){
  const baselineAway=omitted('offense')?x.ha:omitted('defense')?x.as:multiplier===1?(x.as+x.ha)/2:(x.as+multiplier*x.ha)/(1+multiplier),baselineHome=omitted('offense')?x.aa:omitted('defense')?x.hs:multiplier===1?(x.hs+x.aa)/2:(x.hs+multiplier*x.aa)/(1+multiplier);
  const adjAway=baselineAway+(omitted('venue')?0:x.venueA)+(omitted('rest')?0:x.restA)+(omitted('opponentStrength')?0:x.strengthA)+(response?.away||0)+(omitted('halftimeResponse')?0:x.counterA||0),adjHome=baselineHome+(omitted('venue')?0:x.venueH)-(omitted('rest')?0:x.restA)+(omitted('opponentStrength')?0:x.strengthH)+(response?.home||0)+(omitted('halftimeResponse')?0:x.counterH||0),homeChance=normalCdf((adjHome-adjAway)/x.scale),rankScore=Math.max(homeChance,1-homeChance);
  let awayScore=Math.max(0,Math.round(adjAway)),homeScore=Math.max(0,Math.round(adjHome));
- // The two basketball leagues share the existing production regulation-tie
- // rule. Old archived replay calls omit scope and retain their original result.
- if(['nba','ncaab'].includes(scope)&&awayScore===homeScore&&adjAway!==adjHome){if(adjAway>adjHome)awayScore++;else homeScore++;}
+ // Basketball and NHL must resolve a rounded full-game tie. Use the
+ // unrounded independent model edge, never a market or arbitrary tie breaker.
+ // Exact equality remains unresolved; legacy replay without scope is unchanged.
+ if(['nba','ncaab','nhl'].includes(scope)&&awayScore===homeScore&&adjAway!==adjHome){if(adjAway>adjHome)awayScore++;else homeScore++;}
  return {awayScore,homeScore,margin:Math.abs(homeScore-awayScore),side:awayScore===homeScore?null:awayScore>homeScore?'away':'home',rankScore};
 }
 // NBA/NCAA basketball: estimate the *change from* observed own halftime-state

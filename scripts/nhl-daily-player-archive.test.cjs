@@ -64,6 +64,7 @@ test('NHL matchups independently archive exact pregame model tiers, over/under a
  const pair=[{...teams[0],matchupPicks:[under,over,{...over,teamId:'wrong'}]},teams[1]];
  const b=N.captureMatchup(g,pair,now);assert.ok(b);assert.equal(b.tiers.length,3);assert.ok(b.tiers.flat().some(p=>p.key==='g:p:goals:1:under'));assert.ok(b.tiers.flat().some(p=>p.key==='g:q:shots:2:over'));assert.equal(b.tiers.flat().length,2);
  assert.equal(N.captureMatchup(g,pair,Date.parse(date)),null);
+ assert.equal(N.captureMatchup(g,pair.map(t=>({...t,matchupPicks:[]})),now),null);
  assert.equal(N.captureMatchup(g,[pair[0],{...pair[1],injuryVerified:false}],now),null);
  const after=Date.parse(date)+4*3600000,c={id:g.id,date,competitors:g.competitors,status:{type:{name:'STATUS_FINAL',completed:true}}},summary={header:{competitions:[c]},boxscore:{players:[{team:{id:'a'},statistics:[{names:['goals','shots','timeOnIce'],athletes:[{athlete:{id:'p',displayName:'P',position:{abbreviation:'C'}},stats:['0','1','15:00']},{athlete:{id:'q',displayName:'Q',position:{abbreviation:'C'}},stats:['0','1','15:00']}]}]}]}};
  const grades=N.grade(b,{id:g.id,date,awayId:'a',homeId:'b'},summary,after);assert.equal(grades.find(x=>x.key==='g:p:goals:1:under').status,'hit');assert.equal(grades.find(x=>x.key==='g:q:shots:2:over').status,'miss');
