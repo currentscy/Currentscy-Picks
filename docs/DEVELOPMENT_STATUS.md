@@ -1,6 +1,6 @@
 # Currentscy Picks — Development Status
 
-Last updated: **2027-01-01**.
+Last updated: **2027-01-02**.
 
 This is the canonical handoff for the existing production system on `main`. Read [MASTER_ROADMAP.md](MASTER_ROADMAP.md) for the 133 original requirement IDs and [PROVIDER_REGISTRY.json](PROVIDER_REGISTRY.json) for the 39 requested integrations. Keep this file current as development proceeds. Do not mistake an unverified status for proof that a feature is missing or permission to restart earlier work.
 
@@ -435,3 +435,8 @@ The active browser/headless engine previously rejected a conflicting independent
 | IC.08 | 39 providers retained, 12 production-verified for exact limited scope, 10 integrated, 4 capability-verified, 11 unverified, 2 blocked. Sherdog, Tapology, FightMatrix, BoxRec, CompuBox and sanctioning bodies lack verified authorized automated access. IC.08 requires actual entitlements and consumption or explicit owner-approved unavailability dispositions; not satisfied by tests alone. |
 
 Stage 2 production controls are strengthened and all internally actionable changes in this checkpoint are implemented. The full Stage 2 acceptance is still not complete because IC.04/05/08 and dependent prospective sport evidence are unresolved. Do not reopen verified earlier integrations or purchase access under the owner's $0 budget.
+
+
+## 2027-01-02 — API request efficiency checkpoint
+
+Scheduled provider verification reuses exact already-confirmed settled slates for BALLDONTLIE, SportsGameOdds, API-Football, Highlightly, SportStatsAPI and SportScore. Each expected final must still match the current scoreboard's kickoff, participant sides and exact scores; new, corrected, incomplete, conflicting or more-than-five-hour-old observations require a new source read. Manual verification still fetches fresh data; reused records retain the original observation timestamp and do not claim fresh quota. The existing consumer's six-hour validity gate, live-forecast cadence, market isolation and provider access restrictions remain unchanged. The dashboard reports limited-provider reuse counts. Source-change CI now tests without external provider calls; scheduled/manual collections continue, and direct AI credentials are tested only on explicit manual verification. No new providers, paid services, raw-data persistence, D1 or R2 added. Actual request savings are measured in subsequent scheduled reports, not assumed from test counts.

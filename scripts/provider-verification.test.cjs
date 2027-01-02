@@ -367,3 +367,50 @@ test('provider UI identifies current and archived exact finals and original obse
  const soccer=U.render(r,'soccer',true,null,now);for(const x of ['Highlightly','SportStatsAPI','SportScore','Sample scope: Italy','&lt;script&gt;','0 exact matched finals'])assert.ok(soccer.includes(x),x);
  assert.ok(!soccer.includes('<script>'));
 });
+
+test('limited provider slates reuse only complete identical score and identity evidence; no new quota or timestamp',()=>{
+ const kick=now-3600000,f={eventId:'g1',start:kick,completed:true,participants:[{id:'a',side:'away',name:'A'},{id:'b',side:'home',name:'B'}],settlementScores:{away:110,home:101}};
+ const observedAt=new Date(now-60000).toISOString(),row={scope:'nba',eventId:'g1',kickoff:new Date(kick).toISOString(),awayId:'a',homeId:'b',awayScore:110,homeScore:101,providerGameId:'p1',observedAt};
+ const old={state:'authenticated-payload',credentialResponseVerified:true,observedAt,quota:{remaining:2},finalEvidence:[row],requests:1};
+ const report={version:M.VERSION,providers:{sportsgameodds:old}};
+ const reused=M.reusableFinalSlate(report,'sportsgameodds',[f,f],'nba',now);
+ assert.equal(reused.requests,0);assert.equal(reused.reusedFromPriorReport,true);assert.equal(reused.independentLiveProbe,false);assert.equal(reused.quota,undefined);assert.equal(reused.observedAt,observedAt);assert.deepEqual(reused.finalEvidence,[row]);
+ for(const fs of [[{...f,settlementScores:{away:110,home:102}}],[{...f,settlementScores:undefined}],[{...f,participants:[{id:'c',side:'away'},{id:'b',side:'home'}]}],[f,{...f,eventId:'g2'}],[]])assert.equal(M.reusableFinalSlate(report,'sportsgameodds',fs,'nba',now),null);
+ assert.equal(M.reusableFinalSlate(report,'sportsgameodds',[f],'nba',now+5*3600000),null);
+ assert.equal(M.reusableFinalSlate({...report,version:'old'},'sportsgameodds',[f],'nba',now),null);
+ const bdl={...old,state:'verified-payload',fixtureIdentityVerified:true,fixtureIdentity:M.fixtureIdentity(f),workload:{state:'authorization-blocked',requests:1},finalEvidence:[Object.fromEntries(Object.entries(row).filter(([k])=>k!=='scope'))]};
+ const bdlReport={version:M.VERSION,providers:{balldontlie:bdl}};
+ assert.equal(M.reusableBDL(bdlReport,[f],f,now).workload.requests,0);
+ assert.equal(M.reusableBDL(bdlReport,[f],{...f,eventId:'g2'},now),null);
+ assert.equal(M.reusableBDL({...bdlReport,providers:{balldontlie:{...bdl,workload:{state:'unknown'}}}},[f],f,now),null);
+});
+test('three soccer sources reuse exact verified finals instead of requesting the same slate again',async()=>{
+ const f={sport:'soccer-italy',eventId:'1',start:now-2*3600000,completed:true,participants:[{id:'a',name:'A',side:'away'},{id:'b',name:'B',side:'home'}],settlementScores:{away:1,home:1}};
+ const observedAt=new Date(now-60000).toISOString(),row={scope:'soccer:ita.1',eventId:'1',kickoff:new Date(f.start).toISOString(),awayId:'a',homeId:'b',awayScore:1,homeScore:1,providerGameId:'p1',observedAt};
+ const old={state:'verified-payload',credentialResponseVerified:true,scope:'soccer-italy',observedAt,finalEvidence:[row],requests:1};
+ const report={version:M.VERSION,providers:Object.fromEntries(['highlightly','sportstats','sportscore'].map(k=>[k,old]))};
+ let calls=[];const get=async(url)=>{calls.push(String(url));return {meta:{state:'reachable',httpStatus:200,observedAt},data:{ok:true,provider:'sportsgameodds',data:[]}}};
+ const output=await M.universalConnections(get,'token',[],[f],now,report);
+ assert.equal(calls.length,1);assert.match(calls[0],/sportsgameodds/);
+ for(const k of ['highlightly','sportstats','sportscore']){assert.equal(output[k].requests,0);assert.deepEqual(output[k].finalEvidence,[row]);}
+ calls=[];await M.universalConnections(get,'token',[],[{...f,settlementScores:{away:2,home:1}}],now,report);assert.equal(calls.length,4);
+});
+
+test('API-Football reuses settled league/date evidence only on a scheduled check and respects scope and corrections',async()=>{
+ const f={sport:'soccer-italy',eventId:'g1',start:now-2*3600000,completed:true,participants:[{id:'a',name:'A',side:'away'},{id:'b',name:'B',side:'home'}],settlementScores:{away:1,home:1}};
+ const stamp=new Date(now-60000).toISOString(),kickoff=new Date(f.start).toISOString(),row={scope:'soccer:ita.1',eventId:'g1',kickoff,awayId:'a',homeId:'b',awayScore:1,homeScore:1,providerGameId:'p1',observedAt:stamp};
+ const prior={version:M.VERSION,providers:{'api-football':{historyVerification:'verified-payload',credentialResponseVerified:true,finalEvidence:[row],historyDiagnostics:[{scope:'soccer-italy',date:kickoff.slice(0,10),season:2026,route:'direct',state:'reachable',httpStatus:200}]}}};
+ let calls=0;const get=async()=>{calls++;return {meta:{state:'reachable',httpStatus:200,observedAt:stamp},data:{response:[]}}};
+ const result=await M.footballHistory([f],get,now,'key',null,prior,true);assert.equal(calls,0);assert.equal(result.requests,0);assert.deepEqual(result.finalEvidence,[row]);assert.equal(result.diagnostics[0].reusedFromPriorReport,true);
+ await M.footballHistory([f],get,now,'key',null,prior,false);assert.equal(calls,1);
+ calls=0;await M.footballHistory([{...f,settlementScores:{away:2,home:1}}],get,now,'key',null,prior,true);assert.equal(calls,1);
+});
+
+test('source push verification tests locally without consuming external sports or AI quota',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const workflow=fs.readFileSync(path.join(__dirname,'../.github/workflows/provider-verification.yml'),'utf8');
+ assert.match(workflow,/Test existing AI credentials directly[^\n]*\n\s+if: github.event_name == 'workflow_dispatch'/);
+ assert.match(workflow,/if: github.event_name != 'push'\n\s+run: node scripts\/provider-verification.cjs/);
+ const U=require('../dashboard/provider-verification-ui.js');
+ assert.match(U.render({version:M.VERSION,generatedAt:new Date(now).toISOString(),providers:{},scopes:{},requestEfficiency:{network:70,reused:0,suppressed:0,finalProviderSlatesReused:6}},'nba',false,null,now),/Limited-provider final slates: 6/);
+});
