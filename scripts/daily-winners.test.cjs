@@ -139,3 +139,10 @@ test('independently verified final conflict quarantines earlier or later copies 
  }
  const verified=await build([...clean,extra,old]);assert.deepEqual(verified.historyProviderChecks?.balldontlie,{verified:1,conflict:0});
 });
+
+test('actual daily publisher excludes mismatched forecast metadata and ambiguous reused schedule IDs before ranking',()=>{
+ const g={id:'today',date:upcoming.date,status:'Scheduled',competitors:teams},p={winner:'Away',rankScore:.8,capturedAt:new Date(now-500).toISOString()};
+ const good=buildBoard([g,g],{today:p},now);assert.equal(good.entries.length,1);assert.equal(good.entries[0].forecast.capturedAt,p.capturedAt);
+ assert.equal(buildBoard([g],{today:{...p,gameId:'wrong'}},now).entries.length,0);
+ assert.equal(buildBoard([g,{...g,date:'2026-12-05T22:00:00Z'}],{today:p},now).entries.length,0);
+});

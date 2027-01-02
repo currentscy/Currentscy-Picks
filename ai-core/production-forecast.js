@@ -35,33 +35,54 @@ function playerIdentity(g,playerId,teamId){
  const i=g?.competitors?identity(g):g&&pair([g.awayId,g.homeId])?{awayId:cleanId(g.awayId),homeId:cleanId(g.homeId)}:null,id=cleanId(playerId),team=cleanId(teamId);
  return i&&id&&[i.awayId,i.homeId].includes(team)?{playerId:id,teamId:team}:null;
 }
+// The same supplied provenance guard is used by visible forecasts and newly
+// captured audit records. Missing legacy fields are not invented.
+function suppliedProvenance(scope,g,p,at){
+ const key=fixtureKey(scope,g),k=Date.parse(g?.date),actual=actualScope(scope,g),i=identity(g);
+ if(!key||!p||!Number.isFinite(at)||p.productionFixture&&p.productionFixture!==key||p.gameId!=null&&cleanId(p.gameId)!==cleanId(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k)return false;
+ if(p.capturedAt!=null){const captured=Date.parse(p.capturedAt);if(!Number.isFinite(captured)||captured>at||captured>=k)return false;}
+ if(p.scope!=null&&actual!=='team'&&p.scope!==actual&&p.scope!==scope)return false;
+ if(p.sourcePath!=null&&(g.sourcePath&&p.sourcePath!==g.sourcePath||actual?.startsWith('soccer:')&&p.sourcePath!=='soccer/'+actual.slice(7)))return false;
+ if(p.eventId!=null&&g.sourceEventId!=null&&cleanId(p.eventId)!==cleanId(g.sourceEventId))return false;
+ if(p.sides!=null&&(!i||!Array.isArray(p.sides)||p.sides.length!==2||p.sides.filter(s=>s?.side==='away'&&cleanId(s.id)===i.awayId).length!==1||p.sides.filter(s=>s?.side==='home'&&cleanId(s.id)===i.homeId).length!==1))return false;
+ const winner=cleanId(p.winnerId);if(winner==='draw')return actual==='team'||actual==='nfl'||actual==='ufc'||actual?.startsWith('soccer:');
+ return p.winnerId==null||!!i&&[i.awayId,i.homeId].includes(winner);
+}
 function checkpoint(scope,g,p,at){
  const key=fixtureKey(scope,g),k=Date.parse(g?.date),capture=typeof at==='number'?at:Date.parse(at);
- if(!key||!eligible(scope,p)||!Number.isFinite(capture)||capture>=k||p.gameId!=null&&cleanId(p.gameId)!==cleanId(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k)return null;
- const i=identity(g);if(p.winnerId!=null&&String(p.winnerId)!=='draw'&&i&&![i.awayId,i.homeId].includes(String(p.winnerId)))return null;
- if(p.productionFixture&&p.productionFixture!==key||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>capture))return null;
+ if(!eligible(scope,p)||!Number.isFinite(capture)||capture>=k||!suppliedProvenance(scope,g,p,capture))return null;
  return {...p,productionFixture:key,capturedAt:p.capturedAt||new Date(capture).toISOString()};
 }
 // A cached candidate can have a valid event ID yet describe an older kickoff or
-// different participant set. Enforce every supplied provenance field at the
-// common display boundary; legacy caller-verified records without fields remain valid.
+// different participant set. Enforce supplied provenance at the common boundary.
 function fixtureProvenance(scope,g,p,now){
- const key=fixtureKey(scope,g),k=Date.parse(g?.date),i=identity(g);
- if(!key||!eligible(scope,p))return false;
- if(p.productionFixture&&p.productionFixture!==key||p.gameId!=null&&cleanId(p.gameId)!==cleanId(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k)return false;
- if(p.capturedAt!=null){const at=Date.parse(p.capturedAt);if(!Number.isFinite(at)||at>now||at>=k)return false;}
- return p.winnerId==null||String(p.winnerId)==='draw'||!!i&&[i.awayId,i.homeId].includes(String(p.winnerId));
+ return eligible(scope,p)&&suppliedProvenance(scope,g,p,now);
+}
+// Do not let a reused event ID overwrite a different scheduled fixture in a
+// ranked board. Identical duplicates collapse; ambiguous identities quarantine.
+function boardCandidates(scope,games,forecasts,now){
+ const seen=new Map(),conflicts=new Set();
+ for(const g of games||[]){const id=cleanId(g?.id),key=fixtureKey(scope,g);if(!id)continue;
+  if(!key||seen.has(id)&&seen.get(id).key!==key){conflicts.add(id);continue;}
+  if(!seen.has(id))seen.set(id,{key,g});
+ }
+ const rows=[],checked={};
+ for(const [id,{g}] of seen){if(conflicts.has(id))continue;const p=checkpoint(scope,g,forecasts?.[id],now);if(p){rows.push(g);Object.defineProperty(checked,id,{value:p,enumerable:true,configurable:true,writable:true});}}
+ return {games:rows,forecasts:checked};
 }
 function frozen(entry,g,now=Date.now(),scope=null){
  const k=Date.parse(g?.date),eg=entry?.game,p=entry?.forecast,recorded=entry?.capturedAt??p?.capturedAt,at=Date.parse(recorded);
  if(!eligible(scope,p)||!sameFixture(eg,g,scope||'team')||String(entry.id??eg.id)!==String(g.id)||Date.parse(entry.date??eg.date)!==k||!Number.isFinite(at)||at>=k||at>now||/cancel|postpon|abandon|suspend/i.test(g.status||''))return null;
- const i=identity(g);
- if(p.gameId!=null&&String(p.gameId)!==String(g.id)||p.kickoff!=null&&Date.parse(p.kickoff)!==k||p.capturedAt!=null&&(!Number.isFinite(Date.parse(p.capturedAt))||Date.parse(p.capturedAt)>at)||p.winnerId!=null&&String(p.winnerId)!=='draw'&&![i.awayId,i.homeId].includes(String(p.winnerId))||scope&&p.productionFixture&&p.productionFixture!==fixtureKey(scope,g))return null;
+ const check=scope||p.scope||'team';
+ // Legacy callers may omit scope even when the saved record carries a
+ // production key. For scoped calls, preserve the exact key requirement.
+ const metadata=!scope&&!p.scope&&p.productionFixture?{...p,productionFixture:null}:p;
+ if(!suppliedProvenance(check,g,metadata,at))return null;
  return {...p,capturedAt:recorded};
 }
 function archiveRows(scope,g,rows,now=Date.now(),kinds=['matchup','top']){
  const i=identity(g),k=Date.parse(g?.date);if(!i||!Number.isFinite(k))return [];
- return (rows||[]).filter(x=>x.scope===scope&&kinds.includes(x.kind)&&production(x)&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===k&&Number.isFinite(Date.parse(x.capturedAt))&&Date.parse(x.capturedAt)<k&&Date.parse(x.capturedAt)<=now&&x.sides?.length===2&&x.sides.some(y=>y.side==='away'&&String(y.id)===i.awayId)&&x.sides.some(y=>y.side==='home'&&String(y.id)===i.homeId)&&(!x.productionFixture||x.productionFixture===fixtureKey(scope,g))&&(!x.sourcePath||!g.sourcePath||x.sourcePath===g.sourcePath)&&(!scope.startsWith('soccer:')||!x.sourcePath||x.sourcePath==='soccer/'+actualScope(scope,g)?.split(':')[1])&&(x.winnerId==null||[i.awayId,i.homeId,'draw'].includes(String(x.winnerId))));
+ return (Array.isArray(rows)?rows:[]).filter(x=>x&&x.scope===scope&&kinds.includes(x.kind)&&production(x)&&String(x.gameId)===String(g.id)&&Date.parse(x.kickoff)===k&&Number.isFinite(Date.parse(x.capturedAt))&&x.sides?.length===2&&suppliedProvenance(scope,g,x,now));
 }
 function resolve(scope,g,{boards=[],archive=null,current=null,started=false,now=Date.now()}={}){
  if(!fixtureKey(scope,g))return null;
@@ -343,5 +364,5 @@ function independentHistoryCheck(report,e,scope,now=Date.now()){
  return verified?'verified':'unknown';
 }
 function nbaHistoryCheck(report,e,now=Date.now()){return independentHistoryCheck(report,e,'nba',now)}
-const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scenarioStory,scriptDefenders,reviewedStory,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,checkpoint,frozen,fromBoards,archiveRows,resolve,presentation,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scenarioStory,scriptDefenders,reviewedStory,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,suppliedProvenance,checkpoint,boardCandidates,frozen,fromBoards,archiveRows,resolve,presentation,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);

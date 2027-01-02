@@ -16,7 +16,7 @@ function makeRecord(scope,game,p,capturedAt,kind='matchup',rank=null,boardKey=nu
  const kickoff=stamp(game?.date),capture=stamp(capturedAt);if(!finite(kickoff)||!finite(capture)||capture>=kickoff||!game?.id||!p)return null;
  const sides=(game.competitors||[]).map(c=>({id:String(c.team?.id||''),name:c.team?.displayName||'',side:c.homeAway}));
  if(!P.identity(game)||sides.length!==2||sides.some(x=>!x.id||!x.name)||sides[0].id===sides[1].id)return null;
- if(['top','matchup','analysis'].includes(kind)&&(!P.eligible('archive',p)||scope==='ufc'&&p.eligible===false||p.productionFixture&&p.productionFixture!==P.fixtureKey(scope,game)))return null;
+ if(['top','matchup','analysis'].includes(kind)&&(!P.eligible('archive',p)||scope==='ufc'&&p.eligible===false||!P.suppliedProvenance(scope,game,p,capture)))return null;
  const soccerScope=scope.startsWith('soccer:'),isDraw=soccerScope&&p.winnerId==='draw';
  if(soccerScope&&(!sides.some(x=>x.side==='home')||!sides.some(x=>x.side==='away')))return null;
  const winner=isDraw?{id:'draw',name:'Draw'}:(p.winnerId!=null?sides.find(x=>x.id===String(p.winnerId)&&(!p.winner||x.name===p.winner)):sides.filter(x=>x.name===p.winner).length===1?sides.find(x=>x.name===p.winner):null);if(!winner||!finite(p.rankScore)||p.rankScore<0||p.rankScore>1)return null;

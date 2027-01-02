@@ -237,3 +237,23 @@ test('other team sports use exact historical opponent scheme evidence in shared 
  assert.equal(P.frozen(record,other,now,'soccer:eng.1'),null);
  assert.equal(P.frozen({...record,game:target},target,now,'soccer:eng.1').winner,'A');
 });
+
+test('all new captures and public consumers share supplied fixture provenance, with legacy records intact',()=>{
+ const A=require('./pick-audit.cjs'),now=Date.parse('2027-01-02T16:00:00Z'),g={id:'g',sourceEventId:'99',sourcePath:'basketball/nba',date:'2027-01-02T20:00:00Z',competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'h',displayName:'H'}}]};
+ const p={winner:'A',winnerId:'a',rankScore:.8,awayScore:105,homeScore:99,scope:'nba',gameId:'g',eventId:'99',kickoff:g.date,sourcePath:g.sourcePath,sides:[{side:'away',id:'a'},{side:'home',id:'h'}],capturedAt:new Date(now-1000).toISOString()};
+ assert.ok(A.makeRecord('nba',g,p,now));assert.ok(P.checkpoint('nba',g,p,now));
+ assert.equal(P.archiveRows('nba',g,[A.makeRecord('nba',g,p,now),null],now).length,1);
+ for(const delta of [{scope:'ncaab'},{sourcePath:'basketball/mens-college-basketball'},{eventId:'100'},{sides:[{side:'away',id:'h'},{side:'home',id:'a'}]},{gameId:'wrong'},{kickoff:'2027-01-02T21:00:00Z'},{capturedAt:new Date(now+1000).toISOString()}]){
+  const invalid={...p,...delta};assert.equal(A.makeRecord('nba',g,invalid,now),null);assert.equal(P.checkpoint('nba',g,invalid,now),null);assert.equal(P.resolve('nba',g,{archive:invalid,started:true,now}),null);assert.equal(P.frozen({game:g,forecast:invalid,capturedAt:p.capturedAt},g,now,'nba'),null);
+ }
+ const legacy={winner:'A',winnerId:'a',rankScore:.8};assert.ok(A.makeRecord('nba',g,legacy,now));assert.equal(P.resolve('nba',g,{current:legacy,now}),legacy);
+ assert.equal(P.resolve('nhl',{...g,sourcePath:'hockey/nhl'},{current:{winnerId:'draw'},now}),null);
+});
+test('board identity conflicts quarantine reused event IDs without touching original captures',()=>{
+ const now=Date.parse('2027-01-02T16:00:00Z'),g={id:'g',date:'2027-01-02T20:00:00Z',competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'h',displayName:'H'}}]},p={winner:'A',winnerId:'a',rankScore:.8,awayScore:30,homeScore:20,historySample:6,capturedAt:new Date(now-1000).toISOString()};
+ const result=P.boardCandidates('ncaa',[g,{...g}],{g:p},now);assert.equal(result.games.length,1);assert.equal(result.forecasts.g.capturedAt,p.capturedAt);assert.equal(p.productionFixture,undefined);
+ for(const bad of [{...g,date:'2027-01-02T21:00:00Z'},{...g,competitors:[g.competitors[0],{homeAway:'home',team:{id:'x'}}]}]){
+  assert.equal(P.boardCandidates('ncaa',[g,bad],{g:p},now).games.length,0);assert.equal(P.boardCandidates('ncaa',[bad,g],{g:p},now).games.length,0);
+ }
+ const D=require('../ai-core/ncaa-daily.js');assert.equal(D.build([g,g],{g:p},now).entries[0].forecast.capturedAt,p.capturedAt);assert.equal(D.build([g,{...g,date:'2027-01-02T21:00:00Z'}],{g:p},now).entries.length,0);
+});
