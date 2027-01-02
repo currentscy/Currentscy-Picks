@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "asOf": "2027-01-01T22:08:00.376530+00:00",
+  "asOf": "2027-01-02T00:31:21.985575+00:00",
   "pipeline": {
-    "stage1Events": 183,
+    "stage1Events": 199,
     "stage2Games": 183,
     "legacyMultisportGames": 1336,
     "legacyFootballGames": 370,
@@ -10,12 +10,12 @@
     "unifiedEventHistory": 2652,
     "sportsWithCoverageChecks": 18,
     "liveModelForecasts": 610,
-    "ESPNFinalOutcomes": 577,
-    "stage3Scored": 577,
-    "stage4Scored": 577
+    "ESPNFinalOutcomes": 580,
+    "stage3Scored": 580,
+    "stage4Scored": 580
   },
   "verification": {
-    "sameProviderGamesCompared": 144,
+    "sameProviderGamesCompared": 148,
     "sameProviderDisagreements": [
       {
         "gameKey": "ncaa-football:401874320",
@@ -28,7 +28,32 @@
         "reason": "collection disagreement or different polling times"
       },
       {
+        "gameKey": "nhl:401893043",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
         "gameKey": "soccer-england:401879182",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "ncaa-football:401874342",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893044",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nhl:401893045",
+        "field": "completed",
+        "reason": "collection disagreement or different polling times"
+      },
+      {
+        "gameKey": "nba:401910235",
         "field": "completed",
         "reason": "collection disagreement or different polling times"
       }
