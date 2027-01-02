@@ -794,13 +794,27 @@ async function buildForecasts(id,games,loadToken=0){
  for(let i=1;i<=(id==='soccer'?120:42);i+=1){if(id!=='nfl'){dates.push(new Date(ncaaBuildDay-i*86400000).toISOString().slice(0,10).replace(/-/g,''));continue;}const x=new Date(d);x.setDate(d.getDate()-i);dates.push(String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0'))}
  // Older NFL game-day requests supply opponent history; skip low-coverage Wednesdays in the extension.
  if(id==='nfl'){const code=n=>{const x=new Date(d);x.setDate(d.getDate()-n);return String(x.getFullYear())+String(x.getMonth()+1).padStart(2,'0')+String(x.getDate()).padStart(2,'0')};for(let i=43;i<=112;i++){const x=new Date(d);x.setDate(d.getDate()-i);if([0,1,2,4,5,6].includes(x.getDay()))dates.push(code(i));}}
- let historyProviderReport=window.CURRENTSCY_PROVIDER_VERIFICATION||null;const historyProviderChecks={verified:0,conflict:0},checkedHistoryEvents=new Set();
+ let historyProviderReport=window.CURRENTSCY_PROVIDER_VERIFICATION||null;const historyProviderChecks={verified:0,conflict:0},checkedHistoryEvents=new Map(),providerHistoryConflicts=new Set();
  if(['nba','soccer','nhl','mlb'].includes(id)&&typeof window.document!=='undefined')try{historyProviderReport=await evidenceJSON('./research-ledger/provider-verification/report.json?minute='+Math.floor(Date.now()/60000));}catch(_){}
  const records=new Map(),seen=new Set(),failedDays=[],completedForHistory=[],historyIndex=window.CurrentscyFixtureRecovery?.finalHistoryIndex();
  const soccerHistory=new Map(),soccerConflicts=new Set(),recentEngine=window.CurrentscyMatchupRecent;
+ // A second-source conflict quarantines the full fixture regardless of response
+ // order, including a result already accepted from another scoreboard day.
+ function providerHistoryCheck(e,scope){
+  const key=String(e.id),checked=window.CurrentscyProductionForecast?.independentHistoryCheck(historyProviderReport,e,scope,Date.now()),prior=checkedHistoryEvents.get(key);
+  if(checked==='conflict'&&prior!=='conflict'){
+   if(prior==='verified')historyProviderChecks.verified--;
+   historyProviderChecks.conflict++;checkedHistoryEvents.set(key,'conflict');
+   providerHistoryConflicts.add(key);flowConflicts.add(key);seen.delete(key);
+   for(const [team,rows] of records){const clean=rows.filter(row=>row.gameId!==key);if(clean.length!==rows.length)records.set(team,clean);}
+   const at=completedForHistory.findIndex(row=>row.id===key);if(at>=0)completedForHistory.splice(at,1);
+  }else if(checked==='verified'&&!prior){historyProviderChecks.verified++;checkedHistoryEvents.set(key,'verified');}
+  return providerHistoryConflicts.has(key);
+ }
+
  function stageSoccerHistory(e){
   const q=recentEngine?.regulationEvent(e,Date.now());if(!q||Date.parse(q.date)<Date.now()-120*86400000)return;
-  const checked=window.CurrentscyProductionForecast?.independentHistoryCheck(historyProviderReport,q,trendKey,Date.now());if(!checkedHistoryEvents.has(String(q.id))&&['verified','conflict'].includes(checked)){checkedHistoryEvents.add(String(q.id));historyProviderChecks[checked]++;}if(checked==='conflict'){flowConflicts.add(String(q.id));return;}
+  if(providerHistoryCheck(q,trendKey)){soccerConflicts.add(String(q.id));return;}
   const key=q.id,signature=x=>JSON.stringify([x.date,...x.competitions[0].competitors.map(c=>[String(c.team.id),c.score])]),old=soccerHistory.get(key);
   if(old&&signature(old)!==signature(q))soccerConflicts.add(key);else if(!old)soccerHistory.set(key,q);
  }
@@ -812,7 +826,7 @@ async function buildForecasts(id,games,loadToken=0){
      if(cs.length!==2||String(cs[0]?.team?.id)===String(cs[1]?.team?.id)||!['away','home'].every(side=>cs.filter(c=>c.homeAway===side).length===1)||!Number.isFinite(Date.parse(e.date))||Date.parse(e.date)>=Date.now()||/cancel|abandon|postpon|suspend|forfeit/i.test([e.status?.type?.name,e.status?.type?.description].join(' '))||cs.some(c=>(c.score===null||c.score===undefined||c.score===''||!/^\d+$/.test(String(c.score))||!Number.isSafeInteger(Number(c.score)))||!c.team?.id))return;
      if(id==='ncaa'&&(String(cs[0].team.id)===String(cs[1].team.id)||cs.some(c=>!Number.isInteger(Number(c.score))||Number(c.score)<0)||!cs.some(c=>c.homeAway==='away')||!cs.some(c=>c.homeAway==='home')||Number(cs[0].score)===Number(cs[1].score)))return;
      if(id==='nhl'&&(String(cs[0].team.id)===String(cs[1].team.id)||cs.some(c=>!Number.isInteger(Number(c.score))||Number(c.score)<0)||Number(cs[0].score)===Number(cs[1].score)))return;
-     if(['nba','nhl','mlb'].includes(id)){const verified=window.CurrentscyProductionForecast?.independentHistoryCheck(historyProviderReport,e,id,Date.now());if(!checkedHistoryEvents.has(String(e.id))&&['verified','conflict'].includes(verified)){checkedHistoryEvents.add(String(e.id));historyProviderChecks[verified]++;}if(verified==='conflict'){flowConflicts.add(String(e.id));return;}}
+     if(['nba','nhl','mlb'].includes(id)&&providerHistoryCheck(e,id))return;
      if(historyIndex){
       const entry=historyIndex.add(e);
       for(const conflict of entry.conflicts||[])flowConflicts.add(conflict);

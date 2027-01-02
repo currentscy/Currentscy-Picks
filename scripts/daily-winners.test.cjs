@@ -123,3 +123,19 @@ test('shared browser/headless team engine excludes contradictory final-score rec
  const baseline=await build([...clean,extra]),reconciled=await build([...clean,extra,old,conflict]),reversed=await build([...clean,extra,conflict,old]);
  assert.ok(baseline);for(const p of [reconciled,reversed]){assert.ok(p);assert.equal(p.awayScore,baseline.awayScore);assert.equal(p.homeScore,baseline.homeScore);assert.equal(p.rankScore,baseline.rankScore);}
 });
+
+test('independently verified final conflict quarantines earlier or later copies in the real shared forecast path',async()=>{
+ const old=match('conflicting-provider-final',historic[0].date,true),bad={...old,competitions:[{competitors:old.competitions[0].competitors.map((c,i)=>({...c,score:i?'80':'999'}))}]};
+ const clean=historic.slice(1),extra=match('replacement',new Date(now-6*86400000+3600000).toISOString(),true);
+ const report={version:'provider-verification-v452',generatedAt:new Date(now-60000).toISOString(),providers:{balldontlie:{credentialResponseVerified:true,finalEvidence:[{eventId:old.id,providerGameId:'bdl-1',kickoff:old.date,awayId:'1',homeId:'2',awayScore:110,homeScore:80,observedAt:new Date(now-60000).toISOString()}]}}};
+ const build=async rows=>{
+  const fetcher=async url=>({ok:true,json:async()=>({events:[...rows,upcoming].filter(e=>e.date.slice(0,10).replace(/-/g,'')===new URL(url).searchParams.get('dates'))})});
+  const runtime=make(fetcher,Clock,{scope:'nba'}).runtime;runtime.CURRENTSCY_PROVIDER_VERIFICATION=report;
+  const f=make(fetcher,Clock,{scope:'nba',runtime});const r=await f.fetchSchedule('nba');await f.buildForecasts('nba',r.games);return f.forecasts.nba.today;
+ };
+ const baseline=await build([...clean,extra]);
+ for(const copies of [[old,bad],[bad,old],[old,bad,old]]){
+  const p=await build([...clean,extra,...copies]);assert.ok(p);assert.equal(p.awayScore,baseline.awayScore);assert.equal(p.homeScore,baseline.homeScore);assert.equal(p.rankScore,baseline.rankScore);assert.deepEqual(p.historyProviderChecks?.balldontlie,{verified:0,conflict:1});
+ }
+ const verified=await build([...clean,extra,old]);assert.deepEqual(verified.historyProviderChecks?.balldontlie,{verified:1,conflict:0});
+});
