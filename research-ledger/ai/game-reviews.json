@@ -1,20 +1,21 @@
 {
   "schemaVersion": 1,
   "version": "V4.0.0",
-  "generatedAt": "2027-01-02T00:30:47.666Z",
+  "generatedAt": "2027-01-02T00:54:41.543Z",
   "method": "evidence-checked-github-actions-ai-5w",
   "modelTrainingMode": "shadow-only",
   "independentVerification": false,
-  "newReviewsAttempted": 4,
+  "newReviewsAttempted": 2,
   "providerBudget": 4,
   "providerCalls": {
-    "Gemini": 4
+    "Gemini": 2,
+    "Groq": 2
   },
   "gatewayCalls": 0,
   "gatewaySuccesses": 0,
   "providerCooldowns": {},
   "eligibleGames": 40,
-  "successfulAIReviews": 88,
+  "successfulAIReviews": 86,
   "providersUsed": [
     "Gemini",
     "Groq"
@@ -462,24 +463,11 @@
       "gameId": "401910239",
       "kickoff": "2027-01-02T01:30:00.000Z",
       "sport": "nba",
-      "hash": "8a61a9e24119ec04052c",
-      "reviewedAt": "2027-01-02T00:30:45.287Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "scriptOrder": [
-          "away-0",
-          "home-0"
-        ],
-        "who": "Dallas Mavericks",
-        "what": "The numerical baseline projects Dallas at 115 points and Houston at 112 points, with defensive ratings favoring Dallas (112) over Houston (110) in the matchup projections.",
-        "where": "Dallas registers an eFG of 0.604 against Houston's allowed 0.482, while Houston records an eFG of 0.579 against Dallas's allowed 0.536 based on historical-scorecard samples of 3. In perimeter shooting, Dallas shoots 40.8% against Houston's 38.2% allowed (sampl",
-        "when": "Quarter/half and possession timing unavailable; game kickoff is scheduled for 2027-01-02T01:30:00.000Z.",
-        "why": "Dallas averages 119.5 scored and 109.625 allowed over 8 games, while Houston averages 113.75 scored and 111.125 allowed over 8 games, driving the baseline scoring projection.",
-        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
-        "missing": "Unverified individual injuries, starting lineups, individual matchups, and independent provider verification."
-      },
+      "hash": "26deb85b76b40f6cf7fd",
+      "reviewedAt": "2027-01-02T00:54:40.193Z",
+      "provider": null,
+      "status": "ai-unavailable",
+      "analysis": null,
       "evidence": {
         "sport": "nba",
         "gameId": "401910239",
@@ -556,42 +544,29 @@
           },
           "players": [
             {
-              "playerId": "4278049",
+              "playerId": "4593125",
               "teamId": "6",
-              "name": "Daniel Gafford",
+              "name": "Santi Aldama",
               "metric": "fga",
               "label": "shot attempts",
-              "mean": 7.666666666666667,
-              "recent": 6.2,
+              "mean": 7.083333333333333,
+              "recent": 8.8,
               "sample": 12,
               "recentSample": 5,
               "projected": null,
               "source": "historical form"
             },
             {
-              "playerId": "3138160",
+              "playerId": "4278594",
               "teamId": "6",
-              "name": "Caleb Martin",
+              "name": "Naji Marshall",
               "metric": "ast",
               "label": "assists",
-              "mean": 2.888888888888889,
-              "recent": 2.8,
-              "sample": 9,
-              "recentSample": 5,
-              "projected": 2.7900074388527387,
-              "source": "matchup model"
-            },
-            {
-              "playerId": "4593125",
-              "teamId": "6",
-              "name": "Santi Aldama",
-              "metric": "reb",
-              "label": "rebounds",
-              "mean": 4.9,
-              "recent": 4.8,
+              "mean": 1.5,
+              "recent": 1.8,
               "sample": 10,
               "recentSample": 5,
-              "projected": 5.045533875536899,
+              "projected": 1.4289680489637935,
               "source": "matchup model"
             },
             {
@@ -638,7 +613,7 @@
             {
               "id": "away-0",
               "side": "away",
-              "text": "Dallas Mavericks tends to attack from beyond the arc, where Houston Rockets’ defense has allowed fewer conversions than Dallas Mavericks typically makes. Caleb Martin can help create looks while Santi Aldama contests the glass."
+              "text": "Dallas Mavericks tends to attack from beyond the arc, where Houston Rockets’ defense has allowed fewer conversions than Dallas Mavericks typically makes. Naji Marshall can help create looks."
             },
             {
               "id": "home-0",
@@ -3901,18 +3876,18 @@
       "gameId": "401893048",
       "kickoff": "2027-01-02T18:00:00.000Z",
       "sport": "nhl",
-      "hash": "c20f66905a58718e2c54",
-      "reviewedAt": "2027-01-01T19:21:07.678Z",
+      "hash": "10968a6e76a0430052a0",
+      "reviewedAt": "2027-01-02T00:54:41.542Z",
       "provider": "Gemini",
       "status": "reviewed",
       "analysis": {
-        "scenario": "baseline",
-        "who": "Montreal Canadiens or Florida Panthers conditional advantage",
-        "what": "The numerical model projects both teams to score 3 goals based on a baseline where Montreal scores 3.375 and allows 2.625, while Florida scores 3.875 and allows 3.25 over 8 sampled games.",
-        "where": "Montreal attack averages 27.4 shots against 30.2 allowed, facing Florida defense allowing 28.8 shots with a 33.6 home matchup metric. Florida attack averages 37 shots against 28.8 allowed, facing Montreal defense allowing 30.2 shots with a 28.1 away matchup me",
-        "when": "Quarter/half and possession timing unavailable; kickoff is 2027-01-02T18:00:00.000Z.",
-        "why": "Tied to observed scoring history where Florida averages 3.875 goals scored and 3.25 allowed, while Montreal averages 3.375 goals scored and 2.625 allowed over 8 observations.",
-        "risks": "Single source scoreboard data without independent authentication; reliance on historical scorecard samples of 5 for tactical metrics.",
+        "scenario": "uncertain",
+        "who": "Montreal Canadiens or Florida Panthers",
+        "what": "The numerical baseline projects an even 3 to 3 score with away scoring 3.375 and allowing 2.625, while home scores 3.625 and allows 3.25 over 8 observations.",
+        "where": "Montreal attack averages 27.4 shots with 12 give and 11.6 blocks against opponents allowing 30.2 shots, 14.2 give, and 14.6 blocks. Florida attack averages 37 shots with 14.8 give and 12.4 blocks against opponents allowing 28.8 shots, 15 give, and 13.8 blocks.",
+        "when": "Quarter/half and possession timing unavailable; kickoff is 2027-01-02T18:00:00.000Z with away sample latest 2026-12-31 and home latest 2027-01-01.",
+        "why": "Derived from observed scoring history where Montreal scored 3.375 and Florida scored 3.625 per game across 8 sampled fixtures.",
+        "risks": "Single source data, unverified injuries, unverified lineups, unverified individual matchups, and unverified independent source.",
         "missing": "Unverified injuries, lineups, individual matchups and independent source.",
         "contextualChecks": [
           {
@@ -3938,11 +3913,11 @@
           "away": 8,
           "home": 8,
           "awayLatest": "2026-12-31T19:00Z",
-          "homeLatest": "2026-12-31T00:00Z"
+          "homeLatest": "2027-01-01T19:00Z"
         },
         "matchup": {
           "awayScored": 3.375,
-          "homeScored": 3.875,
+          "homeScored": 3.625,
           "awayAllowed": 2.625,
           "homeAllowed": 3.25
         },
@@ -5370,6 +5345,958 @@
       }
     },
     {
+      "gameKey": "ncaa-basketball:401902310",
+      "gameId": "401902310",
+      "kickoff": "2027-01-02T23:00:00.000Z",
+      "sport": "ncaa-basketball",
+      "hash": "82229d546a9c1c4464ee",
+      "reviewedAt": "2026-12-31T20:39:28.017Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Texas Longhorns or Florida Gators conditional advantage according to numerical model",
+        "what": "The numerical baseline projects Texas Longhorns to score 77 and Florida Gators to score 76, with defensive expectations of 69 for home and 70 for away.",
+        "where": "Florida Gators average 85.14 points scored and 64.14 points allowed per game compared to Texas Longhorns averaging 89.37 points scored and 67.25 points allowed per game.",
+        "when": "2027-01-02T23:00:00.000Z; quarter, half and possession timing unavailable",
+        "why": "Observed scoring history shows Florida Gators scoring 85.14 PPG against opponents allowing 67.25 PPG (Texas Longhorns allowed), and Texas Longhorns scoring 89.37 PPG against opponents allowing 64.14 PPG (Florida Gators allowed).",
+        "risks": "Scoreboard data has one source only; not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source"
+      },
+      "evidence": {
+        "sport": "ncaa-basketball",
+        "gameId": "401902310",
+        "gameKey": "ncaa-basketball:401902310",
+        "kickoff": "2027-01-02T23:00:00.000Z",
+        "away": {
+          "id": "57",
+          "name": "Florida Gators"
+        },
+        "home": {
+          "id": "251",
+          "name": "Texas Longhorns"
+        },
+        "sample": {
+          "away": 7,
+          "home": 8,
+          "awayLatest": "2026-12-29T23:00Z",
+          "homeLatest": "2026-12-30T01:00Z"
+        },
+        "matchup": {
+          "awayScored": 85.14285714285714,
+          "homeScored": 89.375,
+          "awayAllowed": 64.14285714285714,
+          "homeAllowed": 67.25
+        },
+        "projection": {
+          "awayScore": 76,
+          "homeScore": 77,
+          "defensive": {
+            "away": 70,
+            "home": 69
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nhl:401893049",
+      "gameId": "401893049",
+      "kickoff": "2027-01-03T00:00:00.000Z",
+      "sport": "nhl",
+      "hash": "885ba55bce51f4e73939",
+      "reviewedAt": "2027-01-01T21:43:26.812Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Buffalo Sabres (conditional advantage via higher projected goals and scoring sample)",
+        "what": "The numerical baseline projects 4 goals for the Buffalo Sabres and 3 goals for the Tampa Bay Lightning, with defensive ratings matching those respective projections.",
+        "where": "Buffalo's attack (3.875 goals scored per game across 8 samples) faces Tampa Bay's defense (allowing 3.625 goals per game). Tampa Bay's attack (2.375 goals scored) meets Buffalo's defense (allowing 3.125 goals). In tactical metrics across 5 sample games, Buffal",
+        "when": "Date is 2027-01-03; specific quarter or period possession timing is unavailable.",
+        "why": "Buffalo's superior scoring history (3.875 vs 2.375) and higher shot generation metrics (28.4 away attack vs 23 home attack) align with the projected goal advantage against Tampa Bay's higher defensive concession rate (3.625 allowed).",
+        "risks": "Tampa Bay plays at home and concedes 34 shots allowed per game, which may skew defensive volatility; single-source scoreboard metrics lack granular goaltending data.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893049",
+        "gameKey": "nhl:401893049",
+        "kickoff": "2027-01-03T00:00:00.000Z",
+        "away": {
+          "id": "2",
+          "name": "Buffalo Sabres"
+        },
+        "home": {
+          "id": "20",
+          "name": "Tampa Bay Lightning"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-31T00:00Z",
+          "homeLatest": "2026-12-31T19:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.875,
+          "homeScored": 2.375,
+          "awayAllowed": 3.125,
+          "homeAllowed": 3.625
+        },
+        "projection": {
+          "awayScore": 4,
+          "homeScore": 3,
+          "defensive": {
+            "away": 4,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-30T07:11:36.741111+00:00",
+          "homeWinBaseline": 0.43535814463757233,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "c22bbd7fe00b16781be6c3af489429a3",
+          "metrics": [
+            {
+              "metric": "shots",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 28.4,
+              "awayAllowed": 27.6,
+              "homeAttack": 23,
+              "homeAllowed": 34,
+              "awayMatchup": 31.2,
+              "homeMatchup": 25.3
+            },
+            {
+              "metric": "give",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 16,
+              "awayAllowed": 13.2,
+              "homeAttack": 17.6,
+              "homeAllowed": 15.2,
+              "awayMatchup": 15.6,
+              "homeMatchup": 15.4
+            },
+            {
+              "metric": "blocks",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 13.6,
+              "awayAllowed": 11.6,
+              "homeAttack": 13.8,
+              "homeAllowed": 14,
+              "awayMatchup": 13.8,
+              "homeMatchup": 12.7
+            }
+          ],
+          "scoreResponse": {},
+          "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "ncaa-basketball:401902309",
+      "gameId": "401902309",
+      "kickoff": "2027-01-03T01:00:00.000Z",
+      "sport": "ncaa-basketball",
+      "hash": "52435cfca530dbf7b3cb",
+      "reviewedAt": "2026-12-31T20:39:29.131Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Vanderbilt Commodores",
+        "what": "The numerical model projects an away score of 80 and a home score of 69, with defensive projections of 71 for away and 66 for home.",
+        "where": "Vanderbilt scores 94.125 points per game and allows 64.625 against opposing defenses, while Tennessee scores 73.875 points per game and allows 66.",
+        "when": "Quarter and half and possession timing unavailable; kickoff is 2027-01-03T01:00:00.000Z.",
+        "why": "Vanderbilt's higher scoring output of 94.125 per game contrasts with Tennessee's allowed 66 points per game, supporting the model's baseline projection.",
+        "risks": "Single-source scoreboard data lacks independent authentication and robust calibration.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source."
+      },
+      "evidence": {
+        "sport": "ncaa-basketball",
+        "gameId": "401902309",
+        "gameKey": "ncaa-basketball:401902309",
+        "kickoff": "2027-01-03T01:00:00.000Z",
+        "away": {
+          "id": "238",
+          "name": "Vanderbilt Commodores"
+        },
+        "home": {
+          "id": "2633",
+          "name": "Tennessee Volunteers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T01:00Z",
+          "homeLatest": "2026-12-30T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 94.125,
+          "homeScored": 73.875,
+          "awayAllowed": 64.625,
+          "homeAllowed": 66
+        },
+        "projection": {
+          "awayScore": 80,
+          "homeScore": 69,
+          "defensive": {
+            "away": 71,
+            "home": 66
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-30T07:11:36.741111+00:00",
+          "homeWinBaseline": 0.4467649690022528,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20270102&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "soccer-spain:401882747",
+      "gameId": "401882747",
+      "kickoff": "2027-01-03T13:00:00.000Z",
+      "sport": "soccer-spain",
+      "hash": "b1bd3db5eb7ba96d84fa",
+      "reviewedAt": "2026-12-31T20:46:45.659Z",
+      "provider": "Groq",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "defensive",
+        "who": "Sevilla",
+        "what": "Baseline: Sevilla averages 2.375 goals per game, Villarreal 2.0. Defensive sensitivity: Sevilla allows 1.375, Villarreal 1.142857. Projection shows Sevilla 2, Villarreal 2 with defensive advantage for Sevilla (1 vs 2).",
+        "where": "Sevilla attack vs Villarreal defense: 2.375 vs 1.142857. Villarreal attack vs Sevilla defense: 2.0 vs 1.375.",
+        "when": "Kickoff 2027-01-03T13:00:00Z. Rest and possession timing unavailable.",
+        "why": "Sevilla's higher scoring average and better defensive metric suggest advantage against Villarreal's slightly weaker defense. Villarreal's defense slightly better but lower scoring.",
+        "risks": "Injury, lineup, matchup data not verified; source single; independent verification lacking.",
+        "missing": "Unverified injuries, lineups, individual matchups, independent source."
+      },
+      "evidence": {
+        "sport": "soccer-spain",
+        "gameId": "401882747",
+        "gameKey": "soccer-spain:401882747",
+        "kickoff": "2027-01-03T13:00:00.000Z",
+        "away": {
+          "id": "243",
+          "name": "Sevilla"
+        },
+        "home": {
+          "id": "102",
+          "name": "Villarreal"
+        },
+        "sample": {
+          "away": 8,
+          "home": 7,
+          "awayLatest": "2026-12-19T13:00Z",
+          "homeLatest": "2026-12-19T17:30Z"
+        },
+        "matchup": {
+          "awayScored": 2.375,
+          "homeScored": 2,
+          "awayAllowed": 1.375,
+          "homeAllowed": 1.1428571428571428
+        },
+        "projection": {
+          "awayScore": 2,
+          "homeScore": 2,
+          "defensive": {
+            "away": 1,
+            "home": 2
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ]
+      }
+    },
+    {
+      "gameKey": "nba:401910239",
+      "gameId": "401910239",
+      "kickoff": "2027-01-02T01:30:00.000Z",
+      "sport": "nba",
+      "hash": "8a61a9e24119ec04052c",
+      "reviewedAt": "2027-01-02T00:30:45.287Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "scriptOrder": [
+          "away-0",
+          "home-0"
+        ],
+        "who": "Dallas Mavericks",
+        "what": "The numerical baseline projects Dallas at 115 points and Houston at 112 points, with defensive ratings favoring Dallas (112) over Houston (110) in the matchup projections.",
+        "where": "Dallas registers an eFG of 0.604 against Houston's allowed 0.482, while Houston records an eFG of 0.579 against Dallas's allowed 0.536 based on historical-scorecard samples of 3. In perimeter shooting, Dallas shoots 40.8% against Houston's 38.2% allowed (sampl",
+        "when": "Quarter/half and possession timing unavailable; game kickoff is scheduled for 2027-01-02T01:30:00.000Z.",
+        "why": "Dallas averages 119.5 scored and 109.625 allowed over 8 games, while Houston averages 113.75 scored and 111.125 allowed over 8 games, driving the baseline scoring projection.",
+        "risks": "Scoreboard data has one source only and is not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities.",
+        "missing": "Unverified individual injuries, starting lineups, individual matchups, and independent provider verification."
+      },
+      "evidence": {
+        "sport": "nba",
+        "gameId": "401910239",
+        "gameKey": "nba:401910239",
+        "kickoff": "2027-01-02T01:30:00.000Z",
+        "away": {
+          "id": "6",
+          "name": "Dallas Mavericks"
+        },
+        "home": {
+          "id": "10",
+          "name": "Houston Rockets"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-30T01:00Z",
+          "homeLatest": "2026-12-31T03:00Z"
+        },
+        "matchup": {
+          "awayScored": 119.5,
+          "homeScored": 113.75,
+          "awayAllowed": 109.625,
+          "homeAllowed": 111.125
+        },
+        "projection": {
+          "awayScore": 115,
+          "homeScore": 112,
+          "defensive": {
+            "away": 112,
+            "home": 110
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": null,
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard?dates=20270101&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "scriptReview": {
+          "policy": "grounded-scenario-order-v1",
+          "format": "concise-v1",
+          "script": {
+            "policy": "shared-game-script-v1",
+            "scope": "nba",
+            "fixtureKey": "[\"nba\",\"401910239\",1798853400000,\"6\",\"10\"]",
+            "gameId": "401910239",
+            "kickoff": "2027-01-02T01:30Z",
+            "awayId": "6",
+            "homeId": "10",
+            "winnerSide": "away",
+            "winnerId": "6",
+            "winner": "Dallas Mavericks",
+            "unit": "points",
+            "source": "Matchup v3.6.20: scoring offense versus opposing defense, opponent defensive strength, venue splits and rest differential. Injuries, trenches, player availability, opponent strength and weather not yet verified. Not a calibrated probability.",
+            "score": {
+              "away": 116,
+              "home": 109,
+              "total": 225,
+              "margin": 7
+            }
+          },
+          "players": [
+            {
+              "playerId": "4278049",
+              "teamId": "6",
+              "name": "Daniel Gafford",
+              "metric": "fga",
+              "label": "shot attempts",
+              "mean": 7.666666666666667,
+              "recent": 6.2,
+              "sample": 12,
+              "recentSample": 5,
+              "projected": null,
+              "source": "historical form"
+            },
+            {
+              "playerId": "3138160",
+              "teamId": "6",
+              "name": "Caleb Martin",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 2.888888888888889,
+              "recent": 2.8,
+              "sample": 9,
+              "recentSample": 5,
+              "projected": 2.7900074388527387,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4593125",
+              "teamId": "6",
+              "name": "Santi Aldama",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 4.9,
+              "recent": 4.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 5.045533875536899,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4871144",
+              "teamId": "10",
+              "name": "Alperen Sengun",
+              "metric": "pts",
+              "label": "points",
+              "mean": 24.8,
+              "recent": 26.8,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 25.61660762497508,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "2991230",
+              "teamId": "10",
+              "name": "Fred VanVleet",
+              "metric": "ast",
+              "label": "assists",
+              "mean": 5.111111111111111,
+              "recent": 4,
+              "sample": 9,
+              "recentSample": 5,
+              "projected": 5.159184980982986,
+              "source": "matchup model"
+            },
+            {
+              "playerId": "4684740",
+              "teamId": "10",
+              "name": "Amen Thompson",
+              "metric": "reb",
+              "label": "rebounds",
+              "mean": 7.8,
+              "recent": 7.4,
+              "sample": 10,
+              "recentSample": 5,
+              "projected": 7.851644927310706,
+              "source": "matchup model"
+            }
+          ],
+          "facts": [
+            {
+              "id": "away-0",
+              "side": "away",
+              "text": "Dallas Mavericks tends to attack from beyond the arc, where Houston Rockets’ defense has allowed fewer conversions than Dallas Mavericks typically makes. Caleb Martin can help create looks while Santi Aldama contests the glass."
+            },
+            {
+              "id": "home-0",
+              "side": "home",
+              "text": "Houston Rockets tends to attack from beyond the arc, where Dallas Mavericks’ defense offers a plausible scoring opening; Alperen Sengun is a key contributor in the matched scoring projection. Fred VanVleet can help create looks while Amen Thompson contests the glass."
+            }
+          ]
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "e9b3033af92d3b68931f629b91556789",
+          "metrics": [
+            {
+              "metric": "efg",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 0.604,
+              "awayAllowed": 0.536,
+              "homeAttack": 0.579,
+              "homeAllowed": 0.482,
+              "awayMatchup": 0.543,
+              "homeMatchup": 0.557
+            },
+            {
+              "metric": "ortg",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 125.337,
+              "awayAllowed": 113.139,
+              "homeAttack": 121.656,
+              "homeAllowed": 103.394,
+              "awayMatchup": 114.365,
+              "homeMatchup": 117.398
+            },
+            {
+              "metric": "pace",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 99.24,
+              "awayAllowed": 98.987,
+              "homeAttack": 98.96,
+              "homeAllowed": 99.587,
+              "awayMatchup": 99.413,
+              "homeMatchup": 98.973
+            },
+            {
+              "metric": "three",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 40.8,
+              "awayAllowed": 38.2,
+              "homeAttack": 37.8,
+              "homeAllowed": 37.6,
+              "awayMatchup": 39.2,
+              "homeMatchup": 38
+            },
+            {
+              "metric": "orb",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 13.2,
+              "awayAllowed": 11.8,
+              "homeAttack": 12.8,
+              "homeAllowed": 10.4,
+              "awayMatchup": 11.8,
+              "homeMatchup": 12.3
+            },
+            {
+              "metric": "to",
+              "source": "historical-scorecard",
+              "sample": [
+                4,
+                4
+              ],
+              "awayAttack": 16.75,
+              "awayAllowed": 12.75,
+              "homeAttack": 14,
+              "homeAllowed": 14.75,
+              "awayMatchup": 15.75,
+              "homeMatchup": 13.375
+            },
+            {
+              "metric": "ft",
+              "source": "historical-scorecard",
+              "sample": [
+                3,
+                3
+              ],
+              "awayAttack": 29.333,
+              "awayAllowed": 19.667,
+              "homeAttack": 25.667,
+              "homeAllowed": 26.333,
+              "awayMatchup": 27.833,
+              "homeMatchup": 22.667
+            }
+          ],
+          "scoreResponse": {
+            "away": {
+              "sample": 10,
+              "averageLateSwing": 6.9,
+              "leadProtection": {
+                "games": 5,
+                "wins": 5
+              },
+              "deficitRecovery": {
+                "games": 5,
+                "wins": 3
+              }
+            },
+            "home": {
+              "sample": 10,
+              "averageLateSwing": -5.7,
+              "leadProtection": {
+                "games": 7,
+                "wins": 4
+              },
+              "deficitRecovery": {
+                "games": 3,
+                "wins": 0
+              }
+            }
+          },
+          "scheme": {},
+          "matchupZones": {
+            "away": [
+              {
+                "zone": "rim",
+                "ownFg": 0.727,
+                "opponentAllowedFg": 0.664,
+                "ownShare": 0.325,
+                "opponentAllowedShare": 0.297,
+                "attempts": [
+                  132,
+                  125
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.593,
+                "opponentAllowedFg": 0.618,
+                "ownShare": 0.133,
+                "opponentAllowedShare": 0.081,
+                "attempts": [
+                  54,
+                  34
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.523,
+                "opponentAllowedFg": 0.383,
+                "ownShare": 0.108,
+                "opponentAllowedShare": 0.112,
+                "attempts": [
+                  44,
+                  47
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.415,
+                "opponentAllowedFg": 0.372,
+                "ownShare": 0.362,
+                "opponentAllowedShare": 0.435,
+                "attempts": [
+                  147,
+                  183
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ],
+            "home": [
+              {
+                "zone": "rim",
+                "ownFg": 0.626,
+                "opponentAllowedFg": 0.624,
+                "ownShare": 0.331,
+                "opponentAllowedShare": 0.275,
+                "attempts": [
+                  139,
+                  117
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "short",
+                "ownFg": 0.5,
+                "opponentAllowedFg": 0.413,
+                "ownShare": 0.081,
+                "opponentAllowedShare": 0.108,
+                "attempts": [
+                  34,
+                  46
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "mid",
+                "ownFg": 0.393,
+                "opponentAllowedFg": 0.558,
+                "ownShare": 0.145,
+                "opponentAllowedShare": 0.122,
+                "attempts": [
+                  61,
+                  52
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              },
+              {
+                "zone": "three",
+                "ownFg": 0.388,
+                "opponentAllowedFg": 0.382,
+                "ownShare": 0.393,
+                "opponentAllowedShare": 0.437,
+                "attempts": [
+                  165,
+                  186
+                ],
+                "games": [
+                  5,
+                  5
+                ]
+              }
+            ]
+          },
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
+      "gameKey": "nhl:401893048",
+      "gameId": "401893048",
+      "kickoff": "2027-01-02T18:00:00.000Z",
+      "sport": "nhl",
+      "hash": "c20f66905a58718e2c54",
+      "reviewedAt": "2027-01-01T19:21:07.678Z",
+      "provider": "Gemini",
+      "status": "reviewed",
+      "analysis": {
+        "scenario": "baseline",
+        "who": "Montreal Canadiens or Florida Panthers conditional advantage",
+        "what": "The numerical model projects both teams to score 3 goals based on a baseline where Montreal scores 3.375 and allows 2.625, while Florida scores 3.875 and allows 3.25 over 8 sampled games.",
+        "where": "Montreal attack averages 27.4 shots against 30.2 allowed, facing Florida defense allowing 28.8 shots with a 33.6 home matchup metric. Florida attack averages 37 shots against 28.8 allowed, facing Montreal defense allowing 30.2 shots with a 28.1 away matchup me",
+        "when": "Quarter/half and possession timing unavailable; kickoff is 2027-01-02T18:00:00.000Z.",
+        "why": "Tied to observed scoring history where Florida averages 3.875 goals scored and 3.25 allowed, while Montreal averages 3.375 goals scored and 2.625 allowed over 8 observations.",
+        "risks": "Single source scoreboard data without independent authentication; reliance on historical scorecard samples of 5 for tactical metrics.",
+        "missing": "Unverified injuries, lineups, individual matchups and independent source.",
+        "contextualChecks": [
+          {
+            "lessonId": "lesson-8cfdcd2617834e9d558994f6",
+            "status": "recheck"
+          }
+        ]
+      },
+      "evidence": {
+        "sport": "nhl",
+        "gameId": "401893048",
+        "gameKey": "nhl:401893048",
+        "kickoff": "2027-01-02T18:00:00.000Z",
+        "away": {
+          "id": "10",
+          "name": "Montreal Canadiens"
+        },
+        "home": {
+          "id": "26",
+          "name": "Florida Panthers"
+        },
+        "sample": {
+          "away": 8,
+          "home": 8,
+          "awayLatest": "2026-12-31T19:00Z",
+          "homeLatest": "2026-12-31T00:00Z"
+        },
+        "matchup": {
+          "awayScored": 3.375,
+          "homeScored": 3.875,
+          "awayAllowed": 2.625,
+          "homeAllowed": 3.25
+        },
+        "projection": {
+          "awayScore": 3,
+          "homeScore": 3,
+          "defensive": {
+            "away": 3,
+            "home": 3
+          }
+        },
+        "soccerHalftimePatterns": null,
+        "lateGameTendencies": null,
+        "archivedForecast": {
+          "modelVersion": "research-prior20-v1",
+          "predictedAt": "2026-12-30T07:11:36.741111+00:00",
+          "homeWinBaseline": 0.6364577769870485,
+          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300"
+        },
+        "quality": {
+          "source": "ESPN scoreboards collected and archived by GitHub Actions",
+          "independentProviderVerified": false,
+          "injuryVerified": false,
+          "lineupVerified": false,
+          "opponentDefenderVerified": false,
+          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300",
+          "observationsVerified": 0
+        },
+        "limitations": [
+          "Scoreboard data has one source only; not independently authenticated",
+          "Individual injury, lineup and defensive matchups are not verified",
+          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
+          "Recent scoring comparisons do not establish calibrated win probabilities"
+        ],
+        "contextualLessons": {
+          "version": "stage2-phase5-v1",
+          "sourcePredictionId": "48fb08d16627b954dd9230c641a03005",
+          "sourceModelVersion": "website-v4.2.9",
+          "questions": [
+            {
+              "lessonId": "lesson-8cfdcd2617834e9d558994f6",
+              "signalLabel": "Shots on goal",
+              "signalOrigin": "advisory_snapshot",
+              "observedMetric": "shots on goal",
+              "independentFixtures": 1,
+              "sourceDiagnosisId": "bea641600ade1d3fbbbad51ce182a51e|2026-12-31T06:20:09.974Z",
+              "requiresFeatureMapping": true,
+              "question": "Recheck whether this archived feature is adequate in the current matchup. Treat the historical observation as an unvalidated hypothesis, not proof of an error or a reason to change the winner."
+            }
+          ],
+          "shadow": null,
+          "productionChanged": false
+        },
+        "tacticalReview": {
+          "version": "sport-specific-review-v1",
+          "sourcePredictionId": "48fb08d16627b954dd9230c641a03005",
+          "metrics": [
+            {
+              "metric": "shots",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 27.4,
+              "awayAllowed": 30.2,
+              "homeAttack": 37,
+              "homeAllowed": 28.8,
+              "awayMatchup": 28.1,
+              "homeMatchup": 33.6
+            },
+            {
+              "metric": "give",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 12,
+              "awayAllowed": 14.2,
+              "homeAttack": 14.8,
+              "homeAllowed": 15,
+              "awayMatchup": 13.5,
+              "homeMatchup": 14.5
+            },
+            {
+              "metric": "blocks",
+              "source": "historical-scorecard",
+              "sample": [
+                5,
+                5
+              ],
+              "awayAttack": 11.6,
+              "awayAllowed": 14.6,
+              "homeAttack": 12.4,
+              "homeAllowed": 13.8,
+              "awayMatchup": 12.7,
+              "homeMatchup": 13.5
+            }
+          ],
+          "scoreResponse": {},
+          "scheme": {},
+          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
+        }
+      }
+    },
+    {
       "gameKey": "nfl:401873160",
       "gameId": "401873160",
       "kickoff": "2027-01-02T21:30:00.000Z",
@@ -5951,206 +6878,6 @@
       }
     },
     {
-      "gameKey": "ncaa-basketball:401902310",
-      "gameId": "401902310",
-      "kickoff": "2027-01-02T23:00:00.000Z",
-      "sport": "ncaa-basketball",
-      "hash": "82229d546a9c1c4464ee",
-      "reviewedAt": "2026-12-31T20:39:28.017Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Texas Longhorns or Florida Gators conditional advantage according to numerical model",
-        "what": "The numerical baseline projects Texas Longhorns to score 77 and Florida Gators to score 76, with defensive expectations of 69 for home and 70 for away.",
-        "where": "Florida Gators average 85.14 points scored and 64.14 points allowed per game compared to Texas Longhorns averaging 89.37 points scored and 67.25 points allowed per game.",
-        "when": "2027-01-02T23:00:00.000Z; quarter, half and possession timing unavailable",
-        "why": "Observed scoring history shows Florida Gators scoring 85.14 PPG against opponents allowing 67.25 PPG (Texas Longhorns allowed), and Texas Longhorns scoring 89.37 PPG against opponents allowing 64.14 PPG (Florida Gators allowed).",
-        "risks": "Scoreboard data has one source only; not independently authenticated; recent scoring comparisons do not establish calibrated win probabilities",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source"
-      },
-      "evidence": {
-        "sport": "ncaa-basketball",
-        "gameId": "401902310",
-        "gameKey": "ncaa-basketball:401902310",
-        "kickoff": "2027-01-02T23:00:00.000Z",
-        "away": {
-          "id": "57",
-          "name": "Florida Gators"
-        },
-        "home": {
-          "id": "251",
-          "name": "Texas Longhorns"
-        },
-        "sample": {
-          "away": 7,
-          "home": 8,
-          "awayLatest": "2026-12-29T23:00Z",
-          "homeLatest": "2026-12-30T01:00Z"
-        },
-        "matchup": {
-          "awayScored": 85.14285714285714,
-          "homeScored": 89.375,
-          "awayAllowed": 64.14285714285714,
-          "homeAllowed": 67.25
-        },
-        "projection": {
-          "awayScore": 76,
-          "homeScore": 77,
-          "defensive": {
-            "away": 70,
-            "home": 69
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "nhl:401893049",
-      "gameId": "401893049",
-      "kickoff": "2027-01-03T00:00:00.000Z",
-      "sport": "nhl",
-      "hash": "885ba55bce51f4e73939",
-      "reviewedAt": "2027-01-01T21:43:26.812Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Buffalo Sabres (conditional advantage via higher projected goals and scoring sample)",
-        "what": "The numerical baseline projects 4 goals for the Buffalo Sabres and 3 goals for the Tampa Bay Lightning, with defensive ratings matching those respective projections.",
-        "where": "Buffalo's attack (3.875 goals scored per game across 8 samples) faces Tampa Bay's defense (allowing 3.625 goals per game). Tampa Bay's attack (2.375 goals scored) meets Buffalo's defense (allowing 3.125 goals). In tactical metrics across 5 sample games, Buffal",
-        "when": "Date is 2027-01-03; specific quarter or period possession timing is unavailable.",
-        "why": "Buffalo's superior scoring history (3.875 vs 2.375) and higher shot generation metrics (28.4 away attack vs 23 home attack) align with the projected goal advantage against Tampa Bay's higher defensive concession rate (3.625 allowed).",
-        "risks": "Tampa Bay plays at home and concedes 34 shots allowed per game, which may skew defensive volatility; single-source scoreboard metrics lack granular goaltending data.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source verification."
-      },
-      "evidence": {
-        "sport": "nhl",
-        "gameId": "401893049",
-        "gameKey": "nhl:401893049",
-        "kickoff": "2027-01-03T00:00:00.000Z",
-        "away": {
-          "id": "2",
-          "name": "Buffalo Sabres"
-        },
-        "home": {
-          "id": "20",
-          "name": "Tampa Bay Lightning"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-31T00:00Z",
-          "homeLatest": "2026-12-31T19:00Z"
-        },
-        "matchup": {
-          "awayScored": 3.875,
-          "homeScored": 2.375,
-          "awayAllowed": 3.125,
-          "homeAllowed": 3.625
-        },
-        "projection": {
-          "awayScore": 4,
-          "homeScore": 3,
-          "defensive": {
-            "away": 4,
-            "home": 3
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-30T07:11:36.741111+00:00",
-          "homeWinBaseline": 0.43535814463757233,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ],
-        "tacticalReview": {
-          "version": "sport-specific-review-v1",
-          "sourcePredictionId": "c22bbd7fe00b16781be6c3af489429a3",
-          "metrics": [
-            {
-              "metric": "shots",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 28.4,
-              "awayAllowed": 27.6,
-              "homeAttack": 23,
-              "homeAllowed": 34,
-              "awayMatchup": 31.2,
-              "homeMatchup": 25.3
-            },
-            {
-              "metric": "give",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 16,
-              "awayAllowed": 13.2,
-              "homeAttack": 17.6,
-              "homeAllowed": 15.2,
-              "awayMatchup": 15.6,
-              "homeMatchup": 15.4
-            },
-            {
-              "metric": "blocks",
-              "source": "historical-scorecard",
-              "sample": [
-                5,
-                5
-              ],
-              "awayAttack": 13.6,
-              "awayAllowed": 11.6,
-              "homeAttack": 13.8,
-              "homeAllowed": 14,
-              "awayMatchup": 13.8,
-              "homeMatchup": 12.7
-            }
-          ],
-          "scoreResponse": {},
-          "scheme": {},
-          "usage": "observed sports-only advisory; no confirmed future tactics, causal coaching or calibrated probabilities"
-        }
-      }
-    },
-    {
       "gameKey": "nhl:401893050",
       "gameId": "401893050",
       "kickoff": "2027-01-03T00:00:00.000Z",
@@ -6370,155 +7097,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "ncaa-basketball:401902309",
-      "gameId": "401902309",
-      "kickoff": "2027-01-03T01:00:00.000Z",
-      "sport": "ncaa-basketball",
-      "hash": "52435cfca530dbf7b3cb",
-      "reviewedAt": "2026-12-31T20:39:29.131Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Vanderbilt Commodores",
-        "what": "The numerical model projects an away score of 80 and a home score of 69, with defensive projections of 71 for away and 66 for home.",
-        "where": "Vanderbilt scores 94.125 points per game and allows 64.625 against opposing defenses, while Tennessee scores 73.875 points per game and allows 66.",
-        "when": "Quarter and half and possession timing unavailable; kickoff is 2027-01-03T01:00:00.000Z.",
-        "why": "Vanderbilt's higher scoring output of 94.125 per game contrasts with Tennessee's allowed 66 points per game, supporting the model's baseline projection.",
-        "risks": "Single-source scoreboard data lacks independent authentication and robust calibration.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "ncaa-basketball",
-        "gameId": "401902309",
-        "gameKey": "ncaa-basketball:401902309",
-        "kickoff": "2027-01-03T01:00:00.000Z",
-        "away": {
-          "id": "238",
-          "name": "Vanderbilt Commodores"
-        },
-        "home": {
-          "id": "2633",
-          "name": "Tennessee Volunteers"
-        },
-        "sample": {
-          "away": 8,
-          "home": 8,
-          "awayLatest": "2026-12-30T01:00Z",
-          "homeLatest": "2026-12-30T00:00Z"
-        },
-        "matchup": {
-          "awayScored": 94.125,
-          "homeScored": 73.875,
-          "awayAllowed": 64.625,
-          "homeAllowed": 66
-        },
-        "projection": {
-          "awayScore": 80,
-          "homeScore": 69,
-          "defensive": {
-            "away": 71,
-            "home": 66
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": {
-          "modelVersion": "research-prior20-v1",
-          "predictedAt": "2026-12-30T07:11:36.741111+00:00",
-          "homeWinBaseline": 0.4467649690022528,
-          "sourceUrl": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20270102&limit=300"
-        },
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882747",
-      "gameId": "401882747",
-      "kickoff": "2027-01-03T13:00:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "b1bd3db5eb7ba96d84fa",
-      "reviewedAt": "2026-12-31T20:46:45.659Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "defensive",
-        "who": "Sevilla",
-        "what": "Baseline: Sevilla averages 2.375 goals per game, Villarreal 2.0. Defensive sensitivity: Sevilla allows 1.375, Villarreal 1.142857. Projection shows Sevilla 2, Villarreal 2 with defensive advantage for Sevilla (1 vs 2).",
-        "where": "Sevilla attack vs Villarreal defense: 2.375 vs 1.142857. Villarreal attack vs Sevilla defense: 2.0 vs 1.375.",
-        "when": "Kickoff 2027-01-03T13:00:00Z. Rest and possession timing unavailable.",
-        "why": "Sevilla's higher scoring average and better defensive metric suggest advantage against Villarreal's slightly weaker defense. Villarreal's defense slightly better but lower scoring.",
-        "risks": "Injury, lineup, matchup data not verified; source single; independent verification lacking.",
-        "missing": "Unverified injuries, lineups, individual matchups, independent source."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882747",
-        "gameKey": "soccer-spain:401882747",
-        "kickoff": "2027-01-03T13:00:00.000Z",
-        "away": {
-          "id": "243",
-          "name": "Sevilla"
-        },
-        "home": {
-          "id": "102",
-          "name": "Villarreal"
-        },
-        "sample": {
-          "away": 8,
-          "home": 7,
-          "awayLatest": "2026-12-19T13:00Z",
-          "homeLatest": "2026-12-19T17:30Z"
-        },
-        "matchup": {
-          "awayScored": 2.375,
-          "homeScored": 2,
-          "awayAllowed": 1.375,
-          "homeAllowed": 1.1428571428571428
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 2,
-          "defensive": {
-            "away": 1,
-            "home": 2
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270103&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
@@ -29953,150 +30531,6 @@
           "lineupVerified": false,
           "opponentDefenderVerified": false,
           "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-spain:401882750",
-      "gameId": "401882750",
-      "kickoff": "2027-01-02T13:00:00.000Z",
-      "sport": "soccer-spain",
-      "hash": "0c80d8232648f1b251a3",
-      "reviewedAt": "2026-12-31T19:54:52.641Z",
-      "provider": "Gemini",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Atlético Madrid conditional advantage",
-        "what": "Numerical projection models Atlético Madrid to score 2 goals and Rayo Vallecano to score 1 goal, underpinned by away scoring averages of 2.43 goals per match and home scoring averages of 0.86 goals per match.",
-        "where": "Atlético Madrid averages 2.428 goals scored against 1.714 goals allowed per game, facing Rayo Vallecano who averages 0.857 goals scored and 2.0 goals allowed per game.",
-        "when": "Kickoff scheduled for 2027-01-02T13:00:00.000Z; quarter/half and possession timing unavailable.",
-        "why": "Atlético Madrid's higher scoring rate of 2.43 goals per game contrasts with Rayo Vallecano's lower output of 0.86 goals per game, while Rayo concedes 2 goals per match.",
-        "risks": "Rayo Vallecano's home defensive vulnerabilities combined with Atlético Madrid's allowed goals average of 1.71 per game.",
-        "missing": "Unverified injuries, lineups, individual matchups and independent source."
-      },
-      "evidence": {
-        "sport": "soccer-spain",
-        "gameId": "401882750",
-        "gameKey": "soccer-spain:401882750",
-        "kickoff": "2027-01-02T13:00:00.000Z",
-        "away": {
-          "id": "1068",
-          "name": "Atlético Madrid"
-        },
-        "home": {
-          "id": "101",
-          "name": "Rayo Vallecano"
-        },
-        "sample": {
-          "away": 7,
-          "home": 7,
-          "awayLatest": "2026-12-20T15:15Z",
-          "homeLatest": "2026-12-20T13:00Z"
-        },
-        "matchup": {
-          "awayScored": 2.4285714285714284,
-          "homeScored": 0.8571428571428571,
-          "awayAllowed": 1.7142857142857142,
-          "homeAllowed": 2
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/esp.1/scoreboard?dates=20270102&limit=300",
-          "observationsVerified": 0
-        },
-        "limitations": [
-          "Scoreboard data has one source only; not independently authenticated",
-          "Individual injury, lineup and defensive matchups are not verified",
-          "Player event props, period markets and tactical assignments are unavailable from scoreboard data",
-          "Recent scoring comparisons do not establish calibrated win probabilities"
-        ]
-      }
-    },
-    {
-      "gameKey": "soccer-france:401876367",
-      "gameId": "401876367",
-      "kickoff": "2027-01-02T16:00:00.000Z",
-      "sport": "soccer-france",
-      "hash": "8cb848b6bdef0412a5a3",
-      "reviewedAt": "2026-12-31T20:24:44.973Z",
-      "provider": "Groq",
-      "status": "reviewed",
-      "analysis": {
-        "scenario": "baseline",
-        "who": "Marseille",
-        "what": "Marseille averages 2.33 goals per game versus Brest's 1.25, while allowing 1 goal per game compared to Brest's 1.25. This gives Marseille a numerical baseline advantage and a slightly better defensive profile.",
-        "where": "Marseille's attack (2.33) outpaces Brest's defense (1.25). Brest's attack (1.25) slightly exceeds Marseille's defense (1).",
-        "when": "Kickoff 2027-01-02; rest and possession timing unavailable.",
-        "why": "Historical scoring shows Marseille consistently outscoring Brest and conceding fewer goals, indicating a favorable matchup against Brest's defense.",
-        "risks": "Single-source data, no independent verification, lack of injury/lineup details, no advanced metrics.",
-        "missing": "Unverified injuries, lineups, individual matchups, and independent source confirmation."
-      },
-      "evidence": {
-        "sport": "soccer-france",
-        "gameId": "401876367",
-        "gameKey": "soccer-france:401876367",
-        "kickoff": "2027-01-02T16:00:00.000Z",
-        "away": {
-          "id": "176",
-          "name": "Marseille"
-        },
-        "home": {
-          "id": "6997",
-          "name": "Brest"
-        },
-        "sample": {
-          "away": 6,
-          "home": 4,
-          "awayLatest": "2026-12-13T19:45Z",
-          "homeLatest": "2026-12-12T19:45Z"
-        },
-        "matchup": {
-          "awayScored": 2.3333333333333335,
-          "homeScored": 1.25,
-          "awayAllowed": 1,
-          "homeAllowed": 1.25
-        },
-        "projection": {
-          "awayScore": 2,
-          "homeScore": 1,
-          "defensive": {
-            "away": 2,
-            "home": 1
-          }
-        },
-        "soccerHalftimePatterns": null,
-        "lateGameTendencies": null,
-        "archivedForecast": null,
-        "quality": {
-          "source": "ESPN scoreboards collected and archived by GitHub Actions",
-          "independentProviderVerified": false,
-          "injuryVerified": false,
-          "lineupVerified": false,
-          "opponentDefenderVerified": false,
-          "sourceURL": "https://site.api.espn.com/apis/site/v2/sports/soccer/fra.1/scoreboard?dates=20270102&limit=300",
           "observationsVerified": 0
         },
         "limitations": [
