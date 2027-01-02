@@ -38,7 +38,7 @@ test('partial first-provider exact coverage uses one bounded secondary request, 
  assert.equal(calls.length,1);assert.equal(reserved,1);assert.ok(complete.get('points'));
 });
 
-test('authorized bands use exact observed percentages independently of original model tier; reserves diversify and duplicates do not fill slots',async()=>{
+test('authorized bands use exact observed percentages independently of original model tier; separate thresholds rank independently and exact duplicates do not fill slots',async()=>{
  const {compareAuthorizedRows,observedMarketTier}=await import('./player-market-catalog.mjs');
  assert.deepEqual([78,78.9,79,91,91.1,null,100].map(q=>observedMarketTier(q)),[2,2,1,1,0,-1,-1]);
  assert.deepEqual([69.9,70,85,85.1,99,99.1].map(q=>observedMarketTier(q,true)),[2,1,1,0,0,-1]);
@@ -55,8 +55,8 @@ test('authorized bands use exact observed percentages independently of original 
  rows.push({...con});
  const original=JSON.stringify(rows.map(r=>r.meta));
  const sets=compareAuthorizedRows(rows,'nba');
- assert.deepEqual(sets.map(xs=>xs.map(r=>r.x[0])),[['First Player'],['Second Player','Third Player'],['Fourth Player']]);
+ assert.deepEqual(sets.map(xs=>xs.map(r=>r.x[0])),[['First Player'],['Second Player','Third Player'],['Fourth Player','Fourth Player']]);
  assert.equal(sets[1][0].meta[1],.951);assert.equal(sets[1][1].x[3],'under');assert.equal(sets[2][0].x[2],3);
  assert.equal(JSON.stringify(rows.map(r=>r.meta)),original);
- const league=compareAuthorizedRows(rows,'nba',true);assert.deepEqual(league.map(xs=>xs.map(r=>r.x[0])),[['Second Player','First Player'],[],[]]);
+ const league=compareAuthorizedRows(rows,'nba',true);assert.deepEqual(league.map(xs=>xs.map(r=>r.x[0])),[['First Player','Second Player'],[],[]]);
 });

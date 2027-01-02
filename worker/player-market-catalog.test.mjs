@@ -136,3 +136,13 @@ test('authorized matchup ground-truth coverage counts exact observations before 
  const r=await playerMarketCatalog(new Request(url),null,{cache:null,clock:()=>kick-3600000,authorizedLoader:async()=>[bySeries]});
  const html=await r.text();assert.equal(r.status,200);assert.match(html,/3 athletes · 3 distinct forecast thresholds · 2 exact sides with an observed market quote/);assert.match(html,/1\/5 rows displayed/);assert.doesNotMatch(html,/class="name">First Player|class="name">Third Player/);
 });
+
+test('authorized independent thresholds allow repeated player/stat, rank model probability first, and report shortfalls',async()=>{
+ const targets=[{id:'conservative',primary:[['First Player','receptions',2,'over'],['First Player','receptions',3,'over']],alternatives:[]},{id:'moderate',primary:[['First Player','receptions',4,'over']],alternatives:[]},{id:'aggressive',primary:[['First Player','receptions',6,'under']],alternatives:[]}],presentation=[[['11',.97,0],['11',.99,0]],[['11',.91,0]],[['11',.79,0]]];
+ const groups=[['First Player','11','receptions',[5,1,8300,0,0,0,0].map(n=>n.toString(36)).join('.')]];
+ const bySeries=new Map([['KXNFLREC',{rows:[{label:'First Player: 2+',yes:92,no:null},{label:'First Player: 3+',yes:98,no:null},{label:'First Player: 4+',yes:80,no:null},{label:'First Player: 5+',yes:null,no:70},{label:'First Player: 6+',yes:null,no:65}],partial:false}]]);bySeries.source='Authorized market';
+ const url='https://example.org/player-market-catalog?'+new URLSearchParams({sport:'nfl',away:'BAL',home:'CIN',kickoff:new Date(kick).toISOString(),targets:JSON.stringify(targets),presentation:JSON.stringify(presentation),ladder:JSON.stringify(groups)});
+ const html=await (await playerMarketCatalog(new Request(url),null,{cache:null,clock:()=>kick-3600000,authorizedLoader:async()=>[bySeries]})).text();
+ assert.match(html,/2\/10 rows displayed/);assert.match(html,/1\/5 rows displayed/);assert.match(html,/1\/3 rows displayed/);
+ assert.ok(html.indexOf('3+ receptions')<html.indexOf('2+ receptions'));assert.match(html,/Under 5 receptions/);assert.match(html,/below target \(1\)/);assert.match(html,/Under 6 receptions/);
+});

@@ -156,7 +156,7 @@ function parsePresentation(raw,tiers){
 }
 // One-way compact threshold estimates from the sports engine. No prices
 // are used in target ordering; listed identity only controls display.
-function expandLadder(raw,tiers,presentation,sport){
+function expandLadder(raw,tiers,presentation,sport,independent=false){
  if(!raw||raw.length>12000||!tiers||!presentation||Object.hasOwn(SOCCER_SERIES,sport))return {tiers,presentation};
  let groups;try{groups=JSON.parse(raw)}catch{return {tiers,presentation}}
  if(!Array.isArray(groups)||groups.length>100)return {tiers,presentation};
@@ -166,7 +166,7 @@ function expandLadder(raw,tiers,presentation,sport){
  }
  const key=x=>JSON.stringify(x.slice(0,4)),expanded=tiers.map((t,i)=>{
   const floor=[.95,.85,.8][i],ceil=[1,.90,.85][i],status=x=>x.meta[1]<floor?2:x.meta[1]>ceil||i===2&&x.meta[1]===ceil?1:0,dist=x=>i===2?Math.abs(x.meta[1]-.8):x.meta[1]>ceil?x.meta[1]-ceil:x.meta[1]<floor?floor-x.meta[1]:0;
-  const sorted=options.filter(x=>x.masks[i]&&!t.primary.some(y=>key(y)===key(x.target))).sort((a,b)=>status(a)-status(b)||dist(a)-dist(b)||b.meta[1]-a.meta[1]);
+  const sorted=options.filter(x=>(independent||x.masks[i])&&!t.primary.some(y=>key(y)===key(x.target))).sort((a,b)=>status(a)-status(b)||dist(a)-dist(b)||b.meta[1]-a.meta[1]);
   return {tier:{...t,alternatives:sorted.map(x=>[...x.target,t.primary.map((_,j)=>j).filter(j=>x.masks[i]&(1<<j))])},meta:[...presentation[i].slice(0,t.primary.length),...sorted.map(x=>x.meta)]};
  });
  return {tiers:expanded.map(x=>x.tier),presentation:expanded.map(x=>x.meta)};
@@ -216,38 +216,31 @@ export function compareOpenTier(t,meta,sport,bySeries,permitted=()=>true){
 export const observedMarketTier=(q,league=false)=>!Number.isFinite(q)||q<=0||q>=100||league&&q>99?-1:q>(league?85:91)?0:q>=(league?70:79)?1:2;
 const marketBands=['above 91%','79–91%','below 79%'],leagueMarketBands=['above 85% through 99%','70–85%','below 70%'];
 const engineFloors=[.95,.85,.80];
-export function compareAuthorizedRows(candidates,sport,league=false){
- const buckets=[[],[],[]],seen=new Set(),used=new Set(),usedPeople=new Set();
+function independentMarketBuckets(candidates,sport,league=false){
+ const buckets=[[],[],[]],seen=new Set();
  for(const r of candidates){
-  const {x,meta,seriesMap}=r;if(!meta||!seriesMap?.source||!Number.isFinite(meta[1])||meta[1]>1)continue;
+  const {x,meta,seriesMap}=r;if(!meta||!seriesMap?.source||!Number.isFinite(meta[1])||meta[1]<0||meta[1]>1)continue;
   const q=catalogQuote(x,sport,seriesMap),i=observedMarketTier(q,league),gap=gapValue(meta[1],q);
-  if(i<0||meta[1]<engineFloors[i]||gap<=0)continue;
-  const person=String(meta[0]),family=[r.fixtureIndex??0,person,x[1]].join(':'),contract=[family,x[2],x[3]].join(':');
+  if(i<0)continue;
+  const contract=JSON.stringify([r.fixtureIndex??0,String(meta[0]),...x.slice(1,4)]);
   if(seen.has(contract))continue;seen.add(contract);
-  buckets[i].push({...r,contract,person,family,gap});
+  buckets[i].push({...r,contract,gap});
  }
- const samePerson=(a,b)=>a.person===b.person||words(a.x[0])===words(b.x[0]);
- return buckets.map((available,i)=>{
-  const selected=[],target=[10,5,3][i];
-  available.sort(comparisonOrder);
-  // Prefer distinct athletes across the board, then allow a different non-overlapping
-  // statistic only if alternatives are exhausted. No duplicate contract or same-stat family.
-  for(const pass of [0,1,2])for(const r of available){
-   if(selected.length>=target)break;
-   if(used.has(r.family)||selected.some(z=>samePerson(z,r)&&metricOverlap(z.x[1],r.x[1])))continue;
-   if(pass===0&&usedPeople.has(r.person)||pass<2&&selected.some(z=>samePerson(z,r))||selected.filter(z=>samePerson(z,r)).length>=2)continue;
-   selected.push(r);used.add(r.family);usedPeople.add(r.person);
-  }
-  return selected.sort(comparisonOrder);
- });
+ // Each statistical threshold stands alone. Same athlete, alternate thresholds
+ // and overlapping metrics are allowed; never combine their probabilities.
+ for(const bucket of buckets)bucket.sort((a,b)=>b.meta[1]-a.meta[1]||b.gap-a.gap||b.meta[2]-a.meta[2]||a.contract.localeCompare(b.contract));
+ return buckets;
+}
+export function compareAuthorizedRows(candidates,sport,league=false){
+ return independentMarketBuckets(candidates,sport,league).map((available,i)=>available.filter(r=>r.meta[1]>=engineFloors[i]&&r.gap>0).slice(0,[10,5,3][i]));
 }
 function authorizedCards(candidates,sport,closing=false,league=false){
  const estimates=new Set(),athletes=new Set(),exact=new Set();
  for(const {x,meta,seriesMap,fixtureIndex} of candidates){if(!meta||!Number.isFinite(meta[1])||!seriesMap?.source)continue;const person=JSON.stringify([fixtureIndex??0,meta[0]]),key=JSON.stringify([person,...x.slice(1,4)]);estimates.add(key);athletes.add(person);if(catalogQuote(x,sport,seriesMap)!==null)exact.add(key);}
- const coverage='<p class="coverage">Research coverage: '+athletes.size+' athletes · '+estimates.size+' distinct forecast thresholds · '+exact.size+' exact sides with an observed market quote (before display filters).</p>';
- return coverage+compareAuthorizedRows(candidates,sport,league).map((rows,i)=>{
-  const target=[10,5,3][i],title=['Conservative','Moderate','Aggressive'][i];
-  return '<section class="ranked-card"><h2>'+title+' · '+target+'</h2><p>'+rows.length+'/'+target+' rows displayed · Market '+(league?leagueMarketBands:marketBands)[i]+' · Independent estimate ≥'+Math.round(engineFloors[i]*100)+'%.</p>'+(closing?'<p>Recovered pregame comparison, not a record of previously displayed rows.</p>':'')+(rows.length?tierTable(rows,sport,null,i,closing):'<p>No rows meet all display criteria in this market band. Forecasts remain independent.</p>')+'</section>';
+ const coverage='<p class="coverage">Research coverage: '+athletes.size+' athletes · '+estimates.size+' distinct forecast thresholds · '+exact.size+' exact sides with an observed market quote (before display filters).</p><p>Each row is an independent threshold estimate, ordered by model probability, then estimated market difference. No combined probability.</p>';
+ return coverage+independentMarketBuckets(candidates,sport,league).map((available,i)=>{
+  const target=[10,5,3][i],title=['Conservative','Moderate','Aggressive'][i],positive=available.filter(r=>r.gap>0),qualified=positive.filter(r=>r.meta[1]>=engineFloors[i]),rows=qualified.slice(0,target),backup=positive.filter(r=>r.meta[1]<engineFloors[i]).slice(0,target);
+  return '<section class="ranked-card"><h2>'+title+' · '+target+'</h2><p>'+rows.length+'/'+target+' rows displayed · Market '+(league?leagueMarketBands:marketBands)[i]+' · Independent estimate ≥'+Math.round(engineFloors[i]*100)+'%.</p><p>'+available.length+' exact thresholds in band · '+positive.length+' positive estimate differences · '+qualified.length+' meet both criteria.</p>'+(closing?'<p>Recovered pregame comparison, not a record of previously displayed rows.</p>':'')+(rows.length?tierTable(rows,sport,null,i,closing):'<p>No rows meet all display criteria in this market band. Forecasts remain independent.</p>')+(backup.length?'<details><summary>Other independent estimates · below target ('+backup.length+')</summary><p>These have a positive estimated difference but do not meet the model target. They are not qualified rows.</p>'+tierTable(backup,sport,null,i,closing)+'</details>':'')+'</section>';
  }).join('');
 }
 function tierTable(rows,sport,bySeries,i,closing=false){const floor=[.95,.85,.8][i];return (rows=>'<table><colgroup><col style="width:6%"><col style="width:48%"><col style="width:23%"><col style="width:23%"></colgroup><thead><tr><th>#</th><th>PLAYER</th><th>ENGINE EST.</th><th>'+((bySeries?.source||rows.some(r=>r.seriesMap?.source))?'MARKET':'KALSHI')+'</th></tr></thead><tbody>'+rows.map(({x,meta,fixture,seriesMap,closed},j)=>{const [id,prob,validated]=meta,price=catalogQuote(x,sport,seriesMap||bySeries),above=!(seriesMap||bySeries)?.source&&(i===1?prob>.90:i===2?prob>=.85:false),met=prob>=floor&&!above,initials=x[0].split(/\s+/).slice(0,2).map(n=>n.charAt(0)).join(''),image=/^\d+$/.test(id)?'<img loading="lazy" decoding="async" src="https://a.espncdn.com/i/headshots/'+sport+'/players/full/'+id+'.png" alt="">':'',number=(100*prob).toFixed(1).replace(/\.0$/,'')+'%',gap=price===null?null:Math.round((prob*100-price)*10)/10,stamp=(closed??closing)?catalogMatch(x,sport,seriesMap||bySeries).row?.asOf:null,thresholdLabel=(x[3]==='under'?'Under '+x[2]:x[2]+'+')+' '+(LABELS[x[1]]||x[1]);
@@ -292,11 +285,11 @@ async function leagueForecastRows(ref,f,index,sport,fetcher,now,authorized=false
   const B=board?.scriptTiers;if(!B||String(B.gameId)!==game||Date.parse(B.kickoff)!==f.kick||!Array.isArray(B.tiers)||B.tiers.length!==3)return null;
   const result=[[],[],[]],blocked=new Set(excluded.map(words));
   const put=(j,name,player,metric,line,dir,p,valid)=>{
-   if(typeof name!=='string'||name.length<3||name.length>100||blocked.has(words(name))||!/^\d+$/.test(String(player))||!Object.hasOwn(METRIC_SERIES[sport],metric)||!Number.isSafeInteger(line)||line<1||line>10000||!['over','under'].includes(dir)||(authorized?(!Number.isFinite(p)||p<.8||p>1):!tierBand(p,j)))return;
+   if(typeof name!=='string'||name.length<3||name.length>100||blocked.has(words(name))||!/^\d+$/.test(String(player))||!Object.hasOwn(METRIC_SERIES[sport],metric)||!Number.isSafeInteger(line)||line<1||line>10000||!['over','under'].includes(dir)||(authorized?(!Number.isFinite(p)||p<.5||p>1):!tierBand(p,j)))return;
    result[j].push([index,name,metric,line,dir,String(player),p,valid]);
   };
   for(let j=0;j<3;j++)for(const x of [...(B.tiers[j].legs||[]),...(B.tiers[j].reserves||[])])if([awayId,homeId].includes(String(x.teamId)))put(j,x.name,x.playerId,x.metric,x.line,x.direction,x.modelProbability,x.validationStatus==='prospectively evaluated model'?1:0);
-  for(const g of B.displayLadder||[]){if(!Array.isArray(g)||g.length!==4||typeof g[3]!=='string')continue;for(const item of g[3].split('~')){const n=item.split('.').map(q=>parseInt(q,36));if(n.length!==7||!n.every(Number.isSafeInteger)||![0,1].includes(n[1])||![0,1].includes(n[3]))continue;for(let j=0;j<3;j++)if(n[4+j]>0)put(j,g[0],g[1],g[2],n[0],n[1]?'under':'over',n[2]/10000,n[3])}}
+  for(const g of B.displayLadder||[]){if(!Array.isArray(g)||g.length!==4||typeof g[3]!=='string')continue;for(const item of g[3].split('~')){const n=item.split('.').map(q=>parseInt(q,36));if(n.length!==7||!n.every(Number.isSafeInteger)||![0,1].includes(n[1])||![0,1].includes(n[3]))continue;for(let j=0;j<3;j++)if(authorized||n[4+j]>0)put(j,g[0],g[1],g[2],n[0],n[1]?'under':'over',n[2]/10000,n[3])}}
   return result;
  }catch{return null}
 }
@@ -312,7 +305,7 @@ async function leagueCatalog(u,sport,ctx,{fetcher,cache,clock,db,authorizedLoade
    let count=0;for(const g of groups){
     if(!Array.isArray(g)||g.length!==4||typeof g[0]!=='string'||g[0].length<3||g[0].length>100||typeof g[1]!=='string'||!/^[A-Za-z0-9_-]{1,40}$/.test(g[1])||!Object.hasOwn(METRIC_SERIES[sport],g[2])||typeof g[3]!=='string')return page('<p>Invalid forecast ladder.</p>',400);
     for(const item of g[3].split('~')){const n=item.split('.');if(++count>700||n.length!==7||n.some(q=>!/^([0-9a-z]+)$/.test(q)))return page('<p>Invalid forecast ladder.</p>',400);const [line,dir,p,valid,...masks]=n.map(q=>parseInt(q,36));if(!Number.isSafeInteger(line)||line<1||line>10000||![0,1].includes(dir)||p<5000||p>10000||![0,1].includes(valid)||masks.some((m,j)=>m<0||m>=(1<<[10,5,3][j])))return page('<p>Invalid forecast ladder.</p>',400);
-     for(let j=0;j<3;j++)if(masks[j])slate.tiers[j].push([i,g[0],g[2],line,dir?'under':'over',g[1],p/10000,valid]);
+     for(let j=0;j<3;j++)if(authorizedLoader||masks[j])slate.tiers[j].push([i,g[0],g[2],line,dir?'under':'over',g[1],p/10000,valid]);
     }
    }
   }
@@ -364,7 +357,7 @@ export async function playerMarketCatalog(request,ctx,{fetcher=fetch,cache=globa
  if(!Object.hasOwn(SERIES,sport)||!series||!away||!home||!/^[A-Z]{2,4}$/.test(away)||!/^[A-Z]{2,4}$/.test(home)||away===home||!Number.isFinite(kick)||kick>now+8*86400000||[...u.searchParams.keys()].some(k=>!['sport','away','home','kickoff','targets','presentation','soccerPresentation','ladder','excluded'].includes(k))||[...u.searchParams.keys()].length!==new Set(u.searchParams.keys()).size)return page('<p>Matchup identity unavailable for this catalog.</p>',400);
  const closing=kick<=now;
  if(authorizedLoader){
-  const baseTargets=parseTargets(u.searchParams.get('targets'),sport),basePresentation=parsePresentation(u.searchParams.get('presentation'),baseTargets),{tiers:targets,presentation}=expandLadder(u.searchParams.get('ladder'),baseTargets,basePresentation,sport);
+  const baseTargets=parseTargets(u.searchParams.get('targets'),sport),basePresentation=parsePresentation(u.searchParams.get('presentation'),baseTargets),{tiers:targets,presentation}=expandLadder(u.searchParams.get('ladder'),baseTargets,basePresentation,sport,true);
   const soccerRaw=u.searchParams.get('soccerPresentation');const bySeries=(soccerRaw||presentation&&targets.some(t=>t.primary.length||t.alternatives.length))&&kick>=now-2*86400000?(await authorizedLoader([{away,home,kick,marketTargets:targets?.map(t=>[...t.primary,...t.alternatives])}],sport,{ctx,origin:u.origin,cache,clock,seriesByMetric:METRIC_SERIES[sport]}))[0]:new Map();bySeries.source='Authorized market';
   let excluded=new Set();try{const names=JSON.parse(u.searchParams.get('excluded')||'[]');if(Array.isArray(names)&&names.length<=100&&names.every(n=>typeof n==='string'&&n.length<=100))excluded=new Set(names.map(words))}catch{}
   const ranked=soccerRaw?soccerPresentation(soccerRaw,sport,bySeries,closing):presentation?presentedTiers(targets,presentation,sport,bySeries,closing,excluded):'';
