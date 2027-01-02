@@ -49,7 +49,7 @@ function opportunityHistory(games,id,now,kick){
  }
  const result=new Map();for(const [pid,rows] of byPerson){const metrics={};for(const metric of opportunityMetrics){
   const data=rows.map(r=>validOpportunity(metric,r.stats[metric])?{v:r.stats[metric],zero:false}:r.z.includes(metric)?{v:0,zero:true}:null).filter(Boolean).slice(0,10),verifiedZeros=data.filter(r=>r.zero).length;
-  if(verifiedZeros){const mean=a=>Math.round(a.reduce((sum,r)=>sum+r.v,0)/a.length*10)/10;metrics[metric]={n:data.length,verifiedZeros,mean:mean(data),recent:mean(data.slice(0,5))};}
+  if(verifiedZeros){const mean=a=>Math.round(a.reduce((sum,r)=>sum+r.v,0)/a.length*10)/10;metrics[metric]={n:data.length,verifiedZeros,mean:mean(data),recent:mean(data.slice(0,5))};const explicit=data.filter(r=>!r.zero);if(data.length>=8&&explicit.length>=5&&['rushYds','recYds','receptions'].includes(metric))metrics[metric].pairedMean={policy:'same-verified-history-window-v1',explicitN:explicit.length,explicit:explicit.reduce((n,r)=>n+r.v,0)/explicit.length,complete:data.reduce((n,r)=>n+r.v,0)/data.length};}
  }if(Object.keys(metrics).length)result.set(pid,metrics);}
  return result;
 }
