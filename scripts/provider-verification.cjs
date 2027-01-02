@@ -90,6 +90,16 @@ function boardUrl(route,date,sport){return BASE+route+'/scoreboard?dates='+date+
 function historicalDates(old){const out=[day(old.start),R.code(old.start)];try{const d=new URL(old.source).searchParams.get('dates');if(/^\d{8}$/.test(d||''))out.unshift(d)}catch{}return [...new Set(out)]}
 function matchHistorical(old,fixtures){return fixtures.find(x=>x.gameId===old.id.split(':').at(-1)&&x.ids.join('|')===old.ids.slice().sort().join('|')&&x.start===old.start&&x.completed)}
 function arrayStatus(rows,check){if(!Array.isArray(rows))return {state:'invalid-schema',records:null};const n=rows.filter(check).length;return {state:n?'verified-payload':rows.length?'unverified-payload':'empty-payload',records:n}}
+// CFBD football season spans the calendar-year boundary. Keep the diagnostic
+// aligned with scripts/ncaa-cfbd.py (UTC July rollover), not the scoreboard date.
+function cfbdProbeSpec(now){
+ const d=new Date(now),season=d.getUTCFullYear()-(d.getUTCMonth()<6?1:0);
+ return {season,url:WORKER+'/cfbd?type=games&year='+season+'&team=Alabama',
+  inspect:j=>j?.ok===true&&j.source==='CFBD'&&Number(j.year)===season&&j.type==='games'
+   ?{...arrayStatus(j.items,x=>validId(x.id)&&typeof x.homeTeam==='string'&&typeof x.awayTeam==='string'),season,sourceTimestamp:j.verifiedAt,timestampKind:'gateway-retrieval'}
+   :{state:'unverified-payload',season}};
+}
+
 function workerUrl(endpoint,params={}){const u=new URL(WORKER+'/');u.searchParams.set('endpoint',endpoint);for(const [k,v] of Object.entries(params))u.searchParams.set(k,String(v));return u.toString()}
 // Historical availability verification is diagnostic only. Reuse it for at
 // most 24h when the archive still names precisely the same completed fixture.
@@ -494,11 +504,11 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  }
  const entries=Object.entries(R.FEEDS);for(let i=0;i<entries.length;i+=4)await Promise.all(entries.slice(i,i+4).map(eachScope));
  async function check(name,url,fn,ttl){const r=await get(url);providers[name]=timed(r,fn(r.data),ttl);return r.data}
- const year=Number(currentDate.slice(0,4)),worker=await check('worker',workerUrl('/health'),j=>inspectHealth(j,'worker'));
+ const cfbd=cfbdProbeSpec(now),worker=await check('worker',workerUrl('/health'),j=>inspectHealth(j,'worker'));
  for(const name of ['kalshi-direct','nfl-player-markets','basketball-markets'])providers[name]={state:'disabled'};
  await check('worker-ai',WORKER+'/ai-health',j=>inspectHealth(j,'ai'));
  await Promise.all([
- check('cfbd',WORKER+'/cfbd?type=games&year='+year+'&team=Alabama',j=>j?.ok===true&&j.source==='CFBD'&&Number(j.year)===year&&j.type==='games'?{...arrayStatus(j.items,x=>validId(x.id)&&typeof x.homeTeam==='string'&&typeof x.awayTeam==='string'),sourceTimestamp:j.verifiedAt,timestampKind:'gateway-retrieval'}: {state:'unverified-payload'},60*60000),
+ check('cfbd',cfbd.url,cfbd.inspect,60*60000),
  check('fpl',workerUrl('/fpl'),j=>arrayStatus(j?.elements,x=>validId(x.id)&&validId(x.team)),60*60000),
  check('sportsdb',workerUrl('/sportsdb',{team:'Arsenal'}),j=>arrayStatus(j?.teams,x=>validId(x.idTeam)&&String(x.strTeam||'').toLowerCase()==='arsenal'),60*60000),
  check('api-football',workerUrl('/teams',{search:'Arsenal'}),j=>j?.errors&&Object.keys(j.errors).length?{state:'provider-error'}:arrayStatus(j?.response,x=>validId(x.team?.id)&&String(x.team?.name||'').toLowerCase()==='arsenal'),60*60000),
@@ -536,4 +546,4 @@ async function run({now=Date.now(),fetcher=fetch,load=read,nbaKey=process.env.BA
  for(const v of Object.values(scopes))delete v.fixture;return report
 }
 if(require.main===module)run().then(r=>{A.write(path.join(ROOT,'provider-verification/report.json'),r);console.log(JSON.stringify({summary:r.summary,providers:Object.fromEntries(Object.entries(r.providers).map(([k,v])=>[k,v.state])),phase2Complete:r.phase2Complete}))}).catch(e=>{console.error('Provider verification failed:',e.name);process.exitCode=1});
-module.exports={VERSION,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,bdlWorkloadEvidence,bdlWorkloadProbe,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,sportStatsFinalEvidence,sportScoreFinalEvidence,sportStatsHistory,sportScoreHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,reusableHistorical,reusableHistoricalDetail,freeSourcePlan,reusableCandidate,validateFreeSource,run};
+module.exports={VERSION,cfbdProbeSpec,quotaInfo,createRequestManager,collectorEvidence,bdlSlateUrl,bdlDays,bdlGameMatch,bdlFinalCheck,bdlFinalEvidence,bdlWorkloadEvidence,bdlWorkloadProbe,footballPlan,footballFinalEvidence,footballHistory,universalConnections,highlightlyFinalEvidence,highlightlyHistory,sportStatsFinalEvidence,sportScoreFinalEvidence,sportStatsHistory,sportScoreHistory,matchFinalRows,nativeFinalEvidence,nativeHistory,nbaTeamSearch,nbaDirectory,day,freshness,fixture,schedule,sameFixture,request,probeResult,inspectHealth,archivedStatus,scopeState,historicalDates,matchHistorical,reusableHistorical,reusableHistoricalDetail,freeSourcePlan,reusableCandidate,validateFreeSource,run};

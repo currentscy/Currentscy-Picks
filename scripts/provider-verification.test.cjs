@@ -256,3 +256,17 @@ test('official compact NHL score identity uses exact nickname and abbreviation, 
  assert.equal(read(row,[{...f,participants:f.participants.map(p=>({...p,side:p.side==='away'?'home':'away'}))}]).length,0);
  assert.equal(M.nativeFinalEvidence({games:[row,row]},[f],'nhl',observedAt).length,0);
 });
+
+test('CFBD live probe follows the football season across January and July, never verifies a wrong-season payload',()=>{
+ const dates=[['2026-12-31T23:59:59Z',2026],['2027-01-01T00:00:00Z',2026],['2027-06-30T23:59:59Z',2026],['2027-07-01T00:00:00Z',2027],['2027-12-31T23:59:59Z',2027]];
+ for(const [stamp,season] of dates){
+  const p=M.cfbdProbeSpec(Date.parse(stamp)),u=new URL(p.url);
+  assert.equal(p.season,season);assert.equal(u.searchParams.get('year'),String(season));
+  assert.equal(u.searchParams.get('type'),'games');assert.equal(u.searchParams.get('team'),'Alabama');
+  const j={ok:true,source:'CFBD',year:season,type:'games',items:[{id:123,homeTeam:'Alabama',awayTeam:'Georgia'}],verifiedAt:stamp};
+  assert.equal(p.inspect(j).state,'verified-payload');assert.equal(p.inspect(j).season,season);
+  assert.equal(p.inspect({...j,year:season+1}).state,'unverified-payload');
+  assert.equal(p.inspect({...j,items:[]}).state,'empty-payload');
+  assert.equal(p.inspect({...j,items:[{}]}).state,'unverified-payload');
+ }
+});
