@@ -1,5 +1,5 @@
 {
-  "collectedAt": "2027-01-02T00:54:29.015885+00:00",
+  "collectedAt": "2027-01-02T18:23:27.734238+00:00",
   "quality": {
     "fighterCount": 171,
     "verifiedCrossProvider": 0
@@ -21,7 +21,7 @@
   ],
   "failures": [
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=c&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=b&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
@@ -29,26 +29,38 @@
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=j&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=l&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
       "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=m&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     },
     {
-      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=p&page=all",
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=s&page=all",
+      "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+    },
+    {
+      "url": "https://ufcstats.com/statistics/fighters?ftype=all&char=t&page=all",
       "error": "<urlopen error _ssl.c:994: The handshake operation timed out>"
     }
   ],
   "providerFallbacks": {
-    "observedAt": "2027-01-02T00:56:16.826401+00:00",
+    "observedAt": "2027-01-02T18:25:45.519440+00:00",
     "providers": {
       "ufcalendar": {
         "requests": 3,
-        "profiles": 1,
-        "state": "utilized"
+        "profiles": 0,
+        "state": "limited-or-no-matched-coverage"
       },
       "fighterapi": {
         "requests": 2,
-        "profiles": 1,
-        "state": "utilized"
+        "profiles": 0,
+        "state": "limited-or-no-matched-coverage"
       }
     },
     "attempts": {
@@ -67,7 +79,8 @@
       "5350158": "2027-01-01",
       "5353560": "2027-01-01",
       "5290796": "2027-01-02",
-      "5116187": "2027-01-02"
+      "5116187": "2027-01-02",
+      "5070259": "2027-01-02"
     }
   },
   "status": "ready"
