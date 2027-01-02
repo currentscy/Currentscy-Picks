@@ -322,3 +322,27 @@ test('offseason MLB uses one exact archived final and preserves original observa
  assert.equal(changed.state,'score-conflict');assert.equal(P.independentHistoryCheck({...report,providers:{'mlb-native':changed}},board.events[0],'mlb',now),'conflict');
  calls=0;const future=await M.mlbHistoricalSample(old,{...history,observedAt:new Date(now+86400001).toISOString()},get,now+86400001,report);assert.equal(calls,2);assert.equal(future.reusedFromPriorReport,undefined);
 });
+
+test('source final is never credited to two canonical games, even across observations',()=>{
+ const kick=now-3600000,stamp=new Date(kick).toISOString(),at=new Date(now-1000).toISOString(),later=new Date(now).toISOString();
+ const f={eventId:'g1',completed:true,start:kick,participants:[{side:'away',id:'1',name:'Boston Celtics'},{side:'home',id:'2',name:'Toronto Raptors'}]};
+ const raw={id:'source-1',start:stamp,away:{id:'BOS',name:'Boston Celtics',score:111},home:{id:'TOR',name:'Toronto Raptors',score:105}};
+ const good=M.matchFinalRows([raw],[f],'nba',at),other={...f,eventId:'g2'};
+ assert.equal(good.length,1);
+ assert.equal(M.matchFinalRows([raw],[f,f],'nba',at).length,1);
+ assert.deepEqual(M.matchFinalRows([raw],[f,other],'nba',at),[]);
+ const bdl={id:123,datetime:stamp,status:'Final',visitor_team:{id:10,full_name:'Boston Celtics'},home_team:{id:20,full_name:'Toronto Raptors'},visitor_team_score:111,home_team_score:105};
+ assert.equal(M.bdlFinalEvidence({data:[bdl]},[f,other],at).length,0);
+ const a=good[0],duplicate={...a,observedAt:later};
+ assert.deepEqual(M.uniquelyMappedFinals([a,duplicate]),[duplicate]);
+ assert.deepEqual(M.uniquelyMappedFinals([a,{...a,eventId:'g2',observedAt:later}]),[]);
+ assert.deepEqual(M.uniquelyMappedFinals([a,{...duplicate,homeScore:106},{...a,eventId:'g2'}]),[]);
+ assert.deepEqual(M.uniquelyMappedFinals([a,{...duplicate,awayId:'3'}]),[]);
+ const P=require('../ai-core/production-forecast.js'),game={id:'g1',date:stamp,competitions:[{competitors:[{homeAway:'away',team:{id:'1'},score:'111'},{homeAway:'home',team:{id:'2'},score:'105'}]}]};
+ const report=rows=>({version:M.VERSION,generatedAt:later,providers:{sportsgameodds:{credentialResponseVerified:true,finalEvidence:rows}}});
+ assert.equal(P.independentHistoryCheck(report([a]),game,'nba',now),'verified');
+ assert.equal(P.independentHistoryCheck(report([a,{...a,eventId:'g2'}]),game,'nba',now),'unknown');
+ assert.equal(P.independentHistoryCheck(report([a,{...a,awayId:'3'}]),game,'nba',now),'unknown');
+ const missing=structuredClone(game);missing.competitions[0].competitors[0].score=null;
+ assert.equal(P.independentHistoryCheck(report([a]),missing,'nba',now),'unknown');
+});

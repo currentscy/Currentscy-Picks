@@ -321,11 +321,14 @@ function independentHistoryCheck(report,e,scope,now=Date.now()){
  let verified=false;
  for(const provider of providers){
  if(provider?.credentialResponseVerified!==true||!Array.isArray(provider.finalEvidence))continue;
- const rows=provider.finalEvidence.filter(r=>(scope==='nba'||r.scope===scope)&&String(r.eventId)===String(e.id)&&Date.parse(r.kickoff)===kick&&r.awayId===String(a.team.id)&&r.homeId===String(h.team.id));
+ const rows=provider.finalEvidence.filter(r=>r&&(r.scope===scope||scope==='nba'&&r.scope==null)&&String(r.eventId)===String(e.id));
  if(rows.length!==1)continue;
  const r=rows[0],seen=Date.parse(r.observedAt),scores=[r.awayScore,r.homeScore];
- if(!r.providerGameId||!Number.isFinite(seen)||seen<kick||seen>now||now-seen>6*3600000||!scores.every(x=>Number.isSafeInteger(x)&&x>=0)||!scope.startsWith('soccer:')&&scores[0]===scores[1])continue;
- if(Number(a.score)!==scores[0]||Number(h.score)!==scores[1])return 'conflict';verified=true;
+ // Older reports must also satisfy one-to-one source-to-fixture identity.
+ if(Date.parse(r.kickoff)!==kick||r.awayId!==String(a.team.id)||r.homeId!==String(h.team.id)||!r.providerGameId||provider.finalEvidence.filter(x=>x&&String(x.providerGameId)===String(r.providerGameId)).length!==1||!Number.isFinite(seen)||seen<kick||seen>now||now-seen>6*3600000||!scores.every(x=>Number.isSafeInteger(x)&&x>=0)||!scope.startsWith('soccer:')&&scores[0]===scores[1])continue;
+ const actual=[a.score,h.score].map(x=>typeof x==='number'?x:typeof x==='string'&&/^\d{1,4}$/.test(x)?Number(x):null);
+ if(!actual.every(x=>Number.isSafeInteger(x)&&x>=0))continue;
+ if(actual[0]!==scores[0]||actual[1]!==scores[1])return 'conflict';verified=true;
  }
  return verified?'verified':'unknown';
 }
