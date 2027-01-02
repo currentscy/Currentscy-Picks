@@ -52,22 +52,29 @@ async function collect(g,t,summary,now){
  const matchupPicks=rank.nhlRankTargets(g,t,history,rosterRows,B.parseInjuries(summary,teamId),injuryVerified,Date.now(),true);
  return {gameId:String(g.id),teamId,historyGames:history.length,injuryVerified,picks:matchupPicks.filter(p=>p.direction==='over'),matchupPicks};
 }
+// Preserve current-day completeness while permitting separately dated future matchup research.
+function scheduledGames(data,keys){
+ if(data.some(d=>!Array.isArray(d.events)))throw Error('Incomplete NHL schedule');
+ return [...new Map(data.flatMap(d=>d.events).filter(e=>keys.includes(day(e.date))&&!/cancel|postpon/i.test(e.status?.type?.description||'')).map(e=>[String(e.id),{id:String(e.id),date:e.date,state:e.status?.type?.state,competitors:e.competitions?.[0]?.competitors}])).values()].sort((a,b)=>ts(a.date)-ts(b.date));
+}
+function pendingMatchups(games,key,dailyNeeded,exists,now){
+ return games.filter(g=>pair(g)&&/^\d+$/.test(g.id)&&g.state==='pre'&&ts(g.date)>now&&((day(g.date)===key&&dailyNeeded)||!exists(day(g.date),g.id)));
+}
 async function main(){
  const now=Date.now(),key=day(now),dest=path.join(root,'predictions',key+'.json');
  const next=new Date(Date.UTC(+key.slice(0,4),+key.slice(4,6)-1,+key.slice(6,8)+1)).toISOString().slice(0,10).replaceAll('-','');
  const data=await Promise.all([key,next].map(d=>D.request(BASE+'scoreboard?dates='+d+'&limit=100')));
- if(data.some(d=>!Array.isArray(d.events)))throw Error('Incomplete NHL schedule');
- const games=[...new Map(data.flatMap(d=>d.events).filter(e=>day(e.date)===key&&!/cancel|postpon/i.test(e.status?.type?.description||'')).map(e=>[String(e.id),{id:String(e.id),date:e.date,state:e.status?.type?.state,competitors:e.competitions?.[0]?.competitors}])).values()];
- const dailyNeeded=!A.read(dest,null)&&games.length&&games.every(g=>pair(g)&&g.state==='pre'&&ts(g.date)>Date.now()),matchupDir=path.join(root,'matchups',key);
- const upcoming=games.filter(g=>pair(g)&&/^\d+$/.test(g.id)&&g.state==='pre'&&ts(g.date)>Date.now()&&(dailyNeeded||!A.read(path.join(matchupDir,g.id+'.json'),null)));
+ const fixtures=scheduledGames(data,[key,next]),games=fixtures.filter(g=>day(g.date)===key);
+ const dailyNeeded=!A.read(dest,null)&&games.length&&games.every(g=>pair(g)&&g.state==='pre'&&ts(g.date)>Date.now()),matchupFile=(date,id)=>path.join(root,'matchups',date,id+'.json');
+ const upcoming=pendingMatchups(fixtures,key,dailyNeeded,(date,id)=>!!A.read(matchupFile(date,id),null),Date.now());
  const teams=[];
  for(let i=0;i<upcoming.length;i+=2){
   const batch=upcoming.slice(i,i+2).filter(g=>ts(g.date)>Date.now());
   await Promise.all(batch.map(async g=>{
    try{const summary=await D.request(BASE+'summary?event='+encodeURIComponent(g.id),2),c=summary.header?.competitions?.[0],actual=pair(c),expected=pair(g);
     if(!actual||String(c.id)!==g.id||ts(c.date)!==ts(g.date)||actual.awayId!==expected.awayId||actual.homeId!==expected.homeId||c.status?.type?.state!=='pre')return;
-    const rows=await Promise.all(g.competitors.map(t=>collect(g,t,summary,now)));teams.push(...rows);
-    const file=path.join(matchupDir,g.id+'.json'),b=captureMatchup(g,rows,Date.now());if(b&&!A.read(file,null))A.write(file,b);
+    const rows=await Promise.all(g.competitors.map(t=>collect(g,t,summary,now)));if(day(g.date)===key)teams.push(...rows);
+    const file=matchupFile(day(g.date),g.id),b=captureMatchup(g,rows,Date.now());if(b&&!A.read(file,null))A.write(file,b);
    }catch(e){console.warn('NHL matchup unavailable',g.id,e.message)}
   }));
  }
@@ -99,4 +106,4 @@ async function main(){
  }
 }
 if(require.main===module)main().catch(e=>{console.error(e);process.exitCode=1});
-module.exports={capture,captureMatchup,grade};
+module.exports={capture,captureMatchup,grade,scheduledGames,pendingMatchups};

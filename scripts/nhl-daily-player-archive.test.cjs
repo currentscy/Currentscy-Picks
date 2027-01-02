@@ -69,3 +69,14 @@ test('NHL matchups independently archive exact pregame model tiers, over/under a
  const after=Date.parse(date)+4*3600000,c={id:g.id,date,competitors:g.competitors,status:{type:{name:'STATUS_FINAL',completed:true}}},summary={header:{competitions:[c]},boxscore:{players:[{team:{id:'a'},statistics:[{names:['goals','shots','timeOnIce'],athletes:[{athlete:{id:'p',displayName:'P',position:{abbreviation:'C'}},stats:['0','1','15:00']},{athlete:{id:'q',displayName:'Q',position:{abbreviation:'C'}},stats:['0','1','15:00']}]}]}]}};
  const grades=N.grade(b,{id:g.id,date,awayId:'a',homeId:'b'},summary,after);assert.equal(grades.find(x=>x.key==='g:p:goals:1:under').status,'hit');assert.equal(grades.find(x=>x.key==='g:q:shots:2:over').status,'miss');
 });
+
+test('NHL next-day fixtures are eligible for pregame research without polluting current day',()=>{
+ const event=(id,date,state='pre',description='Scheduled')=>({id,date,status:{type:{state,description}},competitions:[{competitors:g.competitors}]});
+ const today=event('101','2027-01-02T02:00:00Z'),tomorrow=event('102','2027-01-02T18:00:00Z'),after=event('103','2027-01-03T01:00:00Z'),closed=event('104','2027-01-01T20:00:00Z','post','Final'),postponed=event('105','2027-01-02T19:00:00Z','pre','Postponed');
+ const rows=N.scheduledGames([{events:[today,closed]},{events:[today,tomorrow,after,postponed]}],['20270101','20270102']);
+ assert.deepEqual(rows.map(r=>r.id),['104','101','102','103']);
+ const at=Date.parse('2027-01-02T01:30:00Z');
+ assert.deepEqual(N.pendingMatchups(rows,'20270101',false,(date,id)=>date==='20270102'&&id==='103',at).map(r=>r.id),['101','102']);
+ assert.deepEqual(N.pendingMatchups(rows,'20270101',true,()=>true,at).map(r=>r.id),['101']);
+ assert.deepEqual(N.pendingMatchups(rows,'20270101',false,()=>false,Date.parse(tomorrow.date)).map(r=>r.id),['103']);
+});
