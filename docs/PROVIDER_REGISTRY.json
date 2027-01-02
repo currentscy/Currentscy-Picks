@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2027-01-01T18:56:00Z",
+  "last_updated": "2027-01-02T11:05:00Z",
   "scope": "Currentscy Picks V7.0 master provider inventory; reference only, not runtime configuration.",
   "count": 39,
   "verification_notice": "Evidence is incremental: connection and endpoint checks alone are not proof of production consumption. Preserve all 39 entries, existing adapters, and encrypted credentials. Shared credentials and overlapping providers must not be double-counted as independent evidence. Unverified entries require targeted capability/consumer checks; never infer a paid entitlement or expose credentials.",
@@ -432,9 +432,9 @@
       "access_mode": "permitted_public",
       "credential_reference_candidate": null,
       "credential_location": null,
-      "connection_status": "production_integrated",
+      "connection_status": "production_verified",
       "verified_capabilities": [
-        "Native NHL final-result validation implemented; live provider response pending"
+        "Five exact NHL native final results independently matched to ESPN January 1 fixtures; production report 2027-01-02T10:11:21.562Z"
       ],
       "endpoint": "https://api-web.nhle.com/v1/score/{date}",
       "authentication_scheme": "Public endpoint",
@@ -449,11 +449,11 @@
         "ai-core/production-forecast.js independentHistoryCheck",
         "index.html buildForecasts ingestHistory"
       ],
-      "last_verified_at": null,
-      "evidence": null,
-      "blocker": "Live final evidence and broader statistical data entitlements/scope still to verify.",
+      "last_verified_at": "2027-01-02T10:11:21.562Z",
+      "evidence": "research-ledger/provider-verification/report.json; five finalEvidence records; foundation workflow 53282752378 and all-sport regression workflow 53282752391 passed; 27 focused provider regressions passed",
+      "blocker": "Broader pregame and player statistical data scope/entitlements remain unverified.",
       "production_role": "history-validation",
-      "forecast_impact": "Native NHL final results can validate history; current qualifying live records not demonstrated."
+      "forecast_impact": "Official completed-game verification only; no demonstrated new pregame model effect."
     },
     {
       "id": 15,
