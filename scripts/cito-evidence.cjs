@@ -50,7 +50,31 @@ function applyCandidates(rows,cache,now){
  }
  counts.conflicting=conflict.size;return counts;
 }
-function apply(rows,cache,now,archive=false){const at=Date.parse(cache?.observedAt);if(!Number.isFinite(at)||at>now||now-at>(archive?120:2)*DAY||cache.schemaVersion!==1)return 0;let n=0;for(const r of rows){const x=cache.matches?.[r.id];if(!x||!r.completed||r.exceptional||r.stamp!==x.stamp||r.winner!==x.winner||r.ids?.length!==2||!r.ids.every((id,i)=>id===x.ids?.[i])||Date.parse(x.observedAt)>now||now-Date.parse(x.observedAt)>(archive?120:2)*DAY)continue;let changed=false;r.stats=r.ids.map((_,i)=>{const s={...r.stats?.[i]};for(const [k,v] of Object.entries(x.stats?.[i]||{}))if(['firstServe','secondServe','hold','return','breakSave','breakConvert','firstIn','servePoints','returnPoints','firstReturn','secondReturn'].includes(k)&&Number.isFinite(v)&&v>=0&&v<=1&&!Number.isFinite(s[k])){s[k]=v;changed=true}return s});if(changed)n++}return n}
+function validMatched(x,now){const at=Date.parse(x?.observedAt);return !!x&&Number.isFinite(x.stamp)&&x.stamp<now&&Number.isFinite(at)&&at>=x.stamp&&at<=now&&[0,1].includes(x.winner)&&Array.isArray(x.ids)&&x.ids.length===2&&x.ids.every(id=>typeof id==='string'&&id.trim())&&x.ids[0]!==x.ids[1]&&Array.isArray(x.stats)&&x.stats.length===2&&x.stats.every(s=>s&&typeof s==='object'&&!Array.isArray(s))}
+function apply(rows,cache,now,archive=false){
+ const at=Date.parse(cache?.observedAt),ttl=(archive?120:2)*DAY;
+ if(!Number.isFinite(at)||at>now||now-at>ttl||cache.schemaVersion!==1)return 0;
+ let n=0;const conflicts=new Set(cache.conflicts||[]);
+ for(const r of rows){const x=cache.matches?.[r.id],observed=Date.parse(x?.observedAt);
+  if(!validMatched(x,now)||conflicts.has(r.id)||x.id!=null&&x.id!==r.id||!r.completed||r.exceptional||r.stamp!==x.stamp||r.winner!==x.winner||r.ids?.length!==2||!r.ids.every((id,i)=>id===x.ids[i])||observed>at||now-observed>ttl)continue;
+  let changed=false;r.stats=r.ids.map((_,i)=>{const s={...r.stats?.[i]};for(const [k,v] of Object.entries(x.stats[i]))if(['firstServe','secondServe','hold','return','breakSave','breakConvert','firstIn','servePoints','returnPoints','firstReturn','secondReturn'].includes(k)&&Number.isFinite(v)&&v>=0&&v<=1&&!Number.isFinite(s[k])){s[k]=v;changed=true}return s});if(changed)n++;
+ }return n
+}
+// Merge only newly observed measured fields; their observation time must
+// never inherit the earlier timestamp of a partial historical record.
+function mergeServeArchive(old,matches,now){
+ const merged={},conflicts=new Set(old?.conflicts||[]);
+ for(const [id,x] of Object.entries(old?.matches||{}))if(!conflicts.has(id)&&validMatched(x,now)&&x.stamp>=now-120*DAY)merged[id]=x;
+ for(const [id,x] of Object.entries(matches||{})){
+  if(conflicts.has(id)||!validMatched(x,now)||x.stamp<now-120*DAY)continue;
+  const p=merged[id];
+  if(p&&(p.stamp!==x.stamp||p.winner!==x.winner||p.ids.some((v,i)=>v!==x.ids[i])||p.stats.some((s,i)=>Object.keys(s).some(k=>Number.isFinite(s[k])&&Number.isFinite(x.stats[i]?.[k])&&Math.abs(s[k]-x.stats[i][k])>.03)))){delete merged[id];conflicts.add(id);continue}
+  if(!p){merged[id]=x;continue;}
+  let added=false;const stats=p.stats.map((oldStats,i)=>{const row={...oldStats};for(const [k,v] of Object.entries(x.stats[i]))if(Number.isFinite(v)&&v>=0&&v<=1&&!Number.isFinite(row[k])){row[k]=v;added=true;}return row;});
+  if(added)merged[id]={...p,stats,observedAt:new Date(Math.max(Date.parse(p.observedAt),Date.parse(x.observedAt))).toISOString()};
+ }
+ return {matches:Object.fromEntries(Object.entries(merged).sort((a,b)=>b[1].stamp-a[1].stamp).slice(0,5000)),conflicts:[...conflicts].slice(-5000)};
+}
 async function request(route,key,fetcher=fetch){try{const r=await fetcher(BASE+route,{headers:{'x-api-key':key},signal:AbortSignal.timeout(20000),redirect:'error'});const raw=r.headers?.get('X-Cito-Credits-Remaining'),remaining=raw!=null&&/^\d+$/.test(raw)?Number(raw):null;if(!r.ok)return {status:r.status,remaining};const v=await r.json();return {status:r.status,body:v,remaining}}catch{return {status:0}}}
 function planTargets(rows,cache,now){
  const upcoming=rows.filter(r=>!r.completed&&!r.exceptional&&r.id?.startsWith('tennis/')&&r.stamp>now&&r.stamp<=now+14*DAY).sort((a,b)=>a.stamp-b.stamp),seen=new Set(),out=[];
@@ -103,12 +127,9 @@ async function main(){const now=Date.now(),today=day(now),key=process.env.CITO_A
  const compactCandidates=candidates(items,read('cito-stat-candidates.json',null),now);write('cito-stat-candidates.json',compactCandidates);health.compactCandidates=compactCandidates.rows.length;
  health.targeted=targeted;const diagnostics={},matches=reconcile(items,rows,now,diagnostics);for(const [id,x] of Object.entries(previous.matches||{}))if(!matches[id]&&Date.parse(x.observedAt)<=now&&now-Date.parse(x.observedAt)<2*DAY&&x.stamp>=now-120*DAY)matches[id]=x;
  if(health.tennis.some(x=>x.schemaValid))write('cito-match-stats.json',{schemaVersion:1,observedAt:health.observedAt,source:SOURCE,matches});if(health.tennis.some(x=>x.schemaValid)){
- const old=read('cito-serve-return-archive.json',{}),merged={},conflicts=new Set(old.conflicts||[]);
- for(const [id,x] of Object.entries(old.matches||{}))if(x.stamp>=now-120*DAY&&Date.parse(x.observedAt)<=now)merged[id]=x;
- for(const [id,x] of Object.entries(matches)){if(conflicts.has(id))continue;const p=merged[id];if(p&&(p.stamp!==x.stamp||p.winner!==x.winner||p.ids.some((v,i)=>v!==x.ids[i])||p.stats.some((s,i)=>Object.keys(s).some(k=>Number.isFinite(x.stats[i]?.[k])&&Math.abs(s[k]-x.stats[i][k])>.03)))){delete merged[id];conflicts.add(id);continue}merged[id]=p?{...x,stats:x.stats.map((s,i)=>({...p.stats[i],...s})),observedAt:p.observedAt}:x}
- const retained=Object.fromEntries(Object.entries(merged).sort((a,b)=>b[1].stamp-a[1].stamp).slice(0,5000));write('cito-serve-return-archive.json',{schemaVersion:1,observedAt:health.observedAt,source:SOURCE,matches:retained,conflicts:[...conflicts].slice(-5000)});health.serveReturnArchive=Object.keys(retained).length;
+ const old=read('cito-serve-return-archive.json',{}),merged=mergeServeArchive(old,matches,now);write('cito-serve-return-archive.json',{schemaVersion:1,observedAt:health.observedAt,source:SOURCE,...merged});health.serveReturnArchive=Object.keys(merged.matches).length;
  }health.matched=Object.keys(matches).length;health.reconciliation=diagnostics;health.mode='bounded evidence only; no market prices, no raw payloads';write('cito-health.json',health);console.log(JSON.stringify(health));
  if(!health.tennis.some(x=>x.schemaValid))process.exitCode=1
 }
 if(require.main===module)main().catch(()=>{console.error('Cito collection failed (details suppressed to protect credentials)');process.exitCode=1});
-module.exports={rates,reconcile,apply,request,planTargets,planLowerTargets,resolvePlayer,candidates,applyCandidates,CANDIDATE_LIMIT};
+module.exports={rates,reconcile,apply,request,planTargets,planLowerTargets,resolvePlayer,candidates,applyCandidates,mergeServeArchive,CANDIDATE_LIMIT};

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "last_updated": "2027-01-02T14:07:00Z",
+  "last_updated": "2027-01-02T18:50:00Z",
   "scope": "Currentscy Picks V7.0 master provider inventory; reference only, not runtime configuration.",
   "count": 39,
   "verification_notice": "Evidence is incremental: connection and endpoint checks alone are not proof of production consumption. Preserve all 39 entries, existing adapters, and encrypted credentials. Shared credentials and overlapping providers must not be double-counted as independent evidence. Unverified entries require targeted capability/consumer checks; never infer a paid entitlement or expose credentials.",
@@ -279,9 +279,10 @@
       "access_mode": "authorization_to_verify",
       "credential_reference_candidate": "CITO_API_KEY",
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
-      "connection_status": "production_integrated",
+      "connection_status": "production_verified",
       "verified_capabilities": [
-        "18 ATP/WTA rows, 12 with stats; 532 ITF rows, 260 measured rows, fetched through existing provider"
+        "18 ATP/WTA rows, 12 with stats; 532 ITF rows, 260 measured rows, fetched through existing provider",
+        "Jan 2 WTA actual matched-finish enrichment: exact fixture tennis/wta:187589, ordered player IDs/winner/time verified; 9 measured rates each. Existing production history consumer enriched one WTA row; sampled comparison changed measured feature counts while abstaining under sparse evidence."
       ],
       "endpoint": null,
       "authentication_scheme": null,
@@ -295,11 +296,11 @@
         "scripts/cito-evidence.cjs apply",
         "scripts/tennis-research.cjs workingHistory, lower-tour stats evidence"
       ],
-      "last_verified_at": "2026-12-31T14:22:02.784Z",
-      "evidence": "research-ledger/tennis/cito-health.json",
-      "blocker": "No unique pair/date/winner match in latest report; reject ambiguous or mismatch rows rather than blending.",
+      "last_verified_at": "2027-01-02T15:32:30.229Z",
+      "evidence": "research-ledger/tennis/cito-health.json (13:31 UTC), cito-match-stats.json (tennis/wta:187589), health.json (WTA citoEnriched=1 at 15:31 UTC), evidence-impact.json (tennis/wta:189033, exact prospective comparison showing serve-rate sample counts changed from zero to one; no numerical score or winner change).",
+      "blocker": "Broader measured coverage and prospective outcome validation remain insufficient; no automatic model promotion or prediction accuracy claim.",
       "production_role": "conditional-forecast-evidence",
-      "forecast_impact": "Measured tennis history can enter existing tennis evidence only after exact identity/outcome matching; recent matches not independently verified."
+      "forecast_impact": "Production verified narrowly for exact WTA missing-stat history input, with observed feature-count change; score/winner unchanged in the archived sparse comparison. Wider coverage and calibrated predictive gain remain unverified."
     },
     {
       "id": 10,
@@ -919,7 +920,8 @@
       "credential_location": "Cloudflare production Worker binding confirmed; secret value not exposed",
       "connection_status": "production_integrated",
       "verified_capabilities": [
-        "68 current fixtures (18 ATP, 30 WTA, 20 ITF); 340 completed lower-tour detail records"
+        "68 current fixtures (18 ATP, 30 WTA, 20 ITF); 340 completed lower-tour detail records",
+        "Jan 2 free-tier authorized list: 98 current fixtures (17 WTA, 42 Challenger, 19 ATP, 20 ITF); four exact primary matches, 94 discovery-only listings."
       ],
       "endpoint": null,
       "authentication_scheme": null,
@@ -934,9 +936,9 @@
         "index.html tennisDiscoveryGamePage",
         "scripts/tennis-lower-tour-identity.cjs"
       ],
-      "last_verified_at": "2026-12-31T20:37:21.885Z",
-      "evidence": "research-ledger/tennis/live-tennis-health.json",
-      "blocker": "68 additional discovery listings, none cross-verified to the main engine in latest cycle; forecasts still require identity-qualified history.",
+      "last_verified_at": "2027-01-02T15:07:33.950Z",
+      "evidence": "research-ledger/tennis/live-tennis-health.json; health.json 15:31 UTC reported liveTennisEnriched=0 for both main tours.",
+      "blocker": "Four exact matches but no new surface/format fields consumed in 15:31 UTC run; 94 discovery-only fixtures and zero independent discovery cross-verifications. Do not force model evidence.",
       "production_role": "identity-only",
       "forecast_impact": "Current fixture and archival discovery; exact match qualification required before any model effect."
     },
@@ -1116,8 +1118,8 @@
         "usage": null
       },
       "production_consumers": [],
-      "last_verified_at": "2026-12-31T20:27:47.937Z",
-      "evidence": "research-ledger/provider-verification/report.json",
+      "last_verified_at": "2027-01-02T16:10:10.262Z",
+      "evidence": "research-ledger/provider-verification/report.json (16:34 UTC), authenticated BYOK-only Groq route 401 observed 16:10 UTC; direct providers inference verified.",
       "blocker": "Gateway HTTP 401; direct Gemini/Groq remain available.",
       "production_role": "blocked",
       "forecast_impact": "Gateway authorization failure; no forecast contribution through gateway."
@@ -1141,8 +1143,8 @@
         "usage": null
       },
       "production_consumers": [],
-      "last_verified_at": "2026-12-31T20:27:54.199Z",
-      "evidence": "research-ledger/provider-verification/report.json",
+      "last_verified_at": "2027-01-02T16:34:33.815Z",
+      "evidence": "research-ledger/provider-verification/report.json (16:34 UTC), worker-ai health bindings Gemini/Groq true, workersAI false; health not inference.",
       "blocker": "Worker health reported workersAI false; no current inference binding.",
       "production_role": "unverified",
       "forecast_impact": "No deployed Workers AI inference binding; no model contribution."

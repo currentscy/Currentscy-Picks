@@ -257,3 +257,12 @@ test('board identity conflicts quarantine reused event IDs without touching orig
  }
  const D=require('../ai-core/ncaa-daily.js');assert.equal(D.build([g,g],{g:p},now).entries[0].forecast.capturedAt,p.capturedAt);assert.equal(D.build([g,{...g,date:'2027-01-02T21:00:00Z'}],{g:p},now).entries.length,0);
 });
+
+test('player profile excludes all roles for conflicting athlete ownership and wrong model binding',()=>{
+ const now=Date.parse('2027-01-02T16:00:00Z'),date='2027-01-02T20:00:00Z',g={id:'g',date,competitors:[{homeAway:'away',team:{id:'a',displayName:'A'}},{homeAway:'home',team:{id:'h',displayName:'H'}}]},script=P.scoreScript('nba',g,{awayScore:105,homeScore:99});
+ const player=(id,team,metric='pts')=>({playerId:id,teamId:team,name:'Named Player',metric,gameId:'g',date,context:{projectedMean:20},matchupInputs:{margin:team==='a'?6:-6}});
+ const forecast=p=>({availabilityVerified:true,roleStable:true,contextVerified:true,sample:10,chronologicalForm:{windows:{5:{n:5,mean:21}}},distribution:{mean:18},playerId:p.playerId,teamId:p.teamId,gameId:'g',sport:'nba',metric:p.metric,kickoff:date,capturedAt:new Date(now-1).toISOString()});
+ const a=player('x','a'),b=player('x','h','ast'),q=player('y','a');for(const pool of [[a,b,q],[b,a,q]])assert.deepEqual(P.captureScriptPlayers(pool,script,now,forecast).rows.map(r=>r.playerId),['y']);
+ assert.equal(P.playerIdentity(g,'unknown','a'),null);assert.equal(P.captureScriptPlayers([player('unknown','a')],script,now,forecast).rows.length,0);
+ for(const delta of [{playerId:'other'},{teamId:'h'},{gameId:'different'},{metric:'ast'},{kickoff:'2027-01-02T21:00:00Z'},{capturedAt:date}])assert.equal(P.captureScriptPlayers([q],script,now,p=>({...forecast(p),...delta})).rows.length,0);
+});

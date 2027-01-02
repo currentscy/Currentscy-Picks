@@ -12,7 +12,8 @@ function forBoard(sport,forecasts){
 }
 const ANALYSIS_REVISION='v6.9-phase3-universal-r1';
 const cleanId=x=>x==null?'':String(x).trim();
-function pair(ids){return Array.isArray(ids)&&ids.length===2&&ids.every(x=>cleanId(x)&&!/^(?:0|-1|null|undefined|tbd|tba)$/i.test(cleanId(x)))&&cleanId(ids[0])!==cleanId(ids[1])?ids.map(cleanId):null}
+const validId=x=>!!cleanId(x)&&!/^(?:0|-1|null|undefined|tbd|tba|unknown|unavailable|n\/a)$/i.test(cleanId(x));
+function pair(ids){return Array.isArray(ids)&&ids.length===2&&ids.every(validId)&&cleanId(ids[0])!==cleanId(ids[1])?ids.map(cleanId):null}
 function identity(g){
  const cs=g?.competitors;if(!Array.isArray(cs)||cs.length!==2||['away','home'].some(s=>cs.filter(c=>c.homeAway===s).length!==1))return null;
  const ids=pair(['away','home'].map(s=>cs.find(c=>c.homeAway===s)?.team?.id));
@@ -33,7 +34,7 @@ function sameFixture(a,b,scope='team'){
 }
 function playerIdentity(g,playerId,teamId){
  const i=g?.competitors?identity(g):g&&pair([g.awayId,g.homeId])?{awayId:cleanId(g.awayId),homeId:cleanId(g.homeId)}:null,id=cleanId(playerId),team=cleanId(teamId);
- return i&&id&&[i.awayId,i.homeId].includes(team)?{playerId:id,teamId:team}:null;
+ return i&&validId(id)&&[i.awayId,i.homeId].includes(team)?{playerId:id,teamId:team}:null;
 }
 // The same supplied provenance guard is used by visible forecasts and newly
 // captured audit records. Missing legacy fields are not invented.
@@ -296,7 +297,7 @@ function reviewedStory(script,review,now=Date.now()){
 function scriptPlayerRows(script,board,now=Date.now()){
  if(!script||!board||!scriptMatches(board.scriptContext,script)||board.sport!==script.scope||String(board.gameId)!==script.gameId||board.awayId!==script.awayId||board.homeId!==script.homeId||Date.parse(board.kickoff)!==Date.parse(script.kickoff)||board.personnelVerified!==true||!scriptAt(board.capturedAt,script,now))return [];
  const finite=Number.isFinite,ids=[script.awayId,script.homeId],I=root.CurrentscyPlayerIntelligence||(typeof require==='function'?require('./player-intelligence-v647.js'):null),rows=[];
- const add=(x,projected,form,history,source)=>{if(!x?.playerId||!ids.includes(String(x.teamId))||typeof x.name!=='string'||!x.name.trim()||!SCRIPT_METRICS[x.metric]||!Number.isInteger(history?.n)||history.n<5||history.n>40||!finite(history.mean)||history.mean<0||!finite(form?.mean)||form.mean<0||!Number.isInteger(form.n)||form.n<3||form.n>history.n)return;
+ const add=(x,projected,form,history,source)=>{if(!validId(x?.playerId)||!ids.includes(String(x.teamId))||typeof x.name!=='string'||!x.name.trim()||!SCRIPT_METRICS[x.metric]||!Number.isInteger(history?.n)||history.n<5||history.n>40||!finite(history.mean)||history.mean<0||!finite(form?.mean)||form.mean<0||!Number.isInteger(form.n)||form.n<3||form.n>history.n)return;
   rows.push({playerId:String(x.playerId),teamId:String(x.teamId),name:x.name,metric:x.metric,label:SCRIPT_METRICS[x.metric],mean:history.mean,recent:form.mean,sample:history.n,recentSample:form.n,projected:finite(projected)&&projected>=0?projected:null,source})};
  if(board.scriptPlayerProfiles?.policy==='pregame-player-profile-v1'&&scriptMatches(board.scriptPlayerProfiles.script,script)&&board.scriptPlayerProfiles.capturedAt===board.capturedAt){
   for(const x of board.scriptPlayerProfiles.rows||[])if(x?.scriptMargin===(x.teamId===script.awayId?script.score.margin:-script.score.margin))add(x,x.projected,{n:x.recentSample,mean:x.recent},{n:x.sample,mean:x.mean},x.forecastKind==='qualified-role-production'?'qualified role model':'matchup model');
@@ -318,11 +319,22 @@ function scriptPlayerRows(script,board,now=Date.now()){
 // stricter probability tiers. A player profile is not a qualified wager or probability.
 function captureScriptPlayers(pool,script,now,forecastFor){
  if(!script||!['nfl','nba'].includes(script.scope)||!Number.isFinite(now)||now>=Date.parse(script.kickoff))return null;
- const rows=[],seen=new Set();
- for(const p of pool||[]){const k=String(p.playerId)+'|'+p.metric,team=String(p.teamId),margin=team===script.awayId?script.score.margin:-script.score.margin;
-  if(seen.has(k)||!p.playerId||![script.awayId,script.homeId].includes(team)||String(p.gameId)!==script.gameId||Date.parse(p.date)!==Date.parse(script.kickoff)||p.matchupInputs?.margin!==margin||!SCRIPT_METRICS[p.metric]||!Number.isFinite(p.context?.projectedMean)||p.context.projectedMean<0)continue;
+ const rows=[],seen=new Set(),owners=new Map(),conflicts=new Set(),candidates=[];
+ for(const p of pool||[]){
+  const bind=playerIdentity({awayId:script.awayId,homeId:script.homeId},p?.playerId,p?.teamId);
+  if(!bind||typeof p.name!=='string'||!p.name.trim()||String(p.gameId)!==script.gameId||Date.parse(p.date)!==Date.parse(script.kickoff))continue;
+  const owner=bind.teamId+'|'+p.name.trim().replace(/\s+/g,' ').toLowerCase();
+  if(owners.has(bind.playerId)&&owners.get(bind.playerId)!==owner)conflicts.add(bind.playerId);
+  else owners.set(bind.playerId,owner);
+  candidates.push({p,bind});
+ }
+ for(const {p,bind} of candidates){const k=bind.playerId+'|'+p.metric,team=bind.teamId,margin=team===script.awayId?script.score.margin:-script.score.margin;
+  if(conflicts.has(bind.playerId)||seen.has(k)||p.matchupInputs?.margin!==margin||!SCRIPT_METRICS[p.metric]||!Number.isFinite(p.context?.projectedMean)||p.context.projectedMean<0)continue;
   const x=forecastFor(p),form=x?.chronologicalForm?.windows?.[5];if(!x?.availabilityVerified||!x.roleStable||!x.contextVerified||!Number.isInteger(x.sample)||x.sample<8||!form||!Number.isFinite(form.mean)||!Number.isFinite(x.distribution?.mean))continue;
-  seen.add(k);rows.push({playerId:String(p.playerId),teamId:team,name:p.name,metric:p.metric,mean:x.distribution.mean,recent:form.mean,sample:x.sample,recentSample:form.n,projected:p.context.projectedMean,scriptMargin:margin});
+  // Results supplied by the player model retain their binding and chronology;
+  // legacy caller-bound callback records may omit metadata.
+  if(x.playerId!=null&&cleanId(x.playerId)!==bind.playerId||x.teamId!=null&&cleanId(x.teamId)!==team||x.gameId!=null&&String(x.gameId)!==script.gameId||x.sport!=null&&x.sport!==script.scope||x.metric!=null&&x.metric!==p.metric||x.kickoff!=null&&Date.parse(x.kickoff)!==Date.parse(script.kickoff)||x.capturedAt!=null&&!scriptAt(x.capturedAt,script,now))continue;
+  seen.add(k);rows.push({playerId:bind.playerId,teamId:team,name:p.name,metric:p.metric,mean:x.distribution.mean,recent:form.mean,sample:x.sample,recentSample:form.n,projected:p.context.projectedMean,scriptMargin:margin});
  }
  return {policy:'pregame-player-profile-v1',script,capturedAt:new Date(now).toISOString(),rows:[script.awayId,script.homeId].flatMap(id=>rows.filter(r=>r.teamId===id).slice(0,12))};
 }
@@ -364,5 +376,5 @@ function independentHistoryCheck(report,e,scope,now=Date.now()){
  return verified?'verified':'unknown';
 }
 function nbaHistoryCheck(report,e,now=Date.now()){return independentHistoryCheck(report,e,'nba',now)}
-const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scenarioStory,scriptDefenders,reviewedStory,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,identity,fixtureKey,sameFixture,playerIdentity,suppliedProvenance,checkpoint,boardCandidates,frozen,fromBoards,archiveRows,resolve,presentation,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
+const api={SCRIPT_VERSION,scoreScript,scriptMatches,schemeScript,scenarioStory,scriptDefenders,reviewedStory,scriptPlayerRows,captureScriptPlayers,tennisScript,nbaHistoryCheck,independentHistoryCheck,ANALYSIS_REVISION,currentAnalysis,actualScope,eligible,forBoard,validId,identity,fixtureKey,sameFixture,playerIdentity,suppliedProvenance,checkpoint,boardCandidates,frozen,fromBoards,archiveRows,resolve,presentation,tennisEntry,boxingEntry,comparisons};if(typeof module!=='undefined'&&module.exports)module.exports=api;root.CurrentscyProductionForecast=api;
 })(typeof window!=='undefined'?window:globalThis);

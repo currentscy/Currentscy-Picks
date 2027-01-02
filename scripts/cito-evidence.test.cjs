@@ -18,3 +18,19 @@ test('bounded statistical candidates reconcile only complete independent score a
  assert.equal(C.candidates(Array.from({length:600},(_,i)=>({...z,id:'m'+i})),null,now).rows.length,C.CANDIDATE_LIMIT);
  const again=C.candidates([z],cache,now+1000);assert.deepEqual(again.rows,cache.rows);
 });
+
+test('matched Cito evidence rejects malformed, future, pre-match or quarantined source observations',()=>{
+ const cache={schemaVersion:1,observedAt:new Date(now).toISOString(),matches:C.reconcile([x],[r],now)},original=cache.matches[r.id];
+ assert.equal(C.apply([{...r,stats:[{},{}]}],cache,now),1);
+ for(const observedAt of ['bad',null,new Date(r.stamp-1).toISOString(),new Date(now+1).toISOString()]){
+  const row={...r,stats:[{},{}]},bad={...cache,matches:{[r.id]:{...original,observedAt}}};assert.equal(C.apply([row],bad,now,true),0);assert.deepEqual(row.stats,[{},{}]);
+ }
+ assert.equal(C.apply([{...r,stats:[{},{}]}],{...cache,conflicts:[r.id]},now,true),0);
+});
+test('Cito archive retains original measured values and timestamps newly added stats honestly',()=>{
+ const source=C.reconcile([x],[r],now)[r.id],earlier=new Date(now-86400000).toISOString(),partial={...source,observedAt:earlier,stats:[{firstServe:source.stats[0].firstServe},{}]},old={matches:{[r.id]:partial}};
+ const result=C.mergeServeArchive(old,{[r.id]:source},now);assert.equal(result.matches[r.id].observedAt,source.observedAt);assert.equal(result.matches[r.id].stats[0].secondServe,source.stats[0].secondServe);
+ const repeated=C.mergeServeArchive(result,{[r.id]:{...source,observedAt:new Date(now+1000).toISOString()}},now+1000);assert.equal(repeated.matches[r.id].observedAt,source.observedAt);
+ const disputed=C.mergeServeArchive(old,{[r.id]:{...source,stats:[{firstServe:.1},{}]}},now);assert.equal(disputed.matches[r.id],undefined);assert.deepEqual(disputed.conflicts,[r.id]);
+ assert.equal(C.apply([{...r,stats:[{},{}]}],{schemaVersion:1,observedAt:earlier,matches:result.matches},Date.parse(earlier),true),0);
+});

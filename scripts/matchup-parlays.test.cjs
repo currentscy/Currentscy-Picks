@@ -178,3 +178,9 @@ test('league transport retains every independently scored in-band side instead o
  const ctx={window:{CurrentscyProductionForecast:P,CurrentscySharpMoneyV2:{validScriptTiers:()=>true}},Date};vm.createContext(ctx);vm.runInContext(html.slice(start,end),ctx);
  assert.equal(ctx.latestIndependentPlayerBoard('nfl',g,{recorded:record},now),record);assert.equal(ctx.latestIndependentPlayerBoard('nfl',{...g,id:'124'},{recorded:record},now),null);assert.equal(ctx.latestIndependentPlayerBoard('nfl',g,{recorded:{...record,capturedAt:g.date}},now),null);assert.equal(ctx.latestIndependentPlayerBoard('nfl',g,{recorded:{...record,awayId:'29'}},now),null);
  });
+
+test('a conflicting player team cannot evade fixture identity quarantine through a different metric',()=>{
+ const a={...base,name:'Player Name'},b={...base,name:'Player Name',teamId:'h',metric:'receptions',threshold:5},good={...base,playerId:'safe',name:'Same Name'};for(const candidates of [[a,b,good],[b,a,good]]){
+  const r=P.rank({sport:'nfl',gameId:'g',candidates});assert.equal(r.selectionAudit.identityRejected,2);assert.ok(r.legs.some(x=>x.playerId==='safe'));assert.ok(r.legs.every(x=>x.playerId!=='p'));
+ }
+});

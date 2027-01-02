@@ -496,10 +496,12 @@ function jointHistory(legs){
  return {commonGames:ids.length,hits:ids.length>=7?ids.filter(id=>maps.every(x=>x.get(id))).length:null,rate:ids.length>=7?ids.filter(id=>maps.every(x=>x.get(id))).length/ids.length:null,status:ids.length>=7?'observed joint history only':'insufficient common games; joint probability unverified'}
 }
 function selectionIdentity(p,sport,gameId,fixture=null){
+ if(!p||typeof p!=='object')return null;
  const line=sport==='nfl'?p.threshold:p.line,direction=p.direction||'over';
  const metrics=sport==='nfl'?['passYds','passCmp','rushYds','recYds','receptions']:['pts','reb','ast','threes','pra'];
  if(String(p.gameId)!==String(gameId)||!p.playerId||!p.teamId||!metrics.includes(p.metric)||!Number.isInteger(line)||line<1||!['over','under'].includes(direction)||finite(p.threshold)&&finite(p.line)&&p.threshold!==p.line)return null;
  const P=root.CurrentscyProductionForecast||(typeof require==='function'?require('../ai-core/production-forecast.js'):null);
+ if(P?.validId&&(!P.validId(p.playerId)||!P.validId(p.teamId)))return null;
  if(fixture&&(!P.playerIdentity(fixture,p.playerId,p.teamId)||!finite(Date.parse(p.date))||Date.parse(p.date)!==Date.parse(fixture.date)))return null;
  return [String(gameId),String(p.playerId),p.metric,line,direction].join(':');
 }
@@ -547,10 +549,18 @@ function rank({sport,gameId,candidates,quoteFor=()=>null,pricedOnly=false,qualit
  if(leaguePoolOnly&&(!qualityGate||!conservativePolicy||!dynamicPolicy||pricedOnly||selectionPolicy))throw Error('Expected unpriced verified league candidates');
  if(!['nfl','nba'].includes(sport))return {legs:[],qualified:0,unpriced:0};
  const pool=[],scriptPool=[],seen=new Set(),qualityRejected=[],correlationRejected=[],identityRejected=[],evaluated=[];
- const identities=new Map(),ambiguous=new Set();
- for(const p of candidates||[]){const k=selectionIdentity(p,sport,gameId,fixture);if(!k)continue;const id=String(p.teamId)+'|'+String(p.name||'').trim().toLowerCase();if(identities.has(k)&&identities.get(k)!==id)ambiguous.add(k);else identities.set(k,id);}
+ const identities=new Map(),ambiguous=new Set(),owners=new Map(),ambiguousPlayers=new Set();
  for(const p of candidates||[]){
-  const identity=selectionIdentity(p,sport,gameId,fixture);if(!identity||ambiguous.has(identity)){identityRejected.push({key:identity,reason:identity?'conflicting player identity':'invalid selection identity'});continue;}
+  const k=selectionIdentity(p,sport,gameId,fixture);if(!k)continue;
+  const player=String(p.playerId),team=String(p.teamId),name=String(p.name||'').trim().replace(/\s+/g,' ').toLowerCase(),date=Date.parse(p.date),id=team+'|'+name,prior=owners.get(player);
+  if(identities.has(k)&&identities.get(k)!==id)ambiguous.add(k);else identities.set(k,id);
+  // A conflicting team or athlete identity cannot be laundered by choosing
+  // another metric, direction or line; quarantine every row for that player.
+  if(prior&&(prior.team!==team||prior.name&&name&&prior.name!==name||finite(prior.date)&&finite(date)&&prior.date!==date))ambiguousPlayers.add(player);
+  else owners.set(player,{team,name:prior?.name||name,date:finite(prior?.date)?prior.date:date});
+ }
+ for(const p of candidates||[]){
+  const identity=selectionIdentity(p,sport,gameId,fixture);if(!identity||ambiguous.has(identity)||ambiguousPlayers.has(String(p?.playerId))){identityRejected.push({key:identity,reason:identity?'conflicting player identity':'invalid selection identity'});continue;}
   const contextualOnly=scriptContext&&sharpV2&&conservativePolicy&&!pricedOnly&&qualityGate&&!leaguePoolOnly&&p.sample>=8&&p.hit/p.sample>=.45&&p.recentHit>=2;
   if(String(p.gameId)!==String(gameId)||!p.playerId||!p.teamId||p.questionable||p.questionableThisWeek||!finite(p.hit)||!finite(p.sample)||p.sample<7||!finite(p.recentHit)||p.hit<0||p.hit>p.sample||p.recentHit<0||p.recentHit>5||!contextualOnly&&(p.hit/p.sample<.7||p.recentHit<3))continue;
   const line=sport==='nfl'?p.threshold:p.line,direction=p.direction||'over';
