@@ -305,53 +305,35 @@ async function fetchJSON(url,options,provider,session,fetcher=fetch){
  if([401,403,429,503].includes(response.status))session.cooldowns[provider]=D.retryDelay(response,Date.now());
  throw Error('provider HTTP '+response.status);
 }
-async function gemini(evidence,session){
- const key=process.env.GEMINI_API_KEY;
- if(!key)return null;
- const m=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
- if(!/^[a-zA-Z0-9._-]+$/.test(m))return null;
- const r=await fetchJSON('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{
-  method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
-  body:JSON.stringify({systemInstruction:{parts:[{text:system+'\n'+sportGuidance(evidence.sport)}]},
-   contents:[{role:'user',parts:[{text:JSON.stringify(evidence)}]}],
-   generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:1300}})
- },'Gemini',session);
- const content=(r.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
- let parsed;try{parsed=JSON.parse(content)}catch{return null}
- return sanitizeAI(parsed,evidence);
-}
-async function groq(evidence,session){
- const key=process.env.GROQ_API_KEY;
- if(!key)return null;
- const base={model:process.env.GROQ_MODEL||'openai/gpt-oss-20b',
-  temperature:0.1,max_completion_tokens:1100,
-  messages:[{role:'system',content:system+'\n'+sportGuidance(evidence.sport)},{role:'user',content:JSON.stringify(evidence)}]};
- // Recover from occasional Groq 400 on JSON-mode, but accept strictly valid JSON only.
+async function groupedProvider(provider,rows,session){
+ const sport=rows[0].evidence.sport;
+ if(!rows.length||rows.length>4||rows.some(r=>r.evidence.sport!==sport))throw Error('mixed review group');
+ const instruction=system+'\n'+sportGuidance(sport)+'\nReview each fixture independently using only its own evidence. Return exactly one JSON object with a reviews array. Each row must copy gameKey, kickoff, and hash verbatim from its input and contain an analysis object with the requested fields. Do not combine or transfer facts between fixtures. Keep each string under 260 characters.';
+ const input=JSON.stringify({fixtures:rows.map(r=>({gameKey:r.evidence.gameKey,kickoff:r.evidence.kickoff,hash:r.hash,evidence:r.evidence}))});
+ const parse=raw=>{try{return JSON.parse(String(raw).trim().replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}catch{return null}};
+ if(provider==='Gemini'){
+  const key=process.env.GEMINI_API_KEY,m=process.env.GEMINI_MODEL||'gemini-3.5-flash-lite';
+  if(!key||!(/^[a-zA-Z0-9._-]+$/.test(m)))return null;
+  const r=await fetchJSON('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent',{
+   method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},
+   body:JSON.stringify({systemInstruction:{parts:[{text:instruction}]},contents:[{role:'user',parts:[{text:input}]}],
+    generationConfig:{responseMimeType:'application/json',temperature:0.1,maxOutputTokens:1300*rows.length}})
+  },provider,session);
+  return parse((r.candidates?.[0]?.content?.parts||[]).filter(x=>!x.thought).map(x=>x.text||'').join(''));
+ }
+ const key=process.env.GROQ_API_KEY;if(!key)return null;
+ const base={model:process.env.GROQ_MODEL||'openai/gpt-oss-20b',temperature:0.1,max_completion_tokens:1100*rows.length,
+  messages:[{role:'system',content:instruction},{role:'user',content:input}]};
  for(const structured of [true,false]){
-  let response;
   try{
-   response=await fetchJSON('https://api.groq.com/openai/v1/chat/completions',{
+   const r=await fetchJSON('https://api.groq.com/openai/v1/chat/completions',{
     method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
     body:JSON.stringify(structured?{...base,response_format:{type:'json_object'}}:base)
-   },'Groq',session);
+   },provider,session);
+   return parse(r.choices?.[0]?.message?.content||'');
   }catch(err){
    if(structured&&String(err.message||'').includes('400'))continue;
    throw err;
-  }
-  const raw=String(response.choices?.[0]?.message?.content||'').trim();
-  let parsed;
-  try{parsed=JSON.parse(raw.replace(/^\x60{3}(?:json)?\s*/i,'').replace(/\s*\x60{3}$/,''))}
-  catch{if(structured)continue;return null}
-  const accepted=sanitizeAI(parsed,evidence);
-  if(accepted)return accepted;
- }
- return null;
-}
-async function reviewEvidence(evidence,session){
- for(const [provider,fn] of [['Gemini',gemini],['Groq',groq]]){
-  if((session.cooldowns[provider]||0)>Date.now()||callCount(session)>=session.budget)continue;
-  try{const analysis=await fn(evidence,session);if(analysis)return {provider,analysis}}catch(e){
-   console.log('AI review provider '+provider+' unavailable ('+String(e.message||'').replace(/[^a-zA-Z0-9 \-]/g,'').slice(0,65)+')');
   }
  }
  return null;
@@ -381,20 +363,32 @@ async function run(now=Date.now()){
   }
   console.log(JSON.stringify({tennis:tennis.providers,eligible:tennis.eligible,reviews:tennis.rows.length}));
  }catch{console.log('Tennis advisory review unavailable')}
- const reviewed=[],limit=session.budget;
- let newReviews=0;
+ const reviewed=[],limit=session.budget,teamCallsBefore=callCount(session);
+ const pending=[];
  for(const p of pool){
   const cache=existing.get(p.evidence.gameKey+':'+p.hash);
   if(cache){reviewed.push(cache);continue}
-  if(newReviews>=limit||callCount(session)>=limit||!D.providerReady(session))continue;
-  newReviews++;
-  const answer=await reviewEvidence(p.evidence,session);
-  reviewed.push({gameKey:p.evidence.gameKey,gameId:p.evidence.gameId,
-   kickoff:p.evidence.kickoff,sport:p.evidence.sport,hash:p.hash,
-   reviewedAt:new Date().toISOString(),provider:answer?.provider||null,
-   status:answer?'reviewed':'ai-unavailable',analysis:answer?.analysis||null,
-   evidence:p.evidence});
+  pending.push(p);
  }
+ let newReviews=0,teamReviewGroups=0,teamReviewSuccesses=0;
+ // Keep both the existing fixture ceiling and hard provider-call budget. Group
+ // same sport/league only, without adding any new data requests or paid quota.
+ for(const rows of E.groupReviews(pending,limit)){
+  if(callCount(session)>=limit||!D.providerReady(session))break;
+  const active=rows.filter(p=>Date.parse(p.evidence.kickoff)>Date.now());
+  if(!active.length)continue;
+  newReviews+=active.length;teamReviewGroups++;
+  const answers=await E.reviewGroup(active,session,groupedProvider,sanitizeAI);
+  for(const p of active){
+   const answer=answers.get(E.key(p));if(answer)teamReviewSuccesses++;
+   reviewed.push({gameKey:p.evidence.gameKey,gameId:p.evidence.gameId,
+    kickoff:p.evidence.kickoff,sport:p.evidence.sport,hash:p.hash,
+    reviewedAt:answer?.reviewedAt||new Date().toISOString(),provider:answer?.provider||null,
+    status:answer?'reviewed':'ai-unavailable',analysis:answer?.analysis||null,
+    evidence:p.evidence});
+  }
+ }
+ const teamReviewCalls=callCount(session)-teamCallsBefore;
  // Preserve existing reviews as an immutable, bounded audit trail; do not
  // mutate any prediction or original result. Current same-key reviews win.
  const seen=new Set(reviewed.map(x=>x.gameKey+':'+x.hash));
@@ -419,7 +413,7 @@ async function run(now=Date.now()){
   generatedAt:new Date().toISOString(),
   method:'evidence-checked-github-actions-ai-5w',
   modelTrainingMode:'shadow-only',independentVerification:false,
-  newReviewsAttempted:newReviews,providerBudget:session.budget,providerCalls:session.calls,gatewayCalls:session.gatewayCalls||0,gatewaySuccesses:session.gatewaySuccesses||0,providerCooldowns,eligibleGames:pool.length,
+  newReviewsAttempted:newReviews,teamReviewGroups,teamReviewSuccesses,teamReviewCalls,providerBudget:session.budget,providerCalls:session.calls,gatewayCalls:session.gatewayCalls||0,gatewaySuccesses:session.gatewaySuccesses||0,providerCooldowns,eligibleGames:pool.length,
   successfulAIReviews:reviewed.filter(x=>x.status==='reviewed').length,
   providersUsed:[...new Set(reviewed.map(x=>x.provider).filter(Boolean))],
   reviews:reviewed.slice(0,100),evaluationEvidence};
@@ -427,7 +421,7 @@ async function run(now=Date.now()){
  writeFileSync(INPUTS.prior,JSON.stringify(next,null,2)+'\n');
  if(process.env.GITHUB_OUTPUT)appendFileSync(process.env.GITHUB_OUTPUT,'changed=true\n');
  console.log(JSON.stringify({version:next.version,eligibleGames:pool.length,
-  newReviewsAttempted:newReviews,successfulAIReviews:next.successfulAIReviews,
+  newReviewsAttempted:newReviews,teamReviewGroups,teamReviewSuccesses,teamReviewCalls,successfulAIReviews:next.successfulAIReviews,
   providerNames:next.providersUsed,gatewayCalls:next.gatewayCalls,gatewaySuccesses:next.gatewaySuccesses,incompleteEvidence:true}));
  return next;
 }

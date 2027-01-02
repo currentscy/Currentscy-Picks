@@ -46,4 +46,54 @@ function reviewPool(all,prior){
  const out=[];while(groups.size){for(const [k,list] of groups){out.push(list.shift());if(!list.length)groups.delete(k)}}
  return out;
 }
-module.exports={compact,merge,reviewRows,reviewPool};
+
+const MAX_GROUP=4,MAX_GROUP_BYTES=16000;
+const key=r=>r.evidence.gameKey+'|'+r.evidence.kickoff+'|'+r.hash;
+function groupReviews(rows,limit){
+ const groups=[],seen=new Set();
+ for(const row of rows){
+  if(seen.size>=limit)break;
+  const e=row.evidence;
+  if(seen.has(e.gameKey))continue;
+  seen.add(e.gameKey);
+  const bytes=Buffer.byteLength(JSON.stringify(row),'utf8');
+  const group=groups.find(g=>g.sport===e.sport&&g.rows.length<MAX_GROUP&&g.bytes+bytes<=MAX_GROUP_BYTES);
+  if(group){group.rows.push(row);group.bytes+=bytes}
+  else groups.push({sport:e.sport,rows:[row],bytes});
+ }
+ return groups.map(g=>g.rows);
+}
+// Bind each independently generated review to its exact immutable input.
+// Unknown rows cannot be reused, duplicated identities are ambiguous, and a
+// valid answer for one fixture cannot conceal missing answers for another.
+function acceptGroup(value,rows,sanitize){
+ const accepted=new Map(),duplicates=new Set(),requested=new Map(rows.map(r=>[key(r),r]));
+ if(!Array.isArray(value?.reviews)||value.reviews.length>MAX_GROUP*2)return accepted;
+ for(const x of value.reviews){
+  if(!x||typeof x.gameKey!=='string'||typeof x.kickoff!=='string'||typeof x.hash!=='string')continue;
+  const k=x.gameKey+'|'+x.kickoff+'|'+x.hash,r=requested.get(k);
+  if(!r)continue;
+  if(duplicates.has(k)){accepted.delete(k);continue}
+  duplicates.add(k);
+  const analysis=sanitize(x.analysis,r.evidence);
+  if(analysis)accepted.set(k,analysis);
+ }
+ return accepted;
+}
+async function reviewGroup(rows,session,request,sanitize,now=Date.now){
+ const accepted=new Map();
+ const providers=['Gemini','Groq'].sort((a,b)=>(session.calls[a]||0)-(session.calls[b]||0));
+ for(const provider of providers){
+  if((session.cooldowns[provider]||0)>now()||Object.values(session.calls).reduce((n,x)=>n+x,0)>=session.budget)continue;
+  const pending=rows.filter(r=>!accepted.has(key(r))&&Date.parse(r.evidence.kickoff)>now());
+  if(!pending.length)break;
+  let value;try{value=await request(provider,pending,session)}catch{continue}
+  const reviewedAt=new Date(now()).toISOString();
+  for(const [k,analysis] of acceptGroup(value,pending,sanitize)){
+   const r=pending.find(x=>key(x)===k);
+   if(Date.parse(reviewedAt)<Date.parse(r.evidence.kickoff))accepted.set(k,{provider,analysis,reviewedAt});
+  }
+ }
+ return accepted;
+}
+module.exports={compact,merge,reviewRows,reviewPool,key,groupReviews,acceptGroup,reviewGroup};
