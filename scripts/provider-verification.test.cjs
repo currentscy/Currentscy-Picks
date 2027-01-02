@@ -270,3 +270,36 @@ test('CFBD live probe follows the football season across January and July, never
   assert.equal(p.inspect({...j,items:[{}]}).state,'unverified-payload');
  }
 });
+
+test('unchanged fully verified native final slate reuses original observations without requests; corrections or missing evidence force refresh',async()=>{
+ for(const sport of ['nhl','mlb']){
+  const kick=now-3600000,stamp=new Date(kick).toISOString(),observedAt=new Date(now-1000).toISOString();
+  const names=sport==='nhl'?['Boston Bruins','Toronto Maple Leafs']:['New York Yankees','Boston Red Sox'];
+  const f={eventId:'1234',start:kick,completed:true,nativeFinalScores:{away:2,home:3},participants:[{side:'away',id:'1',name:names[0]},{side:'home',id:'2',name:names[1]}]};
+  const data=sport==='nhl'?{games:[{id:100,gameState:'OFF',startTimeUTC:stamp,awayTeam:{id:20,placeName:{default:'Boston'},commonName:{default:'Bruins'},score:2},homeTeam:{id:40,placeName:{default:'Toronto'},commonName:{default:'Maple Leafs'},score:3}}]}:
+   {dates:[{games:[{gamePk:100,gameDate:stamp,status:{abstractGameState:'Final',detailedState:'Final'},teams:{away:{team:{id:20,name:names[0]},score:2},home:{team:{id:40,name:names[1]},score:3}}}]}]};
+  let calls=0;const get=async()=>{calls++;return {meta:{state:'reachable',observedAt},data}};
+  const first=await M.nativeHistory([f],sport,get,now);assert.equal(calls,1);assert.equal(first.finalEvidence.length,1);
+  const report={version:'provider-verification-v452',providers:{[sport+'-native']:first}};
+  calls=0;const again=await M.nativeHistory([f,f],sport,get,now+60000,report);assert.equal(calls,0);assert.equal(again.requests,0);assert.equal(again.reusedFromPriorReport,true);assert.deepEqual(again.finalEvidence,first.finalEvidence);
+  for(const [fixtures,at,previous] of [
+   [[{...f,nativeFinalScores:{away:2,home:4}}],now+60000,report],
+   [[{...f,nativeFinalScores:undefined}],now+60000,report],
+   [[{...f,start:kick+1000}],now+60000,report],
+   [[{...f,participants:f.participants.map(p=>({...p,side:p.side==='away'?'home':'away'}))}],now+60000,report],
+   [[f,{...f,eventId:'2222'}],now+60000,report],
+   [[f],now+3*3600000,report],
+   [[f],now+60000,{...report,providers:{[sport+'-native']:{...first,finalEvidence:[]}}}],
+   [[f],now+60000,{...report,providers:{[sport+'-native']:{...first,states:['received','upstream-unavailable']}}}],
+  ]){calls=0;const result=await M.nativeHistory(fixtures,sport,get,at,previous);assert.ok(calls>0);assert.notEqual(result.reusedFromPriorReport,true);}
+ }
+});
+
+test('native scoreboard exposes numeric final scores only for completed native fixtures',()=>{
+ const teams=[{homeAway:'away',team:{id:'1',displayName:'Boston Bruins'},score:'2'},{homeAway:'home',team:{id:'2',displayName:'Toronto Maple Leafs'},score:'3'}];
+ const final={...c,competitors:teams,status:{type:{completed:true,state:'post'}}};
+ assert.deepEqual(M.fixture(final,e,'nhl').nativeFinalScores,{away:2,home:3});
+ assert.equal(M.fixture({...final,status:{type:{completed:false,state:'in'}}},e,'nhl').nativeFinalScores,undefined);
+ assert.equal(M.fixture(final,e,'nba').nativeFinalScores,undefined);
+ assert.equal(M.fixture({...final,competitors:[{...teams[0],score:''},teams[1]]},e,'nhl').nativeFinalScores.away,null);
+});
